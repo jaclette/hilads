@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Text, View, StyleSheet, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
@@ -12,6 +11,7 @@ import { AppHeader } from '@/features/shell/AppHeader';
 import { SeasonalScope } from '@/features/event/SeasonalArt';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, Button, Segmented, Tappable, ThemeIcon } from '@/ui';
+import { Photo } from '@/ui/Photo';
 import { RankMedal } from '@/features/daily/RankMedal';
 import { ScopeToggle } from '@/ui/ScopeToggle';
 import { useDailyToday } from '@/hooks/useDaily';
@@ -19,7 +19,6 @@ import { ShareSheet } from '@/features/share/ShareSheet';
 import { proofShare, todayShare, type ShareContent } from '@/features/share/content';
 import { Confetti, FlagSticker, themeColor, tint } from '@/ui/joy';
 import { shortCityName } from '@/i18n/cityName';
-import { thumbUrl } from '@/lib/imageThumb';
 import { handOffList } from '@/lib/prefetch';
 import { canAccessProfile } from '@/lib/profileAccess';
 import { track } from '@/services/analytics';
@@ -218,6 +217,21 @@ function RanksContent() {
   );
 }
 
+/**
+ * A photo on World: the shared Photo (its thumbnail, else the resize proxy, else the full photo)
+ * over its city's flag on the card surface, so a photo that never loads still says where it's from
+ * and is never an empty tile (critique 2026-11-29).
+ */
+function RankPhoto({ proof, style, flag }: { proof: DailyProof; style: StyleProp<ViewStyle>; flag: number }) {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <View style={[style, styles.rankPhoto]}>
+      {!!proof.city && <View style={styles.rankPhotoFlag}><FlagSticker country={proof.city.country} size={flag} /></View>}
+      <Photo thumb={proof.thumbUrl} full={proof.photoUrl} hash={proof.thumbHash} style={StyleSheet.absoluteFill} contentFit="cover" />
+    </View>
+  );
+}
+
 function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   const styles = useThemedStyles(makeStyles);
   return (
@@ -250,7 +264,7 @@ function TodayEmpty({ data, open }: { data: PhotosRanks; open: (proofs: DailyPro
           {unliked.map(p => (
             <Pressable key={p.id} onPress={() => open(unliked, p)} style={[styles.gridCell, { width: cell, height: Math.round(cell * 1.25) }]} accessibilityRole="button"
                        accessibilityLabel={[p.user.username ? '@' + p.user.username : p.user.displayName, p.city?.name ? shortCityName(p.city.name) : null].filter(Boolean).join(', ')}>
-              <Image source={{ uri: thumbUrl(p.thumbUrl ?? p.photoUrl) ?? undefined }} style={StyleSheet.absoluteFill} contentFit="cover" />
+              <Photo thumb={p.thumbUrl} full={p.photoUrl} hash={p.thumbHash} style={StyleSheet.absoluteFill} contentFit="cover" />
               {!!p.city && <View style={styles.gridFlag}><FlagSticker country={p.city.country} size={16} /></View>}
             </Pressable>
           ))}
@@ -276,7 +290,7 @@ function TodayEmpty({ data, open }: { data: PhotosRanks; open: (proofs: DailyPro
             {top.map(({ rank, proof }) => (
               <Pressable key={proof.id} style={styles.yCell} onPress={() => open(top.map(x => x.proof), proof)} accessibilityRole="button"
                          accessibilityLabel={`${rank}. ${proof.user.username ? '@' + proof.user.username : proof.user.displayName ?? ''}`}>
-                <Image source={{ uri: thumbUrl(proof.thumbUrl ?? proof.photoUrl) ?? undefined }} style={[styles.yPhoto, { borderColor: medalColor(colors, rank) }]} contentFit="cover" />
+                <RankPhoto proof={proof} flag={28} style={[styles.yPhoto, { borderColor: medalColor(colors, rank) }]} />
                 <RankMedal rank={rank} podium size={24} />
                 <Text style={styles.yName} numberOfLines={1}>{proof.user.username ? '@' + proof.user.username : proof.user.displayName ?? ''}</Text>
               </Pressable>
@@ -344,7 +358,7 @@ function PhotosView({ data, header, failed, refreshing, onRefresh, period, ghost
   const rest = items.filter(i => i.rank > 3);
   const podium: PodiumItem[] = top.map(i => ({
     key: i.proof.id, rank: i.rank, label: i.proof.user.username ? `@${i.proof.user.username}` : i.proof.user.displayName ?? '',
-    lead: <Image source={{ uri: thumbUrl(i.proof.thumbUrl ?? i.proof.photoUrl) ?? undefined }} style={[styles.podiumPhoto, { borderColor: medalColor(colors, i.rank) }]} contentFit="cover" />,
+    lead: <RankPhoto proof={i.proof} flag={28} style={[styles.podiumPhoto, { borderColor: medalColor(colors, i.rank) }]} />,
     value: i.proof.voteCount, format: n => String(n), heart: true, onPress: () => open(proofs, i.proof),
     spoken: t('a11y.likes', { count: i.proof.voteCount }),
   }));
@@ -390,7 +404,7 @@ function PhotosView({ data, header, failed, refreshing, onRefresh, period, ghost
             {data.cityBest.map(({ proof }) => (
               <Pressable key={proof.id} onPress={() => open(data.cityBest!.map(x => x.proof), proof)} style={styles.bestCard} accessibilityRole="button"
                          accessibilityLabel={shortCityName(proof.city?.name ?? '')}>
-                <Image source={{ uri: thumbUrl(proof.thumbUrl ?? proof.photoUrl) ?? undefined }} style={styles.bestPhoto} contentFit="cover" />
+                <RankPhoto proof={proof} flag={36} style={styles.bestPhoto} />
                 <View style={styles.bestFoot}>
                   <FlagSticker country={proof.city?.country} size={18} />
                   <Text style={styles.bestCity} numberOfLines={1}>{shortCityName(proof.city?.name ?? '')}</Text>
@@ -457,7 +471,7 @@ const PhotoRankRow = memo(function PhotoRankRow({ item, mine, week, single, onPr
         {/* Week: since yesterday (▲2, ▼1, new), when the server sends it. */}
         {week && item.prevRank !== undefined && <Movement rank={item.rank} prevRank={item.prevRank ?? null} show />}
       </View>
-      <Image source={{ uri: thumbUrl(p.thumbUrl ?? p.photoUrl) ?? undefined }} style={styles.pThumb} contentFit="cover" />
+      <RankPhoto proof={p} flag={22} style={styles.pThumb} />
       <View style={styles.pBody}>
         {single ? (
           <>
@@ -667,6 +681,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   indexFoot:    { marginTop: Space.xl, paddingHorizontal: Gutter, gap: Space.xl },
   // Rows sit Space.sm in, with Space.sm inside: their content lines up on the gutter.
   rowPad:       { paddingHorizontal: Space.sm },
+  rankPhoto:    { overflow: 'hidden', backgroundColor: c.bg3 },
+  rankPhotoFlag: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   podiumPhoto:  { width: 72, height: 72, borderRadius: Radius.inner, borderWidth: 3, backgroundColor: c.bg3 },
   podiumAvatar: { borderRadius: 32, borderWidth: 3, padding: 1 },
   sub:          { ...Type.caption, fontWeight: '500', color: c.muted, flexShrink: 1 },

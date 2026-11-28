@@ -3,6 +3,7 @@ import { fetchRanks } from '../../api'
 import { shortCityName } from '../../i18n/cityName'
 import { track } from '../../lib/analytics'
 import { thumbUrl } from '../../lib/imageThumb'
+import { thumbFallback } from '../../lib/thumbFallback'
 import AvatarWithFlag from '../AvatarWithFlag'
 import { FlagSticker, themeColor } from '../joy/Joy'
 import { getLastToday, useDaily, useDc } from '../daily/dailyShared'
@@ -202,7 +203,7 @@ function Photos({ data, failed, period, ghost, loadMore, focusAt = null }) {
   const rest = items.filter(i => i.rank > 3)
   const podium = top.map(i => ({
     key: i.proof.id, rank: i.rank, label: handle(i.proof.user), value: i.proof.voteCount, format: n => String(n), heart: true, onClick: () => open(proofs, i.proof),
-    lead: <img className="r6-podium-photo" style={{ borderColor: MEDAL[i.rank - 1] }} src={thumbUrl(i.proof.thumbUrl || i.proof.photoUrl)} alt="" loading="lazy" />,
+    lead: <RankImg proof={i.proof} className="r6-podium-photo" flag={28} style={{ borderColor: MEDAL[i.rank - 1] }} />,
   }))
   // The "You" bar: my best photo of the period and the likes it needs to pass the one above.
   const me = data.me ?? null
@@ -226,7 +227,7 @@ function Photos({ data, failed, period, ghost, loadMore, focusAt = null }) {
           <div className="r6-best-row">
             {data.cityBest.map(({ proof }) => (
               <button key={proof.id} type="button" className="r6-best-card" onClick={() => open(data.cityBest.map(x => x.proof), proof)}>
-                <img src={thumbUrl(proof.thumbUrl || proof.photoUrl)} alt="" loading="lazy" />
+                <RankImg proof={proof} className="r6-best-photo" flag={36} />
                 <span><FlagSticker country={proof.city?.country} size={18} />{shortCityName(proof.city?.name ?? '')}</span>
               </button>
             ))}
@@ -259,7 +260,7 @@ function TodayEmpty({ data, open }) {
         <div className="r6-grid">
           {unliked.map(p => (
             <button key={p.id} type="button" onClick={() => open(unliked, p)} aria-label={[handle(p.user), p.city?.name ? shortCityName(p.city.name) : null].filter(Boolean).join(', ')}>
-              <img src={thumbUrl(p.thumbUrl || p.photoUrl)} alt="" loading="lazy" />
+              <RankImg proof={p} className="r6-grid-photo" flag={22} />
               {p.city && <span className="r6-grid-flag"><FlagSticker country={p.city.country} size={16} /></span>}
             </button>
           ))}
@@ -281,7 +282,7 @@ function TodayEmpty({ data, open }) {
           <div className="r6-yrow">
             {top.map(({ rank, proof }) => (
               <button key={proof.id} type="button" onClick={() => open(top.map(x => x.proof), proof)} aria-label={`${rank}. ${handle(proof.user)}`}>
-                <img src={thumbUrl(proof.thumbUrl || proof.photoUrl)} alt="" loading="lazy" style={{ borderColor: MEDAL[rank - 1] }} />
+                <RankImg proof={proof} className="r6-y-photo" flag={28} style={{ borderColor: MEDAL[rank - 1] }} />
                 <span>{handle(proof.user)}</span>
               </button>
             ))}
@@ -309,7 +310,7 @@ function PhotoRow({ item, mine, week, single, onClick, rowRef }) {
         {/* Week: since yesterday (▲2, ▼1, new), when the server sends it. */}
         {week && item.prevRank !== undefined && <Movement rank={item.rank} prevRank={item.prevRank} show />}
       </span>
-      <img className="r6-pthumb" src={thumbUrl(p.thumbUrl || p.photoUrl)} alt="" loading="lazy" />
+      <RankImg proof={p} className="r6-pthumb" flag={22} />
       <span className="r6-pbody">
         {single ? (<>
           <span className="r6-pwho r6-pwho--lead">
@@ -418,5 +419,18 @@ function Cities({ data, failed, period, myCityId, ghost }) {
                 onClick={() => rows.current[mine.city.id]?.scrollIntoView({ block: 'center', behavior: 'smooth' })} />
       )}
     </>
+  )
+}
+
+/**
+ * A photo on World: its thumbnail (retried through the proxy, then the full photo) over its city's
+ * flag on the surface, so a photo that never loads still says where it's from (critique 2026-11-29).
+ */
+function RankImg({ proof, className, style, flag }) {
+  return (
+    <span className={`r6-ph ${className}`} style={style}>
+      {proof.city?.country && <FlagSticker country={proof.city.country} size={flag} />}
+      <img src={thumbUrl(proof.thumbUrl || proof.photoUrl)} onError={thumbFallback(proof.photoUrl)} alt="" loading="lazy" />
+    </span>
   )
 }

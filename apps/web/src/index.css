@@ -12036,6 +12036,14 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .r6-prank-box .r6-move { min-width: 0; text-align: center; }
 .r6-prank { text-align: center; font-size: var(--fs-lg); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 .r6-pthumb { width: 56px; height: 56px; flex-shrink: 0; border-radius: var(--r-inner); object-fit: cover; background: var(--surface2); }
+/* A World photo: the flag on the surface under it, shown when the photo never loads (RankImg). */
+.r6-ph { position: relative; display: block; overflow: hidden; background: var(--surface2); }
+.r6-ph > .joy-flag { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.r6-ph .joy-flag img { position: static; width: auto; height: 100%; border: 0; border-radius: 0; object-fit: initial; transform: translateX(-12%); }
+.r6-ph.r6-ph > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; display: block; }
+.r6-best-photo { width: 112px; height: 112px; }
+.r6-grid-photo { width: 100%; height: 100%; }
+.r6-y-photo { width: 88px; height: 110px; border-radius: 16px; border: 3px solid; }
 .r6-pbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
 .r6-ptitle { font-size: var(--fs-body); line-height: 21px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .r6-pwho--lead { font-size: var(--fs-body); font-weight: 800; color: var(--text); }
