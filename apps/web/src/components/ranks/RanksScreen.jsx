@@ -394,6 +394,8 @@ function Cities({ data, failed, period, myCityId, ghost }) {
   const mine = data?.mine ?? null
   if (!data) return <Empty loading={!failed} failed={failed} />
   const leader = entries[0]?.photos ?? 1
+  // Most cities new to the ranking: no "new" on every row (as on Players).
+  const mostNew = entries.filter(e => e.prevRank == null).length > entries.length / 2
   const name = (c) => shortCityName(c.name)
   const openCity = (c) => (period === 'today' ? openDaily('stories', { city: c.id, source: 'ranks' }) : openDaily('countries', { country: c.country, source: 'ranks' }))
   const line = mine ? (mine.rank === 1 ? t('ranks.city.lineTop', { city: name(mine.city) })
@@ -411,7 +413,7 @@ function Cities({ data, failed, period, myCityId, ghost }) {
         {entries.map((e, i) => (
           <RankRow key={e.city.id} rowRef={el => { rows.current[e.city.id] = el }} rank={e.rank} title={name(e.city)} value={t('today.proofs', { count: e.photos })}
                    mine={e.city.id === myCityId} onClick={() => openCity(e.city)}
-                   movement={<Movement rank={e.rank} prevRank={e.prevRank} show={period !== 'today'} />}
+                   movement={<Movement rank={e.rank} prevRank={e.prevRank} show={period !== 'today'} hideNew={mostNew} />}
                    lead={<FlagSticker country={e.city.country} size={34} />}
                    sub={<>{t('mosaic.players', { count: e.players })} <Icon name="heart" size={13} className="r6-heart" />{e.likes}</>}
                    extra={<RaceBar ratio={e.photos / Math.max(1, leader)} color={e.city.id === myCityId ? 'var(--cta)' : barColor} delay={Math.min(i, 8) * 60} />} />

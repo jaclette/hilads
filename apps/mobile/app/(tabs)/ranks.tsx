@@ -603,6 +603,8 @@ function CitiesView({ data, header, failed, refreshing, onRefresh, period, list,
   const router = useRouter();
   const entries = data?.entries ?? [];
   const leader = entries[0]?.photos ?? 1;
+  // Most cities new to the ranking: no "new" on every row (as on Players).
+  const mostNew = entries.filter(e => e.prevRank === null).length > entries.length / 2;
   const mine = data?.mine ?? null;
   const name = (c: { name: string }) => shortCityName(c.name);
   const openCity = (c: { id: number; country: string | null }) => {
@@ -647,7 +649,7 @@ function CitiesView({ data, header, failed, refreshing, onRefresh, period, list,
           <View style={styles.rowPad}>
             <RankRow rank={e.rank} title={name(e.city)} value={t('today.proofs', { count: e.photos })} mine={e.city.id === myCityId}
                      onPress={() => openCity(e.city)}
-                     movement={<Movement rank={e.rank} prevRank={e.prevRank} show={period !== 'today'} />}
+                     movement={<Movement rank={e.rank} prevRank={e.prevRank} show={period !== 'today'} hideNew={mostNew} />}
                      lead={<FlagSticker country={e.city.country} size={34} />}
                      sub={<>
                        <Text style={styles.sub}>{t('mosaic.players', { count: e.players })}</Text>
