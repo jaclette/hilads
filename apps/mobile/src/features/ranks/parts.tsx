@@ -158,6 +158,10 @@ export function RankRow({ rank, lead, title, sub, movement, value, spoken, mine,
   );
 }
 
+/** Room a list leaves under its last row for the floating "You" bar: the bar's bottom offset, its
+ *  two-line height and a gap, so the last row is never under the bar (critique 2026-11-29). */
+export const YOU_BAR_CLEARANCE = 128;
+
 /**
  * The sticky "You" bar at the bottom: where you stand and who's next; a tap scrolls to your row.
  * The shared floating bar (design pass, BottomBar): inside the gutter, tangerine and ink in both themes.

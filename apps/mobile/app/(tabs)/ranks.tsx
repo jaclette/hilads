@@ -27,7 +27,7 @@ import {
   fetchRanks, type CitiesRanks, type PhotosRanks, type PlayersRanks, type RanksPeriod, type RanksScope, type RanksTab,
 } from '@/api/ranks';
 import type { DailyProof } from '@/types';
-import { medalColor, Movement, Podium, RaceBar, RankRow, YouBar, type PodiumGhost, type PodiumItem } from '@/features/ranks/parts';
+import { medalColor, Movement, Podium, RaceBar, RankRow, YouBar, YOU_BAR_CLEARANCE, type PodiumGhost, type PodiumItem } from '@/features/ranks/parts';
 import { IndexCarousel } from '@/features/index/IndexCarousel';
 import { RivalsBlock } from '@/features/ranks/RivalsBlock';
 import { seasonEnd, seasonStart } from '@/features/scoring/points';
@@ -429,7 +429,7 @@ function PhotosView({ data, header, failed, refreshing, onRefresh, period, ghost
         data={rest}
         keyExtractor={i => i.proof.id}
         ListHeaderComponent={headerBlock}
-        contentContainerStyle={[styles.listPad, { paddingBottom: 96 }]}
+        contentContainerStyle={[styles.listPad, { paddingBottom: YOU_BAR_CLEARANCE }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
         ListEmptyComponent={items.length === 0 && (data || failed)
           ? period === 'today' && data && !failed ? <TodayEmpty data={data} open={open} />
@@ -567,7 +567,7 @@ function PlayersView({ data, header, failed, refreshing, onRefresh, period, list
         data={rest}
         keyExtractor={e => e.user.id}
         ListHeaderComponent={<View>{header}{entries.length > 0 && <Podium items={podium} ghost={ghost} />}</View>}
-        contentContainerStyle={[styles.listPad, { paddingBottom: 96 }]}
+        contentContainerStyle={[styles.listPad, { paddingBottom: YOU_BAR_CLEARANCE }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
         ListEmptyComponent={entries.length === 0 && (data || failed) ? <Empty text={t('ranks.empty.players')} failed={failed} /> : undefined}
         onScrollToIndexFailed={() => {}}
@@ -639,7 +639,7 @@ function CitiesView({ data, header, failed, refreshing, onRefresh, period, list,
             {entries.length > 0 && <Podium items={podium} ghost={ghost} />}
           </View>
         )}
-        contentContainerStyle={[styles.listPad, { paddingBottom: 96 }]}
+        contentContainerStyle={[styles.listPad, { paddingBottom: YOU_BAR_CLEARANCE }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
         ListEmptyComponent={data || failed ? <Empty text={t('ranks.empty.cities')} failed={failed} /> : undefined}
         // Under the city ranking: my rivals (moved from Passport), then how the cities answered (the Hilads Index).
