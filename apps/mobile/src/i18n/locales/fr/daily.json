@@ -815,7 +815,7 @@
     "missing": "Il manque {{city}} !",
     "yesterday": "Hier, le monde a répondu…",
     "beFirstSub": "Sois la première ville aujourd'hui",
-    "swipeHint": "Fais glisser pour voyager 🌍",
+    "swipeHint": "Fais glisser pour voyager",
     "slotCta": "📸 {{city}} ? Sois le premier aujourd'hui"
   },
   "comments": {
