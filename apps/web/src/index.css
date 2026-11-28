@@ -11980,7 +11980,10 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .r6-chip--on { background: var(--selected); border-color: var(--selected); color: var(--on-selected); font-weight: 800; }
 .r6-fit { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* The info line (time left to vote) on the left, the scope toggle on the right (same place with no text). */
-.r6-info-row { display: flex; align-items: center; gap: var(--sp-4); min-height: 28px; color: var(--muted); }
+/* The scope toggle and the info line share one row; the info wraps by whole words. */
+.r6-bar { display: flex; align-items: center; gap: var(--sp-8); }
+.r6-bar .r6-scope { flex-shrink: 0; }
+.r6-info-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-4); min-height: 28px; color: var(--muted); }
 .r6-info { flex: 1; min-width: 0; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
 /* An empty podium place: dashed in its medal color, a camera, "Your photo here? 📸". */
 .r6-ghost-lead { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%;

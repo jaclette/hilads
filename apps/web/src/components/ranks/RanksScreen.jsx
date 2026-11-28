@@ -117,7 +117,8 @@ export default function RanksScreen({ header, initial }) {
           <div className="r6-chips" role="tablist">
             {PERIODS[tab].map(p => <Chip key={p} on={period === p} onClick={() => setPeriod(p)}><FitText>{t(`ranks.period.${p}`)}</FitText></Chip>)}
           </div>
-          {/* The scope toggle: World | my city (the header's), World by default. */}
+          {/* One row (critique 2026-11-29): the scope toggle (World | my city, World by default) and the info line. */}
+          <div className="r6-bar">
           {tab !== 'cities' && cityId && cityName && (
             <div className="r6-scope" role="tablist" data-on={scope}>
               <span className="r6-scope-thumb" aria-hidden="true" />
@@ -130,9 +131,10 @@ export default function RanksScreen({ header, initial }) {
           {info && (
             <div className="r6-info-row">
               <Icon name="hourglass-outline" size={16} className="r6-info-icon" />
-              <span className="r6-info"><FitText min={0.75}>{info}</FitText></span>
+              <span className="r6-info">{info}</span>
             </div>
           )}
+          </div>
         </div>
         {tab === 'photos' && <Photos data={data} failed={failed} period={period} ghost={ghost}
                                      loadMore={(offset) => fetchRanks('photos', { period, scope: scopeNow, cityId, offset })}

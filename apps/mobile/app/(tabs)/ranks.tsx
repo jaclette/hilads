@@ -180,24 +180,25 @@ function RanksContent() {
           <Chip key={p} on={period === p} label={t(`ranks.period.${p}`)} onPress={() => pick(setPeriod, p)} />
         ))}
       </View>
-      {/* The scope toggle (World | my city) on the left, "How it works" as a "?" on the right; the time left under them. */}
+      {/* One row (critique 2026-11-29: four control rows were three too many): the scope toggle
+          (World | my city), the info line (time left, the season), "How it works" as a "?". */}
       <View style={styles.infoBar}>
-        {tab !== 'cities' && city && myCityId ? (
+        {tab !== 'cities' && city && myCityId && (
           <ScopeToggle<RanksScope> testID="ranks-scope" value={scope} onChange={v => { setScope(v); track('ranks_scope', { scope: v, tab }); }}
                                    options={[{ key: 'world', label: t('ranks.scope.world'), emoji: '🌍' },
                                              { key: 'city', label: shortCityName(city.name), flag: city.country }]} />
-        ) : <View />}
+        )}
+        {!!info && (
+          <View style={styles.infoRow}>
+            <Ionicons name="hourglass-outline" size={IconSize.sm} color={colors.muted} accessibilityElementsHidden importantForAccessibility="no" />
+            <Text style={styles.info}>{info}</Text>
+          </View>
+        )}
         <Tappable onPress={() => { track('how_it_works_opened', { tab }); router.push('/how-it-works' as never); }}
                   style={styles.howBtn} accessibilityRole="button" accessibilityLabel={t('rules.open')} testID="ranks-how-it-works">
           <Ionicons name="help-circle-outline" size={22} color={colors.primaryText} accessibilityElementsHidden importantForAccessibility="no" />
         </Tappable>
       </View>
-      {!!info && (
-        <View style={styles.infoRow}>
-          <Ionicons name="hourglass-outline" size={IconSize.sm} color={colors.muted} accessibilityElementsHidden importantForAccessibility="no" />
-          <Text style={styles.info} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{info}</Text>
-        </View>
-      )}
     </View>
   );
 
@@ -666,7 +667,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   controls:     { paddingHorizontal: Gutter, paddingTop: Space.sm, gap: Space.md },
   periods:      { flexDirection: 'row', gap: Space.sm },
   infoBar:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  infoRow:      { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 22, marginTop: -Space.xs },
+  // The info sits between the toggle and the "?", wrapping by whole words when it's long.
+  infoRow:      { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   // The rules button: a 44 pt tap target on the right of the info line.
   howBtn:       { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.xs, minHeight: 44, minWidth: 44,
                   borderRadius: Radius.control, backgroundColor: c.primaryTint },
