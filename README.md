@@ -1,53 +1,40 @@
 # Hilads
 
-> Locals open their city. Explorers experience it.
+> Play local. Compare global.
 
-Hilads makes cities feel alive through people. Open the app, choose your mode - 🌍 Local or 🧭 Exploring - and jump into what's happening right now. No sign-up required.
+Hilads is a daily photo game for cities. Every day one challenge (a dish, a drink, a corner of the street) is answered in every city at once: you post one photo for the city you're in, and you see how the world answered the same prompt. The product record (users, positioning, constraints) is in [`PRODUCT.md`](PRODUCT.md); the design system is in [`DESIGN.md`](DESIGN.md).
 
 ---
 
 ## What it does
 
-- **Mode system** - 🌍 Local (you host, you make things happen) vs 🧭 Exploring (you discover, you meet locals); mode shapes every CTA, filter, and experience
-- **Now screen** - mixed live feed: recurring spots + events + topics; recurring events float to top (gold border); mode-aware empty states and FAB
-- **City chat** - public real-time chat, one channel per city, mode emoji per message
-- **Events** - create, join, and edit events; one-shot + recurring venue events (Local hosts) + public Ticketmaster events; every event has its own real-time chat
-- **Recurring events as anchors** - Locals create daily/weekly recurring spots; system-seeded baseline per city; quick presets: Daily spot / Every evening / Weekends
-- **Topics** - user-generated conversation threads attached to a city; appear in the Now feed alongside events
-- **Event participants** - see who's going; tappable participant list inside each event
-- **Upcoming events** - browse the full event calendar for a city
-- **Presence** - live online users, join/leave feed
-- **Here screen** - browse online users with mode filter chips (🌍 / 🧭), view profiles, add friends
-- **Ghost mode** - instant access with a persistent identity + mode, no sign-up required
-- **Profiles** - mode identity, badge, vibe score, friends list, vibes received
-- **Vibe system** - leave a 1–5 star vibe + message on any user's profile
-- **Badge system** - 🌱 Fresh / ⭐ Regular - evolves automatically over time
-- **Friends** - add from profiles, view friend lists
-- **Direct messages** - 1:1 private chat for registered users, with photo sharing
-- **Notifications** - in-app bell + web push + native push (Android working; iOS in progress)
-- **Notification preferences** - per-type toggles
-- **Photo sharing** - city chat, event chats, DMs; native: camera + library; web mobile: camera capture + library; web desktop: file picker
-- **Landing page** - "Feel local. Anywhere." hero + Local vs Exploring split section + live city preview (count, events, topics)
-- **Analytics** - PostHog cross-platform (web + mobile + backend)
-- **Error monitoring** - Sentry across web, backend, and native
+- **Today** - the Daily Challenge: today's prompt on a ticket, one photo for your city, a countdown, then the world's answers (photos by city, likes, comments)
+- **World** - rankings: today's photos, players and cities; podiums, seasons, all-time
+- **Map** - the day's photos and Hilads picks on a map, by spot, area or city
+- **Passport** - your profile as a passport: stamps for cities played, streak, points, souvenirs, Local Pass, friends
+- **Hi chat** - a live chat per city and one for the World (opened from Today): Question of the day, plans, quick replies
+- **Members** - who is in your city or the World, who is here now, the week's spotlight, Just landed; Wave 👋 and Welcome to say hello in one tap
+- **Plans** - meetups in a city, each with its own chat
+- **Social** - friends, direct messages, photo comments, notifications (inbox + push)
+- **Points and seasons** - points for playing, likes, streaks and podiums; seasons; the Launch Season contest (Trip)
+- **Different Worlds** - a daily short video series comparing countries, built in the back office from single-source data
+- **19 languages**, light / dark / seasonal palettes, guests can browse before signing up
 
 ---
 
 ## How it works
 
 ```
-Open app
-  → geolocation resolves your city (or pick manually)
-  → choose mode: 🌍 Local or 🧭 Exploring
-  → Now screen: recurring spots + live events + active topic conversations
-  → Locals: host a recurring spot, open your place, bring people to where you love
-  → Explorers: discover what's happening, meet locals, feel the city
-  → no account needed (Ghost mode)
-  → register to unlock profile, DMs, friends, vibes, and notifications
+Open the app
+  → your city is found (GPS, a city link, or picked)
+  → Today: the day's challenge, and how many cities played
+  → snap one photo for your city → it joins the world's answers
+  → like, comment, compare cities, climb the rankings
+  → come back tomorrow for the next prompt (streaks, seasons)
+  → say hi to the people in your city: Hi chat, Members, Wave, plans
 ```
 
-**Ghost session:** instant access, persistent 32-char `guestId`, nickname + mode chosen on entry.
-**Registered account:** full profile with mode identity, DMs, vibe system, friends, push notifications.
+**Guest:** browse right away with a persistent guest identity. **Account:** play, post, comment, wave, message, collect stamps; a guest's history follows them into their account.
 
 ---
 
@@ -56,7 +43,7 @@ Open app
 ```
 apps/
   web/          React 18 + Vite - mobile-first PWA
-  mobile/       Expo SDK 52 + React Native (iOS + Android)
+  mobile/       Expo SDK 58 + React Native (iOS + Android)
 backend/
   api/          PHP 8.2 REST API (Docker + Apache)
     admin/      Internal backoffice (/admin - ops only)
@@ -64,8 +51,8 @@ backend/
     scripts/    VAPID key generation, seed scripts
   ws/           Node.js WebSocket server
 docs/
-  mvp.md        Full product definition
-  design.md     UX and visual direction
+  mvp.md        Original MVP definition (historical)
+  archive/      Superseded docs (old design brief)
 infra/          Infrastructure notes
 render.yaml     Render service definitions
 ```
@@ -506,17 +493,18 @@ Sentry is skipped if the DSN is not set - safe for local dev.
 
 ## Docs
 
-- [`docs/mvp.md`](docs/mvp.md) - full product definition and architecture concepts
-- [`docs/design.md`](docs/design.md) - UX and visual direction
+- [`PRODUCT.md`](PRODUCT.md) - the product record: users, positioning, constraints, principles
+- [`DESIGN.md`](DESIGN.md) - the design system: tokens, components, rules
+- [`docs/mvp.md`](docs/mvp.md) - the original MVP definition (historical)
 - [`CLAUDE.md`](CLAUDE.md) - tech lead guidelines for AI agents
 
 ---
 
 ## Principles
 
-- Mobile-first, always - no web UI patterns
-- No sign-up friction - Ghost mode is a first-class identity (includes mode selection)
-- Locals are the supply - their recurring spots are what make the city feel alive
-- Mode shapes everything - Local vs Exploring is not a label, it's a role
+- The game comes first - every surface helps someone play today, see the world's answers, or come back tomorrow
+- Make a small city feel alive without faking it - designed for 0 to 5 real items; editorial content is labelled as Hilads
+- One tap to act - the primary action is visible and thumb-reachable
+- Your city, the world's answer - always pair the local with the global
+- Joy over polish - playful, warm, simple in 19 languages
 - Simplicity over engineering - no framework, no ORM, no premature abstractions
-- One product rule: *does this make the city feel more alive right now?*

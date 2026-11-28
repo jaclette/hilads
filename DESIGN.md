@@ -146,10 +146,55 @@ components:
     rounded: "{rounded.control}"
     padding: "0 12px"
     height: "26px"
-  podium-gold:
+  podium-first:
     backgroundColor: "{colors.medal-gold}"
     textColor: "{colors.on-medal}"
-    rounded: "{rounded.inner}"
+    typography: "{typography.display}"
+    rounded: "{rounded.card}"
+    height: "104px"
+  podium-second:
+    backgroundColor: "{colors.medal-silver}"
+    textColor: "{colors.on-medal}"
+    typography: "{typography.display}"
+    rounded: "{rounded.card}"
+    height: "78px"
+  podium-third:
+    backgroundColor: "{colors.medal-bronze}"
+    textColor: "{colors.on-medal}"
+    typography: "{typography.display}"
+    rounded: "{rounded.card}"
+    height: "60px"
+  medal-first:
+    backgroundColor: "{colors.medal-gold}"
+    textColor: "{colors.on-medal}"
+    rounded: "{rounded.control}"
+    size: "26px"
+  wave-button:
+    backgroundColor: "{colors.peach-selected}"
+    textColor: "{colors.peach-on-selected}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "34px"
+  wave-button-back:
+    backgroundColor: "{colors.terracotta}"
+    textColor: "{colors.card}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "34px"
+  wave-button-done:
+    backgroundColor: "{colors.local-bg}"
+    textColor: "{colors.local-text}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "34px"
+  member-row:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    height: "64px"
 ---
 
 # Design System: Hilads
@@ -158,7 +203,7 @@ components:
 
 **Creative North Star: "The Travel Stamp Book"**
 
-Hilads is a passport you fill one city and one day at a time. Every surface borrows from the paper world of travel: a cream ground like a passport page, warm ink instead of black, tickets with perforated edges for the day's challenge, stamps and seals for cities played, medals for the podium. The energy comes from one warm color family (tangerine for the action, terracotta for structure, peach for what is selected) set on that paper, so the screen reads as sunny and collectible rather than technical.
+Hilads is a passport you fill one city and one day at a time. Every surface borrows from the paper world of travel: a cream ground like a passport page, warm ink instead of black, the day's challenge on a ticket, a boarding pass with a dashed tear line for the campaign trip, stamps and seals for cities played, polaroids and postcards, medals for the podium. The energy comes from one warm color family (tangerine for the action, terracotta for structure, peach for what is selected) set on that paper, so the screen reads as sunny and collectible rather than technical.
 
 The density is generous and thumb-first: one primary action per screen, big pills, rounded cards, a 16 px gutter everywhere. Controls are soft and tactile: they are pills and rounded cards, they squish slightly when pressed (scale 0.97 with a light haptic), and they rest on gentle warm shadows, never grey ones. The same system runs in three palettes (light, the default; dark, a warm night version of the same page; and seasonal palettes such as Halloween), always through tokens.
 
@@ -168,7 +213,7 @@ It is a game for every city, in 19 languages, with a very small audience today: 
 - Cream paper ground, warm ink, one warm accent family (tangerine, terracotta, peach).
 - Pills for every control; 20 px cards; 28 px for the hero ticket and sheets.
 - Soft, tactile press (0.97 scale + haptic); warm two-level shadows.
-- Collectible motifs: ticket, stamp, seal, passport, podium with medals.
+- Collectible motifs: ticket, boarding pass, stamp, seal, polaroid, postcard, sticker, podium with medals.
 - One shared look on iOS, Android and web; platform behaviors follow each OS.
 
 ## Colors
@@ -197,8 +242,17 @@ A warm paper palette: cream and sand grounds, brown ink, and one tangerine-to-te
 - **Local / Traveler labels** (local-* / traveler-*): the mode tag of a player.
 - **Night palette** (night-*): the dark theme is the same page at night: a warm near-black ground, never cold grey, brighter terracotta and peach for text.
 
+### Seasonal skins
+A seasonal event (Admin › Daily › Seasonal events) dresses the app for its live day: a full palette with **the same keys** as the base themes (`SEASONAL_THEMES` in `apps/mobile/src/features/event/seasonal.ts`), applied only on the Daily screens (`SeasonalScope`), the same in light and dark mode, plus copy overrides, a badge emoji, the logo's hat and decorations. An unknown event key, no event, or an error falls back to the normal look.
+
+- **An event may override:** the grounds (`bg`, `bg2`, `bg3`, `elevated`, `stepBg`), text (`text`, `muted`, `mutedDim`), the accent family (`accent`, `accentText`, `primary`, `primaryText`, `primaryTint`, `primaryOnTint`, `cta`, `onCta`), the structure (`line`, `separator`, `ticketLine`, `goldTint`) and the shared selected pair (`selected`, `onSelected`).
+- **Never changes:** medals and prizes (`medalGold`, `medalSilver`, `medalBronze`, `onMedal`, `gold`, `silver`, `bronze`), the Local / Traveler pairs, live green and red, the peach highlight, the photo viewer tokens (`photo*`, `onPhoto*`), the map sheet wave (`peek*`), the theme pairs, the shape, type, spacing and elevation scales.
+- **Every text pair stays WCAG AA** in the skin.
+
+**Example: Halloween.** Deep night purple grounds (`bg` #1A1030, `bg2` #251842, `bg3` #2E2050), lilac-white text (#F6F0FF, muted #C3B5DE), pumpkin accents (`cta` and `accent` #FF8A1F with ink #1A1030 on the CTA, `primary` #C2510A, links #FFA552), purple lines (#3D2A64, ticket #5A3E85), and its own selected pair (#4A2A3A with #FFC48A). Measured: text 14.6:1 on a card, muted 7.6:1, links 8.3:1, white on primary 4.7:1, ink on the CTA 7.7:1.
+
 ### Named Rules
-**The One Peach Rule.** Selected is always peach (peach-selected + peach-on-selected), everywhere: tabs, segments, periods, filters. A theme filter may wear its own theme pair; nothing else invents a selected color.
+**The One Peach Rule.** Selected is always peach (peach-selected + peach-on-selected), everywhere: tabs, segments, periods, filters. A theme filter may wear its own theme pair, and a seasonal skin redefines the pair for its day; nothing else invents a selected color.
 
 **The Gold Is for Prizes Rule.** Gold, silver and bronze appear only on podiums, crowns, medals and seals. Never as a general accent or a button.
 
@@ -230,18 +284,19 @@ A single-column, mobile-first layout on a 4 / 8 / 12 / 16 / 24 / 32 grid with a 
 
 ## Elevation & Depth
 
-Depth is soft and warm, in two levels only. **Rest** lifts cards just off the page; **float** carries bottom bars, floating buttons and a sheet's peek. On dark grounds the same levels use a softer opacity. Borders (1.5 px hairline sand) do most of the separation; shadows add the tactile feel.
+Depth is soft and warm, in two levels only. **Rest** lifts cards just off the page; **float** carries bottom bars, floating buttons and a sheet's peek. On dark grounds the same levels use a softer opacity. Hairline sand borders (1 px on cards, 1.5 px on controls) do most of the separation; shadows add the tactile feel.
 
 ### Shadow Vocabulary
-- **Rest** (`0 3px 10px` warm ink at 7% light / black 22% dark): cards, rows.
-- **Float** (`0 10px 22px` warm ink at 16% light / black 40% dark): bottom bars, floating buttons, sheet peeks.
+- **Rest** (`box-shadow: 0 3px 10px rgba(90, 52, 24, 0.07)` light, `rgba(0, 0, 0, 0.22)` dark): cards, rows. Web `--elev-rest`; app `Elevation(c, 'rest')` (radius 10, offset 3, Android elevation 2).
+- **Float** (`box-shadow: 0 10px 22px rgba(90, 52, 24, 0.16)` light, `rgba(0, 0, 0, 0.4)` dark): bottom bars, floating buttons, sheet peeks. Web `--elev-float`; app `Elevation(c, 'float')` (radius 22, offset 10, Android elevation 8).
+- **Outside the two levels:** a few signature pieces carry their own hard or colored shadow (the sticker's yellow edge, the boarding pass and postcard bases, the polaroids); see Components.
 
 ### Named Rules
-**The Two Levels Rule.** Only rest and float exist. No third shadow, no glow.
+**The Two Levels Rule.** For cards and surfaces, only rest and float exist. No third level, no glow. Signature pieces' own shadows are part of their drawing, not new levels.
 
 ## Shapes
 
-Round and friendly. Four radii: **control** (a full pill) for every button, chip, segment and input; **card** (20 px) for cards; **hero** (28 px) for the big Today ticket and sheets; **inner** (12 px) for media nested inside a card. Borders are 1.5 px. Collectible motifs (the ticket's perforated edge, round stamps and seals, the map sheet's wave) are the system's signatures.
+Round and friendly. Four radii: **control** (a full pill) for every button, chip, segment and input; **card** (20 px) for cards; **hero** (28 px) for the big Today ticket and sheets; **inner** (12 px) for media nested inside a card. Borders: 1 px on cards and the ticket's page, 1.5 px on controls and round buttons. Dashed lines mean *not yet*: uncollected stamps, empty podium places, the boarding pass tear line. Collectible motifs (round stamps and seals, polaroids, the boarding pass, the map sheet's wave) are the system's signatures; slight rotations (±1.5° to ±9°) mark the playful, physical pieces, never controls or text blocks.
 
 ## Components
 
@@ -261,7 +316,7 @@ Round and friendly. Four radii: **control** (a full pill) for every button, chip
 - **Corner Style:** 20 px (inner media 12 px; the hero ticket 28 px).
 - **Background:** card white on the cream page; sand for insets.
 - **Shadow Strategy:** rest level (see Elevation).
-- **Border:** 1.5 px hairline sand.
+- **Border:** 1 px hairline sand (`Card`).
 - **Internal Padding:** 16 px (12 px for compact rows).
 
 ### Inputs / Fields
@@ -271,13 +326,55 @@ Round and friendly. Four radii: **control** (a full pill) for every button, chip
 
 ### Navigation
 - **Tab bar:** four tabs (Today, World, Map, Passport), outline icons, the active tab in peach. A central floating action may sit above it (the Trip button during Launch Season).
-- **Header:** a 44 pt round back button, the title (Title 20/800, two lines max), an optional live line under it, and global utilities on the right as 44 pt icon buttons.
+- **Header:** a 44 pt round back button (1.5 px hairline border, card fill), the title (Title 20/800, two lines max), an optional live line under it, and global utilities on the right as 44 pt icon buttons.
 
-### Ticket (signature)
-The Today challenge card: a 28 px hero card with a perforated ticket edge (ticket line color), the day's prompt and its theme pair, the primary "play" action inside.
+### Today ticket (signature)
+- The day's challenge card: a 28 px hero card, card fill, 1 px border in the ticket line color (#E8CDB8 light / #4A3426 dark), rest elevation; the prompt, its theme pair and the play action inside.
+- **To verify:** the `ticketLine` token is described in code as "ticket border + perforation", but no perforated edge is drawn today, on the app or the web.
 
 ### Podium (signature)
-Rankings show #2, #1 and #3 as raised blocks in medal fills with on-medal ink; #1 gets the crown. Rows #4 and below are white pills with a thin flag-colored bar.
+- Ranks tab (`features/ranks/parts.tsx`): #2, #1, #3 side by side, each block filled with its medal (gold, silver, bronze), heights 104 / 78 / 60 px, top corners 20 px, square bottom. The rank number in Display 28/800 in on-medal ink; the crown sits on #1 only (an SVG crown, gold with ink stroke). Names in caption 800, values in muted caption.
+- **Empty place:** a ghost block with a 2 px dashed border in its medal color and a 12% tint fill, the number muted.
+- Blocks rise with a spring, staggered by 120 ms; confetti once per session.
+- Rows from 4th: score pills (28 px, sand fill); my row in peach; a floating "you" bar in tangerine (52 px, float elevation).
+- The Trip tab has a smaller variant (heights 88 / 64 / 48, Title-size number, a 3 px medal ring on each avatar).
+- The Different Worlds video's ranking card is a separate design (orange blocks with medal badges), not this component.
+
+### Medal
+- `RankMedal` (`features/daily/RankMedal.tsx`): a round seal (26 px default) with the plain digit, 13 px / 800, never "#".
+- #1 is always gold; on a podium #2 is silver and #3 bronze, elsewhere #2 and #3 are peach (`primaryTint`, text `primaryOnTint`). From 4th: no seal, the number in muted.
+
+### Stamps
+- Passport city stamps (`features/passport/CityPage.tsx`): 58 px circles. **Collected:** a 2.5 px solid border in the theme's color, its fill at 22%, an inner 46 px ring dashed 1.5 px, the theme icon (22 px); each tilted by its position (−6°, 5°, −3°, 7°, −5°, 4°, −7°). **Not collected:** a 2 px dashed border in hairline sand, upright, the icon dimmed; the next one to earn already wears its theme color.
+- Generic `Stamp` (`ui/joy.tsx`): 72 px, a 2.5 px dashed border; earned −8°, theme border, 18% fill; not earned upright, muted border, no fill.
+- Local Pass seal: a 48 px gold circle, dashed 2 px until earned, then a 3 px solid border with a 22% gold fill and a filled ribbon icon. Special-day stamps: 2 px gold border on a gold tint, tilted like the city stamps.
+- Earning one: the stamp lands big (168 px) and settles from −24° to −8°.
+
+### Polaroids and the photo pile
+- Map sheet polaroids (`features/map/MapSheet.tsx`): 40 px white frames (3 px padding, 8 px bottom, 3 px corners, soft black shadow), up to three fanned at −9°, 3°, 11°.
+- Today's city pile (`features/today/TodayCountries.tsx`): the top photo square on a 20 px card, two photos behind it offset ±3 px and tilted ±2.5°, edged in the theme's color; the top one tilts up to 10° as it is swiped; paging dots (5 px) on a dark pill.
+- No standalone single-polaroid card exists in the app.
+
+### Sticker
+- A yellow label tilted −3° with a hard yellow-brown edge (#FFC93C on #C9940F, no blur), ink text in 800 with tight tracking: on share cards (`features/share/ProofCard.tsx`) and as the campaign postcard's name tag (10 px / 900, tracked). The Different Worlds videos use the same sticker.
+
+### Boarding pass (campaign)
+- `BoardingTicket` (`features/contest/BoardingTicket.tsx`): the whole pass tilted −1.5°, a diagonal yellow gradient (#FFD55A to #FFB52E) on a deeper base (#D9930F) with a warm drop shadow, 20 px corners.
+- Split 68 / 32 by a 2.5 px dashed tear line with round notches cut top and bottom; ink text (cities 21 px / 900, field labels 9.5 px / 900 uppercase, seat 28 px / 900); a barcode on the stub.
+- "Earned": a red (#B3261E) rubber stamp, 2.5 px border, 8 px corners, −12°, springing in from 2.2× scale.
+
+### Postcard banner (campaign)
+- `LaunchSeasonCard` (`features/contest/LaunchSeasonCard.tsx`). **Full (124 px):** the prize photo full bleed under a left-to-right shade, 22 px corners, a white title (21 px / 900), a countdown chip, a white CTA pill with terracotta text, overlapping faces with white rings.
+- **Slim (56 px):** a yellow gradient (#FFE48A to #FFC93C), 18 px corners, a 40 px thumbnail, ink text 14 px / 900.
+- **To verify:** the full banner's photo shade covers its whole width; check it against the "gradient only where text sits" rule.
+
+### Map sheet wave (signature)
+- The map's bottom sheet opens on an orange wave (`features/map/MapSheet.tsx`): a 34 px asymmetric swell that undulates on a 5 s loop, a vertical gradient from `peekTop` to `peekMid` to `peekBottom` (light #F2783A → #C24E1C → #A8401A; dark #D9622A → #A8401A → #8A3412), two soft shadow echoes under it.
+- On it: a white 44 × 5 handle, the title in white (Title), the subtitle at 88% white, a white count pill with terracotta text, a 36 px white chevron.
+
+### Wave button and member row
+- `WaveButton` (`features/members/WaveButton.tsx`): a 34 px pill (min 76 px wide), caption 800. **Wave:** peach. **Wave back:** terracotta with white text. **Waved / Waved back:** the green Local pair; "Waved" is disabled. A 24 px round badge variant sits on a face (👋, ✓, 🎉).
+- `MemberRow` (`features/members/MemberRow.tsx`): a 64 px white card row (20 px, rest elevation), a 44 px avatar with a 13 px live-green dot ringed in white, the handle (15 px / 800), the NEW tag (gold, 11 px / 800), the Local / Traveler label, one line of context, the Wave button on the right.
 
 ## Do's and Don'ts
 
@@ -287,7 +384,7 @@ Rankings show #2, #1 and #3 as raised blocks in medal fills with on-medal ink; #
 - **Do** put global utilities (notifications, messages, settings, help "?") in the header as 44 pt icon buttons; the screen's primary action never lives there.
 - **Do** label buttons with the action as a verb ("Join", "Wave", "Snap it"), never generic words like "New" or "Submit".
 - **Do** use icons in UI chrome (tabs, buttons, headers); emoji belong to voice and content.
-- **Do** use the Hilads city name ("Saigon", never "Ho Chi Minh City").
+- **Do** use the Hilads city name, never the administrative one (e.g. "Saigon", not "Ho Chi Minh City").
 - **Do** give every empty state an invitation to act; a screen is never blank.
 - **Do** check every screen in light, dark and the seasonal palette, in long locales and at 200% font size.
 - **Do** use the 16 px gutter and the 4-to-32 spacing grid; pills for controls, 20 px for cards.

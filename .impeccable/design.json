@@ -210,26 +210,50 @@
   {
    "name": "Podium",
    "kind": "custom",
-   "refersTo": "podium-gold",
-   "description": "Top 3 in medal fills, #1 raised and crowned.",
-   "html": "<div class=\"ds-pod\"><div class=\"ds-p s\">2<br><b>6,100</b></div><div class=\"ds-p g\">👑 1<br><b>3,700</b></div><div class=\"ds-p b\">3<br><b>7,900</b></div></div>",
-   "css": ".ds-pod{display:flex;align-items:flex-end;gap:8px}.ds-p{width:90px;border-radius:12px;padding:10px;text-align:center;color:#2A1C13;font:800 15px/20px 'Be Vietnam Pro',system-ui,sans-serif}.ds-p.g{background:#F7B733;height:96px}.ds-p.s{background:#A9C1E0;height:76px}.ds-p.b{background:#EE8F4F;height:66px}"
+   "refersTo": "podium-first",
+   "description": "Top 3 as medal-filled blocks (104/78/60 px, 20 px top corners), #1 crowned.",
+   "html": "<div class=\"ds-pod\"><div class=\"ds-p s\">2</div><div class=\"ds-p g\"><i>♛</i>1</div><div class=\"ds-p b\">3</div></div>",
+   "css": ".ds-pod{display:flex;align-items:flex-end;gap:8px}.ds-p{width:96px;border-radius:20px 20px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2A1C13;font:800 28px/34px 'Be Vietnam Pro',system-ui,sans-serif}.ds-p i{font-style:normal;font-size:24px;color:#F7B733}.ds-p.g{background:#F7B733;height:104px}.ds-p.s{background:#A9C1E0;height:78px}.ds-p.b{background:#EE8F4F;height:60px}"
+  },
+  {
+   "name": "Wave Button",
+   "kind": "button",
+   "refersTo": "wave-button",
+   "description": "Wave (peach), Wave back (terracotta), Waved (green Local pair).",
+   "html": "<div class=\"ds-waves\"><button class=\"ds-wave\">👋 Wave</button><button class=\"ds-wave ds-back\">👋 Wave back</button><button class=\"ds-wave ds-done\" disabled>👋 Waved</button></div>",
+   "css": ".ds-waves{display:flex;gap:8px}.ds-wave{min-height:34px;min-width:76px;padding:0 12px;border:0;border-radius:999px;background:#FFE6D8;color:#8A3A12;font:800 13px/17px 'Be Vietnam Pro',system-ui,sans-serif;transition:transform .15s}.ds-wave:active{transform:scale(.97)}.ds-back{background:#C9501A;color:#fff}.ds-done{background:#E3F0E8;color:#23603F}.ds-wave:focus-visible{outline:2px solid #C9501A;outline-offset:2px}"
+  },
+  {
+   "name": "Stamps",
+   "kind": "custom",
+   "refersTo": "",
+   "description": "Collected (theme color, tilted, dashed inner ring) and not yet (dashed, upright).",
+   "html": "<div class=\"ds-stamps\"><span class=\"ds-st ds-got\"><span></span></span><span class=\"ds-st\"></span></div>",
+   "css": ".ds-stamps{display:flex;gap:12px}.ds-st{width:58px;height:58px;border-radius:50%;border:2px dashed #EADCCD;display:grid;place-items:center}.ds-got{border:2.5px solid #1FB5A8;background:rgba(31,181,168,.22);transform:rotate(-6deg)}.ds-got span{width:46px;height:46px;border-radius:50%;border:1.5px dashed #1FB5A8}"
+  },
+  {
+   "name": "Medal",
+   "kind": "custom",
+   "refersTo": "medal-first",
+   "description": "Round rank seal: gold, silver, bronze on a podium; the plain digit.",
+   "html": "<span class=\"ds-m g\">1</span> <span class=\"ds-m s\">2</span> <span class=\"ds-m b\">3</span>",
+   "css": ".ds-m{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#2A1C13;font:800 13px 'Be Vietnam Pro',system-ui,sans-serif}.ds-m.g{background:#F7B733}.ds-m.s{background:#A9C1E0}.ds-m.b{background:#EE8F4F}"
   }
  ],
  "narrative": {
   "northStar": "The Travel Stamp Book",
-  "overview": "Hilads is a passport you fill one city and one day at a time. Every surface borrows from the paper world of travel: a cream ground like a passport page, warm ink instead of black, tickets with perforated edges for the day's challenge, stamps and seals for cities played, medals for the podium. The energy comes from one warm color family (tangerine for the action, terracotta for structure, peach for what is selected) set on that paper, so the screen reads as sunny and collectible rather than technical.",
+  "overview": "Hilads is a passport you fill one city and one day at a time. Every surface borrows from the paper world of travel: a cream ground like a passport page, warm ink instead of black, the day's challenge on a ticket, a boarding pass with a dashed tear line for the campaign trip, stamps and seals for cities played, polaroids and postcards, medals for the podium. The energy comes from one warm color family (tangerine for the action, terracotta for structure, peach for what is selected) set on that paper, so the screen reads as sunny and collectible rather than technical.\n\nThe density is generous and thumb-first: one primary action per screen, big pills, rounded cards, a 16 px gutter everywhere. Controls are soft and tactile: they are pills and rounded cards, they squish slightly when pressed (scale 0.97 with a light haptic), and they rest on gentle warm shadows, never grey ones. The same system runs in three palettes (light, the default; dark, a warm night version of the same page; and seasonal palettes such as Halloween), always through tokens.\n\nIt is a game for every city, in 19 languages, with a very small audience today: layouts must look complete with zero to five items and still scale, and text must survive long locales and 200% system font size.",
   "keyCharacteristics": [
    "Cream paper ground, warm ink, one warm accent family (tangerine, terracotta, peach).",
    "Pills for every control; 20 px cards; 28 px for the hero ticket and sheets.",
    "Soft, tactile press (0.97 scale + haptic); warm two-level shadows.",
-   "Collectible motifs: ticket, stamp, seal, passport, podium with medals.",
+   "Collectible motifs: ticket, boarding pass, stamp, seal, polaroid, postcard, sticker, podium with medals.",
    "One shared look on iOS, Android and web; platform behaviors follow each OS."
   ],
   "rules": [
    {
     "name": "The One Peach Rule",
-    "body": "Selected is always peach (peach-selected + peach-on-selected), everywhere: tabs, segments, periods, filters. A theme filter may wear its own theme pair; nothing else invents a selected color.",
+    "body": "Selected is always peach (peach-selected + peach-on-selected), everywhere: tabs, segments, periods, filters. A theme filter may wear its own theme pair, and a seasonal skin redefines the pair for its day; nothing else invents a selected color.",
     "section": "colors"
    },
    {
@@ -239,7 +263,7 @@
    },
    {
     "name": "The Warm Shadow Rule",
-    "body": "Shadows use the warm ink shadow color (#5A3418 light, black on dark grounds), never neutral grey.",
+    "body": "Shadows use the warm ink shadow color (`#5A3418` light, black on dark grounds), never neutral grey.",
     "section": "colors"
    },
    {
@@ -254,7 +278,7 @@
    },
    {
     "name": "The Two Levels Rule",
-    "body": "Only rest and float exist. No third shadow, no glow.",
+    "body": "For cards and surfaces, only rest and float exist. No third level, no glow. Signature pieces' own shadows are part of their drawing, not new levels.",
     "section": "elevation"
    }
   ],
@@ -264,7 +288,7 @@
    "Do put global utilities (notifications, messages, settings, help \"?\") in the header as 44 pt icon buttons; the screen's primary action never lives there.",
    "Do label buttons with the action as a verb (\"Join\", \"Wave\", \"Snap it\"), never generic words like \"New\" or \"Submit\".",
    "Do use icons in UI chrome (tabs, buttons, headers); emoji belong to voice and content.",
-   "Do use the Hilads city name (\"Saigon\", never \"Ho Chi Minh City\").",
+   "Do use the Hilads city name, never the administrative one (e.g. \"Saigon\", not \"Ho Chi Minh City\").",
    "Do give every empty state an invitation to act; a screen is never blank.",
    "Do check every screen in light, dark and the seasonal palette, in long locales and at 200% font size.",
    "Do use the 16 px gutter and the 4-to-32 spacing grid; pills for controls, 20 px for cards."
