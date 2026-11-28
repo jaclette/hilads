@@ -11529,6 +11529,9 @@ body.dc-photos-open .app-promo-banner, body.dch-open .app-promo-banner { display
 /* The city in the theme's tint under a mosaic photo: what shows while it loads or if it fails. */
 .tc-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-8, 8px);
   padding: 12px; background: color-mix(in srgb, var(--tint) 28%, var(--surface)); }
+.tc-fallback-ring { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--tint); display: flex; align-items: center; justify-content: center; }
+/* On dark grounds (dark, Halloween) a tint turns muddy: the plain surface, the ring carries the color. */
+[data-theme="dark"] .tc-fallback, [data-event="halloween"] .tc-fallback { background: var(--surface2); }
 .tc-fallback-city { font-size: var(--fs-sm, 15px); font-weight: 700; color: var(--text); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .tc-photo-box > .tc-photo { position: relative; background-color: transparent; }
 /* Top-right, leaving the left 30 % to the selfie inset (.dp-mini, 24 %); a long count truncates. */

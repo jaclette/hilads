@@ -269,7 +269,7 @@ const PileLayer = memo(function PileLayer({ proof, index, n, front, motion, pile
   city: DailyCityGroup; badge?: string; counter: boolean; total: number; dots: number;
 }) {
   const styles = useThemedStyles(makeStyles);
-  const { colors } = useTheme();
+  const { colors, theme: mode } = useTheme();
   const { t, i18n } = useTranslation('daily');
   const { top, tx, w, fade, settle, reduced } = motion;
   const state = useVoteState(proof.id, guestId);
@@ -308,10 +308,13 @@ const PileLayer = memo(function PileLayer({ proof, index, n, front, motion, pile
     <View pointerEvents="none" style={[index > 0 && styles.layerAbs, order]}>
       <Animated.View style={[styles.card, index > 0 && styles.cardFill, move]}>
         <View style={styles.photo}>
-          {/* Under the photo, seen while it loads or if it never does: the city in the theme's tint,
-              never a blank tile. */}
-          <View style={[StyleSheet.absoluteFill, styles.fallback, { backgroundColor: tint(pileColor, 0.28) }]}>
-            <FlagSticker country={city.city.country} size={40} />
+          {/* Under the photo, seen while it loads or if it never does: the city as a stamp in the
+              theme's color, never a blank tile. The theme's tint on light grounds; on dark ones (dark,
+              Halloween) a tint turns muddy, so the plain surface, the ring carrying the color. */}
+          <View style={[StyleSheet.absoluteFill, styles.fallback, { backgroundColor: mode === 'dark' ? colors.bg3 : tint(pileColor, 0.28) }]}>
+            <View style={[styles.fallbackRing, { borderColor: pileColor }]}>
+              <FlagSticker country={city.city.country} size={40} />
+            </View>
             <Text style={styles.fallbackCity} numberOfLines={1}>{shortCityName(city.city.name)}</Text>
           </View>
           {proof.selfieUrl
@@ -448,6 +451,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   cardFill:  { flex: 1 },
   photo:     { width: '100%', aspectRatio: 1, backgroundColor: c.bg3 },
   fallback:  { alignItems: 'center', justifyContent: 'center', gap: Space.sm, padding: Space.md },
+  fallbackRing: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   fallbackCity: { ...Type.label, color: c.text, textAlign: 'center' },
   // Leaves the left 30 % to the selfie inset (24 % + its margin); a long count truncates.
   corner:    { position: 'absolute', top: 6, right: 6, left: '30%', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: Space.xs },
