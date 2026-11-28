@@ -1,5 +1,7 @@
 # Critique: World screen
 
+> **Status: done (2026-11-29).** Two runs: **27 → 30/40** (Acceptable → Good). No more critique on World unless the owner asks.
+
 - **Target:** `apps/mobile/app/(tabs)/ranks.tsx` (the World tab: Photos, Players, Cities; `features/ranks/parts.tsx`), web parity in `apps/web`
 - **Date:** 2026-11-29
 - **Method:** design review only (detector not applicable, native platform), `/impeccable critique`
@@ -55,3 +57,27 @@ Minor: the floating "You" bar covers the last visible row; the dark silver podiu
 7. Dark silver (`/impeccable polish`)
 8. First-timer line for "Pre-season" and "pts" (`/impeccable onboard`)
 9. Re-critique, compare, World done
+
+## Results (2026-11-29)
+
+One commit per fix, before/after (light and dark) in `docs/design-critique/world/`.
+
+| # | Fix | Commit | Capture |
+|---|-----|--------|---------|
+| 1 | Every World photo through the shared Photo retry, over its city's flag (app + web) | c9cd07b39 | `fix1-photo-fallback.jpg` |
+| 2 | Scope toggle, info line and "?" on one row; the info wraps by whole words (app + web) | 6fffa38dc | `fix2-controls.jpg` |
+| 3 | Players rows: name, city, points; "Traveler" only; no "new" when most are new (app + web) | 34ffd3a8b | `fix3-player-rows.jpg` |
+| 3b | The same "new" rule on Cities (app + web) | 5954ea94c | `fix3b-city-rows.jpg` |
+| 4 | No emoji in World chrome, 19 locales; globe and flash icons (app + web) | 1f9c982fe | `fix4-no-emoji.jpg` |
+| 5 | Race bars: today's theme color, neutral for the week / all time, mine tangerine (app + web) | df852a0e3 | `fix5-race-bars.jpg` |
+| 6 | Lists end with room for the floating You bar (app; the web bar is sticky) | 01023f269 | `fix6-list-padding.jpg` |
+| 7 | Dark medal silver `#BCC3CB`, recorded in DESIGN.md (app + web) | 0e55faef2 | `fix7-dark-silver.jpg` |
+| 8 | First-timer line on Players (points, Pre-season), to How it works; 19 locales (app + web) | c0926d48c | `fix8-points-hint.jpg` |
+
+Checked on the web too (local, in the browser): flag fallback, globe toggle, merged row, no emoji in the You bar.
+
+Correction on the way: the first draft of the points line said "vote"; scoring v2 gives votes no points, so it says "play the Daily Challenge and make the top 3".
+
+## Run 2 (2026-11-29): 30/40, Good
+
+Consistency, aesthetic and error recovery up from 2 to 3 (`run2-final.jpg`). Remaining, all P3: the Cities "?" alone on its own row; the first-timer line pushes the Players podium ~46 pt down until the player has points (accepted); the French ordinal "pour la 1er place" (should be "1re"), pre-existing in the ordinal formatter.
