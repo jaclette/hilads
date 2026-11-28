@@ -1,7 +1,17 @@
 # Critique: Today screen
 
+> **Status: done (2026-11-29).** Three runs: **26 → 28 → 30/40** (Acceptable → Good). No more critique on Today unless the owner asks.
+
+| Run | Date | Score | What changed before it |
+|-----|------|-------|------------------------|
+| 1 | 2026-11-28 | 26/40, Acceptable | first run |
+| 2 | 2026-11-28 | 28/40, Good | fixes 1–7 (photo fallback, week slots, calmer fold, guest one step, crowded hero, swipe hint emoji, DESIGN.md) |
+| 3 | 2026-11-29 | 30/40, Good | hero and header whole words at every text size, fallback on dark, Halloween title, compact played ticket |
+
+Snapshots: `.impeccable/critique/*__apps-mobile-app-tabs-today-tsx.md`.
+
 - **Target:** `apps/mobile/app/(tabs)/today.tsx` (TodayTicket, TodayCountries, TodayWeek, PulseButton)
-- **Date:** 2026-11-28
+- **Date:** 2026-11-28 (run 1; runs 2 and 3 below)
 - **Method:** design review only (detector not applicable, native platform), `/impeccable critique`
 - **Evidence:** source read; iPhone 17 Pro simulator, light and dark, local demo data (theme Drinks, 11 cities)
 - **Score:** 26/40, Acceptable (first run)
@@ -94,3 +104,34 @@ Also checked in the Halloween palette (seasonal preview on the review account). 
 - ~~**[P2]** After playing, the hero still leads.~~ **Fixed** (`fix12-played-ticket.jpg` light, dark, Halloween; `fix12-played-ticket-web.jpg`; app + web): once played, the cover steps aside for a compact ticket (my photo, the theme and time left, the question, the review status when pending, a tangerine "You played · See the world"); the campaign stays right under it (owner decision) and the world's photos are on the first screen. Web: a photo that fails every source is hidden instead of showing the browser's broken-image icon (`lib/thumbFallback.js`, every web photo).
 - ~~**[P3]** The seasonal mosaic title "11 cities are haunted 🎃" puts an emoji in chrome.~~ **Fixed** (`fix11-halloween-title.jpg`; 19 locales, every plural form, app + web). The card's pumpkin badge stays (decoration, not copy). Still with an emoji, outside Today's title: "Haunt your city 👻", "{{city}} is haunting the board! 👻", the map's "🎃 Halloween" label.
 - ~~**[P3]** The photo fallback tint reads muddy on dark and Halloween grounds.~~ **Fixed** (`fix10-fallback-dark.jpg`, light, dark, Halloween; app + web): the flag sits in a stamp ring in the theme's color; light keeps the tint, dark grounds (dark, Halloween) use the plain surface.
+
+## Run 3 (2026-11-29): 30/40, Good
+
+Fresh captures at `cf73f23a0`, before and after playing, light and dark. All ten heuristics at 3.
+
+**Working:** the two hero states (the cover invites, the compact played ticket steps aside); holding up with few people (piles, stamp fallbacks, faded missed days); whole words in German and at the largest text sizes, every palette.
+
+**Priority issues:** [P2] a finished contest kept the slot under the hero; [P2] after playing, my photo's likes and comments weren't visible and my city's card led with someone else's photo; [P3] each pile showed its position twice. Minor: "Swipe to travel" until the first swipe ever; small "See all" / "All past challenges" targets.
+
+### Decisions (owner, 2026-11-29)
+
+- An ended contest moves below the world's photos, then leaves Today (the server stops sending it 7 days after its end).
+- The played ticket shows my likes and comments; they are tappable and open my photo with its comments.
+- My photo leads my city's pile for me only; other viewers still see the most liked photo first.
+- No "#" notation anywhere.
+- Today is done: no more critique on this screen unless asked.
+
+### Results
+
+One commit per fix, before/after in `docs/design-critique/today/`.
+
+| # | Fix | Commit | Capture |
+|---|-----|--------|---------|
+| 1 | Ended contest below the world's photos (app + web) | 394198281 | `run3-fix1-ended-contest.jpg` |
+| 2 | Played ticket: my likes + comments, a 44 pt row to my photo with its comments (app + web) | 5909372d8 | `run3-fix2-played-counts.jpg` |
+| 3 | My photo leads my city's pile, "You", for me only (app + web) | 4b5eb86b0 | `run3-fix3-my-photo-first.jpg` |
+| 4 | One position indicator: dots stay, the pill shows players (app + web) | a2281b615 | `run3-fix4-one-indicator.jpg` |
+| 5 | "Swipe to travel" on 3 visits only (app + web) | 1b391121f | `run3-fix5-swipe-hint-cap.jpg` |
+| 6 | "See all" and "All past challenges" 44 pt targets (app + web) | 80fb64fd0 | `run3-fix6-44pt-links.jpg` |
+
+Found on the way (local data only, no code change): the comments API takes 16-hex photo ids, so a few local demo photos (`qae4…`) and test ids answer 404; local `sip.jpg` is missing from the photo server.
