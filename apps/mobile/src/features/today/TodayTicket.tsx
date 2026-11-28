@@ -142,9 +142,11 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
     ? themeName(challenge.theme.key, { special: challenge.special, city: scope === 'city' ? city?.name : null })
     : '';
   const props = { ...dailyTrackProps(data, account?.mode), place_theme: placeTheme };
-  // The first tap shows How it works instead of the camera (never again after).
+  // The first tap shows How it works instead of the camera (never again after). Signed in only: a
+  // guest goes straight to sign-up, whose screen says why ("Sign up to take today's challenge"),
+  // then to the camera; How it works never stacks a second step before auth (critique 2026-11-28).
   const firstTap = () => {
-    if (howSeen !== false) return false;
+    if (howSeen !== false || !account) return false;
     setHowOpen(true);
     track('how_it_works_shown', props);
     return true;
