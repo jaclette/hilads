@@ -90,7 +90,7 @@ Also checked in the Halloween palette (seasonal preview on the review account). 
 ### Still open
 
 - ~~**[P1]** At AX text sizes the hero headline, ask and top chips cut mid-word.~~ **Fixed** (`fix8-hero-whole-words.jpg`, en/de at default, AX large and the largest size): the hero keeps 4:5 as a minimum height and grows; the headline and ask have no line cap; the chips wrap to a second row. Headline, chips and button label stop growing at 1.6x (past that one word no longer fits the card); the button label shrinks to fit.
-- **[P1]** The header at AX sizes (outside the hero): the city pill ("S…"), the brand line ("Play loc…") and, at the largest size in German, the sign-up button ("Registrieren" runs off the screen) (`/impeccable adapt`).
+- ~~**[P1]** The header at AX sizes: city pill "S…", brand line "Play loc…", "Registrieren" off the screen.~~ **Fixed** (`fix9-header-whole-words.jpg`, guest header en/de at default, AX large and the largest size; the header is shared by every tab): the wordmark is a logo and no longer scales; the tagline wraps by whole words, capped at 1.4x like a screen subtitle; the header's Sign up label is capped at 1.3x like its other controls (Button's new `maxFontSizeMultiplier`); the city name shrinks to fit (down to 75%) before it would cut.
 - **[P2]** After playing, the hero still leads; the world's photos could come first (`/impeccable layout`).
 - **[P3]** The seasonal mosaic title "11 cities are haunted 🎃" puts an emoji in chrome (`/impeccable clarify`).
 - **[P3]** The photo fallback tint reads muddy on dark and Halloween grounds (`/impeccable polish`).

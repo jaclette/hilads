@@ -11,7 +11,7 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
  * secondary = card with a line border, danger = red outline (delete), link = primary text.
  * md 48 high, sm 44. Pressed: scale 0.97 + haptic (Tappable); disabled 50%; loading = spinner.
  */
-export function Button({ label, onPress, variant = 'primary', size = 'md', icon, loading = false, disabled = false, style, accessibilityLabel, testID }: {
+export function Button({ label, onPress, variant = 'primary', size = 'md', icon, loading = false, disabled = false, style, accessibilityLabel, testID, maxFontSizeMultiplier }: {
   label: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'danger' | 'link';
@@ -22,6 +22,8 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   testID?: string;
+  /** A cap on the label's text scaling, for a button in a tight row (a header: 1.3, like its other controls). */
+  maxFontSizeMultiplier?: number;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -39,7 +41,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
       {loading ? <ActivityIndicator color={color} /> : (
         <>
           {icon && <Ionicons name={icon} size={IconSize.md} color={color} />}
-          <Text style={[styles.label, size === 'sm' || variant === 'link' ? styles.labelSm : null, { color }]} numberOfLines={1}>{label}</Text>
+          <Text style={[styles.label, size === 'sm' || variant === 'link' ? styles.labelSm : null, { color }]} numberOfLines={1} maxFontSizeMultiplier={maxFontSizeMultiplier}>{label}</Text>
         </>
       )}
     </Tappable>

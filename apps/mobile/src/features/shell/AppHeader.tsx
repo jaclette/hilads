@@ -48,7 +48,7 @@ export function AppHeader({ rightExtra, messages = true }: Props) {
       {account ? (
         <BellButton onPress={() => router.push('/notifications' as never)} />
       ) : (
-        <Button size="sm" label={t('signUp')} onPress={() => router.push('/sign-up?action=header' as never)} testID="header-signup" />
+        <Button size="sm" maxFontSizeMultiplier={1.3} label={t('signUp')} onPress={() => router.push('/sign-up?action=header' as never)} testID="header-signup" />
       )}
     </View>
   );

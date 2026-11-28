@@ -167,7 +167,8 @@ export function Wordmark({ height = 28, onDark = false, mark = true }: { height?
   return (
     <View style={styles.lockup} accessibilityRole="header" accessibilityLabel="Hilads">
       {mark && <Image source={LOGO} style={{ width: height, height }} contentFit="contain" />}
-      <Text style={[styles.word, { fontSize: height * 1.02, lineHeight: height * 1.1, color: onDark ? '#FFFFFF' : theme === 'dark' ? '#FF8A50' : '#BF4E34' }]}>hilads</Text>
+      {/* A logo, not text: it keeps its size like the mark beside it (never scaled by the font size setting). */}
+      <Text allowFontScaling={false} style={[styles.word, { fontSize: height * 1.02, lineHeight: height * 1.1, color: onDark ? '#FFFFFF' : theme === 'dark' ? '#FF8A50' : '#BF4E34' }]}>hilads</Text>
     </View>
   );
 }
