@@ -36,7 +36,9 @@ function boarding(counter) {
   return { showCount: counter.players > 0 && (counter.players >= (counter.showFrom ?? 0) || (goal !== null && reached)) }
 }
 
-export default function LaunchSeasonCard({ onOpen, account }) {
+// place: 'top' (under Today's hero, while the campaign runs) or 'below' (under the world's photos, once it
+// is over: "See the winner", until the server stops sending it). Owner decision, critique 2026-11-29.
+export default function LaunchSeasonCard({ onOpen, account, place = 'top' }) {
   const { t, i18n } = useTranslation('profile', { keyPrefix: 'pp' })
   const [data, setData] = useState(null)
   const [tapped, setTapped] = useState(false)
@@ -45,9 +47,10 @@ export default function LaunchSeasonCard({ onOpen, account }) {
   const now = useNow(60000)
   const s = data?.season
   const { change } = useRaceSignals(s?.id ?? null)
-  // One Today visit per mount of Today, once the campaign is known.
-  useEffect(() => { if (s?.id && !visit) setVisit(countTodayVisit(s.id)) }, [s?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-  if (!s || !['upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase)) return null
+  const here = !!s && ((s.phase === 'over' || s.phase === 'ended') ? place === 'below' : place === 'top')
+  // One Today visit per mount of Today, once the campaign is known (only the card that shows counts it).
+  useEffect(() => { if (s?.id && !visit && here) setVisit(countTodayVisit(s.id)) }, [s?.id, here]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!s || !here || !['upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase)) return null
   const size = visit > 0 ? bannerSize(s, visit, change?.at ?? null, now) : 'full'
 
   const prize = s.prize?.title || s.name

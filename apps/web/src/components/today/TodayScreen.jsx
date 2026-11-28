@@ -103,6 +103,8 @@ export default function TodayScreen({ header, onOpenContest }) {
         <SeasonalTeaser />
         {/* Around the world today: one card per city (the mosaic), "See all"; yesterday's best on an empty day. */}
         <TodayCountries today={data} data={countries} />
+        {/* An ended campaign's winner, below the world's photos. */}
+        <LaunchSeasonCard onOpen={onOpenContest} account={account} place="below" />
         {/* A quiet footer, set apart: the city's chat (Hi, a screen of the city) and your week
             (the streak, tomorrow's theme, the week strip, every past challenge). The hero and the
             world's photos above stay the screen's two beats. */}

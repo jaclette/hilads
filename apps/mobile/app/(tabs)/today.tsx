@@ -17,6 +17,7 @@ import { CityChatRow } from '@/features/today/CityChatRow';
 import { WhileAwayCard } from '@/features/notifications/WhileAwayCard';
 import { ResultsCard } from '@/features/ranks/ResultsCard';
 import { LaunchSeasonCard } from '@/features/contest/LaunchSeasonCard';
+import { useContestOverview } from '@/features/contest/useContestTab';
 import { SeasonalScope, SeasonalTeaser } from '@/features/event/SeasonalArt';
 
 /**
@@ -43,6 +44,10 @@ function TodayContent() {
   const [refreshKey, setRefreshKey] = useState(0);
   // Today's cities (the hero knows whether my city is in; block 3 shows them).
   const countries = useTodayCountries(daily.data, refreshKey);
+  // The campaign holds the slot under the hero only while it runs; once over ("See the winner") it
+  // steps below the world's photos, until the server stops sending it (7 days after its end).
+  const contestPhase = useContestOverview()?.season?.phase;
+  const contestOver = contestPhase === 'over' || contestPhase === 'ended';
   // The card's "I'm in" pulses only while the card is on screen.
   const [ticketVisible, setTicketVisible] = useState(true);
   const ticketBottom = useRef(Number.POSITIVE_INFINITY);
@@ -76,12 +81,14 @@ function TodayContent() {
         <View onLayout={e => { ticketBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
           <TodayTicket data={daily.data} countries={countries} loading={daily.loading} error={daily.error} secondsLeft={daily.secondsLeft} visible={ticketVisible} onReload={daily.reload} />
         </View>
-        {/* The campaign, while one runs: always here, the full postcard or the slim strip (LaunchSeasonCard). */}
-        <LaunchSeasonCard />
+        {/* The campaign, while one runs: right here, the full postcard or the slim strip (LaunchSeasonCard). */}
+        {!contestOver && <LaunchSeasonCard />}
         {/* A seasonal event's countdown (teaser days). */}
         <SeasonalTeaser />
         {/* Around the world today: one card per city (the mosaic), "See all"; yesterday's best on an empty day. */}
         <TodayCountries today={daily.data} data={countries} />
+        {/* An ended campaign's winner, below the world's photos (owner decision, critique 2026-11-29). */}
+        {contestOver && <LaunchSeasonCard />}
         {/* A quiet footer, set apart: the city's chat (Hi, a screen of the city) and your week
             (the streak, tomorrow's theme, the week strip, every past challenge). The hero and the
             world's photos above stay the screen's two beats. */}
