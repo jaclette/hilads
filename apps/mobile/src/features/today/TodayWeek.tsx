@@ -244,7 +244,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   streak:       { minHeight: 32, justifyContent: 'center' },
   streakInner:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   tomorrowRow:  { flexDirection: 'row', alignItems: 'center', gap: Space.xs, flexShrink: 1 },
-  archive:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 28 },
+  // "All past challenges": a full 44 pt row (critique 2026-11-29).
+  archive:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 44 },
   archiveText:  { flex: 1, ...Type.caption, fontWeight: '800', color: c.primaryText },
   risk:         { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingHorizontal: Space.md, paddingVertical: Space.sm, borderRadius: Radius.control, backgroundColor: c.primaryTint },
   riskText:     { flexShrink: 1, ...Type.caption, fontWeight: '700', color: c.primaryOnTint },

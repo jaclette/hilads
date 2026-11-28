@@ -10663,6 +10663,8 @@ body.has-app-promo-banner .page-header {
 .week-dot--later { border: 1.5px dashed var(--line); opacity: 0.7; }
 .today-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--elev-rest); padding: var(--sp-16); display: flex; flex-direction: column; gap: var(--sp-8); }
 .today-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }
+/* "See all": a real 44 px target, negative margins so nothing moves (critique 2026-11-29). */
+.today-card-head .dc-link { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: flex-end; padding-left: var(--sp-12); margin: -12px 0; }
 .today-proofs-stats { font-size: var(--fs-xs); margin-top: -4px; }
 .today-took { align-self: center; min-height: 44px; border: none; background: none; padding: 0 var(--sp-4); font: inherit; font-size: var(--fs-xs); font-weight: 600; color: var(--muted2); cursor: pointer; text-align: center; }
 .today-took-link { font-weight: 700; color: var(--primary-text); }
@@ -11520,7 +11522,7 @@ body.dc-photos-open .app-promo-banner, body.dch-open .app-promo-banner { display
 .tc-votes { display: inline-flex; align-items: center; gap: var(--sp-4); font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
 .tc-camera { width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; background: var(--surface); color: var(--primary-text); display: flex; align-items: center; justify-content: center; }
 /* Every past challenge: the recap card's footer, or alone in a card without a recap (V3 polish 3.2). */
-.tc-archive { width: 100%; display: flex; align-items: center; gap: var(--sp-8); min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sm); font-weight: 700; color: var(--primary-text); text-align: left; cursor: pointer; }
+.tc-archive { width: 100%; display: flex; align-items: center; gap: var(--sp-8); min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sm); font-weight: 700; color: var(--primary-text); text-align: left; cursor: pointer; }
 .tc-archive svg { flex-shrink: 0; }
 .tc-archive-text { flex: 1; min-width: 0; }
 /* The mosaic: one card per city, a theme-colored polaroid pile behind it, leaning its own way (inline). */

@@ -32,7 +32,7 @@ export function SectionTitle({ title, action, small = false, style, onPress, hig
   return (
     <View style={styles.row}>
       {text}
-      <TouchableOpacity onPress={action.onPress} hitSlop={12} accessibilityRole="button">
+      <TouchableOpacity onPress={action.onPress} style={styles.linkHit} accessibilityRole="button">
         <Text style={styles.link}>{action.label}</Text>
       </TouchableOpacity>
     </View>
@@ -46,4 +46,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   title: { flexShrink: 1, ...Type.title, color: c.text },
   small: { ...Type.label, letterSpacing: 0 },
   link:  { ...Type.caption, fontWeight: '800', color: c.primaryText },
+  // A real 44 pt target around the link ("See all"), negative margins so nothing moves (critique 2026-11-29).
+  linkHit: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end', paddingLeft: Space.md, marginVertical: -12 },
 });
