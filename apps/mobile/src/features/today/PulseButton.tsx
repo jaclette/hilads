@@ -115,7 +115,8 @@ export function PulseButton({ label, onPress, fast, visible, intercept, tone = '
           testID="today-play"
         >
           <Ionicons name="camera-outline" size={20} color={tone === 'white' ? TANGERINE_TEXT : INK} />
-          <Text style={styles.label} numberOfLines={1}>{label}</Text>
+          {/* The button keeps its 52 px: the label grows to 1.6x, then shrinks to fit rather than cut a word. */}
+          <Text style={styles.label} numberOfLines={1} maxFontSizeMultiplier={1.6} adjustsFontSizeToFit minimumFontScale={0.7}>{label}</Text>
         </Pressable>
       </Animated.View>
       {!reduceMotion && <Animated.View pointerEvents="none" style={[styles.reveal, { backgroundColor: TANGERINE }, revealStyle]} />}

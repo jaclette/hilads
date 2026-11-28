@@ -78,9 +78,13 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   const [crowd, setCrowd] = useState(0);
   // `at`: the level the bottom block was last measured at; a level only goes up from a measure taken at it.
   const heroSizes = useRef({ hero: 0, top: 0, bottom: 0, at: -1, level: 0 });
+  // The hero's width: its 4:5 cover becomes a minimum height, so large text grows the card
+  // instead of being clipped or cut mid-word (Whole Words, 200% text).
+  const [heroWidth, setHeroWidth] = useState(0);
   const measure = (part: 'hero' | 'top' | 'bottom') => (e: LayoutChangeEvent) => {
     const z = heroSizes.current;
     z[part] = e.nativeEvent.layout.height;
+    if (part === 'hero' && Math.round(e.nativeEvent.layout.width) !== heroWidth) setHeroWidth(Math.round(e.nativeEvent.layout.width));
     if (part === 'bottom') z.at = crowd;
     if (z.at !== z.level || z.level >= 2 || !z.hero || !z.top || !z.bottom) return;
     if (z.top + z.bottom > z.hero - Space.lg) { z.level += 1; setCrowd(z.level); }
@@ -202,7 +206,7 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   const showSteps = !myProof && firstDone === false && !data?.streak && challenge.isActive && crowd < 1;
 
   return (
-    <View style={styles.hero} onLayout={measure('hero')}>
+    <View style={[styles.hero, heroWidth ? { minHeight: heroWidth * 5 / 4 } : styles.heroCover]} onLayout={measure('hero')}>
       {/* The whole photo opens the challenge sheet (twist, full question, answers). */}
       <Pressable style={StyleSheet.absoluteFill} onPress={openSheet} accessibilityRole="button" testID="today-hero"
                  accessibilityLabel={`${DAILY_CHALLENGE}${challenge.theme ? `, ${themeLabel}` : ''}: ${challenge.text}`}>
@@ -221,13 +225,13 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
             ? <PumpkinIcon size={15} color={tc.onFill} />
             : <ThemeIcon theme={challenge.theme.key} special={challenge.special?.icon} size={15} color={tc.onFill} />)}
           {/* The theme alone, with its icon (never cut): "Daily Challenge" is the screen's own name. */}
-          <Text style={[styles.chipText, { color: tc.onFill }]} numberOfLines={1}>{themeLabel || DAILY_CHALLENGE}</Text>
+          <Text maxFontSizeMultiplier={1.6} style={[styles.chipText, { color: tc.onFill }]}>{themeLabel || DAILY_CHALLENGE}</Text>
         </View>
         <View style={styles.heroTopRight} pointerEvents="none">
           {secondsLeft !== null && (
             <View style={styles.chip}>
               <Ionicons name="time-outline" size={14} color="#FFFFFF" />
-              <Text style={styles.chipText}>{t('timeLeft', { time: formatCountdown(secondsLeft) })}</Text>
+              <Text maxFontSizeMultiplier={1.6} style={styles.chipText}>{t('timeLeft', { time: formatCountdown(secondsLeft) })}</Text>
             </View>
           )}
         </View>
@@ -237,8 +241,12 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
         {/* The shade behind the text only: the photo keeps its real brightness above it. */}
         <CoverScrim />
         <View style={styles.titles} pointerEvents="none">
-          <Text style={styles.headline} numberOfLines={3}>{headline}</Text>
-          {!!ask && crowd < 2 && <Text style={styles.ask} numberOfLines={2}>{ask}</Text>}
+          {/* Never cut mid-word: no line cap; a long or large-text title grows the card, and a crowded
+              hero drops the steps, then the ask, to make room (above). The display size stops growing at
+              1.6x (~45 pt, like the screen titles' cap): past that one long word no longer fits the card
+              and iOS breaks it mid-word. */}
+          <Text style={styles.headline} maxFontSizeMultiplier={1.6}>{headline}</Text>
+          {!!ask && crowd < 2 && <Text style={styles.ask}>{ask}</Text>}
         </View>
         {showSteps && <Steps compareType={challenge.compare?.type ?? null} price={!!challenge.compare?.priceLabel} />}
         {myProof ? (
@@ -309,9 +317,12 @@ const HERO_CTA_TONE: PulseTone = 'white';
 const ON_PHOTO_SHADOW = { textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 };
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
-  hero:        { aspectRatio: 4 / 5, borderRadius: Radius.hero, overflow: 'hidden', backgroundColor: c.bg3, justifyContent: 'space-between' },
-  heroTop:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: Space.sm, padding: Space.lg },
-  heroTopRight: { alignItems: 'flex-end', gap: Space.sm, flexShrink: 1 },
+  // 4:5 until the width is known, then that height as a minimum (the card grows with large text).
+  hero:        { borderRadius: Radius.hero, overflow: 'hidden', backgroundColor: c.bg3, justifyContent: 'space-between' },
+  heroCover:   { aspectRatio: 4 / 5 },
+  // The chips wrap onto a second row rather than cut a word ("Dr…"); the countdown stays on the right.
+  heroTop:     { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: Space.sm, padding: Space.lg },
+  heroTopRight: { alignItems: 'flex-end', gap: Space.sm, flexShrink: 1, marginLeft: 'auto' },
   chip:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm, flexShrink: 1, paddingHorizontal: Space.md, paddingVertical: Space.sm,
                  borderRadius: Radius.control, backgroundColor: c.photoButton },
   chipText:    { flexShrink: 1, ...Type.caption, fontWeight: '800', color: c.white },
