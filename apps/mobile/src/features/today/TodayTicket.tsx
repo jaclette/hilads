@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, Text, View, StyleSheet, type LayoutChangeEvent } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -71,6 +71,20 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   const [howOpen, setHowOpen] = useState(false);
   // The three steps, until my first photo (this device).
   const [firstDone, setFirstDone] = useState<boolean | null>(null);
+  // A crowded hero (a small phone, a long language, large text) sheds what it can spare so the
+  // headline and the button always fit on the cover: first the three steps, then the ask (the
+  // cover still opens the full challenge). Measured once laid out, one level per layout; it only
+  // ever goes up (no flicker back and forth).
+  const [crowd, setCrowd] = useState(0);
+  // `at`: the level the bottom block was last measured at; a level only goes up from a measure taken at it.
+  const heroSizes = useRef({ hero: 0, top: 0, bottom: 0, at: -1, level: 0 });
+  const measure = (part: 'hero' | 'top' | 'bottom') => (e: LayoutChangeEvent) => {
+    const z = heroSizes.current;
+    z[part] = e.nativeEvent.layout.height;
+    if (part === 'bottom') z.at = crowd;
+    if (z.at !== z.level || z.level >= 2 || !z.hero || !z.top || !z.bottom) return;
+    if (z.top + z.bottom > z.hero - Space.lg) { z.level += 1; setCrowd(z.level); }
+  };
   useEffect(() => {
     AsyncStorage.getItem(FIRST_PROOF_KEY).then(v => setFirstDone(v === '1')).catch(() => setFirstDone(true));
   }, [data?.myProof?.id]);
@@ -185,10 +199,10 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   const ctaLabel = seasonal ? (cityShort ? t(seasonal.theme.copy.cta, { city: cityShort }) : t(seasonal.theme.copy.ctaNoCity))
     : cityShort ? t('hero.cta', { city: cityShort }) : t('hero.ctaNoCity');
   // Never played (this device, no streak): the three steps under the ask.
-  const showSteps = !myProof && firstDone === false && !data?.streak && challenge.isActive;
+  const showSteps = !myProof && firstDone === false && !data?.streak && challenge.isActive && crowd < 1;
 
   return (
-    <View style={styles.hero}>
+    <View style={styles.hero} onLayout={measure('hero')}>
       {/* The whole photo opens the challenge sheet (twist, full question, answers). */}
       <Pressable style={StyleSheet.absoluteFill} onPress={openSheet} accessibilityRole="button" testID="today-hero"
                  accessibilityLabel={`${DAILY_CHALLENGE}${challenge.theme ? `, ${themeLabel}` : ''}: ${challenge.text}`}>
@@ -198,7 +212,7 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
       {/* Event mode: bats drifting across the hero. */}
       <AmbientBats />
 
-      <View style={styles.heroTop} pointerEvents="box-none">
+      <View style={styles.heroTop} pointerEvents="box-none" onLayout={measure('top')}>
         {/* Not buttons: taps go through to the photo, which opens the challenge (New Architecture: a
             view catches a touch even without a handler). */}
         <View style={[styles.chip, styles.themeChip, { backgroundColor: tc.fill }]} pointerEvents="none">
@@ -219,12 +233,12 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
         </View>
       </View>
 
-      <View style={styles.heroBottom} pointerEvents="box-none">
+      <View style={styles.heroBottom} pointerEvents="box-none" onLayout={measure('bottom')}>
         {/* The shade behind the text only: the photo keeps its real brightness above it. */}
         <CoverScrim />
         <View style={styles.titles} pointerEvents="none">
           <Text style={styles.headline} numberOfLines={3}>{headline}</Text>
-          {!!ask && <Text style={styles.ask} numberOfLines={2}>{ask}</Text>}
+          {!!ask && crowd < 2 && <Text style={styles.ask} numberOfLines={2}>{ask}</Text>}
         </View>
         {showSteps && <Steps compareType={challenge.compare?.type ?? null} price={!!challenge.compare?.priceLabel} />}
         {myProof ? (
