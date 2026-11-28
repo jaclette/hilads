@@ -28,7 +28,7 @@ let shownStreak: number | null = null;
 /**
  * "Your week" (SPEC 9.3, V3 polish 3.1), one card: the streak (it bumps, with
  * a small burst, when it grows after a photo) and tomorrow's theme in its own
- * color, then Monday to Sunday with each day's status: done, missed, today,
+ * color, then Monday to Sunday with each day's status: done, missed (an empty slot), today,
  * tomorrow, each in its theme's color (DESIGN.md: a done day is filled with it,
  * today ringed with it); "Play today to keep your streak" when a streak of 2+
  * waits for today's photo. A past day opens its sheet; the streak opens the
@@ -152,10 +152,10 @@ export function TodayWeek({ today }: { today: DailyToday | null }) {
               <View style={[styles.dot, styles[state], dotColor]}>
                 {state === 'done' && <Ionicons name="checkmark" size={20} color={tc.onFill} />}
                 {state === 'pending' && <Ionicons name="time-outline" size={18} color={colors.text} />}
-                {state === 'missed' && <Ionicons name="close" size={18} color={colors.mutedDim} />}
-                {(state === 'today' || state === 'tomorrow' || state === 'none' || state === 'later') && !!d?.theme && (
-                  dayIcon(date, 18, state === 'later' ? colors.mutedDim : iconColor,
-                          <ThemeIcon theme={d.theme.key} special={d.special?.icon} size={18} color={state === 'later' ? colors.mutedDim : iconColor} />)
+                {/* A missed day is an empty stamp slot (its theme, faded), never a cross: the week only celebrates. */}
+                {(state === 'today' || state === 'tomorrow' || state === 'none' || state === 'later' || state === 'missed') && !!d?.theme && (
+                  dayIcon(date, 18, state === 'later' || state === 'missed' ? colors.mutedDim : iconColor,
+                          <ThemeIcon theme={d.theme.key} special={d.special?.icon} size={18} color={state === 'later' || state === 'missed' ? colors.mutedDim : iconColor} />)
                 )}
               </View>
             </TouchableOpacity>
@@ -256,7 +256,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   dot:          { width: DOT, height: DOT, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center' },
   done:         {},
   pending:      {},
-  missed:       { backgroundColor: c.bg3, borderWidth: 1, borderColor: c.line },
+  missed:       { borderWidth: 1.5, borderColor: c.line, opacity: 0.6 },
   today:        { borderWidth: 2.5 },
   tomorrow:     { borderWidth: 2, borderStyle: 'dashed' },
   later:        { borderWidth: 1, borderColor: c.line, backgroundColor: c.bg3 },

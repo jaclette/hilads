@@ -412,7 +412,7 @@ function Week({ today }) {
               <span className={`week-dot week-dot--${state}`} style={{ '--c': c.fill, '--cl': c.line ?? c.fill, '--on': c.onFill, '--ct': c.light, '--ctd': c.dark }}>
                 {state === 'done' ? <Icon name="checkmark" size={18} />
                   : state === 'pending' ? <Icon name="hourglass-outline" size={17} />
-                  : state === 'missed' ? <Icon name="close" size={17} />
+                  // A missed day is an empty stamp slot (its theme, faded), never a cross.
                   : theme ? dayIcon(date, 17, <Icon name={themeIcon(theme, special)} size={17} />) : null}
               </span>
             </button>

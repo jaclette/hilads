@@ -10642,7 +10642,7 @@ body.has-app-promo-banner .page-header {
 .week-weekday { font-size: var(--fs-xs); font-weight: 600; color: var(--muted2); }
 .week-weekday--today { font-weight: 800; color: var(--text); }
 .week-dot { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: var(--fs-body); color: var(--text); }
-.week-dot--missed { background: var(--surface); border: 1.5px solid var(--line); color: var(--muted2); }
+.week-dot--missed { border: 1.5px solid var(--line); color: var(--muted2); opacity: 0.6; }
 .week-dot--later { border: 1.5px dashed var(--line); opacity: 0.7; }
 .today-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--elev-rest); padding: var(--sp-16); display: flex; flex-direction: column; gap: var(--sp-8); }
 .today-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }
