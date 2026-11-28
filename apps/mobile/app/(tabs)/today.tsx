@@ -82,10 +82,13 @@ function TodayContent() {
         <SeasonalTeaser />
         {/* Around the world today: one card per city (the mosaic), "See all"; yesterday's best on an empty day. */}
         <TodayCountries today={daily.data} data={countries} />
-        {/* The city's chat (Hi): a screen of the city, no longer a tab. */}
-        <CityChatRow />
-        {/* Your week: the streak, tomorrow's theme, the week strip and every past challenge. */}
-        <TodayWeek today={daily.data} />
+        {/* A quiet footer, set apart: the city's chat (Hi, a screen of the city) and your week
+            (the streak, tomorrow's theme, the week strip, every past challenge). The hero and the
+            world's photos above stay the screen's two beats. */}
+        <View style={styles.footer}>
+          <CityChatRow />
+          <TodayWeek today={daily.data} />
+        </View>
       </ScrollView>
       <StampCelebration progress={daily.data?.localPass} userId={account?.id ?? null} />
     </SafeAreaView>
@@ -96,4 +99,5 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.bg },
   header:    { paddingHorizontal: Spacing.md, backgroundColor: c.bg },
   content:   { paddingHorizontal: Spacing.md, paddingTop: Space.xs, paddingBottom: Spacing.xl, gap: Space.lg },
+  footer:    { gap: Space.md, marginTop: Space.lg },
 });

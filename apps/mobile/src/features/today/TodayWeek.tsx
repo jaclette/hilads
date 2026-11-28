@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Space, Radius, Type, Elevation, type ThemeColors } from '@/constants';
+import { Space, Radius, Type, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { track } from '@/services/analytics';
@@ -227,8 +227,9 @@ const DOT = 40;
 const ACCENT_TEAL = '#1FB5A8';
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
-  // The same card as every other on Today (design pass): hairline, card radius, resting elevation.
-  wrap:         { gap: Space.md, padding: Space.lg, borderRadius: Radius.card, borderWidth: 1, borderColor: c.line, backgroundColor: c.bg2, ...Elevation(c, 'rest') },
+  // Today's quiet footer (critique 2026-11-28): hairline and card radius, flat (no elevation), under
+  // the hero and the world's photos.
+  wrap:         { gap: Space.md, padding: Space.lg, borderRadius: Radius.card, borderWidth: 1, borderColor: c.line, backgroundColor: c.bg2 },
   links:        { marginTop: Space.sm },
   linkRow:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 64, paddingHorizontal: Space.lg, paddingVertical: Space.md },
   rowDivider:   { borderTopWidth: 1, borderTopColor: c.line },

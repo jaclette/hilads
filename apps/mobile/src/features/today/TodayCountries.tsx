@@ -93,7 +93,8 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
     <View style={styles.wrap} testID="today-countries">
       {(cities.length > 0 || canPlay) && (
         <View style={styles.block}>
-          <SectionTitle small title={cities.length > 0 ? t(copy?.played ?? 'stories.played', { count: cities.length }) : t('worlds.tagline')}
+          {/* The screen's second beat after the hero: a section title, not a card's. */}
+          <SectionTitle title={cities.length > 0 ? t(copy?.played ?? 'stories.played', { count: cities.length }) : t('worlds.tagline')}
                         action={cities.length > 0 ? { label: t('today.seeAll'), onPress: () => router.push('/daily/countries?source=today_mosaic' as never) } : undefined} />
           {cities.length === 0 && yesterday.length > 0 && <Text style={styles.invite}>{t('mosaic.yesterday')}</Text>}
           <View style={styles.grid}>
