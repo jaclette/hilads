@@ -15,7 +15,10 @@ import { ResultsCard } from '../ranks/ResultsCard'
 import TodayCountries, { todayCities, useTodayCountries } from './TodayCountries'
 import {
   challengeCover, useDaily, useDc, useCountdown, formatCountdown, isFinalHours, seedProofs, seedVotesLeft, StatusChip, setLastHere, setLastToday, useOriginal,
+  useVoteCount,
 } from '../daily/dailyShared'
+import { openPhotoComments } from '../daily/PhotoCommentsSheet'
+import { useCommentSummary } from '../daily/comments'
 import { ymd } from '../daily/CalendarScreen'
 import { coverImage, thumbUrl } from '../../lib/imageThumb'
 import { thumbFallback } from '../../lib/thumbFallback'
@@ -261,6 +264,7 @@ function Ticket({ data, countries, loading }) {
               {secondsLeft !== null && challenge.isActive && <span className="today-played-time">{t('timeLeft', { time: formatCountdown(secondsLeft) })}</span>}
             </div>
             <p className="today-played-headline">{headline}</p>
+            {myProof.status === 'approved' && <PlayedStats proof={myProof} />}
           </div>
         </div>
         {myProof.status !== 'approved' && <StatusChip status={myProof.status} />}
@@ -303,6 +307,26 @@ function Ticket({ data, countries, loading }) {
         ) : null}
       </div>
     </div>
+  )
+}
+
+/**
+ * How my photo is doing, on the played ticket: its likes and comments (live), shown at zero too;
+ * a tap opens its comments (the sheet shows the photo).
+ */
+function PlayedStats({ proof }) {
+  const { t } = useDc()
+  const { t: tc } = useTranslation('challenge')
+  const likes = useVoteCount(proof) ?? 0
+  const { count: comments } = useCommentSummary(proof.id)
+  return (
+    <button type="button" className="today-played-stats"
+            aria-label={[t('myCity.seeMine'), tc('map.votes', { count: likes }), t('comments.count', { count: comments ?? 0 })].join(', ')}
+            onClick={(e) => { e.stopPropagation(); track('today_played_stats', { likes, comments }); openPhotoComments({ proofId: proof.id, thumbUrl: proof.thumbUrl, isMine: true }) }}>
+      <Icon name={likes > 0 ? 'heart' : 'heart-outline'} size={17} /><span>{likes}</span>
+      <Icon name="chatbubble-outline" size={16} /><span>{comments ?? 0}</span>
+      <Icon name="chevron-forward" size={15} />
+    </button>
   )
 }
 

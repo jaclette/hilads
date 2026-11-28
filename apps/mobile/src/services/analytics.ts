@@ -111,6 +111,7 @@ export type AnalyticsEvent =
   | 'today_countries_story'
   | 'today_countries_tile'
   | 'today_pile_swipe'
+  | 'today_played_stats'          // the played ticket's likes + comments row, tapped (opens my photo, its comments)
   | 'today_countries_play'
   | 'today_countries_all'
   | 'today_countries_sort'

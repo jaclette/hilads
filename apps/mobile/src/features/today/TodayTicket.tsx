@@ -11,6 +11,8 @@ import { useScope } from '@/context/ScopeContext';
 import { shortCityName } from '@/i18n/cityName';
 import { track } from '@/services/analytics';
 import { DailyStatusChip } from '@/features/daily/DailyStatusChip';
+import { useVoteState } from '@/features/daily/votes';
+import { openPhotoFeed } from '@/features/daily/openFeed';
 import { useOriginal } from '@/features/daily/OriginalToggle';
 import { dailyTrackProps } from '@/features/daily/track';
 import { trackLocalPassEarned } from '@/features/daily/localPassTracking';
@@ -93,6 +95,8 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
     AsyncStorage.getItem(FIRST_PROOF_KEY).then(v => setFirstDone(v === '1')).catch(() => setFirstDone(true));
   }, [data?.myProof?.id]);
   const seasonal = useSeasonalLive();
+  // My photo's live likes (the played ticket shows them; the server pushes new ones).
+  const myVotes = useVoteState(data?.myProof?.id, account ? null : identity?.guestId ?? null);
   useEffect(() => {
     AsyncStorage.getItem(HOW_IT_WORKS_KEY).then(v => setHowSeen(v === '1')).catch(() => setHowSeen(true));
   }, []);
@@ -209,6 +213,8 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   // theme and question, and the way to the world's photos, so the mosaic comes up the screen: after
   // playing, what's new is how the world answered. Off the photo, the primary is tangerine again.
   if (myProof) {
+    const myLikes = myVotes?.voteCount ?? myProof.voteCount ?? 0;
+    const myComments = myProof.commentCount ?? 0;
     return (
       <View style={[styles.ticket, styles.played]} testID="today-hero-played">
         <Pressable style={styles.playedRow} onPress={openSheet} accessibilityRole="button" testID="today-hero"
@@ -227,6 +233,20 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
               )}
             </View>
             <Text style={styles.playedHeadline} maxFontSizeMultiplier={1.6}>{headline}</Text>
+            {/* How my photo is doing: its likes and comments, a tap opens it with its comments. Shown
+                at zero too: honest, and still the way to my photo. */}
+            {myProof.status === 'approved' && (
+              <Pressable style={({ pressed }) => [styles.playedStats, pressed && styles.pressed]} hitSlop={4} testID="today-played-stats"
+                         onPress={() => { track('today_played_stats', { likes: myLikes, comments: myComments }); openPhotoFeed([myProof], myProof.id, 'today_played', { comment: null }); }}
+                         accessibilityRole="button"
+                         accessibilityLabel={[t('today.seeMine'), t('a11y.likes', { count: myLikes }), t('comments.count', { count: myComments })].join(', ')}>
+                <Ionicons name={myLikes > 0 ? 'heart' : 'heart-outline'} size={17} color={myLikes > 0 ? colors.primary : colors.muted} />
+                <Text style={styles.playedStatText} maxFontSizeMultiplier={1.6}>{myLikes}</Text>
+                <Ionicons name="chatbubble-outline" size={16} color={colors.muted} style={styles.playedStatGap} />
+                <Text style={styles.playedStatText} maxFontSizeMultiplier={1.6}>{myComments}</Text>
+                <Ionicons name="chevron-forward" size={15} color={colors.muted} />
+              </Pressable>
+            )}
           </View>
         </Pressable>
         {myProof.status !== 'approved' && <DailyStatusChip status={myProof.status} />}
@@ -371,6 +391,11 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   playedChipText: { ...Type.caption, fontWeight: '800' },
   playedTime:  { ...Type.caption, color: c.muted },
   playedHeadline: { ...Type.label, color: c.text },
+  // My photo's likes and comments: a 44 pt row, its own tap (to my photo, its comments open).
+  playedStats: { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 44, alignSelf: 'flex-start', paddingRight: Space.sm },
+  playedStatText: { ...Type.label, color: c.text },
+  playedStatGap: { marginLeft: Space.sm },
+  pressed:     { opacity: 0.6 },
   ticket:      { backgroundColor: c.bg2, borderWidth: 1, borderColor: c.ticketLine, borderRadius: Radius.hero, ...Elevation(c, 'rest') },
   placeholder: { minHeight: 180, alignItems: 'center', justifyContent: 'center' },
   top:         { paddingHorizontal: Spacing.md, paddingTop: Space.lg, paddingBottom: Space.md, gap: Space.sm, zIndex: 2 },
