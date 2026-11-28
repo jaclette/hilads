@@ -133,7 +133,7 @@
     "share": "I-share ang passport ko",
     "localSince": "Local ng {{city}} mula {{date}}",
     "rivals": "Mga rival mo",
-    "rivalsEmpty": "Maglaro ng ilang challenge para makilala ang mga unang rival mo 🌍",
+    "rivalsEmpty": "Maglaro ng ilang challenge para makilala ang mga unang rival mo",
     "duels_one": "{{count}} duel",
     "duels_other": "{{count}} duels",
     "seasonRank": "Nasa {{rank, ordinal}} ngayong season",

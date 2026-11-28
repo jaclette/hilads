@@ -1,20 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, Text, View, StyleSheet, type LayoutChangeEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { Ionicons } from '@expo/vector-icons';
 import { Border, Radius, Space, Type, type ThemeColors } from '@/constants';
-import { useThemedStyles } from '@/context/ThemeContext';
+import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { CityFlag } from './CityName';
 
 /**
- * A compact two-way toggle with a sliding thumb ("🌍 World | 🇻🇳 Saigon"), sized to its labels
+ * A compact two-way toggle with a sliding thumb (globe icon "World" | flag "Saigon"), sized to its labels
  * (not the full width), a selection haptic on change; no slide with reduce motion.
  */
-export type ToggleOption<K extends string> = { key: K; label: string; emoji?: string; flag?: string | null };
+export type ToggleOption<K extends string> = { key: K; label: string; emoji?: string; icon?: ComponentProps<typeof Ionicons>['name']; flag?: string | null };
 
 export function ScopeToggle<K extends string>({ options, value, onChange, testID }: {
   options: [ToggleOption<K>, ToggleOption<K>]; value: K; onChange: (k: K) => void; testID?: string;
 }) {
   const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
   const [boxes, setBoxes] = useState<{ x: number; w: number }[]>([]);
   const x = useRef(new Animated.Value(0)).current;
   const w = useRef(new Animated.Value(0)).current;
@@ -44,6 +46,7 @@ export function ScopeToggle<K extends string>({ options, value, onChange, testID
           <Pressable key={o.key} onLayout={onLayout(i)} hitSlop={{ top: 6, bottom: 6 }}
                      onPress={() => { if (!on) { Haptics.selectionAsync().catch(() => {}); onChange(o.key); } }}
                      style={styles.seg} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={o.label} testID={`${testID}-${o.key}`}>
+            {!!o.icon && <Ionicons name={o.icon} size={16} color={colors.text} />}
             {!!o.emoji && <Text style={styles.emoji}>{o.emoji}</Text>}
             {!!o.flag && <CityFlag country={o.flag} />}
             <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{o.label}</Text>

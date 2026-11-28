@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { fetchUserDaily } from '../../api'
 import { shortCityName } from '../../i18n/cityName'
 import { FlagSticker } from '../joy/Joy'
+import Icon from '../Icon'
 import { useDaily } from '../daily/dailyShared'
 
 /**
@@ -23,7 +24,7 @@ export default function RivalsBlock() {
   if (!account || rivals === null) return null
   return (
     <div className="pp-compared-block r6-rivals" data-testid="world-rivals">
-      <span className="pp-rivals-title">⚔️ {t('passport.rivals')}</span>
+      <span className="pp-rivals-title"><Icon name="flash-outline" size={18} />{t('passport.rivals')}</span>
       {rivals.length > 0 ? (
         <div className="pp-flags">
           {rivals.map(c => (

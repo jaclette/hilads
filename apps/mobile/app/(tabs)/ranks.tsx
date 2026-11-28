@@ -185,7 +185,7 @@ function RanksContent() {
       <View style={styles.infoBar}>
         {tab !== 'cities' && city && myCityId && (
           <ScopeToggle<RanksScope> testID="ranks-scope" value={scope} onChange={v => { setScope(v); track('ranks_scope', { scope: v, tab }); }}
-                                   options={[{ key: 'world', label: t('ranks.scope.world'), emoji: '🌍' },
+                                   options={[{ key: 'world', label: t('ranks.scope.world'), icon: 'globe-outline' },
                                              { key: 'city', label: shortCityName(city.name), flag: city.country }]} />
         )}
         {!!info && (

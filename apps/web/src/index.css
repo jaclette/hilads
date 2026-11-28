@@ -12139,7 +12139,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 @media (prefers-reduced-motion: reduce) { .wm-ticket-chevron--bounce, .wm-ticket-num, .wm-polaroid img { animation: none; } }
 
 /* ── V6 Passport rivals + face-off (rv-*) ── */
-.pp-rivals-title { display: block; font-size: var(--fs-body); font-weight: 800; color: var(--text); margin-bottom: var(--sp-8); }
+.pp-rivals-title { display: flex; align-items: center; gap: var(--sp-4); font-size: var(--fs-body); font-weight: 800; color: var(--text); margin-bottom: var(--sp-8); }
 .pp-duels { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); white-space: nowrap; }
 .pp-card--tap { font: inherit; text-align: left; color: inherit; cursor: pointer; }
 .pp-card--tap:active { transform: scale(0.98); }

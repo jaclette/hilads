@@ -124,7 +124,7 @@
     "share": "내 여권 공유하기",
     "localSince": "{{date}}부터 {{city}} 현지인",
     "rivals": "내 라이벌",
-    "rivalsEmpty": "챌린지를 몇 번 하면 첫 라이벌을 만날 수 있어요 🌍",
+    "rivalsEmpty": "챌린지를 몇 번 하면 첫 라이벌을 만날 수 있어요",
     "duels_other": "{{count}}번의 대결",
     "seasonRank": "이번 시즌 {{rank, ordinal}}",
     "seasonNone": "플레이하고 이번 시즌에 참가하세요",

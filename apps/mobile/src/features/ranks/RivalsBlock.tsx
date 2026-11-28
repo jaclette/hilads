@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Border, FontSizes, Radius, Space, type ThemeColors } from '@/constants';
-import { useThemedStyles } from '@/context/ThemeContext';
+import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { fetchUserDaily } from '@/api/daily';
 import { shortCityName } from '@/i18n/cityName';
@@ -19,6 +20,7 @@ type Rival = NonNullable<DailyUserStats['comparedCities']>[number];
  */
 export function RivalsBlock() {
   const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
   const { t } = useTranslation('me');
   const router = useRouter();
   const { account } = useApp();
@@ -33,7 +35,11 @@ export function RivalsBlock() {
   if (!account || rivals === null) return null;
   return (
     <View style={styles.block} testID="world-rivals">
-      <Text style={styles.title}>⚔️ {t('passport.rivals')}</Text>
+      {/* An icon, not an emoji, in the title (critique 2026-11-29). */}
+      <View style={styles.titleRow}>
+        <Ionicons name="flash-outline" size={18} color={colors.text} />
+        <Text style={styles.title}>{t('passport.rivals')}</Text>
+      </View>
       {rivals.length > 0 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
           {rivals.map(c => (
@@ -57,6 +63,7 @@ export function RivalsBlock() {
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   block: { gap: Space.sm },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   title: { fontSize: FontSizes.md, fontWeight: '800', color: c.text },
   row:   { gap: Space.sm },
   chip:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 44, paddingLeft: Space.sm, paddingRight: Space.md, borderRadius: Radius.full,

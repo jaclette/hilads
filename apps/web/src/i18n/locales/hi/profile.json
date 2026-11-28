@@ -153,7 +153,7 @@
       "share": "मेरा पासपोर्ट शेयर करें",
       "localSince": "{{date}} से {{city}} का लोकल",
       "rivals": "आपके राइवल",
-      "rivalsEmpty": "कुछ चैलेंज खेलें और अपने पहले राइवल से मिलें 🌍",
+      "rivalsEmpty": "कुछ चैलेंज खेलें और अपने पहले राइवल से मिलें",
       "duels_one": "{{count}} मुकाबला",
       "duels_other": "{{count}} मुकाबले",
       "seasonRank": "इस सीज़न {{rank, ordinal}} स्थान",

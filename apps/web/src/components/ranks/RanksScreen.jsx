@@ -123,7 +123,7 @@ export default function RanksScreen({ header, initial }) {
             <div className="r6-scope" role="tablist" data-on={scope}>
               <span className="r6-scope-thumb" aria-hidden="true" />
               <button type="button" role="tab" aria-selected={scope === 'world'} onClick={() => { if (scope !== 'world') { setScope('world'); navigator.vibrate?.(8); track('ranks_scope', { scope: 'world', tab, platform_surface: 'web' }) } }}>
-                <span aria-hidden="true">🌍</span>{t('ranks.scope.world')}</button>
+                <Icon name="globe-outline" size={16} />{t('ranks.scope.world')}</button>
               <button type="button" role="tab" aria-selected={scope === 'city'} onClick={() => { if (scope !== 'city') { setScope('city'); navigator.vibrate?.(8); track('ranks_scope', { scope: 'city', tab, platform_surface: 'web' }) } }}>
                 {cityCountry && <FlagSticker country={cityCountry} size={16} />}{shortCityName(cityName)}</button>
             </div>
