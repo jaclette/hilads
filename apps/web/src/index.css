@@ -11523,6 +11523,11 @@ body.dc-photos-open .app-promo-banner, body.dch-open .app-promo-banner { display
 .tc-dot--on { background: #fff; }
 .tc-hint { text-align: center; font-weight: 600; }
 .tc-photo-box { display: block; }
+/* The city in the theme's tint under a mosaic photo: what shows while it loads or if it fails. */
+.tc-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-8, 8px);
+  padding: 12px; background: color-mix(in srgb, var(--tint) 28%, var(--surface)); }
+.tc-fallback-city { font-size: var(--fs-sm, 15px); font-weight: 700; color: var(--text); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.tc-photo-box > .tc-photo { position: relative; background-color: transparent; }
 /* Top-right, leaving the left 30 % to the selfie inset (.dp-mini, 24 %); a long count truncates. */
 .tc-corner { position: absolute; top: 6px; right: 6px; left: 30%; display: flex; justify-content: flex-end; align-items: center; gap: var(--sp-4); pointer-events: none; }
 .tc-pill { display: inline-flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-8); border-radius: 12px; min-width: 0;

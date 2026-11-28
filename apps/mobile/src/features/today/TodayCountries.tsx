@@ -26,7 +26,7 @@ import { track } from '@/services/analytics';
 import { Avatar, AvatarSize, DualPhoto, Photo, SectionTitle, Tappable } from '@/ui';
 import { selfieOf } from '@/features/daily/selfie';
 import { prefetchProof } from '@/lib/prefetch';
-import { FlagSticker, themeColor } from '@/ui/joy';
+import { FlagSticker, themeColor, tint } from '@/ui/joy';
 import type { DailyCityGroup, DailyProof, DailyToday, DailyTodayCountries } from '@/types';
 import { todayCities } from './useTodayCountries';
 
@@ -307,6 +307,12 @@ const PileLayer = memo(function PileLayer({ proof, index, n, front, motion, pile
     <View pointerEvents="none" style={[index > 0 && styles.layerAbs, order]}>
       <Animated.View style={[styles.card, index > 0 && styles.cardFill, move]}>
         <View style={styles.photo}>
+          {/* Under the photo, seen while it loads or if it never does: the city in the theme's tint,
+              never a blank tile. */}
+          <View style={[StyleSheet.absoluteFill, styles.fallback, { backgroundColor: tint(pileColor, 0.28) }]}>
+            <FlagSticker country={city.city.country} size={40} />
+            <Text style={styles.fallbackCity} numberOfLines={1}>{shortCityName(city.city.name)}</Text>
+          </View>
           {proof.selfieUrl
             ? <DualPhoto main={{ uri: proof.thumbUrl ?? proof.photoUrl, hash: proof.thumbHash }} selfie={selfieOf(proof)} style={StyleSheet.absoluteFill} inset="small" interactive={false} />
             : <Photo thumb={proof.thumbUrl} full={proof.photoUrl} hash={proof.thumbHash} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />}
@@ -440,6 +446,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   card:      { borderRadius: Radius.card, overflow: 'hidden', backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line },
   cardFill:  { flex: 1 },
   photo:     { width: '100%', aspectRatio: 1, backgroundColor: c.bg3 },
+  fallback:  { alignItems: 'center', justifyContent: 'center', gap: Space.sm, padding: Space.md },
+  fallbackCity: { ...Type.label, color: c.text, textAlign: 'center' },
   // Leaves the left 30 % to the selfie inset (24 % + its margin); a long count truncates.
   corner:    { position: 'absolute', top: 6, right: 6, left: '30%', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: Space.xs },
   pill:      { flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.sm, paddingVertical: Space.xs, flexShrink: 1,

@@ -1,0 +1,70 @@
+# Critique: Today screen
+
+- **Target:** `apps/mobile/app/(tabs)/today.tsx` (TodayTicket, TodayCountries, TodayWeek, PulseButton)
+- **Date:** 2026-11-28
+- **Method:** design review only (detector not applicable, native platform), `/impeccable critique`
+- **Evidence:** source read; iPhone 17 Pro simulator, light and dark, local demo data (theme Drinks, 11 cities)
+- **Score:** 26/40, Acceptable (first run)
+
+## Design Health Score
+
+| # | Heuristic | Score | Key issue |
+|---|-----------|-------|-----------|
+| 1 | Visibility of System Status | 3 | Countdown, city count and week strip are clear; a failed photo tile is ambiguous |
+| 2 | Match System / Real World | 3 | Ticket and stamp metaphor holds |
+| 3 | User Control and Freedom | 3 | Clear exits; guest and unknown-city branches |
+| 4 | Consistency and Standards | 2 | White hero CTA vs DESIGN.md tangerine primary; emoji in chrome; ✕ marks |
+| 5 | Error Prevention | 3 | Auth gate and location before the camera |
+| 6 | Recognition Rather Than Recall | 3 | Steps chips teach the loop in place |
+| 7 | Flexibility and Efficiency | 2 | A player who has played scrolls past the hero to reach the answers |
+| 8 | Aesthetic and Minimalist Design | 2 | Eight stacked sections, competing accents below the fold |
+| 9 | Error Recovery | 2 | No image fallback in the city mosaic |
+| 10 | Help and Documentation | 3 | HowItWorksSheet and steps chips |
+| **Total** | | **26/40** | **Acceptable** |
+
+## Verdict
+
+Authored for Hilads: the 4:5 ticket hero, the photo-pile city mosaic and the passport-like week strip could not belong to another app. Below the hero the screen drifts into a generic stack of cards, each with its own accent.
+
+**Working:** the ticket hero (one photo, one prompt, one action, gradient only under text); the city mosaic (real people in real cities, holds up with few cities); teaching in place (steps chips, HowItWorksSheet, city named in the CTA).
+
+## Priority issues
+
+1. **[P1] Fold hierarchy.** Competing accents below the hero: the yellow campaign strip, theme-colored card borders, the peach tab and the yellow Trip button.
+2. **[P1] No photo fallback in the mosaic.** A failed photo shows a blank sand tile in light and a black one in dark (`TodayCountries.tsx` has no `onError` and no placeholder).
+3. **[P2] ✕ on missed days** (`TodayWeek.tsx:155`): negative framing against the brand tone.
+4. **[P2] Hero CTA vs DESIGN.md.** `HERO_CTA_TONE = 'white'` (`TodayTicket.tsx:291`, commit 93cc09d5f, SPEC 9.3) is not recorded in DESIGN.md.
+
+## Persona red flags
+
+- **Guest first-timer:** tapping the hero CTA opens How it works, then the auth gate: two interruptions before the camera. On small phones with long locales (German), the steps chips push the CTA toward the cover's edge.
+- **One-handed:** "See all" and "All past challenges" are small text links; the mosaic swipes sideways inside a vertical scroll.
+- **Already played:** the hero still dominates; the answers sit below the campaign strip.
+- **Traveler, city unknown:** the fallback label "Snap my answer" uses "answer" (photo/play wording rule).
+
+## Minor
+
+- "Swipe to travel 🌍": an emoji in chrome.
+- The light status bar looked white on cream in the simulator (`_layout.tsx:318` sets `dark`). To verify on a device.
+- The yellow Trip button with its red dot is a second always-on accent (a contest is a prize, so probably fine).
+- The "Tomorrow" tile's dashed circle could be a stamp outline.
+
+## Decisions (owner, 2026-11-28)
+
+- **The campaign stays under the hero while it is active.** The Launch Season strip keeps its place. The fold fix calms the other accents and does not move the campaign.
+- **The CTA stays white on photos.** On a photo hero, the primary action is white with an ink label and a camera icon; tangerine is the primary everywhere else. Record this exception in DESIGN.md.
+
+## Plan
+
+One commit per fix, with before and after screenshots (light and dark) for each.
+
+1. **Mosaic photo fallback** (`/impeccable harden`). While a photo loads or after it fails, draw the card in its theme tint with the city stamp or initial and the count. Never show a bare background.
+2. **No ✕ on missed days** (`/impeccable delight`). A missed day becomes a faded, empty stamp slot; the strip only celebrates what was played.
+3. **Fold calm-down** (`/impeccable layout`). Keep the campaign under the hero. The mosaic follows it as the clear second beat. City chat and This week become a quiet footer. Fewer competing accents.
+4. **Guest CTA in one step** (`/impeccable onboard`). One interruption at most before the camera: the short intro moves into the sign-up screen, or How it works shows once and never before auth.
+5. **Small phones and long locales** (`/impeccable adapt`). Hide the steps chips first, so the CTA never reaches the edge of the cover (German, 200% text).
+6. **Minor wording** (`/impeccable clarify`). Drop 🌍 from `mosaic.swipeHint` and replace "Snap my answer" in all 19 locales.
+7. **DESIGN.md** (`/impeccable document`). Record the white photo-hero CTA exception.
+8. **`/impeccable polish`**, then re-run the critique.
+
+Snapshot: `.impeccable/critique/2026-11-28T14-29-09Z__apps-mobile-app-tabs-today-tsx.md`

@@ -273,6 +273,11 @@ function CityCard({ group, onOpen, pileColor, badge, faded = false }) {
       {pile && !faded && <PileSheet proof={n > 1 ? at(1) : null} color={pileColor} />}
       <span className="tc-tile" ref={topRef}>
         <span className="tc-photo-box">
+          {/* Under the photo, seen while it loads or if it never does: the city in the theme's tint, never a blank tile. */}
+          <span className="tc-fallback" style={{ '--tint': pileColor }} aria-hidden="true">
+            <FlagSticker country={group.city.country} size={40} />
+            <span className="tc-fallback-city">{shortCityName(group.city.name)}</span>
+          </span>
           <img className="tc-photo" src={thumbUrl(p.thumbUrl || p.photoUrl)} style={placeholderStyle(p.thumbHash)} onError={thumbFallback(p.photoUrl)} alt="" loading="lazy" draggable={false} />
           {p.selfieUrl && <img loading="lazy" className="dp-mini" src={thumbUrl(p.selfieThumbUrl ?? p.selfieUrl)} style={placeholderStyle(p.selfieThumbHash)} alt="" draggable={false} />}
           {/* Top-right, clear of the selfie inset (top-left): the count, then the event badge. */}
