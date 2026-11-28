@@ -113,11 +113,14 @@ export default function TodayCountries({ today, data }) {
   const isMine = (g) => !!here && String(g.city.id) === String(here.id)
   const myProof = today?.myProof ?? null
   const canPlay = challenge.isActive && !myProof
+  // My photo leads its city's pile, labelled "You", for me only (others still see the most liked first).
+  const mineId = myProof?.status === 'approved' ? myProof.id : null
+  const withMine = (g) => (mineId && g.ids.includes(mineId) ? { ...g, top: myProof, ids: [mineId, ...g.ids.filter(id => id !== mineId)] } : g)
   // The mosaic: my city first, then the most liked.
   const cards = [...cities].sort((a, b) =>
     Number(isMine(b)) - Number(isMine(a))
     || (b.totalLikes ?? b.top.voteCount) - (a.totalLikes ?? a.top.voteCount)
-    || b.count - a.count).slice(0, MOSAIC_MAX)
+    || b.count - a.count).slice(0, MOSAIC_MAX).map(withMine)
   const theme = themeColor(challenge.special ? 'special' : challenge.theme?.key)
   // Yesterday's podium first, one card per city.
   const slides = tour?.slides ?? []
@@ -140,7 +143,7 @@ export default function TodayCountries({ today, data }) {
           {cities.length === 0 && yesterday.length > 0 && <p className="dc-muted">{t('mosaic.yesterday')}</p>}
           <div className="tc-grid">
             {cities.length > 0
-              ? cards.map(g => <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={photo => openCity(g, photo)} />)
+              ? cards.map(g => <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={photo => openCity(g, photo)} mineId={mineId} />)
               : yesterday.map(({ s, i }) => <CityCard key={s.proof.id} faded pileColor={theme.fill} group={{
                   city: { id: s.city.id, name: s.city.name, country: s.city.country ?? '' }, count: s.count ?? 1, authorCount: null,
                   authors: [], totalLikes: null, latestAt: 0, unseen: false, ids: [s.proof.id], top: s.proof,
@@ -162,7 +165,7 @@ export default function TodayCountries({ today, data }) {
  * its players and its likes. `faded`:
  * yesterday's card in the empty state.
  */
-function CityCard({ group, onOpen, pileColor, badge, faded = false }) {
+function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = null }) {
   const { t, i18n } = useDc()
   const photos = usePilePhotos(group, i18n.language)
   const n = photos.length
@@ -308,6 +311,7 @@ function CityCard({ group, onOpen, pileColor, badge, faded = false }) {
           <span className="tc-foot">
             <span className="tc-avatars">
               {p.user && <span className="tc-avatar"><AvatarWithFlag userId={p.user.id} displayName={personName(p.user)} photoUrl={p.user.photoUrl} size={20} /></span>}
+              {p.id === mineId && <span className="tc-you">{t('rivals.you')}</span>}
             </span>
             <span className="tc-votes">
               {comments > 0 && <span className="pc-count"><Icon name="chatbubble-outline" size={13} />{comments}</span>}

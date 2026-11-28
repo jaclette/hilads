@@ -76,11 +76,16 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
   if (!challenge || !data) return null;
   const myProof = today?.myProof ?? null;
   const canPlay = challenge.isActive && !myProof;
+  // My photo leads its city's pile, labelled "You", for me only (others still see the most liked
+  // first): the order is mine, on my phone. Owner decision, critique 2026-11-29.
+  const mineId = myProof?.status === 'approved' ? myProof.id : null;
+  const withMine = (g: DailyCityGroup): DailyCityGroup => (mineId && g.ids.includes(mineId) && myProof
+    ? { ...g, top: myProof, ids: [mineId, ...g.ids.filter(id => id !== mineId)] } : g);
   // The mosaic: my city first, then the most liked.
   const cards = [...cities].sort((a, b) =>
     Number(b.city.id === here?.id) - Number(a.city.id === here?.id)
     || (b.totalLikes ?? b.top.voteCount) - (a.totalLikes ?? a.top.voteCount)
-    || b.count - a.count).slice(0, MOSAIC_MAX);
+    || b.count - a.count).slice(0, MOSAIC_MAX).map(withMine);
   const theme = themeColor(challenge.special ? 'special' : challenge.theme?.key);
   const openCity = (g: DailyCityGroup, photo?: string) => {
     track('today_countries_tile', { country: g.city.country, unseen: hasUnseen(g) });
@@ -99,7 +104,7 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
           {cities.length === 0 && yesterday.length > 0 && <Text style={styles.invite}>{t('mosaic.yesterday')}</Text>}
           <View style={styles.grid}>
             {cities.length > 0
-              ? cards.map(g => <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={openTile} />)
+              ? cards.map(g => <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={openTile} mineId={mineId} />)
               : yesterday.map(s => <CityCard key={s.proof.id} faded pileColor={theme.fill} group={{
                   city: { id: s.city.id, name: s.city.name, country: s.city.country ?? '' }, count: s.count, authorCount: null,
                   authors: [], totalLikes: null, latestAt: 0, unseen: false, ids: [s.proof.id], top: s.proof,
@@ -130,8 +135,8 @@ const BACK2 = [-3, 3, -2.5] as const;
  * drag runs on the UI thread (gesture handler + worklets): no React render while
  * dragging; the front index reaches React once the photo has flown off.
  */
-const CityCard = memo(function CityCard({ group, onOpen, pileColor, badge, faded = false }: {
-  group: DailyCityGroup; onOpen: (g: DailyCityGroup, photoId: string) => void; pileColor: string; badge?: string; faded?: boolean;
+const CityCard = memo(function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = null }: {
+  group: DailyCityGroup; onOpen: (g: DailyCityGroup, photoId: string) => void; pileColor: string; badge?: string; faded?: boolean; mineId?: string | null;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -151,6 +156,9 @@ const CityCard = memo(function CityCard({ group, onOpen, pileColor, badge, faded
   const settle = useSharedValue(1);   // the photo just swiped away, settling back at the bottom of the pile
   const [front, setFront] = useState(0);
   const frontId = useRef(group.top.id);
+  // A new top photo (my photo arriving to lead my city's pile) becomes the front.
+  const lastTop = useRef(group.top.id);
+  if (lastTop.current !== group.top.id) { lastTop.current = group.top.id; frontId.current = group.top.id; }
   useEffect(() => {
     const i = Math.max(0, photos.findIndex(x => x.id === frontId.current));
     count.value = n;
@@ -241,7 +249,7 @@ const CityCard = memo(function CityCard({ group, onOpen, pileColor, badge, faded
           {(photos.length ? photos : [group.top]).map((x, i) => (
             <PileLayer key={x.id} proof={x} index={i} n={n} front={front} motion={motion} pileColor={pileColor} lineColor={colors.line} guestId={guestId}
                        city={group} badge={badge} counter={pile && !faded} total={photos.length > 1 ? photos.length : Math.min(group.count, PILE_MAX)}
-                       dots={swipeable ? photos.length : 0} />
+                       dots={swipeable ? photos.length : 0} mine={x.id === mineId} />
           ))}
         </Tappable>
       </View>
@@ -264,9 +272,9 @@ const lineOf = proofTitle;
  * `n` (the pile's size) is a prop, not the shared count: a photo mounting as the pile loads gets
  * its depth right on its first frame.
  */
-const PileLayer = memo(function PileLayer({ proof, index, n, front, motion, pileColor, lineColor, guestId, city, badge, counter, total, dots }: {
+const PileLayer = memo(function PileLayer({ proof, index, n, front, motion, pileColor, lineColor, guestId, city, badge, counter, total, dots, mine = false }: {
   proof: DailyProof; index: number; n: number; front: number; motion: PileMotion; pileColor: string; lineColor: string; guestId: string | null;
-  city: DailyCityGroup; badge?: string; counter: boolean; total: number; dots: number;
+  city: DailyCityGroup; badge?: string; counter: boolean; total: number; dots: number; mine?: boolean;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors, theme: mode } = useTheme();
@@ -357,6 +365,7 @@ const PileLayer = memo(function PileLayer({ proof, index, n, front, motion, pile
               <View style={styles.avatar}>
                 <Avatar uri={proof.user.photoUrl ?? null} name={proof.user.displayName || proof.user.username || ''} size={AvatarSize.sm} />
               </View>
+              {mine && <Text style={styles.you}>{t('rivals.you')}</Text>}
             </View>
             <View style={styles.votes}>
               {comments > 0 && (
@@ -467,8 +476,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   // Two lines kept even for a short answer: the tiles of a row end level.
   answer:    { ...Type.label, color: c.text, minHeight: Type.label.lineHeight * 2 },
   foot:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.sm },
-  avatars:   { flexDirection: 'row', alignItems: 'center' },
+  avatars:   { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
   avatar:    { borderRadius: Radius.full },
+  // My photo, in my city's pile: "You" next to my avatar.
+  you:       { ...Type.caption, fontWeight: '800', color: c.primaryText, marginLeft: Space.xs, flexShrink: 1 },
   votes:     { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   votesText: { ...Type.caption, color: c.muted },
   commentsText: { marginRight: Space.sm },
