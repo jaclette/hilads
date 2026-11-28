@@ -15,7 +15,7 @@ import { useOriginal } from '@/features/daily/OriginalToggle';
 import { dailyTrackProps } from '@/features/daily/track';
 import { trackLocalPassEarned } from '@/features/daily/localPassTracking';
 import { ThemeIcon } from '@/ui/ThemeIcon';
-import { CoverPhoto } from '@/ui/Photo';
+import { CoverPhoto, Photo } from '@/ui/Photo';
 import { CoverScrim } from '@/ui/CoverScrim';
 import { themeColor } from '@/ui/joy';
 import { themeCover } from './covers';
@@ -205,6 +205,36 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   // Never played (this device, no streak): the three steps under the ask.
   const showSteps = !myProof && firstDone === false && !data?.streak && challenge.isActive && crowd < 1;
 
+  // Played: the cover steps aside (critique 2026-11-28). A compact ticket with my photo, the day's
+  // theme and question, and the way to the world's photos, so the mosaic comes up the screen: after
+  // playing, what's new is how the world answered. Off the photo, the primary is tangerine again.
+  if (myProof) {
+    return (
+      <View style={[styles.ticket, styles.played]} testID="today-hero-played">
+        <Pressable style={styles.playedRow} onPress={openSheet} accessibilityRole="button" testID="today-hero"
+                   accessibilityLabel={`${DAILY_CHALLENGE}${challenge.theme ? `, ${themeLabel}` : ''}: ${challenge.text}`}>
+          <View style={styles.playedPhoto}>
+            <Photo thumb={myProof.thumbUrl} full={myProof.photoUrl} hash={myProof.thumbHash} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+          </View>
+          <View style={styles.playedBody}>
+            <View style={styles.playedMeta}>
+              <View style={[styles.playedChip, { backgroundColor: tc.fill }]}>
+                {challenge.theme && <ThemeIcon theme={challenge.theme.key} special={challenge.special?.icon} size={13} color={tc.onFill} />}
+                <Text maxFontSizeMultiplier={1.6} style={[styles.playedChipText, { color: tc.onFill }]}>{themeLabel || DAILY_CHALLENGE}</Text>
+              </View>
+              {secondsLeft !== null && challenge.isActive && (
+                <Text maxFontSizeMultiplier={1.6} style={styles.playedTime}>{t('timeLeft', { time: formatCountdown(secondsLeft) })}</Text>
+              )}
+            </View>
+            <Text style={styles.playedHeadline} maxFontSizeMultiplier={1.6}>{headline}</Text>
+          </View>
+        </Pressable>
+        {myProof.status !== 'approved' && <DailyStatusChip status={myProof.status} />}
+        <Button icon="earth-outline" label={t('hero.played')} onPress={() => openCompare('hero_played')} />
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.hero, heroWidth ? { minHeight: heroWidth * 5 / 4 } : styles.heroCover]} onLayout={measure('hero')}>
       {/* The whole photo opens the challenge sheet (twist, full question, answers). */}
@@ -249,13 +279,7 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
           {!!ask && crowd < 2 && <Text style={styles.ask}>{ask}</Text>}
         </View>
         {showSteps && <Steps compareType={challenge.compare?.type ?? null} price={!!challenge.compare?.priceLabel} />}
-        {myProof ? (
-          <>
-            {myProof.status !== 'approved' && <DailyStatusChip status={myProof.status} />}
-            {/* Played: no pulse; the button opens the world's photos. */}
-            <Button variant="secondary" icon="checkmark-circle-outline" label={t('hero.played')} onPress={() => openCompare('hero_played')} style={styles.cta} />
-          </>
-        ) : challenge.isActive ? (
+        {challenge.isActive ? (
           // White on the photo, breathing; straight to the camera (SPEC 9.3).
           <PulseButton tone={HERO_CTA_TONE} label={ctaLabel} onPress={onCta} intercept={firstTap} visible={visible && !howOpen}
                        fast={secondsLeft !== null && isFinalHours(secondsLeft)} />
@@ -337,6 +361,16 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   step:        { flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.sm, paddingVertical: Space.xs, borderRadius: 999,
                  backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
   stepText:    { ...Type.caption, fontWeight: '800', color: c.white },
+  // Played: the compact ticket (my photo, the theme, the question, the way to the world).
+  played:      { padding: Space.lg, gap: Space.md },
+  playedRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  playedPhoto: { width: 84, height: 84, borderRadius: Radius.inner, overflow: 'hidden', backgroundColor: c.bg3 },
+  playedBody:  { flex: 1, gap: Space.xs },
+  playedMeta:  { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Space.sm },
+  playedChip:  { flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.sm, paddingVertical: 2, borderRadius: Radius.control },
+  playedChipText: { ...Type.caption, fontWeight: '800' },
+  playedTime:  { ...Type.caption, color: c.muted },
+  playedHeadline: { ...Type.label, color: c.text },
   ticket:      { backgroundColor: c.bg2, borderWidth: 1, borderColor: c.ticketLine, borderRadius: Radius.hero, ...Elevation(c, 'rest') },
   placeholder: { minHeight: 180, alignItems: 'center', justifyContent: 'center' },
   top:         { paddingHorizontal: Spacing.md, paddingTop: Space.lg, paddingBottom: Space.md, gap: Space.sm, zIndex: 2 },
@@ -344,7 +378,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   kickerText:  { ...Type.caption, fontWeight: '800', color: c.primaryText },
   text:        { ...Type.title, color: c.text },
   meta:        { ...Type.caption, color: c.muted, fontVariant: ['tabular-nums'] },
-  cta:         { minHeight: 56 },
 });
 
 /** Words every challenge uses, ignored when checking that a subtitle adds something (sameAsk). */

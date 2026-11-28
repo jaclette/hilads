@@ -17,7 +17,7 @@ import {
   challengeCover, useDaily, useDc, useCountdown, formatCountdown, isFinalHours, seedProofs, seedVotesLeft, StatusChip, setLastHere, setLastToday, useOriginal,
 } from '../daily/dailyShared'
 import { ymd } from '../daily/CalendarScreen'
-import { coverImage } from '../../lib/imageThumb'
+import { coverImage, thumbUrl } from '../../lib/imageThumb'
 import { thumbFallback } from '../../lib/thumbFallback'
 import { Wordmark, themeColor } from '../joy/Joy'
 import { SeasonalDayIcon, SeasonalHeroDecor, SeasonalTeaser, isEventDay, setSeasonalEvent, useSeasonal, useSeasonalAttr, useSeasonalLive } from '../event/seasonal'
@@ -243,6 +243,32 @@ function Ticket({ data, countries, loading }) {
   // Never played (no photo today, no streak; the web posts none): the three steps under the ask.
   const showSteps = !myProof && !data.streak && challenge.isActive
 
+  // Played (in the app): the cover steps aside. A compact ticket with my photo, the day's theme and
+  // question, and the way to the world's photos, so the mosaic comes up the screen (the app's own).
+  if (myProof) {
+    return (
+      <div className="today-ticket today-played">
+        <div className="today-played-row dc-clickable" role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open() }}
+             aria-label={`${DAILY_CHALLENGE}${theme ? `, ${themeLabel}` : ''}: ${challenge.text}`}>
+          <span className="today-played-photo"><img src={thumbUrl(myProof.thumbUrl || myProof.photoUrl)} onError={thumbFallback(myProof.photoUrl)} alt="" /></span>
+          <div className="today-played-body">
+            <div className="today-played-meta">
+              <span className="today-played-chip" style={{ '--c': hue.fill, '--on': hue.onFill }}>
+                {theme && <Icon name={themeIcon(theme, challenge.special)} size={13} />}{themeLabel || DAILY_CHALLENGE}
+              </span>
+              {secondsLeft !== null && challenge.isActive && <span className="today-played-time">{t('timeLeft', { time: formatCountdown(secondsLeft) })}</span>}
+            </div>
+            <p className="today-played-headline">{headline}</p>
+          </div>
+        </div>
+        {myProof.status !== 'approved' && <StatusChip status={myProof.status} />}
+        <button type="button" className="btn-primary today-played-cta" onClick={() => openCompare('hero_played')}>
+          <Icon name="earth-outline" size={20} />{t('hero.played')}
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="today-hero dc-clickable" role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open() }}
          aria-label={`${DAILY_CHALLENGE}${theme ? `, ${themeLabel}` : ''}: ${challenge.text}`}>
@@ -263,16 +289,7 @@ function Ticket({ data, countries, loading }) {
           {!!ask && <p className="today-hero-ask">{ask}</p>}
         </div>
         {showSteps && <Steps compareType={challenge.compare?.type ?? null} price={!!challenge.compare?.priceLabel} />}
-        {myProof ? (
-          <>
-            {myProof.status !== 'approved' && <StatusChip status={myProof.status} />}
-            {/* Played: no pulse; the button opens the world's photos. */}
-            <button type="button" className="today-cta today-cta--taken"
-                    onClick={(e) => { e.stopPropagation(); openCompare('hero_played') }}>
-              <Icon name="checkmark-circle-outline" size={20} />{t('hero.played')}
-            </button>
-          </>
-        ) : challenge.isActive ? (
+        {challenge.isActive ? (
           // White on the photo, pulsing (paused off screen, in a hidden tab, with reduced motion). The web opens the app modal.
           <span ref={setPulseEl} className={`today-cta-pulse${HERO_CTA_TONE === 'sun' ? ' today-cta-pulse--sun' : ''}${isFinalHours(secondsLeft) ? ' today-cta-pulse--fast' : ''}${pulseOn ? '' : ' today-cta-pulse--paused'}`}>
             <button type="button" className="today-cta"

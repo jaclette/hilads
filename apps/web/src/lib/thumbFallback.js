@@ -22,6 +22,12 @@ export function thumbFallback(full) {
       img.dataset.fallback = '1'
       img.removeAttribute('srcset')   // a cover's sizes would win over src
       img.src = originalUrl(full)
+      return
     }
+    // Every source failed: hide the image rather than show the browser's broken-image icon; what lies
+    // under it shows instead (a mosaic card's city stamp, a card's surface).
+    // A reused <img> (a mosaic pile's next photo) shows again once its next source loads.
+    img.style.visibility = 'hidden'
+    img.addEventListener('load', () => { img.style.visibility = ''; delete img.dataset.fallback }, { once: true })
   }
 }
