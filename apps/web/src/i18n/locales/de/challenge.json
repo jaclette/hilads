@@ -705,8 +705,8 @@
         "teaser_other": "Halloween-Jagd in {{count}} Tagen",
         "cta": "Knips was Gruseliges für {{city}}",
         "ctaNoCity": "Knips was Gruseliges",
-        "played_one": "{{count}} Stadt spukt 🎃",
-        "played_other": "In {{count}} Städten spukt es 🎃",
+        "played_one": "{{count}} Stadt spukt",
+        "played_other": "In {{count}} Städten spukt es",
         "represent": "Spuk durch deine Stadt 👻"
       }
     },

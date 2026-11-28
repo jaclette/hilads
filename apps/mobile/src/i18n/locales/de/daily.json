@@ -728,8 +728,8 @@
       "cta": "Knips was Gruseliges für {{city}}",
       "ctaNoCity": "Knips was Gruseliges",
       "represent": "Spuk durch deine Stadt 👻",
-      "played_one": "{{count}} Stadt spukt 🎃",
-      "played_other": "In {{count}} Städten spukt es 🎃",
+      "played_one": "{{count}} Stadt spukt",
+      "played_other": "In {{count}} Städten spukt es",
       "onBoard": "{{city}} spukt übers Board! 👻"
     },
     "stickers": {

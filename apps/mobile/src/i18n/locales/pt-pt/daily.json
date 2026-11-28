@@ -762,9 +762,9 @@
       "cta": "Tira uma foto assustadora por {{city}}",
       "ctaNoCity": "Tira uma foto assustadora",
       "represent": "Assombra a tua cidade 👻",
-      "played_one": "{{count}} cidade está assombrada 🎃",
-      "played_many": "{{count}} cidades estão assombradas 🎃",
-      "played_other": "{{count}} cidades estão assombradas 🎃",
+      "played_one": "{{count}} cidade está assombrada",
+      "played_many": "{{count}} cidades estão assombradas",
+      "played_other": "{{count}} cidades estão assombradas",
       "onBoard": "{{city}} anda a assombrar o quadro! 👻"
     },
     "stickers": {

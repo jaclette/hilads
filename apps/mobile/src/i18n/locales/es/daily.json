@@ -762,9 +762,9 @@
       "cta": "Foto espeluznante por {{city}}",
       "ctaNoCity": "Saca algo espeluznante",
       "represent": "Embruja tu ciudad 👻",
-      "played_one": "{{count}} ciudad está embrujada 🎃",
-      "played_many": "{{count}} ciudades están embrujadas 🎃",
-      "played_other": "{{count}} ciudades están embrujadas 🎃",
+      "played_one": "{{count}} ciudad está embrujada",
+      "played_many": "{{count}} ciudades están embrujadas",
+      "played_other": "{{count}} ciudades están embrujadas",
       "onBoard": "¡{{city}} embruja el tablero! 👻"
     },
     "stickers": {

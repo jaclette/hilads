@@ -697,7 +697,7 @@
       "cta": "幫{{city}}拍點嚇人的",
       "ctaNoCity": "拍點嚇人的",
       "represent": "讓你的城市鬧鬼 👻",
-      "played_other": "{{count}} 座城市鬧鬼了 🎃",
+      "played_other": "{{count}} 座城市鬧鬼了",
       "onBoard": "{{city}}正在榜上鬧鬼！👻"
     },
     "stickers": {

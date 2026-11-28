@@ -724,9 +724,9 @@
         "teaser_other": "Cacería de Halloween en {{count}} días",
         "cta": "Foto espeluznante por {{city}}",
         "ctaNoCity": "Saca algo espeluznante",
-        "played_one": "{{count}} ciudad está embrujada 🎃",
-        "played_many": "{{count}} ciudades están embrujadas 🎃",
-        "played_other": "{{count}} ciudades están embrujadas 🎃",
+        "played_one": "{{count}} ciudad está embrujada",
+        "played_many": "{{count}} ciudades están embrujadas",
+        "played_other": "{{count}} ciudades están embrujadas",
         "represent": "Embruja tu ciudad 👻"
       }
     },

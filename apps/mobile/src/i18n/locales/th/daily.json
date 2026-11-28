@@ -697,7 +697,7 @@
       "cta": "ถ่ายอะไรหลอนๆ ให้ {{city}}",
       "ctaNoCity": "ถ่ายอะไรหลอนๆ",
       "represent": "ไปหลอนเมืองของคุณ 👻",
-      "played_other": "{{count}} เมืองโดนผีหลอก 🎃",
+      "played_other": "{{count}} เมืองโดนผีหลอก",
       "onBoard": "{{city}} กำลังหลอนทั้งบอร์ด! 👻"
     },
     "stickers": {

@@ -728,8 +728,8 @@
       "cta": "Snap something spooky for {{city}}",
       "ctaNoCity": "Snap something spooky",
       "represent": "Haunt your city 👻",
-      "played_one": "{{count}} city is haunted 🎃",
-      "played_other": "{{count}} cities are haunted 🎃",
+      "played_one": "{{count}} city is haunted",
+      "played_other": "{{count}} cities are haunted",
       "onBoard": "{{city}} is haunting the board! 👻"
     },
     "stickers": {

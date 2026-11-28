@@ -728,8 +728,8 @@
       "cta": "Mag-snap ng nakakatakot para sa {{city}}",
       "ctaNoCity": "Mag-snap ng nakakatakot",
       "represent": "Multuhin ang city mo 👻",
-      "played_one": "{{count}} city ang minumulto 🎃",
-      "played_other": "{{count}} cities ang minumulto 🎃",
+      "played_one": "{{count}} city ang minumulto",
+      "played_other": "{{count}} cities ang minumulto",
       "onBoard": "Minumulto ng {{city}} ang board! 👻"
     },
     "stickers": {

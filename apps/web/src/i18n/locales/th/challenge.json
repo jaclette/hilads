@@ -685,7 +685,7 @@
         "teaser_other": "ล่าฮาโลวีนอีก {{count}} วัน",
         "cta": "ถ่ายอะไรหลอนๆ ให้ {{city}}",
         "ctaNoCity": "ถ่ายอะไรหลอนๆ",
-        "played_other": "{{count}} เมืองโดนผีหลอก 🎃",
+        "played_other": "{{count}} เมืองโดนผีหลอก",
         "represent": "ไปหลอนเมืองของคุณ 👻"
       }
     },

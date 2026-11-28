@@ -762,9 +762,9 @@
       "cta": "Photographie un truc flippant pour {{city}}",
       "ctaNoCity": "Photographie un truc flippant",
       "represent": "Hante ta ville 👻",
-      "played_one": "{{count}} ville est hantée 🎃",
-      "played_many": "{{count}} de villes sont hantées 🎃",
-      "played_other": "{{count}} villes sont hantées 🎃",
+      "played_one": "{{count}} ville est hantée",
+      "played_many": "{{count}} de villes sont hantées",
+      "played_other": "{{count}} villes sont hantées",
       "onBoard": "{{city}} hante le tableau du jour ! 👻"
     },
     "stickers": {

@@ -762,9 +762,9 @@
       "cta": "Uma foto assustadora por {{city}}",
       "ctaNoCity": "Uma foto assustadora",
       "represent": "Assombre sua cidade 👻",
-      "played_one": "{{count}} cidade está assombrada 🎃",
-      "played_many": "{{count}} de cidades estão assombradas 🎃",
-      "played_other": "{{count}} cidades estão assombradas 🎃",
+      "played_one": "{{count}} cidade está assombrada",
+      "played_many": "{{count}} de cidades estão assombradas",
+      "played_other": "{{count}} cidades estão assombradas",
       "onBoard": "{{city}} está assombrando o placar! 👻"
     },
     "stickers": {

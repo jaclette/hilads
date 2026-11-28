@@ -728,8 +728,8 @@
       "cta": "Fotografeer iets griezeligs voor {{city}}",
       "ctaNoCity": "Fotografeer iets griezeligs",
       "represent": "Laat het spoken in je stad 👻",
-      "played_one": "In {{count}} stad spookt het 🎃",
-      "played_other": "In {{count}} steden spookt het 🎃",
+      "played_one": "In {{count}} stad spookt het",
+      "played_other": "In {{count}} steden spookt het",
       "onBoard": "{{city}} waart rond op het bord! 👻"
     },
     "stickers": {

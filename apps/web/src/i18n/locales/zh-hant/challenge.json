@@ -685,7 +685,7 @@
         "teaser_other": "萬聖節 獵鬼倒數 {{count}} 天",
         "cta": "幫{{city}}拍點嚇人的",
         "ctaNoCity": "拍點嚇人的",
-        "played_other": "{{count}} 座城市鬧鬼了 🎃",
+        "played_other": "{{count}} 座城市鬧鬼了",
         "represent": "讓你的城市鬧鬼 👻"
       }
     },

@@ -685,7 +685,7 @@
         "teaser_other": "{{count}} 天后开启万圣节 寻鬼",
         "cta": "为 {{city}} 拍点吓人的",
         "ctaNoCity": "拍点吓人的",
-        "played_other": "{{count}} 座城市闹鬼了 🎃",
+        "played_other": "{{count}} 座城市闹鬼了",
         "represent": "让你的城市闹鬼 👻"
       }
     },

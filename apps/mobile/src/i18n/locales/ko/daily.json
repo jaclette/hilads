@@ -697,7 +697,7 @@
       "cta": "{{city}} 대표로 으스스한 사진 찍기",
       "ctaNoCity": "으스스한 사진 찍기",
       "represent": "우리 도시에 유령 출몰 👻",
-      "played_other": "{{count}}개 도시에 유령이 나타났어요 🎃",
+      "played_other": "{{count}}개 도시에 유령이 나타났어요",
       "onBoard": "{{city}}, 보드에 출몰! 👻"
     },
     "stickers": {

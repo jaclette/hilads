@@ -868,12 +868,12 @@
       "cta": "صوّر شيئًا مخيفًا لأجل {{city}}",
       "ctaNoCity": "صوّر شيئًا مخيفًا",
       "represent": "أرعب مدينتك 👻",
-      "played_zero": "لا مدن مسكونة بعد 🎃",
-      "played_one": "مدينة واحدة مسكونة 🎃",
-      "played_two": "مدينتان مسكونتان 🎃",
-      "played_few": "{{count}} مدن مسكونة 🎃",
-      "played_many": "{{count}} مدينة مسكونة 🎃",
-      "played_other": "{{count}} مدينة مسكونة 🎃",
+      "played_zero": "لا مدن مسكونة بعد",
+      "played_one": "مدينة واحدة مسكونة",
+      "played_two": "مدينتان مسكونتان",
+      "played_few": "{{count}} مدن مسكونة",
+      "played_many": "{{count}} مدينة مسكونة",
+      "played_other": "{{count}} مدينة مسكونة",
       "onBoard": "{{city}} تسكن لوحة النتائج! 👻"
     },
     "stickers": {

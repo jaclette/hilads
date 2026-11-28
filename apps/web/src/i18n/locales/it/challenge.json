@@ -724,9 +724,9 @@
         "teaser_other": "Caccia di Halloween tra {{count}} giorni",
         "cta": "Uno scatto da paura per {{city}}",
         "ctaNoCity": "Uno scatto da paura",
-        "played_one": "{{count}} città è infestata 🎃",
-        "played_many": "{{count}} città sono infestate 🎃",
-        "played_other": "{{count}} città sono infestate 🎃",
+        "played_one": "{{count}} città è infestata",
+        "played_many": "{{count}} città sono infestate",
+        "played_other": "{{count}} città sono infestate",
         "represent": "Infesta la tua città 👻"
       }
     },

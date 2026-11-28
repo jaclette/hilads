@@ -724,9 +724,9 @@
         "teaser_other": "Caçada de Halloween em {{count}} dias",
         "cta": "Uma foto assustadora por {{city}}",
         "ctaNoCity": "Uma foto assustadora",
-        "played_one": "{{count}} cidade está assombrada 🎃",
-        "played_many": "{{count}} de cidades estão assombradas 🎃",
-        "played_other": "{{count}} cidades estão assombradas 🎃",
+        "played_one": "{{count}} cidade está assombrada",
+        "played_many": "{{count}} de cidades estão assombradas",
+        "played_other": "{{count}} cidades estão assombradas",
         "represent": "Assombre sua cidade 👻"
       }
     },

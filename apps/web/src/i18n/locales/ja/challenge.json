@@ -685,7 +685,7 @@
         "teaser_other": "ハロウィン ハントまであと{{count}}日",
         "cta": "{{city}}代表で、こわ〜い一枚を撮ろう",
         "ctaNoCity": "こわ〜い一枚を撮ろう",
-        "played_other": "{{count}}の街におばけが出た 🎃",
+        "played_other": "{{count}}の街におばけが出た",
         "represent": "自分の街におばけを出そう 👻"
       }
     },

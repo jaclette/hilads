@@ -724,9 +724,9 @@
         "teaser_other": "Chasse d'Halloween dans {{count}} jours",
         "cta": "Photographie un truc flippant pour {{city}}",
         "ctaNoCity": "Photographie un truc flippant",
-        "played_one": "{{count}} ville est hantée 🎃",
-        "played_many": "{{count}} de villes sont hantées 🎃",
-        "played_other": "{{count}} villes sont hantées 🎃",
+        "played_one": "{{count}} ville est hantée",
+        "played_many": "{{count}} de villes sont hantées",
+        "played_other": "{{count}} villes sont hantées",
         "represent": "Hante ta ville 👻"
       }
     },
