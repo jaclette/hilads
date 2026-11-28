@@ -180,9 +180,6 @@ function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = nul
   const pile = group.count > 1
   const swipeable = n > 1 && !faded
   const players = group.authorCount ?? 0
-  // Where the top photo sits in the pile ("1/3"), the pile's size as soon as its photos are in.
-  const total = n > 1 ? n : Math.min(group.count, PILE_MAX)
-  const counter = pile && !faded
   const swiped = useSwipedStack()
   const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -288,9 +285,9 @@ function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = nul
             <span className="tc-corner">
               {pile && (
                 <span className="tc-pill">
-                  <Icon name={!counter && players > 0 && players >= group.count ? 'people-outline' : 'camera'} size={12} />
-                  <span className="tc-pill-text">{counter ? `${(front % total) + 1}/${total}`
-                    : players <= 0 ? group.count
+                  {/* The players (the dots below say where the pile is: one position indicator). */}
+                  <Icon name={players > 0 && players >= group.count ? 'people-outline' : 'camera'} size={12} />
+                  <span className="tc-pill-text">{players <= 0 ? group.count
                     : players >= group.count ? t('mosaic.players', { count: players })
                     : `${group.count} · ${t('mosaic.players', { count: players })}`}</span>
                 </span>

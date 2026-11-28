@@ -248,7 +248,7 @@ const CityCard = memo(function CityCard({ group, onOpen, pileColor, badge, faded
           )}
           {(photos.length ? photos : [group.top]).map((x, i) => (
             <PileLayer key={x.id} proof={x} index={i} n={n} front={front} motion={motion} pileColor={pileColor} lineColor={colors.line} guestId={guestId}
-                       city={group} badge={badge} counter={pile && !faded} total={photos.length > 1 ? photos.length : Math.min(group.count, PILE_MAX)}
+                       city={group} badge={badge}
                        dots={swipeable ? photos.length : 0} mine={x.id === mineId} />
           ))}
         </Tappable>
@@ -272,9 +272,9 @@ const lineOf = proofTitle;
  * `n` (the pile's size) is a prop, not the shared count: a photo mounting as the pile loads gets
  * its depth right on its first frame.
  */
-const PileLayer = memo(function PileLayer({ proof, index, n, front, motion, pileColor, lineColor, guestId, city, badge, counter, total, dots, mine = false }: {
+const PileLayer = memo(function PileLayer({ proof, index, n, front, motion, pileColor, lineColor, guestId, city, badge, dots, mine = false }: {
   proof: DailyProof; index: number; n: number; front: number; motion: PileMotion; pileColor: string; lineColor: string; guestId: string | null;
-  city: DailyCityGroup; badge?: string; counter: boolean; total: number; dots: number; mine?: boolean;
+  city: DailyCityGroup; badge?: string; dots: number; mine?: boolean;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors, theme: mode } = useTheme();
@@ -334,10 +334,10 @@ const PileLayer = memo(function PileLayer({ proof, index, n, front, motion, pile
               <View style={styles.corner}>
                 {city.count > 1 && (
                   <View style={styles.pill}>
-                    <Ionicons name={!counter && players > 0 && players >= city.count ? 'people' : 'camera'} size={12} color={colors.white} />
+                    {/* The players (the dots below say where the pile is: one position indicator). */}
+                    <Ionicons name={players > 0 && players >= city.count ? 'people' : 'camera'} size={12} color={colors.white} />
                     <Text style={styles.pillText} numberOfLines={1}>
-                      {counter ? `${(index % total) + 1}/${total}`
-                        : players <= 0 ? city.count
+                      {players <= 0 ? city.count
                         : players >= city.count ? t('mosaic.players', { count: players })
                         : `${city.count} · ${t('mosaic.players', { count: players })}`}
                     </Text>
