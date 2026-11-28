@@ -229,7 +229,7 @@ A warm paper palette: cream and sand grounds, brown ink, and one tangerine-to-te
 - **Peach Highlight** (peach-highlight / peach-highlight-text): the block behind a highlighted key word and the Taste theme's pill, the same in both themes.
 
 ### Tertiary
-- **Medal Gold, Silver, Bronze** (medal-*), ink (on-medal) on top: podium places and crowns only. Saturated and joyful, identical in both themes.
+- **Medal Gold, Silver, Bronze** (medal-*), ink (on-medal) on top: podium places and crowns only. Saturated and joyful, identical in both themes except silver on the night ground: `#BCC3CB` there (the light `#A9C1E0` read as blue on dark; ink on it 9.3:1).
 - **Theme pairs** (`THEME_COLORS` in `apps/mobile/src/ui/joy.tsx`): each daily theme (Hidden gem, Taste, Get around, Local find, Night out, Sip…) owns a fill and a soft tint, used on its chips, stamps, map pins and avatar fallbacks.
 
 ### Neutral

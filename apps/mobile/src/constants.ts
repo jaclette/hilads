@@ -158,7 +158,7 @@ export const Colors = {
   onSelected:     '#FFB48A',   // …and its text / icon
   shadow:         '#000000',   // one shadow color; opacity comes from Elevation
   medalGold:      '#F7B733',   // podium / crown fills (joyful, saturated), ink on top
-  medalSilver:    '#A9C1E0',
+  medalSilver:    '#BCC3CB',   // dark only: the light silver read as blue on the night ground (critique 2026-11-29)
   medalBronze:    '#EE8F4F',
   onMedal:        '#2A1C13',
 } as const;

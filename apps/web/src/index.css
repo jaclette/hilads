@@ -192,7 +192,7 @@
   --selected: #3A2216;
   --on-selected: #FFB48A;
   --medal-gold: #F7B733;
-  --medal-silver: #A9C1E0;
+  --medal-silver: #BCC3CB;   /* dark: the light silver read as blue on the night ground */
   --medal-bronze: #EE8F4F;
   --on-medal: #2A1C13;
   --elev-rest: 0 3px 10px rgba(0, 0, 0, 0.22);
