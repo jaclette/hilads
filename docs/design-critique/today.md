@@ -68,3 +68,28 @@ One commit per fix, with before and after screenshots (light and dark) for each.
 8. **`/impeccable polish`**, then re-run the critique.
 
 Snapshot: `.impeccable/critique/2026-11-28T14-29-09Z__apps-mobile-app-tabs-today-tsx.md`
+
+## Results (2026-11-28)
+
+One commit per fix; before/after captures (light and dark unless noted) in `docs/design-critique/today/`.
+
+| # | Fix | Commit | Capture |
+|---|-----|--------|---------|
+| 1 | Mosaic photo fallback: the city's flag and name on the theme tint (app + web) | 576ff531d | `fix1-photo-fallback.jpg` |
+| 2 | Missed day = faded empty stamp slot, no ✕ (app + web) | 935f6308f | `fix2-week-no-cross.jpg` |
+| 3 | Calmer fold: campaign kept under the hero, mosaic gets a section title, Hi + This week a flat footer (app + web) | 8217ce5bf | `fix3-fold-top.jpg`, `fix3-fold-footer.jpg` |
+| 4 | Guest: one step from the hero to sign-up, How it works only for signed-in players (app; web has no such step) | aa9cef6c8 | `fix4-guest-one-step.jpg` (guest simulator) |
+| 5 | Crowded hero sheds the steps, then the ask: before, at the largest text sizes the button was pushed off the cover (app) | fbbecf390 | `fix5-crowded-hero.jpg` (en/de, large and AX large text) |
+| 6 | "Swipe to travel" without 🌍, 19 locales (app + web); "Snap my answer" was already gone | 13e3aef45 | `fix6-swipe-hint.jpg` |
+| 7 | DESIGN.md + sidecar: the white photo-hero button is the recorded exception to tangerine | 61d58b198 | (docs) |
+
+Also checked in the Halloween palette (seasonal preview on the review account). The light status bar is correct on a fresh simulator: the white one was the main simulator's state, not an app bug.
+
+**Re-run score: 28/40, Good** (was 26/40).
+
+### Still open
+
+- **[P1]** At AX text sizes the hero headline, ask, top chips and header city cut mid-word ("juice on th…", "Dr…", "S…"), against the Whole Words rule (`/impeccable adapt`).
+- **[P2]** After playing, the hero still leads; the world's photos could come first (`/impeccable layout`).
+- **[P3]** The seasonal mosaic title "11 cities are haunted 🎃" puts an emoji in chrome (`/impeccable clarify`).
+- **[P3]** The photo fallback tint reads muddy on dark and Halloween grounds (`/impeccable polish`).
