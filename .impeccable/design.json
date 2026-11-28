@@ -164,8 +164,16 @@
    "kind": "button",
    "refersTo": "button-primary",
    "description": "The screen's one primary action.",
-   "html": "<button class=\"ds-btn-primary\">Snap it for Saigon</button>",
+   "html": "<button class=\"ds-btn-primary\">Open the camera</button>",
    "css": ".ds-btn-primary{background:#FF7A3D;color:#2A1C13;font:800 17px/22px 'Be Vietnam Pro',system-ui,sans-serif;height:48px;padding:0 24px;border:0;border-radius:999px;box-shadow:0 3px 10px rgba(90,52,24,.07);transition:transform .15s}.ds-btn-primary:hover{filter:brightness(1.04)}.ds-btn-primary:active{transform:scale(.97)}.ds-btn-primary:focus-visible{outline:2px solid #C9501A;outline-offset:2px}"
+  },
+  {
+   "name": "Photo Hero Button",
+   "kind": "button",
+   "refersTo": "button-on-photo",
+   "description": "The Today hero's play button, on the cover photo: the one exception to the tangerine primary (white, ink label, tangerine camera icon; breathes and pulses until played).",
+   "html": "<button class=\"ds-btn-photo\"><span class=\"ds-btn-photo-icon\" aria-hidden=\"true\"></span>Snap it for Saigon</button>",
+   "css": ".ds-btn-photo{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#2A1C13;font:800 17px/22px 'Be Vietnam Pro',system-ui,sans-serif;height:52px;padding:0 24px;border:0;border-radius:16px;box-shadow:0 0 0 6px rgba(255,255,255,.35);transition:transform .15s}.ds-btn-photo-icon{width:20px;height:16px;border:2px solid #FF7A3D;border-radius:4px}.ds-btn-photo:active{transform:scale(.97)}.ds-btn-photo:focus-visible{outline:2px solid #C9501A;outline-offset:2px}"
   },
   {
    "name": "Secondary Button",

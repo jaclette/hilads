@@ -221,7 +221,7 @@ It is a game for every city, in 19 languages, with a very small audience today: 
 A warm paper palette: cream and sand grounds, brown ink, and one tangerine-to-terracotta accent family, with peach as the single selected state.
 
 ### Primary
-- **Tangerine** (tangerine): the joyful primary action. Fill of the primary button and the main call to action, with ink text on it (6.4:1), the same in both themes. Used once per screen.
+- **Tangerine** (tangerine): the joyful primary action. Fill of the primary button and the main call to action, with ink text on it (6.4:1), the same in both themes. Used once per screen. **One exception, on a photo:** the Today hero's play button sits on the cover photo and is white with an ink label and a tangerine camera icon (owner decision 2026-11-28, SPEC 9.3): white keeps its contrast over any cover, where tangerine would fight the photo. Everywhere else the primary is tangerine.
 - **Terracotta** (terracotta): the structural brand color. Pins, active marks, links, accent words in headlines, the map sheet's wave. White text on it passes 4.5:1. As text on cream use **Deep Terracotta** (terracotta-text).
 
 ### Secondary
@@ -303,6 +303,7 @@ Round and friendly. Four radii: **control** (a full pill) for every button, chip
 ### Buttons
 - **Shape:** a full pill (999 px), 48 px tall (44 px small), 24 px side padding (16 px small).
 - **Primary:** tangerine fill, warm ink label (Label 17/800). One per screen.
+- **On a photo (the Today hero only):** white fill, warm ink label (17/800), a tangerine camera icon; 52 px tall with a 16 px radius; it breathes (1.00 → 1.02 every 3 s) with two white rings (75%) pulsing from its edge until the player has played, and a tangerine disc grows from it on press. Reduced motion: a static button. It is the screen's one primary action; never tangerine on the cover.
 - **Secondary:** card white with a 1.5 px hairline border, ink label.
 - **Danger:** a red outline; **Link:** text only.
 - **Press:** every tappable scales to 0.97 with a light selection haptic; with reduced motion, a slight dim instead. Disabled at 50% opacity.
