@@ -939,7 +939,9 @@
     "seasonEnds_one": "Het seizoen eindigt over {{count}} dag",
     "seasonEnds_other": "Het seizoen eindigt over {{count}} dagen",
     "seasonEndsAt": "Het seizoen eindigt {{date}}",
-    "preSeason": "Voorseizoen · eerste seizoen {{date}}"
+    "preSeason": "Voorseizoen · eerste seizoen {{date}}",
+    "hintPoints": "Punten: speel de Daily Challenge en haal de top 3.",
+    "hintPreSeason": "Voorseizoen: punten tellen al, medailles komen met het eerste seizoen."
   },
   "rivals": {
     "title": "Jij vs {{city}}",

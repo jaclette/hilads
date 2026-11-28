@@ -978,6 +978,8 @@
       "seasonEnds_other": "الأيام المتبقية في الموسم: {{count}}",
       "seasonEndsAt": "ينتهي الموسم {{date}}",
       "preSeason": "ما قبل الموسم · الموسم الأول {{date}}",
+      "hintPoints": "النقاط: العب Daily Challenge وادخل أفضل 3.",
+      "hintPreSeason": "ما قبل الموسم: النقاط تُحتسب من الآن، والميداليات تبدأ مع الموسم الأول.",
       "scope": {
         "city": "مدينتي",
         "world": "العالم"

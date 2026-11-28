@@ -939,7 +939,9 @@
     "seasonEnds_one": "सीज़न {{count}} दिन में ख़त्म",
     "seasonEnds_other": "सीज़न {{count}} दिनों में ख़त्म",
     "seasonEndsAt": "सीज़न {{date}} को ख़त्म होगा",
-    "preSeason": "प्री-सीज़न · पहला सीज़न {{date}}"
+    "preSeason": "प्री-सीज़न · पहला सीज़न {{date}}",
+    "hintPoints": "पॉइंट्स: Daily Challenge खेलें और टॉप 3 में आएं।",
+    "hintPreSeason": "प्री-सीज़न: पॉइंट्स अभी से गिने जा रहे हैं, मेडल पहले सीज़न से मिलेंगे।"
   },
   "rivals": {
     "title": "आप vs {{city}}",

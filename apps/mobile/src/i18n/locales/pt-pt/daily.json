@@ -983,7 +983,9 @@
     "seasonEnds_one": "A temporada termina daqui a {{count}} dia",
     "seasonEnds_other": "A temporada termina daqui a {{count}} dias",
     "seasonEndsAt": "A temporada termina {{date}}",
-    "preSeason": "Pré-temporada · primeira temporada {{date}}"
+    "preSeason": "Pré-temporada · primeira temporada {{date}}",
+    "hintPoints": "Pontos: joga o Daily Challenge e entra no top 3.",
+    "hintPreSeason": "Pré-temporada: os pontos já contam, as medalhas chegam com a primeira temporada."
   },
   "rivals": {
     "title": "Tu vs {{city}}",

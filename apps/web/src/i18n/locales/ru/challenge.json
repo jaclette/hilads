@@ -916,6 +916,8 @@
       "seasonEnds_other": "Сезон закончится через {{count}} дня",
       "seasonEndsAt": "Сезон закончится {{date}}",
       "preSeason": "Предсезонье · первый сезон {{date}}",
+      "hintPoints": "Очки: играй в Daily Challenge и попади в топ-3.",
+      "hintPreSeason": "Предсезонье: очки уже считаются, медали появятся с первым сезоном.",
       "scope": {
         "city": "Мой город",
         "world": "Мир"

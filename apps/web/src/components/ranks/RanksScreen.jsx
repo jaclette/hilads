@@ -134,6 +134,10 @@ export default function RanksScreen({ header, initial }) {
             </div>
           )}
           </div>
+          {/* First-timers (no points yet) on Players: what "pts" and "Pre-season" mean (critique 2026-11-29). */}
+          {tab === 'players' && data && !data.me && (
+            <p className="r6-hint"><Icon name="help-circle-outline" size={16} />{season?.pre ? t('ranks.hintPreSeason') : t('ranks.hintPoints')}</p>
+          )}
         </div>
         {tab === 'photos' && <Photos data={data} failed={failed} period={period} ghost={ghost}
                                      loadMore={(offset) => fetchRanks('photos', { period, scope: scopeNow, cityId, offset })}

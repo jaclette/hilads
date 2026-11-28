@@ -825,6 +825,8 @@
       "seasonEnds_other": "시즌 종료까지 {{count}}일",
       "seasonEndsAt": "시즌은 {{date}}에 끝나요",
       "preSeason": "프리시즌 · 첫 시즌 {{date}}",
+      "hintPoints": "포인트: Daily Challenge에 참여하고 톱 3에 들어요.",
+      "hintPreSeason": "프리시즌: 포인트는 이미 쌓여요. 메달은 첫 시즌부터예요.",
       "scope": {
         "city": "우리 도시",
         "world": "전 세계"

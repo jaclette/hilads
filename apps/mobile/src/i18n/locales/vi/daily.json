@@ -898,7 +898,9 @@
     "seasonEnds_one": "Mùa giải kết thúc sau {{count}} ngày",
     "seasonEnds_other": "Mùa giải kết thúc sau {{count}} ngày",
     "seasonEndsAt": "Mùa giải kết thúc {{date}}",
-    "preSeason": "Tiền mùa giải · mùa đầu tiên {{date}}"
+    "preSeason": "Tiền mùa giải · mùa đầu tiên {{date}}",
+    "hintPoints": "Điểm: chơi Daily Challenge và vào top 3.",
+    "hintPreSeason": "Tiền mùa giải: điểm đã được tính, huy chương bắt đầu từ mùa đầu tiên."
   },
   "rivals": {
     "title": "Bạn vs {{city}}",

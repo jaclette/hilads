@@ -854,6 +854,8 @@
       "seasonEnds_other": "Season ends in {{count}} days",
       "seasonEndsAt": "Season ends {{date}}",
       "preSeason": "Pre-season · first season {{date}}",
+      "hintPoints": "Points: play the Daily Challenge and make the top 3.",
+      "hintPreSeason": "Pre-season: points already count, medals come with the first season.",
       "scope": {
         "city": "My city",
         "world": "World"

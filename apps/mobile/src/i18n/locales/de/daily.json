@@ -939,7 +939,9 @@
     "seasonEnds_one": "Die Saison endet in {{count}} Tag",
     "seasonEnds_other": "Die Saison endet in {{count}} Tagen",
     "seasonEndsAt": "Die Saison endet {{date}}",
-    "preSeason": "Vorsaison · erste Saison {{date}}"
+    "preSeason": "Vorsaison · erste Saison {{date}}",
+    "hintPoints": "Punkte: Spiel die Daily Challenge und schaff es in die Top 3.",
+    "hintPreSeason": "Vorsaison: Punkte zählen schon, Medaillen gibt es ab der ersten Saison."
   },
   "rivals": {
     "title": "Du vs {{city}}",

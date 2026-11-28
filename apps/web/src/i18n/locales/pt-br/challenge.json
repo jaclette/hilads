@@ -880,6 +880,8 @@
       "seasonEnds_other": "A temporada termina em {{count}} dias",
       "seasonEndsAt": "A temporada termina {{date}}",
       "preSeason": "Pré-temporada · primeira temporada {{date}}",
+      "hintPoints": "Pontos: jogue o Daily Challenge e entre no top 3.",
+      "hintPreSeason": "Pré-temporada: os pontos já contam, as medalhas chegam com a primeira temporada.",
       "scope": {
         "city": "Minha cidade",
         "world": "Mundo"

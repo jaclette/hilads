@@ -203,6 +203,16 @@ function RanksContent() {
           <Ionicons name="help-circle-outline" size={22} color={colors.primaryText} accessibilityElementsHidden importantForAccessibility="no" />
         </Tappable>
       </View>
+      {/* First-timers (no points yet) on Players: what "pts" and "Pre-season" mean, in one line that opens
+          How it works (critique 2026-11-29). */}
+      {tab === 'players' && !!data && !(data as PlayersRanks).me && (
+        <Tappable onPress={() => { track('how_it_works_opened', { tab, from: 'points_hint' }); router.push('/how-it-works' as never); }}
+                  style={styles.hint} accessibilityRole="button" testID="ranks-points-hint">
+          <Ionicons name="help-circle-outline" size={IconSize.sm} color={colors.primaryText} accessibilityElementsHidden importantForAccessibility="no" />
+          <Text style={styles.hintText}>{season?.pre ? t('ranks.hintPreSeason') : t('ranks.hintPoints')}</Text>
+          <Ionicons name="chevron-forward" size={IconSize.sm} color={colors.muted} accessibilityElementsHidden importantForAccessibility="no" />
+        </Tappable>
+      )}
     </View>
   );
 
@@ -676,6 +686,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   flex:         { flex: 1 },
   controls:     { paddingHorizontal: Gutter, paddingTop: Space.sm, gap: Space.md },
   periods:      { flexDirection: 'row', gap: Space.sm },
+  // The first-timer line: a 44 pt row to How it works.
+  hint:         { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 44, marginTop: -Space.xs },
+  hintText:     { flex: 1, ...Type.caption, color: c.text },
   infoBar:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   // The info sits between the toggle and the "?", wrapping by whole words when it's long.
   infoRow:      { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: Space.xs },

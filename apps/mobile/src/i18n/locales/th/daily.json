@@ -898,7 +898,9 @@
     "seasonEnds_one": "อีก {{count}} วันซีซันจะจบ",
     "seasonEnds_other": "อีก {{count}} วันซีซันจะจบ",
     "seasonEndsAt": "ซีซันจบ {{date}}",
-    "preSeason": "พรีซีซัน · ซีซันแรก {{date}}"
+    "preSeason": "พรีซีซัน · ซีซันแรก {{date}}",
+    "hintPoints": "คะแนน: เล่น Daily Challenge และติดท็อป 3",
+    "hintPreSeason": "พรีซีซัน: คะแนนเริ่มนับแล้ว เหรียญเริ่มในซีซันแรก"
   },
   "rivals": {
     "title": "คุณ vs {{city}}",

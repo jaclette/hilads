@@ -939,7 +939,9 @@
     "seasonEnds_one": "Matatapos ang season sa loob ng {{count}} araw",
     "seasonEnds_other": "Matatapos ang season sa loob ng {{count}} araw",
     "seasonEndsAt": "Matatapos ang season sa {{date}}",
-    "preSeason": "Pre-season · unang season {{date}}"
+    "preSeason": "Pre-season · unang season {{date}}",
+    "hintPoints": "Puntos: laruin ang Daily Challenge at pumasok sa top 3.",
+    "hintPreSeason": "Pre-season: bilang na ang puntos, may medalya simula sa unang season."
   },
   "rivals": {
     "title": "Ikaw vs {{city}}",

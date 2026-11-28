@@ -11982,6 +11982,8 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 /* The info line (time left to vote) on the left, the scope toggle on the right (same place with no text). */
 /* The scope toggle and the info line share one row; the info wraps by whole words. */
 .r6-bar { display: flex; align-items: center; gap: var(--sp-8); }
+.r6-hint { display: flex; align-items: center; gap: var(--sp-8); margin: 0; font-size: var(--fs-sm); color: var(--text); }
+.r6-hint .icon { flex-shrink: 0; color: var(--primary-text); }
 .r6-bar .r6-scope { flex-shrink: 0; }
 .r6-info-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-4); min-height: 28px; color: var(--muted); }
 .r6-info { flex: 1; min-width: 0; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }

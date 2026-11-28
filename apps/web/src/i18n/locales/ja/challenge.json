@@ -825,6 +825,8 @@
       "seasonEnds_other": "シーズン終了まであと{{count}}日",
       "seasonEndsAt": "シーズンは{{date}}に終了",
       "preSeason": "プレシーズン · 最初のシーズン {{date}}",
+      "hintPoints": "ポイント：Daily Challenge に参加して、トップ3入り。",
+      "hintPreSeason": "プレシーズン：ポイントはもう加算中。メダルは最初のシーズンから。",
       "scope": {
         "city": "自分の街",
         "world": "世界"

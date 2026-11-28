@@ -898,7 +898,9 @@
     "seasonEnds_one": "賽季還剩 {{count}} 天結束",
     "seasonEnds_other": "賽季還剩 {{count}} 天結束",
     "seasonEndsAt": "賽季結束於 {{date}}",
-    "preSeason": "季前賽 · 首個賽季 {{date}}"
+    "preSeason": "季前賽 · 首個賽季 {{date}}",
+    "hintPoints": "積分：參加 Daily Challenge，進入前三。",
+    "hintPreSeason": "季前賽：積分已開始計算，獎牌從首個賽季開始。"
   },
   "rivals": {
     "title": "你 vs {{city}}",

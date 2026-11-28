@@ -825,6 +825,8 @@
       "seasonEnds_other": "赛季还剩 {{count}} 天结束",
       "seasonEndsAt": "赛季结束于 {{date}}",
       "preSeason": "季前赛 · 首个赛季 {{date}}",
+      "hintPoints": "积分：参加 Daily Challenge，进入前三。",
+      "hintPreSeason": "季前赛：积分已经开始计算，奖牌从首个赛季开始。",
       "scope": {
         "city": "我的城市",
         "world": "全球"

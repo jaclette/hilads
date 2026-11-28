@@ -825,6 +825,8 @@
       "seasonEnds_other": "Musim berakhir dalam {{count}} hari",
       "seasonEndsAt": "Musim berakhir {{date}}",
       "preSeason": "Pra-musim · musim pertama {{date}}",
+      "hintPoints": "Poin: main Daily Challenge dan masuk 3 besar.",
+      "hintPreSeason": "Pra-musim: poin sudah dihitung, medali mulai di musim pertama.",
       "scope": {
         "city": "Kotaku",
         "world": "Dunia"
