@@ -1,0 +1,282 @@
+{
+ "schemaVersion": 2,
+ "generatedAt": "2026-11-28T14:11:37Z",
+ "title": "Design System: Hilads",
+ "extensions": {
+  "colorMeta": {
+   "tangerine": {
+    "role": "primary",
+    "displayName": "Tangerine",
+    "tonalRamp": [
+     "#5C2408",
+     "#8A3A12",
+     "#B85322",
+     "#E36A2E",
+     "#FF7A3D",
+     "#FF9A68",
+     "#FFC1A0",
+     "#FFE6D8"
+    ]
+   },
+   "terracotta": {
+    "role": "primary",
+    "displayName": "Terracotta",
+    "tonalRamp": [
+     "#4A1C08",
+     "#6E2A0E",
+     "#8A3412",
+     "#A8401A",
+     "#C9501A",
+     "#D9622A",
+     "#F2A27A",
+     "#FBE0D0"
+    ]
+   },
+   "peach-selected": {
+    "role": "secondary",
+    "displayName": "Peach Selected"
+   },
+   "peach-highlight": {
+    "role": "secondary",
+    "displayName": "Peach Highlight"
+   },
+   "ground": {
+    "role": "neutral",
+    "displayName": "Passport Cream",
+    "tonalRamp": [
+     "#2A1C13",
+     "#4A3A2E",
+     "#6F5B4D",
+     "#9A8877",
+     "#C9B8A6",
+     "#EADCCD",
+     "#F3EAE0",
+     "#FBF5EE"
+    ]
+   },
+   "card": {
+    "role": "neutral",
+    "displayName": "Card White"
+   },
+   "sand": {
+    "role": "neutral",
+    "displayName": "Sand"
+   },
+   "ink": {
+    "role": "neutral",
+    "displayName": "Warm Ink"
+   },
+   "ink-muted": {
+    "role": "neutral",
+    "displayName": "Muted Ink"
+   },
+   "line": {
+    "role": "neutral",
+    "displayName": "Hairline Sand"
+   },
+   "live-green": {
+    "role": "neutral",
+    "displayName": "Live Green"
+   },
+   "medal-gold": {
+    "role": "tertiary",
+    "displayName": "Medal Gold"
+   },
+   "medal-silver": {
+    "role": "tertiary",
+    "displayName": "Medal Silver"
+   },
+   "medal-bronze": {
+    "role": "tertiary",
+    "displayName": "Medal Bronze"
+   },
+   "night-ground": {
+    "role": "neutral",
+    "displayName": "Night Page"
+   }
+  },
+  "typographyMeta": {
+   "display": {
+    "displayName": "Display",
+    "purpose": "A tab's title, podium numbers."
+   },
+   "title": {
+    "displayName": "Title",
+    "purpose": "Section and card titles."
+   },
+   "label": {
+    "displayName": "Label",
+    "purpose": "Buttons, row and tile titles."
+   },
+   "body": {
+    "displayName": "Body",
+    "purpose": "Running text."
+   },
+   "caption": {
+    "displayName": "Caption",
+    "purpose": "Meta, chips, counts."
+   }
+  },
+  "shadows": [
+   {
+    "name": "rest",
+    "value": "0 3px 10px rgba(90,52,24,0.07)",
+    "purpose": "Cards and rows (dark grounds: black at 22%)."
+   },
+   {
+    "name": "float",
+    "value": "0 10px 22px rgba(90,52,24,0.16)",
+    "purpose": "Bottom bars, floating buttons, sheet peeks (dark grounds: black at 40%)."
+   }
+  ],
+  "motion": [
+   {
+    "name": "fast",
+    "value": "150ms",
+    "purpose": "Press feedback."
+   },
+   {
+    "name": "base",
+    "value": "250ms",
+    "purpose": "State transitions."
+   },
+   {
+    "name": "spring",
+    "value": "damping 14, stiffness 220, mass 0.8",
+    "purpose": "The one spring for pops and settles."
+   },
+   {
+    "name": "press-scale",
+    "value": "0.97",
+    "purpose": "Every tappable on press, with a light haptic; reduced motion dims instead."
+   }
+  ],
+  "breakpoints": [
+   {
+    "name": "large-phone",
+    "value": "448dp (authoring size; narrower phones scale 0.80-1)"
+   }
+  ]
+ },
+ "components": [
+  {
+   "name": "Primary Button",
+   "kind": "button",
+   "refersTo": "button-primary",
+   "description": "The screen's one primary action.",
+   "html": "<button class=\"ds-btn-primary\">Snap it for Saigon</button>",
+   "css": ".ds-btn-primary{background:#FF7A3D;color:#2A1C13;font:800 17px/22px 'Be Vietnam Pro',system-ui,sans-serif;height:48px;padding:0 24px;border:0;border-radius:999px;box-shadow:0 3px 10px rgba(90,52,24,.07);transition:transform .15s}.ds-btn-primary:hover{filter:brightness(1.04)}.ds-btn-primary:active{transform:scale(.97)}.ds-btn-primary:focus-visible{outline:2px solid #C9501A;outline-offset:2px}"
+  },
+  {
+   "name": "Secondary Button",
+   "kind": "button",
+   "refersTo": "button-secondary",
+   "description": "A second, quieter action.",
+   "html": "<button class=\"ds-btn-secondary\">See the world</button>",
+   "css": ".ds-btn-secondary{background:#fff;color:#2A1C13;font:800 17px/22px 'Be Vietnam Pro',system-ui,sans-serif;height:48px;padding:0 24px;border:1.5px solid #EADCCD;border-radius:999px;transition:transform .15s}.ds-btn-secondary:active{transform:scale(.97)}.ds-btn-secondary:focus-visible{outline:2px solid #C9501A;outline-offset:2px}"
+  },
+  {
+   "name": "Filter Chips",
+   "kind": "chip",
+   "refersTo": "chip-filter",
+   "description": "Filters; the selected one is peach.",
+   "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\">All</button><button class=\"ds-chip\">New</button><button class=\"ds-chip\">Here now</button></div>",
+   "css": ".ds-chips{display:flex;gap:8px}.ds-chip{height:38px;padding:0 16px;border-radius:999px;border:1.5px solid #EADCCD;background:#fff;color:#2A1C13;font:600 13px/17px 'Be Vietnam Pro',system-ui,sans-serif}.ds-chip-on{background:#FFE6D8;border-color:#FFE6D8;color:#8A3A12}.ds-chip:focus-visible{outline:2px solid #C9501A;outline-offset:2px}"
+  },
+  {
+   "name": "Card",
+   "kind": "card",
+   "refersTo": "card",
+   "description": "Content card on the cream page.",
+   "html": "<div class=\"ds-card\"><b>Saigon crew</b><p>4 here now · 10 members</p></div>",
+   "css": ".ds-card{background:#fff;border:1.5px solid #EADCCD;border-radius:20px;padding:16px;box-shadow:0 3px 10px rgba(90,52,24,.07);color:#2A1C13;font:500 15px/21px 'Be Vietnam Pro',system-ui,sans-serif}.ds-card b{font:800 20px/25px 'Be Vietnam Pro',system-ui,sans-serif}.ds-card p{margin:4px 0 0;color:#6F5B4D}"
+  },
+  {
+   "name": "Search Field",
+   "kind": "input",
+   "refersTo": "text-field",
+   "description": "A pill field; terracotta border on focus.",
+   "html": "<label class=\"ds-field\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg><input placeholder=\"Search a member\"></label>",
+   "css": ".ds-field{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #EADCCD;background:#fff;color:#6F5B4D}.ds-field input{flex:1;border:0;outline:0;background:transparent;font:500 15px 'Be Vietnam Pro',system-ui,sans-serif;color:#2A1C13}.ds-field:focus-within{border-color:#C9501A}"
+  },
+  {
+   "name": "Mode Labels",
+   "kind": "chip",
+   "refersTo": "label-local",
+   "description": "Local and Traveler tags.",
+   "html": "<span class=\"ds-tag ds-local\">Local</span> <span class=\"ds-tag ds-trav\">Traveler</span>",
+   "css": ".ds-tag{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:999px;font:700 13px 'Be Vietnam Pro',system-ui,sans-serif}.ds-local{background:#E3F0E8;color:#23603F}.ds-trav{background:#E4ECF7;color:#2F5E9E}"
+  },
+  {
+   "name": "Podium",
+   "kind": "custom",
+   "refersTo": "podium-gold",
+   "description": "Top 3 in medal fills, #1 raised and crowned.",
+   "html": "<div class=\"ds-pod\"><div class=\"ds-p s\">2<br><b>6,100</b></div><div class=\"ds-p g\">👑 1<br><b>3,700</b></div><div class=\"ds-p b\">3<br><b>7,900</b></div></div>",
+   "css": ".ds-pod{display:flex;align-items:flex-end;gap:8px}.ds-p{width:90px;border-radius:12px;padding:10px;text-align:center;color:#2A1C13;font:800 15px/20px 'Be Vietnam Pro',system-ui,sans-serif}.ds-p.g{background:#F7B733;height:96px}.ds-p.s{background:#A9C1E0;height:76px}.ds-p.b{background:#EE8F4F;height:66px}"
+  }
+ ],
+ "narrative": {
+  "northStar": "The Travel Stamp Book",
+  "overview": "Hilads is a passport you fill one city and one day at a time. Every surface borrows from the paper world of travel: a cream ground like a passport page, warm ink instead of black, tickets with perforated edges for the day's challenge, stamps and seals for cities played, medals for the podium. The energy comes from one warm color family (tangerine for the action, terracotta for structure, peach for what is selected) set on that paper, so the screen reads as sunny and collectible rather than technical.",
+  "keyCharacteristics": [
+   "Cream paper ground, warm ink, one warm accent family (tangerine, terracotta, peach).",
+   "Pills for every control; 20 px cards; 28 px for the hero ticket and sheets.",
+   "Soft, tactile press (0.97 scale + haptic); warm two-level shadows.",
+   "Collectible motifs: ticket, stamp, seal, passport, podium with medals.",
+   "One shared look on iOS, Android and web; platform behaviors follow each OS."
+  ],
+  "rules": [
+   {
+    "name": "The One Peach Rule",
+    "body": "Selected is always peach (peach-selected + peach-on-selected), everywhere: tabs, segments, periods, filters. A theme filter may wear its own theme pair; nothing else invents a selected color.",
+    "section": "colors"
+   },
+   {
+    "name": "The Gold Is for Prizes Rule",
+    "body": "Gold, silver and bronze appear only on podiums, crowns, medals and seals. Never as a general accent or a button.",
+    "section": "colors"
+   },
+   {
+    "name": "The Warm Shadow Rule",
+    "body": "Shadows use the warm ink shadow color (#5A3418 light, black on dark grounds), never neutral grey.",
+    "section": "colors"
+   },
+   {
+    "name": "The 13pt Floor Rule",
+    "body": "Nothing readable goes below 13 pt; 11 pt lives only inside badges.",
+    "section": "typography"
+   },
+   {
+    "name": "The Whole Words Rule",
+    "body": "Titles wrap to two lines and end with an ellipsis; a word is never cut mid-word. Every title is checked in long locales (German, Vietnamese) and at 200% font size.",
+    "section": "typography"
+   },
+   {
+    "name": "The Two Levels Rule",
+    "body": "Only rest and float exist. No third shadow, no glow.",
+    "section": "elevation"
+   }
+  ],
+  "dos": [
+   "Do open core features as full screens; keep sheets for short, self-contained tasks.",
+   "Do keep the screen's single primary action visible and thumb-reachable, with targets of at least 44 pt.",
+   "Do put global utilities (notifications, messages, settings, help \"?\") in the header as 44 pt icon buttons; the screen's primary action never lives there.",
+   "Do label buttons with the action as a verb (\"Join\", \"Wave\", \"Snap it\"), never generic words like \"New\" or \"Submit\".",
+   "Do use icons in UI chrome (tabs, buttons, headers); emoji belong to voice and content.",
+   "Do use the Hilads city name (\"Saigon\", never \"Ho Chi Minh City\").",
+   "Do give every empty state an invitation to act; a screen is never blank.",
+   "Do check every screen in light, dark and the seasonal palette, in long locales and at 200% font size.",
+   "Do use the 16 px gutter and the 4-to-32 spacing grid; pills for controls, 20 px for cards."
+  ],
+  "donts": [
+   "Don't write ranks as \"#1\": use words (\"the winner\", \"You're 2nd\") or the medal component.",
+   "Don't truncate text mid-word.",
+   "Don't darken a photo with a full overlay; add a gradient only where text sits on it.",
+   "Don't put more than one primary action on a screen.",
+   "Don't hard-code colors; every color comes from the theme tokens so all three palettes work.",
+   "Don't use gold, silver or bronze outside prizes, or any selected color other than peach.",
+   "Don't use grey shadows or a third elevation level."
+  ]
+ }
+}
