@@ -36,13 +36,14 @@ export function CountUp({ value, format, style }: { value: number; format?: (n: 
   return <Text style={style}>{format ? format(n) : n}</Text>;
 }
 
-/** ▲2 (green), ▼1, "new", or nothing when unchanged (or no movement for the period). */
-export function Movement({ rank, prevRank, show }: { rank: number; prevRank: number | null; show: boolean }) {
+/** ▲2 (green), ▼1, "new", or nothing when unchanged (or no movement for the period).
+ *  `hideNew`: no "new" chip (a list where most rows are new: it would say nothing). */
+export function Movement({ rank, prevRank, show, hideNew = false }: { rank: number; prevRank: number | null; show: boolean; hideNew?: boolean }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('daily');
   if (!show) return null;
-  if (prevRank === null) return <View style={styles.newChip}><Text style={styles.newText}>{t('ranks.new')}</Text></View>;
+  if (prevRank === null) return hideNew ? null : <View style={styles.newChip}><Text style={styles.newText}>{t('ranks.new')}</Text></View>;
   const d = prevRank - rank;
   if (d === 0) return <Text style={[styles.move, { color: colors.muted }]}>–</Text>;
   return <Text style={[styles.move, { color: d > 0 ? colors.green : colors.red }]}>{d > 0 ? `▲${d}` : `▼${-d}`}</Text>;

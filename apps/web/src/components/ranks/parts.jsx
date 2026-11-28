@@ -29,10 +29,11 @@ export function CountUp({ value, format, className }) {
 }
 
 /** ▲2 (green), ▼1, "new", or – when unchanged; nothing when the period has no movement. */
-export function Movement({ rank, prevRank, show }) {
+// hideNew: no "new" chip (a list where most rows are new: it would say nothing).
+export function Movement({ rank, prevRank, show, hideNew = false }) {
   const { t } = useDc()
   if (!show) return null
-  if (prevRank == null) return <span className="r6-new">{t('ranks.new')}</span>
+  if (prevRank == null) return hideNew ? null : <span className="r6-new">{t('ranks.new')}</span>
   const d = prevRank - rank
   if (d === 0) return <span className="r6-move">–</span>
   return <span className={`r6-move ${d > 0 ? 'r6-move--up' : 'r6-move--down'}`}>{d > 0 ? `▲${d}` : `▼${-d}`}</span>

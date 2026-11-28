@@ -553,6 +553,8 @@ function PlayersView({ data, header, failed, refreshing, onRefresh, period, list
     // No rank: the nudge while I haven't played today, else no bar until I have a rank.
     : data?.played ? null : period === 'season' ? t('ranks.you.seasonNone') : t('ranks.you.none');
   const rest = entries.slice(3);
+  // Most players new to the ranking (a season's first days): "new" on every row says nothing, so none.
+  const mostNew = entries.filter(e => e.prevRank === null).length > entries.length / 2;
 
   return (
     <>
@@ -568,11 +570,13 @@ function PlayersView({ data, header, failed, refreshing, onRefresh, period, list
         renderItem={({ item: e }) => (
           <View style={styles.rowPad}>
             <RankRow rank={e.rank} title={nameOf(e.user)} value={pts(e.points)} spoken={t('a11y.points', { count: e.points })} mine={me?.user.id === e.user.id} onPress={() => onOpen(e.user.id)}
-                     movement={<Movement rank={e.rank} prevRank={e.prevRank} show={period !== 'today'} />}
+                     movement={<Movement rank={e.rank} prevRank={e.prevRank} show={period !== 'today'} hideNew={mostNew} />}
                      lead={<Avatar uri={e.user.photoUrl} name={e.user.displayName ?? e.user.username ?? ''} size={40} />}
                      sub={<>
                        {!!e.city && <FlagSticker country={e.city.country} size={14} />}
-                       <Text style={[styles.badge, e.user.isLocal ? styles.badgeLocal : styles.badgeTraveler]}>{e.user.isLocal ? t('local') : t('traveler')}</Text>
+                       {!!e.city?.name && <Text style={styles.sub} numberOfLines={1}>{shortCityName(e.city.name)}</Text>}
+                       {/* "Traveler" only: local is the default, the exception is what tells (critique 2026-11-29). */}
+                       {!e.user.isLocal && <Text style={[styles.badge, styles.badgeTraveler]}>{t('traveler')}</Text>}
                      </>} />
           </View>
         )}
@@ -689,7 +693,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   podiumAvatar: { borderRadius: 32, borderWidth: 3, padding: 1 },
   sub:          { ...Type.caption, fontWeight: '500', color: c.muted, flexShrink: 1 },
   badge:        { ...Type.caption, fontSize: 11, fontWeight: '800', paddingHorizontal: Space.sm, paddingVertical: 1, borderRadius: Radius.control, overflow: 'hidden' },
-  badgeLocal:   { backgroundColor: c.localBg, color: c.localText },
   badgeTraveler: { backgroundColor: c.travelerBg, color: c.travelerText },
   sectionTitle: { ...Type.label, color: c.text, marginBottom: Space.sm },
   cityBest:     { paddingHorizontal: Gutter, paddingTop: Space.md },

@@ -354,6 +354,8 @@ function Players({ data, failed, period, ghost }) {
     key: e.user.id, rank: e.rank, label: handle(e.user), value: e.points, format: pts, onClick: () => openProfile(e.user.id, e.user.displayName),
     lead: <span className="r6-podium-avatar" style={{ borderColor: MEDAL[e.rank - 1] }}><AvatarWithFlag userId={e.user.id} displayName={e.user.displayName ?? e.user.username} photoUrl={e.user.photoUrl} size={56} /></span>,
   }))
+  // Most players new to the ranking (a season's first days): "new" on every row says nothing, so none.
+  const mostNew = entries.filter(e => e.prevRank == null).length > entries.length / 2
   // This season: "You're #2 this season, 15 pts behind @kitty_3".
   const behind = Math.max(0, (me?.gap ?? 1) - 1)
   // No rank: the nudge while I haven't played today, else no bar until I have a rank.
@@ -371,9 +373,9 @@ function Players({ data, failed, period, ghost }) {
         {entries.slice(3).map(e => (
           <RankRow key={e.user.id} rowRef={el => { rows.current[e.user.id] = el }} rank={e.rank} title={handle(e.user)} value={pts(e.points)} mine={me?.user.id === e.user.id}
                    onClick={() => openProfile(e.user.id, e.user.displayName)}
-                   movement={<Movement rank={e.rank} prevRank={e.prevRank} show={period !== 'today'} />}
+                   movement={<Movement rank={e.rank} prevRank={e.prevRank} show={period !== 'today'} hideNew={mostNew} />}
                    lead={<AvatarWithFlag userId={e.user.id} displayName={e.user.displayName ?? e.user.username} photoUrl={e.user.photoUrl} size={40} />}
-                   sub={<>{e.city && <FlagSticker country={e.city.country} size={14} />}<span className={`r6-badge ${e.user.isLocal ? 'r6-badge--local' : ''}`}>{e.user.isLocal ? t('local') : t('traveler')}</span></>} />
+                   sub={<>{e.city && <FlagSticker country={e.city.country} size={14} />}{e.city?.name && <span>{shortCityName(e.city.name)}</span>}{!e.user.isLocal && <span className="r6-badge">{t('traveler')}</span>}</>} />
         ))}
       </div>
       {you && <YouBar text={you} onClick={() => me && rows.current[me.user.id]?.scrollIntoView({ block: 'center', behavior: 'smooth' })} />}
