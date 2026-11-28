@@ -150,7 +150,7 @@ export default function TodayCountries({ today, data }) {
                 }} onOpen={() => openDaily('photos', { list: slides.map(x => x.proof), proofId: slides[i].proof.id, source: 'today_empty' })} />)}
           </div>
           {/* Until the first swipe ever: the piles can be swiped. */}
-          {cities.length > 0 && !swiped && cards.some(g => g.count > 1) && <p className="dc-muted tc-hint">{t('mosaic.swipeHint')}</p>}
+          {cities.length > 0 && !swiped && hintViewsAtLoad < HINT_MAX_VIEWS && cards.some(g => g.count > 1) && <SwipeHint text={t('mosaic.swipeHint')} />}
           {cities.length === 0 && yesterday.length === 0 && <p className="dc-muted">{t('countries.emptyBody')}</p>}
         </div>
       )}
@@ -351,6 +351,21 @@ function usePilePhotos(group, locale) {
     return () => { live = false }
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   return ids.map(id => (id === group.top.id ? group.top : pileCache.get(id))).filter(Boolean)
+}
+
+// "Swipe to travel": on a few visits only (page loads), and never once a pile has been swiped.
+// The count is read at load, so the hint stays put for the whole visit. Critique 2026-11-29.
+const HINT_KEY = 'swipe_hint_views'
+const HINT_MAX_VIEWS = 3
+const hintViewsAtLoad = (() => { try { return Number(localStorage.getItem(HINT_KEY)) || 0 } catch { return 0 } })()
+let hintCounted = false
+function SwipeHint({ text }) {
+  useEffect(() => {
+    if (hintCounted) return
+    hintCounted = true
+    try { localStorage.setItem(HINT_KEY, String(hintViewsAtLoad + 1)) } catch { /* private mode */ }
+  }, [])
+  return <p className="dc-muted tc-hint">{text}</p>
 }
 
 // Has this browser ever swiped a pile? Until then, the nudge and the hint show the swipe.

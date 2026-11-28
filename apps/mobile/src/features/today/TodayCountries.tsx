@@ -111,7 +111,8 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
                 }} onOpen={() => openPhotoFeed((tour?.slides ?? []).map(x => x.proof), s.proof.id, 'today_empty')} />)}
           </View>
           {/* Until the first swipe ever: the piles can be swiped. */}
-          {cities.length > 0 && swiped === false && cards.some(g => g.count > 1) && <Text style={styles.hint}>{t('mosaic.swipeHint')}</Text>}
+          {cities.length > 0 && swiped === false && hintViewsAtLaunch !== null && hintViewsAtLaunch < HINT_MAX_VIEWS && cards.some(g => g.count > 1)
+            && <SwipeHint text={t('mosaic.swipeHint')} />}
           {cities.length === 0 && yesterday.length === 0 && <Text style={styles.invite}>{t('countries.emptyBody')}</Text>}
         </View>
       )}
@@ -408,6 +409,23 @@ function usePilePhotos(group: DailyCityGroup, guestId: string | null): DailyProo
   return ids.map(id => (id === group.top.id ? group.top : pileCache.get(id))).filter((x): x is DailyProof => !!x);
 }
 
+// "Swipe to travel": on a few visits only (app launches), and never once a pile has been swiped.
+// The count is read with the swiped flag at launch, so the hint stays put for the whole visit.
+// Critique 2026-11-29.
+const HINT_KEY = 'swipe_hint_views';
+const HINT_MAX_VIEWS = 3;
+let hintViewsAtLaunch: number | null = null;
+let hintCounted = false;
+function SwipeHint({ text }: { text: string }) {
+  const styles = useThemedStyles(makeStyles);
+  useEffect(() => {
+    if (hintCounted) return;
+    hintCounted = true;
+    AsyncStorage.setItem(HINT_KEY, String((hintViewsAtLaunch ?? 0) + 1)).catch(() => {});
+  }, []);
+  return <Text style={styles.hint}>{text}</Text>;
+}
+
 // Has this phone ever swiped a pile? Until then, the hint shows the swipe.
 // null while the flag is read.
 const SWIPED_KEY = 'has_swiped_stack';
@@ -419,7 +437,10 @@ const subscribeSwiped = (l: () => void) => {
   swipedListeners.add(l);
   if (!swipedRead) {
     swipedRead = true;
-    AsyncStorage.getItem(SWIPED_KEY).then(v => { if (swipedStack === null) setSwiped(v === '1'); }).catch(() => {});
+    AsyncStorage.multiGet([SWIPED_KEY, HINT_KEY]).then(([[, swipedValue], [, views]]) => {
+      hintViewsAtLaunch = Number(views) || 0;
+      if (swipedStack === null) setSwiped(swipedValue === '1'); else swipedListeners.forEach(l => l());
+    }).catch(() => {});
   }
   return () => { swipedListeners.delete(l); };
 };
