@@ -22,7 +22,6 @@ const PERIODS = { photos: ['today', 'yesterday', 'week', 'alltime'], players: ['
 /** When the season ends, in the visitor's own time. */
 const seasonEnd = (s) => { try { return new Date(s.endsAt).toLocaleString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) } catch { return s.endsAt } }
 const seasonStart = (s) => { try { return new Date(s.endsAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' }) } catch { return s.endsAt } }
-const GOLD = themeColor('sip')
 
 /**
  * RANKS (V6, as in the app), the game hub: 📸 Photos, 🙋 Players, 🌍 Cities,
@@ -384,6 +383,10 @@ function Players({ data, failed, period, ghost }) {
 }
 
 function Cities({ data, failed, period, myCityId, ghost }) {
+  // The race's bars: today's theme color for today's race, a neutral one for the week or all time (many
+  // themes); my city's stays tangerine (critique 2026-11-29: was always the Drinks yellow, read as gold).
+  const day = getLastToday()?.challenge ?? null
+  const barColor = period === 'today' && day ? themeColor(day.special ? 'special' : day.theme?.key).fill : 'var(--muted)'
   const { t } = useDc()
   const { openDaily } = useDaily()
   const rows = useRef({})
@@ -411,7 +414,7 @@ function Cities({ data, failed, period, myCityId, ghost }) {
                    movement={<Movement rank={e.rank} prevRank={e.prevRank} show={period !== 'today'} />}
                    lead={<FlagSticker country={e.city.country} size={34} />}
                    sub={<>{t('mosaic.players', { count: e.players })} <Icon name="heart" size={13} className="r6-heart" />{e.likes}</>}
-                   extra={<RaceBar ratio={e.photos / Math.max(1, leader)} color={e.city.id === myCityId ? 'var(--cta)' : GOLD.fill} delay={Math.min(i, 8) * 60} />} />
+                   extra={<RaceBar ratio={e.photos / Math.max(1, leader)} color={e.city.id === myCityId ? 'var(--cta)' : barColor} delay={Math.min(i, 8) * 60} />} />
         ))}
       </div>
       {/* Under the city ranking: my rivals (moved from Passport), then how the cities answered (the Hilads Index). */}

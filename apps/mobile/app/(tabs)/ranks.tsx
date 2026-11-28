@@ -165,6 +165,10 @@ function RanksContent() {
     }
     return { label: t('ranks.ghost.player'), icon: 'camera-outline', onPress: tap('play', () => router.navigate('/(tabs)/today' as never)) };
   };
+  // The city race's bars: today's theme color for today's race, a neutral one for the week or all time
+  // (many themes); my city's stays tangerine (critique 2026-11-29: was always the Drinks yellow, read as gold).
+  const dayChallenge = today.data?.challenge ?? null;
+  const barColor = period === 'today' && dayChallenge ? themeColor(dayChallenge.special ? 'special' : dayChallenge.theme?.key).fill : colors.muted;
   const loadMorePhotos = useCallback((offset: number) => fetchRanks('photos', { period, scope: scopeNow, cityId, offset }), [period, scopeNow, cityId]);
 
   const header = (
@@ -210,7 +214,7 @@ function RanksContent() {
                                          loadMore={loadMorePhotos} list={list} focusMe={focusMe} onFocused={() => setFocusMe(false)} />}
         {tab === 'players' && <PlayersView data={data as PlayersRanks | null} header={header} failed={failed} refreshing={refreshing} onRefresh={onRefresh} ghost={ghost}
                                            period={period} list={list} onOpen={id => { if (canAccessProfile(account)) router.push(`/user/${id}` as never); }} />}
-        {tab === 'cities' && <CitiesView data={data as CitiesRanks | null} header={header} failed={failed} refreshing={refreshing} onRefresh={onRefresh} ghost={ghost}
+        {tab === 'cities' && <CitiesView data={data as CitiesRanks | null} header={header} failed={failed} refreshing={refreshing} onRefresh={onRefresh} ghost={ghost} barColor={barColor}
                                          period={period} list={list} myCityId={cityId} />}
       </View>
       <ShareSheet content={share} source="ranks_ghost" onClose={() => setShare(null)} />
@@ -589,9 +593,9 @@ function PlayersView({ data, header, failed, refreshing, onRefresh, period, list
 
 // ── Cities ──────────────────────────────────────────────────────────────────
 
-function CitiesView({ data, header, failed, refreshing, onRefresh, period, list, myCityId, ghost }: {
+function CitiesView({ data, header, failed, refreshing, onRefresh, period, list, myCityId, ghost, barColor }: {
   data: CitiesRanks | null; header: React.ReactNode; failed: boolean; refreshing: boolean; onRefresh: () => void; period: RanksPeriod; ghost: PodiumGhost;
-  list: React.RefObject<FlatList<unknown> | null>; myCityId: number | null;
+  list: React.RefObject<FlatList<unknown> | null>; myCityId: number | null; barColor: string;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -613,7 +617,7 @@ function CitiesView({ data, header, failed, refreshing, onRefresh, period, list,
     key: String(e.city.id), rank: e.rank, label: name(e.city), value: e.photos, format: n => t('today.proofs', { count: n }),
     lead: <FlagSticker country={e.city.country} size={52} />, onPress: () => openCity(e.city),
   }));
-  const color = themeColor('sip').fill;
+  const color = barColor;
 
   return (
     <>
