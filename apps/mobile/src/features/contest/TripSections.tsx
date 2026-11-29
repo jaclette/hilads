@@ -16,7 +16,7 @@ import { Podium } from './RankingParts';
 import { ordinal } from '@/lib/ordinal';
 import { SouvenirLine } from './SouvenirLine';
 import { LS } from './HalongArt';
-import { BoardingRow, BoardingSheet, LockedPass, TripTicket } from './Boarding';
+import { BoardingRow, BoardingSheet, LockedPass, showBoardingRow, TripTicket } from './Boarding';
 import type { ShareContent } from '@/features/share/content';
 import { useTripNotify } from './useTripNotify';
 import { PlayCard, BonusDivider, BonusCard, PointsNotes } from '@/features/scoring/PointsCards';
@@ -65,8 +65,8 @@ export function TripOverview({ data, ranking, crew, onSection, onCta, onShareBoa
       <PhaseTimeline season={s} />
       {data.counter && (
         <>
-          <BoardingRow season={s} counter={data.counter} onOpen={() => { onCta('boarding_open'); setSheet(true); }}
-                       onInvite={() => { onCta('boarding_share'); onShareBoarding(); }} />
+          {showBoardingRow(s, data.counter) && <BoardingRow season={s} counter={data.counter} onOpen={() => { onCta('boarding_open'); setSheet(true); }}
+                       onInvite={() => { onCta('boarding_share'); onShareBoarding(); }} />}
           <BoardingSheet visible={sheet} season={s} counter={data.counter} me={data.me ?? null} buildShare={() => buildShare()}
                          onClose={() => setSheet(false)} />
         </>

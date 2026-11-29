@@ -28,6 +28,14 @@ const useT = () => useTranslation('profile', { keyPrefix: 'pp' })
 const shortDate = (date, locale) => new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 const shift = (date, days) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10) }
 const isOver = s => s.phase === 'over' || s.phase === 'ended'
+// The boarding row only while boarding still means something (critique 2026-11-29): never after the end, nor in
+// the final week while the players' goal isn't reached (the app's showBoardingRow).
+const showBoardingRow = (s, counter) => {
+  if (isOver(s)) return false
+  const goal = contestGoal(counter)
+  const reached = goal === null || (counter.reached ?? counter.players >= goal)
+  return !(s.phase === 'final' && !reached)
+}
 
 export default function TripScreen({ account, inbox = null, cityName = null, initialSection = 'overview', onOpenToday, onOpenProfile, onSignUp }) {
   const { t, i18n } = useT()
@@ -208,7 +216,7 @@ function Overview({ data, ranking, crew, account, cityName, t, i18n, onCta, onSe
       {s.isTest && <p className="tr-test-note" role="alert"><Icon name="warning-outline" size={16} />{t('trip.testNote')}</p>}
       {isOver(s) && <Winner data={data} ranking={ranking} t={t} onOpenProfile={onOpenProfile} />}
       <Timeline s={s} t={t} i18n={i18n} />
-      {data.counter && <BoardingRow s={s} counter={data.counter} t={t} onOpen={() => { onCta('boarding_open'); setSheet(true) }} />}
+      {data.counter && showBoardingRow(s, data.counter) && <BoardingRow s={s} counter={data.counter} t={t} onOpen={() => { onCta('boarding_open'); setSheet(true) }} />}
       {sheet && <BoardingSheet s={s} counter={data.counter} me={data.me} account={account} cityName={cityName} t={t} i18n={i18n} onSignUp={onSignUp} onClose={() => setSheet(false)} />}
       {!isOver(s) && data.counter && <TicketBlock data={data} account={account} cityName={cityName} t={t} i18n={i18n} onCta={onCta}
                                                    onGrab={() => { onCta('grab_seat'); onSignUp() }} onJoin={onJoin} onOpen={() => { onCta('ticket'); setSheet(true) }} />}

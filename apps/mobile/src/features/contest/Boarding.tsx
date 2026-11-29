@@ -31,6 +31,16 @@ export function boardingState(counter: Counter) {
   return { goal, reached, showCount };
 }
 
+/**
+ * The boarding row only while boarding still means something (critique 2026-11-29): never after the end
+ * (the winner card says how it went), nor in the final week while the players' goal isn't reached
+ * (no more "be among the first to board" when the trip won't take off).
+ */
+export function showBoardingRow(s: ContestSeason, counter: Counter): boolean {
+  if (isOver(s)) return false;
+  return !(s.phase === 'final' && !boardingState(counter).reached);
+}
+
 export function BoardingRow({ season: s, counter, onOpen, onInvite }: {
   season: ContestSeason; counter: Counter; onOpen: () => void; onInvite: () => void;
 }) {
