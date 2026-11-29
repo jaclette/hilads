@@ -452,7 +452,8 @@
         "played": "Jogou · não conta",
         "credited": "✓ +{{points}}"
       },
-      "locked": "Cria a tua conta para convidar amigos"
+      "locked": "Cria a tua conta para convidar amigos",
+      "resets": "A contagem recomeça no dia 1 de cada mês."
     },
     "rules": {
       "howTitle": "Como ganhar",

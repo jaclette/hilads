@@ -438,7 +438,8 @@
         "played": "Played · not counted",
         "credited": "✓ +{{points}}"
       },
-      "locked": "Create your account to invite friends"
+      "locked": "Create your account to invite friends",
+      "resets": "The count starts over on the 1st of every month."
     },
     "rules": {
       "howTitle": "How to win",

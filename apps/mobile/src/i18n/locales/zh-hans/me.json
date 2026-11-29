@@ -425,7 +425,8 @@
         "played": "已玩 · 不计入",
         "credited": "✓ +{{points}}"
       },
-      "locked": "创建账号，邀请朋友"
+      "locked": "创建账号，邀请朋友",
+      "resets": "每月 1 日重新计数。"
     },
     "rules": {
       "howTitle": "如何获胜",

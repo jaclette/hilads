@@ -678,10 +678,13 @@ function Friends({ s, crew, account, t, onCta, onSignUp }) {
             </div>
             <p>{t('trip.friends.slots', { count: crew?.count ?? 0, max })}</p>
             <p className="tr-muted">{crew?.bonus ? t('trip.friends.crewDone', { points: crewPts }) : t('trip.friends.crew', { size: max, points: crewPts })}</p>
+            {/* The monthly cap starts over during the race: said plainly (critique 2026-11-29). */}
+            <p className="tr-muted">{t('trip.friends.resets')}</p>
             <button type="button" className="tr-cta" onClick={share} disabled={!crew}><Icon name="share-outline" size={20} />{t('trip.friends.share')}</button>
           </section>
           <section className="tr-card">
             <h3 className="tr-card-title">{t('trip.friends.list')}</h3>
+            {(crew?.clicks ?? 0) > 0 && <div className="tr-friend"><Icon name="eye-outline" size={20} /><span>{t('invite.clicks', { count: crew.clicks })}</span></div>}
             {!crew || crew.friends.length === 0 ? <p className="tr-muted">{t('trip.friends.none')}</p> : crew.friends.map(f => {
               const status = f.status ?? (f.credited ? 'credited' : 'joined')
               return (
@@ -689,7 +692,7 @@ function Friends({ s, crew, account, t, onCta, onSignUp }) {
                   <AvatarWithFlag userId={f.id} displayName={f.displayName ?? f.username} photoUrl={f.photoUrl} size={36} />
                   <b>{f.username ? '@' + f.username : f.displayName ?? ''}</b>
                   <span className={`tr-friend-status${status === 'credited' ? ' is-ok' : ''}`}>
-                    {status === 'credited' ? t('trip.friends.status.credited', { points: friendPts }) : t(`trip.friends.status.${status}`)}</span>
+                    {status === 'credited' ? t('invite.status.credited', { points: friendPts }) : t(`invite.status.${status === 'played' ? 'played' : 'joined'}`)}</span>
                 </div>
               )
             })}

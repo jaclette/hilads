@@ -463,7 +463,8 @@
           "played": "Sudah main · tidak dihitung",
           "credited": "✓ +{{points}}"
         },
-        "locked": "Buat akunmu untuk mengundang teman"
+        "locked": "Buat akunmu untuk mengundang teman",
+        "resets": "Hitungan dimulai ulang setiap tanggal 1."
       },
       "rules": {
         "howTitle": "Cara menang",

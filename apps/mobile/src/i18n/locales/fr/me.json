@@ -452,7 +452,8 @@
         "played": "A joué · non compté",
         "credited": "✓ +{{points}}"
       },
-      "locked": "Crée ton compte pour inviter tes amis"
+      "locked": "Crée ton compte pour inviter tes amis",
+      "resets": "Le compteur repart à zéro le 1er de chaque mois."
     },
     "rules": {
       "howTitle": "Comment gagner",

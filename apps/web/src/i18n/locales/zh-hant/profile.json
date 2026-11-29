@@ -463,7 +463,8 @@
           "played": "已玩 · 不計入",
           "credited": "✓ +{{points}}"
         },
-        "locked": "建立帳號，邀請朋友"
+        "locked": "建立帳號，邀請朋友",
+        "resets": "每月 1 日重新計數。"
       },
       "rules": {
         "howTitle": "如何獲勝",

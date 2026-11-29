@@ -475,7 +475,8 @@
           "played": "Gespeeld · telt niet",
           "credited": "✓ +{{points}}"
         },
-        "locked": "Maak je account om vrienden uit te nodigen"
+        "locked": "Maak je account om vrienden uit te nodigen",
+        "resets": "De teller begint op de 1e van elke maand opnieuw."
       },
       "rules": {
         "howTitle": "Zo win je",

@@ -425,7 +425,8 @@
         "played": "Đã chơi · không được tính",
         "credited": "✓ +{{points}}"
       },
-      "locked": "Tạo tài khoản để mời bạn bè"
+      "locked": "Tạo tài khoản để mời bạn bè",
+      "resets": "Bộ đếm bắt đầu lại vào ngày 1 hằng tháng."
     },
     "rules": {
       "howTitle": "Cách chiến thắng",

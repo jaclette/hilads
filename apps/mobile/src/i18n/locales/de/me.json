@@ -438,7 +438,8 @@
         "played": "Gespielt · zählt nicht",
         "credited": "✓ +{{points}}"
       },
-      "locked": "Erstell dein Konto, um Freunde einzuladen"
+      "locked": "Erstell dein Konto, um Freunde einzuladen",
+      "resets": "Der Zähler startet am 1. jedes Monats neu."
     },
     "rules": {
       "howTitle": "So gewinnst du",

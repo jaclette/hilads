@@ -488,7 +488,8 @@
           "played": "Ha giocato · non conta",
           "credited": "✓ +{{points}}"
         },
-        "locked": "Crea il tuo account per invitare gli amici"
+        "locked": "Crea il tuo account per invitare gli amici",
+        "resets": "Il conteggio riparte da zero il 1° di ogni mese."
       },
       "rules": {
         "howTitle": "Come vincere",

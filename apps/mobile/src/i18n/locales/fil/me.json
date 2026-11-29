@@ -438,7 +438,8 @@
         "played": "Naglaro · hindi bilang",
         "credited": "✓ +{{points}}"
       },
-      "locked": "Gumawa ng account para mag-imbita ng kaibigan"
+      "locked": "Gumawa ng account para mag-imbita ng kaibigan",
+      "resets": "Nagsisimula ulit ang bilang tuwing ika-1 ng buwan."
     },
     "rules": {
       "howTitle": "Paano manalo",

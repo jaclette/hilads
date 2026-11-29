@@ -8,7 +8,6 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { useDailyToday } from '@/hooks/useDaily';
 import { Avatar, Button, Card, Crown } from '@/ui';
-import { shareTo } from '@/features/share/targets';
 import type { Crew } from '@/features/invites/invite';
 import { contestDate, contestGoal, fallbackOf, phaseDay, prizeCondition, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
          type ContestRow, type ContestSeason } from './contest';
@@ -401,12 +400,10 @@ export function TripFriends({ season: s, crew, onCta }: { season: ContestSeason;
   const friendPts = crew?.points.friend ?? pts?.friend ?? 10;
   const crewPts = crew?.points.crew ?? pts?.crew ?? 50;
   const max = crew?.max ?? pts?.friendsPerMonth ?? 5;
-  const [busy, setBusy] = useState(false);
-  const share = async () => {
-    if (!crew || busy) return;
-    onCta('share_invite', { friends: crew.count });
-    setBusy(true);
-    try { await shareTo('share_sheet', { file: null, url: crew.link, text: t('invite.shareLine') }); } catch { /* cancelled */ } finally { setBusy(false); }
+  // One share path (critique 2026-11-29): the invite screen, with its card, WhatsApp / Zalo / Messenger / Copy link.
+  const share = () => {
+    onCta('share_invite', { friends: crew?.count ?? null });
+    router.push('/invite' as never);
   };
   const steps = [
     { icon: 'share-social-outline' as const, text: t('trip.friends.step1') },
@@ -448,18 +445,27 @@ export function TripFriends({ season: s, crew, onCta }: { season: ContestSeason;
             </View>
             <Text style={styles.text}>{t('trip.friends.slots', { count: crew?.count ?? 0, max })}</Text>
             <Text style={styles.muted}>{crew?.bonus ? t('trip.friends.crewDone', { points: crewPts }) : t('trip.friends.crew', { size: max, points: crewPts })}</Text>
-            <Button icon="share-outline" label={t('trip.friends.share')} onPress={share} loading={busy} disabled={!crew} testID="trip-share-invite" />
+            {/* The monthly cap starts over during the race: said plainly. */}
+            <Text style={styles.muted}>{t('trip.friends.resets')}</Text>
+            <Button icon="share-outline" label={t('trip.friends.share')} onPress={share} testID="trip-share-invite" />
           </Card>
           <Card style={styles.card}>
             <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.friends.list')}</Text>
+            {(crew?.clicks ?? 0) > 0 && (
+              <View style={styles.friendRow} accessible>
+                <Ionicons name="eye-outline" size={IconSize.md} color={colors.muted} />
+                <Text style={[styles.text, { flex: 1 }]}>{t('invite.clicks', { count: crew?.clicks })}</Text>
+              </View>
+            )}
             {!crew || crew.friends.length === 0 ? <Text style={styles.muted}>{t('trip.friends.none')}</Text> : crew.friends.map(f => {
               const status = f.status ?? (f.credited ? 'credited' : 'joined');
               return (
                 <View key={f.id} style={styles.friendRow}>
                   <Avatar uri={f.photoUrl} name={f.displayName ?? f.username ?? ''} size={36} />
                   <Text style={[styles.text, { flex: 1, fontWeight: '700' }]} numberOfLines={1}>{f.username ? '@' + f.username : f.displayName ?? ''}</Text>
-                  <Text style={[styles.friendStatus, status === 'credited' && { color: colors.green, backgroundColor: colors.localBg }]} numberOfLines={1}>
-                    {status === 'credited' ? t('trip.friends.status.credited', { points: friendPts }) : t(`trip.friends.status.${status}`)}
+                  {/* With the reason, as on the invite screen ("Played · no points (same phone or season limit)"). */}
+                  <Text style={[styles.friendStatus, status === 'credited' && { color: colors.green, backgroundColor: colors.localBg }]} numberOfLines={2}>
+                    {status === 'credited' ? t('invite.status.credited', { points: friendPts }) : t(`invite.status.${status === 'played' ? 'played' : 'joined'}`)}
                   </Text>
                 </View>
               );
