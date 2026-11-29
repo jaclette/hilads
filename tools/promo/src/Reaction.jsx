@@ -727,32 +727,54 @@ function QuizHook({ quiz, accent = null, frame, fps, reveal, guessStill }) {
   return (
     <div style={{ position: 'absolute', left: C_LEFT, top, width: W, display: 'flex', flexDirection: 'column', alignItems: 'center',
                   transform: `scale(${(0.85 + 0.15 * pop) * (1 - 0.6 * away)})`, opacity: 1 - away, transformOrigin: 'center 40%' }}>
-      <div style={{ position: 'relative', transform: 'rotate(-2deg)' }}>
-        <div style={{ background: TERRA, color: '#fff', borderRadius: 44, padding: '28px 44px', boxShadow: '0 12px 30px rgba(120,50,15,0.28)',
-                      textAlign: 'center', maxWidth: W, boxSizing: 'border-box' }}>
-          {lines.map((l, i) => (
-            <div key={i} style={{ fontFamily: BALOO, fontWeight: 800, fontSize: l.px, lineHeight: `${Math.round(l.px * 1.06)}px`, whiteSpace: 'nowrap',
-                                  paddingTop: l.px * 0.08, color: l.hot ? STICKER : '#fff' }}>
-              {l.words.map((w) => w.word).join(' ')}
-            </div>
-          ))}
-        </div>
-        <svg width={tail * 1.6} height={tail} style={{ position: 'absolute', left: '18%', top: '100%', marginTop: -1 }}>
-          <path d={`M0 0 L${tail * 1.6} 0 L${tail * 0.1} ${tail} Z`} fill={TERRA} />
-        </svg>
-      </div>
+      <QuizBubble lines={lines} width={W} tail={tail} />
       <div style={{ height: countH, marginTop: tail + 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {guessStill ? (
           <div style={{ fontFamily: BALOO, fontWeight: 800, fontSize: 64, color: INK, whiteSpace: 'nowrap' }}>Guess before you swipe 👉</div>
         ) : n >= 1 && n <= 3 && frame >= S(1) ? (
-          <div style={{ width: countH, height: countH, borderRadius: '50%', background: STICKER, boxShadow: '0 10px 0 #C9940F', display: 'flex',
-                        alignItems: 'center', justifyContent: 'center', fontFamily: BALOO, fontWeight: 800, fontSize: 150, color: INK,
-                        paddingTop: 18, boxSizing: 'border-box', transform: `scale(${0.4 + 0.6 * numPop}) rotate(${(1 - numPop) * -20}deg)` }}>{n}</div>
+          <CountdownDisc n={n} pop={numPop} size={countH} />
         ) : null}
       </div>
     </div>
   );
 }
+
+/**
+ * The quiz bubble (QuizHook; also the where format's hook, Where.jsx): terracotta, white Baloo 2 lines (a marked line in
+ * the brand yellow), tilted, a tail. lines: [{words: [{word}], px, hot}].
+ */
+export function QuizBubble({ lines, width, tail = 44 }) {
+  const BALOO = `"${Q_FONT}", "${FONT}"`;
+  return (
+    <div style={{ position: 'relative', transform: 'rotate(-2deg)' }}>
+      <div style={{ background: TERRA, color: '#fff', borderRadius: 44, padding: '28px 44px', boxShadow: '0 12px 30px rgba(120,50,15,0.28)',
+                    textAlign: 'center', maxWidth: width, boxSizing: 'border-box' }}>
+        {lines.map((l, i) => (
+          <div key={i} style={{ fontFamily: BALOO, fontWeight: 800, fontSize: l.px, lineHeight: `${Math.round(l.px * 1.06)}px`, whiteSpace: 'nowrap',
+                                paddingTop: l.px * 0.08, color: l.hot ? STICKER : '#fff' }}>
+            {l.words.map((w) => w.word).join(' ')}
+          </div>
+        ))}
+      </div>
+      <svg width={tail * 1.6} height={tail} style={{ position: 'absolute', left: '18%', top: '100%', marginTop: -1 }}>
+        <path d={`M0 0 L${tail * 1.6} 0 L${tail * 0.1} ${tail} Z`} fill={TERRA} />
+      </svg>
+    </div>
+  );
+}
+
+/** The quiz countdown's number (QuizHook; also Where.jsx): a yellow disc, the number popping in (pop: its spring, 0 to 1). */
+export function CountdownDisc({ n, pop, size = 200 }) {
+  const BALOO = `"${Q_FONT}", "${FONT}"`;
+  return (
+    <div style={{ width: size, height: size, borderRadius: '50%', background: STICKER, boxShadow: '0 10px 0 #C9940F', display: 'flex',
+                  alignItems: 'center', justifyContent: 'center', fontFamily: BALOO, fontWeight: 800, fontSize: 150, color: INK,
+                  paddingTop: 18, boxSizing: 'border-box', transform: `scale(${0.4 + 0.6 * pop}) rotate(${(1 - pop) * -20}deg)` }}>{n}</div>
+  );
+}
+
+// Shared with Where.jsx (the where format): the fonts, colors, safe areas and text measuring.
+export { FONT, Q_FONT, TERRA, STICKER, INK, C_LEFT, C_RIGHT, SAFE_BOTTOM, measure, wrapWords, clamp01 };
 
 // ── The race format: a bar chart race over the years ─────────────────────────────────────────────
 // No clip: the race is the motion. The headline hook (very big, centered, with its emoji), then the header at the top;

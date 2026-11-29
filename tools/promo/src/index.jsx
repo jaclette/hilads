@@ -4,11 +4,13 @@ import { StoryFrame } from './Stories.jsx';
 import { WorldsVideo, worldsTiming } from './Worlds.jsx';
 import { RaceVideo, ReactionRanking, reactionSeconds } from './Reaction.jsx';
 import { raceSeconds } from './reactionTiming.js';
+import { WhereVideo } from './Where.jsx';
+import { whereTiming } from './whereTiming.js';
 import { withFonts } from './fonts.jsx';
 
 // Every composition lays out once its fonts are loaded (fonts.jsx).
 const Video = withFonts(PromoVideo), Story = withFonts(StoryFrame), Worlds = withFonts(WorldsVideo), Reaction = withFonts(ReactionRanking),
-  Race = withFonts(RaceVideo), Slide = withFonts(PromoSlide);
+  Race = withFonts(RaceVideo), Where = withFonts(WhereVideo), Slide = withFonts(PromoSlide);
 
 // Props come from render.mjs ({locale, data, cities, clip, timing}); the
 // defaults let `npm run studio` open without a render.
@@ -40,6 +42,10 @@ function Root() {
       <Composition id="Race" component={Race} width={1080} height={1920} fps={30} durationInFrames={20 * 30}
         calculateMetadata={({ props }) => ({ durationInFrames: Math.round(raceSeconds(props.years ?? [0], props) * 30) })}
         defaultProps={{ headline: 'Race', years: [2000], series: [], source: '' }} />
+      <Composition id="Where" component={Where} width={1080} height={1920} fps={30} durationInFrames={10 * 30}
+        calculateMetadata={({ props }) => ({ durationInFrames: Math.round(whereTiming(props.clip?.seconds ?? 0, (props.choices ?? []).length).total * 30) })}
+        defaultProps={{ hook: 'Where is this bar? 🌍', choices: [{ label: 'Bangkok' }, { label: 'Barcelona' }, { label: 'Saigon', correct: true }],
+                        reveal: { flag: null, emoji: '🇻🇳', city: 'Saigon', country: 'Vietnam' }, revealLine: 'Yes, this is Vietnam.', question: 'Did you get it right?', clip: null }} />
       <Still id="Slide" component={Slide} width={1080} height={1350} defaultProps={{ ...sample, slide: { kind: 'end' } }} />
     </>
   );

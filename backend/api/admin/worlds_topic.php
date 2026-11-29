@@ -144,6 +144,8 @@ worlds_styles();
         <?php require __DIR__ . '/worlds_reaction.php'; ?>
     <?php elseif ($topic['format'] === 'race'): ?>
         <?php require __DIR__ . '/worlds_race.php'; ?>
+    <?php elseif ($topic['format'] === 'where'): ?>
+        <?php require __DIR__ . '/worlds_where.php'; ?>
     <?php else: ?>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px" id="slides">
             <strong>Version <?= $pkg['version'] ?></strong>
@@ -303,8 +305,9 @@ worlds_styles();
             <div class="form-group"><label>Format</label><select name="format">
                 <option value="slides"<?= $topic['format'] === 'slides' ? ' selected' : '' ?>>slides (hook, 5 to 6 countries, outro)</option>
                 <option value="reaction"<?= $topic['format'] === 'reaction' ? ' selected' : '' ?>>reaction + ranking (one screen, a clip over a top 10)</option>
-                <option value="race"<?= $topic['format'] === 'race' ? ' selected' : '' ?>>race (a bar chart race over the years, no clip)</option></select>
-                <div class="worlds-muted">Reaction: a Pixabay reaction clip on top, the top 10 of a ranking from one source revealed under it. Race: the top 10 of each year from one source, racing year by year. A new format needs a new package.</div></div>
+                <option value="race"<?= $topic['format'] === 'race' ? ' selected' : '' ?>>race (a bar chart race over the years, no clip)</option>
+                <option value="where"<?= $topic['format'] === 'where' ? ' selected' : '' ?>>where (guess the place: our own clip, 2 to 4 choices, the reveal)</option></select>
+                <div class="worlds-muted">Reaction: a Pixabay reaction clip on top, the top 10 of a ranking from one source revealed under it. Race: the top 10 of each year from one source, racing year by year. Where: our own clip full screen, guess where it was filmed, then the reveal. A new format needs a new package.</div></div>
             <div class="form-group"><label>Visual mode <span class="worlds-muted">(slides format)</span></label><select name="visual_mode">
                 <option value="image"<?= $video ? '' : ' selected' ?>>image (photos)</option>
                 <option value="video"<?= $video ? ' selected' : '' ?>>video (clips in the photo square)</option></select>

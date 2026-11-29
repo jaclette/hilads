@@ -127,7 +127,7 @@ final class DwStudio
                 $pkg['content'] = $c;
             }
             $report['packages']++;
-            if (DwReaction::isReaction($c) || DwRace::isRace($c)) {
+            if (DwReaction::isReaction($c) || DwRace::isRace($c) || DwWhere::isWhere($c)) {
                 continue;   // no slides: the screen's line is drawn by the video render
             }
             $plan = self::slidePlan($c);
@@ -202,7 +202,7 @@ final class DwStudio
         $r['needs_date_check'] = filter_var($r['needs_date_check'], FILTER_VALIDATE_BOOLEAN);
         $r['published_links'] = json_decode((string) ($r['published_links'] ?? '{}'), true) ?: [];
         $r['visual_mode'] = ($r['visual_mode'] ?? 'image') === 'video' ? 'video' : 'image';
-        $r['format'] = in_array($r['format'] ?? 'slides', ['reaction', 'race'], true) ? $r['format'] : 'slides';
+        $r['format'] = in_array($r['format'] ?? 'slides', self::FORMATS, true) ? $r['format'] : 'slides';
         if (isset($r['latest_content'])) {
             $plan = self::slidePlan(json_decode((string) $r['latest_content'], true) ?: []);
             $r['clip_count'] = count(array_filter($plan, static fn($p) => $p['clip'] !== null));
@@ -232,7 +232,7 @@ final class DwStudio
         $mode = ($in['visual_mode'] ?? 'image') === 'video' ? 'video' : 'image';
         // slides: the slides video; reaction: one screen, a reaction clip over a ranking (DwReaction); race: a bar chart
         // race over the years (DwRace).
-        $format = in_array($in['format'] ?? 'slides', ['reaction', 'race'], true) ? $in['format'] : 'slides';
+        $format = in_array($in['format'] ?? 'slides', self::FORMATS, true) ? $in['format'] : 'slides';
         return [$date, $title, $notes === '' ? null : $notes, $type, !empty($in['needs_date_check']), $mode, $format];
     }
 
@@ -727,7 +727,17 @@ final class DwStudio
                 $report[] = ['date' => $label, 'ok' => false, 'errors' => ['"content" is missing.'], 'warnings' => []];
                 continue;
             }
-            $kind = DwRace::isRace($content) ? 'race' : (DwReaction::isReaction($content) ? 'reaction' : 'slides');
+            $kind = DwWhere::isWhere($content) ? 'where' : (DwRace::isRace($content) ? 'race' : (DwReaction::isReaction($content) ? 'reaction' : 'slides'));
+            if ($kind !== $topic['format'] && ($kind === 'where' || $topic['format'] === 'where')) {
+                $report[] = ['date' => $label, 'ok' => false, 'warnings' => [], 'errors' => [$topic['format'] === 'where'
+                    ? 'This topic is in the where format: its package needs "format": "where".'
+                    : 'This package is in the where format: switch the topic\'s format to where first.']];
+                continue;
+            }
+            if ($topic['format'] === 'where') {
+                $report[] = ['date' => $label] + self::importWhere($topic, $content, (string) ($item['model'] ?? 'Claude Code'));
+                continue;
+            }
             if ($kind !== $topic['format'] && ($kind === 'race' || $topic['format'] === 'race')) {
                 $report[] = ['date' => $label, 'ok' => false, 'warnings' => [], 'errors' => [$topic['format'] === 'race'
                     ? 'This topic is in the race format: its package needs "format": "race".'
@@ -1066,6 +1076,10 @@ final class DwStudio
         if (preg_match('/^(topic|why_today|caption|ai_disclosure|follow_up_idea|hashtags|warnings)$/', $path)) {
             return ['slide' => null];
         }
+        if (DwWhere::isWhere($c)) {
+            // Guess the place: its texts and choices (JSON) are saved, the video render draws them.
+            return preg_match(DwWhere::EDITABLE, $path) ? ['slide' => null] : null;
+        }
         if (DwRace::isRace($c)) {
             // The race has no slides: its texts and series (JSON) are saved, the video render draws them.
             return preg_match('/^(headline|headline_accent|detail|banner_year|source|source_url|value_label|data_years|unit|outro_question|cta_line|card_bg|series|extra_row|first_year|year_step|hold_first|step_seconds|hold|freeze_seconds|bar_scale|slow_from|slow_step)$/', $path) ? ['slide' => null] : null;
@@ -1213,7 +1227,22 @@ final class DwStudio
         if (($path === 'card_bg' || $path === 'headline_accent') && $value === '') {
             unset($c[$path]);
         }
-        if ($path === 'caption' || $path === 'outro.question' || $path === 'outro_question') {
+        if (DwWhere::isWhere($c)) {
+            // Guess the place: the choices are saved as JSON ([{label, correct?}]); any edit keeps a valid package
+            // (exactly one correct choice, the word limits). Its caption is kept as written (no house ending).
+            if ($path === 'choices') {
+                $choices = json_decode($value, true);
+                if (!is_array($choices)) {
+                    throw new InvalidArgumentException('The choices: not valid JSON ([{"label": "Bangkok"}, {"label": "Saigon", "correct": true}]).');
+                }
+                $c['choices'] = $choices;
+            }
+            $bad = array_values(array_filter(DwWhere::validate($c)[0], static fn($e) => !str_starts_with($e, '"caption"') || $path === 'caption'));
+            if ($bad !== []) {
+                throw new InvalidArgumentException($bad[0]);
+            }
+            $c = DwWhere::normalize($c);
+        } elseif ($path === 'caption' || $path === 'outro.question' || $path === 'outro_question') {
             // The caption always ends with the hilads.live line, then the (current) question.
             $c['caption'] = self::fixCaptionEnding((string) ($c['caption'] ?? ''), self::settings()['caption_cta'],
                 self::question($c), ['questions' => [self::question($pkg['content'])]]);
@@ -1358,11 +1387,16 @@ final class DwStudio
     /** The question the caption ends with: the outro's (slides) or outro_question (reaction). Pure. */
     public static function question(array $c): string
     {
+        if (DwWhere::isWhere($c)) {
+            return (string) ($c['closing_question'] ?? '');
+        }
         return (string) (DwReaction::isReaction($c) || DwRace::isRace($c) ? ($c['outro_question'] ?? '') : ($c['outro']['question'] ?? ''));
     }
 
     /** Hashtags on a post: at most this many, and only in "hashtags" (the caption has no "#"). */
     public const HASHTAGS_MAX = 5;
+    /** dw_topics.format besides the default 'slides': reaction (DwReaction), race (DwRace), where (DwWhere, guess the place). */
+    public const FORMATS = ['reaction', 'race', 'where'];
 
     /**
      * The caption and hashtag rules every format shares: [errors, warnings]. A "#" in the
@@ -1433,6 +1467,13 @@ final class DwStudio
         if ($topic['format'] === 'reaction') {
             return self::reactionVideoData($topic, $pkg);
         }
+        if ($topic['format'] === 'where') {
+            // Guess the place is rendered from its content and its clip (tools/promo worlds.mjs renderWhere).
+            return ['date' => $topic['date'], 'title' => $topic['title'], 'version' => $pkg['version'], 'format' => 'where',
+                    'status' => $topic['status'], 'briefChanged' => self::briefChanged($topic, $pkg), 'content' => $pkg['content'],
+                    'seconds' => DwWhere::videoSeconds(), 'videoUrl' => $pkg['video_url'] ?? null,
+                    'stillUrl' => $pkg['still_url'] ?? null, 'still2Url' => $pkg['still2_url'] ?? null];
+        }
         if ($topic['format'] === 'race') {
             // The race is rendered from its content (tools/promo worlds.mjs renderRace).
             return ['date' => $topic['date'], 'title' => $topic['title'], 'version' => $pkg['version'], 'format' => 'race',
@@ -1500,6 +1541,34 @@ final class DwStudio
      * imported anyway and flagged ("Find another clip" in the admin). {ok, version?, package_id?, slides: 0, errors, warnings}.
      */
     /** Imports a race package (DwRace): no clip, the video and PNGs are rendered on the Mac. */
+    /**
+     * Imports a where package (DwWhere, guess the place): validated (exactly one correct choice), its caption kept as
+     * written. Its clip (our own footage) is uploaded from the Mac after the import (worlds.mjs --clip), then rendered.
+     */
+    public static function importWhere(array $topic, array $content, string $model): array
+    {
+        [$errors, $warn] = DwWhere::validate($content);
+        if ($errors !== []) {
+            return ['ok' => false, 'errors' => $errors, 'warnings' => $warn];
+        }
+        $content = DwWhere::normalize($content);
+        $stmt = Database::pdo()->prepare("
+            INSERT INTO dw_packages (topic_id, version, content, model, brief)
+            VALUES (?, COALESCE((SELECT MAX(version) FROM dw_packages WHERE topic_id = ?), 0) + 1, ?::jsonb, ?, ?::jsonb)
+            RETURNING id, version
+        ");
+        $stmt->execute([$topic['id'], $topic['id'], json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                        mb_substr(trim($model), 0, 120), json_encode(self::briefOf($topic), JSON_UNESCAPED_UNICODE)]);
+        [$pkgId, $version] = $stmt->fetch(PDO::FETCH_NUM);
+        if ($topic['status'] === 'planned') {
+            self::setStatus($topic['id'], 'generated');
+        }
+        if (($gone = self::pruneOlderVersions((int) $pkgId)) > 0) {
+            $warn[] = 'The older version' . ($gone > 1 ? 's were' : ' was') . ' deleted, with its video and clip: upload the clip again.';
+        }
+        return ['ok' => true, 'version' => (int) $version, 'package_id' => (int) $pkgId, 'slides' => 0, 'errors' => [], 'warnings' => $warn];
+    }
+
     public static function importRace(array $topic, array $content, string $model): array
     {
         [$errors, $warn] = DwRace::validate($content);
@@ -1604,11 +1673,12 @@ final class DwStudio
     {
         $topic = self::topicByDate($date);
         $pkg = $topic !== null ? self::package($topic['id'], $version) : null;
-        if ($pkg !== null && $position !== null && !DwReaction::isReaction($pkg['content']) && !DwRace::isRace($pkg['content'])) {
+        if ($pkg !== null && $position !== null && !DwReaction::isReaction($pkg['content']) && !DwRace::isRace($pkg['content']) && !DwWhere::isWhere($pkg['content'])) {
             return self::saveSlideClip($topic, $pkg, $position, $url, $credit, $ai);
         }
-        if ($pkg === null || !DwReaction::isReaction($pkg['content'])) {
-            throw new InvalidArgumentException('No reaction package ' . $version . ' on ' . $date);
+        // A reaction package, or a where package (its clip: our own footage, full screen).
+        if ($pkg === null || !(DwReaction::isReaction($pkg['content']) || DwWhere::isWhere($pkg['content']))) {
+            throw new InvalidArgumentException('No reaction or where package ' . $version . ' on ' . $date);
         }
         $prefix = rtrim((string) getenv('R2_PUBLIC_URL'), '/') . sprintf('/dw/%d/v%d/clip-', $topic['id'], $version);
         if (!str_starts_with($url, $prefix) || !str_ends_with($url, '.mp4')) {

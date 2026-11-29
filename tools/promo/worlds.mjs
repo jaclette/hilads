@@ -15,6 +15,8 @@
 // last frame are uploaded. --file: its clip ({pixabay_id}) is looked up on Pixabay
 // with PIXABAY_API_KEY from .env (never printed). --clip <file> --clip-credit "…" [--clip-ai]
 // uploads our own clip to the day's reaction package first (renderDay, uploadOwnClip).
+// A topic in the where format (guess the place, src/Where.jsx): our own clip full screen (uploaded with --clip, no
+// credit on screen), the choices, the countdown, the reveal; the video and two PNGs (the question, the reveal).
 
 import { cp, mkdir, readFile, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -25,6 +27,7 @@ import { bundle } from '@remotion/bundler';
 import { endSeconds, raceEndSeconds, raceOpts } from './src/reactionTiming.js';
 import { getVideoMetadata, renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { clipRate, slideSeconds } from './src/worldsTiming.js';
+import { whereTiming } from './src/whereTiming.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -209,13 +212,14 @@ async function renderDay(date, fetched = null) {
     const doc = JSON.parse(await readFile(path.resolve(repo, fileArg), 'utf8'));
     const pkg = (doc.packages ?? [doc]).find((p) => !p.date || p.date === date) ?? doc.packages?.[0];
     const content = pkg.content ?? pkg;
-    data = content.format === 'race' ? { date: pkg.date ?? date, version: 0, format: 'race', content }
+    data = content.format === 'race' || content.format === 'where' ? { date: pkg.date ?? date, version: 0, format: content.format, content }
       : content.format === 'reaction'
       ? { date: pkg.date ?? date, version: 0, format: 'reaction', screen: await screenFromContent(clipArg ? { ...content, clip: null } : content) }
       : { date: pkg.date ?? date, version: 0, slides: planFromContent(content) };
     console.log(`Different Worlds ${data.date} from ${fileArg} (not uploaded)`);
     // --clip with --file: the local clip as is (nothing uploaded).
     if (clipArg && data.screen) data.screen.clip = { local: ownClipFile(), credit: '' };
+    if (clipArg && data.format === 'where') data.content = { ...data.content, clip: { local: ownClipFile() } };
   } else {
     if (!token) throw new Error('PROMO_TOKEN is missing: copy .env.example to .env and fill it in.');
     data = fetched ?? await apiCall(`/internal/worlds/${date}`);
@@ -242,6 +246,10 @@ async function renderDay(date, fetched = null) {
   }
   if (data.format === 'race') {
     await renderRace(data, { work, pub, out });
+    return;
+  }
+  if (data.format === 'where') {
+    await renderWhere(data, { work, pub, out });
     return;
   }
 
@@ -322,7 +330,7 @@ function ownClipFile() {
 /** --clip: uploads our own clip to the day's reaction package, saves it with its credit, returns the refreshed data. */
 async function uploadOwnClip(data) {
   // A slides package: --slide N says which slide plays it (1 the hook, then the countries, then the outro).
-  const slides = data.format !== 'reaction' && data.format !== 'race';
+  const slides = data.format !== 'reaction' && data.format !== 'race' && data.format !== 'where';
   if (data.format === 'race') throw new Error('--clip is for a topic in the reaction or slides format.');
   if (slides && !slideArg) throw new Error('--clip on a slides topic needs --slide <n> (1 = the hook).');
   const file = ownClipFile();
@@ -422,6 +430,50 @@ async function renderReaction(data, { work, pub, out }) {
   await uploadFile(data, pngs[0]);
   if (pngs[1]) await uploadFile(data, pngs[1], 'png2');
   if (pngs[2]) await uploadFile(data, pngs[2], 'png3');
+  console.log(`Done: ${api}/admin/worlds (${data.date})`);
+}
+
+/**
+ * The where format (guess the place, src/Where.jsx): our own clip full screen (content.clip, uploaded with --clip),
+ * the choices, the 3, 2, 1 countdown ending as the clip ends, the reveal; the video and two PNGs: 01 the question (every
+ * choice in, before the countdown), 02 the reveal card.
+ */
+async function renderWhere(data, { work, pub, out }) {
+  const c = data.content;
+  const local = c.clip?.local ?? null;
+  if (!local && !c.clip?.url) throw new Error(`no clip on the where package (${data.date}): npm run worlds -- ${data.date} --clip <file.mp4>`);
+  const file = local ?? await cachedClip(c.clip.url);
+  await cp(file, path.join(pub, 'clips/where.mp4'));
+  const { durationInSeconds, width, height } = await getVideoMetadata(file);
+  await pruneClips();
+  const choices = (c.choices ?? []).map((ch) => ({ label: ch.label, correct: !!ch.correct }));
+  const inputProps = { hook: c.hook, choices, revealLine: c.reveal_line ?? '', question: c.closing_question ?? '',
+                       reveal: { flag: flagFile(c.reveal?.flag), emoji: c.reveal?.flag ?? '', city: c.reveal?.city ?? '', country: c.reveal?.country ?? '' },
+                       clip: { src: 'clips/where.mp4', seconds: durationInSeconds } };
+  const t = whereTiming(durationInSeconds, choices.length);
+  console.log(`  clip ${width}×${height}, ${durationInSeconds.toFixed(2)} s; reveal at ${t.reveal.toFixed(1)} s; bundling…`);
+  const serveUrl = await bundle({ entryPoint: path.join(here, 'src/index.jsx'), publicDir: pub });
+  const composition = await selectComposition({ serveUrl, id: 'Where', inputProps });
+  const base = path.join(out, `different-worlds-${data.date}${data.version ? `-v${data.version}` : ''}`);
+  console.log(`  rendering ${(composition.durationInFrames / composition.fps).toFixed(1)} s and the PNGs…`);
+  if (!pngOnly) await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: `${base}.mp4`, inputProps, muted: true });
+  const fps = composition.fps;
+  const pngs = ['01', '02'].map((n) => `${base}-${n}.png`);
+  await renderStill({ composition, serveUrl, output: pngs[0], inputProps, frame: Math.round((t.countdown - 0.1) * fps) });
+  await renderStill({ composition, serveUrl, output: pngs[1], inputProps, frame: Math.round((t.end - 0.2) * fps) });
+  for (const sec of framesArg) {
+    await renderStill({ composition, serveUrl, output: `${base}-frame-${sec}s.png`, inputProps, frame: Math.min(composition.durationInFrames - 1, Math.round(sec * fps)) });
+  }
+  console.log(`  saved: ${base}.mp4 and 01.png, 02.png`);
+  await rm(work, { recursive: true, force: true });
+  await rm(serveUrl, { recursive: true, force: true }).catch(() => {});
+  if (!upload) {
+    console.log('  not uploaded');
+    return;
+  }
+  await uploadFile(data, `${base}.mp4`);
+  await uploadFile(data, pngs[0]);
+  await uploadFile(data, pngs[1], 'png2');
   console.log(`Done: ${api}/admin/worlds (${data.date})`);
 }
 

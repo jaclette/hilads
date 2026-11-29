@@ -4408,7 +4408,8 @@ try {
 // The race format (DwRace): a bar chart race over the years, no clip. dw_topics.format accepts 'race'.
 // Reversal: the same constraint without 'race' (after moving race topics back to another format).
 run($pdo, "ALTER TABLE dw_topics DROP CONSTRAINT IF EXISTS dw_topics_format_check", 'dw_topics.format check (drop)');
-run($pdo, "ALTER TABLE dw_topics ADD CONSTRAINT dw_topics_format_check CHECK (format IN ('slides', 'reaction', 'race'))", 'dw_topics.format check (slides, reaction, race)');
+// 2026-11-29: 'where' too (DwWhere, guess the place). Reversal: the same without 'where', after moving those topics.
+run($pdo, "ALTER TABLE dw_topics ADD CONSTRAINT dw_topics_format_check CHECK (format IN ('slides', 'reaction', 'race', 'where'))", 'dw_topics.format check (slides, reaction, race, where)');
 // Once: Nov 16 becomes the first race, "The world's most visited countries, 2000 to 2020" (UN Tourism, overnight
 // visitors, the same dataset as Nov 14); "Beer customs around the world" moves to the first date with no topic.
 // Separate statements (DwStudio writes through its own connection): each part runs again until it is done.
@@ -5351,6 +5352,41 @@ try {
     echo "  sign-up rows: " . UserSignups::backfill() . " backfilled\n";
 } catch (\Throwable $e) {
     echo "  guest links / sign-ups backfill: SKIPPED (" . $e->getMessage() . ")\n";
+}
+
+// Once (2026-11-29): the first "where" topic (guess the place), "Where is this bar?", on 2026-11-29; the unpublished
+// topic already on that date moves to the first date with no topic (never deleted). Its clip (our own footage) is
+// uploaded from the Mac afterwards (tools/promo: npm run worlds -- 2026-11-29 --clip <file>). Each part runs again until done.
+try {
+    spl_autoload_register(static function (string $class): void {
+        $file = __DIR__ . '/src/' . $class . '.php';
+        if (preg_match('/^[A-Za-z0-9_]+$/', $class) && is_file($file)) require_once $file;
+    });
+    $whereTitle = 'Where is this bar?';
+    $there = $pdo->query("SELECT id, title, status, format FROM dw_topics WHERE date = '2026-11-29'")->fetch(PDO::FETCH_ASSOC);
+    if ($there && $there['title'] !== $whereTitle && $there['status'] !== 'published') {
+        $free = $pdo->query("SELECT d::date::text FROM generate_series('2026-11-30'::date, '2027-12-31'::date, '1 day') d
+                             WHERE NOT EXISTS (SELECT 1 FROM dw_topics t WHERE t.date = d::date) ORDER BY d LIMIT 1")->fetchColumn();
+        $pdo->prepare("UPDATE dw_topics SET date = ?::date, updated_at = now() WHERE id = ?")->execute([$free, $there['id']]);
+        echo "  OK  dw: \"{$there['title']}\" ({$there['status']}) moved from 2026-11-29 to {$free}\n";
+    } elseif ($there && $there['title'] !== $whereTitle) {
+        echo "  ERR dw Nov 29 where: \"{$there['title']}\" is published on 2026-11-29, not moved\n";
+    }
+    if (!$pdo->query("SELECT 1 FROM dw_topics WHERE date = '2026-11-29'")->fetchColumn()) {
+        $pdo->prepare("INSERT INTO dw_topics (date, title, notes, type, needs_date_check, format) VALUES ('2026-11-29', ?, ?, 'evergreen', false, 'where')")
+            ->execute([$whereTitle, 'Where: our own clip of a beer club, full screen; guess the city (Bangkok, Barcelona, Saigon), then the reveal: Saigon, Vietnam.']);
+        echo "  OK  dw: 2026-11-29 where topic\n";
+    }
+    $topic = DwStudio::topicByDate('2026-11-29');
+    if ($topic !== null && $topic['format'] === 'where' && $topic['title'] === $whereTitle && DwStudio::package($topic['id']) === null) {
+        $content = json_decode(<<<'JSON'
+{"format":"where","topic":"Where is this bar?","hook":"Where is this bar? 🌍","choices":[{"label":"Bangkok"},{"label":"Barcelona"},{"label":"Saigon","correct":true}],"reveal":{"flag":"🇻🇳","city":"Saigon","country":"Vietnam"},"reveal_line":"Yes, this is Vietnam.","closing_question":"Did you get it right?","caption":"Where is this bar? 🌍 Guess before the end.","pinned_comment":"A, B or C? Tell me what you guessed 👇"}
+JSON, true, 512, JSON_THROW_ON_ERROR);
+        $r = DwStudio::importWhere($topic, $content, 'Claude Code');
+        echo $r['ok'] ? "  OK  dw: 2026-11-29 where package v{$r['version']}\n" : "  ERR dw Nov 29 where: " . implode(' ', $r['errors']) . "\n";
+    }
+} catch (Throwable $e) {
+    echo "  ERR dw Nov 29 where: " . $e->getMessage() . "\n";
 }
 
 // ── Self-heal monthly rank columns ────────────────────────────────────────
