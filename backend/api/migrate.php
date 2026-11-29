@@ -5389,6 +5389,34 @@ JSON, true, 512, JSON_THROW_ON_ERROR);
     echo "  ERR dw Nov 29 where: " . $e->getMessage() . "\n";
 }
 
+// Once (2026-11-29, v2 of the texts): "Where is this bar?" gets "crazy" in yellow in its hook, the end card "Want the
+// address? Comment 👉" (its CTA in yellow), the same line in the pinned comment and as the caption's last line, and keeps
+// its clip's original sound (keep_audio; the clip is uploaded again with its sound, then rendered). Only while the hook
+// is still the first one.
+try {
+    $topic = DwStudio::topicByDate('2026-11-29');
+    $pkg = $topic !== null && $topic['format'] === 'where' ? DwStudio::package($topic['id']) : null;
+    if ($pkg !== null && ($pkg['content']['hook'] ?? '') === 'Where is this bar? 🌍') {
+        $c = DwWhere::normalize(array_merge($pkg['content'], [
+            'hook' => 'Where is this crazy bar? 🌍', 'hook_accent' => 'crazy',
+            'closing_question' => 'Want the address? Comment 👉', 'closing_accent' => 'Comment 👉',
+            'pinned_comment' => "Want the address? Comment 👉 and I'll reply.",
+            'caption' => "Where is this bar? 🌍 Guess before the end.\nWant the address? Comment 👉 and I'll reply.",
+            'keep_audio' => true,
+        ]));
+        [$errors] = DwWhere::validate($c);
+        if ($errors !== []) {
+            echo "  ERR dw Nov 29 where texts: " . implode(' ', $errors) . "\n";
+        } else {
+            $pdo->prepare("UPDATE dw_packages SET content = ?::jsonb WHERE id = ?")
+                ->execute([json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $pkg['id']]);
+            echo "  OK  dw: 2026-11-29 where v{$pkg['version']}: crazy hook, address end card, keeps its sound\n";
+        }
+    }
+} catch (Throwable $e) {
+    echo "  ERR dw Nov 29 where texts: " . $e->getMessage() . "\n";
+}
+
 // ── Self-heal monthly rank columns ────────────────────────────────────────
 // The denormalised users.monthly_rank_* columns are kept fresh by
 // route-level recalc hooks fired after each scoring action. If any

@@ -43,7 +43,7 @@ function Root() {
         calculateMetadata={({ props }) => ({ durationInFrames: Math.round(raceSeconds(props.years ?? [0], props) * 30) })}
         defaultProps={{ headline: 'Race', years: [2000], series: [], source: '' }} />
       <Composition id="Where" component={Where} width={1080} height={1920} fps={30} durationInFrames={10 * 30}
-        calculateMetadata={({ props }) => ({ durationInFrames: Math.round(whereTiming(props.clip?.seconds ?? 0, (props.choices ?? []).length).total * 30) })}
+        calculateMetadata={({ props }) => ({ durationInFrames: Math.round(whereTiming(props.clip?.seconds ?? 0, (props.choices ?? []).length, props.audioSeconds ?? null).total * 30) })}
         defaultProps={{ hook: 'Where is this bar? 🌍', choices: [{ label: 'Bangkok' }, { label: 'Barcelona' }, { label: 'Saigon', correct: true }],
                         reveal: { flag: null, emoji: '🇻🇳', city: 'Saigon', country: 'Vietnam' }, revealLine: 'Yes, this is Vietnam.', question: 'Did you get it right?', clip: null }} />
       <Still id="Slide" component={Slide} width={1080} height={1350} defaultProps={{ ...sample, slide: { kind: 'end' } }} />

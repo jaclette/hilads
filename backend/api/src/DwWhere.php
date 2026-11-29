@@ -9,9 +9,12 @@ declare(strict_types=1);
  * held and darkened under the reveal card (flag, "City, Country", the reveal line); last, the closing question and the
  * "Different Worlds by Hilads" mark (not the usual closing slide). About 10 to 15 s, silent (tools/promo/src/Where.jsx).
  *
- * A package's content: {format: "where", topic, hook (6 words at most), choices: [{label, correct?: true}] (2 to 4,
- * exactly one correct), reveal: {flag (emoji), city, country}, reveal_line (6 words at most), closing_question, caption,
- * pinned_comment, hashtags?, warnings?, clip? (set by the Mac's upload: {source: "upload", url, credit, ai_generated})}.
+ * A package's content: {format: "where", topic, hook (6 words at most), hook_accent? (words of the hook in brand yellow,
+ * slightly larger, as the quiz bubble's accent), choices: [{label, correct?: true}] (2 to 4, exactly one correct), reveal:
+ * {flag (emoji), city, country}, reveal_line (6 words at most), closing_question, closing_accent? (its words in yellow),
+ * caption, pinned_comment, keep_audio? (true: the video keeps the clip's original sound, normalized, faded out; a silent
+ * copy is uploaded too, silent_video_url; false by default: silent like the other formats), hashtags?, warnings?, clip?
+ * (set by the Mac's upload: {source: "upload", url, credit, ai_generated})}.
  * The clip is our own footage, uploaded with `npm run worlds -- <date> --clip <file>` (no credit on screen).
  */
 final class DwWhere
@@ -32,7 +35,7 @@ final class DwWhere
     }
 
     /** The texts a package can have edited in Admin › Worlds (DwStudio::editTarget). */
-    public const EDITABLE = '/^(hook|choices|reveal_line|reveal\.(flag|city|country)|closing_question|pinned_comment)$/';
+    public const EDITABLE = '/^(hook|hook_accent|choices|reveal_line|reveal\.(flag|city|country)|closing_question|closing_accent|pinned_comment|keep_audio)$/';
 
     /** [errors (block the import), warnings]. Pure. */
     public static function validate(array $c): array
@@ -91,6 +94,15 @@ final class DwWhere
         } elseif ($words($line) > self::REVEAL_WORDS) {
             $errors[] = '"reveal_line": ' . $words($line) . ' words, ' . self::REVEAL_WORDS . ' at most.';
         }
+        foreach (['hook_accent' => 'hook', 'closing_accent' => 'closing_question'] as $acc => $in) {
+            $a = trim((string) ($c[$acc] ?? ''));
+            if ($a !== '' && mb_stripos((string) ($c[$in] ?? ''), $a) === false) {
+                $errors[] = '"' . $acc . '": "' . $a . '" must be words of the ' . str_replace('_', ' ', $in) . ', as written there.';
+            }
+        }
+        if (isset($c['keep_audio']) && !is_bool($c['keep_audio'])) {
+            $errors[] = '"keep_audio" must be true or false.';
+        }
         $q = trim((string) ($c['closing_question'] ?? ''));
         if ($q === '') {
             $errors[] = '"closing_question" is missing.';
@@ -130,11 +142,17 @@ final class DwWhere
     public static function normalize(array $c): array
     {
         $c['format'] = 'where';
-        foreach (['topic', 'hook', 'reveal_line', 'closing_question', 'caption', 'pinned_comment'] as $k) {
+        foreach (['topic', 'hook', 'reveal_line', 'closing_question', 'caption', 'pinned_comment', 'hook_accent', 'closing_accent'] as $k) {
             if (isset($c[$k])) {
                 $c[$k] = trim((string) $c[$k]);
             }
         }
+        foreach (['hook_accent', 'closing_accent'] as $k) {
+            if (($c[$k] ?? null) === '') {
+                unset($c[$k]);
+            }
+        }
+        $c['keep_audio'] = !empty($c['keep_audio']);
         $c['choices'] = array_map(static fn($ch) => ['label' => trim((string) $ch['label']), 'correct' => !empty($ch['correct'])], $c['choices']);
         $c['reveal'] = ['flag' => trim((string) $c['reveal']['flag']), 'city' => trim((string) $c['reveal']['city']),
                         'country' => trim((string) $c['reveal']['country'])];

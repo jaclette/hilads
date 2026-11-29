@@ -21,16 +21,51 @@ const MUTED = '#8A6E5C';
 const PILL_H = 112;
 const PILL_GAP = 22;
 
-/** The hook's lines in the bubble: one line when it fits from 104 down to 72 px, else 2 lines (3 for a long one). */
-function hookLines(text) {
-  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean).map((word) => ({ word }));
-  for (const [max, min] of [[1, 72], [2, 56], [3, 56]]) {
-    for (let px = 104; px >= min; px -= 2) {
-      const ls = wrapWords(words, px, W - 2 * 44, max, 800, Q_FONT);
-      if (ls) return ls.map((l) => ({ words: l, px, hot: false }));
+const ACCENT_SCALE = 1.15;   // the accent words: brand yellow, slightly larger
+
+/** Words of a text, each marked hot when inside the accent phrase (its first occurrence, case-insensitive). */
+function accentWords(text, accent) {
+  const t = String(text ?? '').trim();
+  const a = String(accent ?? '').trim();
+  const at = a ? t.toLowerCase().indexOf(a.toLowerCase()) : -1;
+  const out = [];
+  let pos = 0;
+  for (const word of t.split(/\s+/).filter(Boolean)) {
+    const start = t.indexOf(word, pos);
+    pos = start + word.length;
+    const hot = at >= 0 && start >= at && pos <= at + a.length;
+    out.push(hot ? { word, hot, scale: ACCENT_SCALE } : { word });
+  }
+  return out;
+}
+
+/** A line's width at px, its accent words at their scale. */
+const lineWidth = (words, px) => words.reduce((w, x, i) => w + measure(x.word, px * (x.scale ?? 1), 800, Q_FONT) + (i ? measure(' ', px, 800, Q_FONT) : 0), 0);
+
+/**
+ * A text's lines in `width`: one line when it fits from `max` down to `oneMin` px; else two lines, broken just before the
+ * accent phrase when there is one (it stays together: "Where is this / crazy bar? 🌍"), else wrapped; else three lines.
+ */
+function accentLines(words, width, max, oneMin, min) {
+  for (let px = max; px >= oneMin; px -= 2) if (lineWidth(words, px) <= width) return { px, lines: [words] };
+  const first = words.findIndex((w) => w.hot);
+  if (first > 0) {
+    const parts = [words.slice(0, first), words.slice(first)];
+    for (let px = max; px >= min; px -= 2) if (parts.every((p) => lineWidth(p, px) <= width)) return { px, lines: parts };
+  }
+  for (const n of [2, 3]) {
+    for (let px = max; px >= min; px -= 2) {
+      const ls = wrapWords(words, px, width, n, 800, Q_FONT);
+      if (ls && ls.every((l) => lineWidth(l, px) <= width)) return { px, lines: ls };
     }
   }
-  return [{ words, px: 56, hot: false }];
+  return { px: min, lines: [words] };
+}
+
+/** The hook's lines in the bubble (its accent words in yellow, slightly larger). */
+function hookLines(text, accent) {
+  const { px, lines } = accentLines(accentWords(text, accent), W - 2 * 44, 104, 72, 56);
+  return lines.map((l) => ({ words: l, px, hot: false }));
 }
 
 /** The biggest size from max down to min where the text fits on one line of `width` (Baloo 2). */
@@ -41,12 +76,13 @@ function fit(text, max, min, width) {
 
 /**
  * props: {hook, choices: [{label, correct}], reveal: {flag (file in public/flags or null), emoji, city, country},
- * revealLine, question (the closing question), clip: {src, seconds} | null, still?: 'question' | 'reveal'}.
+ * revealLine, question (the closing question), hookAccent, questionAccent (their words in yellow), clip: {src, seconds} | null,
+ * audioSeconds (with the clip's sound: its track's length, the video may end sooner)}.
  */
-export function WhereVideo({ hook, choices = [], reveal = {}, revealLine = '', question = '', clip = null }) {
+export function WhereVideo({ hook, hookAccent = null, choices = [], reveal = {}, revealLine = '', question = '', questionAccent = null, clip = null, audioSeconds = null }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const t = whereTiming(clip?.seconds ?? 0, choices.length);
+  const t = whereTiming(clip?.seconds ?? 0, choices.length, audioSeconds);
   const clipFrames = clip ? Math.max(1, Math.floor(clip.seconds * fps)) : 0;
   const pop = (at, config = { damping: 9, stiffness: 240, mass: 0.55 }) => spring({ frame: frame - S(at), fps, config });
   const revealed = clamp01((frame - S(t.reveal)) / 8);
@@ -61,7 +97,7 @@ export function WhereVideo({ hook, choices = [], reveal = {}, revealLine = '', q
   const numPop = spring({ frame: frame - S(t.countdown) - step * S(1), fps, config: { damping: 7, stiffness: 320, mass: 0.45 } });
   const counting = frame >= S(t.countdown) && n >= 1 && n <= 3;
 
-  const lines = hookLines(hook);
+  const lines = hookLines(hook, hookAccent);
   const hookPop = spring({ frame, fps, config: { damping: 9, stiffness: 260, mass: 0.5 } });
   const hookOut = clamp01((frame - S(t.card)) / 6);
 
@@ -133,7 +169,7 @@ export function WhereVideo({ hook, choices = [], reveal = {}, revealLine = '', q
       )}
 
       {/* The closing question and the mark: the last seconds. */}
-      {frame >= S(t.end) && <Closing question={question} from={S(t.end)} />}
+      {frame >= S(t.end) && <Closing question={question} accent={questionAccent} from={S(t.end)} />}
     </AbsoluteFill>
   );
 }
@@ -145,24 +181,22 @@ function mixWhite(x) {
 }
 
 /** "Did you get it right?" big in white, the logo and DIFFERENT WORLDS by Hilads under it, centered in the safe area. */
-function Closing({ question, from }) {
+function Closing({ question, accent = null, from }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const q = spring({ frame: frame - from - 2, fps, config: { damping: 8, stiffness: 180, mass: 0.7 } });
   const mark = spring({ frame: frame - from - 10, fps, config: { damping: 10, stiffness: 200, mass: 0.6 } });
-  const words = String(question ?? '').trim().split(/\s+/).filter(Boolean).map((word) => ({ word }));
-  let px = 64;
-  let ls = null;
-  for (let p = 116; p >= 84 && !ls; p -= 2) { ls = wrapWords(words, p, W, 1, 800, Q_FONT); px = p; }   // one line first
-  for (let p = 120; p >= 64 && !ls; p -= 2) { ls = wrapWords(words, p, W, 2, 800, Q_FONT); px = p; }
-  ls ??= [words];
+  // One line first, else broken before the accent words (in yellow, slightly larger).
+  const { px, lines: ls } = accentLines(accentWords(question, accent), W, 116, 84, 64);
   return (
     <div style={{ position: 'absolute', left: C_LEFT, top: SAFE_TOP, width: W, height: SAFE_BOTTOM - SAFE_TOP, display: 'flex', flexDirection: 'column',
                   alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ transform: `scale(${0.6 + 0.4 * q}) rotate(-2deg)`, opacity: clamp01(q * 2), textAlign: 'center' }}>
         {ls.map((l, i) => (
           <div key={i} style={{ fontFamily: BALOO, fontWeight: 800, fontSize: px, lineHeight: 1.02, color: '#fff', whiteSpace: 'nowrap', paddingTop: px * 0.08,
-                                textShadow: '0 6px 24px rgba(0,0,0,0.5)' }}>{l.map((w) => w.word).join(' ')}</div>
+                                textShadow: '0 6px 24px rgba(0,0,0,0.5)' }}>
+            {l.map((w, j) => <span key={j}>{j ? ' ' : ''}<span style={w.hot ? { color: STICKER, fontSize: Math.round(px * w.scale) } : undefined}>{w.word}</span></span>)}
+          </div>
         ))}
       </div>
       <div style={{ marginTop: 80, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: clamp01(mark * 2), transform: `scale(${0.7 + 0.3 * mark})` }}>

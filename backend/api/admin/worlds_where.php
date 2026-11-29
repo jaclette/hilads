@@ -8,11 +8,12 @@ declare(strict_types=1);
 // $c, $self, $versions.
 
 $clip = $c['clip'] ?? null;
+$sound = !empty($c['keep_audio']);   // the video keeps the clip's original sound (a silent copy too)
 $stills = ['still_url' => 'PNG 01 (the question)', 'still2_url' => 'PNG 02 (the reveal)'];
 ?>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px" id="slides">
     <strong>Version <?= $pkg['version'] ?></strong>
-    <span class="worlds-badge is-clip">📍 Guess the place · the clip full screen · choices from 0.5 s · 3, 2, 1 · the reveal as the clip ends · the reveal card · "<?= wh((string) ($c['closing_question'] ?? '')) ?>" the last 1.7 s · about <?= wh(number_format(DwWhere::videoSeconds(), 0)) ?> s with a 6 s clip</span>
+    <span class="worlds-badge is-clip">📍 Guess the place<?= $sound ? " · with the clip's sound" : ' · silent' ?> · the clip full screen · choices from 0.5 s · 3, 2, 1 · the reveal as the clip ends · the reveal card · "<?= wh((string) ($c['closing_question'] ?? '')) ?>" the last 1.7 s · about <?= wh(number_format(DwWhere::videoSeconds(), 0)) ?> s with a 6 s clip</span>
     <span class="worlds-muted"><?= wh($pkg['model']) ?> · <?= wh(date('j M H:i', strtotime($pkg['created_at']))) ?></span>
     <?php if (count($versions) > 1): ?>
         <select onchange="location.href='<?= $self ?>?v='+this.value">
@@ -33,9 +34,11 @@ $stills = ['still_url' => 'PNG 01 (the question)', 'still2_url' => 'PNG 02 (the 
         <?php foreach (array_filter(array_map(fn($col) => $pkg[$col] ?? null, array_keys($stills))) as $still): ?><a href="<?= wh($still) ?>" target="_blank" rel="noopener"><img src="<?= wh($still) ?>" alt="" style="width:160px;aspect-ratio:9/16;border-radius:8px;background:#000"></a><?php endforeach; ?>
         <div>
             <strong>Video and PNGs</strong>
-            <p class="worlds-muted">Rendered <?= wh(date('j M H:i', strtotime((string) ($pkg['video_at'] ?? 'now')))) ?> from version <?= $pkg['version'] ?>. Silent: add the music when you publish.</p>
+            <p class="worlds-muted">Rendered <?= wh(date('j M H:i', strtotime((string) ($pkg['video_at'] ?? 'now')))) ?> from version <?= $pkg['version'] ?>.
+                <?= $sound ? "With the clip's original sound (normalized, faded out). The silent copy is for a platform that mutes or blocks it." : 'Silent: add the music when you publish.' ?></p>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <?php if (!empty($pkg['video_url'])): ?><a class="btn btn-primary" href="<?= wh($pkg['video_url']) ?>" download>⬇ Video</a><?php endif; ?>
+                <?php if (!empty($pkg['video_url'])): ?><a class="btn btn-primary" href="<?= wh($pkg['video_url']) ?>" download>⬇ Video<?= $sound ? ' (with sound)' : '' ?></a><?php endif; ?>
+                <?php if ($sound && !empty($c['silent_video_url'])): ?><a class="btn btn-secondary" href="<?= wh($c['silent_video_url']) ?>" download>⬇ Video (silent)</a><?php endif; ?>
                 <?php foreach ($stills as $col => $label): if (!empty($pkg[$col])): ?><a class="btn btn-secondary" href="<?= wh($pkg[$col]) ?>" download>⬇ <?= wh($label) ?></a><?php endif; endforeach; ?>
             </div>
             <p class="worlds-muted" style="margin-top:8px">After an edit, render it again on the Mac: <code>cd tools/promo && npm run worlds -- <?= wh($topic['date']) ?></code></p>
@@ -75,6 +78,7 @@ $stills = ['still_url' => 'PNG 01 (the question)', 'still2_url' => 'PNG 02 (the 
     <div class="form-card">
         <h3>Screen</h3>
         <?php $h = (string) ($c['hook'] ?? ''); worlds_field('hook', 'Hook (the bubble at the top, from the first frame)', $h, false, DwStudio::screenWords($h) . ' / ' . DwWhere::HOOK_WORDS . ' words'); ?>
+        <?php worlds_field('hook_accent', 'Hook words in yellow, slightly larger (optional, exactly as in the hook)', (string) ($c['hook_accent'] ?? '')); ?>
         <?php worlds_field('choices', 'Choices (JSON: [{"label": "Bangkok"}, …, {"label": "Saigon", "correct": true}], ' . DwWhere::MIN_CHOICES . ' to ' . DwWhere::MAX_CHOICES . ', exactly one correct; shown as A), B), C))',
             json_encode($c['choices'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), true); ?>
         <?php worlds_field('reveal.flag', 'Reveal: flag (emoji)', (string) ($c['reveal']['flag'] ?? '')); ?>
@@ -82,6 +86,8 @@ $stills = ['still_url' => 'PNG 01 (the question)', 'still2_url' => 'PNG 02 (the 
         <?php worlds_field('reveal.country', 'Reveal: country', (string) ($c['reveal']['country'] ?? '')); ?>
         <?php $rl = (string) ($c['reveal_line'] ?? ''); worlds_field('reveal_line', 'Reveal line (under the place)', $rl, false, DwStudio::screenWords($rl) . ' / ' . DwWhere::REVEAL_WORDS . ' words'); ?>
         <?php worlds_field('closing_question', 'Closing question (the last 1.7 s, with the mark)', (string) ($c['closing_question'] ?? '')); ?>
+        <?php worlds_field('closing_accent', 'Closing words in yellow (optional, exactly as in the closing question)', (string) ($c['closing_accent'] ?? '')); ?>
+        <?php worlds_field('keep_audio', "Keep the clip's audio (true: its original sound, normalized and faded out, plus a silent copy; empty: silent)", $sound ? 'true' : ''); ?>
         <?php worlds_field('topic', 'Topic', (string) ($c['topic'] ?? '')); ?>
     </div>
     <div class="form-card">
@@ -112,6 +118,11 @@ $stills = ['still_url' => 'PNG 01 (the question)', 'still2_url' => 'PNG 02 (the 
 (function () {
   const val = p => ((document.querySelector('textarea[data-path="' + p + '"]') || {}).value || '').trim();
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  // The accent words in the brand yellow, as Where.jsx draws them.
+  const accent = (text, a) => {
+    const at = a ? text.toLowerCase().indexOf(a.toLowerCase()) : -1;
+    return at < 0 ? esc(text) : esc(text.slice(0, at)) + `<span style="color:#FFC93C;font-size:1.15em">${esc(text.slice(at, at + a.length))}</span>` + esc(text.slice(at + a.length));
+  };
   function draw() {
     let choices = [];
     try { choices = JSON.parse(val('choices') || '[]'); } catch (e) { /* mid-edit */ }
@@ -121,7 +132,7 @@ $stills = ['still_url' => 'PNG 01 (the question)', 'still2_url' => 'PNG 02 (the 
       const reveal = f.dataset.kind === 'reveal';
       f.querySelector('.wh-layer').innerHTML = reveal
         ? pills(true) + `<div class="wh-card"><b>${esc(val('reveal.flag'))} ${esc(val('reveal.city'))}, ${esc(val('reveal.country'))}</b><span>${esc(val('reveal_line'))}</span></div>`
-        : `<div class="wh-bubble">${esc(val('hook'))}</div>` + pills(false);
+        : `<div class="wh-bubble">${accent(val('hook'), val('hook_accent'))}</div>` + pills(false);
     });
   }
   document.querySelectorAll('textarea[data-path]').forEach(t => t.addEventListener('input', draw));

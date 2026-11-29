@@ -741,7 +741,8 @@ function QuizHook({ quiz, accent = null, frame, fps, reveal, guessStill }) {
 
 /**
  * The quiz bubble (QuizHook; also the where format's hook, Where.jsx): terracotta, white Baloo 2 lines (a marked line in
- * the brand yellow), tilted, a tail. lines: [{words: [{word}], px, hot}].
+ * the brand yellow), tilted, a tail. lines: [{words: [{word, hot?, scale?}], px, hot}]: a word marked hot is in the brand
+ * yellow at `scale` × the line's size (the where format's hook accent); a line without one renders as plain text.
  */
 export function QuizBubble({ lines, width, tail = 44 }) {
   const BALOO = `"${Q_FONT}", "${FONT}"`;
@@ -752,7 +753,11 @@ export function QuizBubble({ lines, width, tail = 44 }) {
         {lines.map((l, i) => (
           <div key={i} style={{ fontFamily: BALOO, fontWeight: 800, fontSize: l.px, lineHeight: `${Math.round(l.px * 1.06)}px`, whiteSpace: 'nowrap',
                                 paddingTop: l.px * 0.08, color: l.hot ? STICKER : '#fff' }}>
-            {l.words.map((w) => w.word).join(' ')}
+            {l.words.some((w) => w.hot)
+              ? l.words.map((w, j) => (
+                <span key={j}>{j ? ' ' : ''}<span style={w.hot ? { color: STICKER, fontSize: Math.round(l.px * (w.scale ?? 1)) } : undefined}>{w.word}</span></span>
+              ))
+              : l.words.map((w) => w.word).join(' ')}
           </div>
         ))}
       </div>

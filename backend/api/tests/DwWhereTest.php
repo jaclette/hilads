@@ -67,6 +67,25 @@ final class DwWhereTest extends TestCase
         $this->assertStringContainsString('"reveal.city"', implode(' ', DwWhere::validate($c)[0]));
     }
 
+    public function testAccentsAndAudio(): void
+    {
+        $c = $this->content();
+        $c['hook'] = 'Where is this crazy bar? 🌍';
+        $c['hook_accent'] = 'crazy';
+        $c['closing_question'] = 'Want the address? Comment 👉';
+        $c['closing_accent'] = 'Comment 👉';
+        $c['keep_audio'] = true;
+        $this->assertSame([], DwWhere::validate($c)[0]);
+        $bad = $c;
+        $bad['hook_accent'] = 'wild';
+        $this->assertStringContainsString('"hook_accent"', implode(' ', DwWhere::validate($bad)[0]));
+        $bad = $c;
+        $bad['keep_audio'] = 'yes';
+        $this->assertStringContainsString('"keep_audio"', implode(' ', DwWhere::validate($bad)[0]));
+        $this->assertFalse(DwWhere::normalize($this->content())['keep_audio']);
+        $this->assertTrue(DwWhere::normalize($c)['keep_audio']);
+    }
+
     public function testNormalizeKeepsTheCaption(): void
     {
         $n = DwWhere::normalize($this->content());

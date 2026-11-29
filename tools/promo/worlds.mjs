@@ -19,6 +19,7 @@
 // credit on screen), the choices, the countdown, the reveal; the video and two PNGs (the question, the reveal).
 
 import { cp, mkdir, readFile, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -347,7 +348,7 @@ async function uploadOwnClip(data) {
 /** Uploads a rendered file (the MP4, or the reaction screen's PNG) to its package. */
 async function uploadFile(data, file, kind = null) {
   const png = file.endsWith('.png');
-  console.log(`  uploading ${kind === 'png2' ? 'PNG 02' : kind === 'png3' ? 'PNG 03' : png ? 'the PNG' : 'the video'}…`);
+  console.log(`  uploading ${kind === 'png2' ? 'PNG 02' : kind === 'png3' ? 'PNG 03' : kind === 'silent' ? 'the silent copy' : png ? 'the PNG' : 'the video'}…`);
   const { putUrl, url } = await apiCall(`/internal/worlds/${data.date}/upload`, { version: data.version, ...(kind ? { kind } : { png }) });
   const res = await fetch(putUrl, { method: 'PUT', headers: { 'Content-Type': png ? 'image/png' : 'video/mp4' }, body: await readFile(file) });
   if (!res.ok) throw new Error(`upload: ${res.status} ${await res.text()}`);
@@ -444,19 +445,29 @@ async function renderWhere(data, { work, pub, out }) {
   if (!local && !c.clip?.url) throw new Error(`no clip on the where package (${data.date}): npm run worlds -- ${data.date} --clip <file.mp4>`);
   const file = local ?? await cachedClip(c.clip.url);
   await cp(file, path.join(pub, 'clips/where.mp4'));
-  const { durationInSeconds, width, height } = await getVideoMetadata(file);
+  const { width, height } = await getVideoMetadata(file);
+  // The video stream's own length (with its sound kept, the clip's audio track can run longer than its picture).
+  const streams = probeStreams(file);
+  const keep = !!c.keep_audio;
+  if (keep && !streams.audio) throw new Error(`keep_audio is on but the clip has no audio track (${data.date}): upload the clip with its sound`);
+  const durationInSeconds = streams.video;
   await pruneClips();
   const choices = (c.choices ?? []).map((ch) => ({ label: ch.label, correct: !!ch.correct }));
-  const inputProps = { hook: c.hook, choices, revealLine: c.reveal_line ?? '', question: c.closing_question ?? '',
+  const inputProps = { hook: c.hook, hookAccent: c.hook_accent ?? null, choices, revealLine: c.reveal_line ?? '', question: c.closing_question ?? '',
+                       questionAccent: c.closing_accent ?? null,
                        reveal: { flag: flagFile(c.reveal?.flag), emoji: c.reveal?.flag ?? '', city: c.reveal?.city ?? '', country: c.reveal?.country ?? '' },
-                       clip: { src: 'clips/where.mp4', seconds: durationInSeconds } };
-  const t = whereTiming(durationInSeconds, choices.length);
-  console.log(`  clip ${width}×${height}, ${durationInSeconds.toFixed(2)} s; reveal at ${t.reveal.toFixed(1)} s; bundling…`);
+                       clip: { src: 'clips/where.mp4', seconds: durationInSeconds }, audioSeconds: keep ? streams.audio : null };
+  const t = whereTiming(durationInSeconds, choices.length, inputProps.audioSeconds);
+  console.log(`  clip ${width}×${height}, ${durationInSeconds.toFixed(2)} s; reveal at ${t.reveal.toFixed(1)} s; ${keep
+    ? `the clip's sound kept (${streams.audio.toFixed(2)} s; video ${t.total.toFixed(2)} s, silent tail ${t.tail.toFixed(2)} s)` : 'silent'}; bundling…`);
   const serveUrl = await bundle({ entryPoint: path.join(here, 'src/index.jsx'), publicDir: pub });
   const composition = await selectComposition({ serveUrl, id: 'Where', inputProps });
   const base = path.join(out, `different-worlds-${data.date}${data.version ? `-v${data.version}` : ''}`);
   console.log(`  rendering ${(composition.durationInFrames / composition.fps).toFixed(1)} s and the PNGs…`);
-  if (!pngOnly) await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: `${base}.mp4`, inputProps, muted: true });
+  // With the clip's sound: the picture is rendered silent (the silent copy), then the sound is added (withSound).
+  const silent = keep ? `${base}-silent.mp4` : `${base}.mp4`;
+  if (!pngOnly) await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: silent, inputProps, muted: true });
+  if (!pngOnly && keep) withSound(silent, file, `${base}.mp4`, composition.durationInFrames / composition.fps);
   const fps = composition.fps;
   const pngs = ['01', '02'].map((n) => `${base}-${n}.png`);
   await renderStill({ composition, serveUrl, output: pngs[0], inputProps, frame: Math.round((t.countdown - 0.1) * fps) });
@@ -464,7 +475,7 @@ async function renderWhere(data, { work, pub, out }) {
   for (const sec of framesArg) {
     await renderStill({ composition, serveUrl, output: `${base}-frame-${sec}s.png`, inputProps, frame: Math.min(composition.durationInFrames - 1, Math.round(sec * fps)) });
   }
-  console.log(`  saved: ${base}.mp4 and 01.png, 02.png`);
+  console.log(`  saved: ${base}.mp4${keep ? ' (with sound), -silent.mp4' : ''} and 01.png, 02.png`);
   await rm(work, { recursive: true, force: true });
   await rm(serveUrl, { recursive: true, force: true }).catch(() => {});
   if (!upload) {
@@ -472,9 +483,40 @@ async function renderWhere(data, { work, pub, out }) {
     return;
   }
   await uploadFile(data, `${base}.mp4`);
+  if (keep) await uploadFile(data, silent, 'silent');
   await uploadFile(data, pngs[0]);
   await uploadFile(data, pngs[1], 'png2');
   console.log(`Done: ${api}/admin/worlds (${data.date})`);
+}
+
+/** A file's video and audio stream lengths in seconds (ffprobe; audio null when it has none). */
+function probeStreams(file) {
+  const { streams } = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', file]).toString());
+  const v = streams.find((s) => s.codec_type === 'video');
+  const a = streams.find((s) => s.codec_type === 'audio');
+  return { video: Number(v?.duration), audio: a ? Number(a.duration) : null };
+}
+
+/**
+ * The where format with its clip's sound: the silent render + the clip's original audio track, played from its start
+ * without a cut (the picture's cuts and held last frame don't touch it), normalized (EBU R128 two-pass loudnorm to
+ * -14 LUFS, true peak -1.5 dB: not clipping, not painfully loud on a phone), faded out over its last second (or the
+ * video's, when the track is longer), then silence to the end. ffmpeg, the picture copied as is.
+ */
+function withSound(silentFile, clipFile, outFile, seconds) {
+  const target = 'I=-14:TP=-1.5:LRA=11';
+  // Pass 1, the measure (loudnorm prints its JSON on stderr).
+  const probe = execFileSync('sh', ['-c', `ffmpeg -hide_banner -nostats -i "$0" -map 0:a:0 -af loudnorm=${target}:print_format=json -f null - 2>&1 >/dev/null`, clipFile]).toString();
+  const m = JSON.parse(probe.slice(probe.lastIndexOf('{'), probe.lastIndexOf('}') + 1));
+  const audio = probeStreams(clipFile).audio;
+  const end = Math.min(audio, seconds);
+  const filter = `[1:a:0]loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}`
+    + `:offset=${m.target_offset}:linear=true,aresample=48000,afade=t=out:st=${Math.max(0, end - 1).toFixed(3)}:d=1,apad,atrim=0:${seconds.toFixed(3)}[a]`;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', silentFile, '-i', clipFile, '-filter_complex', filter, '-map', '0:v', '-map', '[a]',
+    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', seconds.toFixed(3), outFile]);
+  const check = execFileSync('sh', ['-c', `ffmpeg -hide_banner -nostats -i "$0" -map 0:a:0 -af loudnorm=${target}:print_format=json -f null - 2>&1 >/dev/null`, outFile]).toString();
+  const o = JSON.parse(check.slice(check.lastIndexOf('{'), check.lastIndexOf('}') + 1));
+  console.log(`  sound: ${m.input_i} LUFS / ${m.input_tp} dBTP in the clip → ${o.input_i} LUFS / ${o.input_tp} dBTP; fades out ${(end - 1).toFixed(2)}–${end.toFixed(2)} s, silent after (${(seconds - end).toFixed(2)} s)`);
 }
 
 /**

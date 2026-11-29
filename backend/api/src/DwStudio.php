@@ -291,7 +291,8 @@ final class DwStudio
         }
         $pdo = Database::pdo();
         $stmt = $pdo->prepare("
-            SELECT p.id, p.video_url, p.still_url, p.still2_url, p.still3_url, p.content->'clip'->>'url' AS clip_url, s.svg_url, s.png_url, s.photo_url
+            SELECT p.id, p.video_url, p.still_url, p.still2_url, p.still3_url, p.content->'clip'->>'url' AS clip_url, p.content->>'silent_video_url' AS silent_url,
+                   s.svg_url, s.png_url, s.photo_url
             FROM dw_packages p LEFT JOIN dw_slides s ON s.package_id = p.id
             WHERE p.topic_id = ? AND p.version < ?
         ");
@@ -300,7 +301,7 @@ final class DwStudio
         $urls = [];
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $ids[(int) $r['id']] = true;
-            array_push($urls, $r['video_url'], $r['still_url'], $r['still2_url'], $r['still3_url'], $r['clip_url'], $r['svg_url'], $r['png_url'], $r['photo_url']);
+            array_push($urls, $r['video_url'], $r['still_url'], $r['still2_url'], $r['still3_url'], $r['clip_url'], $r['silent_url'], $r['svg_url'], $r['png_url'], $r['photo_url']);
         }
         if ($ids === []) {
             return 0;
@@ -1234,6 +1235,9 @@ final class DwStudio
         if (DwWhere::isWhere($c)) {
             // Guess the place: the choices are saved as JSON ([{label, correct?}]); any edit keeps a valid package
             // (exactly one correct choice, the word limits). Its caption is kept as written (no house ending).
+            if ($path === 'keep_audio') {
+                $c['keep_audio'] = in_array(strtolower($value), ['1', 'true', 'yes', 'on'], true);
+            }
             if ($path === 'choices') {
                 $choices = json_decode($value, true);
                 if (!is_array($choices)) {
@@ -1503,8 +1507,8 @@ final class DwStudio
     public static function videoUpload(string $date, int $version, string $kind = 'video'): array
     {
         // png: the (first) PNG; png2, png3: the reaction format's next PNGs (classic: the closing slide; quiz: the ranking, the
-        // closing slide); clip: our own reaction clip.
-        $kind = in_array($kind, ['png', 'png2', 'png3', 'clip'], true) ? $kind : 'video';
+        // closing slide); clip: our own reaction clip; silent: a where package's silent copy (when it keeps its clip's sound).
+        $kind = in_array($kind, ['png', 'png2', 'png3', 'clip', 'silent'], true) ? $kind : 'video';
         $topic = self::topicByDate($date);
         $pkg = $topic !== null ? self::package($topic['id'], $version) : null;
         if ($pkg === null) {
@@ -1524,6 +1528,19 @@ final class DwStudio
         $pkg = $topic !== null ? self::package($topic['id'], $version) : null;
         if ($pkg === null) {
             throw new InvalidArgumentException('No package ' . $version . ' on ' . $date);
+        }
+        // A where package that keeps its clip's sound: its silent copy, in content.silent_video_url (the old one deleted).
+        $silentPrefix = rtrim((string) getenv('R2_PUBLIC_URL'), '/') . sprintf('/dw/%d/v%d/silent-', $topic['id'], $version);
+        if (str_starts_with($url, $silentPrefix) && str_ends_with($url, '.mp4')) {
+            $c = $pkg['content'];
+            $old = (string) ($c['silent_video_url'] ?? '');
+            $c['silent_video_url'] = $url;
+            Database::pdo()->prepare("UPDATE dw_packages SET content = ?::jsonb WHERE id = ?")
+                ->execute([json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $pkg['id']]);
+            if ($old !== '' && $old !== $url) {
+                self::deleteFile($old);
+            }
+            return;
         }
         $prefix = rtrim((string) getenv('R2_PUBLIC_URL'), '/') . sprintf('/dw/%d/v%d/%s-', $topic['id'], $version, $png ? 'still' . $n : 'video');
         if (!str_starts_with($url, $prefix) || !(str_ends_with($url, '.mp4') || $png)) {
