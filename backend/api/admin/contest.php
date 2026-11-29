@@ -584,7 +584,7 @@ admin_nav('/admin/launch-season');
 
     <h2 id="tab" style="font-size:15px;color:var(--text);margin-top:24px">The campaign's tab</h2>
     <?php $tabNow = Contest::tab($season, 'en'); ?>
-    <p class="ls-muted">The temporary tab in the middle of the app's tab bar while this season is on (and 7 days after it ends, for the winner). Empty labels = "Trip" in each language. 12 characters max: it sits under the icon.</p>
+    <p class="ls-muted">The temporary tab in the middle of the app's tab bar while this season is on (and 7 days after it ends, for the winner). Empty labels = the season's Name when it has 12 characters or fewer, else "Trip" in each language. 12 characters max: it sits under the icon.</p>
     <form method="post" class="form-card" style="max-width:none">
       <?= csrf_input() ?><input type="hidden" name="do" value="save_tab">
       <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px">Icon

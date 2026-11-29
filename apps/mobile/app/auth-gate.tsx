@@ -17,6 +17,8 @@ import { authQuery } from '@/lib/authReturn';
 import { BrandMark, Button } from '@/ui';
 import { goBack } from '@/lib/nav';
 import { useSwipeDown } from '@/ui/useSwipeDown';
+import { useContestOverview } from '@/features/contest/useContestTab';
+import { campaignName } from '@/features/contest/contest';
 
 const REASONS = [
   'view_profile', 'create_event', 'send_dm', 'join_hangout', 'create_hangout',
@@ -28,6 +30,8 @@ export default function AuthGateScreen() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { t } = useTranslation('auth');
+  // The campaign's own name in "Sign up to join the …" (Admin › Launch Season).
+  const campaign = campaignName(useContestOverview()?.season, t);
   const { reason, returnTo, city } = useLocalSearchParams<{ reason?: string; returnTo?: string; city?: string }>();
   const gateReason: GateReason = (REASONS as readonly string[]).includes(reason ?? '') ? reason as GateReason : 'view_profile';
 
@@ -49,7 +53,7 @@ export default function AuthGateScreen() {
         <Text style={styles.tagline}>{t('firstLaunch', { ns: 'common' })}</Text>
         {/* A vote names its city: "Sign up to vote for Lisbon". */}
         <Text style={styles.title} accessibilityRole="header">
-          {gateReason === 'daily_vote' && city ? t('sheet.reason.daily_vote_city', { city }) : t(`sheet.reason.${gateReason}`)}
+          {gateReason === 'daily_vote' && city ? t('sheet.reason.daily_vote_city', { city }) : t(`sheet.reason.${gateReason}`, { name: campaign })}
         </Text>
         <Text style={styles.subtitle}>{t('sheet.comeBack')}</Text>
 

@@ -10,7 +10,7 @@ import { useApp } from '@/context/AppContext';
 import { Avatar, Card, Sheet, SheetScrollView, SheetTitle } from '@/ui';
 import { SharePanel } from '@/features/share/SharePanel';
 import type { ShareContent } from '@/features/share/content';
-import { contestDate, contestGoal, fallbackOf, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
+import { campaignName, contestDate, contestGoal, fallbackOf, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
 import { BoardingTicket } from './BoardingTicket';
 
 /**
@@ -123,7 +123,7 @@ export function BoardingSheet({ visible, season: s, counter, me, buildShare, onC
         )}
 
         <Text style={[styles.inviteTitle]} accessibilityRole="header">{t('trip.board.inviteTitle')}</Text>
-        <Text style={styles.muted}>{account ? t('trip.board.inviteText') : t('trip.board.inviteTextGuest')}</Text>
+        <Text style={styles.muted}>{account ? t('trip.board.inviteText') : t('trip.board.inviteTextGuest', { name: campaignName(s, t) })}</Text>
         {content ? <SharePanel content={content} source="trip_boarding" compact previewHeight={250} /> : <View style={{ height: 120 }} />}
       </SheetScrollView>
     </Sheet>

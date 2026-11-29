@@ -13,7 +13,7 @@ final class ContestNotify
 {
     public const TYPE = 'contest_live';
 
-    /** [title, body] per locale (else English). "Launch Trip" stays English in every language. */
+    /** [title, body] per locale (else English). "Launch Trip" is replaced by the season's Name (one campaign name, critique 2026-11-29). */
     private const TEXT = [
         'en' => ['The Launch Trip has started ✈️', 'Play today\'s challenge to enter the race: finish first in the final week to win the trip.'],
         'fr' => ['Le Launch Trip a commencé ✈️', 'Joue le défi du jour pour entrer dans la course : finis premier de la dernière semaine pour gagner le voyage.'],
@@ -102,9 +102,11 @@ final class ContestNotify
         return (int) $st->fetchColumn();
     }
 
-    public static function text(?string $locale): array
+    public static function text(?string $locale, ?string $name = null): array
     {
-        return self::TEXT[$locale ?? 'en'] ?? self::TEXT['en'];
+        [$title, $body] = self::TEXT[$locale ?? 'en'] ?? self::TEXT['en'];
+        $name = trim((string) $name);
+        return [$name !== '' ? str_replace('Launch Trip', $name, $title) : $title, $body];
     }
 
     /**
@@ -117,7 +119,7 @@ final class ContestNotify
         $pdo   = Database::pdo();
         $today = DailyClock::currentDate();
         $sent  = 0;
-        $due = $pdo->prepare("SELECT id, is_test FROM contest_seasons
+        $due = $pdo->prepare("SELECT id, name, is_test FROM contest_seasons
                               WHERE status = 'running' AND NOT paused AND live_notified_at IS NULL AND start_date <= ? AND end_date >= ?");
         $due->execute([$today, $today]);
         foreach ($due->fetchAll(\PDO::FETCH_ASSOC) as $s) {
@@ -129,7 +131,7 @@ final class ContestNotify
                                   WHERE ci.season_id = ?" . ($s['is_test'] ? " AND EXISTS (SELECT 1 FROM contest_testers t WHERE t.season_id = ci.season_id AND t.user_id = ci.user_id)" : ''));
             $who->execute([$s['id']]);
             foreach ($who->fetchAll(\PDO::FETCH_ASSOC) as $r) {
-                [$title, $body] = self::text($r['locale'] ?? null);
+                [$title, $body] = self::text($r['locale'] ?? null, $s['name']);
                 try {
                     NotificationRepository::createUnchecked($r['user_id'], self::TYPE, $title, $body,
                         ['deepLink' => '/contest', 'seasonId' => (int) $s['id']], $r['locale'] ?? null);
@@ -138,7 +140,7 @@ final class ContestNotify
                     error_log('[contest-live] push failed for user=' . $r['user_id'] . ' err=' . $e->getMessage());
                 }
             }
-            $sent += self::dispatchGuests((int) $s['id'], (bool) $s['is_test']);
+            $sent += self::dispatchGuests((int) $s['id'], (bool) $s['is_test'], (string) $s['name']);
             error_log('[contest-live] season ' . $s['id'] . ': ' . $sent . ' push(es) / email(s)');
         }
         return $sent;
@@ -149,7 +151,7 @@ final class ContestNotify
      * (mobile_push_tokens by guest_id, unless that device already belongs to an account that asked
      * too), web visitors the email. Never for a test season (testers have accounts). Each row once.
      */
-    private static function dispatchGuests(int $seasonId, bool $isTest): int
+    private static function dispatchGuests(int $seasonId, bool $isTest, string $name = ''): int
     {
         if ($isTest) return 0;
         $pdo  = Database::pdo();
@@ -159,7 +161,7 @@ final class ContestNotify
         $sent = 0;
         foreach ($rows->fetchAll(\PDO::FETCH_ASSOC) as $r) {
             $locale = $r['locale'] ?? null;
-            [$title, $body] = self::text($locale);
+            [$title, $body] = self::text($locale, $name);
             try {
                 if (!empty($r['guest_id'])) {
                     $tok = $pdo->prepare("SELECT token FROM mobile_push_tokens t WHERE t.guest_id = ?

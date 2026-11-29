@@ -522,7 +522,11 @@ final class Contest
     {
         $tab    = $s['tab'] ?? [];
         $labels = is_array($tab['label'] ?? null) ? array_filter($tab['label'], static fn($v): bool => is_string($v) && trim($v) !== '') : [];
+        // Admin's label, else the campaign's name when it fits a tab (12 characters at most), else "Trip"
+        // (one name for the campaign, critique 2026-11-29).
+        $name   = trim((string) ($s['name'] ?? ''));
         $label  = ($locale !== null ? ($labels[$locale] ?? null) : null) ?? ($labels['en'] ?? null)
+            ?? ($name !== '' && mb_strlen($name) <= 12 ? $name : null)
             ?? (self::DEFAULT_TAB['label'][$locale ?? 'en'] ?? self::DEFAULT_TAB['label']['en']);
         $icon   = in_array($tab['icon'] ?? null, self::TAB_ICONS, true) ? $tab['icon'] : self::DEFAULT_TAB['icon'];
         $ctas   = is_array($tab['prize_cta'] ?? null) ? array_filter($tab['prize_cta'], static fn($v): bool => is_string($v) && trim($v) !== '') : [];

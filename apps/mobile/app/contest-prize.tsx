@@ -8,7 +8,7 @@ import { Space, Gutter, Radius, Type, IconSize, type ThemeColors } from '@/const
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/ui';
-import { contestDate, contestGoal, fallbackOf, fetchContest, prizeCondition, type ContestOverview } from '@/features/contest/contest';
+import { campaignName, contestDate, contestGoal, fallbackOf, fetchContest, prizeCondition, type ContestOverview } from '@/features/contest/contest';
 import { CountdownBoard, countdownTarget, shortLeft, useNow } from '@/features/contest/Countdown';
 import { PrizePhotos } from '@/features/contest/PrizePhotos';
 import { LS } from '@/features/contest/HalongArt';
@@ -45,6 +45,7 @@ export default function ContestPrizeScreen() {
 
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/(tabs)/trip' as never));
   const s = data?.season;
+  const name = campaignName(s, t);
   const goal = contestGoal(data?.counter);
   const condition = s ? prizeCondition(s, data?.counter, t) : null;
   const me = data?.me;
@@ -59,22 +60,22 @@ export default function ContestPrizeScreen() {
   const cta = upcoming
     ? { label: t(notified ? 'trip.cta.notifyOn' : 'trip.cta.notify'), go: notify }
     : !account
-    ? { label: t('contest.join'), go: () => router.push('/auth-gate?reason=contest&returnTo=%2Ftrip' as never) }
+    ? { label: t('contest.join', { name }), go: () => router.push('/auth-gate?reason=contest&returnTo=%2Ftrip' as never) }
     : joined ? { label: t('contest.prizeYoureIn'), go: () => router.navigate('/(tabs)/trip' as never) }
-    : me && me.joined === false && me.canJoin ? { label: t('contest.join'), go: () => router.push('/contest-join' as never) }
+    : me && me.joined === false && me.canJoin ? { label: t('contest.join', { name }), go: () => router.push('/contest-join' as never) }
     : null;
 
   return (
     <View style={styles.screen}>
       {!s ? (
         <View style={[styles.center, { paddingTop: insets.top }]}>
-          {failed ? <Text style={styles.muted}>{t('contest.error')}</Text> : data ? <Text style={styles.muted}>{t('contest.closed')}</Text>
+          {failed ? <Text style={styles.muted}>{t('contest.error', { name })}</Text> : data ? <Text style={styles.muted}>{t('contest.closed')}</Text>
             : <ActivityIndicator color={colors.muted} />}
         </View>
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }} testID="contest-prize">
           <PrizePhotos photos={s.photos ?? []} height={Math.min(560, Math.round(height * 0.58))} zoomable>
-            <Text style={styles.kicker}>{upcoming ? t('contest.teaserTitle') : s.name}</Text>
+            <Text style={styles.kicker}>{upcoming ? t('contest.teaserTitle', { name }) : s.name}</Text>
             <Text style={styles.title} accessibilityRole="header">{s.prize?.title || s.name}</Text>
             <Text style={styles.winLine}>🏆 {t('contest.winLine')}</Text>
             {/* The condition, right under the promise (critique 2026-11-29). */}

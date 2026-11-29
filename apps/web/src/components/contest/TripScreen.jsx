@@ -11,7 +11,7 @@ import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
-import { contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize } from './ContestScreen'
+import { campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
 import { storeLink } from '../../lib/storeLinks.mjs'
@@ -305,8 +305,9 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
   }, [onClose])
   const pct = goal === null ? 1 : showCount ? Math.min(1, counter.players / Math.max(1, goal)) : 0
   const status = !showCount ? t('trip.board.first') : goal !== null ? t('trip.board.seats', { players: counter.players, threshold: goal }) : t('trip.board.onBoard', { count: counter.players })
-  const text = !showCount ? t('trip.board.shareTextFirst')
-    : goal !== null ? t('trip.board.shareText', { players: counter.players, threshold: goal }) : t('trip.board.shareTextOnBoard', { count: counter.players })
+  const name = campaignName(s, t)
+  const text = !showCount ? t('trip.board.shareTextFirst', { name })
+    : goal !== null ? t('trip.board.shareText', { name, players: counter.players, threshold: goal }) : t('trip.board.shareTextOnBoard', { name, count: counter.players })
   // The link opens the Trip page (the campaign page for people without the app), with my invite code.
   const path = `/trip${code ? `?ref=${code}&` : '?'}utm_campaign=launch_trip`
   const link = ch => `${window.location.origin}${path}&utm_source=${ch}&utm_medium=share`
@@ -348,7 +349,7 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
           </p>
         )}
         <h4 className="tr-bsheet-sub">{t('trip.board.inviteTitle')}</h4>
-        <p className="tr-muted">{account ? t('trip.board.inviteText') : t('trip.board.inviteTextGuest')}</p>
+        <p className="tr-muted">{account ? t('trip.board.inviteText') : t('trip.board.inviteTextGuest', { name })}</p>
         <div className="tr-share-card" aria-hidden="true">
           <span className="tr-share-art">{cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
           <span className="tr-share-body"><small>Hilads · Launch Trip</small>

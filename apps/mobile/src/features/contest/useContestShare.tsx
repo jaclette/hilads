@@ -5,7 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { fetchCrew } from '@/features/invites/invite';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import type { ShareContent } from '@/features/share/content';
-import { contestDate, contestGoal, type ContestMeJoined, type ContestOverview } from './contest';
+import { campaignName, contestDate, contestGoal, type ContestMeJoined, type ContestOverview } from './contest';
 
 /**
  * "Share" on the Launch Season: the share sheet with the contest card (the prize, my rank and
@@ -35,7 +35,7 @@ export function useContestShare(data: ContestOverview | null) {
     const rank = (final ? joined?.finalRank : joined?.seasonRank) ?? null;
     const points = joined?.points ? (final ? joined.points.final : joined.points.season) : null;
     return {
-      type: 'contest', photoUrl: s.photos?.[0]?.url ?? null, theme: null, city: null, link, isTest: s.isTest,
+      type: 'contest', name: campaignName(s, t), photoUrl: s.photos?.[0]?.url ?? null, theme: null, city: null, link, isTest: s.isTest,
       text: s.prize?.title || s.name, subtitle: s.prize?.subtitle ?? '',
       when: s.phase === 'upcoming' ? t('contest.phase.upcoming', { date: contestDate(s.startDate, i18n.language) })
         : t('contest.endsOn', { date: contestDate(s.endDate, i18n.language) }),

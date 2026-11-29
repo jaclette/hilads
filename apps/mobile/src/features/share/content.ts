@@ -44,6 +44,8 @@ export type ShareContent =
       stamps: DailyThemeKey[]; earned: boolean; stats: { cities: number; photos: number; likes: number } }
   /** The Launch Season (contest): the prize, my rank / points or "I'm in", the deadline; links to my invite link (a friend who joins counts for me). */
   | { type: 'contest'; photoUrl: string | null; theme: null; themeLabel?: null; text: string; city: null; link: string; isTest: boolean;
+      /** The campaign's name (Admin), in every share line. */
+      name?: string;
       subtitle: string; when: string; username: string | null; rank: number | null; points: number | null;
       /** The Boarding share (the players' goal as seats on a flight): "186 / 500 seats taken. Grab yours"; null = my rank card. */
       boarding?: { players: number; threshold: number; showCount: boolean } | null }
@@ -121,15 +123,16 @@ export function proofUrl(id: string): string {
 export function shareText(c: ShareContent): string {
   const t = (key: string, opts?: Record<string, unknown>) => i18n.t(`share.${key}`, { ns: 'daily', ...opts });
   if (c.type === 'contest') {
+    const name = c.name || i18n.t('contest.title', { ns: 'me' });
     if (c.boarding) {
-      if (!c.boarding.showCount) return i18n.t('trip.board.shareTextFirst', { ns: 'me' });
+      if (!c.boarding.showCount) return i18n.t('trip.board.shareTextFirst', { ns: 'me', name });
       return c.boarding.threshold > 0
-        ? i18n.t('trip.board.shareText', { ns: 'me', players: c.boarding.players, threshold: c.boarding.threshold })
-        : i18n.t('trip.board.shareTextOnBoard', { ns: 'me', count: c.boarding.players });
+        ? i18n.t('trip.board.shareText', { ns: 'me', name, players: c.boarding.players, threshold: c.boarding.threshold })
+        : i18n.t('trip.board.shareTextOnBoard', { ns: 'me', name, count: c.boarding.players });
     }
     return c.rank
-      ? i18n.t('contest.shareRank', { ns: 'me', rank: c.rank, prize: c.text })
-      : i18n.t('contest.shareJoin', { ns: 'me', prize: c.text });
+      ? i18n.t('contest.shareRank', { ns: 'me', name, rank: c.rank, prize: c.text })
+      : i18n.t('contest.shareJoin', { ns: 'me', name, prize: c.text });
   }
   if (c.type === 'proof' && c.rankText) {
     // The points reward: "I'm #1 in Saigon today 🏆" before the usual line.

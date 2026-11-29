@@ -36,6 +36,12 @@ export function contestGoal(counter) {
   return counter.threshold > 0 ? counter.threshold : null
 }
 
+/** The campaign's one name, from Admin › Launch Season (its season "Name"), everywhere: sign-up, join, share, tab
+ *  (critique 2026-11-29). "Launch Trip" only while nothing has loaded. */
+export function campaignName(s, t) {
+  return s?.name?.trim() || t('contest.title')
+}
+
 /** The fallback prize, only when Admin has set one: never the placeholder promised as if it existed
  *  (critique 2026-11-29). An older API (no fallbackSet) keeps its text. */
 export function fallbackOf(s) {
@@ -131,7 +137,7 @@ function useShare(data, account) {
     const rank = final ? me?.finalRank : me?.seasonRank
     const prize = s.prize?.title || s.name
     shareLink({ type: 'contest', path, source: 'launch_season',
-      text: rank ? t('contest.shareRank', { rank, prize }) : t('contest.shareJoin', { prize }) })
+      text: rank ? t('contest.shareRank', { rank, prize, name: campaignName(s, t) }) : t('contest.shareJoin', { prize, name: campaignName(s, t) }) })
   }
 }
 
@@ -252,11 +258,12 @@ function Header({ title, sub, onBack }) {
 
 function Empty({ data, failed, load, onBack }) {
   const { t } = useT()
+  const name = campaignName(data?.season, t)
   return (
     <div className="full-page dc-page">
-      <Header title={t('contest.title')} onBack={onBack} />
+      <Header title={name} onBack={onBack} />
       <div className="page-body dc-body dc-center">
-        {failed ? <><p className="dc-muted">{t('contest.error')}</p><button type="button" className="btn-secondary" onClick={load}>{t('contest.retry')}</button></>
+        {failed ? <><p className="dc-muted">{t('contest.error', { name })}</p><button type="button" className="btn-secondary" onClick={load}>{t('contest.retry')}</button></>
           : data ? <p className="dc-muted">{t('contest.closed')}</p> : <span className="wm-spinner" aria-hidden="true" />}
       </div>
     </div>
@@ -276,6 +283,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
   const { now } = useLiveNow()
   useEffect(() => { track('contest_prize_viewed', {}) }, [])
   const s = data?.season
+  const name = campaignName(s, t)
   if (!s) return <Empty data={data} failed={failed} load={load} onBack={onBack} />
   if (joining) return <JoinForm season={s} suggested={data.me?.suggestedCountry} onBack={() => setJoining(false)} onDone={() => { setJoining(false); onOpenHome() }} />
   const me = data.me
@@ -291,9 +299,9 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
     // Without an account: back to the Trip page, whose "Notify me" takes an email.
     ? !account ? { label: t('trip.cta.notify'), go: onBack, icon: 'notifications-outline' }
       : { label: t(notified ? 'trip.cta.notifyOn' : 'trip.cta.notify'), go: notify, icon: notified ? 'checkmark-circle-outline' : 'notifications-outline', done: notified }
-    : !account ? { label: t('contest.join'), go: onSignUp }
+    : !account ? { label: t('contest.join', { name }), go: onSignUp }
     : me?.joined ? { label: t('contest.prizeYoureIn'), go: onOpenHome }
-    : me?.canJoin ? { label: t('contest.join'), go: () => setJoining(true) } : null
+    : me?.canJoin ? { label: t('contest.join', { name }), go: () => setJoining(true) } : null
   return (
     <div className="full-page dc-page ls-prize-page">
       <div className="page-body dc-body ls-body ls-body--flush">
@@ -302,7 +310,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
           {s.isTest && <span className="ls-test">{t('contest.test')}</span>}
         </div>
         <PrizePhotos photos={s.photos}>
-          <small className="ls-kicker">{upcoming ? t('contest.teaserTitle') : s.name}</small>
+          <small className="ls-kicker">{upcoming ? t('contest.teaserTitle', { name }) : s.name}</small>
           <h1 className="ls-photo-title">{s.prize?.title || s.name}</h1>
           <p className="ls-photo-win">🏆 {t('contest.winLine')}</p>
           {condition && <p className="ls-photo-cond">{condition}</p>}
@@ -361,6 +369,7 @@ export default function ContestScreen({ account, onBack, onOpenProfile, onOpenIn
   const [how, setHow] = useState(false)
   const share = useShare(data, account)
   const s = data?.season
+  const name = campaignName(s, t)
   const final = s ? ['final', 'over'].includes(s.phase) : false
   useEffect(() => { track('contest_viewed', {}) }, [])
   useEffect(() => { if (s) fetchContestRanking(final ? 'final' : 'season').then(setRanking).catch(() => {}) }, [s, final])
@@ -394,14 +403,14 @@ export default function ContestScreen({ account, onBack, onOpenProfile, onOpenIn
           <div className="pp-v2-card ls-card">
             <p>{t('contest.joinText')}</p>
             {me.canJoin
-              ? <button type="button" className="today-cta dc-full btn-primary" onClick={() => setJoining(true)}><Icon name="rocket-outline" size={18} />{t('contest.join')}</button>
+              ? <button type="button" className="today-cta dc-full btn-primary" onClick={() => setJoining(true)}><Icon name="rocket-outline" size={18} />{t('contest.join', { name })}</button>
               : <p className="dc-muted">{me.reason === 'closed' ? t('contest.closed') : t('contest.cantJoin')}</p>}
           </div>
         )}
         {!account && (
           <div className="pp-v2-card ls-card">
             <p>{t('contest.joinText')}</p>
-            <button type="button" className="today-cta dc-full btn-primary" onClick={onSignUp}><Icon name="rocket-outline" size={18} />{t('contest.join')}</button>
+            <button type="button" className="today-cta dc-full btn-primary" onClick={onSignUp}><Icon name="rocket-outline" size={18} />{t('contest.join', { name })}</button>
           </div>
         )}
 
@@ -451,7 +460,7 @@ export default function ContestScreen({ account, onBack, onOpenProfile, onOpenIn
         )}
 
         <div className="pp-v2-card ls-card">
-          <strong>{t(final ? 'contest.tabFinal' : 'contest.tabSeason')}</strong>
+          <strong>{t(final ? 'contest.tabFinal' : 'trip.ranking.before')}</strong>
           {!ranking ? <div className="dc-center"><span className="wm-spinner" aria-hidden="true" /></div>
             : ranking.rows.length === 0 ? <p className="dc-muted">{t('contest.empty')}</p> : (
               <>
@@ -489,7 +498,7 @@ export function ContestRanking({ account, onBack, onOpenProfile, initialTab = 's
         <div className="leaderboard-seg leaderboard-seg--primary" role="tablist">
           {['season', 'final'].map(k => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className={`leaderboard-seg-item${tab === k ? ' is-active' : ''}`}
-              onClick={() => setTab(k)}>{t(k === 'season' ? 'contest.tabSeason' : 'contest.tabFinal')}</button>
+              onClick={() => setTab(k)}>{t(k === 'season' ? 'trip.ranking.before' : 'contest.tabFinal')}</button>
           ))}
         </div>
         {tab === 'final' && ranking && !ranking.frozen && s && (
@@ -577,6 +586,7 @@ function RankRow({ row, me, t, onOpenProfile, bonus = 0 }) {
 
 export function JoinForm({ season, suggested, onBack, onDone }) {
   const { t, i18n } = useT()
+  const name = campaignName(season, t)
   const [age, setAge] = useState(false)
   const [rules, setRules] = useState(false)
   const [country, setCountry] = useState(suggested && COUNTRIES.includes(suggested) ? suggested : '')
@@ -600,7 +610,7 @@ export function JoinForm({ season, suggested, onBack, onDone }) {
 
   return (
     <div className="full-page dc-page">
-      <Header title={t('contest.join')} onBack={onBack} />
+      <Header title={t('contest.join', { name })} onBack={onBack} />
       <div className="page-body dc-body ls-body">
         <PrizePhotos photos={season.photos} short>
           <h1 className="ls-photo-title">{season.prize?.title || season.name}</h1>
@@ -620,7 +630,7 @@ export function JoinForm({ season, suggested, onBack, onDone }) {
         {error && <p className="ls-error">{error}</p>}
       </div>
       <div className="inv-footer">
-        <button type="button" className="today-cta dc-full btn-primary" disabled={!ready} onClick={submit}><Icon name="rocket-outline" size={18} />{t('contest.join')}</button>
+        <button type="button" className="today-cta dc-full btn-primary" disabled={!ready} onClick={submit}><Icon name="rocket-outline" size={18} />{t('contest.join', { name })}</button>
       </div>
     </div>
   )

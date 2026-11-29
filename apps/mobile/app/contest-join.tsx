@@ -9,7 +9,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Button, Card, CityFlag, Screen, ScreenHeader, Sheet, SheetFlatList, SheetTitle, TextField } from '@/ui';
 import { FLAGS } from '@/ui/flags';
 import { countryName } from '@/features/compare/HomeCityPicker';
-import { fetchContest, joinContest, type ContestOverview } from '@/features/contest/contest';
+import { campaignName, fetchContest, joinContest, type ContestOverview } from '@/features/contest/contest';
 import { refreshContestTab } from '@/features/contest/useContestTab';
 import { track } from '@/services/analytics';
 
@@ -36,7 +36,7 @@ export default function ContestJoinScreen() {
       setData(d);
       const cc = d.me && d.me.joined === false ? d.me.suggestedCountry : null;
       if (cc && FLAGS[cc as keyof typeof FLAGS]) setCountry(cc);
-    }).catch(() => setError(t('contest.error')));
+    }).catch(() => setError(t('contest.error', { name: campaignName(null, t) })));
   }, [t, i18n.language]);
 
   const countries = useMemo(() => {
@@ -48,6 +48,7 @@ export default function ContestJoinScreen() {
   }, [query, i18n.language]);
 
   const season = data?.season;
+  const name = campaignName(season, t);
   const ready = !!season && age && rules && !!country && !busy;
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/(tabs)/trip' as never));
 
@@ -79,10 +80,10 @@ export default function ContestJoinScreen() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <ScreenHeader title={t('contest.join')} onBack={back} testID="contest-join" />
+      <ScreenHeader title={t('contest.join', { name })} onBack={back} testID="contest-join" />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text style={styles.emoji} accessibilityElementsHidden importantForAccessibility="no">🚀</Text>
-        <Text style={styles.title}>{season?.name ?? t('contest.title')}</Text>
+        <Text style={styles.title}>{name}</Text>
         <Text style={styles.text}>{t('contest.joinText')}</Text>
 
         <Card style={styles.card}>
@@ -105,7 +106,7 @@ export default function ContestJoinScreen() {
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
       <View style={styles.footer}>
-        <Button icon="rocket-outline" label={t('contest.join')} onPress={join} disabled={!ready} loading={busy} testID="contest-join-submit" />
+        <Button icon="rocket-outline" label={t('contest.join', { name })} onPress={join} disabled={!ready} loading={busy} testID="contest-join-submit" />
       </View>
 
       <Sheet visible={picking} onClose={() => setPicking(false)} closeLabel={t('cancel', { ns: 'common' })} style={styles.sheet}>

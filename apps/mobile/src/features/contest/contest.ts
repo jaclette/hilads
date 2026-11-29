@@ -157,6 +157,12 @@ export function prizeCondition(s: ContestSeason, counter: ContestOverview['count
   return fallback ? t('trip.conditionFallback', { count: goal, prize: fallback }) : t('trip.condition', { count: goal });
 }
 
+/** The campaign's one name, from Admin › Launch Season (its season "Name"), everywhere: sign-up, join, share, tab
+ *  (critique 2026-11-29). "Launch Trip" only while nothing has loaded. */
+export function campaignName(s: { name?: string | null } | null | undefined, t: (key: string, o?: Record<string, unknown>) => string): string {
+  return s?.name?.trim() || t('contest.title', { ns: 'me' });
+}
+
 /** The players' goal: a number, or null when the prize is unconditional (an older API sends only threshold). */
 export function contestGoal(counter: ContestOverview['counter'] | null | undefined): number | null {
   if (!counter) return null;
