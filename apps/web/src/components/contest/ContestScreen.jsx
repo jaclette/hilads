@@ -36,12 +36,19 @@ export function contestGoal(counter) {
   return counter.threshold > 0 ? counter.threshold : null
 }
 
+/** The fallback prize, only when Admin has set one: never the placeholder promised as if it existed
+ *  (critique 2026-11-29). An older API (no fallbackSet) keeps its text. */
+export function fallbackOf(s) {
+  return s.fallbackSet === false ? null : (s.fallbackPrize?.trim() || null)
+}
+
 /** The trip's condition, said up front wherever the trip is promised (critique 2026-11-29): null when
  *  the prize is unconditional (no goal) or the goal is reached. */
 export function prizeCondition(s, counter, t) {
   const goal = contestGoal(counter)
   if (goal === null || counter?.reached) return null
-  return s.fallbackPrize ? t('trip.conditionFallback', { count: goal, prize: s.fallbackPrize }) : t('trip.condition', { count: goal })
+  const fallback = fallbackOf(s)
+  return fallback ? t('trip.conditionFallback', { count: goal, prize: fallback }) : t('trip.condition', { count: goal })
 }
 
 export function countdownTarget(s) {
@@ -322,7 +329,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
               t('trip.rules.final1', { date: shortDate(s.finalWeekStart, i18n.language) }), [t('trip.rules.how3'), condition].filter(Boolean).join(' '),
               // The players' goal and the fallback only when the campaign has a goal (empty = unconditional).
               goal !== null ? t('trip.rules.goalText', { players: goal, photos: data.counter.photos }) : null,
-              goal !== null ? t('trip.rules.fallbackText', { date: shortDate(s.endDate, i18n.language), prize: s.fallbackPrize ?? '' }) : null,
+              goal !== null && fallbackOf(s) ? t('trip.rules.fallbackText', { date: shortDate(s.endDate, i18n.language), prize: fallbackOf(s) }) : null,
               `${t('trip.rules.who1')} ${t('trip.rules.who2')} ${t('trip.rules.who3')}`,
             ].filter(Boolean).map((line, i) => <li key={i}><Icon name="checkmark" size={16} />{line}</li>)}</ul>
             {onOpenRules && <button type="button" className="ls-link ls-link-btn" onClick={onOpenRules}>{t('trip.prize.rulesLink')} ›</button>}

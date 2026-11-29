@@ -571,6 +571,9 @@ final class Contest
         return [
             'prize' => self::prize($s, $locale),
             'fallbackPrize' => self::fallbackPrize($s, $locale),
+            // false while Admin hasn't set a fallback prize (fallbackPrize is then the placeholder "a prize to be
+            // announced"): the apps don't promise it as if it existed (critique 2026-11-29).
+            'fallbackSet' => !empty($s['fallback_prize_i18n']),
             'tab' => self::tab($s, $locale),
             'souvenir' => self::souvenir($s, $locale),
             'photos' => class_exists('ContestPhotos') ? ContestPhotos::payload($s) : [],

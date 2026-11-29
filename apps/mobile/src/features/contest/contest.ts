@@ -20,6 +20,8 @@ export interface ContestSeason {
   prize?: { title: string; subtitle: string; description?: string };
   /** What the #1 wins if the players' goal isn't reached (Admin; a placeholder until set). */
   fallbackPrize?: string;
+  /** false while Admin hasn't set a fallback prize (fallbackPrize is then a placeholder); absent on an older API. */
+  fallbackSet?: boolean;
   /** The campaign's tab: its label and Ionicons name (Admin; default "Trip" + airplane). */
   tab?: { label: string; icon: string; prizeCta?: string; destination?: string;
           /** The Today banner: full for the first N visits and for H hours at key moments (Admin). */
@@ -136,7 +138,12 @@ export function notifyContest(seasonId: number, locale?: string, guestId?: strin
   return api.post('/contest/notify', guestId ? { seasonId, guestId } : { seasonId }, { params: locale ? { locale } : undefined });
 }
 
-/** The players' goal: a number, or null when the prize is unconditional (an older API sends only threshold). */
+/** The fallback prize, only when Admin has set one: never the placeholder "a prize to be announced" promised as
+ *  if it existed (critique 2026-11-29). An older API (no fallbackSet) keeps its text. */
+export function fallbackOf(s: ContestSeason): string | null {
+  return s.fallbackSet === false ? null : s.fallbackPrize?.trim() || null;
+}
+
 /**
  * The trip's condition, said up front wherever the trip is promised (critique 2026-11-29): "The trip
  * unlocks at 500 players[, otherwise the winner gets <fallback>]", while the campaign has a players'
@@ -146,9 +153,11 @@ export function prizeCondition(s: ContestSeason, counter: ContestOverview['count
   t: (key: string, o?: Record<string, unknown>) => string): string | null {
   const goal = contestGoal(counter);
   if (goal === null || counter?.reached) return null;
-  return s.fallbackPrize ? t('trip.conditionFallback', { count: goal, prize: s.fallbackPrize }) : t('trip.condition', { count: goal });
+  const fallback = fallbackOf(s);
+  return fallback ? t('trip.conditionFallback', { count: goal, prize: fallback }) : t('trip.condition', { count: goal });
 }
 
+/** The players' goal: a number, or null when the prize is unconditional (an older API sends only threshold). */
 export function contestGoal(counter: ContestOverview['counter'] | null | undefined): number | null {
   if (!counter) return null;
   if (counter.goal !== undefined) return counter.goal;

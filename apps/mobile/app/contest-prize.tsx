@@ -8,7 +8,7 @@ import { Space, Gutter, Radius, Type, IconSize, type ThemeColors } from '@/const
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/ui';
-import { contestDate, contestGoal, fetchContest, prizeCondition, type ContestOverview } from '@/features/contest/contest';
+import { contestDate, contestGoal, fallbackOf, fetchContest, prizeCondition, type ContestOverview } from '@/features/contest/contest';
 import { CountdownBoard, countdownTarget, shortLeft, useNow } from '@/features/contest/Countdown';
 import { PrizePhotos } from '@/features/contest/PrizePhotos';
 import { LS } from '@/features/contest/HalongArt';
@@ -112,7 +112,7 @@ export default function ContestPrizeScreen() {
                 [t('trip.rules.how3'), condition].filter(Boolean).join(' '),
                 // The players' goal and the fallback only when the campaign has a goal (empty = unconditional).
                 goal !== null && data?.counter ? t('trip.rules.goalText', { players: goal, photos: data.counter.photos }) : null,
-                goal !== null ? t('trip.rules.fallbackText', { date: contestDate(s.endDate, i18n.language), prize: s.fallbackPrize ?? '' }) : null,
+                goal !== null && fallbackOf(s) ? t('trip.rules.fallbackText', { date: contestDate(s.endDate, i18n.language), prize: fallbackOf(s) }) : null,
                 `${t('trip.rules.who1')} ${t('trip.rules.who2')} ${t('trip.rules.who3')}`,
               ].filter(Boolean).map((line, i) => (
                 <View key={i} style={styles.condRow}>

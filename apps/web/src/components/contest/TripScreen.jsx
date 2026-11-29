@@ -11,7 +11,7 @@ import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
-import { contestGoal, prizeCondition, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize } from './ContestScreen'
+import { contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
 import { storeLink } from '../../lib/storeLinks.mjs'
@@ -341,10 +341,10 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
           : reached ? t('trip.board.fullText') : `${t('trip.board.takeoff', { count: goal })} ${t('trip.board.what', { photos: counter.photos })}`}</p>
         {!isOver(s) && <TripTicket s={s} counter={counter} me={me} account={account} cityName={cityName} t={t} i18n={i18n}
                                    onClick={account ? undefined : () => { onClose(); onSignUp() }} />}
-        {goal !== null && !reached && (
+        {goal !== null && !reached && fallbackOf(s) && (
           <p className="tr-fallback"><Icon name="gift-outline" size={16} />
-            <span>{isOver(s) ? t('trip.board.notFullText', { prize: s.fallbackPrize ?? '' })
-              : t('trip.board.fallback', { date: shortDate(s.endDate, i18n.language), prize: s.fallbackPrize ?? '' })}</span>
+            <span>{isOver(s) ? t('trip.board.notFullText', { prize: fallbackOf(s) })
+              : t('trip.board.fallback', { date: shortDate(s.endDate, i18n.language), prize: fallbackOf(s) })}</span>
           </p>
         )}
         <h4 className="tr-bsheet-sub">{t('trip.board.inviteTitle')}</h4>
@@ -577,7 +577,7 @@ function Winner({ data, ranking, t, onOpenProfile }) {
         <>
           <AvatarWithFlag userId={w.userId} displayName={w.displayName ?? w.username} photoUrl={w.photoUrl} size={88} />
           <h3 className="tr-card-title">{t('trip.over.winnerTitle', { name })}</h3>
-          <p>{contestGoal(data.counter) === null || data.counter?.reached ? t('trip.over.winnerTrip', { name, prize: s.prize?.title || s.name }) : t('trip.over.winnerFallback', { name, prize: s.fallbackPrize ?? '' })}</p>
+          <p>{contestGoal(data.counter) === null || data.counter?.reached ? t('trip.over.winnerTrip', { name, prize: s.prize?.title || s.name }) : fallbackOf(s) ? t('trip.over.winnerFallback', { name, prize: fallbackOf(s) }) : null}</p>
         </>
       ) : (
         <>
@@ -747,7 +747,7 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
           <h3 className="tr-card-title">{t('trip.rules.goalTitle')}</h3>
           <p>{t('trip.rules.goalText', { players: goal, photos: counter.photos })}</p>
           <p><b>{(counter.reached ?? counter.players >= goal) ? t('trip.rules.goalReached', { goal }) : t('trip.rules.goalProgress', { players: counter.players, goal })}</b></p>
-          <p>{t('trip.rules.fallbackText', { date: d(s.endDate), prize: s.fallbackPrize ?? '' })}</p>
+          {fallbackOf(s) && <p>{t('trip.rules.fallbackText', { date: d(s.endDate), prize: fallbackOf(s) })}</p>}
         </section>
       )}
       <section className="tr-card">

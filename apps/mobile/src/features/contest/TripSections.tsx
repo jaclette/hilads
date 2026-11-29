@@ -10,7 +10,7 @@ import { useDailyToday } from '@/hooks/useDaily';
 import { Avatar, Button, Card, Crown } from '@/ui';
 import { shareTo } from '@/features/share/targets';
 import type { Crew } from '@/features/invites/invite';
-import { contestDate, contestGoal, phaseDay, prizeCondition, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
+import { contestDate, contestGoal, fallbackOf, phaseDay, prizeCondition, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
          type ContestRow, type ContestSeason } from './contest';
 import { Podium } from './RankingParts';
 import { ordinal } from '@/lib/ordinal';
@@ -294,7 +294,7 @@ function WinnerCard({ data, ranking }: { data: ContestOverview; ranking: Contest
           <Avatar uri={w.photoUrl} name={w.displayName ?? w.username ?? ''} size={88} />
           <Text style={[styles.cardTitle, { textAlign: 'center' }]} accessibilityRole="header">{t('trip.over.winnerTitle', { name })}</Text>
           <Text style={[styles.text, { textAlign: 'center' }]}>
-            {reached ? t('trip.over.winnerTrip', { name, prize: s.prize?.title || s.name }) : t('trip.over.winnerFallback', { name, prize: s.fallbackPrize ?? '' })}
+            {reached ? t('trip.over.winnerTrip', { name, prize: s.prize?.title || s.name }) : fallbackOf(s) ? t('trip.over.winnerFallback', { name, prize: fallbackOf(s) }) : null}
           </Text>
         </>
       ) : (
@@ -537,7 +537,7 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
           <Text style={[styles.text, { fontWeight: '700' }]}>
             {(counter.reached ?? counter.players >= goal) ? t('trip.rules.goalReached', { goal }) : t('trip.rules.goalProgress', { players: counter.players, goal })}
           </Text>
-          <Text style={styles.text}>{t('trip.rules.fallbackText', { date: d(s.endDate), prize: s.fallbackPrize ?? '' })}</Text>
+          {!!fallbackOf(s) && <Text style={styles.text}>{t('trip.rules.fallbackText', { date: d(s.endDate), prize: fallbackOf(s) })}</Text>}
         </Card>
       )}
 

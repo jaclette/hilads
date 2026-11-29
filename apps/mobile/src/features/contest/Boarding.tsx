@@ -10,7 +10,7 @@ import { useApp } from '@/context/AppContext';
 import { Avatar, Card, Sheet, SheetScrollView, SheetTitle } from '@/ui';
 import { SharePanel } from '@/features/share/SharePanel';
 import type { ShareContent } from '@/features/share/content';
-import { contestDate, contestGoal, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
+import { contestDate, contestGoal, fallbackOf, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
 import { BoardingTicket } from './BoardingTicket';
 
 /**
@@ -95,7 +95,8 @@ export function BoardingSheet({ visible, season: s, counter, me, buildShare, onC
   const pct = goal === null ? 1 : showCount ? Math.min(1, counter.players / Math.max(1, goal)) : 0;
   const status = !showCount ? t('trip.board.first')
     : goal !== null ? t('trip.board.seats', { players: counter.players, threshold: goal }) : t('trip.board.onBoard', { count: counter.players });
-  const fallback = s.fallbackPrize ?? '';
+  // The fallback prize only once Admin has set it (critique 2026-11-29).
+  const fallback = fallbackOf(s);
   const signUp = () => { onClose(); router.push(`/auth-gate?reason=contest&returnTo=${encodeURIComponent(s.phase === 'upcoming' ? '/trip' : '/contest-join')}` as never); };
 
   return (
@@ -112,7 +113,7 @@ export function BoardingSheet({ visible, season: s, counter, me, buildShare, onC
         {/* My boarding pass (the ticket), or a guest's waiting for its passenger. */}
         {!isOver(s) && <TripTicket season={s} counter={counter} me={me} onPress={account ? () => {} : signUp} />}
 
-        {goal !== null && !reached && (
+        {goal !== null && !reached && !!fallback && (
           <View style={styles.fallback}>
             <Ionicons name="gift-outline" size={IconSize.sm} color={colors.primaryOnTint} />
             <Text style={styles.fallbackText}>
