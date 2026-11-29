@@ -425,6 +425,10 @@ final class DwStudio
      */
     public static function slidePlan(array $c): array
     {
+        // Guess the place has no slides (its hook is a plain line, not a slide part): the video render draws it.
+        if (DwWhere::isWhere($c)) {
+            return [];
+        }
         $pic = static fn(array $part) => ['brief' => (string) ($part['illustration_brief'] ?? ''),
             'credit' => (string) ($part['photo_credit'] ?? ''), 'photo_src' => (string) ($part['photo_url'] ?? ''),
             'clip' => DwClips::ofPart($part)];
@@ -432,7 +436,7 @@ final class DwStudio
         // country too (e.g. #1 France); the outro may carry its own invitation (cta_line, else the settings' one).
         $extra = static fn(array $part) => array_filter(['number' => isset($part['number']) ? (int) $part['number'] : null,
             'accent' => trim((string) ($part['headline_accent'] ?? '')) ?: null], static fn($v) => $v !== null);
-        $hook = $c['hook'] ?? [];
+        $hook = is_array($c['hook'] ?? null) ? $c['hook'] : [];
         $plan = [['position' => 1, 'kind' => 'hook', 'text' => self::headline($hook), 'detail' => self::detail($hook)] + $extra($hook)
             + (trim((string) ($hook['country'] ?? '')) !== '' ? ['country' => (string) $hook['country'], 'flag' => (string) ($hook['flag'] ?? '')] : []) + $pic($hook)];
         foreach (array_values($c['slides'] ?? []) as $i => $s) {
