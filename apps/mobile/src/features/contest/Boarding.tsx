@@ -145,7 +145,8 @@ export function TripTicket({ season: s, counter, me, onPress }: {
   const handle = account ? (account.username ? '@' + account.username : account.display_name ?? null) : null;
   return (
     <BoardingTicket seasonId={s.id} from={city?.name ?? null} destination={s.tab?.destination || 'Vietnam'} startDate={s.startDate}
-                    seat={joined?.seat ?? counter.seatNext ?? counter.players + 1} passenger={handle} photos={photos} earned={earned}
+                    // A seat is earned (critique 2026-11-29): its number once earned, else "at 10 photos".
+                    seat={earned ? (joined?.seat ?? null) : null} seatAt={counter.photos} passenger={handle} photos={photos} earned={earned}
                     onPress={onPress} testID="trip-ticket" />
   );
 }

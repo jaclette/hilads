@@ -609,7 +609,8 @@
         "remind": "🔔 開始したら知らせて",
         "remindOn": "🔔 お知らせします",
         "a11yGuest": "搭乗券 {{route}}、座席 {{seat}}、搭乗日 {{date}}。タップして席を確保。",
-        "a11yMember": "あなたの搭乗券 {{route}}、座席 {{seat}}、搭乗日 {{date}}、{{value}}"
+        "a11yMember": "あなたの搭乗券 {{route}}、座席 {{seat}}、搭乗日 {{date}}、{{value}}",
+        "seatAt": "写真{{count}}枚で"
       },
       "away": {
         "up": "レースで{{rank, ordinal}}に上がりました ✈️",

@@ -559,7 +559,8 @@
       "remind": "🔔 Nhắc tôi khi bắt đầu",
       "remindOn": "🔔 Chúng tôi sẽ nhắc bạn",
       "a11yGuest": "Thẻ lên máy bay {{route}}, ghế {{seat}}, lên máy bay {{date}}. Chạm để giữ chỗ.",
-      "a11yMember": "Thẻ lên máy bay của bạn {{route}}, ghế {{seat}}, lên máy bay {{date}}, {{value}}"
+      "a11yMember": "Thẻ lên máy bay của bạn {{route}}, ghế {{seat}}, lên máy bay {{date}}, {{value}}",
+      "seatAt": "khi có {{count}} ảnh"
     },
     "away": {
       "up": "Bạn đã lên hạng {{rank, ordinal}} trong cuộc đua ✈️",

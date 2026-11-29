@@ -609,7 +609,8 @@
         "remind": "🔔 Ingatkan aku saat dimulai",
         "remindOn": "🔔 Kami ingatkan",
         "a11yGuest": "Boarding pass {{route}}, kursi {{seat}}, boarding {{date}}. Ketuk untuk ambil kursimu.",
-        "a11yMember": "Boarding pass-mu {{route}}, kursi {{seat}}, boarding {{date}}, {{value}}"
+        "a11yMember": "Boarding pass-mu {{route}}, kursi {{seat}}, boarding {{date}}, {{value}}",
+        "seatAt": "di {{count}} foto"
       },
       "away": {
         "up": "Kamu naik ke peringkat {{rank, ordinal}} di balapan ✈️",

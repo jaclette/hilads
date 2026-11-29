@@ -621,7 +621,8 @@
         "remind": "🔔 Remind me when it starts",
         "remindOn": "🔔 We'll remind you",
         "a11yGuest": "Boarding pass {{route}}, seat {{seat}}, boarding {{date}}. Tap to grab your seat.",
-        "a11yMember": "Your boarding pass {{route}}, seat {{seat}}, boarding {{date}}, {{value}}"
+        "a11yMember": "Your boarding pass {{route}}, seat {{seat}}, boarding {{date}}, {{value}}",
+        "seatAt": "at {{count}} photos"
       },
       "away": {
         "up": "You climbed to {{rank, ordinal}} in the race ✈️",

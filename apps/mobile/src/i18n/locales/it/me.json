@@ -586,7 +586,8 @@
       "remind": "🔔 Ricordamelo quando inizia",
       "remindOn": "🔔 Te lo ricorderemo",
       "a11yGuest": "Carta d’imbarco {{route}}, posto {{seat}}, imbarco il {{date}}. Tocca per prendere il tuo posto.",
-      "a11yMember": "La tua carta d’imbarco {{route}}, posto {{seat}}, imbarco il {{date}}, {{value}}"
+      "a11yMember": "La tua carta d’imbarco {{route}}, posto {{seat}}, imbarco il {{date}}, {{value}}",
+      "seatAt": "a {{count}} foto"
     },
     "away": {
       "up": "Sei salito al {{rank, ordinal}} posto nella gara ✈️",

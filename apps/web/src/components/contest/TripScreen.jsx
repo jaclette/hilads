@@ -373,7 +373,9 @@ function TripTicket({ s, counter, me, account, cityName, t, i18n, onClick }) {
   const joined = account && me?.joined && !me.excluded && !me.disqualified ? me : null
   const photos = joined && goal !== null ? { n: joined.photos ?? 0, of: counter.photos } : null
   const earned = !!joined && (goal === null || (joined.photos ?? 0) >= counter.photos)
-  const seat = joined?.seat ?? counter.seatNext ?? counter.players + 1
+  // A seat is earned (critique 2026-11-29): its number once earned, else a lock and "at 10 photos".
+  const seat = earned ? (joined?.seat ?? null) : null
+  const seatText = seat ?? t('trip.ticket.seatAt', { count: counter.photos })
   const handle = account ? (account.username ? '@' + account.username : account.display_name ?? null) : null
   const from = cityName || t('trip.ticket.yourCity')
   const dest = s.tab?.destination || 'Vietnam'
@@ -382,15 +384,15 @@ function TripTicket({ s, counter, me, account, cityName, t, i18n, onClick }) {
   const route = `${from} ✈ ${dest}`
   const chars = [...from].length + [...dest].length
   const routeSize = chars <= 12 ? 21 : chars <= 16 ? 18 : chars <= 21 ? 15 : chars <= 27 ? 12.5 : 11
-  const label = handle ? t('trip.ticket.a11yMember', { route, seat, date, value: third.join(' ') }) + (earned ? `. ${t('trip.ticket.stamp')}` : '')
-    : t('trip.ticket.a11yGuest', { route, seat, date })
+  const label = handle ? t('trip.ticket.a11yMember', { route, seat: seatText, date, value: third.join(' ') }) + (earned ? `. ${t('trip.ticket.stamp')}` : '')
+    : t('trip.ticket.a11yGuest', { route, seat: seatText, date })
   // The stamp lands once per campaign (then it's just there).
   const [stampAnim] = useState(() => {
     if (!earned) return false
     try { const k = `hilads_trip_stamp_${s.id}`; if (localStorage.getItem(k)) return false; localStorage.setItem(k, '1'); return true } catch { return false }
   })
   const bars = []
-  let x = (seat * 9301 + 49297) % 233280
+  let x = ((seat ?? s.id ?? 1) * 9301 + 49297) % 233280
   for (let i = 0; i < 18; i++) { x = (x * 9301 + 49297) % 233280; bars.push(1 + (x % 3)) }
   const Tag = onClick ? 'button' : 'div'
   return (
@@ -408,7 +410,7 @@ function TripTicket({ s, counter, me, account, cityName, t, i18n, onClick }) {
       </span>
       <span className="tr-ticket-stub">
         <small>{t('trip.ticket.seat')}</small>
-        <b>{seat}</b>
+        {seat !== null ? <b>{seat}</b> : <span className="tr-ticket-seat-at"><Icon name="lock-closed-outline" size={18} />{seatText}</span>}
         <span className="tr-ticket-bars" aria-hidden="true">{bars.map((w, i) => <i key={i} style={{ width: w, background: i % 2 ? 'transparent' : undefined }} />)}</span>
       </span>
     </Tag>

@@ -621,7 +621,8 @@
         "remind": "🔔 Paalalahanan ako pag nagsimula",
         "remindOn": "🔔 Paaalalahanan ka namin",
         "a11yGuest": "Boarding pass {{route}}, upuan {{seat}}, boarding sa {{date}}. I-tap para kunin ang upuan mo.",
-        "a11yMember": "Ang boarding pass mo {{route}}, upuan {{seat}}, boarding sa {{date}}, {{value}}"
+        "a11yMember": "Ang boarding pass mo {{route}}, upuan {{seat}}, boarding sa {{date}}, {{value}}",
+        "seatAt": "sa {{count}} litrato"
       },
       "away": {
         "up": "Umakyat ka sa {{rank, ordinal}} sa race ✈️",

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, Text, View, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/context/ThemeContext';
@@ -11,8 +12,9 @@ import { contestDate } from './contest';
  * slightly tilted, notches and a dashed tear line before the stub, "HILADS AIR · BOARDING PASS",
  * the route (my city ✈️ the campaign's destination, Admin › Launch Season › Prize), the passenger,
  * the boarding date, then the price (a guest) or my photos (with a players' goal), and the seat on
- * the stub with a barcode. The seat is honest: a guest's is the next free one (players in the race + 1),
- * mine is my place in the order players joined. The plane drifts (not with reduce motion); once my
+ * the stub with a barcode. A seat is earned with the boarding photos (critique 2026-11-29: the rules and
+ * the "500 seats" counter say so): until then the stub shows a lock and "at 10 photos", then my number
+ * (my place in the order players joined). The plane drifts (not with reduce motion); once my
  * pass is earned a "Boarded" stamp lands on it, animated the first time I see it.
  * Fixed colors: a printed ticket looks the same in every theme (the notches take the page's color).
  */
@@ -24,7 +26,8 @@ export type TicketProps = {
   from: string | null;          // my city's name, else "Your city"
   destination: string;
   startDate: string;
-  seat: number;
+  seat: number | null;          // null: not earned yet (the stub shows "at {{seatAt}} photos")
+  seatAt?: number;              // the photos that earn a seat (the players' goal's photos each)
   passenger: string | null;     // "@handle", null = a guest ("You? 👀")
   photos?: { n: number; of: number } | null;   // my boarding pass progress (with a goal)
   earned?: boolean;
@@ -32,7 +35,7 @@ export type TicketProps = {
   testID?: string;
 };
 
-export function BoardingTicket({ seasonId, from, destination, startDate, seat, passenger, photos, earned, onPress, testID }: TicketProps) {
+export function BoardingTicket({ seasonId, from, destination, startDate, seat, seatAt = 10, passenger, photos, earned, onPress, testID }: TicketProps) {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation('me');
   const [still, setStill] = useState(false);
@@ -70,9 +73,10 @@ export function BoardingTicket({ seasonId, from, destination, startDate, seat, p
   const third = photos ? { label: t('trip.ticket.photos'), value: `${Math.min(photos.n, photos.of)} / ${photos.of}` }
     : { label: t('trip.ticket.price'), value: t('trip.ticket.free') };
   const route = `${from ?? t('trip.ticket.yourCity')} ✈ ${destination}`;
+  const seatText = seat ?? t('trip.ticket.seatAt', { count: seatAt });
   const a11y = passenger
-    ? t('trip.ticket.a11yMember', { route, seat, date, value: `${third.label} ${third.value}` }) + (earned ? `. ${t('trip.ticket.stamp')}` : '')
-    : t('trip.ticket.a11yGuest', { route, seat, date });
+    ? t('trip.ticket.a11yMember', { route, seat: seatText, date, value: `${third.label} ${third.value}` }) + (earned ? `. ${t('trip.ticket.stamp')}` : '')
+    : t('trip.ticket.a11yGuest', { route, seat: seatText, date });
 
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} testID={testID}
@@ -103,8 +107,15 @@ export function BoardingTicket({ seasonId, from, destination, startDate, seat, p
           </View>
           <View style={styles.stub}>
             <Text style={styles.small} maxFontSizeMultiplier={1.2}>{t('trip.ticket.seat')}</Text>
-            <Text style={styles.seat} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{seat}</Text>
-            <Barcode seed={seat} />
+            {seat !== null ? (
+              <Text style={styles.seat} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>{seat}</Text>
+            ) : (
+              <View style={styles.seatLocked}>
+                <Ionicons name="lock-closed" size={18} color={INK} />
+                <Text style={styles.seatAt} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2}>{seatText}</Text>
+              </View>
+            )}
+            <Barcode seed={seat ?? seasonId} />
           </View>
           {/* The notches at the tear line, in the page's color (clipped by the ticket: half circles). */}
           <View style={[styles.notch, { top: -11, backgroundColor: colors.bg }]} />
@@ -152,6 +163,8 @@ const styles = StyleSheet.create({
   small:  { fontSize: 9.5, lineHeight: 12, fontWeight: '900', letterSpacing: 0.6, color: INK, opacity: 0.75, textTransform: 'uppercase' },
   value:  { fontSize: 13.5, lineHeight: 17, fontWeight: '800', color: INK, fontVariant: ['tabular-nums'] },
   seat:   { fontSize: 28, lineHeight: 32, fontWeight: '900', color: INK, fontVariant: ['tabular-nums'] },
+  seatLocked: { alignItems: 'center', gap: 2, paddingVertical: 2 },
+  seatAt: { fontSize: 11, lineHeight: 13, fontWeight: '800', color: INK, textAlign: 'center' },
   bars:   { flexDirection: 'row', height: 22, width: '72%', justifyContent: 'center', overflow: 'hidden' },
   notch:  { position: 'absolute', left: '68%', marginLeft: -11, width: 22, height: 22, borderRadius: 11 },
   stamp:  { position: 'absolute', right: 6, bottom: 8, borderWidth: 2.5, borderColor: STAMP, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2,

@@ -559,7 +559,8 @@
       "remind": "🔔 開始時提醒我",
       "remindOn": "🔔 我們會提醒你",
       "a11yGuest": "登機證 {{route}}，座位 {{seat}}，登機日期 {{date}}。點按搶座。",
-      "a11yMember": "你的登機證 {{route}}，座位 {{seat}}，登機日期 {{date}}，{{value}}"
+      "a11yMember": "你的登機證 {{route}}，座位 {{seat}}，登機日期 {{date}}，{{value}}",
+      "seatAt": "{{count}} 張照片後"
     },
     "away": {
       "up": "你在比賽中升到{{rank, ordinal}} ✈️",

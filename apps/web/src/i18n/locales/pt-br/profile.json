@@ -634,7 +634,8 @@
         "remind": "🔔 Me lembre quando começar",
         "remindOn": "🔔 A gente te lembra",
         "a11yGuest": "Cartão de embarque {{route}}, assento {{seat}}, embarque em {{date}}. Toque para garantir seu lugar.",
-        "a11yMember": "Seu cartão de embarque {{route}}, assento {{seat}}, embarque em {{date}}, {{value}}"
+        "a11yMember": "Seu cartão de embarque {{route}}, assento {{seat}}, embarque em {{date}}, {{value}}",
+        "seatAt": "com {{count}} fotos"
       },
       "away": {
         "up": "Você subiu para {{rank, ordinal}} na corrida ✈️",
