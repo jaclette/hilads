@@ -11,7 +11,7 @@ import { Space, Gutter, Radius, Type, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/ui';
-import { fetchContestRanking, type ContestRanking, type ContestSeason } from '@/features/contest/contest';
+import { fetchContestRanking, prizeCondition, type ContestOverview, type ContestRanking, type ContestSeason } from '@/features/contest/contest';
 import { refreshContestTab, reloadContestOverview, useContestOverview } from '@/features/contest/useContestTab';
 import { PrizeCover } from '@/features/contest/PrizePhotos';
 import { LS } from '@/features/contest/HalongArt';
@@ -148,7 +148,7 @@ export default function TripScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFFFFF" progressViewOffset={insets.top} />}
         testID="trip-scroll"
       >
-        <Hero season={s} height={HERO_H} topInset={insets.top} onPress={openPrize} />
+        <Hero season={s} counter={data.counter ?? null} height={HERO_H} topInset={insets.top} onPress={openPrize} />
         <View style={{ height: MENU_H }} />
         <GestureDetector gesture={swipe}>
           <Animated.View style={[styles.body, { opacity: fade }]} collapsable={false}>
@@ -195,14 +195,15 @@ export default function TripScreen() {
 }
 
 /** The prize photo: the campaign's name as a tag, the prize, "for the #1 of the final week", the countdown chip. */
-function Hero({ season: s, height, topInset, onPress }: { season: ContestSeason; height: number; topInset: number; onPress: () => void }) {
+function Hero({ season: s, counter, height, topInset, onPress }: { season: ContestSeason; counter: ContestOverview['counter'] | null; height: number; topInset: number; onPress: () => void }) {
   const styles = useThemedStyles(makeStyles);
   const { width } = useWindowDimensions();
   const { t } = useTranslation('me');
   const over = s.phase === 'over' || s.phase === 'ended';
+  const condition = prizeCondition(s, counter, t);
   return (
     <Pressable onPress={onPress} style={{ height, width }} accessibilityRole="button" testID="trip-hero"
-               accessibilityLabel={`${s.name}. ${s.prize?.title || s.name}. ${t('trip.forFirst')}`} accessibilityHint={t('trip.a11yPrize')}>
+               accessibilityLabel={[s.name, s.prize?.title || s.name, t('trip.forFirst'), !over ? condition : null].filter(Boolean).join('. ')} accessibilityHint={t('trip.a11yPrize')}>
       <View style={StyleSheet.absoluteFill}><PrizeCover photos={s.photos} width={width} height={height} /></View>
       <LinearGradient pointerEvents="none" colors={['rgba(12,8,5,0.45)', 'rgba(12,8,5,0)', 'rgba(12,8,5,0.25)', 'rgba(12,8,5,0.85)']}
                       locations={[0, 0.28, 0.55, 1]} style={StyleSheet.absoluteFill} />
@@ -218,6 +219,8 @@ function Hero({ season: s, height, topInset, onPress }: { season: ContestSeason;
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={styles.heroTitle} numberOfLines={2} accessibilityRole="header">{s.prize?.title || s.name}{'\u00A0'}✈️</Text>
           <Text style={styles.heroSub} numberOfLines={2}>{over && s.winner ? t('trip.over.winnerKnown') : t('trip.forFirst')}</Text>
+          {/* The condition, up front where the trip is promised (critique 2026-11-29). */}
+          {!over && !!condition && <Text style={styles.heroCond}>{condition}</Text>}
           <PrizeButton label={s.tab?.prizeCta || t('trip.prizeCta')} onPress={onPress} />
         </View>
         <CountdownChip season={s} />
@@ -297,6 +300,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
                 paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   heroBottom: { position: 'absolute', left: Gutter, right: Gutter, bottom: Space.lg, flexDirection: 'row', alignItems: 'flex-end', gap: Space.sm },
   heroTitle:  { fontSize: 28, lineHeight: 32, fontWeight: '900', letterSpacing: -0.5, color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
+  heroCond:   { ...Type.caption, fontWeight: '600', color: 'rgba(255,255,255,0.88)', textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 6 },
   heroSub:    { ...Type.caption, fontSize: 14, lineHeight: 18, fontWeight: '700', color: 'rgba(255,255,255,0.92)' },
   prizeBtn:   { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: 14, borderRadius: Radius.control,
                 backgroundColor: 'rgba(255,255,255,0.24)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' },

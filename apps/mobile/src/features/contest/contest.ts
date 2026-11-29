@@ -137,6 +137,18 @@ export function notifyContest(seasonId: number, locale?: string, guestId?: strin
 }
 
 /** The players' goal: a number, or null when the prize is unconditional (an older API sends only threshold). */
+/**
+ * The trip's condition, said up front wherever the trip is promised (critique 2026-11-29): "The trip
+ * unlocks at 500 players[, otherwise the winner gets <fallback>]", while the campaign has a players'
+ * goal not yet reached; null when the prize is unconditional (no goal) or the goal is reached.
+ */
+export function prizeCondition(s: ContestSeason, counter: ContestOverview['counter'] | null | undefined,
+  t: (key: string, o?: Record<string, unknown>) => string): string | null {
+  const goal = contestGoal(counter);
+  if (goal === null || counter?.reached) return null;
+  return s.fallbackPrize ? t('trip.conditionFallback', { count: goal, prize: s.fallbackPrize }) : t('trip.condition', { count: goal });
+}
+
 export function contestGoal(counter: ContestOverview['counter'] | null | undefined): number | null {
   if (!counter) return null;
   if (counter.goal !== undefined) return counter.goal;

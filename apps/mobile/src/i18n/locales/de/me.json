@@ -577,6 +577,8 @@
     "away": {
       "up": "Du bist im Rennen auf Platz {{rank, ordinal}} geklettert ✈️",
       "down": "Du bist im Rennen auf Platz {{rank, ordinal}} gefallen ✈️"
-    }
+    },
+    "condition": "Die Reise wird ab {{count}} Spielern freigeschaltet.",
+    "conditionFallback": "Die Reise wird ab {{count}} Spielern freigeschaltet, sonst gewinnt der Sieger {{prize}}."
   }
 }

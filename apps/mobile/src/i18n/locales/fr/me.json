@@ -591,6 +591,8 @@
     "away": {
       "up": "Tu remontes {{rank, ordinal}} dans la course ✈️",
       "down": "Tu descends {{rank, ordinal}} dans la course ✈️"
-    }
+    },
+    "condition": "Le voyage se débloque à {{count}} joueurs.",
+    "conditionFallback": "Le voyage se débloque à {{count}} joueurs, sinon le gagnant remporte {{prize}}."
   }
 }

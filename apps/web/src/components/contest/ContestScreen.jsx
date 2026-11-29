@@ -36,6 +36,14 @@ export function contestGoal(counter) {
   return counter.threshold > 0 ? counter.threshold : null
 }
 
+/** The trip's condition, said up front wherever the trip is promised (critique 2026-11-29): null when
+ *  the prize is unconditional (no goal) or the goal is reached. */
+export function prizeCondition(s, counter, t) {
+  const goal = contestGoal(counter)
+  if (goal === null || counter?.reached) return null
+  return s.fallbackPrize ? t('trip.conditionFallback', { count: goal, prize: s.fallbackPrize }) : t('trip.condition', { count: goal })
+}
+
 export function countdownTarget(s) {
   const pick = s.phase === 'upcoming' ? { at: Date.parse(s.startsAt ?? ''), label: 'cdStarts' }
     : s.phase === 'season' ? { at: Date.parse(s.finalAt ?? ''), label: 'cdFinal' }
@@ -121,14 +129,14 @@ function useShare(data, account) {
 }
 
 /** "How to win": the 3 steps of a season (a ranking, never a draw). */
-function HowToWin({ s }) {
+function HowToWin({ s, condition = null }) {
   const { t, i18n } = useT()
   const r = s.rules
   const steps = [
     // The campaign counts the regular Hilads points (2026-11-26): the same steps as the Trip tab's Rules.
     ['camera-outline', t('contest.step1Title', { date: shortDate(s.finalWeekStart, i18n.language) }), t('trip.rules.how1')],
     ['podium-outline', t('contest.step2Title', { count: r.headstartTopN }), t('trip.rules.how2', { count: r.headstartTopN, date: shortDate(s.finalWeekStart, i18n.language) })],
-    ['trophy-outline', t('contest.step3Title'), t('trip.rules.how3')],
+    ['trophy-outline', t('contest.step3Title'), [t('trip.rules.how3'), condition].filter(Boolean).join(' ')],
   ]
   return (
     <ol className="ls-steps">
@@ -271,6 +279,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
   const notified = me?.joined === true || !!me?.notified
   const notify = () => { if (!notified) notifyContest(s.id, i18n.language).then(setData).catch(() => {}) }
   const goal = contestGoal(data.counter)
+  const condition = prizeCondition(s, data.counter, t)
   const cta = upcoming
     // Without an account: back to the Trip page, whose "Notify me" takes an email.
     ? !account ? { label: t('trip.cta.notify'), go: onBack, icon: 'notifications-outline' }
@@ -289,6 +298,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
           <small className="ls-kicker">{upcoming ? t('contest.teaserTitle') : s.name}</small>
           <h1 className="ls-photo-title">{s.prize?.title || s.name}</h1>
           <p className="ls-photo-win">🏆 {t('contest.winLine')}</p>
+          {condition && <p className="ls-photo-cond">{condition}</p>}
         </PrizePhotos>
         <div className="ls-prize-body">
           {s.prize?.subtitle && <p className="ls-prize-sub">{s.prize.subtitle}</p>}
@@ -309,7 +319,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
           {/* Dates and conditions in plain words, then the Trip tab's Rules section. */}
           <section className="pp-v2-card ls-card ls-howwin"><strong className="ls-howwin-title">{t('trip.prize.conditionsTitle')}</strong>
             <ul className="tr-who">{[
-              t('trip.rules.final1', { date: shortDate(s.finalWeekStart, i18n.language) }), t('trip.rules.how3'),
+              t('trip.rules.final1', { date: shortDate(s.finalWeekStart, i18n.language) }), [t('trip.rules.how3'), condition].filter(Boolean).join(' '),
               // The players' goal and the fallback only when the campaign has a goal (empty = unconditional).
               goal !== null ? t('trip.rules.goalText', { players: goal, photos: data.counter.photos }) : null,
               goal !== null ? t('trip.rules.fallbackText', { date: shortDate(s.endDate, i18n.language), prize: s.fallbackPrize ?? '' }) : null,
@@ -317,7 +327,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
             ].filter(Boolean).map((line, i) => <li key={i}><Icon name="checkmark" size={16} />{line}</li>)}</ul>
             {onOpenRules && <button type="button" className="ls-link ls-link-btn" onClick={onOpenRules}>{t('trip.prize.rulesLink')} ›</button>}
           </section>
-          <section className="pp-v2-card ls-card ls-howwin"><strong className="ls-howwin-title">{t('contest.howWinTitle')}</strong><HowToWin s={s} /></section>
+          <section className="pp-v2-card ls-card ls-howwin"><strong className="ls-howwin-title">{t('contest.howWinTitle')}</strong><HowToWin s={s} condition={condition} /></section>
           <SampleItinerary days={s.itinerary} />
           {s.founder && <FounderWord f={s.founder} />}
           <p className="ls-giftline"><Icon name="gift-outline" size={18} /> {t('contest.launchGift')}</p>

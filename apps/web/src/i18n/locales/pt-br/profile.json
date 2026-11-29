@@ -639,7 +639,9 @@
       "away": {
         "up": "Você subiu para {{rank, ordinal}} na corrida ✈️",
         "down": "Você caiu para {{rank, ordinal}} na corrida ✈️"
-      }
+      },
+      "condition": "A viagem é liberada com {{count}} jogadores.",
+      "conditionFallback": "A viagem é liberada com {{count}} jogadores; se não, o vencedor ganha {{prize}}."
     }
   },
   "friendReq": {

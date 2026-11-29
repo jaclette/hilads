@@ -564,6 +564,8 @@
     "away": {
       "up": "你在比赛中升到{{rank, ordinal}} ✈️",
       "down": "你在比赛中降到{{rank, ordinal}} ✈️"
-    }
+    },
+    "condition": "满 {{count}} 名玩家即可解锁旅行。",
+    "conditionFallback": "满 {{count}} 名玩家即可解锁旅行，否则冠军获得{{prize}}。"
   }
 }

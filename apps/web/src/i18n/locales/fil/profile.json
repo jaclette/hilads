@@ -626,7 +626,9 @@
       "away": {
         "up": "Umakyat ka sa {{rank, ordinal}} sa race ✈️",
         "down": "Bumaba ka sa {{rank, ordinal}} sa race ✈️"
-      }
+      },
+      "condition": "Mabubuksan ang trip kapag umabot sa {{count}} na manlalaro.",
+      "conditionFallback": "Mabubuksan ang trip kapag umabot sa {{count}} na manlalaro, kung hindi, makukuha ng nanalo ang {{prize}}."
     }
   },
   "friendReq": {

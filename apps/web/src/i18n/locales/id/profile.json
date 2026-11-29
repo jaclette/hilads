@@ -614,7 +614,9 @@
       "away": {
         "up": "Kamu naik ke peringkat {{rank, ordinal}} di balapan ✈️",
         "down": "Kamu turun ke peringkat {{rank, ordinal}} di balapan ✈️"
-      }
+      },
+      "condition": "Perjalanan terbuka saat ada {{count}} pemain.",
+      "conditionFallback": "Perjalanan terbuka saat ada {{count}} pemain, jika tidak pemenang mendapat {{prize}}."
     }
   },
   "friendReq": {

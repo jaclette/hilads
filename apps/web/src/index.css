@@ -12648,6 +12648,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .ls-pinned { position: sticky; bottom: 0; padding: var(--sp-4) var(--sp-16) var(--sp-16); background: var(--bg); border-top: 1px solid var(--line); }
 
 /* Clarity pass: how you win, head start badges. */
+.ls-photo-cond { margin: 4px 0 0; font-size: var(--fs-sm); font-weight: 600; color: rgba(255,255,255,.9); }
 .ls-photo-win { margin: 2px 0 0; color: #fff; font-weight: 800; font-size: 16px; }
 .ls-prize-row-win { font-size: var(--fs-sm); font-weight: 700; color: var(--text); }
 .ls-howwin-title { font-size: 20px; }
@@ -12759,6 +12760,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tr-hero-bottom { position: absolute; left: var(--gutter, 16px); right: var(--gutter, 16px); bottom: 16px; display: flex; align-items: flex-end; gap: 8px; }
 .tr-hero-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tr-hero-title { font-size: 28px; line-height: 32px; font-weight: 900; letter-spacing: -.5px; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.tr-hero-cond { display: block; font-size: var(--fs-xs); font-weight: 600; color: rgba(255,255,255,.88); text-shadow: 0 1px 6px rgba(0,0,0,.35); }
 .tr-hero-sub { font-size: 14px; line-height: 18px; font-weight: 700; color: rgba(255,255,255,.92); }
 .tr-chip { display: inline-flex; flex-direction: column; align-items: center; min-width: 76px; padding: 6px 10px; border-radius: 14px; background: rgba(12,8,5,.62); color: #fff; flex-shrink: 0; }
 .tr-chip b { display: inline-flex; align-items: center; gap: 5px; font-size: 16px; line-height: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }

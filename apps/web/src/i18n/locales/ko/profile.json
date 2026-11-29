@@ -614,7 +614,9 @@
       "away": {
         "up": "레이스에서 {{rank, ordinal}}로 올라갔어요 ✈️",
         "down": "레이스에서 {{rank, ordinal}}로 내려갔어요 ✈️"
-      }
+      },
+      "condition": "여행은 플레이어 {{count}}명이 모이면 열려요.",
+      "conditionFallback": "여행은 플레이어 {{count}}명이 모이면 열려요. 아니면 우승자는 {{prize}}을(를) 받아요."
     }
   },
   "friendReq": {

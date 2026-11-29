@@ -614,7 +614,9 @@
       "away": {
         "up": "你在比賽中升到{{rank, ordinal}} ✈️",
         "down": "你在比賽中降到{{rank, ordinal}} ✈️"
-      }
+      },
+      "condition": "滿 {{count}} 名玩家即可解鎖旅行。",
+      "conditionFallback": "滿 {{count}} 名玩家即可解鎖旅行，否則冠軍獲得{{prize}}。"
     }
   },
   "friendReq": {

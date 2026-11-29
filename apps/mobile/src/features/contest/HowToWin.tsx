@@ -10,7 +10,7 @@ import { contestDate, type ContestSeason } from './contest';
  * Hilads points, the head start of the top N, the final week whose #1 wins. Every number and date
  * comes from the season (GET /contest).
  */
-export function HowToWin({ season: s }: { season: ContestSeason }) {
+export function HowToWin({ season: s, condition = null }: { season: ContestSeason; condition?: string | null }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t, i18n } = useTranslation('me');
@@ -21,7 +21,8 @@ export function HowToWin({ season: s }: { season: ContestSeason }) {
     { icon: 'podium-outline' as const, title: t('contest.step2Title', { count: r.headstartTopN }),
       text: t('trip.rules.how2', { count: r.headstartTopN, date: contestDate(s.finalWeekStart, i18n.language) }) },
     { icon: 'trophy-outline' as const, title: t('contest.step3Title'),
-      text: t('trip.rules.how3', { date: contestDate(s.endDate, i18n.language) }) },
+      // The trip's condition follows the promise (critique 2026-11-29).
+      text: [t('trip.rules.how3', { date: contestDate(s.endDate, i18n.language) }), condition].filter(Boolean).join(' ') },
   ];
   return (
     <View style={styles.wrap}>

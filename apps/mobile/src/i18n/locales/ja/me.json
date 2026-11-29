@@ -564,6 +564,8 @@
     "away": {
       "up": "レースで{{rank, ordinal}}に上がりました ✈️",
       "down": "レースで{{rank, ordinal}}に下がりました ✈️"
-    }
+    },
+    "condition": "旅行は{{count}}人のプレイヤーが集まると解放されます。",
+    "conditionFallback": "旅行は{{count}}人のプレイヤーが集まると解放。届かない場合、勝者は{{prize}}を獲得します。"
   }
 }

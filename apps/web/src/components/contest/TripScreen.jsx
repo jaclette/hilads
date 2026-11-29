@@ -11,7 +11,7 @@ import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
-import { contestGoal, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize } from './ContestScreen'
+import { contestGoal, prizeCondition, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
 import { storeLink } from '../../lib/storeLinks.mjs'
@@ -140,6 +140,8 @@ export default function TripScreen({ account, inbox = null, cityName = null, ini
             <span className="tr-hero-text">
               <strong className="tr-hero-title">{s.prize?.title || s.name}{' '}✈️</strong>
               <span className="tr-hero-sub">{isOver(s) && s.winner ? t('trip.over.winnerKnown') : t('trip.forFirst')}</span>
+              {/* The condition, up front where the trip is promised (critique 2026-11-29). */}
+              {!isOver(s) && prizeCondition(s, data.counter, t) && <span className="tr-hero-cond">{prizeCondition(s, data.counter, t)}</span>}
               <button type="button" className="tr-prize-btn" onClick={e => { e.stopPropagation(); openPrize() }}>
                 {prizeCta}<Icon name="chevron-forward" size={14} />
               </button>
@@ -698,7 +700,7 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
     <div className="tr-stack">
       <section className="tr-card">
         <h3 className="tr-card-title">{t('trip.rules.howTitle')}</h3>
-        <ol className="tr-how">{[t('trip.rules.how1'), t('trip.rules.how2', { count: hs, date: d(s.finalWeekStart) }), t('trip.rules.how3', { date: d(s.endDate) })]
+        <ol className="tr-how">{[t('trip.rules.how1'), t('trip.rules.how2', { count: hs, date: d(s.finalWeekStart) }), [t('trip.rules.how3', { date: d(s.endDate) }), prizeCondition(s, counter, t)].filter(Boolean).join(' ')]
           .map((line, i) => <li key={i}><i className={i === 2 ? 'win' : ''}>{i + 1}</i><span>{line}</span></li>)}</ol>
       </section>
       {/* How points are counted: the main card, then the friends bonus (docs/mockups/hilads_rules_points_mockup.html). */}

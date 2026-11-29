@@ -8,7 +8,7 @@ import { Space, Gutter, Radius, Type, IconSize, type ThemeColors } from '@/const
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/ui';
-import { contestDate, contestGoal, fetchContest, type ContestOverview } from '@/features/contest/contest';
+import { contestDate, contestGoal, fetchContest, prizeCondition, type ContestOverview } from '@/features/contest/contest';
 import { CountdownBoard, countdownTarget, shortLeft, useNow } from '@/features/contest/Countdown';
 import { PrizePhotos } from '@/features/contest/PrizePhotos';
 import { LS } from '@/features/contest/HalongArt';
@@ -46,6 +46,7 @@ export default function ContestPrizeScreen() {
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/(tabs)/trip' as never));
   const s = data?.season;
   const goal = contestGoal(data?.counter);
+  const condition = s ? prizeCondition(s, data?.counter, t) : null;
   const me = data?.me;
   const joined = me?.joined === true;
   const target = s ? countdownTarget(s) : null;
@@ -76,6 +77,8 @@ export default function ContestPrizeScreen() {
             <Text style={styles.kicker}>{upcoming ? t('contest.teaserTitle') : s.name}</Text>
             <Text style={styles.title} accessibilityRole="header">{s.prize?.title || s.name}</Text>
             <Text style={styles.winLine}>🏆 {t('contest.winLine')}</Text>
+            {/* The condition, right under the promise (critique 2026-11-29). */}
+            {!!condition && <Text style={styles.condLine}>{condition}</Text>}
           </PrizePhotos>
           <View style={styles.body}>
             {!!s.prize?.subtitle && <Text style={styles.sub}>{s.prize.subtitle}</Text>}
@@ -106,7 +109,7 @@ export default function ContestPrizeScreen() {
               <Text style={styles.howTitle} accessibilityRole="header">{t('trip.prize.conditionsTitle')}</Text>
               {[
                 t('trip.rules.final1', { date: contestDate(s.finalWeekStart, i18n.language) }),
-                t('trip.rules.how3'),
+                [t('trip.rules.how3'), condition].filter(Boolean).join(' '),
                 // The players' goal and the fallback only when the campaign has a goal (empty = unconditional).
                 goal !== null && data?.counter ? t('trip.rules.goalText', { players: goal, photos: data.counter.photos }) : null,
                 goal !== null ? t('trip.rules.fallbackText', { date: contestDate(s.endDate, i18n.language), prize: s.fallbackPrize ?? '' }) : null,
@@ -125,7 +128,7 @@ export default function ContestPrizeScreen() {
             </View>
             <View style={styles.howCard}>
               <Text style={styles.howTitle} accessibilityRole="header">{t('contest.howWinTitle')}</Text>
-              <HowToWin season={s} />
+              <HowToWin season={s} condition={condition} />
             </View>
             <SampleItinerary days={s.itinerary ?? []} />
             {s.founder && <FounderWord founder={s.founder} />}
@@ -174,6 +177,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   body:      { paddingHorizontal: Gutter, paddingTop: Space.md, gap: Space.sm },
   sub:       { ...Type.label, color: c.primaryText },
   winLine:   { ...Type.label, fontWeight: '800', color: '#FFFFFF' },
+  condLine:  { ...Type.caption, fontWeight: '600', color: 'rgba(255,255,255,0.9)', marginTop: Space.xs },
   warmCard:  { padding: Space.md, borderRadius: Radius.card, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line, gap: Space.xs, marginTop: Space.xs },
   warmHead:  { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   howCard:   { padding: Space.md, paddingBottom: 0, borderRadius: Radius.card, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line, gap: Space.sm, marginTop: Space.xs },

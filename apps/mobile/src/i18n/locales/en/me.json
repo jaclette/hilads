@@ -577,6 +577,8 @@
     "away": {
       "up": "You climbed to {{rank, ordinal}} in the race ✈️",
       "down": "You dropped to {{rank, ordinal}} in the race ✈️"
-    }
+    },
+    "condition": "The trip unlocks at {{count}} players.",
+    "conditionFallback": "The trip unlocks at {{count}} players, otherwise the winner gets {{prize}}."
   }
 }

@@ -591,6 +591,8 @@
     "away": {
       "up": "Subiste para {{rank, ordinal}} na corrida ✈️",
       "down": "Desceste para {{rank, ordinal}} na corrida ✈️"
-    }
+    },
+    "condition": "A viagem é desbloqueada com {{count}} jogadores.",
+    "conditionFallback": "A viagem é desbloqueada com {{count}} jogadores; caso contrário, o vencedor ganha {{prize}}."
   }
 }

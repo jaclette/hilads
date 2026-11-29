@@ -10,7 +10,7 @@ import { useDailyToday } from '@/hooks/useDaily';
 import { Avatar, Button, Card, Crown } from '@/ui';
 import { shareTo } from '@/features/share/targets';
 import type { Crew } from '@/features/invites/invite';
-import { contestDate, contestGoal, phaseDay, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
+import { contestDate, contestGoal, phaseDay, prizeCondition, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
          type ContestRow, type ContestSeason } from './contest';
 import { Podium } from './RankingParts';
 import { ordinal } from '@/lib/ordinal';
@@ -485,7 +485,7 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
     <View style={styles.stack}>
       <Card style={styles.card}>
         <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.rules.howTitle')}</Text>
-        {[t('trip.rules.how1'), t('trip.rules.how2', { count: hs, date: d(s.finalWeekStart) }), t('trip.rules.how3', { date: d(s.endDate) })].map((line, i) => (
+        {[t('trip.rules.how1'), t('trip.rules.how2', { count: hs, date: d(s.finalWeekStart) }), [t('trip.rules.how3', { date: d(s.endDate) }), prizeCondition(s, counter, t)].filter(Boolean).join(' ')].map((line, i) => (
           <View key={i} style={styles.howRow}>
             <View style={[styles.howNum, i === 2 && { backgroundColor: colors.medalGold }]}><Text style={[styles.howNumText, i === 2 && { color: colors.onMedal }]}>{i + 1}</Text></View>
             <Text style={[styles.text, { flex: 1 }]}>{line}</Text>
