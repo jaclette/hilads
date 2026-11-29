@@ -430,6 +430,7 @@
     "new": "New",
     "goal": {
       "pass": "{{gap}} pts to pass {{name}}",
+      "pass_one": "{{gap}} pt to pass {{name}}",
       "streak": "🔥 Day {{day}} tomorrow",
       "stamp": "🎟️ Next stamp in {{city}}",
       "week_one": "🔥 {{count}} more day for a Perfect week",

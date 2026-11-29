@@ -367,7 +367,7 @@ function Players({ data, failed, period, ghost }) {
       ? me.rank === 1 ? t('ranks.you.seasonLead')
         : behind > 0 ? t('ranks.you.seasonBehind', { rank: me.rank, count: behind, name: me.next ? handle(me.next) : ordinal(me.rank - 1, i18n.language) })
         : t('ranks.you.seasonTied', { rank: me.rank, name: me.next ? handle(me.next) : ordinal(me.rank - 1, i18n.language) })
-      : me.rank === 1 ? t('ranks.you.top') : t('ranks.you.player', { rank: me.rank, gap: me.gap ?? 0, name: me.next ? handle(me.next) : '' })
+      : me.rank === 1 ? t('ranks.you.top') : t('ranks.you.player', { rank: me.rank, gap: me.gap ?? 0, count: me.gap ?? 0, name: me.next ? handle(me.next) : '' })
   return (
     <>
       {!entries.length && <Empty text={t('ranks.empty.players')} />}

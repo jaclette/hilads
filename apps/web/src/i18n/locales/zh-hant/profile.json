@@ -420,7 +420,8 @@
         "closed": "目前已停止報名。",
         "cantJoin": "此帳號無法參加本次活動。",
         "gap_one": "距{{rank, ordinal}}還差 {{count}} 分",
-        "gap_other": "距{{rank, ordinal}}還差 {{count}} 分"
+        "gap_other": "距{{rank, ordinal}}還差 {{count}} 分",
+        "guestHow": "建立帳號，參加 Daily Challenge，在最後一週拿下第一。"
       },
       "cta": {
         "play": "玩今天的挑戰",
@@ -444,7 +445,8 @@
         "emptyUpcoming": "比賽於 {{date}} 開始。",
         "noteBefore": "決賽週從 {{date}} 開始：積分從零開始。前 {{count}} 名保留領先分（最多 +{{count}}）。",
         "noteFinal": "積分已於 {{date}} 從零開始。此前的前 {{count}} 名保留了領先分（最多 +{{count}}）。{{end}} 時排名第一的玩家獲勝。",
-        "ties": "同分時：先比決賽週按讚數，再比誰先達到該分數。"
+        "ties": "同分時：先比決賽週按讚數，再比誰先達到該分數。",
+        "ptsNote": "旅行積分從你加入當天開始計算，不含完美週獎勵，因此可能與 {{world}} 不同。"
       },
       "friends": {
         "title": "帶上你的好友 · 每人 +{{points}}",
@@ -542,7 +544,7 @@
         "overCta": "查看獲勝者 →"
       },
       "board": {
-        "title": "✈️ 登機",
+        "title": "登機",
         "seats": "{{threshold}} 個座位已佔 {{players}} 個",
         "first": "搶先登機",
         "takeoff": "所有座位坐滿後，航班就起飛。",
@@ -577,7 +579,7 @@
         "shareTextOnBoard_one": "已有 {{count}} 名玩家登上 Hilads {{name}}。快來佔位 ✈️",
         "shareTextOnBoard_other": "已有 {{count}} 名玩家登上 Hilads {{name}}。快來佔位 ✈️"
       },
-      "prizeCta": "查看獎品 🎁",
+      "prizeCta": "查看獎品",
       "prize": {
         "conditionsTitle": "日期和條件",
         "rulesLink": "查看全部規則"
@@ -597,7 +599,7 @@
       "ticket": {
         "kicker": "HILADS AIR · 登機證",
         "yourCity": "你的城市",
-        "you": "你？👀",
+        "you": "你？",
         "passenger": "乘客",
         "boarding": "登機",
         "price": "票價",
@@ -605,10 +607,10 @@
         "photos": "照片",
         "seat": "座位",
         "stamp": "已登機",
-        "grab": "🎟️ 搶我的座位",
+        "grab": "搶我的座位",
         "helper": "免費 · 約一分鐘 · 積分從你加入當天開始計算",
-        "remind": "🔔 開始時提醒我",
-        "remindOn": "🔔 我們會提醒你",
+        "remind": "開始時提醒我",
+        "remindOn": "我們會提醒你",
         "a11yGuest": "登機證 {{route}}，座位 {{seat}}，登機日期 {{date}}。點按搶座。",
         "a11yMember": "你的登機證 {{route}}，座位 {{seat}}，登機日期 {{date}}，{{value}}",
         "seatAt": "{{count}} 張照片後"

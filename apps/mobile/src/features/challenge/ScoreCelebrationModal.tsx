@@ -341,7 +341,7 @@ type TFn = (key: string, opts?: Record<string, unknown>) => string;
 
 function goalText(win: ScoreWin, t: TFn): string {
   const g = win.goal!;
-  if (g.type === 'pass') return t('scoreWin.goal.pass', { gap: g.gap, name: g.username ? `@${g.username}` : (g.displayName ?? '') });
+  if (g.type === 'pass') return t('scoreWin.goal.pass', { gap: g.gap, count: g.gap, name: g.username ? `@${g.username}` : (g.displayName ?? '') });
   if (g.type === 'streak') return t('scoreWin.goal.streak', { day: g.day });
   // Scoring v2: "2 more days for a Perfect week 🔥", "2 friends to go 🤝".
   if (g.type === 'week') return t('scoreWin.goal.week', { count: g.left, points: g.points });

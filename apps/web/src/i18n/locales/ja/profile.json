@@ -420,7 +420,8 @@
         "closed": "現在、参加受付は終了しています。",
         "cantJoin": "このアカウントはこのキャンペーンに参加できません。",
         "gap_one": "{{rank, ordinal}}まであと {{count}} pt",
-        "gap_other": "{{rank, ordinal}}まであと {{count}} pt"
+        "gap_other": "{{rank, ordinal}}まであと {{count}} pt",
+        "guestHow": "アカウントを作って Daily Challenge に参加し、最終週で1位になろう。"
       },
       "cta": {
         "play": "今日のチャレンジをプレイ",
@@ -444,7 +445,8 @@
         "emptyUpcoming": "レースは {{date}} にスタート。",
         "noteBefore": "ファイナルウィークは {{date}} から：ポイントはゼロからスタート。上位 {{count}} 人はリードを持ち越し（最大 +{{count}}）。",
         "noteFinal": "{{date}} にポイントがゼロからスタート。その前の上位 {{count}} 人はリードを持ち越し（最大 +{{count}}）。{{end}} 時点の1位が優勝。",
-        "ties": "同点の場合：ファイナルウィークのいいね数が多い人、次にそのスコアに先に到達した人。"
+        "ties": "同点の場合：ファイナルウィークのいいね数が多い人、次にそのスコアに先に到達した人。",
+        "ptsNote": "旅のポイントは参加日から数え、パーフェクトウィークのボーナスは含まないため、{{world}} と異なることがあります。"
       },
       "friends": {
         "title": "友だちを誘おう · 1人につき +{{points}}",
@@ -542,7 +544,7 @@
         "overCta": "勝者を見る →"
       },
       "board": {
-        "title": "✈️ 搭乗",
+        "title": "搭乗",
         "seats": "{{threshold}} 席中 {{players}} 席が埋まりました",
         "first": "いち早く搭乗しよう",
         "takeoff": "全席が埋まると、飛行機が離陸します。",
@@ -577,7 +579,7 @@
         "shareTextOnBoard_one": "Hilads {{name}} に{{count}}人が搭乗中。あなたの席を確保しよう ✈️",
         "shareTextOnBoard_other": "Hilads {{name}} に{{count}}人が搭乗中。あなたの席を確保しよう ✈️"
       },
-      "prizeCta": "賞品を見る 🎁",
+      "prizeCta": "賞品を見る",
       "prize": {
         "conditionsTitle": "日程と条件",
         "rulesLink": "ルールをすべて見る"
@@ -597,7 +599,7 @@
       "ticket": {
         "kicker": "HILADS AIR · 搭乗券",
         "yourCity": "あなたの街",
-        "you": "あなた？👀",
+        "you": "あなた？",
         "passenger": "搭乗者",
         "boarding": "搭乗日",
         "price": "料金",
@@ -605,10 +607,10 @@
         "photos": "写真",
         "seat": "座席",
         "stamp": "搭乗済み",
-        "grab": "🎟️ 席を確保する",
+        "grab": "席を確保する",
         "helper": "無料 · 約1分 · ポイントは参加した日からカウント",
-        "remind": "🔔 開始したら知らせて",
-        "remindOn": "🔔 お知らせします",
+        "remind": "開始したら知らせて",
+        "remindOn": "お知らせします",
         "a11yGuest": "搭乗券 {{route}}、座席 {{seat}}、搭乗日 {{date}}。タップして席を確保。",
         "a11yMember": "あなたの搭乗券 {{route}}、座席 {{seat}}、搭乗日 {{date}}、{{value}}",
         "seatAt": "写真{{count}}枚で"

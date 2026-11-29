@@ -432,7 +432,8 @@
         "closed": "Aanmelden is nu gesloten.",
         "cantJoin": "Dit account kan niet meedoen aan deze campagne.",
         "gap_one": "{{count}} pt achter de {{rank, ordinal}} plaats",
-        "gap_other": "{{count}} ptn achter de {{rank, ordinal}} plaats"
+        "gap_other": "{{count}} ptn achter de {{rank, ordinal}} plaats",
+        "guestHow": "Maak je account aan, speel de Daily Challenge en eindig als eerste in de laatste week."
       },
       "cta": {
         "play": "Speel de challenge van vandaag",
@@ -456,7 +457,8 @@
         "emptyUpcoming": "De race start op {{date}}.",
         "noteBefore": "Laatste week vanaf {{date}}: de punten beginnen weer bij nul. De top {{count}} houdt een voorsprong (tot +{{count}}).",
         "noteFinal": "De punten begonnen op {{date}} weer bij nul. De top {{count}} daarvoor hield een voorsprong (tot +{{count}}). Wie op {{end}} eerste staat, wint.",
-        "ties": "Gelijke stand: de meeste likes in de laatste week, daarna wie de score het eerst haalde."
+        "ties": "Gelijke stand: de meeste likes in de laatste week, daarna wie de score het eerst haalde.",
+        "ptsNote": "Trippunten tellen vanaf de dag dat je meedeed, zonder de bonus voor een perfecte week, dus ze kunnen afwijken van {{world}}."
       },
       "friends": {
         "title": "Neem je vrienden mee · +{{points}} per vriend",
@@ -554,7 +556,7 @@
         "overCta": "Bekijk de winnaar →"
       },
       "board": {
-        "title": "✈️ Boarding",
+        "title": "Boarding",
         "seats": "{{players}} van {{threshold}} stoelen bezet",
         "first": "Ga als een van de eersten aan boord",
         "takeoff": "Het vliegtuig vertrekt zodra alle stoelen bezet zijn.",
@@ -589,7 +591,7 @@
         "shareTextOnBoard_one": "{{count}} speler aan boord van de Hilads {{name}}. Pak je plek ✈️",
         "shareTextOnBoard_other": "{{count}} spelers aan boord van de Hilads {{name}}. Pak je plek ✈️"
       },
-      "prizeCta": "Bekijk de prijs 🎁",
+      "prizeCta": "Bekijk de prijs",
       "prize": {
         "conditionsTitle": "Data en voorwaarden",
         "rulesLink": "Alle regels"
@@ -609,7 +611,7 @@
       "ticket": {
         "kicker": "HILADS AIR · INSTAPKAART",
         "yourCity": "Jouw stad",
-        "you": "Jij? 👀",
+        "you": "Jij?",
         "passenger": "Passagier",
         "boarding": "Boarding",
         "price": "Prijs",
@@ -617,10 +619,10 @@
         "photos": "Foto's",
         "seat": "Stoel",
         "stamp": "Aan boord",
-        "grab": "🎟️ Pak mijn plek",
+        "grab": "Pak mijn plek",
         "helper": "Gratis · ongeveer een minuut · je punten tellen vanaf de dag dat je meedoet",
-        "remind": "🔔 Herinner me als het begint",
-        "remindOn": "🔔 We herinneren je",
+        "remind": "Herinner me als het begint",
+        "remindOn": "We herinneren je",
         "a11yGuest": "Instapkaart {{route}}, stoel {{seat}}, boarding op {{date}}. Tik om je plek te pakken.",
         "a11yMember": "Jouw instapkaart {{route}}, stoel {{seat}}, boarding op {{date}}, {{value}}",
         "seatAt": "bij {{count}} foto's"

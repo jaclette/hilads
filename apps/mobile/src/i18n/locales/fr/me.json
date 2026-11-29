@@ -409,7 +409,8 @@
       "cantJoin": "Ce compte ne peut pas participer à cette campagne.",
       "gap_one": "{{count}} pt derrière le {{rank, ordinal}}",
       "gap_other": "{{count}} pts derrière le {{rank, ordinal}}",
-      "gap_many": "{{count}} pts derrière le {{rank, ordinal}}"
+      "gap_many": "{{count}} pts derrière le {{rank, ordinal}}",
+      "guestHow": "Crée ton compte, joue au Daily Challenge et finis premier de la dernière semaine."
     },
     "cta": {
       "play": "Jouer au défi du jour",
@@ -433,7 +434,8 @@
       "emptyUpcoming": "La course commence le {{date}}.",
       "noteBefore": "Dernière semaine à partir du {{date}} : les points repartent de zéro. Le top {{count}} garde une avance (jusqu'à +{{count}}).",
       "noteFinal": "Les points sont repartis de zéro le {{date}}. Le top {{count}} d'avant a gardé une avance (jusqu'à +{{count}}). Le premier le {{end}} gagne.",
-      "ties": "Égalité : le plus de j'aime dans la dernière semaine, puis le premier à atteindre le score."
+      "ties": "Égalité : le plus de j'aime dans la dernière semaine, puis le premier à atteindre le score.",
+      "ptsNote": "Les points du voyage comptent depuis ton inscription, sans le bonus semaine parfaite : ils peuvent différer de ceux de {{world}}."
     },
     "friends": {
       "title": "Ramène tes amis · +{{points}} chacun",
@@ -531,7 +533,7 @@
       "overCta": "Voir le gagnant →"
     },
     "board": {
-      "title": "✈️ Embarquement",
+      "title": "Embarquement",
       "seats": "{{players}} places sur {{threshold}} occupées",
       "first": "Embarque parmi les premiers",
       "takeoff": "Le vol décolle quand toutes les places sont prises.",
@@ -566,7 +568,7 @@
       "shareTextOnBoard_one": "{{count}} joueur à bord du {{name}} de Hilads. Prends ta place ✈️",
       "shareTextOnBoard_other": "{{count}} joueurs à bord du {{name}} de Hilads. Prends ta place ✈️"
     },
-    "prizeCta": "Voir le lot 🎁",
+    "prizeCta": "Voir le lot",
     "prize": {
       "conditionsTitle": "Dates et conditions",
       "rulesLink": "Tout le règlement"
@@ -574,7 +576,7 @@
     "ticket": {
       "kicker": "HILADS AIR · CARTE D’EMBARQUEMENT",
       "yourCity": "Ta ville",
-      "you": "Toi ? 👀",
+      "you": "Toi ?",
       "passenger": "Passager",
       "boarding": "Embarquement",
       "price": "Prix",
@@ -582,10 +584,10 @@
       "photos": "Photos",
       "seat": "Siège",
       "stamp": "À bord",
-      "grab": "🎟️ Je prends ma place",
+      "grab": "Je prends ma place",
       "helper": "Gratuit · une minute environ · tes points comptent dès ton inscription",
-      "remind": "🔔 Préviens-moi au départ",
-      "remindOn": "🔔 On te prévient",
+      "remind": "Préviens-moi au départ",
+      "remindOn": "On te prévient",
       "a11yGuest": "Carte d’embarquement {{route}}, siège {{seat}}, embarquement le {{date}}. Touche pour prendre ta place.",
       "a11yMember": "Ta carte d’embarquement {{route}}, siège {{seat}}, embarquement le {{date}}, {{value}}",
       "seatAt": "à {{count}} photos"

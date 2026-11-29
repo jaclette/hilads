@@ -801,6 +801,7 @@
       "you": {
         "top": "You · first place · Nobody above you",
         "player": "You · {{rank, ordinal}} · {{gap}} pts to pass {{name}} ▲",
+        "player_one": "You · {{rank, ordinal}} · {{gap}} pt to pass {{name}} ▲",
         "none": "Play today to get on the board",
         "photo_one": "Your best: {{rank, ordinal}} · {{count}} ❤️ from {{next, ordinal}} place",
         "photo_other": "Your best: {{rank, ordinal}} · {{count}} ❤️ from {{next, ordinal}} place",
@@ -916,6 +917,7 @@
     "new": "New",
     "goal": {
       "pass": "{{gap}} pts to pass {{name}}",
+      "pass_one": "{{gap}} pt to pass {{name}}",
       "streak": "🔥 Day {{day}} tomorrow",
       "stamp": "🎟️ Next stamp in {{city}}",
       "week_one": "🔥 {{count}} more day for a Perfect week",

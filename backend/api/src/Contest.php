@@ -55,10 +55,10 @@ final class Contest
 
     /** The Trip header's button to the prize details (Admin › Launch Season › Prize: tab.prize_cta per language). */
     public const DEFAULT_PRIZE_CTA = [
-        'en' => 'See the prize 🎁', 'fr' => 'Voir le lot 🎁', 'vi' => 'Xem giải thưởng 🎁', 'es' => 'Ver el premio 🎁', 'it' => 'Vedi il premio 🎁',
-        'pt-br' => 'Ver o prêmio 🎁', 'pt-pt' => 'Ver o prémio 🎁', 'de' => 'Zum Preis 🎁', 'nl' => 'Bekijk de prijs 🎁', 'zh-hans' => '查看奖品 🎁',
-        'zh-hant' => '查看獎品 🎁', 'ja' => '賞品を見る 🎁', 'ko' => '상품 보기 🎁', 'fil' => 'Tingnan ang premyo 🎁', 'th' => 'ดูของรางวัล 🎁',
-        'id' => 'Lihat hadiahnya 🎁', 'hi' => 'इनाम देखें 🎁', 'ru' => 'Смотреть приз 🎁', 'ar' => 'شاهد الجائزة 🎁',
+        'en' => 'See the prize', 'fr' => 'Voir le lot', 'vi' => 'Xem giải thưởng', 'es' => 'Ver el premio', 'it' => 'Vedi il premio',
+        'pt-br' => 'Ver o prêmio', 'pt-pt' => 'Ver o prémio', 'de' => 'Zum Preis', 'nl' => 'Bekijk de prijs', 'zh-hans' => '查看奖品',
+        'zh-hant' => '查看獎品', 'ja' => '賞品を見る', 'ko' => '상품 보기', 'fil' => 'Tingnan ang premyo', 'th' => 'ดูของรางวัล',
+        'id' => 'Lihat hadiahnya', 'hi' => 'इनाम देखें', 'ru' => 'Смотреть приз', 'ar' => 'شاهد الجائزة',
     ];
 
     /** The boarding pass's destination ("YOUR CITY ✈️ VIETNAM"), Admin › Launch Season › Prize: tab.destination per language. */

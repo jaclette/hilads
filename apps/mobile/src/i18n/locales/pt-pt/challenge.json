@@ -434,6 +434,7 @@
     "new": "Novo",
     "goal": {
       "pass": "{{gap}} pts para passar {{name}}",
+      "pass_one": "{{gap}} pt para passar {{name}}",
       "streak": "🔥 Dia {{day}} amanhã",
       "stamp": "🎟️ Próximo carimbo em {{city}}",
       "week_one": "🔥 Falta {{count}} dia para a semana perfeita",

@@ -433,6 +433,7 @@
     "new": "Nouveau",
     "goal": {
       "pass": "{{gap}} pts pour dépasser {{name}}",
+      "pass_one": "{{gap}} pt pour dépasser {{name}}",
       "streak": "🔥 Jour {{day}} demain",
       "stamp": "🎟️ Prochain tampon à {{city}}",
       "week_one": "🔥 Encore {{count}} jour pour une semaine parfaite",

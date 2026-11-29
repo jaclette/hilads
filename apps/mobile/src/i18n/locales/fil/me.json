@@ -395,7 +395,8 @@
       "closed": "Sarado muna ang pagsali.",
       "cantJoin": "Hindi puwedeng sumali ang account na ito sa campaign na ito.",
       "gap_one": "{{count}} pt ang layo mo sa {{rank, ordinal}} na puwesto",
-      "gap_other": "{{count}} pts ang layo mo sa {{rank, ordinal}} na puwesto"
+      "gap_other": "{{count}} pts ang layo mo sa {{rank, ordinal}} na puwesto",
+      "guestHow": "Gumawa ng account, laruin ang Daily Challenge, at manguna sa huling linggo."
     },
     "cta": {
       "play": "Laruin ang challenge ngayon",
@@ -419,7 +420,8 @@
       "emptyUpcoming": "Magsisimula ang race sa {{date}}.",
       "noteBefore": "Huling linggo mula {{date}}: babalik sa zero ang points. May head start ang top {{count}} (hanggang +{{count}}).",
       "noteFinal": "Bumalik sa zero ang points noong {{date}}. May head start ang top {{count}} bago noon (hanggang +{{count}}). Ang nasa first place sa {{end}} ang panalo.",
-      "ties": "Kapag tabla: pinakamaraming likes sa huling linggo, tapos ang naunang umabot sa score."
+      "ties": "Kapag tabla: pinakamaraming likes sa huling linggo, tapos ang naunang umabot sa score.",
+      "ptsNote": "Binibilang ang trip points mula sa araw na sumali ka, walang perfect-week bonus, kaya puwedeng iba sa {{world}}."
     },
     "friends": {
       "title": "Isama ang friends mo · +{{points}} bawat isa",
@@ -517,7 +519,7 @@
       "overCta": "Tingnan ang nanalo →"
     },
     "board": {
-      "title": "✈️ Boarding",
+      "title": "Boarding",
       "seats": "{{players}} sa {{threshold}} na upuan ang okupado",
       "first": "Maging isa sa mga unang sasakay",
       "takeoff": "Lilipad ang eroplano kapag puno na ang lahat ng upuan.",
@@ -552,7 +554,7 @@
       "shareTextOnBoard_one": "{{count}} player ang sakay ng Hilads {{name}}. Kunin ang upuan mo ✈️",
       "shareTextOnBoard_other": "{{count}} player ang sakay ng Hilads {{name}}. Kunin ang upuan mo ✈️"
     },
-    "prizeCta": "Tingnan ang premyo 🎁",
+    "prizeCta": "Tingnan ang premyo",
     "prize": {
       "conditionsTitle": "Mga petsa at kondisyon",
       "rulesLink": "Lahat ng patakaran"
@@ -560,7 +562,7 @@
     "ticket": {
       "kicker": "HILADS AIR · BOARDING PASS",
       "yourCity": "Lungsod mo",
-      "you": "Ikaw? 👀",
+      "you": "Ikaw?",
       "passenger": "Pasahero",
       "boarding": "Boarding",
       "price": "Presyo",
@@ -568,10 +570,10 @@
       "photos": "Photo",
       "seat": "Upuan",
       "stamp": "Nakasakay",
-      "grab": "🎟️ Kunin ang upuan ko",
+      "grab": "Kunin ang upuan ko",
       "helper": "Libre · mga isang minuto · bibilang ang points mo mula sa araw na sumali ka",
-      "remind": "🔔 Paalalahanan ako pag nagsimula",
-      "remindOn": "🔔 Paaalalahanan ka namin",
+      "remind": "Paalalahanan ako pag nagsimula",
+      "remindOn": "Paaalalahanan ka namin",
       "a11yGuest": "Boarding pass {{route}}, upuan {{seat}}, boarding sa {{date}}. I-tap para kunin ang upuan mo.",
       "a11yMember": "Ang boarding pass mo {{route}}, upuan {{seat}}, boarding sa {{date}}, {{value}}",
       "seatAt": "sa {{count}} litrato"

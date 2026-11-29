@@ -167,8 +167,9 @@ export default function TripScreen() {
         <Pressable onPress={openPrize} style={styles.slimRow} accessibilityRole="button" accessibilityHint={t('trip.a11yPrize')} hitSlop={4}>
           <View style={styles.slimThumb}><PrizeCover photos={s.photos} width={36} height={36} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.slimTitle} numberOfLines={1}>{s.prize?.title || s.name}</Text>
-            <Text style={styles.slimLink} numberOfLines={1}>{(s.tab?.prizeCta || t('trip.prizeCta')).replace(/\s*🎁\s*$/u, '')} ›</Text>
+            {/* Whole words: shrinks before it would cut ("Win a week in Vie…"). */}
+            <Text style={styles.slimTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.3}>{s.prize?.title || s.name}</Text>
+            <Text style={styles.slimLink} numberOfLines={1} maxFontSizeMultiplier={1.3}>{(s.tab?.prizeCta || t('trip.prizeCta')).replace(/\s*🎁\s*$/u, '')} ›</Text>
           </View>
           <CountdownChip season={s} small />
         </Pressable>
@@ -209,7 +210,7 @@ function Hero({ season: s, counter, height, topInset, onPress }: { season: Conte
                       locations={[0, 0.28, 0.55, 1]} style={StyleSheet.absoluteFill} />
       <View style={[styles.heroTop, { top: topInset + Space.sm }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space.sm, flexShrink: 1 }}>
-          <Text style={styles.tag} numberOfLines={1}>{s.name.toUpperCase()}</Text>
+          <Text style={styles.tag} numberOfLines={1} maxFontSizeMultiplier={1.2}>{s.name.toUpperCase()}</Text>
           {s.isTest && <Text style={styles.test}>{t('contest.test')}</Text>}
         </View>
         {/* Unread notifications and messages, from every tab. */}
@@ -217,10 +218,10 @@ function Hero({ season: s, counter, height, topInset, onPress }: { season: Conte
       </View>
       <View style={styles.heroBottom}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.heroTitle} numberOfLines={2} accessibilityRole="header">{s.prize?.title || s.name}{'\u00A0'}✈️</Text>
-          <Text style={styles.heroSub} numberOfLines={2}>{over && s.winner ? t('trip.over.winnerKnown') : t('trip.forFirst')}</Text>
+          <Text style={styles.heroTitle} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.3} accessibilityRole="header">{s.prize?.title || s.name}</Text>
+          <Text style={styles.heroSub} numberOfLines={2} maxFontSizeMultiplier={1.3}>{over && s.winner ? t('trip.over.winnerKnown') : t('trip.forFirst')}</Text>
           {/* The condition, up front where the trip is promised (critique 2026-11-29). */}
-          {!over && !!condition && <Text style={styles.heroCond}>{condition}</Text>}
+          {!over && !!condition && <Text style={styles.heroCond} maxFontSizeMultiplier={1.3}>{condition}</Text>}
           <PrizeButton label={s.tab?.prizeCta || t('trip.prizeCta')} onPress={onPress} />
         </View>
         <CountdownChip season={s} />
@@ -254,7 +255,7 @@ function PrizeButton({ label, onPress }: { label: string; onPress: () => void })
       <Pressable onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onPress(); }}
                  style={({ pressed }) => [styles.prizeBtn, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={label}
                  hitSlop={6} testID="trip-see-prize">
-        <Text style={styles.prizeBtnText} numberOfLines={1}>{label}</Text>
+        <Text style={styles.prizeBtnText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{label}</Text>
         <Ionicons name="chevron-forward" size={14} color="#FFFFFF" />
       </Pressable>
     </Animated.View>
@@ -274,14 +275,14 @@ export function CountdownChip({ season: s, small }: { season: { phase: string; s
   const before = target?.label === 'cdStarts' && !!value;
   return (
     <View style={[styles.chip, small && styles.chipSmall]} accessible accessibilityRole="timer" accessibilityLabel={value ? (before ? `${label} ${value}` : `${value} ${label}`) : label}>
-      {before && <Text style={[styles.chipLabel, small && { fontSize: 10, lineHeight: 12 }]} numberOfLines={1}>{label}</Text>}
+      {before && <Text style={[styles.chipLabel, small && { fontSize: 10, lineHeight: 12 }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{label}</Text>}
       {value && (
         <View style={styles.chipRow}>
           {live && <View style={styles.liveDot} />}
-          <Text style={[styles.chipValue, small && { fontSize: 13, lineHeight: 16 }]} numberOfLines={1}>{value}</Text>
+          <Text style={[styles.chipValue, small && { fontSize: 13, lineHeight: 16 }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{value}</Text>
         </View>
       )}
-      {!before && <Text style={[styles.chipLabel, !value && styles.chipValue, small && { fontSize: 10, lineHeight: 12 }]} numberOfLines={1}>{label}</Text>}
+      {!before && <Text style={[styles.chipLabel, !value && styles.chipValue, small && { fontSize: 10, lineHeight: 12 }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{label}</Text>}
     </View>
   );
 }

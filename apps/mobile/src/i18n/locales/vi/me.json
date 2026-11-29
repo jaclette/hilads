@@ -382,7 +382,8 @@
       "closed": "Hiện đã đóng đăng ký.",
       "cantJoin": "Tài khoản này không thể tham gia chiến dịch này.",
       "gap_one": "Kém {{rank, ordinal}} {{count}} điểm",
-      "gap_other": "Kém {{rank, ordinal}} {{count}} điểm"
+      "gap_other": "Kém {{rank, ordinal}} {{count}} điểm",
+      "guestHow": "Tạo tài khoản, chơi Daily Challenge và về nhất trong tuần cuối."
     },
     "cta": {
       "play": "Chơi thử thách hôm nay",
@@ -406,7 +407,8 @@
       "emptyUpcoming": "Cuộc đua bắt đầu {{date}}.",
       "noteBefore": "Tuần cuối từ {{date}}: điểm tính lại từ đầu. Top {{count}} được giữ điểm cộng trước (tối đa +{{count}}).",
       "noteFinal": "Điểm đã tính lại từ đầu vào {{date}}. Top {{count}} trước đó được giữ điểm cộng trước (tối đa +{{count}}). Người về nhất vào {{end}} thắng.",
-      "ties": "Bằng điểm: nhiều lượt thích nhất trong tuần cuối, sau đó là người đạt số điểm đó trước."
+      "ties": "Bằng điểm: nhiều lượt thích nhất trong tuần cuối, sau đó là người đạt số điểm đó trước.",
+      "ptsNote": "Điểm chuyến đi tính từ ngày bạn tham gia, không gồm thưởng tuần hoàn hảo, nên có thể khác với {{world}}."
     },
     "friends": {
       "title": "Rủ bạn bè · +{{points}} mỗi người",
@@ -504,7 +506,7 @@
       "overCta": "Xem người thắng →"
     },
     "board": {
-      "title": "✈️ Lên máy bay",
+      "title": "Lên máy bay",
       "seats": "Đã kín {{players}} trên {{threshold}} ghế",
       "first": "Lên máy bay trong số những người đầu tiên",
       "takeoff": "Máy bay cất cánh khi mọi ghế đều kín.",
@@ -539,7 +541,7 @@
       "shareTextOnBoard_one": "{{count}} người chơi đã lên {{name}} của Hilads. Giữ chỗ của bạn ✈️",
       "shareTextOnBoard_other": "{{count}} người chơi đã lên {{name}} của Hilads. Giữ chỗ của bạn ✈️"
     },
-    "prizeCta": "Xem giải thưởng 🎁",
+    "prizeCta": "Xem giải thưởng",
     "prize": {
       "conditionsTitle": "Ngày và điều kiện",
       "rulesLink": "Xem toàn bộ thể lệ"
@@ -547,7 +549,7 @@
     "ticket": {
       "kicker": "HILADS AIR · THẺ LÊN MÁY BAY",
       "yourCity": "Thành phố của bạn",
-      "you": "Bạn? 👀",
+      "you": "Bạn?",
       "passenger": "Hành khách",
       "boarding": "Lên máy bay",
       "price": "Giá",
@@ -555,10 +557,10 @@
       "photos": "Ảnh",
       "seat": "Ghế",
       "stamp": "Đã lên",
-      "grab": "🎟️ Giữ chỗ của tôi",
+      "grab": "Giữ chỗ của tôi",
       "helper": "Miễn phí · khoảng một phút · điểm được tính từ ngày bạn tham gia",
-      "remind": "🔔 Nhắc tôi khi bắt đầu",
-      "remindOn": "🔔 Chúng tôi sẽ nhắc bạn",
+      "remind": "Nhắc tôi khi bắt đầu",
+      "remindOn": "Chúng tôi sẽ nhắc bạn",
       "a11yGuest": "Thẻ lên máy bay {{route}}, ghế {{seat}}, lên máy bay {{date}}. Chạm để giữ chỗ.",
       "a11yMember": "Thẻ lên máy bay của bạn {{route}}, ghế {{seat}}, lên máy bay {{date}}, {{value}}",
       "seatAt": "khi có {{count}} ảnh"

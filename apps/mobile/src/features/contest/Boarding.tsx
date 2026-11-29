@@ -65,17 +65,17 @@ export function BoardingRow({ season: s, counter, onOpen, onInvite }: {
         ) : (
           <View style={styles.planeDot}><Ionicons name="airplane" size={16} color={colors.onCta} /></View>
         )}
-        <Text style={[styles.status, !showCount && { color: colors.primaryText }]} numberOfLines={2}>{status}</Text>
+        <Text style={[styles.status, !showCount && { color: colors.primaryText }]} numberOfLines={2} maxFontSizeMultiplier={1.4}>{status}</Text>
         <Pressable onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onInvite(); }}
                    style={({ pressed }) => [styles.invite, pressed && { opacity: 0.8 }]} accessibilityRole="button" hitSlop={6} testID="trip-boarding-invite">
           <Ionicons name="person-add-outline" size={IconSize.sm} color={colors.onCta} />
-          <Text style={styles.inviteText} numberOfLines={1}>{t('trip.board.invite')}</Text>
+          <Text style={styles.inviteText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('trip.board.invite')}</Text>
         </Pressable>
       </Pressable>
       {goal !== null && !isOver(s) && (
         <Pressable onPress={onOpen} accessibilityRole="button" hitSlop={4} style={styles.unlock} testID="trip-unlock-line">
           <Ionicons name={reached ? 'lock-open' : 'lock-closed-outline'} size={14} color={reached ? colors.green : colors.muted} />
-          <Text style={styles.unlockText} numberOfLines={1}>
+          <Text style={styles.unlockText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
             {reached ? t('trip.board.unlocked') : t('trip.board.unlockLine', { count: goal })}
             <Text style={styles.unlockLink}>{' · '}{t('trip.board.details')}</Text>
           </Text>

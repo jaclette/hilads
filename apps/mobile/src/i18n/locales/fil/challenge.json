@@ -431,6 +431,7 @@
     "new": "Bago",
     "goal": {
       "pass": "{{gap}} pts para malampasan si {{name}}",
+      "pass_one": "{{gap}} pt para malampasan si {{name}}",
       "streak": "🔥 Day {{day}} bukas",
       "stamp": "🎟️ Susunod na stamp sa {{city}}",
       "week_one": "🔥 {{count}} araw na lang para sa Perfect week",

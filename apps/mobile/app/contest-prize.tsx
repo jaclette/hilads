@@ -37,11 +37,14 @@ export default function ContestPrizeScreen() {
   const [failed, setFailed] = useState(false);
   const share = useContestShare(data);
 
-  useFocusEffect(useCallback(() => {
+  const load = useCallback(() => {
     setFailed(false);
     fetchContest(i18n.language).then(setData).catch(() => setFailed(true));
+  }, [i18n.language]);
+  useFocusEffect(useCallback(() => {
+    load();
     track('contest_prize_viewed', {});
-  }, [i18n.language]));
+  }, [load]));
 
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/(tabs)/trip' as never));
   const s = data?.season;
@@ -69,17 +72,23 @@ export default function ContestPrizeScreen() {
     <View style={styles.screen}>
       {!s ? (
         <View style={[styles.center, { paddingTop: insets.top }]}>
-          {failed ? <Text style={styles.muted}>{t('contest.error', { name })}</Text> : data ? <Text style={styles.muted}>{t('contest.closed')}</Text>
+          {failed ? (
+            // A failed load can be retried in place (critique 2026-11-29).
+            <View style={{ alignItems: 'center', gap: Space.md }}>
+              <Text style={styles.muted}>{t('contest.error', { name })}</Text>
+              <Button variant="secondary" size="sm" label={t('contest.retry')} onPress={load} testID="contest-prize-retry" />
+            </View>
+          ) : data ? <Text style={styles.muted}>{t('contest.closed')}</Text>
             : <ActivityIndicator color={colors.muted} />}
         </View>
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }} testID="contest-prize">
           <PrizePhotos photos={s.photos ?? []} height={Math.min(560, Math.round(height * 0.58))} zoomable>
-            <Text style={styles.kicker}>{upcoming ? t('contest.teaserTitle', { name }) : s.name}</Text>
-            <Text style={styles.title} accessibilityRole="header">{s.prize?.title || s.name}</Text>
-            <Text style={styles.winLine}>🏆 {t('contest.winLine')}</Text>
+            <Text style={styles.kicker} maxFontSizeMultiplier={1.3}>{upcoming ? t('contest.teaserTitle', { name }) : s.name}</Text>
+            <Text style={styles.title} maxFontSizeMultiplier={1.4} accessibilityRole="header">{s.prize?.title || s.name}</Text>
+            <Text style={styles.winLine} maxFontSizeMultiplier={1.4}>🏆 {t('contest.winLine')}</Text>
             {/* The condition, right under the promise (critique 2026-11-29). */}
-            {!!condition && <Text style={styles.condLine}>{condition}</Text>}
+            {!!condition && <Text style={styles.condLine} maxFontSizeMultiplier={1.4}>{condition}</Text>}
           </PrizePhotos>
           <View style={styles.body}>
             {!!s.prize?.subtitle && <Text style={styles.sub}>{s.prize.subtitle}</Text>}
@@ -162,7 +171,7 @@ export default function ContestPrizeScreen() {
       {s && cta && (
         <View style={[styles.footer, { paddingBottom: insets.bottom + Space.sm }]}>
           <Button icon={upcoming ? (notified ? 'checkmark-circle-outline' : 'notifications-outline') : joined ? 'trophy-outline' : 'rocket-outline'}
-                  variant={upcoming && notified ? 'secondary' : undefined} label={cta.label} onPress={cta.go} testID="contest-prize-cta" />
+                  variant={upcoming && notified ? 'secondary' : undefined} label={cta.label} onPress={cta.go} maxFontSizeMultiplier={1.3} testID="contest-prize-cta" />
         </View>
       )}
       {share.sheet}

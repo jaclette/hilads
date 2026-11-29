@@ -823,6 +823,7 @@
       "you": {
         "top": "Tu · primeiro lugar · Ninguém acima de ti",
         "player": "Tu · {{rank, ordinal}} · {{gap}} pts para passar {{name}} ▲",
+        "player_one": "Tu · {{rank, ordinal}} · {{gap}} pt para passar {{name}} ▲",
         "none": "Joga hoje para entrar no ranking",
         "photo_one": "A tua melhor: {{rank, ordinal}} · {{count}} ❤️ para o {{next, ordinal}} lugar",
         "photo_other": "A tua melhor: {{rank, ordinal}} · {{count}} ❤️ para o {{next, ordinal}} lugar",
@@ -943,6 +944,7 @@
     "new": "Novo",
     "goal": {
       "pass": "{{gap}} pts para passar {{name}}",
+      "pass_one": "{{gap}} pt para passar {{name}}",
       "streak": "🔥 Dia {{day}} amanhã",
       "stamp": "🎟️ Próximo carimbo em {{city}}",
       "week_one": "🔥 Falta {{count}} dia para a semana perfeita",

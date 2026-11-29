@@ -395,7 +395,8 @@
       "upcomingTitle": "Get ready",
       "upcomingText": "The race starts {{date}}. Points count from then.",
       "closed": "Joining is closed for now.",
-      "cantJoin": "This account can't take part in this campaign."
+      "cantJoin": "This account can't take part in this campaign.",
+      "guestHow": "Create your account, play the Daily Challenge, and finish first in the final week."
     },
     "cta": {
       "play": "Play today's challenge",
@@ -419,7 +420,8 @@
       "emptyUpcoming": "The race starts {{date}}.",
       "noteBefore": "Final week from {{date}}: points start from zero. The top {{count}} keep a head start (up to +{{count}}).",
       "noteFinal": "Points started from zero on {{date}}. The top {{count}} before it kept a head start (up to +{{count}}). First place on {{end}} wins.",
-      "ties": "Ties: most likes in the final week, then the first to reach the score."
+      "ties": "Ties: most likes in the final week, then the first to reach the score.",
+      "ptsNote": "Trip points count from the day you joined, without the perfect-week bonus, so they can differ from {{world}}."
     },
     "friends": {
       "title": "Bring your friends · +{{points}} each",
@@ -427,7 +429,7 @@
       "step2": "Your friend joins Hilads",
       "step3": "Their first photo: you get +{{points}}",
       "slots": "{{count}} / {{max}} friends this month",
-      "crew": "Your {{size}}th friend this month: +{{points}} bonus",
+      "crew": "Your {{size, ordinal}} friend this month: +{{points}} bonus",
       "crewDone": "Crew bonus won: +{{points}}",
       "share": "Share my invite link",
       "list": "Your friends",
@@ -450,7 +452,7 @@
       "play": "Play a daily challenge",
       "week": "Perfect week (every challenge, Monday to Sunday)",
       "friend": "A friend's first photo (up to {{count}} a month)",
-      "crew": "Your {{size}}th friend of the month",
+      "crew": "Your {{size, ordinal}} friend of the month",
       "pointsNote": "The same points as everywhere in Hilads, from the day you join, on the challenges from {{date}} on.",
       "finalTitle": "Final week",
       "final1": "On {{date}}, points start from zero.",
@@ -517,7 +519,7 @@
       "overCta": "See the winner →"
     },
     "board": {
-      "title": "✈️ Boarding",
+      "title": "Boarding",
       "seats": "{{players}} of {{threshold}} seats taken",
       "first": "Be among the first to board",
       "takeoff": "The flight takes off when every seat is filled.",
@@ -552,7 +554,7 @@
       "shareTextOnBoard_one": "{{count}} player is on board the Hilads {{name}}. Grab your seat ✈️",
       "shareTextOnBoard_other": "{{count}} players are on board the Hilads {{name}}. Grab your seat ✈️"
     },
-    "prizeCta": "See the prize 🎁",
+    "prizeCta": "See the prize",
     "prize": {
       "conditionsTitle": "Dates and conditions",
       "rulesLink": "All the rules"
@@ -560,7 +562,7 @@
     "ticket": {
       "kicker": "HILADS AIR · BOARDING PASS",
       "yourCity": "Your city",
-      "you": "You? 👀",
+      "you": "You?",
       "passenger": "Passenger",
       "boarding": "Boarding",
       "price": "Price",
@@ -568,10 +570,10 @@
       "photos": "Photos",
       "seat": "Seat",
       "stamp": "Boarded",
-      "grab": "🎟️ Grab my seat",
+      "grab": "Grab my seat",
       "helper": "Free · about a minute · your points count from the day you join",
-      "remind": "🔔 Remind me when it starts",
-      "remindOn": "🔔 We'll remind you",
+      "remind": "Remind me when it starts",
+      "remindOn": "We'll remind you",
       "a11yGuest": "Boarding pass {{route}}, seat {{seat}}, boarding {{date}}. Tap to grab your seat.",
       "a11yMember": "Your boarding pass {{route}}, seat {{seat}}, boarding {{date}}, {{value}}",
       "seatAt": "at {{count}} photos"

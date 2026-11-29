@@ -146,7 +146,7 @@ export default function TripScreen({ account, inbox = null, cityName = null, ini
           </span>
           <span className="tr-hero-bottom">
             <span className="tr-hero-text">
-              <strong className="tr-hero-title">{s.prize?.title || s.name}{' '}✈️</strong>
+              <strong className="tr-hero-title">{s.prize?.title || s.name}</strong>
               <span className="tr-hero-sub">{isOver(s) && s.winner ? t('trip.over.winnerKnown') : t('trip.forFirst')}</span>
               {/* The condition, up front where the trip is promised (critique 2026-11-29). */}
               {!isOver(s) && prizeCondition(s, data.counter, t) && <span className="tr-hero-cond">{prizeCondition(s, data.counter, t)}</span>}
@@ -481,8 +481,8 @@ function MyStatus({ data, account, t, i18n, onSignUp }) {
   const s = data.season
   const me = data.me
   const board = (title, text) => <section className="tr-board"><b>{title}</b>{text && <p>{text}</p>}</section>
-  // No account: the friendly locked card (my rank and boarding pass come with an account).
-  if (!account) return null   // the ticket block speaks to guests
+  // No account: how to win, in one line (critique 2026-11-29); the ticket block has the sign-up.
+  if (!account) return board(t('trip.me.joinTitle'), t('trip.me.guestHow'))
   if (s.phase === 'upcoming') return board(t('trip.me.upcomingTitle'), t('trip.me.upcomingText', { date: shortDate(s.startDate, i18n.language) }))
   if (!me) return board(t('trip.me.joinTitle'), t('trip.me.joinText'))
   if (me.joined === false) return board(t('trip.me.joinTitle'), me.canJoin ? t('trip.me.joinText') : me.reason === 'closed' ? t('trip.me.closed') : t('trip.me.cantJoin'))
@@ -626,6 +626,8 @@ function Ranking({ s, ranking, meId, t, i18n, onOpenProfile }) {
       <p className="tr-note"><Icon name="flag-outline" size={20} />
         <span>{final ? t('trip.ranking.noteFinal', { date: shortDate(s.finalWeekStart, i18n.language), count: hs, end: shortDate(s.endDate, i18n.language) })
           : t('trip.ranking.noteBefore', { date: shortDate(s.finalWeekStart, i18n.language), count: hs })} {t('trip.ranking.ties')}</span></p>
+      {/* Same "pts" as World, different totals: said here (critique 2026-11-29). */}
+      <p className="tr-muted">{t('trip.ranking.ptsNote', { world: i18next.t('scope.world', { ns: 'common' }) })}</p>
     </div>
   )
 }

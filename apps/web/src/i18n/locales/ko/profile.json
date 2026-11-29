@@ -420,7 +420,8 @@
         "closed": "지금은 참가 신청이 마감되었어요.",
         "cantJoin": "이 계정은 이 캠페인에 참가할 수 없어요.",
         "gap_one": "{{rank, ordinal}}까지 {{count}}점",
-        "gap_other": "{{rank, ordinal}}까지 {{count}}점"
+        "gap_other": "{{rank, ordinal}}까지 {{count}}점",
+        "guestHow": "계정을 만들고 Daily Challenge에 참여해 마지막 주에 1위를 하세요."
       },
       "cta": {
         "play": "오늘의 챌린지 플레이",
@@ -444,7 +445,8 @@
         "emptyUpcoming": "레이스는 {{date}}에 시작해요.",
         "noteBefore": "파이널 위크는 {{date}}부터: 점수가 0부터 다시 시작돼요. 상위 {{count}}명은 리드를 유지해요(최대 +{{count}}).",
         "noteFinal": "{{date}}에 점수가 0부터 다시 시작됐어요. 그 전 상위 {{count}}명은 리드를 유지했어요(최대 +{{count}}). {{end}}에 1위인 사람이 우승해요.",
-        "ties": "동점이면: 파이널 위크 좋아요가 더 많은 사람, 그다음 그 점수에 먼저 도달한 사람."
+        "ties": "동점이면: 파이널 위크 좋아요가 더 많은 사람, 그다음 그 점수에 먼저 도달한 사람.",
+        "ptsNote": "여행 포인트는 참가한 날부터 계산되고 완벽한 주 보너스는 빠져서 {{world}}와 다를 수 있어요."
       },
       "friends": {
         "title": "친구를 데려오세요 · 1명당 +{{points}}",
@@ -542,7 +544,7 @@
         "overCta": "우승자 보기 →"
       },
       "board": {
-        "title": "✈️ 탑승",
+        "title": "탑승",
         "seats": "{{threshold}}석 중 {{players}}석이 찼어요",
         "first": "가장 먼저 탑승하세요",
         "takeoff": "모든 좌석이 차면 비행기가 이륙해요.",
@@ -577,7 +579,7 @@
         "shareTextOnBoard_one": "Hilads {{name}}에 {{count}}명이 탑승 중이에요. 자리를 잡으세요 ✈️",
         "shareTextOnBoard_other": "Hilads {{name}}에 {{count}}명이 탑승 중이에요. 자리를 잡으세요 ✈️"
       },
-      "prizeCta": "상품 보기 🎁",
+      "prizeCta": "상품 보기",
       "prize": {
         "conditionsTitle": "날짜와 조건",
         "rulesLink": "전체 규칙 보기"
@@ -597,7 +599,7 @@
       "ticket": {
         "kicker": "HILADS AIR · 탑승권",
         "yourCity": "내 도시",
-        "you": "당신? 👀",
+        "you": "당신?",
         "passenger": "탑승객",
         "boarding": "탑승",
         "price": "가격",
@@ -605,10 +607,10 @@
         "photos": "사진",
         "seat": "좌석",
         "stamp": "탑승 완료",
-        "grab": "🎟️ 내 자리 잡기",
+        "grab": "내 자리 잡기",
         "helper": "무료 · 약 1분 · 포인트는 가입한 날부터 집계돼요",
-        "remind": "🔔 시작하면 알려 주세요",
-        "remindOn": "🔔 알려 드릴게요",
+        "remind": "시작하면 알려 주세요",
+        "remindOn": "알려 드릴게요",
         "a11yGuest": "탑승권 {{route}}, 좌석 {{seat}}, 탑승 {{date}}. 탭해서 자리를 잡으세요.",
         "a11yMember": "내 탑승권 {{route}}, 좌석 {{seat}}, 탑승 {{date}}, {{value}}",
         "seatAt": "사진 {{count}}장부터"

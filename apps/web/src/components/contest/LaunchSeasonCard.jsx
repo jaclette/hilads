@@ -100,7 +100,7 @@ export default function LaunchSeasonCard({ onOpen, account, place = 'top' }) {
         <span className="ls-card2-tags"><span className="ls-card2-tag">{s.name.toUpperCase()}</span>{s.isTest && <span className="ls-test">{t('contest.test')}</span>}</span>
         {when && <span className="ls-card2-when">⏳ {when}</span>}
       </span>
-      <b className="ls-card2-title">{prize}{'\u00A0'}✈️</b>
+      <b className="ls-card2-title">{prize}</b>
       <span className="ls-card2-bottom">
         {faces.length > 0 && <span className="ls-card2-faces" aria-hidden="true">{faces.map(f => (
           <span key={f.userId}><AvatarWithFlag userId={f.userId} displayName={f.name} photoUrl={f.photoUrl} size={18} /></span>))}</span>}

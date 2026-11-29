@@ -130,7 +130,7 @@ export function LaunchSeasonCard() {
                 </View>
                 {when && <Text style={styles.when} numberOfLines={1}>⏳ {when}</Text>}
               </View>
-              <Text style={styles.title} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.25}>{prize} ✈️</Text>
+              <Text style={styles.title} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.25}>{prize}</Text>
               <View style={styles.bottom}>
                 {faces.length > 0 && (
                   <View style={styles.faces}>

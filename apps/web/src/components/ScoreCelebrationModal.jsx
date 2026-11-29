@@ -136,7 +136,7 @@ export default function ScoreCelebrationModal({ data, visible, onClose, onOpenRa
   const best = [...medals].sort((a, b) => a.rank - b.rank)[0] ?? null
   const g = win.goal
   const goalLeft = !g ? null
-    : g.type === 'pass' ? t('scoreWin.goal.pass', { gap: g.gap, name: g.username ? `@${g.username}` : (g.displayName ?? '') })
+    : g.type === 'pass' ? t('scoreWin.goal.pass', { gap: g.gap, count: g.gap, name: g.username ? `@${g.username}` : (g.displayName ?? '') })
     : g.type === 'streak' ? t('scoreWin.goal.streak', { day: g.day })
     // Scoring v2: "2 more days for a Perfect week", "2 friends to go".
     : g.type === 'week' ? t('scoreWin.goal.week', { count: g.left, points: g.points })

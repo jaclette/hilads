@@ -143,9 +143,9 @@ function PhaseTimeline({ season: s }: { season: ContestSeason }) {
           <View key={i} style={[styles.phase, on && styles.phaseOn, done && styles.phaseDone]} accessible
                 accessibilityLabel={`${st.title}, ${st.when}${on ? `, ${nowText}` : done ? `, ${t('trip.phases.done')}` : ''}`}>
             <Ionicons name={done ? 'checkmark-circle' : st.icon} size={20} color={on ? colors.onCta : done ? colors.green : colors.primaryText} />
-            <Text style={[styles.phaseTitle, on && { color: colors.onCta }]} numberOfLines={2}>{st.title}</Text>
-            <Text style={[styles.phaseWhen, on && { color: colors.onCta, opacity: 0.85 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{st.when}</Text>
-            {on && <Text style={styles.phaseNow} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{nowText}</Text>}
+            <Text style={[styles.phaseTitle, on && { color: colors.onCta }]} numberOfLines={2} maxFontSizeMultiplier={1.3}>{st.title}</Text>
+            <Text style={[styles.phaseWhen, on && { color: colors.onCta, opacity: 0.85 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.3}>{st.when}</Text>
+            {on && <Text style={styles.phaseNow} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.3}>{nowText}</Text>}
           </View>
         );
       })}
@@ -160,8 +160,15 @@ function MyStatus({ data }: { data: ContestOverview }) {
   const { account } = useApp();
   const s = data.season!;
   const me = data.me;
-  // No account: the friendly locked card (my rank, my boarding pass come with an account).
-  if (!account) return null;   // the ticket block above speaks to guests
+  // No account: how to win, in one line (critique 2026-11-29); the ticket block above has the sign-up.
+  if (!account) {
+    return (
+      <View style={styles.board}>
+        <Text style={styles.boardTitle}>{t('trip.me.joinTitle')}</Text>
+        <Text style={styles.boardMuted}>{t('trip.me.guestHow')}</Text>
+      </View>
+    );
+  }
   if (s.phase === 'upcoming') {
     return (
       <View style={styles.board}>
@@ -357,6 +364,8 @@ export function TripRanking({ season: s, ranking, meId }: { season: ContestSeaso
           {' '}{t('trip.ranking.ties')}
         </Text>
       </View>
+      {/* Same "pts" as World, different totals: said here (critique 2026-11-29). */}
+      <Text style={styles.muted}>{t('trip.ranking.ptsNote', { world: t('scope.world', { ns: 'common' }) })}</Text>
     </View>
   );
 }
@@ -419,7 +428,7 @@ export function TripFriends({ season: s, crew, onCta }: { season: ContestSeason;
             <View key={i} style={styles.stepBox} accessible accessibilityLabel={`${i + 1}. ${st.text}`}>
               <View style={styles.stepNum}><Text style={styles.stepNumText}>{i + 1}</Text></View>
               <Ionicons name={st.icon} size={26} color={colors.primaryText} />
-              <Text style={styles.stepText}>{st.text}</Text>
+              <Text style={styles.stepText} maxFontSizeMultiplier={1.4}>{st.text}</Text>
             </View>
           ))}
         </View>

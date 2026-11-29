@@ -432,7 +432,8 @@
         "closed": "Die Anmeldung ist gerade geschlossen.",
         "cantJoin": "Dieses Konto kann an dieser Kampagne nicht teilnehmen.",
         "gap_one": "{{count}} Pkt. hinter dem {{rank, ordinal}} Platz",
-        "gap_other": "{{count}} Pkt. hinter dem {{rank, ordinal}} Platz"
+        "gap_other": "{{count}} Pkt. hinter dem {{rank, ordinal}} Platz",
+        "guestHow": "Erstell dein Konto, spiel die Daily Challenge und werde Erster in der Finalwoche."
       },
       "cta": {
         "play": "Heutige Challenge spielen",
@@ -456,7 +457,8 @@
         "emptyUpcoming": "Das Rennen startet am {{date}}.",
         "noteBefore": "Finalwoche ab {{date}}: Die Punkte starten wieder bei null. Die Top {{count}} behalten einen Vorsprung (bis zu +{{count}}).",
         "noteFinal": "Die Punkte starteten am {{date}} wieder bei null. Die Top {{count}} davor behielten einen Vorsprung (bis zu +{{count}}). Wer am {{end}} Erster ist, gewinnt.",
-        "ties": "Gleichstand: die meisten Likes in der Finalwoche, dann wer den Punktestand zuerst erreicht hat."
+        "ties": "Gleichstand: die meisten Likes in der Finalwoche, dann wer den Punktestand zuerst erreicht hat.",
+        "ptsNote": "Trip-Punkte zählen ab deinem Beitritt, ohne den Bonus für die perfekte Woche, und können daher von {{world}} abweichen."
       },
       "friends": {
         "title": "Bring deine Freunde mit · je +{{points}}",
@@ -554,7 +556,7 @@
         "overCta": "Zum Gewinner →"
       },
       "board": {
-        "title": "✈️ Boarding",
+        "title": "Boarding",
         "seats": "{{players}} von {{threshold}} Plätzen belegt",
         "first": "Sei unter den Ersten an Bord",
         "takeoff": "Der Flug startet, sobald alle Plätze belegt sind.",
@@ -589,7 +591,7 @@
         "shareTextOnBoard_one": "{{count}} Spieler an Bord des Hilads {{name}}. Sichere dir deinen Platz ✈️",
         "shareTextOnBoard_other": "{{count}} Spieler an Bord des Hilads {{name}}. Sichere dir deinen Platz ✈️"
       },
-      "prizeCta": "Zum Preis 🎁",
+      "prizeCta": "Zum Preis",
       "prize": {
         "conditionsTitle": "Termine und Bedingungen",
         "rulesLink": "Alle Regeln"
@@ -609,7 +611,7 @@
       "ticket": {
         "kicker": "HILADS AIR · BORDKARTE",
         "yourCity": "Deine Stadt",
-        "you": "Du? 👀",
+        "you": "Du?",
         "passenger": "Passagier",
         "boarding": "Boarding",
         "price": "Preis",
@@ -617,10 +619,10 @@
         "photos": "Fotos",
         "seat": "Sitz",
         "stamp": "An Bord",
-        "grab": "🎟️ Platz sichern",
+        "grab": "Platz sichern",
         "helper": "Gratis · etwa eine Minute · deine Punkte zählen ab dem Tag, an dem du dabei bist",
-        "remind": "🔔 Erinnere mich zum Start",
-        "remindOn": "🔔 Wir erinnern dich",
+        "remind": "Erinnere mich zum Start",
+        "remindOn": "Wir erinnern dich",
         "a11yGuest": "Bordkarte {{route}}, Sitz {{seat}}, Boarding am {{date}}. Tippen, um deinen Platz zu sichern.",
         "a11yMember": "Deine Bordkarte {{route}}, Sitz {{seat}}, Boarding am {{date}}, {{value}}",
         "seatAt": "ab {{count}} Fotos"
