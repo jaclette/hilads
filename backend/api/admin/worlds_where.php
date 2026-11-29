@@ -94,7 +94,7 @@ $stills = ['still_url' => 'PNG 01 (the question)', 'still2_url' => 'PNG 02 (the 
         <h3>Post</h3>
         <?php worlds_field('caption', 'Caption (kept as written)', (string) ($c['caption'] ?? ''), true, DwStudio::words((string) ($c['caption'] ?? '')) . ' words'); ?>
         <?php worlds_field('pinned_comment', 'Pinned comment', (string) ($c['pinned_comment'] ?? '')); ?>
-        <?php worlds_field('hashtags', 'Hashtags (optional, ' . DwStudio::HASHTAGS_MAX . ' at most)', implode(' ', $c['hashtags'] ?? [])); ?>
+        <?php worlds_field('hashtags', 'Hashtags (' . DwWhere::MIN_HASHTAGS . ' to ' . DwWhere::MAX_HASHTAGS . ', with ' . DwWhere::BRAND_TAG . ', never the place)', implode(' ', $c['hashtags'] ?? [])); ?>
     </div>
 </div>
 

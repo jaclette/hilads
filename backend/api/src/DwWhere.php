@@ -12,7 +12,8 @@ declare(strict_types=1);
  * A package's content: {format: "where", topic, hook (6 words at most), hook_accent? (words of the hook in brand yellow,
  * slightly larger, as the quiz bubble's accent), choices: [{label, correct?: true}] (2 to 4, exactly one correct), reveal:
  * {flag (emoji), city, country}, reveal_line (6 words at most), closing_question, closing_accent? (its words in yellow),
- * caption, pinned_comment, keep_audio? (true: the video keeps the clip's original sound, normalized, faded out; a silent
+ * caption, pinned_comment, hashtags (3 to 5, always #differentworlds; neither they nor the caption may name the reveal's
+ * city or country: rejected on import), keep_audio? (true: the video keeps the clip's original sound, normalized, faded out; a silent
  * copy is uploaded too, silent_video_url; false by default: silent like the other formats), hashtags?, warnings?, clip?
  * (set by the Mac's upload: {source: "upload", url, credit, ai_generated})}.
  * The clip is our own footage, uploaded with `npm run worlds -- <date> --clip <file>` (no credit on screen).
@@ -25,6 +26,9 @@ final class DwWhere
     public const MIN_CHOICES = 2;
     public const MAX_CHOICES = 4;
     public const LABEL_CHARS = 24;
+    public const MIN_HASHTAGS = 3;
+    public const MAX_HASHTAGS = 5;
+    public const BRAND_TAG = '#differentworlds';
     /** The video's length without its clip (tools/promo/src/whereTiming.js): the reveal at the clip's end, then 4.5 s. */
     public const AFTER_REVEAL = 4.5;
     public const MIN_REVEAL = 4.6;
@@ -118,11 +122,30 @@ final class DwWhere
         if (trim((string) ($c['pinned_comment'] ?? '')) === '') {
             $errors[] = '"pinned_comment" is missing.';
         }
-        $tags = $c['hashtags'] ?? [];
-        if (!is_array($tags)) {
-            $errors[] = '"hashtags" must be a list.';
-        } elseif (count($tags) > DwStudio::HASHTAGS_MAX) {
-            $errors[] = count($tags) . ' hashtags: ' . DwStudio::HASHTAGS_MAX . ' at most.';
+        $tags = $c['hashtags'] ?? null;
+        if (!is_array($tags) || !array_is_list($tags)) {
+            $errors[] = '"hashtags" is missing: ' . self::MIN_HASHTAGS . ' to ' . self::MAX_HASHTAGS . ', with ' . self::BRAND_TAG . '.';
+            $tags = [];
+        } elseif (count($tags) < self::MIN_HASHTAGS || count($tags) > self::MAX_HASHTAGS) {
+            $errors[] = '"hashtags": ' . count($tags) . ', ' . self::MIN_HASHTAGS . ' to ' . self::MAX_HASHTAGS . ' expected.';
+        }
+        $low = array_map(static fn($t) => '#' . ltrim(mb_strtolower(trim((string) $t)), '#'), $tags);
+        if ($tags !== [] && !in_array(self::BRAND_TAG, $low, true)) {
+            $errors[] = '"hashtags": ' . self::BRAND_TAG . ' is missing (the brand tag, always).';
+        }
+        if (count($low) !== count(array_unique($low))) {
+            $errors[] = '"hashtags": a hashtag twice.';
+        }
+        // Never the answer before the reveal: the caption and the hashtags against the reveal's city and country.
+        foreach (self::answerTerms($c) as $term) {
+            foreach ($low as $t) {
+                if (str_contains(self::fold($t), str_replace(' ', '', $term))) {
+                    $errors[] = '"hashtags": ' . $t . ' gives the answer away ("' . $term . '").';
+                }
+            }
+            if (self::wordsStartWith(self::fold($caption, true), str_replace(' ', '', $term))) {
+                $errors[] = '"caption" gives the answer away ("' . $term . '").';
+            }
         }
         // A correct choice that doesn't name the revealed place reads as a mistake.
         if ($errors === [] && is_array($reveal)) {
@@ -158,6 +181,65 @@ final class DwWhere
                         'country' => trim((string) $c['reveal']['country'])];
         $c['hashtags'] = array_values(array_map(static fn($t) => '#' . ltrim(trim((string) $t), '#'), $c['hashtags'] ?? []));
         return $c;
+    }
+
+    /** Lowercase, accents and marks removed (Việt Nam → viet nam); without spaces and punctuation unless $spaces. Pure. */
+    public static function fold(string $s, bool $spaces = false): string
+    {
+        $s = mb_strtolower($s);
+        if (class_exists('Normalizer')) {
+            $s = preg_replace('/\p{Mn}+/u', '', (string) Normalizer::normalize($s, Normalizer::FORM_D));
+        }
+        // Without intl (the API's image): the accented Latin letters, Vietnamese included, mapped by hand.
+        static $map = null;
+        if ($map === null) {
+            $map = [];
+            foreach (['a' => 'àáâãäåāăąạảấầẩẫậắằẳẵặ', 'e' => 'èéêëēĕėęěẹẻẽếềểễệ', 'i' => 'ìíîïĩīĭįıịỉ', 'o' => 'òóôõöøōŏőơọỏốồổỗộớờởỡợ',
+                      'u' => 'ùúûüũūŭůűųưụủứừửữự', 'y' => 'ýÿŷỳỵỷỹ', 'c' => 'çćĉċč', 'n' => 'ñńņňŉ', 's' => 'śŝşšș', 'z' => 'źżž',
+                      'g' => 'ĝğġģ', 'd' => 'đďð', 'l' => 'ĺļľŀł', 'r' => 'ŕŗř', 't' => 'ţťțŧ', 'h' => 'ĥħ', 'j' => 'ĵ', 'k' => 'ķ', 'w' => 'ŵ'] as $to => $from) {
+                foreach (mb_str_split($from) as $ch) {
+                    $map[$ch] = $to;
+                }
+            }
+            $map += ['æ' => 'ae', 'œ' => 'oe', 'ß' => 'ss'];
+        }
+        $s = strtr((string) $s, $map);
+        return $spaces ? trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $s)) : (string) preg_replace('/[^\p{L}\p{N}]+/u', '', $s);
+    }
+
+    /**
+     * Whether some words of $text, from the start of a word, spell $term (spaces ignored: "viet nam", "vietnamese"), never
+     * inside a word ("oman" in "woman"). $text folded with spaces. Pure.
+     */
+    private static function wordsStartWith(string $text, string $term): bool
+    {
+        $words = $text === '' ? [] : explode(' ', $text);
+        foreach (array_keys($words) as $i) {
+            $acc = '';
+            for ($j = $i; $j < count($words) && $j < $i + 4; $j++) {
+                $acc .= $words[$j];
+                if (str_starts_with($acc, $term)) {
+                    return true;
+                }
+                if (!str_starts_with($term, $acc)) {
+                    break;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The words that give the answer: the reveal's city and country (folded, words kept apart). Pure. */
+    public static function answerTerms(array $c): array
+    {
+        $terms = [];
+        foreach ([(string) ($c['reveal']['city'] ?? ''), (string) ($c['reveal']['country'] ?? '')] as $t) {
+            $f = self::fold($t, true);
+            if (mb_strlen(str_replace(' ', '', $f)) >= 3) {
+                $terms[$f] = true;
+            }
+        }
+        return array_keys($terms);
     }
 
     /** The correct choice ({label, correct}), or null. Pure. */

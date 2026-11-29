@@ -5380,7 +5380,7 @@ try {
     $topic = DwStudio::topicByDate('2026-11-29');
     if ($topic !== null && $topic['format'] === 'where' && $topic['title'] === $whereTitle && DwStudio::package($topic['id']) === null) {
         $content = json_decode(<<<'JSON'
-{"format":"where","topic":"Where is this bar?","hook":"Where is this bar? 🌍","choices":[{"label":"Bangkok"},{"label":"Barcelona"},{"label":"Saigon","correct":true}],"reveal":{"flag":"🇻🇳","city":"Saigon","country":"Vietnam"},"reveal_line":"Yes, this is Vietnam.","closing_question":"Did you get it right?","caption":"Where is this bar? 🌍 Guess before the end.","pinned_comment":"A, B or C? Tell me what you guessed 👇"}
+{"format":"where","topic":"Where is this bar?","hook":"Where is this bar? 🌍","choices":[{"label":"Bangkok"},{"label":"Barcelona"},{"label":"Saigon","correct":true}],"reveal":{"flag":"🇻🇳","city":"Saigon","country":"Vietnam"},"reveal_line":"Yes, this is Vietnam.","closing_question":"Did you get it right?","caption":"Where is this bar? 🌍 Guess before the end.","pinned_comment":"A, B or C? Tell me what you guessed 👇","hashtags":["#guesstheplace","#whereintheworld","#nightlife","#travel","#differentworlds"]}
 JSON, true, 512, JSON_THROW_ON_ERROR);
         $r = DwStudio::importWhere($topic, $content, 'Claude Code');
         echo $r['ok'] ? "  OK  dw: 2026-11-29 where package v{$r['version']}\n" : "  ERR dw Nov 29 where: " . implode(' ', $r['errors']) . "\n";
@@ -5415,6 +5415,30 @@ try {
     }
 } catch (Throwable $e) {
     echo "  ERR dw Nov 29 where texts: " . $e->getMessage() . "\n";
+}
+
+// Once (2026-11-29, v3 of the texts): "Where is this crazy bar?" gets its hashtags (required for the where format), a
+// caption matching the hook and the pinned comment with hilads.live. Only while the package has no hashtags.
+try {
+    $topic = DwStudio::topicByDate('2026-11-29');
+    $pkg = $topic !== null && $topic['format'] === 'where' ? DwStudio::package($topic['id']) : null;
+    if ($pkg !== null && empty($pkg['content']['hashtags']) && ($pkg['content']['hook'] ?? '') === 'Where is this crazy bar? 🌍') {
+        $c = DwWhere::normalize(array_merge($pkg['content'], [
+            'hashtags' => ['#guesstheplace', '#whereintheworld', '#nightlife', '#travel', '#differentworlds'],
+            'caption' => "Where is this crazy bar? 🌍 Guess before the end.\nWant the address? Comment 👉 and I'll reply.",
+            'pinned_comment' => "Want the address? Comment 👉 and I'll reply.\nhilads.live",
+        ]));
+        [$errors] = DwWhere::validate($c);
+        if ($errors !== []) {
+            echo "  ERR dw Nov 29 where hashtags: " . implode(' ', $errors) . "\n";
+        } else {
+            $pdo->prepare("UPDATE dw_packages SET content = ?::jsonb WHERE id = ?")
+                ->execute([json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $pkg['id']]);
+            echo "  OK  dw: 2026-11-29 where v{$pkg['version']}: hashtags, caption, pinned comment with hilads.live\n";
+        }
+    }
+} catch (Throwable $e) {
+    echo "  ERR dw Nov 29 where hashtags: " . $e->getMessage() . "\n";
 }
 
 // ── Self-heal monthly rank columns ────────────────────────────────────────

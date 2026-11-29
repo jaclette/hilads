@@ -18,7 +18,8 @@ final class DwWhereTest extends TestCase
                 'choices' => [['label' => 'Bangkok'], ['label' => 'Barcelona'], ['label' => 'Saigon', 'correct' => true]],
                 'reveal' => ['flag' => '🇻🇳', 'city' => 'Saigon', 'country' => 'Vietnam'], 'reveal_line' => 'Yes, this is Vietnam.',
                 'closing_question' => 'Did you get it right?', 'caption' => 'Where is this bar? 🌍 Guess before the end.',
-                'pinned_comment' => 'A, B or C? Tell me what you guessed 👇'];
+                'pinned_comment' => 'A, B or C? Tell me what you guessed 👇',
+                'hashtags' => ['#guesstheplace', '#whereintheworld', '#nightlife', '#travel', '#differentworlds']];
     }
 
     public function testValidPackage(): void
@@ -84,6 +85,38 @@ final class DwWhereTest extends TestCase
         $this->assertStringContainsString('"keep_audio"', implode(' ', DwWhere::validate($bad)[0]));
         $this->assertFalse(DwWhere::normalize($this->content())['keep_audio']);
         $this->assertTrue(DwWhere::normalize($c)['keep_audio']);
+    }
+
+    public function testHashtagsRequiredWithTheBrandTag(): void
+    {
+        $c = $this->content();
+        unset($c['hashtags']);
+        $this->assertStringContainsString('"hashtags" is missing', implode(' ', DwWhere::validate($c)[0]));
+        $c['hashtags'] = ['#travel', '#differentworlds'];
+        $this->assertStringContainsString('3 to 5', implode(' ', DwWhere::validate($c)[0]));
+        $c['hashtags'] = ['#travel', '#nightlife', '#guesstheplace'];
+        $this->assertStringContainsString('#differentworlds is missing', implode(' ', DwWhere::validate($c)[0]));
+        $c['hashtags'] = ['#travel', '#nightlife', '#DifferentWorlds'];
+        $this->assertSame([], DwWhere::validate($c)[0]);
+    }
+
+    public function testNeverGivesTheAnswerAway(): void
+    {
+        $c = $this->content();
+        $c['hashtags'] = ['#travel', '#saigonnights', '#differentworlds'];
+        $this->assertStringContainsString('#saigonnights gives the answer away', implode(' ', DwWhere::validate($c)[0]));
+        $c = $this->content();
+        $c['hashtags'] = ['#travel', '#VietNam', '#differentworlds'];
+        $this->assertStringContainsString('gives the answer away', implode(' ', DwWhere::validate($c)[0]));
+        $c = $this->content();
+        $c['caption'] = 'Guess this bar in Việt Nam before the end.';
+        $this->assertStringContainsString('"caption" gives the answer away', implode(' ', DwWhere::validate($c)[0]));
+        // A word that only contains the country's letters is fine in the caption ("Oman" in "woman").
+        $c = $this->content();
+        $c['reveal'] = ['flag' => '🇴🇲', 'city' => 'Muscat', 'country' => 'Oman'];
+        $c['choices'] = [['label' => 'Doha'], ['label' => 'Muscat', 'correct' => true]];
+        $c['caption'] = 'One woman, one bar. Guess before the end.';
+        $this->assertSame([], DwWhere::validate($c)[0]);
     }
 
     public function testNormalizeKeepsTheCaption(): void

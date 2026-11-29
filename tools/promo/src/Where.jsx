@@ -180,7 +180,7 @@ function mixWhite(x) {
   return `rgb(${to.map((c) => Math.round(255 + (c - 255) * x)).join(',')})`;
 }
 
-/** "Did you get it right?" big in white, the logo and DIFFERENT WORLDS by Hilads under it, centered in the safe area. */
+/** The closing question big in white (its accent in yellow), the logo, DIFFERENT WORLDS by Hilads and hilads.live under it, centered in the safe area. */
 function Closing({ question, accent = null, from }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -204,6 +204,8 @@ function Closing({ question, accent = null, from }) {
         <div style={{ marginTop: 14, fontSize: 30, letterSpacing: 3, fontWeight: 800, color: STICKER }}>
           DIFFERENT WORLDS <span style={{ letterSpacing: 0, fontWeight: 600, color: '#fff' }}>by Hilads</span>
         </div>
+        {/* The site, plain and small: the comment prompt stays the only call to action. */}
+        <div style={{ marginTop: 12, fontSize: 28, fontWeight: 600, color: '#fff', opacity: 0.6 }}>hilads.live</div>
       </div>
     </div>
   );

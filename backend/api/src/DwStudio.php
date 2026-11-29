@@ -157,6 +157,12 @@ final class DwStudio
                                                '{{CAPTION_CTA}}' => $s['caption_cta'] ?? DwSeed::CAPTION_CTA]);
     }
 
+    /** The where format's prompt (guess the place, DwWhere). */
+    public static function wherePrompt(): string
+    {
+        return DwSeed::WHERE_PROMPT;
+    }
+
     /** The illustration prompt for one brief. */
     public static function illustrationPrompt(array $s, string $brief): string
     {
@@ -366,6 +372,8 @@ final class DwStudio
                 . 'prompt) and import it in Admin › Worlds. File: {"packages": [{"date": "YYYY-MM-DD", "model": "...", "content": {...}}]}.',
             'system_prompt'       => self::systemPrompt($s),
             'reaction_prompt'     => self::reactionPrompt($s),
+            // where: guess the place, written with where_prompt.
+            'where_prompt'        => self::wherePrompt(),
             'illustration_prompt' => $s['illustration_prompt'],
             'visual_style'        => $s['visual_style'],
             'phase'               => $s['phase'],
