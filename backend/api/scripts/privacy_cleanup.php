@@ -17,7 +17,7 @@ if (file_exists($envFile)) {
         foreach ($vars as $key => $value) putenv("$key=$value");
     }
 }
-foreach (['Database', 'Cache', 'Request', 'R2Uploader', 'ImageProcessor', 'Invites', 'AccountPurge', 'PrivacyRetention'] as $c) {
+foreach (['Database', 'Cache', 'Request', 'R2Uploader', 'ImageProcessor', 'Invites', 'Uploads', 'AccountPurge', 'PrivacyRetention'] as $c) {
     require_once __DIR__ . '/../src/' . $c . '.php';
 }
 

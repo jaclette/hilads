@@ -4678,8 +4678,14 @@ $router->add('GET', '/api/v1/media/download', function () {
 // never drift apart.
 
 $router->add('POST', '/api/v1/uploads', function () {
+    // An identity (security audit M9): an account's session or a guest's key, never anonymous (free image hosting on our
+    // domain). 403, never 401: the apps sign a member out on a 401.
+    $uploader = AuthService::currentUser()['id'] ?? GuestIdentity::current();
+    if ($uploader === null) {
+        Response::json(['error' => 'Sign in or open the app to share a photo.', 'code' => 'identity_required'], 403);
+    }
     // DB-backed: the APCu limiter fails open on Render (no APCu).
-    if (!DbRateLimiter::allow('uploads|' . Request::ip(), 20, 600)) {
+    if (!DbRateLimiter::allow('uploads|' . Request::ip(), 20, 600) || !DbRateLimiter::allow('uploads_by|' . $uploader, 60, 3600)) {
         Response::json(['error' => 'Too many uploads - slow down.', 'code' => 'rate_limited'], 429);
     }
     $file = $_FILES['file'] ?? null;

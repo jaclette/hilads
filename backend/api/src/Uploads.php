@@ -83,4 +83,29 @@ final class Uploads
         }
         return $n;
     }
+
+    /** An upload no post used after this many days is deleted (storage, and abuse of the media domain). */
+    public const ORPHAN_DAYS = 7;
+
+    /** Uploads never posted, older than ORPHAN_DAYS: their files (every size) and rows deleted. Returns how many. */
+    public static function purgeOrphans(int $max = 500): int
+    {
+        $pdo = Database::pdo();
+        $rows = $pdo->query("SELECT filename FROM uploads WHERE used_at IS NULL AND created_at < now() - interval '" . self::ORPHAN_DAYS . " days'
+                             ORDER BY created_at LIMIT " . (int) $max)->fetchAll(PDO::FETCH_COLUMN);
+        $del = $pdo->prepare("DELETE FROM uploads WHERE filename = ? AND used_at IS NULL");
+        $n = 0;
+        foreach ($rows as $name) {
+            if (self::references((string) $name) > 0) continue;   // used by a path that doesn't mark used_at: kept
+            R2Uploader::delete((string) $name);
+            $base = pathinfo((string) $name, PATHINFO_FILENAME);
+            R2Uploader::delete('thumb_' . $base . '.jpg');
+            foreach (array_keys(ImageProcessor::VARIANTS) as $key) {
+                R2Uploader::delete(ImageProcessor::variantName($key, $base, true));
+            }
+            $del->execute([$name]);
+            $n++;
+        }
+        return $n;
+    }
 }

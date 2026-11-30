@@ -41,6 +41,7 @@ final class PrivacyRetention
             'messages with a raw IP > ' . self::IP_DAYS . ' days' => $q("SELECT count(*) FROM messages WHERE ip_address IS NOT NULL AND {$old}"),
             'bans with a raw IP > ' . self::IP_DAYS . ' days'     => $q("SELECT count(*) FROM bans WHERE ip_address IS NOT NULL AND {$old}"),
             'accounts deleted > ' . AccountPurge::GRACE_DAYS . ' days, not purged' => $q(self::toPurgeSql('count(*)')),
+            'uploads never posted > ' . Uploads::ORPHAN_DAYS . ' days' => $q("SELECT count(*) FROM uploads WHERE used_at IS NULL AND created_at < now() - interval '" . Uploads::ORPHAN_DAYS . " days'"),
         ];
     }
 
@@ -53,7 +54,9 @@ final class PrivacyRetention
     /** One run: IPs scrubbed (in batches), accounts purged (at most $maxAccounts). */
     public static function run(int $batch = 1000, int $maxBatches = 50, int $maxAccounts = 50): array
     {
-        return ['ips' => self::scrubIps($batch, $maxBatches), 'accounts' => self::purgeAccounts($maxAccounts)];
+        return ['ips' => self::scrubIps($batch, $maxBatches), 'accounts' => self::purgeAccounts($maxAccounts),
+                // Files uploaded but never posted (security audit M9), with the same go.
+                'orphan_uploads' => class_exists('Uploads') ? Uploads::purgeOrphans() : 0];
     }
 
     /** Raw IPs older than IP_DAYS replaced by their fingerprint: rows changed per table. */
