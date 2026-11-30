@@ -67,8 +67,10 @@ class Database
         // for a local Postgres container that doesn't have SSL configured.
         // connect_timeout: abort quickly if DB is unreachable rather than hanging requests.
         $sslmode = getenv('PG_SSLMODE') ?: 'require';
+        // application_name: tags the connection for pg_stat_activity in the connection itself (a libpq
+        // keyword, no escaping involved), instead of a SET after connecting: one round trip less per request.
         $dsn = sprintf(
-            'pgsql:host=%s;port=%d;dbname=%s;sslmode=%s;connect_timeout=5',
+            'pgsql:host=%s;port=%d;dbname=%s;sslmode=%s;connect_timeout=5;application_name=hilads-api',
             $host,
             $port,
             ltrim($parts['path'] ?? '', '/'),
@@ -108,16 +110,6 @@ class Database
         $t = microtime(true);
 
         self::$pdo = self::connectWithRetry($dsn, $user, $pass, $options, $host, $port);
-
-        // Tag connections for Supabase pg_stat_activity visibility.
-        // Done post-connect rather than via DSN options= to avoid libpq string
-        // escaping quirks.
-        try {
-            self::$pdo->exec("SET application_name = 'hilads-api'");
-        } catch (\Throwable $e) {
-            // Non-fatal - connection tagging is observability, not correctness.
-            error_log('[db] failed to set application_name: ' . $e->getMessage());
-        }
 
         self::$lastConnMs     = round((microtime(true) - $t) * 1000, 2);
         self::$lastConnWasNew = true;

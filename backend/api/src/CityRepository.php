@@ -79,16 +79,20 @@ class CityRepository
      */
     private static function v5Columns(): string
     {
+        // Cached 5 min per server (the static only lasts one request under mod_php); an error is not cached.
         static $has = null;
         if ($has === null) {
-            try {
-                $has = Database::pdo()->query("
-                    SELECT array_agg(column_name::text) FROM information_schema.columns
-                    WHERE table_name = 'cities' AND column_name IN ('geoname_id', 'short_name')
-                ")->fetchColumn() ?: '';
-            } catch (\Throwable) {
-                $has = '';
-            }
+            $r = Cache::remember('schema_cities_v5_columns_v1', 300, static function (): ?array {
+                try {
+                    return ['cols' => (string) (Database::pdo()->query("
+                        SELECT array_agg(column_name::text) FROM information_schema.columns
+                        WHERE table_name = 'cities' AND column_name IN ('geoname_id', 'short_name')
+                    ")->fetchColumn() ?: '')];
+                } catch (\Throwable) {
+                    return null;
+                }
+            });
+            $has = (string) ($r['cols'] ?? '');
         }
         return (str_contains($has, 'geoname_id') ? 'ci.geoname_id' : 'NULL::int AS geoname_id') . ', '
             . (str_contains($has, 'short_name')

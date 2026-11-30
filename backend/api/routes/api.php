@@ -12842,20 +12842,24 @@ function dailyCityParam(?array $user): ?string
 /**
  * ", current_city_source = '<source>'" for a users.current_city_id write, or
  * "" until migrate.php added the column (so a deploy before the migration
- * keeps placing users). Checked once per process.
+ * keeps placing users). Cached 5 min per server (a static alone only lasted
+ * one request under mod_php); an error is not cached.
  */
 function citySourceSql(string $source): string
 {
     static $has = null;
     if ($has === null) {
-        try {
-            $stmt = Database::pdo()->query("
-                SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'current_city_source'
-            ");
-            $has = $stmt !== false && $stmt->fetchColumn() !== false;
-        } catch (\Throwable $e) {
-            $has = false;
-        }
+        $r = Cache::remember('schema_users_current_city_source_v1', 300, static function (): ?array {
+            try {
+                $stmt = Database::pdo()->query("
+                    SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'current_city_source'
+                ");
+                return ['ok' => $stmt !== false && $stmt->fetchColumn() !== false];
+            } catch (\Throwable) {
+                return null;
+            }
+        });
+        $has = (bool) ($r['ok'] ?? false);
     }
     return $has ? ", current_city_source = '{$source}'" : '';
 }

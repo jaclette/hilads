@@ -647,19 +647,25 @@ final class Spots
         }) ?? [];
     }
 
-    /** Whether migrate.php added the Hilads picks columns (checked once per process). */
+    /**
+     * Whether migrate.php added the Hilads picks columns. Cached 5 min per server (a static alone only
+     * lasted one request under mod_php: the catalog was queried on every request); an error is not cached.
+     */
     public static function picksReady(): bool
     {
         static $ready = null;
         if ($ready === null) {
-            try {
-                $stmt  = Database::pdo()->query("
-                    SELECT 1 FROM information_schema.columns WHERE table_name = 'daily_proofs' AND column_name = 'is_pick'
-                ");
-                $ready = $stmt !== false && $stmt->fetchColumn() !== false;
-            } catch (\Throwable $e) {
-                $ready = false;
-            }
+            $r = Cache::remember('schema_daily_proofs_is_pick_v1', 300, static function (): ?array {
+                try {
+                    $stmt = Database::pdo()->query("
+                        SELECT 1 FROM information_schema.columns WHERE table_name = 'daily_proofs' AND column_name = 'is_pick'
+                    ");
+                    return ['ok' => $stmt !== false && $stmt->fetchColumn() !== false];
+                } catch (\Throwable) {
+                    return null;
+                }
+            });
+            $ready = (bool) ($r['ok'] ?? false);
         }
         return $ready;
     }
