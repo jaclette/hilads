@@ -8,7 +8,7 @@ export function ModeLabel({ mode, label, small = false }: { mode: 'local' | 'tra
   const local = mode === 'local';
   return (
     <View style={[styles.pill, small && styles.pillSmall, local ? styles.local : styles.traveler]}>
-      <Text style={[styles.text, small && styles.textSmall, local ? styles.localText : styles.travelerText]}>{label}</Text>
+      <Text style={[styles.text, small && styles.textSmall, local ? styles.localText : styles.travelerText]} maxFontSizeMultiplier={1.3} numberOfLines={1}>{label}</Text>
     </View>
   );
 }

@@ -63,10 +63,10 @@ export const MemberRow = memo(function MemberRow({ member, world = false, source
         <View style={styles.nameLine}>
           {world && member.city?.country ? <CityFlag country={member.city.country} size={14} /> : null}
           <Text style={styles.name} numberOfLines={1}>{member.displayName}</Text>
-          {member.isNew && <Text style={styles.newTag}>{t('newTag')}</Text>}
+          {member.isNew && <Text style={styles.newTag} maxFontSizeMultiplier={1.3}>{t('newTag')}</Text>}
           {member.mode && tag && <ModeLabel small mode={member.mode} label={tag} />}
         </View>
-        {!!line && <Text style={styles.line} numberOfLines={1}>{line}</Text>}
+        {!!line && <Text style={styles.line} numberOfLines={2}>{line}</Text>}
       </View>
       {showWave && <RowAction member={member} source={source} />}
     </Tappable>
@@ -86,7 +86,7 @@ function RowAction({ member, source }: { member: Member; source: WaveSource }) {
     return (
       <Tappable style={styles.message} onPress={() => router.push({ pathname: '/dm/[id]', params: { id: member.id, name: member.displayName } } as never)}
                 accessibilityRole="button" accessibilityLabel={t('rowMessageA11y', { name: member.displayName })} testID="member-message">
-        <Text style={styles.messageText} numberOfLines={1}>{t('wave.message')}</Text>
+        <Text style={styles.messageText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('wave.message')}</Text>
       </Tappable>
     );
   }

@@ -40,7 +40,7 @@ export function HereNowRow({ people, meId, onOpen }: { people: Member[]; meId?: 
               </Tappable>
               {!me && p.canWave && <WaveButton variant="badge" user={p} initial={p.wave} source="here_now" />}
             </View>
-            <Text style={styles.hereName} numberOfLines={1}>{me ? t('you') : p.displayName}</Text>
+            <Text style={styles.hereName} numberOfLines={1} maxFontSizeMultiplier={1.3}>{me ? t('you') : p.displayName}</Text>
           </View>
         );
       })}
@@ -66,13 +66,13 @@ export function JustLandedRow({ people, world, meId, onOpen }: { people: Member[
                       accessibilityLabel={[p.displayName, joined, p.welcomes ? t('landed.welcomed', { count: p.welcomes }) : null].filter(Boolean).join(', ')}>
               <View>
                 <Avatar uri={p.photo} name={p.displayName} size={52} />
-                <Text style={styles.newBadge}>{t('newTag')}</Text>
+                <Text style={styles.newBadge} maxFontSizeMultiplier={1.3}>{t('newTag')}</Text>
               </View>
               <View style={styles.landedName}>
                 {world && p.city?.country ? <CityFlag country={p.city.country} size={12} /> : null}
-                <Text style={styles.landedHandle} numberOfLines={1}>{me ? t('you') : p.displayName}</Text>
+                <Text style={styles.landedHandle} numberOfLines={1} maxFontSizeMultiplier={1.3}>{me ? t('you') : p.displayName}</Text>
               </View>
-              <Text style={styles.landedWhen} numberOfLines={1}>{joined}</Text>
+              <Text style={styles.landedWhen} numberOfLines={2} maxFontSizeMultiplier={1.3}>{joined}</Text>
             </Tappable>
             {!me && p.canWave && <WaveButton user={p} initial={p.wave} source="welcome" welcome />}
             {!!p.welcomes && <Text style={styles.landedWelcomes} numberOfLines={2}>{t('landed.welcomed', { count: p.welcomes })}</Text>}

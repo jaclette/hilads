@@ -128,7 +128,7 @@ export default function HiScreen() {
                        <View style={styles.gate}>
                          <Text style={styles.gateTitle}>{t('hiHub.guestDmTitle')}</Text>
                          <Text style={styles.gateBody}>{t('hiHub.guestDmBody')}</Text>
-                         <Button label={t('hiHub.createAccount')} onPress={() => signUp('send_dm')} testID="hi-signup" />
+                         <Button label={t('hiHub.createAccount')} onPress={() => signUp('send_dm')} testID="hi-signup" maxFontSizeMultiplier={1.3} />
                        </View>
                      )} />
           ) : failed ? (

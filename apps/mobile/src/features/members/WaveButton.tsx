@@ -40,7 +40,7 @@ export function WaveButton({ user, initial, source, variant = 'pill', welcome = 
     <Tappable onPress={wave} disabled={state === 'sent'} style={[styles.pill, done ? styles.pillDone : state === 'received' ? styles.pillBack : null]}
               accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: state === 'sent', busy }} testID={testID}>
       {busy ? <ActivityIndicator size="small" color={colors.primaryOnTint} /> : (
-        <Text style={[styles.pillText, done && styles.pillTextDone, state === 'received' && styles.pillTextBack]} numberOfLines={1}>{label}</Text>
+        <Text style={[styles.pillText, done && styles.pillTextDone, state === 'received' && styles.pillTextBack]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{label}</Text>
       )}
     </Tappable>
   );

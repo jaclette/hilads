@@ -52,10 +52,10 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate }: {
                   accessibilityLabel={[p.here > 0 ? t('hereCount', { ns: 'members', count: p.here }) : null, p.new > 0 ? t('hiHub.newCount', { count: p.new }) : null].filter(Boolean).join(', ')}
                   testID="hi-people-row">
           <StackedFaces faces={p.avatars.map(a => ({ photo: a.photoUrl, name: a.name ?? '' }))} size={26} />
-          <Text style={styles.peopleText} numberOfLines={1}>
+          <Text style={styles.peopleText} numberOfLines={2}>
             {[p.here > 0 ? t('hereCount', { ns: 'members', count: p.here }) : null, p.new > 0 ? t('hiHub.newCount', { count: p.new }) : null].filter(Boolean).join(' · ')}
           </Text>
-          <Text style={styles.link}>{t('hiHub.people')}</Text>
+          <Text style={styles.link} maxFontSizeMultiplier={1.3}>{t('hiHub.people')}</Text>
           <Ionicons name="chevron-forward" size={IconSize.sm} style={styles.linkIcon} />
         </Tappable>
       )}
@@ -81,10 +81,10 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate }: {
                         accessibilityLabel={`${pl.title}, ${planWhen(pl.startsAt)}, ${t('hiHub.going', { count: pl.going })}`}>
                 <View style={styles.planIcon}><Ionicons name="calendar-outline" size={IconSize.md} style={styles.planIconGlyph} /></View>
                 <View style={styles.rowBody}>
-                  <Text style={styles.rowTitle} numberOfLines={1}>{[pl.title, planWhen(pl.startsAt)].filter(Boolean).join(' · ')}</Text>
-                  <Text style={styles.rowSub} numberOfLines={1}>{[t('hiHub.going', { count: pl.going }), pl.place].filter(Boolean).join(' · ')}</Text>
+                  <Text style={styles.rowTitle} numberOfLines={2}>{[pl.title, planWhen(pl.startsAt)].filter(Boolean).join(' · ')}</Text>
+                  <Text style={styles.rowSub} numberOfLines={2}>{[t('hiHub.going', { count: pl.going }), pl.place].filter(Boolean).join(' · ')}</Text>
                 </View>
-                <Button size="sm" label={t('hiHub.join')} onPress={() => onJoinPlan(pl)} />
+                <Button size="sm" label={t('hiHub.join')} onPress={() => onJoinPlan(pl)} maxFontSizeMultiplier={1.3} />
               </Tappable>
             ))}
           </View>
@@ -141,7 +141,7 @@ function ChannelCard({ c, onPress }: { c: HiChannel; onPress: () => void }) {
         <Text style={styles.channelName} numberOfLines={1}>{name}</Text>
         {c.muted && <Ionicons name="notifications-off-outline" size={IconSize.sm} color={colors.muted} />}
         <View style={styles.spacer} />
-        {marker ? <Text style={styles.mention}>{marker}</Text> : !c.muted && c.unread > 0 ? <View style={styles.dot} /> : null}
+        {marker ? <Text style={styles.mention} maxFontSizeMultiplier={1.3}>{marker}</Text> : !c.muted && c.unread > 0 ? <View style={styles.dot} /> : null}
       </View>
       <View style={styles.hereLine}>
         {c.here > 0 && <View style={styles.liveDot} />}
@@ -169,7 +169,7 @@ function PlanRow({ plan, first, onPress }: { plan: HiPlan; first: boolean; onPre
               accessibilityLabel={[title, last, plan.unread > 0 && !plan.muted ? t('hiHub.unreadA11y', { count: plan.unread }) : null].filter(Boolean).join(', ')}>
       <View style={styles.planIcon}><Ionicons name="calendar-outline" size={IconSize.md} style={styles.planIconGlyph} /></View>
       <View style={styles.rowBody}>
-        <Text style={[styles.rowTitle, plan.unread > 0 && !plan.muted && styles.bold]} numberOfLines={1}>{title}</Text>
+        <Text style={[styles.rowTitle, plan.unread > 0 && !plan.muted && styles.bold]} numberOfLines={2}>{title}</Text>
         <Text style={styles.rowSub} numberOfLines={1}>{last}</Text>
       </View>
       <Meta at={plan.last?.at ?? null} unread={plan.muted ? 0 : plan.unread} muted={plan.muted} />
@@ -202,9 +202,9 @@ function Meta({ at, unread, muted }: { at: number | null; unread: number; muted:
   const { colors } = useTheme();
   return (
     <View style={styles.meta}>
-      {!!at && <Text style={styles.time}>{hiTime(at)}</Text>}
+      {!!at && <Text style={styles.time} maxFontSizeMultiplier={1.3}>{hiTime(at)}</Text>}
       {muted ? <Ionicons name="notifications-off-outline" size={IconSize.sm} color={colors.muted} />
-        : unread > 0 ? <Text style={styles.count}>{unread > 99 ? '99+' : unread}</Text> : null}
+        : unread > 0 ? <Text style={styles.count} maxFontSizeMultiplier={1.3}>{unread > 99 ? '99+' : unread}</Text> : null}
     </View>
   );
 }
