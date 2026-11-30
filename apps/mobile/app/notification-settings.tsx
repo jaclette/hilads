@@ -5,6 +5,7 @@
  * hours. Every change is saved at once (optimistic), with a little ✓.
  */
 
+import { MutedChats } from '@/features/hi/MutedChats';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, Switch, Text, View, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
@@ -178,6 +179,8 @@ export default function NotificationSettingsScreen() {
             )}
           </View>
         )}
+        {/* Hi: the chats I muted, one by one (2026-11-30). */}
+        <MutedChats />
       </ScrollView>
     </Screen>
   );

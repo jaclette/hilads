@@ -1,3 +1,4 @@
+import MutedChats from '../hi/MutedChats'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchNotificationPreferences, updateNotificationPreferences } from '../../api'
@@ -139,6 +140,8 @@ export default function NotificationSettings({ onBack }) {
             )}
           </div>
         )}
+        {/* Hi: the chats I muted, one by one (2026-11-30). */}
+        <MutedChats className="n6-card" />
       </div>
     </div>
   )

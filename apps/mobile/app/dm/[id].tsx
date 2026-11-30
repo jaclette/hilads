@@ -35,6 +35,7 @@ import { LinkPreviewCard } from '@/features/chat/LinkPreviewCard';
 import * as Clipboard from 'expo-clipboard';
 import { Space, Border, FontSizes, Spacing, Radius, type ThemeColors } from '@/constants';
 import { Avatar, Button, EmptyState, IconButton } from '@/ui';
+import { useChatMute } from '@/features/hi/mute';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { avatarColor } from '@/lib/avatarColors';
 import { isSameDay, formatDateLabel, formatSmartTime } from '@/lib/messageTime';
@@ -810,6 +811,8 @@ export default function DMThreadScreen() {
   const { account, identity, addBlocked, removeBlocked } = useApp();
 
   const [conversationId, setConversationId] = useState<string | null>(null);
+  // Hi: mute this private chat (no push, never on the header icon).
+  const dmMute = useChatMute(conversationId ? `dm:${conversationId}` : null);
   const [resolveError,   setResolveError]   = useState<string | null>(null);
 
   // Other party's userId. In the profile-flow `id` IS the userId; in the
@@ -894,7 +897,7 @@ export default function DMThreadScreen() {
                 guestId:        account ? undefined : identity?.guestId,
               });
               // Thread is now closed for both sides - return to inbox.
-              router.replace('/messages');
+              router.replace('/chats' as never);
             } catch {
               removeBlocked({ userId: otherUserId });
               Alert.alert(t('blockFailTitle'), t('blockFailBody'));
@@ -963,6 +966,13 @@ export default function DMThreadScreen() {
               if (!otherUserId) return;
               router.push({ pathname: '/user/[id]', params: { id: otherUserId, name: displayName } });
             },
+          },
+          {
+            key:      'mute',
+            label:    dmMute.muted ? t('hiHub.unmute', { ns: 'common' }) : t('hiHub.mute', { ns: 'common' }),
+            icon:     dmMute.muted ? 'notifications-outline' : 'notifications-off-outline',
+            disabled: !conversationId,
+            onPress:  () => { setShowActionSheet(false); dmMute.toggle(); },
           },
           {
             key:         'block',

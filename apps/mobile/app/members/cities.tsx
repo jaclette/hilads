@@ -28,7 +28,7 @@ export default function MembersCitiesScreen() {
     return (cities ?? []).filter(c => !q || fold(c.name).includes(q));
   }, [cities, query]);
 
-  const pick = (c: MemberCity) => router.navigate({ pathname: '/members', params: { scope: 'world', filterCity: String(c.id) } } as never);
+  const pick = (c: MemberCity) => router.navigate({ pathname: '/chats', params: { view: 'people', scope: 'world', filterCity: String(c.id) } } as never);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>

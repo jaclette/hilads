@@ -13,7 +13,6 @@ import { TodayCountries } from '@/features/today/TodayCountries';
 import { useTodayCountries } from '@/features/today/useTodayCountries';
 import { StampCelebration } from '@/features/today/StampCelebration';
 import { BrandLine } from '@/features/today/BrandLine';
-import { CityChatRow } from '@/features/today/CityChatRow';
 import { WhileAwayCard } from '@/features/notifications/WhileAwayCard';
 import { ResultsCard } from '@/features/ranks/ResultsCard';
 import { LaunchSeasonCard } from '@/features/contest/LaunchSeasonCard';
@@ -89,11 +88,10 @@ function TodayContent() {
         <TodayCountries today={daily.data} data={countries} />
         {/* An ended campaign's winner, below the world's photos (owner decision, critique 2026-11-29). */}
         {contestOver && <LaunchSeasonCard />}
-        {/* A quiet footer, set apart: the city's chat (Hi, a screen of the city) and your week
-            (the streak, tomorrow's theme, the week strip, every past challenge). The hero and the
+        {/* A quiet footer, set apart: your week (the streak, tomorrow's theme, the week strip, every past
+            challenge). The city's chat lives in Hi now (the header icon, 2026-11-30). The hero and the
             world's photos above stay the screen's two beats. */}
         <View style={styles.footer}>
-          <CityChatRow />
           <TodayWeek today={daily.data} />
         </View>
       </ScrollView>

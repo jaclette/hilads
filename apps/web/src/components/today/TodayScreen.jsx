@@ -112,7 +112,6 @@ export default function TodayScreen({ header, onOpenContest }) {
             (the streak, tomorrow's theme, the week strip, every past challenge). The hero and the
             world's photos above stay the screen's two beats. */}
         <div className="today-footer">
-          <CityChatRow />
           <Week today={data} />
         </div>
       </div>
@@ -505,18 +504,6 @@ function LinkRow({ icon, title, sub, onClick, accent }) {
       </span>
       <Icon name="chevron-forward" size={18} className="link-row-chevron" />
     </button>
-  )
-}
-
-/** The city's chat (Hi), from Today (UX audit option B: no longer a tab). */
-function CityChatRow() {
-  const { t } = useTranslation('common')
-  const { openCityChat } = useDaily()
-  if (!openCityChat) return null
-  return (
-    <div className="link-rows">
-      <LinkRow icon="chatbubble-outline" accent="var(--primary)" title={t('tabs.chat')} sub={t('subtitles.hi')} onClick={openCityChat} />
-    </div>
   )
 }
 

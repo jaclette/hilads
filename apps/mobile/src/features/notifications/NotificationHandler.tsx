@@ -259,7 +259,7 @@ function resolvePushRoute(data: NotifData): string | null {
         console.log('[push-nav] tapped DM notification with conversationId=', data.conversationId);
         return `/dm/${data.conversationId}?conv=${encodeURIComponent(data.conversationId)}${namePart}`;
       }
-      return '/messages';
+      return '/chats';
 
     case 'event_message':
     case 'event_join':

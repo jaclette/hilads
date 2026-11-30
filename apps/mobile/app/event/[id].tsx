@@ -24,6 +24,7 @@ import { AttendeeAvatars } from '@/components/AttendeeAvatars';
 import { isSameDay, formatDateLabel } from '@/lib/messageTime';
 import { track } from '@/services/analytics';
 import { markPlanRead } from '@/api/hi';
+import { MuteButton } from '@/features/hi/MuteButton';
 import { refreshHiSoon } from '@/features/hi/counts';
 import { Space, FontSizes, Spacing, buildEventUrl, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
@@ -369,7 +370,10 @@ export default function EventDetailScreen() {
         title={cityName}
         compact
         onBack={() => router.canGoBack() ? router.back() : router.replace('/(tabs)/chat')}
-        right={<IconButton icon="share-outline" onPress={handleShare} label={t('bringPeople')} />}
+        right={<View style={{ flexDirection: 'row', gap: Space.sm }}>
+          <MuteButton target={id ? `event:${id}` : null} />
+          <IconButton icon="share-outline" onPress={handleShare} label={t('bringPeople')} />
+        </View>}
       />
 
       {/* ── Event info block: title + action, then the details (collapse on scroll) ── */}

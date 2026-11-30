@@ -4,8 +4,10 @@ import { useState, useEffect, useRef } from 'react'
 import ThumbImg from './ThumbImg'
 import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
+import { bumpHi } from '../lib/hiCounts'
 import { fetchConversationMessages, sendConversationMessage, sendConversationImageMessage, markConversationRead, uploadImage, editDmMessage, deleteDmMessage } from '../api'
 import BackButton from './BackButton'
+import MuteButton from './hi/MuteButton'
 import Icon from './Icon'
 import ShareActionSheet from './ShareActionSheet'
 import LocationPicker from './LocationPicker'
@@ -121,7 +123,7 @@ export default function DirectMessageScreen({ conversation, otherUser, account, 
 
   // Load message history and mark as read immediately on open
   useEffect(() => {
-    markConversationRead(conversation.id) // fire-and-forget; UI already cleared optimistically
+    markConversationRead(conversation.id)?.then?.(() => bumpHi(300)) // fire-and-forget; UI already cleared optimistically
     fetchConversationMessages(conversation.id)
       .then(data => {
         knownIds.current = new Set(data.messages.map(m => m.id))
@@ -386,6 +388,8 @@ export default function DirectMessageScreen({ conversation, otherUser, account, 
             <span className="dm-header-sub">{t('directMessage')}</span>
           </span>
         </button>
+        {/* Hi: mute this private chat (no push, never on the header icon). */}
+        <MuteButton target={conversation?.id ? `dm:${conversation.id}` : null} />
       </div>
 
       {/* Messages */}

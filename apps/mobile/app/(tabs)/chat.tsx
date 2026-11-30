@@ -52,6 +52,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useEventFeature } from '@/features/event/seasonal';
 import { NextPlanRow, PlanLine, QuestionCard, ScrollToLatest, UnreadMarker } from '@/features/chat/HiRows';
 import { HiButton } from '@/features/hi/HiButton';
+import { MuteButton } from '@/features/hi/MuteButton';
 import { openHi } from '@/features/hi/open';
 import type { HiHeader } from '@/api/channels';
 import { StackedFaces } from '@/features/members/StackedFaces';
@@ -859,11 +860,12 @@ export default function ChatTab() {
           ].filter(Boolean).join(' · ') || undefined : undefined}
           // The members line opens Members (a real screen): stacked faces + chevron make it visibly tappable.
           subtitleLead={hiCounts?.avatars?.length ? <StackedFaces faces={hiCounts.avatars} /> : undefined}
-          onSubtitlePress={hiCounts ? () => router.push({ pathname: '/members', params: channelScope === 'world'
-            ? { scope: 'world' } : { scope: 'city', cityId: String(city.channelId), name: city.name, country: city.country ?? '' } } as never) : undefined}
+          // The members line opens Hi › People, scoped to this channel (2026-11-30).
+          onSubtitlePress={hiCounts ? () => router.push({ pathname: '/chats', params: { view: 'people', scope: channelScope === 'world' ? 'world' : 'city' } } as never) : undefined}
           subtitleA11y={t('hi.openMembers', { ns: 'members' })}
           right={
             <View style={styles.headerButtons} testID="hi-messages">
+              <MuteButton target={channelScope === 'world' ? 'world' : channelId ? `city_${channelId}` : null} />
               <HiButton onPress={() => openHi(router, !!account)} />
             </View>
           } />
