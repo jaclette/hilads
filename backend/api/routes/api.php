@@ -1436,8 +1436,8 @@ $router->add('POST', '/api/v1/auth/logout', function () {
 
 $router->add('GET', '/api/v1/auth/me', function () {
     $user = AuthService::requireAuth();
-    Invites::recordDevice($user['id']);
-    UserSignups::touch($user['id']);
+    Invites::recordDevice($user['id']);            // a new device at once, a known one at most once a day
+    UserSignups::touch($user['id'], null, $user);  // no query when the session row says < 5 min
     $fields = AuthService::ownFields($user);
 
     // current_city: live source of truth for membership + notifications.

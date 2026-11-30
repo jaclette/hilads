@@ -149,21 +149,33 @@ final class Invites
         }
     }
 
-    /** Remember the device and network a user is on (signup, login, app boot). Never throws. */
+    /**
+     * Remember the device and network a user is on (signup, login, app boot). Never throws.
+     * A (user, install, network) never seen is written at once, on that request: the invite rules
+     * (blockReason) and the contest's fraud signals read it right away. One already written is
+     * refreshed (last_seen) at most once a day per server: nothing reads last_seen at a finer grain
+     * (the 30-day networks report, the 90-day IP cleanup).
+     */
     public static function recordDevice(string $userId): void
     {
         try {
             $install = self::installId();
             $hash    = self::ipHash();
             if ($install === null && $hash === null) return;
+            $seen = 'user_device_seen_v1:' . hash('sha256', $userId . '|' . ($install ?? '') . '|' . ($hash ?? ''));
+            if (class_exists('Cache') && Cache::get($seen) !== null) return;   // written in the last 24 h
             Database::pdo()->prepare("
                 INSERT INTO user_devices (user_id, install_id, ip_hash, platform) VALUES (?, ?, ?, ?)
                 ON CONFLICT (user_id, install_id, ip_hash) DO UPDATE SET last_seen = now()
             ")->execute([$userId, $install ?? '', $hash ?? '', Request::platform()]);
+            if (class_exists('Cache')) Cache::set($seen, ['at' => time()], self::DEVICE_REFRESH_SECONDS);
         } catch (\Throwable $e) {
             error_log('[invites] device failed: ' . $e->getMessage());
         }
     }
+
+    /** A known device's last_seen is refreshed at most this often (per server). */
+    public const DEVICE_REFRESH_SECONDS = 86400;
 
     /**
      * Why an invite would not be credited (null = it can be): 'same_device' (the friend's

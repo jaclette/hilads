@@ -108,9 +108,18 @@ final class UserSignups
         }
     }
 
-    /** Note the account's activity: time, platform, app version, country, city. At most every 5 minutes. */
-    public static function touch(string $userId, ?string $cityChannelId = null): void
+    /**
+     * Note the account's activity: time, platform, app version, country, city. At most every 5 minutes.
+     * $row: the users row the caller already has (the session's): when it says the last note is under
+     * 5 minutes old, nothing is sent (the UPDATE below would change nothing). With a city, always sent.
+     */
+    public static function touch(string $userId, ?string $cityChannelId = null, ?array $row = null): void
     {
+        if ($cityChannelId === null && $row !== null && ($row['id'] ?? null) === $userId && !empty($row['last_seen_at'])) {
+            $at = strtotime((string) $row['last_seen_at']);
+            // 295 s, not 300: a clock a few seconds apart from the database never skips a write SQL would do.
+            if ($at !== false && time() - $at < 295) return;
+        }
         try {
             $platform = Request::platform();
             Database::pdo()->prepare("
