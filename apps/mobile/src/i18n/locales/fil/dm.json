@@ -1,7 +1,7 @@
 {
   "filterAll": "Lahat",
   "filterDms": "Mga DM",
-  "filterEvents": "Local Event chats",
+  "filterEvents": "Mga plano",
   "markAllRead": "Markahang nabasa lahat",
   "upgradeTitle": "Para sa members ang messages",
   "upgradeSub": "Gumawa ng libreng account para makapag-DM at manatiling connected.",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "Gumawa o sumali sa event para maka-chat ang mga pupunta.",
   "emptyDmsSub": "Kumonekta sa mga taong nakikilala mo sa city.",
   "sectionDms": "Mga DM",
-  "sectionEvents": "Local Event chats",
+  "sectionEvents": "Mga plano",
   "eventChatFallback": "Event chat",
   "goingCount": "{{count}} pupunta",
   "prefTitle": "Mga notification setting",

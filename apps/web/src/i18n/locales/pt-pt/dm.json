@@ -3,7 +3,7 @@
   "filters": {
     "all": "Tudo",
     "dms": "Mensagens privadas",
-    "events": "Chats de eventos"
+    "events": "Planos"
   },
   "loading": "A carregar…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "Liga-te às pessoas que conheces na cidade."
   },
   "sectionDms": "Mensagens privadas",
-  "sectionEvents": "Chats de eventos",
+  "sectionEvents": "Planos",
   "youPrefix": "Tu: {{message}}",
   "startConversation": "Começa a conversa",
   "eventCreated": "Criaste isto",

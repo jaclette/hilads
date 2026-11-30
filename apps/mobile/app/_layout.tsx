@@ -1,6 +1,7 @@
 import '@/polyfills'; // must be first - polyfills WeakRef for Hermes + old arch
 import '@/i18n';       // init i18next (sync, device-locale default) before any render
 import { useNotifCountsSync } from '@/features/notifications/counts';
+import { useHiCountsSync } from '@/features/hi/counts';
 import * as Sentry from '@sentry/react-native';
 import { useEffect, useState } from 'react';
 import { Linking, LogBox } from 'react-native';
@@ -154,6 +155,7 @@ function RootLayoutInner() {
   usePresence();              // sync online users list to AppContext
   useGlobalNotifications();        // always-on notification badge updates
   useNotifCountsSync(!!account && !booting);   // V6: unread counts per category (bell, cards, tab badges)
+  useHiCountsSync(account ? null : identity?.guestId ?? null, city?.channelId ?? null, !booting && (!!account || !!identity?.guestId));   // the header Hi icon (members and guests)
   useEventChatNotifications();     // always-on unread event chat badge + preview updates
   useGlobalDmNotifications();      // always-on unread DM badge + global conversation rooms
   usePushRegistration();           // register push token whenever an account is available

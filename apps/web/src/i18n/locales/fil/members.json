@@ -129,5 +129,6 @@
     "a11y": "Batiin si {{name}} sa Hilads"
   },
   "newcomer": "Bago ka rito: mag-hi sa lungsod mo 👋",
-  "pickCity": "Pumili ng lungsod para lumabas sa crew nito"
+  "pickCity": "Pumili ng lungsod para lumabas sa crew nito",
+  "rowMessageA11y": "I-message si {{name}}"
 }

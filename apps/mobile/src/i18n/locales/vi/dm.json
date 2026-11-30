@@ -1,7 +1,7 @@
 {
   "filterAll": "Tất cả",
   "filterDms": "Tin nhắn riêng",
-  "filterEvents": "Chat sự kiện",
+  "filterEvents": "Kèo",
   "markAllRead": "Đánh dấu đã đọc hết",
   "upgradeTitle": "Chỉ thành viên mới nhắn tin được",
   "upgradeSub": "Tạo tài khoản miễn phí để nhắn tin riêng và giữ liên lạc.",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "Tạo hoặc tham gia một sự kiện để trò chuyện với mọi người đi cùng.",
   "emptyDmsSub": "Kết nối với những người bạn gặp ở thành phố.",
   "sectionDms": "Tin nhắn riêng",
-  "sectionEvents": "Chat sự kiện",
+  "sectionEvents": "Kèo",
   "eventChatFallback": "Chat sự kiện",
   "goingCount": "{{count}} người đi",
   "prefTitle": "Tùy chọn thông báo",

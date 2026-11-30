@@ -1,4 +1,5 @@
 import { api } from './client';
+import { refreshHiSoon } from '@/features/hi/counts';
 import type { Message } from '@/types';
 import type { MentionInput } from './mentions';
 import type { HiHeader } from './channels';
@@ -73,6 +74,7 @@ export async function fetchQuietContext(cityChannelId: string): Promise<{ cityQu
 export async function markChannelRead(channelId: string, guestId: string): Promise<void> {
   try {
     await api.post('/read', { channelId, guestId });
+    refreshHiSoon(300);   // the header icon's dot
   } catch { /* unread is a convenience, never blocks the UI */ }
 }
 

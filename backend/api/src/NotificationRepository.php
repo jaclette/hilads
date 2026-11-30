@@ -26,6 +26,21 @@ class NotificationRepository
      * Use this when preferences have already been batch-resolved externally.
      * Public so PushBroadcastService can hit it after a single audience JOIN.
      */
+    /** The chat a notification comes from, as a Hi mute target ('dm:…', 'event:…', 'city_N', 'world'), else null. */
+    public static function muteTarget(string $type, array $data): ?string
+    {
+        $chan = $data['channelId'] ?? null;
+        $city = is_numeric($chan) ? 'city_' . (int) $chan : (is_string($chan) && preg_match('/^city_\d+$/', $chan) ? $chan : null);
+        return match ($type) {
+            'dm_message'                  => isset($data['conversationId']) ? 'dm:' . $data['conversationId'] : null,
+            'event_message'               => isset($data['eventId']) ? 'event:' . $data['eventId'] : null,
+            'channel_message', 'city_here' => $city,
+            'mention'                     => isset($data['eventId']) ? 'event:' . $data['eventId']
+                                             : ($chan === 'world' ? 'world' : (isset($data['challengeId']) || isset($data['topicId']) ? null : $city)),
+            default                       => null,
+        };
+    }
+
     public static function createUnchecked(
         string  $userId,
         string  $type,
@@ -35,6 +50,11 @@ class NotificationRepository
         ?string $locale = null,
         bool    $push = true
     ): array {
+        // Hi: a chat this person muted never notifies them (no row, no push; 2026-11-30).
+        $muteTarget = self::muteTarget($type, $data);
+        if ($muteTarget !== null && class_exists('Hi') && Hi::isMutedForUser($userId, $muteTarget)) {
+            return [];
+        }
         // Crawler / bot accounts: drop EVERYTHING they would trigger as an actor
         // - no bell row written, no web push, no native push. Recipients of
         // their actions (mentions, DMs from them, profile-view of them, …) see

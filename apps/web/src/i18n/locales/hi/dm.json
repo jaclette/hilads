@@ -3,7 +3,7 @@
   "filters": {
     "all": "सभी",
     "dms": "डायरेक्ट मैसेज",
-    "events": "इवेंट चैट"
+    "events": "प्लान"
   },
   "loading": "लोड हो रहा है…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "शहर में मिलने वाले लोगों से जुड़ें।"
   },
   "sectionDms": "डायरेक्ट मैसेज",
-  "sectionEvents": "इवेंट चैट",
+  "sectionEvents": "प्लान",
   "youPrefix": "आप: {{message}}",
   "startConversation": "बातचीत शुरू करें",
   "eventCreated": "यह आपने बनाया",

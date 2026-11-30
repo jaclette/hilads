@@ -1,7 +1,7 @@
 {
   "filterAll": "全部",
   "filterDms": "私訊",
-  "filterEvents": "在地活動聊天",
+  "filterEvents": "計畫",
   "markAllRead": "全部標示為已讀",
   "upgradeTitle": "訊息功能只限會員",
   "upgradeSub": "建立免費帳號，就能傳私訊、保持聯絡。",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "建立或加入活動，就能和要去的人聊天。",
   "emptyDmsSub": "和你在城市裡認識的人保持聯絡。",
   "sectionDms": "私訊",
-  "sectionEvents": "在地活動聊天",
+  "sectionEvents": "計畫",
   "eventChatFallback": "活動聊天",
   "goingCount": "{{count}} 人要去",
   "prefTitle": "通知設定",

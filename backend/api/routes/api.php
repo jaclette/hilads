@@ -4202,6 +4202,12 @@ $router->add('POST', '/api/v1/world/messages', function () {
         }
     }
 
+    // Hi (2026-11-30): World chat sends counted like the city's (sent_message).
+    AnalyticsService::defer('sent_message', $sender['id'] ?? $guestId, [
+        'channel_id' => 'world', 'channel_type' => 'world', 'message_type' => 'text',
+        'is_guest' => empty($sender['id']), 'user_id' => $sender['id'] ?? null, 'guest_id' => empty($sender['id']) ? $guestId : null,
+    ]);
+
     Response::json(['message' => $message], 201);
 });
 
@@ -4299,6 +4305,53 @@ $router->add('GET', '/api/v1/unread', function () {
     }
     $norm   = array_map(fn($c) => is_numeric($c) ? (int) $c : (string) $c, $channels);
     Response::json(['unread' => WorldRepository::unreadCounts($ik, $guestId, $userId, $norm)]);
+});
+
+// ── Hi: one place for conversations and people (2026-11-30, src/Hi.php) ──────
+// The caller: an account (Bearer) or a guest (guestId). cityId: the city channel number I'm in (optional).
+function hiCaller(?array $body = null): array
+{
+    $userId  = AuthService::currentUser()['id'] ?? null;
+    $raw     = $body['guestId'] ?? ($_GET['guestId'] ?? null);
+    $guestId = $userId === null && is_string($raw) && preg_match('/^[A-Za-z0-9_\-]{8,64}$/', $raw) ? $raw : null;
+    $city    = $body['cityId'] ?? ($_GET['cityId'] ?? null);
+    $city    = is_numeric($city) && (int) $city > 0 ? (int) $city : null;
+    return [$userId, $guestId, $city];
+}
+
+// GET /api/v1/hi/counts?cityId=&guestId= → the header icon: {count, dot, dms, plans, city, world, muted}
+$router->add('GET', '/api/v1/hi/counts', function () {
+    [$userId, $guestId, $city] = hiCaller();
+    if ($userId === null && $guestId === null) Response::json(['count' => 0, 'dot' => false]);
+    Response::json(Hi::counts($userId, $guestId, $city));
+});
+
+// GET /api/v1/hi?cityId=&guestId= → the Chats view in one call
+$router->add('GET', '/api/v1/hi', function () {
+    [$userId, $guestId, $city] = hiCaller();
+    Response::json(Hi::hub($userId, $guestId, $city));
+});
+
+// GET /api/v1/hi/mutes?guestId= → my muted chats with their names (notification settings)
+$router->add('GET', '/api/v1/hi/mutes', function () {
+    [$userId, $guestId] = hiCaller();
+    Response::json(['mutes' => Hi::muteList(WorldRepository::identityKey($userId, $guestId), $userId)]);
+});
+
+// POST /api/v1/hi/mute {target, muted, guestId?} → mute or unmute one conversation
+$router->add('POST', '/api/v1/hi/mute', function () {
+    $body = Request::json() ?? [];
+    [$userId, $guestId] = hiCaller($body);
+    $ik     = WorldRepository::identityKey($userId, $guestId);
+    $target = is_string($body['target'] ?? null) ? $body['target'] : '';
+    if ($ik === null) Response::json(['error' => 'identity required'], 401);
+    if (!preg_match(Hi::TARGET, $target)) Response::json(['error' => 'Invalid target'], 400);
+    // A private chat can only be muted by one of its two people.
+    if (str_starts_with($target, 'dm:') && ($userId === null || !ConversationRepository::isParticipant(substr($target, 3), $userId))) {
+        Response::json(['error' => 'Forbidden'], 403);
+    }
+    Hi::setMute($ik, $target, (bool) ($body['muted'] ?? true));
+    Response::json(['ok' => true, 'muted' => Hi::mutes($ik)]);
 });
 
 $router->add('GET', '/api/v1/channels/{channelId}/messages', function (array $params) {
@@ -6458,6 +6511,12 @@ $router->add('POST', '/api/v1/events/{eventId}/messages', function (array $param
         // Do not rethrow - the message was already saved and broadcast successfully.
     }
 
+    // Hi (2026-11-30): plan chat sends counted like the city's (sent_message), to compare before / after.
+    AnalyticsService::defer('sent_message', $senderUserId ?? $guestId, [
+        'channel_id' => $eventId, 'channel_type' => 'plan', 'message_type' => $type,
+        'is_guest' => $senderUserId === null, 'user_id' => $senderUserId, 'guest_id' => $senderUserId === null ? $guestId : null,
+    ]);
+
     Response::json($message, 201);
 });
 
@@ -7258,14 +7317,25 @@ $router->add('POST', '/api/v1/conversations/{conversationId}/messages/{messageId
 // Sets last_read_at = now() on the event_participants row for the current user. Idempotent.
 // No-op (200 OK) for users who are creators but have no participant row.
 $router->add('POST', '/api/v1/events/{eventId}/mark-read', function (array $params) {
-    $user    = AuthService::requireAuth();
+    // Members by account, guests by guestId (a guest can join a plan; Hi counts its unread, 2026-11-30).
+    $user    = AuthService::currentUser();
+    $body    = Request::json() ?? [];
+    $guestId = is_string($body['guestId'] ?? null) && $body['guestId'] !== '' ? $body['guestId'] : null;
     $eventId = $params['eventId'] ?? '';
 
     if (!preg_match('/^[a-f0-9]{16}$/', $eventId)) {
         Response::json(['error' => 'Invalid eventId'], 400);
     }
+    if ($user === null && $guestId === null) {
+        Response::json(['error' => 'Unauthorized'], 401);
+    }
 
-    ConversationRepository::markEventRead($eventId, $user['id']);
+    if ($user !== null) {
+        ConversationRepository::markEventRead($eventId, $user['id']);
+    } else {
+        Database::pdo()->prepare("UPDATE event_participants SET last_read_at = now() WHERE channel_id = ? AND guest_id = ? AND user_id IS NULL")
+            ->execute([$eventId, $guestId]);
+    }
 
     Response::json(['ok' => true]);
 });

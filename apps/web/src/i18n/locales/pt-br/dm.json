@@ -3,7 +3,7 @@
   "filters": {
     "all": "Tudo",
     "dms": "Mensagens diretas",
-    "events": "Chats de eventos"
+    "events": "Planos"
   },
   "loading": "Carregando…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "Conecte-se com quem você conhece na cidade."
   },
   "sectionDms": "Mensagens diretas",
-  "sectionEvents": "Chats de eventos",
+  "sectionEvents": "Planos",
   "youPrefix": "Você: {{message}}",
   "startConversation": "Comece a conversa",
   "eventCreated": "Você criou",

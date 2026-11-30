@@ -3,7 +3,7 @@
   "filters": {
     "all": "Все",
     "dms": "Личные сообщения",
-    "events": "Чаты событий"
+    "events": "Планы"
   },
   "loading": "Загрузка…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "Общайся с людьми, с которыми знакомишься в городе."
   },
   "sectionDms": "Личные сообщения",
-  "sectionEvents": "Чаты событий",
+  "sectionEvents": "Планы",
   "youPrefix": "Ты: {{message}}",
   "startConversation": "Начни разговор",
   "eventCreated": "Создано тобой",

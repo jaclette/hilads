@@ -3,7 +3,7 @@
   "filters": {
     "all": "Semua",
     "dms": "Pesan langsung",
-    "events": "Chat acara"
+    "events": "Rencana"
   },
   "loading": "Memuat…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "Terhubung dengan orang yang kamu temui di kota."
   },
   "sectionDms": "Pesan langsung",
-  "sectionEvents": "Chat acara",
+  "sectionEvents": "Rencana",
   "youPrefix": "Kamu: {{message}}",
   "startConversation": "Mulai ngobrol",
   "eventCreated": "Kamu yang bikin",

@@ -129,5 +129,6 @@
     "a11y": "Dai il benvenuto a {{name}}"
   },
   "newcomer": "Sei nuovo qui: saluta la tua città 👋",
-  "pickCity": "Scegli la tua città per comparire nella sua crew"
+  "pickCity": "Scegli la tua città per comparire nella sua crew",
+  "rowMessageA11y": "Scrivi a {{name}}"
 }

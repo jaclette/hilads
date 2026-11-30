@@ -1,7 +1,7 @@
 {
   "filterAll": "الكل",
   "filterDms": "الرسائل المباشرة",
-  "filterEvents": "محادثات الفعاليات",
+  "filterEvents": "الخطط",
   "markAllRead": "تعليم الكل كمقروء",
   "upgradeTitle": "الرسائل للأعضاء",
   "upgradeSub": "أنشئ حسابًا مجانيًا لإرسال رسائل مباشرة والبقاء على تواصل.",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "أنشئ فعالية أو انضم إلى واحدة للدردشة مع الحاضرين.",
   "emptyDmsSub": "تواصل مع الأشخاص الذين تلتقي بهم في المدينة.",
   "sectionDms": "الرسائل المباشرة",
-  "sectionEvents": "محادثات الفعاليات",
+  "sectionEvents": "الخطط",
   "eventChatFallback": "محادثة الفعالية",
   "goingCount": "الحضور: {{count}}",
   "prefTitle": "تفضيلات الإشعارات",

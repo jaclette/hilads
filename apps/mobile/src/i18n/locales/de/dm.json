@@ -1,7 +1,7 @@
 {
   "filterAll": "Alle",
   "filterDms": "Direktnachrichten",
-  "filterEvents": "Event-Chats",
+  "filterEvents": "Pläne",
   "markAllRead": "Alle als gelesen markieren",
   "upgradeTitle": "Nachrichten sind für Mitglieder",
   "upgradeSub": "Erstell ein kostenloses Konto, um Direktnachrichten zu schicken und in Kontakt zu bleiben.",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "Erstell ein Event oder mach bei einem mit, um mit den anderen zu chatten.",
   "emptyDmsSub": "Vernetze dich mit Leuten, die du in der Stadt triffst.",
   "sectionDms": "Direktnachrichten",
-  "sectionEvents": "Event-Chats",
+  "sectionEvents": "Pläne",
   "eventChatFallback": "Event-Chat",
   "goingCount": "{{count}} dabei",
   "prefTitle": "Benachrichtigungseinstellungen",

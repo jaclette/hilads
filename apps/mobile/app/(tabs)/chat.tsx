@@ -51,7 +51,8 @@ import { shareLink } from '@/lib/shareLink';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useEventFeature } from '@/features/event/seasonal';
 import { NextPlanRow, PlanLine, QuestionCard, ScrollToLatest, UnreadMarker } from '@/features/chat/HiRows';
-import { MessagesButton } from '@/features/messages/MessagesButton';
+import { HiButton } from '@/features/hi/HiButton';
+import { openHi } from '@/features/hi/open';
 import type { HiHeader } from '@/api/channels';
 import { StackedFaces } from '@/features/members/StackedFaces';
 
@@ -392,6 +393,14 @@ export default function ChatTab() {
     if (daily.data?.city?.isLive) return;
     switchScope('world');
   }, [city?.name, identity?.guestId, switchScope, daily.data, daily.error]);
+
+  // Hi: the chat I'm looking at is read when I open it and when I leave it (what arrived while I
+  // watched is seen), so the header icon's dot clears (2026-11-30). The other scope keeps its unread.
+  useFocusEffect(useCallback(() => {
+    const target = channelScope === 'world' ? 'world' : channelId;
+    if (identity?.guestId && target) markChannelRead(String(target), identity.guestId);
+    return () => { if (identity?.guestId && target) markChannelRead(String(target), identity.guestId); };
+  }, [channelScope, channelId, identity?.guestId]));
 
   // Keep World pills (online / arrivals) fresh - the aggregate is server-cached,
   // so a single fetch on entry can be stale. Re-poll every 30s while viewing World.
@@ -855,10 +864,7 @@ export default function ChatTab() {
           subtitleA11y={t('hi.openMembers', { ns: 'members' })}
           right={
             <View style={styles.headerButtons} testID="hi-messages">
-              <MessagesButton onPress={() => {
-                if (!account) { router.push('/auth-gate?reason=send_dm&returnTo=%2Fmessages' as never); return; }
-                router.push('/messages');
-              }} />
+              <HiButton onPress={() => openHi(router, !!account)} />
             </View>
           } />
 

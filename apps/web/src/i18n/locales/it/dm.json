@@ -3,7 +3,7 @@
   "filters": {
     "all": "Tutto",
     "dms": "Messaggi privati",
-    "events": "Chat degli eventi"
+    "events": "Piani"
   },
   "loading": "Caricamento…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "Resta in contatto con le persone che incontri in città."
   },
   "sectionDms": "Messaggi privati",
-  "sectionEvents": "Chat degli eventi",
+  "sectionEvents": "Piani",
   "youPrefix": "Tu: {{message}}",
   "startConversation": "Inizia la conversazione",
   "eventCreated": "L'hai creato tu",

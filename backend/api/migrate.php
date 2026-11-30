@@ -5441,6 +5441,19 @@ try {
     echo "  ERR dw Nov 29 where hashtags: " . $e->getMessage() . "\n";
 }
 
+// 2026-11-30: Hi (one place for conversations and people): per-conversation mute. identity_key 'u:<id>' | 'g:<guestId>',
+// target 'city_<n>' | 'world' | 'event:<channelId>' | 'dm:<conversationId>'. A muted chat never lights the header
+// icon and sends no push. Reversal: DROP TABLE chat_mutes;
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS chat_mutes (
+        identity_key TEXT        NOT NULL,
+        target       TEXT        NOT NULL,
+        created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (identity_key, target)
+    )
+", 'chat_mutes');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_chat_mutes_target ON chat_mutes (target)", 'idx_chat_mutes_target');
+
 // ── Self-heal monthly rank columns ────────────────────────────────────────
 // The denormalised users.monthly_rank_* columns are kept fresh by
 // route-level recalc hooks fired after each scoring action. If any

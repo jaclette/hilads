@@ -129,5 +129,6 @@
     "a11y": "Heet {{name}} welkom op Hilads"
   },
   "newcomer": "Je bent nieuw hier: zeg hoi tegen je stad 👋",
-  "pickCity": "Kies je stad om in de crew te verschijnen"
+  "pickCity": "Kies je stad om in de crew te verschijnen",
+  "rowMessageA11y": "{{name}} een bericht sturen"
 }

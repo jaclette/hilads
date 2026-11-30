@@ -3,7 +3,7 @@
   "filters": {
     "all": "Tất cả",
     "dms": "Tin nhắn riêng",
-    "events": "Chat sự kiện"
+    "events": "Kèo"
   },
   "loading": "Đang tải…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "Kết nối với những người bạn gặp ở thành phố."
   },
   "sectionDms": "Tin nhắn riêng",
-  "sectionEvents": "Chat sự kiện",
+  "sectionEvents": "Kèo",
   "youPrefix": "Bạn: {{message}}",
   "startConversation": "Mở lời trước đi",
   "eventCreated": "Bạn tạo cái này",

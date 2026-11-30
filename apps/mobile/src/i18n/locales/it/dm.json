@@ -1,7 +1,7 @@
 {
   "filterAll": "Tutti",
   "filterDms": "Messaggi privati",
-  "filterEvents": "Chat degli eventi",
+  "filterEvents": "Piani",
   "markAllRead": "Segna tutto come letto",
   "upgradeTitle": "I messaggi sono riservati agli iscritti",
   "upgradeSub": "Crea un account gratuito per inviare messaggi privati e restare in contatto.",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "Crea un evento o partecipa a uno per chattare con chi ci va.",
   "emptyDmsSub": "Resta in contatto con le persone che incontri in città.",
   "sectionDms": "Messaggi privati",
-  "sectionEvents": "Chat degli eventi",
+  "sectionEvents": "Piani",
   "eventChatFallback": "Chat dell'evento",
   "goingCount": "{{count}} partecipano",
   "prefTitle": "Preferenze di notifica",

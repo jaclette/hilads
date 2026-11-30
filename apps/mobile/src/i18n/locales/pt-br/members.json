@@ -129,5 +129,6 @@
     "a11y": "Dar as boas-vindas a {{name}}"
   },
   "newcomer": "Você é novo aqui: diga oi pra sua cidade 👋",
-  "pickCity": "Escolha sua cidade para aparecer na turma dela"
+  "pickCity": "Escolha sua cidade para aparecer na turma dela",
+  "rowMessageA11y": "Mandar mensagem para {{name}}"
 }

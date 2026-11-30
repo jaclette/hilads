@@ -1,7 +1,7 @@
 {
   "filterAll": "Alles",
   "filterDms": "Privéberichten",
-  "filterEvents": "Evenementchats",
+  "filterEvents": "Plannen",
   "markAllRead": "Alles als gelezen markeren",
   "upgradeTitle": "Berichten zijn voor leden",
   "upgradeSub": "Maak een gratis account om privéberichten te sturen en in contact te blijven.",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "Maak een evenement of doe mee om te chatten met de deelnemers.",
   "emptyDmsSub": "Kom in contact met mensen die je in de stad ontmoet.",
   "sectionDms": "Privéberichten",
-  "sectionEvents": "Evenementchats",
+  "sectionEvents": "Plannen",
   "eventChatFallback": "Evenementchat",
   "goingCount": "{{count}} erbij",
   "prefTitle": "Meldingsvoorkeuren",

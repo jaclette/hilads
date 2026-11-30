@@ -23,6 +23,8 @@ import * as Clipboard from 'expo-clipboard';
 import { AttendeeAvatars } from '@/components/AttendeeAvatars';
 import { isSameDay, formatDateLabel } from '@/lib/messageTime';
 import { track } from '@/services/analytics';
+import { markPlanRead } from '@/api/hi';
+import { refreshHiSoon } from '@/features/hi/counts';
 import { Space, FontSizes, Spacing, buildEventUrl, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { shareLink } from '@/lib/shareLink';
@@ -143,13 +145,8 @@ export default function EventDetailScreen() {
   if (routeParam !== id) {
     console.log('[deeplink] event/[id] extract', { routeParam, id });
   }
-  const { identity, sessionId, city, account, setActiveEventId, removeEventChatPreview, setUnreadDMs, eventChatPreviews } = useApp(); // sessionId still used for WS joinEvent
+  const { identity, sessionId, city, account, setActiveEventId, removeEventChatPreview } = useApp(); // sessionId still used for WS joinEvent
   const nickname = account?.display_name ?? identity?.nickname ?? '';
-
-  // Stable ref so the cleanup effect can read the current preview count without
-  // adding eventChatPreviews to the dependency array (which would re-run the effect).
-  const eventChatPreviewsRef = useRef(eventChatPreviews);
-  eventChatPreviewsRef.current = eventChatPreviews;
 
   const [replyingTo, setReplyingTo] = useState<ReplyRef | null>(null);
   const replyingToRef = useRef<ReplyRef | null>(null);
@@ -211,11 +208,13 @@ export default function EventDetailScreen() {
   useEffect(() => {
     if (!id) return;
     setActiveEventId(id);
-    const count = eventChatPreviewsRef.current[id]?.count ?? 0;
     removeEventChatPreview(id);
-    if (count > 0) setUnreadDMs(prev => Math.max(0, prev - count));
-    return () => setActiveEventId(null);
-  }, [id, setActiveEventId, removeEventChatPreview, setUnreadDMs]);
+    // Hi: the plan chat is read on open and on leave (server read position: every device agrees,
+    // the header icon clears). Guests by guestId. Its count was never part of the DMs' (2026-11-30).
+    const read = () => { markPlanRead(id, account ? null : identity?.guestId).then(() => refreshHiSoon(300)).catch(() => {}); };
+    read();
+    return () => { setActiveEventId(null); read(); };
+  }, [id, setActiveEventId, removeEventChatPreview]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!id) return;

@@ -3,7 +3,7 @@
   "filters": {
     "all": "Alle",
     "dms": "Direktnachrichten",
-    "events": "Event-Chats"
+    "events": "Pläne"
   },
   "loading": "Wird geladen…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "Vernetze dich mit Leuten, die du in der Stadt triffst."
   },
   "sectionDms": "Direktnachrichten",
-  "sectionEvents": "Event-Chats",
+  "sectionEvents": "Pläne",
   "youPrefix": "Du: {{message}}",
   "startConversation": "Fang das Gespräch an",
   "eventCreated": "Von dir erstellt",

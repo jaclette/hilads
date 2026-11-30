@@ -3,7 +3,7 @@
   "filters": {
     "all": "Lahat",
     "dms": "Mga DM",
-    "events": "Mga event chat"
+    "events": "Mga plano"
   },
   "loading": "Naglo-load…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "Kumonekta sa mga taong nakikilala mo sa city."
   },
   "sectionDms": "Mga DM",
-  "sectionEvents": "Mga event chat",
+  "sectionEvents": "Mga plano",
   "youPrefix": "Ikaw: {{message}}",
   "startConversation": "Simulan ang usapan",
   "eventCreated": "Ikaw ang gumawa nito",

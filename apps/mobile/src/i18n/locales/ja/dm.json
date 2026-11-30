@@ -1,7 +1,7 @@
 {
   "filterAll": "すべて",
   "filterDms": "ダイレクトメッセージ",
-  "filterEvents": "イベントチャット",
+  "filterEvents": "プラン",
   "markAllRead": "すべて既読にする",
   "upgradeTitle": "メッセージはメンバー専用です",
   "upgradeSub": "無料アカウントを作ると、ダイレクトメッセージでつながれます。",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "イベントを作るか参加して、参加者とチャットしよう。",
   "emptyDmsSub": "街で出会った人とつながろう。",
   "sectionDms": "ダイレクトメッセージ",
-  "sectionEvents": "イベントチャット",
+  "sectionEvents": "プラン",
   "eventChatFallback": "イベントチャット",
   "goingCount": "{{count}}人が参加",
   "prefTitle": "通知の設定",

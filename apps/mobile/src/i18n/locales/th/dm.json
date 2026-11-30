@@ -1,7 +1,7 @@
 {
   "filterAll": "ทั้งหมด",
   "filterDms": "ข้อความส่วนตัว",
-  "filterEvents": "แชทกิจกรรม",
+  "filterEvents": "แพลน",
   "markAllRead": "อ่านแล้วทั้งหมด",
   "upgradeTitle": "ข้อความสำหรับสมาชิกเท่านั้น",
   "upgradeSub": "สมัครบัญชีฟรี เพื่อส่งข้อความส่วนตัวและคุยกันต่อ",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "สร้างหรือเข้าร่วมกิจกรรม เพื่อคุยกับคนที่จะไป",
   "emptyDmsSub": "ทำความรู้จักคนที่คุณเจอในเมือง",
   "sectionDms": "ข้อความส่วนตัว",
-  "sectionEvents": "แชทกิจกรรม",
+  "sectionEvents": "แพลน",
   "eventChatFallback": "แชทกิจกรรม",
   "goingCount": "{{count}} คนจะไป",
   "prefTitle": "การตั้งค่าการแจ้งเตือน",

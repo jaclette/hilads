@@ -1,0 +1,72 @@
+import { api } from './client';
+import type { Member } from './members';
+
+/** Hi: one place for conversations and people (header icon → Hi screen; backend src/Hi.php). */
+
+export interface ChannelState { unread: number; mentions: number; muted: boolean }
+
+export interface HiCounts {
+  /** Private chats, joined plans, and the city / World chat when someone mentioned me or replied. */
+  count: number;
+  /** New messages in the city or World chat (never adds to the number). */
+  dot:   boolean;
+  dms?:   number;
+  plans?: number;
+  city?:  ChannelState | null;
+  world?: ChannelState;
+  muted?: string[];
+}
+
+export interface HiChannel extends ChannelState {
+  id: string;                 // 'city_20' | 'world' (the mute target too)
+  kind: 'city' | 'world';
+  channelId: string;          // '20' | 'world'
+  name: string | null;
+  country: string | null;
+  here: number;
+  line: { kind: 'question'; text: string } | { kind: 'latest'; nickname: string; text: string } | null;
+}
+
+export interface HiPlan {
+  channelId: string; title: string; startsAt: number | null; place: string | null;
+  last: { nickname: string; content: string; image: boolean; at: number } | null;
+  unread: number; muted: boolean;
+}
+export interface HiNearbyPlan { channelId: string; title: string; startsAt: number | null; place: string | null; going: number }
+export interface HiDm {
+  conversationId: string; userId: string; name: string; photoUrl: string | null; online: boolean;
+  last: { content: string; mine: boolean; at: number | null } | null;
+  unread: number; muted: boolean;
+}
+export interface HiWave { userId: string; name: string; photoUrl: string | null; at: number }
+
+export interface HiHub {
+  counts:   { count: number; dot: boolean };
+  people:   { here: number; new: number; cityMembers: number | null; worldMembers: number;
+              avatars: { id: string; name: string | null; photoUrl: string | null }[]; suggest?: Member[] };
+  channels: HiChannel[];
+  plans:    HiPlan[];
+  nearby:   HiNearbyPlan[];
+  dms:      HiDm[];
+  waves:    HiWave[];
+}
+
+const q = (guestId: string | null | undefined, cityId: string | number | null | undefined): string => {
+  const p: string[] = [];
+  if (guestId) p.push(`guestId=${encodeURIComponent(guestId)}`);
+  if (cityId != null && cityId !== '' && /^\d+$/.test(String(cityId))) p.push(`cityId=${cityId}`);
+  return p.length ? `?${p.join('&')}` : '';
+};
+
+export const fetchHiCounts = (guestId?: string | null, cityId?: string | number | null) =>
+  api.get<HiCounts>(`/hi/counts${q(guestId, cityId)}`);
+
+export const fetchHiHub = (guestId?: string | null, cityId?: string | number | null) =>
+  api.get<HiHub>(`/hi${q(guestId, cityId)}`);
+
+/** target: 'city_<n>' | 'world' | 'event:<channelId>' | 'dm:<conversationId>' */
+export const setChatMute = (target: string, muted: boolean, guestId?: string | null) =>
+  api.post<{ ok: boolean; muted: string[] }>('/hi/mute', { target, muted, ...(guestId ? { guestId } : {}) });
+
+export const markPlanRead = (channelId: string, guestId?: string | null) =>
+  api.post(`/events/${channelId}/mark-read`, guestId ? { guestId } : {});

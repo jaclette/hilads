@@ -3,7 +3,7 @@
   "filters": {
     "all": "Alles",
     "dms": "Privéberichten",
-    "events": "Evenementchats"
+    "events": "Plannen"
   },
   "loading": "Laden…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "Kom in contact met mensen die je in de stad ontmoet."
   },
   "sectionDms": "Privéberichten",
-  "sectionEvents": "Evenementchats",
+  "sectionEvents": "Plannen",
   "youPrefix": "Jij: {{message}}",
   "startConversation": "Begin het gesprek",
   "eventCreated": "Jij hebt dit gemaakt",

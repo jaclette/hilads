@@ -1,7 +1,7 @@
 {
   "filterAll": "全部",
   "filterDms": "私信",
-  "filterEvents": "活动聊天",
+  "filterEvents": "计划",
   "markAllRead": "全部标为已读",
   "upgradeTitle": "注册后才能发消息",
   "upgradeSub": "注册一个免费账号，就能发私信、保持联系。",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "创建或加入一个活动，和要去的人聊天。",
   "emptyDmsSub": "和你在城市里认识的人保持联系。",
   "sectionDms": "私信",
-  "sectionEvents": "活动聊天",
+  "sectionEvents": "计划",
   "eventChatFallback": "活动聊天",
   "goingCount": "{{count}} 人要去",
   "prefTitle": "通知设置",

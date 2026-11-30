@@ -1,7 +1,7 @@
 {
   "filterAll": "Semua",
   "filterDms": "Pesan langsung",
-  "filterEvents": "Chat acara",
+  "filterEvents": "Rencana",
   "markAllRead": "Tandai semua dibaca",
   "upgradeTitle": "Pesan cuma buat anggota",
   "upgradeSub": "Bikin akun gratis buat kirim pesan langsung dan tetap terhubung.",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "Bikin atau gabung acara untuk ngobrol sama yang ikut.",
   "emptyDmsSub": "Terhubung dengan orang yang kamu temui di kota.",
   "sectionDms": "Pesan langsung",
-  "sectionEvents": "Chat acara",
+  "sectionEvents": "Rencana",
   "eventChatFallback": "Chat acara",
   "goingCount": "{{count}} ikut",
   "prefTitle": "Preferensi notifikasi",

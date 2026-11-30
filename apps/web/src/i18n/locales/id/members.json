@@ -129,5 +129,6 @@
     "a11y": "Sambut {{name}} di Hilads"
   },
   "newcomer": "Kamu baru di sini: sapa kotamu 👋",
-  "pickCity": "Pilih kotamu agar muncul di crew-nya"
+  "pickCity": "Pilih kotamu agar muncul di crew-nya",
+  "rowMessageA11y": "Kirim pesan ke {{name}}"
 }

@@ -129,5 +129,6 @@
     "a11y": "欢迎 {{name}} 来到 Hilads"
   },
   "newcomer": "你是新来的：和你的城市打个招呼吧 👋",
-  "pickCity": "选择你的城市，加入它的伙伴圈"
+  "pickCity": "选择你的城市，加入它的伙伴圈",
+  "rowMessageA11y": "给 {{name}} 发消息"
 }

@@ -1,7 +1,7 @@
 {
   "filterAll": "Tudo",
   "filterDms": "Mensagens diretas",
-  "filterEvents": "Chats de eventos",
+  "filterEvents": "Planos",
   "markAllRead": "Marcar tudo como lido",
   "upgradeTitle": "As mensagens são para membros",
   "upgradeSub": "Crie uma conta grátis para mandar mensagens diretas e manter contato.",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "Crie um evento ou participe de um para conversar com quem vai.",
   "emptyDmsSub": "Conecte-se com quem você conhece na cidade.",
   "sectionDms": "Mensagens diretas",
-  "sectionEvents": "Chats de eventos",
+  "sectionEvents": "Planos",
   "eventChatFallback": "Chat de evento",
   "goingCount": "Vão: {{count}}",
   "prefTitle": "Preferências de notificação",

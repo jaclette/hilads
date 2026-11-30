@@ -18,12 +18,13 @@ import { BrandMark, Button } from '@/ui';
 import { ScopeSelector } from './ScopeSelector';
 import { LogoHat } from '@/features/event/SeasonalArt';
 import { BellButton } from '@/features/notifications/BellButton';
-import { MessagesButton } from '@/features/messages/MessagesButton';
+import { HiButton } from '@/features/hi/HiButton';
+import { openHi } from '@/features/hi/open';
 
 interface Props {
   /** Optional nodes injected before the messages / bell buttons. */
   rightExtra?: React.ReactNode;
-  /** Show the private messages button next to the bell (members; on by default: DMs never buried in Passport). */
+  /** Show the Hi button (conversations and people) next to the bell; on by default.*/
   messages?: boolean;
 }
 
@@ -42,8 +43,8 @@ export function AppHeader({ rightExtra, messages = true }: Props) {
 
       {rightExtra}
 
-      {/* Its count clears when the messages are read (the Messages list), never just on tap. */}
-      {messages && account && <MessagesButton onPress={() => router.push('/messages' as never)} />}
+      {/* Hi: conversations and people, for members and guests. Its count clears when the chats are read, never on tap. */}
+      {messages && <HiButton onPress={() => openHi(router, !!account)} />}
 
       {account ? (
         <BellButton onPress={() => router.push('/notifications' as never)} />

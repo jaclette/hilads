@@ -1,4 +1,5 @@
 import { useApp } from '@/context/AppContext';
+import { refreshHiSoon } from '@/features/hi/counts';
 
 /**
  * Unread private messages, one number for every badge (the Passport tab, the
@@ -16,6 +17,7 @@ export function useUnreadMessages(): number {
 const listeners = new Set<() => void>();
 export function requestDmUnreadRefresh(): void {
   listeners.forEach(fn => { try { fn(); } catch { /* never breaks the caller */ } });
+  refreshHiSoon(300);   // the header Hi icon
 }
 export function onDmUnreadRefresh(fn: () => void): () => void {
   listeners.add(fn);

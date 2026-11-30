@@ -129,5 +129,6 @@
     "a11y": "{{name}} 님을 Hilads에 환영하기"
   },
   "newcomer": "새로 오셨군요: 도시에 인사해 보세요 👋",
-  "pickCity": "도시를 선택하면 크루에 표시돼요"
+  "pickCity": "도시를 선택하면 크루에 표시돼요",
+  "rowMessageA11y": "{{name}}에게 메시지"
 }

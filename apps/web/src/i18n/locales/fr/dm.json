@@ -3,7 +3,7 @@
   "filters": {
     "all": "Tout",
     "dms": "Messages privés",
-    "events": "Chats d'événements"
+    "events": "Plans"
   },
   "loading": "Chargement…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "Garde le contact avec les gens que tu rencontres en ville."
   },
   "sectionDms": "Messages privés",
-  "sectionEvents": "Chats d'événements",
+  "sectionEvents": "Plans",
   "youPrefix": "Toi : {{message}}",
   "startConversation": "Lance la conversation",
   "eventCreated": "Tu l'as créé",

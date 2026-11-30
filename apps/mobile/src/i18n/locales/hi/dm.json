@@ -1,7 +1,7 @@
 {
   "filterAll": "सभी",
   "filterDms": "डायरेक्ट मैसेज",
-  "filterEvents": "लोकल इवेंट चैट",
+  "filterEvents": "प्लान",
   "markAllRead": "सब पढ़ा हुआ मार्क करें",
   "upgradeTitle": "मैसेज मेंबर्स के लिए हैं",
   "upgradeSub": "डायरेक्ट मैसेज भेजने और जुड़े रहने के लिए फ़्री अकाउंट बनाएँ।",
@@ -10,7 +10,7 @@
   "emptyEventsSub": "जाने वालों से चैट करने के लिए कोई इवेंट बनाएँ या उसमें शामिल हों।",
   "emptyDmsSub": "शहर में मिलने वाले लोगों से जुड़ें।",
   "sectionDms": "डायरेक्ट मैसेज",
-  "sectionEvents": "लोकल इवेंट चैट",
+  "sectionEvents": "प्लान",
   "eventChatFallback": "इवेंट चैट",
   "goingCount": "{{count}} जा रहे हैं",
   "prefTitle": "नोटिफ़िकेशन सेटिंग्स",

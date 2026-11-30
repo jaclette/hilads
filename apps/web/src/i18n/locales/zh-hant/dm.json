@@ -3,7 +3,7 @@
   "filters": {
     "all": "全部",
     "dms": "私訊",
-    "events": "活動聊天"
+    "events": "計畫"
   },
   "loading": "載入中……",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "和你在城市裡認識的人保持聯絡。"
   },
   "sectionDms": "私訊",
-  "sectionEvents": "活動聊天",
+  "sectionEvents": "計畫",
   "youPrefix": "你：{{message}}",
   "startConversation": "開始聊天吧",
   "eventCreated": "這是你建立的",

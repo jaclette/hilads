@@ -2730,3 +2730,26 @@ export async function savePrivacy(prefs) {
   if (!res.ok) throw new Error('privacy save failed')
   return res.json()
 }
+
+// ── Hi: one place for conversations and people (backend src/Hi.php) ─────────
+const hiQuery = (guestId, cityId) => {
+  const p = []
+  if (guestId) p.push(`guestId=${encodeURIComponent(guestId)}`)
+  if (cityId != null && /^\d+$/.test(String(cityId))) p.push(`cityId=${cityId}`)
+  return p.length ? `?${p.join('&')}` : ''
+}
+/** The header Hi icon: {count, dot, dms, plans, city, world, muted}. */
+export async function fetchHiCounts(guestId, cityId) {
+  const res = await fetch(`${BASE}/hi/counts${hiQuery(guestId, cityId)}`, { credentials: 'include' })
+  if (!res.ok) throw Object.assign(new Error('hi counts'), { status: res.status })
+  return res.json()
+}
+/** The Hi screen's Chats view in one call. */
+export async function fetchHiHub(guestId, cityId) {
+  const res = await fetch(`${BASE}/hi${hiQuery(guestId, cityId)}`, { credentials: 'include' })
+  if (!res.ok) throw Object.assign(new Error('hi'), { status: res.status })
+  return res.json()
+}
+/** target: 'city_<n>' | 'world' | 'event:<channelId>' | 'dm:<conversationId>' */
+export const setChatMute = (target, muted, guestId) => postJson('/hi/mute', { target, muted, ...(guestId ? { guestId } : {}) })
+export const markPlanRead = (channelId, guestId) => postJson(`/events/${channelId}/mark-read`, guestId ? { guestId } : {})

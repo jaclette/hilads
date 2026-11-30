@@ -129,5 +129,6 @@
     "a11y": "Souhaiter la bienvenue à {{name}}"
   },
   "newcomer": "Tu es nouveau ici : dis bonjour à ta ville 👋",
-  "pickCity": "Choisis ta ville pour apparaître dans sa team"
+  "pickCity": "Choisis ta ville pour apparaître dans sa team",
+  "rowMessageA11y": "Écrire à {{name}}"
 }

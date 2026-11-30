@@ -3,7 +3,7 @@
   "filters": {
     "all": "الكل",
     "dms": "الرسائل المباشرة",
-    "events": "محادثات الفعاليات"
+    "events": "الخطط"
   },
   "loading": "جارٍ التحميل…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "تواصل مع الأشخاص الذين تلتقي بهم في المدينة."
   },
   "sectionDms": "الرسائل المباشرة",
-  "sectionEvents": "محادثات الفعاليات",
+  "sectionEvents": "الخطط",
   "youPrefix": "أنت: {{message}}",
   "startConversation": "ابدأ المحادثة",
   "eventCreated": "أنشأت هذا",

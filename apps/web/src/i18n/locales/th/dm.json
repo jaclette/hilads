@@ -3,7 +3,7 @@
   "filters": {
     "all": "ทั้งหมด",
     "dms": "ข้อความส่วนตัว",
-    "events": "แชทกิจกรรม"
+    "events": "แพลน"
   },
   "loading": "กำลังโหลด…",
   "error": {
@@ -17,7 +17,7 @@
     "sub": "ทำความรู้จักคนที่คุณเจอในเมือง"
   },
   "sectionDms": "ข้อความส่วนตัว",
-  "sectionEvents": "แชทกิจกรรม",
+  "sectionEvents": "แพลน",
   "youPrefix": "คุณ: {{message}}",
   "startConversation": "เริ่มคุยกันเลย",
   "eventCreated": "คุณเป็นคนสร้าง",
