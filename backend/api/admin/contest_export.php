@@ -27,20 +27,32 @@ $csv = static function (string $name, array $head, array $rows): never {
     exit;
 };
 
-$st   = Contest::standings($season);
-$slug = preg_replace('/[^a-z0-9]+/', '-', strtolower($season['name'])) . '-' . $season['id'];
+// The exports read the results frozen at End (or, with &archive=N, the N-th results archived by a Reopen,
+// newest first), never a live rebuild. Before End: no ranking export, the participants without ranks.
+$frozen = $season['status'] === 'ended' ? Contest::finalStandings((int) $season['id']) : null;
+$st     = $frozen['standings'] ?? null;
+$slug   = preg_replace('/[^a-z0-9]+/', '-', strtolower($season['name'])) . '-' . $season['id'];
+if (isset($_GET['archive'])) {
+    $arc = Contest::reopenArchive((int) $season['id'])[(int) $_GET['archive']]['archived'] ?? null;
+    if (!is_array($arc) || !is_array($arc['standings'] ?? null)) admin_die('Unknown archived results.');
+    $st   = $arc['standings'];
+    $slug .= '-archived-' . preg_replace('/[^0-9]+/', '', substr((string) $arc['ended_at'], 0, 16));
+}
 
 if ($what === 'ranking') {
-    Contest::log($season['id'], 'export_ranking');
+    if ($st === null) admin_die('End the season first: the ranking export is the frozen final results.');
+    Contest::log($season['id'], 'export_ranking', null, isset($_GET['archive']) ? ['archive' => (int) $_GET['archive']] : []);
     $rows = [];
     foreach ($st['rows'] as $id => $r) {
         $rows[] = [$r['finalRank'] ?? '', $r['seasonRank'] ?? '', $r['username'], $r['finalPoints'], $r['finalBy']['play'], $r['finalBy']['podium'],
                    $r['finalBy']['week'], $r['finalBy']['friends'], $r['headstart'], $r['finalLikes'], $r['seasonPoints'], $r['seasonLikes'],
-                   $r['days'], $r['photos'], $r['disqualified'] ? 'yes' : '', $r['dqReason'] ?? ''];
+                   $r['days'], $r['photos'], $r['disqualified'] ? 'yes' : '', $r['dqReason'] ?? '',
+                   $r['finalReached'] ? gmdate('Y-m-d H:i:s', $r['finalReached']) : '', $r['seasonReached'] ? gmdate('Y-m-d H:i:s', $r['seasonReached']) : '', $id];
     }
     usort($rows, static fn($a, $b) => [$a[0] === '' ? PHP_INT_MAX : $a[0]] <=> [$b[0] === '' ? PHP_INT_MAX : $b[0]]);
     $csv("{$slug}-ranking.csv", ['final_rank', 'season_rank', 'username', 'final_points', 'final_play', 'final_podium', 'final_perfect_week',
-         'final_friends', 'headstart', 'final_likes', 'season_points', 'season_likes', 'days_played', 'photos', 'disqualified', 'dq_reason'], $rows);
+         'final_friends', 'headstart', 'final_likes', 'season_points', 'season_likes', 'days_played', 'photos', 'disqualified', 'dq_reason',
+         'final_reached_utc', 'season_reached_utc', 'user_id'], $rows);
 }
 
 if ($what === 'participants') {
@@ -62,11 +74,11 @@ if ($what === 'participants') {
     $stmt->execute([$season['id']]);
     $rows = [];
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $p) {
-        $r = $st['rows'][$p['user_id']] ?? null;
+        $r = $st['rows'][$p['user_id']] ?? null;   // ranks only from the frozen results
         $rows[] = [$p['user_id'], $p['username'], $p['display_name'], $p['email'], $p['country'],
                    DailyProofRepository::bool($p['age_confirmed']) ? 'yes' : 'no', $p['joined_at'], $p['rules_accepted_at'], $p['rules_version'],
                    $p['inviter'] ?? '', DailyProofRepository::bool($p['disqualified']) ? 'yes' : '', $p['dq_reason'] ?? '',
-                   $r['finalRank'] ?? '', $r['finalPoints'] ?? '', $r === null ? 'excluded account' : ''];
+                   $r['finalRank'] ?? '', $r['finalPoints'] ?? '', $st === null ? 'season not ended: no ranks' : ($r === null ? 'excluded account' : '')];
     }
     $csv("{$slug}-participants.csv", ['user_id', 'username', 'display_name', 'email', 'country', 'age_18_confirmed', 'joined_at',
          'rules_accepted_at', 'rules_version', 'invited_by', 'disqualified', 'dq_reason', 'final_rank', 'final_points', 'note'], $rows);

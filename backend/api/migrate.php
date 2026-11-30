@@ -5481,6 +5481,24 @@ run($pdo, "
 ", 'chat_mutes');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_chat_mutes_target ON chat_mutes (target)", 'idx_chat_mutes_target');
 
+// 2026-11-30: a season's final results, frozen when an admin ends it (Contest::end): both rankings with every
+// component of each score and the tie-break values (standings, the exact array the app was served), the
+// players on board against the goal, who ended it and when. Served from then on instead of a live rebuild;
+// Reopen archives it in contest_admin_log (action 'reopen', with the reason) and deletes it.
+// Reversal: DROP TABLE contest_final_standings;
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS contest_final_standings (
+        season_id          INT         PRIMARY KEY REFERENCES contest_seasons(id) ON DELETE CASCADE,
+        standings          JSONB       NOT NULL,
+        participants       INT         NOT NULL,
+        players_on_board   INT         NOT NULL,
+        players_goal       INT,
+        ended_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+        ended_by_admin_id  BIGINT,
+        ended_by           TEXT        NOT NULL
+    )
+", 'contest_final_standings');
+
 // 2026-11-30: performance indexes (DB audit). CONCURRENTLY: no write lock on messages, notifications, presence.
 // Reversal: DROP INDEX CONCURRENTLY <name>; for each.
 // - a like: DailyVotes::cast / ::mine filter on (challenge_id, voter_user_id); the unique key that covered it was dropped

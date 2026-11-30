@@ -23,21 +23,31 @@ final class Cache
         return sys_get_temp_dir() . '/hilads_cache_' . md5($key);
     }
 
-    /** Cached value for $key if still fresh, else null. */
-    public static function get(string $key): ?array
+    /** The stored entry ['e' => expiry, 'v' => value] for $key, fresh or not, else null. */
+    private static function read(string $key): ?array
     {
         $file = self::path($key);
         if (!is_file($file)) return null;
         $raw = @file_get_contents($file);
         if ($raw === false) return null;
         $entry = @unserialize($raw);
-        if (!is_array($entry) || (int) ($entry['e'] ?? 0) < time()) return null;
-        return is_array($entry['v'] ?? null) ? $entry['v'] : null;
+        return is_array($entry) && is_array($entry['v'] ?? null) ? $entry : null;
     }
 
+    /** Cached value for $key if still fresh, else null. */
+    public static function get(string $key): ?array
+    {
+        $entry = self::read($key);
+        return $entry !== null && (int) ($entry['e'] ?? 0) >= time() ? $entry['v'] : null;
+    }
+
+    /** Written to a temp file then renamed: a reader sees the old file or the new one, never half of one. */
     public static function set(string $key, array $value, int $ttl): void
     {
-        @file_put_contents(self::path($key), serialize(['e' => time() + $ttl, 'v' => $value]), LOCK_EX);
+        $file = self::path($key);
+        $tmp  = $file . '.' . getmypid() . '.' . bin2hex(random_bytes(4));
+        if (@file_put_contents($tmp, serialize(['e' => time() + $ttl, 'v' => $value])) === false) return;
+        if (!@rename($tmp, $file)) @unlink($tmp);
     }
 
     public static function forget(string $key): void
@@ -57,5 +67,39 @@ final class Cache
         $value = $producer();
         if (is_array($value)) self::set($key, $value, $ttl);
         return $value;
+    }
+
+    /**
+     * remember() for expensive values many requests want at once: when the entry expires, one request
+     * rebuilds it (a non-blocking lock per key) while the others get the stale copy instead of all
+     * rebuilding together. With no copy at all, they wait for that one rebuild. Null results are not cached.
+     */
+    public static function rememberShared(string $key, int $ttl, callable $producer): ?array
+    {
+        $entry = self::read($key);
+        if ($entry !== null && (int) $entry['e'] >= time()) return $entry['v'];
+
+        $lock = @fopen(self::path($key) . '.lock', 'c');
+        if ($lock === false) return self::remember($key, $ttl, $producer);
+        try {
+            if (flock($lock, LOCK_EX | LOCK_NB)) {
+                // Another request may have rebuilt it while we waited for the lock.
+                $again = self::read($key);
+                if ($again !== null && (int) $again['e'] >= time()) return $again['v'];
+                $value = $producer();
+                if (is_array($value)) self::set($key, $value, $ttl);
+                return $value;
+            }
+            if ($entry !== null) return $entry['v'];          // someone is rebuilding: the stale copy
+            flock($lock, LOCK_EX);                           // nothing to serve: wait for that rebuild
+            $fresh = self::get($key);
+            if ($fresh !== null) return $fresh;
+            $value = $producer();
+            if (is_array($value)) self::set($key, $value, $ttl);
+            return $value;
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
     }
 }

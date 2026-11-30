@@ -264,13 +264,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Contest::log($season['id'], $do, (string) $i, ['count' => count($photos)]);
             flash_set('success', 'Photos saved: the app and the web show them at their next refresh.');
             $back = $url('seasons', ['q' => $_POST['q'] ?? null]) . '#photos';
-        } elseif ($season !== null && in_array($do, ['start', 'pause', 'resume', 'end', 'reopen'], true)) {
+        } elseif ($season !== null && in_array($do, ['end', 'reopen'], true)) {
+            // End freezes the final results (Contest::end); Reopen archives them with a reason (Contest::reopen).
+            $me = class_exists('AdminAuth') ? AdminAuth::user() : null;
+            $by = $me !== null ? trim((string) ($me['name'] ?? '')) . ' <' . (string) ($me['email'] ?? '') . '>' : 'admin';
+            if ($do === 'end') {
+                $st = Contest::end($season, $by, $me !== null ? (int) $me['id'] : null);
+                flash_set('success', 'Season ended. Final results frozen: ' . count($st['final']) . ' ranked in the final week, '
+                    . $st['totals']['participants'] . ' participants. The app, this page and the exports now read them.');
+            } else {
+                Contest::reopen($season, (string) ($_POST['reason'] ?? ''), $by);
+                flash_set('success', 'Season reopened. The frozen results are archived in the History with your reason; the standings are live again.');
+            }
+        } elseif ($season !== null && in_array($do, ['start', 'pause', 'resume'], true)) {
             $sql = match ($do) {
                 'start'  => "UPDATE contest_seasons SET status = 'running', paused = false, updated_at = now() WHERE id = ?",
                 'pause'  => "UPDATE contest_seasons SET paused = true, updated_at = now() WHERE id = ?",
                 'resume' => "UPDATE contest_seasons SET paused = false, updated_at = now() WHERE id = ?",
-                'end'    => "UPDATE contest_seasons SET status = 'ended', updated_at = now() WHERE id = ?",
-                'reopen' => "UPDATE contest_seasons SET status = 'running', updated_at = now() WHERE id = ?",
             };
             if ($do === 'start' && !$season['is_test']) {
                 $other = $pdo->prepare("SELECT name FROM contest_seasons WHERE NOT is_test AND status = 'running' AND id <> ?");
@@ -384,6 +394,11 @@ admin_nav('/admin/launch-season');
     </select>
     <?= $badge($season) ?>
   </form>
+  <?php if ($season !== null && Contest::phase($season) === 'over'): ?>
+    <div class="flash flash-error" style="margin-top:12px">Past its end date (<?= $esc($season['end_date']) ?>), not ended: the results can still move (a photo approved late, moderation, an account hidden or deleted). Check the Standings, then <b>End the season</b> (Season tab) to freeze them. Until then the winner and the exports are not available.</div>
+  <?php elseif ($season !== null && $season['status'] === 'ended' && ($fz = Contest::finalStandings((int) $season['id'])) !== null): ?>
+    <p class="ls-muted" style="margin-top:12px">Final results frozen <?= $esc(substr($fz['endedAt'], 0, 16)) ?> by <?= $esc($fz['endedBy']) ?> · <?= $fz['participants'] ?> participants · <?= $fz['playersOnBoard'] ?><?= $fz['playersGoal'] !== null ? ' / ' . $fz['playersGoal'] : '' ?> on board. Everything here reads them.</p>
+  <?php endif; ?>
   <div style="margin:12px 0 18px"><?= ui_tabs(array_map(fn ($t, $label) => [$label, $url($t), null, $t === $tab], array_keys($tabs), $tabs), 'Season section') ?>
   </div>
 
@@ -630,8 +645,12 @@ admin_nav('/admin/launch-season');
       <?php if ($season['status'] === 'draft') $act('start', 'Publish', 'btn-primary', 'Publish this season? It becomes visible ' . ($season['is_test'] ? 'to its testers' : 'to everyone') . ': a teaser with Notify me until its start date, then the contest.'); ?>
       <?php if ($season['status'] === 'running' && !$season['paused']) $act('pause', 'Pause', 'btn-secondary', 'Pause? The contest is hidden and joining closes; photos and likes keep counting by date.'); ?>
       <?php if ($season['status'] === 'running' && $season['paused']) $act('resume', 'Resume'); ?>
-      <?php if ($season['status'] === 'running') $act('end', 'End the season', 'btn-danger', 'End the season? It disappears from the app. Rankings stay readable here.'); ?>
-      <?php if ($season['status'] === 'ended') $act('reopen', 'Reopen', 'btn-secondary', 'Reopen this season?'); ?>
+      <?php if ($season['status'] === 'running') $act('end', 'End the season', 'btn-danger', 'End the season? The final results are frozen now: the app, this page and the exports show them from then on, whatever changes later (moderation, accounts). The app shows the season for ' . Contest::ENDED_VISIBLE_DAYS . ' more days after its end date.'); ?>
+      <?php if ($season['status'] === 'ended'): ?>
+        <form method="post" class="ls-inline" onsubmit="return confirm('Reopen? The frozen results are archived in the History with your reason, and the standings become live again.')"><?= csrf_input() ?><input type="hidden" name="do" value="reopen">
+          <input type="text" name="reason" required maxlength="300" placeholder="Reason (kept with the archived results)" style="width:280px;background:var(--surface);border:1px solid var(--line);color:var(--text);padding:4px 6px;border-radius:4px">
+          <button class="btn btn-secondary btn-sm">Reopen</button></form>
+      <?php endif; ?>
       <?php if ($season['status'] !== 'draft') $act('freeze', 'Take the head-start now', 'btn-secondary', 'Replace the head-start with the current season top ' . $season['headstart_top_n'] . '?'); ?>
       <span class="ls-muted">Head-start: <?= $season['headstart_frozen_at'] ? 'frozen ' . $esc(substr((string) $season['headstart_frozen_at'], 0, 16)) : 'taken automatically at the first drop of the final week' ?></span>
       <span class="ls-muted">· Notify me: <b style="color:var(--text)"><?= class_exists('ContestNotify') ? ContestNotify::count((int) $season['id']) : 0 ?></b> tap(s)<?= $season['is_test'] ? ' (testers only)' : '' ?> · live push: <?= !empty($season['live_notified_at']) ? 'sent ' . $esc(substr((string) $season['live_notified_at'], 0, 16)) : 'sent by the cron once ' . $esc($season['start_date']) . ' arrives' ?></span>
@@ -881,9 +900,11 @@ admin_nav('/admin/launch-season');
 
 <?php elseif ($tab === 'winner'): ?>
   <?php
-  $st = Contest::standings($season);
   $season = Contest::season($season['id']) ?? $season;
   $phase = Contest::phase($season);
+  // The winner and the exports read the results frozen at End, never a live rebuild.
+  $frozen = $season['status'] === 'ended' ? Contest::finalStandings((int) $season['id']) : null;
+  $st = $frozen['standings'] ?? null;
   $leader = $st['final'][0] ?? null;
   $winnerName = null;
   if ($season['winner_user_id']) { $s2 = $pdo->prepare("SELECT username FROM users WHERE id = ?"); $s2->execute([$season['winner_user_id']]); $winnerName = $s2->fetchColumn(); }
@@ -893,8 +914,12 @@ admin_nav('/admin/launch-season');
         <button class="btn <?= $at ? 'btn-primary' : 'btn-secondary' ?> btn-sm"><?= $at ? '✓ ' : '' ?><?= $esc($label) ?><?= $at ? ' · ' . $esc(substr((string) $at, 0, 10)) : '' ?></button></form>
   <?php }; ?>
   <div class="form-card" style="max-width:none">
-    <p><?= in_array($phase, ['over', 'ended'], true) ? 'Final ranking (the season is over):' : 'Current leader (not final yet, phase: ' . $esc($phase) . '):' ?>
-      <strong><?= $leader ? $who($st['rows'][$leader]) . ' · ' . $st['rows'][$leader]['finalPoints'] . ' pts' : '—' ?></strong></p>
+    <?php if ($frozen === null): ?>
+      <p><strong>Not ended yet</strong> (phase: <?= $esc($phase) ?>): the winner and the exports read the final results frozen when the season is ended (Season tab › End the season). The live standings are in the Standings tab.</p>
+    <?php else: ?>
+      <p>Final results (frozen <?= $esc(substr($frozen['endedAt'], 0, 16)) ?> by <?= $esc($frozen['endedBy']) ?>): first of the final week
+        <strong><?= $leader ? $who($st['rows'][$leader]) . ' · ' . $st['rows'][$leader]['finalPoints'] . ' pts' : '—' ?></strong></p>
+    <?php endif; ?>
     <p>Winner: <strong><?= $winnerName ? '@' . $esc($winnerName) : 'not set' ?></strong>
       <?php if ($leader): ?>
         <form method="post" class="ls-inline" onsubmit="return confirm('Set the winner to the first of the final ranking?')"><?= csrf_input() ?><input type="hidden" name="do" value="winner"><input type="hidden" name="field" value="winner_user_id"><input type="hidden" name="user" value="<?= $esc($leader) ?>"><button class="btn btn-secondary btn-sm">Set the leader as the winner</button></form>
@@ -903,8 +928,17 @@ admin_nav('/admin/launch-season');
     <div class="toolbar" style="gap:8px"><?php $flag('winner_contacted_at', 'Winner contacted'); $flag('winner_confirmed_at', 'Winner confirmed'); $flag('prize_sent_at', 'Prize sent'); ?></div>
   </div>
   <h2 style="font-size:15px;color:var(--text)">Exports</h2>
+  <?php if ($frozen !== null): ?>
   <p><a class="btn btn-secondary btn-sm" href="/admin/launch-season/export?season=<?= $sid ?>&amp;what=ranking">⬇ Ranking CSV</a>
-     <span class="ls-muted">Ranks, points breakdown, days, photos (no personal data).</span></p>
+     <span class="ls-muted">The frozen final results: ranks, points breakdown, tie-break values, days, photos (no personal data).</span></p>
+  <?php else: ?>
+  <p class="ls-muted">Ranking CSV: available once the season is ended (it exports the frozen final results).</p>
+  <?php endif; ?>
+  <?php foreach (Contest::reopenArchive((int) $sid) as $i => $arc): if (empty($arc['archived'])) continue; ?>
+    <p class="ls-muted">Results announced then reopened: frozen <?= $esc(substr((string) $arc['archived']['ended_at'], 0, 16)) ?> by <?= $esc((string) $arc['archived']['ended_by']) ?>,
+      reopened <?= $esc(substr($arc['at'], 0, 16)) ?> by <?= $esc((string) ($arc['reopened_by'] ?? '')) ?> (“<?= $esc((string) ($arc['reason'] ?? '')) ?>”)
+      · <a href="/admin/launch-season/export?season=<?= $sid ?>&amp;what=ranking&amp;archive=<?= $i ?>">⬇ that ranking (CSV)</a></p>
+  <?php endforeach; ?>
   <form method="post" action="/admin/launch-season/export?season=<?= $sid ?>&amp;what=participants" class="ls-inline" style="margin-top:8px">
     <?= csrf_input() ?><input type="password" name="password" placeholder="Admin password" required autocomplete="current-password" style="background:var(--surface);border:1px solid var(--line);color:var(--text);padding:4px 6px;border-radius:4px">
     <button class="btn btn-danger btn-sm">⬇ Participants CSV (personal data)</button>

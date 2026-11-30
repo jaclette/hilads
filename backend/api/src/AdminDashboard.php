@@ -540,7 +540,7 @@ final class AdminDashboard
         return self::safe('seasonTop', function () use ($n): array {
             $season = Contest::visibleFor(null);
             if ($season !== null && in_array(Contest::phase($season), ['season', 'final', 'over'], true)) {
-                $phase = Contest::phase($season) === 'final' ? 'final' : 'season';
+                $phase = Contest::racePart(Contest::phase($season));   // the final ranking from the final week on, 'over' included
                 $st = Contest::standings($season);
                 $rows = [];
                 foreach (array_slice($st[$phase] ?? [], 0, $n) as $id) {

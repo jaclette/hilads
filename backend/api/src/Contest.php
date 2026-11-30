@@ -29,6 +29,8 @@ declare(strict_types=1);
 final class Contest
 {
     public const CACHE_TTL = 30;
+    /** After end_date, before an admin ends it ('over'): only moderation and admin actions can still move it. */
+    public const OVER_CACHE_TTL = 300;
 
     /** An ended campaign keeps its tab (the winner screen) this many days after its end date, then it goes. */
     public const ENDED_VISIBLE_DAYS = 7;
@@ -261,17 +263,30 @@ final class Contest
     public const KIND_GROUPS = ['daily_proof' => 'play', 'daily_top1' => 'podium', 'daily_top2' => 'podium', 'daily_top3' => 'podium',
                                 'friend_joined' => 'friends', 'crew_bonus' => 'friends'];
 
-    /** The standings of a season (cached), the head-start frozen first when it is due. */
+    /**
+     * The standings of a season. Ended with a frozen snapshot: the snapshot, never recomputed. Else cached
+     * (30 s, 5 min in the 'over' phase), one rebuild at a time per server, the stale copy served meanwhile;
+     * the head-start frozen first when it is due.
+     */
     public static function standings(array $season): array
     {
+        if ($season['status'] === 'ended' && ($final = self::finalStandings((int) $season['id'])) !== null) {
+            return $final['standings'];
+        }
         if ($season['headstart_frozen_at'] === null && in_array(self::phase($season), ['final', 'over', 'ended'], true)) {
             self::freezeHeadstart($season);
             $season = self::season($season['id']) ?? $season;
         }
-        return Cache::remember(self::cacheKey($season['id']), self::CACHE_TTL, static function () use ($season): array {
-            [$participants, $events, $photos, $headstart] = self::load($season);
-            return self::compute($season, $participants, $events, $photos, $headstart, DailyClock::currentDate());
-        }) ?? [];
+        $ttl = self::phase($season) === 'over' ? self::OVER_CACHE_TTL : self::CACHE_TTL;
+        return Cache::rememberShared(self::cacheKey($season['id']), $ttl, static fn(): array => self::build($season))
+            ?? self::build($season);
+    }
+
+    /** The standings computed now from the database, no cache ($today: the "previous" ranks' day, default the current one). */
+    public static function build(array $season, ?string $today = null): array
+    {
+        [$participants, $totals, $headstart] = self::load($season, $today ?? DailyClock::currentDate());
+        return self::rank($season, $participants, $totals, $headstart);
     }
 
     public static function forget(int $seasonId): void
@@ -281,7 +296,7 @@ final class Contest
 
     private static function cacheKey(int $seasonId): string
     {
-        return "contest_standings_v2_{$seasonId}";
+        return "contest_standings_v3_{$seasonId}";
     }
 
     /** SQL shared by the standings and the admin: the accounts that never count. */
@@ -291,23 +306,18 @@ final class Contest
         return $test ? $x : "{$x} OR {$alias}.hidden_from_rankings";
     }
 
-    /**
-     * The raw rows: participants (+ the challenge day they joined), their regular points on the
-     * season's challenges (read only), their approved photos with valid likes, the frozen head-start.
-     */
-    private static function load(array $season): array
+    /** The participants in the standings (+ the challenge day they joined): excluded accounts and, in a real season, testers left out. */
+    private static function participants(array $season): array
     {
-        $pdo  = Database::pdo();
-        $sid  = $season['id'];
         $test = $season['is_test'];
-        $stmt = $pdo->prepare("
+        $stmt = Database::pdo()->prepare("
             SELECT cp.user_id, cp.joined_at, cp.disqualified, cp.dq_reason, cp.country,
                    u.username, u.display_name, u.profile_thumb_photo_url AS thumb
             FROM contest_participants cp JOIN users u ON u.id = cp.user_id
             WHERE cp.season_id = ? AND u.deleted_at IS NULL AND NOT (" . self::excludedSql('u', $test) . ")
             " . ($test ? '' : "AND NOT EXISTS (SELECT 1 FROM contest_testers t WHERE t.user_id = cp.user_id)") . "
         ");
-        $stmt->execute([$sid]);
+        $stmt->execute([$season['id']]);
         $participants = $stmt->fetchAll(PDO::FETCH_ASSOC);
         foreach ($participants as &$p) {
             try {
@@ -317,47 +327,138 @@ final class Contest
             }
         }
         unset($p);
-
-        $kinds = array_keys(self::KIND_GROUPS);
-        $in    = implode(',', array_fill(0, count($kinds), '?'));
-        $stmt  = $pdo->prepare("
-            SELECT se.user_id, se.kind, se.points, extract(epoch FROM se.created_at)::bigint AS at, dc.challenge_date::text AS date
-            FROM contest_participants cp
-            JOIN score_events se     ON se.user_id = cp.user_id
-            JOIN daily_challenges dc ON dc.id = se.daily_challenge_id
-            WHERE cp.season_id = ? AND se.kind IN ({$in}) AND dc.challenge_date BETWEEN ? AND ?
-              AND (se.daily_proof_id IS NULL OR NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = cp.season_id
-                   AND ci.kind = 'photo' AND ci.target_id = se.daily_proof_id AND ci.undone_at IS NULL))
-        ");
-        $stmt->execute(array_merge([$sid], $kinds, [$season['start_date'], $season['end_date']]));
-        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        $stmt = $pdo->prepare("
-            SELECT dp.id, dp.user_id, dc.challenge_date::text AS date,
-                   (SELECT count(*) FROM daily_votes v JOIN users vu ON vu.id = v.voter_user_id
-                    WHERE v.proof_id = dp.id AND NOT (" . self::excludedSql('vu', false) . ")
-                      AND NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = cp.season_id AND ci.kind = 'vote'
-                                      AND ci.target_id = v.id::text AND ci.undone_at IS NULL)) AS votes
-            FROM contest_participants cp
-            JOIN daily_proofs dp     ON dp.user_id = cp.user_id
-            JOIN daily_challenges dc ON dc.id = dp.challenge_id
-            WHERE cp.season_id = ? AND dc.challenge_date BETWEEN ? AND ?
-              AND dp.moderation_status = 'approved' AND NOT dp.is_demo AND NOT dp.is_seed AND NOT dp.is_suggestion
-              AND NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = cp.season_id AND ci.kind = 'photo'
-                              AND ci.target_id = dp.id AND ci.undone_at IS NULL)
-        ");
-        $stmt->execute([$sid, $season['start_date'], $season['end_date']]);
-        $photos = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        $stmt = $pdo->prepare("SELECT user_id, points FROM contest_headstart WHERE season_id = ?");
-        $stmt->execute([$sid]);
-        $headstart = array_map('intval', $stmt->fetchAll(PDO::FETCH_KEY_PAIR));
-
-        return [$participants, $events, $photos, $headstart];
+        return $participants;
     }
 
     /**
-     * The standings from raw rows (pure: ContestTest drives it).
+     * Participants, their totals (summed in SQL: one row per participant, whatever the number of points,
+     * photos and likes), the frozen head-start. Same rules as aggregate() on raw rows: the season's challenge
+     * dates only, from the day each player joined; invalidated photos and likes and excluded voters left out.
+     */
+    private static function load(array $season, string $today): array
+    {
+        $pdo          = Database::pdo();
+        $participants = self::participants($season);
+        $totals       = [];
+        if ($participants !== []) {
+            [$sql, $params] = self::totalsQuery($season, $participants, $today);
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $t = self::emptyTotals();
+                foreach (['season', 'final'] as $part) {
+                    foreach (array_keys(self::ZERO_BY) as $group) $t[$part . 'By'][$group] = (int) ($r["{$part}_{$group}"] ?? 0);
+                    $t[$part . 'Points']                 = (int) ($r["{$part}_points"] ?? 0);
+                    $t['prev' . ucfirst($part) . 'Points'] = (int) ($r["prev_{$part}_points"] ?? 0);
+                    $t[$part . 'Reached']                = (int) ($r["{$part}_reached"] ?? 0);
+                }
+                $t['photos']      = (int) ($r['photos'] ?? 0);
+                $t['days']        = (int) ($r['days'] ?? 0);
+                $t['seasonLikes'] = (int) ($r['season_likes'] ?? 0);
+                $t['finalLikes']  = (int) ($r['final_likes'] ?? 0);
+                $t['allLikes']    = (int) ($r['all_likes'] ?? 0);
+                $totals[(string) $r['participant_id']] = $t;   // (evt.user_id is NULL for a player with no points)
+            }
+        }
+
+        $stmt = $pdo->prepare("SELECT user_id, points FROM contest_headstart WHERE season_id = ?");
+        $stmt->execute([$season['id']]);
+        $headstart = array_map('intval', $stmt->fetchAll(PDO::FETCH_KEY_PAIR));
+
+        return [$participants, $totals, $headstart];
+    }
+
+    /** The totals query of load() and its parameters (also what the equivalence check runs). @internal */
+    public static function totalsQuery(array $season, array $participants, string $today): array
+    {
+        $kinds = array_keys(self::KIND_GROUPS);
+        $in    = implode(',', array_fill(0, count($kinds), '?'));
+        $sums  = [];
+        $args  = [];
+        foreach (['season' => 'ev.is_season', 'final' => 'NOT ev.is_season'] as $part => $cond) {
+            foreach (array_keys(self::ZERO_BY) as $group) {
+                $of = array_keys(array_filter(self::KIND_GROUPS, static fn(string $g): bool => $g === $group));
+                if ($of === []) {
+                    $sums[] = "0 AS {$part}_{$group}";
+                    continue;
+                }
+                $sums[] = "coalesce(sum(ev.points) FILTER (WHERE {$cond} AND ev.kind IN (" . implode(',', array_fill(0, count($of), '?')) . ")), 0) AS {$part}_{$group}";
+                array_push($args, ...$of);
+            }
+            $sums[] = "coalesce(sum(ev.points) FILTER (WHERE {$cond}), 0) AS {$part}_points";
+            $sums[] = "coalesce(sum(ev.points) FILTER (WHERE {$cond} AND ev.challenge_date < ?::date), 0) AS prev_{$part}_points";
+            $args[] = $today;
+            $sums[] = "coalesce(max(ev.at) FILTER (WHERE {$cond}), 0) AS {$part}_reached";
+        }
+        $sql = "
+            WITH p AS (
+                SELECT * FROM unnest(string_to_array(?, ','), string_to_array(?, ',')::date[]) AS p(user_id, join_date)
+            ),
+            ev AS (
+                SELECT se.user_id, se.kind, se.points, extract(epoch FROM se.created_at)::bigint AS at,
+                       dc.challenge_date, dc.challenge_date < ?::date AS is_season
+                FROM p
+                JOIN score_events se     ON se.user_id = p.user_id
+                JOIN daily_challenges dc ON dc.id = se.daily_challenge_id
+                WHERE se.kind IN ({$in}) AND dc.challenge_date BETWEEN ?::date AND ?::date AND dc.challenge_date >= p.join_date
+                  AND (se.daily_proof_id IS NULL OR NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = ?
+                       AND ci.kind = 'photo' AND ci.target_id = se.daily_proof_id AND ci.undone_at IS NULL))
+            ),
+            evt AS (SELECT ev.user_id, " . implode(', ', $sums) . " FROM ev GROUP BY ev.user_id),
+            ph AS (
+                SELECT dp.id, dp.user_id, dc.challenge_date, dc.challenge_date < ?::date AS is_season
+                FROM p
+                JOIN daily_proofs dp     ON dp.user_id = p.user_id
+                JOIN daily_challenges dc ON dc.id = dp.challenge_id
+                WHERE dc.challenge_date BETWEEN ?::date AND ?::date AND dc.challenge_date >= p.join_date
+                  AND dp.moderation_status = 'approved' AND NOT dp.is_demo AND NOT dp.is_seed AND NOT dp.is_suggestion
+                  AND NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = ? AND ci.kind = 'photo'
+                                  AND ci.target_id = dp.id AND ci.undone_at IS NULL)
+            ),
+            likes AS (
+                SELECT v.proof_id, count(*) AS n
+                FROM ph
+                JOIN daily_votes v ON v.proof_id = ph.id
+                JOIN users vu      ON vu.id = v.voter_user_id
+                WHERE NOT (" . self::excludedSql('vu', false) . ")
+                  AND NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = ? AND ci.kind = 'vote'
+                                  AND ci.target_id = v.id::text AND ci.undone_at IS NULL)
+                GROUP BY v.proof_id
+            ),
+            pht AS (
+                SELECT ph.user_id, count(*) AS photos, count(DISTINCT ph.challenge_date) AS days,
+                       coalesce(sum(l.n) FILTER (WHERE ph.is_season), 0)     AS season_likes,
+                       coalesce(sum(l.n) FILTER (WHERE NOT ph.is_season), 0) AS final_likes,
+                       coalesce(sum(l.n), 0)                                 AS all_likes
+                FROM ph LEFT JOIN likes l ON l.proof_id = ph.id
+                GROUP BY ph.user_id
+            )
+            SELECT evt.*, p.user_id AS participant_id, pht.photos, pht.days, pht.season_likes, pht.final_likes, pht.all_likes
+            FROM p LEFT JOIN evt ON evt.user_id = p.user_id LEFT JOIN pht ON pht.user_id = p.user_id
+        ";
+        $fws = (string) $season['final_week_start'];
+        $sid = $season['id'];
+        return [$sql, array_merge(
+            [implode(',', array_column($participants, 'user_id')), implode(',', array_column($participants, 'join_date'))],
+            [$fws], $kinds, [$season['start_date'], $season['end_date'], $sid],
+            $args,
+            [$fws, $season['start_date'], $season['end_date'], $sid],
+            [$sid],
+        )];
+    }
+
+    /** The point groups of a player's breakdown. */
+    private const ZERO_BY = ['play' => 0, 'podium' => 0, 'week' => 0, 'friends' => 0];
+
+    private static function emptyTotals(): array
+    {
+        return ['photos' => 0, 'days' => 0, 'seasonLikes' => 0, 'finalLikes' => 0, 'allLikes' => 0,
+                'seasonBy' => self::ZERO_BY, 'finalBy' => self::ZERO_BY, 'seasonPoints' => 0, 'finalPoints' => 0,
+                'prevSeasonPoints' => 0, 'prevFinalPoints' => 0, 'seasonReached' => 0, 'finalReached' => 0];
+    }
+
+    /**
+     * The standings from raw rows (pure: ContestTest drives it): aggregate() then rank().
      *
      * @param list<array>        $participants user_id, joined_at, join_date (Y-m-d), disqualified (+ display fields)
      * @param list<array>        $events       user_id, kind, points, at (unix), date (the challenge's Y-m-d)
@@ -369,48 +470,72 @@ final class Contest
      */
     public static function compute(array $season, array $participants, array $events, array $photos, array $headstart, ?string $today = null): array
     {
-        $fws  = (string) $season['final_week_start'];
-        $zero = ['play' => 0, 'podium' => 0, 'week' => 0, 'friends' => 0];
+        return self::rank($season, $participants, self::aggregate($season, $participants, $events, $photos, $today), $headstart);
+    }
+
+    /** Raw rows → each participant's totals (what load() sums in SQL). */
+    public static function aggregate(array $season, array $participants, array $events, array $photos, ?string $today = null): array
+    {
+        $fws    = (string) $season['final_week_start'];
+        $totals = [];
+        $join   = [];
+        foreach ($participants as $p) {
+            $id = (string) $p['user_id'];
+            $totals[$id] = self::emptyTotals() + ['dates' => []];
+            $join[$id]   = (string) ($p['join_date'] ?? $season['start_date']);
+        }
+        foreach ($photos as $ph) {
+            $id = (string) $ph['user_id'];
+            if (!isset($totals[$id]) || (string) $ph['date'] < $join[$id]) continue;
+            $likes = (int) $ph['votes'];
+            $totals[$id][(string) $ph['date'] < $fws ? 'seasonLikes' : 'finalLikes'] += $likes;
+            $totals[$id]['allLikes'] += $likes;
+            $totals[$id]['photos']++;
+            $totals[$id]['dates'][(string) $ph['date']] = true;
+        }
+        foreach ($events as $e) {
+            $id = (string) $e['user_id'];
+            $group = self::KIND_GROUPS[(string) $e['kind']] ?? null;
+            if ($group === null || !isset($totals[$id]) || (string) $e['date'] < $join[$id]) continue;
+            $part = (string) $e['date'] < $fws ? 'season' : 'final';
+            $pts  = (int) $e['points'];
+            $totals[$id][$part . 'By'][$group] += $pts;
+            $totals[$id][$part . 'Points'] += $pts;
+            $totals[$id][$part . 'Reached'] = max($totals[$id][$part . 'Reached'], (int) $e['at']);
+            if ($today === null || (string) $e['date'] < $today) $totals[$id]['prev' . ucfirst($part) . 'Points'] += $pts;
+        }
+        foreach ($totals as &$t) {
+            $t['days'] = count($t['dates']);
+            unset($t['dates']);
+        }
+        unset($t);
+        return $totals;
+    }
+
+    /** Participants + their totals + the head-start → the rows, both rankings, the counter. */
+    public static function rank(array $season, array $participants, array $totals, array $headstart): array
+    {
         $rows = [];
         foreach ($participants as $p) {
             $id = (string) $p['user_id'];
+            $t  = $totals[$id] ?? self::emptyTotals();
             $rows[$id] = [
                 'userId' => $id, 'username' => $p['username'] ?? null, 'displayName' => $p['display_name'] ?? null,
                 'thumb' => $p['thumb'] ?? null, 'country' => $p['country'] ?? null,
                 'joinedAt' => (string) $p['joined_at'], 'joinDate' => (string) ($p['join_date'] ?? $season['start_date']),
                 'disqualified' => DailyProofRepository::bool($p['disqualified'] ?? false), 'dqReason' => $p['dq_reason'] ?? null,
-                'photos' => 0, 'dates' => [], 'seasonLikes' => 0, 'finalLikes' => 0, 'allLikes' => 0,
-                'seasonBy' => $zero, 'finalBy' => $zero, 'seasonPoints' => 0, 'finalPoints' => 0,
-                'prevSeasonPoints' => 0, 'prevFinalPoints' => 0, 'seasonReached' => 0, 'finalReached' => 0,
+                'photos' => $t['photos'], 'seasonLikes' => $t['seasonLikes'], 'finalLikes' => $t['finalLikes'], 'allLikes' => $t['allLikes'],
+                'seasonBy' => $t['seasonBy'], 'finalBy' => $t['finalBy'], 'seasonPoints' => $t['seasonPoints'], 'finalPoints' => $t['finalPoints'],
+                'prevSeasonPoints' => $t['prevSeasonPoints'], 'prevFinalPoints' => $t['prevFinalPoints'],
+                'seasonReached' => $t['seasonReached'], 'finalReached' => $t['finalReached'],
                 'headstart' => (int) ($headstart[$id] ?? 0),
+                'days' => $t['days'],
             ];
-        }
-        foreach ($photos as $ph) {
-            $id = (string) $ph['user_id'];
-            if (!isset($rows[$id]) || (string) $ph['date'] < $rows[$id]['joinDate']) continue;
-            $likes = (int) $ph['votes'];
-            $rows[$id][(string) $ph['date'] < $fws ? 'seasonLikes' : 'finalLikes'] += $likes;
-            $rows[$id]['allLikes'] += $likes;
-            $rows[$id]['photos']++;
-            $rows[$id]['dates'][(string) $ph['date']] = true;
-        }
-        foreach ($events as $e) {
-            $id = (string) $e['user_id'];
-            $group = self::KIND_GROUPS[(string) $e['kind']] ?? null;
-            if ($group === null || !isset($rows[$id]) || (string) $e['date'] < $rows[$id]['joinDate']) continue;
-            $part = (string) $e['date'] < $fws ? 'season' : 'final';
-            $pts  = (int) $e['points'];
-            $rows[$id][$part . 'By'][$group] += $pts;
-            $rows[$id][$part . 'Points'] += $pts;
-            $rows[$id][$part . 'Reached'] = max($rows[$id][$part . 'Reached'], (int) $e['at']);
-            if ($today === null || (string) $e['date'] < $today) $rows[$id]['prev' . ucfirst($part) . 'Points'] += $pts;
         }
 
         $threshold = (int) $season['prize_threshold_photos'];
         $qualified = 0;
         foreach ($rows as &$r) {
-            $r['days'] = count($r['dates']);
-            unset($r['dates']);
             $r['finalPoints']     += $r['headstart'];
             $r['prevFinalPoints'] += $r['headstart'];
             if (!$r['disqualified'] && $r['photos'] >= $threshold) $qualified++;
@@ -480,8 +605,8 @@ final class Contest
             $lock->execute([$season['id']]);
             if ($lock->rowCount() !== 1) { $pdo->rollBack(); return 0; }
             $pdo->prepare("DELETE FROM contest_headstart WHERE season_id = ?")->execute([$season['id']]);
-            [$participants, $events, $photos] = self::load($season);
-            $s   = self::compute($season, $participants, $events, $photos, []);
+            [$participants, $totals] = self::load($season, DailyClock::currentDate());
+            $s   = self::rank($season, $participants, $totals, []);
             $ins = $pdo->prepare("INSERT INTO contest_headstart (season_id, user_id, rank, points) VALUES (?, ?, ?, ?)");
             $n   = 0;
             foreach ($s['season'] as $i => $id) {
@@ -497,6 +622,120 @@ final class Contest
         }
         self::forget($season['id']);
         return $n;
+    }
+
+    // ── End: the frozen final results ───────────────────────────────────────
+
+    /**
+     * The final results frozen when the season was ended, or null (not ended, or ended before the freeze
+     * existed): {standings, participants, playersOnBoard, playersGoal, endedAt, endedBy, endedByAdminId}.
+     */
+    public static function finalStandings(int $seasonId): ?array
+    {
+        return Cache::remember(self::finalKey($seasonId), 3600, static function () use ($seasonId): ?array {
+            $stmt = Database::pdo()->prepare("SELECT standings::text AS standings, participants, players_on_board, players_goal,
+                                                     ended_at, ended_by, ended_by_admin_id
+                                              FROM contest_final_standings WHERE season_id = ?");
+            $stmt->execute([$seasonId]);
+            $r = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$r) return null;
+            $st = json_decode((string) $r['standings'], true);
+            if (!is_array($st)) return null;
+            return ['standings' => $st, 'participants' => (int) $r['participants'], 'playersOnBoard' => (int) $r['players_on_board'],
+                    'playersGoal' => $r['players_goal'] !== null ? (int) $r['players_goal'] : null,
+                    'endedAt' => (string) $r['ended_at'], 'endedBy' => (string) $r['ended_by'],
+                    'endedByAdminId' => $r['ended_by_admin_id'] !== null ? (int) $r['ended_by_admin_id'] : null];
+        });
+    }
+
+    private static function finalKey(int $seasonId): string
+    {
+        return "contest_final_v1_{$seasonId}";
+    }
+
+    /**
+     * End a running season (admin): compute the standings now, from the database (the head-start frozen
+     * first if it is due), store them as the final results and set the status, in one transaction. From
+     * then on the app, the back office and the exports read these results, whatever changes later.
+     * $endedBy: the admin's name for the record.
+     */
+    public static function end(array $season, string $endedBy, ?int $adminId): array
+    {
+        if ($season['status'] !== 'running') throw new InvalidArgumentException('Only a running season can be ended.');
+        if ($season['headstart_frozen_at'] === null && in_array(self::phase($season), ['final', 'over'], true)) {
+            self::freezeHeadstart($season);
+            $season = self::season($season['id']) ?? $season;
+        }
+        $st  = self::build($season);
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $up = $pdo->prepare("UPDATE contest_seasons SET status = 'ended', updated_at = now() WHERE id = ? AND status = 'running'");
+            $up->execute([$season['id']]);
+            if ($up->rowCount() !== 1) throw new InvalidArgumentException('The season is no longer running.');
+            $pdo->prepare("
+                INSERT INTO contest_final_standings (season_id, standings, participants, players_on_board, players_goal, ended_by_admin_id, ended_by)
+                VALUES (?, ?::jsonb, ?, ?, ?, ?, ?)
+            ")->execute([$season['id'], json_encode($st, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+                         $st['totals']['participants'], $st['counter']['players'], $st['counter']['goal'], $adminId, $endedBy]);
+            self::log($season['id'], 'end', null, ['ended_by' => $endedBy, 'participants' => $st['totals']['participants'],
+                'players_on_board' => $st['counter']['players'], 'players_goal' => $st['counter']['goal'],
+                'winner_by_ranking' => $st['final'][0] ?? null]);
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        self::forget($season['id']);
+        Cache::forget(self::finalKey($season['id']));
+        return $st;
+    }
+
+    /**
+     * Reopen an ended season (admin), with a reason: the frozen results are archived whole in
+     * contest_admin_log (action 'reopen': reason, who reopened, who ended and when, the standings),
+     * then deleted, and the season runs again (live standings). What was announced stays readable.
+     */
+    public static function reopen(array $season, string $reason, string $reopenedBy): void
+    {
+        if ($season['status'] !== 'ended') throw new InvalidArgumentException('Only an ended season can be reopened.');
+        $reason = trim($reason);
+        if ($reason === '') throw new InvalidArgumentException('Give a reason: it is kept with the archived results.');
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare("SELECT standings::text AS standings, participants, players_on_board, players_goal, ended_at, ended_by
+                                   FROM contest_final_standings WHERE season_id = ? FOR UPDATE");
+            $stmt->execute([$season['id']]);
+            $final = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+            self::log($season['id'], 'reopen', null, [
+                'reason' => $reason, 'reopened_by' => $reopenedBy,
+                'archived' => $final === null ? null : [
+                    'ended_at' => $final['ended_at'], 'ended_by' => $final['ended_by'], 'participants' => (int) $final['participants'],
+                    'players_on_board' => (int) $final['players_on_board'],
+                    'players_goal' => $final['players_goal'] !== null ? (int) $final['players_goal'] : null,
+                    'standings' => json_decode((string) $final['standings'], true),
+                ],
+            ]);
+            $pdo->prepare("DELETE FROM contest_final_standings WHERE season_id = ?")->execute([$season['id']]);
+            $pdo->prepare("UPDATE contest_seasons SET status = 'running', updated_at = now() WHERE id = ?")->execute([$season['id']]);
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        self::forget($season['id']);
+        Cache::forget(self::finalKey($season['id']));
+    }
+
+    /** The archived results of the reopenings, newest first: [{at, reason, reopened_by, archived: {...}}]. */
+    public static function reopenArchive(int $seasonId): array
+    {
+        $stmt = Database::pdo()->prepare("SELECT created_at, detail::text AS detail FROM contest_admin_log
+                                          WHERE season_id = ? AND action = 'reopen' ORDER BY id DESC");
+        $stmt->execute([$seasonId]);
+        return array_map(static fn(array $r): array => ['at' => (string) $r['created_at']] + (json_decode((string) $r['detail'], true) ?: []),
+            $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
     // ── API payloads ────────────────────────────────────────────────────────
