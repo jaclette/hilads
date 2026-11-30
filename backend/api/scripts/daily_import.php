@@ -37,6 +37,7 @@ if (file_exists($envFile)) {
 
 require_once __DIR__ . '/../src/Database.php';
 require_once __DIR__ . '/../src/Cache.php';
+require_once __DIR__ . '/../src/DailyViewerCache.php';
 require_once __DIR__ . '/../src/CityRepository.php';
 require_once __DIR__ . '/../src/R2Uploader.php';
 require_once __DIR__ . '/../src/DailyClock.php';

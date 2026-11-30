@@ -63,6 +63,7 @@ final class DailyLocalPass
         if ($stmt->fetchColumn() === false) {
             return false;
         }
+        DailyViewerCache::bump((string) $proof['user_id']);
         DailyPoints::awardLocalPass($proof['user_id'], $proof['challenge_id'], (string) $proof['city_id']);
         return true;
     }
@@ -85,6 +86,16 @@ final class DailyLocalPass
     /** My progress in one city: {city, done, total, themes, earned, earnedAt}. */
     public static function progressIn(string $userId, string $cityId): array
     {
+        // Per user, city and challenge day (DailyViewerCache): a new photo, an approval, a pass earned bump it at once.
+        // Cached with the stored theme keys; each request maps them to the keys its client knows (older apps differ).
+        $p = DailyViewerCache::day('localpass', $userId, $cityId, static fn(): array => self::computeProgressIn($userId, $cityId));
+        $p['themes'] = array_map([DailyThemes::class, 'client'], $p['themes']);
+        return $p;
+    }
+
+    /** The progress with the stored theme keys (progressIn() maps them for the client). */
+    private static function computeProgressIn(string $userId, string $cityId): array
+    {
         $themes = self::themesIn($userId, $cityId);
         $stmt   = Database::pdo()->prepare("SELECT earned_at FROM daily_local_passes WHERE user_id = ? AND city_id = ?");
         $stmt->execute([$userId, $cityId]);
@@ -94,7 +105,7 @@ final class DailyLocalPass
             'city'     => ['id' => $n, 'name' => CityRepository::findById($n)['name'] ?? null, 'country' => CityRepository::countryOf($n)],
             'done'     => count($themes),
             'total'    => count(DailyThemes::THEMES),
-            'themes'   => array_map([DailyThemes::class, 'client'], $themes),
+            'themes'   => array_values($themes),
             'earned'   => $earnedAt !== false,
             'earnedAt' => $earnedAt !== false ? strtotime((string) $earnedAt) : null,
         ];

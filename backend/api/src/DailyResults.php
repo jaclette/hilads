@@ -243,8 +243,22 @@ final class DailyResults
 
     // ── Streaks and profile stats ────────────────────────────────────────────
 
-    /** Published dates (ascending, up to $upTo) and the dates the user completed. */
+    /**
+     * Published dates (ascending, up to $upTo) and the dates the user completed. Up to today: per user per
+     * challenge day (DailyViewerCache; the key also says whether today's challenge is published yet), so
+     * Today, the Passport and the victory screen share one read; a photo posted, approved, edited, removed
+     * or deleted bumps it at once. With an explicit $upTo (points being awarded): always read.
+     */
     private static function history(string $userId, ?string $upTo = null): array
+    {
+        if ($upTo === null) {
+            $published = DailyChallengeRepository::findPublishedByDate(DailyClock::currentDate()) !== null ? 'p1' : 'p0';
+            return DailyViewerCache::day('history', $userId, $published, static fn(): array => self::readHistory($userId, DailyClock::currentDate()));
+        }
+        return self::readHistory($userId, $upTo);
+    }
+
+    private static function readHistory(string $userId, string $upTo): array
     {
         $stmt = Database::pdo()->prepare("
             SELECT dc.challenge_date::text AS d, (p.id IS NOT NULL) AS done
@@ -254,7 +268,7 @@ final class DailyResults
             WHERE dc.status = 'published' AND dc.challenge_date <= ?
             ORDER BY dc.challenge_date
         ");
-        $stmt->execute([$userId, $upTo ?? DailyClock::currentDate()]);
+        $stmt->execute([$userId, $upTo]);
         $dates = [];
         $done  = [];
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
@@ -283,7 +297,7 @@ final class DailyResults
     /** Current streak only (cheap enough for the today header). */
     public static function currentStreak(string $userId): int
     {
-        [$dates, $done] = self::history($userId);
+        [$dates, $done] = self::history($userId);   // per user per day (see history())
         return self::countStreaks($dates, $done, DailyClock::currentDate())[0];
     }
 
@@ -291,7 +305,7 @@ final class DailyResults
      * Profile stats: currentStreak, bestStreak, completed, bestProofs (up to
      * 6), localPasses and localPassProgress (V2-03).
      */
-    public static function userStats(string $userId, ?string $viewerId): array
+    public static function userStats(string $userId, ?string $viewerId, ?array $userRow = null): array
     {
         [$dates, $done] = self::history($userId);
         [$current, $best] = self::countStreaks($dates, $done, DailyClock::currentDate());
@@ -308,10 +322,10 @@ final class DailyResults
             LIMIT 6
         ");
         $stmt->execute([$userId, self::MIN_VOTES_TO_WIN]);
-        $rows = array_values(array_filter(array_map(
-            static fn(string $id): ?array => DailyProofRepository::findById($id),
-            $stmt->fetchAll(PDO::FETCH_COLUMN),
-        )));
+        // One read for the (up to 6) best photos, in their order (was one findById per photo).
+        $ids  = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        $byId = DailyProofRepository::rowsByIds($ids);
+        $rows = array_values(array_filter(array_map(static fn(string $id): ?array => $byId[$id] ?? null, $ids)));
 
         $passes = DailyLocalPass::forUser($userId);
         return [
@@ -330,7 +344,7 @@ final class DailyResults
             // COPY.md 7: "Compared with N countries".
             'comparedCountries' => self::comparedCountries($userId),
             // V3 polish 6: the passport's identity and the cities I've been compared with.
-            ...self::passportFacts($userId),
+            ...self::passportFacts($userId, $userRow),
             'comparedCities'    => self::comparedCities($userId),
         ];
     }
@@ -339,7 +353,7 @@ final class DailyResults
      * The passport's identity line and stats: photos (approved, mine), likes
      * received on them, cities played, home city and member since (epoch).
      */
-    public static function passportFacts(string $userId): array
+    public static function passportFacts(string $userId, ?array $userRow = null): array
     {
         try {
             $pdo  = Database::pdo();
@@ -350,15 +364,24 @@ final class DailyResults
             ");
             $stmt->execute([$userId]);
             $n = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-            $stmt = $pdo->prepare("
-                SELECT u.created_at, u.home_city_id, ch.name AS home_name, cc.country AS home_country
-                FROM users u
-                LEFT JOIN channels ch ON ch.id = u.home_city_id
-                LEFT JOIN cities cc   ON cc.channel_id = u.home_city_id
-                WHERE u.id = ?
-            ");
-            $stmt->execute([$userId]);
-            $u = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            // The users row when the caller has it (the Passport: the session's), its home city from the
+            // cached city list; else (or a city not in the list) one read, as before.
+            $hc   = $userRow !== null && ($userRow['id'] ?? null) === $userId ? ($userRow['home_city_id'] ?? null) : false;
+            $city = is_string($hc) && preg_match('/^city_(\d+)$/', $hc, $mm) ? CityRepository::findById((int) $mm[1]) : null;
+            if ($hc === null || $city !== null) {
+                $u = ['created_at' => $userRow['created_at'] ?? null, 'home_city_id' => $hc,
+                      'home_name' => $city['name'] ?? null, 'home_country' => $city['country'] ?? null];
+            } else {
+                $stmt = $pdo->prepare("
+                    SELECT u.created_at, u.home_city_id, ch.name AS home_name, cc.country AS home_country
+                    FROM users u
+                    LEFT JOIN channels ch ON ch.id = u.home_city_id
+                    LEFT JOIN cities cc   ON cc.channel_id = u.home_city_id
+                    WHERE u.id = ?
+                ");
+                $stmt->execute([$userId]);
+                $u = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            }
             $home = !empty($u['home_city_id']) && preg_match('/^city_(\d+)$/', (string) $u['home_city_id'], $m)
                 ? ['id' => (int) $m[1], 'name' => $u['home_name'], 'country' => $u['home_country']] : null;
             return [

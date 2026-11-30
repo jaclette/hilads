@@ -39,6 +39,7 @@ class WorldRepository
             ON CONFLICT (identity_key, channel_id)
             DO UPDATE SET last_read_at = now(), updated_at = now()
         ")->execute([$identityKey, self::dbKey($channelId)]);
+        if (class_exists('Hi')) Hi::bumpCounts($identityKey);   // the Hi icon clears at once
     }
 
     /**

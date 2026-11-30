@@ -3916,7 +3916,7 @@ $router->add('POST', '/api/v1/channels/{channelId}/bootstrap', function (array $
             'msgCount'     => count($messages),
             'badgeUsers'   => $lean ? 0 : count($msgUserIds),
             'onlineCount'  => $onlineCount,
-            'hi' => !empty($hiChat) ? HiQuestions::header((int) $channelId) : null,
+            'hi' => $responsePayload['hi'],   // the payload's, not a second HiQuestions::header()
             'elapsedMs'    => apiElapsedMs($startedAt),
             'phases_ms'    => [
                 'startup'   => round(($t0 - $startedAt) * 1000, 1),
@@ -4519,11 +4519,12 @@ $router->add('GET', '/api/v1/channels/{channelId}/messages', function (array $pa
         $viewerUserId  = AuthService::currentUser()['id'] ?? null;
         MessageRepository::attachReactions($messages, $viewerGuestId ?: null, $viewerUserId);
 
+        $hi = !empty($hiChat) ? HiQuestions::header((int) $channelId) : null;   // once: the log and the response
         apiLog('channel_messages', 'success', [
             'channelId'   => $channelId,
             'messages'    => count($messages),
             'onlineCount' => $onlineCount,
-            'hi' => !empty($hiChat) ? HiQuestions::header((int) $channelId) : null,
+            'hi' => $hi,
             'elapsedMs'   => apiElapsedMs($startedAt),
             'phases_ms'   => [
                 'msg_fetch'    => round(($tMsg1 - $tMsg0) * 1000, 1),
@@ -4537,7 +4538,7 @@ $router->add('GET', '/api/v1/channels/{channelId}/messages', function (array $pa
             'hasMore'     => $hasMore,
             'onlineUsers' => $onlineUsers,
             'onlineCount' => $onlineCount,
-            'hi' => !empty($hiChat) ? HiQuestions::header((int) $channelId) : null,
+            'hi' => $hi,
         ]);
     } catch (\Throwable $e) {
         apiLog('channel_messages', 'failure', [
@@ -7335,6 +7336,7 @@ $router->add('POST', '/api/v1/events/{eventId}/mark-read', function (array $para
     } else {
         Database::pdo()->prepare("UPDATE event_participants SET last_read_at = now() WHERE channel_id = ? AND guest_id = ? AND user_id IS NULL")
             ->execute([$eventId, $guestId]);
+        Hi::bumpCounts('g:' . $guestId);   // the Hi icon clears at once
     }
 
     Response::json(['ok' => true]);
@@ -8289,6 +8291,7 @@ $router->add('POST', '/api/v1/topics/{topicId}/mark-read', function (array $para
         VALUES (?, ?, ?, now())
         ON CONFLICT (channel_id, guest_id) DO UPDATE SET last_read_at = now()
     ")->execute([$topicId, $user['id'], $user['id']]);
+    Hi::bumpCounts('u:' . $user['id']);
 
     Response::json(['ok' => true]);
 });
@@ -13125,6 +13128,8 @@ $router->add('GET', '/api/v1/daily/today', function () {
     $user = AuthService::currentUser();
     $scopeCityId = dailyCityParam($user);
     $out  = DailyChallengeRepository::header(DailyClock::currentDate(), $scopeCityId, $user);
+    // Kept a minute for this viewer: the sheet the app prefetches next reuses it (DailyChallengeRepository::headerFor).
+    DailyChallengeRepository::keepHeader($out, DailyClock::currentDate(), $scopeCityId, $user);
     // Where the viewer is, apart from the browsed city: the answer button and Represent your city use it.
     $out['here'] = dailyHere($user, $out['challenge'] !== null ? DailyChallengeRepository::findPublishedByDate(DailyClock::currentDate()) : null,
                              $scopeCityId, $out['presence'] ?? null);
@@ -13402,7 +13407,7 @@ $router->add('GET', '/api/v1/daily/challenges/{date}', function (array $params) 
     $limit  = max(1, min(50, (int) ($_GET['limit'] ?? 20)));
     $before = isset($_GET['before']) ? (int) $_GET['before'] : null;
 
-    $out   = DailyChallengeRepository::header($date, $cityId, $user);
+    $out   = DailyChallengeRepository::headerFor($date, $cityId, $user);   // Today's, when just built for me
     $id    = $out['challenge']['id'];
     $proofCity = $scope === 'city' ? $cityId : null;
     $rows  = DailyProofRepository::listApproved($id, $proofCity, $before, $limit);
@@ -13937,14 +13942,15 @@ $router->add('GET', '/api/v1/users/{userId}/daily', function (array $params) {
     if ($viewer === null) {
         Response::json(['error' => 'PROFILE_LOCKED', 'message' => 'Profile access requires registration'], 403);
     }
-    $user = UserRepository::findById($userId);
+    // My own Passport: the row the session already loaded (no second read of users).
+    $user = $userId === $viewer['id'] ? $viewer : UserRepository::findById($userId);
     if ($user === null || !empty($user['deleted_at'])
         || in_array($user['id'], viewerBlockSet($viewer['id'], null)['user_ids'], true)) {
         Response::json(['error' => 'User not found'], 404);
     }
     // Scoring v2: season medals ([{season, rank, points}]) and this week's Perfect week progress.
     $today = DailyClock::currentDate();
-    Response::json(DailyResults::userStats($user['id'], $viewer['id']) + [
+    Response::json(DailyResults::userStats($user['id'], $viewer['id'], $user) + [
         'seasonMedals' => DailySeasons::medals($user['id']),
         'invitedBy'    => Invites::invitedBy($user['id']),
         'week'         => Scoring::isV2(Scoring::week($today)[1])

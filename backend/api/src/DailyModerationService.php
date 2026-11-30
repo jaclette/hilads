@@ -88,6 +88,7 @@ final class DailyModerationService
             $pdo->rollBack();
             throw $e;
         }
+        DailyViewerCache::bump((string) $before['user_id']);
 
         // Its place in review becomes a spot (V3-02).
         Places::approveForProof(DailyProofRepository::findById($proofId) ?? []);
@@ -162,6 +163,7 @@ final class DailyModerationService
             $pdo->rollBack();
             throw $e;
         }
+        DailyViewerCache::bump((string) $before['user_id']);
 
         DailyCards::hideProof($proofId, $before['city_id']);
         DailyPresence::forget($before['city_id'] ?? null, $before['challenge_id'] ?? null);
@@ -230,6 +232,7 @@ final class DailyModerationService
         if ($hide->rowCount() === 0) {
             return 'reported';
         }
+        DailyViewerCache::bump(isset($proof['user_id']) ? (string) $proof['user_id'] : null);
         DailyCards::hideProof($proof['id'], $proof['city_id']);
         error_log("[daily] proof {$proof['id']} hidden after " . self::REPORT_HIDE_THRESHOLD . " reports");
         self::alertAdminQueue(DailyProofRepository::findById($proof['id']));

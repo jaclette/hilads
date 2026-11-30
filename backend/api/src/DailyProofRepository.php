@@ -209,6 +209,7 @@ final class DailyProofRepository
             $fields['selfie_url'] ?? null,
         ]);
         $id = $stmt->fetchColumn();
+        DailyViewerCache::bump($user['id']);   // streak, Local Pass, Today's header: at once
         return $id === false ? null : self::findById((string) $id);
     }
 
@@ -243,7 +244,9 @@ final class DailyProofRepository
         Database::pdo()
             ->prepare("UPDATE daily_proofs SET " . implode(', ', $sets) . " WHERE id = ?")
             ->execute($args);
-        return self::findById($id);
+        $proof = self::findById($id);
+        DailyViewerCache::bump($proof['user_id'] ?? null);   // back to pending: streak, Local Pass, header
+        return $proof;
     }
 
     /**
@@ -323,7 +326,9 @@ final class DailyProofRepository
     /** Hard delete: votes, results and points cascade (points reversed by trigger). */
     public static function delete(string $id): void
     {
-        Database::pdo()->prepare("DELETE FROM daily_proofs WHERE id = ?")->execute([$id]);
+        $stmt = Database::pdo()->prepare("DELETE FROM daily_proofs WHERE id = ? RETURNING user_id");
+        $stmt->execute([$id]);
+        DailyViewerCache::bump(($u = $stmt->fetchColumn()) !== false ? (string) $u : null);
     }
 
     public static function findById(string $id): ?array

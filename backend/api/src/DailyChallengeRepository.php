@@ -237,6 +237,41 @@ final class DailyChallengeRepository
         return $out;
     }
 
+    /**
+     * Today's header, kept HEADER_TTL seconds for the same viewer, city and language: the sheet the app
+     * prefetches right after Today reuses it instead of building it again. Today itself always builds it.
+     */
+    public static function keepHeader(array $header, string $date, ?string $cityId, ?array $viewer): void
+    {
+        Cache::set(DailyViewerCache::headerKey($date, $cityId, $viewer['id'] ?? null, DailyI18n::current()), $header, DailyViewerCache::HEADER_TTL);
+    }
+
+    /**
+     * The header for the sheet: Today's when it was just built for this viewer (the clock fields brought
+     * up to now), else built here. The key changes as soon as the viewer posts, edits, votes or is moderated.
+     */
+    public static function headerFor(string $date, ?string $cityId, ?array $viewer): array
+    {
+        $kept = $date === DailyClock::currentDate()
+            ? Cache::get(DailyViewerCache::headerKey($date, $cityId, $viewer['id'] ?? null, DailyI18n::current())) : null;
+        if ($kept === null || ($kept['challenge'] ?? null) === null) {
+            return self::header($date, $cityId, $viewer);
+        }
+        $now       = DailyClock::now();
+        $challenge = self::findPublishedByDate($date);
+        if ($challenge === null) {
+            return self::header($date, $cityId, $viewer);
+        }
+        $kept['challenge']   = self::formatChallenge($challenge, $now);
+        $kept['nextDropAt']  = DailyClock::nextDropAt($now)->getTimestamp();
+        $kept['secondsLeft'] = DailyClock::secondsLeft($now);
+        $kept['serverTime']  = $now->getTimestamp();
+        if (is_array($kept['early'] ?? null) && $now->getTimestamp() >= (int) $kept['early']['until']) {
+            $kept['early'] = null;
+        }
+        return $kept;
+    }
+
     /** Tomorrow's date and theme (the scheduled challenge's, else its weekday's). Cached 60 s. */
     public static function tomorrow(string $today): array
     {

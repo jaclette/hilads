@@ -25,6 +25,8 @@ if (file_exists($envFile)) {
 }
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../src/Database.php';
+require_once __DIR__ . '/../src/Cache.php';
+require_once __DIR__ . '/../src/DailyViewerCache.php';
 require_once __DIR__ . '/../src/DailyAdminService.php';
 $pdo = Database::pdo();
 

@@ -41,7 +41,9 @@ final class Hi
         } else {
             $pdo->prepare('DELETE FROM chat_mutes WHERE identity_key = ? AND target = ?')->execute([$identityKey, $target]);
         }
+        self::bumpCounts($identityKey);   // the icon follows at once
     }
+
 
     /** My muted chats with their names (notification settings): [{target, kind, name, country?}]. */
     public static function muteList(?string $identityKey, ?string $userId): array
@@ -278,13 +280,101 @@ final class Hi
      */
     public static function counts(?string $userId, ?string $guestId, ?int $cityChannel): array
     {
-        $ik    = WorldRepository::identityKey($userId, $guestId);
+        $ik = WorldRepository::identityKey($userId, $guestId);
+        if ($ik === null) return self::computeCounts(null, $userId, $guestId, $cityChannel);
+        // Kept COUNTS_TTL seconds per identity (+ the guest id: plans and mentions also match it, + the city).
+        // Marking a chat read, a mute or hiding a conversation bumps the identity's generation: at once.
+        $key = 'hi_counts_v1:' . $ik . ':' . self::countsGeneration($ik) . ':' . ($guestId ?? '-') . ':' . ($cityChannel ?? '-');
+        return Cache::remember($key, self::COUNTS_TTL, static fn(): array => self::computeCounts($ik, $userId, $guestId, $cityChannel))
+            ?? self::computeCounts($ik, $userId, $guestId, $cityChannel);
+    }
+
+    /** The header icon's cache (seconds): a new message shows within this delay at most. */
+    public const COUNTS_TTL = 14;   // whole seconds (an entry lives until the end of its last second): 15 s at most
+
+    /** A read, a mute, a hidden conversation: this identity's counts are recomputed on the next call. */
+    public static function bumpCounts(?string $identityKey): void
+    {
+        if ($identityKey === null || $identityKey === '') return;
+        Cache::set('hi_counts_gen_v1:' . $identityKey, ['g' => bin2hex(random_bytes(6))], 3600);
+    }
+
+    private static function countsGeneration(string $identityKey): string
+    {
+        return (string) (Cache::get('hi_counts_gen_v1:' . $identityKey)['g'] ?? 'g0');
+    }
+
+    /** The counts, read with counts-only queries (same rules as dms() and plans(), without their rows' content). */
+    private static function computeCounts(?string $ik, ?string $userId, ?string $guestId, ?int $cityChannel): array
+    {
         $muted = array_flip(self::mutes($ik));
-        $dms   = $userId !== null ? self::dms($userId) : [];
-        $plans = self::plans($userId, $guestId);
+        $dms   = $userId !== null ? self::dmUnread($userId) : [];
+        $plans = self::planUnread($userId, $guestId);
         $city  = ($ik !== null && $cityChannel !== null) ? self::channelState($ik, $userId, $guestId, 'city_' . $cityChannel) : null;
         $world = $ik !== null ? self::channelState($ik, $userId, $guestId, 'world') : ['unread' => 0, 'mentions' => 0];
         return self::tally($dms, $plans, $city, $world, $cityChannel, $muted);
+    }
+
+    /**
+     * dms() reduced to what the icon needs ({conversationId, unread}), in one query: the same 50 latest
+     * conversations (a hidden one until a newer message), deleted accounts and blocked people left out.
+     */
+    private static function dmUnread(string $userId): array
+    {
+        $stmt = Database::pdo()->prepare("
+            WITH conv AS (
+                SELECT c.id, cp2.user_id AS other_user_id, cp.last_read_at
+                FROM conversations c
+                JOIN conversation_participants cp  ON cp.conversation_id = c.id AND cp.user_id = :u1
+                JOIN conversation_participants cp2 ON cp2.conversation_id = c.id AND cp2.user_id != :u2
+                LEFT JOIN LATERAL (SELECT max(created_at) AS at FROM conversation_messages WHERE conversation_id = c.id) lm ON true
+                WHERE cp.hidden_at IS NULL OR cp.hidden_at < COALESCE(lm.at, c.updated_at)
+                ORDER BY COALESCE(lm.at, c.updated_at) DESC
+                LIMIT 50
+            )
+            SELECT conv.id, conv.other_user_id,
+                   (SELECT count(*) FROM conversation_messages cm
+                    WHERE cm.conversation_id = conv.id AND cm.sender_id <> :u3
+                      AND (conv.last_read_at IS NULL OR cm.created_at > conv.last_read_at)) AS unread
+            FROM conv JOIN users u ON u.id = conv.other_user_id AND u.deleted_at IS NULL
+        ");
+        $stmt->execute([':u1' => $userId, ':u2' => $userId, ':u3' => $userId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if ($rows === []) return [];
+        $blocked = function_exists('viewerBlockSet') ? viewerBlockSet($userId, null) : [];
+        $out = [];
+        foreach ($rows as $r) {
+            if (self::blocked($blocked, (string) $r['other_user_id'])) continue;
+            $out[] = ['conversationId' => (string) $r['id'], 'unread' => (int) $r['unread']];
+        }
+        return $out;
+    }
+
+    /** plans() reduced to {channelId, unread}: the same plans (the 20 with the latest activity), no message content. */
+    private static function planUnread(?string $userId, ?string $guestId): array
+    {
+        if ($userId === null && $guestId === null) return [];
+        $stmt = Database::pdo()->prepare("
+            SELECT ch.id AS channel_id,
+                   (SELECT count(*) FROM messages m WHERE m.channel_id = ch.id AND m.type IN ('text', 'image') AND m.deleted_at IS NULL
+                      AND m.created_at > COALESCE(ep.last_read_at, ep.joined_at)
+                      AND NOT ((:uid1::text IS NOT NULL AND m.user_id = :uid2) OR (:gid1::text IS NOT NULL AND m.guest_id = :gid2))) AS unread
+            FROM event_participants ep
+            JOIN channels ch        ON ch.id = ep.channel_id AND ch.type = 'event' AND ch.status = 'active'
+            JOIN channel_events ce  ON ce.channel_id = ch.id
+            LEFT JOIN LATERAL (
+                SELECT max(created_at) AS created_at FROM messages
+                WHERE channel_id = ch.id AND type IN ('text', 'image') AND deleted_at IS NULL
+            ) lm ON true
+            WHERE ((:uid3::text IS NOT NULL AND ep.user_id = :uid4) OR (:gid3::text IS NOT NULL AND ep.guest_id = :gid4))
+              AND ce.expires_at > now()
+              AND (ce.occurrence_date IS NULL OR ce.occurrence_date >= CURRENT_DATE)
+            ORDER BY COALESCE(lm.created_at, ce.starts_at) DESC
+            LIMIT " . self::PLAN_LIMIT);
+        $stmt->execute([':uid1' => $userId, ':uid2' => $userId, ':uid3' => $userId, ':uid4' => $userId,
+                        ':gid1' => $guestId, ':gid2' => $guestId, ':gid3' => $guestId, ':gid4' => $guestId]);
+        return array_map(static fn(array $r): array => ['channelId' => (string) $r['channel_id'], 'unread' => (int) $r['unread']],
+            $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
     /** Pure: the icon's number and dot from each part (unit-tested). */

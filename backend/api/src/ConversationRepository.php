@@ -146,6 +146,7 @@ class ConversationRepository
             SET last_read_at = now()
             WHERE conversation_id = ? AND user_id = ?
         ")->execute([$conversationId, $userId]);
+        if (class_exists('Hi')) Hi::bumpCounts('u:' . $userId);   // the Hi icon clears at once
     }
 
     /**
@@ -160,6 +161,7 @@ class ConversationRepository
             SET hidden_at = now()
             WHERE conversation_id = ? AND user_id = ?
         ")->execute([$conversationId, $userId]);
+        if (class_exists('Hi')) Hi::bumpCounts('u:' . $userId);
     }
 
     /**
@@ -291,6 +293,7 @@ class ConversationRepository
             SET last_read_at = now()
             WHERE channel_id = ? AND user_id = ?
         ")->execute([$channelId, $userId]);
+        if (class_exists('Hi')) Hi::bumpCounts('u:' . $userId);   // the Hi icon clears at once
     }
 
     // ── Messages ──────────────────────────────────────────────────────────────

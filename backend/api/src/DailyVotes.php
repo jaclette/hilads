@@ -45,6 +45,7 @@ final class DailyVotes
                     INSERT INTO daily_votes (challenge_id, proof_id, voter_user_id, voter_is_local, vote_slot)
                     VALUES (?, ?, ?, ?, ?)
                 ")->execute([$proof['challenge_id'], $proof['id'], $user['id'], $isLocal ? 'true' : 'false', $slot]);
+                DailyViewerCache::bump((string) $user['id']);   // "my votes" in Today's header
                 return 'voted';
             } catch (PDOException $e) {
                 $msg = $e->getMessage();
@@ -74,6 +75,7 @@ final class DailyVotes
         }
         $stmt = Database::pdo()->prepare("DELETE FROM daily_votes WHERE proof_id = ? AND voter_user_id = ?");
         $stmt->execute([$proof['id'], $user['id']]);
+        DailyViewerCache::bump((string) $user['id']);   // "my votes" in Today's header
         return $stmt->rowCount() > 0;
     }
 
