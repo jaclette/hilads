@@ -162,6 +162,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/ContestPhotos.php';
     require_once __DIR__ . '/../src/ContestTrip.php';
     require_once __DIR__ . '/../src/ContestNotify.php';
+    require_once __DIR__ . '/../src/Retention.php';
     require_once __DIR__ . '/../src/ProfileCard.php';
     require_once __DIR__ . '/../src/HiQuestions.php';
 require_once __DIR__ . '/../src/HiQuestions.php';
@@ -365,6 +366,7 @@ require_once __DIR__ . '/../src/Contest.php';
 require_once __DIR__ . '/../src/ContestPhotos.php';
 require_once __DIR__ . '/../src/ContestTrip.php';
 require_once __DIR__ . '/../src/ContestNotify.php';
+require_once __DIR__ . '/../src/Retention.php';
 require_once __DIR__ . '/../src/ProfileCard.php';
 require_once __DIR__ . '/../src/HiQuestions.php';
 require_once __DIR__ . '/../src/DailyPromo.php';

@@ -50,6 +50,36 @@ final class Retention
         return $out;
     }
 
+    /** The nightly run starts at the first cron call from this UTC hour on (after the 02:00 drop). */
+    public const DAILY_FROM_HOUR_UTC = 3;
+
+    /**
+     * Once a day (GET /internal/run-cron, called every few minutes from outside): the first call from
+     * DAILY_FROM_HOUR_UTC claims today's row in job_runs (one run per day, whatever the number of servers
+     * or overlapping calls), deletes at most 50 batches per rule (the rest the next night) and records the
+     * result there. Null when it is not time yet or today's run is already claimed.
+     */
+    public static function daily(?DateTimeImmutable $now = null): ?array
+    {
+        $now ??= new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        if ((int) $now->format('G') < self::DAILY_FROM_HOUR_UTC) return null;
+        $pdo  = Database::pdo();
+        $day  = $now->format('Y-m-d');
+        $stmt = $pdo->prepare("INSERT INTO job_runs (job, day) VALUES ('retention', ?) ON CONFLICT DO NOTHING RETURNING job");
+        $stmt->execute([$day]);
+        if ($stmt->fetchColumn() === false) return null;
+        try {
+            $done = self::apply(1000, 50);
+            $pdo->prepare("UPDATE job_runs SET finished_at = now(), result = ?::jsonb WHERE job = 'retention' AND day = ?")
+                ->execute([json_encode($done), $day]);
+            return $done;
+        } catch (\Throwable $e) {
+            $pdo->prepare("UPDATE job_runs SET finished_at = now(), result = ?::jsonb WHERE job = 'retention' AND day = ?")
+                ->execute([json_encode(['error' => $e->getMessage()]), $day]);
+            throw $e;
+        }
+    }
+
     /**
      * Delete in batches of $batch rows (one short statement each, a pause between), at most $maxBatches per
      * rule. Returns rows deleted per rule. $log receives one line per batch.

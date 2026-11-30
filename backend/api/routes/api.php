@@ -818,7 +818,16 @@ $router->add('GET', '/internal/run-cron', function () {
             error_log('[cron] scheduled-push dispatch skipped: ' . $e->getMessage());
         }
 
-        Response::json(['ok' => true, 'photo_proof_auto_closed' => count($closed), 'scheduled_pushes_dispatched' => $pushDispatched]);
+        // ── Data retention (Retention): once a day from 03:00 UTC, after the pushes ──
+        $retention = null;
+        try {
+            if (class_exists('Retention')) $retention = Retention::daily();
+        } catch (\Throwable $e) {
+            error_log('[cron] retention failed: ' . $e->getMessage());
+        }
+
+        Response::json(['ok' => true, 'photo_proof_auto_closed' => count($closed), 'scheduled_pushes_dispatched' => $pushDispatched,
+                        'retention' => $retention]);
     } catch (\Throwable $e) {
         error_log('[cron] run-cron failed: ' . $e->getMessage());
         Response::json(['error' => 'cron failed'], 500);

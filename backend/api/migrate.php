@@ -5499,6 +5499,20 @@ run($pdo, "
     )
 ", 'contest_final_standings');
 
+// 2026-11-30: one row per nightly job and day (Retention::daily): the first cron call of the day claims it
+// (one run per day, any number of servers or overlapping calls), the result is recorded.
+// Reversal: DROP TABLE job_runs;
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS job_runs (
+        job         TEXT        NOT NULL,
+        day         DATE        NOT NULL,
+        started_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+        finished_at TIMESTAMPTZ,
+        result      JSONB,
+        PRIMARY KEY (job, day)
+    )
+", 'job_runs');
+
 // 2026-11-30: performance indexes (DB audit). CONCURRENTLY: no write lock on messages, notifications, presence.
 // Reversal: DROP INDEX CONCURRENTLY <name>; for each.
 // - a like: DailyVotes::cast / ::mine filter on (challenge_id, voter_user_id); the unique key that covered it was dropped
