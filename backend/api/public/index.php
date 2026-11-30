@@ -393,6 +393,7 @@ require_once __DIR__ . '/../src/HiQuestions.php';
 require_once __DIR__ . '/../src/DailyPromo.php';
 require_once __DIR__ . '/../src/GuestIdentity.php';
 require_once __DIR__ . '/../src/WsTicket.php';
+require_once __DIR__ . '/../src/InternalGate.php';
 require_once __DIR__ . '/../src/Uploads.php';
 require_once __DIR__ . '/../src/Reports.php';
 require_once __DIR__ . '/../src/EmailVerification.php';
@@ -418,6 +419,20 @@ if (str_starts_with($uri, '/api/') && in_array($method, ['POST', 'PUT', 'PATCH',
 // from an older app, in guestId, is turned into it here, once; a retired key gets 403.
 if (str_starts_with($uri, '/api/')) {
     GuestIdentity::apply();
+}
+
+// Security audit M3: /internal/* take their secret in a header, never in the URL (src/InternalGate.php).
+if (InternalGate::concerns($uri)) {
+    $internalKey = (string) (getenv('MIGRATION_KEY') ?: '');
+    $denied = InternalGate::decide($uri, $_SERVER, $_GET, $internalKey, (string) (getenv('CRON_TOKEN') ?: ''));
+    if ($denied !== null) {
+        http_response_code($denied[0]);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => $denied[1]]);
+        exit();
+    }
+    // The routes' own (older) checks read ?key=: the gate vouched for the caller, they pass.
+    $_GET['key'] = $internalKey;
 }
 
 // Apps from before the update screen get 426 when "Block old apps" is on (Admin › App versions).
