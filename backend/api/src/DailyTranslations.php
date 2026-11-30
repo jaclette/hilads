@@ -56,7 +56,7 @@ final class DailyTranslations
             }
             $tw = Database::pdo()->prepare("
                 SELECT t.id, t.city_id, c.name AS city, t.text, t.text_i18n
-                FROM daily_twists t LEFT JOIN cities c ON c.id = t.city_id
+                FROM daily_twists t LEFT JOIN channels c ON c.id = t.city_id
                 WHERE t.challenge_id = ? AND t.status = 'selected' ORDER BY t.city_id
             ");
             $tw->execute([$r['id']]);
