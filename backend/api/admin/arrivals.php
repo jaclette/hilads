@@ -197,6 +197,7 @@ admin_nav('/admin/arrivals');
                         DailyProofRepository::bool($a['has_ip']) ? ['message', $a['id']] : null) ?></td>
                     <td style="white-space:nowrap">
                         <?= $howLabel($a['how'] ?? null) ?>
+                        <?php if (($a['flag'] ?? null) === 'datacenter'): ?><div><span class="badge" style="background:var(--surface-2);color:var(--bad, #c0392b);font-size:11px" title="From a data centre / cloud / proxy network (a link previewer, a crawler): not a person. Not counted in the dashboard or the city totals.">⚠ Bot network, not counted</span></div><?php endif; ?>
                         <?php if (($a['flag'] ?? null) === 'ip_mismatch'): ?><div><span class="badge" style="background:var(--surface-2);color:var(--bad, #c0392b);font-size:11px" title="Placed by an IP lookup made from another connection than this arrival (another country): a rotating proxy, a VPN switching exits, usually a bot. Not counted in the dashboard or the city totals.">⚠ Other IP, not counted</span></div><?php endif; ?>
                         <?php if ($cityCc !== '' && !empty($a['country']) && strtoupper($a['country']) !== $cityCc): ?>
                             <div><span class="badge" style="background:var(--surface-2);color:var(--muted);font-size:11px" title="Connected from another country than the city's (<?= htmlspecialchars(strtoupper($a['country']), ENT_QUOTES) ?> ≠ <?= htmlspecialchars($cityCc, ENT_QUOTES) ?>): browsing from abroad, travelling, or a VPN">Remote</span></div>
