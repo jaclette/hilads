@@ -564,25 +564,32 @@ function probeStreams(file) {
 }
 
 /**
- * The where format with its clip's sound: the silent render + the clip's original audio track, played from its start
- * without a cut (the picture's cuts and held last frame don't touch it), normalized (EBU R128 two-pass loudnorm to
- * -14 LUFS, true peak -1.5 dB: not clipping, not painfully loud on a phone), faded out over its last second (or the
- * video's, when the track is longer), then silence to the end. ffmpeg, the picture copied as is.
+ * The where and moment formats with their clip's sound: the silent render + the clip's original audio track, played
+ * from its start at its own speed and pitch, never stretched (the picture's freeze, held frame or cuts don't touch it),
+ * made louder by ONE fixed gain: towards -14 LUFS, but never past -1.5 dBTP (a quiet phone clip often can't reach
+ * -14 without clipping; it stays quieter instead). Never loudnorm's processing itself: when a linear gain can't reach
+ * the target it silently switches to its dynamic mode, an automatic gain with a limiter that pumps on a rhythmic sound
+ * (a cat's purr turned into a helicopter, 2026-11-30). The track plays to its end, faded out over its last second
+ * (or the video's, when it is longer), then silence. ffmpeg, the picture copied as is. Returns the seconds of
+ * original sound in the video.
  */
 function withSound(silentFile, clipFile, outFile, seconds) {
-  const target = 'I=-14:TP=-1.5:LRA=11';
-  // Pass 1, the measure (loudnorm prints its JSON on stderr).
-  const probe = execFileSync('sh', ['-c', `ffmpeg -hide_banner -nostats -i "$0" -map 0:a:0 -af loudnorm=${target}:print_format=json -f null - 2>&1 >/dev/null`, clipFile]).toString();
-  const m = JSON.parse(probe.slice(probe.lastIndexOf('{'), probe.lastIndexOf('}') + 1));
+  const measure = (file) => {
+    const out = execFileSync('sh', ['-c', `ffmpeg -hide_banner -nostats -i "$0" -map 0:a:0 -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 >/dev/null`, file]).toString();
+    return JSON.parse(out.slice(out.lastIndexOf('{'), out.lastIndexOf('}') + 1));
+  };
+  const m = measure(clipFile);   // only the measure: input loudness and true peak
+  // -2.1 dBTP before encoding: the AAC encoder adds about 0.6 dB of true peak, the file stays under -1.5.
+  const gain = Math.min(-14 - Number(m.input_i), -2.1 - Number(m.input_tp));
   const audio = probeStreams(clipFile).audio;
   const end = Math.min(audio, seconds);
-  const filter = `[1:a:0]loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}`
-    + `:offset=${m.target_offset}:linear=true,aresample=48000,afade=t=out:st=${Math.max(0, end - 1).toFixed(3)}:d=1,apad,atrim=0:${seconds.toFixed(3)}[a]`;
+  const filter = `[1:a:0]volume=${gain.toFixed(2)}dB,afade=t=out:st=${Math.max(0, end - 1).toFixed(3)}:d=1,apad,atrim=0:${seconds.toFixed(3)}[a]`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', silentFile, '-i', clipFile, '-filter_complex', filter, '-map', '0:v', '-map', '[a]',
     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', seconds.toFixed(3), outFile]);
-  const check = execFileSync('sh', ['-c', `ffmpeg -hide_banner -nostats -i "$0" -map 0:a:0 -af loudnorm=${target}:print_format=json -f null - 2>&1 >/dev/null`, outFile]).toString();
-  const o = JSON.parse(check.slice(check.lastIndexOf('{'), check.lastIndexOf('}') + 1));
-  console.log(`  sound: ${m.input_i} LUFS / ${m.input_tp} dBTP in the clip → ${o.input_i} LUFS / ${o.input_tp} dBTP; fades out ${(end - 1).toFixed(2)}–${end.toFixed(2)} s, silent after (${(seconds - end).toFixed(2)} s)`);
+  const o = measure(outFile);
+  console.log(`  sound: ${m.input_i} LUFS / ${m.input_tp} dBTP in the clip, +${gain.toFixed(2)} dB (one fixed gain, ${gain < -14 - Number(m.input_i) - 0.05 ? 'capped by the peak' : 'to -14 LUFS'})`
+    + ` → ${o.input_i} LUFS / ${o.input_tp} dBTP; ${end.toFixed(2)} s of original sound at its own speed, fades out ${(end - 1).toFixed(2)}–${end.toFixed(2)} s, silent after (${(seconds - end).toFixed(2)} s)`);
+  return end;
 }
 
 /**
