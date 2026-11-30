@@ -430,10 +430,19 @@ final class AdminAuth
         return !empty($u['totp_secret']) && $u['totp_enabled_at'] !== null;
     }
 
-    /** Super admins can't work without 2FA. */
+    /**
+     * Nobody works in the back office without 2FA (security audit M2: it was super admins only, so a moderator's or an
+     * editor's phished password was enough). An admin without it is sent to set it up at sign-in (admin/auth.php).
+     */
     public static function needs2fa(array $u): bool
     {
-        return $u['role'] === 'super_admin';
+        return true;
+    }
+
+    /** Areas whose changes need a fresh 2FA code, even on a trusted device: the Danger zone, and admin accounts (settings). */
+    public static function needsFreshCode(string $area, string $method): bool
+    {
+        return $area === 'danger' || ($area === 'settings' && strtoupper($method) !== 'GET');
     }
 
     /** Check a 6-digit code (one step either side), refusing a code already used. */

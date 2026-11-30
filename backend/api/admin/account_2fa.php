@@ -107,7 +107,7 @@ if ($codes !== null): ?>
 <?php elseif (!AdminAuth::has2fa($u)): ?>
     <h1 class="page-title">Set up two-step verification</h1>
     <p class="sub" style="margin:-8px 0 18px">
-        <?= AdminAuth::needs2fa($u) ? 'Required for super admins.' : 'Optional for your role, recommended.' ?>
+        <?= AdminAuth::needs2fa($u) ? 'Required for every admin.' : 'Optional for your role, recommended.' ?>
         After your password you'll also enter a code from your phone.
     </p>
     <?php if ($error): ?><div class="flash flash-error"><?= $e($error) ?></div><?php endif; ?>

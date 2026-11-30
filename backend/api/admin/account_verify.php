@@ -37,7 +37,7 @@ admin_head('Confirm it\'s you');
 admin_nav('/admin/account');
 ?>
 <div class="admin-main" style="max-width:560px">
-    <?= ui_page_head('System', 'Confirm it\'s you', 'The Danger zone changes the whole game, so it asks for a code from your authenticator app, even on a trusted device. It stays open for ' . (AdminAuth::REAUTH_SECONDS / 60) . ' minutes.') ?>
+    <?= ui_page_head('System', 'Confirm it\'s you', 'The Danger zone and changes to admin accounts ask for a code from your authenticator app, even on a trusted device. It stays open for ' . (AdminAuth::REAUTH_SECONDS / 60) . ' minutes.') ?>
     <?= flash_html() ?>
     <?php if ($error): ?><div class="flash flash-error"><?= ui_e($error) ?></div><?php endif; ?>
     <div class="card card-pad">

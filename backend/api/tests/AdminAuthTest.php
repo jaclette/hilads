@@ -90,4 +90,16 @@ final class AdminAuthTest extends TestCase
         self::assertNotNull(AdminAuth::passwordProblem('jacques-long-secret', 'jacques@example.com'));
         self::assertNull(AdminAuth::passwordProblem('blue-otter-lamp-42', 'jacques@example.com'));
     }
+
+    /** Security audit M2: 2FA for every role, and a fresh code before changing admin accounts as for the Danger zone. */
+    public function testEveryRoleNeeds2faAndAdminChangesNeedAFreshCode(): void
+    {
+        foreach (['super_admin', 'admin', 'moderator', 'editor', 'viewer'] as $role) {
+            $this->assertTrue(AdminAuth::needs2fa(['role' => $role]), $role);
+        }
+        $this->assertTrue(AdminAuth::needsFreshCode(AdminAuth::area('/admin/settings/admins'), 'POST'), 'creating an admin');
+        $this->assertFalse(AdminAuth::needsFreshCode(AdminAuth::area('/admin/settings/admins'), 'GET'), 'looking is fine');
+        $this->assertTrue(AdminAuth::needsFreshCode('danger', 'GET'));
+        $this->assertFalse(AdminAuth::needsFreshCode(AdminAuth::area('/admin/users'), 'POST'), 'everyday moderation is not slowed');
+    }
 }
