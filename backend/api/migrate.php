@@ -71,9 +71,33 @@ function run(PDO $pdo, string $sql, string $label = ''): void
     }
 }
 
+/** Invalid indexes in public, except the ones being built right now (pg_stat_progress_create_index). */
+function invalidIndexes(PDO $pdo): array
+{
+    return $pdo->query("
+        SELECT c.relname
+        FROM pg_index i
+        JOIN pg_class c     ON c.oid = i.indexrelid
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND NOT i.indisvalid
+          AND NOT EXISTS (SELECT 1 FROM pg_stat_progress_create_index pr WHERE pr.index_relid = i.indexrelid)
+        ORDER BY 1
+    ")->fetchAll(PDO::FETCH_COLUMN);
+}
+
 // ── Run migrations ────────────────────────────────────────────────────────────
 
 echo "Running Hilads migrations...\n\n";
+
+// ── Invalid indexes ───────────────────────────────────────────────────────────
+// An interrupted CREATE INDEX CONCURRENTLY leaves an invalid index (pg_index.indisvalid = false) that the
+// planner never uses and that CREATE INDEX ... IF NOT EXISTS then skips forever. Drop every invalid index
+// here, first, so the statements below build it again in this same run. A build still in progress (another
+// migrate running now) is invalid too: leave those alone.
+echo "[ Invalid indexes ]\n";
+foreach (invalidIndexes($pdo) as $name) {
+    run($pdo, 'DROP INDEX CONCURRENTLY IF EXISTS "' . str_replace('"', '""', $name) . '"', "drop invalid index {$name} (rebuilt below)");
+}
 
 // ══════════════════════════════════════════════════════════════════════════════
 // TABLES - all idempotent (CREATE TABLE IF NOT EXISTS)
@@ -862,7 +886,7 @@ run($pdo, "CREATE INDEX IF NOT EXISTS idx_event_series_city   ON event_series (c
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_event_series_source ON event_series (source)", 'idx_event_series_source');
 
 // channel_events - channel_id was missing; causes seq scan on every event query
-run($pdo, "CREATE INDEX IF NOT EXISTS idx_channel_events_channel  ON channel_events (channel_id)", 'idx_channel_events_channel');
+// (idx_channel_events_channel (channel_id) was dropped 2026-11-30: the primary key channel_events_pkey is the same index.)
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_channel_events_source   ON channel_events (source_type)", 'idx_channel_events_source');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_channel_events_starts   ON channel_events (starts_at)", 'idx_channel_events_starts');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_channel_events_expires  ON channel_events (expires_at)", 'idx_channel_events_expires');
@@ -918,7 +942,8 @@ run($pdo, "CREATE INDEX IF NOT EXISTS idx_friend_req_sender_status   ON friend_r
 run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_friend_req_pending ON friend_requests (sender_id, receiver_id) WHERE status = 'pending'", 'uq_friend_req_pending');
 
 // conversations
-run($pdo, "CREATE INDEX IF NOT EXISTS idx_conv_participants_user    ON conversation_participants (user_id)", 'idx_conv_participants_user');
+// One index on user_id: idx_conversation_participants_user (the one prod uses; idx_conv_participants_user, its exact duplicate, dropped 2026-11-30).
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_conversation_participants_user ON conversation_participants (user_id)", 'idx_conversation_participants_user');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_conv_messages_conv        ON conversation_messages (conversation_id, created_at ASC)", 'idx_conv_messages_conv');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_conv_messages_conv_created ON conversation_messages (conversation_id, created_at DESC)", 'idx_conv_messages_conv_created');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_conv_messages_unread      ON conversation_messages (conversation_id, sender_id, created_at DESC)", 'idx_conv_messages_unread');
@@ -3054,8 +3079,10 @@ run($pdo, "
     ORDER BY p.city_id, COALESCE(p.approved_at, p.created_at), p.id
     ON CONFLICT (city_id) DO NOTHING
 ", 'daily_pioneers backfill');
-run($pdo, "CREATE INDEX IF NOT EXISTS idx_daily_proofs_city_approved ON daily_proofs (city_id, challenge_id) WHERE moderation_status = 'approved'",
-    'idx_daily_proofs_city_approved');
+// Its own name: it shared idx_daily_proofs_city_approved with the (challenge_id, city_id, approved_at) index above, so
+// IF NOT EXISTS skipped it and it was never built (fixed 2026-11-30).
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_daily_proofs_city_challenge_approved ON daily_proofs (city_id, challenge_id) WHERE moderation_status = 'approved'",
+    'idx_daily_proofs_city_challenge_approved');
 
 // V4 "Same challenge. Different worlds." (SPEC 10): the comparison question of
 // a challenge, the answer of a proof and its Back home block, the user's home
@@ -5453,6 +5480,38 @@ run($pdo, "
     )
 ", 'chat_mutes');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_chat_mutes_target ON chat_mutes (target)", 'idx_chat_mutes_target');
+
+// 2026-11-30: performance indexes (DB audit). CONCURRENTLY: no write lock on messages, notifications, presence.
+// Reversal: DROP INDEX CONCURRENTLY <name>; for each.
+// - a like: DailyVotes::cast / ::mine filter on (challenge_id, voter_user_id); the unique key that covered it was dropped
+run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_daily_votes_challenge_voter
+            ON daily_votes (challenge_id, voter_user_id)", 'idx_daily_votes_challenge_voter');
+// - rankings by date (Ranks, WeeklyLeaderboard, notifyRankUps, Contest): score_events joined on the challenge
+run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_score_events_daily_challenge
+            ON score_events (daily_challenge_id, user_id) WHERE daily_challenge_id IS NOT NULL", 'idx_score_events_daily_challenge');
+// - DailyPoints::awardClose and the contest photo-invalidation check
+run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_score_events_daily_proof
+            ON score_events (daily_proof_id) WHERE daily_proof_id IS NOT NULL", 'idx_score_events_daily_proof');
+// - HiQuestions::decorate: reply counts on every Hi-mode chat read
+run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_messages_reply_to
+            ON messages (reply_to_id) WHERE reply_to_id IS NOT NULL", 'idx_messages_reply_to');
+// - unread notifications, newest first (the type IN (...) list; the unread counts)
+run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_notifications_user_unread_recent
+            ON notifications (user_id, created_at DESC) WHERE is_read = false", 'idx_notifications_user_unread_recent');
+// - presence by account (Hi::dms online, notifyCityOnlineUsers)
+run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_presence_user_recent
+            ON presence (user_id, last_seen_at DESC) WHERE user_id IS NOT NULL", 'idx_presence_user_recent');
+
+// 2026-11-30: two exact duplicates (same columns, same table). The queries use the other index (EXPLAIN checked).
+// Reversal: CREATE INDEX CONCURRENTLY idx_channel_events_channel ON channel_events (channel_id);
+//           CREATE INDEX CONCURRENTLY idx_conv_participants_user ON conversation_participants (user_id);
+run($pdo, "DROP INDEX CONCURRENTLY IF EXISTS idx_channel_events_channel", 'drop idx_channel_events_channel (= channel_events_pkey)');
+run($pdo, "DROP INDEX CONCURRENTLY IF EXISTS idx_conv_participants_user", 'drop idx_conv_participants_user (= idx_conversation_participants_user)');
+
+// Any index still invalid now (a CONCURRENTLY build that failed in this run) is dropped and rebuilt by the next run.
+foreach (invalidIndexes($pdo) as $name) {
+    echo "  ERR invalid index {$name}: dropped and rebuilt by the next migrate run\n";
+}
 
 // ── Self-heal monthly rank columns ────────────────────────────────────────
 // The denormalised users.monthly_rank_* columns are kept fresh by
