@@ -6487,6 +6487,10 @@ $router->add('POST', '/api/v1/events/{eventId}/messages', function (array $param
     $imageUrl = $body['imageUrl'] ?? null;
 
     enforceRateLimit('event_message', 45, 300, $eventId);
+    // Bans (security audit M7: these chats had no check; the account too, not only the guest id and network).
+    if (BanRepository::isBanned(GuestIdentity::current(), Request::ip())) {
+        Response::json(['error' => 'You can no longer post here.', 'code' => 'banned'], 403);
+    }
 
     if (!isValidGuestId($guestId)) {
         Response::json(['error' => 'guestId is required'], 400);
@@ -7261,6 +7265,10 @@ $router->add('POST', '/api/v1/conversations/{conversationId}/messages', function
     $body           = Request::json();
 
     enforceRateLimit('conversation_message', 50, 300, $conversationId);
+    // Bans (security audit M7: these chats had no check; the account too, not only the guest id and network).
+    if (BanRepository::isBanned(GuestIdentity::current(), Request::ip())) {
+        Response::json(['error' => 'You can no longer post here.', 'code' => 'banned'], 403);
+    }
 
     if (!ConversationRepository::isParticipant($conversationId, $user['id'])) {
         Response::json(['error' => 'Not a participant'], 403);
@@ -8056,6 +8064,10 @@ $router->add('POST', '/api/v1/topics/{topicId}/messages', function (array $param
     $imageUrl = $body['imageUrl'] ?? null;
 
     enforceRateLimit('topic_message', 45, 300, $topicId);
+    // Bans (security audit M7: these chats had no check; the account too, not only the guest id and network).
+    if (BanRepository::isBanned(GuestIdentity::current(), Request::ip())) {
+        Response::json(['error' => 'You can no longer post here.', 'code' => 'banned'], 403);
+    }
 
     if (!isValidGuestId($guestId)) {
         Response::json(['error' => 'guestId is required'], 400);
@@ -12462,6 +12474,10 @@ $router->add('POST', '/api/v1/challenges/{challengeId}/messages', function (arra
     $imageUrl = $body['imageUrl'] ?? null;
 
     enforceRateLimit('challenge_message', 45, 300, $challengeId);
+    // Bans (security audit M7: these chats had no check; the account too, not only the guest id and network).
+    if (BanRepository::isBanned(GuestIdentity::current(), Request::ip())) {
+        Response::json(['error' => 'You can no longer post here.', 'code' => 'banned'], 403);
+    }
     // Guest-specific global cap. Per-IP, NOT scoped to a single
     // challenge - stops a single attacker from rotating across many
     // public challenges to bypass the per-challenge bucket above.

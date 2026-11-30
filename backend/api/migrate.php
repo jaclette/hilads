@@ -5581,6 +5581,17 @@ run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS fairplay_reviewe
 // Reversal: ALTER TABLE users DROP COLUMN purged_at;
 run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS purged_at TIMESTAMPTZ", 'users.purged_at');
 
+// 2026-11-30, security audit M7: a ban can target an account (whatever guest id or network it posts from).
+// Reversal: ALTER TABLE bans DROP COLUMN user_id;
+run($pdo, "ALTER TABLE bans ADD COLUMN IF NOT EXISTS user_id TEXT", 'bans.user_id');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_bans_user ON bans (user_id) WHERE user_id IS NOT NULL", 'idx_bans_user');
+// A ban's target: a guest, an IP, an IP's fingerprint (network bans store only that, and the nightly job keeps only that
+// after 30 days) or an account. The old check refused fingerprint-only rows: BanRepository::banGuest's network bans
+// failed and stopped it halfway. Reversal: the same CHECK with guest_id and ip_address only.
+run($pdo, "ALTER TABLE bans DROP CONSTRAINT IF EXISTS chk_ban_target", 'bans.chk_ban_target (drop)');
+run($pdo, "ALTER TABLE bans ADD CONSTRAINT chk_ban_target CHECK (guest_id IS NOT NULL OR ip_address IS NOT NULL OR ip_hash IS NOT NULL OR user_id IS NOT NULL)",
+    'bans.chk_ban_target (guest, ip, fingerprint or account)');
+
 // 2026-11-30, security audit M5: user_sessions.id holds the SHA-256 of a session token, never the token (a copy of the
 // database signs nobody in). Once: the existing rows are hashed and the marker set in the same transaction (hashing
 // twice would sign everyone out); until then AuthService::sessionKeys also accepts the raw token.

@@ -25,14 +25,22 @@ class BanRepository
      * Is this guest_id OR ip currently under an active (non-expired) ban?
      * Fails open (returns false) if the bans table doesn't exist yet.
      */
-    public static function isBanned(?string $guestId, ?string $ip): bool
+    public static function isBanned(?string $guestId, ?string $ip, ?string $userId = null): bool
     {
-        if (($guestId === null || $guestId === '') && ($ip === null || $ip === '')) {
+        // The signed-in account too (security audit M7): a banned member came back with a new guest id.
+        if ($userId === null && class_exists('AuthService')) {
+            $userId = AuthService::currentUser()['id'] ?? null;
+        }
+        if (($guestId === null || $guestId === '') && ($ip === null || $ip === '') && ($userId === null || $userId === '')) {
             return false;
         }
 
         $conds  = [];
         $params = [];
+        if ($userId !== null && $userId !== '') {
+            $conds[]  = 'user_id = ?';
+            $params[] = $userId;
+        }
         if ($guestId !== null && $guestId !== '') {
             $conds[]  = 'guest_id = ?';
             $params[] = $guestId;
@@ -80,6 +88,8 @@ class BanRepository
         $pdo->prepare(
             "INSERT INTO bans (guest_id, reason, created_by, expires_at) VALUES (?, ?, ?, ?)"
         )->execute([$guestId, $reason, $createdBy, $expires]);
+        // And the account(s) behind it (security audit M7): a member banned by their guest id came back with a new one.
+        self::banAccountsOf($guestId, $reason, $createdBy, $expires);
 
         // Ban the networks this guest recently arrived or posted from, by the IP's salted hash
         // (the full IP is only kept 30 days; the hash is enough to match a returning network).
@@ -134,6 +144,33 @@ class BanRepository
         Database::pdo()->prepare(
             "INSERT INTO bans (guest_id, reason, created_by, expires_at) VALUES (?, ?, ?, ?)"
         )->execute([$guestId, $reason, $createdBy, $expires]);
+        self::banAccountsOf($guestId, $reason, $createdBy, $expires);
+    }
+
+    /** Ban an account (security audit M7): whatever guest id or network it posts from. */
+    public static function banUser(string $userId, ?string $reason, ?string $createdBy, int $days = 0): void
+    {
+        $expires = $days > 0 ? gmdate('c', time() + $days * 86400) : null;
+        Database::pdo()->prepare("INSERT INTO bans (user_id, reason, created_by, expires_at) VALUES (?, ?, ?, ?)")
+            ->execute([$userId, $reason, $createdBy, $expires]);
+    }
+
+    /** The accounts that used this guest id (linked to it, or posted with it), each banned too. Returns how many. */
+    public static function banAccountsOf(string $guestId, ?string $reason, ?string $createdBy, ?string $expires): int
+    {
+        $pdo = Database::pdo();
+        $st = $pdo->prepare("
+            SELECT id FROM users WHERE guest_id = :g
+            UNION SELECT user_id FROM user_guest_links WHERE guest_id = :g
+            UNION SELECT DISTINCT user_id FROM messages WHERE guest_id = :g AND user_id IS NOT NULL
+        ");
+        $st->execute(['g' => $guestId]);
+        $ids = array_filter($st->fetchAll(\PDO::FETCH_COLUMN));
+        $ins = $pdo->prepare("INSERT INTO bans (user_id, reason, created_by, expires_at) VALUES (?, ?, ?, ?)");
+        foreach ($ids as $id) {
+            $ins->execute([$id, $reason, $createdBy, $expires]);
+        }
+        return count($ids);
     }
 
     /** Active (non-expired) bans, newest first. */
