@@ -203,7 +203,7 @@ if ($origin !== null && in_array($origin, $allowedOrigins, true)) {
 }
 
 header('Access-Control-Allow-Headers: Content-Type, X-Platform, X-Themes, X-Scoring, X-Guest-Key');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');   // PATCH: message edits (the web's preflight refused them)
 // The web sends X-Guest-Key on every call (a custom header: a preflight); browsers keep the answer this long.
 header('Access-Control-Max-Age: 600');
 
@@ -385,6 +385,19 @@ require_once __DIR__ . '/../src/EmailVerification.php';
 $router = new Router();
 
 require_once __DIR__ . '/../routes/api.php';
+
+// Security audit H6: a write to the API from a browser must come from one of our own pages. The session cookie is
+// SameSite=Lax, and here, defence in depth: a POST / PUT / PATCH / DELETE whose Origin is not ours (or, with no Origin,
+// a browser that says the request is cross-site) is refused. The apps send no Origin: unaffected.
+if (str_starts_with($uri, '/api/') && in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+    $fetchSite = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? null;
+    if (($origin !== null && !in_array($origin, $allowedOrigins, true)) || ($origin === null && $fetchSite === 'cross-site')) {
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Cross-site request refused', 'code' => 'cross_site']);
+        exit();
+    }
+}
 
 // Every guest id a handler reads is the caller's PUBLIC id (security audit C1): the key presented in X-Guest-Key or,
 // from an older app, in guestId, is turned into it here, once; a retired key gets 403.

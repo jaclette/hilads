@@ -143,7 +143,7 @@ class AuthService
             'path'     => '/',
             'secure'   => true,
             'httponly' => true,
-            'samesite' => 'None',
+            'samesite' => 'Lax',   // security audit H6: never sent by another site's request (hilads.live and its api are one site)
         ]);
 
         return $token;
@@ -164,7 +164,7 @@ class AuthService
             'path'     => '/',
             'secure'   => true,
             'httponly' => true,
-            'samesite' => 'None',
+            'samesite' => 'Lax',   // security audit H6: never sent by another site's request (hilads.live and its api are one site)
         ]);
     }
 
