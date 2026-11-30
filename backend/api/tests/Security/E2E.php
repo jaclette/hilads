@@ -49,6 +49,23 @@ final class E2E
         return bin2hex(random_bytes($bytes));
     }
 
+    /** One value from the local stack's database (docker compose; never production). */
+    public static function db(string $sql): ?string
+    {
+        $out = shell_exec('docker exec hilads-db-1 psql -U hilads -d hilads -tAc ' . escapeshellarg($sql) . ' 2>/dev/null');
+        return $out === null ? null : trim($out);
+    }
+
+    /** The local stack's DATABASE_URL, for tests that call the PHP classes directly (host side: localhost). */
+    public static function localDatabaseUrl(): string
+    {
+        $url = trim((string) shell_exec('docker exec hilads-api-1 printenv DATABASE_URL 2>/dev/null'));
+        if (!preg_match('#@db:5432/#', $url)) {
+            throw new RuntimeException('Not the local stack\'s database.');
+        }
+        return str_replace('@db:5432/', '@localhost:5432/', $url);
+    }
+
     /** A new member: [token, user]. */
     public static function member(?string $guestId = null): array
     {

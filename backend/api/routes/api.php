@@ -1530,7 +1530,7 @@ $router->add('PUT', '/api/v1/profile', function () {
     $body = Request::json();
     if ($body === null) Response::json(['error' => 'Invalid JSON body'], 400);
 
-    $fields = AuthService::sanitiseProfileFields($body);
+    $fields = AuthService::sanitiseProfileFields($body, $user);
 
     // Username change - validate format + case-insensitive uniqueness (excluding
     // the caller's own row so re-saving an unchanged username is a no-op). The DB
@@ -4707,6 +4707,13 @@ $router->add('POST', '/api/v1/uploads', function () {
         @unlink($cleanPath);
         Response::json(['error' => $e->getMessage()], 500);
     }
+    // Its owner (security audit H4): only this account or guest may post it; with no identity (an older app's guest),
+    // the first post that uses it. Never fatal: a missing row only means nobody can post the file.
+    try {
+        Uploads::record($filename, AuthService::currentUser()['id'] ?? null, GuestIdentity::current());
+    } catch (\Throwable $e) {
+        error_log('[uploads] owner not recorded: ' . $e->getMessage());
+    }
 
     // ── Generate avatar thumbnail ──────────────────────────────────────────────
     // Max 400px longest side, JPEG 80%. If anything fails we return thumbUrl: null
@@ -6475,6 +6482,10 @@ $router->add('POST', '/api/v1/events/{eventId}/messages', function (array $param
         if (!preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $filename)) {
             Response::json(['error' => 'Invalid image reference'], 400);
         }
+        // Only an upload of the caller's own (security audit H4: never someone else's photo).
+        if (!Uploads::useBy($filename, AuthService::currentUser()['id'] ?? null, GuestIdentity::current())) {
+            Response::json(['error' => 'Invalid image reference'], 400);
+        }
 
         try {
             $senderUser   = AuthService::currentUser();
@@ -6807,6 +6818,10 @@ $router->add('POST', '/api/v1/channels/{channelId}/messages', function (array $p
         // Filename must match the pattern we generate - no traversal, no surprises.
         $filename = basename(parse_url($imageUrl, PHP_URL_PATH) ?? '');
         if (!preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $filename)) {
+            Response::json(['error' => 'Invalid image reference'], 400);
+        }
+        // Only an upload of the caller's own (security audit H4: never someone else's photo).
+        if (!Uploads::useBy($filename, AuthService::currentUser()['id'] ?? null, GuestIdentity::current())) {
             Response::json(['error' => 'Invalid image reference'], 400);
         }
 
@@ -7248,6 +7263,10 @@ $router->add('POST', '/api/v1/conversations/{conversationId}/messages', function
 
         $filename = basename(parse_url($imageUrl, PHP_URL_PATH) ?? '');
         if (!preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $filename)) {
+            Response::json(['error' => 'Invalid image reference'], 400);
+        }
+        // Only an upload of the caller's own (security audit H4: never someone else's photo).
+        if (!Uploads::useBy($filename, AuthService::currentUser()['id'] ?? null, GuestIdentity::current())) {
             Response::json(['error' => 'Invalid image reference'], 400);
         }
 
@@ -8031,6 +8050,10 @@ $router->add('POST', '/api/v1/topics/{topicId}/messages', function (array $param
 
         $filename = basename(parse_url($imageUrl, PHP_URL_PATH) ?? '');
         if (!preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $filename)) {
+            Response::json(['error' => 'Invalid image reference'], 400);
+        }
+        // Only an upload of the caller's own (security audit H4: never someone else's photo).
+        if (!Uploads::useBy($filename, AuthService::currentUser()['id'] ?? null, GuestIdentity::current())) {
             Response::json(['error' => 'Invalid image reference'], 400);
         }
 
@@ -12446,6 +12469,10 @@ $router->add('POST', '/api/v1/challenges/{challengeId}/messages', function (arra
         if (!preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $filename)) {
             Response::json(['error' => 'Invalid image reference'], 400);
         }
+        // Only an upload of the caller's own (security audit H4: never someone else's photo).
+        if (!Uploads::useBy($filename, AuthService::currentUser()['id'] ?? null, GuestIdentity::current())) {
+            Response::json(['error' => 'Invalid image reference'], 400);
+        }
         try {
             $message = MessageRepository::addImage($challengeId, $guestId, $nickname, $imageUrl, $senderUserId, $activeAcceptanceId);
         } catch (\Throwable $e) {
@@ -14538,7 +14565,7 @@ $router->add('POST', '/api/v1/daily/proofs', function () {
     if (!DbRateLimiter::allow('daily_proof|' . $user['id'], 10, 3600)) {
         Response::json(['error' => 'Too many tries - slow down.', 'code' => 'rate_limited'], 429);
     }
-    [$fields, $err] = DailyProofRepository::validateInput(Request::json() ?? [], false);
+    [$fields, $err] = DailyProofRepository::validateInput(Request::json() ?? [], false, ['user' => $user['id'], 'guest' => GuestIdentity::current()]);
     if ($err !== null) {
         Response::json(['error' => DAILY_ERRORS[$err], 'code' => $err], 422);
     }
@@ -14600,7 +14627,8 @@ $router->add('PATCH', '/api/v1/daily/proofs/{id}', function (array $params) {
     if (!DbRateLimiter::allow('daily_proof|' . $user['id'], 10, 3600)) {
         Response::json(['error' => 'Too many tries - slow down.', 'code' => 'rate_limited'], 429);
     }
-    [$fields, $err] = DailyProofRepository::validateInput(Request::json() ?? [], true);
+    [$fields, $err] = DailyProofRepository::validateInput(Request::json() ?? [], true, ['user' => $user['id'], 'guest' => GuestIdentity::current()],
+        array_values(array_filter([$proof['photo_url'] ?? null, $proof['selfie_url'] ?? null])));
     if ($err !== null) {
         Response::json(['error' => DAILY_ERRORS[$err], 'code' => $err], 422);
     }
@@ -14620,7 +14648,7 @@ $router->add('PATCH', '/api/v1/daily/proofs/{id}', function (array $params) {
     }
     $updated = dailyAfterProofWrite($proof['id']);
     if (isset($fields['photo_url']) && $fields['photo_url'] !== $proof['photo_url']) {
-        dailyDeletePhoto($proof['photo_url']);
+        dailyDeletePhoto($proof['photo_url'], $user['id']);
         PhotoWatch::published('daily', $proof['id'], (string) $fields['photo_url'], $user, $updated['city_name'] ?? null);
     }
     if (!empty($fields['selfie_url']) && $fields['selfie_url'] !== ($proof['selfie_url'] ?? null)) {
@@ -14628,7 +14656,7 @@ $router->add('PATCH', '/api/v1/daily/proofs/{id}', function (array $params) {
     }
     // A replaced or removed selfie (dual photo) goes from storage too.
     if (array_key_exists('selfie_url', $fields) && ($proof['selfie_url'] ?? null) !== null && $fields['selfie_url'] !== $proof['selfie_url']) {
-        dailyDeletePhoto($proof['selfie_url']);
+        dailyDeletePhoto($proof['selfie_url'], $user['id']);
     }
     Response::json(['proof' => DailyProofRepository::format($updated, $user['id'])]);
 });
@@ -14640,9 +14668,9 @@ $router->add('DELETE', '/api/v1/daily/proofs/{id}', function (array $params) {
     $proof = dailyOwnProof($params['id'], $user);
     DailyCards::hideProof($proof['id'], $proof['city_id']);
     DailyProofRepository::delete($proof['id']);
-    dailyDeletePhoto($proof['photo_url']);
+    dailyDeletePhoto($proof['photo_url'], $user['id']);
     if (($proof['selfie_url'] ?? null) !== null) {
-        dailyDeletePhoto($proof['selfie_url']);
+        dailyDeletePhoto($proof['selfie_url'], $user['id']);
     }
     apiLog('daily', 'proof deleted', ['proof' => $proof['id'], 'user' => $user['id']]);
     Response::json(['ok' => true]);
@@ -14759,11 +14787,15 @@ $router->add('POST', '/api/v1/messages/{id}/report', function (array $params) {
     Response::json(['ok' => true, 'hidden' => $hidden], 201);
 });
 
-/** Delete an uploaded photo and its thumbnail from R2 (best effort). */
-function dailyDeletePhoto(string $url): void
+/**
+ * Delete an uploaded photo and its thumbnail from R2 (best effort), only when it is the caller's own file, or a file
+ * from before uploads were recorded that nothing else references (security audit H4: a proof pointing at someone
+ * else's photo must never delete it).
+ */
+function dailyDeletePhoto(string $url, string $userId): void
 {
     $name = R2Uploader::ownUploadFilename($url);
-    if ($name === null) {
+    if ($name === null || !Uploads::mayDelete($name, $userId, GuestIdentity::current())) {
         return;
     }
     R2Uploader::delete($name);

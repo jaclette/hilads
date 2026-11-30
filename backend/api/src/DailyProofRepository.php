@@ -69,15 +69,24 @@ final class DailyProofRepository
     /**
      * Validate a create/edit body. Returns [fields, null] or [[], errorCode].
      * In partial mode (edit) absent keys are left out; an explicit null clears
-     * an optional field. photoUrl must be one of our own uploads.
+     * an optional field. photoUrl must be one of our own uploads; with $caller (['user' => id, 'guest' => public id]),
+     * an upload of the caller's (security audit H4: never someone else's file), or one of $keep (the proof's current
+     * photo and selfie, unchanged by an edit).
      */
-    public static function validateInput(array $body, bool $partial): array
+    public static function validateInput(array $body, bool $partial, ?array $caller = null, array $keep = []): array
     {
         $out = [];
+        $mine = static function (string $url) use ($caller, $keep): bool {
+            $name = R2Uploader::ownUploadFilename($url);
+            if ($name === null) {
+                return false;
+            }
+            return $caller === null || in_array($url, $keep, true) || Uploads::useBy($name, $caller['user'] ?? null, $caller['guest'] ?? null);
+        };
 
         if (!$partial || array_key_exists('photoUrl', $body)) {
             $url = is_string($body['photoUrl'] ?? null) ? trim($body['photoUrl']) : '';
-            if ($url === '' || R2Uploader::ownUploadFilename($url) === null) {
+            if ($url === '' || !$mine($url)) {
                 return [[], 'invalid_photo'];
             }
             $out['photo_url'] = $url;
@@ -90,7 +99,7 @@ final class DailyProofRepository
                 $out['selfie_url'] = null;
             } else {
                 $selfie = is_string($selfie) ? trim($selfie) : '';
-                if ($selfie === '' || R2Uploader::ownUploadFilename($selfie) === null) {
+                if ($selfie === '' || !$mine($selfie)) {
                     return [[], 'invalid_selfie'];
                 }
                 $out['selfie_url'] = $selfie;

@@ -5535,6 +5535,19 @@ run($pdo, "
     )
 ", 'guest_retired');
 
+// 2026-11-30, security audit H4: who each uploaded file belongs to (Uploads). A post references only the caller's own
+// uploads; a file is deleted from storage only by its owner. Files from before this table have no row.
+// Reversal: DROP TABLE uploads;
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS uploads (
+        filename       TEXT PRIMARY KEY,
+        owner_user_id  TEXT,
+        owner_guest_id TEXT,
+        created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+        used_at        TIMESTAMPTZ
+    )
+", 'uploads');
+
 
 // 2026-11-30: performance indexes (DB audit). CONCURRENTLY: no write lock on messages, notifications, presence.
 // Reversal: DROP INDEX CONCURRENTLY <name>; for each.

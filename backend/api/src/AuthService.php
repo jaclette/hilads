@@ -505,7 +505,7 @@ class AuthService
      * Validates and normalises profile fields from a raw request body.
      * Returns only the fields that are safe to pass to UserRepository::update().
      */
-    public static function sanitiseProfileFields(array $body): array
+    public static function sanitiseProfileFields(array $body, ?array $user = null): array
     {
         $fields = [];
         $r2Base = rtrim(getenv('R2_PUBLIC_URL') ?: '', '/') . '/';
@@ -574,6 +574,11 @@ class AuthService
                 }
                 $filename = basename(parse_url($url, PHP_URL_PATH) ?? '');
                 if (!preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $filename)) {
+                    Response::json(['error' => 'Invalid profile_photo_url'], 422);
+                }
+                // The current photo (unchanged) or an upload of this account's own (security audit H4).
+                if ($user !== null && $url !== ($user['profile_photo_url'] ?? null)
+                    && !Uploads::useBy($filename, $user['id'], GuestIdentity::current())) {
                     Response::json(['error' => 'Invalid profile_photo_url'], 422);
                 }
             }

@@ -3,6 +3,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { API_URL } from '@/constants';
 import { getAuthToken } from './client';
 import { appHeaders } from '@/lib/appVersion';
+import { guestKeyHeaders } from '@/lib/guestKey';
 
 const MAX_DIM  = 1600; // longest side - plenty for a phone screen, ~10x smaller file
 const JPEG_Q   = 0.8;
@@ -78,9 +79,13 @@ export async function uploadFile(
   const formData = new FormData();
   formData.append('file', { uri: sendUri, type, name: `photo.${ext}` } as unknown as Blob);
 
-  const headers: Record<string, string> = { ...appHeaders() };
+  // Who uploads (security audit H4): the API records the file's owner, and only that owner can post it.
+  const headers: Record<string, string> = { ...appHeaders(), ...guestKeyHeaders() };
   const token = getAuthToken();
-  if (token) headers['Cookie'] = `hilads_token=${token}`;
+  if (token) {
+    headers['Cookie'] = `hilads_token=${token}`;
+    headers['Authorization'] = `Bearer ${token}`;
+  }
 
   const { status, text } = await new Promise<{ status: number; text: string }>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
