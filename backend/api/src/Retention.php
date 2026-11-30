@@ -72,6 +72,10 @@ final class Retention
         if ($stmt->fetchColumn() === false) return null;
         try {
             $done = self::apply(1000, 50);
+            // The privacy policy's own retention (raw IPs, deleted accounts), once the owner turned it on.
+            if (class_exists('PrivacyRetention') && PrivacyRetention::enabled()) {
+                $done['privacy'] = PrivacyRetention::run();
+            }
             $pdo->prepare("UPDATE job_runs SET finished_at = now(), result = ?::jsonb WHERE job = 'retention' AND day = ?")
                 ->execute([json_encode($done), $day]);
             return $done;

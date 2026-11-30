@@ -305,5 +305,7 @@ class UserRepository
         $pdo->prepare("UPDATE users SET deleted_at = now() WHERE id = ?")->execute([$id]);
         $pdo->prepare("DELETE FROM user_sessions WHERE user_id = ?")->execute([$id]);
         $pdo->prepare("DELETE FROM mobile_push_tokens WHERE user_id = ?")->execute([$id]);
+        // The account's photos leave the app at once (security audit H7); the rest is purged later (AccountPurge).
+        $pdo->prepare("UPDATE daily_proofs SET moderation_status = 'removed', updated_at = now() WHERE user_id = ? AND moderation_status <> 'removed'")->execute([$id]);
     }
 }

@@ -5577,6 +5577,10 @@ run($pdo, "CREATE INDEX IF NOT EXISTS idx_email_verification_user ON email_verif
 run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS fairplay_reviewed_at TIMESTAMPTZ", 'contest_seasons.fairplay_reviewed_at');
 run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS fairplay_reviewed_by TEXT", 'contest_seasons.fairplay_reviewed_by');
 
+// 2026-11-30, security audit H7: when a deleted account was purged (AccountPurge, from PrivacyRetention).
+// Reversal: ALTER TABLE users DROP COLUMN purged_at;
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS purged_at TIMESTAMPTZ", 'users.purged_at');
+
 
 // 2026-11-30: performance indexes (DB audit). CONCURRENTLY: no write lock on messages, notifications, presence.
 // Reversal: DROP INDEX CONCURRENTLY <name>; for each.
