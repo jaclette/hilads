@@ -1,7 +1,7 @@
 // ── Identity ──────────────────────────────────────────────────────────────────
 
 export interface GuestIdentity {
-  guestId:   string;    // 32-char hex UUID
+  guestId:   string;    // 32-hex PUBLIC id (shown to others); the key that proves it is in lib/guestKey
   nickname:  string;
   channelId?: string;   // persisted after first city join; used for auto-rejoin
   mode?:     ModeKey;   // Local / Exploring - chosen by guest, persisted locally

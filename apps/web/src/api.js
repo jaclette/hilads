@@ -43,12 +43,14 @@ export async function fetchEventById(eventId) {
   return res.json() // { event, cityName, country, timezone }
 }
 
-export async function createGuestSession(nickname) {
+// legacyGuestId: this browser's older 32-hex id, exchanged once for a key (security audit C1). The answer:
+// { guestId: the public id, guestKey: the key (lib/guestKey), nickname, rotated }.
+export async function createGuestSession(nickname, legacyGuestId = null) {
   const res = await fetch(`${BASE}/guest/session`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify({ nickname }),
+    body: JSON.stringify({ nickname, ...(legacyGuestId ? { legacyGuestId } : {}) }),
   })
   if (!res.ok) throw new Error('Failed to create session')
   return res.json()

@@ -1366,7 +1366,8 @@ $router->add('POST', '/api/v1/auth/signup', function () {
         password:     $body['password']     ?? '',
         displayName:  $body['display_name'] ?? '',
         username:     isset($body['username']) && is_string($body['username']) ? $body['username'] : '',
-        guestId:      isset($body['guest_id']) && is_string($body['guest_id']) ? $body['guest_id'] : null,
+        // The caller's own guest (the public id of the key it presented), never an id read from the body (audit C1).
+        guestId:      GuestIdentity::current(),
         mode:         isset($body['mode'])    && is_string($body['mode'])    ? $body['mode']    : null,
         eulaAccepted: true,
     );
@@ -1375,13 +1376,13 @@ $router->add('POST', '/api/v1/auth/signup', function () {
     Invites::recordDevice($user['id']);
     Invites::attribute($user['id'], isset($body['invite_code']) && is_string($body['invite_code']) ? $body['invite_code'] : null);
     // The guest session becomes this account's history (Back office › Arrivals, Users), and where it came from.
-    $signupGuest = isset($body['guest_id']) && is_string($body['guest_id']) ? $body['guest_id'] : null;
+    $signupGuest = GuestIdentity::current();
     GuestLinks::link($user['id'], $signupGuest, 'signup');
     UserSignups::record($user, $body, $signupGuest);
     UserSignups::touch($user['id']);
 
     AnalyticsService::capture('user_registered', $user['id'], [
-        'guest_id' => isset($body['guest_id']) ? $body['guest_id'] : null,
+        'guest_id' => $signupGuest,
         'user_id'  => $user['id'],
         'is_guest' => false,
     ]);
@@ -2272,17 +2273,28 @@ $router->add('POST', '/api/v1/guest/session', function () {
     }
 
     enforceRateLimit('guest_session', 15, 3600);
-    $guestId = bin2hex(random_bytes(16));
 
+    // Security audit C1: the guest gets a KEY (its secret, kept by the client and sent in X-Guest-Key) and its
+    // PUBLIC id (guestId: the only id stored and shown). legacyGuestId: an older install's own 32-hex id, exchanged
+    // once: its rows move to the new identity and the old id is retired (GuestIdentity::rotate). The raw body is
+    // read here: on entry, apply() only rewrites guestId / guest_id, never legacyGuestId.
     $body = Request::json();
+    $legacy = $body['legacyGuestId'] ?? null;
+    if (GuestIdentity::isLegacyKey($legacy) && !DbRateLimiter::allow('guest_rotate|' . Request::ip(), 30, 3600)) {
+        Response::json(['error' => 'Too many requests'], 429);
+    }
+    [$key, $guestId, $rotated] = GuestIdentity::isLegacyKey($legacy) ? GuestIdentity::rotate($legacy) : array_merge(GuestIdentity::issue(), [false]);
+
     $custom = trim(strip_tags($body['nickname'] ?? ''));
     $nickname = ($custom !== '' && mb_strlen($custom) <= 20)
         ? $custom
         : NicknameGenerator::generate();
 
-    AnalyticsService::defer('guest_created', $guestId, ['nickname' => $nickname]);
+    if (!$rotated) {
+        AnalyticsService::defer('guest_created', $guestId, ['nickname' => $nickname]);
+    }
 
-    Response::json(['guestId' => $guestId, 'nickname' => $nickname], 201);
+    Response::json(['guestId' => $guestId, 'guestKey' => $key, 'nickname' => $nickname, 'rotated' => $rotated], 201);
 });
 
 $router->add('POST', '/api/v1/location/resolve', function () {
@@ -5943,7 +5955,7 @@ $router->add('POST', '/internal/seed-static-venues', function () {
         Response::json(['error' => 'Forbidden'], 403);
     }
 
-    $body   = json_decode(file_get_contents('php://input'), true) ?? [];
+    $body   = Request::json() ?? [];
     $dryRun = !empty($body['dryRun']);
 
     $venues = require __DIR__ . '/../src/venues_seed.php';
@@ -8478,7 +8490,7 @@ $router->add('GET', '/api/v1/channels/{channelId}/now', function (array $params)
 // ── POST /api/v1/reports - submit a user report ──────────────────────────────
 $router->add('POST', '/api/v1/reports', function () {
     $pdo     = Database::pdo();
-    $body    = json_decode(file_get_contents('php://input'), true) ?? [];
+    $body    = Request::json() ?? [];
 
     // Resolve reporter identity: registered user takes priority over guest.
     $viewer  = AuthService::currentUser();
@@ -8650,7 +8662,7 @@ function findExistingUserReport(
 // Idempotent: re-blocking returns the existing row with 200 instead of 201.
 $router->add('POST', '/api/v1/blocks', function () {
     $pdo  = Database::pdo();
-    $body = json_decode(file_get_contents('php://input'), true) ?? [];
+    $body = Request::json() ?? [];
 
     $viewer         = AuthService::currentUser();
     $blockerUserId  = $viewer['id'] ?? null;
@@ -8728,7 +8740,7 @@ $router->add('POST', '/api/v1/blocks', function () {
 
 // ── DELETE /api/v1/blocks/{id} - unblock by row id ───────────────────────────
 $router->add('DELETE', '/api/v1/blocks/{id}', function (array $params) {
-    $body  = json_decode(file_get_contents('php://input'), true) ?? [];
+    $body  = Request::json() ?? [];
 
     $viewer         = AuthService::currentUser();
     $blockerUserId  = $viewer['id'] ?? null;
@@ -8765,7 +8777,7 @@ $router->add('DELETE', '/api/v1/blocks/{id}', function (array $params) {
 // Used when the client has the target's identity but not the row id (e.g. the
 // "re-block from the same screen" path or the unblock confirm modal).
 $router->add('DELETE', '/api/v1/blocks', function () {
-    $body = json_decode(file_get_contents('php://input'), true) ?? [];
+    $body = Request::json() ?? [];
 
     $viewer         = AuthService::currentUser();
     $blockerUserId  = $viewer['id'] ?? null;
@@ -11201,7 +11213,7 @@ $router->add('POST', '/api/v1/me/score-celebration/seen', function () {
     $authUser = AuthService::requireAuth();
     $callerId = $authUser['id'];
 
-    $body      = json_decode(file_get_contents('php://input') ?: '{}', true) ?: [];
+    $body      = Request::json() ?: [];
     $seenUntil = trim((string) ($body['seen_until'] ?? ''));
     if ($seenUntil === '') {
         Response::json(['error' => 'seen_until required'], 400);
@@ -11956,7 +11968,7 @@ $router->add('POST', '/api/v1/challenges/{challengeId}/invite', function (array 
         Response::json(['error' => 'Only the creator can invite'], 403);
     }
 
-    $body    = json_decode(file_get_contents('php://input'), true) ?? [];
+    $body    = Request::json() ?? [];
     $userIds = array_values(array_filter(array_unique($body['userIds'] ?? []), fn($v) => is_string($v) && $v !== ''));
     if (empty($userIds)) {
         Response::json(['error' => 'No invitees'], 400);

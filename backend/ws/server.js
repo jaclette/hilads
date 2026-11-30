@@ -46,6 +46,7 @@
  */
 
 import { WebSocketServer } from 'ws'
+import { createHash } from 'crypto'
 import { createServer, get as httpGet } from 'http'
 
 // Prevent any uncaught exception or unhandled rejection from killing the process.
@@ -195,7 +196,16 @@ setInterval(() => {
 
 // ── Event handlers ─────────────────────────────────────────────────────────────
 
-function handleJoinRoom(ws, { cityId, sessionId, nickname, userId, guestId, mode }) {
+// Security audit C1: a guest's KEY (guestKey from current apps, or the 32-hex guestId an older app sends) is its
+// secret; presence only ever holds and broadcasts its PUBLIC id, the same derivation as the API's
+// GuestIdentity::publicId. Anything else is dropped.
+export function publicGuestId(key) {
+  if (typeof key !== 'string' || !/^([a-f0-9]{32}|gk1_[a-f0-9]{64})$/.test(key)) return null
+  return createHash('sha256').update('hilads-guest:' + key).digest('hex').slice(0, 32)
+}
+
+function handleJoinRoom(ws, { cityId, sessionId, nickname, userId, guestId: rawGuestId, guestKey, mode }) {
+  const guestId = publicGuestId(guestKey ?? rawGuestId)
   // Defensive: evict this socket from any OTHER city room it's already in.
   // A buggy client that calls joinRoom(20) without a preceding leaveRoom(17)
   // would otherwise sit in both rooms and receive cross-city events

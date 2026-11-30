@@ -834,7 +834,8 @@ class MessageRepository
         if (!$row) return null;
 
         $ownsAsUser  = $userId  !== null && $userId  !== '' && ($row['user_id']  ?? null) === $userId;
-        $ownsAsGuest = $guestId !== null && $guestId !== '' && ($row['guest_id'] ?? null) === $guestId;
+        // A guest owns only a guest's row: a member's message is the session's alone (security audit C1).
+        $ownsAsGuest = $guestId !== null && $guestId !== '' && ($row['user_id'] ?? null) === null && ($row['guest_id'] ?? null) === $guestId;
         if (!$ownsAsUser && !$ownsAsGuest) return null;
 
         return $row;

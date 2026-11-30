@@ -311,12 +311,8 @@ final class AppConfig
     /** The guest id an old app sends: ?guestId=, X-Guest-Id or a JSON body's guestId. */
     private static function requestGuestId(): ?string
     {
-        $id = $_GET['guestId'] ?? $_SERVER['HTTP_X_GUEST_ID'] ?? null;
-        if ($id === null && str_contains((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'json')) {
-            $body = json_decode((string) file_get_contents('php://input'), true);
-            $id   = is_array($body) ? ($body['guestId'] ?? null) : null;
-        }
-        return is_string($id) && preg_match('/^[a-f0-9]{32}$/', $id) ? $id : null;
+        // The caller's PUBLIC id (GuestIdentity::apply() normalized the request on entry): never the key itself.
+        return GuestIdentity::current();
     }
 
     /** GET /app/config payload, for the caller's platform (X-Platform). */

@@ -5525,6 +5525,16 @@ run($pdo, "
     )
 ", 'job_runs');
 
+// 2026-11-30, security audit C1: legacy guest keys exchanged for an issued key (GuestIdentity::rotate). A retired
+// key is refused (it may have been read from an old payload). public_id = GuestIdentity::publicId(legacy key).
+// Reversal: DROP TABLE guest_retired;
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS guest_retired (
+        public_id  TEXT PRIMARY KEY,
+        retired_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+", 'guest_retired');
+
 
 // 2026-11-30: performance indexes (DB audit). CONCURRENTLY: no write lock on messages, notifications, presence.
 // Reversal: DROP INDEX CONCURRENTLY <name>; for each.

@@ -200,8 +200,10 @@ if ($origin !== null && in_array($origin, $allowedOrigins, true)) {
     header('Access-Control-Allow-Credentials: true');
 }
 
-header('Access-Control-Allow-Headers: Content-Type, X-Platform, X-Themes, X-Scoring');
+header('Access-Control-Allow-Headers: Content-Type, X-Platform, X-Themes, X-Scoring, X-Guest-Key');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+// The web sends X-Guest-Key on every call (a custom header: a preflight); browsers keep the answer this long.
+header('Access-Control-Max-Age: 600');
 
 if ($method === 'OPTIONS') {
     http_response_code(204);
@@ -372,10 +374,17 @@ require_once __DIR__ . '/../src/Retention.php';
 require_once __DIR__ . '/../src/ProfileCard.php';
 require_once __DIR__ . '/../src/HiQuestions.php';
 require_once __DIR__ . '/../src/DailyPromo.php';
+require_once __DIR__ . '/../src/GuestIdentity.php';
 
 $router = new Router();
 
 require_once __DIR__ . '/../routes/api.php';
+
+// Every guest id a handler reads is the caller's PUBLIC id (security audit C1): the key presented in X-Guest-Key or,
+// from an older app, in guestId, is turned into it here, once; a retired key gets 403.
+if (str_starts_with($uri, '/api/')) {
+    GuestIdentity::apply();
+}
 
 // Apps from before the update screen get 426 when "Block old apps" is on (Admin › App versions).
 AppConfig::guardOldApp($uri);

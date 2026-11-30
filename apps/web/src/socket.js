@@ -39,6 +39,8 @@
  * mirroring native HiladsSocket behaviour.
  */
 
+import { loadGuestKey } from './lib/guestKey'
+
 const WS_URL = import.meta.env.VITE_WS_URL ?? 'ws://localhost:8081'
 
 console.log('[socket] WS_URL =', WS_URL)
@@ -98,7 +100,7 @@ export function createSocket() {
       rapidRetries = 0    // reset cold-start counter
 
       // Replay room joins so server restores membership after reconnect
-      if (pendingJoin)             send({ event: 'joinRoom',          ...pendingJoin })
+      if (pendingJoin)             send({ event: 'joinRoom',          ...pendingJoin, ...(loadGuestKey() ? { guestKey: loadGuestKey() } : {}) })
       if (pendingEventJoin)        send({ event: 'joinEvent',         ...pendingEventJoin })
       if (pendingConversationJoin) send({ event: 'joinConversation',  ...pendingConversationJoin })
       if (pendingTopicJoin)        send({ event: 'joinTopic',         ...pendingTopicJoin })
@@ -172,7 +174,9 @@ export function createSocket() {
       const cid = numericCityId(cityId)
       console.log('[socket] → joinRoom', { cityId: cid, sessionId, nickname, userId, mode })
       pendingJoin = { cityId: cid, sessionId, nickname, userId, mode, guestId }
-      send({ event: 'joinRoom', cityId: cid, sessionId, nickname, userId, ...(mode ? { mode } : {}), ...(guestId ? { guestId } : {}) })
+      // guestKey: this guest's key (security audit C1); the WS server shows only its public id.
+      const key = loadGuestKey()
+      send({ event: 'joinRoom', cityId: cid, sessionId, nickname, userId, ...(mode ? { mode } : {}), ...(guestId ? { guestId } : {}), ...(key ? { guestKey: key } : {}) })
     },
 
     /** Leave a city room (e.g. before switching cities). */

@@ -832,7 +832,7 @@ class EventRepository
                 FROM channel_events ce
                 LEFT JOIN event_series es ON es.id = ce.series_id
                 WHERE ce.channel_id = :id AND ce.source_type = 'hilads'
-                  AND (ce.guest_id = :guest_id OR ce.created_by = :user_id)
+                  AND ((ce.guest_id = :guest_id AND ce.created_by IS NULL) OR ce.created_by = :user_id)
             ");
             $check->execute(['id' => $eventId, 'guest_id' => $guestId, 'user_id' => $userId]);
         } else {
@@ -841,7 +841,7 @@ class EventRepository
                 FROM channel_events ce
                 LEFT JOIN event_series es ON es.id = ce.series_id
                 WHERE ce.channel_id = :id AND ce.source_type = 'hilads'
-                  AND ce.guest_id = :guest_id
+                  AND (ce.guest_id = :guest_id AND ce.created_by IS NULL)
             ");
             $check->execute(['id' => $eventId, 'guest_id' => $guestId]);
         }
@@ -938,13 +938,13 @@ class EventRepository
             $check = $pdo->prepare("
                 SELECT series_id FROM channel_events
                 WHERE channel_id = :id AND source_type = 'hilads'
-                  AND (guest_id = :guest_id OR created_by = :user_id)
+                  AND ((guest_id = :guest_id AND created_by IS NULL) OR created_by = :user_id)
             ");
             $check->execute(['id' => $eventId, 'guest_id' => $guestId, 'user_id' => $userId]);
         } else {
             $check = $pdo->prepare("
                 SELECT series_id FROM channel_events
-                WHERE channel_id = :id AND source_type = 'hilads' AND guest_id = :guest_id
+                WHERE channel_id = :id AND source_type = 'hilads' AND (guest_id = :guest_id AND created_by IS NULL)
             ");
             $check->execute(['id' => $eventId, 'guest_id' => $guestId]);
         }

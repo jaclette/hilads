@@ -4,12 +4,24 @@ declare(strict_types=1);
 
 class Request
 {
+    /** The JSON body, read once; GuestIdentity::apply() replaces it with the normalized one (public guest ids only). */
+    private static ?array $json = null;
+    private static bool $jsonRead = false;
+
     public static function json(): ?array
     {
-        $body = file_get_contents('php://input');
-        $data = json_decode($body, true);
+        if (!self::$jsonRead) {
+            $data = json_decode((string) file_get_contents('php://input'), true);
+            self::$json = is_array($data) ? $data : null;
+            self::$jsonRead = true;
+        }
+        return self::$json;
+    }
 
-        return is_array($data) ? $data : null;
+    public static function setJson(?array $body): void
+    {
+        self::$json = $body;
+        self::$jsonRead = true;
     }
 
     public static function ip(): string

@@ -1640,12 +1640,12 @@ class ChallengeRepository
         if ($userId !== null) {
             $stmt = $pdo->prepare("
                 SELECT 1 FROM channel_challenges
-                WHERE channel_id = :id AND (guest_id = :guest_id OR created_by = :user_id)
+                WHERE channel_id = :id AND ((guest_id = :guest_id AND created_by IS NULL) OR created_by = :user_id)
             ");
             $stmt->execute(['id' => $challengeId, 'guest_id' => $guestId, 'user_id' => $userId]);
         } else {
             $stmt = $pdo->prepare("
-                SELECT 1 FROM channel_challenges WHERE channel_id = :id AND guest_id = :guest_id
+                SELECT 1 FROM channel_challenges WHERE channel_id = :id AND (guest_id = :guest_id AND created_by IS NULL)
             ");
             $stmt->execute(['id' => $challengeId, 'guest_id' => $guestId]);
         }

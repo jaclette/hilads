@@ -11,6 +11,10 @@ import { captureUtm } from './lib/utm'
 import { initTheme } from './lib/theme'
 import { installKeyboardViewport } from './lib/keyboardViewport'
 import { captureInviteRef } from './lib/invite'
+import { installGuestKeyFetch } from './lib/guestKey'
+
+// Security audit C1: every call to the API carries this guest's key (X-Guest-Key), before anything else runs.
+installGuestKeyFetch()
 
 // Crawler / bot / link-previewer short-circuit. The prerender already shipped
 // the SSR HTML (title, meta, hreflang, JSON-LD, body) that bots index - running

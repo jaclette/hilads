@@ -580,12 +580,12 @@ class TopicRepository
         if ($userId !== null) {
             $check = $pdo->prepare("
                 SELECT 1 FROM channel_topics
-                WHERE channel_id = :id AND (guest_id = :guest_id OR created_by = :user_id)
+                WHERE channel_id = :id AND ((guest_id = :guest_id AND created_by IS NULL) OR created_by = :user_id)
             ");
             $check->execute(['id' => $topicId, 'guest_id' => $guestId, 'user_id' => $userId]);
         } else {
             $check = $pdo->prepare("
-                SELECT 1 FROM channel_topics WHERE channel_id = :id AND guest_id = :guest_id
+                SELECT 1 FROM channel_topics WHERE channel_id = :id AND (guest_id = :guest_id AND created_by IS NULL)
             ");
             $check->execute(['id' => $topicId, 'guest_id' => $guestId]);
         }
@@ -615,12 +615,12 @@ class TopicRepository
             $check = $pdo->prepare("
                 SELECT 1 FROM channel_topics
                 WHERE channel_id = :id AND expires_at > now()
-                  AND (guest_id = :guest_id OR created_by = :user_id)
+                  AND ((guest_id = :guest_id AND created_by IS NULL) OR created_by = :user_id)
             ");
             $check->execute(['id' => $topicId, 'guest_id' => $guestId, 'user_id' => $userId]);
         } else {
             $check = $pdo->prepare("
-                SELECT 1 FROM channel_topics WHERE channel_id = :id AND guest_id = :guest_id AND expires_at > now()
+                SELECT 1 FROM channel_topics WHERE channel_id = :id AND (guest_id = :guest_id AND created_by IS NULL) AND expires_at > now()
             ");
             $check->execute(['id' => $topicId, 'guest_id' => $guestId]);
         }

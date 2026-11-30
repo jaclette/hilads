@@ -1,4 +1,5 @@
 import { thumbUrl } from './lib/imageThumb'
+import { loadGuestKey, saveGuestKey } from './lib/guestKey'
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n, { SUPPORTED, DEFAULT_LOCALE } from './i18n'
@@ -2995,9 +2996,18 @@ export default function App() {
       // For new users: createGuestSession and geo are both network calls with no
       // dependency on each other. Starting sessionPromise here saves ~200ms that
       // was previously sequential (geo resolved first, then createGuestSession).
-      const sessionPromise = savedGuestId
+      // Security audit C1: a browser with its key reuses its public id; one with only an older id exchanges it
+      // once (if that fails, e.g. offline, it keeps the older id, sent the old way, and exchanges next time).
+      const savedKey = loadGuestKey()
+      const sessionPromise = savedGuestId && savedKey
         ? Promise.resolve({ guestId: savedGuestId, nickname: name })
-        : createGuestSession(name)
+        : createGuestSession(name, savedGuestId).then((s) => {
+            if (s?.guestKey) saveGuestKey(s.guestKey)
+            return s
+          }).catch((e) => {
+            if (savedGuestId) return { guestId: savedGuestId, nickname: name }
+            throw e
+          })
       // The session POST runs eagerly (parallel with geo) but is only awaited
       // far below - after `await locPromiseRef.current`, which takes 700ms-3.4s.
       // If the POST rejects during that window (e.g. a network blip →
@@ -3097,7 +3107,7 @@ export default function App() {
         guest_id: session.guestId,
         user_id:  accountRef.current?.id ?? null,
       })
-      if (!savedGuestId) {
+      if (session.guestId !== savedGuestId) {
         saveGuestId(session.guestId)
         // identifyUser / guest_created deferred to after bootstrap - see below
       }

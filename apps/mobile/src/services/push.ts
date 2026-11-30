@@ -10,6 +10,7 @@
  *          DELETE /api/v1/push/mobile-token { token }
  */
 import * as Notifications from 'expo-notifications';
+import { guestKeyHeaders } from '@/lib/guestKey';
 import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { Alert, Linking, Platform } from 'react-native';
@@ -413,6 +414,8 @@ async function registerTokenWithBackend(token: string, guestId?: string | null, 
     'Content-Type': 'application/json',
     'Accept':       'application/json',
     ...appHeaders(),
+    // Security audit C1: the guest's key; the body's guestId (the public id) is then ignored by the API.
+    ...guestKeyHeaders(),
   };
   // Send auth via BOTH Cookie and Authorization: Bearer. iOS NSURLSession owns
   // its own cookie jar and silently strips manually-set Cookie headers, so a

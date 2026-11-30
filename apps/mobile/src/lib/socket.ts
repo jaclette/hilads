@@ -1,4 +1,5 @@
 import { WS_URL } from '@/constants';
+import { guestKey } from '@/lib/guestKey';
 import { setSocketHandlerCounter } from '@/lib/perfProbe';
 
 type Handler = (data: Record<string, unknown>) => void;
@@ -123,7 +124,7 @@ class HiladsSocket {
       this.send({ event: 'leaveRoom', cityId: this._numericCityId(this.pendingCity.cityId), sessionId: this.pendingCity.sessionId });
     }
     this.pendingCity = { cityId, sessionId, nickname, userId, guestId, mode: mode ?? null };
-    this.send({ event: 'joinRoom', cityId: this._numericCityId(cityId), sessionId, nickname, ...(userId ? { userId } : {}), ...(guestId ? { guestId } : {}), ...(mode ? { mode } : {}) });
+    this.send({ event: 'joinRoom', cityId: this._numericCityId(cityId), sessionId, nickname, ...(userId ? { userId } : {}), ...(guestId ? { guestId } : {}), ...(guestKey() ? { guestKey: guestKey() } : {}), ...(mode ? { mode } : {}) });
   }
 
   leaveCity(cityId: string, sessionId: string): void {
@@ -302,7 +303,7 @@ class HiladsSocket {
         // accumulated joinX calls on every reconnect.
         if (this.pendingCity) {
           const c = this.pendingCity;
-          this.send({ event: 'joinRoom', cityId: this._numericCityId(c.cityId), sessionId: c.sessionId, nickname: c.nickname, ...(c.userId ? { userId: c.userId } : {}), ...(c.guestId ? { guestId: c.guestId } : {}), ...(c.mode ? { mode: c.mode } : {}) });
+          this.send({ event: 'joinRoom', cityId: this._numericCityId(c.cityId), sessionId: c.sessionId, nickname: c.nickname, ...(c.userId ? { userId: c.userId } : {}), ...(c.guestId ? { guestId: c.guestId } : {}), ...(guestKey() ? { guestKey: guestKey() } : {}), ...(c.mode ? { mode: c.mode } : {}) });
         }
         if (this.pendingEvent) {
           const e = this.pendingEvent;

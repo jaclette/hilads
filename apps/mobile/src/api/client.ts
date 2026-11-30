@@ -1,6 +1,7 @@
 import { API_URL } from '@/constants';
 import { appHeaders } from '@/lib/appVersion';
 import { installId } from '@/lib/installId';
+import { guestKeyHeaders } from '@/lib/guestKey';
 
 // ── Token store ───────────────────────────────────────────────────────────────
 // React Native fetch doesn't handle cookies automatically.
@@ -97,6 +98,8 @@ async function requestOnce<T = unknown>(
     'X-Scoring': '2',
     // Scoring v2: this install, for one credited invite per phone (lib/installId).
     ...(installId() ? { 'X-Install-Id': installId() as string } : {}),
+    // Security audit C1: this guest's key (never in a body); the API derives the public id from it.
+    ...guestKeyHeaders(),
     // Launch Season: a dev build can only join a test season (never a real contest).
     ...(__DEV__ ? { 'X-App-Build': 'dev' } : {}),
     ...(extraHeaders as Record<string, string>),
