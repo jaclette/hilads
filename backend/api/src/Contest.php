@@ -312,7 +312,7 @@ final class Contest
         $test = $season['is_test'];
         $stmt = Database::pdo()->prepare("
             SELECT cp.user_id, cp.joined_at, cp.disqualified, cp.dq_reason, cp.country,
-                   u.username, u.display_name, u.profile_thumb_photo_url AS thumb
+                   u.username, u.display_name, u.profile_thumb_photo_url AS thumb, u.email_verified_at IS NOT NULL AS email_verified
             FROM contest_participants cp JOIN users u ON u.id = cp.user_id
             WHERE cp.season_id = ? AND u.deleted_at IS NULL AND NOT (" . self::excludedSql('u', $test) . ")
             " . ($test ? '' : "AND NOT EXISTS (SELECT 1 FROM contest_testers t WHERE t.user_id = cp.user_id)") . "
@@ -340,8 +340,11 @@ final class Contest
         $pdo          = Database::pdo();
         $participants = self::participants($season);
         $totals       = [];
-        if ($participants !== []) {
-            [$sql, $params] = self::totalsQuery($season, $participants, $today);
+        // Only a participant whose email is confirmed has points counted (security audit H3); the others stay listed at 0
+        // until they confirm (the app asks them: overview()'s me.emailVerified).
+        $counting = array_values(array_filter($participants, static fn(array $p): bool => filter_var($p['email_verified'] ?? false, FILTER_VALIDATE_BOOL)));
+        if ($counting !== []) {
+            [$sql, $params] = self::totalsQuery($season, $counting, $today);
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
@@ -368,10 +371,35 @@ final class Contest
         return [$participants, $totals, $headstart];
     }
 
-    /** The totals query of load() and its parameters (also what the equivalence check runs). @internal */
+    /**
+     * A QUALIFIED account (security audit H3): what the contest counts likes and invites from. A confirmed email, at least
+     * MIN_ACCOUNT_DAYS old (users.created_at is a unix timestamp), not an excluded account, and a device id fixed the first
+     * time it was seen (users.first_install_id) that no other account has. A web-only account has no device id: it can
+     * still play and earn its own points, its likes and its sign-up as someone's friend don't count for the contest.
+     */
+    public static function qualifiedSql(string $u): string
+    {
+        return "({$u}.email_verified_at IS NOT NULL AND {$u}.deleted_at IS NULL AND NOT (" . self::excludedSql($u, false) . ")"
+            . " AND {$u}.created_at < extract(epoch from now())::bigint - " . (self::MIN_ACCOUNT_DAYS * 86400)
+            . " AND coalesce({$u}.first_install_id, '') <> ''"
+            . " AND NOT EXISTS (SELECT 1 FROM users o WHERE o.first_install_id = {$u}.first_install_id AND o.id <> {$u}.id))";
+    }
+
+    /** An account must be this old (days) for its likes and its sign-up as a friend to count for the contest. */
+    public const MIN_ACCOUNT_DAYS = 3;
+
+    /**
+     * The totals query of load() and its parameters (also what the equivalence check runs). @internal
+     * Security audit H3, the contest's own counting (the game's points and rankings are unchanged):
+     * - podium points are recomputed: each closed day's world top 3 (DailyResults' rule: most likes, then the earliest
+     *   posted, then the id; MIN_VOTES_TO_WIN; podium_min_photos pays only the first on a small day) counting only
+     *   likes from qualified accounts, worth Scoring::points('daily_topN');
+     * - friend_joined counts only for a qualified friend, crew_bonus only with a full crew of qualified friends;
+     * - likes (the tie-break) only from qualified accounts.
+     */
     public static function totalsQuery(array $season, array $participants, string $today): array
     {
-        $kinds = array_keys(self::KIND_GROUPS);
+        $kinds = ['daily_proof', 'friend_joined', 'crew_bonus'];
         $in    = implode(',', array_fill(0, count($kinds), '?'));
         $sums  = [];
         $args  = [];
@@ -390,12 +418,14 @@ final class Contest
             $args[] = $today;
             $sums[] = "coalesce(max(ev.at) FILTER (WHERE {$cond}), 0) AS {$part}_reached";
         }
+        $qv = self::qualifiedSql('vu');
+        $qf = self::qualifiedSql('fu');
         $sql = "
             WITH p AS (
                 SELECT * FROM unnest(string_to_array(?, ','), string_to_array(?, ',')::date[]) AS p(user_id, join_date)
             ),
-            ev AS (
-                SELECT se.user_id, se.kind, se.points, extract(epoch FROM se.created_at)::bigint AS at,
+            eb AS (
+                SELECT se.user_id, se.kind, se.points, se.subject_user_id, extract(epoch FROM se.created_at)::bigint AS at,
                        dc.challenge_date, dc.challenge_date < ?::date AS is_season
                 FROM p
                 JOIN score_events se     ON se.user_id = p.user_id
@@ -403,6 +433,46 @@ final class Contest
                 WHERE se.kind IN ({$in}) AND dc.challenge_date BETWEEN ?::date AND ?::date AND dc.challenge_date >= p.join_date
                   AND (se.daily_proof_id IS NULL OR NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = ?
                        AND ci.kind = 'photo' AND ci.target_id = se.daily_proof_id AND ci.undone_at IS NULL))
+            ),
+            qfriends AS (
+                SELECT eb.user_id, count(*) AS n FROM eb JOIN users fu ON fu.id = eb.subject_user_id
+                WHERE eb.kind = 'friend_joined' AND {$qf} GROUP BY eb.user_id
+            ),
+            qvotes AS (
+                SELECT v.proof_id, count(*) AS n
+                FROM daily_votes v
+                JOIN users vu            ON vu.id = v.voter_user_id
+                JOIN daily_proofs dp     ON dp.id = v.proof_id
+                JOIN daily_challenges dc ON dc.id = dp.challenge_id
+                WHERE dc.challenge_date BETWEEN ?::date AND ?::date AND {$qv}
+                  AND NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = ? AND ci.kind = 'vote'
+                                  AND ci.target_id = v.id::text AND ci.undone_at IS NULL)
+                GROUP BY v.proof_id
+            ),
+            cand AS (
+                SELECT dp.id, dp.user_id, dc.challenge_date, coalesce(qvotes.n, 0) AS n,
+                       row_number() OVER (PARTITION BY dp.challenge_id ORDER BY coalesce(qvotes.n, 0) DESC, dp.created_at, dp.id) AS rk,
+                       count(*) OVER (PARTITION BY dp.challenge_id) AS photos
+                FROM daily_proofs dp
+                JOIN daily_challenges dc ON dc.id = dp.challenge_id
+                JOIN users u             ON u.id = dp.user_id
+                LEFT JOIN qvotes         ON qvotes.proof_id = dp.id
+                WHERE dc.challenge_date BETWEEN ?::date AND ?::date AND dc.challenge_date < ?::date
+                  AND dp.moderation_status = 'approved' AND NOT dp.is_demo AND NOT dp.is_seed AND NOT dp.is_suggestion
+                  AND NOT u.is_demo AND NOT u.hidden_from_rankings AND NOT u.is_review
+                  AND NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = ? AND ci.kind = 'photo'
+                                  AND ci.target_id = dp.id AND ci.undone_at IS NULL)
+            ),
+            ev AS (
+                SELECT eb.user_id, eb.kind, eb.points, eb.at, eb.challenge_date, eb.is_season FROM eb
+                WHERE eb.kind = 'daily_proof'
+                   OR (eb.kind = 'friend_joined' AND EXISTS (SELECT 1 FROM users fu WHERE fu.id = eb.subject_user_id AND {$qf}))
+                   OR (eb.kind = 'crew_bonus' AND coalesce((SELECT q.n FROM qfriends q WHERE q.user_id = eb.user_id), 0) >= ?)
+                UNION ALL
+                SELECT c.user_id, 'daily_top' || c.rk, (CASE c.rk WHEN 1 THEN ? WHEN 2 THEN ? ELSE ? END)::int,
+                       extract(epoch FROM (c.challenge_date + 1)::timestamp)::bigint, c.challenge_date, c.challenge_date < ?::date
+                FROM cand c JOIN p ON p.user_id = c.user_id
+                WHERE c.rk <= 3 AND c.n >= ? AND (c.rk = 1 OR c.photos >= ?) AND c.challenge_date >= p.join_date
             ),
             evt AS (SELECT ev.user_id, " . implode(', ', $sums) . " FROM ev GROUP BY ev.user_id),
             ph AS (
@@ -416,14 +486,7 @@ final class Contest
                                   AND ci.target_id = dp.id AND ci.undone_at IS NULL)
             ),
             likes AS (
-                SELECT v.proof_id, count(*) AS n
-                FROM ph
-                JOIN daily_votes v ON v.proof_id = ph.id
-                JOIN users vu      ON vu.id = v.voter_user_id
-                WHERE NOT (" . self::excludedSql('vu', false) . ")
-                  AND NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = ? AND ci.kind = 'vote'
-                                  AND ci.target_id = v.id::text AND ci.undone_at IS NULL)
-                GROUP BY v.proof_id
+                SELECT ph.id AS proof_id, coalesce(qvotes.n, 0) AS n FROM ph LEFT JOIN qvotes ON qvotes.proof_id = ph.id
             ),
             pht AS (
                 SELECT ph.user_id, count(*) AS photos, count(DISTINCT ph.challenge_date) AS days,
@@ -438,12 +501,19 @@ final class Contest
         ";
         $fws = (string) $season['final_week_start'];
         $sid = $season['id'];
+        $start = $season['start_date'];
+        $end = $season['end_date'];
+        $crew = (int) (Scoring::config()['crew_size'] ?? 5);
+        $minPhotos = (int) Scoring::switch('podium_min_photos');
         return [$sql, array_merge(
             [implode(',', array_column($participants, 'user_id')), implode(',', array_column($participants, 'join_date'))],
-            [$fws], $kinds, [$season['start_date'], $season['end_date'], $sid],
-            $args,
-            [$fws, $season['start_date'], $season['end_date'], $sid],
-            [$sid],
+            [$fws], $kinds, [$start, $end, $sid],                                  // eb
+            [$start, $end, $sid],                                                   // qvotes
+            [$start, $end, $today, $sid],                                           // cand (closed days only)
+            [$crew, Scoring::points('daily_top1'), Scoring::points('daily_top2'), Scoring::points('daily_top3'), $fws,
+             DailyResults::MIN_VOTES_TO_WIN, $minPhotos],                          // ev
+            $args,                                                                  // evt
+            [$fws, $start, $end, $sid],                                             // ph
         )];
     }
 
@@ -659,9 +729,33 @@ final class Contest
      * then on the app, the back office and the exports read these results, whatever changes later.
      * $endedBy: the admin's name for the record.
      */
+    /** A real season's fair-play review must be this recent to end it (security audit H3). */
+    public const FAIRPLAY_REVIEW_HOURS = 48;
+
+    /** Records that the fair-play report (signals) was reviewed now, by whom. */
+    public static function markFairplayReviewed(array $season, string $by): void
+    {
+        Database::pdo()->prepare("UPDATE contest_seasons SET fairplay_reviewed_at = now(), fairplay_reviewed_by = ?, updated_at = now() WHERE id = ?")
+            ->execute([$by, $season['id']]);
+        self::log($season['id'], 'fairplay_reviewed', null, ['by' => $by]);
+    }
+
+    /** Whether a real season's fair-play report was reviewed recently enough to end it (test seasons: always). */
+    public static function fairplayReviewed(array $season): bool
+    {
+        if (!empty($season['is_test'])) return true;
+        $at = $season['fairplay_reviewed_at'] ?? null;
+        return $at !== null && strtotime((string) $at) >= time() - self::FAIRPLAY_REVIEW_HOURS * 3600;
+    }
+
     public static function end(array $season, string $endedBy, ?int $adminId): array
     {
         if ($season['status'] !== 'running') throw new InvalidArgumentException('Only a running season can be ended.');
+        // No prize before a person checked the fair-play report (security audit H3).
+        if (!self::fairplayReviewed($season)) {
+            throw new InvalidArgumentException('Review the fair-play report first (Fair play signals tab, "I reviewed it"), less than '
+                . self::FAIRPLAY_REVIEW_HOURS . ' hours before ending the season.');
+        }
         if ($season['headstart_frozen_at'] === null && in_array(self::phase($season), ['final', 'over'], true)) {
             self::freezeHeadstart($season);
             $season = self::season($season['id']) ?? $season;
@@ -931,6 +1025,12 @@ final class Contest
                        // The Upcoming phase's "Notify me" (ContestNotify): already tapped?
                        'notified' => class_exists('ContestNotify') && ContestNotify::isRegistered($season['id'], $userId)];
             }
+        }
+        if ($me !== null) {
+            // Security audit H3: my points count once my email is confirmed (the app shows "Confirm your email").
+            $v = Database::pdo()->prepare("SELECT email_verified_at IS NOT NULL FROM users WHERE id = ?");
+            $v->execute([$userId]);
+            $me['emailVerified'] = filter_var($v->fetchColumn(), FILTER_VALIDATE_BOOL);
         }
         return [
             'season'  => self::seasonPayload($season, $locale),

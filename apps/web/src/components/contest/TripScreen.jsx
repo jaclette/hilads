@@ -6,7 +6,7 @@ import Icon from '../Icon'
 import AvatarWithFlag from '../AvatarWithFlag'
 import HalongArt from './HalongArt'
 import { mediumUrl } from '../../lib/imageThumb'
-import { fetchContest, fetchContestRanking, fetchCrew, notifyContest } from '../../api'
+import { authSendVerifyEmail, fetchContest, fetchContestRanking, fetchCrew, notifyContest } from '../../api'
 import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
@@ -215,6 +215,21 @@ function Chip({ s, small }) {
   )
 }
 
+// Security audit H3: a participant's points count once their email is confirmed; this sends a new link.
+function ConfirmEmail({ t }) {
+  const [state, setState] = useState('idle')
+  const send = () => { setState('sending'); authSendVerifyEmail().then(() => setState('sent')).catch(() => setState('error')) }
+  return (
+    <div className="tr-test-note" role="alert" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
+      <strong>{t('trip.confirmEmail.title')}</strong>
+      <span>{t('trip.confirmEmail.text')}</span>
+      {state === 'sent' ? <span>{t('trip.confirmEmail.sent')}</span>
+        : <button className="btn-primary" onClick={send} disabled={state === 'sending'}>{t('trip.confirmEmail.send')}</button>}
+      {state === 'error' && <span>{t('trip.confirmEmail.error')}</span>}
+    </div>
+  )
+}
+
 // ── Overview ──────────────────────────────────────────────────────────────────
 
 function Overview({ data, ranking, crew, account, cityName, t, i18n, onCta, onSection, onJoin, onSignUp, onOpenToday, onOpenProfile, setData }) {
@@ -223,6 +238,7 @@ function Overview({ data, ranking, crew, account, cityName, t, i18n, onCta, onSe
   return (
     <div className="tr-stack">
       {s.isTest && <p className="tr-test-note" role="alert"><Icon name="warning-outline" size={16} />{t('trip.testNote')}</p>}
+      {data.me?.joined && data.me.emailVerified === false && <ConfirmEmail t={t} />}
       {isOver(s) && <Winner data={data} ranking={ranking} t={t} onOpenProfile={onOpenProfile} />}
       <Timeline s={s} t={t} i18n={i18n} />
       {data.counter && showBoardingRow(s, data.counter) && <BoardingRow s={s} counter={data.counter} t={t} onOpen={() => { onCta('boarding_open'); setSheet(true) }} />}

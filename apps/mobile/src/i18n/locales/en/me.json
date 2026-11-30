@@ -597,6 +597,13 @@
       "down": "You dropped to {{rank, ordinal}} in the race ✈️"
     },
     "condition": "The trip unlocks at {{count}} players.",
-    "conditionFallback": "The trip unlocks at {{count}} players, otherwise the winner gets {{prize}}."
+    "conditionFallback": "The trip unlocks at {{count}} players, otherwise the winner gets {{prize}}.",
+    "confirmEmail": {
+      "title": "Confirm your email to count",
+      "text": "Your points count in the contest once your email is confirmed. Open the link we sent you.",
+      "send": "Send me the link",
+      "sent": "Link sent: check your inbox (and spam).",
+      "error": "Couldn't send it. Try again in a moment."
+    }
   }
 }

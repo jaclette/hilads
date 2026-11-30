@@ -264,6 +264,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Contest::log($season['id'], $do, (string) $i, ['count' => count($photos)]);
             flash_set('success', 'Photos saved: the app and the web show them at their next refresh.');
             $back = $url('seasons', ['q' => $_POST['q'] ?? null]) . '#photos';
+        } elseif ($season !== null && $do === 'fairplay_reviewed') {
+            // The fair-play review, required before ending a real season (security audit H3).
+            $me = class_exists('AdminAuth') ? AdminAuth::user() : null;
+            $by = $me !== null ? trim((string) ($me['name'] ?? '')) . ' <' . (string) ($me['email'] ?? '') . '>' : 'admin';
+            Contest::markFairplayReviewed($season, $by);
+            flash_set('success', 'Fair-play report marked reviewed. The season can be ended in the next ' . Contest::FAIRPLAY_REVIEW_HOURS . ' hours.');
+            $back = $url('signals');
         } elseif ($season !== null && in_array($do, ['end', 'reopen'], true)) {
             // End freezes the final results (Contest::end); Reopen archives them with a reason (Contest::reopen).
             $me = class_exists('AdminAuth') ? AdminAuth::user() : null;
@@ -875,7 +882,16 @@ admin_nav('/admin/launch-season');
 
 <?php elseif ($tab === 'signals'): ?>
   <?php $sg = Contest::signals($season); $link = static fn(string $id, ?string $name) => '<a href="' . $esc($url('participants', ['user' => $id])) . '">@' . $esc($name) . '</a>'; ?>
-  <p class="ls-muted">Computed now, nothing is blocked automatically: check, then invalidate or disqualify from the participant's page.</p>
+  <p class="ls-muted">Computed now, nothing is blocked automatically: check, then invalidate or disqualify from the participant's page.
+     The contest already counts likes and invites only from qualified accounts (confirmed email, 3+ days old, their own device),
+     and a participant's points only once their email is confirmed.</p>
+  <?php if (!$season['is_test']): ?>
+    <div class="ls-muted" style="margin:8px 0 14px">
+      <?php if (!empty($season['fairplay_reviewed_at'])): ?>Last reviewed <?= $esc(substr((string) $season['fairplay_reviewed_at'], 0, 16)) ?> UTC by <?= $esc((string) $season['fairplay_reviewed_by']) ?>.<?php else: ?>Not reviewed yet.<?php endif; ?>
+      The season can only be ended within <?= Contest::FAIRPLAY_REVIEW_HOURS ?> hours of a review.
+      <form method="post" class="ls-inline" onsubmit="return confirm('<?= $esc('Mark the fair-play report reviewed? Ending the season (and so the prize) needs a review less than ' . Contest::FAIRPLAY_REVIEW_HOURS . ' hours old.') ?>')"><?= csrf_input() ?><input type="hidden" name="do" value="fairplay_reviewed"><button class="btn btn-primary btn-sm">I reviewed this report</button></form>
+    </div>
+  <?php endif; ?>
   <h2 style="font-size:15px;color:var(--text)">Vote-only accounts (no photo of their own, 3+ likes to one participant)</h2>
   <div class="table-wrapper"><table><thead><tr><th>Voter</th><th>Account since</th><th>Liked</th><th>Likes</th></tr></thead><tbody>
     <?php foreach ($sg['voteOnly'] as $r): ?><tr><td>@<?= $esc($r['voter_name']) ?></td><td class="ls-muted"><?= $esc(substr((string) $r['voter_created'], 0, 10)) ?></td><td><?= $link($r['target'], $r['target_name']) ?></td><td><?= (int) $r['n'] ?></td></tr><?php endforeach; ?>

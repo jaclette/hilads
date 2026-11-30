@@ -471,6 +471,17 @@ class AuthService
 
         $textBody = "{$subject}\n\n{$hi}\n\n{$line1}\n{$line2}\n\n{$resetUrl}\n\n{$expires}\n\n{$ignore}";
 
+        self::sendEmail($to, $subject, $htmlBody, $textBody);
+    }
+
+    /** One email through Resend (no-reply@hilads.live). False when it could not be sent (no key, an error). */
+    public static function sendEmail(string $to, string $subject, string $htmlBody, string $textBody): bool
+    {
+        $apiKey = getenv('RESEND_API_KEY');
+        if (!$apiKey) {
+            error_log('[AuthService] RESEND_API_KEY not set - email not sent');
+            return false;
+        }
         $payload = json_encode([
             'from'    => 'Hilads <no-reply@hilads.live>',
             'to'      => [$to],
@@ -496,7 +507,9 @@ class AuthService
 
         if ($status < 200 || $status >= 300) {
             error_log('[AuthService] Resend error ' . $status . ': ' . $response);
+            return false;
         }
+        return true;
     }
 
     // ── Profile field sanitisation ────────────────────────────────────────────
@@ -703,6 +716,8 @@ class AuthService
             'age'               => self::computeAge($user['birth_year'] ?? null),
             'email'             => $user['email'],
             'guest_id'          => $user['guest_id']  ?? null,
+            // Security audit H3: a contest counts this account's points once its email is confirmed.
+            'email_verified'    => !empty($user['email_verified_at']),
             'is_verified'       => (bool) ($user['is_verified'] ?? false),
             // ISO-8601 string when the user accepted the EULA, NULL otherwise.
             // The mobile client uses this to decide whether to show the

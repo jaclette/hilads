@@ -8,6 +8,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { useDailyToday } from '@/hooks/useDaily';
 import { Avatar, Button, Card, Crown } from '@/ui';
+import { api } from '@/api/client';
 import type { Crew } from '@/features/invites/invite';
 import { contestDate, contestGoal, fallbackOf, phaseDay, prizeCondition, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
          type ContestRow, type ContestSeason } from './contest';
@@ -60,6 +61,7 @@ export function TripOverview({ data, ranking, crew, onSection, onCta, onShareBoa
           <Text style={styles.testNoteText}>{t('trip.testNote')}</Text>
         </View>
       )}
+      {data.me?.joined === true && (data.me as ContestMeJoined).emailVerified === false && <ConfirmEmailCard />}
       {isOver(s) && <WinnerCard data={data} ranking={ranking} />}
       <PhaseTimeline season={s} />
       {data.counter && (
@@ -280,6 +282,34 @@ function PrimaryCta({ data, crew, onSection, onCta }: { data: ContestOverview; c
       <Button icon="person-add-outline" label={t('trip.cta.invite')} testID="trip-cta"
               onPress={() => { onCta('invite', { friends: crew?.count ?? null }); onSection('friends'); }} />
     </View>
+  );
+}
+
+/**
+ * Security audit H3: a participant's points count once their email is confirmed. The link opens on the web
+ * (hilads.live/verify-email); this card sends a new one.
+ */
+function ConfirmEmailCard() {
+  const styles = useThemedStyles(makeStyles);
+  const { t } = useTranslation('me');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const send = async () => {
+    setState('sending');
+    try {
+      await api.post('/auth/verify-email/send');
+      setState('sent');
+    } catch {
+      setState('error');
+    }
+  };
+  return (
+    <Card style={styles.card} accessibilityRole="alert">
+      <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.confirmEmail.title')}</Text>
+      <Text style={styles.text}>{t('trip.confirmEmail.text')}</Text>
+      {state === 'sent' ? <Text style={styles.muted}>{t('trip.confirmEmail.sent')}</Text>
+        : <Button label={t('trip.confirmEmail.send')} onPress={send} loading={state === 'sending'} />}
+      {state === 'error' && <Text style={styles.muted}>{t('trip.confirmEmail.error')}</Text>}
+    </Card>
   );
 }
 

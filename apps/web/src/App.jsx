@@ -70,6 +70,7 @@ import AccountWelcome from './components/AccountWelcome'
 import PromoAsk from './components/PromoAsk'
 import ForgotPasswordScreen from './components/ForgotPasswordScreen'
 import ResetPasswordScreen from './components/ResetPasswordScreen'
+import VerifyEmailScreen from './components/VerifyEmailScreen'
 import GuestProfileCard from './components/GuestProfileCard'
 import AppearanceLanguageCard from './components/AppearanceLanguageCard'
 import ShowcasePreviewModal from './components/ShowcasePreviewModal'
@@ -216,6 +217,7 @@ function parseDeepLink() {
   if (path === '/notifications') return { type: 'notifications' }
   if (path === '/friend-requests') return { type: 'friend-requests' }
   if (path === '/reset-password') return { type: 'reset-password', token: params.get('token') ?? '' }
+  if (path === '/verify-email')   return { type: 'verify-email', token: params.get('token') ?? '' }
   if (path === '/forgot-password')   return { type: 'forgot-password' }
   if (path === '/delete-account')    return { type: 'delete-account' }
   return null
@@ -1319,6 +1321,7 @@ export default function App() {
   const [showAccountWelcome, setShowAccountWelcome] = useState(false)  // one-time congrats, shown after signup only
   const [showForgotPassword, setShowForgotPassword] = useState(false)
   const [resetPasswordToken, setResetPasswordToken] = useState(null) // non-null = show reset screen
+  const [verifyEmailToken, setVerifyEmailToken] = useState(null)     // non-null = show the email confirmation
   const [account, setAccount] = useState(null)        // null = guest, object = registered
   // Live votes on the chat's Daily proof cards (W3): their payload carries no
   // vote state, so fetch it for the cards on screen (the card's Vote button).
@@ -2272,6 +2275,7 @@ export default function App() {
     if (link.type === 'trip')            openScreenOnJoinRef.current = `trip:${link.section}`
     if (link.type === 'settings')        openScreenOnJoinRef.current = 'settings'
     if (link.type === 'reset-password')  setResetPasswordToken(link.token)
+    if (link.type === 'verify-email')    setVerifyEmailToken(link.token)
     if (link.type === 'forgot-password') setShowForgotPassword(true)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -5093,6 +5097,10 @@ export default function App() {
 
   if (window.location.pathname === '/delete-account') {
     return <DeleteAccountPage />
+  }
+
+  if (verifyEmailToken !== null) {
+    return <VerifyEmailScreen token={verifyEmailToken} onDone={() => { setVerifyEmailToken(null); window.history.replaceState(null, '', '/') }} />
   }
 
   if (resetPasswordToken !== null) {

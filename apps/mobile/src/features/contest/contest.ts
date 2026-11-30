@@ -59,6 +59,8 @@ export interface ContestMeJoined {
   joined: true;
   disqualified: boolean;
   excluded?: boolean;
+  /** Security audit H3: points count once the account's email is confirmed (absent from older servers). */
+  emailVerified?: boolean;
   seasonRank?: number | null;
   finalRank?: number | null;
   points?: { votes: number; finalVotes: number; referral: number; headstart: number; season: number; final: number };

@@ -662,5 +662,14 @@
     "emptySentTitle": "You haven't sent any",
     "emptyIncomingSub": "When someone asks to be your friend, you'll see it here.",
     "emptySentSub": "Pending friend requests you sent will show up here."
+  },
+  "trip": {
+    "confirmEmail": {
+      "title": "Confirm your email to count",
+      "text": "Your points count in the contest once your email is confirmed. Open the link we sent you.",
+      "send": "Send me the link",
+      "sent": "Link sent: check your inbox (and spam).",
+      "error": "Couldn't send it. Try again in a moment."
+    }
   }
 }

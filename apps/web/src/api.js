@@ -1525,6 +1525,22 @@ export async function authResetPassword(token, password, passwordConfirmation) {
   return data // { user, token }
 }
 
+// Security audit H3: the email confirmation link (hilads.live/verify-email?token=…), and a new link for the signed-in account.
+export async function authVerifyEmail(token) {
+  const res = await fetch(`${BASE}/auth/verify-email`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ token }),
+  })
+  return res.ok
+}
+
+export async function authSendVerifyEmail() {
+  const res = await fetch(`${BASE}/auth/verify-email/send`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: '{}',
+  })
+  if (!res.ok) throw new Error('send failed')
+  return res.json()
+}
+
 export async function authMe() {
   const res = await fetch(`${BASE}/auth/me`, { credentials: 'include' })
   if (res.status === 401) return null

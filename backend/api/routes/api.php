@@ -1380,6 +1380,12 @@ $router->add('POST', '/api/v1/auth/signup', function () {
     GuestLinks::link($user['id'], $signupGuest, 'signup');
     UserSignups::record($user, $body, $signupGuest);
     UserSignups::touch($user['id']);
+    // The confirmation link (security audit H3: contest points need a confirmed email). Never fatal.
+    try {
+        EmailVerification::send($user);
+    } catch (\Throwable $e) {
+        error_log('[auth] verification email not sent: ' . $e->getMessage());
+    }
 
     AnalyticsService::capture('user_registered', $user['id'], [
         'guest_id' => $signupGuest,
@@ -1527,6 +1533,32 @@ $router->add('POST', '/api/v1/auth/reset-password', function () {
 
     $user = AuthService::resetPassword($token, $password);
     Response::json(['user' => AuthService::ownFields($user), 'token' => $user['_token']]);
+});
+
+// ── Email verification (security audit H3) ────────────────────────────────────
+
+// POST /api/v1/auth/verify-email {token}: the link from the email (opened on the web). Once per link.
+$router->add('POST', '/api/v1/auth/verify-email', function () {
+    if (!DbRateLimiter::allow('verify_email|' . Request::ip(), 30, 3600)) {
+        Response::json(['error' => 'Too many tries - slow down.', 'code' => 'rate_limited'], 429);
+    }
+    $userId = EmailVerification::verify((string) ((Request::json() ?? [])['token'] ?? ''));
+    if ($userId === null) {
+        Response::json(['error' => 'This link is no longer valid. Ask for a new one in the app.', 'code' => 'invalid_token'], 410);
+    }
+    Response::json(['ok' => true]);
+});
+
+// POST /api/v1/auth/verify-email/send: a new confirmation link for the signed-in account (3 an hour).
+$router->add('POST', '/api/v1/auth/verify-email/send', function () {
+    $user = AuthService::requireAuth();
+    if (EmailVerification::isVerified($user)) {
+        Response::json(['ok' => true, 'verified' => true]);
+    }
+    if (!DbRateLimiter::allow('verify_email_send|' . $user['id'], 3, 3600)) {
+        Response::json(['error' => 'A link was sent a moment ago: check your inbox (and spam).', 'code' => 'rate_limited'], 429);
+    }
+    Response::json(['ok' => EmailVerification::send($user), 'verified' => false]);
 });
 
 // ── Profile ───────────────────────────────────────────────────────────────────

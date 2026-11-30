@@ -5548,6 +5548,35 @@ run($pdo, "
     )
 ", 'uploads');
 
+// 2026-11-30, security audit H3 (contest integrity). A contest counts a participant's points, and the likes and invites
+// behind them, only from QUALIFIED accounts (Contest::qualifiedSql): a confirmed email (EmailVerification), at least 3
+// days old, and a device id fixed the first time the account is seen (users.first_install_id: never changed by the
+// client afterwards; an id shared by two accounts, or none (the web), doesn't qualify). A real season can't be ended
+// before the fair-play report was reviewed (contest_seasons.fairplay_reviewed_at).
+// Reversal: DROP TABLE email_verification_tokens; ALTER TABLE users DROP COLUMN email_verified_at, DROP COLUMN
+//           first_install_id; ALTER TABLE contest_seasons DROP COLUMN fairplay_reviewed_at, DROP COLUMN fairplay_reviewed_by;
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ", 'users.email_verified_at');
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS first_install_id TEXT", 'users.first_install_id');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_users_first_install_id ON users (first_install_id) WHERE first_install_id IS NOT NULL", 'idx_users_first_install_id');
+// Each account's first device seen so far (user_devices since scoring v2); runs again harmlessly (only empty ones).
+run($pdo, "
+    UPDATE users u SET first_install_id = d.install_id
+    FROM (SELECT DISTINCT ON (user_id) user_id, install_id FROM user_devices WHERE install_id <> '' ORDER BY user_id, first_seen) d
+    WHERE d.user_id = u.id AND u.first_install_id IS NULL
+", 'users.first_install_id from user_devices');
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS email_verification_tokens (
+        token_hash TEXT PRIMARY KEY,
+        user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        expires_at TIMESTAMPTZ NOT NULL,
+        used_at    TIMESTAMPTZ
+    )
+", 'email_verification_tokens');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_email_verification_user ON email_verification_tokens (user_id)", 'idx_email_verification_user');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS fairplay_reviewed_at TIMESTAMPTZ", 'contest_seasons.fairplay_reviewed_at');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS fairplay_reviewed_by TEXT", 'contest_seasons.fairplay_reviewed_by');
+
 
 // 2026-11-30: performance indexes (DB audit). CONCURRENTLY: no write lock on messages, notifications, presence.
 // Reversal: DROP INDEX CONCURRENTLY <name>; for each.
