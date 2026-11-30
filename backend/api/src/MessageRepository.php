@@ -734,10 +734,13 @@ class MessageRepository
         $selfGuestExpr = ($viewerGuestId !== null) ? '(guest_id = ? AND user_id IS NULL)' : 'FALSE';
         $selfExpr      = "BOOL_OR({$selfUserExpr} OR {$selfGuestExpr})";
 
-        // Build execute params: IDs for IN clause, then viewer identity for BOOL_OR
-        $execParams = array_values($ids);
+        // Params in the order of the ? in the SQL: the viewer's (BOOL_OR, in the SELECT) first, then the IDs
+        // of the IN list. The other way round, the first ids were bound to the viewer: the first message(s)
+        // of every window lost their reactions and "self" never matched (MessageReactionsTest).
+        $execParams = [];
         if ($viewerUserId  !== null) $execParams[] = $viewerUserId;
         if ($viewerGuestId !== null) $execParams[] = $viewerGuestId;
+        array_push($execParams, ...array_values($ids));
 
         $sql = "
             SELECT message_id,
