@@ -72,8 +72,9 @@ const extraRowsArg = args.includes('--extra-rows') ? args[args.indexOf('--extra-
 const framesArg = args.includes('--frames') ? args[args.indexOf('--frames') + 1].split(',').map(Number).filter((x) => x >= 0) : [];
 const detailArg = args.includes('--detail') ? args[args.indexOf('--detail') + 1] : null;
 const upload = !args.includes('--no-upload') && !args.includes('--png-only') && !fileArg;
-const dates = args.filter((a) => /^\d{4}-\d{2}-\d{2}$/.test(a));
-const range = dates.length === 2 && !fileArg;
+// A day, or a day key: "YYYY-MM-DD.2" = the second video that day (Admin › Worlds slot 2); a range takes plain dates only.
+const dates = args.filter((a) => /^\d{4}-\d{2}-\d{2}(\.2)?$/.test(a));
+const range = dates.length === 2 && !fileArg && dates.every((d) => !d.includes('.'));
 const api = (process.env.API_URL ?? 'https://api.hilads.live').replace(/\/$/, '');
 const token = process.env.PROMO_TOKEN;
 // Wikimedia refuses downloads without a descriptive User-Agent.
@@ -341,7 +342,7 @@ function ownClipFile() {
 /** --clip: uploads our own clip to the day's reaction package, saves it with its credit, returns the refreshed data. */
 async function uploadOwnClip(data) {
   // A slides package: --slide N says which slide plays it (1 the hook, then the countries, then the outro).
-  const slides = data.format !== 'reaction' && data.format !== 'race' && data.format !== 'where';
+  const slides = data.format !== 'reaction' && data.format !== 'race' && data.format !== 'where' && data.format !== 'moment';
   if (data.format === 'race') throw new Error('--clip is for a topic in the reaction or slides format.');
   if (slides && !slideArg) throw new Error('--clip on a slides topic needs --slide <n> (1 = the hook).');
   const file = ownClipFile();
