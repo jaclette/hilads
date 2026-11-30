@@ -378,11 +378,20 @@ class AuthService
         // Update password and mark token as used in one transaction
         $pdo->beginTransaction();
         try {
+            // The link works once, even when two requests race (security audit M5).
+            $used = $pdo->prepare("UPDATE password_reset_tokens SET used_at = now() WHERE id = ? AND used_at IS NULL");
+            $used->execute([$record['id']]);
+            if ($used->rowCount() !== 1) {
+                $pdo->rollBack();
+                Response::json(['error' => 'This reset link has already been used'], 410);
+            }
+
             $pdo->prepare("UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?")
                 ->execute([$passwordHash, time(), $userId]);
 
-            $pdo->prepare("UPDATE password_reset_tokens SET used_at = now() WHERE id = ?")
-                ->execute([$record['id']]);
+            // Every device signed in before the reset is signed out (security audit M5): a stolen session ends
+            // when its owner resets the password. This device gets a new session just below.
+            $pdo->prepare("DELETE FROM user_sessions WHERE user_id = ?")->execute([$userId]);
 
             $pdo->commit();
         } catch (\Throwable $e) {
