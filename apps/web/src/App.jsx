@@ -46,7 +46,7 @@ import { formatExpiresIn } from './expiry'
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion'
 import Logo from './components/Logo'
 import { setTheme, getStoredTheme } from './lib/theme'
-import { updateProfile } from './api'
+import { updateProfile, setNetHint } from './api'
 import { searchCities, pickCity, setMyCity } from './api'
 import LandingPage from './components/LandingPage'
 import StoriesLanding from './components/StoriesLanding'
@@ -2073,6 +2073,7 @@ export default function App() {
       fetch('/api/geo', { headers: { Accept: 'application/json' } }).then(r => (r.ok ? r.json() : null)).catch(() => null),
       new Promise(resolve => setTimeout(() => { timedOut = true; resolve(null) }, GEO_BUDGET_MS)),
     ]).then(geo => {
+      if (geo?.network === 'datacenter') setNetHint('dc')
       track('geo_detection', {
         path,
         state: geo?.state ?? (timedOut ? 'timeout' : 'error'),
@@ -2122,6 +2123,12 @@ export default function App() {
   useEffect(() => {
     const link = parseDeepLink()
     if (!link) return
+    // A city / event / topic / past link joins without the IP lookup: ask /api/geo for the network only, so a
+    // crawler from a data centre (link previewers render these pages) records no arrival.
+    if (['city', 'past', 'event', 'topic', 'landing_challenge'].includes(link.type)) {
+      fetch('/api/geo', { headers: { Accept: 'application/json' } }).then(r => (r.ok ? r.json() : null))
+        .then(g => { if (g?.network === 'datacenter') setNetHint('dc') }).catch(() => {})
+    }
 
     if (link.type === 'city') {
       locPromiseRef.current = fetchCityBySlug(link.slug).then(data => {

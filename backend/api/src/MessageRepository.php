@@ -536,7 +536,7 @@ class MessageRepository
         ];
     }
 
-    public static function addJoinEvent(int $channelId, string $guestId, string $nickname, ?string $userId = null, ?string $country = null, ?string $ip = null, string $platform = 'unknown', ?string $how = null): array
+    public static function addJoinEvent(int $channelId, string $guestId, string $nickname, ?string $userId = null, ?string $country = null, ?string $ip = null, string $platform = 'unknown', ?string $how = null, ?string $flag = null): array
     {
         $id = bin2hex(random_bytes(8));
         // Stamp the arriver's IP too (alongside country) so a guest ban can
@@ -549,8 +549,8 @@ class MessageRepository
             INSERT INTO messages (id, channel_id, type, event, guest_id, user_id, nickname, country, ip_address, ip_hash, geo_city, platform, payload)
             VALUES (?, ?, 'system', 'join', ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)
         ")->execute([$id, self::dbKey($channelId), $guestId, $userId, $nickname, $country, $ip, $ipHash, $geoCity, $platform,
-                     // How the city was chosen (Admin › Arrivals only: never sent to the apps).
-                     $how !== null ? json_encode(['how' => $how]) : null]);
+                     // How the city was chosen, and a suspect arrival's flag (Admin › Arrivals only: never sent to the apps).
+                     $how !== null || $flag !== null ? json_encode(array_filter(['how' => $how, 'flag' => $flag])) : null]);
         // A signed-in arrival ties this device's guest id to the account, and is its latest activity.
         if ($userId !== null && class_exists('GuestLinks')) {
             GuestLinks::link($userId, $guestId, 'device');

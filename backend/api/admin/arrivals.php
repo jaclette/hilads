@@ -80,7 +80,7 @@ admin_nav('/admin/arrivals');
     $pages = (int) ceil($total / $perPage);
 
     $aStmt = $pdo->prepare("
-        SELECT id, nickname, user_id, guest_id, country, platform, ip_address IS NOT NULL AS has_ip, ip_hash, geo_city, payload->>'how' AS how,
+        SELECT id, nickname, user_id, guest_id, country, platform, ip_address IS NOT NULL AS has_ip, ip_hash, geo_city, payload->>'how' AS how, payload->>'flag' AS flag,
                EXTRACT(EPOCH FROM created_at)::INTEGER AS created_ts
         FROM messages
         WHERE channel_id = :cid AND type = 'system' AND event = 'join'
@@ -197,6 +197,7 @@ admin_nav('/admin/arrivals');
                         DailyProofRepository::bool($a['has_ip']) ? ['message', $a['id']] : null) ?></td>
                     <td style="white-space:nowrap">
                         <?= $howLabel($a['how'] ?? null) ?>
+                        <?php if (($a['flag'] ?? null) === 'ip_mismatch'): ?><div><span class="badge" style="background:var(--surface-2);color:var(--bad, #c0392b);font-size:11px" title="Placed by an IP lookup made from another connection than this arrival (another country): a rotating proxy, a VPN switching exits, usually a bot. Not counted in the dashboard or the city totals.">⚠ Other IP, not counted</span></div><?php endif; ?>
                         <?php if ($cityCc !== '' && !empty($a['country']) && strtoupper($a['country']) !== $cityCc): ?>
                             <div><span class="badge" style="background:var(--surface-2);color:var(--muted);font-size:11px" title="Connected from another country than the city's (<?= htmlspecialchars(strtoupper($a['country']), ENT_QUOTES) ?> ≠ <?= htmlspecialchars($cityCc, ENT_QUOTES) ?>): browsing from abroad, travelling, or a VPN">Remote</span></div>
                         <?php endif; ?>
@@ -276,7 +277,7 @@ admin_nav('/admin/arrivals');
             JOIN messages m ON m.channel_id = c.id
             LEFT JOIN cities ci ON ci.channel_id = c.id
             WHERE c.type = 'city'
-              AND m.type = 'system' AND m.event = 'join'
+              AND m.type = 'system' AND m.event = 'join' AND (m.payload IS NULL OR m.payload->>'flag' IS NULL)
               AND m.created_at >= :ds::timestamptz AND m.created_at < :de::timestamptz
             GROUP BY c.id, c.name, ci.country, day
         ");
@@ -321,7 +322,7 @@ admin_nav('/admin/arrivals');
             JOIN messages m ON m.channel_id = c.id
             LEFT JOIN cities ci ON ci.channel_id = c.id
             WHERE c.type = 'city'
-              AND m.type = 'system' AND m.event = 'join'
+              AND m.type = 'system' AND m.event = 'join' AND (m.payload IS NULL OR m.payload->>'flag' IS NULL)
               AND m.created_at >= :ds::timestamptz AND m.created_at < :de::timestamptz
             GROUP BY c.id, c.name, ci.country
             ORDER BY cnt DESC, c.name ASC

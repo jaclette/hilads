@@ -3262,6 +3262,12 @@ function cityHowParam(?array $body): ?string
     return is_string($how) && in_array($how, ['ip', 'link', 'gps', 'picked', 'saved'], true) ? $how : null;
 }
 
+/** The web's network verdict for this visitor (/api/geo: a data-centre / cloud / proxy network): 'dc', else null. */
+function cityNetParam(?array $body): ?string
+{
+    return ($body['net'] ?? null) === 'dc' ? 'dc' : null;
+}
+
 $router->add('POST', '/api/v1/channels/{channelId}/join', function (array $params) {
     $startedAt = microtime(true);
     $channelId = filter_var($params['channelId'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -3523,6 +3529,7 @@ $router->add('POST', '/api/v1/channels/{channelId}/join', function (array $param
                 $nickname,
                 $cityInfo['name'] ?? null,
                 cityHowParam($body ?? null),
+                cityNetParam($body ?? null),
             );
         } catch (\Throwable $e) {
             error_log('[channel_join] arrival emit failed: ' . $e->getMessage());
@@ -3698,8 +3705,9 @@ $router->add('POST', '/api/v1/channels/{channelId}/bootstrap', function (array $
             $deferJoinNickname  = $nickname;
             $deferJoinUserId    = $deferAuthUserId;
             $deferJoinHow       = cityHowParam($body ?? null);
+            $deferJoinNet       = cityNetParam($body ?? null);
             register_shutdown_function(
-                static function () use ($deferJoinChannelId, $deferJoinGuestId, $deferJoinNickname, $deferJoinUserId, $deferJoinHow): void {
+                static function () use ($deferJoinChannelId, $deferJoinGuestId, $deferJoinNickname, $deferJoinUserId, $deferJoinHow, $deferJoinNet): void {
                     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
                     // Arrival: ONE genuine-arrival gate drives BOTH the feed "X just
                     // landed" system message AND the city push. emitCityArrival resolves
@@ -3716,6 +3724,7 @@ $router->add('POST', '/api/v1/channels/{channelId}/bootstrap', function (array $
                             $deferJoinNickname,
                             $cityInfo['name'] ?? null,
                             $deferJoinHow,
+                            $deferJoinNet,
                         );
                     } catch (\Throwable $e) {
                         error_log('[bootstrap] arrival emit failed: ' . $e->getMessage());

@@ -67,3 +67,29 @@ test('nobody outside Vietnam is sent to Saigon', () => {
     if (cc !== 'VN') assert.notEqual(res.city?.c, SAIGON, `${cc}`)
   }
 })
+
+// 2026-11-30: a guest from Tianguá (Ceará, Brazil) landed in New York "by IP".
+test('the Tianguá IP (ipinfo) gets a Brazilian city, never New York', () => {
+  const res = r(-3.7322, -40.9917, 'BR', 'AS264926 BRASILINK SERVIÇOS EIRELI')
+  assert.equal(res.city?.co, 'BR')
+  assert.notEqual(res.city?.c, 'New York')
+})
+
+test("Vercel's rough location (ipinfo didn't answer): the country only, its main city, never a city by distance", () => {
+  // Coordinates near New York, but the visitor's country is Brazil: Brazil's main Hilads city.
+  const res = resolveCity(CITIES, { lat: 40.71, lng: -74.0, country: 'BR', org: null, precise: false })
+  assert.equal(res.state, 'country_matched')
+  assert.equal(res.city.co, 'BR')
+  assert.equal(res.city.id, CITIES.find(c => c.co === 'BR').id)
+  // A precise location near New York still matches New York.
+  assert.equal(r(40.71, -74.0, 'US').city.c, 'New York')
+})
+
+test('Meta, HostRoyale and Huawei Cloud networks are data centres (no arrival, the picker)', () => {
+  for (const org of ['AS32934 Meta Platforms, Inc.', 'AS203020 HostRoyale Technologies Pvt Ltd', 'AS136907 HUAWEI CLOUDS']) {
+    assert.ok(isDatacenter(org), org)
+    assert.equal(r(37.4, -122.1, 'US', org).reason, 'datacenter')
+  }
+  assert.ok(!isDatacenter('AS264926 BRASILINK SERVIÇOS EIRELI'))
+  assert.ok(!isDatacenter('AS577 Bell Canada'))
+})

@@ -1,7 +1,8 @@
 /**
  * IP → Hilads city matching, shared by /api/geo (edge) and its tests. Pure: no I/O.
  *
- * 1. A Hilads city within MATCH_RADIUS_KM of the visitor        → city_matched   (as before)
+ * 1. A Hilads city within MATCH_RADIUS_KM of the visitor        → city_matched   (as before; precise locations only:
+ *    Vercel's own edge location is off by 100s of km for many networks, so without ipinfo only its country is used)
  * 2. Else the nearest Hilads city IN THE VISITOR'S COUNTRY       → country_matched (new: never
  *    another country's city, never Saigon "by default")
  * 3. Else (no location, no country, no Hilads city in that country,
@@ -44,8 +45,11 @@ const DATACENTER_ASNS = new Set([
   'AS9009',                                  // M247 (VPN exits)
   'AS212238', 'AS136787', 'AS62240',         // Datacamp / CDN77, TEFINCOM (NordVPN), Clouvider
   'AS13335', 'AS209242',                     // Cloudflare (WARP / workers)
+  'AS32934',                                 // Meta (the link-preview renderer that runs the page)
+  'AS203020',                                // HostRoyale (proxy exits)
+  'AS136907', 'AS55990',                     // Huawei Cloud
 ])
-const DATACENTER_WORDS = /\b(amazon|aws|google cloud|microsoft azure|azure|byteplus|bytedance|alibaba|aliyun|tencent cloud|hetzner|ovh|digitalocean|linode|akamai connected cloud|vultr|choopa|oracle cloud|contabo|leaseweb|m247|datacamp|cdn77|clouvider|nordvpn|expressvpn|surfshark|proton ?vpn|mullvad|hosting|data ?cent(er|re)|colocation|vps|server)\b/i
+const DATACENTER_WORDS = /\b(amazon|aws|google cloud|microsoft azure|azure|byteplus|bytedance|alibaba|aliyun|tencent cloud|hetzner|ovh|digitalocean|linode|akamai connected cloud|vultr|choopa|oracle cloud|contabo|leaseweb|m247|datacamp|cdn77|clouvider|hostroyale|huawei cloud|nordvpn|expressvpn|surfshark|proton ?vpn|mullvad|hosting|data ?cent(er|re)|colocation|vps|server)\b/i
 
 export function isDatacenter(org) {
   if (!org) return false
@@ -54,7 +58,9 @@ export function isDatacenter(org) {
 }
 
 /**
- * cities: [{id, c (name), co (ISO2), tz, lat, lng}]. loc: {lat, lng, country, org}.
+ * cities: [{id, c (name), co (ISO2), tz, lat, lng}]. loc: {lat, lng, country, org, precise?}.
+ * precise false (Vercel's edge headers, ipinfo didn't answer): the country only, its main Hilads city (the
+ * first of the list: the most active), never a city picked by a rough distance.
  * Returns {state, city?, via, reason?, km?}.
  */
 export function resolveCity(cities, loc) {
@@ -63,7 +69,7 @@ export function resolveCity(cities, loc) {
   const country = String(loc?.country || '').toUpperCase()
   if (isDatacenter(loc?.org)) return { state: 'city_unknown', via: 'none', reason: 'datacenter' }
 
-  const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)
+  const hasCoords = loc?.precise !== false && Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)
   if (hasCoords) {
     let best = null
     let bestKm = Infinity

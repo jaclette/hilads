@@ -96,7 +96,7 @@ final class PeopleCounts
             $arrivals = $pdo->prepare("
                 SELECT count(DISTINCT COALESCE(user_id, guest_id)) FROM messages
                 WHERE channel_id = ? AND type = 'system' AND event = 'join'
-                  AND created_at > now() - interval '7 days'
+                  AND created_at > now() - interval '7 days' AND (payload IS NULL OR payload->>'flag' IS NULL)
             ");
             $arrivals->execute([$cityId]);
 

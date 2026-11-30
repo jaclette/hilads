@@ -83,18 +83,22 @@ export default async function handler(req, context) {
     }
     const cities = live ?? BUNDLED
 
+    // Vercel's edge location: its country is reliable, its coordinates often 100s of km off (precise: false).
     let loc = {
       lat: parseFloat(req.headers.get('x-vercel-ip-latitude') ?? ''),
       lng: parseFloat(req.headers.get('x-vercel-ip-longitude') ?? ''),
       country: (req.headers.get('x-vercel-ip-country') || '').toUpperCase(),
       org: null,
+      precise: false,
     }
     let source = 'vercel'
     const precise = await ipinfo(clientIp(req))
     if (precise) { loc = precise; source = 'ipinfo' }
 
     const r = resolveCity(cities, loc)
+    // network: 'datacenter' when the connection is a data centre / cloud / proxy (the client sends it with the join: no arrival).
     const base = { via: r.via, source, reason: r.reason ?? null, km: r.km ?? null, visitorCountry: loc.country || null,
+                   ...(r.reason === 'datacenter' ? { network: 'datacenter' } : {}),
                    ms: Date.now() - t0, list: live ? 'live' : 'bundled' }
     const body = r.city
       ? { state: r.state, city: r.city.c, channelId: r.city.id, country: r.city.co, timezone: r.city.tz, detectedCity: r.city.c, ...base }

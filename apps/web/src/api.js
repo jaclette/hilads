@@ -313,10 +313,16 @@ export async function setCurrentCity(channelId) {
 }
 
 // how: how the visitor's city was chosen (ip / link / gps / picked / saved), shown in Admin › Arrivals.
+// The visitor's network per /api/geo: 'dc' for a data centre / cloud / proxy (a link previewer, a headless
+// crawler). Sent with the join: the API records no arrival for it (no feed line, no push, not counted).
+let netHint = null
+export function setNetHint(net) { netHint = net === 'dc' ? 'dc' : null }
+
 export async function joinChannel(channelId, sessionId, guestId, nickname, previousChannelId = null, how = null) {
   const body = { sessionId, guestId, nickname }
   if (previousChannelId) body.previousChannelId = previousChannelId
   if (how) body.how = how
+  if (netHint) body.net = netHint
   const res = await fetch(`${BASE}/channels/${channelId}/join`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Platform': 'web' },

@@ -942,9 +942,15 @@ class NotificationRepository
         string  $arriverGuestId,
         string  $arriverNickname,
         ?string $cityName,
-        ?string $how = null
+        ?string $how = null,
+        ?string $net = null
     ): void {
         $cityChannelId = 'city_' . $channelId;
+        // A data-centre / cloud / proxy network (the web's /api/geo verdict, sent as net=dc): no person lives there
+        // (link previewers, headless crawlers, rotating proxies). No arrival: no feed line, no push, not counted.
+        if ($net === 'dc') {
+            return;
+        }
 
         // Resolve the arriver's registered id when the caller didn't (lean path),
         // so self-exclusion works and the cooldown keys on a stable identity.
@@ -1003,7 +1009,17 @@ class NotificationRepository
             // Origin country from Cloudflare's CF-IPCountry header (free) so the
             // BO can show where an arriving guest is connecting from.
             $country = Request::country();
-            $joinMsg = MessageRepository::addJoinEvent($channelId, $arriverGuestId, $arriverNickname, $arriverUserId, $country, Request::ip(), Request::platform(), $how);
+            // Placed "by IP" in a city of another country than the one this very request comes from: the IP lookup
+            // and the join came from two different connections (a rotating proxy, a VPN switching exits). Kept, but
+            // flagged: Admin › Arrivals says so and the dashboard doesn't count it (2026-11-30, BR guest → New York).
+            $flag = null;
+            if ($how === 'ip' && $country !== null) {
+                $cityCc = CityRepository::findById($channelId)['country'] ?? null;
+                if (is_string($cityCc) && $cityCc !== '' && strtoupper($cityCc) !== $country) {
+                    $flag = 'ip_mismatch';
+                }
+            }
+            $joinMsg = MessageRepository::addJoinEvent($channelId, $arriverGuestId, $arriverNickname, $arriverUserId, $country, Request::ip(), Request::platform(), $how, $flag);
             // Arrival avatar for the live row, same as the fetched ones carry -
             // without it a real-time arrival showed a letter avatar in the
             // arrivals sheet until the feed was refetched.

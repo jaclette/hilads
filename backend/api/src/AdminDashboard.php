@@ -86,6 +86,9 @@ final class AdminDashboard
     private const REAL_PERSON = "(m.user_id IS NULL OR EXISTS (SELECT 1 FROM users u WHERE u.id = m.user_id AND NOT coalesce(u.is_fake, false)
         AND NOT coalesce(u.is_demo, false) AND NOT coalesce(u.is_review, false) AND u.username IS DISTINCT FROM 'hilads'))";
 
+    /** An arrival that counts: not flagged as suspect (an IP lookup from another connection, MessageRepository::addJoinEvent). */
+    private const REAL_ARRIVAL = "(m.payload IS NULL OR m.payload->>'flag' IS NULL)";
+
     /** The city's Hilads name ("Saigon", not "Ho Chi Minh City"), as the apps show it. */
     private static function cityName(?string $name): string
     {
@@ -118,7 +121,7 @@ final class AdminDashboard
                        count(DISTINCT " . GuestLinks::personSql() . ") FILTER (
                            WHERE m.country IS NOT NULL AND ci.country IS NOT NULL AND upper(m.country) <> upper(ci.country)) AS remote
                 FROM messages m LEFT JOIN cities ci ON ci.channel_id = m.channel_id
-                WHERE m.type = 'system' AND m.event = 'join' AND m.created_at >= ?::timestamptz AND " . self::REAL_PERSON . "
+                WHERE m.type = 'system' AND m.event = 'join' AND m.created_at >= ?::timestamptz AND " . self::REAL_PERSON . " AND " . self::REAL_ARRIVAL . "
                 GROUP BY 1
             ");
             $st->execute([$from]);
@@ -135,7 +138,7 @@ final class AdminDashboard
             $top = $pdo->prepare("
                 SELECT m.channel_id AS id, ch.name, ci.country, count(DISTINCT " . GuestLinks::personSql() . ") AS people
                 FROM messages m JOIN channels ch ON ch.id = m.channel_id LEFT JOIN cities ci ON ci.channel_id = ch.id
-                WHERE m.type = 'system' AND m.event = 'join' AND m.created_at >= ?::timestamptz AND ch.type = 'city' AND " . self::REAL_PERSON . "
+                WHERE m.type = 'system' AND m.event = 'join' AND m.created_at >= ?::timestamptz AND ch.type = 'city' AND " . self::REAL_PERSON . " AND " . self::REAL_ARRIVAL . "
                 GROUP BY 1, 2, 3 ORDER BY people DESC, ch.name LIMIT 5
             ");
             $top->execute([self::dayStart(0)]);
@@ -143,7 +146,7 @@ final class AdminDashboard
             $new = $pdo->prepare("
                 SELECT count(*) FROM (
                     SELECT m.channel_id FROM messages m JOIN channels ch ON ch.id = m.channel_id AND ch.type = 'city'
-                    WHERE m.type = 'system' AND m.event = 'join'
+                    WHERE m.type = 'system' AND m.event = 'join' AND " . self::REAL_ARRIVAL . "
                     GROUP BY m.channel_id HAVING min(m.created_at) >= ?::timestamptz
                 ) x
             ");
@@ -158,7 +161,7 @@ final class AdminDashboard
                 $st = $pdo->prepare("
                     WITH a AS (
                         SELECT DISTINCT m.user_id, m.guest_id FROM messages m
-                        WHERE m.type = 'system' AND m.event = 'join' AND m.created_at >= ?::timestamptz AND " . self::REAL_PERSON . "
+                        WHERE m.type = 'system' AND m.event = 'join' AND m.created_at >= ?::timestamptz AND " . self::REAL_PERSON . " AND " . self::REAL_ARRIVAL . "
                     ), people AS (
                         -- One person per account: a guest who signed up (GuestLinks, else the guest id stored at
                         -- sign-up) is the same person as the account's own later arrivals, never two.
