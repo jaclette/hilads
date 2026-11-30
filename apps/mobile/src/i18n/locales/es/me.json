@@ -435,7 +435,21 @@
       "noteBefore": "Última semana desde el {{date}}: los puntos vuelven a cero. El top {{count}} conserva una ventaja (hasta +{{count}}).",
       "noteFinal": "Los puntos volvieron a cero el {{date}}. El top {{count}} de antes conservó una ventaja (hasta +{{count}}). Gana el primero el {{end}}.",
       "ties": "Empates: más me gusta en la última semana y, después, quien llegó antes a esa puntuación.",
-      "ptsNote": "Los puntos del viaje cuentan desde que te uniste, sin el bonus de semana perfecta, así que pueden diferir de {{world}}."
+      "ptsNote": "Los puntos del viaje cuentan desde que te uniste, sin el bonus de semana perfecta, así que pueden diferir de {{world}}.",
+      "zone": "Los {{count}} primeros empiezan la semana final con ventaja: +{{count}} para el {{first}}, hasta +1 para el {{last}}.",
+      "zoneAll": "Todos los del top {{count}} empiezan con ventaja.",
+      "legendHint": "Abre las reglas de la semana final",
+      "passLegend": "Tarjeta de embarque ({{count}} fotos aprobadas)",
+      "cutLine": "Línea de ventaja",
+      "passA11y": "tiene la tarjeta de embarque",
+      "statusZero": "Juega hoy para entrar en la carrera",
+      "statusOut": "Únete a la carrera para salir en la tabla",
+      "hsA11y_one": "ventaja +{{count}}",
+      "hsA11y_other": "ventaja +{{count}}",
+      "statusTop_one": "Vas {{place}} · empezarías la semana final con +{{count}}",
+      "statusTop_other": "Vas {{place}} · empezarías la semana final con +{{count}}",
+      "statusChase_one": "Vas {{place}} · a {{count}} pt de la ventaja",
+      "statusChase_other": "Vas {{place}} · a {{count}} pts de la ventaja"
     },
     "friends": {
       "title": "Trae a tus amigos · +{{points}} cada uno",

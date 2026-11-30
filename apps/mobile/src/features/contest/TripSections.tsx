@@ -3,7 +3,7 @@ import { Linking, Pressable, Text, View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { Space, Radius, Type, IconSize, type ThemeColors } from '@/constants';
+import { Space, Radius, Type, IconSize, Elevation, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { useDailyToday } from '@/hooks/useDaily';
@@ -318,7 +318,17 @@ function WinnerCard({ data, ranking }: { data: ContestOverview; ranking: Contest
 
 // ── Ranking ───────────────────────────────────────────────────────────────────
 
-export function TripRanking({ season: s, ranking, meId }: { season: ContestSeason; ranking: ContestRanking | null; meId: string | null }) {
+/** The head start a place in the race would earn at the final week: +N for 1st down to +1 for Nth (Contest::headstartPoints). */
+export const headstartFor = (rank: number | null | undefined, topN: number): number =>
+  rank != null && rank >= 1 && rank <= topN ? topN - rank + 1 : 0;
+
+export function TripRanking({ season: s, ranking, meId, passPhotos = 0, onRules }: {
+  season: ContestSeason; ranking: ContestRanking | null; meId: string | null;
+  /** Approved photos for the boarding pass (Admin's prize threshold photos); 0 = no pass marker. */
+  passPhotos?: number;
+  /** The legend leads to Rules (the final week). */
+  onRules?: () => void;
+}) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t, i18n } = useTranslation('me');
@@ -327,6 +337,13 @@ export function TripRanking({ season: s, ranking, meId }: { season: ContestSeaso
   const mine = ranking?.me ?? null;
   const rows = ranking?.rows ?? [];
   const meInList = !!mine && rows.some(r => r.userId === mine.userId);
+  // The race before the final week: the head-start zone, like qualification places in a football table (2026-11-30).
+  const race = !final && s.phase === 'season' && hs > 0;
+  const fewer = rows.length <= hs;
+  const zoneRows = race ? rows.slice(0, hs) : [];
+  const restRows = race ? rows.slice(hs) : rows.slice(3);
+  const hasPass = (r: ContestRow) => passPhotos > 0 && r.photos >= passPhotos;
+  const bonus = (r: ContestRow) => (final ? r.headstart : race ? headstartFor(r.rank, hs) : 0);
   return (
     <View style={styles.stack}>
       <View style={styles.rowBetween}>
@@ -337,10 +354,26 @@ export function TripRanking({ season: s, ranking, meId }: { season: ContestSeaso
           </View>
         )}
       </View>
+      {race && rows.length > 0 && (
+        <Pressable style={styles.legend} onPress={onRules} disabled={!onRules} accessibilityRole={onRules ? 'button' : undefined}
+                   accessibilityHint={onRules ? t('trip.ranking.legendHint') : undefined} testID="trip-zone-legend">
+          <View style={styles.legendLine}>
+            <View style={styles.swatch} />
+            <Text style={styles.legendText}>{fewer ? t('trip.ranking.zoneAll', { count: hs }) : t('trip.ranking.zone', { count: hs, first: ordinal(1, i18n.language), last: ordinal(hs, i18n.language) })}</Text>
+            {onRules && <Ionicons name="chevron-forward" size={IconSize.sm} color={colors.muted} />}
+          </View>
+          {passPhotos > 0 && (
+            <View style={styles.legendLine}>
+              <Ionicons name="ticket-outline" size={IconSize.sm} color={colors.primaryText} />
+              <Text style={styles.legendText}>{t('trip.ranking.passLegend', { count: passPhotos })}</Text>
+            </View>
+          )}
+        </Pressable>
+      )}
       {mine && mine.rank && (
         <View style={styles.pinned}>
           <Text style={styles.pinnedLabel}>{t('trip.ranking.you')}</Text>
-          <RaceRow row={mine} me bonus={final ? mine.headstart : 0} />
+          <RaceRow row={mine} me bonus={bonus(mine)} pass={hasPass(mine)} chip={race} />
         </View>
       )}
       {!ranking ? <Text style={styles.muted}>…</Text> : rows.length === 0 ? (
@@ -349,10 +382,29 @@ export function TripRanking({ season: s, ranking, meId }: { season: ContestSeaso
         </Card>
       ) : (
         <Card style={styles.card}>
-          <Podium rows={rows.slice(0, 3)} meId={meId} bonusFor={row => (final ? row.headstart : 0)} />
-          <View style={{ marginTop: Space.sm }}>
-            {rows.slice(3).map(r => <RaceRow key={r.userId} row={r} me={r.userId === meId} bonus={final ? r.headstart : 0} />)}
-          </View>
+          {race ? (
+            <>
+              <View style={styles.zone} testID="trip-zone">
+                <Podium rows={zoneRows.slice(0, 3)} meId={meId} bonusFor={bonus} />
+                <View style={{ marginTop: Space.sm }}>
+                  {zoneRows.slice(3).map(r => <RaceRow key={r.userId} row={r} me={r.userId === meId} bonus={bonus(r)} pass={hasPass(r)} chip />)}
+                </View>
+              </View>
+              {!fewer && (
+                <View style={styles.cut} accessibilityRole="text" accessibilityLabel={t('trip.ranking.cutLine')}>
+                  <View style={styles.cutDash} /><Text style={styles.cutText}>{t('trip.ranking.cutLine')}</Text><View style={styles.cutDash} />
+                </View>
+              )}
+              {restRows.map(r => <RaceRow key={r.userId} row={r} me={r.userId === meId} pass={hasPass(r)} />)}
+            </>
+          ) : (
+            <>
+              <Podium rows={rows.slice(0, 3)} meId={meId} bonusFor={bonus} />
+              <View style={{ marginTop: Space.sm }}>
+                {restRows.map(r => <RaceRow key={r.userId} row={r} me={r.userId === meId} bonus={bonus(r)} pass={hasPass(r)} />)}
+              </View>
+            </>
+          )}
           {mine && mine.rank && !meInList && <Text style={[styles.muted, { textAlign: 'center' }]}>…</Text>}
         </Card>
       )}
@@ -370,8 +422,44 @@ export function TripRanking({ season: s, ranking, meId }: { season: ContestSeaso
   );
 }
 
+/** Where I stand in the race (pinned above the tab bar on Trip › Ranking, before the final week): from real data only. */
+export type RaceStatus =
+  | { kind: 'top'; rank: number; headstart: number }
+  | { kind: 'chase'; rank: number; gap: number }
+  | { kind: 'zero' }
+  | { kind: 'out' };
+
+export function raceStatus(s: ContestSeason, ranking: ContestRanking | null, joined: boolean): RaceStatus | null {
+  if (s.phase !== 'season' || !ranking || ranking.phase === 'final') return null;
+  if (!joined) return { kind: 'out' };
+  const me = ranking.me;
+  if (!me || !me.rank || me.points <= 0) return { kind: 'zero' };
+  const hs = s.rules.headstartTopN;
+  if (me.rank <= hs) return { kind: 'top', rank: me.rank, headstart: headstartFor(me.rank, hs) };
+  const last = ranking.rows[hs - 1];
+  return { kind: 'chase', rank: me.rank, gap: Math.max(1, (last?.points ?? 0) - me.points) };
+}
+
+export function RaceStatusBubble({ status, onPress }: { status: RaceStatus; onPress?: () => void }) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t, i18n } = useTranslation('me');
+  const text = status.kind === 'top' ? t('trip.ranking.statusTop', { place: ordinal(status.rank, i18n.language), count: status.headstart })
+    : status.kind === 'chase' ? t('trip.ranking.statusChase', { place: ordinal(status.rank, i18n.language), count: status.gap })
+    : status.kind === 'zero' ? t('trip.ranking.statusZero') : t('trip.ranking.statusOut');
+  const icon = status.kind === 'top' ? 'flash' : status.kind === 'chase' ? 'trending-up' : status.kind === 'zero' ? 'camera-outline' : 'rocket-outline';
+  return (
+    <Pressable style={[styles.bubble, status.kind === 'top' && styles.bubbleTop]} onPress={onPress} disabled={!onPress}
+               accessibilityRole={onPress ? 'button' : 'text'} accessibilityLabel={text} testID={`trip-status-${status.kind}`}>
+      <Ionicons name={icon as never} size={IconSize.md} color={status.kind === 'top' ? colors.onGold : colors.onPrimary} />
+      <Text style={[styles.bubbleText, status.kind === 'top' && styles.bubbleTextTop]} maxFontSizeMultiplier={1.4}>{text}</Text>
+      {onPress && <Ionicons name="chevron-forward" size={IconSize.sm} color={status.kind === 'top' ? colors.onGold : colors.onPrimary} />}
+    </Pressable>
+  );
+}
+
 /** One ranked player: rank, avatar, name (+ You, + head-start), movement since yesterday, points. */
-function RaceRow({ row, me, bonus = 0 }: { row: ContestRow; me: boolean; bonus?: number }) {
+function RaceRow({ row, me, bonus = 0, pass = false, chip = false }: { row: ContestRow; me: boolean; bonus?: number; pass?: boolean; chip?: boolean }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t, i18n } = useTranslation('me');
@@ -382,17 +470,21 @@ function RaceRow({ row, me, bonus = 0 }: { row: ContestRow; me: boolean; bonus?:
   const moveA11y = moved === null ? (move ? t('trip.ranking.new') : '') : moved > 0 ? t('trip.ranking.up', { count: moved }) : moved < 0 ? t('trip.ranking.down', { count: -moved }) : '';
   return (
     <Pressable style={[styles.raceRow, me && styles.raceRowMe]} onPress={() => router.push({ pathname: '/user/[id]', params: { id: row.userId } })}
-               accessibilityRole="button" accessibilityLabel={`${ordinal(row.rank, i18n.language)}, ${name}${me ? `, ${t('contest.youLabel')}` : ''}, ${t('contest.pts', { count: row.points })}${moveA11y ? `, ${moveA11y}` : ''}`}>
+               accessibilityRole="button" accessibilityLabel={`${ordinal(row.rank, i18n.language)}, ${name}${me ? `, ${t('contest.youLabel')}` : ''}, ${t('contest.pts', { count: row.points })}${pass ? `, ${t('trip.ranking.passA11y')}` : ''}${chip && bonus > 0 ? `, ${t('trip.ranking.hsA11y', { count: bonus })}` : ''}${moveA11y ? `, ${moveA11y}` : ''}`}>
       <Text style={styles.raceNum}>{row.rank}</Text>
       <Avatar uri={row.photoUrl} name={row.displayName ?? row.username ?? ''} size={36} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={styles.nameRow}>
           <Text style={[styles.text, { fontWeight: '700', flexShrink: 1 }]} numberOfLines={1}>{me ? t('contest.youLabel') : name}</Text>
-          {bonus > 0 && <Text style={styles.hs}>{t('contest.hsBadge', { count: bonus })}</Text>}
+          {/* The boarding pass: a ticket icon, not a color (its legend is under the title). */}
+          {pass && <Ionicons name="ticket-outline" size={IconSize.sm} color={colors.primaryText} accessibilityLabel={t('trip.ranking.passA11y')} />}
+          {bonus > 0 && !chip && <Text style={styles.hs}>{t('contest.hsBadge', { count: bonus })}</Text>}
         </View>
       </View>
       {move && <Text style={[styles.raceMove, { color: moved === null ? colors.primaryText : moved > 0 ? colors.green : colors.red }]}>{move}</Text>}
       <Text style={styles.racePts}>{row.points}</Text>
+      {/* In the head-start zone: what this place would start the final week with. */}
+      {chip && bonus > 0 && <Text style={styles.hsChip} maxFontSizeMultiplier={1.3} accessibilityLabel={t('trip.ranking.hsA11y', { count: bonus })}>+{bonus}</Text>}
     </Pressable>
   );
 }
@@ -615,6 +707,21 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   liveDot:    { width: 8, height: 8, borderRadius: 4, backgroundColor: c.red },
   liveText:   { ...Type.caption, fontWeight: '800', color: c.primaryOnTint },
   pinned:     { gap: Space.xs },
+  legend:     { gap: Space.xs },
+  legendLine: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  legendText: { ...Type.caption, color: c.muted, flex: 1 },
+  swatch:     { width: 16, height: 16, borderRadius: 4, backgroundColor: c.goldTint, borderWidth: 1, borderColor: c.gold },
+  zone:       { backgroundColor: c.goldTint, borderRadius: Radius.inner, padding: Space.sm, marginHorizontal: -Space.xs },
+  cut:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginVertical: Space.sm },
+  cutDash:    { flex: 1, height: 0, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: c.gold },
+  cutText:    { ...Type.caption, fontWeight: '800', color: c.text },
+  hsChip:     { ...Type.caption, fontWeight: '800', color: c.onGold, backgroundColor: c.gold, borderRadius: Radius.control, paddingHorizontal: Space.sm,
+                minWidth: 34, textAlign: 'center', overflow: 'hidden', fontVariant: ['tabular-nums'] },
+  bubble:     { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingVertical: Space.md, paddingHorizontal: Space.lg, borderRadius: Radius.full,
+                backgroundColor: c.primary, ...Elevation(c, 'float') },
+  bubbleTop:  { backgroundColor: c.gold },
+  bubbleText: { ...Type.label, fontSize: 15, color: c.onPrimary, flex: 1 },
+  bubbleTextTop: { color: c.onGold },
   pinnedLabel:{ ...Type.caption, color: c.muted },
   raceRow:    { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingVertical: Space.sm, minHeight: 52, borderTopWidth: 1, borderTopColor: c.line },
   raceRowMe:  { backgroundColor: c.primaryTint, borderRadius: Radius.inner, paddingHorizontal: Space.sm, borderTopWidth: 0 },

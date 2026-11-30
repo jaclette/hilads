@@ -180,10 +180,19 @@ export default function TripScreen({ account, inbox = null, cityName = null, ini
           {section === 'overview' && <Overview data={data} ranking={ranking} crew={crew} account={account} cityName={cityName} t={t} i18n={i18n} onCta={cta}
                                                onSection={k => go(k, 'cta')} onJoin={() => { cta('join'); setOverlay('join') }} onSignUp={onSignUp}
                                                onOpenToday={onOpenToday} onOpenProfile={onOpenProfile} setData={setData} />}
-          {section === 'ranking' && <Ranking s={s} ranking={ranking} meId={account?.id ?? null} t={t} i18n={i18n} onOpenProfile={onOpenProfile} />}
+          {section === 'ranking' && <Ranking s={s} ranking={ranking} meId={account?.id ?? null} t={t} i18n={i18n} onOpenProfile={onOpenProfile}
+                                             passPhotos={data.counter?.photos ?? 0} onRules={() => { cta('zone_legend'); go('rules', 'cta') }} />}
           {section === 'friends' && <Friends s={s} crew={crew} account={account} t={t} onCta={cta} onSignUp={onSignUp} />}
           {section === 'rules' && <Rules s={s} counter={data.counter} t={t} i18n={i18n} onCta={cta} onSection={k => go(k, 'cta')} />}
         </div>
+        {/* Trip › Ranking before the final week: where I stand, pinned above the tab bar (real data only). */}
+        {section === 'ranking' && (() => {
+          const st = raceStatus(s, ranking, !!data.me?.joined)
+          if (!st) return null
+          const onClick = st.kind === 'out' ? () => { cta('status_join'); if (account) setOverlay('join'); else onSignUp?.() }
+            : st.kind === 'zero' ? () => { cta('status_play'); onOpenToday?.() } : undefined
+          return <div className="tr-status-dock"><RaceStatusBubble status={st} t={t} onClick={onClick} /></div>
+        })()}
       </div>
     </div>
   )
@@ -605,22 +614,75 @@ function Winner({ data, ranking, t, onOpenProfile }) {
 
 // ── Ranking ───────────────────────────────────────────────────────────────────
 
-function Ranking({ s, ranking, meId, t, i18n, onOpenProfile }) {
+// The head start a place in the race would earn at the final week: +N for 1st down to +1 for Nth (Contest::headstartPoints).
+const headstartFor = (rank, topN) => (rank != null && rank >= 1 && rank <= topN ? topN - rank + 1 : 0)
+
+/** Where I stand in the race, before the final week (the app's raceStatus): from real data only. */
+function raceStatus(s, ranking, joined) {
+  if (s.phase !== 'season' || !ranking || ranking.phase === 'final') return null
+  if (!joined) return { kind: 'out' }
+  const me = ranking.me
+  if (!me || !me.rank || me.points <= 0) return { kind: 'zero' }
+  const hs = s.rules.headstartTopN
+  if (me.rank <= hs) return { kind: 'top', rank: me.rank, headstart: headstartFor(me.rank, hs) }
+  const last = ranking.rows[hs - 1]
+  return { kind: 'chase', rank: me.rank, gap: Math.max(1, (last?.points ?? 0) - me.points) }
+}
+
+function RaceStatusBubble({ status, t, onClick }) {
+  const lang = i18next.language
+  const text = status.kind === 'top' ? t('trip.ranking.statusTop', { place: ordinal(status.rank, lang), count: status.headstart })
+    : status.kind === 'chase' ? t('trip.ranking.statusChase', { place: ordinal(status.rank, lang), count: status.gap })
+    : status.kind === 'zero' ? t('trip.ranking.statusZero') : t('trip.ranking.statusOut')
+  const icon = status.kind === 'top' ? 'flash' : status.kind === 'chase' ? 'trending-up' : status.kind === 'zero' ? 'camera-outline' : 'rocket-outline'
+  const Tag = onClick ? 'button' : 'div'
+  return (
+    <Tag {...(onClick ? { type: 'button', onClick } : {})} className={`tr-status${status.kind === 'top' ? ' is-top' : ''}`} data-testid={`trip-status-${status.kind}`}>
+      <Icon name={icon} size={20} /><span>{text}</span>{onClick && <Icon name="chevron-forward" size={16} />}
+    </Tag>
+  )
+}
+
+function Ranking({ s, ranking, meId, t, i18n, onOpenProfile, passPhotos = 0, onRules }) {
   const final = ranking?.phase === 'final'
   const hs = s.rules.headstartTopN
   const mine = ranking?.me ?? null
   const rows = ranking?.rows ?? []
+  // The race before the final week: the head-start zone, like qualification places in a football table (2026-11-30).
+  const race = !final && s.phase === 'season' && hs > 0
+  const fewer = rows.length <= hs
+  const hasPass = r => passPhotos > 0 && r.photos >= passPhotos
+  const bonus = r => (final ? r.headstart : race ? headstartFor(r.rank, hs) : 0)
+  const zoneRows = race ? rows.slice(0, hs) : []
+  const restRows = race ? rows.slice(hs) : rows.slice(3)
   return (
     <div className="tr-stack">
       <h3 className="tr-section-title">{t(final ? 'trip.ranking.final' : 'trip.ranking.before')}
         {s.phase === 'final' && <span className="tr-live"><i className="tr-live-dot" aria-hidden="true" />{t('trip.ranking.live')}</span>}</h3>
-      {mine?.rank && <div className="tr-pinned"><small>{t('trip.ranking.you')}</small><RaceRow row={mine} me bonus={final ? mine.headstart : 0} t={t} onOpenProfile={onOpenProfile} /></div>}
+      {race && rows.length > 0 && (
+        <button type="button" className="tr-legend" onClick={onRules} disabled={!onRules} data-testid="trip-zone-legend">
+          <span className="tr-legend-line"><i className="tr-swatch" aria-hidden="true" />
+            <span>{fewer ? t('trip.ranking.zoneAll', { count: hs }) : t('trip.ranking.zone', { count: hs, first: ordinal(1, i18n.language), last: ordinal(hs, i18n.language) })}</span>
+            {onRules && <Icon name="chevron-forward" size={14} />}</span>
+          {passPhotos > 0 && <span className="tr-legend-line"><Icon name="ticket-outline" size={16} /><span>{t('trip.ranking.passLegend', { count: passPhotos })}</span></span>}
+        </button>
+      )}
+      {mine?.rank && <div className="tr-pinned"><small>{t('trip.ranking.you')}</small><RaceRow row={mine} me bonus={bonus(mine)} pass={hasPass(mine)} chip={race} t={t} onOpenProfile={onOpenProfile} /></div>}
       {!ranking ? <p className="tr-muted">…</p> : rows.length === 0 ? (
         <section className="tr-card"><p>{s.phase === 'upcoming' ? t('trip.ranking.emptyUpcoming', { date: shortDate(s.startDate, i18n.language) }) : t('trip.ranking.empty')}</p></section>
+      ) : race ? (
+        <section className="tr-card">
+          <div className="tr-zone" data-testid="trip-zone">
+            <Podium rows={zoneRows.slice(0, 3)} meId={meId} t={t} onOpenProfile={onOpenProfile} bonusFor={bonus} />
+            <div className="tr-rows">{zoneRows.slice(3).map(r => <RaceRow key={r.userId} row={r} me={r.userId === meId} bonus={bonus(r)} pass={hasPass(r)} chip t={t} onOpenProfile={onOpenProfile} />)}</div>
+          </div>
+          {!fewer && <div className="tr-cut" role="separator" aria-label={t('trip.ranking.cutLine')}><i /><span>{t('trip.ranking.cutLine')}</span><i /></div>}
+          <div className="tr-rows">{restRows.map(r => <RaceRow key={r.userId} row={r} me={r.userId === meId} pass={hasPass(r)} t={t} onOpenProfile={onOpenProfile} />)}</div>
+        </section>
       ) : (
         <section className="tr-card">
-          <Podium rows={rows.slice(0, 3)} meId={meId} t={t} onOpenProfile={onOpenProfile} bonusFor={row => (final ? row.headstart : 0)} />
-          <div className="tr-rows">{rows.slice(3).map(r => <RaceRow key={r.userId} row={r} me={r.userId === meId} bonus={final ? r.headstart : 0} t={t} onOpenProfile={onOpenProfile} />)}</div>
+          <Podium rows={rows.slice(0, 3)} meId={meId} t={t} onOpenProfile={onOpenProfile} bonusFor={bonus} />
+          <div className="tr-rows">{restRows.map(r => <RaceRow key={r.userId} row={r} me={r.userId === meId} bonus={bonus(r)} pass={hasPass(r)} t={t} onOpenProfile={onOpenProfile} />)}</div>
         </section>
       )}
       <p className="tr-note"><Icon name="flag-outline" size={20} />
@@ -632,19 +694,22 @@ function Ranking({ s, ranking, meId, t, i18n, onOpenProfile }) {
   )
 }
 
-function RaceRow({ row, me, bonus, t, onOpenProfile }) {
+function RaceRow({ row, me, bonus, pass = false, chip = false, t, onOpenProfile }) {
   const name = row.username ? '@' + row.username : row.displayName ?? ''
   const moved = row.prevRank != null ? row.prevRank - row.rank : null
   const move = moved === null ? t('trip.ranking.new') : moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : null
   const moveA11y = moved === null ? t('trip.ranking.new') : moved > 0 ? t('trip.ranking.up', { count: moved }) : moved < 0 ? t('trip.ranking.down', { count: -moved }) : ''
   return (
     <button type="button" className={`tr-row${me ? ' is-me' : ''}`} onClick={() => onOpenProfile(row.userId, row.displayName ?? row.username)}
-            aria-label={`${ordinal(row.rank, i18next.language)}, ${name}${me ? `, ${t('contest.youLabel')}` : ''}, ${t('contest.pts', { count: row.points })}${moveA11y ? `, ${moveA11y}` : ''}`}>
+            aria-label={`${ordinal(row.rank, i18next.language)}, ${name}${me ? `, ${t('contest.youLabel')}` : ''}, ${t('contest.pts', { count: row.points })}${pass ? `, ${t('trip.ranking.passA11y')}` : ''}${chip && bonus > 0 ? `, ${t('trip.ranking.hsA11y', { count: bonus })}` : ''}${moveA11y ? `, ${moveA11y}` : ''}`}>
       <span className="tr-row-n">{row.rank}</span>
       <AvatarWithFlag userId={row.userId} displayName={row.displayName ?? row.username} photoUrl={row.photoUrl} size={36} />
-      <span className="tr-row-name">{me ? t('contest.youLabel') : name}{bonus > 0 && <span className="ls-hs">{t('contest.hsBadge', { count: bonus })}</span>}</span>
+      <span className="tr-row-name">{me ? t('contest.youLabel') : name}
+        {pass && <span className="tr-pass" aria-hidden="true"><Icon name="ticket-outline" size={14} /></span>}
+        {bonus > 0 && !chip && <span className="ls-hs">{t('contest.hsBadge', { count: bonus })}</span>}</span>
       {move && <span className={`tr-row-move${moved === null ? ' new' : moved > 0 ? ' up' : ' down'}`} aria-hidden="true">{move}</span>}
       <b className="tr-row-pts">{row.points}</b>
+      {chip && bonus > 0 && <span className="tr-hs-chip" aria-hidden="true">+{bonus}</span>}
     </button>
   )
 }

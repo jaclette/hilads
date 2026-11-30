@@ -18,7 +18,7 @@ import { LS } from '@/features/contest/HalongArt';
 import { countdownTarget, shortLeft, useLiveNow } from '@/features/contest/Countdown';
 import { fetchCrew, type Crew } from '@/features/invites/invite';
 import { useContestShare } from '@/features/contest/useContestShare';
-import { TripOverview, TripRanking, TripFriends, TripRules, SECTIONS, type TripSection } from '@/features/contest/TripSections';
+import { TripOverview, TripRanking, TripFriends, TripRules, SECTIONS, RaceStatusBubble, raceStatus, grabSeatPath, type TripSection } from '@/features/contest/TripSections';
 import { track } from '@/services/analytics';
 import { HeaderInbox } from '@/features/shell/HeaderInbox';
 import { ackRankTab } from '@/features/contest/raceSignals';
@@ -137,6 +137,7 @@ export default function TripScreen() {
 
   const cta = (name: string, extra?: Record<string, unknown>) => track('trip_cta', { cta: name, section, phase: s.phase, ...extra });
   const openPrize = () => { cta('prize'); router.push('/contest-prize' as never); };
+  const status = raceStatus(s, ranking, !!(data.me && data.me.joined));
 
   return (
     <View style={styles.screen}>
@@ -144,7 +145,7 @@ export default function TripScreen() {
         ref={scrollRef}
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
-        contentContainerStyle={{ paddingBottom: Space.xxl, minHeight: height + COLLAPSE }}
+        contentContainerStyle={{ paddingBottom: section === 'ranking' ? Space.xxl * 3 : Space.xxl, minHeight: height + COLLAPSE }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFFFFF" progressViewOffset={insets.top} />}
         testID="trip-scroll"
       >
@@ -154,13 +155,22 @@ export default function TripScreen() {
           <Animated.View style={[styles.body, { opacity: fade }]} collapsable={false}>
             {section === 'overview' && <TripOverview data={data} ranking={ranking} crew={crew} onSection={next => go(next, 'cta')} onCta={cta}
                                                          onShareBoarding={() => share.open({ boarding: true })} buildShare={() => share.build({ boarding: true })} />}
-            {section === 'ranking'  && <TripRanking season={s} ranking={ranking} meId={account?.id ?? null} />}
+            {section === 'ranking'  && <TripRanking season={s} ranking={ranking} meId={account?.id ?? null} passPhotos={data.counter?.photos ?? 0}
+                                                    onRules={() => { cta('zone_legend'); go('rules', 'cta'); }} />}
             {section === 'friends'  && <TripFriends season={s} crew={crew} onCta={cta} />}
             {section === 'rules'    && <TripRules season={s} counter={data.counter ?? null} onCta={cta} onSection={next => go(next, 'cta')} />}
           </Animated.View>
         </GestureDetector>
       </Animated.ScrollView>
       {share.sheet}
+
+      {/* Trip › Ranking before the final week: where I stand, pinned above the tab bar (real data only). */}
+      {section === 'ranking' && status && (
+        <View style={styles.statusDock} pointerEvents="box-none">
+          <RaceStatusBubble status={status} onPress={status.kind === 'out' ? () => { cta('status_join'); router.push((account ? '/contest-join' : grabSeatPath(s)) as never); }
+            : status.kind === 'zero' ? () => { cta('status_play'); router.navigate('/(tabs)/today' as never); } : undefined} />
+        </View>
+      )}
 
       {/* The slim header once the photo has scrolled away. */}
       <Animated.View style={[styles.slim, { height: SLIM_H, paddingTop: insets.top, opacity: slimOpacity }]} pointerEvents={collapsed ? 'auto' : 'none'}>
@@ -290,6 +300,7 @@ export function CountdownChip({ season: s, small }: { season: { phase: string; s
 // The photo's overlays use fixed colors (on an image, every theme); the rest is theme tokens.
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   screen:     { flex: 1, backgroundColor: c.bg },
+  statusDock: { position: 'absolute', left: Space.lg, right: Space.lg, bottom: Space.md },
   center:     { alignItems: 'center', justifyContent: 'center', gap: Space.md, paddingHorizontal: Gutter },
   emptyTitle: { ...Type.title, color: c.text, textAlign: 'center' },
   emptyText:  { ...Type.body, color: c.muted, textAlign: 'center' },

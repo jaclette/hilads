@@ -435,7 +435,21 @@
       "noteBefore": "Dernière semaine à partir du {{date}} : les points repartent de zéro. Le top {{count}} garde une avance (jusqu'à +{{count}}).",
       "noteFinal": "Les points sont repartis de zéro le {{date}}. Le top {{count}} d'avant a gardé une avance (jusqu'à +{{count}}). Le premier le {{end}} gagne.",
       "ties": "Égalité : le plus de j'aime dans la dernière semaine, puis le premier à atteindre le score.",
-      "ptsNote": "Les points du voyage comptent depuis ton inscription, sans le bonus semaine parfaite : ils peuvent différer de ceux de {{world}}."
+      "ptsNote": "Les points du voyage comptent depuis ton inscription, sans le bonus semaine parfaite : ils peuvent différer de ceux de {{world}}.",
+      "zone": "Le top {{count}} démarre la semaine finale en avance : +{{count}} pour le {{first}}, jusqu’à +1 pour le {{last}}.",
+      "zoneAll": "Tout le top {{count}} démarre en avance.",
+      "legendHint": "Ouvre les règles de la semaine finale",
+      "passLegend": "Carte d’embarquement ({{count}} photos validées)",
+      "cutLine": "Ligne d’avance",
+      "passA11y": "a sa carte d’embarquement",
+      "statusZero": "Joue aujourd’hui pour entrer dans la course",
+      "statusOut": "Rejoins la course pour entrer au classement",
+      "hsA11y_one": "avance +{{count}}",
+      "hsA11y_other": "avance +{{count}}",
+      "statusTop_one": "Tu es {{place}} · tu commencerais la semaine finale avec +{{count}}",
+      "statusTop_other": "Tu es {{place}} · tu commencerais la semaine finale avec +{{count}}",
+      "statusChase_one": "Tu es {{place}} · à {{count}} pt d’une avance",
+      "statusChase_other": "Tu es {{place}} · à {{count}} pts d’une avance"
     },
     "friends": {
       "title": "Ramène tes amis · +{{points}} chacun",

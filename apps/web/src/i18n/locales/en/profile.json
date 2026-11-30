@@ -458,7 +458,21 @@
         "noteBefore": "Final week from {{date}}: points start from zero. The top {{count}} keep a head start (up to +{{count}}).",
         "noteFinal": "Points started from zero on {{date}}. The top {{count}} before it kept a head start (up to +{{count}}). First place on {{end}} wins.",
         "ties": "Ties: most likes in the final week, then the first to reach the score.",
-        "ptsNote": "Trip points count from the day you joined, without the perfect-week bonus, so they can differ from {{world}}."
+        "ptsNote": "Trip points count from the day you joined, without the perfect-week bonus, so they can differ from {{world}}.",
+        "zone": "Top {{count}} start the final week ahead: +{{count}} for {{first}}, down to +1 for {{last}}.",
+        "zoneAll": "Everyone in the top {{count}} starts ahead.",
+        "legendHint": "Opens the rules of the final week",
+        "passLegend": "Boarding pass ({{count}} approved photos)",
+        "cutLine": "Head-start line",
+        "passA11y": "has the boarding pass",
+        "statusZero": "Play today to enter the race",
+        "statusOut": "Join the race to get on the board",
+        "hsA11y_one": "head start +{{count}}",
+        "hsA11y_other": "head start +{{count}}",
+        "statusTop_one": "You're {{place}} · you'd start the final week with +{{count}}",
+        "statusTop_other": "You're {{place}} · you'd start the final week with +{{count}}",
+        "statusChase_one": "You're {{place}} · {{count}} pt from a head start",
+        "statusChase_other": "You're {{place}} · {{count}} pts from a head start"
       },
       "friends": {
         "title": "Bring your friends · +{{points}} each",

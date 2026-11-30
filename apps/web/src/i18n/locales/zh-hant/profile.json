@@ -446,7 +446,21 @@
         "noteBefore": "決賽週從 {{date}} 開始：積分從零開始。前 {{count}} 名保留領先分（最多 +{{count}}）。",
         "noteFinal": "積分已於 {{date}} 從零開始。此前的前 {{count}} 名保留了領先分（最多 +{{count}}）。{{end}} 時排名第一的玩家獲勝。",
         "ties": "同分時：先比決賽週按讚數，再比誰先達到該分數。",
-        "ptsNote": "旅行積分從你加入當天開始計算，不含完美週獎勵，因此可能與 {{world}} 不同。"
+        "ptsNote": "旅行積分從你加入當天開始計算，不含完美週獎勵，因此可能與 {{world}} 不同。",
+        "zone": "前 {{count}} 名帶著領先進入決賽週：{{first}} +{{count}}，依序遞減到{{last}} +1。",
+        "zoneAll": "前 {{count}} 名的每個人都帶著領先開始。",
+        "legendHint": "打開決賽週規則",
+        "passLegend": "登機證(已通過 {{count}} 張照片)",
+        "cutLine": "領先線",
+        "passA11y": "已拿到登機證",
+        "statusZero": "今天玩一局，進入比賽",
+        "statusOut": "加入比賽，登上排行榜",
+        "hsA11y_one": "領先 +{{count}}",
+        "hsA11y_other": "領先 +{{count}}",
+        "statusTop_one": "你目前{{place}} · 決賽週將以 +{{count}} 開局",
+        "statusTop_other": "你目前{{place}} · 決賽週將以 +{{count}} 開局",
+        "statusChase_one": "你目前{{place}} · 距離領先還差 {{count}} 分",
+        "statusChase_other": "你目前{{place}} · 距離領先還差 {{count}} 分"
       },
       "friends": {
         "title": "帶上你的好友 · 每人 +{{points}}",

@@ -408,7 +408,21 @@
       "noteBefore": "Minggu final mulai {{date}}: poin dimulai dari nol. {{count}} teratas tetap unggul (hingga +{{count}}).",
       "noteFinal": "Poin dimulai dari nol pada {{date}}. {{count}} teratas sebelumnya tetap unggul (hingga +{{count}}). Peringkat pertama pada {{end}} menang.",
       "ties": "Jika seri: suka terbanyak di minggu final, lalu yang lebih dulu mencapai skor itu.",
-      "ptsNote": "Poin trip dihitung sejak hari kamu bergabung, tanpa bonus minggu sempurna, jadi bisa berbeda dari {{world}}."
+      "ptsNote": "Poin trip dihitung sejak hari kamu bergabung, tanpa bonus minggu sempurna, jadi bisa berbeda dari {{world}}.",
+      "zone": "{{count}} teratas memulai minggu final lebih dulu: +{{count}} untuk peringkat {{first}}, turun sampai +1 untuk peringkat {{last}}.",
+      "zoneAll": "Semua di {{count}} teratas mulai lebih dulu.",
+      "legendHint": "Membuka aturan minggu final",
+      "passLegend": "Boarding pass ({{count}} foto disetujui)",
+      "cutLine": "Batas keunggulan",
+      "passA11y": "punya boarding pass",
+      "statusZero": "Main hari ini untuk masuk balapan",
+      "statusOut": "Ikut balapan untuk masuk papan peringkat",
+      "hsA11y_one": "keunggulan +{{count}}",
+      "hsA11y_other": "keunggulan +{{count}}",
+      "statusTop_one": "Kamu peringkat {{place}} · kamu akan mulai minggu final dengan +{{count}}",
+      "statusTop_other": "Kamu peringkat {{place}} · kamu akan mulai minggu final dengan +{{count}}",
+      "statusChase_one": "Kamu peringkat {{place}} · {{count}} poin lagi untuk keunggulan",
+      "statusChase_other": "Kamu peringkat {{place}} · {{count}} poin lagi untuk keunggulan"
     },
     "friends": {
       "title": "Ajak temanmu · +{{points}} per teman",

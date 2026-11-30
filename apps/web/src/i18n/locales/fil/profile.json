@@ -458,7 +458,21 @@
         "noteBefore": "Huling linggo mula {{date}}: babalik sa zero ang points. May head start ang top {{count}} (hanggang +{{count}}).",
         "noteFinal": "Bumalik sa zero ang points noong {{date}}. May head start ang top {{count}} bago noon (hanggang +{{count}}). Ang nasa first place sa {{end}} ang panalo.",
         "ties": "Kapag tabla: pinakamaraming likes sa huling linggo, tapos ang naunang umabot sa score.",
-        "ptsNote": "Binibilang ang trip points mula sa araw na sumali ka, walang perfect-week bonus, kaya puwedeng iba sa {{world}}."
+        "ptsNote": "Binibilang ang trip points mula sa araw na sumali ka, walang perfect-week bonus, kaya puwedeng iba sa {{world}}.",
+        "zone": "Ang top {{count}} ay may lamang sa simula ng huling linggo: +{{count}} sa {{first}}, pababa hanggang +1 sa {{last}}.",
+        "zoneAll": "Lahat ng nasa top {{count}} ay may lamang sa simula.",
+        "legendHint": "Binubuksan ang mga patakaran ng huling linggo",
+        "passLegend": "Boarding pass ({{count}} aprubadong larawan)",
+        "cutLine": "Linya ng lamang",
+        "passA11y": "may boarding pass",
+        "statusZero": "Maglaro ngayon para makapasok sa karera",
+        "statusOut": "Sumali sa karera para mapasama sa ranking",
+        "hsA11y_one": "lamang +{{count}}",
+        "hsA11y_other": "lamang +{{count}}",
+        "statusTop_one": "Ikaw ay {{place}} · magsisimula ka ng huling linggo na may +{{count}}",
+        "statusTop_other": "Ikaw ay {{place}} · magsisimula ka ng huling linggo na may +{{count}}",
+        "statusChase_one": "Ikaw ay {{place}} · {{count}} pt na lang para sa lamang",
+        "statusChase_other": "Ikaw ay {{place}} · {{count}} pts na lang para sa lamang"
       },
       "friends": {
         "title": "Isama ang friends mo · +{{points}} bawat isa",

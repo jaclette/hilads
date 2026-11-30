@@ -458,7 +458,21 @@
         "noteBefore": "Finalwoche ab {{date}}: Die Punkte starten wieder bei null. Die Top {{count}} behalten einen Vorsprung (bis zu +{{count}}).",
         "noteFinal": "Die Punkte starteten am {{date}} wieder bei null. Die Top {{count}} davor behielten einen Vorsprung (bis zu +{{count}}). Wer am {{end}} Erster ist, gewinnt.",
         "ties": "Gleichstand: die meisten Likes in der Finalwoche, dann wer den Punktestand zuerst erreicht hat.",
-        "ptsNote": "Trip-Punkte zählen ab deinem Beitritt, ohne den Bonus für die perfekte Woche, und können daher von {{world}} abweichen."
+        "ptsNote": "Trip-Punkte zählen ab deinem Beitritt, ohne den Bonus für die perfekte Woche, und können daher von {{world}} abweichen.",
+        "zone": "Die Top {{count}} starten mit Vorsprung in die Finalwoche: +{{count}} für Platz {{first}}, bis +1 für Platz {{last}}.",
+        "zoneAll": "Alle in den Top {{count}} starten mit Vorsprung.",
+        "legendHint": "Öffnet die Regeln der Finalwoche",
+        "passLegend": "Bordkarte ({{count}} freigegebene Fotos)",
+        "cutLine": "Vorsprung-Linie",
+        "passA11y": "hat die Bordkarte",
+        "statusZero": "Spiel heute, um ins Rennen zu kommen",
+        "statusOut": "Mach beim Rennen mit, um im Ranking zu stehen",
+        "hsA11y_one": "Vorsprung +{{count}}",
+        "hsA11y_other": "Vorsprung +{{count}}",
+        "statusTop_one": "Du bist {{place}} · du würdest die Finalwoche mit +{{count}} beginnen",
+        "statusTop_other": "Du bist {{place}} · du würdest die Finalwoche mit +{{count}} beginnen",
+        "statusChase_one": "Du bist {{place}} · {{count}} Pkt. bis zum Vorsprung",
+        "statusChase_other": "Du bist {{place}} · {{count}} Pkt. bis zum Vorsprung"
       },
       "friends": {
         "title": "Bring deine Freunde mit · je +{{points}}",

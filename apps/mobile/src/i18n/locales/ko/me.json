@@ -408,7 +408,21 @@
       "noteBefore": "파이널 위크는 {{date}}부터: 점수가 0부터 다시 시작돼요. 상위 {{count}}명은 리드를 유지해요(최대 +{{count}}).",
       "noteFinal": "{{date}}에 점수가 0부터 다시 시작됐어요. 그 전 상위 {{count}}명은 리드를 유지했어요(최대 +{{count}}). {{end}}에 1위인 사람이 우승해요.",
       "ties": "동점이면: 파이널 위크 좋아요가 더 많은 사람, 그다음 그 점수에 먼저 도달한 사람.",
-      "ptsNote": "여행 포인트는 참가한 날부터 계산되고 완벽한 주 보너스는 빠져서 {{world}}와 다를 수 있어요."
+      "ptsNote": "여행 포인트는 참가한 날부터 계산되고 완벽한 주 보너스는 빠져서 {{world}}와 다를 수 있어요.",
+      "zone": "상위 {{count}}명은 마지막 주를 앞서서 시작해요: {{first}} +{{count}}부터 {{last}} +1까지.",
+      "zoneAll": "상위 {{count}}명 모두 앞서서 시작해요.",
+      "legendHint": "마지막 주 규칙을 열어요",
+      "passLegend": "탑승권 (승인된 사진 {{count}}장)",
+      "cutLine": "앞선 출발 기준선",
+      "passA11y": "탑승권 보유",
+      "statusZero": "오늘 플레이하고 레이스에 들어가세요",
+      "statusOut": "레이스에 참여하고 순위에 오르세요",
+      "hsA11y_one": "앞선 출발 +{{count}}",
+      "hsA11y_other": "앞선 출발 +{{count}}",
+      "statusTop_one": "지금 {{place}} · 마지막 주를 +{{count}}로 시작해요",
+      "statusTop_other": "지금 {{place}} · 마지막 주를 +{{count}}로 시작해요",
+      "statusChase_one": "지금 {{place}} · 앞선 출발까지 {{count}}점",
+      "statusChase_other": "지금 {{place}} · 앞선 출발까지 {{count}}점"
     },
     "friends": {
       "title": "친구를 데려오세요 · 1명당 +{{points}}",

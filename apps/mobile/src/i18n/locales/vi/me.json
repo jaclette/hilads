@@ -408,7 +408,21 @@
       "noteBefore": "Tuần cuối từ {{date}}: điểm tính lại từ đầu. Top {{count}} được giữ điểm cộng trước (tối đa +{{count}}).",
       "noteFinal": "Điểm đã tính lại từ đầu vào {{date}}. Top {{count}} trước đó được giữ điểm cộng trước (tối đa +{{count}}). Người về nhất vào {{end}} thắng.",
       "ties": "Bằng điểm: nhiều lượt thích nhất trong tuần cuối, sau đó là người đạt số điểm đó trước.",
-      "ptsNote": "Điểm chuyến đi tính từ ngày bạn tham gia, không gồm thưởng tuần hoàn hảo, nên có thể khác với {{world}}."
+      "ptsNote": "Điểm chuyến đi tính từ ngày bạn tham gia, không gồm thưởng tuần hoàn hảo, nên có thể khác với {{world}}.",
+      "zone": "Top {{count}} vào tuần chung kết với điểm cộng: {{first}} được +{{count}}, giảm dần đến {{last}} được +1.",
+      "zoneAll": "Mọi người trong top {{count}} đều có điểm cộng.",
+      "legendHint": "Mở luật của tuần chung kết",
+      "passLegend": "Thẻ lên máy bay ({{count}} ảnh được duyệt)",
+      "cutLine": "Vạch điểm cộng",
+      "passA11y": "đã có thẻ lên máy bay",
+      "statusZero": "Chơi hôm nay để vào cuộc đua",
+      "statusOut": "Tham gia cuộc đua để có tên trên bảng",
+      "hsA11y_one": "điểm cộng +{{count}}",
+      "hsA11y_other": "điểm cộng +{{count}}",
+      "statusTop_one": "Bạn đang {{place}} · bạn sẽ vào tuần chung kết với +{{count}}",
+      "statusTop_other": "Bạn đang {{place}} · bạn sẽ vào tuần chung kết với +{{count}}",
+      "statusChase_one": "Bạn đang {{place}} · còn {{count}} điểm để có điểm cộng",
+      "statusChase_other": "Bạn đang {{place}} · còn {{count}} điểm để có điểm cộng"
     },
     "friends": {
       "title": "Rủ bạn bè · +{{points}} mỗi người",

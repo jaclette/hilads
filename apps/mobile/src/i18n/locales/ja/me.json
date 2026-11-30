@@ -408,7 +408,21 @@
       "noteBefore": "ファイナルウィークは {{date}} から：ポイントはゼロからスタート。上位 {{count}} 人はリードを持ち越し（最大 +{{count}}）。",
       "noteFinal": "{{date}} にポイントがゼロからスタート。その前の上位 {{count}} 人はリードを持ち越し（最大 +{{count}}）。{{end}} 時点の1位が優勝。",
       "ties": "同点の場合：ファイナルウィークのいいね数が多い人、次にそのスコアに先に到達した人。",
-      "ptsNote": "旅のポイントは参加日から数え、パーフェクトウィークのボーナスは含まないため、{{world}} と異なることがあります。"
+      "ptsNote": "旅のポイントは参加日から数え、パーフェクトウィークのボーナスは含まないため、{{world}} と異なることがあります。",
+      "zone": "上位{{count}}人は最終週をリードして始めます: {{first}}は+{{count}}、{{last}}は+1。",
+      "zoneAll": "上位{{count}}人は全員リードして始めます。",
+      "legendHint": "最終週のルールを開きます",
+      "passLegend": "搭乗券(承認された写真{{count}}枚)",
+      "cutLine": "リードの境界線",
+      "passA11y": "搭乗券あり",
+      "statusZero": "今日プレイしてレースに参加しよう",
+      "statusOut": "レースに参加してランキングに載ろう",
+      "hsA11y_one": "リード +{{count}}",
+      "hsA11y_other": "リード +{{count}}",
+      "statusTop_one": "あなたは{{place}} · 最終週を+{{count}}で始められます",
+      "statusTop_other": "あなたは{{place}} · 最終週を+{{count}}で始められます",
+      "statusChase_one": "あなたは{{place}} · リードまであと{{count}}pt",
+      "statusChase_other": "あなたは{{place}} · リードまであと{{count}}pt"
     },
     "friends": {
       "title": "友だちを誘おう · 1人につき +{{points}}",

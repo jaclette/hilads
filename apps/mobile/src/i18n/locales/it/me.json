@@ -435,7 +435,21 @@
       "noteBefore": "Ultima settimana dal {{date}}: i punti ripartono da zero. La top {{count}} mantiene un vantaggio (fino a +{{count}}).",
       "noteFinal": "I punti sono ripartiti da zero il {{date}}. La top {{count}} di prima ha mantenuto un vantaggio (fino a +{{count}}). Vince il primo classificato del {{end}}.",
       "ties": "Pareggi: più mi piace nell'ultima settimana, poi chi ha raggiunto il punteggio per primo.",
-      "ptsNote": "I punti del viaggio contano dal giorno in cui ti sei iscritto, senza il bonus settimana perfetta: possono differire da {{world}}."
+      "ptsNote": "I punti del viaggio contano dal giorno in cui ti sei iscritto, senza il bonus settimana perfetta: possono differire da {{world}}.",
+      "zone": "I primi {{count}} partono in vantaggio nella settimana finale: +{{count}} al {{first}}, fino a +1 al {{last}}.",
+      "zoneAll": "Tutti nei primi {{count}} partono in vantaggio.",
+      "legendHint": "Apre le regole della settimana finale",
+      "passLegend": "Carta d’imbarco ({{count}} foto approvate)",
+      "cutLine": "Linea del vantaggio",
+      "passA11y": "ha la carta d’imbarco",
+      "statusZero": "Gioca oggi per entrare in gara",
+      "statusOut": "Entra in gara per finire in classifica",
+      "hsA11y_one": "vantaggio +{{count}}",
+      "hsA11y_other": "vantaggio +{{count}}",
+      "statusTop_one": "Sei {{place}} · partiresti nella settimana finale con +{{count}}",
+      "statusTop_other": "Sei {{place}} · partiresti nella settimana finale con +{{count}}",
+      "statusChase_one": "Sei {{place}} · a {{count}} pt dal vantaggio",
+      "statusChase_other": "Sei {{place}} · a {{count}} pt dal vantaggio"
     },
     "friends": {
       "title": "Porta i tuoi amici · +{{points}} ciascuno",
