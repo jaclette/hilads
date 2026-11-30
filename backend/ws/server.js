@@ -46,7 +46,7 @@
  */
 
 import { WebSocketServer } from 'ws'
-import { createHash } from 'crypto'
+import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import { createServer, get as httpGet } from 'http'
 
 // Prevent any uncaught exception or unhandled rejection from killing the process.
@@ -57,6 +57,32 @@ process.on('unhandledRejection', (reason) => console.error('[server] unhandledRe
 
 const PORT = process.env.PORT || 8081
 const INTERNAL_TOKEN = process.env.WS_INTERNAL_TOKEN || ''
+// Security audit M4: without the shared secret, /broadcast/* would accept anyone and no ticket could be checked.
+if (!INTERNAL_TOKEN) {
+  console.error('[server] WS_INTERNAL_TOKEN is not set: refusing to start (set it on this service and on the API).')
+  process.exit(1)
+}
+// Security audit H1: tickets from the API (backend/api/src/WsTicket.php), signed with a key derived from the shared secret.
+const TICKET_KEY = createHmac('sha256', INTERNAL_TOKEN).update('hilads-ws-ticket-v1').digest()
+
+/** Constant-time string comparison (an unequal length is a mismatch). */
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a ?? '')), y = Buffer.from(String(b ?? ''))
+  return x.length === y.length && timingSafeEqual(x, y)
+}
+
+/** The claims of a valid, unexpired API ticket ({u?, g?, c?, exp}), else null. */
+export function verifyTicket(ticket, key = TICKET_KEY, now = Date.now()) {
+  if (typeof ticket !== 'string') return null
+  const [payload, sig] = ticket.split('.')
+  if (!payload || !sig || !safeEqual(createHmac('sha256', key).update(payload).digest('base64url'), sig)) return null
+  try {
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
+    return claims && Number(claims.exp) * 1000 >= now ? claims : null
+  } catch {
+    return null
+  }
+}
 const HEARTBEAT_TTL_MS = 300_000  // session expires after 5 min without heartbeat (clients heartbeat every 30s → ~10 missed)
 const CLEANUP_INTERVAL_MS = 90_000 // check for stale sessions every 90s
 const PING_INTERVAL_MS = 30_000   // detect dead TCP connections
@@ -204,8 +230,11 @@ export function publicGuestId(key) {
   return createHash('sha256').update('hilads-guest:' + key).digest('hex').slice(0, 32)
 }
 
-function handleJoinRoom(ws, { cityId, sessionId, nickname, userId, guestId: rawGuestId, guestKey, mode }) {
-  const guestId = publicGuestId(guestKey ?? rawGuestId)
+function handleJoinRoom(ws, { cityId, sessionId, nickname, guestId: rawGuestId, guestKey, mode }) {
+  // Who this is comes from the socket's ticket (auth), never from the message (security audit H1). Without one (an
+  // older app), no account id is shown, and the guest's public id is derived from the key it sent.
+  const userId  = ws._auth?.u ?? null
+  const guestId = ws._auth ? (ws._auth.g ?? null) : publicGuestId(guestKey ?? rawGuestId)
   // Defensive: evict this socket from any OTHER city room it's already in.
   // A buggy client that calls joinRoom(20) without a preceding leaveRoom(17)
   // would otherwise sit in both rooms and receive cross-city events
@@ -430,6 +459,9 @@ function handleLeaveChallenge(ws, { challengeId, sessionId }) {
 // `threadChannelId` is the channels.id of type='challenge_thread'.
 
 function handleJoinChallengeThread(ws, { threadChannelId, sessionId }) {
+  // Disabled (security audit H1): a private 1:1 thread of the removed challenges, joinable by anyone who knew its id;
+  // no screen joins it and nothing broadcasts to it any more.
+  return
   if (!threadChannelId || !sessionId) return
   if (!challengeThreadRooms.has(threadChannelId)) challengeThreadRooms.set(threadChannelId, new Map())
   challengeThreadRooms.get(threadChannelId).set(sessionId, { sessionId, ws })
@@ -446,17 +478,23 @@ function handleLeaveChallengeThread(ws, { threadChannelId, sessionId }) {
 
 // ── DM conversation helpers ────────────────────────────────────────────────────
 
-function handleJoinConversation(ws, { conversationId, userId }) {
+function handleJoinConversation(ws, { conversationId, ticket }) {
+  // Only with a ticket for this conversation, issued by the API to one of its participants (security audit H1).
+  const claims = verifyTicket(ticket)
+  if (!claims?.u || claims.c !== conversationId) return
+  const userId = claims.u
   if (!conversationId || !userId) return
   if (!dmRooms.has(conversationId)) dmRooms.set(conversationId, new Map())
   dmRooms.get(conversationId).set(userId, { userId, ws })
   console.log(`[WS] joinConversation: user ${userId.slice(0, 8)} -> dm ${conversationId.slice(0, 8)}`)
 }
 
-function handleLeaveConversation(ws, { conversationId, userId }) {
+function handleLeaveConversation(ws, { conversationId }) {
   const room = dmRooms.get(conversationId)
   if (!room) return
-  room.delete(userId)
+  // Only this socket's own entry (a forged userId can't drop someone else's).
+  let userId = null
+  for (const [uid, entry] of room) if (entry.ws === ws) { room.delete(uid); userId = uid }
   if (room.size === 0) dmRooms.delete(conversationId)
   console.log(`[WS] leaveConversation: user ${userId?.slice(0, 8)} <- dm ${conversationId?.slice(0, 8)}`)
 }
@@ -513,10 +551,29 @@ function broadcastProofComment(proofId, change) {
   console.log(`[WS][emit] event=proofComment kind=${change.kind} proof=${proofId} recipients=${recipients}/${set.size}`)
 }
 
+// ── Authentication (security audit H1) ─────────────────────────────────────────
+
+// {event:'auth', ticket}: binds the API's identity to this socket. A new ticket for another account (a sign-in on this
+// device) drops the previous account's private channel; an invalid ticket leaves the socket anonymous.
+function handleAuth(ws, { ticket }) {
+  const claims = verifyTicket(ticket)
+  if (!claims) {
+    ws.send(JSON.stringify({ event: 'authFailed' }))
+    return
+  }
+  if (ws._auth?.u && ws._auth.u !== claims.u && ws._joinedUserIds?.has(ws._auth.u)) {
+    userRooms.get(ws._auth.u)?.delete(ws)
+    ws._joinedUserIds.delete(ws._auth.u)
+  }
+  ws._auth = { u: claims.u ?? null, g: claims.g ?? null }
+  ws.send(JSON.stringify({ event: 'authOk' }))
+}
+
 // ── Per-user channel ───────────────────────────────────────────────────────────
 
 function handleJoinUser(ws, { userId }) {
-  if (!userId) return
+  // A user's private channel, only for that user's ticket (security audit H1).
+  if (!userId || ws._auth?.u !== userId) return
   if (!userRooms.has(userId)) userRooms.set(userId, new Set())
   userRooms.get(userId).add(ws)
   if (!ws._joinedUserIds) ws._joinedUserIds = new Set()
@@ -626,13 +683,10 @@ function handleBroadcastRequest(req, res) {
   req.on('end', () => {
     console.log(`[internal] ${req.method} ${req.url} from ${req.socket.remoteAddress} body-len=${body.length}`)
     try {
-      if (INTERNAL_TOKEN) {
-        const provided = req.headers['x-internal-token']
-        if (provided !== INTERNAL_TOKEN) {
-          console.log(`[internal] ✗ auth FAILED (provided=${provided ? provided.slice(0, 6) + '...' : 'none'})`)
-          res.writeHead(403); res.end('forbidden')
-          return
-        }
+      if (!safeEqual(req.headers['x-internal-token'], INTERNAL_TOKEN)) {
+        console.log('[internal] ✗ auth FAILED')
+        res.writeHead(403); res.end('forbidden')
+        return
       }
 
       if (req.method === 'POST' && req.url === '/broadcast/event-participants') {
@@ -782,6 +836,7 @@ wss.on('connection', (ws, req) => {
     try { msg = JSON.parse(raw) } catch { return }
 
     switch (msg.event) {
+      case 'auth':               return handleAuth(ws, msg)
       case 'joinRoom':           return handleJoinRoom(ws, msg)
       case 'leaveRoom':          return handleLeaveRoom(ws, msg)
       case 'heartbeat':          return handleHeartbeat(ws, msg)
@@ -1037,7 +1092,8 @@ const VALID_REACTION_TYPES = new Set(['heart', 'like', 'laugh', 'wow', 'fire'])
 
 // Client → Server: { event: 'reaction', type, messageId, cityId, userId?, timestamp }
 // Relays to every other session in the same city room (sender excluded). Purely visual.
-function handleReactionBurst(ws, { type, messageId, cityId, userId, timestamp }) {
+function handleReactionBurst(ws, { type, messageId, cityId, timestamp }) {
+  const userId = ws._auth?.u ?? null
   if (!messageId || !cityId || !VALID_REACTION_TYPES.has(type)) return
   const room = rooms.get(parseInt(cityId, 10))
   if (!room) return

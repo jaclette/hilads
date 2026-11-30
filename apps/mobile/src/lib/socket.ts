@@ -1,8 +1,39 @@
-import { WS_URL } from '@/constants';
+import { API_URL, WS_URL } from '@/constants';
+import { getAuthToken } from '@/api/client';
+import { appHeaders } from '@/lib/appVersion';
+import { guestKeyHeaders } from '@/lib/guestKey';
 import { guestKey } from '@/lib/guestKey';
 import { setSocketHandlerCounter } from '@/lib/perfProbe';
 
 type Handler = (data: Record<string, unknown>) => void;
+
+// Security audit H1: the WS server trusts no id a client sends. Who this socket is comes from a ticket the API signs
+// (POST /ws/ticket, with the session and the guest key); a DM room needs a ticket for that one conversation.
+async function fetchTicket(body: Record<string, string> = {}): Promise<string | null> {
+  const token = getAuthToken();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(`${API_URL}/ws/ticket`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json', ...appHeaders(), ...guestKeyHeaders(),
+        ...(token ? { Authorization: `Bearer ${token}`, Cookie: `hilads_token=${token}` } : {}),
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    return ((await res.json()) as { ticket?: string }).ticket ?? null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Joins that depend on who this is wait for the ticket (the replay after auth sends them).
+const AUTH_GATED = new Set(['joinRoom', 'joinUser', 'joinConversation']);
 
 // ── Hilads WebSocket client ───────────────────────────────────────────────────
 // The WS server uses { event: '...' } for both directions (not { type: '...' }).
@@ -34,6 +65,8 @@ class HiladsSocket {
   private ws:             WebSocket | null = null;
   private handlers:       Map<string, Set<Handler>> = new Map();
   private shouldConnect:  boolean = false;
+  private authReady:      boolean = false;
+  private _replay:        () => void = () => {};
   private reconnectMs:    number  = 2000;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private rapidRetries:   number  = 0;
@@ -96,9 +129,23 @@ class HiladsSocket {
 
   /** Send a raw message. Silently drops if disconnected. */
   send(data: object): void {
+    if (!this.authReady && AUTH_GATED.has((data as { event?: string }).event ?? '')) return; // the replay after auth sends it
     if (this.ws?.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(data));
     }
+  }
+
+  /** Sends this socket's ticket: who it is now (its session and guest key), signed by the API. */
+  private async _authenticate(): Promise<void> {
+    const ticket = await fetchTicket();
+    if (ticket && this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ event: 'auth', ticket }));
+  }
+
+  /** A DM room: a ticket for this conversation (the API checks the participants), then the join. */
+  private _sendDmJoin(conversationId: string): void {
+    void fetchTicket({ conversationId }).then(ticket => {
+      if (ticket && this.pendingDm?.conversationId === conversationId) this.send({ event: 'joinConversation', conversationId, ticket });
+    });
   }
 
   // ── Presence helpers ────────────────────────────────────────────────────────
@@ -124,7 +171,11 @@ class HiladsSocket {
       this.send({ event: 'leaveRoom', cityId: this._numericCityId(this.pendingCity.cityId), sessionId: this.pendingCity.sessionId });
     }
     this.pendingCity = { cityId, sessionId, nickname, userId, guestId, mode: mode ?? null };
-    this.send({ event: 'joinRoom', cityId: this._numericCityId(cityId), sessionId, nickname, ...(userId ? { userId } : {}), ...(guestId ? { guestId } : {}), ...(guestKey() ? { guestKey: guestKey() } : {}), ...(mode ? { mode } : {}) });
+    // A new ticket first (security audit H1): a sign-in since the last one changes who this socket is.
+    if (!this.authReady) return;   // the replay after auth sends it
+    void this._authenticate().finally(() => {
+      this.send({ event: 'joinRoom', cityId: this._numericCityId(cityId), sessionId, nickname, ...(userId ? { userId } : {}), ...(guestId ? { guestId } : {}), ...(guestKey() ? { guestKey: guestKey() } : {}), ...(mode ? { mode } : {}) });
+    });
   }
 
   leaveCity(cityId: string, sessionId: string): void {
@@ -233,7 +284,7 @@ class HiladsSocket {
       this.send({ event: 'leaveConversation', conversationId: this.pendingDm.conversationId, userId: this.pendingDm.userId });
     }
     this.pendingDm = { conversationId, userId };
-    this.send({ event: 'joinConversation', conversationId, userId });
+    if (this.authReady) this._sendDmJoin(conversationId);
   }
 
   leaveDm(conversationId: string): void {
@@ -250,7 +301,8 @@ class HiladsSocket {
   joinUser(userId: string): void {
     if (!userId) return;
     this.pendingUser = { userId };
-    this.send({ event: 'joinUser', userId });
+    // A new ticket first: this user may have just signed in on this socket.
+    if (this.authReady) void this._authenticate().finally(() => this.send({ event: 'joinUser', userId }));
   }
 
   /**
@@ -296,6 +348,17 @@ class HiladsSocket {
         console.log('[WS] connected');
         this.reconnectMs = 2000;
         this.rapidRetries = 0;
+        // Authenticate first (security audit H1), then replay.
+        const opened = this.ws;
+        this.authReady = false;
+        void this._authenticate().finally(() => {
+          if (this.ws !== opened || this.ws?.readyState !== WebSocket.OPEN) return;
+          this.authReady = true;
+          this._replay();
+        });
+      };
+
+      this._replay = () => {
         // Replay room memberships so the server restores them after reconnect.
         // Mirrors web socket.js onopen replay block. Consumers no longer need
         // to wire `socket.on('connected', () => socket.joinX(...))` themselves
@@ -312,8 +375,7 @@ class HiladsSocket {
         if (this.pendingTopic)           this.send({ event: 'joinTopic',           ...this.pendingTopic });
         if (this.pendingWorld)           this.send({ event: 'joinWorld',           ...this.pendingWorld });
         if (this.pendingChallenge)       this.send({ event: 'joinChallenge',       ...this.pendingChallenge });
-        if (this.pendingChallengeThread) this.send({ event: 'joinChallengeThread', ...this.pendingChallengeThread });
-        if (this.pendingDm)              this.send({ event: 'joinConversation',    ...this.pendingDm });
+        if (this.pendingDm)              this._sendDmJoin(this.pendingDm.conversationId);
         if (this.pendingUser)  this.send({ event: 'joinUser',         ...this.pendingUser });
         if (this.watchedProofs.size > 0) this.send({ event: 'watchProofs', proofIds: [...this.watchedProofs.keys()] });
         this._dispatch('connected', {});
@@ -336,6 +398,7 @@ class HiladsSocket {
       this.ws.onerror = () => {/* handled in onclose */};
 
       this.ws.onclose = (e) => {
+        this.authReady = false;
         // Log close code so origin-rejection (1008) is visible in native logs
         console.log(`[WS] disconnected - code: ${e.code}, reason: "${e.reason ?? ''}"`);
         this._dispatch('disconnected', {});

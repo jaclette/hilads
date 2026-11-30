@@ -2297,6 +2297,25 @@ $router->add('POST', '/api/v1/guest/session', function () {
     Response::json(['guestId' => $guestId, 'guestKey' => $key, 'nickname' => $nickname, 'rotated' => $rotated], 201);
 });
 
+// POST /api/v1/ws/ticket {conversationId?} → {ticket}: who this client is for the WebSocket server (security audit H1),
+// from its session and its guest key, never from what it says. With conversationId: only for one of its participants.
+$router->add('POST', '/api/v1/ws/ticket', function () {
+    $key = WsTicket::key();
+    if ($key === null) {
+        Response::json(['error' => 'Live updates unavailable'], 503);
+    }
+    $user = AuthService::currentUser();
+    $userId = $user['id'] ?? null;
+    $body = Request::json() ?? [];
+    $conversationId = isset($body['conversationId']) && is_string($body['conversationId']) ? $body['conversationId'] : null;
+    if ($conversationId !== null) {
+        if ($userId === null || !preg_match('/^[a-f0-9]{32}$/', $conversationId) || !ConversationRepository::isParticipant($conversationId, $userId)) {
+            Response::json(['error' => 'Not a participant'], 403);
+        }
+    }
+    Response::json(['ticket' => WsTicket::issue(['u' => $userId, 'g' => GuestIdentity::current(), 'c' => $conversationId], $key)]);
+});
+
 $router->add('POST', '/api/v1/location/resolve', function () {
     $body = Request::json();
 

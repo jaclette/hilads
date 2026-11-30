@@ -375,6 +375,7 @@ require_once __DIR__ . '/../src/ProfileCard.php';
 require_once __DIR__ . '/../src/HiQuestions.php';
 require_once __DIR__ . '/../src/DailyPromo.php';
 require_once __DIR__ . '/../src/GuestIdentity.php';
+require_once __DIR__ . '/../src/WsTicket.php';
 
 $router = new Router();
 

@@ -42,6 +42,24 @@
 import { loadGuestKey } from './lib/guestKey'
 
 const WS_URL = import.meta.env.VITE_WS_URL ?? 'ws://localhost:8081'
+const API_BASE = (import.meta.env.VITE_API_URL ?? '') + '/api/v1'
+
+// Security audit H1: the WS server trusts no id a client sends. Its identity comes from a ticket the API signs
+// (POST /ws/ticket, with this browser's session cookie and guest key); a DM room needs a ticket for that conversation.
+async function fetchTicket(body = {}) {
+  try {
+    const res = await fetch(`${API_BASE}/ws/ticket`, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    })
+    if (!res.ok) return null
+    return (await res.json()).ticket ?? null
+  } catch {
+    return null
+  }
+}
+
+// Joins that depend on who this is wait for the ticket (the replay after auth sends them).
+const AUTH_GATED = new Set(['joinRoom', 'joinUser', 'joinConversation'])
 
 console.log('[socket] WS_URL =', WS_URL)
 
@@ -73,6 +91,7 @@ export function createSocket() {
   let pendingChallengeJoin    = null
   let pendingChallengeThreadJoin = null
   let pendingUserJoin         = null  // per-user channel for friend reqs etc.
+  let authReady               = false // the socket sent its ticket (or the API had none to give)
   const watchedProofs = new Map()     // Daily photo id → views showing it (live comments)
 
   // ── Dispatch ────────────────────────────────────────────────────────────────
@@ -99,19 +118,24 @@ export function createSocket() {
       reconnectMs = 2000  // reset backoff
       rapidRetries = 0    // reset cold-start counter
 
-      // Replay room joins so server restores membership after reconnect
-      if (pendingJoin)             send({ event: 'joinRoom',          ...pendingJoin, ...(loadGuestKey() ? { guestKey: loadGuestKey() } : {}) })
-      if (pendingEventJoin)        send({ event: 'joinEvent',         ...pendingEventJoin })
-      if (pendingConversationJoin) send({ event: 'joinConversation',  ...pendingConversationJoin })
-      if (pendingTopicJoin)        send({ event: 'joinTopic',         ...pendingTopicJoin })
-      if (pendingWorldJoin)        send({ event: 'joinWorld',         ...pendingWorldJoin })
-      if (pendingChallengeJoin)    send({ event: 'joinChallenge',     ...pendingChallengeJoin })
-      if (pendingChallengeThreadJoin) send({ event: 'joinChallengeThread', ...pendingChallengeThreadJoin })
-      if (pendingUserJoin)         send({ event: 'joinUser',          ...pendingUserJoin })
-      if (watchedProofs.size > 0)  send({ event: 'watchProofs', proofIds: [...watchedProofs.keys()] })
+      // Authenticate first (security audit H1), then replay room joins so the server restores membership.
+      const opened = ws
+      authReady = false
+      authenticate().finally(() => {
+        if (ws !== opened || ws.readyState !== WebSocket.OPEN) return
+        authReady = true
+        if (pendingJoin)             send({ event: 'joinRoom',          ...pendingJoin, ...(loadGuestKey() ? { guestKey: loadGuestKey() } : {}) })
+        if (pendingEventJoin)        send({ event: 'joinEvent',         ...pendingEventJoin })
+        if (pendingConversationJoin) sendConversationJoin(pendingConversationJoin.conversationId)
+        if (pendingTopicJoin)        send({ event: 'joinTopic',         ...pendingTopicJoin })
+        if (pendingWorldJoin)        send({ event: 'joinWorld',         ...pendingWorldJoin })
+        if (pendingChallengeJoin)    send({ event: 'joinChallenge',     ...pendingChallengeJoin })
+        if (pendingUserJoin)         send({ event: 'joinUser',          ...pendingUserJoin })
+        if (watchedProofs.size > 0)  send({ event: 'watchProofs', proofIds: [...watchedProofs.keys()] })
 
-      // Notify subscribers - useful for catch-up fetches after a disconnect gap
-      dispatch('connected', {})
+        // Notify subscribers - useful for catch-up fetches after a disconnect gap
+        dispatch('connected', {})
+      })
     }
 
     ws.onmessage = (e) => {
@@ -122,6 +146,7 @@ export function createSocket() {
     }
 
     ws.onclose = (e) => {
+      authReady = false
       dispatch('disconnected', { code: e.code })
       if (!destroyed) {
         let delay
@@ -149,7 +174,21 @@ export function createSocket() {
   }
 
   function send(data) {
+    if (!authReady && AUTH_GATED.has(data.event)) return   // sent by the replay once authenticated
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(data))
+  }
+
+  // Sends this socket's ticket: who it is, from the API (its session and guest key at this moment).
+  async function authenticate() {
+    const ticket = await fetchTicket()
+    if (ticket && ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ event: 'auth', ticket }))
+  }
+
+  // A DM room: a ticket for this conversation (the API checks the participants), then the join.
+  function sendConversationJoin(conversationId) {
+    fetchTicket({ conversationId }).then((ticket) => {
+      if (ticket && pendingConversationJoin?.conversationId === conversationId) send({ event: 'joinConversation', conversationId, ticket })
+    })
   }
 
   // WS server stores city rooms with integer keys (Map<number, …>).
@@ -175,8 +214,12 @@ export function createSocket() {
       console.log('[socket] → joinRoom', { cityId: cid, sessionId, nickname, userId, mode })
       pendingJoin = { cityId: cid, sessionId, nickname, userId, mode, guestId }
       // guestKey: this guest's key (security audit C1); the WS server shows only its public id.
-      const key = loadGuestKey()
-      send({ event: 'joinRoom', cityId: cid, sessionId, nickname, userId, ...(mode ? { mode } : {}), ...(guestId ? { guestId } : {}), ...(key ? { guestKey: key } : {}) })
+      // A new ticket first (security audit H1): a sign-in since the last one changes who this socket is.
+      if (!authReady) return   // the replay after auth sends it
+      authenticate().finally(() => {
+        const key = loadGuestKey()
+        send({ event: 'joinRoom', cityId: cid, sessionId, nickname, userId, ...(mode ? { mode } : {}), ...(guestId ? { guestId } : {}), ...(key ? { guestKey: key } : {}) })
+      })
     },
 
     /** Leave a city room (e.g. before switching cities). */
@@ -261,7 +304,7 @@ export function createSocket() {
     /** Subscribe to real-time messages for a DM conversation. Replayed automatically on reconnect. */
     joinConversation(conversationId, userId) {
       pendingConversationJoin = { conversationId, userId }
-      send({ event: 'joinConversation', conversationId, userId })
+      if (authReady) sendConversationJoin(conversationId)
     },
 
     /** Unsubscribe from a DM conversation room. */
@@ -279,7 +322,8 @@ export function createSocket() {
     joinUser(userId) {
       if (!userId) return
       pendingUserJoin = { userId }
-      send({ event: 'joinUser', userId })
+      // A new ticket first: this user may have just signed in on this socket.
+      if (authReady) authenticate().finally(() => send({ event: 'joinUser', userId }))
     },
 
     /**
