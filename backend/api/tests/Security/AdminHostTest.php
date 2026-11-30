@@ -16,7 +16,7 @@ final class AdminHostTest extends TestCase
         }
     }
 
-    private function status(string $host): int
+    private function hostStatus(string $host): int
     {
         $ch = curl_init(E2E::base() . '/admin/login');
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => ['Host: ' . $host]]);
@@ -28,9 +28,9 @@ final class AdminHostTest extends TestCase
 
     public function testOnlyItsOwnDomain(): void
     {
-        $this->assertSame(404, $this->status('hilads-api.onrender.com'), 'the provider\'s name: not found');
-        $this->assertSame(404, $this->status('anything.example'));
-        $this->assertSame(200, $this->status('api.hilads.live'), 'its own domain');
-        $this->assertSame(200, $this->status('localhost:8080'), 'local development');
+        $this->assertSame(404, $this->hostStatus('hilads-api.onrender.com'), 'the provider\'s name: not found');
+        $this->assertSame(404, $this->hostStatus('anything.example'));
+        $this->assertSame(200, $this->hostStatus('api.hilads.live'), 'its own domain');
+        $this->assertSame(200, $this->hostStatus('localhost:8080'), 'local development');
     }
 }
