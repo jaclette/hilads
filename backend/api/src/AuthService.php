@@ -131,12 +131,32 @@ class AuthService
      * Create a 30-day DB-backed session token and set it as an HttpOnly cookie.
      * Replaces PHP file sessions, which are lost on every container restart/deploy.
      */
+    /**
+     * What user_sessions.id holds for a token (security audit M5): its SHA-256, never the token itself, so a copy of the
+     * database signs nobody in. The ids looked up for a presented token: its hash, plus the raw token only until
+     * migrate.php hashed the older rows (the marker app_settings.session_tokens_hashed; checked a minute per server),
+     * so nobody is signed out between the deploy and the migration.
+     */
+    public static function sessionKeys(string $token): array
+    {
+        $keys = [hash('sha256', $token)];
+        $hashed = class_exists('Cache') ? Cache::remember('session_tokens_hashed_v1', 60, static function (): array {
+            $st = Database::pdo()->prepare("SELECT 1 FROM app_settings WHERE key = 'session_tokens_hashed'");
+            $st->execute();
+            return ['done' => $st->fetchColumn() !== false];
+        }) : null;
+        if (!($hashed['done'] ?? false)) {
+            $keys[] = $token;
+        }
+        return [$keys[0], $keys[1] ?? $keys[0]];
+    }
+
     public static function createDbSession(string $userId): string
     {
         $token = bin2hex(random_bytes(32)); // 64-char hex token
         Database::pdo()->prepare("
             INSERT INTO user_sessions (id, user_id) VALUES (?, ?)
-        ")->execute([$token, $userId]);
+        ")->execute([hash('sha256', $token), $userId]);
 
         setcookie('hilads_token', $token, [
             'expires'  => time() + 60 * 60 * 24 * 30,
@@ -154,10 +174,12 @@ class AuthService
      */
     public static function destroyDbSession(): void
     {
-        $token = $_COOKIE['hilads_token'] ?? null;
-        if ($token !== null && preg_match('/^[a-f0-9]{64}$/', $token)) {
-            Database::pdo()->prepare("DELETE FROM user_sessions WHERE id = ?")
-                ->execute([$token]);
+        // The cookie (web) and the Bearer token (the apps): signing out of the app used to leave its session valid.
+        foreach (array_unique(array_filter([$_COOKIE['hilads_token'] ?? null, self::bearerToken()])) as $token) {
+            if (is_string($token) && preg_match('/^[a-f0-9]{64}$/', $token)) {
+                Database::pdo()->prepare("DELETE FROM user_sessions WHERE id IN (?, ?)")
+                    ->execute(self::sessionKeys($token));
+            }
         }
         setcookie('hilads_token', '', [
             'expires'  => time() - 3600,
@@ -245,11 +267,11 @@ class AuthService
                    ) AS _is_ambassador
             FROM user_sessions s
             JOIN users u ON u.id = s.user_id
-            WHERE s.id = ? AND s.expires_at > now() AND u.deleted_at IS NULL
+            WHERE s.id IN (?, ?) AND s.expires_at > now() AND u.deleted_at IS NULL
         ");
 
         foreach ($candidates as $token) {
-            $stmt->execute([$token]);
+            $stmt->execute(self::sessionKeys($token));
             $row = $stmt->fetch(\PDO::FETCH_ASSOC);
             if ($row) {
                 // Sliding-window refresh. Sessions are a hard 30-day window from
@@ -263,8 +285,8 @@ class AuthService
                 if (isset($row['_sess_expires'])
                     && strtotime((string) $row['_sess_expires']) < time() + 23 * 86400) {
                     Database::pdo()
-                        ->prepare("UPDATE user_sessions SET expires_at = now() + INTERVAL '30 days' WHERE id = ?")
-                        ->execute([$token]);
+                        ->prepare("UPDATE user_sessions SET expires_at = now() + INTERVAL '30 days' WHERE id IN (?, ?)")
+                        ->execute(self::sessionKeys($token));
                 }
                 self::$cached = $row;
                 return self::$cached;

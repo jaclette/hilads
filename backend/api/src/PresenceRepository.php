@@ -138,12 +138,12 @@ class PresenceRepository
                     (
                         SELECT u.id FROM user_sessions s
                         JOIN users u ON u.id = s.user_id
-                        WHERE s.id = ? AND s.expires_at > now() AND u.deleted_at IS NULL
+                        WHERE s.id IN (?, ?) AND s.expires_at > now() AND u.deleted_at IS NULL
                         LIMIT 1
                     ) AS auth_user_id
                 FROM upserted
             ");
-            $stmt->execute([$sessionId, $key, $sessionId, $key, $guestId, $nickname, $authToken]);
+            $stmt->execute([$sessionId, $key, $sessionId, $key, $guestId, $nickname, ...AuthService::sessionKeys((string) $authToken)]);
         } else {
             // Guest path: no token - skip the auth subquery entirely.
             $stmt = Database::pdo()->prepare("

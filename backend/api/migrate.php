@@ -5581,6 +5581,26 @@ run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS fairplay_reviewe
 // Reversal: ALTER TABLE users DROP COLUMN purged_at;
 run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS purged_at TIMESTAMPTZ", 'users.purged_at');
 
+// 2026-11-30, security audit M5: user_sessions.id holds the SHA-256 of a session token, never the token (a copy of the
+// database signs nobody in). Once: the existing rows are hashed and the marker set in the same transaction (hashing
+// twice would sign everyone out); until then AuthService::sessionKeys also accepts the raw token.
+// Reversal: none (the raw tokens are gone; everyone signs in again).
+try {
+    $pdo->beginTransaction();
+    $marked = $pdo->query("SELECT 1 FROM app_settings WHERE key = 'session_tokens_hashed' FOR UPDATE")->fetchColumn();
+    if ($marked === false) {
+        $n = $pdo->exec("UPDATE user_sessions SET id = encode(sha256(convert_to(id, 'UTF8')), 'hex')");
+        $pdo->exec("INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES ('session_tokens_hashed', now()::text, now(), 'migrate.php')");
+        echo "  OK  user_sessions: {$n} session tokens hashed\n";
+    } else {
+        echo "  OK  user_sessions: tokens already hashed\n";
+    }
+    $pdo->commit();
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    echo "  ERR user_sessions hash: " . $e->getMessage() . "\n";
+}
+
 
 // 2026-11-30: performance indexes (DB audit). CONCURRENTLY: no write lock on messages, notifications, presence.
 // Reversal: DROP INDEX CONCURRENTLY <name>; for each.
