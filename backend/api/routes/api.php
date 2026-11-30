@@ -14793,7 +14793,8 @@ $router->add('GET', '/internal/daily-tick', function () {
 // tools/promo (run on a Mac) reads a day's data, uploads the rendered files to
 // R2 with presigned URLs and saves them to the back office. X-Promo-Token =
 // the PROMO_TOKEN env var (a header: Apache may drop Authorization).
-function promoGuard(string $date): void
+/** The promo token, and a valid date ($worlds: a Different Worlds day key, "YYYY-MM-DD" or "YYYY-MM-DD.2"). */
+function promoGuard(string $date, bool $worlds = false): void
 {
     $expected = getenv('PROMO_TOKEN') ?: null;
     if ($expected === null) {
@@ -14802,7 +14803,7 @@ function promoGuard(string $date): void
     if (!hash_equals($expected, (string) ($_SERVER['HTTP_X_PROMO_TOKEN'] ?? ''))) {
         Response::json(['error' => 'Forbidden'], 403);
     }
-    if (!DailyClock::isValidDate($date)) {
+    if ($worlds ? DwStudio::parseDayKey($date) === null : !DailyClock::isValidDate($date)) {
         Response::json(['error' => 'Bad date'], 400);
     }
 }
@@ -14853,9 +14854,9 @@ $router->add('POST', '/internal/promo/{date}/assets', function (array $params) {
 // Same token as the Daily promo. The video is rendered on a Mac from the day's
 // latest package and shown on its topic page (Admin › Worlds).
 
-// GET /internal/worlds/{date}: the day's topic, latest package and slides.
+// GET /internal/worlds/{date}: the day's topic, latest package and slides ({date}: a day key, "YYYY-MM-DD.2" = the second video that day).
 $router->add('GET', '/internal/worlds/{date}', function (array $params) {
-    promoGuard($params['date']);
+    promoGuard($params['date'], true);
     $data = DwStudio::videoData($params['date']);
     if ($data === null) {
         Response::json(['error' => 'No package on this day: import one in Admin › Worlds first'], 404);
@@ -14865,7 +14866,7 @@ $router->add('GET', '/internal/worlds/{date}', function (array $params) {
 
 // POST /internal/worlds/{date}/upload {version, png?, kind?} → {putUrl, url}: where to PUT the MP4 (png: the reaction screen's PNG; kind clip: its own reaction clip).
 $router->add('POST', '/internal/worlds/{date}/upload', function (array $params) {
-    promoGuard($params['date']);
+    promoGuard($params['date'], true);
     try {
         $body = Request::json();
         Response::json(DwStudio::videoUpload($params['date'], (int) ($body['version'] ?? 0), !empty($body['png']) ? 'png' : (string) ($body['kind'] ?? 'video')));
@@ -14876,7 +14877,7 @@ $router->add('POST', '/internal/worlds/{date}/upload', function (array $params) 
 
 // POST /internal/worlds/{date}/video {version, url}: saves the uploaded video (or PNG) on its package.
 $router->add('POST', '/internal/worlds/{date}/video', function (array $params) {
-    promoGuard($params['date']);
+    promoGuard($params['date'], true);
     $body = Request::json();
     try {
         DwStudio::saveVideo($params['date'], (int) ($body['version'] ?? 0), (string) ($body['url'] ?? ''));
@@ -14889,7 +14890,7 @@ $router->add('POST', '/internal/worlds/{date}/video', function (array $params) {
 // POST /internal/worlds/{date}/clip {version, url, credit, ai, position?}: a package's own clip, uploaded with kind clip (a
 // reaction package's clip; with position, a slides package's slide: 1 the hook, then the countries, then the outro).
 $router->add('POST', '/internal/worlds/{date}/clip', function (array $params) {
-    promoGuard($params['date']);
+    promoGuard($params['date'], true);
     $body = Request::json();
     try {
         Response::json(['clip' => DwStudio::saveUploadedClip($params['date'], (int) ($body['version'] ?? 0), (string) ($body['url'] ?? ''),

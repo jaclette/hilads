@@ -142,6 +142,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/DwReaction.php';
     require_once __DIR__ . '/../src/DwRace.php';
     require_once __DIR__ . '/../src/DwWhere.php';
+    require_once __DIR__ . '/../src/DwMoment.php';
     require_once __DIR__ . '/../src/DwStudio.php';
     require_once __DIR__ . '/../src/DailyBoard.php';
     require_once __DIR__ . '/../src/DailyWeb.php';
@@ -347,6 +348,7 @@ require_once __DIR__ . '/../src/DwPixabay.php';
 require_once __DIR__ . '/../src/DwReaction.php';
 require_once __DIR__ . '/../src/DwRace.php';
 require_once __DIR__ . '/../src/DwWhere.php';
+require_once __DIR__ . '/../src/DwMoment.php';
 require_once __DIR__ . '/../src/DwStudio.php';
 require_once __DIR__ . '/../src/DailyBoard.php';
 require_once __DIR__ . '/../src/DailyWeb.php';

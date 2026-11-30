@@ -3703,7 +3703,7 @@ try {
     }
     $seedTopic = $pdo->prepare("
         INSERT INTO dw_topics (date, title, notes, type, needs_date_check) VALUES (?, ?, ?, ?, ?)
-        ON CONFLICT (date) DO NOTHING
+        ON CONFLICT DO NOTHING
     ");
     // Only into an empty calendar: a topic deleted or moved in the admin must not come back.
     if ((int) $pdo->query("SELECT COUNT(*) FROM dw_topics")->fetchColumn() === 0) {
@@ -3834,6 +3834,17 @@ run($pdo, "ALTER TABLE notification_preferences ADD COLUMN IF NOT EXISTS quiet_e
 // DwReaction). dw_packages.still_url: the screen as a PNG (tools/promo).
 // Reversal: ALTER TABLE dw_topics DROP COLUMN format; ALTER TABLE dw_packages DROP COLUMN still_url.
 run($pdo, "ALTER TABLE dw_topics ADD COLUMN IF NOT EXISTS format TEXT NOT NULL DEFAULT 'slides' CHECK (format IN ('slides', 'reaction'))", 'dw_topics.format');
+// 2026-11-30: Different Worlds, a second video on a date (owner's decision: nothing moved). Here, before the one-off
+// blocks below that look topics up (DwStudio::topicByDate reads the slot). slot 1 = the day's topic
+// (every existing one), slot 2 = a second video the same day; its day key is "YYYY-MM-DD.2" (DwStudio::topicByDate).
+// One topic per (date, slot) instead of one per date: the new unique index first, then the old constraint dropped.
+// Reversal (only with no slot 2 left): ALTER TABLE dw_topics ADD CONSTRAINT dw_topics_date_key UNIQUE (date);
+//           DROP INDEX dw_topics_date_slot; ALTER TABLE dw_topics DROP COLUMN slot;
+run($pdo, "ALTER TABLE dw_topics ADD COLUMN IF NOT EXISTS slot SMALLINT NOT NULL DEFAULT 1", 'dw_topics.slot');
+run($pdo, "ALTER TABLE dw_topics DROP CONSTRAINT IF EXISTS dw_topics_slot_check", 'dw_topics.slot check (drop)');
+run($pdo, "ALTER TABLE dw_topics ADD CONSTRAINT dw_topics_slot_check CHECK (slot IN (1, 2))", 'dw_topics.slot check (1, 2)');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS dw_topics_date_slot ON dw_topics (date, slot)", 'dw_topics_date_slot');
+run($pdo, "ALTER TABLE dw_topics DROP CONSTRAINT IF EXISTS dw_topics_date_key", 'dw_topics_date_key (drop: one topic per date and slot)');
 run($pdo, "ALTER TABLE dw_packages ADD COLUMN IF NOT EXISTS still_url TEXT", 'dw_packages.still_url');
 // The first reaction topic, once: "The 20 biggest beer drinkers in the world" on Nov 8; "Hangover
 // cures around the world" moves from Nov 8 to Nov 9, "Foods locals love and tourists fear" from
@@ -4435,8 +4446,9 @@ try {
 // The race format (DwRace): a bar chart race over the years, no clip. dw_topics.format accepts 'race'.
 // Reversal: the same constraint without 'race' (after moving race topics back to another format).
 run($pdo, "ALTER TABLE dw_topics DROP CONSTRAINT IF EXISTS dw_topics_format_check", 'dw_topics.format check (drop)');
-// 2026-11-29: 'where' too (DwWhere, guess the place). Reversal: the same without 'where', after moving those topics.
-run($pdo, "ALTER TABLE dw_topics ADD CONSTRAINT dw_topics_format_check CHECK (format IN ('slides', 'reaction', 'race', 'where'))", 'dw_topics.format check (slides, reaction, race, where)');
+// 2026-11-29: 'where' too (DwWhere, guess the place). 2026-11-30: 'moment' (DwMoment, one short clip of ours, a freeze).
+// Reversal: the same without 'moment' (then 'where'), after moving those topics.
+run($pdo, "ALTER TABLE dw_topics ADD CONSTRAINT dw_topics_format_check CHECK (format IN ('slides', 'reaction', 'race', 'where', 'moment'))", 'dw_topics.format check (slides, reaction, race, where, moment)');
 // Once: Nov 16 becomes the first race, "The world's most visited countries, 2000 to 2020" (UN Tourism, overnight
 // visitors, the same dataset as Nov 14); "Beer customs around the world" moves to the first date with no topic.
 // Separate statements (DwStudio writes through its own connection): each part runs again until it is done.
@@ -5512,6 +5524,7 @@ run($pdo, "
         PRIMARY KEY (job, day)
     )
 ", 'job_runs');
+
 
 // 2026-11-30: performance indexes (DB audit). CONCURRENTLY: no write lock on messages, notifications, presence.
 // Reversal: DROP INDEX CONCURRENTLY <name>; for each.

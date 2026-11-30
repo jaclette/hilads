@@ -121,7 +121,7 @@ worlds_styles();
     <?php worlds_subnav(''); ?>
     <p class="worlds-muted" style="margin-bottom:14px">
         <a href="/admin/worlds?month=<?= substr($topic['date'], 0, 7) ?>">← <?= wh((new DateTimeImmutable($topic['date']))->format('F Y')) ?></a> ·
-        <?= wh((new DateTimeImmutable($topic['date']))->format('l j F Y')) ?> · <?= wh($topic['type']) ?> · <?= worlds_status_badge($topic['status']) ?>
+        <?= wh((new DateTimeImmutable($topic['date']))->format('l j F Y')) ?><?= $topic['slot'] === 2 ? ' · <strong>second video that day</strong> (day key ' . wh($topic['day']) . ')' : '' ?> · <?= wh($topic['type']) ?> · <?= worlds_status_badge($topic['status']) ?>
         <?php foreach ($links as $p => $u): ?> · <a href="<?= wh($u) ?>" target="_blank" rel="noopener"><?= wh($p) ?></a><?php endforeach; ?>
     </p>
     <?php if ($topic['needs_date_check']): ?><div class="worlds-warn">⚠️ The date of this event must be checked before publishing.</div><?php endif; ?>
@@ -146,6 +146,8 @@ worlds_styles();
         <?php require __DIR__ . '/worlds_race.php'; ?>
     <?php elseif ($topic['format'] === 'where'): ?>
         <?php require __DIR__ . '/worlds_where.php'; ?>
+    <?php elseif ($topic['format'] === 'moment'): ?>
+        <?php require __DIR__ . '/worlds_moment.php'; ?>
     <?php else: ?>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px" id="slides">
             <strong>Version <?= $pkg['version'] ?></strong>
@@ -297,6 +299,9 @@ worlds_styles();
             <?= csrf_input() ?><input type="hidden" name="action" value="update">
             <h3 style="margin-bottom:8px">Topic</h3>
             <div class="form-group"><label>Date</label><input type="date" name="date" required value="<?= wh($topic['date']) ?>"></div>
+            <div class="form-group"><label>Slot</label><select name="slot">
+                <option value="1"<?= $topic['slot'] === 1 ? ' selected' : '' ?>>the day's topic</option>
+                <option value="2"<?= $topic['slot'] === 2 ? ' selected' : '' ?>>a second video that day</option></select></div>
             <div class="form-group"><label>Title</label><input type="text" name="title" required maxlength="200" value="<?= wh($topic['title']) ?>"></div>
             <div class="form-group"><label>Notes</label><textarea name="notes" rows="2"><?= wh($topic['notes']) ?></textarea></div>
             <div class="form-group"><label>Type</label><select name="type">
@@ -306,8 +311,9 @@ worlds_styles();
                 <option value="slides"<?= $topic['format'] === 'slides' ? ' selected' : '' ?>>slides (hook, 5 to 6 countries, outro)</option>
                 <option value="reaction"<?= $topic['format'] === 'reaction' ? ' selected' : '' ?>>reaction + ranking (one screen, a clip over a top 10)</option>
                 <option value="race"<?= $topic['format'] === 'race' ? ' selected' : '' ?>>race (a bar chart race over the years, no clip)</option>
-                <option value="where"<?= $topic['format'] === 'where' ? ' selected' : '' ?>>where (guess the place: our own clip, 2 to 4 choices, the reveal)</option></select>
-                <div class="worlds-muted">Reaction: a Pixabay reaction clip on top, the top 10 of a ranking from one source revealed under it. Race: the top 10 of each year from one source, racing year by year. Where: our own clip full screen, guess where it was filmed, then the reveal. A new format needs a new package.</div></div>
+                <option value="where"<?= $topic['format'] === 'where' ? ' selected' : '' ?>>where (guess the place: our own clip, 2 to 4 choices, the reveal)</option>
+                <option value="moment"<?= $topic['format'] === 'moment' ? ' selected' : '' ?>>moment (our own short clip, timed captions, a freeze with its texts)</option></select>
+                <div class="worlds-muted">Reaction: a Pixabay reaction clip on top, the top 10 of a ranking from one source revealed under it. Race: the top 10 of each year from one source, racing year by year. Where: our own clip full screen, guess where it was filmed, then the reveal. Moment: our own short clip full screen, captions one at a time, then a freeze that punches in, one or two texts and the mark. A new format needs a new package.</div></div>
             <div class="form-group"><label>Visual mode <span class="worlds-muted">(slides format)</span></label><select name="visual_mode">
                 <option value="image"<?= $video ? '' : ' selected' ?>>image (photos)</option>
                 <option value="video"<?= $video ? ' selected' : '' ?>>video (clips in the photo square)</option></select>

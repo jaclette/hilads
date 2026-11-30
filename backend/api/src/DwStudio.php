@@ -127,7 +127,7 @@ final class DwStudio
                 $pkg['content'] = $c;
             }
             $report['packages']++;
-            if (DwReaction::isReaction($c) || DwRace::isRace($c) || DwWhere::isWhere($c)) {
+            if (DwReaction::isReaction($c) || DwRace::isRace($c) || DwWhere::isWhere($c) || DwMoment::isMoment($c)) {
                 continue;   // no slides: the screen's line is drawn by the video render
             }
             $plan = self::slidePlan($c);
@@ -180,7 +180,7 @@ final class DwStudio
                         THEN (SELECT content FROM dw_packages p WHERE p.topic_id = t.id ORDER BY version DESC LIMIT 1) END AS latest_content
             FROM dw_topics t
             WHERE t.date >= ?::date AND t.date < ?::date + INTERVAL '1 month'
-            ORDER BY t.date
+            ORDER BY t.date, t.slot
         ");
         $stmt->execute([$month . '-01', $month . '-01']);
         return array_map([self::class, 'topicRow'], $stmt->fetchAll(PDO::FETCH_ASSOC));
@@ -194,10 +194,33 @@ final class DwStudio
         return $row === false ? null : self::topicRow($row);
     }
 
-    public static function topicByDate(string $date): ?array
+    /**
+     * A day key: "YYYY-MM-DD" (the day's topic, slot 1) or "YYYY-MM-DD.2" (a second video that day, slot 2). The Mac's
+     * API (/internal/worlds/{day}), the import and the render all name a topic by it. [date, slot] or null. Pure.
+     */
+    public static function parseDayKey(string $key): ?array
     {
-        $stmt = Database::pdo()->prepare("SELECT * FROM dw_topics WHERE date = ?::date");
-        $stmt->execute([$date]);
+        if (!preg_match('/^(\d{4}-\d{2}-\d{2})(?:\.([12]))?$/', $key, $m) || !DailyClock::isValidDate($m[1])) {
+            return null;
+        }
+        return [$m[1], isset($m[2]) ? (int) $m[2] : 1];
+    }
+
+    /** The topic's day key (dayKey(): its date, with ".2" for the second slot). Pure. */
+    public static function dayKey(array $topic): string
+    {
+        return $topic['date'] . ((int) ($topic['slot'] ?? 1) === 2 ? '.2' : '');
+    }
+
+    /** The topic of a day key ("2026-11-30" = slot 1, "2026-11-30.2" = slot 2), or null. */
+    public static function topicByDate(string $key): ?array
+    {
+        $day = self::parseDayKey($key);
+        if ($day === null) {
+            return null;
+        }
+        $stmt = Database::pdo()->prepare("SELECT * FROM dw_topics WHERE date = ?::date AND slot = ?");
+        $stmt->execute($day);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row === false ? null : self::topicRow($row);
     }
@@ -205,6 +228,8 @@ final class DwStudio
     private static function topicRow(array $r): array
     {
         $r['id'] = (int) $r['id'];
+        $r['slot'] = (int) ($r['slot'] ?? 1);
+        $r['day'] = self::dayKey($r);
         $r['needs_date_check'] = filter_var($r['needs_date_check'], FILTER_VALIDATE_BOOLEAN);
         $r['published_links'] = json_decode((string) ($r['published_links'] ?? '{}'), true) ?: [];
         $r['visual_mode'] = ($r['visual_mode'] ?? 'image') === 'video' ? 'video' : 'image';
@@ -218,7 +243,7 @@ final class DwStudio
         return $r;
     }
 
-    /** Validated topic fields from a form: [date, title, notes|null, type, needs_date_check, visual_mode, format]. */
+    /** Validated topic fields from a form: [date, title, notes|null, type, needs_date_check, visual_mode, format, slot]. */
     public static function topicInput(array $in): array
     {
         $date  = trim((string) ($in['date'] ?? ''));
@@ -239,30 +264,32 @@ final class DwStudio
         // slides: the slides video; reaction: one screen, a reaction clip over a ranking (DwReaction); race: a bar chart
         // race over the years (DwRace).
         $format = in_array($in['format'] ?? 'slides', self::FORMATS, true) ? $in['format'] : 'slides';
-        return [$date, $title, $notes === '' ? null : $notes, $type, !empty($in['needs_date_check']), $mode, $format];
+        // slot 2: a second video on the same date (the day's topic stays slot 1, nothing moved).
+        $slot = (int) ($in['slot'] ?? 1) === 2 ? 2 : 1;
+        return [$date, $title, $notes === '' ? null : $notes, $type, !empty($in['needs_date_check']), $mode, $format, $slot];
     }
 
     public static function createTopic(array $in): int
     {
-        [$date, $title, $notes, $type, $check, $mode, $format] = self::topicInput($in);
-        if (self::topicByDate($date) !== null) {
-            throw new InvalidArgumentException("There is already a topic on {$date}.");
+        [$date, $title, $notes, $type, $check, $mode, $format, $slot] = self::topicInput($in);
+        if (self::topicByDate($date . ($slot === 2 ? '.2' : '')) !== null) {
+            throw new InvalidArgumentException($slot === 2 ? "There is already a second video on {$date}." : "There is already a topic on {$date}.");
         }
-        $stmt = Database::pdo()->prepare("INSERT INTO dw_topics (date, title, notes, type, needs_date_check, visual_mode, format) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id");
-        $stmt->execute([$date, $title, $notes, $type, $check ? 'true' : 'false', $mode, $format]);
+        $stmt = Database::pdo()->prepare("INSERT INTO dw_topics (date, title, notes, type, needs_date_check, visual_mode, format, slot) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id");
+        $stmt->execute([$date, $title, $notes, $type, $check ? 'true' : 'false', $mode, $format, $slot]);
         return (int) $stmt->fetchColumn();
     }
 
     public static function updateTopic(int $id, array $in): void
     {
-        [$date, $title, $notes, $type, $check, $mode, $format] = self::topicInput($in);
-        $other = self::topicByDate($date);
+        [$date, $title, $notes, $type, $check, $mode, $format, $slot] = self::topicInput($in);
+        $other = self::topicByDate($date . ($slot === 2 ? '.2' : ''));
         if ($other !== null && $other['id'] !== $id) {
-            throw new InvalidArgumentException("There is already a topic on {$date}: {$other['title']}.");
+            throw new InvalidArgumentException(($slot === 2 ? "There is already a second video on {$date}: " : "There is already a topic on {$date}: ") . $other['title'] . '.');
         }
         Database::pdo()->prepare("
-            UPDATE dw_topics SET date = ?, title = ?, notes = ?, type = ?, needs_date_check = ?, visual_mode = ?, format = ?, updated_at = now() WHERE id = ?
-        ")->execute([$date, $title, $notes, $type, $check ? 'true' : 'false', $mode, $format, $id]);
+            UPDATE dw_topics SET date = ?, title = ?, notes = ?, type = ?, needs_date_check = ?, visual_mode = ?, format = ?, slot = ?, updated_at = now() WHERE id = ?
+        ")->execute([$date, $title, $notes, $type, $check ? 'true' : 'false', $mode, $format, $slot, $id]);
     }
 
     /** Deletes the topic, its packages and slides, and their files on R2 (best effort). */
@@ -351,14 +378,15 @@ final class DwStudio
     {
         $s = self::settings();
         $stmt = Database::pdo()->prepare("
-            SELECT t.date::text AS date, t.title, t.notes, t.type, t.needs_date_check, t.status, t.visual_mode, t.format,
+            SELECT t.date::text AS date, t.slot, t.title, t.notes, t.type, t.needs_date_check, t.status, t.visual_mode, t.format,
                    (SELECT MAX(version) FROM dw_packages p WHERE p.topic_id = t.id) AS versions
-            FROM dw_topics t WHERE t.date BETWEEN ?::date AND ?::date + ?::int ORDER BY t.date
+            FROM dw_topics t WHERE t.date BETWEEN ?::date AND ?::date + ?::int ORDER BY t.date, t.slot
         ");
         $today = DailyClock::currentDate();
         $stmt->execute([$today, $today, $days]);
         $topics = array_map(static fn($r) => [
-            'date' => $r['date'], 'title' => $r['title'], 'notes' => $r['notes'], 'type' => $r['type'],
+            // a second video that day: its package's "date" is the day key, "YYYY-MM-DD.2".
+            'date' => self::dayKey($r), 'title' => $r['title'], 'notes' => $r['notes'], 'type' => $r['type'],
             'needs_date_check' => filter_var($r['needs_date_check'], FILTER_VALIDATE_BOOLEAN),
             'status' => $r['status'], 'versions' => (int) $r['versions'],
             // video: also a Commons clip where one fits (the system prompt's clip rule).
@@ -435,7 +463,7 @@ final class DwStudio
     public static function slidePlan(array $c): array
     {
         // Guess the place has no slides (its hook is a plain line, not a slide part): the video render draws it.
-        if (DwWhere::isWhere($c)) {
+        if (DwWhere::isWhere($c) || DwMoment::isMoment($c)) {
             return [];
         }
         $pic = static fn(array $part) => ['brief' => (string) ($part['illustration_brief'] ?? ''),
@@ -721,14 +749,18 @@ final class DwStudio
         $report = [];
         foreach ($items as $item) {
             $date = is_array($item) ? (string) ($item['date'] ?? '') : '';
-            $topic = $topicId !== null ? self::topic($topicId) : (DailyClock::isValidDate($date) ? self::topicByDate($date) : null);
-            $label = $topic['date'] ?? ($date !== '' ? $date : '?');
+            // A second video that day: "date": "YYYY-MM-DD.2", or "date": "YYYY-MM-DD" with "slot": 2.
+            if ((int) ($item['slot'] ?? 1) === 2 && DailyClock::isValidDate($date)) {
+                $date .= '.2';
+            }
+            $topic = $topicId !== null ? self::topic($topicId) : (self::parseDayKey($date) !== null ? self::topicByDate($date) : null);
+            $label = $topic['day'] ?? ($date !== '' ? $date : '?');
             if ($topic === null) {
                 $report[] = ['date' => $label, 'ok' => false, 'errors' => ['No topic on this date (create it first).'], 'warnings' => []];
                 continue;
             }
-            if ($topicId !== null && $date !== '' && $date !== $topic['date']) {
-                $report[] = ['date' => $label, 'ok' => false, 'errors' => ["This package is for {$date}, not for this topic ({$topic['date']})."], 'warnings' => []];
+            if ($topicId !== null && $date !== '' && $date !== $topic['day']) {
+                $report[] = ['date' => $label, 'ok' => false, 'errors' => ["This package is for {$date}, not for this topic ({$topic['day']})."], 'warnings' => []];
                 continue;
             }
             if (($item['mode'] ?? null) === 'text') {
@@ -740,7 +772,17 @@ final class DwStudio
                 $report[] = ['date' => $label, 'ok' => false, 'errors' => ['"content" is missing.'], 'warnings' => []];
                 continue;
             }
-            $kind = DwWhere::isWhere($content) ? 'where' : (DwRace::isRace($content) ? 'race' : (DwReaction::isReaction($content) ? 'reaction' : 'slides'));
+            $kind = DwMoment::isMoment($content) ? 'moment' : (DwWhere::isWhere($content) ? 'where' : (DwRace::isRace($content) ? 'race' : (DwReaction::isReaction($content) ? 'reaction' : 'slides')));
+            if ($kind !== $topic['format'] && ($kind === 'moment' || $topic['format'] === 'moment')) {
+                $report[] = ['date' => $label, 'ok' => false, 'warnings' => [], 'errors' => [$topic['format'] === 'moment'
+                    ? 'This topic is in the moment format: its package needs "format": "moment".'
+                    : 'This package is in the moment format: switch the topic\'s format to moment first.']];
+                continue;
+            }
+            if ($topic['format'] === 'moment') {
+                $report[] = ['date' => $label] + self::importMoment($topic, $content, (string) ($item['model'] ?? 'Claude Code'));
+                continue;
+            }
             if ($kind !== $topic['format'] && ($kind === 'where' || $topic['format'] === 'where')) {
                 $report[] = ['date' => $label, 'ok' => false, 'warnings' => [], 'errors' => [$topic['format'] === 'where'
                     ? 'This topic is in the where format: its package needs "format": "where".'
@@ -1089,6 +1131,10 @@ final class DwStudio
         if (preg_match('/^(topic|why_today|caption|ai_disclosure|follow_up_idea|hashtags|warnings)$/', $path)) {
             return ['slide' => null];
         }
+        if (DwMoment::isMoment($c)) {
+            // A moment: its captions, freeze texts and their timings are saved, the video render draws them.
+            return preg_match(DwMoment::EDITABLE, $path) ? ['slide' => null] : null;
+        }
         if (DwWhere::isWhere($c)) {
             // Guess the place: its texts and choices (JSON) are saved, the video render draws them.
             return preg_match(DwWhere::EDITABLE, $path) ? ['slide' => null] : null;
@@ -1240,7 +1286,15 @@ final class DwStudio
         if (($path === 'card_bg' || $path === 'headline_accent') && $value === '') {
             unset($c[$path]);
         }
-        if (DwWhere::isWhere($c)) {
+        if (DwMoment::isMoment($c)) {
+            // A moment: the timings back to numbers, an empty accent removed, keep_audio a bool; any edit keeps a valid
+            // package (captions in order and before the freeze, 1 or 2 freeze texts, the word limits). Caption as written.
+            $c = DwMoment::normalize($c);
+            $bad = array_values(array_filter(DwMoment::validate($c)[0], static fn($e) => !str_starts_with($e, '"caption"') || $path === 'caption'));
+            if ($bad !== []) {
+                throw new InvalidArgumentException($bad[0]);
+            }
+        } elseif (DwWhere::isWhere($c)) {
             // Guess the place: the choices are saved as JSON ([{label, correct?}]); any edit keeps a valid package
             // (exactly one correct choice, the word limits). Its caption is kept as written (no house ending).
             if ($path === 'keep_audio') {
@@ -1406,13 +1460,17 @@ final class DwStudio
         if (DwWhere::isWhere($c)) {
             return (string) ($c['closing_question'] ?? '');
         }
+        if (DwMoment::isMoment($c)) {
+            $texts = $c['freeze']['texts'] ?? [];
+            return (string) (end($texts)['text'] ?? '');
+        }
         return (string) (DwReaction::isReaction($c) || DwRace::isRace($c) ? ($c['outro_question'] ?? '') : ($c['outro']['question'] ?? ''));
     }
 
     /** Hashtags on a post: at most this many, and only in "hashtags" (the caption has no "#"). */
     public const HASHTAGS_MAX = 5;
-    /** dw_topics.format besides the default 'slides': reaction (DwReaction), race (DwRace), where (DwWhere, guess the place). */
-    public const FORMATS = ['reaction', 'race', 'where'];
+    /** dw_topics.format besides the default 'slides': reaction (DwReaction), race (DwRace), where (DwWhere, guess the place), moment (DwMoment). */
+    public const FORMATS = ['reaction', 'race', 'where', 'moment'];
 
     /**
      * The caption and hashtag rules every format shares: [errors, warnings]. A "#" in the
@@ -1482,6 +1540,14 @@ final class DwStudio
         }
         if ($topic['format'] === 'reaction') {
             return self::reactionVideoData($topic, $pkg);
+        }
+        if ($topic['format'] === 'moment') {
+            // A moment is rendered from its content and its clip (tools/promo worlds.mjs renderMoment). "date" is the
+            // day key: the Mac's next calls (upload, video, clip) name this topic by it.
+            return ['date' => $topic['day'], 'title' => $topic['title'], 'version' => $pkg['version'], 'format' => 'moment',
+                    'status' => $topic['status'], 'briefChanged' => self::briefChanged($topic, $pkg), 'content' => $pkg['content'],
+                    'seconds' => DwMoment::videoSeconds($pkg['content']), 'videoUrl' => $pkg['video_url'] ?? null,
+                    'stillUrl' => $pkg['still_url'] ?? null, 'still2Url' => $pkg['still2_url'] ?? null];
         }
         if ($topic['format'] === 'where') {
             // Guess the place is rendered from its content and its clip (tools/promo worlds.mjs renderWhere).
@@ -1581,6 +1647,36 @@ final class DwStudio
             return ['ok' => false, 'errors' => $errors, 'warnings' => $warn];
         }
         $content = DwWhere::normalize($content);
+        $stmt = Database::pdo()->prepare("
+            INSERT INTO dw_packages (topic_id, version, content, model, brief)
+            VALUES (?, COALESCE((SELECT MAX(version) FROM dw_packages WHERE topic_id = ?), 0) + 1, ?::jsonb, ?, ?::jsonb)
+            RETURNING id, version
+        ");
+        $stmt->execute([$topic['id'], $topic['id'], json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                        mb_substr(trim($model), 0, 120), json_encode(self::briefOf($topic), JSON_UNESCAPED_UNICODE)]);
+        [$pkgId, $version] = $stmt->fetch(PDO::FETCH_NUM);
+        if ($topic['status'] === 'planned') {
+            self::setStatus($topic['id'], 'generated');
+        }
+        if (($gone = self::pruneOlderVersions((int) $pkgId)) > 0) {
+            $warn[] = 'The older version' . ($gone > 1 ? 's were' : ' was') . ' deleted, with its video and clip: upload the clip again.';
+        }
+        return ['ok' => true, 'version' => (int) $version, 'package_id' => (int) $pkgId, 'slides' => 0, 'errors' => [], 'warnings' => $warn];
+    }
+
+    /**
+     * Imports a moment package (DwMoment): validated (captions in order, before the freeze; 1 or 2 freeze texts), its
+     * caption kept as written. Its clip (our own footage) is uploaded from the Mac after the import (worlds.mjs --clip).
+     */
+    public static function importMoment(array $topic, array $content, string $model): array
+    {
+        $content = DwMoment::normalize($content);
+        [$errors, $warn] = DwMoment::validate($content);
+        if ($errors !== []) {
+            return ['ok' => false, 'errors' => $errors, 'warnings' => $warn];
+        }
+        // An uploaded clip is set by the Mac (saveUploadedClip), never by a file: a file's "clip" note is dropped.
+        unset($content['clip']);
         $stmt = Database::pdo()->prepare("
             INSERT INTO dw_packages (topic_id, version, content, model, brief)
             VALUES (?, COALESCE((SELECT MAX(version) FROM dw_packages WHERE topic_id = ?), 0) + 1, ?::jsonb, ?, ?::jsonb)
@@ -1702,12 +1798,12 @@ final class DwStudio
     {
         $topic = self::topicByDate($date);
         $pkg = $topic !== null ? self::package($topic['id'], $version) : null;
-        if ($pkg !== null && $position !== null && !DwReaction::isReaction($pkg['content']) && !DwRace::isRace($pkg['content']) && !DwWhere::isWhere($pkg['content'])) {
+        if ($pkg !== null && $position !== null && !DwReaction::isReaction($pkg['content']) && !DwRace::isRace($pkg['content']) && !DwWhere::isWhere($pkg['content']) && !DwMoment::isMoment($pkg['content'])) {
             return self::saveSlideClip($topic, $pkg, $position, $url, $credit, $ai);
         }
-        // A reaction package, or a where package (its clip: our own footage, full screen).
-        if ($pkg === null || !(DwReaction::isReaction($pkg['content']) || DwWhere::isWhere($pkg['content']))) {
-            throw new InvalidArgumentException('No reaction or where package ' . $version . ' on ' . $date);
+        // A reaction package, a where or a moment package (its clip: our own footage, full screen).
+        if ($pkg === null || !(DwReaction::isReaction($pkg['content']) || DwWhere::isWhere($pkg['content']) || DwMoment::isMoment($pkg['content']))) {
+            throw new InvalidArgumentException('No reaction, where or moment package ' . $version . ' on ' . $date);
         }
         $prefix = rtrim((string) getenv('R2_PUBLIC_URL'), '/') . sprintf('/dw/%d/v%d/clip-', $topic['id'], $version);
         if (!str_starts_with($url, $prefix) || !str_ends_with($url, '.mp4')) {

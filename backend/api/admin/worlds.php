@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// "Different Worlds by Hilads" calendar: one topic per day, by month, plus the
+// "Different Worlds by Hilads" calendar: one topic per day (and, when one is planned, a second video that day: slot 2), by month, plus the
 // brief to prepare packages from and the import of prepared packages.
 
 admin_require_login();
@@ -88,7 +88,7 @@ worlds_styles();
                     <?= $r['ok'] ? (!empty($r['text']) ? '<span style="color:var(--ok)">✓ text only: version ' . (int) $r['version'] . ' updated, slides redrawn</span>'
                                                          : '<span style="color:var(--ok)">✓ version ' . (int) $r['version'] . ' saved, slides rendered</span>')
                                  : (!empty($r['skipped']) ? '<span style="color:var(--warn)">skipped</span>' : '<span style="color:var(--bad)">not imported</span>') ?>
-                    <?php $t = DailyClock::isValidDate($r['date']) ? DwStudio::topicByDate($r['date']) : null; if ($t): ?>
+                    <?php $t = DwStudio::parseDayKey((string) $r['date']) !== null ? DwStudio::topicByDate((string) $r['date']) : null; if ($t): ?>
                         · <a href="/admin/worlds/<?= $t['id'] ?>">open</a><?php endif; ?></p>
                 <ul class="worlds-report">
                     <?php foreach ($r['errors'] as $e): ?><li style="color:var(--bad)"><?= wh($e) ?></li><?php endforeach; ?>
@@ -111,10 +111,10 @@ worlds_styles();
         <?php if ($topics === []): ?><tr><td colspan="5" class="worlds-muted">No topic this month.</td></tr><?php endif; ?>
         <?php foreach ($topics as $t): ?>
             <tr class="<?= $t['date'] === $today ? 'worlds-today' : '' ?>">
-                <td style="white-space:nowrap"><?= wh((new DateTimeImmutable($t['date']))->format('D j M')) ?><?= $t['date'] === $today ? ' <span class="badge badge-live">today</span>' : '' ?></td>
+                <td style="white-space:nowrap"><?php if ($t['slot'] === 2): ?><span class="worlds-muted" title="A second video on <?= wh($t['date']) ?> (its day key: <?= wh($t['day']) ?>)">↳ 2nd video</span><?php else: ?><?= wh((new DateTimeImmutable($t['date']))->format('D j M')) ?><?= $t['date'] === $today ? ' <span class="badge badge-live">today</span>' : '' ?><?php endif; ?></td>
                 <td><a href="/admin/worlds/<?= $t['id'] ?>"><?= wh($t['title']) ?></a>
                     <?= $t['needs_date_check'] ? ' <span title="Check the date of this event">⚠️</span>' : '' ?>
-                    <?= $t['format'] === 'reaction' ? ' <span title="Reaction + ranking format">📊</span>' : ($t['format'] === 'race' ? ' <span title="Race format">🏁</span>' : ($t['format'] === 'where' ? ' <span title="Where format (guess the place)">📍</span>' : '')) ?>
+                    <?= $t['format'] === 'reaction' ? ' <span title="Reaction + ranking format">📊</span>' : ($t['format'] === 'race' ? ' <span title="Race format">🏁</span>' : ($t['format'] === 'where' ? ' <span title="Where format (guess the place)">📍</span>' : ($t['format'] === 'moment' ? ' <span title="Moment format (our clip, captions, a freeze)">🎞️</span>' : ''))) ?>
                     <?php if ($t['format'] === 'slides' && $t['visual_mode'] === 'video'): ?> <span title="Video clips">🎬</span><?php if (isset($t['clip_count'])): ?>
                         <span class="worlds-muted" title="Slides with a clip (the others show their photo)"><?= (int) $t['clip_count'] ?>/<?= (int) $t['slide_count'] ?> clips</span><?php endif; endif; ?></td>
                 <td class="worlds-muted"><?= wh($t['type']) ?></td>
@@ -138,7 +138,7 @@ worlds_styles();
             <h3 style="margin-bottom:8px">Import packages</h3>
             <div class="form-group"><label>JSON files (select as many days as you like)</label><input type="file" name="files[]" multiple accept="application/json,.json"></div>
             <div class="form-group"><label>…or paste JSON</label><textarea name="json" rows="4" style="font-family:monospace;width:100%"></textarea>
-                <div class="hint">{"packages": [{"date", "content"}]}: each package becomes a new version of its day's topic; the older versions are deleted (slides and video) once it is rendered. With "mode": "text", only the headlines and details change, in the latest version, pictures and clips kept (not for a published topic, nor one whose title or notes changed since).</div></div>
+                <div class="hint">{"packages": [{"date", "content"}]} ("date": "YYYY-MM-DD.2", or "slot": 2, for the second video of a day): each package becomes a new version of its day's topic; the older versions are deleted (slides and video) once it is rendered. With "mode": "text", only the headlines and details change, in the latest version, pictures and clips kept (not for a published topic, nor one whose title or notes changed since).</div></div>
             <button class="btn btn-primary" type="submit">Import and render</button>
             <ul class="worlds-report" id="worlds-import-progress" style="margin-top:10px"></ul>
         </form>
@@ -148,13 +148,15 @@ worlds_styles();
             <input type="hidden" name="action" value="create">
             <h3 style="margin-bottom:8px">Add a topic</h3>
             <div class="form-group"><label>Date</label><input type="date" name="date" required value="<?= wh($today) ?>"></div>
+            <div class="form-group"><label>Slot</label>
+                <select name="slot"><option value="1">the day's topic</option><option value="2">a second video that day (the day's topic stays as it is)</option></select></div>
             <div class="form-group"><label>Title</label><input type="text" name="title" required maxlength="200"></div>
             <div class="form-group"><label>Notes (optional)</label><textarea name="notes" rows="2"></textarea></div>
             <div class="form-group"><label>Type</label>
                 <select name="type"><option value="evergreen">evergreen</option><option value="dated">dated (holiday / event)</option></select></div>
             <div class="form-group"><label><input type="checkbox" name="needs_date_check" value="1"> The event date needs checking</label></div>
             <div class="form-group"><label>Format</label>
-                <select name="format"><option value="slides">slides (hook, 5 to 6 countries, outro)</option><option value="reaction">reaction + ranking (one 8 s screen)</option></select></div>
+                <select name="format"><option value="slides">slides (hook, 5 to 6 countries, outro)</option><option value="reaction">reaction + ranking (one 8 s screen)</option><option value="moment">moment (our own short clip, timed captions, a freeze)</option></select></div>
             <div class="form-group"><label>Visual mode <span class="worlds-muted">(slides format)</span></label>
                 <select name="visual_mode"><option value="image">image (photos)</option><option value="video">video (clips in the photo square)</option></select></div>
             <button class="btn btn-primary" type="submit">Add</button>
