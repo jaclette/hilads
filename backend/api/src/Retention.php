@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Data retention (DB audit 2026-11-30, rules decided by the owner):
+ * - presence: rows not seen for 1 day (nothing reads presence beyond its 5-minute TTL);
+ * - notifications hidden from the bell (dm_message, event_message, channel_message, challenge_message):
+ *   older than 7 days (nothing reads them: every read excludes them or targets other types, they carry
+ *   no dedupe key, push cooldowns read push_delivery_log);
+ * - every other notification: older than 90 days (a whole 8-week season plus its results), except
+ *   unread challenge_group_result_* (a reveal still waiting: GET /me/challenge-reveals).
+ * report() counts what would go (per table and type, oldest and newest); apply() deletes in batches.
+ */
+final class Retention
+{
+    public const HIDDEN_TYPES = ['dm_message', 'event_message', 'channel_message', 'challenge_message'];
+    public const PRESENCE_DAYS = 1;
+    public const HIDDEN_DAYS = 7;
+    public const VISIBLE_DAYS = 90;
+
+    /** The rows that go: [label, table, key columns, WHERE]. */
+    public static function rules(): array
+    {
+        $hidden = "'" . implode("','", self::HIDDEN_TYPES) . "'";
+        return [
+            ['presence > ' . self::PRESENCE_DAYS . ' day', 'presence', 'session_id, channel_id',
+             "last_seen_at < now() - interval '" . self::PRESENCE_DAYS . " days'"],
+            ['notifications hidden from the bell > ' . self::HIDDEN_DAYS . ' days', 'notifications', 'id',
+             "type IN ({$hidden}) AND created_at < now() - interval '" . self::HIDDEN_DAYS . " days'"],
+            ['notifications > ' . self::VISIBLE_DAYS . ' days', 'notifications', 'id',
+             "type NOT IN ({$hidden}) AND created_at < now() - interval '" . self::VISIBLE_DAYS . " days'"
+             . " AND NOT (type IN ('challenge_group_result_photo', 'challenge_group_result_meet') AND NOT is_read)"],
+        ];
+    }
+
+    /** What would go, per rule and type: [rule, type, rows, oldest, newest]. Reads only. */
+    public static function report(): array
+    {
+        $pdo = Database::pdo();
+        $out = [];
+        foreach (self::rules() as [$label, $table, , $where]) {
+            $time = $table === 'presence' ? 'last_seen_at' : 'created_at';
+            $type = $table === 'presence' ? "'-'" : 'type';
+            foreach ($pdo->query("SELECT {$type} AS type, count(*) AS n, min({$time})::text AS oldest, max({$time})::text AS newest
+                                  FROM {$table} WHERE {$where} GROUP BY 1 ORDER BY 2 DESC")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $out[] = ['rule' => $label, 'type' => $r['type'], 'rows' => (int) $r['n'], 'oldest' => $r['oldest'], 'newest' => $r['newest']];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Delete in batches of $batch rows (one short statement each, a pause between), at most $maxBatches per
+     * rule. Returns rows deleted per rule. $log receives one line per batch.
+     */
+    public static function apply(int $batch = 1000, int $maxBatches = 1000, ?callable $log = null, int $pauseMs = 200): array
+    {
+        $pdo  = Database::pdo();
+        $done = [];
+        foreach (self::rules() as [$label, $table, $key, $where]) {
+            $done[$label] = 0;
+            for ($i = 0; $i < $maxBatches; $i++) {
+                $n = $pdo->exec("DELETE FROM {$table} WHERE ({$key}) IN (SELECT {$key} FROM {$table} WHERE {$where} LIMIT " . (int) $batch . ")");
+                $done[$label] += (int) $n;
+                if ($log !== null) $log(sprintf('%s: batch %d, %d rows (total %d)', $label, $i + 1, $n, $done[$label]));
+                if ($n < $batch) break;
+                if ($pauseMs > 0) usleep($pauseMs * 1000);
+            }
+        }
+        return $done;
+    }
+}
