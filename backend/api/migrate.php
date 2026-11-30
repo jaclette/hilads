@@ -5640,6 +5640,34 @@ run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_presence_user_recent
 run($pdo, "DROP INDEX CONCURRENTLY IF EXISTS idx_channel_events_channel", 'drop idx_channel_events_channel (= channel_events_pkey)');
 run($pdo, "DROP INDEX CONCURRENTLY IF EXISTS idx_conv_participants_user", 'drop idx_conv_participants_user (= idx_conversation_participants_user)');
 
+// 2026-11-30, security audit L21: row-level security on every table of public, with no policy: a safety net. Nothing
+// changes for the API (it connects as the tables' owner, postgres, which also has BYPASSRLS); any other role (anon,
+// authenticated: Supabase's public keys) reads and writes nothing, even if a grant reopened the schema one day. Every
+// run covers tables created since. Reversal: ALTER TABLE <t> DISABLE ROW LEVEL SECURITY; for each.
+try {
+    $noRls = $pdo->query("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                          WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND NOT c.relrowsecurity ORDER BY 1")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($noRls as $t) {
+        $pdo->exec('ALTER TABLE public."' . str_replace('"', '""', (string) $t) . '" ENABLE ROW LEVEL SECURITY');
+    }
+    echo '  OK  row-level security: ' . count($noRls) . " table(s) newly covered\n";
+} catch (Throwable $e) {
+    echo '  ERR row-level security: ' . $e->getMessage() . "\n";
+}
+// The functions the Supabase advisor flags (mutable search_path): pinned to public, extensions, pg_temp, which is how they
+// resolve today ("$user", public, extensions: pgcrypto's gen_random_bytes / digest live in extensions on Supabase).
+try {
+    $fns = $pdo->query("SELECT p.oid::regprocedure::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                        WHERE n.nspname = 'public' AND p.prokind = 'f' AND NOT EXISTS (
+                            SELECT 1 FROM unnest(coalesce(p.proconfig, '{}')) c WHERE c LIKE 'search_path=%' AND c <> 'search_path=public, pg_temp')")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($fns as $f) {
+        $pdo->exec("ALTER FUNCTION {$f} SET search_path = public, extensions, pg_temp");
+    }
+    echo '  OK  function search_path: ' . count($fns) . " pinned\n";
+} catch (Throwable $e) {
+    echo '  ERR function search_path: ' . $e->getMessage() . "\n";
+}
+
 // Any index still invalid now (a CONCURRENTLY build that failed in this run) is dropped and rebuilt by the next run.
 foreach (invalidIndexes($pdo) as $name) {
     echo "  ERR invalid index {$name}: dropped and rebuilt by the next migrate run\n";
