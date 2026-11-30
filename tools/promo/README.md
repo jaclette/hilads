@@ -45,3 +45,16 @@ Cities: one per country first (the tour's order, podium first), then second citi
 - `npm run worlds -- <date>`: the "Different Worlds by Hilads" video of a day (`worlds.mjs`, `src/Worlds.jsx`), uploaded to its topic in Back office › Worlds; `--file docs/worlds/<date>.json` renders a package before it's imported (see docs/different-worlds.md).
 - `npm run stories`: the story frames that recruit players (`src/Stories.jsx`), saved in `store-screenshots/stories/` (see its README).
 - `npm run studio`: preview the frames in Remotion Studio. `npm test`: captions and timing.
+
+## Reddit demo (r/SideProject)
+
+A ~19 s silent product demo, 1080×1350: real screens of hilads.live in a phone frame, one short caption per step, the end card "Same challenge. Different worlds." + hilads.live. Standalone composition `RedditDemo` (`src/RedditDemo.jsx`), nothing shared with the promo or Different Worlds.
+
+```sh
+npm run reddit:capture -- --login   # optional: log in once in the Chrome window (kept in out/reddit/state.json)
+npm run reddit:capture              # the screens → out/reddit/shots/ (or one step: today | tour | compare | map | ranks)
+npm run reddit -- --stills          # one frame per step → out/reddit/frames/ to review
+npm run reddit                      # → out/reddit/hilads-demo.mp4
+```
+
+The capture uses your installed Chrome. Other players' @handles, round avatars and selfies are blurred in the page; faces inside photos need boxes in `reddit.mjs` (`blur`, CSS px of the 393×852 screen), set for the Nov 12, 2026 photos: after a new capture, check every frame and move them.

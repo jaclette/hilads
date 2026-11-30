@@ -24,7 +24,7 @@ const PILL_GAP = 22;
 const ACCENT_SCALE = 1.15;   // the accent words: brand yellow, slightly larger
 
 /** Words of a text, each marked hot when inside the accent phrase (its first occurrence, case-insensitive). */
-function accentWords(text, accent) {
+export function accentWords(text, accent) {
   const t = String(text ?? '').trim();
   const a = String(accent ?? '').trim();
   const at = a ? t.toLowerCase().indexOf(a.toLowerCase()) : -1;
@@ -46,7 +46,7 @@ const lineWidth = (words, px) => words.reduce((w, x, i) => w + measure(x.word, p
  * A text's lines in `width`: one line when it fits from `max` down to `oneMin` px; else two lines, broken just before the
  * accent phrase when there is one (it stays together: "Where is this / crazy bar? 🌍"), else wrapped; else three lines.
  */
-function accentLines(words, width, max, oneMin, min) {
+export function accentLines(words, width, max, oneMin, min) {
   for (let px = max; px >= oneMin; px -= 2) if (lineWidth(words, px) <= width) return { px, lines: [words] };
   const first = words.findIndex((w) => w.hot);
   if (first > 0) {

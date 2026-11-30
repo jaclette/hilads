@@ -17,6 +17,11 @@
 // uploads our own clip to the day's reaction package first (renderDay, uploadOwnClip).
 // A topic in the where format (guess the place, src/Where.jsx): our own clip full screen (uploaded with --clip, no
 // credit on screen), the choices, the countdown, the reveal; the video and two PNGs (the question, the reveal).
+// A topic in the moment format (src/Moment.jsx): our own short clip full screen (uploaded with --clip, no credit on
+// screen), timed captions, a freeze frame that punches in on its subject, one or two freeze texts and the mark; the
+// video with the clip's sound (normalized, faded out at the end) and the silent copy; PNGs of each step.
+// A second video on a date (Admin › Worlds slot 2) is named by its day key: npm run worlds -- 2026-11-30.2 [--clip <file>]
+// (the bare date stays the day's topic; a range of dates renders the day's topics only).
 
 import { cp, mkdir, readFile, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -29,6 +34,7 @@ import { endSeconds, raceEndSeconds, raceOpts } from './src/reactionTiming.js';
 import { getVideoMetadata, renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { clipRate, slideSeconds } from './src/worldsTiming.js';
 import { whereTiming } from './src/whereTiming.js';
+import { momentTiming } from './src/momentTiming.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -213,14 +219,14 @@ async function renderDay(date, fetched = null) {
     const doc = JSON.parse(await readFile(path.resolve(repo, fileArg), 'utf8'));
     const pkg = (doc.packages ?? [doc]).find((p) => !p.date || p.date === date) ?? doc.packages?.[0];
     const content = pkg.content ?? pkg;
-    data = content.format === 'race' || content.format === 'where' ? { date: pkg.date ?? date, version: 0, format: content.format, content }
+    data = content.format === 'race' || content.format === 'where' || content.format === 'moment' ? { date: pkg.date ?? date, version: 0, format: content.format, content }
       : content.format === 'reaction'
       ? { date: pkg.date ?? date, version: 0, format: 'reaction', screen: await screenFromContent(clipArg ? { ...content, clip: null } : content) }
       : { date: pkg.date ?? date, version: 0, slides: planFromContent(content) };
     console.log(`Different Worlds ${data.date} from ${fileArg} (not uploaded)`);
     // --clip with --file: the local clip as is (nothing uploaded).
     if (clipArg && data.screen) data.screen.clip = { local: ownClipFile(), credit: '' };
-    if (clipArg && data.format === 'where') data.content = { ...data.content, clip: { local: ownClipFile() } };
+    if (clipArg && (data.format === 'where' || data.format === 'moment')) data.content = { ...data.content, clip: { local: ownClipFile() } };
   } else {
     if (!token) throw new Error('PROMO_TOKEN is missing: copy .env.example to .env and fill it in.');
     data = fetched ?? await apiCall(`/internal/worlds/${date}`);
@@ -251,6 +257,10 @@ async function renderDay(date, fetched = null) {
   }
   if (data.format === 'where') {
     await renderWhere(data, { work, pub, out });
+    return;
+  }
+  if (data.format === 'moment') {
+    await renderMoment(data, { work, pub, out });
     return;
   }
 
@@ -486,6 +496,61 @@ async function renderWhere(data, { work, pub, out }) {
   if (keep) await uploadFile(data, silent, 'silent');
   await uploadFile(data, pngs[0]);
   await uploadFile(data, pngs[1], 'png2');
+  console.log(`Done: ${api}/admin/worlds (${data.date})`);
+}
+
+/**
+ * The moment format (src/Moment.jsx): our own clip (content.clip, uploaded with --clip) full screen with its captions;
+ * the freeze frame (the clip's frame at freeze.at) extracted and upscaled 3× (Lanczos, a light unsharp) so the
+ * punch-in stays as sharp as the footage allows; the freeze texts and the mark. keep_audio (on by default): the clip's
+ * sound normalized and faded out at the end (withSound), and the silent copy. PNGs: 01 the first caption, 02 the last
+ * caption, 03 the first freeze text, 04 the last one with the mark; --frames "1.2,3" adds frames at those seconds.
+ */
+async function renderMoment(data, { work, pub, out }) {
+  const c = data.content;
+  const local = c.clip?.local ?? null;
+  if (!local && !c.clip?.url) throw new Error(`no clip on the moment package (${data.date}): npm run worlds -- ${data.date} --clip <file.mp4>`);
+  const file = local ?? await cachedClip(c.clip.url);
+  await cp(file, path.join(pub, 'clips/moment.mp4'));
+  const streams = probeStreams(file);
+  const keep = c.keep_audio !== false;
+  if (keep && !streams.audio) throw new Error(`keep_audio is on but the clip has no audio track (${data.date}): upload the clip with its sound`);
+  await pruneClips();
+  const freeze = c.freeze ?? {};
+  // The freeze frame: the clip's frame at freeze.at (decoded, so exact), 3× with Lanczos and a light unsharp.
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-ss', String(freeze.at ?? 0), '-frames:v', '1',
+    '-vf', 'scale=iw*3:ih*3:flags=lanczos,unsharp=5:5:0.5', path.join(pub, 'clips/freeze.png')]);
+  const inputProps = { clip: { src: 'clips/moment.mp4', seconds: streams.video }, still: 'clips/freeze.png',
+                       captions: (c.captions ?? []).map((x) => ({ text: x.text, accent: x.accent ?? null, from: x.from, to: x.to })),
+                       freeze: { at: freeze.at, zoom: freeze.zoom ?? null, texts: (freeze.texts ?? []).map((x) => ({ text: x.text, accent: x.accent ?? null, seconds: x.seconds })) } };
+  const t = momentTiming(inputProps);
+  console.log(`  clip ${streams.video.toFixed(2)} s; freeze at ${t.freezeAt.toFixed(2)} s, zoom ×${freeze.zoom?.scale ?? 1}; video ${t.total.toFixed(2)} s; ${keep ? 'the clip\'s sound kept' : 'silent'}; bundling…`);
+  const serveUrl = await bundle({ entryPoint: path.join(here, 'src/index.jsx'), publicDir: pub });
+  const composition = await selectComposition({ serveUrl, id: 'Moment', inputProps });
+  const base = path.join(out, `different-worlds-${data.date}-moment${data.version ? `-v${data.version}` : ''}`);
+  const silent = keep ? `${base}-silent.mp4` : `${base}.mp4`;
+  if (!pngOnly) await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: silent, inputProps, muted: true });
+  if (!pngOnly && keep) withSound(silent, file, `${base}.mp4`, composition.durationInFrames / composition.fps);
+  const fps = composition.fps;
+  const mid = (a) => Math.round(((a.from + a.to) / 2) * fps);
+  const steps = [t.captions[0] && mid(t.captions[0]), t.captions.length > 1 && mid(t.captions[t.captions.length - 1]),
+                 t.freezeTexts[0] && mid(t.freezeTexts[0]), composition.durationInFrames - 2].filter((x) => x !== false && x != null);
+  const pngs = steps.map((_, i) => `${base}-0${i + 1}.png`);
+  for (let i = 0; i < steps.length; i++) await renderStill({ composition, serveUrl, output: pngs[i], inputProps, frame: steps[i] });
+  for (const sec of framesArg) {
+    await renderStill({ composition, serveUrl, output: `${base}-frame-${sec}s.png`, inputProps, frame: Math.min(composition.durationInFrames - 1, Math.round(sec * fps)) });
+  }
+  console.log(`  saved: ${pngOnly ? '' : `${base}.mp4${keep ? ' (with sound), -silent.mp4' : ''} and `}${pngs.map((p) => path.basename(p)).join(', ')}`);
+  await rm(work, { recursive: true, force: true });
+  await rm(serveUrl, { recursive: true, force: true }).catch(() => {});
+  if (!upload || pngOnly) {
+    console.log('  not uploaded');
+    return;
+  }
+  await uploadFile(data, `${base}.mp4`);
+  if (keep) await uploadFile(data, silent, 'silent');
+  await uploadFile(data, pngs[0]);
+  if (pngs.length > 1) await uploadFile(data, pngs[pngs.length - 1], 'png2');
   console.log(`Done: ${api}/admin/worlds (${data.date})`);
 }
 
