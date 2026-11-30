@@ -574,6 +574,12 @@ function enforceRateLimit(string $bucket, int $limit, int $windowSeconds, ?strin
     }
 }
 
+/** A push token as logs may show it (security audit M8): its first characters and length, never the whole token. */
+function pushTokenForLog(string $token): string
+{
+    return $token === '' ? '-' : mb_substr($token, 0, 18) . '…(' . strlen($token) . ')';
+}
+
 function isValidGuestId(mixed $guestId): bool
 {
     return is_string($guestId) && preg_match('/^[a-f0-9]{32}$/', $guestId) === 1;
@@ -7754,7 +7760,8 @@ $router->add('POST', '/api/v1/push/mobile-token', function () {
         Response::json(['error' => 'Auth or guestId required'], 401);
     }
 
-    error_log("[push-subscribe] user=" . ($userId ?? 'guest') . " guest=" . ($guestId ?: '-') . " platform=$platform token=$token locale=$locale");
+    // Never the push token itself (security audit M8: whoever reads the logs could push to the device): a short prefix.
+    error_log("[push-subscribe] user=" . ($userId ?? 'guest') . " guest=" . ($guestId ?: '-') . " platform=$platform token=" . pushTokenForLog($token) . " locale=$locale");
 
     // Remember the device language so notifications (push + bell) are localized.
     // Guests have no users row: theirs is kept on the token row (below).
@@ -7768,7 +7775,7 @@ $router->add('POST', '/api/v1/push/mobile-token', function () {
     }
 
     if (!$token || !str_starts_with($token, 'ExponentPushToken[')) {
-        error_log("[push-subscribe] REJECTED - invalid token format: '$token'");
+        error_log("[push-subscribe] REJECTED - invalid token format: '" . pushTokenForLog($token) . "'");
         Response::json(['error' => 'Invalid Expo push token'], 400);
     }
 
