@@ -38,6 +38,17 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 // ── Admin backoffice ──────────────────────────────────────────────────────────
 // Handled before the JSON API path to avoid CORS/Content-Type conflicts.
 if (str_starts_with($uri, '/admin')) {
+    // Security audit M2: the back office answers on its own domain only (ADMIN_HOSTS, comma-separated; default
+    // api.hilads.live), never on the hosting provider's *.onrender.com name, which bypasses whatever protects the
+    // domain. Local development (localhost, 127.0.0.1, any port) keeps it.
+    $adminHost  = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    $adminHosts = array_filter(array_map('trim', explode(',', strtolower((string) (getenv('ADMIN_HOSTS') ?: 'api.hilads.live')))));
+    if (!in_array($adminHost, $adminHosts, true) && !in_array($adminHost, ['localhost', '127.0.0.1'], true)) {
+        http_response_code(404);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Not found';
+        exit();
+    }
     $envFile = __DIR__ . '/../.env';
     if (file_exists($envFile)) {
         $vars = @parse_ini_file($envFile);
