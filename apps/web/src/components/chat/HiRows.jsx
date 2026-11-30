@@ -48,7 +48,7 @@ export function ScrollToLatest({ count, onClick }) {
   )
 }
 
-export function NextPlanRow({ channelId, guestId, sessionId, onOpen, onAll }) {
+export function NextPlanRow({ channelId, guestId, sessionId, onOpen, onAll, onNeedAccount }) {
   const { t } = useTranslation('chat')
   const [plans, setPlans] = useState(null)
   const [going, setGoing] = useState(null)
@@ -67,7 +67,10 @@ export function NextPlanRow({ channelId, guestId, sessionId, onOpen, onAll }) {
   if (!first) return null
   const more = plans.length - 1
   const when = new Date(first.starts_at * 1000).toLocaleString(i18n.language, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
-  const join = async () => { try { setGoing(await toggleEventParticipation(first.id, sessionId)) } catch { /* unchanged */ } }
+  const join = async () => {
+    if (onNeedAccount) { onNeedAccount(); return }   // joining a plan needs an account
+    try { setGoing(await toggleEventParticipation(first.id, sessionId)) } catch { /* unchanged */ }
+  }
   return (
     <div className="hi-plan">
       <button type="button" className="hi-plan-main" onClick={() => onOpen?.(first.id)}>

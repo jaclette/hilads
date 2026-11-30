@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
+import { useApp } from '@/context/AppContext';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -88,6 +89,7 @@ export function NextPlanRow({ channelId, guestId, nickname }: { channelId: strin
   const [people, setPeople] = useState<EventParticipant[]>([]);
   const [going, setGoing] = useState<{ count: number; isIn: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const { account } = useApp();
 
   const load = useCallback(() => {
     // The city's plans of the next 7 days (not only today's).
@@ -110,6 +112,8 @@ export function NextPlanRow({ channelId, guestId, nickname }: { channelId: strin
   const when = new Date(first.starts_at * 1000).toLocaleString(i18n.language, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   const join = async () => {
     if (!guestId || busy) return;
+    // Joining a plan needs an account: a guest gets the sign-up card, then comes back to the chat.
+    if (!account) { router.push(`/auth-gate?reason=join_plan&returnTo=${encodeURIComponent('/channel')}` as never); return; }
     setBusy(true);
     try { const r = await toggleEventParticipation(first.id, guestId, nickname); setGoing(r); track('plan_opened', { source: 'hi_join' }); }
     catch { /* unchanged */ } finally { setBusy(false); }

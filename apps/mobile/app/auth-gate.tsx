@@ -22,7 +22,7 @@ import { campaignName } from '@/features/contest/contest';
 
 const REASONS = [
   'view_profile', 'create_event', 'send_dm', 'join_hangout', 'create_hangout',
-  'create_challenge', 'accept_challenge', 'join_challenge', 'daily_proof', 'daily_vote', 'daily_comment', 'first_spot', 'invite', 'contest', 'wave',
+  'create_challenge', 'accept_challenge', 'join_challenge', 'daily_proof', 'daily_vote', 'daily_comment', 'first_spot', 'invite', 'contest', 'wave', 'join_plan',
 ] as const;
 type GateReason = typeof REASONS[number];
 

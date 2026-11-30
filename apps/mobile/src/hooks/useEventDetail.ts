@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { fetchEventById, toggleEventParticipation } from '@/api/events';
 import { useApp } from '@/context/AppContext';
+import { router } from 'expo-router';
 import type { HiladsEvent } from '@/types';
 
 interface Result {
@@ -58,6 +59,11 @@ export function useEventDetail(eventId: string): Result {
 
   const toggleParticipation = useCallback(async () => {
     if (!guestId || !event || toggling) return;
+    // Joining a plan needs an account (Hi, 2026-11-30): a guest gets the sign-up card, then comes back here.
+    if (!account && !event.is_participating) {
+      router.push(`/auth-gate?reason=join_plan&returnTo=${encodeURIComponent(`/event/${event.id}`)}` as never);
+      return;
+    }
     setToggling(true);
     try {
       const { count, isIn } = await toggleEventParticipation(event.id, guestId, nickname);
@@ -72,7 +78,7 @@ export function useEventDetail(eventId: string): Result {
     } finally {
       setToggling(false);
     }
-  }, [event, guestId, nickname, toggling]);
+  }, [event, guestId, nickname, toggling, account]);
 
   // Ownership match - registered users match by account.id (stable across
   // devices / re-installs), guests by persistent guestId. The guest_id check
