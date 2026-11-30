@@ -204,9 +204,8 @@ final class PhotoComments
         if ($stmt->fetchColumn() === false) {
             return 'already_reported';
         }
-        $count = $pdo->prepare("SELECT count(*) FROM photo_comment_reports WHERE comment_id = ? AND status = 'open'");
-        $count->execute([$comment['id']]);
-        if ((int) $count->fetchColumn() < self::REPORT_HIDE_THRESHOLD) {
+        // Only distinct real accounts hide a comment automatically, never guests (security audit H5).
+        if (Reports::countingReporters('photo_comment_reports', $comment['id']) < self::REPORT_HIDE_THRESHOLD) {
             return 'reported';
         }
         $pdo->prepare("UPDATE photo_comments SET hidden_at = now() WHERE id = ? AND hidden_at IS NULL")->execute([$comment['id']]);
@@ -250,6 +249,7 @@ final class PhotoComments
         $stmt = Database::pdo()->prepare("
             SELECT c.id, c.photo_id, c.body, c.created_at, c.hidden_at, u.username, u.display_name, p.photo_url,
                    count(r.id) AS report_count, string_agg(DISTINCT r.reason_code, ',') AS reasons,
+                   count(DISTINCT r.reporter_user_id) FILTER (WHERE ru.id IS NOT NULL AND " . Reports::realAccountSql('ru') . ") AS account_count,
                    json_agg(json_build_object('userId', r.reporter_user_id, 'username', ru.username, 'name', ru.display_name,
                                               'guestId', r.reporter_guest_id, 'reason', r.reason_code,
                                               'at', extract(epoch FROM r.created_at)::bigint) ORDER BY r.created_at) AS reporters

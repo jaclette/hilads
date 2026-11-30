@@ -13964,6 +13964,9 @@ $router->add('POST', '/api/v1/daily/comments/{id}/report', function (array $para
     if ($user === null && $guestId === null) {
         Response::json(['error' => 'Identity required'], 401);
     }
+    if (!Reports::allowIp(Request::ip())) {
+        Response::json(['error' => 'Too many reports - slow down.', 'code' => 'rate_limited'], 429);
+    }
     if (!DbRateLimiter::allow('comment_report|' . ($user['id'] ?? $guestId), 10, 3600)) {
         Response::json(['error' => 'Too many reports - slow down.', 'code' => 'rate_limited'], 429);
     }
@@ -14686,6 +14689,9 @@ $router->add('POST', '/api/v1/daily/proofs/{id}/report', function (array $params
     if ($user === null && $guestId === null) {
         Response::json(['error' => 'Identity required'], 401);
     }
+    if (!Reports::allowIp(Request::ip())) {
+        Response::json(['error' => 'Too many reports - slow down.', 'code' => 'rate_limited'], 429);
+    }
     $proof = preg_match('/^[a-f0-9]{16}$/', $params['id']) ? DailyProofRepository::findById($params['id']) : null;
     if ($proof === null || $proof['moderation_status'] !== 'approved') {
         Response::json(['error' => 'Proof not found', 'code' => 'not_found'], 404);
@@ -14731,6 +14737,9 @@ $router->add('POST', '/api/v1/messages/{id}/report', function (array $params) {
     if ($user === null && $guestId === null) {
         Response::json(['error' => 'Identity required'], 401);
     }
+    if (!Reports::allowIp(Request::ip())) {
+        Response::json(['error' => 'Too many reports - slow down.', 'code' => 'rate_limited'], 429);
+    }
     $reason = (string) ($body['reasonCode'] ?? '');
     if (!in_array($reason, DailyModerationService::REPORT_REASONS, true)) {
         Response::json(['error' => 'reasonCode must be one of: ' . implode(', ', DailyModerationService::REPORT_REASONS), 'code' => 'invalid_reason'], 422);
@@ -14766,9 +14775,8 @@ $router->add('POST', '/api/v1/messages/{id}/report', function (array $params) {
     if ($ins->rowCount() === 0) {
         Response::json(['error' => 'You already reported this photo.', 'code' => 'already_reported'], 409);
     }
-    $cnt = $pdo->prepare("SELECT count(*) FROM message_reports WHERE message_id = ? AND status = 'open'");
-    $cnt->execute([$msg['id']]);
-    $count  = (int) $cnt->fetchColumn();
+    // Only distinct real accounts hide a message automatically, never guests (security audit H5).
+    $count  = Reports::countingReporters('message_reports', $msg['id']);
     $hidden = $count >= PhotoWatch::REPORT_HIDE_THRESHOLD;
     if ($hidden) {
         $pdo->prepare("UPDATE messages SET image_url = NULL, deleted_at = now() WHERE id = ? AND deleted_at IS NULL")->execute([$msg['id']]);
@@ -14782,7 +14790,8 @@ $router->add('POST', '/api/v1/messages/{id}/report', function (array $params) {
     $where = ($msg['channel_type'] ?? '') === 'world' ? $label : trim(($msg['channel_name'] ?? '') . ' ' . $label);
     PhotoWatch::reported('chat', $msg['id'], (string) $msg['image_url'],
         ['id' => $msg['user_id'], 'guest_id' => $msg['guest_id'], 'nickname' => $msg['nickname'], 'username' => $msg['username'], 'display_name' => $msg['display_name']],
-        $where, $reason, $count, $hidden);
+        // Back office › Photos lists every open report (guests' too) for review; only the hide counts accounts.
+        $where, $reason, array_sum(Reports::split('message_reports', $msg['id'])), $hidden);
     apiLog('chat', 'photo reported', ['message' => $msg['id'], 'count' => $count, 'hidden' => $hidden]);
     Response::json(['ok' => true, 'hidden' => $hidden], 201);
 });

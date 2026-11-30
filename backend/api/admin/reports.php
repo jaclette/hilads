@@ -20,6 +20,15 @@ $url     = fn (array $over = []): string => $self . '?' . http_build_query(array
 $canEdit = admin_can_edit('moderation');
 $STATUS  = ['open' => ['Open', 'b-brand'], 'reviewed' => ['Handled', 'b-ok'], 'dismissed' => ['Dismissed', 'b-mute']];
 
+/** Who reported (security audit H5): only real accounts (Reports) count toward the automatic hide; guests and new accounts don't. */
+function admin_report_split(int $all, int $accounts): string
+{
+    $others = max(0, $all - $accounts);
+    return '<div class="hint" title="Only established accounts hide content automatically; guests and accounts under '
+        . Reports::MIN_ACCOUNT_DAYS . ' days old are listed for your review only.">' . $accounts . ' account' . ($accounts === 1 ? '' : 's')
+        . ($others > 0 ? ' · ' . $others . ' guest' . ($others === 1 ? '' : 's') . ' / new' : '') . '</div>';
+}
+
 $report = function (int $id) use ($pdo): ?array {
     $st = $pdo->prepare("SELECT * FROM user_reports WHERE id = ?");
     $st->execute([$id]);
@@ -91,9 +100,11 @@ try {
     $messages = $pdo->query("
         SELECT m.id, m.content, m.nickname, m.user_id, m.guest_id, m.deleted_at, m.created_at, m.channel_id,
                c.name AS channel_name, c.type AS channel_type,
-               count(r.message_id) AS report_count, string_agg(DISTINCT r.reason_code, ',') AS reasons
+               count(r.message_id) AS report_count, string_agg(DISTINCT r.reason_code, ',') AS reasons,
+               count(DISTINCT r.reporter_user_id) FILTER (WHERE ru.id IS NOT NULL AND " . Reports::realAccountSql('ru') . ") AS account_count
         FROM message_reports r
         JOIN messages m ON m.id = r.message_id AND m.type = 'text'
+        LEFT JOIN users ru ON ru.id = r.reporter_user_id
         LEFT JOIN channels c ON c.id = m.channel_id
         WHERE r.status = 'open'
         GROUP BY m.id, c.name, c.type
@@ -170,7 +181,7 @@ echo flash_html();
                 <td><div class="who"><b><?php if ($mm['user_id']): ?><a href="/admin/users/<?= ui_e(rawurlencode((string) $mm['user_id'])) ?>/edit" style="color:var(--text)"><?= ui_e($mm['nickname']) ?></a><?php else: ?><?= ui_e($mm['nickname']) ?><?php endif; ?></b>
                     <span><?= $mm['user_id'] ? 'player' : 'guest' ?></span></div></td>
                 <td><a href="/admin/messages?channel=<?= ui_e(rawurlencode((string) $mm['channel_id'])) ?>"><?= ui_e($mm['channel_type'] === 'world' ? 'World chat' : ($mm['channel_name'] ?? $mm['channel_id'])) ?></a></td>
-                <td><span class="badge b-bad dot"><?= (int) $mm['report_count'] ?></span><div class="reasons"><?= ui_e(str_replace(['_', ','], [' ', ', '], (string) $mm['reasons'])) ?></div></td>
+                <td><span class="badge b-bad dot"><?= (int) $mm['report_count'] ?></span><?= admin_report_split((int) $mm['report_count'], (int) $mm['account_count']) ?><div class="reasons"><?= ui_e(str_replace(['_', ','], [' ', ', '], (string) $mm['reasons'])) ?></div></td>
                 <td><?= $hidden ? '<span class="badge b-bad dot">Hidden by reports</span>' : ($mm['deleted_at'] ? '<span class="badge b-mute">Deleted</span>' : '<span class="badge b-brand dot">Visible</span>') ?></td>
                 <td><div class="row-actions" style="display:flex;gap:6px;justify-content:flex-end">
                     <?php if ($canEdit): ?>
@@ -198,7 +209,7 @@ echo flash_html();
                 <td class="thumb-cell"><a href="<?= ui_e($c['photo_url']) ?>" target="_blank" rel="noopener"><img class="thumb" src="<?= ui_e(R2Uploader::thumbProxy($c['photo_url'])) ?>" alt="" loading="lazy"></a></td>
                 <td style="max-width:420px">“<?= ui_e($c['body']) ?>”<div class="hint" title="<?= ui_e(ui_when($c['created_at'])) ?>"><?= ui_e(ui_ago($c['created_at'])) ?></div></td>
                 <td><div class="who"><b><?= ui_e($c['display_name']) ?></b><span>@<?= ui_e($c['username']) ?></span></div></td>
-                <td><span class="badge b-bad dot"><?= (int) $c['report_count'] ?></span><div class="reasons"><?= ui_e(str_replace(['_', ','], [' ', ', '], (string) $c['reasons'])) ?></div></td>
+                <td><span class="badge b-bad dot"><?= (int) $c['report_count'] ?></span><?= admin_report_split((int) $c['report_count'], (int) ($c['account_count'] ?? 0)) ?><div class="reasons"><?= ui_e(str_replace(['_', ','], [' ', ', '], (string) $c['reasons'])) ?></div></td>
                 <td><?= $c['hidden_at'] ? '<span class="badge b-bad dot">Hidden by reports</span>' : '<span class="badge b-brand dot">Visible</span>' ?></td>
                 <td><div class="row-actions" style="display:flex;gap:6px;justify-content:flex-end">
                     <?php if ($canEdit): ?>
