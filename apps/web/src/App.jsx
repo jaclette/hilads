@@ -7,7 +7,7 @@ import { CityFlag, CityName } from './components/CityName'
 import HeaderArt from './components/HeaderArt'
 import { track, trackDeferred, identifyUser, setAnalyticsContext, resetAnalytics } from './lib/analytics'
 import { requestFeatureLocation } from './lib/gpsFeature'
-import { createGuestSession, resolveLocation, reverseGeocodeCountry, fetchMessages, fetchLeanMessages, sendMessage, fetchChannels, fetchMessageBadges, joinChannel, uploadImage, sendImageMessage, fetchEvents, fetchCityEvents, fetchCityTopics, fetchNowFeed, fetchUpcomingEvents, createTopic, fetchCityMembers, fetchCityAmbassadors, fetchEventMessages, sendEventMessage, sendEventImageMessage, fetchEventParticipants, fetchEventGoingList, toggleEventParticipation, authMe, authLogout, deleteAccount, createOrGetDirectConversation, fetchConversations, fetchConversationsUnread, markEventRead, fetchCityBySlug, fetchEventById, fetchTopicById, fetchChallengeById, fetchShowcaseItem, createChallenge, fetchCityChallenges, fetchEventInspiration, fetchUnreadCount, fetchMyEvents, deleteEvent, fetchUserEvents, fetchUserFriends, authForgotPassword, authValidateResetToken, authResetPassword, toggleChannelReaction, fetchCanCreateEvent, EventLimitReachedError, fetchHangoutParticipants, updateTopic, deleteTopic, setCurrentCity, editChannelMessage, deleteChannelMessage, editDmMessage, deleteDmMessage, fetchWorldMessages, sendWorldMessage, toggleWorldReaction, fetchWorldActivity, fetchWorldArrivals, markChannelRead, fetchUnread, fetchQuietContext, fetchDailyProofStates, prefetchDailyToday , onHiHeader } from './api'
+import { createGuestSession, resolveLocation, reverseGeocodeCountry, fetchMessages, fetchLeanMessages, sendMessage, fetchChannels, fetchMessageBadges, joinChannel, uploadImage, sendImageMessage, fetchEvents, fetchCityEvents, fetchCityTopics, fetchNowFeed, fetchUpcomingEvents, createTopic, fetchCityMembers, fetchCityAmbassadors, fetchEventMessages, sendEventMessage, sendEventImageMessage, fetchEventParticipants, fetchEventGoingList, toggleEventParticipation, authMe, authLogout, deleteAccount, createOrGetDirectConversation, fetchConversations, fetchConversationsUnread, markEventRead, fetchCityBySlug, fetchEventById, fetchTopicById, fetchChallengeById, fetchShowcaseItem, createChallenge, fetchCityChallenges, fetchEventInspiration, fetchUnreadCount, fetchMyEvents, deleteEvent, fetchUserEvents, fetchUserFriends, authForgotPassword, authValidateResetToken, authResetPassword, toggleChannelReaction, fetchCanCreateEvent, EventLimitReachedError, fetchHangoutParticipants, updateTopic, deleteTopic, setCurrentCity, editChannelMessage, deleteChannelMessage, editDmMessage, deleteDmMessage, fetchWorldMessages, sendWorldMessage, toggleWorldReaction, fetchWorldActivity, fetchWorldArrivals, markChannelRead, fetchUnread, fetchQuietContext, fetchDailyProofStates, prefetchDailyToday , onHiHeader, markPlanRead } from './api'
 import EventLimitReachedScreen from './components/EventLimitReachedScreen'
 import Lightbox from './components/Lightbox'
 import { ArrivalsBar, ArrivalsSheet } from './components/ArrivalsBar'
@@ -85,6 +85,9 @@ import ShareActionSheet from './components/ShareActionSheet'
 import ReactionBurstLayer from './components/ReactionBurstLayer'
 import { registerPush, unregisterPush } from './push'
 import BellButton from './components/notifications/BellButton'
+import HiButton from './components/hi/HiButton'
+import MuteButton from './components/hi/MuteButton'
+import { useHiCountsSync, bumpHi } from './lib/hiCounts'
 import NotificationSettings from './components/notifications/NotificationSettings'
 import { bumpNotifCounts, patchNotifCounts, refreshNotifCounts, useNotifCounts, useNotifCountsSync } from './lib/notifCounts'
 import { markNotificationTypesRead } from './api'
@@ -121,7 +124,7 @@ const VenueScreen = lazyScreen(() => import('./components/VenueScreen'))
 const ConversationsScreen = lazyScreen(() => import('./components/ConversationsScreen'))
 const DirectMessageScreen = lazyScreen(() => import('./components/DirectMessageScreen'))
 const FriendRequestsScreen = lazyScreen(() => import('./components/FriendRequestsScreen'))
-const MembersScreen = lazyScreen(() => import('./components/MembersScreen'))
+const HiScreen = lazyScreen(() => import('./components/hi/HiScreen'))
 const CreateEventPage = lazyScreen(() => import('./components/CreateEventModal'))
 const CreateTopicPage = lazyScreen(() => import('./components/CreateTopicPage'))
 const TopicChatPage = lazyScreen(() => import('./components/TopicChatPage'))
@@ -207,6 +210,8 @@ function parseDeepLink() {
   if (path === '/challenges')    return { type: 'challenges' }
   if (path === '/map')           return { type: 'map' }
   if (path === '/conversations') return { type: 'conversations' }
+  // Hi: one place for conversations and people (?view=people&scope=city|world). Not /hi: that is the Hindi prefix.
+  if (path === '/chats')         return { type: 'hi', view: params.get('view') === 'people' ? 'people' : params.get('view') === 'chats' ? 'chats' : undefined, scope: params.get('scope') === 'world' ? 'world' : params.get('scope') === 'city' ? 'city' : undefined }
   if (path === '/notifications') return { type: 'notifications' }
   if (path === '/friend-requests') return { type: 'friend-requests' }
   if (path === '/reset-password') return { type: 'reset-password', token: params.get('token') ?? '' }
@@ -1347,7 +1352,8 @@ export default function App() {
   const [ranksParams, setRanksParams] = useState({ tab: 'photos', period: 'today', scope: null, at: 0 })
   const [showFriendRequests, setShowFriendRequests] = useState(false)
   // The Members screen (2026-11-28): { scope: 'city', cityId, name, country } | { scope: 'world' } | null
-  const [membersScope, setMembersScope] = useState(null)
+  // Hi (the header icon's screen): null = closed, else { view?, scope? }.
+  const [hiOpen, setHiOpen] = useState(null)
   const [notifUnreadCount, setNotifUnreadCount] = useState(0)
   const [liveNotif, setLiveNotif] = useState(null)  // the last notification pushed live (WS newNotification)
   const [friendReqCount, setFriendReqCount] = useState(0)
@@ -1549,7 +1555,7 @@ export default function App() {
   useBackLayer(showAuthScreen, () => setShowAuthScreen(false))
   useBackLayer(showNotifications, () => setShowNotifications(false))
   useBackLayer(showFriendRequests, () => setShowFriendRequests(false))
-  useBackLayer(membersScope !== null, () => setMembersScope(null))
+  useBackLayer(hiOpen !== null, () => setHiOpen(null))
   useBackLayer(showEventLimitReached, () => setShowEventLimitReached(false))
   useBackLayer(showEditEvent, () => setShowEditEvent(false))
   useBackLayer(showCreateTopic, () => { setShowCreateTopic(false); setEditTopic(null) })
@@ -1593,7 +1599,7 @@ export default function App() {
     : showNotifSettings ? 'notification-settings'
     : showNotifications ? 'notifications'
     : showFriendRequests ? 'friend-requests'
-    : membersScope ? 'members'
+    : hiOpen ? 'hi'
     : showForgotPassword ? 'forgot-password'
     : showProfileDrawer && showAuthScreen ? 'sign-up'
     : showProfileDrawer && showSettings ? 'settings'
@@ -1613,6 +1619,24 @@ export default function App() {
     : showToday ? 'today'
     : activeEventId ? 'event/[id]'
     : 'chat'
+  // Hi: the chat on screen is read when it shows and when it goes (what arrived while it was watched is
+  // seen), so the header icon's dot clears; never just because the city was joined (2026-11-30).
+  const chatReadTarget = screenName === 'chat' && channelId ? (channelScope === 'world' ? 'world' : channelId) : null
+  useEffect(() => {
+    const gid = guest?.guestId
+    if (!chatReadTarget || !gid) return undefined
+    markChannelRead(chatReadTarget, gid).then(() => bumpHi(300))
+    return () => { markChannelRead(chatReadTarget, gid).then(() => bumpHi(300)) }
+  }, [chatReadTarget, guest?.guestId])
+  // The same for a plan chat on screen (server read position: every device agrees; guests by guestId).
+  const planReadTarget = screenName === 'event/[id]' ? activeEventId : null
+  useEffect(() => {
+    if (!planReadTarget || (!account && !guest?.guestId)) return undefined
+    const gid = account ? null : guest?.guestId
+    markPlanRead(planReadTarget, gid).then(() => bumpHi(300))
+    return () => { markPlanRead(planReadTarget, gid).then(() => bumpHi(300)) }
+  }, [planReadTarget, account, guest?.guestId])
+
   const lastScreenRef = useRef(null)
   useEffect(() => {
     if (!screenName || screenName === lastScreenRef.current) return
@@ -1626,7 +1650,7 @@ export default function App() {
   // layer's entry keeps its screen's address and back restores it. Today and Hi share the
   // city's address (hlHome tells them apart on reload); an event keeps its own (set where it opens).
   const SCREEN_PATH = { trip: '/trip', ranks: '/world', map: '/map', passport: '/passport', notifications: '/notifications',
-    messages: '/conversations', settings: '/settings', 'notification-settings': '/settings', 'daily/archive': '/challenges' }
+    messages: '/conversations', hi: '/chats', settings: '/settings', 'notification-settings': '/settings', 'daily/archive': '/challenges' }
   const topDailyDate = topDaily?.name === 'challenge' && /^\d{4}-\d{2}-\d{2}$/.test(topDaily.params?.date ?? '') ? topDaily.params.date : null
   useEffect(() => {
     if (!screenName) return
@@ -1955,6 +1979,10 @@ export default function App() {
 
   // V6: unread counts per category (the bell, "While you were away", the tab badges).
   useNotifCountsSync(!!account)
+  // Hi: the header icon's number and dot (members and guests; backend Hi::counts).
+  useHiCountsSync({ member: !!account, guestId: guest?.guestId, cityId: channelId, enabled: !!account || !!guest?.guestId })
+  // Phase 1: members → their conversations, guests → the city chat (they can talk there). Phase 2: the Hi screen.
+  const openHi = (opts = {}) => setHiOpen(opts)
   const notifCounts = useNotifCounts()
   // The Launch Season's temporary 5th tab (only while a season is Upcoming or Running).
   const seasonTab = useContestTab()
@@ -1987,7 +2015,7 @@ export default function App() {
       if (e.data?.type !== 'navigate') return
       const url  = e.data.url ?? '/'
       const path = new URL(url, window.location.origin).pathname
-      if (path === '/conversations') { setShowConversations(true); return }
+      if (path === '/conversations' || path === '/chats') { setHiOpen({ view: 'chats' }); return }   // Hi: conversations in one place
       if (path === '/notifications')  { setShowNotifications(true); return }
       if (path === '/friend-requests') { setShowFriendRequests(true); return }
       const eventMatch = path.match(/^\/event\/(?:[a-z0-9-]+-)?([a-f0-9]{16})$/i)
@@ -2237,6 +2265,7 @@ export default function App() {
     if (link.type === 'daily')           openScreenOnJoinRef.current = `daily:${link.date}`
     if (link.type === 'map')             openScreenOnJoinRef.current = 'map'
     if (link.type === 'conversations')   openScreenOnJoinRef.current = 'conversations'
+    if (link.type === 'hi')              openScreenOnJoinRef.current = { hi: { view: link.view, scope: link.scope } }
     if (link.type === 'notifications')   openScreenOnJoinRef.current = 'notifications'
     if (link.type === 'passport')        openScreenOnJoinRef.current = 'passport'
     if (link.type === 'trip')            openScreenOnJoinRef.current = `trip:${link.section}`
@@ -3239,7 +3268,8 @@ export default function App() {
         openScreenOnJoinRef.current = null
       }
       if (openScreenOnJoinRef.current === 'map')           { setShowMap(true); openScreenOnJoinRef.current = null }
-      if (openScreenOnJoinRef.current === 'conversations') { setShowConversations(true); openScreenOnJoinRef.current = null }
+      if (openScreenOnJoinRef.current === 'conversations') { setHiOpen({ view: 'chats' }); openScreenOnJoinRef.current = null }
+      if (openScreenOnJoinRef.current?.hi) { setHiOpen(openScreenOnJoinRef.current.hi); openScreenOnJoinRef.current = null }
       if (openScreenOnJoinRef.current === 'notifications') { setShowNotifications(true); openScreenOnJoinRef.current = null }
       if (openScreenOnJoinRef.current === 'passport')      { goToMeTab(); openScreenOnJoinRef.current = null }
       if (String(openScreenOnJoinRef.current).startsWith('trip:')) { goToTripTab(openScreenOnJoinRef.current.slice(5)); openScreenOnJoinRef.current = null }
@@ -3309,6 +3339,7 @@ export default function App() {
       // Socket: push new messages instantly instead of waiting for the 3s poll.
       // The poll remains as a fallback for when WS is disconnected.
       socket.on('newMessage', ({ channelId, message }) => {
+        bumpHi()   // the header Hi icon (its dot, a mention)
         const scope  = channelScopeRef.current
         const myGId  = guestIdRef.current
         const myUId  = accountRef.current?.id
@@ -3568,8 +3599,7 @@ export default function App() {
         setCityUnread(Math.min(u[String(location.channelId)] ?? 0, 999))
         setWorldUnread(Math.min(u.world ?? 0, 999))
       }).catch(() => {})
-      // Mark the city read on entry (we open on the city by default).
-      markChannelRead(location.channelId, session.guestId)
+      // (Read positions move only while the chat itself is on screen: see the Hi effect by screenName.)
 
       // ── Periodic heartbeat: keeps session alive regardless of tab visibility ──
       clearInterval(heartbeatRef.current)
@@ -4259,19 +4289,13 @@ export default function App() {
     )
   }
 
-  // The messages button and the bell (members), for the tabs whose header isn't the app header (Map, Trip,
-  // Passport): unread notifications and DMs stay visible from every tab.
+  // Hi (conversations and people) and the bell, for the tabs whose header isn't the app header (Map, Trip,
+  // Passport): conversations one tap away from every tab, for guests too; the bell is for members.
   function renderInboxButtons() {
-    if (!account) return null
     return (
       <span className="v3-inbox">
-        <button type="button" className="v3-round" aria-label={t('header.messages')} onClick={() => setShowConversations(true)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" />
-          </svg>
-          {hasAnyUnread && <span className="v3-dot" />}
-        </button>
-        <BellButton onClick={() => setShowNotifications(true)} label={t('header.notifications')} />
+        <HiButton onClick={openHi} />
+        {account && <BellButton onClick={() => setShowNotifications(true)} label={t('header.notifications')} />}
       </span>
     )
   }
@@ -4282,14 +4306,8 @@ export default function App() {
         {/* A seasonal event's live day: the mark wears its hat. */}
         <span className="v3-mark-wrap"><img className="v3-mark" src="/logo/icon.svg" alt="" aria-hidden="true" /><LogoHat /></span>
         {renderScopePill()}
-        {/* Private messages, with the unread dot; a guest is asked to sign up (like the app). */}
-        <button type="button" className="v3-round" aria-label={t('header.messages')}
-                onClick={() => (account ? setShowConversations(true) : setGuestGate({ reason: 'send_dm' }))}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" />
-          </svg>
-          {account && hasAnyUnread && <span className="v3-dot" />}
-        </button>
+        {/* Hi: conversations and people, for members and guests (like the app). */}
+        <HiButton onClick={openHi} />
         {account ? (
           <BellButton onClick={() => setShowNotifications(true)} label={t('header.notifications')} />
         ) : (
@@ -4737,6 +4755,8 @@ export default function App() {
 
   // Toggle "I'm in" participation for an event
   async function handleToggleParticipation(eventId) {
+    // Joining a plan needs an account (Hi, 2026-11-30); leaving one never does.
+    if (!account && !participatedEvents.has(eventId)) { setGuestGate({ reason: 'join_plan' }); return }
     try {
       const { count, isIn } = await toggleEventParticipation(eventId, sessionIdRef.current)
       setEventParticipants(prev => ({ ...prev, [eventId]: count }))
@@ -5386,7 +5406,7 @@ export default function App() {
     } else if (notif.type === 'daily_local_pass') {
       goToMeTab()
     } else if (notif.type === 'dm_message') {
-      setShowConversations(true)
+      setHiOpen({ view: 'chats' })
     } else if (notif.type === 'event_message' || notif.type === 'event_join') {
       const ev = events.find(e => e.id === d.eventId) ?? cityEvents.find(e => e.id === d.eventId)
       if (ev) handleSelectEvent(ev)
@@ -5478,6 +5498,7 @@ export default function App() {
               <div className="event-header-top">
                 <BackButton onClick={handleBackToCity} className="event-back-btn" ariaLabel={`Back to ${city}`} />
                 <span className="event-header-city">{city}</span>
+                <MuteButton target={`event:${activeEvent.id}`} guestId={account ? null : guest?.guestId} />
                 <ShareVibeBtn
                   eventId={activeEvent.id}
                   title={activeEvent.title}
@@ -5560,19 +5581,8 @@ export default function App() {
                           </svg>
                         </button>
                       )}
-                      {account && (
-                        <button
-                          className={`header-icon-btn${hasAnyUnread ? ' header-icon-btn--unread' : ''}`}
-                          onClick={() => setShowConversations(true)}
-                          title={t('header.messages')}
-                          aria-label={t('header.messages')}
-                        >
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                          </svg>
-                          {hasAnyUnread && <span className="header-icon-badge header-icon-badge--dot" />}
-                        </button>
-                      )}
+                      <MuteButton variant="desktop" target={channelScope === 'world' ? 'world' : channelId ? `city_${channelId}` : null} guestId={account ? null : guest?.guestId} />
+                      <HiButton variant="desktop" onClick={openHi} />
                     </div>
                     <span className="you-badge"><Icon name="person-outline" size={13} /> {activeNickname}</span>
                   </div>
@@ -5604,8 +5614,7 @@ export default function App() {
                       // The members line opens Members (a full screen): faces + chevron make it visibly tappable.
                       return (
                         <button type="button" className="hi-members-line" aria-label={t('hi.openMembers', { ns: 'members' })}
-                                onClick={() => setMembersScope(channelScope === 'world' ? { scope: 'world' }
-                                  : { scope: 'city', cityId: city?.channelId, name: city?.name, country: city?.country })}>
+                                onClick={() => setHiOpen({ view: 'people', scope: channelScope === 'world' ? 'world' : 'city' })}>
                           {!!h.avatars?.length && (
                             <span className="hi-faces" aria-hidden="true">{h.avatars.slice(0, 3).map((f, i) => f.photo
                               ? <img key={i} className="mb-avatar" src={thumbUrl(f.photo) ?? f.photo} alt="" width={20} height={20} style={{ width: 20, height: 20 }} />
@@ -5624,12 +5633,8 @@ export default function App() {
                       </svg>
                     </button>
                   )}
-                  {account && (
-                    <button type="button" className="v3-round" onClick={() => setShowConversations(true)} aria-label={t('header.messages')}>
-                      <Icon name="chatbubbles-outline" size={20} />
-                      {hasAnyUnread && <span className="v3-dot" />}
-                    </button>
-                  )}
+                  <MuteButton target={channelScope === 'world' ? 'world' : channelId ? `city_${channelId}` : null} guestId={account ? null : guest?.guestId} />
+                  <HiButton onClick={openHi} />
                 </div>
                 {city && (
                   <div className="chat-scope" role="tablist">
@@ -5662,7 +5667,7 @@ export default function App() {
             Challenge pinned in both scopes. ── */}
         {/* The city's next plan in one row ("+N more" opens the plans list); Hi is a pure chat (no pin, no pills). */}
         {city && !activeEvent && channelScope === 'city' && channelId && (
-          <NextPlanRow channelId={channelId} guestId={guest?.guestId ?? null} sessionId={sessionIdRef.current}
+          <NextPlanRow channelId={channelId} guestId={guest?.guestId ?? null} sessionId={sessionIdRef.current} onNeedAccount={account ? null : () => setGuestGate({ reason: 'join_plan' })}
                        onOpen={(id) => fetchEventById(id).then(d => { if (d?.event) handleSelectEvent(d.event) }).catch(() => {})}
                        onAll={goToEventsTab} />
         )}
@@ -7073,20 +7078,32 @@ export default function App() {
         />
       )}
 
-      {membersScope && (
-        <MembersScreen
-          scope={membersScope}
+      {hiOpen && (
+        <HiScreen
           account={account}
-          onBack={() => setMembersScope(null)}
-          onOpenProfile={(uid, name) => openProfile(uid, name)}
-          onNeedAccount={() => setGuestGate({ reason: 'wave' })}
-          onPickCity={() => { setMembersScope(null); setShowCityPicker(true) }}
-          onOpenChat={async (u) => {
+          guestId={guest?.guestId}
+          guestName={activeNickname}
+          city={channelId ? { channelId, name: city, country: cityCountry } : null}
+          initialView={hiOpen.view}
+          initialScope={hiOpen.scope}
+          onBack={() => setHiOpen(null)}
+          onOpenChannel={(kind) => { setHiOpen(null); if (activeEventIdRef.current) handleBackToCity(); goToCityChannel(); if (kind === 'world') switchScope('world') }}
+          onOpenPlan={(p) => { setHiOpen(null); handleSelectEvent({ id: p.channelId, title: p.title, starts_at: p.startsAt, location: p.place }) }}
+          onJoinPlan={(p) => {
+            if (!account) { setGuestGate({ reason: 'join_plan' }); return }
+            track('plan_join', { source: 'hi_nearby', platform: 'web' })
+            setHiOpen(null); handleSelectEvent({ id: p.channelId, title: p.title, starts_at: p.startsAt, location: p.place })
+          }}
+          onOpenDm={async (userId) => {
+            if (!account) { setGuestGate({ reason: 'send_dm' }); return }
             try {
-              const { conversation, otherUser } = await createOrGetDirectConversation(u.id)
-              setMembersScope(null); setShowConversations(true); setActiveDm({ conversation, otherUser })
+              const { conversation, otherUser } = await createOrGetDirectConversation(userId)
+              setHiOpen(null); setShowConversations(true); setActiveDm({ conversation, otherUser })
             } catch { /* silent */ }
           }}
+          onOpenProfile={(uid, name) => openProfile(uid, name)}
+          onNeedAccount={(reason) => setGuestGate({ reason })}
+          onPickCity={() => { setHiOpen(null); setShowCityPicker(true) }}
         />
       )}
 
@@ -7163,7 +7180,7 @@ export default function App() {
               ...prev,
               events: prev.events.map(e => e.channel_id === ev.channel_id ? { ...e, has_unread: false } : e),
             } : prev)
-            markEventRead(ev.channel_id) // fire-and-forget
+            markEventRead(ev.channel_id).then(() => bumpHi(300)) // fire-and-forget
             // ev.channel_id is the event channel id - same as event.id in handleSelectEvent
             handleSelectEvent({ id: ev.channel_id, title: ev.title, starts_at: ev.starts_at, location: ev.location })
           }}
@@ -7176,7 +7193,7 @@ export default function App() {
           otherUser={activeDm.otherUser}
           account={account}
           socket={socketRef.current}
-          onBack={() => setActiveDm(null)}
+          onBack={() => { setActiveDm(null); setShowConversations(false); setHiOpen({ view: 'chats' }) }}   // back to Hi
           onOpenProfile={(uid, nick) => openProfile(uid, nick)}
         />
       )}
@@ -7199,7 +7216,7 @@ export default function App() {
             else if (row === 'week') { openRanks({ tab: 'players', period: 'season', scope: channelId ? 'city' : 'world' }) }
             else if (row === 'viewAsOthers' && account) { setViewingProfile({ userId: account.id, nickname: account.display_name ?? '', preview: true }) }
             else if (row === 'notifications') { setNotifOnly(null); setShowNotifications(true) }
-            else if (row === 'messages') setShowConversations(true)
+            else if (row === 'messages') setHiOpen({ view: 'chats' })
             else if (row === 'today') goToTodayTab()
             else if (row === 'invite' && !account) setGateAuth({ tab: 'signup', action: 'passport' })
             else setPassportSub(row)

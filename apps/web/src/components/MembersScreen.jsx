@@ -102,7 +102,8 @@ function memberLine(m, t, world) {
 
 export function MemberRow({ member, world, account, onOpen, onNeedAccount, onOpenChat, source = 'members' }) {
   const { t } = useTranslation('members')
-  const tagLabel = member.mode === 'local' ? t('daily.local', { ns: 'city' }) : member.mode === 'traveler' ? t('daily.traveler', { ns: 'city' }) : null
+  // Only the Traveler tag (Hi › People): "Local" is the default, not news.
+  const tagLabel = member.mode === 'traveler' ? t('daily.traveler', { ns: 'city' }) : null
   const line = memberLine(member, t, world)
   return (
     <div className="mb-row" role="button" tabIndex={0} onClick={() => onOpen(member)} onKeyDown={(e) => { if (e.key === 'Enter') onOpen(member) }}
@@ -117,19 +118,24 @@ export function MemberRow({ member, world, account, onOpen, onNeedAccount, onOpe
         </span>
         {line && <small>{line}</small>}
       </span>
-      {member.canWave !== false && (
-        <WaveButton user={member} initial={member.wave} source={source} account={account} onNeedAccount={onNeedAccount} onOpenChat={onOpenChat} />
+      {/* One action: Message for a friend or a mutual wave (members), Welcome for a newcomer, else Wave. */}
+      {(member.friend || member.wave === 'mutual') && account && onOpenChat ? (
+        <button type="button" className="mb-wave mb-wave--message" onClick={(e) => { e.stopPropagation(); onOpenChat(member) }}
+                aria-label={t('rowMessageA11y', { name: member.displayName })}>{t('wave.message')}</button>
+      ) : member.canWave !== false && (
+        <WaveButton user={member} initial={member.wave} source={member.isNew ? 'welcome' : source} welcome={!!member.isNew}
+                    account={account} onNeedAccount={onNeedAccount} onOpenChat={onOpenChat} />
       )}
     </div>
   )
 }
 
-const FILTERS = ['all', 'new', 'here', 'locals', 'travelers', 'friends']   // New second: visible without scrolling
+const FILTERS = ['all', 'new', 'travelers', 'friends']   // Hi › People (2026-11-30): All · New · Travelers · Friends
 const CARD = { top_local: ['sip', '👑'], top_player: ['sip', '👑'], streak: ['taste', '🔥'], newest: ['gem', '🆕'], new_city: ['gem', '🆕'], city_week: ['around', '🏙️'] }
 const HELLO = { ES: 'hola', MX: 'hola', AR: 'hola', CO: 'hola', CL: 'hola', PE: 'hola', FR: 'bonjour', BE: 'bonjour', VN: 'xin chào', DE: 'hallo', AT: 'servus',
   NL: 'hoi', IT: 'ciao', PT: 'olá', BR: 'oi', JP: 'こんにちは', KR: '안녕하세요', TH: 'สวัสดี', ID: 'halo', PH: 'kumusta', IN: 'namaste', RU: 'привет', CN: '你好', TW: '你好', TR: 'merhaba', GR: 'yassou' }
 
-export default function MembersScreen({ scope: initialScope, account, onBack, onOpenProfile, onNeedAccount, onOpenChat, onPickCity }) {
+export default function MembersScreen({ scope: initialScope, account, onBack, onOpenProfile, onNeedAccount, onOpenChat, onPickCity, embedded = false, searchQuery = '', top = null }) {
   const { t } = useTranslation('members')
   const world = initialScope.scope === 'world'
   const cityId = world ? null : String(initialScope.cityId ?? '')
@@ -140,7 +146,9 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
   const scope = useMemo(() => (world ? { scope: 'world', cityId: worldCity } : { scope: 'city', cityId }), [world, worldCity, cityId])
   const [summary, setSummary] = useState(null)
   const [filter, setFilter] = useState('all')
-  const [query, setQuery] = useState('')
+  const [ownQuery, setQuery] = useState('')
+  // Embedded in Hi › People: the screen's one search bar drives it.
+  const query = embedded ? searchQuery : ownQuery
   const [q, setQ] = useState('')
   const [rows, setRows] = useState(null)
   const [next, setNext] = useState(null)
@@ -220,17 +228,22 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
   }
 
   return (
-    <div className="full-page mb-screen">
-      <div className="page-header">
-        <BackButton onClick={onBack} />
-        <span className="mb-head"><span className="page-title">{title}</span>
-          {live && <span className="mb-live">{counts.here > 0 && <i className="mb-live-dot" />}{live}</span>}</span>
-      </div>
+    <div className={embedded ? 'mb-embedded' : 'full-page mb-screen'}>
+      {!embedded && (
+        <div className="page-header">
+          <BackButton onClick={onBack} />
+          <span className="mb-head"><span className="page-title">{title}</span>
+            {live && <span className="mb-live">{counts.here > 0 && <i className="mb-live-dot" />}{live}</span>}</span>
+        </div>
+      )}
       <div className="mb-body">
-        <label className="mb-search"><Icon name="search-outline" size={18} />
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder={world ? t('searchWorld') : t('searchCity')} aria-label={world ? t('searchWorld') : t('searchCity')} />
-          {query && <button type="button" className="mb-clear" onClick={() => setQuery('')} aria-label={t('clearSearch')}><Icon name="close-circle" size={18} /></button>}
-        </label>
+        {top}
+        {!embedded && (
+          <label className="mb-search"><Icon name="search-outline" size={18} />
+            <input value={query} onChange={e => setQuery(e.target.value)} placeholder={world ? t('searchWorld') : t('searchCity')} aria-label={world ? t('searchWorld') : t('searchCity')} />
+            {query && <button type="button" className="mb-clear" onClick={() => setQuery('')} aria-label={t('clearSearch')}><Icon name="close-circle" size={18} /></button>}
+          </label>
+        )}
 
         {!searching && newcomer && <p className="mb-note">{t('newcomer')}</p>}
         {!searching && summary?.me && !summary.me.hasCity && onPickCity && (
@@ -268,6 +281,28 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
           </div>
         </>)}
 
+        {!searching && worldCity === null && !!summary?.justLanded?.length && (<>
+          <div className="mb-sec"><span>{t('landed.title')}</span></div>
+          <div className="mb-strip">
+            {summary.justLanded.map(p => {
+              const me = p.id === account?.id
+              const joined = p.joinedDays === 0 ? t('landed.today') : p.joinedDays === 1 ? t('landed.yesterday') : t('landed.days', { count: p.joinedDays ?? 0 })
+              return (
+                <div key={p.id} className="mb-landed">
+                  <button type="button" className="mb-landed-open" onClick={() => open(p)}
+                          aria-label={[p.displayName, joined, p.welcomes ? t('landed.welcomed', { count: p.welcomes }) : null].filter(Boolean).join(', ')}>
+                    <span className="mb-landed-face"><MemberAvatar photo={p.photo} name={p.displayName} size={52} /><span className="mb-new mb-new--badge">{t('newTag')}</span></span>
+                    <b>{world && p.city?.country ? <CityFlag country={p.city.country} size={12} /> : null}{me ? t('you') : p.displayName}</b>
+                    <small>{joined}</small>
+                  </button>
+                  {!me && p.canWave && <WaveButton user={p} initial={p.wave} source="welcome" welcome account={account} onNeedAccount={onNeedAccount} onOpenChat={onOpenChat} />}
+                  {!!p.welcomes && <small className="mb-landed-count">{t('landed.welcomed', { count: p.welcomes })}</small>}
+                </div>
+              )
+            })}
+          </div>
+        </>)}
+
         {!searching && worldCity === null && !!summary?.spotlight?.length && (<>
           <div className="mb-sec"><span>{t('spotlight')}</span><em>{t('thisWeek')}</em></div>
           <div className="mb-spot">
@@ -292,33 +327,11 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
           </div>
         </>)}
 
-        {!searching && worldCity === null && !!summary?.justLanded?.length && (<>
-          <div className="mb-sec"><span>{t('landed.title')}</span></div>
-          <div className="mb-strip">
-            {summary.justLanded.map(p => {
-              const me = p.id === account?.id
-              const joined = p.joinedDays === 0 ? t('landed.today') : p.joinedDays === 1 ? t('landed.yesterday') : t('landed.days', { count: p.joinedDays ?? 0 })
-              return (
-                <div key={p.id} className="mb-landed">
-                  <button type="button" className="mb-landed-open" onClick={() => open(p)}
-                          aria-label={[p.displayName, joined, p.welcomes ? t('landed.welcomed', { count: p.welcomes }) : null].filter(Boolean).join(', ')}>
-                    <span className="mb-landed-face"><MemberAvatar photo={p.photo} name={p.displayName} size={52} /><span className="mb-new mb-new--badge">{t('newTag')}</span></span>
-                    <b>{world && p.city?.country ? <CityFlag country={p.city.country} size={12} /> : null}{me ? t('you') : p.displayName}</b>
-                    <small>{joined}</small>
-                  </button>
-                  {!me && p.canWave && <WaveButton user={p} initial={p.wave} source="welcome" welcome account={account} onNeedAccount={onNeedAccount} onOpenChat={onOpenChat} />}
-                  {!!p.welcomes && <small className="mb-landed-count">{t('landed.welcomed', { count: p.welcomes })}</small>}
-                </div>
-              )
-            })}
-          </div>
-        </>)}
-
         {!!cityMatches.length && (<>
           <div className="mb-sec"><span>{t('cities')}</span></div>
           <div className="mb-list">
             {cityMatches.map(c => (
-              <button type="button" key={c.id} className="mb-city-row" onClick={() => { setQuery(''); pickCity(c.id) }}>
+              <button type="button" key={c.id} className="mb-city-row" onClick={() => { if (!embedded) setQuery(''); pickCity(c.id) }}>
                 <CityFlag country={c.country} size={16} /><b>{c.name}</b><small>{t('memberCount', { count: c.members })}</small>
               </button>
             ))}

@@ -6,6 +6,8 @@ import { useThemedStyles } from '@/context/ThemeContext';
 import { Avatar, CityFlag, ModeLabel, Tappable } from '@/ui';
 import type { Member, WaveSource } from '@/api/members';
 import { WaveButton } from './WaveButton';
+import { useRouter } from 'expo-router';
+import { useApp } from '@/context/AppContext';
 
 type TFn = (key: string, opts?: Record<string, unknown>) => string;
 
@@ -46,7 +48,8 @@ export const MemberRow = memo(function MemberRow({ member, world = false, source
   const { t } = useTranslation('members');
   const tDaily = useTranslation('daily').t;
   const line = memberLine(member, t, world);
-  const tag = member.mode === 'local' ? tDaily('local') : member.mode === 'traveler' ? tDaily('traveler') : null;
+  // Only the Traveler tag (Hi › People, 2026-11-30): "Local" is the default, not news.
+  const tag = member.mode === 'traveler' ? tDaily('traveler') : null;
   const a11y = [member.displayName, member.here ? t('hereNow') : null, tag, line].filter(Boolean).join(', ');
 
   return (
@@ -65,14 +68,36 @@ export const MemberRow = memo(function MemberRow({ member, world = false, source
         </View>
         {!!line && <Text style={styles.line} numberOfLines={1}>{line}</Text>}
       </View>
-      {showWave && member.canWave !== false && (
-        <WaveButton user={member} initial={member.wave} source={source} testID="member-wave" />
-      )}
+      {showWave && <RowAction member={member} source={source} />}
     </Tappable>
   );
 });
 
+/**
+ * The row's one action: Welcome for a newcomer, Message for a friend or a mutual wave (members),
+ * else Wave. Nothing when they turned waves off.
+ */
+function RowAction({ member, source }: { member: Member; source: WaveSource }) {
+  const styles = useThemedStyles(makeStyles);
+  const { t } = useTranslation('members');
+  const router = useRouter();
+  const { account } = useApp();
+  if ((member.friend || member.wave === 'mutual') && account) {
+    return (
+      <Tappable style={styles.message} onPress={() => router.push({ pathname: '/dm/[id]', params: { id: member.id, name: member.displayName } } as never)}
+                accessibilityRole="button" accessibilityLabel={t('rowMessageA11y', { name: member.displayName })} testID="member-message">
+        <Text style={styles.messageText} numberOfLines={1}>{t('wave.message')}</Text>
+      </Tappable>
+    );
+  }
+  if (member.canWave === false) return null;
+  return <WaveButton user={member} initial={member.wave} source={member.isNew ? 'welcome' : source} welcome={!!member.isNew} testID="member-wave" />;
+}
+
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
+  message:     { minHeight: 34, minWidth: 76, paddingHorizontal: Space.md, borderRadius: Radius.control, alignItems: 'center', justifyContent: 'center',
+                 backgroundColor: c.primaryTint },
+  messageText: { ...Type.caption, fontWeight: '800', color: c.primaryOnTint },
   row:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 64, paddingVertical: Space.sm, paddingHorizontal: Space.md,
               borderRadius: Radius.card, backgroundColor: c.bg2, ...Elevation(c, 'rest') },
   dot:      { position: 'absolute', right: 0, bottom: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: c.green, borderWidth: 2.5, borderColor: c.bg2 },

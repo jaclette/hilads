@@ -190,7 +190,20 @@ export type AnalyticsEvent =
   | 'members_filter'            // { filter, scope }
   | 'members_city_filter'       // { cityId }: the World narrowed to one city
   | 'wave_sent'                 // { source, back }
-  | 'wave_returned';            // { source }: a wave that answered theirs (mutual)
+  | 'wave_returned'             // { source }: a wave that answered theirs (mutual)
+  // Hi: one place for conversations and people (2026-11-30)
+  | 'hi_opened'                 // { view, unread, dot, member }
+  | 'hi_view'                   // { view: chats | people }
+  | 'hi_search'                 // { length }
+  | 'hi_compose'
+  | 'hi_people_scope'           // { scope }
+  | 'hi_city_opened'            // { source, unread, mentions }: the city chat opened from Hi
+  | 'hi_world_opened'           // { source, unread, mentions }
+  | 'plan_join'                 // { source }: a plan joined from Hi (server joined_event counts them all)
+  | 'profile_from_people'       // { source }: a profile opened from Hi › People or its search
+  | 'chat_muted'                // { kind: city | world | plan | dm, muted }
+  | 'channel_message_sent'      // { scope: city | world | plan }
+  | 'hi_signup_card';           // { reason }: a guest tapped "Create my account" in Hi
 
 type Payload = Record<string, string | number | boolean | undefined | null>;
 
