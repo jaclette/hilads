@@ -51,6 +51,13 @@ const DATACENTER_ASNS = new Set([
 ])
 const DATACENTER_WORDS = /\b(amazon|aws|google cloud|microsoft azure|azure|byteplus|bytedance|alibaba|aliyun|tencent cloud|hetzner|ovh|digitalocean|linode|akamai connected cloud|vultr|choopa|oracle cloud|contabo|leaseweb|m247|datacamp|cdn77|clouvider|hostroyale|huawei cloud|nordvpn|expressvpn|surfshark|proton ?vpn|mullvad|hosting|data ?cent(er|re)|colocation|vps|server)\b/i
 
+// Cloudflare is also iCloud Private Relay and WARP: real people on iPhone / Mac. A city by IP is still unreliable
+// (the picker), but the visit is a person's: never dropped as a bot.
+const PERSONAL_RELAY_ASNS = new Set(['AS13335', 'AS209242'])
+export function isPersonalRelay(org) {
+  return !!org && PERSONAL_RELAY_ASNS.has(String(org).split(' ')[0].toUpperCase())
+}
+
 export function isDatacenter(org) {
   if (!org) return false
   const asn = String(org).split(' ')[0].toUpperCase()

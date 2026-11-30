@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { CITIES } from './_cities.mjs'
-import { resolveCity, isDatacenter } from './_geo-core.mjs'
+import { resolveCity, isDatacenter, isPersonalRelay } from './_geo-core.mjs'
 
 const SAIGON = 'Ho Chi Minh City'
 const r = (lat, lng, country, org = null) => resolveCity(CITIES, { lat, lng, country, org })
@@ -92,4 +92,10 @@ test('Meta, HostRoyale and Huawei Cloud networks are data centres (no arrival, t
   }
   assert.ok(!isDatacenter('AS264926 BRASILINK SERVIÇOS EIRELI'))
   assert.ok(!isDatacenter('AS577 Bell Canada'))
+})
+
+test('Cloudflare (iCloud Private Relay, WARP) is a person: the picker, but not dropped as a bot', () => {
+  assert.ok(isDatacenter('AS13335 Cloudflare, Inc.'))
+  assert.ok(isPersonalRelay('AS13335 Cloudflare, Inc.'))
+  assert.ok(!isPersonalRelay('AS32934 Meta Platforms, Inc.'))
 })

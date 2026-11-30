@@ -84,7 +84,9 @@ foreach ($rows as $r) {
     if ($r['platform'] === 'web' && filter_var($ip, FILTER_VALIDATE_IP)) {
         $org = orgOf($ip);
         $lookups++;
-        if ($org !== null && isDatacenter($org)) { $flag = 'datacenter'; $why = $org; }
+        // Cloudflare is also iCloud Private Relay and WARP (people): never flagged.
+        $relay = in_array(strtoupper(strtok((string) $org, ' ') ?: ''), ['AS13335', 'AS209242'], true);
+        if ($org !== null && !$relay && isDatacenter($org)) { $flag = 'datacenter'; $why = $org; }
     }
     if ($flag === null && $r['how'] === 'ip' && $r['country'] && $r['city_country']
         && strtoupper($r['country']) !== strtoupper($r['city_country'])) {

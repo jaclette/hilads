@@ -21,7 +21,7 @@
  */
 
 import { CITIES as BUNDLED } from './_cities.mjs'
-import { resolveCity } from './_geo-core.mjs'
+import { resolveCity, isPersonalRelay } from './_geo-core.mjs'
 
 export const config = { runtime: 'edge' }
 
@@ -96,9 +96,10 @@ export default async function handler(req, context) {
     if (precise) { loc = precise; source = 'ipinfo' }
 
     const r = resolveCity(cities, loc)
-    // network: 'datacenter' when the connection is a data centre / cloud / proxy (the client sends it with the join: no arrival).
+    // network: 'datacenter' when the connection is a data centre / cloud / proxy (the client sends it with the join: no arrival);
+    // never for Cloudflare (iCloud Private Relay, WARP: people).
     const base = { via: r.via, source, reason: r.reason ?? null, km: r.km ?? null, visitorCountry: loc.country || null,
-                   ...(r.reason === 'datacenter' ? { network: 'datacenter' } : {}),
+                   ...(r.reason === 'datacenter' && !isPersonalRelay(loc.org) ? { network: 'datacenter' } : {}),
                    ms: Date.now() - t0, list: live ? 'live' : 'bundled' }
     const body = r.city
       ? { state: r.state, city: r.city.c, channelId: r.city.id, country: r.city.co, timezone: r.city.tz, detectedCity: r.city.c, ...base }
