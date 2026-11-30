@@ -31,6 +31,8 @@ final class Retention
             ['notifications > ' . self::VISIBLE_DAYS . ' days', 'notifications', 'id',
              "type NOT IN ({$hidden}) AND created_at < now() - interval '" . self::VISIBLE_DAYS . " days'"
              . " AND NOT (type IN ('challenge_group_result_photo', 'challenge_group_result_meet') AND NOT is_read)"],
+            // Rate limit buckets whose window ended (the longest window is a day); counted again from 1 if they come back.
+            ['rate limit buckets > 1 day', 'rate_limit_buckets', 'bucket_key', "window_start < now() - interval '1 day'"],
         ];
     }
 
@@ -40,8 +42,8 @@ final class Retention
         $pdo = Database::pdo();
         $out = [];
         foreach (self::rules() as [$label, $table, , $where]) {
-            $time = $table === 'presence' ? 'last_seen_at' : 'created_at';
-            $type = $table === 'presence' ? "'-'" : 'type';
+            $time = $table === 'presence' ? 'last_seen_at' : ($table === 'rate_limit_buckets' ? 'window_start' : 'created_at');
+            $type = $table === 'notifications' ? 'type' : "'-'";
             foreach ($pdo->query("SELECT {$type} AS type, count(*) AS n, min({$time})::text AS oldest, max({$time})::text AS newest
                                   FROM {$table} WHERE {$where} GROUP BY 1 ORDER BY 2 DESC")->fetchAll(PDO::FETCH_ASSOC) as $r) {
                 $out[] = ['rule' => $label, 'type' => $r['type'], 'rows' => (int) $r['n'], 'oldest' => $r['oldest'], 'newest' => $r['newest']];

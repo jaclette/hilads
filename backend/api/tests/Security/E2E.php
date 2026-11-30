@@ -69,6 +69,8 @@ final class E2E
     /** A new member: [token, user]. */
     public static function member(?string $guestId = null): array
     {
+        // The signup limit now holds (security audit H2) and every test comes from one local IP: fresh buckets.
+        self::db('DELETE FROM rate_limit_buckets');
         $email = 'sec-' . self::hex(6) . '@example.test';
         [$s, $j] = self::call('POST', '/api/v1/auth/signup', ['email' => $email, 'password' => 'Sec-test-' . self::hex(4),
             'display_name' => 'Sec' . substr(self::hex(2), 0, 4), 'guest_id' => $guestId ?? self::hex(), 'eula_accepted' => true]);

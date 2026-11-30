@@ -1399,6 +1399,12 @@ $router->add('POST', '/api/v1/auth/login', function () {
         enforceRateLimit('auth_login', 12, 600);
     }
     if ($body === null) Response::json(['error' => 'Invalid JSON body'], 400);
+    // Per account too (security audit H2): rotating IPs can't keep guessing one account's password. The review
+    // account gets more room (reviewers share an account and IPs) but is no longer unlimited.
+    $loginEmail = strtolower(trim((string) ($body['email'] ?? '')));
+    if ($loginEmail !== '' && !DbRateLimiter::allow('login_email|' . $loginEmail, $loginEmail === AuthService::REVIEW_EMAIL ? 30 : 10, 3600)) {
+        Response::json(['error' => 'Too many sign-in attempts for this account. Try again in an hour, or reset your password.', 'code' => 'rate_limited'], 429);
+    }
 
     $user = AuthService::login(
         email:    $body['email']    ?? '',

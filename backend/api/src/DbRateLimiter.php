@@ -5,11 +5,10 @@ declare(strict_types=1);
 /**
  * Fixed-window rate limiter backed by Postgres (rate_limit_buckets).
  *
- * RateLimiter (APCu) fails open on Render because APCu is not installed, so
- * limits that must actually hold use this one: one atomic upsert per call,
- * shared by every instance. Like RateLimiter it fails open on a DB error - a
- * limiter outage must never take the endpoint down with it. Old buckets are
- * purged by POST /internal/cleanup.
+ * One atomic upsert per call, shared by every instance; RateLimiter (enforceRateLimit) uses it too since the
+ * security audit (H2: APCu isn't installed on Render, so that one allowed everything). It fails CLOSED: when it can't
+ * count (a database error), the call is refused (security audit: a limiter that can be knocked out must not open the
+ * gates). Old buckets are deleted by the nightly retention job (Retention::rules).
  */
 final class DbRateLimiter
 {
@@ -38,8 +37,8 @@ final class DbRateLimiter
             $stmt->execute([hash('sha256', $key), $windowSeconds, $windowSeconds]);
             return (int) $stmt->fetchColumn() <= $limit;
         } catch (\Throwable $e) {
-            error_log('[rate-limit] db limiter failed open: ' . $e->getMessage());
-            return true;
+            error_log('[rate-limit] db limiter failed closed: ' . $e->getMessage());
+            return false;
         }
     }
 }
