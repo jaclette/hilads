@@ -158,6 +158,7 @@ final class Invites
      */
     public static function recordDevice(string $userId): void
     {
+        $install = null;
         try {
             $install = self::installId();
             $hash    = self::ipHash();
@@ -168,15 +169,29 @@ final class Invites
                 INSERT INTO user_devices (user_id, install_id, ip_hash, platform) VALUES (?, ?, ?, ?)
                 ON CONFLICT (user_id, install_id, ip_hash) DO UPDATE SET last_seen = now()
             ")->execute([$userId, $install ?? '', $hash ?? '', Request::platform()]);
-            // The account's device id, fixed the first time one is seen (security audit H3): a later X-Install-Id
-            // never changes it, so the contest's one-account-per-device rule can't be dodged by switching ids.
-            if ($install !== null && $install !== '') {
-                Database::pdo()->prepare("UPDATE users SET first_install_id = ? WHERE id = ? AND first_install_id IS NULL")->execute([$install, $userId]);
-            }
             if (class_exists('Cache')) Cache::set($seen, ['at' => time()], self::DEVICE_REFRESH_SECONDS);
         } catch (\Throwable $e) {
             error_log('[invites] device failed: ' . $e->getMessage());
         }
+        self::fixFirstInstall($userId, $install);
+    }
+
+    /**
+     * The account's device id, fixed the first time one is seen (security audit H3): a later X-Install-Id never changes
+     * it, so the contest's one-account-per-device rule can't be dodged by switching ids. Tried at most once a day per
+     * account and server (a no-op once set). Never throws.
+     */
+    private static function fixFirstInstall(string $userId, ?string $install): void
+    {
+        if ($install === null || $install === '') return;
+        $key = 'user_first_install_v1:' . $userId;
+        if (class_exists('Cache') && Cache::get($key) !== null) return;
+        try {
+            Database::pdo()->prepare("UPDATE users SET first_install_id = ? WHERE id = ? AND first_install_id IS NULL")->execute([$install, $userId]);
+        } catch (\Throwable $e) {
+            error_log('[invites] first install not fixed: ' . $e->getMessage());
+        }
+        if (class_exists('Cache')) Cache::set($key, ['at' => time()], self::DEVICE_REFRESH_SECONDS);
     }
 
     /** A known device's last_seen is refreshed at most this often (per server). */
