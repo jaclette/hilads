@@ -148,6 +148,7 @@ final class Contest
         $today ??= DailyClock::currentDate();
         if ($season['status'] === 'draft') return 'draft';
         if ($season['status'] === 'ended') return 'ended';
+        if ($season['status'] === 'archived') return 'archived';
         if ($today < $season['start_date']) return 'upcoming';
         if ($today < $season['final_week_start']) return 'season';
         if ($today <= $season['end_date']) return 'final';
@@ -168,8 +169,11 @@ final class Contest
     public static function visibleFor(?string $userId): ?array
     {
         $pdo = Database::pdo();
-        // Running (not paused), or ended less than ENDED_VISIBLE_DAYS after its end date (the winner screen).
-        $live = "((s.status = 'running' AND NOT s.paused) OR (s.status = 'ended' AND s.end_date >= ?::date - " . self::ENDED_VISIBLE_DAYS . "))";
+        // Running (not paused), or ended less than ENDED_VISIBLE_DAYS after its end date (the winner screen) while no
+        // other season of its kind is running (2026-12-01: a paused or not-yet-started new season no longer lets the
+        // previous winner screen come back). Archived and draft seasons never show. At most one season is returned.
+        $live = "((s.status = 'running' AND NOT s.paused) OR (s.status = 'ended' AND s.end_date >= ?::date - " . self::ENDED_VISIBLE_DAYS . "
+                  AND NOT EXISTS (SELECT 1 FROM contest_seasons o WHERE o.id <> s.id AND o.is_test = s.is_test AND o.status = 'running')))";
         $today = DailyClock::currentDate();
         if ($userId !== null) {
             $stmt = $pdo->prepare("
@@ -270,7 +274,7 @@ final class Contest
      */
     public static function standings(array $season): array
     {
-        if ($season['status'] === 'ended' && ($final = self::finalStandings((int) $season['id'])) !== null) {
+        if (in_array($season['status'], ['ended', 'archived'], true) && ($final = self::finalStandings((int) $season['id'])) !== null) {
             return $final['standings'];
         }
         if ($season['headstart_frozen_at'] === null && in_array(self::phase($season), ['final', 'over', 'ended'], true)) {
@@ -1087,8 +1091,12 @@ final class Contest
         $pdo = Database::pdo();
         $season = $seasonId !== null ? self::season($seasonId) : null;
         if ($season === null) {
-            $r = $pdo->query("SELECT * FROM contest_seasons ORDER BY is_test, (status = 'draft'), id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
-            $season = $r ? self::normalizeSeason($r) : null;
+            // The season the apps show (2026-12-01: the same choice as Today and Trip), else the latest published one.
+            $season = self::visibleFor(null);
+            if ($season === null) {
+                $r = $pdo->query("SELECT * FROM contest_seasons ORDER BY is_test, (status IN ('draft', 'archived')), id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+                $season = $r ? self::normalizeSeason($r) : null;
+            }
         }
         if ($season === null) {
             return ['season' => null, 'locale' => 'en', 'body' => self::fillRules(self::placeholderRules(null), null), 'isFinal' => false, 'version' => 0, 'updatedAt' => null];

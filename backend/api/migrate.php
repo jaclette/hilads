@@ -5640,6 +5640,11 @@ run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_presence_user_recent
 run($pdo, "DROP INDEX CONCURRENTLY IF EXISTS idx_channel_events_channel", 'drop idx_channel_events_channel (= channel_events_pkey)');
 run($pdo, "DROP INDEX CONCURRENTLY IF EXISTS idx_conv_participants_user", 'drop idx_conv_participants_user (= idx_conversation_participants_user)');
 
+// 2026-12-01: a season can be archived (ended, hidden from the apps, kept in the back office). Reversal: the same CHECK
+// without 'archived' (after moving archived seasons back to 'ended').
+run($pdo, "ALTER TABLE contest_seasons DROP CONSTRAINT IF EXISTS contest_seasons_status_check", 'contest_seasons.status_check (drop)');
+run($pdo, "ALTER TABLE contest_seasons ADD CONSTRAINT contest_seasons_status_check CHECK (status IN ('draft', 'running', 'ended', 'archived'))", 'contest_seasons.status_check (+ archived)');
+
 // 2026-12-01: when each admin last opened Users (the sidebar's "new sign-ups" badge). Reversal: DROP COLUMN users_seen_at.
 run($pdo, "ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS users_seen_at TIMESTAMPTZ", 'admin_users.users_seen_at');
 

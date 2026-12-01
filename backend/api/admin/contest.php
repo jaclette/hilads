@@ -60,16 +60,9 @@ if (isset($_GET['suggest'])) {
 // Copies a season's content (photos, sample itinerary, founder word, prize text, souvenir prizes) onto
 // another: never its participants, testers, head-start, rules or scores. The photo files are shared (a
 // removed photo only leaves the season's list, the file stays on R2). Returns the source's name.
-$copyContent = static function (int $dst, int $src) use ($pdo): string {
-    if ($dst === $src) throw new InvalidArgumentException('Pick another season to copy from.');
-    $from = Contest::season($src) ?? throw new InvalidArgumentException('Unknown season to copy from.');
-    $pdo->prepare("UPDATE contest_seasons d SET photos = s.photos, itinerary = s.itinerary, founder = s.founder,
-                          prize_i18n = s.prize_i18n, souvenir = s.souvenir, fallback_prize_i18n = s.fallback_prize_i18n, tab = s.tab, updated_at = now()
-                   FROM contest_seasons s WHERE d.id = ? AND s.id = ?")->execute([$dst, $src]);
-    Contest::log($dst, 'copy_content', null, ['from' => $src]);
-    Contest::forget($dst);
-    return (string) $from['name'];
-};
+$copyContent = static fn(int $dst, int $src): string => ContestSeasons::copyContent($dst, $src);
+
+$copyRules = static fn(int $dst, int $src) => ContestSeasons::copyRules($dst, $src);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
@@ -89,6 +82,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fields['prize_threshold_players'] = trim((string) ($_POST['prize_threshold_players'] ?? '')) === '' ? null : $intField('prize_threshold_players', 1);
             $fields['is_test'] = !empty($_POST['is_test']) ? 'true' : 'false';
             $id = (int) ($_POST['id'] ?? 0);
+            // Two real seasons on the same days would count the same points (2026-12-01).
+            if ($o = ContestSeasons::overlapping($id ?: null, $fields['start_date'], $fields['end_date'], $fields['is_test'] === 'true')) {
+                throw new InvalidArgumentException("These dates overlap “{$o}”: two real seasons can’t share days (they would count the same points).");
+            }
             if ($id > 0) {
                 $old = Contest::season($id) ?? throw new InvalidArgumentException('Unknown season.');
                 $set = implode(', ', array_map(static fn($k) => "{$k} = ?", array_keys($fields)));
@@ -119,9 +116,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ->execute([$sid, Contest::placeholderRules($s)]);
                 Contest::log($sid, 'create', null, $fields);
                 $copied = (int) ($_POST['copy_from'] ?? 0) > 0 ? $copyContent($sid, (int) $_POST['copy_from']) : null;
-                flash_set('success', 'Season created as a draft' . ($copied !== null ? ", with the content of \"{$copied}\" (photos, itinerary, founder word, prize, souvenirs)" : '') . '. Publish it when ready.');
+                if ($copied !== null) $copyRules($sid, (int) $_POST['copy_from']);
+                flash_set('success', 'Season created as a draft' . ($copied !== null ? ", with the content of \"{$copied}\" (photos, itinerary, founder word, prize, souvenirs, rules)" : '') . '. Publish it when ready.');
             }
             admin_redirect('/admin/launch-season?tab=seasons&season=' . $sid);
+        } elseif ($season !== null && $do === 'duplicate') {
+            // Duplicate (2026-12-01): a new draft with this season's content and rules; no players, points or results.
+            $sid = ContestSeasons::duplicate((int) $season['id']);
+            flash_set('success', 'Duplicated as a draft: set its name and dates, then publish it. Players, points and results start from zero.');
+            admin_redirect('/admin/launch-season?tab=seasons&season=' . $sid);
+        } elseif ($season !== null && in_array($do, ['archive', 'unarchive'], true)) {
+            ContestSeasons::archive((int) $season['id'], $do === 'archive');
+            flash_set('success', $do === 'archive' ? 'Archived: hidden from the apps, kept here with its results.' : 'Unarchived: back to ended.');
+        } elseif ($season !== null && $do === 'delete_season') {
+            if (empty($_POST['confirm'])) throw new InvalidArgumentException('Tick the confirmation to delete the season.');
+            $name = (string) $season['name'];
+            ContestSeasons::delete((int) $season['id']);
+            flash_set('success', "Season “{$name}” deleted.");
+            admin_redirect('/admin/launch-season?tab=seasons');
         } elseif ($season !== null && $do === 'save_prize') {
             $prize = [];
             foreach (Contest::LOCALES as $l) {
@@ -361,8 +373,8 @@ $badge = static function (?array $s) use ($esc): string {
     if ($s === null) return '';
     $phase = Contest::phase($s);
     $label = ['draft' => 'Draft', 'upcoming' => 'Running · not started', 'season' => 'Running', 'final' => 'Final week',
-              'over' => 'Over · not ended', 'ended' => 'Ended'][$phase];
-    $cls = ['draft' => 'b-mute', 'upcoming' => 'b-info', 'season' => 'b-ok', 'final' => 'b-brand', 'over' => 'b-warn', 'ended' => 'b-mute'][$phase];
+              'over' => 'Over · not ended', 'ended' => 'Ended', 'archived' => 'Archived'][$phase];
+    $cls = ['draft' => 'b-mute', 'upcoming' => 'b-info', 'season' => 'b-ok', 'final' => 'b-brand', 'over' => 'b-warn', 'ended' => 'b-mute', 'archived' => 'b-mute'][$phase];
     return '<span class="badge ' . $cls . '">' . $esc($s['paused'] ? $label . ' · paused' : $label) . '</span>'
          . ($s['is_test'] ? ' <span class="badge b-violet">TEST</span>' : '');
 };
@@ -391,6 +403,33 @@ admin_nav('/admin/launch-season');
 <main class="admin-main">
   <?= ui_page_head('Game', 'Seasons', 'Launch Season contests: dates, prize, participants, the ranking, the winner. Test seasons are only seen by their testers.') ?>
   <?= flash_html() ?>
+  <?php if ($season !== null && !empty($_GET['delete'])):
+      // Delete (2026-12-01): only a season nobody played; the page says exactly what goes, or why it can't.
+      $plan = ContestSeasons::deletionPlan((int) $season['id']); ?>
+    <div class="card" style="max-width:720px;padding:18px 20px;margin:12px 0">
+      <h2 style="margin:0 0 6px">Delete “<?= $esc($season['name']) ?>”?</h2>
+      <?php if (!$plan['allowed']): ?>
+        <div class="callout warn"><?= $esc((string) $plan['why']) ?></div>
+      <?php else: ?>
+        <p class="ls-muted" style="font-size:13px">This can’t be undone. Players’ points are not affected (they come from the regular game). The back office’s history of this season is kept.</p>
+        <table style="margin:8px 0 12px"><tbody>
+          <?php foreach ($plan['counts'] as $label => $n): if ($n === 0) continue; ?>
+            <tr><td style="padding:2px 16px 2px 0"><?= $esc($label) ?></td><td><b><?= (int) $n ?></b></td></tr>
+          <?php endforeach; ?>
+          <tr><td style="padding:2px 16px 2px 0">photo files deleted (used by no other season)</td><td><b><?= count($plan['files']) ?></b></td></tr>
+          <?php if ($plan['sharedFiles'] > 0): ?><tr><td style="padding:2px 16px 2px 0">photo files kept (another season uses them)</td><td><b><?= (int) $plan['sharedFiles'] ?></b></td></tr><?php endif; ?>
+        </tbody></table>
+        <form method="post"><?= csrf_input() ?><input type="hidden" name="do" value="delete_season">
+          <label class="check" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" name="confirm" value="1" required> I understand this season and the items above are deleted for good.</label>
+          <button class="btn btn-danger">Delete the season</button>
+          <a class="btn btn-secondary" href="<?= $esc($url('seasons', ['season' => $season['id']])) ?>">Cancel</a>
+        </form>
+      <?php endif; ?>
+    </div>
+  <?php admin_foot(); exit; endif; ?>
+  <?php if ($season !== null && $season['status'] === 'running' && Contest::phase($season) === 'over'): ?>
+    <div class="callout warn" style="margin:8px 0">“<?= $esc($season['name']) ?>” is past its end date (<?= $esc($season['end_date']) ?>) but not ended: the apps show it as over until you end it, and no other real season can start meanwhile.</div>
+  <?php endif; ?>
   <form method="get" class="toolbar" style="margin:0">
     <input type="hidden" name="tab" value="<?= $esc($tab) ?>">
     <select name="season" onchange="this.form.submit()">
@@ -403,7 +442,7 @@ admin_nav('/admin/launch-season');
   </form>
   <?php if ($season !== null && Contest::phase($season) === 'over'): ?>
     <div class="flash flash-error" style="margin-top:12px">Past its end date (<?= $esc($season['end_date']) ?>), not ended: the results can still move (a photo approved late, moderation, an account hidden or deleted). Check the Standings, then <b>End the season</b> (Season tab) to freeze them. Until then the winner and the exports are not available.</div>
-  <?php elseif ($season !== null && $season['status'] === 'ended' && ($fz = Contest::finalStandings((int) $season['id'])) !== null): ?>
+  <?php elseif ($season !== null && in_array($season['status'], ['ended', 'archived'], true) && ($fz = Contest::finalStandings((int) $season['id'])) !== null): ?>
     <p class="ls-muted" style="margin-top:12px">Final results frozen <?= $esc(substr($fz['endedAt'], 0, 16)) ?> by <?= $esc($fz['endedBy']) ?> · <?= $fz['participants'] ?> participants · <?= $fz['playersOnBoard'] ?><?= $fz['playersGoal'] !== null ? ' / ' . $fz['playersGoal'] : '' ?> on board. Everything here reads them.</p>
   <?php endif; ?>
   <div style="margin:12px 0 18px"><?= ui_tabs(array_map(fn ($t, $label) => [$label, $url($t), null, $t === $tab], array_keys($tabs), $tabs), 'Season section') ?>
@@ -649,6 +688,10 @@ admin_nav('/admin/launch-season');
       <?php $act = static function (string $do, string $label, string $cls = 'btn-secondary', ?string $confirm = null) use ($esc): void { ?>
         <form method="post" class="ls-inline"<?= $confirm ? ' onsubmit="return confirm(\'' . $esc($confirm) . '\')"' : '' ?>><?= csrf_input() ?><input type="hidden" name="do" value="<?= $do ?>"><button class="btn <?= $cls ?> btn-sm"><?= $esc($label) ?></button></form>
       <?php }; ?>
+      <?php if ($season['status'] === 'ended') $act('archive', 'Archive', 'btn-secondary', 'Archive this season? It disappears from the apps at once (Today, Trip, rankings) and stays here with its results.'); ?>
+      <?php if ($season['status'] === 'archived') $act('unarchive', 'Unarchive'); ?>
+      <?php if ($season['status'] !== 'running'): ?><a class="btn btn-danger btn-sm" href="<?= $esc($url('seasons', ['season' => $season['id'], 'delete' => 1])) ?>">Delete…</a><?php endif; ?>
+      <?php $act('duplicate', 'Duplicate', 'btn-secondary', 'Duplicate this season? A new draft gets its photos, itinerary, founder word, prize texts, souvenirs and rules in every language; no players, points or results.'); ?>
       <?php if ($season['status'] === 'draft') $act('start', 'Publish', 'btn-primary', 'Publish this season? It becomes visible ' . ($season['is_test'] ? 'to its testers' : 'to everyone') . ': a teaser with Notify me until its start date, then the contest.'); ?>
       <?php if ($season['status'] === 'running' && !$season['paused']) $act('pause', 'Pause', 'btn-secondary', 'Pause? The contest is hidden and joining closes; photos and likes keep counting by date.'); ?>
       <?php if ($season['status'] === 'running' && $season['paused']) $act('resume', 'Resume'); ?>
@@ -661,7 +704,7 @@ admin_nav('/admin/launch-season');
       <?php if ($season['status'] !== 'draft') $act('freeze', 'Take the head-start now', 'btn-secondary', 'Replace the head-start with the current season top ' . $season['headstart_top_n'] . '?'); ?>
       <span class="ls-muted">Head-start: <?= $season['headstart_frozen_at'] ? 'frozen ' . $esc(substr((string) $season['headstart_frozen_at'], 0, 16)) : 'taken automatically at the first drop of the final week' ?></span>
       <span class="ls-muted">· Notify me: <b style="color:var(--text)"><?= class_exists('ContestNotify') ? ContestNotify::count((int) $season['id']) : 0 ?></b> tap(s)<?= $season['is_test'] ? ' (testers only)' : '' ?> · live push: <?= !empty($season['live_notified_at']) ? 'sent ' . $esc(substr((string) $season['live_notified_at'], 0, 16)) : 'sent by the cron once ' . $esc($season['start_date']) . ' arrives' ?></span>
-      <span class="ls-muted">· State from the dates: <b style="color:var(--text)"><?= $esc(['upcoming' => 'Upcoming (teaser, Notify me)', 'season' => 'Running', 'final' => 'Running · final week', 'over' => 'Ended', 'ended' => 'Ended', 'draft' => 'Draft (not published)'][Contest::phase($season)] ?? Contest::phase($season)) ?></b></span>
+      <span class="ls-muted">· State from the dates: <b style="color:var(--text)"><?= $esc(['upcoming' => 'Upcoming (teaser, Notify me)', 'season' => 'Running', 'final' => 'Running · final week', 'over' => 'Past its end date, not ended', 'ended' => 'Ended', 'archived' => 'Archived (hidden from the apps)', 'draft' => 'Draft (not published)'][Contest::phase($season)] ?? Contest::phase($season)) ?></b></span>
     </div>
 
     <?php if ($season['is_test']): ?>
@@ -919,7 +962,7 @@ admin_nav('/admin/launch-season');
   $season = Contest::season($season['id']) ?? $season;
   $phase = Contest::phase($season);
   // The winner and the exports read the results frozen at End, never a live rebuild.
-  $frozen = $season['status'] === 'ended' ? Contest::finalStandings((int) $season['id']) : null;
+  $frozen = in_array($season['status'], ['ended', 'archived'], true) ? Contest::finalStandings((int) $season['id']) : null;
   $st = $frozen['standings'] ?? null;
   $leader = $st['final'][0] ?? null;
   $winnerName = null;
