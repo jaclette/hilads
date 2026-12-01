@@ -167,6 +167,51 @@ function admin_badges(): array
     return $b;
 }
 
+/**
+ * New sign-ups since this admin last opened Users (per admin, admin_users.users_seen_at): accounts only, not
+ * deleted, not the store review account, not seeded or demo. 0 until the admin has opened Users once. Cached 30 s
+ * per admin (the other badges' cadence: computed when a page renders, no polling).
+ */
+function admin_new_signups(): int
+{
+    static $n = null;
+    if ($n !== null) return $n;
+    $id = (string) (AdminAuth::user()['id'] ?? '');
+    if ($id === '') return $n = 0;
+    return $n = (int) ((Cache::remember('admin_new_signups_' . $id, 30, static function () use ($id): array {
+        try {
+            $st = Database::pdo()->prepare("
+                SELECT count(*) FROM users u, admin_users a
+                WHERE a.id = ? AND a.users_seen_at IS NOT NULL AND u.created_at > extract(epoch FROM a.users_seen_at)
+                  AND u.deleted_at IS NULL AND NOT u.is_review AND NOT u.is_demo AND NOT u.is_fake
+            ");
+            $st->execute([$id]);
+            return ['n' => (int) $st->fetchColumn()];
+        } catch (\Throwable) {
+            return ['n' => 0];   // before migrate.php (no column yet)
+        }
+    }) ?? [])['n'] ?? 0);
+}
+
+/** This admin opens Users: the badge clears. Returns when they had last opened it (epoch), null the first time. */
+function admin_mark_users_seen(): ?int
+{
+    $id = (string) (AdminAuth::user()['id'] ?? '');
+    if ($id === '') return null;
+    try {
+        $st = Database::pdo()->prepare("
+            UPDATE admin_users a SET users_seen_at = now() FROM admin_users b
+            WHERE a.id = ? AND b.id = a.id RETURNING extract(epoch FROM b.users_seen_at)::bigint
+        ");
+        $st->execute([$id]);
+        $prev = $st->fetchColumn();
+        Cache::forget('admin_new_signups_' . $id);
+        return $prev === false || $prev === null ? null : (int) $prev;
+    } catch (\Throwable) {
+        return null;
+    }
+}
+
 /** Drop the cached counts after an action that changes them (photo seen, report handled…). */
 function admin_badges_changed(): void
 {
@@ -232,7 +277,7 @@ function admin_menu(): array
             ['/admin/bans', 'Bans', 'ban', '#^/admin/bans#', null],
         ]],
         ['community', 'Community', [
-            ['/admin/users', 'Users', 'users', '#^/admin/users#', null],
+            ['/admin/users', 'Users', 'users', '#^/admin/users#', 'signups'],
             ['/admin/cities', 'Cities', 'city', '#^/admin/cities#', 'cities'],
             ['/admin/events', 'Hi plan & Hi now', 'plan', '#^/admin/(events|topics)#', null],
             ['/admin/daily/spots', 'Places', 'pin', '#^/admin/daily/(spots|picks)#', null],
@@ -269,7 +314,8 @@ function admin_nav(string $current = ''): void
     $GLOBALS['admin_shell_open'] = true;
     $path   = (string) ($uri ?? $current);
     $role   = AdminAuth::role();
-    $badges = admin_badges();
+    // New sign-ups: per admin, informational (a quiet blue "+N", never in the group's orange total).
+    $badges = admin_badges() + ['signups' => admin_new_signups()];
     $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES);
 
     echo '<div class="shell"><aside class="sidebar" aria-label="Back office">';
@@ -283,10 +329,13 @@ function admin_nav(string $current = ''): void
             $isCurrent = preg_match($match, $path) === 1;
             $hasCurrent = $hasCurrent || $isCurrent;
             $n = $badgeKey ? (int) ($badges[$badgeKey] ?? 0) : 0;
-            $groupCount += $n;
-            $count = $n > 0 ? '<span class="count' . ($badgeKey === 'cities' ? ' quiet' : '') . '">' . ($n > 99 ? '99+' : $n) . '</span>' : '';
+            $info = $badgeKey === 'signups';
+            if (!$info) $groupCount += $n;
+            $count = $n > 0 ? '<span class="count' . ($badgeKey === 'cities' ? ' quiet' : '') . ($info ? ' info' : '') . '" aria-hidden="' . ($info ? 'true' : 'false') . '">'
+                   . ($n > 99 ? '99+' : ($info ? '+' . $n : $n)) . '</span>' : '';
             $to = $badgeKey === 'cities' && $n > 0 ? '/admin/cities?view=auto' : $href;
-            $html .= '<a href="' . $e($to) . '"' . ($isCurrent ? ' aria-current="page"' : '') . ' title="' . $e($text) . '">'
+            $a11y = $info && $n > 0 ? ' aria-label="' . $e($text . ', ' . ($n > 99 ? '99+ new sign-ups' : $n . ' new sign-up' . ($n === 1 ? '' : 's'))) . '"' : '';
+            $html .= '<a href="' . $e($to) . '"' . ($isCurrent ? ' aria-current="page"' : '') . ' title="' . $e($text) . '"' . $a11y . '>'
                    . admin_icon($icon) . '<span class="lbl">' . $e($text) . '</span>' . $count . '</a>';
         }
         if ($html === '') continue;

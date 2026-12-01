@@ -5640,6 +5640,9 @@ run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_presence_user_recent
 run($pdo, "DROP INDEX CONCURRENTLY IF EXISTS idx_channel_events_channel", 'drop idx_channel_events_channel (= channel_events_pkey)');
 run($pdo, "DROP INDEX CONCURRENTLY IF EXISTS idx_conv_participants_user", 'drop idx_conv_participants_user (= idx_conversation_participants_user)');
 
+// 2026-12-01: when each admin last opened Users (the sidebar's "new sign-ups" badge). Reversal: DROP COLUMN users_seen_at.
+run($pdo, "ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS users_seen_at TIMESTAMPTZ", 'admin_users.users_seen_at');
+
 // 2026-11-30, security audit L21: row-level security on every table of public, with no policy: a safety net. Nothing
 // changes for the API (it connects as the tables' owner, postgres, which also has BYPASSRLS); any other role (anon,
 // authenticated: Supabase's public keys) reads and writes nothing, even if a grant reopened the schema one day. Every

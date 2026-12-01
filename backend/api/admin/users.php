@@ -78,6 +78,10 @@ if ($countryF !== '') {
 
 $whereClause = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
 $baseQuery   = "FROM users u LEFT JOIN user_signups s ON s.user_id = u.id $whereClause";
+// Opening Users clears this admin's "new sign-ups" badge; the accounts created since their last visit come first, tagged New.
+$seenBefore = $page === 1 ? admin_mark_users_seen() : null;
+$isNew = static fn(array $u): bool => $seenBefore !== null && (int) $u['created_at'] > $seenBefore && $u['deleted_at'] === null
+    && !($u['is_review'] ?? false) && !($u['is_demo'] ?? false) && !($u['is_fake'] ?? false);
 $orderBy = match ($sort) {
     'seen'    => "u.last_seen_at $dir NULLS LAST, u.created_at DESC",
     'country' => "s.country $dir NULLS LAST, u.created_at DESC",
@@ -103,7 +107,7 @@ $stmt = $pdo->prepare("
            s.country AS su_country, s.city AS su_city, s.platform AS su_platform, s.app_version AS su_version,
            u.last_seen_at, u.last_seen_platform, u.last_seen_app_version, u.last_seen_city_id, u.current_city_id
     $baseQuery
-    ORDER BY $orderBy
+    ORDER BY " . ($seenBefore !== null ? "(u.created_at > {$seenBefore} AND u.deleted_at IS NULL AND NOT u.is_review AND NOT u.is_demo AND NOT u.is_fake) DESC, " : '') . "$orderBy
     LIMIT :lim OFFSET :off
 ");
 $stmt->execute($params);
@@ -211,7 +215,7 @@ admin_nav('/admin/users');
                 <tr<?= $isDeleted ? ' style="opacity:.55"' : '' ?>>
                     <td><a href="/admin/users/<?= ui_e(urlencode($u['id'])) ?>/edit" style="display:flex;gap:10px;align-items:center;color:var(--text)">
                         <?php if ($thumb): ?><img src="<?= ui_e($thumb) ?>" alt="" loading="lazy" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--surface-2)" onerror="this.style.visibility='hidden'"><?php else: ?><span class="avatar" style="width:36px;height:36px"><?= ui_e(mb_strtoupper(mb_substr((string) ($u['display_name'] ?? '?'), 0, 1))) ?></span><?php endif; ?>
-                        <span class="who"><b><?= ui_e($u['display_name'] ?? '–') ?></b><span><?= $u['username'] ? '@' . ui_e($u['username']) : '<span class="mono">' . ui_e($u['id']) . '</span>' ?></span></span></a></td>
+                        <span class="who"><b><?= ui_e($u['display_name'] ?? '–') ?><?php if ($isNew($u)): ?> <span class="badge b-info" title="Signed up since you last opened Users">New</span><?php endif; ?></b><span><?= $u['username'] ? '@' . ui_e($u['username']) : '<span class="mono">' . ui_e($u['id']) . '</span>' ?></span></span></a></td>
                     <td class="td-clip"><?= ui_e($u['email'] ?? '') ?: '<span class="faint">–</span>' ?></td>
                     <td><?= $u['google_id'] !== null ? '<span class="badge b-info">Google</span>' : ($u['email'] !== null ? '<span class="badge b-info">Email</span>' : '<span class="badge b-warn">Guest</span>') ?></td>
                     <td style="white-space:nowrap"><?= $u['su_country'] || $u['su_city'] ? people_flag($u['su_country']) . ' ' . ui_e($u['su_city'] ?: strtoupper((string) $u['su_country'])) : '<span class="faint">–</span>' ?></td>
