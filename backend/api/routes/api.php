@@ -13625,7 +13625,9 @@ $router->add('GET', '/api/v1/daily/archive', function () {
     }
     // scope=world: every city's proofs (Today's "All past challenges" in World scope).
     $cityId = ($_GET['scope'] ?? null) === 'world' ? null : dailyCityParam($user);
-    $out    = DailyChallengeRepository::archive($cityId, $before, $limit, $theme);
+    $out    = DailyChallengeRepository::archive($cityId, $before, $limit, $theme, $user['id'] ?? null);
+    // All challenges' collection banner (2026-12-01): how many I played, on the first page only (the cached history).
+    if ($user !== null && $before === null) $out['collection'] = ['played' => DailyResults::playedCount($user['id'])];
     $blocked = array_flip(dailyBlocks($user)['user_ids'] ?? []);
     foreach ($out['items'] as &$item) {
         if ($item['bestProof'] !== null && isset($blocked[$item['bestProof']['user']['id']])) {

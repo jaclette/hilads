@@ -336,7 +336,7 @@ final class DailyChallengeRepository
         return [$photos, $countries];
     }
 
-    public static function archive(?string $cityId, ?string $beforeDate, int $limit, ?string $theme = null): array
+    public static function archive(?string $cityId, ?string $beforeDate, int $limit, ?string $theme = null, ?string $viewerId = null): array
     {
         $isLive = DailyRules::isLive($cityId);
         $scope  = $isLive ? $cityId : 'world';
@@ -408,10 +408,13 @@ final class DailyChallengeRepository
         ]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
         [$photos, $countries] = self::archiveExtras(array_column($rows, 'id'), $cityArg);
+        // The best photos in one query (was one per challenge), and whether I played each (2026-12-01, All challenges).
+        $bests = array_column(DailyProofRepository::findApprovedMany(array_values(array_filter(array_column($rows, 'best_proof_id')))), null, 'id');
+        $mine  = $viewerId !== null ? self::myStatuses($viewerId, array_column($rows, 'id')) : [];
 
         $items = [];
         foreach ($rows as $r) {
-            $best = $r['best_proof_id'] ? DailyProofRepository::findById($r['best_proof_id']) : null;
+            $best = $r['best_proof_id'] ? ($bests[$r['best_proof_id']] ?? null) : null;
             $items[] = [
                 'challenge'    => self::formatChallenge($r),
                 'bestProof'    => $best ? DailyProofRepository::format($best) : null,
@@ -434,6 +437,8 @@ final class DailyChallengeRepository
                 'pinnedPlaces' => (int) $r['pinned_count'],
                 // The mosaic: the scope's best photos (up to ARCHIVE_PHOTOS), most voted first.
                 'photos'       => $photos[$r['id']] ?? [],
+                // My photo's status on it (approved = played), null when I have none or I'm not signed in.
+                'myStatus'     => $mine[$r['id']] ?? null,
             ];
         }
 
@@ -442,6 +447,23 @@ final class DailyChallengeRepository
             'items'   => $items,
             'hasMore' => count($rows) >= $limit,
         ];
+    }
+
+    /** My photos' status per challenge (challenge id => approved | pending | rejected), one query. Demo photos left out. */
+    public static function myStatuses(string $userId, array $challengeIds): array
+    {
+        if ($challengeIds === []) return [];
+        $stmt = Database::pdo()->prepare("
+            SELECT challenge_id, moderation_status FROM daily_proofs
+            WHERE user_id = ? AND challenge_id = ANY (string_to_array(?, ',')) AND NOT is_demo
+        ");
+        $stmt->execute([$userId, implode(',', $challengeIds)]);
+        $out = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            // Approved wins over an older pending/rejected one.
+            if (($out[$r['challenge_id']] ?? null) !== 'approved') $out[$r['challenge_id']] = $r['moderation_status'];
+        }
+        return $out;
     }
 
     /**

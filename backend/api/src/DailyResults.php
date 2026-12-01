@@ -294,6 +294,12 @@ final class DailyResults
         return self::countStreaks($dates, $done, DailyClock::currentDate());
     }
 
+    /** How many challenges I played (approved photos, demo left out): the All challenges collection. Cached history. */
+    public static function playedCount(string $userId): int
+    {
+        return count(self::history($userId)[1]);
+    }
+
     /** Current streak only (cheap enough for the today header). */
     public static function currentStreak(string $userId): int
     {
