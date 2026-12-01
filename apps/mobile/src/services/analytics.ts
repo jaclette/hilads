@@ -166,6 +166,7 @@ export type AnalyticsEvent =
   | 'map_view_switched'
   | 'map_city_bubble_tapped'
   | 'map_area_tapped'        // a neighborhood photo area on the Map (props: count)
+  | 'map_area_legend_dismissed' // the Map's one-time neighbourhood circles legend, closed
   | 'map_list_sorted'
   | 'spot_opened'
   // V3-08: the place-based proof (SPEC 9.13)
