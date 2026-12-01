@@ -43,6 +43,23 @@ final class HiTest extends TestCase
         $this->assertTrue($t['city']['muted']);
     }
 
+    /** The bubbles row (2026-12-01): here now first, then just landed; never me, never twice, 10 at most. */
+    public function testBubblesOrderAndCap(): void
+    {
+        $m = static fn(string $id) => ['id' => $id, 'displayName' => "u{$id}", 'photo' => null];
+        $here = array_map($m, ['me', 'a', 'b']);
+        $landed = array_map($m, ['b', 'n1', 'n2']);
+        $r = Hi::bubbles($here, $landed, 'me');
+        $this->assertSame(['a', 'b', 'n1', 'n2'], array_column($r['list'], 'id'));
+        $this->assertSame([true, true, false, false], array_column($r['list'], 'here'));
+        $this->assertSame([false, false, true, true], array_column($r['list'], 'new'));
+        $this->assertFalse($r['more']);
+
+        $many = Hi::bubbles(array_map($m, range(1, 8)), array_map($m, range(20, 25)), null);
+        $this->assertCount(10, $many['list']);
+        $this->assertTrue($many['more']);
+    }
+
     public function testTargets(): void
     {
         foreach (['city_20', 'world', 'event:abcdef0123456789', 'dm:3f2a'] as $ok) $this->assertMatchesRegularExpression(Hi::TARGET, $ok);

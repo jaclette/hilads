@@ -522,7 +522,7 @@ final class Hi
     }
 
     /** Here now first, then just landed, without me or duplicates; 'more' when People has others. */
-    private static function bubbles(array $here, array $landed, ?string $userId): array
+    public static function bubbles(array $here, array $landed, ?string $userId): array
     {
         $out = [];
         $seen = [];
