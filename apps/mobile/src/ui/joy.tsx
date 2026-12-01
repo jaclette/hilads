@@ -22,17 +22,23 @@ export const INK = '#2A1C13';
 export const TANGERINE = '#FF7A3D';
 export const TANGERINE_TEXT = '#B2552A';   // tangerine as text on cream (4.6:1)
 
-/** `line`: a ring or border color when the fill is too pale to see on cream (the peach Taste); else the fill. */
-type ThemeColor = { fill: string; onFill: string; textLight: string; textDark: string; line?: string };
+/**
+ * One colour pair per theme (2026-12-01, All challenges): a light `tint` (chip and band grounds, with the tone as text)
+ * and a dark `tone` (fills, stamps, tags, with white text). Both reach 4.5:1 (tone on tint, white on tone, tone on
+ * cream); `textDark` is the theme as text on the night ground (8:1+). `fill`/`onFill`/`textLight`/`line` are the
+ * names the rest of the app reads, all derived from the pair. A theme is never told by colour alone: its icon or
+ * name always sits beside it.
+ */
+type ThemeColor = { tint: string; tone: string; fill: string; onFill: string; textLight: string; textDark: string; line?: string };
 export const THEME_COLORS: Record<string, ThemeColor> = {
-  hidden_gem: { fill: '#1FB5A8', onFill: INK, textLight: '#157E75', textDark: '#1FB5A8' },
-  taste:      { fill: Highlight.bg, onFill: Highlight.text, textLight: '#B74F45', textDark: '#FF6F61', line: '#B74F45' },   // the peach pill
-  get_around: { fill: '#3D9BF0', onFill: INK, textLight: '#2E75B6', textDark: '#3D9BF0' },
-  local_find: { fill: '#FF7EB0', onFill: INK, textLight: '#AD5577', textDark: '#FF7EB0' },
-  night_out:  { fill: '#5B5BD6', onFill: '#FFFFFF', textLight: '#5B5BD6', textDark: '#9A9AF5' },
-  sip:        { fill: '#FFC93C', onFill: INK, textLight: '#896C20', textDark: '#FFC93C' },
-  only_here:  { fill: Highlight.bg, onFill: Highlight.text, textLight: '#A85B28', textDark: '#FF8A3D', line: '#A85B28' },   // peach
-  special:    { fill: Highlight.bg, onFill: Highlight.text, textLight: '#B2552A', textDark: '#FF7A3D', line: '#B2552A' },   // peach
+  hidden_gem: { tint: '#D3EFEB', tone: '#1D6E66', fill: '#1D6E66', onFill: '#FFFFFF', textLight: '#1D6E66', textDark: '#6FD3C6', line: '#1D6E66' },
+  taste:      { tint: '#FDE2D2', tone: '#B0461A', fill: '#B0461A', onFill: '#FFFFFF', textLight: '#B0461A', textDark: '#FF9A6B', line: '#B0461A' },
+  get_around: { tint: '#DDE6FC', tone: '#2C52C4', fill: '#2C52C4', onFill: '#FFFFFF', textLight: '#2C52C4', textDark: '#93AEFF', line: '#2C52C4' },
+  local_find: { tint: '#FBEAC2', tone: '#835600', fill: '#835600', onFill: '#FFFFFF', textLight: '#835600', textDark: '#F2C35A', line: '#835600' },
+  night_out:  { tint: '#E4E1FB', tone: '#4B3EC0', fill: '#4B3EC0', onFill: '#FFFFFF', textLight: '#4B3EC0', textDark: '#ABA3FF', line: '#4B3EC0' },
+  sip:        { tint: '#FBDCE8', tone: '#AD2860', fill: '#AD2860', onFill: '#FFFFFF', textLight: '#AD2860', textDark: '#FF8DBB', line: '#AD2860' },
+  only_here:  { tint: '#DDEDD2', tone: '#3B6A20', fill: '#3B6A20', onFill: '#FFFFFF', textLight: '#3B6A20', textDark: '#9BD27A', line: '#3B6A20' },
+  special:    { tint: '#FFD2C2', tone: '#963C18', fill: '#963C18', onFill: '#FFFFFF', textLight: '#963C18', textDark: '#FF9A6B', line: '#963C18' },
 };
 export const ACCENTS = ['#FFC93C', '#FF6F61', '#1FB5A8', '#3D9BF0', '#FF7EB0', '#FF7A3D'];
 

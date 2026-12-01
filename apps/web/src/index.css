@@ -13139,10 +13139,10 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .mb-card-emoji { font-size: 22px; }
 .mb-card-value { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; }
 .mb-card-corner { position: absolute; right: 8px; top: 8px; font-size: 18px; }
-.mb-card--sip { background: #FFC93C; }
-.mb-card--taste { background: #FFD2C2; color: #8A3418; }
-.mb-card--gem { background: #1FB5A8; }
-.mb-card--around { background: #3D9BF0; }
+.mb-card--sip { background: #AD2860; color: #fff; }
+.mb-card--taste { background: #B0461A; color: #fff; }
+.mb-card--gem { background: #1D6E66; color: #fff; }
+.mb-card--around { background: #2C52C4; color: #fff; }
 .mb-card.is-tilt { transform: rotate(1.5deg); }
 .mb-city { flex: none; min-width: 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 12px; border-radius: 20px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; font: inherit; color: var(--text); }
 .mb-city b { font-size: 13px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

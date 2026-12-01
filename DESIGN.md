@@ -226,11 +226,11 @@ A warm paper palette: cream and sand grounds, brown ink, and one tangerine-to-te
 
 ### Secondary
 - **Peach Selected** (peach-selected / peach-on-selected): THE selected state: the active tab, segment, period, filter chip. Also the tint behind small labels.
-- **Peach Highlight** (peach-highlight / peach-highlight-text): the block behind a highlighted key word and the Taste theme's pill, the same in both themes.
+- **Peach Highlight** (peach-highlight / peach-highlight-text): the block behind a highlighted key word, the same in both themes.
 
 ### Tertiary
 - **Medal Gold, Silver, Bronze** (medal-*), ink (on-medal) on top: podium places and crowns only. Saturated and joyful, identical in both themes except silver on the night ground: `#BCC3CB` there (the light `#A9C1E0` read as blue on dark; ink on it 9.3:1).
-- **Theme pairs** (`THEME_COLORS` in `apps/mobile/src/ui/joy.tsx`): each daily theme (Hidden gem, Taste, Get around, Local find, Night out, Sip…) owns a fill and a soft tint, used on its chips, stamps, map pins and avatar fallbacks.
+- **Theme pairs** (`THEME_COLORS` in `apps/mobile/src/ui/joy.tsx`, web `components/joy/Joy.jsx`; 2026-12-01): each daily theme owns a light **tint** (grounds, its tone as text) and a dark **tone** (fills, stamps, tags, with white text), both at 4.5:1 or more: Hidden gem teal, Taste orange, Get around blue, Local find amber, Night out indigo, Drinks pink, Only here green. Used on chips, tags, bands, stamps, map pins and avatar fallbacks, always beside the theme's icon or name (never colour alone).
 
 ### Neutral
 - **Passport Cream** (ground): the page every screen sits on.

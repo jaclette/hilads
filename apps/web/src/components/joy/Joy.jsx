@@ -10,15 +10,17 @@ import { themeIcon } from '../../lib/icons'
 
 /** The peach highlight: key words and the Taste pill (5.9:1). The CSS twin is --highlight-bg / --highlight-text. */
 export const HIGHLIGHT = { bg: '#FFD2C2', text: '#8A3418' }
+// One colour pair per theme (2026-12-01): tint (grounds, the tone as text) and tone (fills, white text), both 4.5:1;
+// dark = the theme as text on the night ground. Twin of the app's src/ui/joy.tsx.
 export const THEME_COLORS = {
-  hidden_gem: { fill: '#1FB5A8', onFill: '#2A1C13', light: '#157E75', dark: '#1FB5A8' },
-  taste:      { fill: HIGHLIGHT.bg, onFill: HIGHLIGHT.text, light: '#B74F45', dark: '#FF6F61', line: '#B74F45' },   // the peach pill (line: its rings)
-  get_around: { fill: '#3D9BF0', onFill: '#2A1C13', light: '#2E75B6', dark: '#3D9BF0' },
-  local_find: { fill: '#FF7EB0', onFill: '#2A1C13', light: '#AD5577', dark: '#FF7EB0' },
-  night_out:  { fill: '#5B5BD6', onFill: '#FFFFFF', light: '#5B5BD6', dark: '#9A9AF5' },
-  sip:        { fill: '#FFC93C', onFill: '#2A1C13', light: '#896C20', dark: '#FFC93C' },
-  only_here:  { fill: HIGHLIGHT.bg, onFill: HIGHLIGHT.text, light: '#A85B28', dark: '#FF8A3D', line: '#A85B28' },   // peach
-  special:    { fill: HIGHLIGHT.bg, onFill: HIGHLIGHT.text, light: '#B2552A', dark: '#FF7A3D', line: '#B2552A' },   // peach
+  hidden_gem: { tint: '#D3EFEB', tone: '#1D6E66', fill: '#1D6E66', onFill: '#FFFFFF', light: '#1D6E66', dark: '#6FD3C6', line: '#1D6E66' },
+  taste:      { tint: '#FDE2D2', tone: '#B0461A', fill: '#B0461A', onFill: '#FFFFFF', light: '#B0461A', dark: '#FF9A6B', line: '#B0461A' },
+  get_around: { tint: '#DDE6FC', tone: '#2C52C4', fill: '#2C52C4', onFill: '#FFFFFF', light: '#2C52C4', dark: '#93AEFF', line: '#2C52C4' },
+  local_find: { tint: '#FBEAC2', tone: '#835600', fill: '#835600', onFill: '#FFFFFF', light: '#835600', dark: '#F2C35A', line: '#835600' },
+  night_out:  { tint: '#E4E1FB', tone: '#4B3EC0', fill: '#4B3EC0', onFill: '#FFFFFF', light: '#4B3EC0', dark: '#ABA3FF', line: '#4B3EC0' },
+  sip:        { tint: '#FBDCE8', tone: '#AD2860', fill: '#AD2860', onFill: '#FFFFFF', light: '#AD2860', dark: '#FF8DBB', line: '#AD2860' },
+  only_here:  { tint: '#DDEDD2', tone: '#3B6A20', fill: '#3B6A20', onFill: '#FFFFFF', light: '#3B6A20', dark: '#9BD27A', line: '#3B6A20' },
+  special:    { tint: '#FFD2C2', tone: '#963C18', fill: '#963C18', onFill: '#FFFFFF', light: '#963C18', dark: '#FF9A6B', line: '#963C18' },
 }
 export const ACCENTS = ['#FFC93C', '#FF6F61', '#1FB5A8', '#3D9BF0', '#FF7EB0', '#FF7A3D']
 export const themeColor = (key) => THEME_COLORS[key] ?? THEME_COLORS.special
