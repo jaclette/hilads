@@ -502,7 +502,9 @@
     "week": {
       "title": "Deze week",
       "keep": "Speel vandaag om je reeks vast te houden",
-      "perfectNudge": "Speel vandaag om je perfecte week af te maken 🔥 +{{points}}"
+      "perfectNudge": "Speel vandaag om je perfecte week af te maken 🔥 +{{points}}",
+      "perfectBadge": "Perfecte week +{{points}}",
+      "progress": "{{n}} van 7 deze week. Speel ze alle zeven voor de bonus."
     },
     "calendar": {
       "title": "Mijn Daily Challenges",
@@ -889,6 +891,39 @@
       "newSeason": "Er begint een nieuw seizoen. Iedereen staat weer op 0.",
       "play": "📸 Speel de challenge van vandaag",
       "close": "Sluiten"
+    },
+    "all": {
+      "cards": "Kaarten",
+      "month": "Maand",
+      "kicker": "De wereld vergeleken",
+      "intro": "Eén challenge per dag. Zie hoe elke stad antwoordde.",
+      "collection_one": "challenge in je verzameling",
+      "collection_other": "challenges in je verzameling",
+      "collectionMore": "Speel die van vandaag om er een bij te krijgen",
+      "liveToday": "Vandaag live",
+      "answered": "{{city}} antwoordde: {{caption}}",
+      "answeredPhoto": "{{city}} antwoordde",
+      "snap": "Maak de jouwe",
+      "seeWorld": "Bekijk de antwoorden van de wereld",
+      "thisWeek": "Deze week",
+      "lastWeek": "Vorige week",
+      "weekOf": "Week van {{date}}",
+      "tapCompare": "Tik er een aan om steden te vergelijken",
+      "played": "Gespeeld",
+      "notCollected": "Niet in je verzameling",
+      "stamps": "{{n}} van {{days}} stempels verzameld",
+      "legendPlayed": "Gespeeld",
+      "legendNot": "Niet gespeeld",
+      "legendTheme": "Elke kleur is een thema",
+      "compare": "Steden vergelijken",
+      "tomorrowSub": "Elke dag een nieuwe stempel om te verzamelen",
+      "prevMonth": "Vorige maand",
+      "nextMonth": "Volgende maand",
+      "dayPlayed": "{{date}}: {{theme}}, gespeeld",
+      "dayNot": "{{date}}: {{theme}}, niet gespeeld",
+      "dayToday": "{{date}}: {{theme}}, vandaag",
+      "noPhotos": "Nog geen foto",
+      "cardSub": "Zie hoe elke stad antwoordde"
     }
   },
   "scoreWin": {

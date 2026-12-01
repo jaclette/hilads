@@ -502,7 +502,9 @@
     "week": {
       "title": "This week",
       "keep": "Play today to keep your streak",
-      "perfectNudge": "Play today to complete your Perfect week 🔥 +{{points}}"
+      "perfectNudge": "Play today to complete your Perfect week 🔥 +{{points}}",
+      "perfectBadge": "Perfect week +{{points}}",
+      "progress": "{{n}} of 7 this week. Play all seven for the bonus."
     },
     "calendar": {
       "title": "My Daily Challenges",
@@ -890,6 +892,39 @@
       "newSeason": "A new season starts now. Everyone is back to 0.",
       "play": "📸 Play today's challenge",
       "close": "Close"
+    },
+    "all": {
+      "cards": "Cards",
+      "month": "Month",
+      "kicker": "The world, compared",
+      "intro": "One challenge a day. See how every city answered.",
+      "collection_one": "challenge in your collection",
+      "collection_other": "challenges in your collection",
+      "collectionMore": "Play today's to add one more",
+      "liveToday": "Live today",
+      "answered": "{{city}} answered: {{caption}}",
+      "answeredPhoto": "{{city}} answered",
+      "snap": "Snap yours",
+      "seeWorld": "See the world's answers",
+      "thisWeek": "This week",
+      "lastWeek": "Last week",
+      "weekOf": "Week of {{date}}",
+      "tapCompare": "Tap one to compare cities",
+      "played": "Played",
+      "notCollected": "Not in your collection",
+      "stamps": "{{n}} of {{days}} stamps collected",
+      "legendPlayed": "Played",
+      "legendNot": "Not played",
+      "legendTheme": "Each color is a theme",
+      "compare": "Compare cities",
+      "tomorrowSub": "A new stamp to collect every day",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "dayPlayed": "{{date}}: {{theme}}, played",
+      "dayNot": "{{date}}: {{theme}}, not played",
+      "dayToday": "{{date}}: {{theme}}, today",
+      "noPhotos": "No photo yet",
+      "cardSub": "See how every city answered"
     }
   },
   "scoreWin": {

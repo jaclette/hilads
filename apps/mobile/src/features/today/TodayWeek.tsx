@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { Animated, Pressable, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
@@ -10,13 +10,16 @@ import { useApp } from '@/context/AppContext';
 import { track } from '@/services/analytics';
 import { useDailyCalendar } from '@/hooks/useDaily';
 import { addDays, ymd, themeName } from '@/features/daily/themes';
-import { ThemeIcon } from '@/ui/ThemeIcon';
-import { isEventDay, useSeasonal } from '@/features/event/seasonal';
-import { PumpkinIcon, SeasonalDayIcon } from '@/features/event/SeasonalArt';
+import { useSeasonal } from '@/features/event/seasonal';
+import { PumpkinIcon } from '@/features/event/SeasonalArt';
 import { Confetti, themeColor, tint } from '@/ui/joy';
+import { Highlight } from '@/constants';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { DailyCalendar, DailyToday } from '@/types';
-import { RowGroup } from '@/ui';
+import { Button, RowGroup } from '@/ui';
+import { Image } from 'expo-image';
+import { fetchDailyArchive } from '@/api/daily';
+import { thumbUrl } from '@/lib/imageThumb';
 import { useScoringPoints } from '@/features/scoring/points';
 
 type Day = DailyCalendar['days'][number];
@@ -37,21 +40,18 @@ let shownStreak: number | null = null;
  */
 export function TodayWeek({ today }: { today: DailyToday | null }) {
   const styles = useThemedStyles(makeStyles);
-  const { colors, theme: mode } = useTheme();
+  const { colors } = useTheme();
   const { t, i18n } = useTranslation('daily');
   const { account } = useApp();
   const router = useRouter();
   const now = ymd(new Date());
   const cal = useDailyCalendar(addDays(now, -8), addDays(now, 8));
-  const [peek, setPeek] = useState(false);
   const reduced = useReducedMotion();
   const bump = useRef(new Animated.Value(1)).current;
   const [burst, setBurst] = useState(false);
   // A seasonal event (teaser, live, recap): its days show its icon (Halloween: a pumpkin).
   const seasonal = useSeasonal();
   const points = useScoringPoints();
-  const dayIcon = (date: string, size: number, color: string, fallback: ReactNode) =>
-    (isEventDay(seasonal, date) ? <SeasonalDayIcon themeKey={seasonal!.key} size={size} color={color} /> : fallback);
   const current = cal.data?.today ?? today?.challenge?.date ?? null;
   const streakNow = today?.streak ?? cal.data?.streak?.current ?? null;
   // The streak grew since Today last showed it (a photo just went in): bump the flame and the number.
@@ -78,16 +78,6 @@ export function TodayWeek({ today }: { today: DailyToday | null }) {
   const byDate = new Map((cal.data?.days ?? []).map(d => [d.date, d]));
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const streak = streakNow;
-  // Today not played yet and a streak worth keeping: say so under the week.
-  const atRisk = !!account && !today?.myProof && !!today?.challenge?.isActive && (streak ?? 0) >= 2;
-  // Scoring v2: Sunday, today not played yet and every other day of the week played (6 / 7):
-  // "Play today to complete your Perfect week 🔥 +30".
-  const perfectWeekNudge = !!account && !!points.v2 && dow === 6 && !today?.myProof && !!today?.challenge?.isActive
-    && week.slice(0, 6).every(date => { const d = byDate.get(date); return !d?.published || d.myStatus === 'approved'; })
-    && week.slice(0, 6).some(date => byDate.get(date)?.myStatus === 'approved');
-  const tomorrowColor = themeColor(today?.tomorrow?.special ? 'special' : (today?.tomorrow?.theme?.key ?? byDate.get(addDays(current, 1))?.theme?.key));
-  const tomorrowTheme = today?.tomorrow?.theme ?? byDate.get(addDays(current, 1))?.theme ?? null;
-  const tomorrowSpecial = today?.tomorrow?.special ?? byDate.get(addDays(current, 1))?.special ?? null;
 
   const stateOf = (date: string, d: Day | undefined): State => {
     if (date === current) return 'today';
@@ -101,13 +91,13 @@ export function TodayWeek({ today }: { today: DailyToday | null }) {
 
   // A past day opens its sheet (read-only once closed); tomorrow only shows its theme.
   const open = (date: string, state: State) => {
-    if (state === 'tomorrow') { setPeek(p => !p); return; }
-    if (state === 'later' || (date < current && !byDate.get(date)?.published)) return;
+    if (state === 'tomorrow' || state === 'later' || (date < current && !byDate.get(date)?.published)) return;
     track('daily_week_strip_used', { action: 'day', date, status: state });
     router.push((state === 'today' ? '/daily/today?source=week' : `/daily/${date}`) as never);
   };
 
   return (
+    <>
     <View style={styles.wrap} testID="today-week">
       <Confetti run={burst} count={18} />
       <View style={styles.head}>
@@ -120,15 +110,9 @@ export function TodayWeek({ today }: { today: DailyToday | null }) {
             <Text style={styles.streakText}>{streak ? t('streak', { count: streak }) : t('week.title')}</Text>
           </Animated.View>
         </TouchableOpacity>
-        {!!tomorrowTheme && (
-          <View style={styles.tomorrowRow}>
-            {dayIcon(addDays(current, 1), 15, mode === 'dark' ? tomorrowColor.textDark : tomorrowColor.textLight,
-                     <ThemeIcon theme={tomorrowTheme.key} special={tomorrowSpecial?.icon} size={15}
-                                color={mode === 'dark' ? tomorrowColor.textDark : tomorrowColor.textLight} />)}
-            <Text style={[styles.tomorrowText, { color: mode === 'dark' ? tomorrowColor.textDark : tomorrowColor.textLight }]} numberOfLines={1}>
-              {t('today.tomorrow', { theme: themeName(tomorrowTheme.key, { special: tomorrowSpecial }) })}
-            </Text>
-          </View>
+        {/* What the week is for (2026-12-01): the Perfect week bonus, its real value from the scoring settings. */}
+        {!!account && !!points.v2 && (
+          <View style={styles.badge}><Text style={styles.badgeText} maxFontSizeMultiplier={1.3}>{t('week.perfectBadge', { points: points.perfectWeek ?? 30 })}</Text></View>
         )}
       </View>
       <View style={styles.row}>
@@ -139,46 +123,32 @@ export function TodayWeek({ today }: { today: DailyToday | null }) {
           const label = `${weekday}: ${themeName(d?.theme?.key, { special: d?.special })}, ${t(`today.day.${state}`)}`;
           // The day's theme color: a fill (done), a ring (today, tomorrow), a tint (in review), the icon's color.
           const tc = themeColor(d?.special ? 'special' : d?.theme?.key);
-          const iconColor = mode === 'dark' ? tc.textDark : tc.textLight;
           const dotColor = state === 'done' ? { backgroundColor: tc.fill }
             : state === 'pending' ? { backgroundColor: tint(tc.fill, 0.24) }
-            : state === 'today' ? { borderColor: tc.line ?? tc.fill, backgroundColor: tint(tc.fill, 0.14) }
-            : state === 'tomorrow' ? { borderColor: tc.line ?? tc.fill } : null;
+            : state === 'today' ? { borderColor: tc.tone, backgroundColor: tc.tint } : null;
           return (
             <TouchableOpacity key={date} style={styles.day} onPress={() => open(date, state)}
-                              disabled={state === 'later'} accessibilityRole="button" accessibilityLabel={label}
-                              accessibilityState={state === 'tomorrow' ? { expanded: peek } : undefined}>
+                              disabled={state === 'later' || state === 'tomorrow'} accessibilityRole="button" accessibilityLabel={label}>
               <Text style={[styles.weekday, state === 'today' && styles.weekdayToday]} numberOfLines={1}>{weekday}</Text>
               <View style={[styles.dot, styles[state], dotColor]}>
                 {state === 'done' && <Ionicons name="checkmark" size={20} color={tc.onFill} />}
                 {state === 'pending' && <Ionicons name="time-outline" size={18} color={colors.text} />}
-                {/* A missed day is an empty stamp slot (its theme, faded), never a cross: the week only celebrates. */}
-                {(state === 'today' || state === 'tomorrow' || state === 'none' || state === 'later' || state === 'missed') && !!d?.theme && (
-                  dayIcon(date, 18, state === 'later' || state === 'missed' ? colors.mutedDim : iconColor,
-                          <ThemeIcon theme={d.theme.key} special={d.special?.icon} size={18} color={state === 'later' || state === 'missed' ? colors.mutedDim : iconColor} />)
-                )}
+                {/* No theme icons (2026-12-01): a check when played, a ring on today, a plain dot otherwise. */}
               </View>
             </TouchableOpacity>
           );
         })}
       </View>
-      {peek && !!tomorrowTheme && (
-        <View style={styles.peek} accessibilityLiveRegion="polite">
-          {dayIcon(addDays(current, 1), 16, colors.text,
-                   <ThemeIcon theme={tomorrowTheme.key} special={tomorrowSpecial?.icon} size={16} color={colors.text} />)}
-          <Text style={styles.peekText}>{t('today.tomorrow', { theme: themeName(tomorrowTheme.key, { special: tomorrowSpecial }) })}</Text>
-        </View>
+      {!!account && (
+        <Text style={styles.progress}>
+          {t('week.progress', { n: week.filter(date => byDate.get(date)?.myStatus === 'approved').length })}
+        </Text>
       )}
-      {perfectWeekNudge ? (
-        <View style={styles.risk} accessibilityLiveRegion="polite">
-          <Ionicons name="flame" size={15} color={colors.primaryText} />
-          <Text style={styles.riskText}>{t('week.perfectNudge', { points: points.perfectWeek ?? 30 })}</Text>
-        </View>
-      ) : atRisk && (
-        <View style={styles.risk}>
-          <Ionicons name="flame" size={15} color={colors.primaryText} />
-          <Text style={styles.riskText}>{t('week.keep')}</Text>
-        </View>
+      {/* A real button (2026-12-01): today's challenge, until I've played it. */}
+      {!!account && !today?.myProof && !!today?.challenge?.isActive && (
+        <Button label={(streak ?? 0) > 0 ? t('week.keep') : t('all.snap')} icon="camera-outline" size="sm"
+                onPress={() => { track('today_week_play', { streak: streak ?? 0 }); router.push('/daily/today?source=week_button' as never); }}
+                testID="today-week-play" />
       )}
       {/* Locals of a live city only: tomorrow's Local Twist, until its deadline in their local time. */}
       {today?.twistProposal && (today.twistProposal.open || today.twistProposal.status) && (
@@ -193,14 +163,47 @@ export function TodayWeek({ today }: { today: DailyToday | null }) {
                    }} />
         </RowGroup>
       )}
-      {/* Every past challenge (was under yesterday's card, now off Today). */}
-      <TouchableOpacity style={styles.archive} onPress={() => router.push('/daily/archive?source=today_week' as never)}
-                        accessibilityRole="button" hitSlop={6} testID="today-archive">
-        <Ionicons name="calendar-outline" size={16} color={colors.primaryText} />
-        <Text style={styles.archiveText}>{t('today.allPast')}</Text>
-        <Ionicons name="chevron-forward" size={15} color={colors.primaryText} />
-      </TouchableOpacity>
     </View>
+    <AllChallengesCard />
+    </>
+  );
+}
+
+/**
+ * Today's door to All challenges (2026-12-01), its own card under the week: three overlapping photos of the latest
+ * challenge, "All challenges", "See how every city answered".
+ */
+function AllChallengesCard() {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t } = useTranslation('daily');
+  const router = useRouter();
+  const [photos, setPhotos] = useState<string[]>([]);
+  useEffect(() => {
+    let alive = true;
+    fetchDailyArchive({ scope: 'world', limit: 1 })
+      .then(a => { if (alive) setPhotos((a.items[0]?.photos ?? []).map(p => p.thumbUrl).filter((u): u is string => !!u).slice(0, 3)); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return (
+    <Pressable style={({ pressed }) => [styles.allCard, pressed && styles.allPressed]} accessibilityRole="button"
+               accessibilityLabel={`${t('today.allPast')}. ${t('all.cardSub')}`} testID="today-archive"
+               onPress={() => { track('today_all_challenges'); router.push('/daily/archive?source=today_week' as never); }}>
+      {photos.length > 0 && (
+        <View style={[styles.stack, { width: 52 + (photos.length - 1) * 16 }]}>
+          {photos.map((u, i) => (
+            <Image key={u} source={{ uri: thumbUrl(u) ?? undefined }} contentFit="cover"
+                   style={[styles.stackPhoto, { left: i * 16, transform: [{ rotate: `${(i - 1) * 6}deg` }], zIndex: i }]} />
+          ))}
+        </View>
+      )}
+      <View style={styles.allBody}>
+        <Text style={styles.allTitle}>{t('today.allPast')}</Text>
+        <Text style={styles.allSub}>{t('all.cardSub')}</Text>
+      </View>
+      <Ionicons name="arrow-forward" size={20} color={colors.cta} />
+    </Pressable>
   );
 }
 
@@ -238,19 +241,21 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   rowBody:      { flex: 1, gap: 1 },
   rowTitle:     { ...Type.body, fontWeight: '700', color: c.text },
   rowSub:       { ...Type.caption, fontWeight: '500', color: c.muted },
-  peek:         { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  peekText:     { ...Type.caption, fontWeight: '700', color: c.text },
   head:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.sm },
   streak:       { minHeight: 32, justifyContent: 'center' },
   streakInner:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  tomorrowRow:  { flexDirection: 'row', alignItems: 'center', gap: Space.xs, flexShrink: 1 },
-  // "All past challenges": a full 44 pt row (critique 2026-11-29).
-  archive:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 44 },
-  archiveText:  { flex: 1, ...Type.caption, fontWeight: '800', color: c.primaryText },
-  risk:         { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingHorizontal: Space.md, paddingVertical: Space.sm, borderRadius: Radius.control, backgroundColor: c.primaryTint },
-  riskText:     { flexShrink: 1, ...Type.caption, fontWeight: '700', color: c.primaryOnTint },
+  badge:        { borderRadius: Radius.control, paddingHorizontal: Space.sm, paddingVertical: 3, backgroundColor: Highlight.bg },
+  badgeText:    { ...Type.caption, fontSize: 13, fontWeight: '800', color: Highlight.text },
+  progress:     { ...Type.caption, fontSize: 14, color: c.muted },
+  // All challenges, its own card under the week (2026-12-01): the ink ground, photos, title, line.
+  allCard:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 80, marginTop: Space.md, padding: Space.md, borderRadius: Radius.card, backgroundColor: c.text },
+  allPressed:   { opacity: 0.9 },
+  stack:        { height: 60 },
+  stackPhoto:   { position: 'absolute', top: 4, width: 52, height: 52, borderRadius: 10, borderWidth: 2, borderColor: c.bg2, backgroundColor: c.bg3 },
+  allBody:      { flex: 1, gap: 2 },
+  allTitle:     { ...Type.label, fontSize: 17, color: c.bg },
+  allSub:       { ...Type.caption, fontSize: 13, color: c.bg, opacity: 0.85 },
   streakText:   { ...Type.label, color: c.text },
-  tomorrowText: { flexShrink: 1, ...Type.caption, fontWeight: '800', textAlign: 'right' },
   row:          { flexDirection: 'row', justifyContent: 'space-between', gap: Space.xs },
   day:          { flex: 1, alignItems: 'center', gap: Space.sm, minHeight: 44 },
   weekday:      { ...Type.caption, color: c.muted },
@@ -260,7 +265,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pending:      {},
   missed:       { borderWidth: 1.5, borderColor: c.line, opacity: 0.6 },
   today:        { borderWidth: 2.5 },
-  tomorrow:     { borderWidth: 2, borderStyle: 'dashed' },
+  tomorrow:     { borderWidth: 1, borderColor: c.line, backgroundColor: c.bg3 },
   later:        { borderWidth: 1, borderColor: c.line, backgroundColor: c.bg3 },
   none:         { backgroundColor: c.bg2, borderWidth: 1.5, borderColor: c.line },
 });

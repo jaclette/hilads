@@ -322,7 +322,9 @@
     "missed": "未達成",
     "none": "チャレンジなし",
     "keep": "今日参加して連続記録をキープ",
-    "perfectNudge": "今日プレイすればパーフェクトウィーク達成 🔥 +{{points}}"
+    "perfectNudge": "今日プレイすればパーフェクトウィーク達成 🔥 +{{points}}",
+    "perfectBadge": "パーフェクトウィーク +{{points}}",
+    "progress": "今週は7日中{{n}}日。7日すべて参加でボーナス。"
   },
   "calendar": {
     "title": "自分の Daily Challenge",
@@ -1036,5 +1038,38 @@
     "newSeason": "新しいシーズンがスタート。みんな0からやり直し。",
     "play": "📸 今日のチャレンジをプレイ",
     "close": "閉じる"
+  },
+  "all": {
+    "cards": "カード",
+    "month": "月",
+    "kicker": "世界をくらべる",
+    "intro": "1日1つのチャレンジ。各都市の答えを見てみよう。",
+    "collection_one": "コレクションのチャレンジ",
+    "collection_other": "コレクションのチャレンジ",
+    "collectionMore": "今日のチャレンジでもう1つ増やそう",
+    "liveToday": "開催中",
+    "answered": "{{city}}の答え：{{caption}}",
+    "answeredPhoto": "{{city}}の答え",
+    "snap": "撮ってみよう",
+    "seeWorld": "世界の答えを見る",
+    "thisWeek": "今週",
+    "lastWeek": "先週",
+    "weekOf": "{{date}}の週",
+    "tapCompare": "タップして都市をくらべる",
+    "played": "参加済み",
+    "notCollected": "コレクション未登録",
+    "stamps": "{{days}}個中{{n}}個のスタンプを獲得",
+    "legendPlayed": "参加済み",
+    "legendNot": "未参加",
+    "legendTheme": "色はテーマごと",
+    "compare": "都市をくらべる",
+    "tomorrowSub": "毎日新しいスタンプを集めよう",
+    "prevMonth": "前の月",
+    "nextMonth": "次の月",
+    "dayPlayed": "{{date}}：{{theme}}、参加済み",
+    "dayNot": "{{date}}：{{theme}}、未参加",
+    "dayToday": "{{date}}：{{theme}}、今日",
+    "noPhotos": "まだ写真がありません",
+    "cardSub": "各都市の答えを見てみよう"
   }
 }

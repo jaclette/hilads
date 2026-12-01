@@ -513,7 +513,9 @@
     "week": {
       "title": "Esta semana",
       "keep": "Jogue hoje para manter sua sequência",
-      "perfectNudge": "Jogue hoje para completar sua semana perfeita 🔥 +{{points}}"
+      "perfectNudge": "Jogue hoje para completar sua semana perfeita 🔥 +{{points}}",
+      "perfectBadge": "Semana perfeita +{{points}}",
+      "progress": "{{n}} de 7 nesta semana. Jogue os sete para ganhar o bônus."
     },
     "calendar": {
       "title": "Meus Daily Challenges",
@@ -917,6 +919,39 @@
       "newSeason": "Uma nova temporada começa agora. Todo mundo volta para 0.",
       "play": "📸 Jogue o desafio de hoje",
       "close": "Fechar"
+    },
+    "all": {
+      "cards": "Cards",
+      "month": "Mês",
+      "kicker": "O mundo, comparado",
+      "intro": "Um desafio por dia. Veja como cada cidade respondeu.",
+      "collection_one": "desafio na sua coleção",
+      "collection_other": "desafios na sua coleção",
+      "collectionMore": "Jogue o de hoje para somar mais um",
+      "liveToday": "Ao vivo hoje",
+      "answered": "{{city}} respondeu: {{caption}}",
+      "answeredPhoto": "{{city}} respondeu",
+      "snap": "Tire a sua",
+      "seeWorld": "Ver as respostas do mundo",
+      "thisWeek": "Esta semana",
+      "lastWeek": "Semana passada",
+      "weekOf": "Semana de {{date}}",
+      "tapCompare": "Toque em um para comparar cidades",
+      "played": "Jogado",
+      "notCollected": "Fora da sua coleção",
+      "stamps": "{{n}} de {{days}} carimbos coletados",
+      "legendPlayed": "Jogado",
+      "legendNot": "Não jogado",
+      "legendTheme": "Cada cor é um tema",
+      "compare": "Comparar cidades",
+      "tomorrowSub": "Um carimbo novo para colecionar todo dia",
+      "prevMonth": "Mês anterior",
+      "nextMonth": "Próximo mês",
+      "dayPlayed": "{{date}}: {{theme}}, jogado",
+      "dayNot": "{{date}}: {{theme}}, não jogado",
+      "dayToday": "{{date}}: {{theme}}, hoje",
+      "noPhotos": "Ainda sem fotos",
+      "cardSub": "Veja como cada cidade respondeu"
     }
   },
   "scoreWin": {

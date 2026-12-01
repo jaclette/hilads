@@ -351,7 +351,9 @@
     "missed": "Pas fait",
     "none": "Pas de défi",
     "keep": "Joue aujourd'hui pour garder ta série",
-    "perfectNudge": "Joue aujourd'hui pour finir ta semaine parfaite 🔥 +{{points}}"
+    "perfectNudge": "Joue aujourd'hui pour finir ta semaine parfaite 🔥 +{{points}}",
+    "perfectBadge": "Semaine parfaite +{{points}}",
+    "progress": "{{n}} sur 7 cette semaine. Joue les sept pour le bonus."
   },
   "calendar": {
     "title": "Mes Daily Challenges",
@@ -1127,5 +1129,38 @@
     "newSeason": "Une nouvelle saison commence. Tout le monde repart de 0.",
     "play": "📸 Joue le défi du jour",
     "close": "Fermer"
+  },
+  "all": {
+    "cards": "Cartes",
+    "month": "Mois",
+    "kicker": "Le monde, comparé",
+    "intro": "Un défi par jour. Vois comment chaque ville a répondu.",
+    "collection_one": "défi dans ta collection",
+    "collection_other": "défis dans ta collection",
+    "collectionMore": "Joue celui d'aujourd'hui pour en ajouter un",
+    "liveToday": "En ce moment",
+    "answered": "{{city}} a répondu : {{caption}}",
+    "answeredPhoto": "{{city}} a répondu",
+    "snap": "Prends la tienne",
+    "seeWorld": "Voir les réponses du monde",
+    "thisWeek": "Cette semaine",
+    "lastWeek": "La semaine dernière",
+    "weekOf": "Semaine du {{date}}",
+    "tapCompare": "Touche-en un pour comparer les villes",
+    "played": "Joué",
+    "notCollected": "Pas dans ta collection",
+    "stamps": "{{n}} tampons sur {{days}}",
+    "legendPlayed": "Joué",
+    "legendNot": "Pas joué",
+    "legendTheme": "Chaque couleur est un thème",
+    "compare": "Comparer les villes",
+    "tomorrowSub": "Un nouveau tampon à collectionner chaque jour",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "dayPlayed": "{{date}} : {{theme}}, joué",
+    "dayNot": "{{date}} : {{theme}}, pas joué",
+    "dayToday": "{{date}} : {{theme}}, aujourd'hui",
+    "noPhotos": "Pas encore de photo",
+    "cardSub": "Vois comment chaque ville a répondu"
   }
 }

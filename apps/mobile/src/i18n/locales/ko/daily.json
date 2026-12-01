@@ -322,7 +322,9 @@
     "missed": "미완료",
     "none": "챌린지 없음",
     "keep": "오늘 참여해서 연속 기록을 이어가요",
-    "perfectNudge": "오늘 플레이하면 퍼펙트 위크 완성 🔥 +{{points}}"
+    "perfectNudge": "오늘 플레이하면 퍼펙트 위크 완성 🔥 +{{points}}",
+    "perfectBadge": "퍼펙트 위크 +{{points}}",
+    "progress": "이번 주 7일 중 {{n}}일. 7일 모두 참여하면 보너스."
   },
   "calendar": {
     "title": "내 Daily Challenge",
@@ -1036,5 +1038,38 @@
     "newSeason": "새 시즌이 시작됐어요. 모두 0점부터 다시 시작해요.",
     "play": "📸 오늘의 챌린지 플레이",
     "close": "닫기"
+  },
+  "all": {
+    "cards": "카드",
+    "month": "월",
+    "kicker": "세계를 비교하다",
+    "intro": "하루에 챌린지 하나. 도시마다 어떻게 답했는지 보세요.",
+    "collection_one": "내 컬렉션의 챌린지",
+    "collection_other": "내 컬렉션의 챌린지",
+    "collectionMore": "오늘 챌린지로 하나 더 모으세요",
+    "liveToday": "오늘 진행 중",
+    "answered": "{{city}}의 답: {{caption}}",
+    "answeredPhoto": "{{city}}의 답",
+    "snap": "내 사진 찍기",
+    "seeWorld": "전 세계의 답 보기",
+    "thisWeek": "이번 주",
+    "lastWeek": "지난주",
+    "weekOf": "{{date}} 주",
+    "tapCompare": "눌러서 도시 비교하기",
+    "played": "참여함",
+    "notCollected": "컬렉션에 없음",
+    "stamps": "스탬프 {{days}}개 중 {{n}}개 수집",
+    "legendPlayed": "참여함",
+    "legendNot": "미참여",
+    "legendTheme": "색마다 테마가 달라요",
+    "compare": "도시 비교하기",
+    "tomorrowSub": "매일 모으는 새 스탬프",
+    "prevMonth": "이전 달",
+    "nextMonth": "다음 달",
+    "dayPlayed": "{{date}}: {{theme}}, 참여함",
+    "dayNot": "{{date}}: {{theme}}, 미참여",
+    "dayToday": "{{date}}: {{theme}}, 오늘",
+    "noPhotos": "아직 사진이 없어요",
+    "cardSub": "도시마다 어떻게 답했는지 보세요"
   }
 }

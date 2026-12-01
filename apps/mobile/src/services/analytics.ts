@@ -198,6 +198,14 @@ export type AnalyticsEvent =
   | 'hi_search'                 // { length }
   | 'hi_compose'
   | 'hi_search_opened'          // the header search icon (2026-12-01)
+  | 'archive_card_opened'       // All challenges: a past challenge's card { date }
+  | 'archive_today_opened'      // All challenges: today's card or the collection banner { source }
+  | 'archive_theme'             // All challenges: a theme chip { theme }
+  | 'archive_view'              // All challenges: Cards | Month { view }
+  | 'archive_month_day'         // All challenges › Month: a day tapped { date, played }
+  | 'archive_month_nav'         // All challenges › Month: previous / next { month }
+  | 'today_week_play'           // Today: the week card's "Play today" button
+  | 'today_all_challenges'      // Today: the All challenges card
   | 'hi_search_recent'          // a recent search tapped (critique fix 7)
   | 'hi_bubble_tap'             // { type: new | city | world | person | see_all, here?: bool }
   | 'hi_question_swipe'         // { to: city | world, via: swipe | dot }

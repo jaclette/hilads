@@ -513,7 +513,9 @@
     "week": {
       "title": "Esta semana",
       "keep": "Juega hoy para mantener tu racha",
-      "perfectNudge": "Juega hoy para completar tu semana perfecta 🔥 +{{points}}"
+      "perfectNudge": "Juega hoy para completar tu semana perfecta 🔥 +{{points}}",
+      "perfectBadge": "Semana perfecta +{{points}}",
+      "progress": "{{n}} de 7 esta semana. Juega los siete para el bonus."
     },
     "calendar": {
       "title": "Mis Daily Challenges",
@@ -917,6 +919,39 @@
       "newSeason": "Empieza una nueva temporada. Todos vuelven a 0.",
       "play": "📸 Juega el reto de hoy",
       "close": "Cerrar"
+    },
+    "all": {
+      "cards": "Tarjetas",
+      "month": "Mes",
+      "kicker": "El mundo, comparado",
+      "intro": "Un reto al día. Mira cómo respondió cada ciudad.",
+      "collection_one": "reto en tu colección",
+      "collection_other": "retos en tu colección",
+      "collectionMore": "Juega el de hoy para sumar uno más",
+      "liveToday": "En vivo hoy",
+      "answered": "{{city}} respondió: {{caption}}",
+      "answeredPhoto": "{{city}} respondió",
+      "snap": "Haz la tuya",
+      "seeWorld": "Ver las respuestas del mundo",
+      "thisWeek": "Esta semana",
+      "lastWeek": "La semana pasada",
+      "weekOf": "Semana del {{date}}",
+      "tapCompare": "Toca uno para comparar ciudades",
+      "played": "Jugado",
+      "notCollected": "No está en tu colección",
+      "stamps": "{{n}} de {{days}} sellos coleccionados",
+      "legendPlayed": "Jugado",
+      "legendNot": "No jugado",
+      "legendTheme": "Cada color es un tema",
+      "compare": "Comparar ciudades",
+      "tomorrowSub": "Un sello nuevo que coleccionar cada día",
+      "prevMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "dayPlayed": "{{date}}: {{theme}}, jugado",
+      "dayNot": "{{date}}: {{theme}}, no jugado",
+      "dayToday": "{{date}}: {{theme}}, hoy",
+      "noPhotos": "Aún no hay fotos",
+      "cardSub": "Mira cómo respondió cada ciudad"
     }
   },
   "scoreWin": {

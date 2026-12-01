@@ -330,7 +330,7 @@ function seedSheet(s: DailySheet) {
  * Past challenges, newest first, paged by date: a live city's (World for a
  * dead city) or, with want = 'world', every city's; `theme` filters.
  */
-export function useDailyArchive(cityId: string | null | undefined, theme: string | null = null, want: 'world' | 'city' = 'city') {
+export function useDailyArchive(cityId: string | null | undefined, theme: string | null = null, want: 'world' | 'city' = 'city', pageSize = 10) {
   const { identity, account } = useApp();
   const guestId = account ? null : identity?.guestId ?? null;
   const [items, setItems]     = useState<DailyArchiveItem[]>([]);
@@ -338,11 +338,14 @@ export function useDailyArchive(cityId: string | null | undefined, theme: string
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  // First page, signed in: how many challenges I played (All challenges' collection banner).
+  const [collection, setCollection] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const a = await fetchDailyArchive({ scope: want, cityId: want === 'city' ? cityId : null, guestId, theme, limit: 10 });
+      const a = await fetchDailyArchive({ scope: want, cityId: want === 'city' ? cityId : null, guestId, theme, limit: pageSize });
       setItems(a.items);
+      if (a.collection) setCollection(a.collection.played);
       setScope(a.scope);
       setHasMore(a.hasMore);
     } catch (err) {
@@ -350,7 +353,7 @@ export function useDailyArchive(cityId: string | null | undefined, theme: string
     } finally {
       setLoading(false);
     }
-  }, [cityId, guestId, theme, want]);
+  }, [cityId, guestId, theme, want, pageSize]);
 
   useEffect(() => { setLoading(true); setItems([]); load(); }, [load]);
 
@@ -359,7 +362,7 @@ export function useDailyArchive(cityId: string | null | undefined, theme: string
     if (!hasMore || loadingMore || !last) return;
     setLoadingMore(true);
     try {
-      const a = await fetchDailyArchive({ scope: want, cityId: want === 'city' ? cityId : null, guestId, theme, limit: 10, before: last.challenge.date });
+      const a = await fetchDailyArchive({ scope: want, cityId: want === 'city' ? cityId : null, guestId, theme, limit: pageSize, before: last.challenge.date });
       setItems(prev => [...prev, ...a.items.filter(i => !prev.some(p => p.challenge.id === i.challenge.id))]);
       setHasMore(a.hasMore);
     } catch (err) {
@@ -367,9 +370,9 @@ export function useDailyArchive(cityId: string | null | undefined, theme: string
     } finally {
       setLoadingMore(false);
     }
-  }, [items, hasMore, loadingMore, cityId, guestId, theme, want]);
+  }, [items, hasMore, loadingMore, cityId, guestId, theme, want, pageSize]);
 
-  return { items, scope, hasMore, loading, loadingMore, loadMore, reload: load };
+  return { items, scope, hasMore, loading, loadingMore, loadMore, reload: load, collection };
 }
 
 /**

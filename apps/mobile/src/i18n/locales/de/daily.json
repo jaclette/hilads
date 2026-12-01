@@ -338,7 +338,9 @@
     "missed": "Nicht gespielt",
     "none": "Keine Challenge",
     "keep": "Spiel heute, um deine Serie zu halten",
-    "perfectNudge": "Spiel heute, um deine perfekte Woche zu vollenden 🔥 +{{points}}"
+    "perfectNudge": "Spiel heute, um deine perfekte Woche zu vollenden 🔥 +{{points}}",
+    "perfectBadge": "Perfekte Woche +{{points}}",
+    "progress": "{{n}} von 7 diese Woche. Spiel alle sieben für den Bonus."
   },
   "calendar": {
     "title": "Meine Daily Challenges",
@@ -1082,5 +1084,38 @@
     "newSeason": "Eine neue Saison beginnt. Alle starten wieder bei 0.",
     "play": "📸 Spiel die heutige Challenge",
     "close": "Schließen"
+  },
+  "all": {
+    "cards": "Karten",
+    "month": "Monat",
+    "kicker": "Die Welt im Vergleich",
+    "intro": "Eine Challenge pro Tag. Sieh, wie jede Stadt geantwortet hat.",
+    "collection_one": "Challenge in deiner Sammlung",
+    "collection_other": "Challenges in deiner Sammlung",
+    "collectionMore": "Spiel die heutige, um eine dazuzubekommen",
+    "liveToday": "Heute live",
+    "answered": "{{city}} hat geantwortet: {{caption}}",
+    "answeredPhoto": "{{city}} hat geantwortet",
+    "snap": "Mach deins",
+    "seeWorld": "Antworten der Welt ansehen",
+    "thisWeek": "Diese Woche",
+    "lastWeek": "Letzte Woche",
+    "weekOf": "Woche vom {{date}}",
+    "tapCompare": "Tippe eine an, um Städte zu vergleichen",
+    "played": "Gespielt",
+    "notCollected": "Nicht in deiner Sammlung",
+    "stamps": "{{n}} von {{days}} Stempeln gesammelt",
+    "legendPlayed": "Gespielt",
+    "legendNot": "Nicht gespielt",
+    "legendTheme": "Jede Farbe ist ein Thema",
+    "compare": "Städte vergleichen",
+    "tomorrowSub": "Jeden Tag ein neuer Stempel zum Sammeln",
+    "prevMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "dayPlayed": "{{date}}: {{theme}}, gespielt",
+    "dayNot": "{{date}}: {{theme}}, nicht gespielt",
+    "dayToday": "{{date}}: {{theme}}, heute",
+    "noPhotos": "Noch kein Foto",
+    "cardSub": "Sieh, wie jede Stadt geantwortet hat"
   }
 }

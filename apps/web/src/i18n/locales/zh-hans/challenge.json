@@ -488,7 +488,9 @@
     "week": {
       "title": "本周",
       "keep": "今天参加，继续连续打卡",
-      "perfectNudge": "今天玩一局就能完成完美一周 🔥 +{{points}}"
+      "perfectNudge": "今天玩一局就能完成完美一周 🔥 +{{points}}",
+      "perfectBadge": "完美一周 +{{points}}",
+      "progress": "本周 {{n}}/7。七天全参加可获奖励。"
     },
     "calendar": {
       "title": "我的 Daily Challenge",
@@ -857,6 +859,39 @@
       "newSeason": "新赛季开始了，所有人从 0 分重新出发。",
       "play": "📸 玩今天的挑战",
       "close": "关闭"
+    },
+    "all": {
+      "cards": "卡片",
+      "month": "月份",
+      "kicker": "世界对比",
+      "intro": "每天一个挑战。看看每座城市怎么回答。",
+      "collection_one": "个挑战在你的收藏中",
+      "collection_other": "个挑战在你的收藏中",
+      "collectionMore": "参加今天的挑战，再收藏一个",
+      "liveToday": "今日进行中",
+      "answered": "{{city}}的回答：{{caption}}",
+      "answeredPhoto": "{{city}}的回答",
+      "snap": "拍下你的",
+      "seeWorld": "看看全世界的回答",
+      "thisWeek": "本周",
+      "lastWeek": "上周",
+      "weekOf": "{{date}}那一周",
+      "tapCompare": "点一个来对比城市",
+      "played": "已参加",
+      "notCollected": "不在你的收藏中",
+      "stamps": "已收集 {{n}}/{{days}} 枚印章",
+      "legendPlayed": "已参加",
+      "legendNot": "未参加",
+      "legendTheme": "每种颜色代表一个主题",
+      "compare": "对比城市",
+      "tomorrowSub": "每天都有新印章可以收集",
+      "prevMonth": "上个月",
+      "nextMonth": "下个月",
+      "dayPlayed": "{{date}}：{{theme}}，已参加",
+      "dayNot": "{{date}}：{{theme}}，未参加",
+      "dayToday": "{{date}}：{{theme}}，今天",
+      "noPhotos": "还没有照片",
+      "cardSub": "看看每座城市怎么回答"
     }
   },
   "scoreWin": {

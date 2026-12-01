@@ -488,7 +488,9 @@
     "week": {
       "title": "Minggu ini",
       "keep": "Main hari ini biar tetap beruntun",
-      "perfectNudge": "Main hari ini untuk melengkapi minggu sempurnamu 🔥 +{{points}}"
+      "perfectNudge": "Main hari ini untuk melengkapi minggu sempurnamu 🔥 +{{points}}",
+      "perfectBadge": "Minggu sempurna +{{points}}",
+      "progress": "{{n}} dari 7 minggu ini. Mainkan ketujuhnya untuk bonus."
     },
     "calendar": {
       "title": "Daily Challenge-ku",
@@ -857,6 +859,39 @@
       "newSeason": "Musim baru dimulai. Semua kembali ke 0.",
       "play": "📸 Mainkan tantangan hari ini",
       "close": "Tutup"
+    },
+    "all": {
+      "cards": "Kartu",
+      "month": "Bulan",
+      "kicker": "Dunia, dibandingkan",
+      "intro": "Satu tantangan sehari. Lihat jawaban setiap kota.",
+      "collection_one": "tantangan di koleksimu",
+      "collection_other": "tantangan di koleksimu",
+      "collectionMore": "Mainkan tantangan hari ini untuk menambah satu",
+      "liveToday": "Live hari ini",
+      "answered": "{{city}} menjawab: {{caption}}",
+      "answeredPhoto": "{{city}} menjawab",
+      "snap": "Foto punyamu",
+      "seeWorld": "Lihat jawaban dunia",
+      "thisWeek": "Minggu ini",
+      "lastWeek": "Minggu lalu",
+      "weekOf": "Minggu {{date}}",
+      "tapCompare": "Ketuk salah satu untuk membandingkan kota",
+      "played": "Dimainkan",
+      "notCollected": "Belum di koleksimu",
+      "stamps": "{{n}} dari {{days}} stempel terkumpul",
+      "legendPlayed": "Dimainkan",
+      "legendNot": "Belum dimainkan",
+      "legendTheme": "Setiap warna adalah tema",
+      "compare": "Bandingkan kota",
+      "tomorrowSub": "Stempel baru untuk dikumpulkan setiap hari",
+      "prevMonth": "Bulan sebelumnya",
+      "nextMonth": "Bulan berikutnya",
+      "dayPlayed": "{{date}}: {{theme}}, dimainkan",
+      "dayNot": "{{date}}: {{theme}}, belum dimainkan",
+      "dayToday": "{{date}}: {{theme}}, hari ini",
+      "noPhotos": "Belum ada foto",
+      "cardSub": "Lihat jawaban setiap kota"
     }
   },
   "scoreWin": {

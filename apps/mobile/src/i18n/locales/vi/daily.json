@@ -322,7 +322,9 @@
     "missed": "Chưa chơi",
     "none": "Không có thử thách",
     "keep": "Chơi hôm nay để giữ chuỗi",
-    "perfectNudge": "Chơi hôm nay để hoàn thành Tuần hoàn hảo 🔥 +{{points}}"
+    "perfectNudge": "Chơi hôm nay để hoàn thành Tuần hoàn hảo 🔥 +{{points}}",
+    "perfectBadge": "Tuần hoàn hảo +{{points}}",
+    "progress": "{{n}}/7 tuần này. Chơi đủ bảy ngày để nhận thưởng."
   },
   "calendar": {
     "title": "Daily Challenge của tôi",
@@ -1036,5 +1038,38 @@
     "newSeason": "Mùa giải mới bắt đầu. Mọi người về 0 điểm.",
     "play": "📸 Chơi thử thách hôm nay",
     "close": "Đóng"
+  },
+  "all": {
+    "cards": "Thẻ",
+    "month": "Tháng",
+    "kicker": "Thế giới, so sánh",
+    "intro": "Mỗi ngày một thử thách. Xem mỗi thành phố đã trả lời thế nào.",
+    "collection_one": "thử thách trong bộ sưu tập của bạn",
+    "collection_other": "thử thách trong bộ sưu tập của bạn",
+    "collectionMore": "Chơi thử thách hôm nay để thêm một cái",
+    "liveToday": "Đang diễn ra hôm nay",
+    "answered": "{{city}} đã trả lời: {{caption}}",
+    "answeredPhoto": "{{city}} đã trả lời",
+    "snap": "Chụp ảnh của bạn",
+    "seeWorld": "Xem câu trả lời của thế giới",
+    "thisWeek": "Tuần này",
+    "lastWeek": "Tuần trước",
+    "weekOf": "Tuần {{date}}",
+    "tapCompare": "Chạm vào một thẻ để so sánh các thành phố",
+    "played": "Đã chơi",
+    "notCollected": "Chưa có trong bộ sưu tập",
+    "stamps": "Đã sưu tập {{n}}/{{days}} con dấu",
+    "legendPlayed": "Đã chơi",
+    "legendNot": "Chưa chơi",
+    "legendTheme": "Mỗi màu là một chủ đề",
+    "compare": "So sánh các thành phố",
+    "tomorrowSub": "Mỗi ngày một con dấu mới để sưu tập",
+    "prevMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "dayPlayed": "{{date}}: {{theme}}, đã chơi",
+    "dayNot": "{{date}}: {{theme}}, chưa chơi",
+    "dayToday": "{{date}}: {{theme}}, hôm nay",
+    "noPhotos": "Chưa có ảnh",
+    "cardSub": "Xem mỗi thành phố đã trả lời thế nào"
   }
 }

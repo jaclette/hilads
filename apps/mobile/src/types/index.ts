@@ -1270,12 +1270,16 @@ export interface DailyArchiveItem {
   pinnedPlaces: number;
   /** The scope's best photos, most voted first (the archive's mosaic). */
   photos?:      { proofId: string; thumbUrl: string | null }[];
+  /** My photo's status on it (approved = played); null signed out or when I have none (2026-12-01). */
+  myStatus?:    DailyProofStatus | null;
 }
 
 export interface DailyArchive {
   scope:   'world' | 'city';
   items:   DailyArchiveItem[];
   hasMore: boolean;
+  /** First page, signed in: how many challenges I played (All challenges' collection banner). */
+  collection?: { played: number };
 }
 
 export interface DailyProofInput {

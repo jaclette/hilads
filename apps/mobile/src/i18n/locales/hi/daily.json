@@ -338,7 +338,9 @@
     "missed": "नहीं किया",
     "none": "कोई चैलेंज नहीं",
     "keep": "अपनी स्ट्रीक बचाने के लिए आज खेलें",
-    "perfectNudge": "परफ़ेक्ट वीक पूरा करने के लिए आज खेलें 🔥 +{{points}}"
+    "perfectNudge": "परफ़ेक्ट वीक पूरा करने के लिए आज खेलें 🔥 +{{points}}",
+    "perfectBadge": "परफ़ेक्ट हफ़्ता +{{points}}",
+    "progress": "इस हफ़्ते 7 में से {{n}}। बोनस के लिए सातों खेलो।"
   },
   "calendar": {
     "title": "मेरे Daily Challenge",
@@ -1082,5 +1084,38 @@
     "newSeason": "नया सीज़न शुरू हो गया। सब फिर से 0 पर।",
     "play": "📸 आज का चैलेंज खेलें",
     "close": "बंद करें"
+  },
+  "all": {
+    "cards": "कार्ड",
+    "month": "महीना",
+    "kicker": "दुनिया, तुलना में",
+    "intro": "रोज़ एक चैलेंज। देखो हर शहर ने क्या जवाब दिया।",
+    "collection_one": "चैलेंज तुम्हारे कलेक्शन में",
+    "collection_other": "चैलेंज तुम्हारे कलेक्शन में",
+    "collectionMore": "आज वाला खेलो और एक और जोड़ो",
+    "liveToday": "आज लाइव",
+    "answered": "{{city}} का जवाब: {{caption}}",
+    "answeredPhoto": "{{city}} का जवाब",
+    "snap": "अपनी फ़ोटो लो",
+    "seeWorld": "दुनिया के जवाब देखो",
+    "thisWeek": "इस हफ़्ते",
+    "lastWeek": "पिछले हफ़्ते",
+    "weekOf": "{{date}} वाला हफ़्ता",
+    "tapCompare": "शहरों की तुलना के लिए किसी पर टैप करो",
+    "played": "खेला",
+    "notCollected": "कलेक्शन में नहीं",
+    "stamps": "{{days}} में से {{n}} स्टैंप जमा",
+    "legendPlayed": "खेला",
+    "legendNot": "नहीं खेला",
+    "legendTheme": "हर रंग एक थीम है",
+    "compare": "शहरों की तुलना करो",
+    "tomorrowSub": "हर दिन जमा करने को नया स्टैंप",
+    "prevMonth": "पिछला महीना",
+    "nextMonth": "अगला महीना",
+    "dayPlayed": "{{date}}: {{theme}}, खेला",
+    "dayNot": "{{date}}: {{theme}}, नहीं खेला",
+    "dayToday": "{{date}}: {{theme}}, आज",
+    "noPhotos": "अभी कोई फ़ोटो नहीं",
+    "cardSub": "देखो हर शहर ने क्या जवाब दिया"
   }
 }

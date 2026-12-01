@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import LaunchSeasonCard from '../contest/LaunchSeasonCard'
 import { useTranslation } from 'react-i18next'
-import { fetchDailyBoard, fetchDailyCalendar, fetchDailySheet, fetchDailyToday } from '../../api'
+import { fetchDailyArchive, fetchDailyBoard, fetchDailyCalendar, fetchDailySheet, fetchDailyToday } from '../../api'
 import { shortCityName } from '../../i18n/cityName'
 import { track } from '../../lib/analytics'
 import { shareLink } from '../../lib/shareLink'
@@ -367,10 +367,8 @@ function Week({ today }) {
   const { t, i18n } = useDc()
   // A seasonal event (teaser, live, recap): its days show its icon (Halloween: a pumpkin).
   const seasonal = useSeasonal()
-  const dayIcon = (date, size, fallback) => (isEventDay(seasonal, date) ? <SeasonalDayIcon themeKey={seasonal.key} size={size} /> : fallback)
   const { account, openDaily, needAccount } = useDaily()
   const [cal, setCal] = useState(null)
-  const [peek, setPeek] = useState(false)
   const [bump, setBump] = useState(0)
   const now = ymd(new Date())
   // The week's themes are public (the challenges' themes, else the weekday
@@ -396,15 +394,6 @@ function Week({ today }) {
   const monday = addDays(current, -dow)
   const byDate = new Map((cal?.days ?? []).map(d => [d.date, d]))
   const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
-  // Today not played yet and a streak worth keeping: say so under the week.
-  const atRisk = !!account && !today?.myProof && !!today?.challenge?.isActive && (streak ?? 0) >= 2
-  // Scoring v2: Sunday, today not played yet, every other day of the week played (6 / 7).
-  const perfectWeekNudge = !!account && !!points.v2 && dow === 6 && !today?.myProof && !!today?.challenge?.isActive
-    && week.slice(0, 6).every(date => { const d = byDate.get(date); return !d?.published || d.myStatus === 'approved' })
-    && week.slice(0, 6).some(date => byDate.get(date)?.myStatus === 'approved')
-  const tomorrowTheme = today?.tomorrow?.theme ?? byDate.get(addDays(current, 1))?.theme ?? null
-  const tomorrowSpecial = today?.tomorrow?.special ?? byDate.get(addDays(current, 1))?.special ?? null
-
   const stateOf = (date, d) => {
     if (date === current) return 'today'
     if (date === addDays(current, 1)) return 'tomorrow'
@@ -416,15 +405,13 @@ function Week({ today }) {
   }
   // A past day opens its sheet (read-only once closed); tomorrow only shows its theme.
   const openDay = (date, state) => {
-    if (state === 'tomorrow') { setPeek(p => !p); return }
-    if (state === 'later' || (date < current && !byDate.get(date)?.published)) return
+    if (state === 'tomorrow' || state === 'later' || (date < current && !byDate.get(date)?.published)) return
     track('daily_week_strip_used', { action: 'day', date, status: state, platform_surface: 'web' })
     openDaily('challenge', state === 'today' ? { date: 'today', source: 'week' } : { date })
   }
-  // Tomorrow's theme color: its text tone in light and in dark.
-  const tc = tomorrowTheme ? themeColor(tomorrowSpecial ? 'special' : tomorrowTheme.key) : null
 
   return (
+    <>
     <div className="week">
       <div className="week-head">
         <button type="button" className="week-streak" onClick={() => (account ? openDaily('calendar') : needAccount('view_profile'))}>
@@ -433,12 +420,8 @@ function Week({ today }) {
             {streak ? t('streak', { count: streak }) : t('week.title')}
           </span>
         </button>
-        {tomorrowTheme && (
-          <span className="week-tomorrow" style={{ '--tl': tc.light, '--td': tc.dark }}>
-            {dayIcon(addDays(current, 1), 15, <Icon name={themeIcon(tomorrowTheme.key, tomorrowSpecial)} size={15} />)}
-            <span className="week-tomorrow-text">{t('today.tomorrow', { theme: themeName(tomorrowTheme.key, { special: tomorrowSpecial }) })}</span>
-          </span>
-        )}
+        {/* What the week is for (2026-12-01): the Perfect week bonus, its value from the scoring settings. */}
+        {account && points.v2 && <span className="week-badge">{t('week.perfectBadge', { points: points.perfectWeek ?? 30 })}</span>}
       </div>
       <div className="week-row">
         {week.map(date => {
@@ -451,27 +434,25 @@ function Week({ today }) {
           const c = themeColor(special ? 'special' : theme)
           return (
             <button key={date} type="button" className="week-day" onClick={() => openDay(date, state)}
-                    disabled={state === 'later'} aria-expanded={state === 'tomorrow' ? peek : undefined}
+                    disabled={state === 'later' || state === 'tomorrow'}
                     aria-label={`${weekday}: ${t(`today.day.${state}`)}`}>
               <span className={`week-weekday${state === 'today' ? ' week-weekday--today' : ''}`}>{weekday}</span>
               <span className={`week-dot week-dot--${state}`} style={{ '--c': c.fill, '--cl': c.line ?? c.fill, '--on': c.onFill, '--ct': c.light, '--ctd': c.dark }}>
+                {/* No theme icons (2026-12-01): a check when played, a ring on today, a plain dot otherwise. */}
                 {state === 'done' ? <Icon name="checkmark" size={18} />
-                  : state === 'pending' ? <Icon name="hourglass-outline" size={17} />
-                  // A missed day is an empty stamp slot (its theme, faded), never a cross.
-                  : theme ? dayIcon(date, 17, <Icon name={themeIcon(theme, special)} size={17} />) : null}
+                  : state === 'pending' ? <Icon name="hourglass-outline" size={17} /> : null}
               </span>
             </button>
           )
         })}
       </div>
-      {peek && tomorrowTheme && (
-        <p className="week-peek" style={ROW} role="status">
-          {dayIcon(addDays(current, 1), 16, <Icon name={themeIcon(tomorrowTheme.key, tomorrowSpecial)} size={16} />)}{t('today.tomorrow', { theme: themeName(tomorrowTheme.key, { special: tomorrowSpecial }) })}
-        </p>
+      {account && <p className="week-progress">{t('week.progress', { n: week.filter(date => byDate.get(date)?.myStatus === 'approved').length })}</p>}
+      {/* A real button (2026-12-01): today's challenge, until I've played it. */}
+      {account && !today?.myProof && today?.challenge?.isActive && (
+        <button type="button" className="btn-primary week-play" onClick={() => { track('today_week_play', { platform_surface: 'web' }); openDaily('challenge', { date: 'today', source: 'week_button' }) }}>
+          <Icon name="camera-outline" size={18} />{(streak ?? 0) > 0 ? t('week.keep') : t('all.snap')}
+        </button>
       )}
-      {perfectWeekNudge
-        ? <p className="week-keep" role="status"><Icon name="flame" size={15} />{t('week.perfectNudge', { points: points.perfectWeek ?? 30 })}</p>
-        : atRisk && <p className="week-keep"><Icon name="flame" size={15} />{t('week.keep')}</p>}
       {/* Locals of a live city only: tomorrow's Local Twist, until its deadline in their local time. */}
       {today?.twistProposal && (today.twistProposal.open || today.twistProposal.status) && (
         <div className="link-rows">
@@ -485,11 +466,30 @@ function Week({ today }) {
                    }} />
         </div>
       )}
-      {/* Every past challenge (was under yesterday's card, now off Today). */}
-      <button type="button" className="tc-archive" onClick={() => openDaily('archive', { source: 'today_week' })}>
-        <Icon name="calendar-outline" size={16} /><span className="tc-archive-text">{t('today.allPast')}</span><Icon name="chevron-forward" size={15} />
-      </button>
     </div>
+    <AllChallengesCard openDaily={openDaily} t={t} />
+    </>
+  )
+}
+
+/** Today's door to All challenges (2026-12-01), its own card under the week: three photos of the latest challenge. */
+function AllChallengesCard({ openDaily, t }) {
+  const [photos, setPhotos] = useState([])
+  useEffect(() => {
+    let alive = true
+    fetchDailyArchive({ scope: 'world', limit: 1 }).then(a => { if (alive) setPhotos((a.items?.[0]?.photos ?? []).map(p => p.thumbUrl).filter(Boolean).slice(0, 3)) }).catch(() => {})
+    return () => { alive = false }
+  }, [])
+  return (
+    <button type="button" className="tc-all" onClick={() => { track('today_all_challenges', { platform_surface: 'web' }); openDaily('archive', { source: 'today_week' }) }}>
+      {photos.length > 0 && (
+        <span className="tc-all-stack" style={{ width: 52 + (photos.length - 1) * 16 }}>
+          {photos.map((u, i) => <img key={u} src={thumbUrl(u)} alt="" style={{ left: i * 16, transform: `rotate(${(i - 1) * 6}deg)`, zIndex: i }} />)}
+        </span>
+      )}
+      <span className="tc-all-body"><b>{t('today.allPast')}</b><small>{t('all.cardSub')}</small></span>
+      <Icon name="arrow-forward" size={20} />
+    </button>
   )
 }
 

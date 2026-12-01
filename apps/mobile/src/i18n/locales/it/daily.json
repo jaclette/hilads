@@ -351,7 +351,9 @@
     "missed": "Non fatta",
     "none": "Nessuna sfida",
     "keep": "Gioca oggi per mantenere la tua serie",
-    "perfectNudge": "Gioca oggi per completare la tua settimana perfetta 🔥 +{{points}}"
+    "perfectNudge": "Gioca oggi per completare la tua settimana perfetta 🔥 +{{points}}",
+    "perfectBadge": "Settimana perfetta +{{points}}",
+    "progress": "{{n}} su 7 questa settimana. Giocale tutte e sette per il bonus."
   },
   "calendar": {
     "title": "Le mie Daily Challenge",
@@ -1127,5 +1129,38 @@
     "newSeason": "Inizia una nuova stagione. Tutti ripartono da 0.",
     "play": "📸 Gioca la sfida di oggi",
     "close": "Chiudi"
+  },
+  "all": {
+    "cards": "Schede",
+    "month": "Mese",
+    "kicker": "Il mondo, a confronto",
+    "intro": "Una sfida al giorno. Guarda come ha risposto ogni città.",
+    "collection_one": "sfida nella tua collezione",
+    "collection_other": "sfide nella tua collezione",
+    "collectionMore": "Gioca quella di oggi per aggiungerne una",
+    "liveToday": "In corso oggi",
+    "answered": "{{city}} ha risposto: {{caption}}",
+    "answeredPhoto": "{{city}} ha risposto",
+    "snap": "Scatta la tua",
+    "seeWorld": "Vedi le risposte del mondo",
+    "thisWeek": "Questa settimana",
+    "lastWeek": "La settimana scorsa",
+    "weekOf": "Settimana del {{date}}",
+    "tapCompare": "Toccane una per confrontare le città",
+    "played": "Giocata",
+    "notCollected": "Non nella tua collezione",
+    "stamps": "{{n}} timbri su {{days}}",
+    "legendPlayed": "Giocata",
+    "legendNot": "Non giocata",
+    "legendTheme": "Ogni colore è un tema",
+    "compare": "Confronta le città",
+    "tomorrowSub": "Un nuovo timbro da collezionare ogni giorno",
+    "prevMonth": "Mese precedente",
+    "nextMonth": "Mese successivo",
+    "dayPlayed": "{{date}}: {{theme}}, giocata",
+    "dayNot": "{{date}}: {{theme}}, non giocata",
+    "dayToday": "{{date}}: {{theme}}, oggi",
+    "noPhotos": "Ancora nessuna foto",
+    "cardSub": "Guarda come ha risposto ogni città"
   }
 }

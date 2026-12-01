@@ -410,7 +410,9 @@
     "missed": "لم يُنجز",
     "none": "لا تحدّي",
     "keep": "العب اليوم لتحافظ على سلسلتك",
-    "perfectNudge": "العب اليوم لتكمل أسبوعك المثالي 🔥 +{{points}}"
+    "perfectNudge": "العب اليوم لتكمل أسبوعك المثالي 🔥 +{{points}}",
+    "perfectBadge": "أسبوع مثالي +{{points}}",
+    "progress": "{{n}} من 7 هذا الأسبوع. العب السبعة كلها لتحصل على المكافأة."
   },
   "calendar": {
     "title": "تحدّياتي في Daily Challenge",
@@ -1334,5 +1336,42 @@
     "newSeason": "يبدأ موسم جديد الآن. الجميع يعود إلى 0.",
     "play": "📸 العب تحدي اليوم",
     "close": "إغلاق"
+  },
+  "all": {
+    "cards": "بطاقات",
+    "month": "شهر",
+    "kicker": "العالم في مقارنة",
+    "intro": "تحدٍّ واحد كل يوم. شاهد كيف أجابت كل مدينة.",
+    "collection_zero": "تحدٍّ في مجموعتك",
+    "collection_one": "تحدٍّ في مجموعتك",
+    "collection_two": "تحدّيان في مجموعتك",
+    "collection_few": "تحدّيات في مجموعتك",
+    "collection_many": "تحدّيًا في مجموعتك",
+    "collection_other": "تحدٍّ في مجموعتك",
+    "collectionMore": "العب تحدّي اليوم لتضيف واحدًا",
+    "liveToday": "مباشر اليوم",
+    "answered": "أجابت {{city}}: {{caption}}",
+    "answeredPhoto": "أجابت {{city}}",
+    "snap": "التقط صورتك",
+    "seeWorld": "شاهد إجابات العالم",
+    "thisWeek": "هذا الأسبوع",
+    "lastWeek": "الأسبوع الماضي",
+    "weekOf": "أسبوع {{date}}",
+    "tapCompare": "اضغط على واحد لمقارنة المدن",
+    "played": "لُعب",
+    "notCollected": "ليس في مجموعتك",
+    "stamps": "{{n}} من {{days}} طوابع",
+    "legendPlayed": "لُعب",
+    "legendNot": "لم يُلعب",
+    "legendTheme": "كل لون موضوع",
+    "compare": "قارن المدن",
+    "tomorrowSub": "طابع جديد لتجمعه كل يوم",
+    "prevMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "dayPlayed": "{{date}}: {{theme}}، لُعب",
+    "dayNot": "{{date}}: {{theme}}، لم يُلعب",
+    "dayToday": "{{date}}: {{theme}}، اليوم",
+    "noPhotos": "لا صور بعد",
+    "cardSub": "شاهد كيف أجابت كل مدينة"
   }
 }

@@ -513,7 +513,9 @@
     "week": {
       "title": "Esta semana",
       "keep": "Joga hoje para manteres a sequência",
-      "perfectNudge": "Joga hoje para completares a tua semana perfeita 🔥 +{{points}}"
+      "perfectNudge": "Joga hoje para completares a tua semana perfeita 🔥 +{{points}}",
+      "perfectBadge": "Semana perfeita +{{points}}",
+      "progress": "{{n}} de 7 esta semana. Joga os sete para ganhares o bónus."
     },
     "calendar": {
       "title": "Os meus Daily Challenges",
@@ -917,6 +919,39 @@
       "newSeason": "Começa agora uma nova temporada. Toda a gente volta a 0.",
       "play": "📸 Joga o desafio de hoje",
       "close": "Fechar"
+    },
+    "all": {
+      "cards": "Cartões",
+      "month": "Mês",
+      "kicker": "O mundo, comparado",
+      "intro": "Um desafio por dia. Vê como cada cidade respondeu.",
+      "collection_one": "desafio na tua coleção",
+      "collection_other": "desafios na tua coleção",
+      "collectionMore": "Joga o de hoje para juntares mais um",
+      "liveToday": "Em direto hoje",
+      "answered": "{{city}} respondeu: {{caption}}",
+      "answeredPhoto": "{{city}} respondeu",
+      "snap": "Tira a tua",
+      "seeWorld": "Ver as respostas do mundo",
+      "thisWeek": "Esta semana",
+      "lastWeek": "Semana passada",
+      "weekOf": "Semana de {{date}}",
+      "tapCompare": "Toca num para comparar cidades",
+      "played": "Jogado",
+      "notCollected": "Fora da tua coleção",
+      "stamps": "{{n}} de {{days}} carimbos recolhidos",
+      "legendPlayed": "Jogado",
+      "legendNot": "Não jogado",
+      "legendTheme": "Cada cor é um tema",
+      "compare": "Comparar cidades",
+      "tomorrowSub": "Um carimbo novo para colecionar todos os dias",
+      "prevMonth": "Mês anterior",
+      "nextMonth": "Mês seguinte",
+      "dayPlayed": "{{date}}: {{theme}}, jogado",
+      "dayNot": "{{date}}: {{theme}}, não jogado",
+      "dayToday": "{{date}}: {{theme}}, hoje",
+      "noPhotos": "Ainda sem fotos",
+      "cardSub": "Vê como cada cidade respondeu"
     }
   },
   "scoreWin": {

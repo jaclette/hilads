@@ -502,7 +502,9 @@
     "week": {
       "title": "Ngayong linggo",
       "keep": "Maglaro ngayon para hindi maputol ang streak mo",
-      "perfectNudge": "Maglaro ngayon para makumpleto ang Perfect week mo 🔥 +{{points}}"
+      "perfectNudge": "Maglaro ngayon para makumpleto ang Perfect week mo 🔥 +{{points}}",
+      "perfectBadge": "Perfect week +{{points}}",
+      "progress": "{{n}} sa 7 ngayong linggo. Laruin ang pito para sa bonus."
     },
     "calendar": {
       "title": "Mga Daily Challenge ko",
@@ -890,6 +892,39 @@
       "newSeason": "Magsisimula na ang bagong season. Balik sa 0 ang lahat.",
       "play": "📸 Laruin ang challenge ngayon",
       "close": "Isara"
+    },
+    "all": {
+      "cards": "Cards",
+      "month": "Buwan",
+      "kicker": "Ang mundo, pinaghambing",
+      "intro": "Isang challenge araw-araw. Tingnan kung paano sumagot ang bawat lungsod.",
+      "collection_one": "challenge sa koleksyon mo",
+      "collection_other": "na challenge sa koleksyon mo",
+      "collectionMore": "Laruin ang ngayon para madagdagan",
+      "liveToday": "Live ngayon",
+      "answered": "Sumagot ang {{city}}: {{caption}}",
+      "answeredPhoto": "Sumagot ang {{city}}",
+      "snap": "Kunan ang sa iyo",
+      "seeWorld": "Tingnan ang mga sagot ng mundo",
+      "thisWeek": "Ngayong linggo",
+      "lastWeek": "Noong isang linggo",
+      "weekOf": "Linggo ng {{date}}",
+      "tapCompare": "I-tap ang isa para ihambing ang mga lungsod",
+      "played": "Nalaro",
+      "notCollected": "Wala sa koleksyon mo",
+      "stamps": "{{n}} sa {{days}} stamp ang nakolekta",
+      "legendPlayed": "Nalaro",
+      "legendNot": "Hindi nalaro",
+      "legendTheme": "Bawat kulay ay isang tema",
+      "compare": "Ihambing ang mga lungsod",
+      "tomorrowSub": "Bagong stamp na makokolekta araw-araw",
+      "prevMonth": "Nakaraang buwan",
+      "nextMonth": "Susunod na buwan",
+      "dayPlayed": "{{date}}: {{theme}}, nalaro",
+      "dayNot": "{{date}}: {{theme}}, hindi nalaro",
+      "dayToday": "{{date}}: {{theme}}, ngayon",
+      "noPhotos": "Wala pang larawan",
+      "cardSub": "Tingnan kung paano sumagot ang bawat lungsod"
     }
   },
   "scoreWin": {
