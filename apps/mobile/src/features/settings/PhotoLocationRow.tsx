@@ -8,7 +8,7 @@ import { PRECISIONS, getPhotoPrecision, setPhotoPrecision, type PhotoPrecision }
  * The Photo location row of Settings: where Daily photos show on the Map by default
  * (Exact spot / Neighborhood / City only). Each post can still change it.
  */
-export function PhotoLocationRow({ divider }: { divider?: boolean }) {
+export function PhotoLocationRow({ divider, tone, line }: { divider?: boolean; tone?: { fill: string; ink: string }; line?: boolean }) {
   const { t } = useTranslation('daily');
   const [value, setValue] = useState<PhotoPrecision | null>(null);
   useEffect(() => { getPhotoPrecision().then(setValue); }, []);
@@ -22,7 +22,7 @@ export function PhotoLocationRow({ divider }: { divider?: boolean }) {
     ]);
   };
   return (
-    <ListRow icon="images-outline" title={t('where.settingTitle')} value={value ? t(`where.${value}`) : ''}
-             divider={divider} onPress={change} />
+    <ListRow icon="location-outline" title={t('where.settingTitle')} value={value ? t(`where.${value}`) : ''}
+             tone={tone} subtitle={line ? t('hub.photoLocationLine', { ns: 'me' }) : undefined} divider={divider} onPress={change} />
   );
 }

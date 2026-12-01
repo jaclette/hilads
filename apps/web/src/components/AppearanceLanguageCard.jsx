@@ -7,7 +7,7 @@ import Icon from './Icon'
 import { MAPS_APP_NAMES, getMapsApp, mapsApps, setMapsApp } from '../lib/directions'
 
 // Language list (19 locales), shared by the Me screen for members + guests.
-const LANGS = [
+export const LANGS = [
   { code: 'en', flag: '🇬🇧', name: 'English'    },
   { code: 'fr', flag: '🇫🇷', name: 'Français'   },
   { code: 'vi', flag: '🇻🇳', name: 'Tiếng Việt' },

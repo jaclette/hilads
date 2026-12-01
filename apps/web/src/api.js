@@ -2771,3 +2771,16 @@ export async function fetchHiHub(guestId, cityId) {
 /** target: 'city_<n>' | 'world' | 'event:<channelId>' | 'dm:<conversationId>' */
 export const setChatMute = (target, muted, guestId) => postJson('/hi/mute', { target, muted, ...(guestId ? { guestId } : {}) })
 export const markPlanRead = (channelId, guestId) => postJson(`/events/${channelId}/mark-read`, guestId ? { guestId } : {})
+
+/** Settings › Blocked users (as the app): the blocks I made. GET /users/me/blocks. */
+export async function fetchMyBlocks() {
+  const res = await fetch(`${BASE}/users/me/blocks`, { credentials: 'include' })
+  if (!res.ok) throw new Error('blocks')
+  return (await res.json()).blocks ?? []
+}
+
+/** Unblock by the block's id (from fetchMyBlocks). DELETE /blocks/{id}. */
+export async function unblockById(blockId) {
+  const res = await fetch(`${BASE}/blocks/${encodeURIComponent(blockId)}`, { method: 'DELETE', credentials: 'include' })
+  if (!res.ok) throw new Error('unblock')
+}

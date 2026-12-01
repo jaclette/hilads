@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { Motion } from '@/constants';
@@ -18,9 +18,12 @@ export function Tappable({ children, style, onPress, haptic = true, disabled, ..
 }) {
   const reduce = useReducedMotion();
   const pressed = useSharedValue(0);
+  // Reduce motion: a fade instead of the scale. It multiplies the style's own opacity (a disabled Button's 0.5),
+  // which it used to replace with 1, so disabled buttons looked enabled with Reduce Motion on (2026-12-01).
+  const base = (StyleSheet.flatten(style)?.opacity as number | undefined) ?? 1;
   const anim = useAnimatedStyle(() => reduce
-    ? { opacity: 1 - pressed.value * 0.15 }
-    : { transform: [{ scale: 1 - pressed.value * (1 - Motion.pressScale) }] });
+    ? { opacity: base * (1 - pressed.value * 0.15) }
+    : { transform: [{ scale: 1 - pressed.value * (1 - Motion.pressScale) }] }, [reduce, base]);
   return (
     <AnimatedPressable
       {...rest}

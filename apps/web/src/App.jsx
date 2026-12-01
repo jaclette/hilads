@@ -120,7 +120,7 @@ const ArchiveScreen = lazyScreen(() => import('./components/daily/ArchiveScreen'
 const IndexScreen = lazyScreen(() => import('./components/daily/IndexScreen'))
 const PhotosScreen = lazyScreen(() => import('./components/daily/PhotosScreen'))
 const NotificationsScreen = lazyScreen(() => import('./components/NotificationsScreen'))
-const ProfileScreen = lazyScreen(() => import('./components/ProfileScreen'))
+const SettingsScreen = lazyScreen(() => import('./components/settings/SettingsScreen'))
 const PublicProfileScreen = lazyScreen(() => import('./components/PublicProfileScreen'))
 const VenueScreen = lazyScreen(() => import('./components/VenueScreen'))
 const ConversationsScreen = lazyScreen(() => import('./components/ConversationsScreen'))
@@ -6444,7 +6444,8 @@ export default function App() {
       )}
 
       {showCityPicker && (
-        <div className="full-page">
+        // One layer above the other full pages: Settings › My cities › Current city opens it on top of Settings.
+        <div className="full-page" style={{ zIndex: 210 }}>
           <div className="page-header">
             <BackButton onClick={() => setShowCityPicker(false)} />
             <span className="page-title">{cityPickerMode === 'here' ? t('picker.hereTitle') : t('picker.switchTitle')}</span>
@@ -7301,28 +7302,14 @@ export default function App() {
       )}
 
       {showProfileDrawer && !showAuthScreen && showSettings && account && (
-        <ProfileScreen
+        <SettingsScreen
           account={account}
           onBack={() => setShowSettings(false)}
           onOpenNotifSettings={() => setShowNotifSettings(true)}
-          city={city}
-          cityChannelId={channelId}
-          onCityChange={async (newChannelId) => {
-            // PR48 - Legend tier can switch their current city from the
-            // profile. POST /me/city writes users.current_city_id and the
-            // legacy user_city_memberships row in one shot (PR16).
-            try {
-              await setCurrentCity(newChannelId)
-              // Refresh the account so the badge / city UI catches up
-              // immediately without a route bounce. The next NOW fetch
-              // will re-resolve city against the new current_city_id.
-              if (account) {
-                setAccount({ ...account, current_city_id: newChannelId })
-              }
-            } catch (e) {
-              console.warn('[profile] setCurrentCity failed:', e)
-            }
-          }}
+          cityName={city}
+          cityCountry={cityCountry}
+          // My cities › Current city: the same "Change where you play" picker as the scope sheet.
+          onChangeCity={() => { track('here_change', { from: city ?? null, source: null, surface: 'settings', platform_surface: 'web' }); openCityPicker('here') }}
           onSave={setAccount}
           onSignOut={() => {
             track('auth_logout')

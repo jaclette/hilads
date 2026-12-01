@@ -58,7 +58,7 @@ const LANG_FLAGS: Record<Locale, string> = {
  * The Language row of Settings: opens a sheet listing every locale, each name
  * in its own language with its flag; the current one is checked.
  */
-export function LanguageRow({ divider = false }: { divider?: boolean }) {
+export function LanguageRow({ divider = false, tone }: { divider?: boolean; tone?: { fill: string; ink: string } }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
 
@@ -77,7 +77,7 @@ export function LanguageRow({ divider = false }: { divider?: boolean }) {
   return (
     <>
       <ListRow icon="language-outline" title={t('language')} value={`${LANG_FLAGS[current]} ${LANG_NAMES[current]}`}
-               divider={divider} onPress={() => setOpen(true)} />
+               divider={divider} tone={tone} onPress={() => setOpen(true)} />
       <Sheet visible={open} onClose={() => setOpen(false)} closeLabel={t('close')}>
         <SheetTitle style={styles.sheetTitle}>{t('language')}</SheetTitle>
         {/* Numeric maxHeight gives the ScrollView a definite bound so it

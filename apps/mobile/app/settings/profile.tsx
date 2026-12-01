@@ -1,0 +1,167 @@
+/**
+ * Settings › Profile (2026-12-01): the photo (uploaded and saved at once, as before), "In <city>, I am"
+ * Local / Exploring, the username (availability checked as you type) and About me with its counter.
+ * Save on this screen only, enabled once something changed; leaving with unsaved changes asks first.
+ * The save sends what the old form sent for these fields (username = display name, about, mode, the photo
+ * link and the old typed home city, unchanged) and no longer sends vibe, interests or the birth year: the
+ * server keeps those as they are (it only updates the fields it receives).
+ */
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Text, View, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import * as ImagePicker from 'expo-image-picker';
+import { Ionicons } from '@expo/vector-icons';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { useApp } from '@/context/AppContext';
+import { useThemedStyles, useTheme } from '@/context/ThemeContext';
+import { updateProfile, checkUsernameAvailability } from '@/api/auth';
+import { uploadFile } from '@/api/uploads';
+import { thumbUrl } from '@/lib/imageThumb';
+import { shortCityName } from '@/i18n/cityName';
+import { Space, Spacing, Type, type ThemeColors } from '@/constants';
+import { Avatar, Button, Screen, ScreenHeader, Tappable, TextField } from '@/ui';
+import { ModePicker } from '@/features/profile/ModePicker';
+import { useUnsavedGuard } from '@/features/settings/SettingsParts';
+import type { ModeKey } from '@/types';
+
+type UStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
+const asMode = (m: string | null | undefined): ModeKey | null => (m === 'local' || m === 'exploring' ? m : null);
+
+export default function SettingsProfile() {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t } = useTranslation('me');
+  const insets = useSafeAreaInsets();
+  const { account, setAccount, city } = useApp();
+  const [username, setUsername] = useState(account?.username ?? '');
+  const [about, setAbout]       = useState(account?.about_me ?? '');
+  const [mode, setMode]         = useState<ModeKey | null>(asMode(account?.mode));
+  const [uStatus, setUStatus]   = useState<UStatus>('idle');
+  const [uReason, setUReason]   = useState<string | null>(null);
+  const uTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const dirty = !!account && (username !== (account.username ?? '') || about !== (account.about_me ?? '') || mode !== asMode(account.mode));
+  useUnsavedGuard(dirty && !saving);
+  if (!account) return null;
+  const photo = pendingPhoto ?? account.thumbAvatarUrl ?? account.profile_photo_url ?? null;
+  const cityName = city?.name ? shortCityName(city.name) : null;
+
+  async function pickPhoto() {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') { Alert.alert(t('photoPermTitle'), t('photoPermBody')); return; }
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.85 });
+    if (result.canceled || !result.assets[0]) return;
+    const asset = result.assets[0];
+    setPendingPhoto(asset.uri);
+    setUploading(true);
+    try {
+      const { url, thumbUrl: thumb } = await uploadFile(asset.uri, asset.mimeType);
+      const { user } = await updateProfile({ profile_photo_url: url, profile_thumb_photo_url: thumb ?? null } as Parameters<typeof updateProfile>[0]);
+      setAccount(user);
+    } catch {
+      Alert.alert(t('uploadFailTitle'), t('uploadFailBody'));
+    } finally {
+      setPendingPhoto(null);
+      setUploading(false);
+    }
+  }
+
+  // Username availability - debounced check (the server leaves out my own row).
+  function onUsername(val: string) {
+    const cleaned = val.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    setUsername(cleaned);
+    setUReason(null);
+    setError(null);
+    if (uTimer.current) clearTimeout(uTimer.current);
+    if (cleaned === (account?.username ?? '')) { setUStatus('idle'); return; }
+    if (cleaned.length < 3) { setUStatus(cleaned.length === 0 ? 'idle' : 'invalid'); return; }
+    setUStatus('checking');
+    uTimer.current = setTimeout(async () => {
+      try {
+        const r = await checkUsernameAvailability(cleaned);
+        if (!r.valid)         { setUStatus('invalid');   setUReason(r.reason); }
+        else if (r.available) { setUStatus('available'); }
+        else                  { setUStatus('taken');     setUReason(r.reason); }
+      } catch { setUStatus('idle'); }
+    }, 450);
+  }
+
+  async function save() {
+    const handle = username.trim().toLowerCase();
+    const changed = handle !== (account?.username ?? '');
+    if (handle.length < 3) { setError(t('errUsernameShort')); return; }
+    if (changed && uStatus === 'taken')   { setError(t('errUsernameTaken')); return; }
+    if (changed && uStatus === 'invalid') { setError(uReason ?? t('errUsernameInvalid')); return; }
+    setSaving(true);
+    setError(null);
+    try {
+      const { user } = await updateProfile({
+        username: handle,
+        display_name: handle,            // the username is the single identity field
+        about_me: about.trim() || null,
+        mode,
+        home_city: account?.home_city ?? null,   // the old typed home city, sent unchanged as before
+        profile_photo_url: account?.profile_photo_url ?? null,
+      } as unknown as Parameters<typeof updateProfile>[0]);
+      setAccount(user);
+      setAbout(user.about_me ?? '');
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch {
+      setError(t('errSave'));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const right = uStatus === 'checking' ? <ActivityIndicator size="small" color={colors.muted} />
+    : uStatus === 'available' ? <Ionicons name="checkmark-circle" size={20} color={colors.localText} />
+    : uStatus === 'taken' || uStatus === 'invalid' ? <Ionicons name="close-circle" size={20} color={colors.red} />
+    : null;
+
+  return (
+    <Screen>
+      <ScreenHeader title={t('hub.profile')} testID="settings-profile" />
+      <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" bottomOffset={24} showsVerticalScrollIndicator={false}
+                               contentContainerStyle={[styles.content, { paddingBottom: Spacing.xl + insets.bottom }]}>
+        <Tappable style={styles.photo} onPress={pickPhoto} disabled={uploading} accessibilityRole="button"
+                  accessibilityLabel={t('photoLabel', { ns: 'common', defaultValue: 'Photo' })} testID="settings-photo">
+          <Avatar uri={photo ? thumbUrl(photo) : null} name={account.username ?? account.display_name ?? '?'} size={104} ring fallback="color" />
+          <View style={styles.camera}>
+            {uploading ? <ActivityIndicator color={colors.onCta} size="small" /> : <Ionicons name="camera" size={18} color={colors.onCta} />}
+          </View>
+        </Tappable>
+        <ModePicker value={mode} onChange={k => setMode(mode === k ? null : k)} heading={cityName ? t('hub.modeIn', { city: cityName }) : undefined} />
+        <TextField label={t('fieldUsername')} prefix="@" value={username} onChangeText={onUsername} placeholder={t('usernamePlaceholder')}
+                   autoCapitalize="none" autoCorrect={false} maxLength={20} right={right} testID="settings-username"
+                   error={(uStatus === 'taken' || uStatus === 'invalid') ? uReason : null} />
+        {uStatus === 'available' && <Text style={styles.ok}>{t('available', { username })}</Text>}
+        <View style={styles.field}>
+          <TextField label={t('fieldAbout')} value={about} onChangeText={setAbout} placeholder={t('aboutPlaceholder')}
+                     maxLength={150} multiline numberOfLines={3} testID="settings-about" />
+          <Text style={styles.counter}>{t('aboutLeft', { count: 150 - about.length })}</Text>
+        </View>
+        {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
+        <Button icon={saved ? 'checkmark' : undefined} label={saved ? t('saved') : t('saveProfile')} onPress={save}
+                disabled={!dirty || uploading} loading={saving} testID="settings-save" />
+      </KeyboardAwareScrollView>
+    </Screen>
+  );
+}
+
+const makeStyles = (c: ThemeColors) => StyleSheet.create({
+  content: { paddingHorizontal: Spacing.md, paddingTop: Space.sm, gap: Space.lg },
+  photo:   { alignSelf: 'center' },
+  camera:  { position: 'absolute', right: 0, bottom: 0, width: 36, height: 36, borderRadius: 18, backgroundColor: c.cta,
+             alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: c.bg },
+  field:   { gap: Space.xs },
+  counter: { ...Type.caption, color: c.muted, alignSelf: 'flex-end' },
+  ok:      { ...Type.caption, color: c.localText, marginTop: -Space.sm },
+  error:   { ...Type.caption, color: c.red },
+});

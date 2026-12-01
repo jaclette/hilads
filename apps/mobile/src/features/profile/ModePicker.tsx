@@ -12,13 +12,13 @@ const OPTIONS: { key: Mode; icon: React.ComponentProps<typeof Ionicons>['name'] 
 ];
 
 /** Local / Exploring (it drives the Local / Traveler label): two option cards, the chosen one on the primary tint. */
-export function ModePicker({ value, onChange, disabled = false }: { value: Mode | null; onChange: (mode: Mode) => void; disabled?: boolean }) {
+export function ModePicker({ value, onChange, disabled = false, heading }: { value: Mode | null; onChange: (mode: Mode) => void; disabled?: boolean; heading?: string }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('common');
   return (
     <View style={styles.wrap}>
-      <Text style={styles.heading}>{t('modeHeading')}</Text>
+      <Text style={styles.heading}>{heading ?? t('modeHeading')}</Text>
       <View style={styles.row} accessibilityRole="radiogroup">
         {OPTIONS.map(o => {
           const on = value === o.key;
@@ -26,8 +26,8 @@ export function ModePicker({ value, onChange, disabled = false }: { value: Mode 
             <TouchableOpacity key={o.key} style={[styles.option, on && styles.optionOn]} onPress={() => onChange(o.key)} disabled={disabled}
                               activeOpacity={0.8} accessibilityRole="radio" accessibilityState={{ selected: on, disabled }}>
               <Ionicons name={o.icon} size={24} color={on ? colors.primaryOnTint : colors.muted} />
-              <Text style={[styles.label, on && styles.labelOn]}>{t(`mode.${o.key}.label`)}</Text>
-              <Text style={styles.desc}>{t(`mode.${o.key}.desc`)}</Text>
+              <Text style={[styles.label, on && styles.labelOn]} maxFontSizeMultiplier={1.3}>{t(`mode.${o.key}.label`)}</Text>
+              <Text style={styles.desc} maxFontSizeMultiplier={1.4}>{t(`mode.${o.key}.desc`)}</Text>
             </TouchableOpacity>
           );
         })}

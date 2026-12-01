@@ -13,8 +13,10 @@ import { tint } from './joy';
  * first takes `divider`. `tone` (a theme pair: { fill, ink }) puts the icon in a
  * soft disc of that color (design pass: the Passport's menu reads like the game's).
  */
-export function ListRow({ title, value, icon, tone, leading, badge, chevron = true, divider = false, onPress, accessibilityLabel, style }: {
+export function ListRow({ title, subtitle, value, icon, tone, leading, badge, chevron = true, divider = false, onPress, accessibilityLabel, style }: {
   title: string;
+  /** One line under the title (Settings: what a setting does). */
+  subtitle?: string;
   value?: string;
   icon?: React.ComponentProps<typeof Ionicons>['name'];
   tone?: { fill: string; ink: string };
@@ -30,14 +32,19 @@ export function ListRow({ title, value, icon, tone, leading, badge, chevron = tr
   const { colors } = useTheme();
   return (
     <Tappable style={[styles.row, divider && styles.divider, style]} onPress={onPress} accessibilityRole="button"
-              accessibilityLabel={accessibilityLabel ?? (value ? `${title} ${value}` : title)}>
+              accessibilityLabel={accessibilityLabel ?? [title, value, subtitle].filter(Boolean).join(', ')}>
       {icon && (tone
         ? <View style={[styles.disc, { backgroundColor: tint(tone.fill, 0.22) }]}><Ionicons name={icon} size={IconSize.md} color={tone.ink} /></View>
         : <Ionicons name={icon} size={IconSize.md} color={colors.primaryText} />)}
       {leading}
-      <Text style={styles.title} numberOfLines={1}>{title}</Text>
+      {subtitle ? (
+        <View style={styles.titleBox}>
+          <Text style={[styles.title, styles.titleFlat]} numberOfLines={2} maxFontSizeMultiplier={1.5}>{title}</Text>
+          <Text style={styles.subtitle} maxFontSizeMultiplier={1.5}>{subtitle}</Text>
+        </View>
+      ) : <Text style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.5}>{title}</Text>}
       {!!badge && badge > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Text></View>}
-      {!!value && <Text style={styles.value} numberOfLines={1}>{value}</Text>}
+      {!!value && <Text style={styles.value} numberOfLines={2} maxFontSizeMultiplier={1.5}>{value}</Text>}
       {chevron && <Ionicons name="chevron-forward" size={IconSize.md} color={colors.muted} />}
     </Tappable>
   );
@@ -54,7 +61,11 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   divider:   { borderTopWidth: 1, borderTopColor: c.line },
   disc:      { width: 36, height: 36, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center' },
   title:     { flex: 1, ...Type.body, fontWeight: '700', color: c.text },
-  value:     { flexShrink: 1, ...Type.caption, color: c.muted },
+  titleBox:  { flex: 1, gap: 2, paddingVertical: Space.md },
+  titleFlat: { flex: 0 },
+  subtitle:  { ...Type.caption, color: c.muted },
+  // The title keeps at least half the row: a long value (or large text) wraps or shrinks, never the title to "P…".
+  value:     { flexShrink: 1, maxWidth: '45%', textAlign: 'right', ...Type.caption, color: c.muted },
   badge:     { minWidth: 22, height: 22, borderRadius: Radius.full, paddingHorizontal: Space.sm, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: c.white, fontSize: FontSizes.tiny, fontWeight: '800' },
   group:     { overflow: 'hidden' },
