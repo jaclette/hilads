@@ -490,7 +490,7 @@ final class Members
         return Cache::remember('members_line_' . $cityChannel, 60, static function () use ($cityChannel): array {
             $cityId = 'city_' . $cityChannel;
             $online = self::onlineIds($cityId);
-            $here   = $online === [] ? 'false' : 'u.id IN (' . implode(',', array_fill(0, count($online), '?')) . ')';
+            $here   = $online === [] ? 'u.id IS NULL' : 'u.id IN (' . implode(',', array_fill(0, count($online), '?')) . ')';
             $stmt = Database::pdo()->prepare("
                 SELECT count(*) OVER () AS n, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo,
                        coalesce(u.username, u.display_name) AS name
@@ -510,7 +510,7 @@ final class Members
     {
         return Cache::remember('members_line_world', 60, static function (): array {
             $online = self::onlineIds(null);
-            $here   = $online === [] ? 'false' : 'u.id IN (' . implode(',', array_fill(0, count($online), '?')) . ')';
+            $here   = $online === [] ? 'u.id IS NULL' : 'u.id IN (' . implode(',', array_fill(0, count($online), '?')) . ')';
             $stmt = Database::pdo()->prepare("
                 SELECT count(*) OVER () AS n, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo,
                        coalesce(u.username, u.display_name) AS name
