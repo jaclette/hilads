@@ -31,6 +31,46 @@ final class DailyRulesTest extends TestCase
         $this->assertFalse(DailyRules::isValidTimezone(''));
     }
 
+    /**
+     * A typed home city compares without accents, case, apostrophes or repeated separators (2026-12-01):
+     * "Saïgon" used to compare as "sa-gon" and never matched Saigon. Without a city table (unit tests) the
+     * proof city's own name is the only name compared, so each case pairs two spellings of one name.
+     */
+    public function testTypedHomeCityIgnoresAccentsCaseAndPunctuation(): void
+    {
+        $this->assertTrue(DailyRules::isLocalFor('local', 'Saïgon', 'Saigon'));
+        $this->assertTrue(DailyRules::isLocalFor('local', 'Sài Gòn', 'Sai Gon'));
+        $this->assertTrue(DailyRules::isLocalFor('local', 'Hồ Chí Minh', 'Ho Chi Minh'));
+        $this->assertTrue(DailyRules::isLocalFor('local', 'Hồ Chí Minh City', 'Ho Chi Minh City'));
+        $this->assertTrue(DailyRules::isLocalFor('local', 'Sao Paulo', 'São Paulo'));
+        $this->assertTrue(DailyRules::isLocalFor('local', 'São Paulo', 'Sao Paulo'));
+        $this->assertTrue(DailyRules::isLocalFor('local', 'Köln', 'Koln'));
+        $this->assertTrue(DailyRules::isLocalFor('local', 'ĐÀ NẴNG', 'Da Nang'));
+        // Apostrophes, hyphens, double spaces, case.
+        $this->assertTrue(DailyRules::isLocalFor('local', "Xi'an", 'Xian'));
+        $this->assertTrue(DailyRules::isLocalFor('local', 'Xi’an', "Xi'an"));
+        $this->assertTrue(DailyRules::isLocalFor('local', 'saint  étienne', 'Saint-Étienne'));
+        $this->assertTrue(DailyRules::isLocalFor('local', '  NEW   YORK ', 'New York'));
+        // Other scripts still compare exactly.
+        $this->assertTrue(DailyRules::isLocalFor('local', 'กรุงเทพ', 'กรุงเทพ'));
+        // Really different cities never match.
+        $this->assertFalse(DailyRules::isLocalFor('local', 'Massy', 'Paris'));
+        $this->assertFalse(DailyRules::isLocalFor('local', 'Hanoi', 'Ho Chi Minh City'));
+        $this->assertFalse(DailyRules::isLocalFor('local', 'Saïgon', 'Bangkok'));
+        // A different name of the same city still needs an alias in the city table (no alias here).
+        $this->assertFalse(DailyRules::isLocalFor('local', 'Köln', 'Cologne'));
+    }
+
+    public function testNameKey(): void
+    {
+        $this->assertSame('saigon', DailyRules::nameKey('Saïgon'));
+        $this->assertSame('sai-gon', DailyRules::nameKey('Sài Gòn'));
+        $this->assertSame('ho-chi-minh', DailyRules::nameKey('Hồ Chí Minh'));
+        $this->assertSame('sao-paulo', DailyRules::nameKey('São Paulo'));
+        $this->assertSame('koln', DailyRules::nameKey('Köln'));
+        $this->assertSame('москва', DailyRules::nameKey('Москва'));
+    }
+
     public function testSlugMatchesCityUrls(): void
     {
         $this->assertSame('ho-chi-minh-city', DailyRules::slug('Ho Chi Minh City'));
