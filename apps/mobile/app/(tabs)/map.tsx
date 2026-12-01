@@ -89,7 +89,11 @@ const BLOCKERS = {
   blockSelected: require('../../assets/map/block-selected.png'),
 };
 // A neighbourhood photo's camera (white, recoloured per theme).
-const AREA_IMAGES = { areaCamera: { image: require('../../assets/map/area-camera.png'), sdf: true } };
+const AREA_IMAGES = {
+  areaCamera: { image: require('../../assets/map/area-camera.png'), sdf: true },
+  // A Hilads pick's star (was the ⭐ emoji).
+  pickStar: { image: require('../../assets/map/pick-star.png'), sdf: true },
+};
 // The World view's city bubbles, as map layers (were up to 150 marker views, each a native
 // view moved on every camera frame): a pill ring in the theme's primary, the pill in the card
 // color, and inside it the flag and the spot count. The pills are white and recolored (sdf);
@@ -109,7 +113,7 @@ const PLAN_BOXES: [PlanSide, [number, number, number, number]][] = [
   ['top', [-75, -66, 75, 0]], ['bottom', [-75, 0, 75, 66]], ['right', [0, -29, 158, 29]], ['left', [-158, -29, 0, 29]],
 ];
 /** The side of a plan card that covers none of the spots' pins at this zoom (above when all are taken). */
-function planSide(plan: { lat: number; lng: number }, spots: { lat: number; lng: number }[], zoom: number): PlanSide {
+function planSide(plan: { lat: number; lng: number }, spots: { lat: number; lng: number }[], zoom: number, edge: 'left' | 'right' | null = null): PlanSide {
   const w = 512 * 2 ** zoom;
   const px = (lng: number, lat: number) => {
     const s = Math.sin((lat * Math.PI) / 180);
@@ -119,10 +123,13 @@ function planSide(plan: { lat: number; lng: number }, spots: { lat: number; lng:
   const near = spots.map(s => { const [x, y] = px(s.lng, s.lat); return [x - x0, y - y0]; })
     .filter(([dx, dy]) => Math.abs(dx) < 200 && Math.abs(dy) < 120 && Math.hypot(dx, dy) > 8);   // a pin on the plan's own point stays under its stem
   const pad = PHOTO_RING;
-  for (const [side, [x1, y1, x2, y2]] of PLAN_BOXES) {
+  // Near the screen's edge, a card centred on its point (top, bottom) or on that side would be cut: the side away first.
+  const boxes = edge === 'right' ? [PLAN_BOXES[3], PLAN_BOXES[0], PLAN_BOXES[1]]
+    : edge === 'left' ? [PLAN_BOXES[2], PLAN_BOXES[0], PLAN_BOXES[1]] : PLAN_BOXES;
+  for (const [side, [x1, y1, x2, y2]] of boxes) {
     if (!near.some(([dx, dy]) => dx > x1 - pad && dx < x2 + pad && dy > y1 - pad && dy < y2 + pad)) return side;
   }
-  return 'top';
+  return edge === 'right' ? 'left' : edge === 'left' ? 'right' : 'top';
 }
 /** The Hilads palette over the standard Mapbox style (until a Studio style is set): warm land, soft water and parks, fewer POIs. */
 const PALETTE = {
@@ -193,6 +200,8 @@ export default function MapScreen() {
   // Photos shown "around my neighborhood": soft ~400 m areas, never a person's spot.
   const [areas, setAreas]       = useState<MapArea[]>([]);
   const [plans, setPlans]       = useState<PlanPin[]>([]);
+  // The city's plans (first load): the Plans chip, its list and count never depend on the part of the map in view.
+  const [cityPlans, setCityPlans] = useState<PlanPin[]>([]);
   const [center, setCenter]     = useState<[number, number] | null>(null);
   // The city's spots as [sw, ne] (first load): where to look without my position.
   const [cityFrame, setCityFrame] = useState<[[number, number], [number, number]] | null>(null);
@@ -262,11 +271,24 @@ export default function MapScreen() {
       if (d.city) setCenter([d.city.lng, d.city.lat]);
       if (themeFilter === null) { setCityFrame(spotsFrame(d.spots)); setCityCount(d.spots.length); }
       setCityEmpty(themeFilter === null && d.spots.length === 0 && (d.areas ?? []).length === 0);
+      if (themeFilter === null) setCityPlans(scope === 'city' ? d.plans : []);
       if (!lastBbox.current) { setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []); }
+      else if (themeFilter !== null && d.spots.length > 0) frameSpots(d.spots);
       setLoaded(true);
     }).catch(() => { if (alive) setLoaded(true); });
     return () => { alive = false; };
   }, [cityId, themeFilter, scope]);
+
+  /** The camera on these spots, clear of the top bar and the sheet (one spot: centred, street zoom). */
+  const frameSpots = useCallback((list: Spot[], extraTop = 0) => {
+    const f = spotsFrame(list);
+    if (!f) return;
+    if (f[0][0] === f[1][0] && f[0][1] === f[1][1]) {
+      cameraRef.current?.setCamera({ centerCoordinate: f[0], zoomLevel: Math.max(CITY_ZOOM + 1, 14.5), animationDuration: 700 });
+    } else {
+      cameraRef.current?.fitBounds(f[1], f[0], [insets.top + 150 + extraTop, 56, peekH + 72, 56], 700);
+    }
+  }, [insets.top, peekH]);
 
   // The city on the map: its spots, else its centre.
   const flyToCity = useCallback((duration = 800) => {
@@ -363,16 +385,20 @@ export default function MapScreen() {
   // Each area request is numbered: an older answer arriving after a newer one is dropped
   // (it showed the spots of the place you had just left, and their count in the sheet).
   const areaSeq = useRef(0);
+  // An area is loading: no "Nothing here yet" meanwhile (it flashed after a filter moved the camera).
+  const [areaLoading, setAreaLoading] = useState(false);
   const loadArea = useCallback((bbox: Bbox) => {
     const seq = ++areaSeq.current;
     // The whole world: the bubbles say it, no pins to load.
-    if (scope === 'world' && bbox[2] - bbox[0] > 40) return;
+    if (scope === 'world' && bbox[2] - bbox[0] > 40) { setAreaLoading(false); return; }
+    setAreaLoading(true);
     fetchMap({ bbox, cityId: scope === 'city' ? cityId : null, theme: themeFilter })
       .then(d => {
         if (seq !== areaSeq.current) return;
         setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { if (seq === areaSeq.current) setAreaLoading(false); });
   }, [cityId, scope, themeFilter]);
 
   // Reload the area when the theme or scope changes.
@@ -430,6 +456,7 @@ export default function MapScreen() {
   const pickToday = () => {
     setThemeFilter(null);
     setTodayOnly(true);
+    if (todayDate) frameSpots(spots.filter(s => s.lastProofDate === todayDate));
     setPlansOnly(false);
     setSelected(null);
     track('map_filter_used', { theme: 'today', is_today: true });
@@ -441,6 +468,7 @@ export default function MapScreen() {
     setPlansOnly(true);
     setSelected(null);
     track('map_filter_used', { theme: 'plans', is_today: false });
+    frameSpots(cityPlans as unknown as Spot[], 72);   // room for the cards above their points
   };
 
   const locate = async () => {
@@ -483,11 +511,19 @@ export default function MapScreen() {
   const showPlans = plansOnly || zoom >= PLAN_MIN_ZOOM;
   // Zoom changes by fractions: the sides follow it in steps of a quarter level.
   const zoomStep = Math.round(zoom * 4) / 4;
-  const planSides = useMemo(() => new Map(plans.slice(0, 30).map(p => [`${p.id}@${p.startsAt}`, planSide(p, shown, zoomStep)])), [plans, shown, zoomStep]);
+  // Which plans sit near the screen's left or right edge (from the visible area: lng → x across the width).
+  const edgeOf = (lng: number): 'left' | 'right' | null => {
+    const b = lastBbox.current;
+    if (!b) return null;
+    const x = ((lng - b[0]) / (b[2] - b[0])) * Dimensions.get('window').width;
+    return x > Dimensions.get('window').width - 90 ? 'right' : x < 90 ? 'left' : null;
+  };
+  const planPins = plansOnly ? cityPlans : plans;
+  const planSides = useMemo(() => new Map(planPins.slice(0, 30).map(p => [`${p.id}@${p.startsAt}`, planSide(p, shown, zoomStep, edgeOf(p.lng))])), [planPins, shown, zoomStep]); // eslint-disable-line react-hooks/exhaustive-deps
   const blockers = useMemo(() => ({
     type: 'FeatureCollection' as const,
     features: [
-      ...(showPlans ? plans.slice(0, 30).map(p => {
+      ...(showPlans ? planPins.slice(0, 30).map(p => {
         const side = planSides.get(`${p.id}@${p.startsAt}`) ?? 'top';
         const anchor = side === 'top' ? 'bottom' : side === 'bottom' ? 'top' : side === 'right' ? 'left' : 'right';
         return { type: 'Feature' as const, id: `plan-${p.id}-${p.startsAt}`, geometry: { type: 'Point' as const, coordinates: [p.lng, p.lat] },
@@ -496,7 +532,7 @@ export default function MapScreen() {
       ...(selected ? [{ type: 'Feature' as const, id: 'selected', geometry: { type: 'Point' as const, coordinates: [selected.lng, selected.lat] },
                         properties: { img: 'blockSelected', anchor: 'bottom' } }] : []),
     ],
-  }), [plans, planSides, showPlans, selected]);
+  }), [planPins, planSides, showPlans, selected]);
   // Each photo spot's index in the pin images (the clusters' photo).
   const photoIndex = useMemo(() => new Map(spots.filter(s => s.cover.pinUrl).map((s, i) => [s.id, i])), [spots]);
   const shape = useMemo<GeoJSON.FeatureCollection>(() => ({
@@ -549,7 +585,7 @@ export default function MapScreen() {
   const bboxCentre: [number, number] | null = lastBbox.current
     ? [(lastBbox.current[0] + lastBbox.current[2]) / 2, (lastBbox.current[1] + lastBbox.current[3]) / 2] : center;
   // Zoomed into a place with no spot (the city has some): "Nothing here yet. Be the pioneer 📍".
-  const emptyArea = loaded && scope === 'city' && !cityEmpty && !worldView && shown.length === 0 && shownAreas.length === 0 && results === null && !plansOnly;
+  const emptyArea = loaded && !areaLoading && scope === 'city' && !cityEmpty && !worldView && shown.length === 0 && shownAreas.length === 0 && results === null && !plansOnly;
 
   // 🎲 Surprise me: fly to a random good spot of the area (a photo and some likes first) and open its card.
   const surprise = () => {
@@ -647,9 +683,9 @@ export default function MapScreen() {
           }} />
           {/* A Hilads pick: a little ⭐ (on the photo's corner when it has one). */}
           <SymbolLayer id="spot-pick-stars" filter={['all', ['!', ['has', 'point_count']], ['get', 'pick']]} style={{
-            textField: ['case', ['!=', ['get', 'img'], ''], '⭐', '★'] as never, textColor: '#FFFFFF', textSize: 13,
-            textOffset: ['case', ['!=', ['get', 'img'], ''], ['literal', [1.1, -1.1]], ['literal', [0, 0]]] as never,
-            textAllowOverlap: true, textIgnorePlacement: true,
+            iconImage: 'pickStar', iconColor: ['case', ['!=', ['get', 'img'], ''], colors.gold, '#FFFFFF'] as never, iconSize: 0.8,
+            iconOffset: ['case', ['!=', ['get', 'img'], ''], ['literal', [17, -17]], ['literal', [0, 0]]] as never,
+            iconAllowOverlap: true, iconIgnorePlacement: true,
           }} />
           {/* A spot with a photo: its label on the ring's right. */}
           <SymbolLayer id="spot-labels-photo" filter={['all', ['!', ['has', 'point_count']], ['!=', ['get', 'img'], '']]} minZoomLevel={LABEL_MIN_ZOOM} style={{
@@ -677,7 +713,7 @@ export default function MapScreen() {
         </ShapeSource>
 
         {/* Plans from PLAN_MIN_ZOOM, where they no longer sit on top of clusters; each on the side that hides no pin. */}
-        {showPlans && plans.slice(0, 30).map(p => <PlanMarker key={`${p.id}@${p.startsAt}`} plan={p} side={planSides.get(`${p.id}@${p.startsAt}`) ?? 'top'} />)}
+        {showPlans && (plansOnly ? cityPlans : plans).slice(0, 30).map(p => <PlanMarker key={`${p.id}@${p.startsAt}`} plan={p} side={planSides.get(`${p.id}@${p.startsAt}`) ?? 'top'} />)}
 
         {/* World view: the base style's labels and borders hidden, one bubble per city. */}
         {/* (Points of interest stay hidden on the standard style: the spots are the map's places.) */}
@@ -766,11 +802,11 @@ export default function MapScreen() {
         )}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
           <Chip variant="filter" label={t('map.all')} selected={themeFilter === null && !todayOnly && !plansOnly} onPress={() => pickTheme(null)} />
-          {scope === 'city' && (plans.length > 0 || plansOnly) && (
+          {scope === 'city' && (cityPlans.length > 0 || plansOnly) && (
             <Chip variant="filter" label={t('inbox.cat.plans', { ns: 'notifications' })} selected={plansOnly} onPress={pickPlans} />
           )}
           {!!todayDate && <Chip variant="filter" theme={todayTheme} label={t('map.todayChip')} selected={todayOnly} onPress={pickToday} />}
-          {pumpkins && <Chip variant="filter" label={t('map.halloween')} selected={themeFilter === SPECIAL} onPress={() => pickTheme(SPECIAL)} />}
+          {pumpkins && <Chip variant="filter" theme="special" label={t('map.halloween')} selected={themeFilter === SPECIAL} onPress={() => pickTheme(SPECIAL)} />}
           {PLACE_THEMES.map(k => (
             <Chip key={k} variant="filter" theme={k} label={themeName(k)} selected={themeFilter === k} badge={k === todayTheme ? t('map.today') : null} onPress={() => pickTheme(k)} />
           ))}
@@ -815,7 +851,7 @@ export default function MapScreen() {
         place={scope === 'city' && city?.name ? shortCityName(city.name) : null}
         filterLabel={plansOnly ? t('inbox.cat.plans', { ns: 'notifications' }) : todayOnly ? t('map.todayChip') : themeFilter === SPECIAL ? t('map.halloween') : themeFilter ? themeName(themeFilter) : null}
         emptyArea={emptyArea}
-        planCount={plansOnly ? plans.length : null}
+        planCount={plansOnly ? cityPlans.length : null}
         world={worldView ? { cities: bubbles.length, noCity: !city } : null}
         areas={shownAreas.length}
         cityCount={scope === 'city' ? cityCount : 0}
@@ -833,7 +869,7 @@ export default function MapScreen() {
               ? () => { track('map_play_here', { spot: selected.id }); playToday('daily_proof'); } : undefined}
           />
         ) : null}
-        topNote={plansOnly ? <PlanList plans={plans} /> : worldView && screenReader ? <WorldCityList bubbles={bubbles} onOpen={openBubble} />
+        topNote={plansOnly ? <PlanList plans={cityPlans} /> : worldView && screenReader ? <WorldCityList bubbles={bubbles} onOpen={openBubble} />
           : showEmpty ? <EmptyCity today={today.data} />
           : !emptyArea && scope === 'city' && cityCount > 0 && cityCount <= 5 && themeFilter === null && !todayOnly && results === null ? (
             <TouchableOpacity style={styles.pioneer} onPress={() => playToday('few_spots')} accessibilityRole="button">
