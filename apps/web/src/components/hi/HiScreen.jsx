@@ -199,10 +199,10 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
           </div>
         )}
 
-        {searching ? (query ? (
-          <HiSearch query={query} hub={hub} account={account} t={t} tm={tm} onOpenChannel={onOpenChannel} onOpenPlan={onOpenPlan} onOpenDm={onOpenDm}
+        {searching ? ((
+          <HiSearch onPick={setQuery} query={query} hub={hub} account={account} t={t} tm={tm} onOpenChannel={onOpenChannel} onOpenPlan={onOpenPlan} onOpenDm={onOpenDm}
                     onOpenProfile={onOpenProfile} onNeedAccount={onNeedAccount} />
-        ) : null) : view === 'people' ? (
+        )) : view === 'people' ? (
           <MembersScreen key={peopleScope} embedded account={account}
                          scope={peopleScope === 'world' ? { scope: 'world' } : { scope: 'city', cityId: city?.channelId, name: city?.name, country: city?.country }}
                          onOpenProfile={(id, name) => { track('profile_from_people', { source: 'hi_people', platform: 'web' }); onOpenProfile(id, name) }}
@@ -385,7 +385,9 @@ function Meta({ at, unread, muted, t, lang }) {
 }
 
 /** Hi's one search: people (handle, name, city) and my conversations, grouped by type. */
-function HiSearch({ query, hub, account, t, tm, onOpenChannel, onOpenPlan, onOpenDm, onOpenProfile, onNeedAccount }) {
+let recentSearches = []   // this session's searches, newest first, 5 at most (critique fix 7)
+
+function HiSearch({ query, hub, account, t, tm, onOpenChannel, onOpenPlan, onOpenDm, onOpenProfile, onNeedAccount, onPick }) {
   const [people, setPeople] = useState(null)
   const q = query.trim()
   useEffect(() => {
@@ -394,6 +396,7 @@ function HiSearch({ query, hub, account, t, tm, onOpenChannel, onOpenPlan, onOpe
     const id = setTimeout(() => {
       fetchMembers({ scope: 'world' }, { q }).then(r => { if (!gone) setPeople(r.members.slice(0, 20)) }).catch(() => { if (!gone) setPeople([]) })
       track('hi_search', { length: q.length, platform: 'web' })
+      if (q.length >= 2) recentSearches = [q, ...recentSearches.filter(r => r.toLowerCase() !== q.toLowerCase())].slice(0, 5)
     }, 250)
     return () => { gone = true; clearTimeout(id) }
   }, [q])
@@ -402,6 +405,34 @@ function HiSearch({ query, hub, account, t, tm, onOpenChannel, onOpenPlan, onOpe
   const plans = (hub?.plans ?? []).filter(p => norm(p.title).includes(n))
   const dms = (hub?.dms ?? []).filter(d => norm(d.name).includes(n))
   const convs = channels.length + plans.length + dms.length
+  // One result per person (fix 7): someone I already talk to shows under Conversations only.
+  const dmIds = new Set(dms.map(d => d.userId))
+  const others = (people ?? []).filter(m => !dmIds.has(m.id))
+  // Nothing typed yet (fix 7): recent searches and the people here now, never a blank screen.
+  if (!q) {
+    const here = hub?.people?.suggest ?? []
+    return (
+      <div className="hi-stack">
+        {recentSearches.length > 0 && (<>
+          <h3 className="hi-sec">{t('hiHub.recent')}</h3>
+          <div className="hi-card">
+            {recentSearches.map(r => (
+              <button type="button" key={r} className="hi-row" onClick={() => { track('hi_search_recent', { platform: 'web' }); onPick(r) }}>
+                <Icon name="time-outline" size={20} /><b>{r}</b>
+              </button>
+            ))}
+          </div>
+        </>)}
+        {here.length > 0 && (<>
+          <h3 className="hi-sec">{tm('hereNow')}</h3>
+          <div className="mb-list">
+            {here.map(m => <MemberRow key={m.id} member={m} account={account} source="here_now" onOpen={u => onOpenProfile(u.id, u.displayName)}
+                                       onNeedAccount={() => onNeedAccount('wave')} onOpenChat={u => onOpenDm(u.id)} />)}
+          </div>
+        </>)}
+      </div>
+    )
+  }
   return (
     <div className="hi-stack">
       {convs > 0 && (<>
@@ -417,11 +448,11 @@ function HiSearch({ query, hub, account, t, tm, onOpenChannel, onOpenPlan, onOpe
           {dms.map(d => <button type="button" key={d.conversationId} className="hi-row" onClick={() => onOpenDm(d.userId)}><MemberAvatar photo={d.photoUrl} name={d.name} size={28} /><b>{d.name}</b></button>)}
         </div>
       </>)}
-      <h3 className="hi-sec">{t('hiHub.peopleTab')}</h3>
-      {people === null ? <div className="mb-skeleton" aria-hidden="true" />
-        : people.length ? (
+      {!(people?.length && !others.length) && <h3 className="hi-sec">{t('hiHub.peopleTab')}</h3>}
+      {people?.length && !others.length ? null : people === null ? <div className="mb-skeleton" aria-hidden="true" />
+        : others.length ? (
           <div className="mb-list">
-            {people.map(m => <MemberRow key={m.id} member={m} world account={account} onOpen={u => onOpenProfile(u.id, u.displayName)}
+            {others.map(m => <MemberRow key={m.id} member={m} world account={account} onOpen={u => onOpenProfile(u.id, u.displayName)}
                                         onNeedAccount={() => onNeedAccount('wave')} onOpenChat={u => onOpenDm(u.id)} />)}
           </div>
         ) : <p className="mb-empty">{convs ? t('hiHub.noPeople') : t('hiHub.noResults', { q })}</p>}

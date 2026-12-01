@@ -324,6 +324,7 @@
     "planTag": "플랜",
     "cardA11y": "{{name}} 카드 보기",
     "newMessageA11y": "새 메시지: 상대 선택",
-    "writeAnswerGuest": "계정 없이 답할 수 있어요"
+    "writeAnswerGuest": "계정 없이 답할 수 있어요",
+    "recent": "최근 검색"
   }
 }

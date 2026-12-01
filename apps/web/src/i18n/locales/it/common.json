@@ -308,6 +308,7 @@
     "planTag": "Piano",
     "cardA11y": "Mostra la scheda {{name}}",
     "newMessageA11y": "Nuovo messaggio: scegli qualcuno",
-    "writeAnswerGuest": "Rispondi, senza account"
+    "writeAnswerGuest": "Rispondi, senza account",
+    "recent": "Ricerche recenti"
   }
 }

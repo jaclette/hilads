@@ -308,6 +308,7 @@
     "planTag": "Rencana",
     "cardA11y": "Tampilkan kartu {{name}}",
     "newMessageA11y": "Pesan baru: pilih seseorang",
-    "writeAnswerGuest": "Jawab, tanpa akun"
+    "writeAnswerGuest": "Jawab, tanpa akun",
+    "recent": "Pencarian terbaru"
   }
 }

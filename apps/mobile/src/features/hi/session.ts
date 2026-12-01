@@ -8,3 +8,12 @@ export const rememberHiView = (v: HiView): void => { last = v; };
 let lastCard: 'city' | 'world' = 'city';
 export const lastHiCard = (): 'city' | 'world' => lastCard;
 export const rememberHiCard = (k: 'city' | 'world'): void => { lastCard = k; };
+
+/** Hi search: the session's recent searches, newest first, 5 at most (critique fix 7). */
+let recent: string[] = [];
+export const recentHiSearches = (): string[] => recent;
+export const rememberHiSearch = (q: string): void => {
+  const v = q.trim();
+  if (v.length < 2) return;
+  recent = [v, ...recent.filter(r => r.toLowerCase() !== v.toLowerCase())].slice(0, 5);
+};

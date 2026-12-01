@@ -324,6 +324,7 @@
     "planTag": "Kế hoạch",
     "cardA11y": "Xem thẻ {{name}}",
     "newMessageA11y": "Tin nhắn mới: chọn một người",
-    "writeAnswerGuest": "Trả lời, không cần tài khoản"
+    "writeAnswerGuest": "Trả lời, không cần tài khoản",
+    "recent": "Tìm kiếm gần đây"
   }
 }

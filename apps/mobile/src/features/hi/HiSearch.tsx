@@ -12,6 +12,7 @@ import { MemberRow } from '@/features/members/MemberRow';
 import { shortCityName } from '@/i18n/cityName';
 import { track } from '@/services/analytics';
 import type { HiHub } from '@/api/hi';
+import { recentHiSearches, rememberHiSearch } from './session';
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -19,7 +20,7 @@ const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  * Hi's one search: people (handle, name, city: the members search, worldwide) and my conversations
  * (channels, plans, private chats: the names and titles I already have), grouped by type.
  */
-export function HiSearch({ query, hub }: { query: string; hub: HiHub | null }) {
+export function HiSearch({ query, hub, onPick }: { query: string; hub: HiHub | null; onPick: (q: string) => void }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('common');
@@ -34,6 +35,7 @@ export function HiSearch({ query, hub }: { query: string; hub: HiHub | null }) {
     const id = setTimeout(() => {
       fetchMembers({ scope: 'world' }, { q }).then(r => { if (!gone) setPeople(r.members.slice(0, 20)); }).catch(() => { if (!gone) setPeople([]); });
       track('hi_search', { length: q.length });
+      rememberHiSearch(q);
     }, 250);
     return () => { gone = true; clearTimeout(id); };
   }, [q]);
@@ -43,6 +45,43 @@ export function HiSearch({ query, hub }: { query: string; hub: HiHub | null }) {
   const plans = (hub?.plans ?? []).filter(p => norm(p.title).includes(n));
   const dms = (hub?.dms ?? []).filter(d => norm(d.name).includes(n));
   const convs = channels.length + plans.length + dms.length;
+  // One result per person (fix 7): someone I already talk to shows under Conversations only.
+  const dmIds = new Set(dms.map(d => d.userId));
+  const others = (people ?? []).filter(m => !dmIds.has(m.id));
+
+  // Nothing typed yet (fix 7): my recent searches and the people here now, never a blank screen.
+  if (!q) {
+    const recent = recentHiSearches();
+    const here = hub?.people.suggest ?? [];
+    return (
+      <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" testID="hi-search-start">
+        {recent.length > 0 && (
+          <>
+            <Text style={styles.section} accessibilityRole="header">{t('hiHub.recent')}</Text>
+            <View style={styles.card}>
+              {recent.map(r => (
+                <Tappable key={r} style={styles.row} onPress={() => { track('hi_search_recent'); onPick(r); }} accessibilityRole="button" accessibilityLabel={r}>
+                  <Ionicons name="time-outline" size={IconSize.md} color={colors.muted} />
+                  <Text style={styles.title} numberOfLines={1}>{r}</Text>
+                </Tappable>
+              ))}
+            </View>
+          </>
+        )}
+        {here.length > 0 && (
+          <>
+            <Text style={styles.section} accessibilityRole="header">{t('hereNow', { ns: 'members' })}</Text>
+            <View style={styles.people}>
+              {here.map(m => (
+                <MemberRow key={m.id} member={m} source="here_now"
+                           onPress={u => router.push({ pathname: '/user/[id]', params: { id: u.id, name: u.displayName } } as never)} />
+              ))}
+            </View>
+          </>
+        )}
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
@@ -71,12 +110,13 @@ export function HiSearch({ query, hub }: { query: string; hub: HiHub | null }) {
           </View>
         </>
       )}
-      <Text style={styles.section} accessibilityRole="header">{t('hiHub.peopleTab')}</Text>
-      {people === null ? (
+      {/* The only people found are already in Conversations: no People section (not "Nobody matches"). */}
+      {!(people !== null && people.length > 0 && others.length === 0) && <Text style={styles.section} accessibilityRole="header">{t('hiHub.peopleTab')}</Text>}
+      {people !== null && people.length > 0 && others.length === 0 ? null : people === null ? (
         <View style={styles.skeleton} accessibilityLabel={t('loading')} />
-      ) : people.length > 0 ? (
+      ) : others.length > 0 ? (
         <View style={styles.people}>
-          {people.map(m => (
+          {others.map(m => (
             <MemberRow key={m.id} member={m} world source="members"
                        onPress={u => { track('profile_from_people', { source: 'hi_search' }); router.push({ pathname: '/user/[id]', params: { id: u.id, name: u.displayName } } as never); }} />
           ))}

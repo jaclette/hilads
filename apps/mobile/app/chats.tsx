@@ -128,7 +128,7 @@ export default function HiScreen() {
       </View>
 
       {searching ? (
-        query ? <HiSearch query={query} hub={hub} /> : null
+        <HiSearch query={query} hub={hub} onPick={setQuery} />
       ) : view === 'people' ? (
         <MembersView key={peopleScope} world={peopleScope === 'world'} cityId={peopleScope === 'world' ? null : String(city?.channelId ?? '')}
                      cityName={cityName} country={city?.country ?? null} query="" top={scopeSwitch} />

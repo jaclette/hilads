@@ -308,6 +308,7 @@
     "planTag": "計畫",
     "cardA11y": "顯示{{name}}卡片",
     "newMessageA11y": "新訊息：選擇一個人",
-    "writeAnswerGuest": "無需帳號即可回答"
+    "writeAnswerGuest": "無需帳號即可回答",
+    "recent": "最近搜尋"
   }
 }

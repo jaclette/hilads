@@ -336,6 +336,7 @@
     "planTag": "خطة",
     "cardA11y": "اعرض بطاقة {{name}}",
     "newMessageA11y": "رسالة جديدة: اختر شخصًا",
-    "writeAnswerGuest": "أجب دون حساب"
+    "writeAnswerGuest": "أجب دون حساب",
+    "recent": "عمليات البحث الأخيرة"
   }
 }

@@ -308,6 +308,7 @@
     "planTag": "Plan",
     "cardA11y": "Karte {{name}} zeigen",
     "newMessageA11y": "Neue Nachricht: jemanden auswählen",
-    "writeAnswerGuest": "Antworte, ohne Konto"
+    "writeAnswerGuest": "Antworte, ohne Konto",
+    "recent": "Letzte Suchen"
   }
 }

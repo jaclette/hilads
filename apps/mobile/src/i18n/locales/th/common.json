@@ -324,6 +324,7 @@
     "planTag": "แพลน",
     "cardA11y": "แสดงการ์ด {{name}}",
     "newMessageA11y": "ข้อความใหม่: เลือกคน",
-    "writeAnswerGuest": "ตอบได้เลย ไม่ต้องมีบัญชี"
+    "writeAnswerGuest": "ตอบได้เลย ไม่ต้องมีบัญชี",
+    "recent": "การค้นหาล่าสุด"
   }
 }

@@ -308,6 +308,7 @@
     "planTag": "プラン",
     "cardA11y": "{{name}}のカードを表示",
     "newMessageA11y": "新しいメッセージ：相手を選ぶ",
-    "writeAnswerGuest": "アカウントなしで答えられます"
+    "writeAnswerGuest": "アカウントなしで答えられます",
+    "recent": "最近の検索"
   }
 }
