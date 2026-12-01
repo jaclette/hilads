@@ -306,7 +306,8 @@
       "pickCitySub": "Kies je stad om haar spots te zien"
     },
     "noResultsFor": "Nog geen spot met de naam “{{query}}”",
-    "searchPioneer": "Voeg hem toe: speel hier vandaag"
+    "searchPioneer": "Voeg hem toe: speel hier vandaag",
+    "aroundHere": "Hier in de buurt"
   },
   "leaderboard": {
     "tab": "Top 10",

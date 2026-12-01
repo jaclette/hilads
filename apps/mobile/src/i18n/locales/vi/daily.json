@@ -290,7 +290,8 @@
       "pickCitySub": "Chọn thành phố của bạn để xem các spot"
     },
     "noResultsFor": "Chưa có spot nào tên “{{query}}”",
-    "searchPioneer": "Thêm nó: chơi ở đây hôm nay"
+    "searchPioneer": "Thêm nó: chơi ở đây hôm nay",
+    "aroundHere": "Quanh đây"
   },
   "leaderboard": {
     "tab": "Top 10",

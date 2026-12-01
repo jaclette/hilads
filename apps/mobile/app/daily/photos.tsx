@@ -345,7 +345,9 @@ function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare,
   const burst = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(1)).current;
   const name = proof.user.displayName || proof.user.username || '';
-  const title = proof.spot?.name ?? proof.place?.name ?? null;
+  // A neighbourhood photo has no place by design: "Around here", never a spot's name.
+  const around = !proof.spot && !proof.place && proof.locationPrecision === 'area';
+  const title = proof.spot?.name ?? proof.place?.name ?? (around ? t('map.aroundHere') : null);
   // Pinch-to-zoom on the big picture (springs back on release); the feed and its overlays wait meanwhile.
   const zoom = usePhotoZoom();
   useEffect(() => { onZoom(zoom.zooming); }, [zoom.zooming]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -417,7 +419,7 @@ function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare,
           )}
           {!!title && (
             <View style={styles.placeRow}>
-              <Ionicons name="location" size={14} color={colors.white} />
+              <Ionicons name={around ? 'ellipse-outline' : 'location'} size={14} color={colors.white} />
               <Text style={styles.place} numberOfLines={1}>{title}</Text>
             </View>
           )}

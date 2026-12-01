@@ -306,7 +306,8 @@
       "pickCitySub": "Piliin ang lungsod mo para makita ang mga spot nito"
     },
     "noResultsFor": "Wala pang spot na “{{query}}”",
-    "searchPioneer": "Idagdag ito: maglaro dito ngayon"
+    "searchPioneer": "Idagdag ito: maglaro dito ngayon",
+    "aroundHere": "Dito sa paligid"
   },
   "leaderboard": {
     "tab": "Top 10",

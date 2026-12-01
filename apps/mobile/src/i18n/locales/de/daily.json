@@ -306,7 +306,8 @@
       "pickCitySub": "Wähl deine Stadt, um ihre Spots zu sehen"
     },
     "noResultsFor": "Noch kein Spot namens „{{query}}“",
-    "searchPioneer": "Füg ihn hinzu: spiel heute hier"
+    "searchPioneer": "Füg ihn hinzu: spiel heute hier",
+    "aroundHere": "Hier in der Nähe"
   },
   "leaderboard": {
     "tab": "Top 10",

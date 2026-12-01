@@ -290,7 +290,8 @@
       "pickCitySub": "เลือกเมืองของคุณเพื่อดูสปอต"
     },
     "noResultsFor": "ยังไม่มีสปอตชื่อ “{{query}}”",
-    "searchPioneer": "เพิ่มเลย: เล่นที่นี่วันนี้"
+    "searchPioneer": "เพิ่มเลย: เล่นที่นี่วันนี้",
+    "aroundHere": "แถวนี้"
   },
   "leaderboard": {
     "tab": "Top 10",

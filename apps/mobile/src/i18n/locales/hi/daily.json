@@ -306,7 +306,8 @@
       "pickCitySub": "अपना शहर चुनें और उसके स्पॉट देखें"
     },
     "noResultsFor": "“{{query}}” नाम का कोई स्पॉट अभी नहीं है",
-    "searchPioneer": "इसे जोड़ें: आज यहां खेलें"
+    "searchPioneer": "इसे जोड़ें: आज यहां खेलें",
+    "aroundHere": "यहीं आसपास"
   },
   "leaderboard": {
     "tab": "Top 10",

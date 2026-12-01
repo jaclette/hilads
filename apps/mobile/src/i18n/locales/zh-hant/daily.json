@@ -290,7 +290,8 @@
       "pickCitySub": "選擇你的城市，看看它的地點"
     },
     "noResultsFor": "還沒有叫「{{query}}」的地點",
-    "searchPioneer": "新增它：今天在這裡玩"
+    "searchPioneer": "新增它：今天在這裡玩",
+    "aroundHere": "這附近"
   },
   "leaderboard": {
     "tab": "Top 10",

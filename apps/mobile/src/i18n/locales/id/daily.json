@@ -290,7 +290,8 @@
       "pickCitySub": "Pilih kotamu untuk melihat spotnya"
     },
     "noResultsFor": "Belum ada spot bernama “{{query}}”",
-    "searchPioneer": "Tambahkan: main di sini hari ini"
+    "searchPioneer": "Tambahkan: main di sini hari ini",
+    "aroundHere": "Di sekitar sini"
   },
   "leaderboard": {
     "tab": "Top 10",

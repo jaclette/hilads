@@ -306,7 +306,8 @@
       "pickCitySub": "Pick your city to see its spots"
     },
     "noResultsFor": "No spot called “{{query}}” yet",
-    "searchPioneer": "Add it: play here today"
+    "searchPioneer": "Add it: play here today",
+    "aroundHere": "Around here"
   },
   "leaderboard": {
     "tab": "Top 10",

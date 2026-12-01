@@ -319,7 +319,8 @@
       "pickCitySub": "Escolhe a tua cidade para ver os spots dela"
     },
     "noResultsFor": "Ainda não há nenhum spot chamado “{{query}}”",
-    "searchPioneer": "Acrescenta-o: joga aqui hoje"
+    "searchPioneer": "Acrescenta-o: joga aqui hoje",
+    "aroundHere": "Por aqui"
   },
   "leaderboard": {
     "tab": "Top 10",

@@ -290,7 +290,8 @@
       "pickCitySub": "내 도시를 골라 스팟을 확인해요"
     },
     "noResultsFor": "“{{query}}”라는 스팟은 아직 없어요",
-    "searchPioneer": "추가하기: 오늘 여기서 플레이"
+    "searchPioneer": "추가하기: 오늘 여기서 플레이",
+    "aroundHere": "이 근처"
   },
   "leaderboard": {
     "tab": "Top 10",

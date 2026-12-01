@@ -80,6 +80,8 @@ const BLOCKERS = {
   blockPlanSide: require('../../assets/map/block-plan-side.png'),
   blockSelected: require('../../assets/map/block-selected.png'),
 };
+// A neighbourhood photo's camera (white, recoloured per theme).
+const AREA_IMAGES = { areaCamera: { image: require('../../assets/map/area-camera.png'), sdf: true } };
 // The World view's city bubbles, as map layers (were up to 150 marker views, each a native
 // view moved on every camera frame): a pill ring in the theme's primary, the pill in the card
 // color, and inside it the flag and the spot count. The pills are white and recolored (sdf);
@@ -503,7 +505,6 @@ export default function MapScreen() {
   // The pin photos (216 px PNGs, drawn at 72 pt), the areas' covers too.
   const pinImages = useMemo(() => Object.fromEntries([
     ...spots.filter(s => s.cover.pinUrl).map(s => [`pin-${s.id}`, { url: `${s.cover.pinUrl}&s=216`, scale: 3 }]),
-    ...areas.filter(a => a.cover.pinUrl).map(a => [`pin-${a.id}`, { url: `${a.cover.pinUrl}&s=216`, scale: 3 }]),
   ]), [spots, areas]);
 
   // The neighborhood areas (Today: today's photos only; none with Plans or in the World view).
@@ -515,7 +516,7 @@ export default function MapScreen() {
     type: 'FeatureCollection',
     features: shownAreas.map(a => ({
       type: 'Feature', id: a.id, geometry: { type: 'Point', coordinates: [a.lng, a.lat] },
-      properties: { id: a.id, count: a.count, img: a.cover.pinUrl ? `pin-${a.id}` : '' },
+      properties: { id: a.id, count: a.count },
     })),
   }), [shownAreas]);
   const onAreaPress = (e: { features: GeoJSON.Feature[] }) => {
@@ -573,20 +574,21 @@ export default function MapScreen() {
         {DEFAULT_STYLE && <FillLayer id="water" existing style={{ fillColor: PALETTE[uiTheme === 'dark' ? 'dark' : 'light'].water }} />}
         {DEFAULT_STYLE && <FillLayer id="landuse" existing style={{ fillColor: PALETTE[uiTheme === 'dark' ? 'dark' : 'light'].park, fillOpacity: 0.9 }} />}
 
-        {/* Neighborhood photos: a soft circle the size of their ~400 m area (never a pin on a spot),
-            its cover photo and count in the middle; under the spots. */}
-        <ShapeSource id="areas" shape={areaShape} hitbox={{ width: 28, height: 28 }} onPress={onAreaPress}>
+        {/* Neighborhood photos (the player chose "around here"): a soft, feathered circle the size of their
+            ~400 m area, never smaller than its label, with a camera and the count in the middle. No photo on
+            the map: a round photo would read as an exact spot. A tap opens the photos. Under the spots. */}
+        <ShapeSource id="areas" shape={areaShape} hitbox={{ width: 44, height: 44 }} onPress={onAreaPress}>
           <CircleLayer id="area-fill" style={{
-            circleRadius: ['interpolate', ['exponential', 2], ['zoom'], 10, 10, 13, 14, 15, 48, 18, 384] as never,
-            circleColor: colors.primary, circleOpacity: 0.16, circleStrokeColor: colors.primary, circleStrokeOpacity: 0.55, circleStrokeWidth: 1.5,
+            circleRadius: ['interpolate', ['exponential', 2], ['zoom'], 10, 20, 13, 26, 15, 48, 18, 384] as never,
+            circleColor: colors.primary, circleOpacity: 0.14, circleBlur: 0.25,
+            circleStrokeColor: colors.primary, circleStrokeOpacity: 0.35, circleStrokeWidth: 1,
           }} />
-          <SymbolLayer id="area-photos" filter={['!=', ['get', 'img'], '']} minZoomLevel={12} style={{
-            iconImage: ['get', 'img'], iconSize: PHOTO_ICON_SIZE * 0.85, iconAllowOverlap: true, iconIgnorePlacement: true, iconOpacity: 0.95,
-          }} />
-          <SymbolLayer id="area-count" minZoomLevel={12} style={{
-            textField: ['case', ['>', ['get', 'count'], 1], ['concat', '📷 ', ['to-string', ['get', 'count']]], '📷'] as never,
-            textSize: 12, textColor: colors.text, textHaloColor: colors.bg2, textHaloWidth: 1.5,
-            textOffset: [0, 2.4], textAllowOverlap: true, textIgnorePlacement: true,
+          <SymbolLayer id="area-count" minZoomLevel={11} style={{
+            iconImage: 'areaCamera', iconColor: colors.primaryText, iconSize: 1.25,
+            iconAnchor: ['case', ['>', ['get', 'count'], 1], 'right', 'center'] as never, iconOffset: [-1, 0],
+            textField: ['case', ['>', ['get', 'count'], 1], ['to-string', ['get', 'count']], ''] as never,
+            textAnchor: 'left', textOffset: [0.15, 0], textSize: 14, textFont: BUBBLE_FONT, textColor: colors.primaryText,
+            iconAllowOverlap: true, iconIgnorePlacement: true, textAllowOverlap: true, textIgnorePlacement: true,
           }} />
         </ShapeSource>
         <ShapeSource id="spots" ref={sourceRef} shape={shape} cluster clusterRadius={44} clusterMaxZoomLevel={15} hitbox={PIN_HITBOX} onPress={onSourcePress}
@@ -640,7 +642,7 @@ export default function MapScreen() {
             iconImage: ['case', ['!=', ['get', 'img'], ''], 'blockPhoto', 'blockDot'] as never, iconAllowOverlap: true, iconIgnorePlacement: false,
           }} />
         </ShapeSource>
-        <Images images={{ ...pinImages, ...BLOCKERS }} />
+        <Images images={{ ...pinImages, ...BLOCKERS, ...AREA_IMAGES }} />
 
         {/* The plan cards' and the selected spot's boxes: labels never go under them (plans and the selection win). */}
         <ShapeSource id="label-blockers" shape={blockers}>

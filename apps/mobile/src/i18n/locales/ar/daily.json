@@ -378,7 +378,8 @@
       "pickCitySub": "اختر مدينتك لترى أماكنها"
     },
     "noResultsFor": "لا يوجد مكان باسم «{{query}}» بعد",
-    "searchPioneer": "أضِفه: العب هنا اليوم"
+    "searchPioneer": "أضِفه: العب هنا اليوم",
+    "aroundHere": "في الجوار"
   },
   "leaderboard": {
     "tab": "Top 10",

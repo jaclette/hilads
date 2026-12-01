@@ -290,7 +290,8 @@
       "pickCitySub": "自分の都市を選んでスポットを見よう"
     },
     "noResultsFor": "「{{query}}」というスポットはまだないよ",
-    "searchPioneer": "追加しよう：今日ここでプレイ"
+    "searchPioneer": "追加しよう：今日ここでプレイ",
+    "aroundHere": "このあたり"
   },
   "leaderboard": {
     "tab": "Top 10",
