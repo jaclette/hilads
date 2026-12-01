@@ -281,8 +281,16 @@
       "peekNearest": "最近的 {{distance}}",
       "peekSwipe": "向上滑",
       "peekEmpty": "这里还没有地点，来当第一个 📍",
-      "peekTitle_other": "{{num}} 个地点等你探索"
-    }
+      "peekTitle_other": "{{num}} 个地点等你探索",
+      "planTitle_other": "{{num}} 个可加入的计划",
+      "elsewhere_other": "{{city}}其他地方还有 {{count}} 个地点",
+      "backTo_other": "回到 {{count}} 个地点",
+      "citiesTitle_other": "地图上有 {{num}} 个城市",
+      "worldSub": "点一个城市，看看它的地点",
+      "pickCitySub": "选择你的城市，看看它的地点"
+    },
+    "noResultsFor": "还没有叫“{{query}}”的地点",
+    "searchPioneer": "添加它：今天在这里玩"
   },
   "leaderboard": {
     "tab": "Top 10",

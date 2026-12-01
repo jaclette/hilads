@@ -321,8 +321,28 @@
       "peekTitle_one": "{{num}} место для открытий",
       "peekTitle_few": "{{num}} места для открытий",
       "peekTitle_many": "{{num}} мест для открытий",
-      "peekTitle_other": "{{num}} мест для открытий"
-    }
+      "peekTitle_other": "{{num}} мест для открытий",
+      "planTitle_one": "{{num}} план, чтобы присоединиться",
+      "planTitle_few": "{{num}} плана, чтобы присоединиться",
+      "planTitle_many": "{{num}} планов, чтобы присоединиться",
+      "planTitle_other": "{{num}} планов, чтобы присоединиться",
+      "elsewhere_one": "Ещё {{count}} место в других районах ({{city}})",
+      "elsewhere_few": "Ещё {{count}} места в других районах ({{city}})",
+      "elsewhere_many": "Ещё {{count}} мест в других районах ({{city}})",
+      "elsewhere_other": "Ещё {{count}} мест в других районах ({{city}})",
+      "backTo_one": "Вернуться к {{count}} месту",
+      "backTo_few": "Вернуться к {{count}} местам",
+      "backTo_many": "Вернуться к {{count}} местам",
+      "backTo_other": "Вернуться к {{count}} местам",
+      "citiesTitle_one": "{{num}} город на карте",
+      "citiesTitle_few": "{{num}} города на карте",
+      "citiesTitle_many": "{{num}} городов на карте",
+      "citiesTitle_other": "{{num}} городов на карте",
+      "worldSub": "Нажми на город, чтобы увидеть его места",
+      "pickCitySub": "Выбери свой город, чтобы увидеть его места"
+    },
+    "noResultsFor": "Места «{{query}}» пока нет",
+    "searchPioneer": "Добавь его: сыграй здесь сегодня"
   },
   "leaderboard": {
     "tab": "Топ-10",

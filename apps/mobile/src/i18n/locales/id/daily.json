@@ -281,8 +281,16 @@
       "peekNearest": "Terdekat {{distance}}",
       "peekSwipe": "geser ke atas",
       "peekEmpty": "Belum ada spot di sini, jadilah pelopor 📍",
-      "peekTitle_other": "{{num}} spot untuk dijelajahi"
-    }
+      "peekTitle_other": "{{num}} spot untuk dijelajahi",
+      "planTitle_other": "{{num}} rencana untuk diikuti",
+      "elsewhere_other": "{{count}} spot di bagian lain {{city}}",
+      "backTo_other": "Kembali ke {{count}} spot",
+      "citiesTitle_other": "{{num}} kota di peta",
+      "worldSub": "Ketuk kota untuk melihat spotnya",
+      "pickCitySub": "Pilih kotamu untuk melihat spotnya"
+    },
+    "noResultsFor": "Belum ada spot bernama “{{query}}”",
+    "searchPioneer": "Tambahkan: main di sini hari ini"
   },
   "leaderboard": {
     "tab": "Top 10",

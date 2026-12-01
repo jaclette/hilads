@@ -293,8 +293,20 @@
       "peekSwipe": "mag-swipe pataas",
       "peekEmpty": "Wala pang spot dito, ikaw na ang mauna 📍",
       "peekTitle_one": "{{num}} spot na matutuklasan",
-      "peekTitle_other": "{{num}} spot na matutuklasan"
-    }
+      "peekTitle_other": "{{num}} spot na matutuklasan",
+      "planTitle_one": "{{num}} plan na puwedeng salihan",
+      "planTitle_other": "{{num}} plan na puwedeng salihan",
+      "elsewhere_one": "{{count}} spot sa ibang bahagi ng {{city}}",
+      "elsewhere_other": "{{count}} spot sa ibang bahagi ng {{city}}",
+      "backTo_one": "Bumalik sa {{count}} spot",
+      "backTo_other": "Bumalik sa {{count}} spot",
+      "citiesTitle_one": "{{num}} lungsod sa mapa",
+      "citiesTitle_other": "{{num}} lungsod sa mapa",
+      "worldSub": "I-tap ang isang lungsod para makita ang mga spot nito",
+      "pickCitySub": "Piliin ang lungsod mo para makita ang mga spot nito"
+    },
+    "noResultsFor": "Wala pang spot na “{{query}}”",
+    "searchPioneer": "Idagdag ito: maglaro dito ngayon"
   },
   "leaderboard": {
     "tab": "Top 10",

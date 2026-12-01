@@ -293,8 +293,20 @@
       "peekSwipe": "veeg omhoog",
       "peekEmpty": "Nog geen spots hier, wees de pionier 📍",
       "peekTitle_one": "{{num}} spot om te ontdekken",
-      "peekTitle_other": "{{num}} spots om te ontdekken"
-    }
+      "peekTitle_other": "{{num}} spots om te ontdekken",
+      "planTitle_one": "{{num}} plan om mee te doen",
+      "planTitle_other": "{{num}} plannen om mee te doen",
+      "elsewhere_one": "{{count}} spot elders in {{city}}",
+      "elsewhere_other": "{{count}} spots elders in {{city}}",
+      "backTo_one": "Terug naar de {{count}} spot",
+      "backTo_other": "Terug naar de {{count}} spots",
+      "citiesTitle_one": "{{num}} stad op de kaart",
+      "citiesTitle_other": "{{num}} steden op de kaart",
+      "worldSub": "Tik op een stad om haar spots te zien",
+      "pickCitySub": "Kies je stad om haar spots te zien"
+    },
+    "noResultsFor": "Nog geen spot met de naam “{{query}}”",
+    "searchPioneer": "Voeg hem toe: speel hier vandaag"
   },
   "leaderboard": {
     "tab": "Top 10",

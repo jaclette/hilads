@@ -293,8 +293,20 @@
       "peekSwipe": "ऊपर स्वाइप करें",
       "peekEmpty": "यहाँ अभी कोई स्पॉट नहीं, पहले बनें 📍",
       "peekTitle_one": "घूमने के लिए {{num}} स्पॉट",
-      "peekTitle_other": "घूमने के लिए {{num}} स्पॉट"
-    }
+      "peekTitle_other": "घूमने के लिए {{num}} स्पॉट",
+      "planTitle_one": "जुड़ने के लिए {{num}} प्लान",
+      "planTitle_other": "जुड़ने के लिए {{num}} प्लान",
+      "elsewhere_one": "{{city}} में कहीं और {{count}} स्पॉट",
+      "elsewhere_other": "{{city}} में कहीं और {{count}} स्पॉट",
+      "backTo_one": "{{count}} स्पॉट पर वापस जाएं",
+      "backTo_other": "{{count}} स्पॉट पर वापस जाएं",
+      "citiesTitle_one": "मैप पर {{num}} शहर",
+      "citiesTitle_other": "मैप पर {{num}} शहर",
+      "worldSub": "किसी शहर पर टैप करें और उसके स्पॉट देखें",
+      "pickCitySub": "अपना शहर चुनें और उसके स्पॉट देखें"
+    },
+    "noResultsFor": "“{{query}}” नाम का कोई स्पॉट अभी नहीं है",
+    "searchPioneer": "इसे जोड़ें: आज यहां खेलें"
   },
   "leaderboard": {
     "tab": "Top 10",

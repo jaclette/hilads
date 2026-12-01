@@ -293,8 +293,20 @@
       "peekSwipe": "swipe up",
       "peekEmpty": "No spots here yet, be the pioneer 📍",
       "peekTitle_one": "{{num}} spot to explore",
-      "peekTitle_other": "{{num}} spots to explore"
-    }
+      "peekTitle_other": "{{num}} spots to explore",
+      "planTitle_one": "{{num}} plan to join",
+      "planTitle_other": "{{num}} plans to join",
+      "elsewhere_one": "{{count}} spot elsewhere in {{city}}",
+      "elsewhere_other": "{{count}} spots elsewhere in {{city}}",
+      "backTo_one": "Back to the {{count}} spot",
+      "backTo_other": "Back to the {{count}} spots",
+      "citiesTitle_one": "{{num}} city on the map",
+      "citiesTitle_other": "{{num}} cities on the map",
+      "worldSub": "Tap a city to see its spots",
+      "pickCitySub": "Pick your city to see its spots"
+    },
+    "noResultsFor": "No spot called “{{query}}” yet",
+    "searchPioneer": "Add it: play here today"
   },
   "leaderboard": {
     "tab": "Top 10",

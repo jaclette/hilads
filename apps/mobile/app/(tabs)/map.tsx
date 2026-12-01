@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Keyboard, ScrollView, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Keyboard, Linking, ScrollView, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
@@ -149,7 +149,10 @@ export default function MapScreen() {
   const { city, account } = useApp();
   // The camera, or the sign-up sheet for a guest (like every other Play button).
   const playToday = (reason: string) => router.push((account ? '/daily/proof' : `/auth-gate?reason=${reason}&returnTo=%2Fdaily%2Fproof`) as never);
-  const { scope, setScope } = useScope();
+  const { scope: pickedScope, setScope } = useScope();
+  // No city known yet (a first launch, a city that couldn't load): the map is the World view, as the
+  // pill says ("Pick a city"), never a hard-coded city's streets; it flies to the city once it arrives.
+  const scope: Scope = pickedScope === 'city' && !city ? 'world' : pickedScope;
   const today = useDailyToday(city?.channelId);
   const hasToken = useMemo(() => setupMapbox(), []);
 
@@ -183,6 +186,7 @@ export default function MapScreen() {
   const [center, setCenter]     = useState<[number, number] | null>(null);
   // The city's spots as [sw, ne] (first load): where to look without my position.
   const [cityFrame, setCityFrame] = useState<[[number, number], [number, number]] | null>(null);
+  const [cityCount, setCityCount] = useState(0);
   const [loaded, setLoaded]     = useState(false);
   const [cityEmpty, setCityEmpty] = useState(false);
   const [selected, setSelected] = useState<Spot | null>(null);
@@ -192,7 +196,7 @@ export default function MapScreen() {
   const [me, setMe]             = useState<[number, number] | null>(null);
   const [query, setQuery]       = useState('');
   const [results, setResults]   = useState<Spot[] | null>(null);
-  const [notice, setNotice]     = useState<string | null>(null);
+  const [notice, setNotice]     = useState<{ text: string; settings: boolean } | null>(null);
   const sheet = useRef<MapSheetHandle>(null);
   // The sheet's measured peek: the floating buttons sit just above it.
   const [peekH, setPeekH] = useState(SHEET_PEEK);
@@ -246,7 +250,7 @@ export default function MapScreen() {
     fetchMap({ cityId, theme: themeFilter }).then(d => {
       if (!alive) return;
       if (d.city) setCenter([d.city.lng, d.city.lat]);
-      if (themeFilter === null) setCityFrame(spotsFrame(d.spots));
+      if (themeFilter === null) { setCityFrame(spotsFrame(d.spots)); setCityCount(d.spots.length); }
       setCityEmpty(themeFilter === null && d.spots.length === 0 && (d.areas ?? []).length === 0);
       if (!lastBbox.current) { setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []); }
       setLoaded(true);
@@ -346,11 +350,18 @@ export default function MapScreen() {
     }).catch(() => cameraRef.current?.setCamera({ centerCoordinate: [b.city.lng, b.city.lat], zoomLevel: CITY_ZOOM, animationDuration: 1200 }));
   };
 
+  // Each area request is numbered: an older answer arriving after a newer one is dropped
+  // (it showed the spots of the place you had just left, and their count in the sheet).
+  const areaSeq = useRef(0);
   const loadArea = useCallback((bbox: Bbox) => {
+    const seq = ++areaSeq.current;
     // The whole world: the bubbles say it, no pins to load.
     if (scope === 'world' && bbox[2] - bbox[0] > 40) return;
     fetchMap({ bbox, cityId: scope === 'city' ? cityId : null, theme: themeFilter })
-      .then(d => { setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []); })
+      .then(d => {
+        if (seq !== areaSeq.current) return;
+        setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []);
+      })
       .catch(() => {});
   }, [cityId, scope, themeFilter]);
 
@@ -424,8 +435,10 @@ export default function MapScreen() {
   const locate = async () => {
     const res = await requestFeatureLocation('map_locate');
     if (!res.ok || !res.coords) {
-      setNotice(res.permanentlyDenied || res.reason === 'denied' ? t('map.locationDenied') : t('map.locationFailed'));
-      setTimeout(() => setNotice(null), 4000);
+      const denied = !!res.permanentlyDenied || res.reason === 'denied';
+      setNotice({ text: denied ? t('map.locationDenied') : t('map.locationFailed'), settings: denied });
+      // A failure (no fix) goes by itself; a refusal stays until it's acted on: it needs the Settings app.
+      if (!denied) setTimeout(() => setNotice(null), 4000);
       if (scope === 'world' && city) setScope('city');
       return;
     }
@@ -548,7 +561,7 @@ export default function MapScreen() {
         onMapIdle={onIdle}
         onPress={() => { Keyboard.dismiss(); setSelected(null); }}
       >
-        <Camera ref={cameraRef} minZoomLevel={scope === 'world' ? WORLD_MIN_ZOOM : MIN_ZOOM} defaultSettings={{ centerCoordinate: center ?? [106.7009, 10.7769], zoomLevel: CITY_ZOOM }} />
+        <Camera ref={cameraRef} minZoomLevel={scope === 'world' ? WORLD_MIN_ZOOM : MIN_ZOOM} defaultSettings={center && scope === 'city' ? { centerCoordinate: center, zoomLevel: CITY_ZOOM } : { centerCoordinate: [me?.[0] ?? 0, 20], zoomLevel: WORLD_ZOOM }} />
         {/* Me: my avatar with a soft pulse (V6), instead of the blue dot. */}
         {me && (
           <MarkerView coordinate={me} anchor={{ x: 0.5, y: 0.5 }} allowOverlap>
@@ -702,7 +715,17 @@ export default function MapScreen() {
         </View>
         {results !== null && (
           <View style={styles.results}>
-            {results.length === 0 ? <Text style={styles.resultEmpty}>{t('map.noResults')}</Text> : results.slice(0, 6).map(s => (
+            {results.length === 0 ? (
+              <View>
+                <Text style={styles.resultEmpty}>{t('map.noResultsFor', { query: query.trim() })}</Text>
+                {scope === 'city' && (
+                  <TouchableOpacity style={styles.result} accessibilityRole="button" onPress={() => { Keyboard.dismiss(); playToday('search_empty'); }}>
+                    <Ionicons name="camera-outline" size={IconSize.md} color={colors.primaryText} />
+                    <Text style={[styles.resultName, styles.resultAction]}>{t('map.searchPioneer')}</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            ) : results.slice(0, 6).map(s => (
               <TouchableOpacity key={s.id} style={styles.result} accessibilityRole="button"
                                 onPress={() => { Keyboard.dismiss(); setQuery(''); setResults(null); select(s, 'search', true); }}>
                 <ThemeIcon theme={s.themes[0] ?? 'taste'} size={18} color={colors.primaryText} />
@@ -731,7 +754,19 @@ export default function MapScreen() {
 
       {/* Above the sheet: a notice, 🎲 Surprise me and locate-me. */}
       <View style={[styles.floating, { bottom: peekH + 12 }]} pointerEvents="box-none">
-        {notice && <Text style={styles.notice}>{notice}</Text>}
+        {notice && (
+          <View style={styles.noticeBox} accessibilityLiveRegion="polite">
+            <Text style={styles.noticeText}>{notice.text}</Text>
+            <View style={styles.noticeRow}>
+              {notice.settings && (
+                <Tappable style={styles.noticeAction} accessibilityRole="button" onPress={() => { setNotice(null); Linking.openSettings().catch(() => {}); }}>
+                  <Text style={styles.noticeActionText}>{t('openSettings', { ns: 'common' })}</Text>
+                </Tappable>
+              )}
+              <IconButton icon="close" label={t('close', { ns: 'common' })} onPress={() => setNotice(null)} />
+            </View>
+          </View>
+        )}
         <View style={styles.floatRow} pointerEvents="box-none">
           {!worldView && shown.length > 0 && (
             <Tappable style={styles.surprise} onPress={surprise} accessibilityRole="button" testID="map-surprise">
@@ -753,6 +788,9 @@ export default function MapScreen() {
         place={scope === 'city' && city?.name ? shortCityName(city.name) : null}
         filterLabel={plansOnly ? t('inbox.cat.plans', { ns: 'notifications' }) : todayOnly ? t('map.todayChip') : themeFilter === SPECIAL ? t('map.halloween') : themeFilter ? themeName(themeFilter) : null}
         emptyArea={emptyArea}
+        planCount={plansOnly ? plans.length : null}
+        world={worldView ? { cities: bubbles.length, noCity: !city } : null}
+        cityCount={scope === 'city' ? cityCount : 0}
         loading={!loaded}
         onPick={s => select(s, 'map_list', true)}
         selectedCard={selected ? (
@@ -769,9 +807,17 @@ export default function MapScreen() {
         ) : null}
         topNote={plansOnly ? <PlanList plans={plans} /> : worldView && screenReader ? <WorldCityList bubbles={bubbles} onOpen={openBubble} />
           : showEmpty ? <EmptyCity today={today.data} /> : emptyArea ? (
-          <TouchableOpacity style={styles.pioneer} onPress={() => playToday('first_spot')} accessibilityRole="button">
-            <Text style={styles.pioneerText}>{t('map.sheet.pioneer')}</Text>
-          </TouchableOpacity>
+          <View style={styles.emptyActions}>
+            {scope === 'city' && cityCount > 0 && (
+              <Tappable style={styles.backTo} onPress={() => { sheet.current?.snapTo(0); flyToCity(); }} accessibilityRole="button">
+                <Ionicons name="arrow-undo-outline" size={IconSize.md} color={colors.onSelected} />
+                <Text style={styles.backToText}>{t('map.sheet.backTo', { count: cityCount })}</Text>
+              </Tappable>
+            )}
+            <TouchableOpacity style={styles.pioneer} onPress={() => playToday('first_spot')} accessibilityRole="button">
+              <Text style={styles.pioneerText}>{t('map.sheet.pioneer')}</Text>
+            </TouchableOpacity>
+          </View>
         ) : null}
       />
       <ShareSheet content={share} source="spot_sheet" onClose={() => setShare(null)} />
@@ -946,7 +992,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   resultBody:    { flex: 1 },
   resultName:    { ...Type.body, fontWeight: '700', color: c.text },
   resultTags:    { ...Type.caption, fontWeight: '500', color: c.muted },
-  resultEmpty:   { ...Type.body, color: c.muted, padding: Space.lg },
+  resultEmpty:   { ...Type.body, color: c.muted, paddingHorizontal: Space.lg, paddingTop: Space.md, paddingBottom: Space.xs },
+  resultAction:  { flex: 1, color: c.primaryText },
   chips:         { gap: Space.sm, paddingRight: Gutter },
   searchRow:     { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   scope:         { flex: 0, maxWidth: 150, height: 48 },
@@ -964,13 +1011,22 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   worldRow:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 48, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line },
   worldName:     { flex: 1, fontSize: FontSizes.body, fontWeight: '700', color: c.text },
   worldCount:    { fontSize: FontSizes.body, fontWeight: '800', color: c.muted },
-  pioneer:       { marginHorizontal: Spacing.md, marginVertical: Space.sm, padding: 14, borderRadius: Radius.card, backgroundColor: c.primaryTint },
+  emptyActions:  { gap: Space.sm, paddingVertical: Space.sm },
+  backTo:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm, minHeight: 48, marginHorizontal: Spacing.md,
+                   paddingHorizontal: Space.lg, borderRadius: Radius.control, backgroundColor: c.selected },
+  backToText:    { ...Type.body, fontWeight: '800', color: c.onSelected },
+  pioneer:       { marginHorizontal: Spacing.md, padding: 14, borderRadius: Radius.card, backgroundColor: c.primaryTint },
   pioneerText:   { fontSize: FontSizes.sm, fontWeight: '800', color: c.primaryOnTint, textAlign: 'center' },
   me:            { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   meRing:        { position: 'absolute', width: 40, height: 40, borderRadius: 20, backgroundColor: c.primary },
   meAvatar:      { borderRadius: 19, borderWidth: 3, borderColor: '#FFFFFF', backgroundColor: c.bg2 },
-  notice:        { alignSelf: 'center', ...Type.caption, color: c.text, backgroundColor: c.bg2, borderRadius: Radius.control,
-                   paddingHorizontal: Space.lg, paddingVertical: Space.sm, overflow: 'hidden', borderWidth: 1, borderColor: c.line },
+  noticeBox:     { gap: Space.sm, padding: Space.md, paddingLeft: Space.lg, borderRadius: Radius.card, backgroundColor: c.bg2,
+                   borderWidth: 1, borderColor: c.line, ...Elevation(c, 'float') },
+  noticeText:    { ...Type.body, color: c.text },
+  noticeRow:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: Space.sm },
+  noticeAction:  { minHeight: 44, paddingHorizontal: Space.lg, borderRadius: Radius.control, backgroundColor: c.selected,
+                   alignItems: 'center', justifyContent: 'center' },
+  noticeActionText: { ...Type.body, fontWeight: '800', color: c.onSelected },
   selectedWrap:  { alignItems: 'center', gap: Space.sm },
   selectedLabel: { maxWidth: 220, ...Type.caption, fontWeight: '700', color: c.text, backgroundColor: c.bg2, borderRadius: Radius.control,
                    borderWidth: 1, borderColor: c.line, paddingHorizontal: Space.md, paddingVertical: Space.sm, overflow: 'hidden' },

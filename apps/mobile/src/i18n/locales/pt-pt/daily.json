@@ -306,8 +306,20 @@
       "peekSwipe": "desliza para cima",
       "peekEmpty": "Ainda não há spots aqui, sê o pioneiro 📍",
       "peekTitle_one": "{{num}} spot para explorar",
-      "peekTitle_other": "{{num}} spots para explorar"
-    }
+      "peekTitle_other": "{{num}} spots para explorar",
+      "planTitle_one": "{{num}} plano para te juntares",
+      "planTitle_other": "{{num}} planos para te juntares",
+      "elsewhere_one": "{{count}} spot noutro sítio de {{city}}",
+      "elsewhere_other": "{{count}} spots noutros sítios de {{city}}",
+      "backTo_one": "Voltar ao {{count}} spot",
+      "backTo_other": "Voltar aos {{count}} spots",
+      "citiesTitle_one": "{{num}} cidade no mapa",
+      "citiesTitle_other": "{{num}} cidades no mapa",
+      "worldSub": "Toca numa cidade para ver os spots dela",
+      "pickCitySub": "Escolhe a tua cidade para ver os spots dela"
+    },
+    "noResultsFor": "Ainda não há nenhum spot chamado “{{query}}”",
+    "searchPioneer": "Acrescenta-o: joga aqui hoje"
   },
   "leaderboard": {
     "tab": "Top 10",

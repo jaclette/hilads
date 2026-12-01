@@ -62,11 +62,17 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   selectedCard: ReactNode;
   topNote: ReactNode;
   emptyArea: boolean;
+  /** The Plans filter: how many plans (the sheet is about them, never "0 spots… be the pioneer"); null otherwise. */
+  planCount?: number | null;
+  /** The city's spots (an empty area offers to go back to them); 0 when unknown or in World. */
+  cityCount?: number;
+  /** The World view (zoomed out, one bubble per city): how many cities, and whether no city is picked yet. */
+  world?: { cities: number; noCity: boolean } | null;
   /** The spots are still loading: no count and no "be the pioneer" yet (an empty state only after the answer). */
   loading?: boolean;
   onPick: (s: Spot) => void;
   onPeek?: (height: number) => void;
-}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, loading = false, onPick, onPeek }, ref) {
+}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, loading = false, onPick, onPeek }, ref) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('daily');
   const sheet = useRef<BottomSheet>(null);
@@ -102,10 +108,18 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   }, [hint]);
 
   // The title: "[6] spots to explore", the number in its pill (§ marks where it goes in each language).
-  const count = spots.length;
-  const [before, after = ''] = t('map.sheet.peekTitle', { count: loading ? 2 : count, num: '§' }).split('§');
-  const nearest = me && data.length && !emptyArea ? meters(me, [data[0].lng, data[0].lat]) : null;
-  const sub = loading ? '' : emptyArea || count === 0 ? t('map.sheet.peekEmpty')
+  // Plans: "[2] plans to join". An empty area: "Nothing here yet", no zero in a pill.
+  const plansMode = planCount !== null;
+  const worldMode = !plansMode && world !== null;
+  const count = plansMode ? planCount : worldMode ? world.cities : spots.length;
+  const empty = !plansMode && !worldMode && !loading && (emptyArea || count === 0);
+  const [before, after = ''] = empty ? [t('map.sheet.emptyArea'), '']
+    : t(plansMode ? 'map.sheet.planTitle' : worldMode ? 'map.sheet.citiesTitle' : 'map.sheet.peekTitle', { count: loading ? 2 : count, num: '§' }).split('§');
+  const nearest = me && data.length && !emptyArea && !plansMode ? meters(me, [data[0].lng, data[0].lat]) : null;
+  const sub = loading ? ''
+    : plansMode ? (atPeek ? t('map.sheet.peekSwipe') : '')
+    : worldMode ? t(world.noCity ? 'map.sheet.pickCitySub' : 'map.sheet.worldSub')
+    : empty ? (cityCount > 0 ? t('map.sheet.elsewhere', { count: cityCount, city: place ?? '' }) : t('map.sheet.peekEmpty'))
     : [filterLabel, nearest !== null ? t('map.sheet.peekNearest', { distance: distance(nearest) }) : null, atPeek ? t('map.sheet.peekSwipe') : null].filter(Boolean).join(' · ');
   // Nearest first, those with a photo: the polaroids.
   const near = useMemo(() => sortSpots(spots, 'near', me ?? origin).filter(s => s.cover.thumbUrl || s.cover.photoUrl).slice(0, 3), [spots, me, origin]);
@@ -127,19 +141,19 @@ export const MapSheet = forwardRef<MapSheetHandle, {
       accessible={false}
     >
       <Pressable onLayout={onHead} onPress={atPeek ? openHalf : undefined} disabled={!atPeek} style={styles.head} testID="map-sheet"
-                 accessibilityRole="button" accessibilityLabel={`${before}${emptyArea ? 0 : count}${after}${place ? ` (${place})` : ''}. ${sub}`} accessibilityHint={t('map.sheet.hint')}>
-        <Polaroids spots={near} />
+                 accessibilityRole="button" accessibilityLabel={`${before}${empty ? '' : count}${after}${place ? ` (${place})` : ''}. ${sub}`} accessibilityHint={t('map.sheet.hint')}>
+        <Polaroids spots={plansMode || worldMode ? [] : near} icon={plansMode ? 'calendar' : worldMode ? 'globe' : 'location'} />
         <View style={styles.headText}>
           <View style={styles.titleRow}>
             {!!before.trim() && <Text style={[styles.title, styles.titlePart]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{before.trim()}</Text>}
-            {loading ? <Text style={[styles.title, styles.titlePart]}>…</Text> : <RollingCount n={emptyArea ? 0 : count} reduced={reduced} />}
+            {loading ? <Text style={[styles.title, styles.titlePart]}>…</Text> : !empty && <RollingCount n={count} reduced={reduced} />}
             {!!after.trim() && <Text style={[styles.title, styles.titlePart]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{after.trim()}</Text>}
           </View>
           <Text style={styles.sub} numberOfLines={2}>{sub}</Text>
         </View>
         <Bounce active={hint && atPeek && focused} reduced={reduced} />
       </Pressable>
-      {data.length > 1 && (
+      {data.length > 1 && !plansMode && (
         <Animated.View style={chipsStyle}>
           <SortChips sort={sort} onSort={setSort} />
         </Animated.View>
@@ -236,10 +250,10 @@ function WaveHandle() {
 }
 
 /** The three nearest spots' photos as a mini stack of tilted polaroids (crossfading when they change). */
-function Polaroids({ spots }: { spots: Spot[] }) {
+function Polaroids({ spots, icon = 'location' }: { spots: Spot[]; icon?: 'location' | 'calendar' | 'globe' }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
-  if (!spots.length) return <View style={styles.pinTile}><Ionicons name="location" size={26} color={colors.peekInk} /></View>;
+  if (!spots.length) return <View style={styles.pinTile}><Ionicons name={icon} size={26} color={colors.peekInk} /></View>;
   return (
     <View style={[styles.stack, { width: 40 + POL_LEFT[spots.length - 1] }]} accessible={false}>
       {spots.map((s, i) => (

@@ -281,8 +281,16 @@
       "peekNearest": "Gần nhất cách {{distance}}",
       "peekSwipe": "vuốt lên",
       "peekEmpty": "Chưa có spot nào ở đây, hãy là người tiên phong 📍",
-      "peekTitle_other": "{{num}} spot để khám phá"
-    }
+      "peekTitle_other": "{{num}} spot để khám phá",
+      "planTitle_other": "{{num}} kèo để tham gia",
+      "elsewhere_other": "{{count}} spot ở nơi khác tại {{city}}",
+      "backTo_other": "Quay lại {{count}} spot",
+      "citiesTitle_other": "{{num}} thành phố trên bản đồ",
+      "worldSub": "Chạm vào một thành phố để xem các spot",
+      "pickCitySub": "Chọn thành phố của bạn để xem các spot"
+    },
+    "noResultsFor": "Chưa có spot nào tên “{{query}}”",
+    "searchPioneer": "Thêm nó: chơi ở đây hôm nay"
   },
   "leaderboard": {
     "tab": "Top 10",

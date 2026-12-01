@@ -281,8 +281,16 @@
       "peekNearest": "가장 가까운 곳 {{distance}}",
       "peekSwipe": "위로 스와이프",
       "peekEmpty": "아직 스팟이 없어요. 첫 번째가 되어 보세요 📍",
-      "peekTitle_other": "탐험할 스팟 {{num}}곳"
-    }
+      "peekTitle_other": "탐험할 스팟 {{num}}곳",
+      "planTitle_other": "참여할 수 있는 플랜 {{num}}개",
+      "elsewhere_other": "{{city}}의 다른 곳에 스팟 {{count}}곳",
+      "backTo_other": "스팟 {{count}}곳으로 돌아가기",
+      "citiesTitle_other": "지도 위 도시 {{num}}곳",
+      "worldSub": "도시를 탭해 스팟을 확인해요",
+      "pickCitySub": "내 도시를 골라 스팟을 확인해요"
+    },
+    "noResultsFor": "“{{query}}”라는 스팟은 아직 없어요",
+    "searchPioneer": "추가하기: 오늘 여기서 플레이"
   },
   "leaderboard": {
     "tab": "Top 10",

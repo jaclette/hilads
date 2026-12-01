@@ -293,8 +293,20 @@
       "peekSwipe": "nach oben wischen",
       "peekEmpty": "Noch keine Spots hier, sei der Pionier 📍",
       "peekTitle_one": "{{num}} Spot zum Entdecken",
-      "peekTitle_other": "{{num}} Spots zum Entdecken"
-    }
+      "peekTitle_other": "{{num}} Spots zum Entdecken",
+      "planTitle_one": "{{num}} Plan zum Mitmachen",
+      "planTitle_other": "{{num}} Pläne zum Mitmachen",
+      "elsewhere_one": "{{count}} Spot woanders in {{city}}",
+      "elsewhere_other": "{{count}} Spots woanders in {{city}}",
+      "backTo_one": "Zurück zum {{count}} Spot",
+      "backTo_other": "Zurück zu den {{count}} Spots",
+      "citiesTitle_one": "{{num}} Stadt auf der Karte",
+      "citiesTitle_other": "{{num}} Städte auf der Karte",
+      "worldSub": "Tipp auf eine Stadt, um ihre Spots zu sehen",
+      "pickCitySub": "Wähl deine Stadt, um ihre Spots zu sehen"
+    },
+    "noResultsFor": "Noch kein Spot namens „{{query}}“",
+    "searchPioneer": "Füg ihn hinzu: spiel heute hier"
   },
   "leaderboard": {
     "tab": "Top 10",

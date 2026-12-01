@@ -281,8 +281,16 @@
       "peekNearest": "ใกล้สุด {{distance}}",
       "peekSwipe": "ปัดขึ้น",
       "peekEmpty": "ยังไม่มีสปอตตรงนี้ มาเป็นคนแรกกัน 📍",
-      "peekTitle_other": "{{num}} สปอตให้สำรวจ"
-    }
+      "peekTitle_other": "{{num}} สปอตให้สำรวจ",
+      "planTitle_other": "{{num}} แพลนให้เข้าร่วม",
+      "elsewhere_other": "อีก {{count}} สปอตที่อื่นใน{{city}}",
+      "backTo_other": "กลับไปที่ {{count}} สปอต",
+      "citiesTitle_other": "{{num}} เมืองบนแผนที่",
+      "worldSub": "แตะเมืองเพื่อดูสปอตของเมืองนั้น",
+      "pickCitySub": "เลือกเมืองของคุณเพื่อดูสปอต"
+    },
+    "noResultsFor": "ยังไม่มีสปอตชื่อ “{{query}}”",
+    "searchPioneer": "เพิ่มเลย: เล่นที่นี่วันนี้"
   },
   "leaderboard": {
     "tab": "Top 10",

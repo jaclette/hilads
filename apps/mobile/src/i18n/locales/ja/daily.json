@@ -281,8 +281,16 @@
       "peekNearest": "いちばん近くて {{distance}}",
       "peekSwipe": "上にスワイプ",
       "peekEmpty": "まだスポットがありません。最初の一人になろう 📍",
-      "peekTitle_other": "探検できるスポット {{num}} 件"
-    }
+      "peekTitle_other": "探検できるスポット {{num}} 件",
+      "planTitle_other": "参加できるプラン {{num}} 件",
+      "elsewhere_other": "{{city}}のほかの場所に {{count}} 件",
+      "backTo_other": "{{count}} 件のスポットに戻る",
+      "citiesTitle_other": "マップ上の都市 {{num}} 件",
+      "worldSub": "都市をタップしてスポットを見よう",
+      "pickCitySub": "自分の都市を選んでスポットを見よう"
+    },
+    "noResultsFor": "「{{query}}」というスポットはまだないよ",
+    "searchPioneer": "追加しよう：今日ここでプレイ"
   },
   "leaderboard": {
     "tab": "Top 10",
