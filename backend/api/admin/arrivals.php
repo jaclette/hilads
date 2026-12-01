@@ -165,6 +165,16 @@ admin_nav('/admin/arrivals');
                 $wasGuest = null;
                 $accId = $a['user_id'] ?? ($links[$a['guest_id'] ?? '']['user_id'] ?? null);
                 $newSignup = false;
+                $deviceOf = null;
+                // A guest arrival on a device whose guest id an account used BEFORE this arrival (signed out, an old
+                // browser): still a guest, "device of @x". Only a guest who signed up afterwards shows as the account.
+                if ($a['user_id'] === null && $accId !== null) {
+                    $acc0 = $accounts[$accId] ?? null;
+                    if ($acc0 !== null && (int) $acc0['created_at'] < (int) $a['created_ts'] - 60) {
+                        $deviceOf = $acc0['username'] ? '@' . $acc0['username'] : $acc0['display_name'];
+                        $accId = null;
+                    }
+                }
                 if ($a['user_id'] === null && $accId !== null) {
                     // A guest who later signed up: their handle, "was guest ElectricWolf".
                     $acc = $accounts[$accId] ?? null;
@@ -192,6 +202,7 @@ admin_nav('/admin/arrivals');
                         <?php endif; ?>
                         <?php if ($newSignup): ?><span class="badge b-ok" style="margin-left:4px" title="This guest's first visit; they created an account afterwards">New sign-up</span><?php endif; ?>
                         <?php if ($wasGuest !== null): ?><div style="color:var(--faint);font-size:11px;margin-top:2px">was guest <?= htmlspecialchars($wasGuest, ENT_QUOTES) ?></div><?php endif; ?>
+                        <?php if ($deviceOf !== null): ?><div style="color:var(--faint);font-size:11px;margin-top:2px" title="Signed out: this device or browser was used by that account before">device of <?= htmlspecialchars((string) $deviceOf, ENT_QUOTES) ?></div><?php endif; ?>
                     </td>
                     <td style="white-space:nowrap"><?= people_where($a['country'] ?? null, $a['geo_city'] ?? null, $a['ip_hash'] ?? null,
                         DailyProofRepository::bool($a['has_ip']) ? ['message', $a['id']] : null) ?></td>

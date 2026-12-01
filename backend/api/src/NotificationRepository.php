@@ -974,10 +974,18 @@ class NotificationRepository
 
         // Resolve the arriver's registered id when the caller didn't (lean path),
         // so self-exclusion works and the cooldown keys on a stable identity.
-        if ($arriverUserId === null && $arriverGuestId !== '') {
+        // The arriver's account comes only from a live session (the caller's, else this request's: the web's lean
+        // bootstrap skips auth). Never from a guest id alone (2026-12-01): a logged-out browser that still held an old
+        // account's guest id showed up in Arrivals as that account, touched its last-seen and links, and told its
+        // friends it had arrived. The guest-id lookup now only keeps the device's owner out of their own push.
+        if ($arriverUserId === null && class_exists('AuthService')) {
+            $arriverUserId = AuthService::currentUser()['id'] ?? null;
+        }
+        $pushExcludeUserId = $arriverUserId;
+        if ($pushExcludeUserId === null && $arriverGuestId !== '') {
             $stmt = Database::pdo()->prepare("SELECT id FROM users WHERE guest_id = ?");
             $stmt->execute([$arriverGuestId]);
-            $arriverUserId = $stmt->fetchColumn() ?: null;
+            $pushExcludeUserId = $stmt->fetchColumn() ?: null;
         }
 
         // Crawlers (by User-Agent) and bot accounts: their reads still work (POST /bootstrap
@@ -985,7 +993,7 @@ class NotificationRepository
         // generate the visible noise of an arrival - no feed "X just landed"
         // line, no WS broadcast, no city-wide push fan-out. Check both the
         // resolved user_id and the nickname so a guest-mode bot is caught too.
-        if (Request::isBot() || BotAccountService::isBotUserId($arriverUserId) || BotAccountService::isBotNickname($arriverNickname)) {
+        if (Request::isBot() || BotAccountService::isBotUserId($pushExcludeUserId) || BotAccountService::isBotNickname($arriverNickname)) {
             return;
         }
         $arriverKey = $arriverUserId !== null ? ('u:' . $arriverUserId) : ('g:' . $arriverGuestId);
@@ -1083,7 +1091,7 @@ class NotificationRepository
         // ("Saigon"), other locales get theirs from NotificationI18n.
         self::notifyCityOnlineUsers(
             $cityChannelId,
-            $arriverUserId,
+            $pushExcludeUserId,
             'city_join',
             'Someone arrived in ' . ($cityName ? CityNames::short($cityName) : 'your city'),
             $arriverNickname . ' just landed',

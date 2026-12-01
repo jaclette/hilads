@@ -29,6 +29,8 @@ final class E2E
         $ch = curl_init(self::base() . $path);
         $h = ['Content-Type: application/json', 'User-Agent: HiladsSecurityTest/1.0', 'X-Platform: ios', 'X-App-Version: 9.9.9'];
         foreach ($headers as $k => $v) {
+            // A caller's header replaces a default one of the same name (X-Platform…).
+            $h = array_values(array_filter($h, static fn(string $x): bool => stripos($x, $k . ':') !== 0));
             $h[] = $k . ': ' . $v;
         }
         if ($token !== null) {
