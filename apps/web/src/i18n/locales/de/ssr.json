@@ -22,7 +22,7 @@
     "playCta": "Spiel für {city}",
     "recentHeading": "Das hat {city} gepostet",
     "recentEmpty": "Für {city} hat noch niemand gespielt. Mach das erste Foto.",
-    "archiveLink": "Alle vergangenen Challenges"
+    "archiveLink": "Alle Challenges"
   },
   "daily": {
     "title": "{question} Antworten aus {countries} | Hilads",
@@ -38,7 +38,7 @@
     "next": "Nächste Challenge",
     "playCta": "Spiel die Challenge von heute",
     "playSub": "Jeden Tag kommt eine neue Challenge. Mach dein Foto in der Hilads-App.",
-    "archiveLink": "Alle vergangenen Challenges",
+    "archiveLink": "Alle Challenges",
     "photosOne": "1 Foto",
     "photosMany": "{count} Fotos",
     "countriesOne": "1 Land",

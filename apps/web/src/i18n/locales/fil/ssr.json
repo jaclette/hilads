@@ -22,7 +22,7 @@
     "playCta": "Maglaro para sa {city}",
     "recentHeading": "Paano naglaro ang {city}",
     "recentEmpty": "Wala pang naglaro sa {city}. Ikaw na ang mag-snap ng unang photo.",
-    "archiveLink": "Lahat ng nakaraang challenge"
+    "archiveLink": "Lahat ng challenge"
   },
   "daily": {
     "title": "{question} Photos mula sa {countries} | Hilads",
@@ -38,7 +38,7 @@
     "next": "Susunod na challenge",
     "playCta": "Laruin ang challenge ngayon",
     "playSub": "May bagong challenge araw-araw. I-snap ang photo mo sa Hilads app.",
-    "archiveLink": "Lahat ng nakaraang challenge",
+    "archiveLink": "Lahat ng challenge",
     "photosOne": "1 photo",
     "photosMany": "{count} photos",
     "countriesOne": "1 bansa",

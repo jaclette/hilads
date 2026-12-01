@@ -578,10 +578,10 @@
       "countries_one": "{{count}} देश",
       "countries_other": "{{count}} देशों",
       "proofsIn": "{{countries}} से {{proofs}}",
-      "allPast": "सभी पिछले चैलेंज",
-      "archiveTitle": "पिछले चैलेंज",
+      "allPast": "सभी चैलेंज",
+      "archiveTitle": "सभी चैलेंज",
       "archiveAll": "सभी थीम",
-      "archiveEmpty": "यहाँ अभी कोई पिछला चैलेंज नहीं है।",
+      "archiveEmpty": "यहाँ अभी कोई चैलेंज नहीं है।",
       "archiveMore": "और दिखाएँ",
       "seeAll": "सब देखें",
       "day": {

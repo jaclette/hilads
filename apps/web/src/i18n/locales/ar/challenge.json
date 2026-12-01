@@ -642,10 +642,10 @@
       "countries_many": "{{count}} دولة",
       "countries_other": "{{count}} دولة",
       "proofsIn": "{{proofs}} من {{countries}}",
-      "allPast": "كل التحدّيات السابقة",
-      "archiveTitle": "التحدّيات السابقة",
+      "allPast": "كل التحدّيات",
+      "archiveTitle": "كل التحدّيات",
       "archiveAll": "كل المواضيع",
-      "archiveEmpty": "لا تحدّيات سابقة هنا بعد.",
+      "archiveEmpty": "لا يوجد تحدٍّ هنا بعد.",
       "archiveMore": "عرض المزيد",
       "seeAll": "عرض الكل",
       "day": {

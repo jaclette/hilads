@@ -578,10 +578,10 @@
       "countries_one": "{{count}} Land",
       "countries_other": "{{count}} Ländern",
       "proofsIn": "{{proofs}} aus {{countries}}",
-      "allPast": "Alle vergangenen Challenges",
-      "archiveTitle": "Vergangene Challenges",
+      "allPast": "Alle Challenges",
+      "archiveTitle": "Alle Challenges",
       "archiveAll": "Alle Themen",
-      "archiveEmpty": "Hier gibt's noch keine vergangene Challenge.",
+      "archiveEmpty": "Hier gibt es noch keine Challenge.",
       "archiveMore": "Mehr anzeigen",
       "seeAll": "Alle ansehen",
       "day": {

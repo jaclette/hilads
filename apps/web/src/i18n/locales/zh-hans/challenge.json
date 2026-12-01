@@ -562,10 +562,10 @@
       "proofs_other": "{{count}} 张照片",
       "countries_other": "{{count}} 个国家",
       "proofsIn": "{{proofs}}，来自 {{countries}}",
-      "allPast": "所有往期挑战",
-      "archiveTitle": "往期挑战",
+      "allPast": "所有挑战",
+      "archiveTitle": "所有挑战",
       "archiveAll": "全部主题",
-      "archiveEmpty": "这里还没有往期挑战。",
+      "archiveEmpty": "这里还没有挑战。",
       "archiveMore": "查看更多",
       "seeAll": "查看全部",
       "day": {

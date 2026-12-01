@@ -22,7 +22,7 @@
     "playCta": "Main untuk {city}",
     "recentHeading": "Foto dari {city}",
     "recentEmpty": "Belum ada yang main di {city}. Jepret foto pertamanya, yuk.",
-    "archiveLink": "Semua tantangan sebelumnya"
+    "archiveLink": "Semua tantangan"
   },
   "daily": {
     "title": "{question} Foto dari {countries} | Hilads",
@@ -38,7 +38,7 @@
     "next": "Tantangan berikutnya",
     "playCta": "Main tantangan hari ini",
     "playSub": "Tantangan baru muncul tiap hari. Jepret fotomu di aplikasi Hilads.",
-    "archiveLink": "Semua tantangan sebelumnya",
+    "archiveLink": "Semua tantangan",
     "photosOne": "1 foto",
     "photosMany": "{count} foto",
     "countriesOne": "1 negara",

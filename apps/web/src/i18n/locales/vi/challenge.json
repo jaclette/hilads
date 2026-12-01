@@ -562,10 +562,10 @@
       "proofs_other": "{{count}} ảnh",
       "countries_other": "{{count}} quốc gia",
       "proofsIn": "{{proofs}} từ {{countries}}",
-      "allPast": "Tất cả thử thách đã qua",
-      "archiveTitle": "Thử thách đã qua",
+      "allPast": "Tất cả thử thách",
+      "archiveTitle": "Tất cả thử thách",
       "archiveAll": "Tất cả chủ đề",
-      "archiveEmpty": "Ở đây chưa có thử thách nào đã qua.",
+      "archiveEmpty": "Chưa có thử thách nào ở đây.",
       "archiveMore": "Xem thêm",
       "seeAll": "Xem tất cả",
       "day": {

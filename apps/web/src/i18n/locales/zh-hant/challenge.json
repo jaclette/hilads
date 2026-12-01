@@ -562,10 +562,10 @@
       "proofs_other": "{{count}} 張照片",
       "countries_other": "{{count}} 個國家",
       "proofsIn": "來自{{countries}}的{{proofs}}",
-      "allPast": "所有往期挑戰",
-      "archiveTitle": "往期挑戰",
+      "allPast": "所有挑戰",
+      "archiveTitle": "所有挑戰",
       "archiveAll": "全部主題",
-      "archiveEmpty": "這裡還沒有往期挑戰。",
+      "archiveEmpty": "這裡還沒有挑戰。",
       "archiveMore": "顯示更多",
       "seeAll": "查看全部",
       "day": {

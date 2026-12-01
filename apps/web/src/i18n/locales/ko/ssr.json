@@ -22,7 +22,7 @@
     "playCta": "{city} 대표로 참여하기",
     "recentHeading": "{city}에서 올린 사진",
     "recentEmpty": "아직 {city}에서 참여한 사람이 없어요. 첫 사진을 찍어 보세요.",
-    "archiveLink": "지난 챌린지 모두 보기"
+    "archiveLink": "모든 챌린지"
   },
   "daily": {
     "title": "{question} {countries}에서 올린 사진 | Hilads",
@@ -38,7 +38,7 @@
     "next": "다음 챌린지",
     "playCta": "오늘의 챌린지 참여하기",
     "playSub": "매일 새로운 챌린지가 공개돼요. Hilads 앱에서 사진을 찍어 보세요.",
-    "archiveLink": "지난 챌린지 모두 보기",
+    "archiveLink": "모든 챌린지",
     "photosOne": "사진 1장",
     "photosMany": "사진 {count}장",
     "countriesOne": "1개국",

@@ -578,10 +578,10 @@
       "countries_one": "{{count}} land",
       "countries_other": "{{count}} landen",
       "proofsIn": "{{proofs}} uit {{countries}}",
-      "allPast": "Alle eerdere challenges",
-      "archiveTitle": "Eerdere challenges",
+      "allPast": "Alle challenges",
+      "archiveTitle": "Alle challenges",
       "archiveAll": "Alle thema's",
-      "archiveEmpty": "Hier nog geen eerdere challenge.",
+      "archiveEmpty": "Hier is nog geen challenge.",
       "archiveMore": "Meer tonen",
       "seeAll": "Alles bekijken",
       "day": {

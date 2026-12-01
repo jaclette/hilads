@@ -22,7 +22,7 @@
     "playCta": "Speel voor {city}",
     "recentHeading": "Wat {city} postte",
     "recentEmpty": "Nog niemand heeft in {city} gespeeld. Maak jij de eerste foto?",
-    "archiveLink": "Alle eerdere challenges"
+    "archiveLink": "Alle challenges"
   },
   "daily": {
     "title": "{question} Antwoorden uit {countries} | Hilads",
@@ -38,7 +38,7 @@
     "next": "Volgende challenge",
     "playCta": "Speel de challenge van vandaag",
     "playSub": "Elke dag verschijnt er een nieuwe challenge. Maak je foto in de Hilads-app.",
-    "archiveLink": "Alle eerdere challenges",
+    "archiveLink": "Alle challenges",
     "photosOne": "1 foto",
     "photosMany": "{count} foto's",
     "countriesOne": "1 land",

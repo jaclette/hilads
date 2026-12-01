@@ -562,10 +562,10 @@
       "proofs_other": "{{count}} รูป",
       "countries_other": "{{count}} ประเทศ",
       "proofsIn": "{{proofs}} จาก {{countries}}",
-      "allPast": "ชาเลนจ์ที่ผ่านมาทั้งหมด",
-      "archiveTitle": "ชาเลนจ์ที่ผ่านมา",
+      "allPast": "ชาเลนจ์ทั้งหมด",
+      "archiveTitle": "ชาเลนจ์ทั้งหมด",
       "archiveAll": "ทุกธีม",
-      "archiveEmpty": "ยังไม่มีชาเลนจ์ที่ผ่านมาที่นี่",
+      "archiveEmpty": "ยังไม่มีชาเลนจ์ที่นี่",
       "archiveMore": "ดูเพิ่ม",
       "seeAll": "ดูทั้งหมด",
       "day": {

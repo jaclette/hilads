@@ -22,7 +22,7 @@
     "playCta": "{city} के लिए खेलें",
     "recentHeading": "{city} ने क्या पोस्ट किया",
     "recentEmpty": "{city} में अभी तक किसी ने नहीं खेला। पहली फ़ोटो आप लें।",
-    "archiveLink": "सभी पिछले चैलेंज"
+    "archiveLink": "सभी चैलेंज"
   },
   "daily": {
     "title": "{question} {countries} से फ़ोटो | Hilads",
@@ -38,7 +38,7 @@
     "next": "अगला चैलेंज",
     "playCta": "आज का चैलेंज खेलें",
     "playSub": "हर दिन एक नया चैलेंज आता है। Hilads ऐप में अपनी फ़ोटो लें।",
-    "archiveLink": "सभी पिछले चैलेंज",
+    "archiveLink": "सभी चैलेंज",
     "photosOne": "1 फ़ोटो",
     "photosMany": "{count} फ़ोटो",
     "countriesOne": "1 देश",

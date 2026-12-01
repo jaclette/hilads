@@ -562,10 +562,10 @@
       "proofs_other": "사진 {{count}}장",
       "countries_other": "{{count}}개국",
       "proofsIn": "{{countries}}에서 {{proofs}}",
-      "allPast": "지난 챌린지 모두 보기",
-      "archiveTitle": "지난 챌린지",
+      "allPast": "모든 챌린지",
+      "archiveTitle": "모든 챌린지",
       "archiveAll": "모든 테마",
-      "archiveEmpty": "아직 지난 챌린지가 없어요.",
+      "archiveEmpty": "아직 여기에 챌린지가 없어요.",
       "archiveMore": "더 보기",
       "seeAll": "전체 보기",
       "day": {

@@ -578,10 +578,10 @@
       "countries_one": "{{count}} bansa",
       "countries_other": "{{count}} bansa",
       "proofsIn": "{{proofs}} mula sa {{countries}}",
-      "allPast": "Lahat ng nakaraang challenge",
-      "archiveTitle": "Mga nakaraang challenge",
+      "allPast": "Lahat ng challenge",
+      "archiveTitle": "Lahat ng challenge",
       "archiveAll": "Lahat ng themes",
-      "archiveEmpty": "Wala pang nakaraang challenge dito.",
+      "archiveEmpty": "Wala pang challenge dito.",
       "archiveMore": "Ipakita pa",
       "seeAll": "Tingnan lahat",
       "day": {

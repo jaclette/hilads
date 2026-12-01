@@ -22,7 +22,7 @@
     "playCta": "為 {city} 出戰",
     "recentHeading": "{city} 的玩家拍了什麼",
     "recentEmpty": "{city} 還沒有人參加。來拍第一張照片吧。",
-    "archiveLink": "所有往期挑戰"
+    "archiveLink": "所有挑戰"
   },
   "daily": {
     "title": "{question} 來自 {countries} 的照片 | Hilads",
@@ -38,7 +38,7 @@
     "next": "下一個挑戰",
     "playCta": "參加今日挑戰",
     "playSub": "每天都有新挑戰。到 Hilads App 拍下你的照片。",
-    "archiveLink": "所有往期挑戰",
+    "archiveLink": "所有挑戰",
     "photosOne": "1 張照片",
     "photosMany": "{count} 張照片",
     "countriesOne": "1 個國家",

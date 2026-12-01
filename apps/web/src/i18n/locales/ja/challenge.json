@@ -562,10 +562,10 @@
       "proofs_other": "写真{{count}}枚",
       "countries_other": "{{count}}か国",
       "proofsIn": "{{countries}}から{{proofs}}",
-      "allPast": "過去のチャレンジ一覧",
-      "archiveTitle": "過去のチャレンジ",
+      "allPast": "すべてのチャレンジ",
+      "archiveTitle": "すべてのチャレンジ",
       "archiveAll": "すべてのテーマ",
-      "archiveEmpty": "ここにはまだ過去のチャレンジがありません。",
+      "archiveEmpty": "ここにはまだチャレンジがありません。",
       "archiveMore": "もっと見る",
       "seeAll": "すべて見る",
       "day": {

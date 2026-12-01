@@ -562,10 +562,10 @@
       "proofs_other": "{{count}} foto",
       "countries_other": "{{count}} negara",
       "proofsIn": "{{proofs}} dari {{countries}}",
-      "allPast": "Semua tantangan sebelumnya",
-      "archiveTitle": "Tantangan sebelumnya",
+      "allPast": "Semua tantangan",
+      "archiveTitle": "Semua tantangan",
       "archiveAll": "Semua tema",
-      "archiveEmpty": "Belum ada tantangan sebelumnya di sini.",
+      "archiveEmpty": "Belum ada tantangan di sini.",
       "archiveMore": "Lihat lainnya",
       "seeAll": "Lihat semua",
       "day": {

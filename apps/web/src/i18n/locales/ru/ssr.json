@@ -22,7 +22,7 @@
     "playCta": "Играй за город {city}",
     "recentHeading": "Что показал город {city}",
     "recentEmpty": "В городе {city} пока никто не играл. Сделай первое фото.",
-    "archiveLink": "Все прошлые челленджи"
+    "archiveLink": "Все челленджи"
   },
   "daily": {
     "title": "{question} Ответы: {countries} | Hilads",
@@ -38,7 +38,7 @@
     "next": "Следующий челлендж",
     "playCta": "Сыграть в челлендж дня",
     "playSub": "Каждый день выходит новый челлендж. Сделай фото в приложении Hilads.",
-    "archiveLink": "Все прошлые челленджи",
+    "archiveLink": "Все челленджи",
     "photosOne": "1 фото",
     "photosMany": "{count} фото",
     "countriesOne": "1 страна",

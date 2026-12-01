@@ -610,10 +610,10 @@
       "countries_many": "{{count}} странах",
       "countries_other": "{{count}} странах",
       "proofsIn": "{{proofs}} в {{countries}}",
-      "allPast": "Все прошлые челленджи",
-      "archiveTitle": "Прошлые челленджи",
+      "allPast": "Все челленджи",
+      "archiveTitle": "Все челленджи",
       "archiveAll": "Все темы",
-      "archiveEmpty": "Здесь пока нет прошлых челленджей.",
+      "archiveEmpty": "Здесь пока нет челленджей.",
       "archiveMore": "Показать ещё",
       "seeAll": "Смотреть все",
       "day": {

@@ -22,7 +22,7 @@
     "playCta": "เล่นให้ {city}",
     "recentHeading": "{city} เล่นกันยังไง",
     "recentEmpty": "ยังไม่มีใครเล่นที่ {city} มาถ่ายรูปแรกกันเลย",
-    "archiveLink": "ชาเลนจ์ที่ผ่านมาทั้งหมด"
+    "archiveLink": "ชาเลนจ์ทั้งหมด"
   },
   "daily": {
     "title": "{question} รูปจาก {countries} | Hilads",
@@ -38,7 +38,7 @@
     "next": "ชาเลนจ์ถัดไป",
     "playCta": "เล่นชาเลนจ์วันนี้",
     "playSub": "มีชาเลนจ์ใหม่ทุกวัน ถ่ายรูปของคุณในแอป Hilads เลย",
-    "archiveLink": "ชาเลนจ์ที่ผ่านมาทั้งหมด",
+    "archiveLink": "ชาเลนจ์ทั้งหมด",
     "photosOne": "1 รูป",
     "photosMany": "{count} รูป",
     "countriesOne": "1 ประเทศ",

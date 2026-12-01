@@ -591,10 +591,10 @@
       "countries_many": "{{count}} de pays",
       "countries_other": "{{count}} pays",
       "proofsIn": "{{proofs}} de {{countries}}",
-      "allPast": "Tous les défis passés",
-      "archiveTitle": "Défis passés",
+      "allPast": "Tous les défis",
+      "archiveTitle": "Tous les défis",
       "archiveAll": "Tous les thèmes",
-      "archiveEmpty": "Pas encore de défi passé ici.",
+      "archiveEmpty": "Pas encore de défi ici.",
       "archiveMore": "Voir plus",
       "seeAll": "Tout voir",
       "day": {

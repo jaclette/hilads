@@ -22,7 +22,7 @@
     "playCta": "Chơi cho {city}",
     "recentHeading": "{city} đã chơi ra sao",
     "recentEmpty": "Chưa ai chơi ở {city}. Chụp tấm ảnh đầu tiên đi.",
-    "archiveLink": "Tất cả thử thách đã qua"
+    "archiveLink": "Tất cả thử thách"
   },
   "daily": {
     "title": "{question} Câu trả lời từ {countries} | Hilads",
@@ -38,7 +38,7 @@
     "next": "Thử thách sau",
     "playCta": "Chơi thử thách hôm nay",
     "playSub": "Mỗi ngày một thử thách mới. Chụp ảnh của bạn trong app Hilads nhé.",
-    "archiveLink": "Tất cả thử thách đã qua",
+    "archiveLink": "Tất cả thử thách",
     "photosOne": "1 ảnh",
     "photosMany": "{count} ảnh",
     "countriesOne": "1 quốc gia",

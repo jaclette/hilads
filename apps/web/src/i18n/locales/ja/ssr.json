@@ -22,7 +22,7 @@
     "playCta": "{city}代表で参加",
     "recentHeading": "{city}の写真",
     "recentEmpty": "{city}ではまだ誰も参加していません。最初の1枚を撮ろう。",
-    "archiveLink": "過去のチャレンジ一覧"
+    "archiveLink": "すべてのチャレンジ"
   },
   "daily": {
     "title": "{question} {countries}からの写真 | Hilads",
@@ -38,7 +38,7 @@
     "next": "次のチャレンジ",
     "playCta": "今日のチャレンジに参加",
     "playSub": "毎日新しいチャレンジが届きます。Hiladsアプリで写真を撮ろう。",
-    "archiveLink": "過去のチャレンジ一覧",
+    "archiveLink": "すべてのチャレンジ",
     "photosOne": "写真1枚",
     "photosMany": "写真{count}枚",
     "countriesOne": "1か国",
