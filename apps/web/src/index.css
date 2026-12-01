@@ -13240,6 +13240,15 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-q-dot[aria-pressed="true"] i { width: 22px; background: var(--primary); }
 @media (prefers-reduced-motion: reduce) { .hi-q-dot i { transition: none; } }
 
+/* Hi v2 conversations (2026-12-01) */
+.hi-tile { flex: none; width: 48px; border-radius: 14px; overflow: hidden; background: var(--selected); display: flex; flex-direction: column; }
+.hi-tile-day { display: block; background: var(--cta); color: #2A1C13; font-size: 13px; line-height: 18px; font-weight: 800; text-align: center; text-transform: uppercase; }
+.hi-tile-body { height: 30px; display: grid; place-items: center; color: var(--on-selected); font-size: 19px; font-weight: 800; }
+.hi-conv-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.hi-conv-line small { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-plan-tag { flex: none; padding: 0 8px; border-radius: 999px; background: var(--selected); color: var(--on-selected); font-style: normal; font-size: 13px; font-weight: 800; }
+.hi-row-body small.is-unread { color: var(--text); font-weight: 700; }
+
 /* Hi v2 bubbles row (2026-12-01) */
 .hi-bubbles { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px; padding: 8px 16px 4px; scrollbar-width: none; }
 .hi-bubbles::-webkit-scrollbar { display: none; }

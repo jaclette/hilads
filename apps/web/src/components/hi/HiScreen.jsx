@@ -63,6 +63,13 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
   const people = hub?.people
   const lang = i18n.language
 
+  // One list (2026-12-01): plans I joined, private chats and waves I got, latest activity first.
+  const convs = hub ? [
+    ...hub.plans.map(plan => ({ kind: 'plan', at: plan.last?.at ?? 0, plan })),
+    ...(account ? hub.dms.map(dm => ({ kind: 'dm', at: dm.last?.at ?? 0, dm })) : []),
+    ...(account ? hub.waves.map(wave => ({ kind: 'wave', at: wave.at, wave })) : []),
+  ].sort((a, b) => b.at - a.at) : []
+
   const chats = hub && (
     <div className="hi-stack">
       <HiBubbles hub={hub} t={t} tm={tm}
@@ -77,46 +84,68 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
                         onOpenChannel(c.kind, c.question && action !== 'open_chat' ? { id: c.question.id, answer: action === 'answer' } : null)
                       }} />
 
-      {hub.plans.length > 0 ? (<>
-        <h3 className="hi-sec">{t('hiHub.plans')}</h3>
+      {convs.length > 0 && (<>
+        <h3 className="hi-sec">{t('hiHub.conversations')}</h3>
         <div className="hi-card">
-          {hub.plans.map(p => (
-            <button type="button" key={p.channelId} className="hi-row" onClick={() => onOpenPlan(p)}>
-              <span className="hi-plan-icon"><Icon name="calendar-outline" size={20} /></span>
+          {convs.map(c => c.kind === 'plan' ? (
+            <button type="button" key={`p${c.plan.channelId}`} className="hi-row" onClick={() => onOpenPlan(c.plan)}
+                    aria-label={[t('hiHub.planTag'), c.plan.title, planWhen(c.plan.nextAt ?? c.plan.startsAt, lang)].filter(Boolean).join(', ')}>
+              <DateTile at={c.plan.nextAt ?? c.plan.startsAt} lang={lang} />
               <span className="hi-row-body">
-                <b className={p.unread > 0 && !p.muted ? 'is-unread' : ''}>{[p.title, planWhen(p.startsAt, lang)].filter(Boolean).join(' · ')}</b>
-                <small>{p.last ? `${p.last.nickname}: ${p.last.image ? t('hiHub.photo') : p.last.content}` : t('hiHub.noMessage')}</small>
+                <b className={c.plan.unread > 0 && !c.plan.muted ? 'is-unread' : ''}>{c.plan.title}</b>
+                <span className="hi-conv-line"><em className="hi-plan-tag">{t('hiHub.planTag')}</em>
+                  <small className={c.plan.unread > 0 && !c.plan.muted ? 'is-unread' : ''}>{c.plan.last ? `${c.plan.last.nickname}: ${c.plan.last.image ? t('hiHub.photo') : c.plan.last.content}` : t('hiHub.noMessage')}</small></span>
               </span>
-              <Meta at={p.last?.at} unread={p.muted ? 0 : p.unread} muted={p.muted} t={t} lang={lang} />
+              <Meta at={c.plan.last?.at} unread={c.plan.muted ? 0 : c.plan.unread} muted={c.plan.muted} t={t} lang={lang} />
             </button>
+          ) : c.kind === 'dm' ? (
+            <button type="button" key={`d${c.dm.conversationId}`} className="hi-row" onClick={() => { track('dm_opened', { source: 'hi', platform: 'web' }); onOpenDm(c.dm.userId) }}>
+              <span className="mb-row-face"><MemberAvatar photo={c.dm.photoUrl} name={c.dm.name} />{c.dm.online && <i className="mb-online" />}</span>
+              <span className="hi-row-body">
+                <b className={c.dm.unread > 0 && !c.dm.muted ? 'is-unread' : ''}>{c.dm.name}</b>
+                <small className={c.dm.unread > 0 && !c.dm.muted ? 'is-unread' : ''}>{c.dm.last ? (c.dm.last.mine ? t('hiHub.you', { text: c.dm.last.content }) : c.dm.last.content) : t('hiHub.noMessage')}</small>
+              </span>
+              <Meta at={c.dm.last?.at} unread={c.dm.muted ? 0 : c.dm.unread} muted={c.dm.muted} t={t} lang={lang} />
+            </button>
+          ) : (
+            <div key={`w${c.wave.userId}`} className="hi-row">
+              <button type="button" className="hi-row-open" onClick={() => onOpenProfile(c.wave.userId, c.wave.name)}>
+                <MemberAvatar photo={c.wave.photoUrl} name={c.wave.name} />
+                <span className="hi-row-body"><b className="is-unread">{c.wave.name}</b><small>{t('hiHub.wavedAtYou')}</small></span>
+              </button>
+              <WaveButton user={{ id: c.wave.userId, displayName: c.wave.name }} initial="received" source="members" account={account}
+                          onNeedAccount={() => onNeedAccount('wave')} onOpenChat={u => onOpenDm(u.id)} />
+            </div>
           ))}
         </div>
-      </>) : hub.nearby.length > 0 ? (<>
+      </>)}
+
+      {hub.plans.length === 0 && hub.nearby.length > 0 && (<>
         <h3 className="hi-sec">{t('hiHub.plansNear')}</h3>
         <div className="hi-card">
           {hub.nearby.map(p => (
             <div key={p.channelId} className="hi-row">
               <button type="button" className="hi-row-open" onClick={() => onOpenPlan(p)}>
-                <span className="hi-plan-icon"><Icon name="calendar-outline" size={20} /></span>
+                <DateTile at={p.startsAt} lang={lang} />
                 <span className="hi-row-body">
-                  <b>{[p.title, planWhen(p.startsAt, lang)].filter(Boolean).join(' · ')}</b>
-                  <small>{[t('hiHub.going', { count: p.going }), p.place].filter(Boolean).join(' · ')}</small>
+                  <b>{p.title}</b>
+                  <small>{[planWhen(p.startsAt, lang), t('hiHub.going', { count: p.going }), p.place].filter(Boolean).join(' · ')}</small>
                 </span>
               </button>
               <button type="button" className="hi-join" onClick={() => onJoinPlan(p)}>{t('hiHub.join')}</button>
             </div>
           ))}
         </div>
-      </>) : null}
+      </>)}
 
-      <h3 className="hi-sec">{t('hiHub.dms')}</h3>
       {!account ? (
         <div className="hi-card hi-gate">
           <b>{t('hiHub.guestDmTitle')}</b>
           <p>{t('hiHub.guestDmBody')}</p>
           <button type="button" className="btn-primary" onClick={() => { track('hi_signup_card', { reason: 'dm', platform: 'web' }); onNeedAccount('send_dm') }}>{t('hiHub.createAccount')}</button>
         </div>
-      ) : hub.dms.length === 0 && hub.waves.length === 0 ? (
+      ) : convs.length === 0 ? (<>
+        <h3 className="hi-sec">{t('hiHub.conversations')}</h3>
         <div className="hi-card hi-empty">
           <b>{t('hiHub.emptyTitle')}</b>
           <p>{people.suggest?.length ? t('hiHub.emptyBody') : t('hiHub.emptyBodyNobody')}</p>
@@ -127,30 +156,7 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
             ))}
           </div>
         </div>
-      ) : (
-        <div className="hi-card">
-          {hub.waves.map(w => (
-            <div key={`w${w.userId}`} className="hi-row">
-              <button type="button" className="hi-row-open" onClick={() => onOpenProfile(w.userId, w.name)}>
-                <MemberAvatar photo={w.photoUrl} name={w.name} />
-                <span className="hi-row-body"><b>{w.name}</b><small>{t('hiHub.wavedAtYou')}</small></span>
-              </button>
-              <WaveButton user={{ id: w.userId, displayName: w.name }} initial="received" source="members" account={account}
-                          onNeedAccount={() => onNeedAccount('wave')} onOpenChat={u => onOpenDm(u.id)} />
-            </div>
-          ))}
-          {hub.dms.map(d => (
-            <button type="button" key={d.conversationId} className="hi-row" onClick={() => { track('dm_opened', { source: 'hi', platform: 'web' }); onOpenDm(d.userId) }}>
-              <span className="mb-row-face"><MemberAvatar photo={d.photoUrl} name={d.name} />{d.online && <i className="mb-online" />}</span>
-              <span className="hi-row-body">
-                <b className={d.unread > 0 && !d.muted ? 'is-unread' : ''}>{d.name}</b>
-                <small>{d.last ? (d.last.mine ? t('hiHub.you', { text: d.last.content }) : d.last.content) : t('hiHub.noMessage')}</small>
-              </span>
-              <Meta at={d.last?.at} unread={d.muted ? 0 : d.unread} muted={d.muted} t={t} lang={lang} />
-            </button>
-          ))}
-        </div>
-      )}
+      </>) : null}
     </div>
   )
 
@@ -338,6 +344,18 @@ function HiQuestionCard({ channels, t, tm, onOpen }) {
         </div>
       )}
     </div>
+  )
+}
+
+/** Weekday on a tangerine band, the day number under it: the next time a plan happens. */
+function DateTile({ at, lang }) {
+  if (!at) return <span className="hi-tile"><span className="hi-tile-body"><Icon name="calendar-outline" size={20} /></span></span>
+  const d = new Date(at * 1000)
+  return (
+    <span className="hi-tile" aria-hidden="true">
+      <span className="hi-tile-day">{d.toLocaleDateString(lang, { weekday: 'short' }).replace('.', '')}</span>
+      <span className="hi-tile-body">{d.getDate()}</span>
+    </span>
   )
 }
 
