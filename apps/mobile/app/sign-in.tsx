@@ -28,6 +28,7 @@ export default function SignInScreen() {
     identity, sessionId,
     joined,        // false when coming from the pre-join landing screen
     detectedCity,  // geo-resolved city waiting to be joined
+    arriveAsAccount,
   } = useApp();
 
   const [email,    setEmail]    = useState('');
@@ -80,6 +81,8 @@ export default function SignInScreen() {
         // it points to an allowlisted internal path (e.g. signin
         // launched from a guest tapping "Take on" on a challenge);
         // otherwise pop the modal in place.
+        // Already in a city (a guest who just signed in or up): the account arrives there, with a new presence session.
+        arriveAsAccount(user.display_name, user.id).catch(() => {});
         setJoined(true);
         if (safeReturn) {
           // Pops back to returnTo when it's still in the stack (the sheet was

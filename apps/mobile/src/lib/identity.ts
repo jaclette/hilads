@@ -121,6 +121,25 @@ async function requestGuestSession(nickname: string | null, legacyGuestId: strin
   }
 }
 
+/**
+ * A fresh guest identity after signing out (2026-12-01): a new key and public id, and a new auto nickname, so the
+ * next person on this device doesn't inherit the previous account's guest id (Arrivals showed the old account) or
+ * its name. The city and the mode stay. Offline: a local id, exchanged for a key at the next launch.
+ */
+export async function renewGuestIdentity(current: GuestIdentity | null): Promise<GuestIdentity> {
+  const nickname = generateNickname();
+  await setGuestKey(null);
+  const session = await requestGuestSession(nickname, null);
+  if (session) await setGuestKey(session.guestKey);
+  const identity: GuestIdentity = {
+    ...(current ?? { mode: 'exploring' as const }),
+    guestId:  session?.guestId ?? generateGuestId(),
+    nickname: session?.nickname ?? nickname,
+  };
+  await saveIdentity(identity);
+  return identity;
+}
+
 export async function saveIdentity(identity: GuestIdentity): Promise<void> {
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(identity));
 }

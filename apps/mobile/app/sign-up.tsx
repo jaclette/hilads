@@ -33,6 +33,7 @@ export default function SignUpScreen() {
     identity, sessionId,
     joined,        // false when coming from the pre-join landing screen
     detectedCity,  // geo-resolved city waiting to be joined
+    arriveAsAccount,
   } = useApp();
 
   const [username, setUsername] = useState('');
@@ -139,6 +140,8 @@ export default function SignUpScreen() {
         // on a challenge), replace into that target so the user lands
         // back on the originating screen primed to retry the action.
         // Otherwise the existing back() pops the modal in place.
+        // Already in a city (a guest who just signed in or up): the account arrives there, with a new presence session.
+        arriveAsAccount(user.display_name, user.id).catch(() => {});
         setJoined(true);
         if (safeReturn) {
           // Pops back to returnTo when it's still in the stack (the sheet was

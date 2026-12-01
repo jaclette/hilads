@@ -11,6 +11,8 @@ import React, {
 import type { GuestIdentity, City, Message, User, OnlineUser, EventChatPreview } from '@/types';
 import { setOnlineUsers as setPresence } from '@/lib/presenceStore';
 import { authLogout } from '@/api/auth';
+import { joinChannel } from '@/api/channels';
+import { generateSessionId, renewGuestIdentity } from '@/lib/identity';
 import { clearToken } from '@/services/session';
 import { clearOffline, writeOffline } from '@/lib/offlineCache';
 import { unregisterPushToken } from '@/services/push';
@@ -98,6 +100,8 @@ interface AppActions {
   /** Optimistic remove - call right before unblock so the row disappears instantly. */
   removeBlocked:           (target: { userId?: string | null; guestId?: string | null }) => void;
   logout:                  () => Promise<void>;
+  /** After signing in or up on a device already in a city: a new presence session and join, so the account arrives. */
+  arriveAsAccount:         (nickname: string, userId: string) => Promise<void>;
 }
 
 const AppContext = createContext<(AppState & AppActions) | null>(null);
@@ -196,6 +200,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // The latest identity / city / session, for the callbacks below (stable, so they read refs).
+  const identityRef = useRef(identity);
+  const cityRef = useRef(city);
+  useEffect(() => { identityRef.current = identity; }, [identity]);
+  useEffect(() => { cityRef.current = city; }, [city]);
+
+  const arriveAsAccount = useCallback(async (nickname: string, userId: string) => {
+    const c = cityRef.current;
+    const id = identityRef.current;
+    if (!c || !id) return;
+    // A new presence session: the server records an arrival only for a session it hasn't seen in this city.
+    const sid = generateSessionId();
+    setSessionId(sid);
+    await joinChannel(c.channelId, sid, id.guestId, nickname, undefined, 'saved').catch(() => {});
+    socket.joinCity(c.channelId, sid, nickname, userId, id.guestId);
+  }, []);
+
   const logout = useCallback(async () => {
     track('auth_logout');
     resetAnalytics();
@@ -215,6 +236,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setUnreadNotifications(0);
     setEventChatPreviewsRaw({});
     setBlockedSetRaw(EMPTY_BLOCKED_SET);
+    // A fresh guest (new key, id and nickname): the next person on this device inherits neither the account's guest
+    // id nor its name; a new presence session goes with it.
+    const fresh = await renewGuestIdentity(identityRef.current).catch(() => null);
+    if (fresh) setIdentityRaw(fresh);
+    setSessionId(generateSessionId());
     // Reconnect as guest so sign-in.tsx's later joinCity isn't silently
     // dropped against a closed socket.
     socket.connect();
@@ -269,6 +295,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     addBlocked,
     removeBlocked,
     logout,
+    arriveAsAccount,
   }), [
     booting, bootError, identity, sessionId, account, city, wsConnected,
     unreadDMs, unreadNotifications, eventChatPreviews, activeEventId, activeDmId,
@@ -277,7 +304,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     removeEventChatPreview, clearEventChatCounts, setActiveEventIdCb, setActiveDmIdCb,
     setGeoStateCb, setDetectedCityCb, setJoinedCb, setOnlineUsersCb, setBootstrapDataCb,
     setShowAccountWelcomeCb, pulseNow, setBlockedSet, addBlocked,
-    removeBlocked, logout,
+    removeBlocked, logout, arriveAsAccount,
   ]);
 
   return (
