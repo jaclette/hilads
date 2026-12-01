@@ -20,6 +20,8 @@ const CARD = '#FFF6E9';
 const MUTED = '#8A6E5C';
 const PILL_H = 112;
 const PILL_GAP = 22;
+const ROW_H = 104;       // choices_layout 'row': one row of compact pills
+const ROW_GAP = 14;
 
 const ACCENT_SCALE = 1.15;   // the accent words: brand yellow, slightly larger
 
@@ -79,7 +81,7 @@ function fit(text, max, min, width) {
  * revealLine, question (the closing question), hookAccent, questionAccent (their words in yellow), clip: {src, seconds} | null,
  * audioSeconds (with the clip's sound: its track's length, the video may end sooner)}.
  */
-export function WhereVideo({ hook, hookAccent = null, choices = [], reveal = {}, revealLine = '', question = '', questionAccent = null, clip = null, audioSeconds = null }) {
+export function WhereVideo({ hook, hookAccent = null, choices = [], choicesLayout = 'stack', reveal = {}, revealLine = '', question = '', questionAccent = null, clip = null, audioSeconds = null }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = whereTiming(clip?.seconds ?? 0, choices.length, audioSeconds);
@@ -101,9 +103,16 @@ export function WhereVideo({ hook, hookAccent = null, choices = [], reveal = {},
   const hookPop = spring({ frame, fps, config: { damping: 9, stiffness: 260, mass: 0.5 } });
   const hookOut = clamp01((frame - S(t.card)) / 6);
 
-  // The pills: bottom-aligned above the apps' caption, the same font size for all (the longest fits).
-  const pillsTop = SAFE_BOTTOM - 40 - choices.length * (PILL_H + PILL_GAP) + PILL_GAP;
-  const labelPx = Math.min(...choices.map((c, i) => fit(`${String.fromCharCode(65 + i)}) ${c.label}`, 60, 36, W - 2 * 48 - 40)));
+  // The pills: bottom-aligned above the apps' caption, the same font size for all (the longest fits). choices_layout
+  // 'row' (2026-12-01): one row of compact pills as low as the safe area allows, so a busy middle (the action) stays clear.
+  const row = choicesLayout === 'row';
+  const rowW = (W - (choices.length - 1) * ROW_GAP) / Math.max(1, choices.length);
+  const pillsTop = row ? SAFE_BOTTOM - 40 - ROW_H : SAFE_BOTTOM - 40 - choices.length * (PILL_H + PILL_GAP) + PILL_GAP;
+  const labelPx = row
+    ? Math.min(...choices.map((c, i) => fit(`${String.fromCharCode(65 + i)}) ${c.label}`, 48, 30, rowW - 2 * 18)))
+    : Math.min(...choices.map((c, i) => fit(`${String.fromCharCode(65 + i)}) ${c.label}`, 60, 36, W - 2 * 48 - 40)));
+  // The countdown: between the hook and the pills; with the row (the action in the middle), right under the hook.
+  const countTop = row ? SAFE_TOP + 420 : (SAFE_TOP + pillsTop) / 2 + 40;
 
   // The reveal card's place line: as big as fits on one line, else two lines.
   const place = `${reveal.city ?? ''}, ${reveal.country ?? ''}`;
@@ -128,14 +137,32 @@ export function WhereVideo({ hook, hookAccent = null, choices = [], reveal = {},
 
       {/* The countdown, over the clip, between the hook and the pills. */}
       {counting && (
-        <div style={{ position: 'absolute', left: MID - 100, top: (SAFE_TOP + pillsTop) / 2 + 40, width: 200, height: 200 }}>
+        <div style={{ position: 'absolute', left: MID - 100, top: countTop, width: 200, height: 200 }}>
           <CountdownDisc n={n} pop={numPop} size={200} />
         </div>
       )}
 
       {/* The choices: pop in one after the other; at the reveal the right one turns yellow and grows, the others dim. */}
-      <div style={{ position: 'absolute', left: C_LEFT, top: pillsTop, width: W, opacity: 1 - end }}>
-        {choices.map((c, i) => {
+      <div style={{ position: 'absolute', left: C_LEFT, top: pillsTop, width: W, opacity: 1 - end,
+                    ...(row ? { display: 'flex', gap: ROW_GAP } : {}) }}>
+        {row && choices.map((c, i) => {
+          const p = pop(t.choices[i]);
+          const right = !!c.correct;
+          const scale = (0.6 + 0.4 * p) * (right ? 1 + 0.1 * revealed : 1 - 0.06 * revealed);
+          return (
+            <div key={i} style={{ width: rowW, height: ROW_H, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: ROW_H / 2,
+                                  padding: '8px 18px 0', boxSizing: 'border-box',
+                                  background: right ? mixWhite(revealed) : 'rgba(255,255,255,0.94)',
+                                  boxShadow: right && revealed ? `0 10px 0 rgba(201,148,15,${revealed})` : '0 8px 0 rgba(0,0,0,0.28)',
+                                  opacity: frame < S(t.choices[i]) ? 0 : (right ? 1 : 1 - 0.6 * revealed) * clamp01(p * 2),
+                                  transform: `translateY(${(1 - p) * 40}px) scale(${scale})`, transformOrigin: 'center center' }}>
+              <span style={{ fontFamily: BALOO, fontWeight: 800, fontSize: labelPx, color: INK, whiteSpace: 'nowrap', lineHeight: 1 }}>
+                <span style={{ color: right && revealed ? INK : TERRA }}>{String.fromCharCode(65 + i)})</span> {c.label}
+              </span>
+            </div>
+          );
+        })}
+        {!row && choices.map((c, i) => {
           const p = pop(t.choices[i]);
           const right = !!c.correct;
           const scale = (0.6 + 0.4 * p) * (right ? 1 + 0.08 * revealed : 1 - 0.04 * revealed);

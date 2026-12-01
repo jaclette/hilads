@@ -464,7 +464,8 @@ async function renderWhere(data, { work, pub, out }) {
   const durationInSeconds = streams.video;
   await pruneClips();
   const choices = (c.choices ?? []).map((ch) => ({ label: ch.label, correct: !!ch.correct }));
-  const inputProps = { hook: c.hook, hookAccent: c.hook_accent ?? null, choices, revealLine: c.reveal_line ?? '', question: c.closing_question ?? '',
+  const inputProps = { hook: c.hook, hookAccent: c.hook_accent ?? null, choices, choicesLayout: c.choices_layout === 'row' ? 'row' : 'stack',
+                       revealLine: c.reveal_line ?? '', question: c.closing_question ?? '',
                        questionAccent: c.closing_accent ?? null,
                        reveal: { flag: flagFile(c.reveal?.flag), emoji: c.reveal?.flag ?? '', city: c.reveal?.city ?? '', country: c.reveal?.country ?? '' },
                        clip: { src: 'clips/where.mp4', seconds: durationInSeconds }, audioSeconds: keep ? streams.audio : null };
