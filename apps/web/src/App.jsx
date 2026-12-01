@@ -1802,6 +1802,15 @@ export default function App() {
     onlineUsers,   // city context: currently-online guests become mentionable (live-only)
   })
   const sessionIdRef = useRef(PAGE_SESSION_ID)
+  // Signed in or up while already in a city: a new presence session and join, so the account arrives (the server
+  // records an arrival only for a session it hasn't seen in this city).
+  const arriveAsAccount = (user) => {
+    const cid = channelId
+    const gid = guest?.guestId
+    if (!cid || !gid || !user) return
+    sessionIdRef.current = crypto.randomUUID()
+    joinChannel(cid, sessionIdRef.current, gid, user.display_name, null, 'saved').catch(() => {})
+  }
   const guestIdRef   = useRef(null)   // always-current guestId for own-message WS echo detection
   const pollFnRef = useRef(null)      // current room's poll function - called immediately on tab focus
   const tabHiddenAtRef = useRef(null) // timestamp when tab was last hidden - guards doRefresh against rapid cycles
@@ -7312,6 +7321,10 @@ export default function App() {
             setRehydrating(false)  // never leave the boot spinner armed post-logout
             setAccount(null)
             clearIdentity()       // prevent auto-rejoin on next boot
+            // A fresh guest for the next person in this browser (2026-12-01): a new guest id and key. The old ones kept
+            // an account's guest identity alive after sign-out (Arrivals showed "camilo" for a signed-out browser).
+            localStorage.removeItem(GUEST_ID_KEY)
+            saveGuestKey(null)
             // Reset the target city so the next guest join re-resolves it - via
             // IP now (no GPS prompt), rather than reusing the member's stale city.
             locPromiseRef.current = resolveLandingCity()
@@ -7450,6 +7463,7 @@ export default function App() {
             localStorage.setItem(AUTH_FLAG_KEY, '1') // skip useless authMe() 401 on next boot
             accountRef.current = user // sync ref so closures see updated identity immediately
             setAccount(user)
+            arriveAsAccount(user)
             setShowAuthScreen(false)
             setShowProfileDrawer(false)
             if (isSignup) setShowAccountWelcome(true)
@@ -7578,6 +7592,7 @@ export default function App() {
               localStorage.setItem(AUTH_FLAG_KEY, '1')
               accountRef.current = user
               setAccount(user)
+              arriveAsAccount(user)
               if (isSignup) setShowAccountWelcome(true)
               identifyUser(user.id, { account_type: 'registered', username: user.display_name })
               setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null })
