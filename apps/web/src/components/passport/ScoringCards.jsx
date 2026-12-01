@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fetchCrew, fetchDailyPoints } from '../../api'
+import { fetchDailyPoints } from '../../api'
 import { RankMedal } from '../daily/dailyShared'
 import { track } from '../../lib/analytics'
 import AvatarWithFlag from '../AvatarWithFlag'
@@ -30,13 +30,13 @@ export function useScoringPoints() {
   return pts
 }
 
-export function WeekCard({ week }) {
+export function WeekCard({ week, inset = false }) {
   const { t } = usePp()
   const days = t('week.days').split(',')
   const status = week.earned ? t('week.earned', { points: week.points })
     : week.missed > 0 ? t('week.missed') : t('week.left', { count: week.left, points: week.points })
   return (
-    <div className="pp-v2-card">
+    <div className={`pp-v2-card${inset ? ' pp-v2-card--inset' : ''}`}>
       <div className="pp-v2-head"><strong>{t('week.title')}</strong><span className={`pp-v2-pill${week.earned ? ' pp-v2-pill--gold' : ''}`}>{t('week.points', { points: week.points })}</span></div>
       <div className="pp-v2-dots" role="img" aria-label={t('week.a11y', { done: week.done, total: week.total })}>
         {week.days.map((d, i) => (
@@ -51,31 +51,36 @@ export function WeekCard({ week }) {
   )
 }
 
-export function CrewCard({ onOpen }) {
+/**
+ * "Bring your crew" (2026-12-01): this season's friends as slots (an avatar per friend who joined, ringed
+ * once their first photo is up; a dashed slot for each still to come), the rule with the scoring settings'
+ * values, the invite button. The data comes from the Passport (loaded with its Progress tab).
+ */
+export function CrewCard({ crew, onOpen }) {
   const { t } = usePp()
-  const [crew, setCrew] = useState(null)
-  useEffect(() => { let alive = true; fetchCrew().then(c => { if (alive) setCrew(c) }).catch(() => {}); return () => { alive = false } }, [])
   if (!crew) return null
   // "Bring your crew": the invite screen (share, shortcuts, the friends' statuses).
   const invite = () => { track('invite_opened', { source: 'passport_crew' }); onOpen?.('invite') }
+  const slots = Math.max(crew.max, Math.min(crew.friends.length, 10))
   return (
     <div className="pp-v2-card">
       <button type="button" className="pp-v2-head pp-v2-head--tap" onClick={invite} aria-label={`${t('crew.title')}, ${t('crew.a11y', { count: crew.count, max: crew.max })}`}>
-        <strong>{t('crew.title')}</strong><span className="pp-v2-count">{crew.count} / {crew.max}</span>
+        <strong>{t('crew.title')}</strong><span className={`pp-v2-count${crew.bonus ? ' gold' : ''}`}>{crew.count} / {crew.max}</span>
         <Icon name="chevron-forward" size={18} style={{ color: 'var(--muted2)' }} />
       </button>
-      <p className="dc-muted">{crew.bonus ? t('crew.done', { points: crew.points.crew }) : t('crew.text', { friend: crew.points.friend, crew: crew.points.crew, max: crew.max })}</p>
-      <div className="pp-v2-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (crew.count / Math.max(1, crew.max)) * 100)}%` }} className={crew.bonus ? 'gold' : ''} /></div>
-      {crew.friends.length > 0 && (
-        <div className="pp-v2-friends">
-          {crew.friends.slice(0, 8).map(f => (
-            <span key={f.id} className={`pp-v2-friend${f.credited ? ' on' : ''}`} title={f.credited ? '' : t('crew.pending')}>
-              <AvatarWithFlag userId={f.id} displayName={f.displayName ?? f.username} photoUrl={f.photoUrl} size={40} />
-              <span className="pp-ellipsis">{f.username ? '@' + f.username : f.displayName}</span>
+      <div className="pp-v2-slots">
+        {Array.from({ length: slots }, (_, i) => {
+          const f = crew.friends[i]
+          if (!f) return <span key={i} className="pp-v2-slot" aria-hidden="true" />
+          return (
+            <span key={f.id} className={`pp-v2-slot pp-v2-slot--on${f.credited ? ' credited' : ''}`}
+                  aria-label={`${f.username ? '@' + f.username : f.displayName ?? ''}${f.credited ? '' : `, ${t('crew.pending')}`}`}>
+              <AvatarWithFlag userId={f.id} displayName={f.displayName ?? f.username} photoUrl={f.photoUrl} size={38} />
             </span>
-          ))}
-        </div>
-      )}
+          )
+        })}
+      </div>
+      <p className="dc-muted">{crew.bonus ? t('crew.done', { points: crew.points.crew }) : t('crew.text', { friend: crew.points.friend, crew: crew.points.crew, max: crew.max })}</p>
       {crew.friends.some(f => !f.credited) && <p className="dc-muted">{t('crew.pendingHint')}</p>}
       <button type="button" className="today-cta dc-full btn-primary" onClick={invite}><Icon name="person-add-outline" size={18} />{t('crew.invite')}</button>
     </div>

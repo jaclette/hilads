@@ -79,8 +79,8 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
                 <Tappable onPress={() => onStamp(earnedBy)} accessibilityRole="button" testID="passport-stamp"
                           accessibilityLabel={`${themeName(k, { city: cityName })}, ${day(earnedBy.date)}`}>{body}</Tappable>
               ) : body}
-              <Text style={[styles.label, !stamped && !next && styles.labelOff]} numberOfLines={2}>{themeName(k, { city: cityName })}</Text>
-              {earnedBy && <Text style={styles.date}>{day(earnedBy.date)}</Text>}
+              <Text style={[styles.label, !stamped && !next && styles.labelOff]} numberOfLines={2} maxFontSizeMultiplier={1.3}>{themeName(k, { city: cityName })}</Text>
+              {earnedBy && <Text style={styles.date} maxFontSizeMultiplier={1.3}>{day(earnedBy.date)}</Text>}
             </View>
           );
         })}
@@ -104,8 +104,9 @@ const SIZE = 58;
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   // A passport page (design pass): the hero radius, a hairline in the ticket's warm line, the resting elevation.
   page:      { padding: Space.lg, gap: Space.md, borderRadius: Radius.hero, borderWidth: 1, borderColor: c.ticketLine, backgroundColor: c.bg2, ...Elevation(c, 'rest') },
-  head:      { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: Space.sm },
-  cityRow:   { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Space.sm, minWidth: 0 },
+  // At large text sizes the count drops under the city instead of cutting its name.
+  head:      { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: Space.sm, rowGap: Space.xxs },
+  cityRow:   { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: Space.sm, minWidth: 120 },
   city:      { flexShrink: 1, ...Type.title, color: c.text },
   count:     { ...Type.caption, color: c.muted },
   hint:      { ...Type.caption, fontWeight: '500', color: c.text },

@@ -206,6 +206,8 @@ export type AnalyticsEvent =
   | 'archive_month_nav'         // All challenges › Month: previous / next { month }
   | 'today_week_play'           // Today: the week card's "Play today" button
   | 'today_all_challenges'      // Today: the All challenges card
+  | 'passport_tab'              // Passport: a tab chosen (stamps | progress | mine)
+  | 'passport_play'             // Passport: Play today's challenge from an empty state
   | 'hi_search_recent'          // a recent search tapped (critique fix 7)
   | 'hi_bubble_tap'             // { type: new | city | world | person | see_all, here?: bool }
   | 'hi_question_swipe'         // { to: city | world, via: swipe | dot }

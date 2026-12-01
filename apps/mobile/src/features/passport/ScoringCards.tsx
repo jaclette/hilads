@@ -1,13 +1,12 @@
-import { useCallback, useState } from 'react';
-import { Pressable, Text, View, StyleSheet } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { Pressable, Text, View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Space, Radius, Type, IconSize, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Avatar, Button, Card } from '@/ui';
 import { RankMedal } from '@/features/daily/RankMedal';
-import { fetchCrew, type Crew } from '@/features/invites/invite';
+import type { Crew } from '@/features/invites/invite';
 import { seasonName } from '@/features/scoring/points';
 import { track } from '@/services/analytics';
 import type { DailyUserStats } from '@/types';
@@ -21,7 +20,7 @@ import type { DailyUserStats } from '@/types';
 type Week = NonNullable<DailyUserStats['week']>;
 
 /** This week's 7 days: done (filled), today to play (ringed), missed (crossed), to come (empty). */
-export function WeekCard({ week }: { week: Week }) {
+export function WeekCard({ week, style }: { week: Week; style?: StyleProp<ViewStyle> }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('me');
@@ -30,7 +29,7 @@ export function WeekCard({ week }: { week: Week }) {
     : week.missed > 0 ? t('week.missed')
     : t('week.left', { count: week.left, points: week.points });
   return (
-    <Card style={styles.card}>
+    <Card style={[styles.card, style]}>
       <View style={styles.head}>
         <Text style={styles.title} accessibilityRole="header">{t('week.title')}</Text>
         <View style={[styles.pill, week.earned && { backgroundColor: colors.goldTint }]}>
@@ -57,51 +56,44 @@ export function WeekCard({ week }: { week: Week }) {
   );
 }
 
-/** "Bring your crew": this season's friends (3 / 5), the invite link, who joined. */
-export function CrewCard() {
+/**
+ * "Bring your crew": this season's friends as slots (an avatar per friend who joined, ringed once their
+ * first photo is up; a dashed slot for each still to come), the rule with the scoring settings' values,
+ * the invite button. The data comes from the Passport (loaded with its Progress tab).
+ */
+export function CrewCard({ crew }: { crew: Crew | null }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('me');
   const router = useRouter();
-  const [crew, setCrew] = useState<Crew | null>(null);
-  useFocusEffect(useCallback(() => {
-    let alive = true;
-    fetchCrew().then(c => { if (alive) setCrew(c); }).catch(() => {});
-    return () => { alive = false; };
-  }, []));
   if (!crew) return null;
   // "Bring your crew": the invite screen (share, shortcuts, the friends' statuses).
   const invite = () => { track('invite_opened', { source: 'passport_crew' }); router.push('/invite' as never); };
-  const progress = Math.min(1, crew.count / Math.max(1, crew.max));
-  const joined = crew.friends.slice(0, 8);
+  const slots = Math.max(crew.max, Math.min(crew.friends.length, 10));
   return (
     <Card style={styles.card}>
       <Pressable style={styles.head} onPress={invite} accessibilityRole="button" accessibilityLabel={`${t('crew.title')}, ${t('crew.a11y', { count: crew.count, max: crew.max })}`}>
         <Text style={[styles.title, { flex: 1 }]} accessibilityRole="header">{t('crew.title')}</Text>
-        <Text style={styles.count}>{crew.count} / {crew.max}</Text>
+        <Text style={[styles.count, crew.bonus && { color: colors.gold }]}>{crew.count} / {crew.max}</Text>
         <Ionicons name="chevron-forward" size={16} color={colors.muted} />
       </Pressable>
+      <View style={styles.slots}>
+        {Array.from({ length: slots }, (_, i) => {
+          const f = crew.friends[i];
+          if (!f) return <View key={i} style={styles.slotEmpty} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />;
+          return (
+            <View key={f.id} style={[styles.avatarRing, { borderColor: f.credited ? colors.cta : colors.line }]} accessible
+                  accessibilityLabel={`${f.username ? '@' + f.username : f.displayName ?? ''}${f.credited ? '' : `, ${t('crew.pending')}`}`}>
+              <Avatar uri={f.photoUrl} name={f.displayName ?? f.username ?? ''} size={38} />
+            </View>
+          );
+        })}
+      </View>
       <Text style={styles.sub}>
         {crew.bonus ? t('crew.done', { points: crew.points.crew })
           : t('crew.text', { friend: crew.points.friend, crew: crew.points.crew, max: crew.max })}
       </Text>
-      <View style={styles.bar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <View style={[styles.barFill, { width: `${progress * 100}%`, backgroundColor: crew.bonus ? colors.gold : colors.cta }]} />
-      </View>
-      {joined.length > 0 && (
-        <View style={styles.friends}>
-          {joined.map(f => (
-            <View key={f.id} style={styles.friend} accessible
-                  accessibilityLabel={`${f.username ? '@' + f.username : f.displayName ?? ''}${f.credited ? '' : `, ${t('crew.pending')}`}`}>
-              <View style={[styles.avatarRing, { borderColor: f.credited ? colors.cta : colors.line }]}>
-                <Avatar uri={f.photoUrl} name={f.displayName ?? f.username ?? ''} size={40} />
-              </View>
-              <Text style={styles.friendName} numberOfLines={1} maxFontSizeMultiplier={1.3}>{f.username ? '@' + f.username : f.displayName}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-      {joined.some(f => !f.credited) && <Text style={styles.hint}>{t('crew.pendingHint')}</Text>}
+      {crew.friends.some(f => !f.credited) && <Text style={styles.hint}>{t('crew.pendingHint')}</Text>}
       <Button icon="person-add-outline" label={t('crew.invite')} onPress={invite} testID="passport-crew-invite" />
     </Card>
   );
@@ -153,12 +145,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   day:        { alignItems: 'center', gap: Space.xxs, flex: 1 },
   dot:        { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' },
   dayLabel:   { ...Type.caption, color: c.muted },
-  bar:        { height: 8, borderRadius: 4, backgroundColor: c.bg3, overflow: 'hidden' },
-  barFill:    { height: 8, borderRadius: 4 },
-  friends:    { flexDirection: 'row', flexWrap: 'wrap', gap: Space.md },
-  friend:     { alignItems: 'center', gap: Space.xxs, width: 64 },
-  avatarRing: { borderWidth: 2, borderRadius: 24, padding: 1 },
-  friendName: { ...Type.caption, color: c.text, maxWidth: 64 },
+  slots:      { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
+  slotEmpty:  { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.ticketLine },
+  avatarRing: { width: 44, height: 44, borderWidth: 2, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   medals:     { flexDirection: 'row', flexWrap: 'wrap', gap: Space.md },
   medal:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingRight: Space.sm },
   medalText:  { ...Type.caption, color: c.text },

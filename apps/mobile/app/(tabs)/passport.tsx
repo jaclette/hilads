@@ -1,15 +1,14 @@
-import { useCallback, useRef, useState } from 'react';
-import { ScrollView, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ScrollView, Text, View, StyleSheet } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Space, Radius, Spacing, Type, IconSize, type ThemeColors, type ThemeName } from '@/constants';
+import { Space, Radius, Spacing, Type, type ThemeColors } from '@/constants';
 import { HeaderInbox } from '@/features/shell/HeaderInbox';
-import { Avatar, AvatarSize, Button, Card, CityFlag, IconButton, ListRow, ModeLabel, RowGroup, ScreenHeader, Tappable } from '@/ui';
-import { themeColor, tint } from '@/ui/joy';
-import { RankMedal } from '@/features/daily/RankMedal';
+import { Avatar, AvatarSize, Button, Card, CityFlag, IconButton, ModeLabel, ScreenHeader, Segmented } from '@/ui';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import type { ShareContent } from '@/features/share/content';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
@@ -18,109 +17,139 @@ import { useApp } from '@/context/AppContext';
 import { shortCityName } from '@/i18n/cityName';
 import { thumbUrl } from '@/lib/imageThumb';
 import { useDailyToday } from '@/hooks/useDaily';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { fetchMyProposals, fetchUserDaily } from '@/api/daily';
 import { fetchUserFriends } from '@/api/users';
 import { fetchLeaderboard } from '@/api/leaderboard';
 import { fetchMySpots } from '@/api/passport';
-import { CityPage } from '@/features/passport/CityPage';
-import { SpecialStamps } from '@/features/passport/SpecialStamps';
-import { PioneerBadges } from '@/features/passport/PioneerBadges';
+import { fetchCrew, type Crew } from '@/features/invites/invite';
+import { track } from '@/services/analytics';
+import { IdentityCard } from '@/features/passport/IdentityCard';
+import { StampsTab } from '@/features/passport/StampsTab';
+import { ProgressTab } from '@/features/passport/ProgressTab';
+import { MineTab, type MineCounts } from '@/features/passport/MineTab';
 import { PointsHelpSheet } from '@/features/passport/PointsHelpSheet';
-import { CrewCard, InvitedBy, SeasonMedals, WeekCard } from '@/features/passport/ScoringCards';
 import type { DailyLocalPassProgress, DailyUserStats } from '@/types';
-import i18n from '@/i18n';
-import { ordinal } from '@/lib/ordinal';
 
-interface Counts { spots: number | null; proposals: number | null; friends: number | null; week: number | null; alltime: number | null }
+type Tab = 'stamps' | 'progress' | 'mine';
+const TAB_KEY = 'hilads.passport.tab';
+interface ProgressData { season: number | null; alltime: number | null; crew: Crew | null }
 
 /**
- * PASSPORT (SPEC 9.7, V3 polish 6), a real, shareable passport: identity
- * (avatar, @username, home city, "Local of Saigon since…", cities, photos and
- * likes received), streak and weekly rank, the flags of the cities I've been
- * compared with, one page per city (swipe, with dots) with the 7 stamps in
- * their theme colors (tap: the photo that earned it) and the Local Pass apart,
- * then My photos, My spots, My proposals (+ Propose), Friends and Most Local
- * all time (a medal for the podium), and "Share my passport". Settings
- * behind the gear; "How points work" as a help sheet. Guests get an
- * invitation to start theirs.
+ * PASSPORT (2026-12-01 redesign, docs/mockups): one identity card (dark by design: photo, @username,
+ * "Local of <city>", "Since <month year>", photos / likes / cities, Share, a decorative passport line),
+ * then three tabs, the tab bar sticking to the top once the card scrolls away:
+ * - Stamps: one page per city (current city first, then by stamps), special stamps and Pioneer, "Your next page";
+ * - Progress: the streak with the Perfect week, this season's rank with the all-time row and the medals,
+ *   Bring your crew and "Invited by", How points work;
+ * - Mine: My photos, My spots, Friends, My proposals; Propose a challenge; View as others see me.
+ * The tab I opened last is remembered (Stamps the first time). Data: the identity card and Stamps need
+ * GET /users/{id}/daily only; Progress adds the two ranks and the crew, Mine the three counts, each loaded
+ * the first time its tab opens and kept while the screen lives (refreshed on focus after a minute).
+ * Guests keep the sign-up card, no tabs.
  */
-// The Passport's numbers from the last visit, per account and city (in memory).
-const passportCache = new Map<string, { at: number; stats: DailyUserStats | null; counts: Counts }>();
+// The last visit's data, per account and city (in memory), and the tab I opened last.
+const passportCache = new Map<string, { stats?: { at: number; v: DailyUserStats | null }; progress?: { at: number; v: ProgressData }; mine?: { at: number; v: MineCounts } }>();
 const PASSPORT_FRESH_MS = 60_000;
-const EMPTY_COUNTS: Counts = { spots: null, proposals: null, friends: null, week: null, alltime: null };
-
-/** A menu row's color: a theme's pair (its fill for the disc, its text color for the icon). */
-function toneOf(key: string, mode: ThemeName) {
-  const tc = themeColor(key);
-  return { fill: tc.fill, ink: mode === 'dark' ? tc.textDark : tc.textLight };
-}
+let lastTab: Tab | null = null;
 
 export default function PassportScreen() {
   const styles = useThemedStyles(makeStyles);
-  const { colors, theme: mode } = useTheme();
-  const { t } = useTranslation('me');
+  const { t, i18n: i18 } = useTranslation('me');
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
   const { focus } = useLocalSearchParams<{ focus?: string }>();
   const scroller = useRef<ScrollViewInstance>(null);
+  const contentY = useRef(0);
   const focused = useRef(false);
   const { account, identity, city } = useApp();
   const today = useDailyToday(city?.channelId);
   const cacheKey = account ? `${account.id}|${city?.channelId ?? ''}` : '';
-  // Shown at once from the last visit (stale-while-revalidate), refreshed below.
-  const [stats, setStats]   = useState<DailyUserStats | null>(() => passportCache.get(cacheKey)?.stats ?? null);
-  const [counts, setCounts] = useState<Counts>(() => passportCache.get(cacheKey)?.counts ?? EMPTY_COUNTS);
-  const [help, setHelp]     = useState(false);
-  const [page, setPage]     = useState(0);
-  const [share, setShare]   = useState<ShareContent | null>(null);
-  // The first answer for this account + city has landed (or a cached one exists): until then the
-  // numbers below are skeletons, never defaults shown as real ("0-day streak", "0 of 7 stamps").
-  const [loadedKey, setLoadedKey] = useState<string | null>(() => (passportCache.get(cacheKey) ? cacheKey : null));
-  const ready = loadedKey === cacheKey || !!passportCache.get(cacheKey);
+  const cached = passportCache.get(cacheKey);
+  const [stats, setStats]       = useState<DailyUserStats | null>(cached?.stats?.v ?? null);
+  const [progressData, setProg] = useState<ProgressData | null>(cached?.progress?.v ?? null);
+  const [mine, setMine]         = useState<MineCounts | null>(cached?.mine?.v ?? null);
+  const [loadedKey, setLoadedKey] = useState<string | null>(cached?.stats ? cacheKey : null);
+  const ready = loadedKey === cacheKey || !!cached?.stats;
+  const [help, setHelp]   = useState(false);
+  const [share, setShare] = useState<ShareContent | null>(null);
+  // The tab: "?focus=week" opens Progress; else the one I opened last (this session, then the device), Stamps the first time.
+  const [tab, setTab] = useState<Tab | null>(focus === 'week' ? 'progress' : lastTab);
+  useEffect(() => {
+    if (tab !== null) return;
+    AsyncStorage.getItem(TAB_KEY).then(v => setTab(v === 'progress' || v === 'mine' ? v : 'stamps')).catch(() => setTab('stamps'));
+  }, [tab]);
+  // A deep link while the screen is already open: switch to Progress (and scroll once it's laid out).
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { if (focus === 'week') { setTab('progress'); focused.current = false; } }, [focus]);
+  const choose = (k: Tab) => {
+    setTab(k); lastTab = k;
+    AsyncStorage.setItem(TAB_KEY, k).catch(() => {});
+    track('passport_tab', { tab: k });
+  };
 
   const cityKey = city?.channelId ? (String(city.channelId).startsWith('city_') ? String(city.channelId) : `city_${city.channelId}`) : null;
   const cityNum = cityKey ? Number(cityKey.slice(5)) : null;
   const cityName = city?.name ? shortCityName(city.name) : null;
 
-  // On focus: the cached numbers right away; fetched again when older than a minute, all six
-  // requests together and set once (one render, not six).
+  // One part of the Passport, fetched when missing or older than a minute; one request in flight per part.
+  const inflight = useRef(new Set<string>());
+  const load = useCallback((part: 'stats' | 'progress' | 'mine') => {
+    if (!account) return;
+    const entry = passportCache.get(cacheKey) ?? {};
+    const prev = entry[part];
+    if (prev && Date.now() - prev.at < PASSPORT_FRESH_MS) return;
+    const flight = `${cacheKey}|${part}`;
+    if (inflight.current.has(flight)) return;
+    inflight.current.add(flight);
+    const done = () => inflight.current.delete(flight);
+    const val = <T,>(r: PromiseSettledResult<T>): T | null => (r.status === 'fulfilled' ? r.value : null);
+    const save = <K extends 'stats' | 'progress' | 'mine'>(k: K, v: NonNullable<typeof entry[K]>['v']) => {
+      passportCache.set(cacheKey, { ...(passportCache.get(cacheKey) ?? {}), [k]: { at: Date.now(), v } });
+    };
+    if (part === 'stats') {
+      fetchUserDaily(account.id).then(v => { save('stats', v); setStats(v); })
+        .catch(() => {}).finally(() => { setLoadedKey(cacheKey); done(); });
+    } else if (part === 'progress') {
+      Promise.allSettled([
+        // Scoring v2: this season's rank (the leaderboard's "month" is the season, by challenge date).
+        fetchLeaderboard({ scope: cityKey ? 'city' : 'world', period: 'month', limit: 1, cityId: cityKey ?? undefined }),
+        fetchLeaderboard({ scope: cityKey ? 'city' : 'world', period: 'alltime', limit: 1, cityId: cityKey ?? undefined }),
+        fetchCrew(),
+      ]).then(([wk, at, cr]) => {
+        const p = (prev?.v ?? null) as ProgressData | null;
+        const v: ProgressData = { season: val(wk)?.me?.rank ?? p?.season ?? null, alltime: val(at)?.me?.rank ?? p?.alltime ?? null, crew: val(cr) ?? p?.crew ?? null };
+        save('progress', v); setProg(v);
+      }).finally(done);
+    } else {
+      Promise.allSettled([fetchMySpots(), fetchMyProposals(), fetchUserFriends(account.id, 1, 1)]).then(([sp, pr, fr]) => {
+        const p = (prev?.v ?? null) as MineCounts | null;
+        const items = val(pr)?.items;
+        const v: MineCounts = {
+          photos: null,
+          spots: val(sp)?.length ?? p?.spots ?? null,
+          proposals: items ? items.length : p?.proposals ?? null,
+          inReview: items ? items.filter(x => x.status === 'pending').length : p?.inReview ?? 0,
+          friends: val(fr)?.total ?? p?.friends ?? null,
+        };
+        save('mine', v); setMine(v);
+      }).finally(done);
+    }
+  }, [account, cacheKey, cityKey]);
+
+  // On focus: the identity card's data and the open tab's (a tab opened before keeps what it loaded).
   useFocusEffect(useCallback(() => {
     if (!account) return;
-    const cached = passportCache.get(cacheKey);
-    if (cached) { setStats(cached.stats); setCounts(cached.counts); }
-    if (cached && Date.now() - cached.at < PASSPORT_FRESH_MS) return;
-    let alive = true;
-    const val = <T,>(r: PromiseSettledResult<T>): T | null => (r.status === 'fulfilled' ? r.value : null);
-    Promise.allSettled([
-      fetchUserDaily(account.id),
-      fetchMySpots(),
-      fetchMyProposals(),
-      fetchUserFriends(account.id, 1, 1),
-      // Scoring v2: this season's rank (the leaderboard's "month" is the season, by challenge date).
-      fetchLeaderboard({ scope: cityKey ? 'city' : 'world', period: 'month', limit: 1, cityId: cityKey ?? undefined }),
-      fetchLeaderboard({ scope: cityKey ? 'city' : 'world', period: 'alltime', limit: 1, cityId: cityKey ?? undefined }),
-    ]).then(([st, sp, pr, fr, wk, at]) => {
-      if (!alive) return;
-      const prev = passportCache.get(cacheKey);
-      const s1 = val(st) ?? prev?.stats ?? null;
-      const p = val(pr);
-      const c: Counts = {
-        spots:     val(sp)?.length ?? prev?.counts.spots ?? null,
-        proposals: p ? p.items.filter(x => x.status === 'pending').length : prev?.counts.proposals ?? null,
-        friends:   val(fr)?.total ?? prev?.counts.friends ?? null,
-        week:      val(wk)?.me?.rank ?? prev?.counts.week ?? null,
-        alltime:   val(at)?.me?.rank ?? prev?.counts.alltime ?? null,
-      };
-      passportCache.set(cacheKey, { at: Date.now(), stats: s1, counts: c });
-      setStats(s1);
-      setCounts(c);
-      setLoadedKey(cacheKey);
-    });
-    return () => { alive = false; };
-  }, [account, cityKey, cacheKey]));
+    const c = passportCache.get(cacheKey);
+    if (c?.stats) setStats(c.stats.v);
+    if (c?.progress) setProg(c.progress.v);
+    if (c?.mine) setMine(c.mine.v);
+    load('stats');
+    if (tab === 'progress' || tab === 'mine') load(tab);
+  }, [account, cacheKey, load, tab]));
 
   const header = (
-    <ScreenHeader variant="tab" title={t('passport.title')} subtitle={t('subtitles.passport', { ns: 'common' })} art="passport"
+    <ScreenHeader variant="tab" title={t('passport.title')} art="passport"
                   right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: Space.sm }}>
                     <HeaderInbox />
                     <IconButton icon="settings-outline" iconSize={21} label={t('settings')} onPress={() => router.push('/settings' as never)} testID="passport-settings" />
@@ -133,7 +162,7 @@ export default function PassportScreen() {
         {header}
         <ScrollView contentContainerStyle={styles.body}>
           <Identity name={identity?.nickname ?? '-'} photo={null} mode={identity?.mode ?? null} cityName={cityName} cityCountry={city?.country ?? null} />
-          <Card variant="ticket" style={styles.guest}>
+          <Card style={styles.guest}>
             <Text style={styles.guestTitle}>{t('passport.guestTitle')}</Text>
             <Text style={styles.guestBody}>{t('passport.guestBody')}</Text>
             <Button label={t('passport.signUp')} onPress={() => router.push('/sign-up' as never)} />
@@ -144,25 +173,24 @@ export default function PassportScreen() {
     );
   }
 
-  // City pages: every city with stamps, the current city first (even with none).
+  // City pages: every city with stamps, the current city first (even with none), then by stamps.
   const progress: DailyLocalPassProgress[] = [...(stats?.localPassProgress ?? [])];
   if (cityNum !== null && !progress.some(p => p.city.id === cityNum)) {
     progress.unshift({ city: { id: cityNum, name: city?.name ?? null, country: city?.country ?? null }, done: 0, total: 7, themes: [], earned: false });
   }
   progress.sort((a, b) => (a.city.id === cityNum ? -1 : b.city.id === cityNum ? 1 : b.done - a.done));
-  const pageWidth = width - Spacing.md * 2;
   // A special day earns its own stamp, not one of the 7.
   const todayKey = today.data?.challenge?.theme?.key ?? null;
   const todayTheme = todayKey === 'special' ? null : todayKey;
   const tomorrow = today.data?.tomorrow?.theme ?? null;
   const streak = stats?.currentStreak ?? today.data?.streak ?? 0;
+  const canPlay = !!today.data?.challenge?.isActive && !today.data?.myProof;
   const home = stats?.homeCity ?? null;
-  // "Local of Saigon since March 2026": my home city (else the city shown) and when I joined.
-  const sinceCity = home?.name ? shortCityName(home.name) : cityName;
-  const since = stats?.memberSince && sinceCity && account.mode === 'local'
-    ? t('passport.localSince', { city: sinceCity, date: new Date(stats.memberSince * 1000).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) })
-    : null;
+  const cardCity = home?.name ? shortCityName(home.name) : cityName;
+  const since = stats?.memberSince ? new Date(stats.memberSince * 1000).toLocaleDateString(i18.language, { month: 'long', year: 'numeric' }) : null;
   const openStamp = (s: { date: string; proofId: string }) => router.push(`/daily/${s.date}?proof=${s.proofId}` as never);
+  const play = () => { track('passport_play', { tab: tab ?? 'stamps' }); router.push('/daily/today?source=passport' as never); };
+  const ranks = (period: 'season' | 'alltime') => router.navigate(`/ranks?tab=players&period=${period}&scope=${cityKey ? 'city' : 'world'}` as never);
   const sharePassport = () => {
     const first = progress[0];
     setShare({
@@ -172,100 +200,54 @@ export default function PassportScreen() {
       stats: { cities: stats?.citiesPlayed ?? 0, photos: stats?.photos ?? stats?.completed ?? 0, likes: stats?.likesReceived ?? 0 },
     });
   };
+  const mineCounts: MineCounts = { photos: stats ? (stats.photos ?? stats.completed ?? 0) : null, spots: mine?.spots ?? null, friends: mine?.friends ?? null,
+                                   proposals: mine?.proposals ?? null, inReview: mine?.inReview ?? 0 };
+  // "?focus=week" (How it works › Perfect week): scroll to the Perfect week once laid out.
+  const onWeekLayout = (y: number) => {
+    if (focus !== 'week' || focused.current) return;
+    focused.current = true;
+    scroller.current?.scrollTo({ y: Math.max(0, contentY.current + y - 72), animated: !reduceMotion });
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {header}
-      <ScrollView ref={scroller} contentContainerStyle={styles.body}>
-        <Identity
-          name={account.username ? `@${account.username}` : account.display_name}
-          photo={account.thumbAvatarUrl ?? account.profile_photo_url ?? null}
-          mode={account.mode ?? null}
-          cityName={home ? shortCityName(home.name ?? '') : cityName}
-          cityCountry={home ? home.country : city?.country ?? null}
-          since={since}
-          stats={stats ? { cities: stats.citiesPlayed ?? null, photos: stats.photos ?? stats.completed, likes: stats.likesReceived ?? null }
-            : ready ? null : { cities: null, photos: null, likes: null }}
-        />
-        {!!stats?.invitedBy && <InvitedBy by={stats.invitedBy} />}
-
-        {!ready ? <PassportSkeleton /> : (<>
-        {/* Streak and weekly rank: two cards of one height, an icon disc, the title on two lines at most. */}
-        <View style={styles.cards}>
-          <Card style={styles.card}>
-            <View style={[styles.cardDisc, { backgroundColor: tint(colors.cta, 0.24) }]}>
-              <Ionicons name={streak ? 'flame' : 'flame-outline'} size={IconSize.md} color={colors.primaryText} />
-            </View>
-            <Text style={styles.cardTitle} numberOfLines={2}>{t('streak', { ns: 'daily', count: streak })}</Text>
-            <Text style={styles.cardSub} numberOfLines={1}>{t('passport.best', { count: stats?.bestStreak ?? 0 })}</Text>
-          </Card>
-          {/* Scoring v2: this season's rank, opens Ranks › Players › This season. */}
-          <Tappable style={styles.cardTap} accessibilityRole="button" testID="passport-week-rank"
-                    onPress={() => router.navigate(`/ranks?tab=players&period=season&scope=${cityKey ? 'city' : 'world'}` as never)}>
-            <Card style={[styles.card, styles.cardFill]}>
-              <View style={[styles.cardDisc, { backgroundColor: tint(colors.medalGold, 0.28) }]}>
-                <Ionicons name="trophy" size={IconSize.md} color={colors.gold} />
-              </View>
-              <Text style={styles.cardTitle} numberOfLines={2}>{counts.week ? t('passport.seasonRank', { rank: counts.week }) : t('passport.seasonNone')}</Text>
-              <Text style={styles.cardSub} numberOfLines={1}>{cityName ? t('passport.mostLocalIn', { city: cityName }) : t('passport.mostLocalWorld')}</Text>
-            </Card>
-          </Tappable>
+      <ScrollView ref={scroller} contentContainerStyle={styles.scroll} stickyHeaderIndices={[1]}>
+        <View style={styles.cardWrap}>
+          <IdentityCard
+            name={account.username ? `@${account.username}` : account.display_name}
+            photo={account.thumbAvatarUrl ?? account.profile_photo_url ?? null}
+            local={account.mode === 'local'}
+            cityName={cardCity}
+            country={home ? home.country : city?.country ?? null}
+            since={since}
+            stats={stats ? { photos: stats.photos ?? stats.completed, likes: stats.likesReceived ?? null, cities: stats.citiesPlayed ?? null }
+              : ready ? null : { photos: null, likes: null, cities: null }}
+            mrz={{ username: account.username ?? null, city: cardCity }}
+            onShare={sharePassport}
+          />
         </View>
-        {/* Scoring v2: this week's Perfect week, the crew, the season medals. */}
-        {!!stats?.week && (
-          // "?focus=week" (How it works › Perfect week) scrolls to this card once it's laid out.
-          <View onLayout={e => { if (focus === 'week' && !focused.current) { focused.current = true; scroller.current?.scrollTo({ y: Math.max(0, e.nativeEvent.layout.y - 12), animated: true }); } }}>
-            <WeekCard week={stats.week} />
-          </View>
-        )}
-        <CrewCard />
-        {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats!.seasonMedals!} />}
-        {/* Your rivals moved to World › Cities (UX audit: one place to compare cities). */}
-        {progress.length > 1 ? (
-          <View style={styles.pagesWrap}>
-            {/* One page per city: snaps page by page (no pagingEnabled: the pages are narrower than the screen). */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={pageWidth + 10} decelerationRate="fast"
-                        contentContainerStyle={styles.pages}
-                        onMomentumScrollEnd={e => setPage(Math.round(e.nativeEvent.contentOffset.x / (pageWidth + 10)))}>
-              {progress.map(p => (
-                <CityPage key={p.city.id} width={pageWidth} cityName={shortCityName(p.city.name ?? '')} country={p.city.country} themes={p.themes}
-                          stamps={p.stamps} total={p.total} earned={p.earned} onStamp={openStamp}
-                          todayTheme={p.city.id === cityNum ? todayTheme : null} tomorrowTheme={p.city.id === cityNum ? tomorrow : null} />
-              ))}
-            </ScrollView>
-            <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              {progress.map((p, i) => <View key={p.city.id} style={[styles.dot, i === page && styles.dotOn]} />)}
-            </View>
-          </View>
-        ) : progress.length === 1 ? (
-          <CityPage cityName={shortCityName(progress[0].city.name ?? '')} country={progress[0].city.country} themes={progress[0].themes}
-                    stamps={progress[0].stamps} total={progress[0].total} earned={progress[0].earned} onStamp={openStamp}
-                    todayTheme={todayTheme} tomorrowTheme={tomorrow} />
-        ) : null}
-
-        </>)}
-        {(stats?.pioneerOf?.length ?? 0) > 0 && <PioneerBadges pioneers={stats!.pioneerOf!} />}
-        {(stats?.specialStamps?.length ?? 0) > 0 && <SpecialStamps stamps={stats!.specialStamps!} />}
-
-        {/* Notifications and Messages: in the header (the bell, the messages button), on every tab. */}
-        <RowGroup>
-          <ListRow icon="images-outline" tone={toneOf('taste', mode)} title={t('passport.myPhotos')} value={stats?.photos !== undefined ? String(stats.photos) : ''} onPress={() => router.push('/my-photos' as never)} />
-          <ListRow divider icon="location-outline" tone={toneOf('local_find', mode)} title={t('passport.mySpots')} value={counts.spots !== null ? String(counts.spots) : ''} onPress={() => router.push('/my-spots' as never)} />
-          <ListRow divider icon="bulb-outline" tone={toneOf('sip', mode)} title={t('passport.myProposals')} value={counts.proposals ? t('passport.inReview', { count: counts.proposals }) : ''} onPress={() => router.push('/daily/proposals' as never)} />
-          {/* Propose a challenge lives here now (moved from Today, V3 polish 3.3). */}
-          <ListRow divider icon="add-circle-outline" tone={{ fill: colors.cta, ink: colors.primaryText }} title={t('propose.cta', { ns: 'daily' })} onPress={() => router.push('/daily/propose?source=passport' as never)} />
-          <ListRow divider icon="people-outline" tone={toneOf('night_out', mode)} title={t('passport.friends')} value={counts.friends !== null ? String(counts.friends) : ''} onPress={() => router.push('/friends' as never)} />
-          <ListRow divider title={t('passport.mostLocalAllTime')}
-                   icon={counts.alltime && counts.alltime <= 3 ? undefined : 'trophy-outline'} tone={{ fill: colors.medalGold, ink: colors.gold }}
-                   leading={counts.alltime && counts.alltime <= 3 ? <RankMedal rank={counts.alltime} size={36} /> : undefined}
-                   value={counts.alltime ? (cityName ? t('passport.allTimeRank', { rank: counts.alltime, city: cityName }) : ordinal(counts.alltime, i18n.language)) : ''}
-                   onPress={() => router.navigate(`/ranks?tab=players&period=alltime&scope=${cityKey ? 'city' : 'world'}` as never)} />
-        </RowGroup>
-
-        <Button icon="share-social-outline" label={t('passport.share')} onPress={sharePassport} testID="passport-share" />
-        {/* My profile as other players see it (the same screen, no actions). */}
-        <Button variant="link" icon="eye-outline" label={t('passport.viewAsOthers')} onPress={() => router.push(`/user/${account.id}?preview=1` as never)} style={styles.center} testID="passport-view-as-others" />
-        <Button variant="link" icon="help-circle-outline" label={t('passport.howPoints')} onPress={() => setHelp(true)} style={styles.center} />
+        {/* Sticks to the top once the card scrolls away. */}
+        <View style={styles.tabs}>
+          <Segmented options={[{ key: 'stamps' as const, label: t('passport.tabStamps') }, { key: 'progress' as const, label: t('passport.tabProgress') },
+                               { key: 'mine' as const, label: t('passport.tabMine') }]}
+                     value={tab ?? 'stamps'} onChange={choose} />
+        </View>
+        <View style={styles.content} onLayout={e => { contentY.current = e.nativeEvent.layout.y; }}>
+          {!ready || tab === null ? <PassportSkeleton /> : tab === 'stamps' ? (
+            <StampsTab progress={progress} specials={stats?.specialStamps ?? []} pioneers={stats?.pioneerOf ?? []}
+                       todayTheme={todayTheme} tomorrow={tomorrow} currentCity={cityNum} canPlay={canPlay} onStamp={openStamp} onPlay={play} />
+          ) : tab === 'progress' ? (
+            <ProgressTab stats={stats} streak={streak} season={progressData?.season ?? null} alltime={progressData?.alltime ?? null} crew={progressData?.crew ?? null}
+                         cityName={cityName} canPlay={canPlay} onPlay={play} onSeason={() => ranks('season')} onAllTime={() => ranks('alltime')}
+                         onHowPoints={() => setHelp(true)} onWeekLayout={onWeekLayout} />
+          ) : (
+            <MineTab counts={mineCounts}
+                     onOpen={to => router.push(({ photos: '/my-photos', spots: '/my-spots', friends: '/friends', proposals: '/daily/proposals' } as const)[to] as never)}
+                     onPropose={() => router.push('/daily/propose?source=passport' as never)}
+                     onViewAsOthers={() => router.push(`/user/${account.id}?preview=1` as never)} />
+          )}
+        </View>
       </ScrollView>
       <PointsHelpSheet visible={help} onClose={() => setHelp(false)} />
       <ShareSheet content={share} source="passport" onClose={() => setShare(null)} />
@@ -278,11 +260,8 @@ function PassportSkeleton() {
   const styles = useThemedStyles(makeStyles);
   return (
     <View accessibilityLabel="…" style={{ gap: Space.md }}>
-      <View style={styles.cards}>
-        <View style={[styles.card, styles.skelBlock, { height: 120 }]} />
-        <View style={[styles.card, styles.skelBlock, { height: 120 }]} />
-      </View>
-      <View style={[styles.skelBlock, { height: 230 }]} />
+      <View style={[styles.skelBlock, { height: 300 }]} />
+      <View style={[styles.skelBlock, { height: 80 }]} />
     </View>
   );
 }
@@ -335,6 +314,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   skelBlock: { borderRadius: Radius.card, backgroundColor: c.bg3 },
   container:      { flex: 1, backgroundColor: c.bg },
   body:           { paddingHorizontal: Spacing.md, paddingBottom: Spacing.xl, gap: Space.lg },
+  scroll:         { paddingBottom: Spacing.xl },
+  cardWrap:       { paddingHorizontal: Spacing.md, paddingBottom: Space.md },
+  tabs:           { paddingHorizontal: Spacing.md, paddingVertical: Space.sm, backgroundColor: c.bg },
+  content:        { paddingHorizontal: Spacing.md, paddingTop: Space.sm },
   identityWrap:   { gap: Space.lg },
   identity:       { flexDirection: 'row', alignItems: 'center', gap: Space.lg },
   identityBody:   { flex: 1, gap: Space.sm },

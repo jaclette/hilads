@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import i18n from '../../i18n'
 import { LogoHat, setSeasonalEvent } from '../event/seasonal'
-import { fetchDailyToday, fetchLeaderboard, fetchMyProposals, fetchMySpots, fetchUserDaily, fetchUserFriends } from '../../api'
+import { fetchCrew, fetchDailyToday, fetchLeaderboard, fetchMyProposals, fetchMySpots, fetchUserDaily, fetchUserFriends } from '../../api'
 import { CrewCard, InvitedBy, SeasonMedals, WeekCard, useScoringPoints } from './ScoringCards'
 import { shortCityName } from '../../i18n/cityName'
 import { CityFlag } from '../CityName'
@@ -14,7 +15,6 @@ import HeaderArt from '../HeaderArt'
 import { themeColor } from '../joy/Joy'
 import { RankMedal } from '../daily/dailyShared'
 import { useBackLayer } from '../../lib/backLayers'
-import { useNotifCounts } from '../../lib/notifCounts'
 
 // Each stamp sits at its own slight angle, like a real passport (passport.html).
 const ROTATION = [-6, 5, -3, 7, -5, 4, -7]
@@ -25,56 +25,76 @@ const ROW = { display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }
 const usePp = () => useTranslation('profile', { keyPrefix: 'pp' })
 
 /**
- * PASSPORT (W4, the app's Passport tab, SPEC 9.7, V3 polish 6), a real,
- * shareable passport: identity (avatar, @username, home city, "Local of Saigon
- * since…", cities, photos and likes received), streak and weekly rank, the
- * flags of the cities I've been compared with, one page per city (snapping,
- * with dots) with the 7 stamps in their theme colors (click: the photo that
- * earned it) and the Local Pass apart, then My photos, My spots, My proposals
- * (+ Propose), Friends and Most Local all time (a medal for the podium), and
- * "Share my passport". Settings behind the gear; "How points work" as a
- * sheet. Guests get an invitation to start theirs.
+ * PASSPORT (2026-12-01 redesign, web parity of the app's app/(tabs)/passport.tsx): one identity card
+ * (dark by design: photo, @username, "Local of <city>", "Since <month year>", photos / likes / cities,
+ * Share, a decorative passport line hidden from screen readers), then three tabs whose bar sticks to the
+ * top once the card scrolls away:
+ * - Stamps: one page per city (current city first, then by stamps), special stamps and Pioneer, "Your next page";
+ * - Progress: the streak with the Perfect week, this season's rank with the all-time row and the medals,
+ *   Bring your crew and "Invited by", How points work;
+ * - Mine: My photos, My spots, Friends, My proposals; Propose a challenge; View as others see me.
+ * The tab opened last is remembered in this browser (Stamps the first time). Data: the card and Stamps need
+ * GET /users/{id}/daily only; Progress adds the two ranks and the crew, Mine the three counts, each loaded
+ * the first time its tab opens and kept while the screen lives. Guests keep the sign-up card, no tabs.
  */
+const TAB_KEY = 'hilads_passport_tab'
+const readTab = () => { try { const v = localStorage.getItem(TAB_KEY); return v === 'progress' || v === 'mine' ? v : 'stamps' } catch { return 'stamps' } }
+
 export default function PassportScreen({ inbox = null, account, guestName, guestMode, cityId, cityName, cityCountry, onSettings, onSignUp, onSignIn, onOpen }) {
   const { t, i18n } = usePp()
-  const { t: tc } = useTranslation('challenge')
-  const { t: tn } = useTranslation('notifications')
-  const { t: tdm } = useTranslation('dm')
-  const { total: unreadNotifs } = useNotifCounts()
   const [stats, setStats] = useState(null)
   const [today, setToday] = useState(null)
-  const [counts, setCounts] = useState({ spots: null, proposals: null, friends: null, week: null, alltime: null })
+  const [prog, setProg] = useState(null)   // { season, alltime, crew }
+  const [mine, setMine] = useState(null)   // { spots, proposals, inReview, friends }
+  const [tab, setTab] = useState(readTab)
   const [help, setHelp] = useState(false)
-  const [page, setPage] = useState(0)
   const [copied, setCopied] = useState(false)
   useBackLayer(help, () => setHelp(false))
   const cityKey = cityId ? (String(cityId).startsWith('city_') ? String(cityId) : `city_${cityId}`) : null
   const cityNum = cityKey ? Number(cityKey.slice(5)) : null
   const city = cityName ? shortCityName(cityName) : null
+  const choose = (k) => { setTab(k); try { localStorage.setItem(TAB_KEY, k) } catch { /* private mode */ } }
 
+  // The card and Stamps: my stats and today's challenge (the next stamp's ring).
   useEffect(() => {
     if (!account) return
     let alive = true
-    const set = (patch) => { if (alive) setCounts(c => ({ ...c, ...patch })) }
     fetchUserDaily(account.id, i18n.language).then(s => { if (alive) setStats(s) }).catch(() => {})
     fetchDailyToday(cityKey, i18n.language).then(d => { setSeasonalEvent(d?.event); if (alive) setToday(d) }).catch(() => {})
-    fetchMySpots().then(s => set({ spots: s.length })).catch(() => {})
-    fetchMyProposals(i18n.language).then(p => set({ proposals: p.items.filter(x => x.status === 'pending').length })).catch(() => {})
-    fetchUserFriends(account.id, { page: 1, limit: 1 }).then(f => set({ friends: f.total })).catch(() => {})
-    // Scoring v2: this season's rank (the leaderboard's "month" is the season, by challenge date).
-    fetchLeaderboard({ scope: cityKey ? 'city' : 'world', period: 'month', limit: 1, cityId: cityKey ?? undefined })
-      .then(r => set({ week: r?.me?.rank ?? null })).catch(() => {})
-    fetchLeaderboard({ scope: cityKey ? 'city' : 'world', period: 'alltime', limit: 1, cityId: cityKey ?? undefined })
-      .then(r => set({ alltime: r?.me?.rank ?? null })).catch(() => {})
     return () => { alive = false }
   }, [account, cityKey, i18n.language])
+  // Progress and Mine: loaded the first time their tab opens, kept while the screen lives.
+  useEffect(() => {
+    if (!account || tab !== 'progress' || prog) return
+    let alive = true
+    const val = (r) => (r.status === 'fulfilled' ? r.value : null)
+    Promise.allSettled([
+      // Scoring v2: this season's rank (the leaderboard's "month" is the season, by challenge date).
+      fetchLeaderboard({ scope: cityKey ? 'city' : 'world', period: 'month', limit: 1, cityId: cityKey ?? undefined }),
+      fetchLeaderboard({ scope: cityKey ? 'city' : 'world', period: 'alltime', limit: 1, cityId: cityKey ?? undefined }),
+      fetchCrew(),
+    ]).then(([wk, at, cr]) => { if (alive) setProg({ season: val(wk)?.me?.rank ?? null, alltime: val(at)?.me?.rank ?? null, crew: val(cr) }) })
+    return () => { alive = false }
+  }, [account, tab, prog, cityKey])
+  useEffect(() => {
+    if (!account || tab !== 'mine' || mine) return
+    let alive = true
+    const val = (r) => (r.status === 'fulfilled' ? r.value : null)
+    Promise.allSettled([fetchMySpots(), fetchMyProposals(i18n.language), fetchUserFriends(account.id, { page: 1, limit: 1 })]).then(([sp, pr, fr]) => {
+      if (!alive) return
+      const items = val(pr)?.items ?? null
+      setMine({ spots: val(sp)?.length ?? null, proposals: items ? items.length : null, inReview: items ? items.filter(x => x.status === 'pending').length : 0, friends: val(fr)?.total ?? null })
+    })
+    return () => { alive = false }
+  }, [account, tab, mine, i18n.language])
+  // The city changed: the ranks are per city.
+  useEffect(() => { setProg(null) }, [cityKey]) // eslint-disable-line react-hooks/set-state-in-effect
 
   const header = (
     <div className="pp-header has-art">
       <HeaderArt kind="passport" />
       <div className="tab-heading">
         <h1 className="pp-title">{t('passport.title')}</h1>
-        <p className="tab-subtitle">{i18n.t('subtitles.passport', { ns: 'common' })}</p>
       </div>
       {inbox}
       <button type="button" className="v3-round" onClick={onSettings} aria-label={t('settings')}>
@@ -103,7 +123,7 @@ export default function PassportScreen({ inbox = null, account, guestName, guest
     )
   }
 
-  // City pages: every city with stamps, the current city first (even with none).
+  // City pages: every city with stamps, the current city first (even with none), then by stamps.
   const progress = [...(stats?.localPassProgress ?? [])]
   if (cityNum !== null && !progress.some(p => p.city.id === cityNum)) {
     progress.unshift({ city: { id: cityNum, name: cityName ?? null, country: cityCountry ?? null }, done: 0, total: 7, themes: [], earned: false })
@@ -114,13 +134,12 @@ export default function PassportScreen({ inbox = null, account, guestName, guest
   const todayTheme = todayKey === 'special' ? null : todayKey
   const tomorrow = today?.tomorrow?.theme ?? null
   const streak = stats?.currentStreak ?? today?.streak ?? 0
+  const canPlay = !!today?.challenge?.isActive && !today?.myProof
   const home = stats?.homeCity ?? null
-  // "Local of Saigon since March 2026": my home city (else the city shown) and when I joined.
-  const sinceCity = home?.name ? shortCityName(home.name) : city
-  const since = stats?.memberSince && sinceCity && account.mode === 'local'
-    ? t('passport.localSince', { city: sinceCity, date: new Date(stats.memberSince * 1000).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' }) })
-    : null
+  const cardCity = home?.name ? shortCityName(home.name) : city
+  const since = stats?.memberSince ? new Date(stats.memberSince * 1000).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' }) : null
   const openStamp = (s) => onOpen('challenge', { date: s.date, proofId: s.proofId })
+  const play = () => onOpen('challenge', { date: 'today', source: 'passport' })
   // Share my passport (SPEC 9.14): the link to Hilads, with the passport line (no card image on the web).
   const share = async () => {
     const name = progress[0]?.city.name ?? cityName
@@ -132,78 +151,208 @@ export default function PassportScreen({ inbox = null, account, guestName, guest
   return (
     <div className="full-page full-page--tab pp-page">
       {header}
-      <div className="page-body pp-body">
-        <Identity name={account.username ? `@${account.username}` : account.display_name}
-                  photo={account.thumbAvatarUrl ?? account.profile_photo_url ?? null} mode={account.mode ?? null}
-                  city={home ? shortCityName(home.name ?? '') : city} country={home ? home.country : cityCountry} since={since}
-                  stats={stats ? { cities: stats.citiesPlayed ?? null, photos: stats.photos ?? stats.completed ?? null, likes: stats.likesReceived ?? null } : null} />
-        {stats?.invitedBy && <InvitedBy by={stats.invitedBy} />}
-
-        <div className="pp-cards">
-          <div className="pp-card">
-            <span className="pp-card-disc pp-card-disc--streak"><Icon name="flame" size={20} /></span>
-            <span className="pp-card-title">{tc('dc.streak', { count: streak })}</span>
-            <span className="dc-muted">{t('passport.best', { count: stats?.bestStreak ?? 0 })}</span>
+      <div className="page-body pp-body pp-body--tabs">
+        <IdCard name={account.username ? `@${account.username}` : account.display_name}
+                photo={account.thumbAvatarUrl ?? account.profile_photo_url ?? null} local={account.mode === 'local'}
+                city={cardCity} country={home ? home.country : cityCountry} since={since} copied={copied} onShare={share}
+                stats={stats ? { photos: stats.photos ?? stats.completed ?? null, likes: stats.likesReceived ?? null, cities: stats.citiesPlayed ?? null } : null}
+                line={mrzLine(account.username, cardCity)} />
+        {/* Sticks to the top once the card scrolls away. */}
+        <div className="pp-tabs">
+          <div className="chat-scope" role="tablist">
+            {['stamps', 'progress', 'mine'].map(k => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} className={`chat-scope-btn${tab === k ? ' chat-scope-btn--on' : ''}`} onClick={() => choose(k)}>
+                <span className="chat-scope-label">{t(`passport.tab${k[0].toUpperCase()}${k.slice(1)}`)}</span>
+              </button>
+            ))}
           </div>
-          <button type="button" className="pp-card pp-card--tap tappable" onClick={() => onOpen('week')}>
-            <span className="pp-card-disc pp-card-disc--rank"><Icon name="trophy-outline" size={20} /></span>
-            <span className="pp-card-title">{counts.week ? t('passport.seasonRank', { rank: counts.week }) : t('passport.seasonNone')}</span>
-            <span className="dc-muted pp-ellipsis">{city ? t('passport.mostLocalIn', { city }) : t('passport.mostLocalWorld')}</span>
-          </button>
         </div>
-        {/* Scoring v2: this week's Perfect week, the crew, the season medals. */}
-        {stats?.week && <div id="pp-week"><WeekCard week={stats.week} /></div>}
-        <CrewCard onOpen={onOpen} />
-        {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats.seasonMedals} />}
-        {/* Your rivals moved to World › Cities (UX audit: one place to compare cities). */}
-        {progress.length > 0 && (
-          <div className="pp-pages-wrap">
-            {/* One page per city, snapping page by page. */}
-            <div className={`pp-pages${progress.length > 1 ? ' pp-pages--scroll' : ''}`}
-                 onScroll={progress.length > 1 ? (e) => setPage(Math.round(Math.abs(e.currentTarget.scrollLeft) / (e.currentTarget.clientWidth + 10))) : undefined}>
-              {progress.map(p => (
-                <CityPage key={p.city.id} cityName={shortCityName(p.city.name ?? '')} country={p.city.country} themes={p.themes}
-                          stamps={p.stamps} total={p.total} earned={p.earned} onStamp={openStamp}
-                          todayTheme={p.city.id === cityNum ? todayTheme : null} tomorrowTheme={p.city.id === cityNum ? tomorrow : null} />
-              ))}
-            </div>
-            {progress.length > 1 && (
-              <div className="pp-dots" aria-hidden="true">
-                {progress.map((p, i) => <span key={p.city.id} className={`pp-dot${i === page ? ' pp-dot--on' : ''}`} />)}
-              </div>
-            )}
-          </div>
-        )}
-
-        {(stats?.pioneerOf?.length ?? 0) > 0 && <PioneerBadges pioneers={stats.pioneerOf} />}
-        {(stats?.specialStamps?.length ?? 0) > 0 && <SpecialStamps stamps={stats.specialStamps} />}
-
-        {/* Notifications and Messages: in the header (the bell, the messages button), on every tab. */}
-
-        <div className="pp-rows">
-          <Row icon="camera-outline" tone="taste" label={t('passport.myPhotos')} value={stats?.photos !== undefined ? String(stats.photos) : ''} onClick={() => onOpen('photos')} />
-          <Row icon="location-outline" tone="local_find" label={t('passport.mySpots')} value={counts.spots !== null ? String(counts.spots) : ''} onClick={() => onOpen('spots')} />
-          <Row icon="bulb-outline" tone="sip" label={t('passport.myProposals')} value={counts.proposals ? t('passport.inReview', { count: counts.proposals }) : ''} onClick={() => onOpen('proposals')} />
-          <Row icon="add-circle-outline" tone="cta" label={tc('dc.propose.cta')} onClick={() => onOpen('propose', { source: 'passport' })} />
-          <Row icon="people-outline" tone="night_out" label={t('passport.friends')} value={counts.friends !== null ? String(counts.friends) : ''} onClick={() => onOpen('friends')} />
-          <Row label={t('passport.mostLocalAllTime')} icon={counts.alltime && counts.alltime <= 3 ? null : 'trophy-outline'} tone="gold"
-               leading={counts.alltime && counts.alltime <= 3 ? <RankMedal rank={counts.alltime} size={36} /> : null}
-               value={counts.alltime ? (city ? t('passport.allTimeRank', { rank: counts.alltime, city }) : String(counts.alltime)) : ''}
-               onClick={() => onOpen('alltime')} />
+        <div role="tabpanel" className="pp-panel">
+          {!stats ? <div className="archive-loading"><span className="wm-spinner" aria-hidden="true" /></div>
+            : tab === 'stamps' ? <StampsTab t={t} i18n={i18n} progress={progress} specials={stats.specialStamps ?? []} pioneers={stats.pioneerOf ?? []}
+                                            todayTheme={todayTheme} tomorrow={tomorrow} cityNum={cityNum} canPlay={canPlay} onStamp={openStamp} onPlay={play} />
+            : tab === 'progress' ? <ProgressTab t={t} i18n={i18n} stats={stats} streak={streak} prog={prog} city={city} canPlay={canPlay} onPlay={play} onOpen={onOpen} onHelp={() => setHelp(true)} />
+            : <MineTab t={t} onOpen={onOpen} counts={{ photos: stats.photos ?? stats.completed ?? 0, spots: mine?.spots ?? null, friends: mine?.friends ?? null, proposals: mine?.proposals ?? null, inReview: mine?.inReview ?? 0 }} />}
         </div>
-
-        <button type="button" className="today-cta dc-full btn-primary" style={{ gap: 'var(--sp-8)' }} onClick={share}>
-          <Icon name="share-social-outline" size={18} />{copied ? i18n.t('shareLink.copied', { ns: 'common' }) : t('passport.share')}
-        </button>
-        <button type="button" className="dc-link pp-help" style={ROW} onClick={() => onOpen('viewAsOthers')}><Icon name="eye-outline" size={16} />{t('passport.viewAsOthers')}</button>
-        <button type="button" className="dc-link pp-help" style={ROW} onClick={() => setHelp(true)}><Icon name="information-circle-outline" size={16} />{t('passport.howPoints')}</button>
       </div>
       {help && <PointsSheet onClose={() => setHelp(false)} onGo={(to) => {
         setHelp(false)
-        // Perfect week → this week's card, just above; the others leave the Passport.
-        if (to === 'week-card') setTimeout(() => document.getElementById('pp-week')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
+        // Perfect week → the Progress tab's week card; the others leave the Passport.
+        if (to === 'week-card') { choose('progress'); setTimeout(() => document.getElementById('pp-week')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }), 80) }
         else onOpen(to)
       }} />}
+    </div>
+  )
+}
+
+/**
+ * "HILADS<<JACLETTE<<SAIGON<<<<…": the username and the city in Latin capitals, accents dropped, anything
+ * else as "<". Null when either has a non-Latin letter (Cyrillic, Thai, CJK…) or is missing: no line then.
+ */
+export function mrzLine(username, city) {
+  const latin = (s) => {
+    if (!s) return null
+    const a = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'D').replace(/[øØ]/g, 'O').replace(/[ßẞ]/g, 'SS')
+      .replace(/[łŁ]/g, 'L').replace(/[æÆ]/g, 'AE').toUpperCase()
+    if (/[^A-Z0-9 ._\-'’]/.test(a)) return null
+    return a.replace(/[^A-Z0-9]+/g, '<').replace(/^<+|<+$/g, '') || null
+  }
+  const u = latin(username)
+  const c = latin(city)
+  return u && c ? `HILADS<<${u}<<${c}`.padEnd(88, '<') : null
+}
+
+/** The identity card: dark by design (the ink ground by day; the raised surface with a gold hairline at night). */
+function IdCard({ name, photo, local, city, country, since, stats, line, copied, onShare }) {
+  const { t } = usePp()
+  return (
+    <div className="pp-id">
+      <div className="pp-id-top">
+        <span className="pp-id-kicker">{t('passport.cardTitle')}</span>
+        <button type="button" className="pp-id-share" onClick={onShare} aria-label={t('passport.share')}>
+          <Icon name="share-social-outline" size={16} />{copied ? i18n.t('shareLink.copied', { ns: 'common' }) : t('passport.shareShort')}
+        </button>
+      </div>
+      <div className="pp-id-who">
+        <span className="pp-avatar-wrap">
+          {photo
+            ? <img className="pp-avatar" src={thumbUrl(photo)} alt="" />
+            : <span className="pp-avatar pp-avatar--empty">{(name.replace('@', '') || '?')[0].toUpperCase()}</span>}
+          <LogoHat size={40} className="seasonal-hat seasonal-hat--avatar" />
+        </span>
+        <span className="pp-id-body">
+          <span className="pp-id-name" title={name}>{name}</span>
+          {city && <span className="pp-id-city">{country ? <CityFlag country={country} size={14} /> : <Icon name="location-outline" size={14} />}{t(local ? 'passport.localOf' : 'passport.exploring', { city })}</span>}
+          {since && <span className="pp-id-since">{t('passport.sinceDate', { date: since })}</span>}
+        </span>
+      </div>
+      {stats && (
+        <div className="pp-id-stats">
+          {[['photos', stats.photos], ['likes', stats.likes], ['cities', stats.cities]].map(([k, n]) => (
+            <span key={k} className="pp-id-stat"><strong>{n ?? '–'}</strong><span>{t(`passportStats.${k}`, { count: n ?? 0 })}</span></span>
+          ))}
+        </div>
+      )}
+      {/* Decoration only: one line, never wrapping, cut at the card's edge; hidden from screen readers. */}
+      {line && <div className="pp-id-mrz" aria-hidden="true">{line}</div>}
+    </div>
+  )
+}
+
+function StampsTab({ t, i18n, progress, specials, pioneers, todayTheme, tomorrow, cityNum, canPlay, onStamp, onPlay }) {
+  const stamped = progress.some(p => p.themes.length > 0)
+  if (progress.length === 0) {
+    return (
+      <div className="pp-empty-card">
+        <span className="pp-empty-disc"><Icon name="book-outline" size={26} /></span>
+        <p className="pp-empty-title">{t('passport.firstPage')}</p>
+        <p className="dc-muted">{t('passport.firstPageSub')}</p>
+        {canPlay && <button type="button" className="today-cta dc-full btn-primary" onClick={onPlay}><Icon name="camera-outline" size={18} />{t('passport.playToday')}</button>}
+      </div>
+    )
+  }
+  return (
+    <div className="pp-tab">
+      {progress.map(p => (
+        <CityPage key={p.city.id} cityName={shortCityName(p.city.name ?? '')} country={p.city.country} themes={p.themes}
+                  stamps={p.stamps} total={p.total} earned={p.earned} onStamp={onStamp}
+                  todayTheme={p.city.id === cityNum ? todayTheme : null} tomorrowTheme={p.city.id === cityNum ? tomorrow : null} />
+      ))}
+      {!stamped && canPlay && <button type="button" className="today-cta dc-full btn-primary" onClick={onPlay}><Icon name="camera-outline" size={18} />{t('passport.playToday')}</button>}
+      {(specials.length > 0 || pioneers.length > 0) && (
+        <div className="pp-tiles">
+          {specials.map(s => {
+            const date = new Date(`${s.date}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+            return (
+              <div key={s.id} className="pp-tile" aria-label={`${s.name}, ${date}`}>
+                <span className="pp-tile-disc"><Icon name={themeIcon('special', s)} size={20} /></span>
+                <span className="pp-tile-body"><b>{s.name}</b><small>{date}</small></span>
+              </div>
+            )
+          })}
+          {pioneers.map(p => {
+            const c = shortCityName(p.city.name ?? '')
+            return (
+              <div key={`pioneer-${p.city.id}`} className="pp-tile" aria-label={`${t('passport.pioneer')}, ${t('passport.pioneerSub', { city: c })}`}>
+                <span className="pp-tile-disc"><Icon name="flag-outline" size={20} /></span>
+                <span className="pp-tile-body"><b>{t('passport.pioneer')} <CityFlag country={p.city.country} size={14} /></b><small>{t('passport.pioneerSub', { city: c })}</small></span>
+              </div>
+            )
+          })}
+        </div>
+      )}
+      {stamped && (
+        <div className="pp-next">
+          <span className="pp-next-disc" aria-hidden="true"><Icon name="add" size={22} /></span>
+          <span className="pp-tile-body"><b>{t('passport.nextPage')}</b><small>{t('passport.nextPageSub')}</small></span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ProgressTab({ t, i18n, stats, streak, prog, city, canPlay, onPlay, onOpen, onHelp }) {
+  const best = stats?.bestStreak ?? 0
+  const title = streak > 0 ? i18n.t('dc.streak', { ns: 'challenge', count: streak }) : best > 0 ? t('passport.streakRestart') : t('passport.streakNone')
+  const alltime = prog?.alltime ?? null
+  return (
+    <div className="pp-tab">
+      <div className="pp-pcard">
+        <div className="pp-prow">
+          <span className="pp-card-disc pp-card-disc--streak"><Icon name={streak ? 'flame' : 'flame-outline'} size={20} /></span>
+          <span className="pp-pbody"><b>{title}</b><small>{best > 0 ? t('passport.best', { count: best }) : t('passport.streakStart')}</small></span>
+        </div>
+        {streak === 0 && canPlay && <button type="button" className="today-cta dc-full btn-primary" onClick={onPlay}><Icon name="camera-outline" size={18} />{t('passport.playToday')}</button>}
+        {stats?.week && <div id="pp-week"><WeekCard week={stats.week} inset /></div>}
+      </div>
+      <div className="pp-pcard pp-pcard--rank">
+        <button type="button" className="pp-prow pp-prow--tap" onClick={() => onOpen('week')}>
+          <span className="pp-card-disc pp-card-disc--rankon"><Icon name="trophy" size={20} /></span>
+          <span className="pp-pbody"><b>{prog?.season ? t('passport.seasonRank', { rank: prog.season }) : t('passport.seasonNone')}</b>
+            <small>{city ? t('passport.mostLocalIn', { city }) : t('passport.mostLocalWorld')}</small></span>
+          <Icon name="chevron-forward" size={18} style={{ color: 'var(--muted2)' }} />
+        </button>
+        {!!alltime && (
+          <button type="button" className="pp-alltime" onClick={() => onOpen('alltime')}>
+            {alltime <= 3 && <RankMedal rank={alltime} size={28} />}
+            <span>{t('passport.allTimeLabel')}: {city ? t('passport.allTimeRank', { rank: alltime, city }) : String(alltime)}</span>
+            <Icon name="chevron-forward" size={18} style={{ color: 'var(--muted2)' }} />
+          </button>
+        )}
+      </div>
+      {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats.seasonMedals} />}
+      <CrewCard crew={prog?.crew ?? null} onOpen={onOpen} />
+      {stats?.invitedBy && <InvitedBy by={stats.invitedBy} />}
+      <button type="button" className="dc-link pp-help" style={ROW} onClick={onHelp}><Icon name="information-circle-outline" size={16} />{t('passport.howPoints')}</button>
+    </div>
+  )
+}
+
+function MineTab({ t, counts, onOpen }) {
+  const tiles = [
+    ['photos', 'camera-outline', 'taste', t('passport.myPhotos'), counts.photos],
+    ['spots', 'location-outline', 'sip', t('passport.mySpots'), counts.spots],
+    ['friends', 'people-outline', 'night_out', t('passport.friends'), counts.friends],
+    ['proposals', 'bulb-outline', 'local_find', t('passport.myProposals'), counts.proposals],
+  ]
+  return (
+    <div className="pp-tab">
+      <div className="pp-mine">
+        {tiles.map(([k, icon, theme, title, n]) => {
+          const c = themeColor(theme)
+          const sub = k === 'proposals' && counts.inReview > 0 ? t('passport.inReview', { count: counts.inReview }) : n === 0 ? t('passport.noneYet') : null
+          return (
+            <button key={k} type="button" className="pp-mine-tile" onClick={() => onOpen(k)}>
+              <span className="pp-mine-disc" style={{ background: c.tint, color: c.tone }}><Icon name={icon} size={20} /></span>
+              <span className="pp-pbody"><strong>{n ?? '–'}</strong><b>{title}</b>{sub && <small>{sub}</small>}</span>
+            </button>
+          )
+        })}
+      </div>
+      <button type="button" className="btn-secondary pp-propose" onClick={() => onOpen('propose', { source: 'passport' })}>
+        <Icon name="add-circle-outline" size={18} />{i18n.t('dc.propose.cta', { ns: 'challenge' })}
+      </button>
+      <button type="button" className="dc-link pp-help" style={ROW} onClick={() => onOpen('viewAsOthers')}><Icon name="eye-outline" size={16} />{t('passport.viewAsOthers')}</button>
     </div>
   )
 }
@@ -345,25 +494,6 @@ export function PioneerBadges({ pioneers }) {
         ))}
       </div>
     </div>
-  )
-}
-
-/** A menu row; `tone` (a theme key, 'cta' or 'gold') puts the icon in a soft disc of that color (design pass, as in the app). */
-function Row({ label, value = '', icon = null, tone = null, leading = null, onClick }) {
-  const pair = tone && tone !== 'cta' && tone !== 'gold' ? themeColor(tone) : null
-  const disc = pair ? { '--c': pair.fill, '--ci-l': pair.light, '--ci-d': pair.dark }
-    : tone === 'cta' ? { '--c': 'var(--cta)', '--ci-l': 'var(--primary-text)', '--ci-d': 'var(--primary-text)' }
-    : tone === 'gold' ? { '--c': 'var(--medal-gold)', '--ci-l': 'var(--gold)', '--ci-d': 'var(--gold)' } : null
-  return (
-    <button type="button" className="pp-row tappable" onClick={onClick}>
-      {icon && (disc
-        ? <span className="pp-row-disc" style={disc}><Icon name={icon} size={20} /></span>
-        : <Icon name={icon} size={20} style={{ color: 'var(--primary-text)' }} />)}
-      {leading}
-      <span className="pp-row-label">{label}</span>
-      <span className="pp-row-value">{value}</span>
-      <Icon name="chevron-forward" size={18} style={{ color: 'var(--muted2)' }} />
-    </button>
   )
 }
 

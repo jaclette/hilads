@@ -40,7 +40,7 @@ export function ScreenHeader({ title, subtitle, subtitleLead, onSubtitlePress, s
     return (
       <View style={styles.tab} testID={testID}>
         <View style={styles.tabText}>
-          <Text style={styles.tabTitle} accessibilityRole="header">{title}</Text>
+          <Text style={styles.tabTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.5} accessibilityRole="header">{title}</Text>
           {!!subtitle && <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>}
         </View>
         {/* The drawing ends where the buttons start: never behind them. */}

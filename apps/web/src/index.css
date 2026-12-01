@@ -13429,3 +13429,61 @@ div.tr-status { cursor: default; }
 .tc-all-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .tc-all-body b { font-size: 17px; }
 .tc-all-body small { font-size: 13px; opacity: .85; }
+
+/* ── Passport redesign (2026-12-01): the identity card, sticky tabs, Stamps / Progress / Mine ── */
+.pp-body--tabs { gap: var(--sp-12); }
+/* The card: dark by design. By day the ink ground; at night (and on the seasonal palette) the raised
+   surface with a gold hairline, a passport cover's foil edge, so it still reads as a card. */
+.pp-id { --id-ink: var(--bg); display: flex; flex-direction: column; gap: var(--sp-12); padding: var(--sp-16); border-radius: var(--r-hero, 24px); background: var(--text); color: var(--id-ink); overflow: hidden; }
+[data-theme="dark"] .pp-id, [data-event="halloween"] .pp-id { --id-ink: var(--text); background: var(--surface2); border: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent); }
+.pp-id-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }
+.pp-id-kicker { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; color: var(--medal-gold); }
+[data-theme="dark"] .pp-id-kicker, [data-event="halloween"] .pp-id-kicker { color: var(--gold); }
+.pp-id-share { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--cta); color: var(--on-cta); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.pp-id-who { display: flex; align-items: center; gap: var(--sp-12); }
+.pp-id-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pp-id-name { font-size: 20px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-id-city { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.pp-id-since { font-size: 13px; opacity: .74; }
+.pp-id-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-8); }
+.pp-id-stat { display: flex; flex-direction: column; align-items: center; padding: var(--sp-8) 0; border-radius: 14px; background: color-mix(in srgb, var(--id-ink) 8%, transparent); }
+.pp-id-stat strong { font-size: 20px; font-weight: 800; }
+.pp-id-stat span { font-size: 13px; opacity: .74; }
+.pp-id-mrz { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 1.2px; white-space: nowrap; overflow: hidden; opacity: .74; }
+.pp-tabs { position: sticky; top: calc(-1 * var(--sp-8)); z-index: 3; margin: 0 calc(-1 * var(--sp-16)); padding: var(--sp-8) var(--sp-16); background: var(--bg); }
+.pp-tabs .chat-scope { margin: 0; }
+.pp-tabs .chat-scope-btn { min-height: 44px; }
+.pp-panel, .pp-tab { display: flex; flex-direction: column; gap: var(--sp-12); }
+.pp-empty-card { display: flex; flex-direction: column; align-items: center; gap: var(--sp-8); padding: var(--sp-24, 24px); text-align: center; border: 1.5px dashed var(--ticket-line, var(--line)); border-radius: var(--r-hero, 24px); }
+.pp-empty-disc { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--surface2); color: var(--primary-text); }
+.pp-empty-title { margin: 0; font-size: 19px; font-weight: 800; color: var(--text); }
+.pp-empty-card .dc-muted { margin: 0 0 var(--sp-8); }
+.pp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-8); }
+.pp-tile, .pp-next { display: flex; align-items: center; gap: var(--sp-8); padding: var(--sp-12); border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+.pp-next { border: 1.5px dashed var(--ticket-line, var(--line)); background: none; border-radius: var(--r-hero, 24px); padding: var(--sp-16); }
+.pp-tile-disc { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--gold); background: color-mix(in srgb, var(--medal-gold) 16%, var(--surface)); color: var(--gold); }
+.pp-next-disc { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1.5px dashed var(--line); color: var(--muted); }
+.pp-tile-body, .pp-pbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.pp-tile-body b, .pp-pbody b { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 800; color: var(--text); }
+.pp-tile-body small, .pp-pbody small { font-size: 13px; color: var(--muted); }
+.pp-pcard { display: flex; flex-direction: column; gap: var(--sp-12); padding: var(--sp-12); border-radius: 20px; border: 1px solid var(--line); background: var(--surface); }
+.pp-pcard--rank { background: color-mix(in srgb, var(--medal-gold) 16%, var(--surface)); border-color: transparent; }
+.pp-prow { display: flex; align-items: center; gap: var(--sp-12); min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
+.pp-prow--tap { cursor: pointer; }
+.pp-prow .pp-card-disc { margin: 0; width: 44px; height: 44px; }
+.pp-pcard .pp-pbody b { font-size: 19px; }
+.pp-card-disc--rankon { background: var(--surface); color: var(--gold); }
+.pp-alltime { display: flex; align-items: center; gap: var(--sp-8); min-height: 48px; padding: 0 var(--sp-12); border: 0; border-radius: 14px; background: var(--surface); font: inherit; font-size: 15px; font-weight: 800; color: var(--text); cursor: pointer; text-align: left; }
+.pp-alltime > span { flex: 1; }
+.pp-v2-card--inset { background: var(--surface2); border-color: transparent; }
+.pp-v2-slots { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
+.pp-v2-slot { width: 44px; height: 44px; border-radius: 50%; border: 1.5px dashed var(--ticket-line, var(--line)); display: grid; place-items: center; }
+.pp-v2-slot--on { border: 2px solid var(--line); }
+.pp-v2-slot--on.credited { border-color: var(--cta); }
+.pp-v2-count.gold { color: var(--gold); }
+.pp-mine { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-8); }
+.pp-mine-tile { display: flex; align-items: flex-start; gap: var(--sp-8); min-height: 88px; padding: var(--sp-12); border-radius: 16px; border: 1px solid var(--line); background: var(--surface); font: inherit; color: var(--text); cursor: pointer; }
+.pp-mine-disc { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.pp-mine-tile strong { font-size: 20px; font-weight: 800; }
+.pp-mine-tile .pp-pbody b { font-size: 13px; }
+.pp-propose { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-8); min-height: 48px; }
