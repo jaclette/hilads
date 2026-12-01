@@ -1,6 +1,6 @@
 {
   "titleCity": "{{city}} Crew {{flag}}",
-  "titleWorld": "Hilads-Welt 🌍",
+  "titleWorld": "Hilads-Welt",
   "hereCount_one": "{{count}} gerade hier",
   "hereCount_other": "{{count}} gerade hier",
   "memberCount_one": "{{count}} Mitglied",
@@ -34,10 +34,10 @@
     "new": "Neu"
   },
   "line": {
-    "joinedToday": "🆕 Heute angekommen",
-    "joinedYesterday": "🆕 Gestern angekommen",
-    "joinedDays_one": "🆕 Vor {{count}} Tag angekommen",
-    "joinedDays_other": "🆕 Vor {{count}} Tagen angekommen",
+    "joinedToday": "Heute angekommen",
+    "joinedYesterday": "Gestern angekommen",
+    "joinedDays_one": "Vor {{count}} Tag angekommen",
+    "joinedDays_other": "Vor {{count}} Tagen angekommen",
     "streak_one": "🔥 {{count}} Tag",
     "streak_other": "🔥 {{count}} Tage",
     "duels_one": "{{count}} Duell mit dir",
@@ -66,17 +66,17 @@
     "hi": "hallo"
   },
   "wave": {
-    "wave": "👋 Winken",
-    "waved": "👋 Gewinkt",
-    "waveBack": "👋 Zurückwinken",
-    "wavedBack": "Zurückgewinkt 🎉",
+    "wave": "Winken",
+    "waved": "Gewinkt",
+    "waveBack": "Zurückwinken",
+    "wavedBack": "Zurückgewinkt",
     "a11y": {
       "none": "{{name}} zuwinken",
       "sent": "Du hast {{name}} zugewinkt",
       "received": "{{name}} hat dir zugewinkt. Zurückwinken",
       "mutual": "Du und {{name}} habt euch zugewinkt. Nachricht schreiben"
     },
-    "mutualTitle": "Du und {{name}} habt gewinkt 🎉",
+    "mutualTitle": "Du und {{name}} habt gewinkt",
     "mutualBody": "Hallo sagen im Chat?",
     "notNow": "Nicht jetzt",
     "message": "Nachricht",
@@ -115,7 +115,7 @@
   },
   "newTag": "NEU",
   "landed": {
-    "title": "Gerade gelandet 🆕",
+    "title": "Gerade gelandet",
     "today": "heute dazugekommen",
     "yesterday": "gestern dazugekommen",
     "days_one": "vor {{count}} Tag dazugekommen",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} Personen haben sie begrüßt"
   },
   "welcome": {
-    "cta": "👋 Willkommen",
-    "done": "👋 Begrüßt",
+    "cta": "Willkommen",
+    "done": "Begrüßt",
     "a11y": "{{name}} bei Hilads willkommen heißen"
   },
-  "newcomer": "Du bist neu hier: Sag deiner Stadt Hallo 👋",
+  "newcomer": "Du bist neu hier: Sag deiner Stadt Hallo",
   "pickCity": "Wähle deine Stadt, um in ihrer Crew zu erscheinen",
   "rowMessageA11y": "{{name}} schreiben"
 }

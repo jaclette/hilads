@@ -1,6 +1,6 @@
 {
   "titleCity": "La team {{city}} {{flag}}",
-  "titleWorld": "Le monde Hilads 🌍",
+  "titleWorld": "Le monde Hilads",
   "hereCount_one": "{{count}} ici maintenant",
   "hereCount_other": "{{count}} ici maintenant",
   "memberCount_one": "{{count}} membre",
@@ -34,10 +34,10 @@
     "new": "Nouveaux"
   },
   "line": {
-    "joinedToday": "🆕 Arrivé·e aujourd'hui",
-    "joinedYesterday": "🆕 Arrivé·e hier",
-    "joinedDays_one": "🆕 Arrivé·e il y a {{count}} jour",
-    "joinedDays_other": "🆕 Arrivé·e il y a {{count}} jours",
+    "joinedToday": "Arrivé·e aujourd'hui",
+    "joinedYesterday": "Arrivé·e hier",
+    "joinedDays_one": "Arrivé·e il y a {{count}} jour",
+    "joinedDays_other": "Arrivé·e il y a {{count}} jours",
     "streak_one": "🔥 {{count}} jour",
     "streak_other": "🔥 {{count}} jours",
     "duels_one": "{{count}} duel avec toi",
@@ -66,17 +66,17 @@
     "hi": "salut"
   },
   "wave": {
-    "wave": "👋 Coucou",
-    "waved": "👋 Envoyé",
-    "waveBack": "👋 Répondre",
-    "wavedBack": "Coucou rendu 🎉",
+    "wave": "Coucou",
+    "waved": "Envoyé",
+    "waveBack": "Répondre",
+    "wavedBack": "Coucou rendu",
     "a11y": {
       "none": "Faire coucou à {{name}}",
       "sent": "Tu as fait coucou à {{name}}",
       "received": "{{name}} t'a fait coucou. Répondre",
       "mutual": "{{name}} et toi vous êtes fait coucou. Envoyer un message"
     },
-    "mutualTitle": "{{name}} et toi, coucou mutuel 🎉",
+    "mutualTitle": "{{name}} et toi, coucou mutuel",
     "mutualBody": "Dire bonjour dans une discussion ?",
     "notNow": "Plus tard",
     "message": "Message",
@@ -115,7 +115,7 @@
   },
   "newTag": "NOUVEAU",
   "landed": {
-    "title": "Tout juste arrivés 🆕",
+    "title": "Tout juste arrivés",
     "today": "arrivé·e aujourd'hui",
     "yesterday": "arrivé·e hier",
     "days_one": "arrivé·e il y a {{count}} jour",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} personnes lui ont souhaité la bienvenue"
   },
   "welcome": {
-    "cta": "👋 Bienvenue",
-    "done": "👋 Accueilli·e",
+    "cta": "Bienvenue",
+    "done": "Accueilli·e",
     "a11y": "Souhaiter la bienvenue à {{name}}"
   },
-  "newcomer": "Tu es nouveau ici : dis bonjour à ta ville 👋",
+  "newcomer": "Tu es nouveau ici : dis bonjour à ta ville",
   "pickCity": "Choisis ta ville pour apparaître dans sa team",
   "rowMessageA11y": "Écrire à {{name}}"
 }

@@ -1,6 +1,6 @@
 {
   "titleCity": "{{city}} क्रू {{flag}}",
-  "titleWorld": "Hilads दुनिया 🌍",
+  "titleWorld": "Hilads दुनिया",
   "hereCount_one": "अभी {{count}} लोग यहाँ",
   "hereCount_other": "अभी {{count}} लोग यहाँ",
   "memberCount_one": "{{count}} सदस्य",
@@ -34,10 +34,10 @@
     "new": "नए"
   },
   "line": {
-    "joinedToday": "🆕 आज पहुँचे",
-    "joinedYesterday": "🆕 कल पहुँचे",
-    "joinedDays_one": "🆕 {{count}} दिन पहले पहुँचे",
-    "joinedDays_other": "🆕 {{count}} दिन पहले पहुँचे",
+    "joinedToday": "आज पहुँचे",
+    "joinedYesterday": "कल पहुँचे",
+    "joinedDays_one": "{{count}} दिन पहले पहुँचे",
+    "joinedDays_other": "{{count}} दिन पहले पहुँचे",
     "streak_one": "🔥 {{count}} दिन",
     "streak_other": "🔥 {{count}} दिन",
     "duels_one": "आपके साथ {{count}} मुकाबले",
@@ -66,17 +66,17 @@
     "hi": "हाय"
   },
   "wave": {
-    "wave": "👋 हाथ हिलाएँ",
-    "waved": "👋 हिला दिया",
-    "waveBack": "👋 जवाब में हिलाएँ",
-    "wavedBack": "जवाब मिला 🎉",
+    "wave": "हाथ हिलाएँ",
+    "waved": "हिला दिया",
+    "waveBack": "जवाब में हिलाएँ",
+    "wavedBack": "जवाब मिला",
     "a11y": {
       "none": "{{name}} को हाथ हिलाएँ",
       "sent": "आपने {{name}} को हाथ हिलाया",
       "received": "{{name}} ने आपको हाथ हिलाया। जवाब में हिलाएँ",
       "mutual": "आपने और {{name}} ने एक-दूसरे को हाथ हिलाया। मैसेज भेजें"
     },
-    "mutualTitle": "आपने और {{name}} ने हाथ हिलाया 🎉",
+    "mutualTitle": "आपने और {{name}} ने हाथ हिलाया",
     "mutualBody": "चैट में हाय कहें?",
     "notNow": "अभी नहीं",
     "message": "मैसेज",
@@ -115,7 +115,7 @@
   },
   "newTag": "नया",
   "landed": {
-    "title": "अभी पहुँचे 🆕",
+    "title": "अभी पहुँचे",
     "today": "आज जुड़े",
     "yesterday": "कल जुड़े",
     "days_one": "{{count}} दिन पहले जुड़े",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} लोगों ने स्वागत किया"
   },
   "welcome": {
-    "cta": "👋 स्वागत",
-    "done": "👋 स्वागत किया",
+    "cta": "स्वागत",
+    "done": "स्वागत किया",
     "a11y": "{{name}} का Hilads पर स्वागत करें"
   },
-  "newcomer": "आप यहाँ नए हैं: अपने शहर को हाय कहें 👋",
+  "newcomer": "आप यहाँ नए हैं: अपने शहर को हाय कहें",
   "pickCity": "अपना शहर चुनें ताकि उसकी क्रू में दिखें",
   "rowMessageA11y": "{{name}} को मैसेज करें"
 }

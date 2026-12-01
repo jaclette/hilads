@@ -1,6 +1,6 @@
 {
   "titleCity": "{{city}} crew {{flag}}",
-  "titleWorld": "Hilads-wereld 🌍",
+  "titleWorld": "Hilads-wereld",
   "hereCount_one": "{{count}} nu hier",
   "hereCount_other": "{{count}} nu hier",
   "memberCount_one": "{{count}} lid",
@@ -34,10 +34,10 @@
     "new": "Nieuw"
   },
   "line": {
-    "joinedToday": "🆕 Vandaag aangekomen",
-    "joinedYesterday": "🆕 Gisteren aangekomen",
-    "joinedDays_one": "🆕 {{count}} dag geleden aangekomen",
-    "joinedDays_other": "🆕 {{count}} dagen geleden aangekomen",
+    "joinedToday": "Vandaag aangekomen",
+    "joinedYesterday": "Gisteren aangekomen",
+    "joinedDays_one": "{{count}} dag geleden aangekomen",
+    "joinedDays_other": "{{count}} dagen geleden aangekomen",
     "streak_one": "🔥 {{count}} dag",
     "streak_other": "🔥 {{count}} dagen",
     "duels_one": "{{count}} duel met jou",
@@ -66,17 +66,17 @@
     "hi": "hoi"
   },
   "wave": {
-    "wave": "👋 Zwaaien",
-    "waved": "👋 Gezwaaid",
-    "waveBack": "👋 Terugzwaaien",
-    "wavedBack": "Teruggezwaaid 🎉",
+    "wave": "Zwaaien",
+    "waved": "Gezwaaid",
+    "waveBack": "Terugzwaaien",
+    "wavedBack": "Teruggezwaaid",
     "a11y": {
       "none": "Zwaai naar {{name}}",
       "sent": "Je zwaaide naar {{name}}",
       "received": "{{name}} zwaaide naar je. Terugzwaaien",
       "mutual": "Jij en {{name}} zwaaiden. Stuur een bericht"
     },
-    "mutualTitle": "Jij en {{name}} zwaaiden 🎉",
+    "mutualTitle": "Jij en {{name}} zwaaiden",
     "mutualBody": "Hoi zeggen in een chat?",
     "notNow": "Niet nu",
     "message": "Bericht",
@@ -115,7 +115,7 @@
   },
   "newTag": "NIEUW",
   "landed": {
-    "title": "Net geland 🆕",
+    "title": "Net geland",
     "today": "vandaag erbij",
     "yesterday": "gisteren erbij",
     "days_one": "{{count}} dag geleden erbij",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} mensen heetten ze welkom"
   },
   "welcome": {
-    "cta": "👋 Welkom",
-    "done": "👋 Verwelkomd",
+    "cta": "Welkom",
+    "done": "Verwelkomd",
     "a11y": "Heet {{name}} welkom op Hilads"
   },
-  "newcomer": "Je bent nieuw hier: zeg hoi tegen je stad 👋",
+  "newcomer": "Je bent nieuw hier: zeg hoi tegen je stad",
   "pickCity": "Kies je stad om in de crew te verschijnen",
   "rowMessageA11y": "{{name}} een bericht sturen"
 }

@@ -163,8 +163,8 @@
     }
   },
   "hi": {
-    "title": "Hi {{city}} 👋",
-    "titleWorld": "Hi World 🌍",
+    "title": "Hi {{city}}",
+    "titleWorld": "Hi World",
     "here_one": "{{count}} aqui agora",
     "here_other": "{{count}} aqui agora",
     "members_one": "{{count}} membro",

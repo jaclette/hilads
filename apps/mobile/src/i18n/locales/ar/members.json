@@ -1,6 +1,6 @@
 {
   "titleCity": "طاقم {{city}} {{flag}}",
-  "titleWorld": "عالم Hilads 🌍",
+  "titleWorld": "عالم Hilads",
   "hereCount_zero": "الموجودون الآن: {{count}}",
   "hereCount_one": "الموجودون الآن: {{count}}",
   "hereCount_two": "الموجودون الآن: {{count}}",
@@ -46,14 +46,14 @@
     "new": "جدد"
   },
   "line": {
-    "joinedToday": "🆕 وصل اليوم",
-    "joinedYesterday": "🆕 وصل أمس",
-    "joinedDays_zero": "🆕 وصل منذ أيام: {{count}}",
-    "joinedDays_one": "🆕 وصل منذ أيام: {{count}}",
-    "joinedDays_two": "🆕 وصل منذ أيام: {{count}}",
-    "joinedDays_few": "🆕 وصل منذ أيام: {{count}}",
-    "joinedDays_many": "🆕 وصل منذ أيام: {{count}}",
-    "joinedDays_other": "🆕 وصل منذ أيام: {{count}}",
+    "joinedToday": "وصل اليوم",
+    "joinedYesterday": "وصل أمس",
+    "joinedDays_zero": "وصل منذ أيام: {{count}}",
+    "joinedDays_one": "وصل منذ أيام: {{count}}",
+    "joinedDays_two": "وصل منذ أيام: {{count}}",
+    "joinedDays_few": "وصل منذ أيام: {{count}}",
+    "joinedDays_many": "وصل منذ أيام: {{count}}",
+    "joinedDays_other": "وصل منذ أيام: {{count}}",
     "streak_zero": "🔥 أيام متتالية: {{count}}",
     "streak_one": "🔥 أيام متتالية: {{count}}",
     "streak_two": "🔥 أيام متتالية: {{count}}",
@@ -106,17 +106,17 @@
     "hi": "مرحبًا"
   },
   "wave": {
-    "wave": "👋 لوّح",
-    "waved": "👋 لوّحت",
-    "waveBack": "👋 لوّح بالمقابل",
-    "wavedBack": "تبادلتما التلويح 🎉",
+    "wave": "لوّح",
+    "waved": "لوّحت",
+    "waveBack": "لوّح بالمقابل",
+    "wavedBack": "تبادلتما التلويح",
     "a11y": {
       "none": "لوّح لـ {{name}}",
       "sent": "لوّحت لـ {{name}}",
       "received": "{{name}} لوّح لك. لوّح بالمقابل",
       "mutual": "تبادلت التلويح مع {{name}}. أرسل رسالة"
     },
-    "mutualTitle": "تبادلت التلويح مع {{name}} 🎉",
+    "mutualTitle": "تبادلت التلويح مع {{name}}",
     "mutualBody": "تقول مرحبًا في محادثة؟",
     "notNow": "ليس الآن",
     "message": "رسالة",
@@ -155,7 +155,7 @@
   },
   "newTag": "جديد",
   "landed": {
-    "title": "وصلوا للتو 🆕",
+    "title": "وصلوا للتو",
     "today": "انضم اليوم",
     "yesterday": "انضم أمس",
     "days_zero": "انضم منذ أيام: {{count}}",
@@ -172,11 +172,11 @@
     "welcomed_other": "رحّب به: {{count}}"
   },
   "welcome": {
-    "cta": "👋 رحّب",
-    "done": "👋 تم الترحيب",
+    "cta": "رحّب",
+    "done": "تم الترحيب",
     "a11y": "رحّب بـ {{name}} في Hilads"
   },
-  "newcomer": "أنت جديد هنا: قل مرحبًا لمدينتك 👋",
+  "newcomer": "أنت جديد هنا: قل مرحبًا لمدينتك",
   "pickCity": "اختر مدينتك لتظهر في طاقمها",
   "rowMessageA11y": "راسل {{name}}"
 }

@@ -52,8 +52,8 @@
     }
   },
   "hi": {
-    "title": "Hi {{city}} 👋",
-    "titleWorld": "Hi World 🌍",
+    "title": "Hi {{city}}",
+    "titleWorld": "Hi World",
     "here_one": "{{count}} người đang ở đây",
     "here_other": "{{count}} người đang ở đây",
     "members_one": "{{count}} thành viên",

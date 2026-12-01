@@ -59,7 +59,8 @@ export function PlanLine({ message }: { message: Message }) {
   return (
     <Pressable style={styles.planLine} disabled={!p.eventId} accessibilityRole="button" accessibilityLabel={text}
                onPress={() => { if (p.eventId) { track('plan_opened', { source: 'hi_line' }); router.push({ pathname: '/event/[id]', params: { id: p.eventId } }); } }}>
-      <Text style={styles.planLineText} numberOfLines={2}>🎉 {text}</Text>
+      <Ionicons name="calendar-outline" size={15} style={styles.planLineText} />
+      <Text style={styles.planLineText} numberOfLines={2}>{text}</Text>
     </Pressable>
   );
 }
@@ -169,8 +170,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   questionCount: { ...Type.caption, fontSize: 13, fontWeight: '700', color: '#FFFFFF', flex: 1 },
   answerBtn: { backgroundColor: '#FFFFFF', borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 44, justifyContent: 'center' },
   answerText:    { ...Type.label, fontSize: 15, color: '#8A3A12' },
-  planLine:      { alignSelf: 'center', maxWidth: '92%', backgroundColor: c.goldTint, borderRadius: Radius.control, paddingHorizontal: Space.md, paddingVertical: Space.xs, marginVertical: Space.xs, minHeight: 32, justifyContent: 'center' },
-  planLineText:  { ...Type.caption, fontWeight: '700', color: c.onGold, textAlign: 'center' },
+  planLine:      { alignSelf: 'center', maxWidth: '92%', backgroundColor: c.goldTint, borderRadius: Radius.control, paddingHorizontal: Space.md, paddingVertical: Space.xs, marginVertical: Space.xs, minHeight: 32, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: Space.xs },
+  planLineText:  { ...Type.caption, fontWeight: '700', color: c.onGold, textAlign: 'center', flexShrink: 1 },
   marker:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginVertical: Space.sm, paddingHorizontal: Space.sm },
   markerLine:    { flex: 1, height: 1, backgroundColor: c.red },
   markerText:    { ...Type.caption, fontWeight: '800', color: c.red },

@@ -5646,7 +5646,7 @@ export default function App() {
                   <HeaderArt kind="hi" />
                   <div className="tab-heading">
                     {/* "Hi Saigon 👋" with the live presence ("12 here now · 348 members"). */}
-                    <h1 className="chat-title">{channelScope === 'world' ? t('hi.titleWorld', { ns: 'chat' }) : t('hi.title', { ns: 'chat', city: city ? shortCityName(city.name) : '' })}</h1>
+                    <h1 className="chat-title">{channelScope === 'world' ? t('hi.titleWorld', { ns: 'chat' }) : t('hi.title', { ns: 'chat', city: city ? shortCityName(typeof city === 'string' ? city : city.name) : '' })}</h1>
                     <p className="tab-subtitle">{(() => {
                       const h = hiCounts[channelScope === 'world' ? 'world' : 'city'] || {}
                       const line = [
@@ -5763,7 +5763,7 @@ export default function App() {
             if (item.type === 'hi_question') {
               // Only today's (the newest) question is a card; earlier days' are not shown.
               if (item.id !== feed.findLast(f => f.type === 'hi_question')?.id) return null
-              return <QuestionCard key={item.id} item={item} world={channelScope === 'world'} country={city?.country}
+              return <QuestionCard key={item.id} item={item} world={channelScope === 'world'} country={cityCountry}
                                    onAnswer={() => setReplyingTo({ id: item.id, nickname: item.nickname || 'Hilads', content: item.content ?? '', type: 'text' })} />
             }
             if (item.type === 'plan_line') {

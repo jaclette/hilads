@@ -1,6 +1,6 @@
 {
   "titleCity": "Команда {{city}} {{flag}}",
-  "titleWorld": "Мир Hilads 🌍",
+  "titleWorld": "Мир Hilads",
   "hereCount_one": "сейчас здесь: {{count}}",
   "hereCount_few": "сейчас здесь: {{count}}",
   "hereCount_many": "сейчас здесь: {{count}}",
@@ -40,12 +40,12 @@
     "new": "Новые"
   },
   "line": {
-    "joinedToday": "🆕 Приехал(а) сегодня",
-    "joinedYesterday": "🆕 Приехал(а) вчера",
-    "joinedDays_one": "🆕 Приехал(а) {{count}} день назад",
-    "joinedDays_few": "🆕 Приехал(а) {{count}} дня назад",
-    "joinedDays_many": "🆕 Приехал(а) {{count}} дней назад",
-    "joinedDays_other": "🆕 Приехал(а) {{count}} дня назад",
+    "joinedToday": "Приехал(а) сегодня",
+    "joinedYesterday": "Приехал(а) вчера",
+    "joinedDays_one": "Приехал(а) {{count}} день назад",
+    "joinedDays_few": "Приехал(а) {{count}} дня назад",
+    "joinedDays_many": "Приехал(а) {{count}} дней назад",
+    "joinedDays_other": "Приехал(а) {{count}} дня назад",
     "streak_one": "🔥 {{count}} день",
     "streak_few": "🔥 {{count}} дня",
     "streak_many": "🔥 {{count}} дней",
@@ -86,17 +86,17 @@
     "hi": "привет"
   },
   "wave": {
-    "wave": "👋 Помахать",
-    "waved": "👋 Помахал(а)",
-    "waveBack": "👋 Помахать в ответ",
-    "wavedBack": "Помахали друг другу 🎉",
+    "wave": "Помахать",
+    "waved": "Помахал(а)",
+    "waveBack": "Помахать в ответ",
+    "wavedBack": "Помахали друг другу",
     "a11y": {
       "none": "Помахать {{name}}",
       "sent": "Ты помахал(а) {{name}}",
       "received": "{{name}} машет тебе. Помахать в ответ",
       "mutual": "Вы с {{name}} помахали друг другу. Написать сообщение"
     },
-    "mutualTitle": "Вы с {{name}} помахали друг другу 🎉",
+    "mutualTitle": "Вы с {{name}} помахали друг другу",
     "mutualBody": "Поздороваться в чате?",
     "notNow": "Не сейчас",
     "message": "Написать",
@@ -135,7 +135,7 @@
   },
   "newTag": "НОВЫЙ",
   "landed": {
-    "title": "Только приехали 🆕",
+    "title": "Только приехали",
     "today": "присоединился(ась) сегодня",
     "yesterday": "присоединился(ась) вчера",
     "days_one": "присоединился(ась) {{count}} день назад",
@@ -148,11 +148,11 @@
     "welcomed_other": "поприветствовали: {{count}}"
   },
   "welcome": {
-    "cta": "👋 Привет!",
-    "done": "👋 Поприветствовал(а)",
+    "cta": "Привет!",
+    "done": "Поприветствовал(а)",
     "a11y": "Поприветствовать {{name}} в Hilads"
   },
-  "newcomer": "Ты здесь новенький: поздоровайся со своим городом 👋",
+  "newcomer": "Ты здесь новенький: поздоровайся со своим городом",
   "pickCity": "Выбери свой город, чтобы появиться в его команде",
   "rowMessageA11y": "Написать {{name}}"
 }

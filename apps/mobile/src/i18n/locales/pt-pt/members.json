@@ -1,6 +1,6 @@
 {
   "titleCity": "A malta de {{city}} {{flag}}",
-  "titleWorld": "O mundo Hilads 🌍",
+  "titleWorld": "O mundo Hilads",
   "hereCount_one": "{{count}} aqui agora",
   "hereCount_other": "{{count}} aqui agora",
   "memberCount_one": "{{count}} membro",
@@ -34,10 +34,10 @@
     "new": "Novos"
   },
   "line": {
-    "joinedToday": "🆕 Chegou hoje",
-    "joinedYesterday": "🆕 Chegou ontem",
-    "joinedDays_one": "🆕 Chegou há {{count}} dia",
-    "joinedDays_other": "🆕 Chegou há {{count}} dias",
+    "joinedToday": "Chegou hoje",
+    "joinedYesterday": "Chegou ontem",
+    "joinedDays_one": "Chegou há {{count}} dia",
+    "joinedDays_other": "Chegou há {{count}} dias",
     "streak_one": "🔥 {{count}} dia",
     "streak_other": "🔥 {{count}} dias",
     "duels_one": "{{count}} duelo contigo",
@@ -66,17 +66,17 @@
     "hi": "olá"
   },
   "wave": {
-    "wave": "👋 Acenar",
-    "waved": "👋 Acenou",
-    "waveBack": "👋 Acenar de volta",
-    "wavedBack": "Acenou de volta 🎉",
+    "wave": "Acenar",
+    "waved": "Acenou",
+    "waveBack": "Acenar de volta",
+    "wavedBack": "Acenou de volta",
     "a11y": {
       "none": "Acenar a {{name}}",
       "sent": "Acenaste a {{name}}",
       "received": "{{name}} acenou-te. Acenar de volta",
       "mutual": "Tu e {{name}} acenaram. Enviar uma mensagem"
     },
-    "mutualTitle": "Tu e {{name}} acenaram 🎉",
+    "mutualTitle": "Tu e {{name}} acenaram",
     "mutualBody": "Dizer olá numa conversa?",
     "notNow": "Agora não",
     "message": "Mensagem",
@@ -115,7 +115,7 @@
   },
   "newTag": "NOVO",
   "landed": {
-    "title": "Acabaram de chegar 🆕",
+    "title": "Acabaram de chegar",
     "today": "chegou hoje",
     "yesterday": "chegou ontem",
     "days_one": "chegou há {{count}} dia",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} pessoas deram as boas-vindas"
   },
   "welcome": {
-    "cta": "👋 Boas-vindas",
-    "done": "👋 Recebido",
+    "cta": "Boas-vindas",
+    "done": "Recebido",
     "a11y": "Dar as boas-vindas a {{name}}"
   },
-  "newcomer": "És novo aqui: diz olá à tua cidade 👋",
+  "newcomer": "És novo aqui: diz olá à tua cidade",
   "pickCity": "Escolhe a tua cidade para apareceres na malta dela",
   "rowMessageA11y": "Enviar mensagem a {{name}}"
 }

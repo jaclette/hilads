@@ -31,7 +31,7 @@ export function PlanLine({ item, onOpen }) {
   const when = p.startsAt ? new Date(p.startsAt * 1000).toLocaleString(i18n.language, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : ''
   return (
     <button type="button" className="hi-plan-line" disabled={!p.eventId} onClick={() => p.eventId && onOpen?.(p.eventId)}>
-      🎉 {t('hi.planCreated', { name: item.nickname, title: p.title ?? item.content ?? '', when })}
+      <Icon name="calendar-outline" size={15} /> {t('hi.planCreated', { name: item.nickname, title: p.title ?? item.content ?? '', when })}
     </button>
   )
 }

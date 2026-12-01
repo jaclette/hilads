@@ -72,8 +72,8 @@
     }
   },
   "hi": {
-    "title": "Hi {{city}} 👋",
-    "titleWorld": "Hi World 🌍",
+    "title": "Hi {{city}}",
+    "titleWorld": "Hi World",
     "here_zero": "الموجودون الآن: {{count}}",
     "here_one": "الموجودون الآن: {{count}}",
     "here_two": "الموجودون الآن: {{count}}",

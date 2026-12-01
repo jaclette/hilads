@@ -13166,7 +13166,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .mb-tag--local { background: var(--primary-tint); color: var(--primary-on-tint); }
 .mb-tag--traveler { background: var(--traveler-bg); color: var(--traveler-text); }
 .mb-wave-wrap { position: relative; flex: none; }
-.mb-wave { min-height: 34px; min-width: 76px; padding: 4px 12px; line-height: 1.25; text-align: center; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; background: var(--primary-tint); color: var(--primary-on-tint); }
+.mb-wave { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; min-width: 76px; padding: 4px 12px; line-height: 1.25; text-align: center; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; background: var(--primary-tint); color: var(--primary-on-tint); }
 .mb-wave--received { background: var(--primary); color: #fff; }
 .mb-wave--sent, .mb-wave--mutual { background: var(--local-bg); color: var(--local-text); }
 .mb-wave:disabled { cursor: default; }

@@ -1,6 +1,6 @@
 {
   "titleCity": "La crew di {{city}} {{flag}}",
-  "titleWorld": "Il mondo Hilads 🌍",
+  "titleWorld": "Il mondo Hilads",
   "hereCount_one": "{{count}} qui ora",
   "hereCount_other": "{{count}} qui ora",
   "memberCount_one": "{{count}} membro",
@@ -34,10 +34,10 @@
     "new": "Nuovi"
   },
   "line": {
-    "joinedToday": "🆕 Arrivato oggi",
-    "joinedYesterday": "🆕 Arrivato ieri",
-    "joinedDays_one": "🆕 Arrivato {{count}} giorno fa",
-    "joinedDays_other": "🆕 Arrivato {{count}} giorni fa",
+    "joinedToday": "Arrivato oggi",
+    "joinedYesterday": "Arrivato ieri",
+    "joinedDays_one": "Arrivato {{count}} giorno fa",
+    "joinedDays_other": "Arrivato {{count}} giorni fa",
     "streak_one": "🔥 {{count}} giorno",
     "streak_other": "🔥 {{count}} giorni",
     "duels_one": "{{count}} sfida con te",
@@ -66,17 +66,17 @@
     "hi": "ciao"
   },
   "wave": {
-    "wave": "👋 Saluta",
-    "waved": "👋 Salutato",
-    "waveBack": "👋 Ricambia",
-    "wavedBack": "Saluto ricambiato 🎉",
+    "wave": "Saluta",
+    "waved": "Salutato",
+    "waveBack": "Ricambia",
+    "wavedBack": "Saluto ricambiato",
     "a11y": {
       "none": "Saluta {{name}}",
       "sent": "Hai salutato {{name}}",
       "received": "{{name}} ti ha salutato. Ricambia",
       "mutual": "Tu e {{name}} vi siete salutati. Invia un messaggio"
     },
-    "mutualTitle": "Tu e {{name}} vi siete salutati 🎉",
+    "mutualTitle": "Tu e {{name}} vi siete salutati",
     "mutualBody": "Gli scrivi un ciao in chat?",
     "notNow": "Non ora",
     "message": "Messaggio",
@@ -115,7 +115,7 @@
   },
   "newTag": "NUOVO",
   "landed": {
-    "title": "Appena arrivati 🆕",
+    "title": "Appena arrivati",
     "today": "arrivato oggi",
     "yesterday": "arrivato ieri",
     "days_one": "arrivato {{count}} giorno fa",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} persone gli hanno dato il benvenuto"
   },
   "welcome": {
-    "cta": "👋 Benvenuto",
-    "done": "👋 Accolto",
+    "cta": "Benvenuto",
+    "done": "Accolto",
     "a11y": "Dai il benvenuto a {{name}}"
   },
-  "newcomer": "Sei nuovo qui: saluta la tua città 👋",
+  "newcomer": "Sei nuovo qui: saluta la tua città",
   "pickCity": "Scegli la tua città per comparire nella sua crew",
   "rowMessageA11y": "Scrivi a {{name}}"
 }

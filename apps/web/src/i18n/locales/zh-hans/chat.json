@@ -52,8 +52,8 @@
     }
   },
   "hi": {
-    "title": "Hi {{city}} 👋",
-    "titleWorld": "Hi World 🌍",
+    "title": "Hi {{city}}",
+    "titleWorld": "Hi World",
     "here_one": "{{count}} 人在线",
     "here_other": "{{count}} 人在线",
     "members_one": "{{count}} 位成员",

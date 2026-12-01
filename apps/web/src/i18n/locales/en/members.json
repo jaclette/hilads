@@ -1,6 +1,6 @@
 {
   "titleCity": "{{city}} crew {{flag}}",
-  "titleWorld": "Hilads world 🌍",
+  "titleWorld": "Hilads world",
   "hereCount_one": "{{count}} here now",
   "hereCount_other": "{{count}} here now",
   "memberCount_one": "{{count}} member",
@@ -34,10 +34,10 @@
     "new": "New"
   },
   "line": {
-    "joinedToday": "🆕 Joined today",
-    "joinedYesterday": "🆕 Joined yesterday",
-    "joinedDays_one": "🆕 Joined {{count}} day ago",
-    "joinedDays_other": "🆕 Joined {{count}} days ago",
+    "joinedToday": "Joined today",
+    "joinedYesterday": "Joined yesterday",
+    "joinedDays_one": "Joined {{count}} day ago",
+    "joinedDays_other": "Joined {{count}} days ago",
     "streak_one": "🔥 {{count}} day",
     "streak_other": "🔥 {{count}} days",
     "duels_one": "{{count}} duel with you",
@@ -66,17 +66,17 @@
     "hi": "hi"
   },
   "wave": {
-    "wave": "👋 Wave",
-    "waved": "👋 Waved",
-    "waveBack": "👋 Wave back",
-    "wavedBack": "Waved back 🎉",
+    "wave": "Wave",
+    "waved": "Waved",
+    "waveBack": "Wave back",
+    "wavedBack": "Waved back",
     "a11y": {
       "none": "Wave at {{name}}",
       "sent": "You waved at {{name}}",
       "received": "{{name}} waved at you. Wave back",
       "mutual": "You and {{name}} waved. Send a message"
     },
-    "mutualTitle": "You and {{name}} waved 🎉",
+    "mutualTitle": "You and {{name}} waved",
     "mutualBody": "Say hi in a chat?",
     "notNow": "Not now",
     "message": "Message",
@@ -115,7 +115,7 @@
   },
   "newTag": "NEW",
   "landed": {
-    "title": "Just landed 🆕",
+    "title": "Just landed",
     "today": "joined today",
     "yesterday": "joined yesterday",
     "days_one": "joined {{count}} day ago",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} people welcomed them"
   },
   "welcome": {
-    "cta": "👋 Welcome",
-    "done": "👋 Welcomed",
+    "cta": "Welcome",
+    "done": "Welcomed",
     "a11y": "Welcome {{name}} to Hilads"
   },
-  "newcomer": "You're new here: say hi to your city 👋",
+  "newcomer": "You're new here: say hi to your city",
   "pickCity": "Pick your city to show up in its crew",
   "rowMessageA11y": "Message {{name}}"
 }

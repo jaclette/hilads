@@ -1,4 +1,5 @@
-import { ActivityIndicator, Text, StyleSheet } from 'react-native';
+import { ActivityIndicator, Text, View, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Space, Radius, Type, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
@@ -32,7 +33,7 @@ export function WaveButton({ user, initial, source, variant = 'pill', welcome = 
     return (
       <Tappable onPress={wave} disabled={state === 'sent'} style={[styles.badge, done && styles.badgeDone]} hitSlop={8}
                 accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: state === 'sent' }} testID={testID}>
-        <Text style={styles.badgeEmoji}>{state === 'mutual' ? '🎉' : done ? '✓' : '👋'}</Text>
+        <Ionicons name={done ? 'checkmark' : 'hand-left-outline'} size={14} color={done ? colors.localText : colors.primaryOnTint} />
       </Tappable>
     );
   }
@@ -40,7 +41,12 @@ export function WaveButton({ user, initial, source, variant = 'pill', welcome = 
     <Tappable onPress={wave} disabled={state === 'sent'} style={[styles.pill, done ? styles.pillDone : state === 'received' ? styles.pillBack : null]}
               accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: state === 'sent', busy }} testID={testID}>
       {busy ? <ActivityIndicator size="small" color={colors.primaryOnTint} /> : (
-        <Text style={[styles.pillText, done && styles.pillTextDone, state === 'received' && styles.pillTextBack]} numberOfLines={2} maxFontSizeMultiplier={1.3}>{label}</Text>
+        <View style={styles.pillRow}>
+          {/* An icon, not an emoji (Hi critique fix 4). */}
+          <Ionicons name={done ? 'checkmark' : 'hand-left-outline'} size={15}
+                    color={done ? colors.localText : state === 'received' ? colors.onPrimary : colors.primaryOnTint} />
+          <Text style={[styles.pillText, done && styles.pillTextDone, state === 'received' && styles.pillTextBack]} numberOfLines={2} maxFontSizeMultiplier={1.3}>{label}</Text>
+        </View>
       )}
     </Tappable>
   );
@@ -51,11 +57,11 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
                   backgroundColor: c.primaryTint },
   pillBack:     { backgroundColor: c.primary },
   pillDone:     { backgroundColor: c.localBg },
+  pillRow:      { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
   pillText:     { ...Type.caption, fontWeight: '800', color: c.primaryOnTint, textAlign: 'center' },
   pillTextDone: { color: c.localText },
   pillTextBack: { color: c.onPrimary },
   badge:        { position: 'absolute', right: -4, bottom: -2, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
                   backgroundColor: c.bg2, borderWidth: 1.5, borderColor: c.line },
   badgeDone:    { backgroundColor: c.localBg, borderColor: c.localBg },
-  badgeEmoji:   { fontSize: 13, lineHeight: 16 },
 });

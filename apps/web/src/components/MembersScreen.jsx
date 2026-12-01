@@ -64,14 +64,15 @@ export function WaveButton({ user, initial = 'none', source, variant = 'pill', w
   if (variant === 'badge') {
     return (
       <button type="button" className={`mb-wave-badge${done ? ' is-done' : ''}`} onClick={press} disabled={state === 'sent'} aria-label={a11y}>
-        {state === 'mutual' ? '🎉' : done ? '✓' : '👋'}
+        <Icon name={done ? 'checkmark' : 'hand-left-outline'} size={14} />
       </button>
     )
   }
   return (
     <span className="mb-wave-wrap">
       <button type="button" className={`mb-wave mb-wave--${state}`} onClick={press} disabled={state === 'sent' || busy} aria-label={a11y} aria-busy={busy}>
-        {label}
+        {/* An icon, not an emoji (Hi critique fix 4). */}
+        <Icon name={done ? 'checkmark' : 'hand-left-outline'} size={15} /> {label}
       </button>
       {note && <span className="mb-wave-note" role="status" onClick={(e) => { e.stopPropagation(); setNote(null) }}>{note}</span>}
     </span>
@@ -132,7 +133,7 @@ export function MemberRow({ member, world, account, onOpen, onNeedAccount, onOpe
 }
 
 const FILTERS = ['all', 'new', 'travelers', 'friends']   // Hi › People (2026-11-30): All · New · Travelers · Friends
-const CARD = { top_local: ['sip', '👑'], top_player: ['sip', '👑'], streak: ['taste', '🔥'], newest: ['gem', '🆕'], new_city: ['gem', '🆕'], city_week: ['around', '🏙️'] }
+const CARD = { top_local: ['sip', 'trophy-outline'], top_player: ['sip', 'trophy-outline'], streak: ['taste', 'flame-outline'], newest: ['gem', 'sparkles-outline'], new_city: ['gem', 'sparkles-outline'], city_week: ['around', 'business-outline'] }
 const HELLO = { ES: 'hola', MX: 'hola', AR: 'hola', CO: 'hola', CL: 'hola', PE: 'hola', FR: 'bonjour', BE: 'bonjour', VN: 'xin chào', DE: 'hallo', AT: 'servus',
   NL: 'hoi', IT: 'ciao', PT: 'olá', BR: 'oi', JP: 'こんにちは', KR: '안녕하세요', TH: 'สวัสดี', ID: 'halo', PH: 'kumusta', IN: 'namaste', RU: 'привет', CN: '你好', TW: '你好', TR: 'merhaba', GR: 'yassou' }
 
@@ -255,7 +256,7 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
           <div className="mb-sec"><span>{t('cities')}</span><button type="button" onClick={() => setAllCities(true)}>{t('seeAll', { count: summary.cities.length })}</button></div>
           <div className="mb-strip">
             <button type="button" className={`mb-city${worldCity === null ? ' is-on' : ''}`} onClick={() => pickCity(null)} aria-pressed={worldCity === null}>
-              <span className="mb-globe">🌍</span><b>{t('allCities')}</b><small>{summary.counts.members}</small></button>
+              <span className="mb-globe"><Icon name="globe-outline" size={18} /></span><b>{t('allCities')}</b><small>{summary.counts.members}</small></button>
             {summary.cities.slice(0, 20).map(c => (
               <button type="button" key={c.id} className={`mb-city${worldCity === c.id ? ' is-on' : ''}`} onClick={() => pickCity(c.id)} aria-pressed={worldCity === c.id}
                       aria-label={t('cityA11y', { city: c.name, count: c.members })}>
@@ -318,10 +319,10 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
                 <button type="button" key={c.kind} className={`mb-card mb-card--${tone}${i === 2 ? ' is-tilt' : ''}`}
                         onClick={() => (c.user ? open(c.user) : world && pickCity(c.city.id))} aria-label={`${t(`spot.${c.kind}`)}: ${name}, ${value}`}>
                   <small>{t(`spot.${c.kind}`)}</small>
-                  <span className="mb-card-mid">{c.user ? <MemberAvatar photo={c.user.photo} name={c.user.displayName} size={28} /> : <span className="mb-card-emoji">{emoji}</span>}</span>
+                  <span className="mb-card-mid">{c.user ? <MemberAvatar photo={c.user.photo} name={c.user.displayName} size={28} /> : <span className="mb-card-emoji"><Icon name={emoji} size={26} /></span>}</span>
                   <b>{name}</b>
                   <span className="mb-card-value">{flag ? <CityFlag country={flag} size={12} /> : null}{value}</span>
-                  {c.user && <span className="mb-card-corner" aria-hidden="true">{emoji}</span>}
+                  {c.user && <span className="mb-card-corner" aria-hidden="true"><Icon name={emoji} size={18} /></span>}
                 </button>
               )
             })}

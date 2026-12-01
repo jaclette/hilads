@@ -6,6 +6,7 @@ import { Avatar, CityFlag, Tappable } from '@/ui';
 import { THEME_COLORS } from '@/ui/joy';
 import type { Member, MemberCity, SpotlightCard } from '@/api/members';
 import { breakableHandle } from '@/lib/handleBreak';
+import { Ionicons } from '@expo/vector-icons';
 import { WaveButton } from './WaveButton';
 
 /** A section heading with an optional tappable aside ("this week", "See all 14"). */
@@ -90,7 +91,8 @@ const CARD_COLOR = {
   newest: THEME_COLORS.hidden_gem, new_city: THEME_COLORS.hidden_gem,
   city_week: THEME_COLORS.get_around,
 } as const;
-const CARD_EMOJI = { top_local: '👑', top_player: '👑', streak: '🔥', newest: '🆕', new_city: '🆕', city_week: '🏙️' } as const;
+// Icons, not emoji, in the spotlight cards (Hi critique fix 4).
+const CARD_ICON = { top_local: 'trophy-outline', top_player: 'trophy-outline', streak: 'flame-outline', newest: 'sparkles-outline', new_city: 'sparkles-outline', city_week: 'business-outline' } as const;
 
 /** A friendly hello in a city's language for the "New city" card ("Say hola!"); English otherwise. */
 const HELLO: Record<string, string> = {
@@ -126,14 +128,14 @@ export function Spotlight({ cards, onUser, onCity }: {
                     accessibilityLabel={`${t(`spot.${c.kind}`)}: ${title}, ${value}`} testID={`spotlight-${c.kind}`}>
             <Text style={[styles.cardKind, ink]} numberOfLines={1}>{t(`spot.${c.kind}`)}</Text>
             <View style={styles.cardMid}>
-              {'user' in c ? <Avatar uri={c.user.photo} name={c.user.displayName} size={28} /> : <Text style={styles.cardEmoji}>{CARD_EMOJI[c.kind]}</Text>}
+              {'user' in c ? <Avatar uri={c.user.photo} name={c.user.displayName} size={28} /> : <Ionicons name={CARD_ICON[c.kind]} size={26} style={ink} />}
             </View>
             <Text style={[styles.cardTitle, ink]} numberOfLines={2}>{title}</Text>
             <View style={styles.cardValueLine}>
               {flag ? <CityFlag country={flag} size={12} /> : null}
               <Text style={[styles.cardValue, ink]} numberOfLines={1}>{value}</Text>
             </View>
-            {'user' in c && <Text style={styles.cardCorner} importantForAccessibility="no">{CARD_EMOJI[c.kind]}</Text>}
+            {'user' in c && <Ionicons name={CARD_ICON[c.kind]} size={18} style={[styles.cardCorner, ink]} importantForAccessibility="no" />}
           </Tappable>
         );
       })}
@@ -161,7 +163,7 @@ export function CityStrip({ total, cities, selected, onSelect }: {
   );
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cities}>
-      {chip('all', selected === null, <Text style={styles.globe}>🌍</Text>, t('allCities'), total, () => onSelect(null))}
+      {chip('all', selected === null, <Ionicons name="globe-outline" size={18} style={selected === null ? styles.globeOn : styles.globe} />, t('allCities'), total, () => onSelect(null))}
       {cities.slice(0, 20).map(c => chip(String(c.id), selected === c.id, <CityFlag country={c.country} size={18} />, c.name, c.members, () => onSelect(c.id)))}
     </ScrollView>
   );
@@ -192,16 +194,16 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   cardTilt:     { transform: [{ rotate: '1.5deg' }] },
   cardKind:     { fontSize: 11, lineHeight: 14, fontWeight: '800', opacity: 0.85 },
   cardMid:      { marginTop: Space.xs, marginBottom: Space.xxs, height: 28, justifyContent: 'center' },
-  cardEmoji:    { fontSize: 22, lineHeight: 28 },
   cardTitle:    { ...Type.caption, fontSize: 14, fontWeight: '800' },
   cardValueLine: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   cardValue:    { fontSize: 12, lineHeight: 16, fontWeight: '700', flexShrink: 1 },
-  cardCorner:   { position: 'absolute', right: Space.sm, top: Space.sm, fontSize: 18 },
+  cardCorner:   { position: 'absolute', right: Space.sm, top: Space.sm },
   cities:       { gap: Space.sm, paddingRight: Space.lg },
   city:         { minWidth: 64, alignItems: 'center', gap: Space.xxs, paddingVertical: Space.sm, paddingHorizontal: Space.md,
                   borderRadius: Radius.card, borderWidth: Border, borderColor: c.line, backgroundColor: c.bg2 },
   cityOn:       { backgroundColor: c.selected, borderColor: c.selected },
-  globe:        { fontSize: 17, lineHeight: 22 },
+  globe:        { color: c.text },
+  globeOn:      { color: c.onSelected },
   cityName:     { ...Type.caption, fontWeight: '800', color: c.text, maxWidth: 96 },
   cityCount:    { ...Type.caption, fontSize: 12, color: c.muted },
 });

@@ -1,6 +1,6 @@
 {
   "titleCity": "{{city}}のクルー {{flag}}",
-  "titleWorld": "Hiladsワールド 🌍",
+  "titleWorld": "Hiladsワールド",
   "hereCount_one": "いま{{count}}人",
   "hereCount_other": "いま{{count}}人",
   "memberCount_one": "メンバー{{count}}人",
@@ -34,10 +34,10 @@
     "new": "新着"
   },
   "line": {
-    "joinedToday": "🆕 今日到着",
-    "joinedYesterday": "🆕 昨日到着",
-    "joinedDays_one": "🆕 {{count}}日前に到着",
-    "joinedDays_other": "🆕 {{count}}日前に到着",
+    "joinedToday": "今日到着",
+    "joinedYesterday": "昨日到着",
+    "joinedDays_one": "{{count}}日前に到着",
+    "joinedDays_other": "{{count}}日前に到着",
     "streak_one": "🔥 {{count}}日連続",
     "streak_other": "🔥 {{count}}日連続",
     "duels_one": "あなたと{{count}}回対決",
@@ -66,17 +66,17 @@
     "hi": "こんにちは"
   },
   "wave": {
-    "wave": "👋 手を振る",
-    "waved": "👋 振った",
-    "waveBack": "👋 振り返す",
-    "wavedBack": "振り返してくれた 🎉",
+    "wave": "手を振る",
+    "waved": "振った",
+    "waveBack": "振り返す",
+    "wavedBack": "振り返してくれた",
     "a11y": {
       "none": "{{name}}さんに手を振る",
       "sent": "{{name}}さんに手を振りました",
       "received": "{{name}}さんが手を振っています。振り返す",
       "mutual": "{{name}}さんと手を振り合いました。メッセージを送る"
     },
-    "mutualTitle": "{{name}}さんと手を振り合ったよ 🎉",
+    "mutualTitle": "{{name}}さんと手を振り合ったよ",
     "mutualBody": "チャットであいさつする？",
     "notNow": "あとで",
     "message": "メッセージ",
@@ -115,7 +115,7 @@
   },
   "newTag": "NEW",
   "landed": {
-    "title": "到着したて 🆕",
+    "title": "到着したて",
     "today": "今日参加",
     "yesterday": "昨日参加",
     "days_one": "{{count}}日前に参加",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}}人が歓迎しました"
   },
   "welcome": {
-    "cta": "👋 ようこそ",
-    "done": "👋 歓迎済み",
+    "cta": "ようこそ",
+    "done": "歓迎済み",
     "a11y": "{{name}}さんをHiladsに歓迎する"
   },
-  "newcomer": "はじめまして：あなたの街にあいさつしよう 👋",
+  "newcomer": "はじめまして：あなたの街にあいさつしよう",
   "pickCity": "都市を選ぶとクルーに表示されます",
   "rowMessageA11y": "{{name}}にメッセージ"
 }

@@ -36,6 +36,7 @@ import { canAccessProfile } from '@/lib/profileAccess';
 import { reactionEmitter, EMOJI_TO_TYPE } from '@/lib/reactionEmitter';
 import type { Message, EventParticipant, ReplyRef } from '@/types';
 import { placeUrl, searchUrl } from '@/lib/directions';
+import { shortCityName } from '@/i18n/cityName';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -362,7 +363,8 @@ export default function EventDetailScreen() {
   }, [messages, ambientFeed]);
 
   // City name for back button - prefer API response (works for deeplinks), fall back to context city
-  const cityName = eventCityName ?? city?.name ?? t('back', { ns: 'common' });
+  // The city's short name, as everywhere else ("Saigon", not "Ho Chi Minh City"; Hi critique fix 4).
+  const cityName = eventCityName || city?.name ? shortCityName(eventCityName ?? city?.name ?? '') : t('back', { ns: 'common' });
 
   return (
     <Screen edges={['top', 'bottom']}>

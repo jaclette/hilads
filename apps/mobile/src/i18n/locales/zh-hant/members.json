@@ -1,6 +1,6 @@
 {
   "titleCity": "{{city}}夥伴 {{flag}}",
-  "titleWorld": "Hilads 世界 🌍",
+  "titleWorld": "Hilads 世界",
   "hereCount_one": "{{count}} 人在線",
   "hereCount_other": "{{count}} 人在線",
   "memberCount_one": "{{count}} 位成員",
@@ -34,10 +34,10 @@
     "new": "新朋友"
   },
   "line": {
-    "joinedToday": "🆕 今天剛到",
-    "joinedYesterday": "🆕 昨天剛到",
-    "joinedDays_one": "🆕 {{count}} 天前來到",
-    "joinedDays_other": "🆕 {{count}} 天前來到",
+    "joinedToday": "今天剛到",
+    "joinedYesterday": "昨天剛到",
+    "joinedDays_one": "{{count}} 天前來到",
+    "joinedDays_other": "{{count}} 天前來到",
     "streak_one": "🔥 {{count}} 天",
     "streak_other": "🔥 {{count}} 天",
     "duels_one": "和你對決 {{count}} 次",
@@ -66,17 +66,17 @@
     "hi": "你好"
   },
   "wave": {
-    "wave": "👋 揮手",
-    "waved": "👋 已揮手",
-    "waveBack": "👋 回個揮手",
-    "wavedBack": "已互相揮手 🎉",
+    "wave": "揮手",
+    "waved": "已揮手",
+    "waveBack": "回個揮手",
+    "wavedBack": "已互相揮手",
     "a11y": {
       "none": "向 {{name}} 揮手",
       "sent": "你已向 {{name}} 揮手",
       "received": "{{name}} 向你揮手。回個揮手",
       "mutual": "你和 {{name}} 互相揮手了。傳個訊息"
     },
-    "mutualTitle": "你和 {{name}} 互相揮手了 🎉",
+    "mutualTitle": "你和 {{name}} 互相揮手了",
     "mutualBody": "去聊天裡打個招呼？",
     "notNow": "晚點再說",
     "message": "傳訊息",
@@ -115,7 +115,7 @@
   },
   "newTag": "新朋友",
   "landed": {
-    "title": "剛剛抵達 🆕",
+    "title": "剛剛抵達",
     "today": "今天加入",
     "yesterday": "昨天加入",
     "days_one": "{{count}} 天前加入",
@@ -124,11 +124,11 @@
     "welcomed_other": "已有 {{count}} 人歡迎"
   },
   "welcome": {
-    "cta": "👋 歡迎",
-    "done": "👋 已歡迎",
+    "cta": "歡迎",
+    "done": "已歡迎",
     "a11y": "歡迎 {{name}} 來到 Hilads"
   },
-  "newcomer": "你是新來的：跟你的城市打聲招呼吧 👋",
+  "newcomer": "你是新來的：跟你的城市打聲招呼吧",
   "pickCity": "選擇你的城市，加入它的夥伴圈",
   "rowMessageA11y": "傳訊息給 {{name}}"
 }

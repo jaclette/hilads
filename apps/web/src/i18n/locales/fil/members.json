@@ -1,6 +1,6 @@
 {
   "titleCity": "{{city}} crew {{flag}}",
-  "titleWorld": "Mundo ng Hilads 🌍",
+  "titleWorld": "Mundo ng Hilads",
   "hereCount_one": "{{count}} narito ngayon",
   "hereCount_other": "{{count}} narito ngayon",
   "memberCount_one": "{{count}} members",
@@ -34,10 +34,10 @@
     "new": "Bago"
   },
   "line": {
-    "joinedToday": "🆕 Dumating ngayon",
-    "joinedYesterday": "🆕 Dumating kahapon",
-    "joinedDays_one": "🆕 Dumating {{count}} araw na ang nakalipas",
-    "joinedDays_other": "🆕 Dumating {{count}} araw na ang nakalipas",
+    "joinedToday": "Dumating ngayon",
+    "joinedYesterday": "Dumating kahapon",
+    "joinedDays_one": "Dumating {{count}} araw na ang nakalipas",
+    "joinedDays_other": "Dumating {{count}} araw na ang nakalipas",
     "streak_one": "🔥 {{count}} araw",
     "streak_other": "🔥 {{count}} araw",
     "duels_one": "{{count}} duel kasama ka",
@@ -66,17 +66,17 @@
     "hi": "hi"
   },
   "wave": {
-    "wave": "👋 Kumaway",
-    "waved": "👋 Kumaway na",
-    "waveBack": "👋 Kumaway pabalik",
-    "wavedBack": "Kumaway pabalik 🎉",
+    "wave": "Kumaway",
+    "waved": "Kumaway na",
+    "waveBack": "Kumaway pabalik",
+    "wavedBack": "Kumaway pabalik",
     "a11y": {
       "none": "Kumaway kay {{name}}",
       "sent": "Kumaway ka kay {{name}}",
       "received": "Kumaway sa'yo si {{name}}. Kumaway pabalik",
       "mutual": "Nagkawayan kayo ni {{name}}. Magpadala ng message"
     },
-    "mutualTitle": "Nagkawayan kayo ni {{name}} 🎉",
+    "mutualTitle": "Nagkawayan kayo ni {{name}}",
     "mutualBody": "Mag-hi sa isang chat?",
     "notNow": "Mamaya na",
     "message": "Message",
@@ -115,7 +115,7 @@
   },
   "newTag": "BAGO",
   "landed": {
-    "title": "Kararating lang 🆕",
+    "title": "Kararating lang",
     "today": "sumali ngayon",
     "yesterday": "sumali kahapon",
     "days_one": "sumali {{count}} araw na ang nakalipas",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} ang bumati sa kanya"
   },
   "welcome": {
-    "cta": "👋 Welcome",
-    "done": "👋 Nabati na",
+    "cta": "Welcome",
+    "done": "Nabati na",
     "a11y": "Batiin si {{name}} sa Hilads"
   },
-  "newcomer": "Bago ka rito: mag-hi sa lungsod mo 👋",
+  "newcomer": "Bago ka rito: mag-hi sa lungsod mo",
   "pickCity": "Pumili ng lungsod para lumabas sa crew nito",
   "rowMessageA11y": "I-message si {{name}}"
 }

@@ -56,8 +56,8 @@
     }
   },
   "hi": {
-    "title": "Hi {{city}} 👋",
-    "titleWorld": "Hi World 🌍",
+    "title": "Hi {{city}}",
+    "titleWorld": "Hi World",
     "here_one": "{{count}} narito ngayon",
     "here_other": "{{count}} narito ngayon",
     "members_one": "{{count}} member",

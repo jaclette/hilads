@@ -1,6 +1,6 @@
 {
   "titleCity": "{{city}} 크루 {{flag}}",
-  "titleWorld": "Hilads 월드 🌍",
+  "titleWorld": "Hilads 월드",
   "hereCount_one": "지금 {{count}}명",
   "hereCount_other": "지금 {{count}}명",
   "memberCount_one": "멤버 {{count}}명",
@@ -34,10 +34,10 @@
     "new": "신규"
   },
   "line": {
-    "joinedToday": "🆕 오늘 도착",
-    "joinedYesterday": "🆕 어제 도착",
-    "joinedDays_one": "🆕 {{count}}일 전 도착",
-    "joinedDays_other": "🆕 {{count}}일 전 도착",
+    "joinedToday": "오늘 도착",
+    "joinedYesterday": "어제 도착",
+    "joinedDays_one": "{{count}}일 전 도착",
+    "joinedDays_other": "{{count}}일 전 도착",
     "streak_one": "🔥 {{count}}일 연속",
     "streak_other": "🔥 {{count}}일 연속",
     "duels_one": "나와 대결 {{count}}번",
@@ -66,17 +66,17 @@
     "hi": "안녕"
   },
   "wave": {
-    "wave": "👋 손 흔들기",
-    "waved": "👋 흔들었어요",
-    "waveBack": "👋 같이 흔들기",
-    "wavedBack": "서로 손 흔듦 🎉",
+    "wave": "손 흔들기",
+    "waved": "흔들었어요",
+    "waveBack": "같이 흔들기",
+    "wavedBack": "서로 손 흔듦",
     "a11y": {
       "none": "{{name}} 님에게 손 흔들기",
       "sent": "{{name}} 님에게 손을 흔들었어요",
       "received": "{{name}} 님이 손을 흔들었어요. 같이 흔들기",
       "mutual": "{{name}} 님과 서로 손을 흔들었어요. 메시지 보내기"
     },
-    "mutualTitle": "{{name}} 님과 서로 손을 흔들었어요 🎉",
+    "mutualTitle": "{{name}} 님과 서로 손을 흔들었어요",
     "mutualBody": "채팅으로 인사해 볼까요?",
     "notNow": "나중에",
     "message": "메시지",
@@ -115,7 +115,7 @@
   },
   "newTag": "NEW",
   "landed": {
-    "title": "방금 도착 🆕",
+    "title": "방금 도착",
     "today": "오늘 가입",
     "yesterday": "어제 가입",
     "days_one": "{{count}}일 전 가입",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}}명이 환영했어요"
   },
   "welcome": {
-    "cta": "👋 환영해요",
-    "done": "👋 환영함",
+    "cta": "환영해요",
+    "done": "환영함",
     "a11y": "{{name}} 님을 Hilads에 환영하기"
   },
-  "newcomer": "새로 오셨군요: 도시에 인사해 보세요 👋",
+  "newcomer": "새로 오셨군요: 도시에 인사해 보세요",
   "pickCity": "도시를 선택하면 크루에 표시돼요",
   "rowMessageA11y": "{{name}}에게 메시지"
 }

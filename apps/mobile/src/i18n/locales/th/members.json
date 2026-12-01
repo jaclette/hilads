@@ -1,6 +1,6 @@
 {
   "titleCity": "แก๊ง{{city}} {{flag}}",
-  "titleWorld": "โลกของ Hilads 🌍",
+  "titleWorld": "โลกของ Hilads",
   "hereCount_one": "ตอนนี้อยู่ที่นี่ {{count}} คน",
   "hereCount_other": "ตอนนี้อยู่ที่นี่ {{count}} คน",
   "memberCount_one": "สมาชิก {{count}} คน",
@@ -34,10 +34,10 @@
     "new": "มาใหม่"
   },
   "line": {
-    "joinedToday": "🆕 มาถึงวันนี้",
-    "joinedYesterday": "🆕 มาถึงเมื่อวาน",
-    "joinedDays_one": "🆕 มาถึงเมื่อ {{count}} วันก่อน",
-    "joinedDays_other": "🆕 มาถึงเมื่อ {{count}} วันก่อน",
+    "joinedToday": "มาถึงวันนี้",
+    "joinedYesterday": "มาถึงเมื่อวาน",
+    "joinedDays_one": "มาถึงเมื่อ {{count}} วันก่อน",
+    "joinedDays_other": "มาถึงเมื่อ {{count}} วันก่อน",
     "streak_one": "🔥 {{count}} วัน",
     "streak_other": "🔥 {{count}} วัน",
     "duels_one": "ดวลกับคุณ {{count}} ครั้ง",
@@ -66,17 +66,17 @@
     "hi": "สวัสดี"
   },
   "wave": {
-    "wave": "👋 โบกมือ",
-    "waved": "👋 โบกแล้ว",
-    "waveBack": "👋 โบกตอบ",
-    "wavedBack": "โบกตอบแล้ว 🎉",
+    "wave": "โบกมือ",
+    "waved": "โบกแล้ว",
+    "waveBack": "โบกตอบ",
+    "wavedBack": "โบกตอบแล้ว",
     "a11y": {
       "none": "โบกมือทัก {{name}}",
       "sent": "คุณโบกมือทัก {{name}} แล้ว",
       "received": "{{name}} โบกมือทักคุณ โบกตอบ",
       "mutual": "คุณกับ {{name}} โบกมือทักกันแล้ว ส่งข้อความ"
     },
-    "mutualTitle": "คุณกับ {{name}} โบกมือทักกันแล้ว 🎉",
+    "mutualTitle": "คุณกับ {{name}} โบกมือทักกันแล้ว",
     "mutualBody": "ทักทายกันในแชทไหม?",
     "notNow": "ไว้ก่อน",
     "message": "ส่งข้อความ",
@@ -115,7 +115,7 @@
   },
   "newTag": "ใหม่",
   "landed": {
-    "title": "เพิ่งมาถึง 🆕",
+    "title": "เพิ่งมาถึง",
     "today": "เข้าร่วมวันนี้",
     "yesterday": "เข้าร่วมเมื่อวาน",
     "days_one": "เข้าร่วมเมื่อ {{count}} วันก่อน",
@@ -124,11 +124,11 @@
     "welcomed_other": "มี {{count}} คนต้อนรับแล้ว"
   },
   "welcome": {
-    "cta": "👋 ยินดีต้อนรับ",
-    "done": "👋 ต้อนรับแล้ว",
+    "cta": "ยินดีต้อนรับ",
+    "done": "ต้อนรับแล้ว",
     "a11y": "ต้อนรับ {{name}} สู่ Hilads"
   },
-  "newcomer": "คุณเพิ่งมาใหม่: ทักทายเมืองของคุณกัน 👋",
+  "newcomer": "คุณเพิ่งมาใหม่: ทักทายเมืองของคุณกัน",
   "pickCity": "เลือกเมืองเพื่อแสดงในแก๊งของเมือง",
   "rowMessageA11y": "ส่งข้อความหา {{name}}"
 }

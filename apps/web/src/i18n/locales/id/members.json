@@ -1,6 +1,6 @@
 {
   "titleCity": "Crew {{city}} {{flag}}",
-  "titleWorld": "Dunia Hilads 🌍",
+  "titleWorld": "Dunia Hilads",
   "hereCount_one": "{{count}} di sini sekarang",
   "hereCount_other": "{{count}} di sini sekarang",
   "memberCount_one": "{{count}} anggota",
@@ -34,10 +34,10 @@
     "new": "Baru"
   },
   "line": {
-    "joinedToday": "🆕 Tiba hari ini",
-    "joinedYesterday": "🆕 Tiba kemarin",
-    "joinedDays_one": "🆕 Tiba {{count}} hari lalu",
-    "joinedDays_other": "🆕 Tiba {{count}} hari lalu",
+    "joinedToday": "Tiba hari ini",
+    "joinedYesterday": "Tiba kemarin",
+    "joinedDays_one": "Tiba {{count}} hari lalu",
+    "joinedDays_other": "Tiba {{count}} hari lalu",
     "streak_one": "🔥 {{count}} hari",
     "streak_other": "🔥 {{count}} hari",
     "duels_one": "{{count}} duel denganmu",
@@ -66,17 +66,17 @@
     "hi": "halo"
   },
   "wave": {
-    "wave": "👋 Lambai",
-    "waved": "👋 Sudah melambai",
-    "waveBack": "👋 Balas lambai",
-    "wavedBack": "Saling melambai 🎉",
+    "wave": "Lambai",
+    "waved": "Sudah melambai",
+    "waveBack": "Balas lambai",
+    "wavedBack": "Saling melambai",
     "a11y": {
       "none": "Lambai ke {{name}}",
       "sent": "Kamu melambai ke {{name}}",
       "received": "{{name}} melambai ke kamu. Balas lambai",
       "mutual": "Kamu dan {{name}} saling melambai. Kirim pesan"
     },
-    "mutualTitle": "Kamu dan {{name}} saling melambai 🎉",
+    "mutualTitle": "Kamu dan {{name}} saling melambai",
     "mutualBody": "Sapa dia di chat?",
     "notNow": "Nanti saja",
     "message": "Pesan",
@@ -115,7 +115,7 @@
   },
   "newTag": "BARU",
   "landed": {
-    "title": "Baru tiba 🆕",
+    "title": "Baru tiba",
     "today": "bergabung hari ini",
     "yesterday": "bergabung kemarin",
     "days_one": "bergabung {{count}} hari lalu",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} orang menyambutnya"
   },
   "welcome": {
-    "cta": "👋 Sambut",
-    "done": "👋 Disambut",
+    "cta": "Sambut",
+    "done": "Disambut",
     "a11y": "Sambut {{name}} di Hilads"
   },
-  "newcomer": "Kamu baru di sini: sapa kotamu 👋",
+  "newcomer": "Kamu baru di sini: sapa kotamu",
   "pickCity": "Pilih kotamu agar muncul di crew-nya",
   "rowMessageA11y": "Kirim pesan ke {{name}}"
 }

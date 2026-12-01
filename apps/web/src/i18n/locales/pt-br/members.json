@@ -1,6 +1,6 @@
 {
   "titleCity": "A turma de {{city}} {{flag}}",
-  "titleWorld": "O mundo Hilads 🌍",
+  "titleWorld": "O mundo Hilads",
   "hereCount_one": "{{count}} aqui agora",
   "hereCount_other": "{{count}} aqui agora",
   "memberCount_one": "{{count}} membro",
@@ -34,10 +34,10 @@
     "new": "Novos"
   },
   "line": {
-    "joinedToday": "🆕 Chegou hoje",
-    "joinedYesterday": "🆕 Chegou ontem",
-    "joinedDays_one": "🆕 Chegou há {{count}} dia",
-    "joinedDays_other": "🆕 Chegou há {{count}} dias",
+    "joinedToday": "Chegou hoje",
+    "joinedYesterday": "Chegou ontem",
+    "joinedDays_one": "Chegou há {{count}} dia",
+    "joinedDays_other": "Chegou há {{count}} dias",
     "streak_one": "🔥 {{count}} dia",
     "streak_other": "🔥 {{count}} dias",
     "duels_one": "{{count}} duelo com você",
@@ -66,17 +66,17 @@
     "hi": "oi"
   },
   "wave": {
-    "wave": "👋 Acenar",
-    "waved": "👋 Acenou",
-    "waveBack": "👋 Acenar de volta",
-    "wavedBack": "Acenou de volta 🎉",
+    "wave": "Acenar",
+    "waved": "Acenou",
+    "waveBack": "Acenar de volta",
+    "wavedBack": "Acenou de volta",
     "a11y": {
       "none": "Acenar para {{name}}",
       "sent": "Você acenou para {{name}}",
       "received": "{{name}} acenou pra você. Acenar de volta",
       "mutual": "Você e {{name}} acenaram. Enviar uma mensagem"
     },
-    "mutualTitle": "Você e {{name}} acenaram 🎉",
+    "mutualTitle": "Você e {{name}} acenaram",
     "mutualBody": "Que tal dar um oi no chat?",
     "notNow": "Agora não",
     "message": "Mensagem",
@@ -115,7 +115,7 @@
   },
   "newTag": "NOVO",
   "landed": {
-    "title": "Acabaram de chegar 🆕",
+    "title": "Acabaram de chegar",
     "today": "chegou hoje",
     "yesterday": "chegou ontem",
     "days_one": "chegou há {{count}} dia",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} pessoas deram as boas-vindas"
   },
   "welcome": {
-    "cta": "👋 Boas-vindas",
-    "done": "👋 Recebido",
+    "cta": "Boas-vindas",
+    "done": "Recebido",
     "a11y": "Dar as boas-vindas a {{name}}"
   },
-  "newcomer": "Você é novo aqui: diga oi pra sua cidade 👋",
+  "newcomer": "Você é novo aqui: diga oi pra sua cidade",
   "pickCity": "Escolha sua cidade para aparecer na turma dela",
   "rowMessageA11y": "Mandar mensagem para {{name}}"
 }

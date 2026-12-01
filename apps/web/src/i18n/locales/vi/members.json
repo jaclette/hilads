@@ -1,6 +1,6 @@
 {
   "titleCity": "Hội {{city}} {{flag}}",
-  "titleWorld": "Thế giới Hilads 🌍",
+  "titleWorld": "Thế giới Hilads",
   "hereCount_one": "{{count}} người đang ở đây",
   "hereCount_other": "{{count}} người đang ở đây",
   "memberCount_one": "{{count}} thành viên",
@@ -34,10 +34,10 @@
     "new": "Mới"
   },
   "line": {
-    "joinedToday": "🆕 Mới đến hôm nay",
-    "joinedYesterday": "🆕 Mới đến hôm qua",
-    "joinedDays_one": "🆕 Đến {{count}} ngày trước",
-    "joinedDays_other": "🆕 Đến {{count}} ngày trước",
+    "joinedToday": "Mới đến hôm nay",
+    "joinedYesterday": "Mới đến hôm qua",
+    "joinedDays_one": "Đến {{count}} ngày trước",
+    "joinedDays_other": "Đến {{count}} ngày trước",
     "streak_one": "🔥 {{count}} ngày",
     "streak_other": "🔥 {{count}} ngày",
     "duels_one": "{{count}} trận đấu với bạn",
@@ -66,17 +66,17 @@
     "hi": "xin chào"
   },
   "wave": {
-    "wave": "👋 Vẫy tay",
-    "waved": "👋 Đã vẫy",
-    "waveBack": "👋 Vẫy lại",
-    "wavedBack": "Đã vẫy lại 🎉",
+    "wave": "Vẫy tay",
+    "waved": "Đã vẫy",
+    "waveBack": "Vẫy lại",
+    "wavedBack": "Đã vẫy lại",
     "a11y": {
       "none": "Vẫy tay chào {{name}}",
       "sent": "Bạn đã vẫy tay chào {{name}}",
       "received": "{{name}} vẫy tay chào bạn. Vẫy lại",
       "mutual": "Bạn và {{name}} đã vẫy tay chào nhau. Gửi tin nhắn"
     },
-    "mutualTitle": "Bạn và {{name}} đã vẫy tay 🎉",
+    "mutualTitle": "Bạn và {{name}} đã vẫy tay",
     "mutualBody": "Nhắn một lời chào nhé?",
     "notNow": "Để sau",
     "message": "Nhắn tin",
@@ -115,7 +115,7 @@
   },
   "newTag": "MỚI",
   "landed": {
-    "title": "Vừa đến 🆕",
+    "title": "Vừa đến",
     "today": "tham gia hôm nay",
     "yesterday": "tham gia hôm qua",
     "days_one": "tham gia {{count}} ngày trước",
@@ -124,11 +124,11 @@
     "welcomed_other": "{{count}} người đã chào mừng"
   },
   "welcome": {
-    "cta": "👋 Chào mừng",
-    "done": "👋 Đã chào mừng",
+    "cta": "Chào mừng",
+    "done": "Đã chào mừng",
     "a11y": "Chào mừng {{name}} đến với Hilads"
   },
-  "newcomer": "Bạn mới đến: chào thành phố của bạn nhé 👋",
+  "newcomer": "Bạn mới đến: chào thành phố của bạn nhé",
   "pickCity": "Chọn thành phố để xuất hiện trong hội",
   "rowMessageA11y": "Nhắn cho {{name}}"
 }

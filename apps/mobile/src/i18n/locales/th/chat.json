@@ -147,8 +147,8 @@
     }
   },
   "hi": {
-    "title": "Hi {{city}} 👋",
-    "titleWorld": "Hi World 🌍",
+    "title": "Hi {{city}}",
+    "titleWorld": "Hi World",
     "here_one": "ตอนนี้อยู่ที่นี่ {{count}} คน",
     "here_other": "ตอนนี้อยู่ที่นี่ {{count}} คน",
     "members_one": "สมาชิก {{count}} คน",
