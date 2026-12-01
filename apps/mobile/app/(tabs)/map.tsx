@@ -54,7 +54,15 @@ const PIN_HITBOX = { width: 44, height: 44 };
 /** A pin's color: its theme's (the ring color when the fill is too pale on the map), as on the filter chips. */
 const pinColor = (k: string) => { const c = themeColor(k); return c.line ?? c.fill; };
 /** Clusters count their spots per theme and wear the color of the theme they have most of. */
-const CLUSTER_PROPS = Object.fromEntries(THEME_KEYS.filter(k => isPlaceTheme(k)).map(k => [k, ['+', ['case', ['==', ['get', 'theme'], k], 1, 0]]]));
+const CLUSTER_PROPS = {
+  ...Object.fromEntries(THEME_KEYS.filter(k => isPlaceTheme(k)).map(k => [k, ['+', ['case', ['==', ['get', 'theme'], k], 1, 0]]])),
+  // The cluster's best photo (owner decision 2026-12-01, clusters as photo stacks): each spot with a photo has a
+  // score = its rank (photos, then likes, capped) × 10000 + its index in the pin images; the cluster keeps the
+  // highest, and the index names its image (pinx-<index>). -1: no photo in the cluster.
+  best: ['max', ['get', 'score']],
+};
+/** A cluster's photo, from its best score; '' when none of its spots has a photo. */
+const CLUSTER_PHOTO = ['case', ['>=', ['get', 'best'], 0], ['concat', 'pinx-', ['to-string', ['%', ['get', 'best'], 10000]]], ''] as never;
 const CLUSTER_COLOR = ['case',
   ...THEME_KEYS.filter(k => isPlaceTheme(k)).flatMap(k => [
     ['all', ...THEME_KEYS.filter(j => isPlaceTheme(j) && j !== k).map(j => ['>=', ['get', k], ['get', j]])], pinColor(k),
@@ -488,6 +496,8 @@ export default function MapScreen() {
                         properties: { img: 'blockSelected', anchor: 'bottom' } }] : []),
     ],
   }), [plans, planSides, showPlans, selected]);
+  // Each photo spot's index in the pin images (the clusters' photo).
+  const photoIndex = useMemo(() => new Map(spots.filter(s => s.cover.pinUrl).map((s, i) => [s.id, i])), [spots]);
   const shape = useMemo<GeoJSON.FeatureCollection>(() => ({
     type: 'FeatureCollection',
     features: worldView ? [] : shown.filter(s => s.id !== selected?.id).map(s => ({
@@ -497,15 +507,17 @@ export default function MapScreen() {
       // img: the cover's round photo, shown before the label.
       // theme: the pin's color (the filter's theme, else the spot's first); today: a photo of today's challenge.
       properties: { id: s.id, label: pinLabel(s.name, s.priceRange, i18n.language), rank: -(s.proofCount * 1000 + s.votes), pick: !!s.pick,
+                    score: photoIndex.has(s.id) ? Math.min(s.proofCount * 100 + Math.min(s.votes, 99), 9999) * 10000 + photoIndex.get(s.id)! : -1,
                     img: s.cover.pinUrl ? `pin-${s.id}` : '', theme: themeFilter ?? s.themes[0] ?? 'taste', today: isToday(s) },
       geometry: { type: 'Point', coordinates: [s.lng, s.lat] },
     })),
-  }), [spots, selected?.id, i18n.language, worldView, todayOnly, todayDate, themeFilter]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [spots, selected?.id, i18n.language, worldView, todayOnly, todayDate, themeFilter, photoIndex]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The pin photos (216 px PNGs, drawn at 72 pt), the areas' covers too.
-  const pinImages = useMemo(() => Object.fromEntries([
-    ...spots.filter(s => s.cover.pinUrl).map(s => [`pin-${s.id}`, { url: `${s.cover.pinUrl}&s=216`, scale: 3 }]),
-  ]), [spots, areas]);
+  // The pin photos (216 px PNGs, drawn at 72 pt), each also under its index for the clusters (pinx-<i>).
+  const pinImages = useMemo(() => Object.fromEntries(spots.filter(s => s.cover.pinUrl).flatMap((s, i) => {
+    const img = { url: `${s.cover.pinUrl}&s=216`, scale: 3 };
+    return [[`pin-${s.id}`, img], [`pinx-${i}`, img]];
+  })), [spots]);
 
   // The neighborhood areas (Today: today's photos only; none with Plans or in the World view).
   const shownAreas = useMemo(
@@ -604,8 +616,20 @@ export default function MapScreen() {
           }} />
           {/* Today's photos: a soft halo that breathes under the pin. */}
           <TodayHalo color={pinColor(todayTheme ?? 'taste')} grown={grown} run={!reduceMotion} />
-          <SymbolLayer id="spot-cluster-count" filter={['has', 'point_count']} style={{
+          {/* A cluster with photos shows its best one on the front disc (inside the theme ring), its count as a
+              badge on the corner; without any photo, the count stays in the middle. */}
+          <SymbolLayer id="spot-cluster-photo" filter={['all', ['has', 'point_count'], ['>=', ['get', 'best'], 0]]} style={{
+            iconImage: CLUSTER_PHOTO, iconSize: grown ? PHOTO_ICON_SIZE * 1.12 : 0.01, iconAllowOverlap: true, iconIgnorePlacement: true,
+          }} />
+          <CircleLayer id="spot-cluster-badge" filter={['all', ['has', 'point_count'], ['>=', ['get', 'best'], 0]]} style={{
+            circleColor: colors.text, circleRadius: grown ? 11 : 0, circleTranslate: [15, -15], circleStrokeColor: '#FFFFFF', circleStrokeWidth: 2,
+          }} />
+          <SymbolLayer id="spot-cluster-count" filter={['all', ['has', 'point_count'], ['<', ['get', 'best'], 0]]} style={{
             textField: ['get', 'point_count_abbreviated'], textColor: '#FFFFFF', textSize: 15, textAllowOverlap: true, textIgnorePlacement: true,
+          }} />
+          <SymbolLayer id="spot-cluster-badge-count" filter={['all', ['has', 'point_count'], ['>=', ['get', 'best'], 0]]} style={{
+            textField: ['get', 'point_count_abbreviated'], textColor: colors.bg2, textSize: 12, textTranslate: [15, -15],
+            textAllowOverlap: true, textIgnorePlacement: true,
           }} />
           <CircleLayer id="spot-pins" filter={['!', ['has', 'point_count']]} style={{
             // A pin wears its theme's color; a Hilads pick stays gold with its star.
