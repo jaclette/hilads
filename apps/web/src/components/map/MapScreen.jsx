@@ -46,8 +46,9 @@ function km(a, b) {
 
 // Pin labels from this zoom (the city view), where they stay readable.
 const LABEL_MIN_ZOOM = 14
-// Plans show from this zoom (as the app), where clusters have mostly broken up: they never cover a cluster.
-const PLAN_MIN_ZOOM = 14
+// Plans show from street zoom (as the app), where clusters have mostly broken up: they never cover a cluster.
+// Leaflet's zoom runs one level above the app's Mapbox zoom here (512 px tiles drawn with zoomOffset -1): the app's 14 is 15.
+const PLAN_MIN_ZOOM = 15
 const LABEL_FONT = '700 12px'
 
 // The place themes (the chips, the pins' colors).
