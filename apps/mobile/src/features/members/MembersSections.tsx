@@ -5,6 +5,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Avatar, CityFlag, Tappable } from '@/ui';
 import { THEME_COLORS } from '@/ui/joy';
 import type { Member, MemberCity, SpotlightCard } from '@/api/members';
+import { breakableHandle } from '@/lib/handleBreak';
 import { WaveButton } from './WaveButton';
 
 /** A section heading with an optional tappable aside ("this week", "See all 14"). */
@@ -40,7 +41,7 @@ export function HereNowRow({ people, meId, onOpen }: { people: Member[]; meId?: 
               </Tappable>
               {!me && p.canWave && <WaveButton variant="badge" user={p} initial={p.wave} source="here_now" />}
             </View>
-            <Text style={styles.hereName} numberOfLines={1} maxFontSizeMultiplier={1.3}>{me ? t('you') : p.displayName}</Text>
+            <Text style={styles.hereName} numberOfLines={2} maxFontSizeMultiplier={1.3}>{me ? t('you') : breakableHandle(p.displayName)}</Text>
           </View>
         );
       })}
@@ -70,7 +71,7 @@ export function JustLandedRow({ people, world, meId, onOpen }: { people: Member[
               </View>
               <View style={styles.landedName}>
                 {world && p.city?.country ? <CityFlag country={p.city.country} size={12} /> : null}
-                <Text style={styles.landedHandle} numberOfLines={1} maxFontSizeMultiplier={1.3}>{me ? t('you') : p.displayName}</Text>
+                <Text style={styles.landedHandle} numberOfLines={2} maxFontSizeMultiplier={1.3}>{me ? t('you') : breakableHandle(p.displayName)}</Text>
               </View>
               <Text style={styles.landedWhen} numberOfLines={2} maxFontSizeMultiplier={1.3}>{joined}</Text>
             </Tappable>
@@ -127,7 +128,7 @@ export function Spotlight({ cards, onUser, onCity }: {
             <View style={styles.cardMid}>
               {'user' in c ? <Avatar uri={c.user.photo} name={c.user.displayName} size={28} /> : <Text style={styles.cardEmoji}>{CARD_EMOJI[c.kind]}</Text>}
             </View>
-            <Text style={[styles.cardTitle, ink]} numberOfLines={1}>{title}</Text>
+            <Text style={[styles.cardTitle, ink]} numberOfLines={2}>{title}</Text>
             <View style={styles.cardValueLine}>
               {flag ? <CityFlag country={flag} size={12} /> : null}
               <Text style={[styles.cardValue, ink]} numberOfLines={1}>{value}</Text>
@@ -175,7 +176,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   hereItem:     { width: 60, alignItems: 'center', gap: Space.xs },
   ring:         { padding: 2, borderRadius: 30, borderWidth: 2.5, borderColor: c.green },
   ringMe:       { borderStyle: 'dashed', borderColor: c.primary },
-  hereName:     { ...Type.caption, fontSize: 12, color: c.text, maxWidth: 60 },
+  hereName:     { ...Type.caption, fontSize: 13, color: c.text, maxWidth: 64, textAlign: 'center' },
   spot:         { flexDirection: 'row', gap: Space.sm },
   landedRow:    { gap: Space.sm, paddingRight: Space.lg },
   landed:       { width: 116, alignItems: 'center', gap: Space.xs, paddingVertical: Space.md, paddingHorizontal: Space.sm,

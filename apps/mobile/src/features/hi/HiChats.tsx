@@ -97,7 +97,7 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate, onNeedAccount }:
                     </Tappable>
                     <View style={styles.rowBody}>
                       <Text style={[styles.rowTitle, styles.bold]} numberOfLines={1}>{c.wave.name}</Text>
-                      <Text style={styles.rowSub} numberOfLines={1}>{t('hiHub.wavedAtYou')}</Text>
+                      <Text style={styles.rowSub} numberOfLines={2}>{t('hiHub.wavedAtYou')}</Text>
                     </View>
                     <WaveButton user={{ id: c.wave.userId, displayName: c.wave.name }} initial="received" source="members" testID="hi-wave-back" />
                   </View>

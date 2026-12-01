@@ -86,7 +86,7 @@ function RowAction({ member, source }: { member: Member; source: WaveSource }) {
     return (
       <Tappable style={styles.message} onPress={() => router.push({ pathname: '/dm/[id]', params: { id: member.id, name: member.displayName } } as never)}
                 accessibilityRole="button" accessibilityLabel={t('rowMessageA11y', { name: member.displayName })} testID="member-message">
-        <Text style={styles.messageText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('wave.message')}</Text>
+        <Text style={styles.messageText} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t('wave.message')}</Text>
       </Tappable>
     );
   }
@@ -102,7 +102,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
               borderRadius: Radius.card, backgroundColor: c.bg2, ...Elevation(c, 'rest') },
   dot:      { position: 'absolute', right: 0, bottom: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: c.green, borderWidth: 2.5, borderColor: c.bg2 },
   body:     { flex: 1, minWidth: 0, gap: Space.xxs },
-  nameLine: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
+  // Tags wrap under the name rather than squeezing it (German, 200% text: critique fix 2).
+  nameLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Space.xs },
   name:     { ...Type.label, fontSize: 15, flexShrink: 1, color: c.text },
   line:     { ...Type.caption, color: c.muted },
   newTag:   { fontSize: 11, lineHeight: 16, fontWeight: '800', color: c.onGold, backgroundColor: c.gold, borderRadius: Radius.control,

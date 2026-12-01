@@ -40,7 +40,7 @@ export function WaveButton({ user, initial, source, variant = 'pill', welcome = 
     <Tappable onPress={wave} disabled={state === 'sent'} style={[styles.pill, done ? styles.pillDone : state === 'received' ? styles.pillBack : null]}
               accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: state === 'sent', busy }} testID={testID}>
       {busy ? <ActivityIndicator size="small" color={colors.primaryOnTint} /> : (
-        <Text style={[styles.pillText, done && styles.pillTextDone, state === 'received' && styles.pillTextBack]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{label}</Text>
+        <Text style={[styles.pillText, done && styles.pillTextDone, state === 'received' && styles.pillTextBack]} numberOfLines={2} maxFontSizeMultiplier={1.3}>{label}</Text>
       )}
     </Tappable>
   );
@@ -51,7 +51,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
                   backgroundColor: c.primaryTint },
   pillBack:     { backgroundColor: c.primary },
   pillDone:     { backgroundColor: c.localBg },
-  pillText:     { ...Type.caption, fontWeight: '800', color: c.primaryOnTint },
+  pillText:     { ...Type.caption, fontWeight: '800', color: c.primaryOnTint, textAlign: 'center' },
   pillTextDone: { color: c.localText },
   pillTextBack: { color: c.onPrimary },
   badge:        { position: 'absolute', right: -4, bottom: -2, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center',

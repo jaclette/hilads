@@ -8,6 +8,7 @@ import { avatarColors } from '../lib/avatarColors'
 import { shortCityName } from '../i18n/cityName'
 import { CityFlag } from './CityName'
 import BackButton from './BackButton'
+import { breakableHandle } from '../lib/handleBreak'
 import Icon from './Icon'
 
 /**
@@ -274,7 +275,7 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
                     <MemberAvatar photo={p.photo} name={p.displayName} size={48} />
                   </button>
                   {!me && p.canWave && <WaveButton variant="badge" user={p} initial={p.wave} source="here_now" account={account} onNeedAccount={onNeedAccount} onOpenChat={onOpenChat} />}
-                  <span>{me ? t('you') : p.displayName}</span>
+                  <span>{me ? t('you') : breakableHandle(p.displayName)}</span>
                 </div>
               )
             })}

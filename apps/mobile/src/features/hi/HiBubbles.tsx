@@ -6,6 +6,7 @@ import { Gutter, Space, Type, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Avatar, CityFlag, Tappable } from '@/ui';
 import { shortCityName } from '@/i18n/cityName';
+import { breakableHandle } from '@/lib/handleBreak';
 import type { HiBubble, HiChannel } from '@/api/hi';
 
 /**
@@ -61,7 +62,7 @@ export function HiBubbles({ channels, people, more, onNew, onChannel, onPerson, 
       })}
 
       {people.map(p => (
-        <Bubble key={p.id} label={p.name ?? ''} a11y={p.here ? tm('hereA11y', { name: p.name }) : t('hiHub.newA11y', { name: p.name })}
+        <Bubble key={p.id} label={breakableHandle(p.name)} a11y={p.here ? tm('hereA11y', { name: p.name }) : t('hiHub.newA11y', { name: p.name })}
                 onPress={() => onPerson(p)} testID="hi-bubble-person" person>
           <Avatar uri={p.photoUrl} name={p.name ?? ''} size={BUBBLE} />
           {p.here ? <View style={styles.online} /> : <Text style={styles.newTag} maxFontSizeMultiplier={1.2}>{tm('newTag')}</Text>}
@@ -86,7 +87,7 @@ function Bubble({ label, a11y, onPress, children, testID, person }: {
   return (
     <Tappable style={styles.bubble} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} testID={testID}>
       <View style={styles.face}>{children}</View>
-      <Text style={styles.label} numberOfLines={1} ellipsizeMode={person ? 'tail' : 'clip'} maxFontSizeMultiplier={1.4}>{label}</Text>
+      <Text style={styles.label} numberOfLines={2} maxFontSizeMultiplier={1.4}>{label}</Text>
     </Tappable>
   );
 }

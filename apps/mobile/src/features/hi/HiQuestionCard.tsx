@@ -138,7 +138,7 @@ function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void
           ) : (
             <Tappable style={styles.answerRow} onPress={() => onOpen('answer')} accessibilityRole="button"
                       accessibilityLabel={`${t('hiHub.answer')}: ${q.text}`} testID={`hi-answer-${c.kind}`}>
-              <Text style={styles.answerHint} numberOfLines={1}>{t('hiHub.writeAnswer')}</Text>
+              <Text style={styles.answerHint} numberOfLines={2}>{t('hiHub.writeAnswer')}</Text>
               <View style={styles.answerBtn}><Text style={styles.buttonText} maxFontSizeMultiplier={1.4}>{t('hiHub.answer')}</Text></View>
             </Tappable>
           )}
@@ -213,7 +213,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   previewBody: { flex: 1, minWidth: 0 },
   previewName: { ...Type.caption, fontSize: 13, fontWeight: '800', color: INK },
   more:        { ...Type.caption, fontSize: 13, fontWeight: '800', color: TERRA },
-  answerRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 52, borderRadius: Radius.control,
+  answerRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 52, paddingVertical: Space.xs, borderRadius: Radius.control,
                  backgroundColor: 'rgba(42,28,19,0.28)', paddingLeft: Space.md, paddingRight: Space.xs },
   answerHint:  { ...Type.body, fontWeight: '700', color: WHITE, flex: 1 },
   answerBtn:   { minHeight: 44, justifyContent: 'center', paddingHorizontal: Space.md, borderRadius: Radius.control, backgroundColor: WHITE },

@@ -7,6 +7,7 @@ import { shortCityName } from '../../i18n/cityName'
 import { CityFlag } from '../CityName'
 import BackButton from '../BackButton'
 import Icon from '../Icon'
+import { breakableHandle } from '../../lib/handleBreak'
 import MembersScreen, { MemberAvatar, MemberRow, WaveButton } from '../MembersScreen'
 
 /**
@@ -114,7 +115,7 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
             <div key={`w${c.wave.userId}`} className="hi-row">
               <button type="button" className="hi-row-open" onClick={() => onOpenProfile(c.wave.userId, c.wave.name)}>
                 <MemberAvatar photo={c.wave.photoUrl} name={c.wave.name} />
-                <span className="hi-row-body"><b className="is-unread">{c.wave.name}</b><small>{t('hiHub.wavedAtYou')}</small></span>
+                <span className="hi-row-body"><b className="is-unread">{c.wave.name}</b><small className="hi-wrap">{t('hiHub.wavedAtYou')}</small></span>
               </button>
               <WaveButton user={{ id: c.wave.userId, displayName: c.wave.name }} initial="received" source="members" account={account}
                           onNeedAccount={() => onNeedAccount('wave')} onOpenChat={u => onOpenDm(u.id)} />
@@ -262,7 +263,7 @@ function HiBubbles({ hub, t, tm, onNew, onChannel, onPerson, onSeeAll }) {
             <MemberAvatar photo={p.photoUrl} name={p.name} size={60} />
             {p.here ? <i className="hi-bubble-online" /> : <em className="hi-bubble-new">{tm('newTag')}</em>}
           </span>
-          <span className="hi-bubble-label">{p.name}</span>
+          <span className="hi-bubble-label">{breakableHandle(p.name)}</span>
         </button>
       ))}
       {hub.people.bubbles?.more && (

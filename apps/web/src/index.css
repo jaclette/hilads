@@ -13119,8 +13119,8 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .mb-sec button { border: 0; background: none; font: inherit; font-weight: 800; color: var(--primary-text); cursor: pointer; padding: 4px 0; }
 .mb-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .mb-strip::-webkit-scrollbar { display: none; }
-.mb-here { position: relative; width: 60px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text); }
-.mb-here > span { max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-here { position: relative; width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text); }
+.mb-here > span { max-width: 64px; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .mb-ring { padding: 2px; border-radius: 50%; border: 2.5px solid var(--green); background: none; cursor: pointer; display: flex; }
 .mb-ring.is-me { border-style: dashed; border-color: var(--primary); }
 .mb-wave-badge { position: absolute; right: -2px; top: 34px; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; cursor: pointer; display: grid; place-items: center; padding: 0; }
@@ -13156,14 +13156,14 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .mb-row-face { position: relative; flex: none; }
 .mb-online { position: absolute; right: 0; bottom: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--green); border: 2.5px solid var(--surface); }
 .mb-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.mb-row-name { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.mb-row-name { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }   /* tags wrap under the name (fix 2) */
 .mb-row-name b { font-size: 15px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mb-row-body small { font-size: 13px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mb-tag { flex: none; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 7px; }
 .mb-tag--local { background: var(--primary-tint); color: var(--primary-on-tint); }
 .mb-tag--traveler { background: var(--traveler-bg); color: var(--traveler-text); }
 .mb-wave-wrap { position: relative; flex: none; }
-.mb-wave { min-height: 34px; min-width: 76px; padding: 0 12px; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; background: var(--primary-tint); color: var(--primary-on-tint); }
+.mb-wave { min-height: 34px; min-width: 76px; padding: 4px 12px; line-height: 1.25; text-align: center; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; background: var(--primary-tint); color: var(--primary-on-tint); }
 .mb-wave--received { background: var(--primary); color: #fff; }
 .mb-wave--sent, .mb-wave--mutual { background: var(--local-bg); color: var(--local-text); }
 .mb-wave:disabled { cursor: default; }
@@ -13231,7 +13231,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-q-preview em { font-style: normal; font-size: 13px; font-weight: 800; color: #8A3A12; }
 .hi-q-answer { position: relative; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 4px 0 16px; border: 0; border-radius: 999px;
   background: rgba(42, 28, 19, .28); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-.hi-q-answer span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-q-answer span { flex: 1; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .hi-q-answer b, .hi-q-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 999px; background: #fff; color: #8A3A12; font-size: 16px; font-weight: 800; }
 .hi-q-btn { position: relative; border: 0; min-height: 48px; font: inherit; font-weight: 800; cursor: pointer; }
 .hi-q-card--compact { flex-direction: row; align-items: center; gap: 8px; padding: 8px; border-radius: 20px; }
@@ -13252,6 +13252,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-conv-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .hi-conv-line small { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hi-plan-tag { flex: none; padding: 0 8px; border-radius: 999px; background: var(--selected); color: var(--on-selected); font-style: normal; font-size: 13px; font-weight: 800; }
+.hi-row-body small.hi-wrap { white-space: normal; }
 .hi-row-body small.is-unread { color: var(--text); font-weight: 700; }
 
 /* Hi v2 bubbles row (2026-12-01) */
@@ -13265,7 +13266,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-bubble-ring--world { background: linear-gradient(135deg, #1FB5A8, #157E75); color: #157E75; }
 .hi-bubble-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
 .hi-bubble-ring--world .hi-bubble-inner { color: #157E75; }
-.hi-bubble-label { max-width: 72px; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-bubble-label { max-width: 72px; font-size: 13px; font-weight: 700; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .hi-bubble-count { position: absolute; top: -2px; right: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; border: 2px solid var(--bg);
   background: var(--primary); color: var(--on-primary, #fff); font-style: normal; font-size: 13px; font-weight: 800; line-height: 18px; text-align: center; }
 .hi-bubble-dot { position: absolute; top: 1px; right: 1px; width: 14px; height: 14px; border-radius: 50%; background: var(--cta); border: 2px solid var(--bg); }
