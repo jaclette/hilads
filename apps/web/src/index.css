@@ -13234,6 +13234,11 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-q-answer span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hi-q-answer b, .hi-q-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 999px; background: #fff; color: #8A3A12; font-size: 16px; font-weight: 800; }
 .hi-q-btn { position: relative; border: 0; min-height: 48px; font: inherit; font-weight: 800; cursor: pointer; }
+.hi-q-card--compact { flex-direction: row; align-items: center; gap: 8px; padding: 8px; border-radius: 20px; }
+.hi-q-compact-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #2A1C13; }
+.hi-q-compact-text { flex: 1; min-width: 0; font-size: 16px; line-height: 21px; font-weight: 800; color: #fff;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hi-q-compact-btn { flex: none; min-height: 44px; }
 .hi-q-dots { display: flex; justify-content: center; }
 .hi-q-dot { width: 44px; height: 32px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
 .hi-q-dot i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: width .2s; }

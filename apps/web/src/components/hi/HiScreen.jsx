@@ -70,6 +70,9 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
     ...(account ? hub.waves.map(wave => ({ kind: 'wave', at: wave.at, wave })) : []),
   ].sort((a, b) => b.at - a.at) : []
 
+  // Something waits for me in Conversations: the question card shrinks so it shows (critique fix 1).
+  const waiting = convs.some(c => c.kind === 'wave' || (c.kind === 'plan' ? c.plan.unread > 0 && !c.plan.muted : c.dm.unread > 0 && !c.dm.muted))
+
   const chats = hub && (
     <div className="hi-stack">
       <HiBubbles hub={hub} t={t} tm={tm}
@@ -78,7 +81,7 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
                  onPerson={b => { track('hi_bubble_tap', { type: 'person', here: b.here, platform: 'web' }); if (!account) { onNeedAccount('wave'); return } onOpenProfile(b.id, b.name) }}
                  onSeeAll={() => { track('hi_bubble_tap', { type: 'see_all', platform: 'web' }); setView('people') }} />
 
-      <HiQuestionCard channels={hub.channels} t={t} tm={tm}
+      <HiQuestionCard channels={hub.channels} t={t} waiting={waiting}
                       onOpen={(c, action) => {
                         track('hi_question_answer_tap', { scope: c.kind, state: action, platform: 'web' })
                         onOpenChannel(c.kind, c.question && action !== 'open_chat' ? { id: c.question.id, answer: action === 'answer' } : null)
@@ -277,7 +280,7 @@ function HiBubbles({ hub, t, tm, onNew, onChannel, onPerson, onSeeAll }) {
  * dots under it tappable too. The full question, one real answer and "+N", then Answer. I answered: my answer and
  * See answers. No question today: the chat's latest message and Open chat. Unread stays on the bubbles.
  */
-function HiQuestionCard({ channels, t, tm, onOpen }) {
+function HiQuestionCard({ channels, t, onOpen, waiting }) {
   const ref = useRef(null)
   const start = Math.max(0, channels.findIndex(c => c.kind === lastCard))
   const [page, setPage] = useState(start)
@@ -299,13 +302,25 @@ function HiQuestionCard({ channels, t, tm, onOpen }) {
           const place = world ? t('scope.world') : shortCityName(c.name ?? '')
           const q = c.question ?? null
           const latest = !q && c.line?.kind === 'latest' ? c.line : null
+          if (waiting || q?.mine) {
+            // One line + its button (fix 1): the conversations stay in view; it grows back once all is read.
+            const text = q ? q.text : latest ? `${latest.nickname}: ${latest.text}` : t('hiHub.beFirst')
+            const action = q ? (q.mine ? 'see_answers' : 'answer') : 'open_chat'
+            const label = q ? (q.mine ? t('hiHub.seeAnswers') : t('hiHub.answer')) : t('hiHub.openChat')
+            return (
+              <section key={c.id} className={`hi-q-card hi-q-card--compact${world ? ' hi-q-card--world' : ''}`} aria-label={q ? t('hiHub.questionOf', { place }) : t('hiHub.chatA11y', { name: place })}>
+                <span className="hi-q-compact-icon">{world ? <Icon name="globe-outline" size={18} /> : <CityFlag country={c.country} size={18} />}</span>
+                <span className="hi-q-compact-text">{text}</span>
+                <button type="button" className="hi-q-btn hi-q-compact-btn" onClick={() => onOpen(c, action)} aria-label={`${label}: ${text}`}>{label}</button>
+              </section>
+            )
+          }
           return (
             <section key={c.id} className={`hi-q-card${world ? ' hi-q-card--world' : ''}`} aria-label={q ? t('hiHub.questionOf', { place }) : t('hiHub.chatA11y', { name: place })}>
               <span className="hi-q-mark" aria-hidden="true">?</span>
               <div className="hi-q-top">
                 <span className="hi-q-pill">{world ? <Icon name="globe-outline" size={16} /> : <CityFlag country={c.country} size={16} />}
                   {q ? t('hiHub.questionOf', { place }) : t('hiHub.chatA11y', { name: place })}</span>
-                <span className="hi-q-pill">{c.here > 0 && <i className="mb-live-dot" />}{tm('hereCount', { count: c.here })}</span>
               </div>
               {q ? (<>
                 <h3 className="hi-q-text">{q.text}</h3>

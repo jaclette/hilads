@@ -61,6 +61,8 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate, onNeedAccount }:
     ...hub.waves.map(wave => ({ kind: 'wave' as const, at: wave.at, wave })),
   ].sort((a, b) => b.at - a.at);
   const noConvs = !!account && convs.length === 0;
+  // Something waits for me in Conversations: the question card shrinks so it shows (critique fix 1).
+  const waiting = convs.some(c => c.kind === 'wave' || (c.kind === 'plan' ? c.plan.unread > 0 && !c.plan.muted : c.dm.unread > 0 && !c.dm.muted));
 
   return (
     <View style={styles.stack}>
@@ -77,7 +79,7 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate, onNeedAccount }:
 
       {/* 2. The channels, pinned: my city, World. */}
       {/* 2. The question of the day: my city, World, swiped sideways. */}
-      <HiQuestionCard channels={hub.channels} onOpen={openQuestion} />
+      <HiQuestionCard channels={hub.channels} onOpen={openQuestion} waiting={waiting} />
 
       {/* 3. One list (2026-12-01): the plans I joined, my private chats and the waves I got, latest activity first. */}
       {convs.length > 0 && (

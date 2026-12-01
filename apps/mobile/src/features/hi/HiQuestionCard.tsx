@@ -26,8 +26,10 @@ const WORLD_CARD = ['#178C82', '#0F6660'] as const;
 
 export type QuestionAction = 'answer' | 'see_answers' | 'open_chat' | 'preview';
 
-export function HiQuestionCard({ channels, onOpen }: {
+export function HiQuestionCard({ channels, onOpen, waiting = false }: {
   channels: HiChannel[];
+  /** Something waits in Conversations (unread, a wave): the cards shrink to one line + Answer so it shows. */
+  waiting?: boolean;
   /** Opens the chat: at the question (answer: with the reply started), or at the bottom. */
   onOpen: (c: HiChannel, action: QuestionAction) => void;
 }) {
@@ -64,7 +66,9 @@ export function HiQuestionCard({ channels, onOpen }: {
                     style={styles.pager} contentContainerStyle={styles.pages}>
           {channels.map(c => (
             <View key={c.id} style={{ width }}>
-              <Card c={c} onOpen={a => onOpen(c, a)} />
+              {waiting || c.question?.mine
+                ? <CompactCard c={c} onOpen={a => onOpen(c, a)} />
+                : <Card c={c} onOpen={a => onOpen(c, a)} />}
             </View>
           ))}
         </ScrollView>
@@ -89,7 +93,6 @@ export function HiQuestionCard({ channels, onOpen }: {
 function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void }) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('common');
-  const tm = useTranslation('members').t;
   const world = c.kind === 'world';
   const place = world ? t('scope.world') : shortCityName(c.name ?? '');
   const q = c.question ?? null;
@@ -102,10 +105,6 @@ function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void
         <View style={styles.pill}>
           {world ? <Ionicons name="globe-outline" size={16} color={INK} /> : <CityFlag country={c.country} size={16} />}
           <Text style={styles.pillText} numberOfLines={2}>{q ? t('hiHub.questionOf', { place }) : t('hiHub.chatA11y', { name: place })}</Text>
-        </View>
-        <View style={styles.here}>
-          {c.here > 0 && <View style={styles.live} />}
-          <Text style={styles.hereText} maxFontSizeMultiplier={1.4}>{tm('hereCount', { count: c.here })}</Text>
         </View>
       </View>
 
@@ -163,6 +162,33 @@ function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void
   );
 }
 
+/**
+ * The card at one line (2026-12-01, Hi critique fix 1): when a conversation waits, or once I answered, the question
+ * keeps one or two lines and its button, so the conversations show on a small phone. It grows back when all is read.
+ */
+function CompactCard({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void }) {
+  const styles = useThemedStyles(makeStyles);
+  const { t } = useTranslation('common');
+  const world = c.kind === 'world';
+  const q = c.question ?? null;
+  const latest = !q && c.line?.kind === 'latest' ? c.line : null;
+  const text = q ? q.text : latest ? `${latest.nickname}: ${latest.text}` : t('hiHub.beFirst');
+  const action: QuestionAction = q ? (q.mine ? 'see_answers' : 'answer') : 'open_chat';
+  const label = q ? (q.mine ? t('hiHub.seeAnswers') : t('hiHub.answer')) : t('hiHub.openChat');
+  return (
+    <LinearGradient colors={[...(world ? WORLD_CARD : CITY_CARD)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.compact}>
+      <View style={styles.compactIcon}>
+        {world ? <Ionicons name="globe-outline" size={18} color={INK} /> : <CityFlag country={c.country} size={18} />}
+      </View>
+      <Text style={styles.compactText} numberOfLines={2}>{text}</Text>
+      <Tappable style={styles.compactBtn} onPress={() => onOpen(action)} accessibilityRole="button"
+                accessibilityLabel={`${label}: ${text}`} testID={`hi-compact-${c.kind}`}>
+        <Text style={styles.buttonText} maxFontSizeMultiplier={1.4}>{label}</Text>
+      </Tappable>
+    </LinearGradient>
+  );
+}
+
 const WHITE = '#FFFFFF';
 const TERRA = '#8A3A12';   // deep terracotta text on the white boxes (the light theme's on-selected)
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
@@ -174,10 +200,11 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pill:        { flexDirection: 'row', alignItems: 'center', gap: Space.xs, flexShrink: 1, backgroundColor: WHITE, borderRadius: Radius.control,
                  paddingHorizontal: Space.sm + 2, paddingVertical: Space.xs },
   pillText:    { ...Type.caption, fontSize: 13, fontWeight: '800', color: INK, flexShrink: 1 },
-  here:        { flexDirection: 'row', alignItems: 'center', gap: Space.xs, backgroundColor: WHITE, borderRadius: Radius.control,
-                 paddingHorizontal: Space.sm, paddingVertical: Space.xs },
-  live:        { width: 8, height: 8, borderRadius: 4, backgroundColor: c.green },
-  hereText:    { ...Type.caption, fontSize: 13, fontWeight: '800', color: INK },
+  compact:     { flexDirection: 'row', alignItems: 'center', gap: Space.sm, borderRadius: Radius.card, paddingVertical: Space.sm,
+                 paddingLeft: Space.sm, paddingRight: Space.sm },
+  compactIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' },
+  compactText: { ...Type.label, fontSize: 16, lineHeight: 21, color: WHITE, flex: 1 },
+  compactBtn:  { minHeight: 44, justifyContent: 'center', paddingHorizontal: Space.md, borderRadius: Radius.control, backgroundColor: WHITE },
   question:    { ...Type.title, fontSize: 24, lineHeight: 30, color: WHITE },
   box:         { backgroundColor: WHITE, borderRadius: Radius.card - 4, paddingHorizontal: Space.md, paddingVertical: Space.sm + 2, gap: Space.xxs },
   boxLabel:    { ...Type.caption, fontSize: 13, fontWeight: '800', color: TERRA },
