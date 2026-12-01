@@ -45,6 +45,9 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
   const setView = (v) => { setViewRaw(v); lastView = v; track('hi_view', { view: v, platform: 'web' }) }
   const [peopleScope, setPeopleScope] = useState(initialScope ?? (city?.channelId ? 'city' : 'world'))
   const [query, setQuery] = useState('')
+  // Search opens from the header's icon (2026-12-01): the field and its results take the place of Chats | People.
+  const [searching, setSearching] = useState(false)
+  const closeSearch = () => { setQuery(''); setSearching(false) }
   const [hub, setHub] = useState(null)
   const [failed, setFailed] = useState(false)
 
@@ -176,17 +179,28 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
         <BackButton onClick={onBack} />
         <span className="page-title">{t('hi.title')}</span>
         <span className="hi-grow" />
-        <button type="button" className="v3-round" aria-label={t('hiHub.compose')} onClick={() => { setQuery(''); setView('people'); track('hi_compose', { platform: 'web' }) }}>
-          <Icon name="create-outline" size={20} />
-        </button>
+        {!searching && (<>
+          <button type="button" className="v3-round" aria-label={t('hiHub.compose')} onClick={() => { setView('people'); track('hi_compose', { platform: 'web' }) }}>
+            <Icon name="create-outline" size={20} />
+          </button>
+          <button type="button" className="v3-round" aria-label={t('hiHub.search')} onClick={() => { setSearching(true); track('hi_search_opened', { platform: 'web' }) }}>
+            <Icon name="search-outline" size={20} />
+          </button>
+        </>)}
       </div>
       <div className="hi-body">
         {!account && <p className="hi-guest">{t('hiHub.guestLine', { name: guestName })}</p>}
-        <label className="mb-search"><Icon name="search-outline" size={18} />
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t('hiHub.search')} aria-label={t('hiHub.search')} />
-          {query && <button type="button" className="mb-clear" onClick={() => setQuery('')} aria-label={tm('clearSearch')}><Icon name="close-circle" size={18} /></button>}
-        </label>
-        {!query && (
+        {searching && (
+          <div className="hi-search-row">
+            <label className="mb-search"><Icon name="search-outline" size={18} />
+              <input autoFocus value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') closeSearch() }}
+                     placeholder={t('hiHub.search')} aria-label={t('hiHub.search')} />
+              {query && <button type="button" className="mb-clear" onClick={() => setQuery('')} aria-label={tm('clearSearch')}><Icon name="close-circle" size={18} /></button>}
+            </label>
+            <button type="button" className="hi-cancel" onClick={closeSearch}>{t('cancel')}</button>
+          </div>
+        )}
+        {!searching && (
           <div className="chat-scope" role="tablist">
             {['chats', 'people'].map(k => (
               <button key={k} type="button" role="tab" aria-selected={view === k} className={`chat-scope-btn${view === k ? ' chat-scope-btn--on' : ''}`} onClick={() => setView(k)}>
@@ -197,10 +211,10 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
           </div>
         )}
 
-        {query ? (
+        {searching ? (query ? (
           <HiSearch query={query} hub={hub} account={account} t={t} tm={tm} onOpenChannel={onOpenChannel} onOpenPlan={onOpenPlan} onOpenDm={onOpenDm}
                     onOpenProfile={onOpenProfile} onNeedAccount={onNeedAccount} />
-        ) : view === 'people' ? (
+        ) : null) : view === 'people' ? (
           <MembersScreen key={peopleScope} embedded account={account}
                          scope={peopleScope === 'world' ? { scope: 'world' } : { scope: 'city', cityId: city?.channelId, name: city?.name, country: city?.country }}
                          onOpenProfile={(id, name) => { track('profile_from_people', { source: 'hi_people', platform: 'web' }); onOpenProfile(id, name) }}

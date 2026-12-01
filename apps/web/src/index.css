@@ -13208,6 +13208,9 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-body > * { flex-shrink: 0; }
 .hi-body > .mb-embedded .mb-body { padding: 0; overflow: visible; }
 .hi-scope { margin-bottom: 4px; }
+.hi-search-row { display: flex; align-items: center; gap: 8px; }
+.hi-search-row .mb-search { flex: 1; }
+.hi-cancel { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--primary-text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .hi-guest { margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--primary-tint); color: var(--primary-on-tint); font-size: 13px; font-weight: 700; }
 .hi-stack { display: flex; flex-direction: column; gap: 8px; }
 .hi-sec { margin: 12px 0 2px; font-size: 14px; font-weight: 800; color: var(--muted); }

@@ -41,6 +41,10 @@ export default function HiScreen() {
   useEffect(() => { if (params.view === 'people') { setViewRaw('people'); if (params.scope === 'world' || params.scope === 'city') setPeopleScope(params.scope); } }, [params.view, params.scope]);
 
   const [query, setQuery] = useState('');
+  // Search opens from the header's icon (2026-12-01): the field and its results take the place of Chats | People.
+  const [searching, setSearching] = useState(false);
+  const openSearch = () => { setSearching(true); track('hi_search_opened'); };
+  const closeSearch = () => { setQuery(''); setSearching(false); };
   const [hub, setHub] = useState<HiHub | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -86,24 +90,36 @@ export default function HiScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScreenHeader title={t('hi.title')} testID="hi-screen"
-                    right={<IconButton icon="create-outline" label={t('hiHub.compose')} onPress={() => { setQuery(''); setView('people'); track('hi_compose'); }} testID="hi-compose" />} />
+                    right={!searching ? (
+                      <View style={styles.headerIcons}>
+                        <IconButton icon="create-outline" label={t('hiHub.compose')} onPress={() => { setView('people'); track('hi_compose'); }} testID="hi-compose" />
+                        <IconButton icon="search-outline" label={t('hiHub.search')} onPress={openSearch} testID="hi-search-open" />
+                      </View>
+                    ) : undefined} />
       <View style={styles.top}>
         {/* A guest talks in the public chats with their guest name: say so. */}
         {!account && !!identity?.nickname && (
           <Text style={styles.guest} accessibilityRole="text">{t('hiHub.guestLine', { name: identity.nickname })}</Text>
         )}
-        <View style={styles.search}>
-          <Ionicons name="search-outline" size={18} color={colors.muted} />
-          <TextInput value={query} onChangeText={setQuery} placeholder={t('hiHub.search')} placeholderTextColor={colors.muted}
-                     style={styles.searchInput} autoCorrect={false} autoCapitalize="none" returnKeyType="search" clearButtonMode="while-editing"
-                     accessibilityLabel={t('hiHub.search')} testID="hi-search" />
-          {!!query && (
-            <Tappable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={tm('clearSearch')}>
-              <Ionicons name="close-circle" size={18} color={colors.muted} />
+        {searching && (
+          <View style={styles.searchRow}>
+            <View style={styles.search}>
+              <Ionicons name="search-outline" size={18} color={colors.muted} />
+              <TextInput value={query} onChangeText={setQuery} placeholder={t('hiHub.search')} placeholderTextColor={colors.muted}
+                         style={styles.searchInput} autoCorrect={false} autoCapitalize="none" returnKeyType="search" autoFocus
+                         accessibilityLabel={t('hiHub.search')} testID="hi-search" />
+              {!!query && (
+                <Tappable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={tm('clearSearch')}>
+                  <Ionicons name="close-circle" size={18} color={colors.muted} />
+                </Tappable>
+              )}
+            </View>
+            <Tappable onPress={closeSearch} style={styles.cancel} accessibilityRole="button" accessibilityLabel={t('cancel')} testID="hi-search-cancel">
+              <Text style={styles.cancelText} maxFontSizeMultiplier={1.3}>{t('cancel')}</Text>
             </Tappable>
-          )}
-        </View>
-        {!query && (
+          </View>
+        )}
+        {!searching && (
           <Segmented
             options={[
               { key: 'chats' as const, label: t('hiHub.chats'), badge: counts.count },
@@ -114,8 +130,8 @@ export default function HiScreen() {
         )}
       </View>
 
-      {query ? (
-        <HiSearch query={query} hub={hub} />
+      {searching ? (
+        query ? <HiSearch query={query} hub={hub} /> : null
       ) : view === 'people' ? (
         <MembersView key={peopleScope} world={peopleScope === 'world'} cityId={peopleScope === 'world' ? null : String(city?.channelId ?? '')}
                      cityName={cityName} country={city?.country ?? null} query="" top={scopeSwitch} />
@@ -148,7 +164,11 @@ export default function HiScreen() {
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   container:   { flex: 1, backgroundColor: c.bg },
   top:         { paddingHorizontal: Gutter, gap: Space.sm, paddingBottom: Space.sm },
-  search:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, height: 44, paddingHorizontal: Space.md,
+  headerIcons: { flexDirection: 'row', gap: Space.sm },
+  searchRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  cancel:      { minHeight: 44, justifyContent: 'center', paddingHorizontal: Space.xs },
+  cancelText:  { ...Type.body, fontWeight: '700', color: c.primaryText },
+  search:      { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Space.sm, height: 44, paddingHorizontal: Space.md,
                  borderRadius: Radius.control, borderWidth: Border, borderColor: c.line, backgroundColor: c.bg2 },
   searchInput: { flex: 1, ...Type.body, color: c.text, paddingVertical: 0 },
   scope:       { marginTop: Space.sm },

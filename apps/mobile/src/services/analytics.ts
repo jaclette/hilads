@@ -197,6 +197,10 @@ export type AnalyticsEvent =
   | 'hi_view'                   // { view: chats | people }
   | 'hi_search'                 // { length }
   | 'hi_compose'
+  | 'hi_search_opened'          // the header search icon (2026-12-01)
+  | 'hi_bubble_tap'             // { type: new | city | world | person | see_all, here?: bool }
+  | 'hi_question_swipe'         // { to: city | world, via: swipe | dot }
+  | 'hi_question_answer_tap'    // { scope, state: answer | see_answers | open_chat | preview }
   | 'hi_people_scope'           // { scope }
   | 'hi_city_opened'            // { source, unread, mentions }: the city chat opened from Hi
   | 'hi_world_opened'           // { source, unread, mentions }
