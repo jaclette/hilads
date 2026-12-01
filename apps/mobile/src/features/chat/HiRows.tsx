@@ -171,7 +171,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   answerBtn: { backgroundColor: '#FFFFFF', borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 44, justifyContent: 'center' },
   answerText:    { ...Type.label, fontSize: 15, color: '#8A3A12' },
   planLine:      { alignSelf: 'center', maxWidth: '92%', backgroundColor: c.goldTint, borderRadius: Radius.control, paddingHorizontal: Space.md, paddingVertical: Space.xs, marginVertical: Space.xs, minHeight: 32, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: Space.xs },
-  planLineText:  { ...Type.caption, fontWeight: '700', color: c.onGold, textAlign: 'center', flexShrink: 1 },
+  planLineText:  { ...Type.caption, fontWeight: '700', color: c.text, textAlign: 'center', flexShrink: 1 },   // text on the tint reads in both themes (fix 8)
   marker:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginVertical: Space.sm, paddingHorizontal: Space.sm },
   markerLine:    { flex: 1, height: 1, backgroundColor: c.red },
   markerText:    { ...Type.caption, fontWeight: '800', color: c.red },

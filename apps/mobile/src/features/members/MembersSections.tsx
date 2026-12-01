@@ -76,7 +76,7 @@ export function JustLandedRow({ people, world, meId, onOpen }: { people: Member[
               </View>
               <Text style={styles.landedWhen} numberOfLines={2} maxFontSizeMultiplier={1.3}>{joined}</Text>
             </Tappable>
-            {!me && p.canWave && <WaveButton user={p} initial={p.wave} source="welcome" welcome />}
+            {!me && p.canWave && <WaveButton user={p} initial={p.wave} source="welcome" welcome iconWhenTight />}
             {!!p.welcomes && <Text style={styles.landedWelcomes} numberOfLines={2}>{t('landed.welcomed', { count: p.welcomes })}</Text>}
           </View>
         );
@@ -126,7 +126,7 @@ export function Spotlight({ cards, onUser, onCity }: {
           <Tappable key={c.kind} style={[styles.card, { backgroundColor: color.fill }, i === cards.length - 1 && cards.length === 3 && styles.cardTilt]}
                     onPress={() => ('user' in c ? onUser(c.user) : onCity(c.city))} accessibilityRole="button"
                     accessibilityLabel={`${t(`spot.${c.kind}`)}: ${title}, ${value}`} testID={`spotlight-${c.kind}`}>
-            <Text style={[styles.cardKind, ink]} numberOfLines={1}>{t(`spot.${c.kind}`)}</Text>
+            <Text style={[styles.cardKind, ink]} numberOfLines={2}>{t(`spot.${c.kind}`)}</Text>
             <View style={styles.cardMid}>
               {'user' in c ? <Avatar uri={c.user.photo} name={c.user.displayName} size={28} /> : <Ionicons name={CARD_ICON[c.kind]} size={26} style={ink} />}
             </View>
@@ -192,7 +192,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   landedWelcomes: { fontSize: 11, lineHeight: 14, fontWeight: '600', color: c.muted, textAlign: 'center' },
   card:         { flex: 1, minWidth: 0, maxWidth: '32%', minHeight: 112, borderRadius: Radius.card, padding: Space.md, gap: Space.xxs, overflow: 'hidden' },
   cardTilt:     { transform: [{ rotate: '1.5deg' }] },
-  cardKind:     { fontSize: 11, lineHeight: 14, fontWeight: '800', opacity: 0.85 },
+  cardKind:     { fontSize: 13, lineHeight: 17, fontWeight: '800' },
   cardMid:      { marginTop: Space.xs, marginBottom: Space.xxs, height: 28, justifyContent: 'center' },
   cardTitle:    { ...Type.caption, fontSize: 14, fontWeight: '800' },
   cardValueLine: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },

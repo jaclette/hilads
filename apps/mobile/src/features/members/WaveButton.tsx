@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ActivityIndicator, Text, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -12,19 +13,22 @@ import { useWave, waveLabelKey } from './wave';
  * `badge` the small round 👋 on a Here now avatar. A pill that is done stays visible but
  * quiet; a mutual wave opens the "say hi in a chat" suggestion.
  */
-export function WaveButton({ user, initial, source, variant = 'pill', welcome = false, testID }: {
+export function WaveButton({ user, initial, source, variant = 'pill', welcome, iconWhenTight = false, testID }: {
   user: { id: string; displayName: string };
   initial: WaveState;
   source: WaveSource;
   variant?: 'pill' | 'badge';
-  /** "👋 Welcome" for a newcomer (Just landed): a wave in its own words. */
+  /** "Welcome" for a newcomer (Just landed): a wave in its own words. */
   welcome?: boolean;
+  /** A narrow place (the Just landed cards): when the label would wrap (German, large text), the icon alone. */
+  iconWhenTight?: boolean;
   testID?: string;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('members');
   const { state, busy, wave } = useWave(user, initial, source);
+  const [tight, setTight] = useState(false);
   const done = state === 'sent' || state === 'mutual';
   const label = welcome && (state === 'none' || state === 'sent') ? t(state === 'none' ? 'welcome.cta' : 'welcome.done') : t(waveLabelKey(state));
   const a11y = welcome && state === 'none' ? t('welcome.a11y', { name: user.displayName }) : t(`wave.a11y.${state}`, { name: user.displayName });
@@ -45,7 +49,10 @@ export function WaveButton({ user, initial, source, variant = 'pill', welcome = 
           {/* An icon, not an emoji (Hi critique fix 4). */}
           <Ionicons name={done ? 'checkmark' : 'hand-left-outline'} size={15}
                     color={done ? colors.localText : state === 'received' ? colors.onPrimary : colors.primaryOnTint} />
-          <Text style={[styles.pillText, done && styles.pillTextDone, state === 'received' && styles.pillTextBack]} numberOfLines={2} maxFontSizeMultiplier={1.3}>{label}</Text>
+          {!tight && (
+            <Text style={[styles.pillText, done && styles.pillTextDone, state === 'received' && styles.pillTextBack]} numberOfLines={2} maxFontSizeMultiplier={1.3}
+                  onTextLayout={iconWhenTight ? e => { if (e.nativeEvent.lines.length > 1) setTight(true); } : undefined}>{label}</Text>
+          )}
         </View>
       )}
     </Tappable>
