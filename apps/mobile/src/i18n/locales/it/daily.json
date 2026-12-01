@@ -316,7 +316,11 @@
       "citiesTitle_one": "{{num}} città sulla mappa",
       "citiesTitle_other": "{{num}} città sulla mappa",
       "worldSub": "Tocca una città per vederne gli spot",
-      "pickCitySub": "Scegli la tua città per vederne gli spot"
+      "pickCitySub": "Scegli la tua città per vederne gli spot",
+      "whatSpots": "Luoghi fotografati dai giocatori a {{city}}",
+      "firstSpots": "I primi spot di {{city}}",
+      "areaLegend": "I cerchi sono foto condivise in un quartiere, mai un luogo esatto.",
+      "addNext": "Aggiungi il prossimo: gioca qui oggi"
     },
     "noResultsFor": "Ancora nessuno spot chiamato “{{query}}”",
     "searchPioneer": "Aggiungilo: gioca qui oggi",

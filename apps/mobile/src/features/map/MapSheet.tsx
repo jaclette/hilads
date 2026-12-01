@@ -27,6 +27,7 @@ const POL_LEFT = [0, 12, 22];
 const POL_TOP = [6, 2, 6];
 const TILT = ['-9deg', '3deg', '11deg'];
 const HINT_KEY = 'hilads_map_sheet_hint_seen';
+const LEGEND_KEY = 'hilads_map_area_legend_seen';
 
 export type MapSheetHandle = { snapTo: (index: 0 | 1 | 2) => void };
 
@@ -68,12 +69,15 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   cityCount?: number;
   /** The World view (zoomed out, one bubble per city): how many cities, and whether no city is picked yet. */
   world?: { cities: number; noCity: boolean } | null;
+  /** Neighbourhood circles on screen: the first time, a one-line legend leads the list. */
+  areas?: number;
   /** The spots are still loading: no count and no "be the pioneer" yet (an empty state only after the answer). */
   loading?: boolean;
   onPick: (s: Spot) => void;
   onPeek?: (height: number) => void;
-}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, loading = false, onPick, onPeek }, ref) {
+}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, loading = false, onPick, onPeek }, ref) {
   const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
   const { t } = useTranslation('daily');
   const sheet = useRef<BottomSheet>(null);
   const [sort, setSort] = useState<SpotSort>('near');
@@ -101,6 +105,10 @@ export const MapSheet = forwardRef<MapSheetHandle, {
     sheet.current?.snapToIndex(1);
   };
   useEffect(() => { AsyncStorage.getItem(HINT_KEY).then(v => setHint(v !== '1')).catch(() => {}); }, []);
+  // The circles' legend: once, until dismissed.
+  const [legendSeen, setLegendSeen] = useState(true);
+  useEffect(() => { AsyncStorage.getItem(LEGEND_KEY).then(v => setLegendSeen(v === '1')).catch(() => {}); }, []);
+  const dismissLegend = () => { setLegendSeen(true); AsyncStorage.setItem(LEGEND_KEY, '1').catch(() => {}); track('map_area_legend_dismissed'); };
   const onChange = useCallback((i: number) => {
     track('map_sheet_snap', { index: i });
     setAtPeek(i === 0);
@@ -120,6 +128,10 @@ export const MapSheet = forwardRef<MapSheetHandle, {
     : plansMode ? (atPeek ? t('map.sheet.peekSwipe') : '')
     : worldMode ? t(world.noCity ? 'map.sheet.pickCitySub' : 'map.sheet.worldSub')
     : empty ? (cityCount > 0 ? t('map.sheet.elsewhere', { count: cityCount, city: place ?? '' }) : t('map.sheet.peekEmpty'))
+    // First visits (until the sheet has been opened once): what the spots are, before anything else.
+    : hint && atPeek && !filterLabel && place ? [t('map.sheet.whatSpots', { city: place }), t('map.sheet.peekSwipe')].join(' · ')
+    // A city with its first few spots says so.
+    : !filterLabel && place && cityCount > 0 && cityCount <= 5 ? [t('map.sheet.firstSpots', { city: place }), atPeek ? t('map.sheet.peekSwipe') : null].filter(Boolean).join(' · ')
     : [filterLabel, nearest !== null ? t('map.sheet.peekNearest', { distance: distance(nearest) }) : null, atPeek ? t('map.sheet.peekSwipe') : null].filter(Boolean).join(' · ');
   // Nearest first, those with a photo: the polaroids.
   const near = useMemo(() => sortSpots(spots, 'near', me ?? origin).filter(s => s.cover.thumbUrl || s.cover.photoUrl).slice(0, 3), [spots, me, origin]);
@@ -163,7 +175,19 @@ export const MapSheet = forwardRef<MapSheetHandle, {
         keyExtractor={(s: Spot) => s.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list}
-        ListHeaderComponent={<View>{selectedCard}{topNote}</View>}
+        ListHeaderComponent={<View>
+          {selectedCard}
+          {!legendSeen && areas > 0 && !plansMode && !worldMode && (
+            <View style={styles.legend} accessibilityRole="text">
+              <View style={styles.legendDot}><Ionicons name="camera" size={14} color={colors.primaryText} /></View>
+              <Text style={styles.legendText}>{t('map.sheet.areaLegend')}</Text>
+              <Pressable onPress={dismissLegend} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('close', { ns: 'common' })}>
+                <Ionicons name="close" size={IconSize.md} color={colors.muted} />
+              </Pressable>
+            </View>
+          )}
+          {topNote}
+        </View>}
         renderItem={({ item }: { item: Spot }) => <SpotRow spot={item} me={me} onPick={onPick} />}
       />
     </BottomSheet>
@@ -333,4 +357,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pinTile:     { width: 48, height: 48, borderRadius: Radius.inner, backgroundColor: c.onPeek, alignItems: 'center', justifyContent: 'center' },
   chevron:     { width: 36, height: 36, borderRadius: 18, backgroundColor: c.onPeek, alignItems: 'center', justifyContent: 'center' },
   list:        { paddingBottom: 40 },
+  legend:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, marginHorizontal: Space.lg, marginBottom: Space.sm,
+                 paddingVertical: Space.md, paddingHorizontal: Space.md, borderRadius: Radius.inner, backgroundColor: c.bg2,
+                 borderWidth: 1, borderColor: c.line },
+  legendDot:   { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center',
+                 backgroundColor: c.primary + '24', borderWidth: 1, borderColor: c.primary + '59' },
+  legendText:  { flex: 1, ...Type.caption, color: c.text },
 });

@@ -303,7 +303,11 @@
       "citiesTitle_one": "{{num}} stad op de kaart",
       "citiesTitle_other": "{{num}} steden op de kaart",
       "worldSub": "Tik op een stad om haar spots te zien",
-      "pickCitySub": "Kies je stad om haar spots te zien"
+      "pickCitySub": "Kies je stad om haar spots te zien",
+      "whatSpots": "Plekken die spelers in {{city}} fotografeerden",
+      "firstSpots": "De eerste spots van {{city}}",
+      "areaLegend": "Cirkels zijn foto’s uit een buurt, nooit een exacte plek.",
+      "addNext": "Voeg de volgende toe: speel hier vandaag"
     },
     "noResultsFor": "Nog geen spot met de naam “{{query}}”",
     "searchPioneer": "Voeg hem toe: speel hier vandaag",

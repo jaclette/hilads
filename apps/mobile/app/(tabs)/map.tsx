@@ -816,6 +816,7 @@ export default function MapScreen() {
         emptyArea={emptyArea}
         planCount={plansOnly ? plans.length : null}
         world={worldView ? { cities: bubbles.length, noCity: !city } : null}
+        areas={shownAreas.length}
         cityCount={scope === 'city' ? cityCount : 0}
         loading={!loaded}
         onPick={s => select(s, 'map_list', true)}
@@ -832,7 +833,12 @@ export default function MapScreen() {
           />
         ) : null}
         topNote={plansOnly ? <PlanList plans={plans} /> : worldView && screenReader ? <WorldCityList bubbles={bubbles} onOpen={openBubble} />
-          : showEmpty ? <EmptyCity today={today.data} /> : emptyArea ? (
+          : showEmpty ? <EmptyCity today={today.data} />
+          : !emptyArea && scope === 'city' && cityCount > 0 && cityCount <= 5 && themeFilter === null && !todayOnly && results === null ? (
+            <TouchableOpacity style={styles.pioneer} onPress={() => playToday('few_spots')} accessibilityRole="button">
+              <Text style={styles.pioneerText}>{t('map.sheet.addNext')}</Text>
+            </TouchableOpacity>
+          ) : emptyArea ? (
           <View style={styles.emptyActions}>
             {scope === 'city' && cityCount > 0 && (
               <Tappable style={styles.backTo} onPress={() => { sheet.current?.snapTo(0); flyToCity(); }} accessibilityRole="button">

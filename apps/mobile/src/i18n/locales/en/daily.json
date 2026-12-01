@@ -303,7 +303,11 @@
       "citiesTitle_one": "{{num}} city on the map",
       "citiesTitle_other": "{{num}} cities on the map",
       "worldSub": "Tap a city to see its spots",
-      "pickCitySub": "Pick your city to see its spots"
+      "pickCitySub": "Pick your city to see its spots",
+      "whatSpots": "Places players photographed in {{city}}",
+      "firstSpots": "{{city}}'s first spots",
+      "areaLegend": "Circles are photos shared around a neighbourhood, never an exact spot.",
+      "addNext": "Add the next one: play here today"
     },
     "noResultsFor": "No spot called “{{query}}” yet",
     "searchPioneer": "Add it: play here today",

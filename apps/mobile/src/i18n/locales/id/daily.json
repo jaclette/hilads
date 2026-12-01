@@ -287,7 +287,11 @@
       "backTo_other": "Kembali ke {{count}} spot",
       "citiesTitle_other": "{{num}} kota di peta",
       "worldSub": "Ketuk kota untuk melihat spotnya",
-      "pickCitySub": "Pilih kotamu untuk melihat spotnya"
+      "pickCitySub": "Pilih kotamu untuk melihat spotnya",
+      "whatSpots": "Tempat yang difoto pemain di {{city}}",
+      "firstSpots": "Spot pertama di {{city}}",
+      "areaLegend": "Lingkaran adalah foto yang dibagikan di sekitar suatu lingkungan, bukan lokasi persis.",
+      "addNext": "Tambahkan berikutnya: main di sini hari ini"
     },
     "noResultsFor": "Belum ada spot bernama “{{query}}”",
     "searchPioneer": "Tambahkan: main di sini hari ini",

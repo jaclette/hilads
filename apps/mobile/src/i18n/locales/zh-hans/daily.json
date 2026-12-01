@@ -287,7 +287,11 @@
       "backTo_other": "回到 {{count}} 个地点",
       "citiesTitle_other": "地图上有 {{num}} 个城市",
       "worldSub": "点一个城市，看看它的地点",
-      "pickCitySub": "选择你的城市，看看它的地点"
+      "pickCitySub": "选择你的城市，看看它的地点",
+      "whatSpots": "玩家在{{city}}拍过的地方",
+      "firstSpots": "{{city}}的第一批地点",
+      "areaLegend": "圆圈是在某个街区附近分享的照片，绝不是精确位置。",
+      "addNext": "添加下一个：今天在这里玩"
     },
     "noResultsFor": "还没有叫“{{query}}”的地点",
     "searchPioneer": "添加它：今天在这里玩",

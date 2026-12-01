@@ -287,7 +287,11 @@
       "backTo_other": "Quay lại {{count}} spot",
       "citiesTitle_other": "{{num}} thành phố trên bản đồ",
       "worldSub": "Chạm vào một thành phố để xem các spot",
-      "pickCitySub": "Chọn thành phố của bạn để xem các spot"
+      "pickCitySub": "Chọn thành phố của bạn để xem các spot",
+      "whatSpots": "Những nơi người chơi đã chụp ở {{city}}",
+      "firstSpots": "Những spot đầu tiên của {{city}}",
+      "areaLegend": "Vòng tròn là ảnh chia sẻ quanh một khu phố, không bao giờ là vị trí chính xác.",
+      "addNext": "Thêm spot tiếp theo: chơi ở đây hôm nay"
     },
     "noResultsFor": "Chưa có spot nào tên “{{query}}”",
     "searchPioneer": "Thêm nó: chơi ở đây hôm nay",

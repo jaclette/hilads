@@ -287,7 +287,11 @@
       "backTo_other": "스팟 {{count}}곳으로 돌아가기",
       "citiesTitle_other": "지도 위 도시 {{num}}곳",
       "worldSub": "도시를 탭해 스팟을 확인해요",
-      "pickCitySub": "내 도시를 골라 스팟을 확인해요"
+      "pickCitySub": "내 도시를 골라 스팟을 확인해요",
+      "whatSpots": "{{city}}에서 플레이어들이 찍은 장소",
+      "firstSpots": "{{city}}의 첫 스팟",
+      "areaLegend": "원은 동네 근처에서 공유된 사진이에요. 정확한 장소가 아니에요.",
+      "addNext": "다음 스팟 추가: 오늘 여기서 플레이"
     },
     "noResultsFor": "“{{query}}”라는 스팟은 아직 없어요",
     "searchPioneer": "추가하기: 오늘 여기서 플레이",

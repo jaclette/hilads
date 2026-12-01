@@ -287,7 +287,11 @@
       "backTo_other": "{{count}} 件のスポットに戻る",
       "citiesTitle_other": "マップ上の都市 {{num}} 件",
       "worldSub": "都市をタップしてスポットを見よう",
-      "pickCitySub": "自分の都市を選んでスポットを見よう"
+      "pickCitySub": "自分の都市を選んでスポットを見よう",
+      "whatSpots": "{{city}}でプレイヤーが撮った場所",
+      "firstSpots": "{{city}}の最初のスポット",
+      "areaLegend": "円はそのエリアで共有された写真。正確な場所ではないよ。",
+      "addNext": "次を追加しよう：今日ここでプレイ"
     },
     "noResultsFor": "「{{query}}」というスポットはまだないよ",
     "searchPioneer": "追加しよう：今日ここでプレイ",
