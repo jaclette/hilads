@@ -307,6 +307,7 @@
     "answers_other": "{{count}} respuestas",
     "planTag": "Plan",
     "cardA11y": "Mostrar la tarjeta de {{name}}",
-    "newMessageA11y": "Nuevo mensaje: elige a alguien"
+    "newMessageA11y": "Nuevo mensaje: elige a alguien",
+    "writeAnswerGuest": "Responde, sin cuenta"
   }
 }

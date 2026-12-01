@@ -325,6 +325,7 @@
     "answers_other": "{{count}} antwoorden",
     "planTag": "Plan",
     "cardA11y": "Kaart {{name}} tonen",
-    "newMessageA11y": "Nieuw bericht: kies iemand"
+    "newMessageA11y": "Nieuw bericht: kies iemand",
+    "writeAnswerGuest": "Antwoord, zonder account"
   }
 }

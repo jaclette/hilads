@@ -361,6 +361,7 @@
     "answers_other": "{{count}} إجابة",
     "planTag": "خطة",
     "cardA11y": "اعرض بطاقة {{name}}",
-    "newMessageA11y": "رسالة جديدة: اختر شخصًا"
+    "newMessageA11y": "رسالة جديدة: اختر شخصًا",
+    "writeAnswerGuest": "أجب دون حساب"
   }
 }

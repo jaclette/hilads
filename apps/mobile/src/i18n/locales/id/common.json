@@ -323,6 +323,7 @@
     "answers_other": "{{count}} jawaban",
     "planTag": "Rencana",
     "cardA11y": "Tampilkan kartu {{name}}",
-    "newMessageA11y": "Pesan baru: pilih seseorang"
+    "newMessageA11y": "Pesan baru: pilih seseorang",
+    "writeAnswerGuest": "Jawab, tanpa akun"
   }
 }

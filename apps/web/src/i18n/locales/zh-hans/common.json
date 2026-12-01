@@ -307,6 +307,7 @@
     "answers_other": "{{count}} 个回答",
     "planTag": "计划",
     "cardA11y": "显示{{name}}卡片",
-    "newMessageA11y": "新消息：选择一个人"
+    "newMessageA11y": "新消息：选择一个人",
+    "writeAnswerGuest": "无需账号即可回答"
   }
 }

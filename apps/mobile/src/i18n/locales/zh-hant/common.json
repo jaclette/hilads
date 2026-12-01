@@ -323,6 +323,7 @@
     "answers_other": "{{count}} 個回答",
     "planTag": "計畫",
     "cardA11y": "顯示{{name}}卡片",
-    "newMessageA11y": "新訊息：選擇一個人"
+    "newMessageA11y": "新訊息：選擇一個人",
+    "writeAnswerGuest": "無需帳號即可回答"
   }
 }

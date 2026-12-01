@@ -11,6 +11,7 @@ import { INK } from '@/ui/joy';
 import { shortCityName } from '@/i18n/cityName';
 import type { HiChannel } from '@/api/hi';
 import { track } from '@/services/analytics';
+import { useApp } from '@/context/AppContext';
 import { lastHiCard, rememberHiCard } from './session';
 
 /**
@@ -92,6 +93,7 @@ export function HiQuestionCard({ channels, onOpen, waiting = false }: {
 
 function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void }) {
   const styles = useThemedStyles(makeStyles);
+  const { account } = useApp();   // a guest can answer too: the hint says so (critique fix 6)
   const { t } = useTranslation('common');
   const world = c.kind === 'world';
   const place = world ? t('scope.world') : shortCityName(c.name ?? '');
@@ -138,7 +140,7 @@ function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void
           ) : (
             <Tappable style={styles.answerRow} onPress={() => onOpen('answer')} accessibilityRole="button"
                       accessibilityLabel={`${t('hiHub.answer')}: ${q.text}`} testID={`hi-answer-${c.kind}`}>
-              <Text style={styles.answerHint} numberOfLines={2}>{t('hiHub.writeAnswer')}</Text>
+              <Text style={styles.answerHint} numberOfLines={2}>{account ? t('hiHub.writeAnswer') : t('hiHub.writeAnswerGuest')}</Text>
               <View style={styles.answerBtn}><Text style={styles.buttonText} maxFontSizeMultiplier={1.4}>{t('hiHub.answer')}</Text></View>
             </Tappable>
           )}

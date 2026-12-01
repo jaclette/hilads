@@ -327,6 +327,7 @@
     "answers_other": "{{count}} réponses",
     "planTag": "Plan",
     "cardA11y": "Afficher la carte {{name}}",
-    "newMessageA11y": "Nouveau message : choisis quelqu’un"
+    "newMessageA11y": "Nouveau message : choisis quelqu’un",
+    "writeAnswerGuest": "Réponds, sans compte"
   }
 }

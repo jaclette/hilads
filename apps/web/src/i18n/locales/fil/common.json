@@ -307,6 +307,7 @@
     "answers_other": "{{count}} sagot",
     "planTag": "Plan",
     "cardA11y": "Ipakita ang card ng {{name}}",
-    "newMessageA11y": "Bagong mensahe: pumili ng tao"
+    "newMessageA11y": "Bagong mensahe: pumili ng tao",
+    "writeAnswerGuest": "Sumagot, kahit walang account"
   }
 }

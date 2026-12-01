@@ -327,6 +327,7 @@
     "answers_other": "{{count}} risposte",
     "planTag": "Piano",
     "cardA11y": "Mostra la scheda {{name}}",
-    "newMessageA11y": "Nuovo messaggio: scegli qualcuno"
+    "newMessageA11y": "Nuovo messaggio: scegli qualcuno",
+    "writeAnswerGuest": "Rispondi, senza account"
   }
 }

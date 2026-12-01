@@ -307,6 +307,7 @@
     "answers_other": "{{count}} जवाब",
     "planTag": "प्लान",
     "cardA11y": "{{name}} कार्ड दिखाओ",
-    "newMessageA11y": "नया मैसेज: किसी को चुनो"
+    "newMessageA11y": "नया मैसेज: किसी को चुनो",
+    "writeAnswerGuest": "बिना अकाउंट जवाब दो"
   }
 }

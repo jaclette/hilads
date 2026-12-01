@@ -436,7 +436,8 @@ export default function EventDetailScreen() {
                 {formatTime(event.starts_at)}
                 {event.ends_at ? ` → ${formatTime(event.ends_at)}` : ''}
                 {presenceCount != null ? ` · ${t('here', { count: presenceCount })}` : ''}
-                {event.participant_count != null ? (
+                {/* Said once (Hi critique fix 6): the faces row below ("Linh + 1 going") carries it when there are faces. */}
+                {event.participant_count != null && participants.length === 0 ? (
                   <>
                     {' · '}
                     <Text style={styles.goingLink} onPress={() => setShowGoingSheet(true)} accessibilityRole="button">

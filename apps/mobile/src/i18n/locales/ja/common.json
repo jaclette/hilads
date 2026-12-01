@@ -323,6 +323,7 @@
     "answers_other": "{{count}}件の答え",
     "planTag": "プラン",
     "cardA11y": "{{name}}のカードを表示",
-    "newMessageA11y": "新しいメッセージ：相手を選ぶ"
+    "newMessageA11y": "新しいメッセージ：相手を選ぶ",
+    "writeAnswerGuest": "アカウントなしで答えられます"
   }
 }

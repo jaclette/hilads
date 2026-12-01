@@ -82,7 +82,7 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
                  onPerson={b => { track('hi_bubble_tap', { type: 'person', here: b.here, platform: 'web' }); if (!account) { onNeedAccount('wave'); return } onOpenProfile(b.id, b.name) }}
                  onSeeAll={() => { track('hi_bubble_tap', { type: 'see_all', platform: 'web' }); setView('people') }} />
 
-      <HiQuestionCard channels={hub.channels} t={t} waiting={waiting}
+      <HiQuestionCard channels={hub.channels} t={t} waiting={waiting} account={account}
                       onOpen={(c, action) => {
                         track('hi_question_answer_tap', { scope: c.kind, state: action, platform: 'web' })
                         onOpenChannel(c.kind, c.question && action !== 'open_chat' ? { id: c.question.id, answer: action === 'answer' } : null)
@@ -281,7 +281,7 @@ function HiBubbles({ hub, t, tm, onNew, onChannel, onPerson, onSeeAll }) {
  * dots under it tappable too. The full question, one real answer and "+N", then Answer. I answered: my answer and
  * See answers. No question today: the chat's latest message and Open chat. Unread stays on the bubbles.
  */
-function HiQuestionCard({ channels, t, onOpen, waiting }) {
+function HiQuestionCard({ channels, t, onOpen, waiting, account }) {
   const ref = useRef(null)
   const start = Math.max(0, channels.findIndex(c => c.kind === lastCard))
   const [page, setPage] = useState(start)
@@ -339,7 +339,7 @@ function HiQuestionCard({ channels, t, onOpen, waiting }) {
                 {q.mine
                   ? <button type="button" className="hi-q-btn" onClick={() => onOpen(c, 'see_answers')}>{t('hiHub.seeAnswers')}</button>
                   : <button type="button" className="hi-q-answer" onClick={() => onOpen(c, 'answer')} aria-label={`${t('hiHub.answer')}: ${q.text}`}>
-                      <span>{t('hiHub.writeAnswer')}</span><b>{t('hiHub.answer')}</b>
+                      <span>{account ? t('hiHub.writeAnswer') : t('hiHub.writeAnswerGuest')}</span><b>{t('hiHub.answer')}</b>
                     </button>}
               </>) : (<>
                 {latest
