@@ -91,10 +91,7 @@ export default function HiScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScreenHeader title={t('hi.title')} testID="hi-screen"
                     right={!searching ? (
-                      <View style={styles.headerIcons}>
-                        <IconButton icon="create-outline" label={t('hiHub.compose')} onPress={() => { setView('people'); track('hi_compose'); }} testID="hi-compose" />
-                        <IconButton icon="search-outline" label={t('hiHub.search')} onPress={openSearch} testID="hi-search-open" />
-                      </View>
+                      <IconButton icon="search-outline" label={t('hiHub.search')} onPress={openSearch} testID="hi-search-open" />
                     ) : undefined} />
       <View style={styles.top}>
         {/* A guest talks in the public chats with their guest name: say so. */}
@@ -139,7 +136,7 @@ export default function HiScreen() {
         <ScrollView contentContainerStyle={styles.list}
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           {hub ? (
-            <HiChats hub={hub} onPeople={() => setView('people')} onJoinPlan={joinPlan}
+            <HiChats hub={hub} onPeople={() => setView('people')} onJoinPlan={joinPlan} onNeedAccount={signUp}
                      guestGate={account ? undefined : (
                        <View style={styles.gate}>
                          <Text style={styles.gateTitle}>{t('hiHub.guestDmTitle')}</Text>
@@ -164,7 +161,6 @@ export default function HiScreen() {
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   container:   { flex: 1, backgroundColor: c.bg },
   top:         { paddingHorizontal: Gutter, gap: Space.sm, paddingBottom: Space.sm },
-  headerIcons: { flexDirection: 'row', gap: Space.sm },
   searchRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   cancel:      { minHeight: 44, justifyContent: 'center', paddingHorizontal: Space.xs },
   cancelText:  { ...Type.body, fontWeight: '700', color: c.primaryText },

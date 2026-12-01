@@ -307,6 +307,22 @@
     "unmuteShort": "เปิดเสียง",
     "mutedChats": "แชตที่ปิดเสียง",
     "mutedChatsSub": "แชตเหล่านี้จะไม่มีการแจ้งเตือนหรือตัวเลข แต่ยังเปิดดูได้",
-    "noMutedChats": "ไม่มีแชตที่ปิดเสียง"
+    "noMutedChats": "ไม่มีแชตที่ปิดเสียง",
+    "new": "ใหม่",
+    "seeAll": "ดูทั้งหมด",
+    "chatA11y": "แชท {{name}}",
+    "newA11y": "{{name}} เพิ่งมาถึง เปิดโปรไฟล์",
+    "questionOf": "{{place}} · คำถามประจำวัน",
+    "beFirst": "ตอบเป็นคนแรก",
+    "writeAnswer": "เขียนคำตอบของคุณ",
+    "answer": "ตอบ",
+    "seeAnswers": "ดูคำตอบ",
+    "yourAnswer": "คำตอบของคุณ",
+    "openChat": "เปิดแชท",
+    "answers_one": "{{count}} คำตอบ",
+    "answers_other": "{{count}} คำตอบ",
+    "planTag": "แพลน",
+    "cardA11y": "แสดงการ์ด {{name}}",
+    "newMessageA11y": "ข้อความใหม่: เลือกคน"
   }
 }

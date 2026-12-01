@@ -307,6 +307,22 @@
     "unmuteShort": "알림 켜기",
     "mutedChats": "알림 끈 채팅",
     "mutedChatsSub": "이 채팅들은 알림과 배지가 오지 않아요. 열어볼 수는 있어요.",
-    "noMutedChats": "알림 끈 채팅이 없어요."
+    "noMutedChats": "알림 끈 채팅이 없어요.",
+    "new": "새로",
+    "seeAll": "모두 보기",
+    "chatA11y": "{{name}} 채팅",
+    "newA11y": "{{name}}, 방금 도착. 프로필 열기",
+    "questionOf": "{{place}} · 오늘의 질문",
+    "beFirst": "첫 번째로 답해 보세요",
+    "writeAnswer": "답을 써 주세요",
+    "answer": "답하기",
+    "seeAnswers": "답 보기",
+    "yourAnswer": "내 답",
+    "openChat": "채팅 열기",
+    "answers_one": "답 {{count}}개",
+    "answers_other": "답 {{count}}개",
+    "planTag": "플랜",
+    "cardA11y": "{{name}} 카드 보기",
+    "newMessageA11y": "새 메시지: 상대 선택"
   }
 }

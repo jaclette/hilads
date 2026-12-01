@@ -8,12 +8,12 @@ import { useApp } from '@/context/AppContext';
 import { useScope } from '@/context/ScopeContext';
 import { Avatar, Button, CityFlag, Tappable } from '@/ui';
 import { shortCityName } from '@/i18n/cityName';
-import { StackedFaces } from '@/features/members/StackedFaces';
 import { MemberRow } from '@/features/members/MemberRow';
 import { WaveButton } from '@/features/members/WaveButton';
 import { track } from '@/services/analytics';
 import type { HiChannel, HiDm, HiHub, HiNearbyPlan, HiPlan } from '@/api/hi';
 import { hiTime, planWhen } from './time';
+import { HiBubbles } from './HiBubbles';
 
 /**
  * Hi › Chats (docs/mockups/hilads_hi_hub_mockup.html): who's around (→ People), the two channels
@@ -21,9 +21,11 @@ import { hiTime, planWhen } from './time';
  * waves I got. Never empty: a new member sees people here now to wave at. Every count and name is
  * real data (GET /hi).
  */
-export function HiChats({ hub, onPeople, onJoinPlan, guestGate }: {
+export function HiChats({ hub, onPeople, onJoinPlan, guestGate, onNeedAccount }: {
   hub: HiHub;
   onPeople: () => void;
+  /** Guests: a person or New in the bubbles row asks for an account (the existing sign-up card). */
+  onNeedAccount: (reason: 'send_dm' | 'wave') => void;
   onJoinPlan: (p: HiNearbyPlan) => void;
   /** Guests: what stands in place of private messages (the sign-up card). */
   guestGate?: React.ReactNode;
@@ -46,19 +48,16 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate }: {
 
   return (
     <View style={styles.stack}>
-      {/* 1. Who's around → People. Hidden when nobody is here and nobody is new. */}
-      {(p.here > 0 || p.new > 0) && (
-        <Tappable style={styles.peopleRow} onPress={onPeople} accessibilityRole="button"
-                  accessibilityLabel={[p.here > 0 ? t('hereCount', { ns: 'members', count: p.here }) : null, p.new > 0 ? t('hiHub.newCount', { count: p.new }) : null].filter(Boolean).join(', ')}
-                  testID="hi-people-row">
-          <StackedFaces faces={p.avatars.map(a => ({ photo: a.photoUrl, name: a.name ?? '' }))} size={26} />
-          <Text style={styles.peopleText} numberOfLines={2}>
-            {[p.here > 0 ? t('hereCount', { ns: 'members', count: p.here }) : null, p.new > 0 ? t('hiHub.newCount', { count: p.new }) : null].filter(Boolean).join(' · ')}
-          </Text>
-          <Text style={styles.link} maxFontSizeMultiplier={1.3}>{t('hiHub.people')}</Text>
-          <Ionicons name="chevron-forward" size={IconSize.sm} style={styles.linkIcon} />
-        </Tappable>
-      )}
+      {/* 1. The bubbles: New, my city, World, people here now and just landed (2026-12-01). */}
+      <HiBubbles channels={hub.channels} people={p.bubbles?.list ?? []} more={p.bubbles?.more ?? false}
+                 onNew={() => { track('hi_bubble_tap', { type: 'new' }); if (!account) { onNeedAccount('send_dm'); return; } onPeople(); }}
+                 onChannel={c => { track('hi_bubble_tap', { type: c.kind }); openChannel(c); }}
+                 onPerson={b => {
+                   track('hi_bubble_tap', { type: 'person', here: b.here });
+                   if (!account) { onNeedAccount('wave'); return; }
+                   router.push({ pathname: '/user/[id]', params: { id: b.id, name: b.name ?? '' } } as never);
+                 }}
+                 onSeeAll={() => { track('hi_bubble_tap', { type: 'see_all' }); onPeople(); }} />
 
       {/* 2. The channels, pinned: my city, World. */}
       <Section title={t('hiHub.channels')} />
@@ -233,11 +232,6 @@ function NewUser({ hub }: { hub: HiHub }) {
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   stack:       { gap: Space.sm },
   section:     { ...Type.label, color: c.muted, marginTop: Space.md, marginBottom: Space.xxs },
-  peopleRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 52, paddingHorizontal: Space.md, borderRadius: Radius.card,
-                 backgroundColor: c.bg2, ...Elevation(c, 'rest') },
-  peopleText:  { ...Type.body, fontWeight: '700', color: c.text, flex: 1 },
-  link:        { ...Type.caption, fontWeight: '800', color: c.primaryText },
-  linkIcon:    { color: c.primaryText },
   card:        { borderRadius: Radius.card, backgroundColor: c.bg2, ...Elevation(c, 'rest'), overflow: 'hidden' },
   channel:     { padding: Space.md, gap: Space.xs },
   channelTop:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm },

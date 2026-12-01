@@ -64,13 +64,11 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
 
   const chats = hub && (
     <div className="hi-stack">
-      {(people.here > 0 || people.new > 0) && (
-        <button type="button" className="hi-people-row" onClick={() => setView('people')}>
-          <span className="hi-faces" aria-hidden="true">{people.avatars.map(a => <MemberAvatar key={a.id} photo={a.photoUrl} name={a.name} size={26} />)}</span>
-          <b>{[people.here > 0 ? tm('hereCount', { count: people.here }) : null, people.new > 0 ? t('hiHub.newCount', { count: people.new }) : null].filter(Boolean).join(' · ')}</b>
-          <span className="hi-link">{t('hiHub.people')} <Icon name="chevron-forward" size={14} /></span>
-        </button>
-      )}
+      <HiBubbles hub={hub} t={t} tm={tm}
+                 onNew={() => { track('hi_bubble_tap', { type: 'new', platform: 'web' }); if (!account) { onNeedAccount('send_dm'); return } setView('people') }}
+                 onChannel={c => { track('hi_bubble_tap', { type: c.kind, platform: 'web' }); track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', platform: 'web' }); onOpenChannel(c.kind) }}
+                 onPerson={b => { track('hi_bubble_tap', { type: 'person', here: b.here, platform: 'web' }); if (!account) { onNeedAccount('wave'); return } onOpenProfile(b.id, b.name) }}
+                 onSeeAll={() => { track('hi_bubble_tap', { type: 'see_all', platform: 'web' }); setView('people') }} />
 
       <h3 className="hi-sec">{t('hiHub.channels')}</h3>
       {hub.channels.map(c => {
@@ -180,9 +178,6 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
         <span className="page-title">{t('hi.title')}</span>
         <span className="hi-grow" />
         {!searching && (<>
-          <button type="button" className="v3-round" aria-label={t('hiHub.compose')} onClick={() => { setView('people'); track('hi_compose', { platform: 'web' }) }}>
-            <Icon name="create-outline" size={20} />
-          </button>
           <button type="button" className="v3-round" aria-label={t('hiHub.search')} onClick={() => { setSearching(true); track('hi_search_opened', { platform: 'web' }) }}>
             <Icon name="search-outline" size={20} />
           </button>
@@ -237,6 +232,53 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
           <div className="mb-list">{[0, 1, 2].map(i => <div key={i} className="mb-skeleton" aria-hidden="true" />)}</div>
         )}
       </div>
+    </div>
+  )
+}
+
+/**
+ * The bubbles row (docs/mockups/hilads_hi_screen_v2_mockup.html, option B): New, my city, World, then people here
+ * now (green dot) and just landed (10 at most, then See all). The chats carry their unread marker: a number for
+ * mentions and replies to me, a dot for new messages.
+ */
+function HiBubbles({ hub, t, tm, onNew, onChannel, onPerson, onSeeAll }) {
+  const people = hub.people.bubbles?.list ?? []
+  return (
+    <div className="hi-bubbles" role="list">
+      <button type="button" role="listitem" className="hi-bubble" aria-label={t('hiHub.newMessageA11y')} onClick={onNew}>
+        <span className="hi-bubble-face hi-bubble-plain"><Icon name="add" size={28} /></span>
+        <span className="hi-bubble-label">{t('hiHub.new')}</span>
+      </button>
+      {hub.channels.map(c => {
+        const world = c.kind === 'world'
+        const name = world ? t('scope.world') : shortCityName(c.name ?? '')
+        const a11y = [t('hiHub.chatA11y', { name }), c.muted ? t('hiHub.muted') : c.mentions > 0 ? t('hiHub.mentionsA11y', { count: c.mentions }) : c.unread > 0 ? t('hiHub.newMessages') : null].filter(Boolean).join(', ')
+        return (
+          <button key={c.id} type="button" role="listitem" className="hi-bubble" aria-label={a11y} onClick={() => onChannel(c)}>
+            <span className={`hi-bubble-face hi-bubble-ring${world ? ' hi-bubble-ring--world' : ''}`}>
+              <span className="hi-bubble-inner">{world ? <Icon name="globe-outline" size={26} /> : <CityFlag country={c.country} size={26} />}</span>
+              {!c.muted && (c.mentions > 0 ? <em className="hi-bubble-count">{c.mentions > 9 ? '9+' : c.mentions}</em> : c.unread > 0 ? <i className="hi-bubble-dot" /> : null)}
+            </span>
+            <span className="hi-bubble-label">{name}</span>
+          </button>
+        )
+      })}
+      {people.map(p => (
+        <button key={p.id} type="button" role="listitem" className="hi-bubble" onClick={() => onPerson(p)}
+                aria-label={p.here ? tm('hereA11y', { name: p.name }) : t('hiHub.newA11y', { name: p.name })}>
+          <span className="hi-bubble-face">
+            <MemberAvatar photo={p.photoUrl} name={p.name} size={60} />
+            {p.here ? <i className="hi-bubble-online" /> : <em className="hi-bubble-new">{tm('newTag')}</em>}
+          </span>
+          <span className="hi-bubble-label">{p.name}</span>
+        </button>
+      ))}
+      {hub.people.bubbles?.more && (
+        <button type="button" role="listitem" className="hi-bubble" aria-label={t('hiHub.seeAll')} onClick={onSeeAll}>
+          <span className="hi-bubble-face hi-bubble-plain"><Icon name="people-outline" size={24} /></span>
+          <span className="hi-bubble-label">{t('hiHub.seeAll')}</span>
+        </button>
+      )}
     </div>
   )
 }

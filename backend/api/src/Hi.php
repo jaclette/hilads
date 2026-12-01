@@ -139,7 +139,7 @@ final class Hi
         if ($userId === null && $guestId === null) return [];
         $stmt = Database::pdo()->prepare("
             SELECT ch.id AS channel_id, ce.title, extract(epoch FROM ce.starts_at)::bigint AS starts_at, ce.location, ce.venue,
-                   ce.city_id, ep.last_read_at,
+                   ce.city_id, ep.last_read_at, ce.series_id,
                    lm.nickname AS last_nickname, lm.content AS last_content, lm.type AS last_type,
                    extract(epoch FROM lm.created_at)::bigint AS last_at,
                    (SELECT count(*) FROM messages m WHERE m.channel_id = ch.id AND m.type IN ('text', 'image') AND m.deleted_at IS NULL
@@ -160,11 +160,16 @@ final class Hi
             LIMIT " . self::PLAN_LIMIT);
         $stmt->execute([':uid1' => $userId, ':uid2' => $userId, ':uid3' => $userId, ':uid4' => $userId,
                         ':gid1' => $guestId, ':gid2' => $guestId, ':gid3' => $guestId, ':gid4' => $guestId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $next = self::nextDates($rows);
         $out = [];
-        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        foreach ($rows as $r) {
             $out[] = [
                 'channelId' => (string) $r['channel_id'], 'title' => (string) $r['title'],
                 'startsAt'  => $r['starts_at'] !== null ? (int) $r['starts_at'] : null,
+                // The next time it happens (a recurring plan: its next occurrence; else its start). 2026-12-01.
+                'nextAt'    => $next[(string) $r['channel_id']] ?? ($r['starts_at'] !== null ? (int) $r['starts_at'] : null),
+                'recurring' => !empty($r['series_id']),
                 'place'     => $r['venue'] ?: $r['location'],
                 'last'      => $r['last_at'] !== null ? ['nickname' => $r['last_nickname'], 'content' => $r['last_content'],
                                                          'image' => $r['last_type'] === 'image', 'at' => (int) $r['last_at']] : null,
@@ -248,6 +253,68 @@ final class Hi
             ];
         }
         return $out;
+    }
+
+    /**
+     * A recurring plan's next occurrence start (unix), by channel id: today's if it hasn't ended yet, else the next
+     * matching day. Plans of one series share one canonical row (occurrences are synthesized on read).
+     */
+    private static function nextDates(array $rows): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map(static fn($r) => $r['series_id'] ?? null, $rows))));
+        if ($ids === []) return [];
+        $out = [];
+        try {
+            $st = Database::pdo()->prepare("SELECT * FROM event_series WHERE id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")");
+            $st->execute($ids);
+            $series = [];
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $s) $series[(string) $s['id']] = $s;
+            foreach ($rows as $r) {
+                $s = $series[(string) ($r['series_id'] ?? '')] ?? null;
+                if ($s === null) continue;
+                $today = (new DateTime('now', new DateTimeZone($s['timezone'] ?: 'UTC')))->format('Y-m-d');
+                $d = EventSeriesRepository::nextOccurrenceDate($s, $today, 60);
+                if ($d !== null && EventSeriesRepository::computeOccurrenceTimes($s, $d)['ends_at'] < time()) {
+                    $d = EventSeriesRepository::nextOccurrenceDate($s, (new DateTime($d))->modify('+1 day')->format('Y-m-d'), 60);
+                }
+                if ($d !== null) $out[(string) $r['channel_id']] = EventSeriesRepository::computeOccurrenceTimes($s, $d)['starts_at'];
+            }
+        } catch (\Throwable $e) {
+            error_log('[hi] next dates: ' . $e->getMessage());
+        }
+        return $out;
+    }
+
+    /**
+     * Today's question in a channel for the Hi card (2026-12-01): the posted message (so the text matches the chat,
+     * "Saigon" not "Ho Chi Minh City"), its answers count, the latest answer from someone else, and mine. Null when
+     * the questions are off or not posted.
+     */
+    private static function question(string $dbKey, ?string $userId, ?string $guestId, array $blocked): ?array
+    {
+        $pdo = Database::pdo();
+        $st  = $pdo->prepare("SELECT id, content FROM messages WHERE channel_id = ? AND type = 'system' AND event = 'hi_question'
+                                AND payload->>'date' = ? AND deleted_at IS NULL LIMIT 1");
+        $st->execute([$dbKey, DailyClock::currentDate()]);
+        $q = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$q) return null;
+        $st = $pdo->prepare("
+            SELECT m.user_id, m.guest_id, m.nickname, m.content, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo, u.username
+            FROM messages m LEFT JOIN users u ON u.id = m.user_id
+            WHERE m.reply_to_id = ? AND m.deleted_at IS NULL AND m.type = 'text' AND (u.id IS NULL OR u.deleted_at IS NULL)
+            ORDER BY m.created_at DESC LIMIT 50");
+        $st->execute([$q['id']]);
+        $answers = 0;
+        $preview = null;
+        $mine    = null;
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $a) {
+            $isMe = ($userId !== null && $a['user_id'] === $userId) || ($userId === null && $guestId !== null && $a['guest_id'] === $guestId);
+            if (!$isMe && $a['user_id'] !== null && self::blocked($blocked, (string) $a['user_id'])) continue;
+            $answers++;
+            if ($isMe) { $mine ??= ['text' => (string) $a['content']]; continue; }
+            $preview ??= ['name' => $a['username'] ?: $a['nickname'], 'photoUrl' => $a['photo'], 'text' => (string) $a['content']];
+        }
+        return ['id' => (string) $q['id'], 'text' => (string) $q['content'], 'answers' => $answers, 'preview' => $preview, 'mine' => $mine];
     }
 
     private static function blocked(array $set, string $userId): bool
@@ -406,17 +473,24 @@ final class Hi
         $world = $ik !== null ? self::channelState($ik, $userId, $guestId, 'world') : ['unread' => 0, 'mentions' => 0];
         $tally = self::tally($dms, $plans, $city, $world, $cityChannel, $muted);
 
+        $blocked  = ($userId !== null && function_exists('viewerBlockSet')) ? viewerBlockSet($userId, null) : [];
         $channels = [];
         if ($cityChannel !== null) {
             $c = CityRepository::findById($cityChannel) ?? [];
+            // The question is posted with the city's short name ("Saigon"), as the chat does.
+            HiQuestions::ensure($cityChannel, CityNames::short($c['name'] ?? null));
+            $q = self::question('city_' . $cityChannel, $userId, $guestId, $blocked);
             $channels[] = ['id' => 'city_' . $cityChannel, 'kind' => 'city', 'channelId' => (string) $cityChannel,
                            'name' => $c['name'] ?? null, 'country' => $c['country'] ?? null,
-                           'here' => PresenceRepository::getCount($cityChannel),
-                           'line' => self::line($cityChannel, $c['name'] ?? null)] + $tally['city'];
+                           'here' => PresenceRepository::getCount($cityChannel), 'question' => $q,
+                           'line' => $q !== null ? ['kind' => 'question', 'text' => $q['text']] : self::line($cityChannel, CityNames::short($c['name'] ?? null))] + ($tally['city'] ?? ['unread' => 0, 'mentions' => 0, 'muted' => false]);
         }
         $wa = WorldRepository::activity();
+        HiQuestions::ensure('world', null);
+        $q = self::question('world', $userId, $guestId, $blocked);
         $channels[] = ['id' => 'world', 'kind' => 'world', 'channelId' => 'world', 'name' => null, 'country' => null,
-                       'here' => (int) ($wa['online'] ?? 0), 'line' => self::line('world', null)] + $tally['world'];
+                       'here' => (int) ($wa['online'] ?? 0), 'question' => $q,
+                       'line' => $q !== null ? ['kind' => 'question', 'text' => $q['text']] : self::line('world', null)] + $tally['world'];
 
         $people = ['here' => 0, 'new' => 0, 'avatars' => []];
         try {
@@ -428,7 +502,9 @@ final class Hi
                        'worldMembers' => (int) ($world['members'] ?? 0),
                        'avatars' => array_map(static fn($m) => ['id' => $m['id'], 'name' => $m['displayName'] ?? null, 'photoUrl' => $m['photo'] ?? null],
                                               array_slice($here !== [] ? $here : ($s['justLanded'] ?? []), 0, 3)),
-                       'suggest' => array_slice($here, 0, 3)];
+                       'suggest' => array_slice($here, 0, 3),
+                       // The bubbles row (2026-12-01): here now, then just landed (this week), 10 at most.
+                       'bubbles' => self::bubbles($here, $s['justLanded'] ?? [], $userId)];
         } catch (\Throwable $e) {
             error_log('[hi] people: ' . $e->getMessage());
         }
@@ -442,6 +518,22 @@ final class Hi
             'dms'      => array_map(static fn($d) => $d + ['muted' => isset($muted['dm:' . $d['conversationId']])], $dms),
             'waves'    => $userId !== null ? self::wavesIn($userId) : [],
         ];
+    }
+
+    /** Here now first, then just landed, without me or duplicates; 'more' when People has others. */
+    private static function bubbles(array $here, array $landed, ?string $userId): array
+    {
+        $out = [];
+        $seen = [];
+        foreach ([[$here, true], [$landed, false]] as [$list, $isHere]) {
+            foreach ($list as $m) {
+                $id = (string) ($m['id'] ?? '');
+                if ($id === '' || $id === $userId || isset($seen[$id])) continue;
+                $seen[$id] = true;
+                $out[] = ['id' => $id, 'name' => $m['displayName'] ?? null, 'photoUrl' => $m['photo'] ?? null, 'here' => $isHere, 'new' => !$isHere];
+            }
+        }
+        return ['list' => array_slice($out, 0, 10), 'more' => count($out) > 10];
     }
 
     /** The card's line: the question of the day, else the latest message. */

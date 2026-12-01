@@ -315,6 +315,26 @@
     "unmuteShort": "إلغاء الكتم",
     "mutedChats": "المحادثات المكتومة",
     "mutedChatsSub": "لا إشعارات ولا شارات من هذه المحادثات. يمكنك فتحها متى شئت.",
-    "noMutedChats": "لا محادثات مكتومة."
+    "noMutedChats": "لا محادثات مكتومة.",
+    "new": "جديد",
+    "seeAll": "عرض الكل",
+    "chatA11y": "دردشة {{name}}",
+    "newA11y": "{{name}}، وصل للتو. افتح الملف الشخصي",
+    "questionOf": "{{place}} · سؤال اليوم",
+    "beFirst": "كن أول من يجيب",
+    "writeAnswer": "اكتب إجابتك",
+    "answer": "أجب",
+    "seeAnswers": "عرض الإجابات",
+    "yourAnswer": "إجابتك",
+    "openChat": "افتح الدردشة",
+    "answers_zero": "لا إجابات",
+    "answers_one": "إجابة واحدة",
+    "answers_two": "إجابتان",
+    "answers_few": "{{count}} إجابات",
+    "answers_many": "{{count}} إجابة",
+    "answers_other": "{{count}} إجابة",
+    "planTag": "خطة",
+    "cardA11y": "اعرض بطاقة {{name}}",
+    "newMessageA11y": "رسالة جديدة: اختر شخصًا"
   }
 }

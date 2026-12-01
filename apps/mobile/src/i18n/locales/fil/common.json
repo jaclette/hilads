@@ -309,6 +309,22 @@
     "unmuteShort": "I-unmute",
     "mutedChats": "Mga naka-mute na chat",
     "mutedChatsSub": "Walang push at badge mula sa mga chat na ito. Mabubuksan mo pa rin sila.",
-    "noMutedChats": "Walang naka-mute na chat."
+    "noMutedChats": "Walang naka-mute na chat.",
+    "new": "Bago",
+    "seeAll": "Tingnan lahat",
+    "chatA11y": "Chat ng {{name}}",
+    "newA11y": "{{name}}, kararating lang. Buksan ang profile",
+    "questionOf": "{{place}} · tanong ng araw",
+    "beFirst": "Ikaw ang maunang sumagot",
+    "writeAnswer": "Isulat ang sagot mo",
+    "answer": "Sumagot",
+    "seeAnswers": "Tingnan ang mga sagot",
+    "yourAnswer": "Sagot mo",
+    "openChat": "Buksan ang chat",
+    "answers_one": "{{count}} sagot",
+    "answers_other": "{{count}} sagot",
+    "planTag": "Plan",
+    "cardA11y": "Ipakita ang card ng {{name}}",
+    "newMessageA11y": "Bagong mensahe: pumili ng tao"
   }
 }

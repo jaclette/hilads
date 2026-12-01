@@ -311,6 +311,22 @@
     "unmuteShort": "Réactiver",
     "mutedChats": "Chats en sourdine",
     "mutedChatsSub": "Aucune notif ni pastille pour ces chats. Tu peux toujours les ouvrir.",
-    "noMutedChats": "Aucun chat en sourdine."
+    "noMutedChats": "Aucun chat en sourdine.",
+    "new": "Nouveau",
+    "seeAll": "Tout voir",
+    "chatA11y": "Chat de {{name}}",
+    "newA11y": "{{name}}, tout juste arrivé·e. Ouvrir le profil",
+    "questionOf": "{{place}} · question du jour",
+    "beFirst": "Sois le premier à répondre",
+    "writeAnswer": "Écris ta réponse",
+    "answer": "Répondre",
+    "seeAnswers": "Voir les réponses",
+    "yourAnswer": "Ta réponse",
+    "openChat": "Ouvrir le chat",
+    "answers_one": "{{count}} réponse",
+    "answers_other": "{{count}} réponses",
+    "planTag": "Plan",
+    "cardA11y": "Afficher la carte {{name}}",
+    "newMessageA11y": "Nouveau message : choisis quelqu’un"
   }
 }

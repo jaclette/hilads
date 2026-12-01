@@ -291,6 +291,22 @@
     "unmuteShort": "म्यूट हटाएँ",
     "mutedChats": "म्यूट किए गए चैट",
     "mutedChatsSub": "इन चैट से कोई पुश या बैज नहीं। आप इन्हें फिर भी खोल सकते हैं।",
-    "noMutedChats": "कोई चैट म्यूट नहीं है।"
+    "noMutedChats": "कोई चैट म्यूट नहीं है।",
+    "new": "नया",
+    "seeAll": "सब देखो",
+    "chatA11y": "{{name}} चैट",
+    "newA11y": "{{name}}, अभी पहुँचे। प्रोफ़ाइल खोलो",
+    "questionOf": "{{place}} · आज का सवाल",
+    "beFirst": "सबसे पहले जवाब दो",
+    "writeAnswer": "अपना जवाब लिखो",
+    "answer": "जवाब दो",
+    "seeAnswers": "जवाब देखो",
+    "yourAnswer": "तुम्हारा जवाब",
+    "openChat": "चैट खोलो",
+    "answers_one": "{{count}} जवाब",
+    "answers_other": "{{count}} जवाब",
+    "planTag": "प्लान",
+    "cardA11y": "{{name}} कार्ड दिखाओ",
+    "newMessageA11y": "नया मैसेज: किसी को चुनो"
   }
 }

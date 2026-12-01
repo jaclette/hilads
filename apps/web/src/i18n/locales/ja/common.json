@@ -291,6 +291,22 @@
     "unmuteShort": "解除",
     "mutedChats": "ミュート中のチャット",
     "mutedChatsSub": "これらのチャットからは通知もバッジも来ません。開くことはできます。",
-    "noMutedChats": "ミュート中のチャットはありません。"
+    "noMutedChats": "ミュート中のチャットはありません。",
+    "new": "新規",
+    "seeAll": "すべて見る",
+    "chatA11y": "{{name}}のチャット",
+    "newA11y": "{{name}}、到着したばかり。プロフィールを開く",
+    "questionOf": "{{place}} · 今日の質問",
+    "beFirst": "最初に答えよう",
+    "writeAnswer": "答えを書く",
+    "answer": "答える",
+    "seeAnswers": "答えを見る",
+    "yourAnswer": "あなたの答え",
+    "openChat": "チャットを開く",
+    "answers_one": "{{count}}件の答え",
+    "answers_other": "{{count}}件の答え",
+    "planTag": "プラン",
+    "cardA11y": "{{name}}のカードを表示",
+    "newMessageA11y": "新しいメッセージ：相手を選ぶ"
   }
 }

@@ -291,6 +291,22 @@
     "unmuteShort": "Ton an",
     "mutedChats": "Stummgeschaltete Chats",
     "mutedChatsSub": "Keine Pushs und kein Zähler aus diesen Chats. Du kannst sie weiter öffnen.",
-    "noMutedChats": "Keine stummgeschalteten Chats."
+    "noMutedChats": "Keine stummgeschalteten Chats.",
+    "new": "Neu",
+    "seeAll": "Alle ansehen",
+    "chatA11y": "Chat {{name}}",
+    "newA11y": "{{name}}, gerade angekommen. Profil öffnen",
+    "questionOf": "{{place}} · Frage des Tages",
+    "beFirst": "Antworte als Erste:r",
+    "writeAnswer": "Schreib deine Antwort",
+    "answer": "Antworten",
+    "seeAnswers": "Antworten ansehen",
+    "yourAnswer": "Deine Antwort",
+    "openChat": "Chat öffnen",
+    "answers_one": "{{count}} Antwort",
+    "answers_other": "{{count}} Antworten",
+    "planTag": "Plan",
+    "cardA11y": "Karte {{name}} zeigen",
+    "newMessageA11y": "Neue Nachricht: jemanden auswählen"
   }
 }

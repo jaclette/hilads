@@ -311,6 +311,22 @@
     "unmuteShort": "Riattiva",
     "mutedChats": "Chat silenziate",
     "mutedChatsSub": "Nessuna notifica né contatore da queste chat. Puoi comunque aprirle.",
-    "noMutedChats": "Nessuna chat silenziata."
+    "noMutedChats": "Nessuna chat silenziata.",
+    "new": "Nuovo",
+    "seeAll": "Vedi tutti",
+    "chatA11y": "Chat di {{name}}",
+    "newA11y": "{{name}}, appena arrivato. Apri il profilo",
+    "questionOf": "{{place}} · domanda del giorno",
+    "beFirst": "Rispondi per primo",
+    "writeAnswer": "Scrivi la tua risposta",
+    "answer": "Rispondi",
+    "seeAnswers": "Vedi le risposte",
+    "yourAnswer": "La tua risposta",
+    "openChat": "Apri la chat",
+    "answers_one": "{{count}} risposta",
+    "answers_other": "{{count}} risposte",
+    "planTag": "Piano",
+    "cardA11y": "Mostra la scheda {{name}}",
+    "newMessageA11y": "Nuovo messaggio: scegli qualcuno"
   }
 }

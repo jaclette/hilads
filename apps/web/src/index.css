@@ -13208,6 +13208,24 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-body > * { flex-shrink: 0; }
 .hi-body > .mb-embedded .mb-body { padding: 0; overflow: visible; }
 .hi-scope { margin-bottom: 4px; }
+/* Hi v2 bubbles row (2026-12-01) */
+.hi-bubbles { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px; padding: 8px 16px 4px; scrollbar-width: none; }
+.hi-bubbles::-webkit-scrollbar { display: none; }
+.hi-bubble { flex: none; width: 72px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.hi-bubble-face { position: relative; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; }
+.hi-bubble-face .mb-avatar { width: 60px; height: 60px; border-radius: 50%; }
+.hi-bubble-plain { background: var(--surface); border: 1.5px solid var(--line); color: var(--primary-text); }
+.hi-bubble-ring { padding: 3px; background: linear-gradient(135deg, var(--cta), var(--primary)); }
+.hi-bubble-ring--world { background: linear-gradient(135deg, #1FB5A8, #157E75); color: #157E75; }
+.hi-bubble-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
+.hi-bubble-ring--world .hi-bubble-inner { color: #157E75; }
+.hi-bubble-label { max-width: 72px; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-bubble-count { position: absolute; top: -2px; right: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; border: 2px solid var(--bg);
+  background: var(--primary); color: var(--on-primary, #fff); font-style: normal; font-size: 13px; font-weight: 800; line-height: 18px; text-align: center; }
+.hi-bubble-dot { position: absolute; top: 1px; right: 1px; width: 14px; height: 14px; border-radius: 50%; background: var(--cta); border: 2px solid var(--bg); }
+.hi-bubble-online { position: absolute; right: 1px; bottom: 1px; width: 16px; height: 16px; border-radius: 50%; background: var(--green); border: 2.5px solid var(--bg); }
+.hi-bubble-new { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); padding: 0 6px; border-radius: 8px; background: var(--selected); color: var(--on-selected);
+  font-style: normal; font-size: 13px; font-weight: 800; line-height: 18px; }
 .hi-search-row { display: flex; align-items: center; gap: 8px; }
 .hi-search-row .mb-search { flex: 1; }
 .hi-cancel { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--primary-text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }

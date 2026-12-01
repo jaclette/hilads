@@ -291,6 +291,22 @@
     "unmuteShort": "取消静音",
     "mutedChats": "已静音的聊天",
     "mutedChatsSub": "这些聊天不再推送，也不显示角标。仍可随时打开。",
-    "noMutedChats": "没有静音的聊天。"
+    "noMutedChats": "没有静音的聊天。",
+    "new": "新建",
+    "seeAll": "查看全部",
+    "chatA11y": "{{name}}聊天",
+    "newA11y": "{{name}}，刚到。打开个人主页",
+    "questionOf": "{{place}} · 每日一问",
+    "beFirst": "第一个来回答",
+    "writeAnswer": "写下你的回答",
+    "answer": "回答",
+    "seeAnswers": "查看回答",
+    "yourAnswer": "你的回答",
+    "openChat": "打开聊天",
+    "answers_one": "{{count}} 个回答",
+    "answers_other": "{{count}} 个回答",
+    "planTag": "计划",
+    "cardA11y": "显示{{name}}卡片",
+    "newMessageA11y": "新消息：选择一个人"
   }
 }

@@ -291,6 +291,22 @@
     "unmuteShort": "Dempen uit",
     "mutedChats": "Gedempte chats",
     "mutedChatsSub": "Geen meldingen of tellers van deze chats. Je kunt ze nog steeds openen.",
-    "noMutedChats": "Geen gedempte chats."
+    "noMutedChats": "Geen gedempte chats.",
+    "new": "Nieuw",
+    "seeAll": "Alles zien",
+    "chatA11y": "Chat {{name}}",
+    "newA11y": "{{name}}, net aangekomen. Profiel openen",
+    "questionOf": "{{place}} · vraag van de dag",
+    "beFirst": "Antwoord als eerste",
+    "writeAnswer": "Schrijf je antwoord",
+    "answer": "Antwoorden",
+    "seeAnswers": "Antwoorden bekijken",
+    "yourAnswer": "Jouw antwoord",
+    "openChat": "Chat openen",
+    "answers_one": "{{count}} antwoord",
+    "answers_other": "{{count}} antwoorden",
+    "planTag": "Plan",
+    "cardA11y": "Kaart {{name}} tonen",
+    "newMessageA11y": "Nieuw bericht: kies iemand"
   }
 }

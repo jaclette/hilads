@@ -24,11 +24,15 @@ export interface HiChannel extends ChannelState {
   name: string | null;
   country: string | null;
   here: number;
+  /** Today's question (null: questions off, or an older server). */
+  question?: HiQuestion | null;
   line: { kind: 'question'; text: string } | { kind: 'latest'; nickname: string; text: string } | null;
 }
 
 export interface HiPlan {
   channelId: string; title: string; startsAt: number | null; place: string | null;
+  /** The next time it happens (a recurring plan: its next occurrence). */
+  nextAt?: number | null; recurring?: boolean;
   last: { nickname: string; content: string; image: boolean; at: number } | null;
   unread: number; muted: boolean;
 }
@@ -38,12 +42,22 @@ export interface HiDm {
   last: { content: string; mine: boolean; at: number | null } | null;
   unread: number; muted: boolean;
 }
+/** A person in the bubbles row: here now (green dot) or just landed this week. */
+export interface HiBubble { id: string; name: string | null; photoUrl: string | null; here: boolean; new: boolean }
+/** Today's question in a channel (the posted message): its answers, one answer from someone else, mine. */
+export interface HiQuestion {
+  id: string; text: string; answers: number;
+  preview: { name: string; photoUrl: string | null; text: string } | null;
+  mine: { text: string } | null;
+}
+
 export interface HiWave { userId: string; name: string; photoUrl: string | null; at: number }
 
 export interface HiHub {
   counts:   { count: number; dot: boolean };
   people:   { here: number; new: number; cityMembers: number | null; worldMembers: number;
-              avatars: { id: string; name: string | null; photoUrl: string | null }[]; suggest?: Member[] };
+              avatars: { id: string; name: string | null; photoUrl: string | null }[]; suggest?: Member[];
+              bubbles?: { list: HiBubble[]; more: boolean } };
   channels: HiChannel[];
   plans:    HiPlan[];
   nearby:   HiNearbyPlan[];

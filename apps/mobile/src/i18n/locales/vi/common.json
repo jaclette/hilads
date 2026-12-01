@@ -307,6 +307,22 @@
     "unmuteShort": "Bật tiếng",
     "mutedChats": "Cuộc trò chuyện đã tắt tiếng",
     "mutedChatsSub": "Không thông báo, không huy hiệu từ các cuộc trò chuyện này. Bạn vẫn mở được.",
-    "noMutedChats": "Không có cuộc trò chuyện nào bị tắt tiếng."
+    "noMutedChats": "Không có cuộc trò chuyện nào bị tắt tiếng.",
+    "new": "Mới",
+    "seeAll": "Xem tất cả",
+    "chatA11y": "Chat {{name}}",
+    "newA11y": "{{name}}, vừa đến. Mở hồ sơ",
+    "questionOf": "{{place}} · câu hỏi hôm nay",
+    "beFirst": "Hãy là người trả lời đầu tiên",
+    "writeAnswer": "Viết câu trả lời của bạn",
+    "answer": "Trả lời",
+    "seeAnswers": "Xem câu trả lời",
+    "yourAnswer": "Câu trả lời của bạn",
+    "openChat": "Mở chat",
+    "answers_one": "{{count}} câu trả lời",
+    "answers_other": "{{count}} câu trả lời",
+    "planTag": "Kế hoạch",
+    "cardA11y": "Xem thẻ {{name}}",
+    "newMessageA11y": "Tin nhắn mới: chọn một người"
   }
 }

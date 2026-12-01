@@ -291,6 +291,22 @@
     "unmuteShort": "Aktifkan",
     "mutedChats": "Obrolan yang dibisukan",
     "mutedChatsSub": "Tidak ada notifikasi atau lencana dari obrolan ini. Kamu tetap bisa membukanya.",
-    "noMutedChats": "Tidak ada obrolan yang dibisukan."
+    "noMutedChats": "Tidak ada obrolan yang dibisukan.",
+    "new": "Baru",
+    "seeAll": "Lihat semua",
+    "chatA11y": "Chat {{name}}",
+    "newA11y": "{{name}}, baru datang. Buka profil",
+    "questionOf": "{{place}} · pertanyaan hari ini",
+    "beFirst": "Jadilah yang pertama menjawab",
+    "writeAnswer": "Tulis jawabanmu",
+    "answer": "Jawab",
+    "seeAnswers": "Lihat jawaban",
+    "yourAnswer": "Jawabanmu",
+    "openChat": "Buka chat",
+    "answers_one": "{{count}} jawaban",
+    "answers_other": "{{count}} jawaban",
+    "planTag": "Rencana",
+    "cardA11y": "Tampilkan kartu {{name}}",
+    "newMessageA11y": "Pesan baru: pilih seseorang"
   }
 }

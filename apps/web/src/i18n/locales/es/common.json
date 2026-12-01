@@ -291,6 +291,22 @@
     "unmuteShort": "Activar",
     "mutedChats": "Chats silenciados",
     "mutedChatsSub": "Sin notificaciones ni contador de estos chats. Puedes seguir abriéndolos.",
-    "noMutedChats": "No hay chats silenciados."
+    "noMutedChats": "No hay chats silenciados.",
+    "new": "Nuevo",
+    "seeAll": "Ver todo",
+    "chatA11y": "Chat de {{name}}",
+    "newA11y": "{{name}}, recién llegado. Abrir el perfil",
+    "questionOf": "{{place}} · pregunta del día",
+    "beFirst": "Sé el primero en responder",
+    "writeAnswer": "Escribe tu respuesta",
+    "answer": "Responder",
+    "seeAnswers": "Ver respuestas",
+    "yourAnswer": "Tu respuesta",
+    "openChat": "Abrir el chat",
+    "answers_one": "{{count}} respuesta",
+    "answers_other": "{{count}} respuestas",
+    "planTag": "Plan",
+    "cardA11y": "Mostrar la tarjeta de {{name}}",
+    "newMessageA11y": "Nuevo mensaje: elige a alguien"
   }
 }

@@ -291,6 +291,22 @@
     "unmuteShort": "Unmute",
     "mutedChats": "Muted chats",
     "mutedChatsSub": "No push and no badge from these chats. You can still open them.",
-    "noMutedChats": "No muted chats."
+    "noMutedChats": "No muted chats.",
+    "new": "New",
+    "seeAll": "See all",
+    "chatA11y": "{{name}} chat",
+    "newA11y": "{{name}}, just landed. Open the profile",
+    "questionOf": "{{place}} · question of the day",
+    "beFirst": "Be the first to answer",
+    "writeAnswer": "Write your answer",
+    "answer": "Answer",
+    "seeAnswers": "See answers",
+    "yourAnswer": "Your answer",
+    "openChat": "Open chat",
+    "answers_one": "{{count}} answer",
+    "answers_other": "{{count}} answers",
+    "planTag": "Plan",
+    "cardA11y": "Show the {{name}} card",
+    "newMessageA11y": "New message: pick someone"
   }
 }

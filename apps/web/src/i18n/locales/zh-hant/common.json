@@ -291,6 +291,22 @@
     "unmuteShort": "取消靜音",
     "mutedChats": "已靜音的聊天",
     "mutedChatsSub": "這些聊天不再推播，也不顯示標記。仍可隨時打開。",
-    "noMutedChats": "沒有靜音的聊天。"
+    "noMutedChats": "沒有靜音的聊天。",
+    "new": "新增",
+    "seeAll": "查看全部",
+    "chatA11y": "{{name}}聊天",
+    "newA11y": "{{name}}，剛到。打開個人頁面",
+    "questionOf": "{{place}} · 每日一問",
+    "beFirst": "第一個來回答",
+    "writeAnswer": "寫下你的回答",
+    "answer": "回答",
+    "seeAnswers": "查看回答",
+    "yourAnswer": "你的回答",
+    "openChat": "打開聊天",
+    "answers_one": "{{count}} 個回答",
+    "answers_other": "{{count}} 個回答",
+    "planTag": "計畫",
+    "cardA11y": "顯示{{name}}卡片",
+    "newMessageA11y": "新訊息：選擇一個人"
   }
 }
