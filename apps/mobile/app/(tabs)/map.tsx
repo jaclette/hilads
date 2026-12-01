@@ -854,6 +854,7 @@ export default function MapScreen() {
         planCount={plansOnly ? cityPlans.length : null}
         world={worldView ? { cities: bubbles.length, noCity: !city } : null}
         areas={shownAreas.length}
+        selectedName={selected?.name ?? null}
         cityCount={scope === 'city' ? cityCount : 0}
         loading={!loaded}
         onPick={s => select(s, 'map_list', true)}

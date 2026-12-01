@@ -208,7 +208,10 @@ function RootLayoutInner() {
       ) : (
         <>
           {/* Stack is always mounted so sign-in/sign-up routing works at any time */}
-          <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: colors.bg } }}>
+          {/* statusBarStyle per screen: with view-controller-based status bar appearance (Info.plist), iOS reads it from
+              each native screen, and the root <StatusBar> alone left dark text on dark screens. */}
+          <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: colors.bg },
+                                  statusBarStyle: theme === 'dark' ? 'light' : 'dark' }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="event/create" />
             <Stack.Screen name="event/[id]" />

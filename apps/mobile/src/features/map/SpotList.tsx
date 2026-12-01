@@ -47,7 +47,9 @@ export function SortChips({ sort, onSort }: { sort: SpotSort; onSort: (s: SpotSo
  * "validated by a local", distance (when my position is known), median price,
  * likes and who took the cover photo. Tapping flies the map to its pin.
  */
-export function SpotRow({ spot: s, me, onPick }: { spot: Spot; me: [number, number] | null; onPick: (s: Spot) => void }) {
+export function SpotRow({ spot: s, me, onPick, localRare = true }: { spot: Spot; me: [number, number] | null; onPick: (s: Spot) => void;
+  /** "Validated by a local" in full only when few rows have it; when most do, a small check (it no longer told rows apart). */
+  localRare?: boolean }) {
   const styles = useThemedStyles(makeStyles);
   const { colors, theme: mode } = useTheme();
   const { t, i18n } = useTranslation('daily');
@@ -75,19 +77,25 @@ export function SpotRow({ spot: s, me, onPick }: { spot: Spot; me: [number, numb
               <Text style={[styles.themeText, { color: ink }]} numberOfLines={1}>{themeName(theme)}</Text>
             </View>
           )}
-          {s.validatedByLocal && (
+          {s.validatedByLocal && (localRare ? (
             <View style={styles.local}>
               <Ionicons name="checkmark" size={14} color={colors.localText} />
               <Text style={styles.localText} numberOfLines={1}>{t('map.validated')}</Text>
             </View>
-          )}
+          ) : (
+            <View accessible accessibilityLabel={t('map.validated')}>
+              <Ionicons name="checkmark-circle" size={18} color={colors.localText} />
+            </View>
+          ))}
         </View>
         <View style={styles.metaRow}>
           {!!meta && <Text style={styles.meta} numberOfLines={1}>{meta}</Text>}
-          <View style={styles.votes}>
-            <Ionicons name="heart" size={14} color={colors.primary} />
-            <Text style={styles.meta}>{s.votes}</Text>
-          </View>
+          {s.votes > 0 && (
+            <View style={styles.votes}>
+              <Ionicons name="heart" size={14} color={colors.primary} />
+              <Text style={styles.meta}>{s.votes}</Text>
+            </View>
+          )}
           {!!s.cover.by && <Text style={styles.meta} numberOfLines={1}>@{s.cover.by}</Text>}
         </View>
       </View>

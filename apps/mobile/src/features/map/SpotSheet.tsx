@@ -68,18 +68,22 @@ export function SpotSheet({ spot, distanceM, onOpen, onDirections, onShare, onCl
             </View>
           )}
           {/* A pick alone has no answers to count. */}
-          {spot.proofCount > 0 && <Text style={styles.meta}>{t('map.proofs', { count: spot.proofCount })} · {t('today.votes', { count: spot.votes })}</Text>}
+          {/* No zero counts: the likes only once there are some. */}
+          {spot.proofCount > 0 && <Text style={styles.meta}>{[t('map.proofs', { count: spot.proofCount }), spot.votes > 0 ? t('today.votes', { count: spot.votes }) : null].filter(Boolean).join(' · ')}</Text>}
         </View>
       </TouchableOpacity>
       {!!spot.cover.caption && <Text style={styles.caption} numberOfLines={2}>“{spot.cover.caption}”</Text>}
-      <PhotoCredit by={spot.cover.by} credit={spot.cover.credit} style={styles.credit} />
+      {/* The photo's credit, then its comments ("Comment", "3 comments": the bare bubble said nothing) and share. */}
+      <View style={styles.social}>
+        <PhotoCredit by={spot.cover.by} credit={spot.cover.credit} style={[styles.credit, styles.socialCredit]} />
+        {!!spot.cover.proofId && <CommentButton target={{ proofId: spot.cover.proofId, thumbUrl: spot.cover.thumbUrl ?? spot.cover.photoUrl }} variant="pill" />}
+        <IconButton icon="share-social-outline" label={t('share.title')} onPress={onShare} style={styles.share} />
+      </View>
       {onPlayToday && <Button icon="camera-outline" label={t('map.playHere')} onPress={onPlayToday} testID="spot-play-today" />}
       <View style={styles.actions}>
         <Button variant={onPlayToday ? 'secondary' : 'primary'} label={t('map.openSpot')} onPress={onOpen} style={styles.btn} testID="spot-open" />
         <Button variant="secondary" icon="navigate-outline" label={t('map.directions')} onPress={onDirections} style={styles.btn} />
         {/* The cover photo's comments (its header loads from the photo). */}
-        {!!spot.cover.proofId && <CommentButton target={{ proofId: spot.cover.proofId, thumbUrl: spot.cover.thumbUrl ?? spot.cover.photoUrl }} variant="inline" />}
-        <IconButton icon="share-social-outline" label={t('share.title')} onPress={onShare} style={styles.share} />
       </View>
     </View>
   );
@@ -99,8 +103,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   badge:        { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.sm, paddingVertical: Space.xs, borderRadius: Radius.full, backgroundColor: c.localBg },
   badgeText:    { fontSize: FontSizes.tiny, fontWeight: '700', color: c.localText },
   caption:      { fontSize: FontSizes.sm, fontStyle: 'italic', color: c.text },
-  credit:       { marginTop: -4 },
+  credit:       { marginTop: 0 },
   actions:      { flexDirection: 'row', gap: Space.md },
+  social:       { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  socialCredit: { flex: 1 },
   btn:          { flex: 1 },
   share:        { alignSelf: 'center' },
   pioneer:      { alignSelf: 'flex-start' },

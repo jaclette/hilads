@@ -71,11 +71,13 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   world?: { cities: number; noCity: boolean } | null;
   /** Neighbourhood circles on screen: the first time, a one-line legend leads the list. */
   areas?: number;
+  /** The selected spot's name: the lowered sheet still says which one is selected. */
+  selectedName?: string | null;
   /** The spots are still loading: no count and no "be the pioneer" yet (an empty state only after the answer). */
   loading?: boolean;
   onPick: (s: Spot) => void;
   onPeek?: (height: number) => void;
-}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, loading = false, onPick, onPeek }, ref) {
+}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, onPick, onPeek }, ref) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('daily');
@@ -97,6 +99,8 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   const index = useSharedValue(0);
   const chipsStyle = useAnimatedStyle(() => ({ opacity: interpolate(index.value, [0.3, 0.9], [0, 1], Extrapolation.CLAMP) }));
   const data = useMemo(() => sortSpots(spots, sort, me ?? origin), [spots, sort, me, origin]);
+  // "Validated by a local" in full only while it's the exception in this list.
+  const localRare = spots.filter(s => s.validatedByLocal).length * 2 < spots.length;
 
   useImperativeHandle(ref, () => ({ snapTo: i => sheet.current?.snapToIndex(i) }), []);
   const [atPeek, setAtPeek] = useState(true);
@@ -125,6 +129,7 @@ export const MapSheet = forwardRef<MapSheetHandle, {
     : t(plansMode ? 'map.sheet.planTitle' : worldMode ? 'map.sheet.citiesTitle' : 'map.sheet.peekTitle', { count: loading ? 2 : count, num: '§' }).split('§');
   const nearest = me && data.length && !emptyArea && !plansMode ? meters(me, [data[0].lng, data[0].lat]) : null;
   const sub = loading ? ''
+    : selectedName && atPeek ? t('map.selected', { name: selectedName })
     : plansMode ? (atPeek ? t('map.sheet.peekSwipe') : '')
     : worldMode ? t(world.noCity ? 'map.sheet.pickCitySub' : 'map.sheet.worldSub')
     : empty ? (cityCount > 0 ? t('map.sheet.elsewhere', { count: cityCount, city: place ?? '' }) : t('map.sheet.peekEmpty'))
@@ -188,7 +193,7 @@ export const MapSheet = forwardRef<MapSheetHandle, {
           )}
           {topNote}
         </View>}
-        renderItem={({ item }: { item: Spot }) => <SpotRow spot={item} me={me} onPick={onPick} />}
+        renderItem={({ item }: { item: Spot }) => <SpotRow spot={item} me={me} onPick={onPick} localRare={localRare} />}
       />
     </BottomSheet>
     </PeekCtx.Provider>
