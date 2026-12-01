@@ -144,7 +144,8 @@ export function ThemeChipJoy({ theme, label }: { theme: string; label: string })
 export function Stamp({ theme, label, earned = true, size = 72 }: { theme: string; label?: string; earned?: boolean; size?: number }) {
   const { theme: mode } = useTheme();
   const c = themeColor(theme);
-  const line = earned ? c.line ?? c.fill : mode === 'dark' ? '#4A3E34' : '#D9CBBD';
+  // Earned: the theme's tone by day, its light shade at night (the dark tones fade on the night ground, 2026-12-01).
+  const line = earned ? (mode === 'dark' ? c.textDark : c.line ?? c.fill) : mode === 'dark' ? '#4A3E34' : '#D9CBBD';
   return (
     <View style={{ alignItems: 'center', gap: Space.xs, width: size + 8 }}>
       <View style={[styles.stamp, { width: size, height: size, borderRadius: size / 2, borderColor: line, backgroundColor: earned ? tint(c.fill, 0.18) : 'transparent',

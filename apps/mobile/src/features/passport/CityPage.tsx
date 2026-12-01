@@ -61,13 +61,15 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
           const next = !stamped && k === todayTheme;
           const tc = themeColor(k);
           const ink = mode === 'dark' ? tc.textDark : tc.textLight;
+          // The ring: the theme's tone by day, its light shade at night (the dark tones fade on the night ground, 2026-12-01).
+          const ring = mode === 'dark' ? tc.textDark : tc.line ?? tc.fill;
           const earnedBy = stamps?.[k] ?? null;
           const body = stamped ? (
-            <View style={[styles.stamp, { borderColor: tc.line ?? tc.fill, backgroundColor: tint(tc.fill, 0.22), transform: [{ rotate: `${ROTATION[i]}deg` }] }]}>
-              <View style={[styles.stampInner, { borderColor: tc.line ?? tc.fill }]}><ThemeIcon theme={k} size={22} color={ink} /></View>
+            <View style={[styles.stamp, { borderColor: ring, backgroundColor: tint(tc.fill, 0.22), transform: [{ rotate: `${ROTATION[i]}deg` }] }]}>
+              <View style={[styles.stampInner, { borderColor: ring }]}><ThemeIcon theme={k} size={22} color={ink} /></View>
             </View>
           ) : (
-            <View style={[styles.empty, next && { borderColor: tc.line ?? tc.fill }]}>
+            <View style={[styles.empty, next && { borderColor: ring }]}>
               <ThemeIcon theme={k} size={22} color={next ? ink : colors.mutedDim} />
             </View>
           );
