@@ -157,11 +157,11 @@ export const MapSheet = forwardRef<MapSheetHandle, {
         <Polaroids spots={plansMode || worldMode ? [] : near} icon={plansMode ? 'calendar' : worldMode ? 'globe' : 'location'} />
         <View style={styles.headText}>
           <View style={styles.titleRow}>
-            {!!before.trim() && <Text style={[styles.title, styles.titlePart]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{before.trim()}</Text>}
+            {!!before.trim() && <Text style={[styles.title, styles.titlePart]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.3}>{before.trim()}</Text>}
             {loading ? <Text style={[styles.title, styles.titlePart]}>…</Text> : !empty && <RollingCount n={count} reduced={reduced} />}
-            {!!after.trim() && <Text style={[styles.title, styles.titlePart]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{after.trim()}</Text>}
+            {!!after.trim() && <Text style={[styles.title, styles.titlePart]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.3}>{after.trim()}</Text>}
           </View>
-          <Text style={styles.sub} numberOfLines={2}>{sub}</Text>
+          <Text style={styles.sub} numberOfLines={2} maxFontSizeMultiplier={1.3}>{sub}</Text>
         </View>
         <Bounce active={hint && atPeek && focused} reduced={reduced} />
       </Pressable>
@@ -180,7 +180,7 @@ export const MapSheet = forwardRef<MapSheetHandle, {
           {!legendSeen && areas > 0 && !plansMode && !worldMode && (
             <View style={styles.legend} accessibilityRole="text">
               <View style={styles.legendDot}><Ionicons name="camera" size={14} color={colors.primaryText} /></View>
-              <Text style={styles.legendText}>{t('map.sheet.areaLegend')}</Text>
+              <Text style={styles.legendText} maxFontSizeMultiplier={1.5}>{t('map.sheet.areaLegend')}</Text>
               <Pressable onPress={dismissLegend} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('close', { ns: 'common' })}>
                 <Ionicons name="close" size={IconSize.md} color={colors.muted} />
               </Pressable>
@@ -308,8 +308,8 @@ function RollingCount({ n, reduced }: { n: number; reduced: boolean }) {
   return (
     <View style={styles.pill}>
       {/* Sizes the pill to the number; the animated copies sit over it. */}
-      <Text style={[styles.pillText, styles.pillSizer]}>{n}</Text>
-      <Animated.Text key={n} entering={reduced ? undefined : rollIn} exiting={reduced ? undefined : rollOut} style={[styles.pillText, styles.pillNum]}>{n}</Animated.Text>
+      <Text style={[styles.pillText, styles.pillSizer]} maxFontSizeMultiplier={1.3}>{n}</Text>
+      <Animated.Text key={n} entering={reduced ? undefined : rollIn} exiting={reduced ? undefined : rollOut} style={[styles.pillText, styles.pillNum]} maxFontSizeMultiplier={1.3}>{n}</Animated.Text>
     </View>
   );
 }

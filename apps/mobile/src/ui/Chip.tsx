@@ -38,8 +38,9 @@ export function Chip({ label, variant = 'tint', tone = 'primary', icon, theme, s
       <Tappable style={[styles.filter, selected && styles.filterOn, on, style]} onPress={onPress} hitSlop={{ top: 4, bottom: 4 }} accessibilityRole="button"
                 accessibilityState={{ selected }}>
         {!!theme && <ThemeIcon theme={theme} special={special} size={IconSize.sm} color={tc ? tc.onFill : selected ? colors.onSelected : colors.primaryText} />}
-        <Text style={[styles.filterText, selected && styles.filterTextOn, tc && { color: tc.onFill }]}>{label}</Text>
-        {!!badge && <Text style={[styles.badge, selected && styles.badgeOn]}>{badge}</Text>}
+        {/* Chrome: grows with the reading size up to 130% (at 200% a row of filters fit two and a half). */}
+        <Text style={[styles.filterText, selected && styles.filterTextOn, tc && { color: tc.onFill }]} maxFontSizeMultiplier={1.3}>{label}</Text>
+        {!!badge && <Text style={[styles.badge, selected && styles.badgeOn]} maxFontSizeMultiplier={1.3}>{badge}</Text>}
       </Tappable>
     );
   }

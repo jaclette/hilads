@@ -33,7 +33,7 @@ export function TextField({ variant = 'field', label, error, onClear, clearLabel
     return (
       <View style={styles.search}>
         <Ionicons name="search-outline" size={20} color={colors.muted} />
-        <TextInput style={styles.searchInput} placeholderTextColor={colors.muted} {...input} />
+        <TextInput style={styles.searchInput} placeholderTextColor={colors.muted} maxFontSizeMultiplier={1.3} {...input} />
         {!!input.value && onClear && (
           <TouchableOpacity onPress={onClear} hitSlop={10} accessibilityRole="button" accessibilityLabel={clearLabel}>
             <Ionicons name="close-circle" size={20} color={colors.muted} />

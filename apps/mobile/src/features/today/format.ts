@@ -29,9 +29,27 @@ export const PIN_LABEL_MAX = 18;
  * A map pin's label: the spot name cut at about 18 characters, then the
  * median price paid when there is one ("Cơm Tấm Ba Ghiền · 35k").
  */
+/**
+ * A name cut to about `max` characters on a word boundary, with an ellipsis (the Whole Words Rule: "Sinh tố stand…",
+ * never "Sinh tố stand, Di…"); a trailing comma or dash goes too. Scripts without spaces (CJK, Thai) are cut by
+ * characters, and a first word longer than the limit is kept whole.
+ */
+export function shortenWords(name: string, max: number): string {
+  const chars = [...name];
+  if (chars.length <= max) return name;
+  const words = name.split(/\s+/);
+  if (words.length === 1) return /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u.test(name)
+    ? `${chars.slice(0, max - 1).join('')}…` : name;
+  let out = words[0];
+  for (const w of words.slice(1)) {
+    if ([...`${out} ${w}`].length > max - 1) break;
+    out = `${out} ${w}`;
+  }
+  return `${out.replace(/[\s,;:·–—-]+$/u, '')}…`;
+}
+
 export function pinLabel(name: string, price: { min: number; max: number; median?: number; currency: string } | null, locale?: string): string {
-  const chars = [...name.trim()];
-  const short = chars.length > PIN_LABEL_MAX ? `${chars.slice(0, PIN_LABEL_MAX - 1).join('').trimEnd()}…` : chars.join('');
+  const short = shortenWords(name.trim(), PIN_LABEL_MAX);
   const median = price ? (price.median ?? (price.min === price.max ? price.min : null)) : null;
   return median !== null && price ? `${short} · ${compactPrice(median, price.currency, locale)}` : short;
 }

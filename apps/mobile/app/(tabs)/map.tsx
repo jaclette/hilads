@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Keyboard, Linking, ScrollView, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Dimensions, Keyboard, Linking, ScrollView, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
@@ -389,7 +389,8 @@ export default function MapScreen() {
 
   const select = useCallback((spot: Spot, source: string, fly = false) => {
     setSelected(spot);
-    sheet.current?.snapTo(1);   // its card leads the sheet, at half
+    // Its card leads the sheet: at half, or full on a small phone, where half hides the card's actions.
+    sheet.current?.snapTo(Dimensions.get('window').height < 760 ? 2 : 1);
     track('spot_opened', { source, spot: spot.id, view: 'sheet' });
     if (fly) cameraRef.current?.setCamera({ centerCoordinate: [spot.lng, spot.lat], zoomLevel: Math.max(CITY_ZOOM + 1, 15), animationDuration: 600 });
   }, []);
@@ -797,7 +798,7 @@ export default function MapScreen() {
           {!worldView && shown.length > 0 && (
             <Tappable style={styles.surprise} onPress={surprise} accessibilityRole="button" testID="map-surprise">
               <Ionicons name="dice-outline" size={IconSize.md} color={colors.primaryText} />
-              <Text style={styles.surpriseText}>{t('map.surprise')}</Text>
+              <Text style={styles.surpriseText} maxFontSizeMultiplier={1.3}>{t('map.surprise')}</Text>
             </Tappable>
           )}
           <IconButton icon="locate-outline" label={t('map.locate')} onPress={locate} style={styles.float} />
