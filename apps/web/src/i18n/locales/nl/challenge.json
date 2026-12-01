@@ -275,7 +275,7 @@
   "map": {
     "see": "Bekijk de kaart",
     "button": "Kaart",
-    "search": "Zoek een gerecht, een café…",
+    "search": "Gerecht of plek",
     "searchA11y": "Plekken zoeken",
     "clearSearch": "Zoekopdracht wissen",
     "noResults": "Geen plek gevonden",
@@ -304,7 +304,7 @@
     "planNow": "nu",
     "planGoing_one": "{{count}} gaat",
     "planGoing_other": "{{count}} gaan",
-    "halloween": "🎃 Halloween",
+    "halloween": "Halloween",
     "areaPhotos_one": "{{count}} foto hier in de buurt",
     "areaPhotos_other": "{{count}} foto's hier in de buurt"
   },
@@ -482,12 +482,17 @@
       "sheet": {
         "sortLiked": "Meest geliket",
         "sortNew": "Nieuwste",
-        "pioneer": "Wees de pionier: speel hier vandaag 📍",
+        "pioneer": "Wees de pionier: speel hier vandaag",
         "peekNearest": "Dichtstbijzijnde op {{distance}}",
         "peekSwipe": "veeg omhoog",
-        "peekEmpty": "Nog geen spots hier, wees de pionier 📍",
+        "peekEmpty": "Nog geen spots hier, wees de pionier",
         "peekTitle_one": "{{num}} spot om te ontdekken",
-        "peekTitle_other": "{{num}} spots om te ontdekken"
+        "peekTitle_other": "{{num}} spots om te ontdekken",
+        "planTitle_one": "{{num}} plan om mee te doen",
+        "planTitle_other": "{{num}} plannen om mee te doen",
+        "citiesTitle_one": "{{num}} stad op de kaart",
+        "citiesTitle_other": "{{num}} steden op de kaart",
+        "worldSub": "Tik op een stad om haar spots te zien"
       },
       "surprise": "Verras me"
     },

@@ -273,7 +273,7 @@
   "map": {
     "see": "Lihat peta",
     "button": "Peta",
-    "search": "Cari makanan, kafe…",
+    "search": "Hidangan atau tempat",
     "searchA11y": "Cari tempat",
     "clearSearch": "Hapus pencarian",
     "noResults": "Nggak ada tempat yang cocok",
@@ -298,7 +298,7 @@
     "playHere": "Main di sini hari ini",
     "planNow": "sekarang",
     "planGoing_other": "{{count}} ikut",
-    "halloween": "🎃 Halloween",
+    "halloween": "Halloween",
     "areaPhotos_one": "{{count}} foto di sekitar sini",
     "areaPhotos_other": "{{count}} foto di sekitar sini"
   },
@@ -471,11 +471,14 @@
       "sheet": {
         "sortLiked": "Paling disukai",
         "sortNew": "Terbaru",
-        "pioneer": "Jadi pelopor: main di sini hari ini 📍",
+        "pioneer": "Jadi pelopor: main di sini hari ini",
         "peekNearest": "Terdekat {{distance}}",
         "peekSwipe": "geser ke atas",
-        "peekEmpty": "Belum ada spot di sini, jadilah pelopor 📍",
-        "peekTitle_other": "{{num}} spot untuk dijelajahi"
+        "peekEmpty": "Belum ada spot di sini, jadilah pelopor",
+        "peekTitle_other": "{{num}} spot untuk dijelajahi",
+        "planTitle_other": "{{num}} rencana untuk diikuti",
+        "citiesTitle_other": "{{num}} kota di peta",
+        "worldSub": "Ketuk kota untuk melihat spotnya"
       },
       "surprise": "Kejutkan aku"
     },

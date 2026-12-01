@@ -109,9 +109,38 @@ export function compactPrice(amount, currency, locale) {
 export const PIN_LABEL_MAX = 18
 
 /** A pin's label, like the app: the name cut at about 18 characters, then the median price paid ("Cơm Tấm Ba Ghiền · 35k"). */
+/**
+ * A name cut to about `max` characters on a word boundary, with an ellipsis (the Whole Words Rule, as the app:
+ * "Sinh tố stand…", never "Sinh tố stand, Di…"); scripts without spaces are cut by characters, a long first word kept.
+ */
+export function shortenWords(name, max) {
+  const chars = [...name]
+  if (chars.length <= max) return name
+  const words = name.split(/\s+/)
+  if (words.length === 1) return /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u.test(name)
+    ? `${chars.slice(0, max - 1).join('')}…` : name
+  let out = words[0]
+  for (const w of words.slice(1)) {
+    if ([...`${out} ${w}`].length > max - 1) break
+    out = `${out} ${w}`
+  }
+  return `${out.replace(/[\s,;:·–—-]+$/u, '')}…`
+}
+
+/**
+ * The city's core spots, for the opening frame: the 60% nearest their median point when there are more than 5
+ * (a city's spots can spread over a whole metro area, and framing them all opened the map zoomed far out).
+ */
+export function coreSpots(spots) {
+  if (spots.length <= 5) return spots
+  const med = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] }
+  const lat = med(spots.map(s => s.lat)), lng = med(spots.map(s => s.lng))
+  return [...spots].sort((a, b) => ((a.lat - lat) ** 2 + (a.lng - lng) ** 2) - ((b.lat - lat) ** 2 + (b.lng - lng) ** 2))
+    .slice(0, Math.ceil(spots.length * 0.6))
+}
+
 export function pinLabel(name, price, locale) {
-  const chars = [...String(name ?? '').trim()]
-  const short = chars.length > PIN_LABEL_MAX ? `${chars.slice(0, PIN_LABEL_MAX - 1).join('').trimEnd()}…` : chars.join('')
+  const short = shortenWords(String(name ?? '').trim(), PIN_LABEL_MAX)
   const median = price ? (price.median ?? (price.min === price.max ? price.min : null)) : null
   return median != null ? `${short} · ${compactPrice(median, price.currency, locale)}` : short
 }

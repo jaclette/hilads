@@ -96,7 +96,7 @@ function SpotRow({ spot: s, me, km, onPick }) {
  * chips (one row scrolling sideways) come under the head from half. The map
  * page ends above the bottom nav, so the sheet never goes under it.
  */
-const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, filterLabel, selectedCard, topNote, emptyArea, onPick, onPeek }, ref) {
+const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, world = null, onPick, onPeek }, ref) {
   const { t, i18n } = useTranslation('challenge')
   const [snap, setSnap] = useState('peek')
   const [sort, setSort] = useState('near')
@@ -173,10 +173,16 @@ const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, fi
 
   const data = sortSpots(spots, sort, me ?? origin, km)
   // The ticket (as in the app): "[6] spots to explore", the number in its pill (§ marks where it goes in each language).
-  const count = emptyArea ? 0 : spots.length
-  const [before, after = ''] = t('dc.map.sheet.peekTitle', { count, num: '§' }).split('§')
-  const nearest = me && count ? sortSpots(spots, 'near', me, km)[0] : null
-  const sub = count === 0 ? t('dc.map.sheet.peekEmpty')
+  // The Plans filter (as the app): "[2] plans to join", never "0 spots… be the pioneer".
+  // The World view (as the app): "[11] cities on the map · Tap a city to see its spots".
+  const plansMode = planCount !== null
+  const worldMode = !plansMode && world !== null
+  const count = plansMode ? planCount : worldMode ? world.cities : emptyArea ? 0 : spots.length
+  const [before, after = ''] = t(plansMode ? 'dc.map.sheet.planTitle' : worldMode ? 'dc.map.sheet.citiesTitle' : 'dc.map.sheet.peekTitle', { count, num: '§' }).split('§')
+  const nearest = me && count && !plansMode && !worldMode ? sortSpots(spots, 'near', me, km)[0] : null
+  const sub = plansMode ? (snap === 'peek' ? t('dc.map.sheet.peekSwipe') : '')
+    : worldMode ? t('dc.map.sheet.worldSub')
+    : count === 0 ? t('dc.map.sheet.peekEmpty')
     : [filterLabel, nearest ? t('dc.map.sheet.peekNearest', { distance: formatDistance(km(me, [nearest.lat, nearest.lng]) * 1000, i18n.language) }) : null,
        snap === 'peek' ? t('dc.map.sheet.peekSwipe') : null].filter(Boolean).join(' · ')
   // The three nearest with a photo: the polaroids.
@@ -192,7 +198,7 @@ const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, fi
         <Wave moving={hint && snap === 'peek' && !reduced} />
         <span className="wm-msheet-handle" aria-hidden="true" />
         <span className="wm-ticket" aria-label={`${before}${count}${after}${place ? ` (${place})` : ''}. ${sub}`}>
-          {near.length ? (
+          {near.length && !plansMode && !worldMode ? (
             <span className="wm-polaroids" style={{ width: 40 + [0, 12, 22][near.length - 1] }} aria-hidden="true">
               {near.map((s, i) => (
                 <span key={i} className={`wm-polaroid wm-polaroid--${i}`}>
@@ -200,7 +206,7 @@ const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, fi
                 </span>
               ))}
             </span>
-          ) : <span className="wm-ticket-pin" aria-hidden="true"><Icon name="location" size={26} /></span>}
+          ) : <span className="wm-ticket-pin" aria-hidden="true"><Icon name={plansMode ? 'calendar-outline' : worldMode ? 'globe-outline' : 'location'} size={26} /></span>}
           <span className="wm-ticket-text" aria-hidden="true">
             <span ref={title} className={`wm-ticket-title${titleWrap ? ' wm-ticket-title--wrap' : ''}`} style={titleScale < 1 ? { '--wm-title-scale': titleScale } : undefined}>
               {before.trim() && <span>{before.trim()}</span>}

@@ -275,7 +275,7 @@
   "map": {
     "see": "See the map",
     "button": "Map",
-    "search": "Search a dish, a café…",
+    "search": "Dish or place",
     "searchA11y": "Search spots",
     "clearSearch": "Clear the search",
     "noResults": "No spot matches",
@@ -304,7 +304,7 @@
     "planNow": "now",
     "planGoing_one": "{{count}} going",
     "planGoing_other": "{{count}} going",
-    "halloween": "🎃 Halloween",
+    "halloween": "Halloween",
     "areaPhotos_one": "{{count}} photo around here",
     "areaPhotos_other": "{{count}} photos around here"
   },
@@ -482,12 +482,17 @@
       "sheet": {
         "sortLiked": "Most liked",
         "sortNew": "Newest",
-        "pioneer": "Be the pioneer: play here today 📍",
+        "pioneer": "Be the pioneer: play here today",
         "peekNearest": "Nearest {{distance}} away",
         "peekSwipe": "swipe up",
-        "peekEmpty": "No spots here yet, be the pioneer 📍",
+        "peekEmpty": "No spots here yet, be the pioneer",
         "peekTitle_one": "{{num}} spot to explore",
-        "peekTitle_other": "{{num}} spots to explore"
+        "peekTitle_other": "{{num}} spots to explore",
+        "planTitle_one": "{{num}} plan to join",
+        "planTitle_other": "{{num}} plans to join",
+        "citiesTitle_one": "{{num}} city on the map",
+        "citiesTitle_other": "{{num}} cities on the map",
+        "worldSub": "Tap a city to see its spots"
       },
       "surprise": "Surprise me"
     },

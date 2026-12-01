@@ -273,7 +273,7 @@
   "map": {
     "see": "지도 보기",
     "button": "지도",
-    "search": "음식, 카페 검색…",
+    "search": "음식 또는 장소",
     "searchA11y": "장소 검색",
     "clearSearch": "검색 지우기",
     "noResults": "맞는 장소가 없어요",
@@ -298,7 +298,7 @@
     "playHere": "오늘 여기서 참여하기",
     "planNow": "지금",
     "planGoing_other": "{{count}}명 참여",
-    "halloween": "🎃 할로윈",
+    "halloween": "할로윈",
     "areaPhotos_one": "이 근처 사진 {{count}}장",
     "areaPhotos_other": "이 근처 사진 {{count}}장"
   },
@@ -471,11 +471,14 @@
       "sheet": {
         "sortLiked": "좋아요 많은 순",
         "sortNew": "최신순",
-        "pioneer": "개척자가 되어 보세요: 오늘 여기서 참여 📍",
+        "pioneer": "개척자가 되어 보세요: 오늘 여기서 참여",
         "peekNearest": "가장 가까운 곳 {{distance}}",
         "peekSwipe": "위로 스와이프",
-        "peekEmpty": "아직 스팟이 없어요. 첫 번째가 되어 보세요 📍",
-        "peekTitle_other": "탐험할 스팟 {{num}}곳"
+        "peekEmpty": "아직 스팟이 없어요. 첫 번째가 되어 보세요",
+        "peekTitle_other": "탐험할 스팟 {{num}}곳",
+        "planTitle_other": "참여할 수 있는 플랜 {{num}}개",
+        "citiesTitle_other": "지도 위 도시 {{num}}곳",
+        "worldSub": "도시를 탭해 스팟을 확인해요"
       },
       "surprise": "랜덤 추천"
     },

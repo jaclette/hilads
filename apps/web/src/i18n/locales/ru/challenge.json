@@ -279,7 +279,7 @@
   "map": {
     "see": "Открыть карту",
     "button": "Карта",
-    "search": "Найди блюдо, кафе…",
+    "search": "Блюдо или место",
     "searchA11y": "Искать места",
     "clearSearch": "Очистить поиск",
     "noResults": "Подходящих мест нет",
@@ -316,7 +316,7 @@
     "planGoing_few": "идут {{count}}",
     "planGoing_many": "идут {{count}}",
     "planGoing_other": "идут {{count}}",
-    "halloween": "🎃 Хэллоуин",
+    "halloween": "Хэллоуин",
     "areaPhotos_one": "Фото поблизости: {{count}}",
     "areaPhotos_other": "Фото поблизости: {{count}}"
   },
@@ -504,14 +504,23 @@
       "sheet": {
         "sortLiked": "Популярные",
         "sortNew": "Новые",
-        "pioneer": "Стань первопроходцем: сыграй здесь сегодня 📍",
+        "pioneer": "Стань первопроходцем: сыграй здесь сегодня",
         "peekNearest": "Ближайшее в {{distance}}",
         "peekSwipe": "смахни вверх",
-        "peekEmpty": "Здесь пока нет мест, стань первым 📍",
+        "peekEmpty": "Здесь пока нет мест, стань первым",
         "peekTitle_one": "{{num}} место для открытий",
         "peekTitle_few": "{{num}} места для открытий",
         "peekTitle_many": "{{num}} мест для открытий",
-        "peekTitle_other": "{{num}} мест для открытий"
+        "peekTitle_other": "{{num}} мест для открытий",
+        "planTitle_one": "{{num}} план, чтобы присоединиться",
+        "planTitle_few": "{{num}} плана, чтобы присоединиться",
+        "planTitle_many": "{{num}} планов, чтобы присоединиться",
+        "planTitle_other": "{{num}} планов, чтобы присоединиться",
+        "citiesTitle_one": "{{num}} город на карте",
+        "citiesTitle_few": "{{num}} города на карте",
+        "citiesTitle_many": "{{num}} городов на карте",
+        "citiesTitle_other": "{{num}} городов на карте",
+        "worldSub": "Нажми на город, чтобы увидеть его места"
       },
       "surprise": "Удиви меня"
     },

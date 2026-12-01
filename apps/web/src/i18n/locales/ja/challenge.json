@@ -273,7 +273,7 @@
   "map": {
     "see": "マップを見る",
     "button": "マップ",
-    "search": "料理やカフェを検索…",
+    "search": "料理や場所",
     "searchA11y": "スポットを検索",
     "clearSearch": "検索をクリア",
     "noResults": "一致するスポットはありません",
@@ -298,7 +298,7 @@
     "playHere": "今日ここで参加",
     "planNow": "今",
     "planGoing_other": "{{count}}人が参加",
-    "halloween": "🎃 ハロウィン",
+    "halloween": "ハロウィン",
     "areaPhotos_one": "このあたりの写真 {{count}}枚",
     "areaPhotos_other": "このあたりの写真 {{count}}枚"
   },
@@ -471,11 +471,14 @@
       "sheet": {
         "sortLiked": "いいね順",
         "sortNew": "新しい順",
-        "pioneer": "パイオニアになろう：今日ここで参加 📍",
+        "pioneer": "パイオニアになろう：今日ここで参加",
         "peekNearest": "いちばん近くて {{distance}}",
         "peekSwipe": "上にスワイプ",
-        "peekEmpty": "まだスポットがありません。最初の一人になろう 📍",
-        "peekTitle_other": "探検できるスポット {{num}} 件"
+        "peekEmpty": "まだスポットがありません。最初の一人になろう",
+        "peekTitle_other": "探検できるスポット {{num}} 件",
+        "planTitle_other": "参加できるプラン {{num}} 件",
+        "citiesTitle_other": "マップ上の都市 {{num}} 件",
+        "worldSub": "都市をタップしてスポットを見よう"
       },
       "surprise": "おまかせ"
     },

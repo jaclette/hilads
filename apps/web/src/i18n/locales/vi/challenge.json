@@ -273,7 +273,7 @@
   "map": {
     "see": "Xem bản đồ",
     "button": "Bản đồ",
-    "search": "Tìm món ăn, quán cà phê…",
+    "search": "Món hoặc địa điểm",
     "searchA11y": "Tìm địa điểm",
     "clearSearch": "Xóa tìm kiếm",
     "noResults": "Không có địa điểm nào khớp",
@@ -298,7 +298,7 @@
     "playHere": "Chơi ở đây hôm nay",
     "planNow": "bây giờ",
     "planGoing_other": "{{count}} người đi",
-    "halloween": "🎃 Halloween",
+    "halloween": "Halloween",
     "areaPhotos_one": "{{count}} ảnh quanh đây",
     "areaPhotos_other": "{{count}} ảnh quanh đây"
   },
@@ -471,11 +471,14 @@
       "sheet": {
         "sortLiked": "Nhiều tim nhất",
         "sortNew": "Mới nhất",
-        "pioneer": "Làm người tiên phong: chơi ở đây hôm nay nha 📍",
+        "pioneer": "Làm người tiên phong: chơi ở đây hôm nay nha",
         "peekNearest": "Gần nhất cách {{distance}}",
         "peekSwipe": "vuốt lên",
-        "peekEmpty": "Chưa có spot nào ở đây, hãy là người tiên phong 📍",
-        "peekTitle_other": "{{num}} spot để khám phá"
+        "peekEmpty": "Chưa có spot nào ở đây, hãy là người tiên phong",
+        "peekTitle_other": "{{num}} spot để khám phá",
+        "planTitle_other": "{{num}} kèo để tham gia",
+        "citiesTitle_other": "{{num}} thành phố trên bản đồ",
+        "worldSub": "Chạm vào một thành phố để xem các spot"
       },
       "surprise": "Bất ngờ đi"
     },

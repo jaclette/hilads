@@ -273,7 +273,7 @@
   "map": {
     "see": "查看地圖",
     "button": "地圖",
-    "search": "搜尋美食、咖啡廳…",
+    "search": "菜色或地點",
     "searchA11y": "搜尋地點",
     "clearSearch": "清除搜尋",
     "noResults": "沒有符合的地點",
@@ -298,7 +298,7 @@
     "playHere": "今天就在這裡參加",
     "planNow": "進行中",
     "planGoing_other": "{{count}} 人要去",
-    "halloween": "🎃 萬聖節",
+    "halloween": "萬聖節",
     "areaPhotos_one": "附近 {{count}} 張照片",
     "areaPhotos_other": "附近 {{count}} 張照片"
   },
@@ -471,11 +471,14 @@
       "sheet": {
         "sortLiked": "最多讚",
         "sortNew": "最新",
-        "pioneer": "成為先鋒：今天就在這裡出戰 📍",
+        "pioneer": "成為先鋒：今天就在這裡出戰",
         "peekNearest": "最近的 {{distance}}",
         "peekSwipe": "向上滑",
-        "peekEmpty": "這裡還沒有地點，來當第一個 📍",
-        "peekTitle_other": "{{num}} 個地點等你探索"
+        "peekEmpty": "這裡還沒有地點，來當第一個",
+        "peekTitle_other": "{{num}} 個地點等你探索",
+        "planTitle_other": "{{num}} 個可加入的計畫",
+        "citiesTitle_other": "地圖上有 {{num}} 個城市",
+        "worldSub": "點一個城市，看看它的地點"
       },
       "surprise": "給我驚喜"
     },

@@ -8,7 +8,7 @@ import SpotPage from './SpotPage'
 import MapSheet, { SHEET_PEEK } from './MapSheet'
 import { fetchMap, fetchMapCities, searchSpots, fetchDailyToday, fetchDailyProofsByIds } from '../../api'
 import { track } from '../../lib/analytics'
-import { THEME_KEYS, isPlaceTheme, themeName, CITY_ZOOM, MIN_ZOOM, mapTiles, clusterPins, pinLabel, placeLabels, deviceStore, } from './spotsShared'
+import { THEME_KEYS, isPlaceTheme, themeName, CITY_ZOOM, MIN_ZOOM, mapTiles, clusterPins, pinLabel, placeLabels, deviceStore, coreSpots } from './spotsShared'
 import { openAppModal } from '../AppModal'
 import Icon, { iconHtml } from '../Icon'
 import { themeIcon } from '../../lib/icons'
@@ -27,7 +27,8 @@ import { placeholderStyle } from '../../lib/thumbhash'
 const IDLE_MS = 350
 const ROW = { display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }
 /** A selected theme chip wears the theme's color (the pins' color: the Map's legend). */
-const chipOn = (k) => { const c = themeColor(k); return { background: c.fill, borderColor: c.line ?? c.fill, color: c.onFill } }
+// Selected is peach for every filter (the One Peach Rule); the theme's icon keeps its own colour.
+const chipIconOn = (k) => { const c = themeColor(k); return { color: c.line ?? c.fill } }
 // The camera stays around the city (like the app): about 110 km each way.
 const CITY_SPAN = 1
 // Within this distance of the city centre, "where I am" just moves the camera;
@@ -45,10 +46,9 @@ function km(a, b) {
 
 // Pin labels from this zoom (the city view), where they stay readable.
 const LABEL_MIN_ZOOM = 14
+// Plans show from this zoom (as the app), where clusters have mostly broken up: they never cover a cluster.
+const PLAN_MIN_ZOOM = 14
 const LABEL_FONT = '700 12px'
-// The photo in a label: 54 px with its ring, and its gap (.wm-pin-photo).
-const PHOTO_W = 60
-const PHOTO_H = 54
 
 // The place themes (the chips, the pins' colors).
 const PLACE_THEMES = THEME_KEYS.filter(isPlaceTheme)
@@ -88,11 +88,11 @@ const spotIcon = (spot, label, side, selected, { theme, halo, grow }) => L.divIc
   // A Hilads pick (editorial): its own gold pin with a star.
   html: (spot.pick
     ? `<span class="wm-pin wm-pin--pick${selected ? ' wm-pin--on' : ''}${grow ? ' wm-grow' : ''}">${iconHtml('star', 20)}</span>`
-    : `<span class="wm-pin${selected ? ' wm-pin--on' : ''}${halo ? ' wm-pin--today' : grow ? ' wm-grow' : ''}" style="background: ${pinColor(theme)}; color: ${pinInk(theme)}${halo ? `; --halo: ${halo}` : ''}">${iconHtml(themeIcon(theme), 20)}</span>`)
-    + (side ? `<span class="wm-pin-label wm-pin-label--${side}${selected ? ' wm-pin-label--on' : ''}${spot.cover?.thumbUrl ? ' wm-pin-label--photo' : ''}">`
-      // The spot's photo before its name (like the app).
-      + (spot.cover?.thumbUrl ? `<img class="wm-pin-photo" src="${escapeHtml(thumbUrl(spot.cover.thumbUrl))}" alt="" loading="lazy" /><span class="wm-pin-text">${escapeHtml(label)}</span>` : escapeHtml(label))
-      + '</span>' : ''),
+    // A spot with a photo (as the app): its round photo inside a ring of its theme's colour; else the theme's icon.
+    : spot.cover?.thumbUrl
+      ? `<span class="wm-pin wm-pin--photo${selected ? ' wm-pin--on' : ''}${halo ? ' wm-pin--today' : grow ? ' wm-grow' : ''}" style="--ring: ${pinColor(theme)}${halo ? `; --halo: ${halo}` : ''}"><img src="${escapeHtml(thumbUrl(spot.cover.thumbUrl))}" alt="" loading="lazy" /></span>`
+      : `<span class="wm-pin${selected ? ' wm-pin--on' : ''}${halo ? ' wm-pin--today' : grow ? ' wm-grow' : ''}" style="background: ${pinColor(theme)}; color: ${pinInk(theme)}${halo ? `; --halo: ${halo}` : ''}">${iconHtml(themeIcon(theme), 20)}</span>`)
+    + (side ? `<span class="wm-pin-label wm-pin-label--${side}${selected ? ' wm-pin-label--on' : ''}">${escapeHtml(label)}</span>` : ''),
   iconSize: [44, 44], iconAnchor: [22, 22],
 })
 // A World bubble: the city's flag and its spot count.
@@ -101,11 +101,17 @@ const bubbleIcon = (b) => L.divIcon({
   html: `<span class="wm-bubble">${/^[A-Z]{2}$/.test(b.city.country ?? '') ? `<img src="/flags/${b.city.country.toLowerCase()}.svg" alt="" width="18" height="14" />` : ''}${b.spots}</span>`,
   iconSize: [64, 36], iconAnchor: [32, 18],
 })
-const clusterIcon = (n, theme, grow) => L.divIcon({
+const clusterIcon = (n, theme, grow, photo = null) => L.divIcon({
   className: 'wm-pin-wrap',
-  html: `<span class="wm-cluster${grow ? ' wm-grow' : ''}" style="background: ${pinColor(theme)}">${n}</span>`,
+  // With photos (as the app): the best one on the front disc of the stack, the count on a badge.
+  html: photo
+    ? `<span class="wm-cluster wm-cluster--photo${grow ? ' wm-grow' : ''}" style="--ring: ${pinColor(theme)}"><img src="${escapeHtml(thumbUrl(photo))}" alt="" loading="lazy" /><span class="wm-cluster-badge">${n}</span></span>`
+    : `<span class="wm-cluster${grow ? ' wm-grow' : ''}" style="background: ${pinColor(theme)}">${n}</span>`,
   iconSize: [44, 44], iconAnchor: [22, 22],
 })
+/** A cluster's best photo: its spot with a photo that has the most photos, then likes. */
+const clusterPhoto = (items) => items.filter(s => s.cover?.thumbUrl)
+  .sort((a, b) => (b.proofCount * 1000 + b.votes) - (a.proofCount * 1000 + a.votes))[0]?.cover.thumbUrl ?? null
 const meIcon = L.divIcon({
   className: 'wm-pin-wrap',
   html: '<span class="wm-me"></span>',
@@ -188,7 +194,8 @@ function CameraTo({ target, top }) {
   const map = useMap()
   useEffect(() => {
     // The header sits over the map: frame below it.
-    if (target?.bounds) map.fitBounds(target.bounds, { paddingTopLeft: [48, 48 + top], paddingBottomRight: [48, 48], maxZoom: CITY_ZOOM + 1, animate: false })
+    // extraTop: room above the points (plan cards stand above theirs); bottom: the sheet's peek.
+    if (target?.bounds) map.fitBounds(target.bounds, { paddingTopLeft: [48, 48 + top + (target.extraTop ?? 0)], paddingBottomRight: [48, 48 + (target.bottom ?? 0)], maxZoom: CITY_ZOOM + 1, animate: !!target.animate })
     else if (target?.lift) {
       // The sheet covers the lower half: the pin lands midway between the header and the sheet.
       const h = map.getSize().y
@@ -228,7 +235,7 @@ function Pins({ spots, zoom, selected, onSpot, onCluster, theme, halo, isToday, 
       if (zoom < LABEL_MIN_ZOOM && !isSelected) { pins.push({ id: s.id, x: p.x, y: p.y, w: 0, selected: false, rank: 0, off: true }); return }
       const label = pinLabel(s.name, s.priceRange, i18n.language)
       text.set(s.id, label)
-      pins.push({ id: s.id, x: p.x, y: p.y, w: labelWidth(label) + (s.cover?.thumbUrl ? PHOTO_W : 0), ...(s.cover?.thumbUrl ? { h: PHOTO_H } : {}), selected: isSelected, rank: -(s.proofCount * 1000 + s.votes) })
+      pins.push({ id: s.id, x: p.x, y: p.y, w: labelWidth(label), selected: isSelected, rank: -(s.proofCount * 1000 + s.votes) })
     })
     const vb = map.getPixelBounds()
     // Plans first (they win over spot labels), on the side that hides no pin; their cards are obstacles for the labels.
@@ -248,7 +255,7 @@ function Pins({ spots, zoom, selected, onSpot, onCluster, theme, halo, isToday, 
                            { theme: theme ?? g.items[0].themes?.[0] ?? 'taste', halo: halo && isToday(g.items[0]) ? halo : null, grow })}
             eventHandlers={{ click: () => onSpot(g.items[0]) }} title={g.items[0].name} />
   ) : (
-    <Marker key={`c:${g.items.map(s => s.id).join(',')}`} position={[g.lat, g.lng]} icon={clusterIcon(g.items.length, clusterTheme(g.items, theme), grow)}
+    <Marker key={`c:${g.items.map(s => s.id).join(',')}`} position={[g.lat, g.lng]} icon={clusterIcon(g.items.length, clusterTheme(g.items, theme), grow, clusterPhoto(g.items))}
             eventHandlers={{ click: () => onCluster(g) }} />
   )).concat(planMarkers)
 }
@@ -378,7 +385,7 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
         setCityEmpty(d.spots.length === 0 && (d.areas ?? []).length === 0)
         // A city's stored centre can be kilometres from its spots: without my
         // position (asked below), frame the spots.
-        if (d.spots.length > 1) setCamera({ scope: 'city', bounds: d.spots.map(s => [s.lat, s.lng]) })
+        if (d.spots.length > 1) setCamera({ scope: 'city', bounds: coreSpots(d.spots).map(s => [s.lat, s.lng]) })
         else if (d.spots.length === 1) setCamera({ scope: 'city', lat: d.spots[0].lat, lng: d.spots[0].lng, zoom: CITY_ZOOM + 1 })
         if (!c) setFailed(true)
         // Location already allowed for this site: use it without asking.
@@ -452,6 +459,11 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
     return () => clearTimeout(id)
   }, [spots.length, grow])
 
+  // A filter frames what it finds (as the app): the camera on these points, clear of the header and the sheet.
+  const frame = (points, extraTop = 0) => {
+    if (points.length > 1) setCamera({ scope, bounds: points.map(p => [p.lat, p.lng]), extraTop, bottom: peekH, animate: true })
+    else if (points.length === 1) setCamera({ scope, lat: points[0].lat, lng: points[0].lng, zoom: CITY_ZOOM + 1 })
+  }
   const pickTheme = (k) => {
     const next = theme === k ? null : k
     setTheme(next)
@@ -459,6 +471,8 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
     setPlansOnly(false)
     setSelected(null)
     if (areaRef.current) loadArea(areaRef.current, next)
+    // The theme's spots in the whole city (not only the part in view).
+    if (next && channelId && !world) fetchMap({ cityId: channelId, theme: next }).then(d => frame(d.spots)).catch(() => {})
   }
 
   const pickPlans = () => {
@@ -467,6 +481,7 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
     setSelected(null)
     track('map_filter_used', { theme: 'plans', platform_surface: 'web' })
     if (theme !== null) { setTheme(null); if (areaRef.current) loadArea(areaRef.current, null) }
+    frame(plans, 72)   // room for the cards above their points
   }
 
   const pickToday = () => {
@@ -474,6 +489,7 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
     setTodayOnly(true)
     setSelected(null)
     if (theme !== null) { setTheme(null); if (areaRef.current) loadArea(areaRef.current, null) }
+    if (todayDate) frame(spots.filter(s => s.lastProofDate === todayDate))
   }
 
   // Search: name or dish tag, in the city.
@@ -558,20 +574,21 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
                 <button type="button" className={`wm-chip${plansOnly ? ' wm-chip--on' : ''}`} aria-pressed={plansOnly} onClick={pickPlans}>{tn('inbox.cat.plans')}</button>
               )}
               {todayDate && (
-                <button type="button" className={`wm-chip${todayOnly ? ' wm-chip--on' : ''}`} style={{ ...ROW, ...(todayOnly ? chipOn(todayTheme) : null) }}
+                <button type="button" className={`wm-chip${todayOnly ? ' wm-chip--on' : ''}`} style={ROW}
                         aria-pressed={todayOnly} onClick={pickToday}>
-                  <Icon name={themeIcon(todayTheme)} size={15} />{t('map.todayChip')}
+                  <Icon name={themeIcon(todayTheme)} size={15} style={todayOnly ? chipIconOn(todayTheme ?? 'taste') : undefined} />{t('map.todayChip')}
                 </button>
               )}
               {pumpkins && (
-                <button type="button" className={`wm-chip${theme === SPECIAL ? ' wm-chip--on' : ''}`}
-                        style={theme === SPECIAL ? { background: PUMPKIN, borderColor: PUMPKIN, color: '#FFFFFF' } : undefined}
-                        aria-pressed={theme === SPECIAL} onClick={() => pickTheme(SPECIAL)}>{t('map.halloween')}</button>
+                <button type="button" className={`wm-chip${theme === SPECIAL ? ' wm-chip--on' : ''}`} style={ROW}
+                        aria-pressed={theme === SPECIAL} onClick={() => pickTheme(SPECIAL)}>
+                  <Icon name="sparkles-outline" size={15} style={theme === SPECIAL ? { color: PUMPKIN } : undefined} />{t('map.halloween')}
+                </button>
               )}
               {PLACE_THEMES.map(k => (
-                <button key={k} type="button" className={`wm-chip${theme === k ? ' wm-chip--on' : ''}`} style={{ ...ROW, ...(theme === k ? chipOn(k) : null) }}
+                <button key={k} type="button" className={`wm-chip${theme === k ? ' wm-chip--on' : ''}`} style={ROW}
                         aria-pressed={theme === k} onClick={() => pickTheme(k)}>
-                  <Icon name={themeIcon(k)} size={15} />{themeName(k)}
+                  <Icon name={themeIcon(k)} size={15} style={theme === k ? chipIconOn(k) : undefined} />{themeName(k)}
                 </button>
               ))}
             </div>
@@ -604,7 +621,7 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
             <Pins spots={worldView ? [] : shown} zoom={zoom} selected={selected} onSpot={s => select(s)}
                   onCluster={g => setCamera({ scope, lat: g.lat, lng: g.lng, zoom: Math.min(zoom + 2, 18) })}
                   theme={theme} halo={todayOnly ? pinColor(todayTheme ?? 'taste') : null} isToday={isToday} grow={grow}
-                  plans={planItems} onPlan={id => onOpenPlan?.(id)} />
+                  plans={plansOnly || zoom >= PLAN_MIN_ZOOM ? planItems : []} onPlan={id => onOpenPlan?.(id)} />
             {/* Neighborhood photos: a soft circle the size of their area and a count, never a pin on a spot. */}
             {!worldView && !plansOnly && areas.filter(a => !todayOnly || a.lastProofDate === todayDate).map(a => {
               const open = () => {
@@ -615,7 +632,7 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
                 <Circle key={`a:${a.id}`} center={[a.lat, a.lng]} radius={230} eventHandlers={{ click: open }}
                         pathOptions={{ className: 'wm-area' }} />,
                 zoom >= 13 && <Marker key={`al:${a.id}`} position={[a.lat, a.lng]} eventHandlers={{ click: open }} title={t('map.areaPhotos', { count: a.count })}
-                                      icon={L.divIcon({ className: 'wm-area-count', html: `<span>📷 ${a.count}</span>`, iconSize: null })} />,
+                                      icon={L.divIcon({ className: 'wm-area-count', html: `<span>${iconHtml('camera', 14)}${a.count > 1 ? ` ${a.count}` : ''}</span>`, iconSize: null })} />,
               ]
             })}
             {me && <Marker position={me} icon={meIcon} interactive={false} />}
@@ -651,6 +668,8 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
             place={!world && !nearMe && cityName ? shortCityName(cityName) : null}
             filterLabel={plansOnly ? tn('inbox.cat.plans') : todayOnly ? t('map.todayChip') : theme === SPECIAL ? t('map.halloween') : theme ? themeName(theme) : null}
             emptyArea={emptyArea}
+            planCount={plansOnly ? planItems.length : null}
+            world={worldView ? { cities: bubbles.length } : null}
             onPick={s => { track('web_map_list_picked', { spot: s.id }); select(s, true) }}
             topNote={plansOnly ? (
               <div className="pp-rows">

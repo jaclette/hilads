@@ -273,7 +273,7 @@
   "map": {
     "see": "ดูแผนที่",
     "button": "แผนที่",
-    "search": "ค้นหาอาหาร คาเฟ่…",
+    "search": "อาหารหรือสถานที่",
     "searchA11y": "ค้นหาสปอต",
     "clearSearch": "ล้างการค้นหา",
     "noResults": "ไม่พบสปอตที่ตรงกัน",
@@ -298,7 +298,7 @@
     "playHere": "เล่นที่นี่วันนี้",
     "planNow": "ตอนนี้",
     "planGoing_other": "ไป {{count}} คน",
-    "halloween": "🎃 ฮาโลวีน",
+    "halloween": "ฮาโลวีน",
     "areaPhotos_one": "{{count}} รูปแถวนี้",
     "areaPhotos_other": "{{count}} รูปแถวนี้"
   },
@@ -471,11 +471,14 @@
       "sheet": {
         "sortLiked": "ไลก์เยอะสุด",
         "sortNew": "ใหม่สุด",
-        "pioneer": "เป็นผู้บุกเบิก: เล่นที่นี่วันนี้เลย 📍",
+        "pioneer": "เป็นผู้บุกเบิก: เล่นที่นี่วันนี้เลย",
         "peekNearest": "ใกล้สุด {{distance}}",
         "peekSwipe": "ปัดขึ้น",
-        "peekEmpty": "ยังไม่มีสปอตตรงนี้ มาเป็นคนแรกกัน 📍",
-        "peekTitle_other": "{{num}} สปอตให้สำรวจ"
+        "peekEmpty": "ยังไม่มีสปอตตรงนี้ มาเป็นคนแรกกัน",
+        "peekTitle_other": "{{num}} สปอตให้สำรวจ",
+        "planTitle_other": "{{num}} แพลนให้เข้าร่วม",
+        "citiesTitle_other": "{{num}} เมืองบนแผนที่",
+        "worldSub": "แตะเมืองเพื่อดูสปอตของเมืองนั้น"
       },
       "surprise": "เซอร์ไพรส์ฉัน"
     },

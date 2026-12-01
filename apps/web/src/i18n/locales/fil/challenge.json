@@ -275,7 +275,7 @@
   "map": {
     "see": "Tingnan ang mapa",
     "button": "Mapa",
-    "search": "Maghanap ng pagkain, café…",
+    "search": "Pagkain o lugar",
     "searchA11y": "Maghanap ng spot",
     "clearSearch": "I-clear ang search",
     "noResults": "Walang tugmang spot",
@@ -304,7 +304,7 @@
     "planNow": "ngayon",
     "planGoing_one": "{{count}} pupunta",
     "planGoing_other": "{{count}} pupunta",
-    "halloween": "🎃 Halloween",
+    "halloween": "Halloween",
     "areaPhotos_one": "{{count}} photo sa paligid",
     "areaPhotos_other": "{{count}} photo sa paligid"
   },
@@ -482,12 +482,17 @@
       "sheet": {
         "sortLiked": "Pinaka-liked",
         "sortNew": "Pinakabago",
-        "pioneer": "Maging pioneer: maglaro dito ngayon 📍",
+        "pioneer": "Maging pioneer: maglaro dito ngayon",
         "peekNearest": "Pinakamalapit: {{distance}}",
         "peekSwipe": "mag-swipe pataas",
-        "peekEmpty": "Wala pang spot dito, ikaw na ang mauna 📍",
+        "peekEmpty": "Wala pang spot dito, ikaw na ang mauna",
         "peekTitle_one": "{{num}} spot na matutuklasan",
-        "peekTitle_other": "{{num}} spot na matutuklasan"
+        "peekTitle_other": "{{num}} spot na matutuklasan",
+        "planTitle_one": "{{num}} plan na puwedeng salihan",
+        "planTitle_other": "{{num}} plan na puwedeng salihan",
+        "citiesTitle_one": "{{num}} lungsod sa mapa",
+        "citiesTitle_other": "{{num}} lungsod sa mapa",
+        "worldSub": "I-tap ang isang lungsod para makita ang mga spot nito"
       },
       "surprise": "Surprise me"
     },

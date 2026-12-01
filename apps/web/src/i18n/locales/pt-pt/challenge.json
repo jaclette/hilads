@@ -277,7 +277,7 @@
   "map": {
     "see": "Ver o mapa",
     "button": "Mapa",
-    "search": "Procura um prato, um café…",
+    "search": "Prato ou sítio",
     "searchA11y": "Procurar sítios",
     "clearSearch": "Limpar a pesquisa",
     "noResults": "Nenhum sítio encontrado",
@@ -310,7 +310,7 @@
     "planGoing_one": "{{count}} vai",
     "planGoing_many": "{{count}} vão",
     "planGoing_other": "{{count}} vão",
-    "halloween": "🎃 Halloween",
+    "halloween": "Halloween",
     "areaPhotos_one": "{{count}} foto por aqui",
     "areaPhotos_other": "{{count}} fotos por aqui"
   },
@@ -493,12 +493,17 @@
       "sheet": {
         "sortLiked": "Com mais gostos",
         "sortNew": "Mais recentes",
-        "pioneer": "Sê o pioneiro: joga aqui hoje 📍",
+        "pioneer": "Sê o pioneiro: joga aqui hoje",
         "peekNearest": "O mais perto a {{distance}}",
         "peekSwipe": "desliza para cima",
-        "peekEmpty": "Ainda não há spots aqui, sê o pioneiro 📍",
+        "peekEmpty": "Ainda não há spots aqui, sê o pioneiro",
         "peekTitle_one": "{{num}} spot para explorar",
-        "peekTitle_other": "{{num}} spots para explorar"
+        "peekTitle_other": "{{num}} spots para explorar",
+        "planTitle_one": "{{num}} plano para te juntares",
+        "planTitle_other": "{{num}} planos para te juntares",
+        "citiesTitle_one": "{{num}} cidade no mapa",
+        "citiesTitle_other": "{{num}} cidades no mapa",
+        "worldSub": "Toca numa cidade para ver os spots dela"
       },
       "surprise": "Surpreende-me"
     },

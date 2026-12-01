@@ -275,7 +275,7 @@
   "map": {
     "see": "मैप देखें",
     "button": "मैप",
-    "search": "कोई डिश, कैफ़े खोजें…",
+    "search": "डिश या जगह",
     "searchA11y": "जगहें खोजें",
     "clearSearch": "खोज साफ़ करें",
     "noResults": "कोई जगह नहीं मिली",
@@ -304,7 +304,7 @@
     "planNow": "अभी",
     "planGoing_one": "{{count}} जा रहा है",
     "planGoing_other": "{{count}} जा रहे हैं",
-    "halloween": "🎃 हैलोवीन",
+    "halloween": "हैलोवीन",
     "areaPhotos_one": "यहाँ आसपास {{count}} फ़ोटो",
     "areaPhotos_other": "यहाँ आसपास {{count}} फ़ोटो"
   },
@@ -482,12 +482,17 @@
       "sheet": {
         "sortLiked": "सबसे ज़्यादा लाइक",
         "sortNew": "सबसे नई",
-        "pioneer": "पायनियर बनें: आज यहां खेलें 📍",
+        "pioneer": "पायनियर बनें: आज यहां खेलें",
         "peekNearest": "सबसे पास {{distance}} दूर",
         "peekSwipe": "ऊपर स्वाइप करें",
-        "peekEmpty": "यहाँ अभी कोई स्पॉट नहीं, पहले बनें 📍",
+        "peekEmpty": "यहाँ अभी कोई स्पॉट नहीं, पहले बनें",
         "peekTitle_one": "घूमने के लिए {{num}} स्पॉट",
-        "peekTitle_other": "घूमने के लिए {{num}} स्पॉट"
+        "peekTitle_other": "घूमने के लिए {{num}} स्पॉट",
+        "planTitle_one": "जुड़ने के लिए {{num}} प्लान",
+        "planTitle_other": "जुड़ने के लिए {{num}} प्लान",
+        "citiesTitle_one": "मैप पर {{num}} शहर",
+        "citiesTitle_other": "मैप पर {{num}} शहर",
+        "worldSub": "किसी शहर पर टैप करें और उसके स्पॉट देखें"
       },
       "surprise": "सरप्राइज़ करो"
     },
