@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n'
-import { fetchChannelPlans, toggleEventParticipation } from '../../api'
+import { fetchChannelPlans, fetchEventParticipants, toggleEventParticipation } from '../../api'
 import Icon from '../Icon'
 import { CityFlag } from '../CityName'
 
@@ -61,10 +61,14 @@ export function NextPlanRow({ channelId, guestId, sessionId, onOpen, onAll, onNe
       const now = Date.now() / 1000
       const next = (evs ?? []).filter(e => (e.ends_at ?? e.starts_at + 3 * 3600) > now).sort((a, b) => a.starts_at - b.starts_at)
       setPlans(next)
-      if (next[0]) setGoing({ count: next[0].participant_count ?? 0, isIn: !!next[0].is_participating })
+      if (next[0]) {
+        setGoing({ count: next[0].participant_count ?? 0, isIn: !!next[0].is_participating })
+        // The upcoming list doesn't say whether I joined: ask, as the app does (critique fix 5: no "Join" for a member in it).
+        fetchEventParticipants(next[0].id, sessionId).then(r => { if (alive) setGoing({ count: r.count ?? 0, isIn: !!r.isIn }) }).catch(() => {})
+      }
     }).catch(() => setPlans([]))
     return () => { alive = false }
-  }, [channelId, guestId])
+  }, [channelId, guestId, sessionId])
   const first = plans?.[0]
   if (!first) return null
   const more = plans.length - 1

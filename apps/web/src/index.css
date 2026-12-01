@@ -10693,7 +10693,8 @@ body.has-app-promo-banner .page-header {
 .chat-title { flex: 1; margin: 0; font-size: var(--fs-title); font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
 .chat-scope { display: flex; gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-chip); background: var(--surface2); }
 .chat-scope-btn { flex: 1; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: var(--sp-8); border: none; border-radius: var(--r-chip); background: transparent; font: inherit; font-size: var(--fs-sm); font-weight: 700; color: var(--muted2); cursor: pointer; min-width: 0; }
-.chat-scope-btn--on { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.bottom-nav.bottom-nav--hidden { display: none; }
+.chat-scope-btn--on { background: var(--selected); color: var(--on-selected); }   /* One Peach (Hi critique fix 5) */
 .chat-scope-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-scope-badge { font-size: var(--fs-tiny); font-weight: 800; color: #fff; background: var(--primary); border-radius: var(--r-chip); padding: 1px var(--sp-8); }
 .people-row { display: flex; gap: var(--sp-8); overflow-x: auto; scrollbar-width: none; padding: var(--sp-8) var(--gutter) var(--sp-2); flex-shrink: 0; }

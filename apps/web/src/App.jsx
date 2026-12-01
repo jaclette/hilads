@@ -6302,7 +6302,8 @@ export default function App() {
         />
 
         {/* Bottom navigation - mobile only */}
-        <nav className={`bottom-nav${seasonTab ? ' bottom-nav--five' : ''}`} aria-label={i18n.t('a11y.mainNav', { ns: 'common' })}>
+        {/* Hi is a full screen, as in the app: no tab bar over it (Hi critique fix 5). */}
+        <nav className={`bottom-nav${seasonTab ? ' bottom-nav--five' : ''}${hiOpen ? ' bottom-nav--hidden' : ''}`} aria-label={i18n.t('a11y.mainNav', { ns: 'common' })}>
           {(() => {
             const onPassport = showProfileDrawer
             const onChat = !showToday && !showMap && !onPassport && !showEventDrawer && !showTrip &&
