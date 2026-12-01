@@ -1153,6 +1153,8 @@ export default function App() {
   const [showEmoji, setShowEmoji] = useState(false)
   const [sending, setSending] = useState(false)
   const [replyingTo, setReplyingTo] = useState(null)   // { id, nickname, content, type }
+  // Hi's question card (2026-12-01): the chat opens at today's question; Answer also starts the reply (keyboard up).
+  const [pendingQuestion, setPendingQuestion] = useState(null)   // { id, answer }
   // The Hi chat (2026-11-23): the header's live counts, scroll-to-latest.
   const [hiCounts, setHiCounts] = useState({})
   useEffect(() => onHiHeader((scope, hi) => setHiCounts(c => ({ ...c, [scope]: hi }))), [])
@@ -2519,6 +2521,18 @@ export default function App() {
       setLoadingOlder(false)
     }
   }
+
+  useEffect(() => {
+    if (!pendingQuestion) return
+    const item = feed.find(f => f.id === pendingQuestion.id)
+    if (!item) return   // not loaded yet: runs again when the feed arrives
+    setPendingQuestion(null)
+    if (pendingQuestion.answer) {
+      setReplyingTo({ id: item.id, nickname: item.nickname || 'Hilads', content: item.content ?? '', type: 'text' })
+      setTimeout(() => chatInputRef.current?.focus(), 80)
+    }
+    setTimeout(() => scrollToMessage(item.id), 300)
+  }, [pendingQuestion, feed]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function scrollToMessage(id) {
     const el = msgRefsMap.current.get(id)
@@ -7114,7 +7128,10 @@ export default function App() {
           initialView={hiOpen.view}
           initialScope={hiOpen.scope}
           onBack={() => setHiOpen(null)}
-          onOpenChannel={(kind) => { setHiOpen(null); if (activeEventIdRef.current) handleBackToCity(); goToCityChannel(); if (kind === 'world') switchScope('world') }}
+          onOpenChannel={(kind, question) => {
+            setHiOpen(null); if (activeEventIdRef.current) handleBackToCity(); goToCityChannel(); switchScope(kind === 'world' ? 'world' : 'city')
+            if (question) setPendingQuestion(question)
+          }}
           onOpenPlan={(p) => { setHiOpen(null); handleSelectEvent({ id: p.channelId, title: p.title, starts_at: p.startsAt, location: p.place }) }}
           onJoinPlan={(p) => {
             if (!account) { setGuestGate({ reason: 'join_plan' }); return }

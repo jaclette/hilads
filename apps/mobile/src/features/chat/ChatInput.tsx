@@ -115,6 +115,11 @@ export function ChatInput({ sending, onSendText, onSendImage, placeholder, pulse
     Animated.timing(vibScale, { toValue: 1, duration: 200, useNativeDriver: true }).start();
   }
 
+  // Replying brings the keyboard up (a reply from Hi's question card arrives with it set).
+  useEffect(() => {
+    if (replyingTo?.id) setTimeout(() => inputRef.current?.focus(), 50);
+  }, [replyingTo?.id]);
+
   useEffect(() => {
     if (!prefill) return;
     setText(prefill.text);

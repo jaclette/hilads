@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchHiHub, fetchMembers } from '../../api'
 import { track } from '../../lib/analytics'
@@ -16,6 +16,7 @@ import MembersScreen, { MemberAvatar, MemberRow, WaveButton } from '../MembersSc
  * something is unread. Every count and name comes from GET /hi.
  */
 let lastView = 'chats'
+let lastCard = 'city'   // the question card shown last this session (my city first)
 
 const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -70,29 +71,11 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
                  onPerson={b => { track('hi_bubble_tap', { type: 'person', here: b.here, platform: 'web' }); if (!account) { onNeedAccount('wave'); return } onOpenProfile(b.id, b.name) }}
                  onSeeAll={() => { track('hi_bubble_tap', { type: 'see_all', platform: 'web' }); setView('people') }} />
 
-      <h3 className="hi-sec">{t('hiHub.channels')}</h3>
-      {hub.channels.map(c => {
-        const name = c.kind === 'world' ? t('scope.world') : shortCityName(c.name ?? '')
-        return (
-          <button type="button" key={c.id} className="hi-card hi-channel" onClick={() => { track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', platform: 'web' }); onOpenChannel(c.kind) }}
-                  aria-label={[name, tm('hereCount', { count: c.here }), c.muted ? t('hiHub.muted') : c.mentions > 0 ? t('hiHub.mentionsA11y', { count: c.mentions }) : c.unread > 0 ? t('hiHub.newMessages') : null].filter(Boolean).join(', ')}>
-            <span className="hi-channel-top">
-              {c.kind === 'world' ? <Icon name="globe-outline" size={20} /> : <CityFlag country={c.country} size={18} />}
-              <b>{name}</b>
-              {c.muted && <Icon name="notifications-off-outline" size={16} />}
-              <span className="hi-grow" />
-              {!c.muted && (c.mentions > 0 ? <span className="hi-mention">{t('hiHub.mentions', { count: c.mentions })}</span> : c.unread > 0 ? <span className="hi-dot" /> : null)}
-            </span>
-            <small className="hi-here">{c.here > 0 && <i className="mb-live-dot" />}{tm('hereCount', { count: c.here })}</small>
-            {c.line && (
-              <span className="hi-line">
-                <small>{c.line.kind === 'question' ? t('hiHub.question') : t('hiHub.latest')}</small>
-                <span>{c.line.kind === 'latest' ? `${c.line.nickname}: ${c.line.text}` : c.line.text}</span>
-              </span>
-            )}
-          </button>
-        )
-      })}
+      <HiQuestionCard channels={hub.channels} t={t} tm={tm}
+                      onOpen={(c, action) => {
+                        track('hi_question_answer_tap', { scope: c.kind, state: action, platform: 'web' })
+                        onOpenChannel(c.kind, c.question && action !== 'open_chat' ? { id: c.question.id, answer: action === 'answer' } : null)
+                      }} />
 
       {hub.plans.length > 0 ? (<>
         <h3 className="hi-sec">{t('hiHub.plans')}</h3>
@@ -278,6 +261,81 @@ function HiBubbles({ hub, t, tm, onNew, onChannel, onPerson, onSeeAll }) {
           <span className="hi-bubble-face hi-bubble-plain"><Icon name="people-outline" size={24} /></span>
           <span className="hi-bubble-label">{t('hiHub.seeAll')}</span>
         </button>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The question of the day (option B): one large card per chat (my city, World), swiped sideways (scroll snap), the
+ * dots under it tappable too. The full question, one real answer and "+N", then Answer. I answered: my answer and
+ * See answers. No question today: the chat's latest message and Open chat. Unread stays on the bubbles.
+ */
+function HiQuestionCard({ channels, t, tm, onOpen }) {
+  const ref = useRef(null)
+  const start = Math.max(0, channels.findIndex(c => c.kind === lastCard))
+  const [page, setPage] = useState(start)
+  const pageRef = useRef(start)
+  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  useEffect(() => { const el = ref.current; if (el && start > 0) el.scrollLeft = start * el.clientWidth }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const settle = (i, via) => {
+    if (i === pageRef.current || !channels[i]) return
+    pageRef.current = i; setPage(i); lastCard = channels[i].kind
+    track('hi_question_swipe', { to: channels[i].kind, via, platform: 'web' })
+  }
+  const onScroll = () => { const el = ref.current; if (el) settle(Math.round(el.scrollLeft / el.clientWidth), 'swipe') }
+  const goTo = (i) => { const el = ref.current; if (!el) return; settle(i, 'dot'); el.scrollTo({ left: i * el.clientWidth, behavior: reduced ? 'auto' : 'smooth' }) }
+  return (
+    <div className="hi-q">
+      <div className="hi-q-pager" ref={ref} onScroll={onScroll}>
+        {channels.map(c => {
+          const world = c.kind === 'world'
+          const place = world ? t('scope.world') : shortCityName(c.name ?? '')
+          const q = c.question ?? null
+          const latest = !q && c.line?.kind === 'latest' ? c.line : null
+          return (
+            <section key={c.id} className={`hi-q-card${world ? ' hi-q-card--world' : ''}`} aria-label={q ? t('hiHub.questionOf', { place }) : t('hiHub.chatA11y', { name: place })}>
+              <span className="hi-q-mark" aria-hidden="true">?</span>
+              <div className="hi-q-top">
+                <span className="hi-q-pill">{world ? <Icon name="globe-outline" size={16} /> : <CityFlag country={c.country} size={16} />}
+                  {q ? t('hiHub.questionOf', { place }) : t('hiHub.chatA11y', { name: place })}</span>
+                <span className="hi-q-pill">{c.here > 0 && <i className="mb-live-dot" />}{tm('hereCount', { count: c.here })}</span>
+              </div>
+              {q ? (<>
+                <h3 className="hi-q-text">{q.text}</h3>
+                {q.mine ? (
+                  <div className="hi-q-box"><small>{t('hiHub.yourAnswer')}</small><span className="hi-q-clamp2">{q.mine.text}</span></div>
+                ) : q.preview ? (
+                  <button type="button" className="hi-q-box hi-q-preview" onClick={() => onOpen(c, 'preview')}>
+                    <MemberAvatar photo={q.preview.photoUrl} name={q.preview.name} size={32} />
+                    <span className="hi-q-preview-body"><b>{q.preview.name}</b><span>{q.preview.text}</span></span>
+                    {q.answers > 1 && <em>+{q.answers - 1}</em>}
+                  </button>
+                ) : (
+                  <div className="hi-q-box"><span>{t('hiHub.beFirst')}</span></div>
+                )}
+                {q.mine
+                  ? <button type="button" className="hi-q-btn" onClick={() => onOpen(c, 'see_answers')}>{t('hiHub.seeAnswers')}</button>
+                  : <button type="button" className="hi-q-answer" onClick={() => onOpen(c, 'answer')} aria-label={`${t('hiHub.answer')}: ${q.text}`}>
+                      <span>{t('hiHub.writeAnswer')}</span><b>{t('hiHub.answer')}</b>
+                    </button>}
+              </>) : (<>
+                {latest
+                  ? <div className="hi-q-box"><small>{latest.nickname}</small><span className="hi-q-clamp3">{latest.text}</span></div>
+                  : <div className="hi-q-box"><span>{t('hiHub.beFirst')}</span></div>}
+                <button type="button" className="hi-q-btn" onClick={() => onOpen(c, 'open_chat')}>{t('hiHub.openChat')}</button>
+              </>)}
+            </section>
+          )
+        })}
+      </div>
+      {channels.length > 1 && (
+        <div className="hi-q-dots">
+          {channels.map((c, i) => (
+            <button key={c.id} type="button" className="hi-q-dot" aria-pressed={i === page} onClick={() => goTo(i)}
+                    aria-label={t('hiHub.cardA11y', { name: c.kind === 'world' ? t('scope.world') : shortCityName(c.name ?? '') })}><i /></button>
+          ))}
+        </div>
       )}
     </div>
   )

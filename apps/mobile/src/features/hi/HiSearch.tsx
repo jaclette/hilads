@@ -51,7 +51,7 @@ export function HiSearch({ query, hub }: { query: string; hub: HiHub | null }) {
           <Text style={styles.section} accessibilityRole="header">{t('hiHub.conversations')}</Text>
           <View style={styles.card}>
             {channels.map(c => (
-              <Tappable key={c.id} style={styles.row} onPress={() => { setScope(c.kind); router.push('/channel' as never); }} accessibilityRole="button">
+              <Tappable key={c.id} style={styles.row} onPress={() => { setScope(c.kind); router.push({ pathname: '/channel', params: { scope: c.kind } } as never); }} accessibilityRole="button">
                 {c.kind === 'world' ? <Ionicons name="globe-outline" size={IconSize.md} color={colors.text} /> : <CityFlag country={c.country} size={18} />}
                 <Text style={styles.title}>{c.kind === 'world' ? t('scope.world') : shortCityName(c.name ?? '')}</Text>
               </Tappable>

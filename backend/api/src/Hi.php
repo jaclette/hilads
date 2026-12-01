@@ -292,6 +292,7 @@ final class Hi
      */
     private static function question(string $dbKey, ?string $userId, ?string $guestId, array $blocked): ?array
     {
+        if (!HiQuestions::enabled()) return null;   // switched off: the card shows the latest message
         $pdo = Database::pdo();
         $st  = $pdo->prepare("SELECT id, content FROM messages WHERE channel_id = ? AND type = 'system' AND event = 'hi_question'
                                 AND payload->>'date' = ? AND deleted_at IS NULL LIMIT 1");

@@ -13208,6 +13208,38 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-body > * { flex-shrink: 0; }
 .hi-body > .mb-embedded .mb-body { padding: 0; overflow: visible; }
 .hi-scope { margin-bottom: 4px; }
+/* Hi v2 question of the day (2026-12-01): fixed grounds in both themes (white large text; small text on white) */
+.hi-q-pager { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; align-items: flex-start; }
+.hi-q-pager::-webkit-scrollbar { display: none; }
+.hi-q-card { position: relative; overflow: hidden; flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box; border-radius: 28px; padding: 24px;
+  display: flex; flex-direction: column; gap: 16px; color: #fff; background: linear-gradient(135deg, #E8642A, #B8461A); }
+.hi-q-card--world { background: linear-gradient(135deg, #178C82, #0F6660); }
+.hi-q-mark { position: absolute; right: -6px; top: -40px; font-size: 170px; font-weight: 900; line-height: 1; color: #fff; opacity: .12; pointer-events: none; }
+.hi-q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
+.hi-q-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: #fff; color: #2A1C13; font-size: 13px; font-weight: 800; }
+.hi-q-pill .mb-live-dot { margin-right: 2px; }
+.hi-q-top .hi-q-pill:last-child { flex: none; white-space: nowrap; }
+.hi-q-text { margin: 0; position: relative; font-size: 24px; line-height: 30px; font-weight: 800; color: #fff; }
+.hi-q-box { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; border-radius: 16px; background: #fff; color: #2A1C13; font-size: 15px; text-align: left; border: 0; font: inherit; }
+.hi-q-box small { font-size: 13px; font-weight: 800; color: #8A3A12; }
+.hi-q-clamp2, .hi-q-clamp3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 2; }
+.hi-q-clamp3 { -webkit-line-clamp: 3; }
+.hi-q-preview { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+.hi-q-preview-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hi-q-preview-body b { font-size: 13px; font-weight: 800; }
+.hi-q-preview-body span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-q-preview em { font-style: normal; font-size: 13px; font-weight: 800; color: #8A3A12; }
+.hi-q-answer { position: relative; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 4px 0 16px; border: 0; border-radius: 999px;
+  background: rgba(42, 28, 19, .28); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.hi-q-answer span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-q-answer b, .hi-q-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 999px; background: #fff; color: #8A3A12; font-size: 16px; font-weight: 800; }
+.hi-q-btn { position: relative; border: 0; min-height: 48px; font: inherit; font-weight: 800; cursor: pointer; }
+.hi-q-dots { display: flex; justify-content: center; }
+.hi-q-dot { width: 44px; height: 32px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.hi-q-dot i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: width .2s; }
+.hi-q-dot[aria-pressed="true"] i { width: 22px; background: var(--primary); }
+@media (prefers-reduced-motion: reduce) { .hi-q-dot i { transition: none; } }
+
 /* Hi v2 bubbles row (2026-12-01) */
 .hi-bubbles { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px; padding: 8px 16px 4px; scrollbar-width: none; }
 .hi-bubbles::-webkit-scrollbar { display: none; }

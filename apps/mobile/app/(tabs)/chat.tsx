@@ -19,7 +19,7 @@ import {
 import { thumbUrl } from '@/lib/imageThumb';
 import { formatSmartTime , isSameDay, formatDateLabel, toMs } from '@/lib/messageTime';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { consumeCityFeedRefresh } from '@/lib/cityFeedRefresh';
 import { consumeWorldScopeOpen } from '@/lib/worldScopeOpen';
 import { useScope } from '@/context/ScopeContext';
@@ -108,6 +108,10 @@ function cityFlag(countryCode?: string): string {
 export default function ChatTab() {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
+  // Hi's question card (2026-12-01): ?question=<message id> opens the chat on today's question; &answer=1 also
+  // starts the reply to it (the keyboard comes up, the question quoted above the composer).
+  // ?scope=city|world: the chat was picked on Hi (a bubble, the card, search): no automatic switch to World.
+  const linkParams = useLocalSearchParams<{ question?: string; answer?: string; scope?: string }>();
 
   const router = useRouter();
   const { t, i18n } = useTranslation('chat');
@@ -391,7 +395,7 @@ export default function ChatTab() {
     if (didAutoWorld.current || !city?.name || !identity?.guestId) return;
     if (!daily.data && !daily.error) return; // wait for the live flag
     didAutoWorld.current = true;
-    if (daily.data?.city?.isLive) return;
+    if (daily.data?.city?.isLive || linkParams.scope === 'city') return;
     switchScope('world');
   }, [city?.name, identity?.guestId, switchScope, daily.data, daily.error]);
 
@@ -747,6 +751,17 @@ export default function ChatTab() {
   // that changes on a presence tick - only message-list / highlight / handler
   // changes recompute it.
   // The newest Question of the day in the feed (newest first): the only one shown as a card.
+  const linkedQuestion = useRef<string | null>(null);
+  useEffect(() => {
+    const qid = typeof linkParams.question === 'string' ? linkParams.question : null;
+    if (!qid || linkedQuestion.current === qid + (linkParams.answer ?? '')) return;
+    const msg = allMessages.find(m => m.id === qid);
+    if (!msg) return;   // not loaded yet: runs again when the messages arrive
+    linkedQuestion.current = qid + (linkParams.answer ?? '');
+    if (linkParams.answer === '1') handleReply(msg);
+    setTimeout(() => scrollToMessage(qid), 300);
+  }, [linkParams.question, linkParams.answer, allMessages, handleReply, scrollToMessage]);
+
   const newestQuestionId = useMemo(
     () => allMessages.find(m => m.type === 'system' && m.event === 'hi_question')?.id ?? null, [allMessages]);
   const renderMessage = useCallback(({ item, index }: { item: Message; index: number }) => {

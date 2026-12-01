@@ -6,14 +6,14 @@ import { Space, Radius, Type, IconSize, Elevation, type ThemeColors } from '@/co
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { useScope } from '@/context/ScopeContext';
-import { Avatar, Button, CityFlag, Tappable } from '@/ui';
-import { shortCityName } from '@/i18n/cityName';
+import { Avatar, Button, Tappable } from '@/ui';
 import { MemberRow } from '@/features/members/MemberRow';
 import { WaveButton } from '@/features/members/WaveButton';
 import { track } from '@/services/analytics';
 import type { HiChannel, HiDm, HiHub, HiNearbyPlan, HiPlan } from '@/api/hi';
 import { hiTime, planWhen } from './time';
 import { HiBubbles } from './HiBubbles';
+import { HiQuestionCard, type QuestionAction } from './HiQuestionCard';
 
 /**
  * Hi › Chats (docs/mockups/hilads_hi_hub_mockup.html): who's around (→ People), the two channels
@@ -40,7 +40,16 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate, onNeedAccount }:
   const openChannel = (c: HiChannel) => {
     setScope(c.kind);
     track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', unread: c.unread, mentions: c.mentions });
-    router.push('/channel' as never);
+    router.push({ pathname: '/channel', params: { scope: c.kind } } as never);
+  };
+  // The question card (2026-12-01): the chat at today's question; Answer also starts the reply (keyboard up).
+  const openQuestion = (c: HiChannel, action: QuestionAction) => {
+    setScope(c.kind);
+    track('hi_question_answer_tap', { scope: c.kind, state: action });
+    const q = c.question;
+    router.push((q && action !== 'open_chat'
+      ? { pathname: '/channel', params: action === 'answer' ? { scope: c.kind, question: q.id, answer: '1' } : { scope: c.kind, question: q.id } }
+      : { pathname: '/channel', params: { scope: c.kind } }) as never);
   };
   const openPlan = (id: string) => { track('plan_opened', { source: 'hi' }); router.push({ pathname: '/event/[id]', params: { id } } as never); };
   const openDm = (d: HiDm) => { track('dm_opened', { source: 'hi' }); router.push({ pathname: '/dm/[id]', params: { id: d.userId, name: d.name } } as never); };
@@ -60,8 +69,8 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate, onNeedAccount }:
                  onSeeAll={() => { track('hi_bubble_tap', { type: 'see_all' }); onPeople(); }} />
 
       {/* 2. The channels, pinned: my city, World. */}
-      <Section title={t('hiHub.channels')} />
-      {hub.channels.map(c => <ChannelCard key={c.id} c={c} onPress={() => openChannel(c)} />)}
+      {/* 2. The question of the day: my city, World, swiped sideways. */}
+      <HiQuestionCard channels={hub.channels} onOpen={openQuestion} />
 
       {/* 3. Plans I joined, else plans near me. */}
       {hub.plans.length > 0 ? (
@@ -118,44 +127,6 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate, onNeedAccount }:
 function Section({ title }: { title: string }) {
   const styles = useThemedStyles(makeStyles);
   return <Text style={styles.section} accessibilityRole="header">{title}</Text>;
-}
-
-/** A pinned channel: the city (flag) or World (globe), who's here, the question of the day or the latest line, its unread marker. */
-function ChannelCard({ c, onPress }: { c: HiChannel; onPress: () => void }) {
-  const styles = useThemedStyles(makeStyles);
-  const { colors } = useTheme();
-  const { t } = useTranslation('common');
-  const name = c.kind === 'world' ? t('scope.world') : shortCityName(c.name ?? '');
-  const marker = c.muted ? null : c.mentions > 0 ? t('hiHub.mentions', { count: c.mentions }) : null;
-  const a11y = [name, t('hereCount', { ns: 'members', count: c.here }),
-    c.line ? (c.line.kind === 'question' ? `${t('hiHub.question')}: ${c.line.text}` : `${c.line.nickname}: ${c.line.text}`) : null,
-    c.muted ? t('hiHub.muted') : c.mentions > 0 ? t('hiHub.mentionsA11y', { count: c.mentions }) : c.unread > 0 ? t('hiHub.newMessages') : null,
-  ].filter(Boolean).join(', ');
-  return (
-    <Tappable style={[styles.card, styles.channel]} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} testID={`hi-channel-${c.kind}`}>
-      <View style={styles.channelTop}>
-        {c.kind === 'world'
-          ? <Ionicons name="globe-outline" size={IconSize.md} color={colors.text} />
-          : <CityFlag country={c.country} size={18} />}
-        <Text style={styles.channelName} numberOfLines={1}>{name}</Text>
-        {c.muted && <Ionicons name="notifications-off-outline" size={IconSize.sm} color={colors.muted} />}
-        <View style={styles.spacer} />
-        {marker ? <Text style={styles.mention} maxFontSizeMultiplier={1.3}>{marker}</Text> : !c.muted && c.unread > 0 ? <View style={styles.dot} /> : null}
-      </View>
-      <View style={styles.hereLine}>
-        {c.here > 0 && <View style={styles.liveDot} />}
-        <Text style={styles.rowSub}>{t('hereCount', { ns: 'members', count: c.here })}</Text>
-      </View>
-      {c.line && (
-        <View style={styles.lineBox}>
-          <Text style={styles.lineLabel}>{c.line.kind === 'question' ? t('hiHub.question') : t('hiHub.latest')}</Text>
-          <Text style={styles.lineText} numberOfLines={2}>
-            {c.line.kind === 'latest' ? `${c.line.nickname}: ${c.line.text}` : c.line.text}
-          </Text>
-        </View>
-      )}
-    </Tappable>
-  );
 }
 
 function PlanRow({ plan, first, onPress }: { plan: HiPlan; first: boolean; onPress: () => void }) {
@@ -233,18 +204,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   stack:       { gap: Space.sm },
   section:     { ...Type.label, color: c.muted, marginTop: Space.md, marginBottom: Space.xxs },
   card:        { borderRadius: Radius.card, backgroundColor: c.bg2, ...Elevation(c, 'rest'), overflow: 'hidden' },
-  channel:     { padding: Space.md, gap: Space.xs },
-  channelTop:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  channelName: { ...Type.label, fontSize: 16, color: c.text, flexShrink: 1 },
-  spacer:      { flex: 1 },
-  mention:     { ...Type.caption, fontWeight: '800', color: c.onPrimary, backgroundColor: c.primary, borderRadius: Radius.control,
-                 paddingHorizontal: Space.sm, overflow: 'hidden' },
-  dot:         { width: 10, height: 10, borderRadius: 5, backgroundColor: c.red },
-  hereLine:    { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
-  liveDot:     { width: 8, height: 8, borderRadius: 4, backgroundColor: c.green },
-  lineBox:     { marginTop: Space.xs, padding: Space.sm, borderRadius: Radius.control, backgroundColor: c.bg3, gap: Space.xxs },
-  lineLabel:   { ...Type.caption, fontWeight: '800', color: c.primaryText },
-  lineText:    { ...Type.body, color: c.text },
   row:         { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 64, paddingVertical: Space.sm, paddingHorizontal: Space.md },
   rowLine:     { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
   rowBody:     { flex: 1, minWidth: 0, gap: Space.xxs },
