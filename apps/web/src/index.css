@@ -12440,11 +12440,14 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .pp2-skel--num { width: 32px; height: 20px; } .pp2-skel--tile { aspect-ratio: 1; border-radius: 12px; }
 
 /* ── The Hi chat's own rows (components/chat/HiRows.jsx) ───────────────────── */
-.hi-question { margin: 10px 6px; padding: 12px 14px; border-radius: 20px; border: 2px dashed var(--cta); background: var(--primary-tint); display: flex; flex-direction: column; gap: 6px; }
-.hi-question p { margin: 0; } .hi-question-kicker { font-size: 13px; font-weight: 800; }
-.hi-question-text { font-size: 17px; font-weight: 800; color: var(--text); }
-.hi-question-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
-.hi-answer { background: var(--cta); color: #fff; border: none; border-radius: 999px; padding: 8px 16px; font-weight: 900; min-height: 36px; }
+.hi-question { margin: 10px 6px; padding: 12px 14px; border-radius: 20px; background: linear-gradient(135deg, #E8642A, #B8461A); color: #fff; display: flex; flex-direction: column; gap: 8px; }
+.hi-question--world { background: linear-gradient(135deg, #178C82, #0F6660); }
+.hi-question p { margin: 0; } .hi-question-kicker { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: #fff; color: #2A1C13; font-size: 13px; font-weight: 800; }
+.hi-question-text { font-size: 18px; line-height: 23px; font-weight: 800; color: #fff; }
+.hi-question-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: #fff; }
+.hi-question-row span { display: inline-flex; align-items: center; gap: 4px; }
+.hi-answer { background: #fff; color: #8A3A12; border: none; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 15px; font-weight: 800; min-height: 44px; cursor: pointer; }
+.msg-question-tag { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 4px; padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .hi-plan-line { align-self: center; display: block; margin: 6px auto; max-width: 92%; background: var(--gold-tint, rgba(212,160,23,.18)); border: none; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; color: var(--text); }
 .hi-unread { display: flex; align-items: center; gap: 8px; margin: 10px 8px; color: var(--red, #C0392B); font-size: 12px; font-weight: 800; }
 .hi-unread::before, .hi-unread::after { content: ''; flex: 1; height: 1px; background: currentColor; }

@@ -3,20 +3,22 @@ import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n'
 import { fetchChannelPlans, toggleEventParticipation } from '../../api'
 import Icon from '../Icon'
+import { CityFlag } from '../CityName'
 
 /**
  * The Hi chat's own rows on the web (as the app's features/chat/HiRows): the question of the
  * day, the "🎉 maxime created a plan" line, the unread marker, scroll-to-latest, the next plan.
  */
-export function QuestionCard({ item, world, onAnswer }) {
+export function QuestionCard({ item, world, country, onAnswer }) {
+  // The same card as on Hi (critique fix 3): the city's warm ground or World's teal, the question in white, icons.
   const { t } = useTranslation('chat')
   const answers = Number(item.payload?.answers ?? 0)
   return (
-    <div className="hi-question" role="group" aria-label={t('hi.question')}>
-      <p className="hi-question-kicker">{world ? '🌍' : '☕'} {t('hi.question')}</p>
+    <div className={`hi-question${world ? ' hi-question--world' : ''}`} role="group" aria-label={t('hi.question')}>
+      <p className="hi-question-kicker">{world || !country ? <Icon name="globe-outline" size={14} /> : <CityFlag country={country} size={14} />} {t('hi.question')}</p>
       <p className="hi-question-text">{item.content}</p>
       <div className="hi-question-row">
-        <span>💬 {answers > 0 ? t('hi.answers', { count: answers }) : t('hi.firstAnswer')}</span>
+        <span><Icon name="chatbubbles-outline" size={16} /> {answers > 0 ? t('hi.answers', { count: answers }) : t('hi.firstAnswer')}</span>
         <button type="button" className="hi-answer" onClick={onAnswer}>{t('hi.answer')}</button>
       </div>
     </div>

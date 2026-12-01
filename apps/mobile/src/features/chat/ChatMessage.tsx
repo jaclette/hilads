@@ -225,6 +225,8 @@ interface Props {
   onPromptCta?: (subtype: string) => void;  // called when a prompt card CTA is tapped
   onLongPress?: (msg: Message) => void;     // called on long-press; parent handles reply UI
   onReplyQuotePress?: (replyToId: string) => void;  // tap on quoted preview → scroll to parent
+  /** A reply to the question of the day: a one-line tag instead of the whole question again (Hi critique fix 3). */
+  questionReply?: boolean;
   isHighlighted?: boolean;                          // true = briefly flash orange highlight
   onReact?: (msg: Message, emoji: string) => void;  // called when a reaction pill is tapped
   onResolveJoinRequest?: (requestId: string, action: 'accept' | 'reject') => void; // hangout join req
@@ -527,7 +529,7 @@ function FeedArrow({ onPress }: { onPress: () => void }) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false }: Props) {
+function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const router = useRouter();
@@ -973,7 +975,16 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
                 isMine ? styles.bubbleMine : styles.bubbleOther,
                 isFailed && styles.bubbleFailed,
               ]}>
-                {message.replyTo && (
+                {message.replyTo && questionReply && (
+                  <TouchableOpacity onPress={message.replyTo.id && onReplyQuotePress ? () => onReplyQuotePress!(message.replyTo!.id!) : undefined}
+                                    disabled={!message.replyTo.id || !onReplyQuotePress} accessibilityRole="button">
+                    <View style={styles.questionTag}>
+                      <Ionicons name="help-circle-outline" size={14} style={[styles.questionTagText, isMine && styles.replyQuoteNameMine]} />
+                      <Text style={[styles.questionTagText, isMine && styles.replyQuoteNameMine]} numberOfLines={1}>{t('hi.question')}</Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
+                {message.replyTo && !questionReply && (
                   <TouchableOpacity
                     activeOpacity={message.replyTo.id && onReplyQuotePress ? 0.65 : 1}
                     onPress={message.replyTo.id && onReplyQuotePress ? () => onReplyQuotePress!(message.replyTo!.id!) : undefined}
@@ -1160,6 +1171,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   timestampOther: { textAlign: 'left', paddingLeft: Space.xxs },
 
   // Quote of the replied message: a left rule inside the bubble.
+  questionTag:     { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
+  questionTagText: { fontSize: 13, fontWeight: '800', color: c.primaryText },
   replyQuote:         { marginBottom: Space.sm, paddingLeft: Space.sm, paddingVertical: Space.xxs, borderLeftWidth: 3 },
   replyQuoteOther:    { borderLeftColor: c.primary },
   replyQuoteMine:     { borderLeftColor: c.onCaramelMuted },

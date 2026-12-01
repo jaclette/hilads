@@ -21,8 +21,8 @@ import { lastHiCard, rememberHiCard } from './session';
  * unread markers live on their bubbles, not here. The card shown is remembered for the session (my city first).
  */
 // The cards' grounds, the same in both themes (white text passes as large text on both; the small text sits on white).
-const CITY_CARD = ['#E8642A', '#B8461A'] as const;
-const WORLD_CARD = ['#178C82', '#0F6660'] as const;
+export const CITY_CARD = ['#E8642A', '#B8461A'] as const;
+export const WORLD_CARD = ['#178C82', '#0F6660'] as const;
 
 export type QuestionAction = 'answer' | 'see_answers' | 'open_chat' | 'preview';
 

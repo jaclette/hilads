@@ -762,6 +762,9 @@ export default function ChatTab() {
     setTimeout(() => scrollToMessage(qid), 300);
   }, [linkParams.question, linkParams.answer, allMessages, handleReply, scrollToMessage]);
 
+  // Every question of the day in the feed: a reply to one shows a short tag, not the whole question again (fix 3).
+  const questionIds = useMemo(
+    () => new Set(allMessages.filter(m => m.type === 'system' && m.event === 'hi_question' && m.id).map(m => m.id as string)), [allMessages]);
   const newestQuestionId = useMemo(
     () => allMessages.find(m => m.type === 'system' && m.event === 'hi_question')?.id ?? null, [allMessages]);
   const renderMessage = useCallback(({ item, index }: { item: Message; index: number }) => {
@@ -825,6 +828,7 @@ export default function ChatTab() {
         onPromptCta={handlePromptCta}
         onLongPress={handleMessageLongPress}
         onReplyQuotePress={scrollToMessage}
+        questionReply={!!item.replyTo?.id && questionIds.has(item.replyTo.id)}
         isHighlighted={highlightedMsgId === item.id}
         onReact={handleReact}
         autoDismiss={
@@ -839,7 +843,7 @@ export default function ChatTab() {
         reduceMotion={reduceMotion}
       />
     );
-  }, [allMessages, newestQuestionId, identity?.guestId, channelScope, dailyLive, highlightedMsgId, handlePromptCta,
+  }, [allMessages, newestQuestionId, questionIds, identity?.guestId, channelScope, dailyLive, highlightedMsgId, handlePromptCta,
       handleMessageLongPress, scrollToMessage, handleReact, handleAutoDismiss, reduceMotion]);
 
   // No city yet - prompt to pick one
@@ -881,7 +885,8 @@ export default function ChatTab() {
           right={
             <View style={styles.headerButtons} testID="hi-messages">
               <MuteButton target={channelScope === 'world' ? 'world' : channelId ? `city_${channelId}` : null} />
-              <HiButton onPress={() => openHi(router, !!account)} />
+              {/* Opened from Hi (?scope=): no Hi icon here, back returns to Hi (fix 3: no loop). */}
+              {!linkParams.scope && <HiButton onPress={() => openHi(router, !!account)} />}
             </View>
           } />
 

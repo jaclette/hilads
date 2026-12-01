@@ -2534,6 +2534,9 @@ export default function App() {
     setTimeout(() => scrollToMessage(item.id), 300)
   }, [pendingQuestion, feed]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Every question of the day in the feed (fix 3: replies to one show a short tag).
+  const questionIds = new Set(feed.filter(f => f.type === 'hi_question').map(f => f.id))
+
   function scrollToMessage(id) {
     const el = msgRefsMap.current.get(id)
     if (!el) return
@@ -5760,7 +5763,7 @@ export default function App() {
             if (item.type === 'hi_question') {
               // Only today's (the newest) question is a card; earlier days' are not shown.
               if (item.id !== feed.findLast(f => f.type === 'hi_question')?.id) return null
-              return <QuestionCard key={item.id} item={item} world={channelScope === 'world'}
+              return <QuestionCard key={item.id} item={item} world={channelScope === 'world'} country={city?.country}
                                    onAnswer={() => setReplyingTo({ id: item.id, nickname: item.nickname || 'Hilads', content: item.content ?? '', type: 'text' })} />
             }
             if (item.type === 'plan_line') {
@@ -6103,7 +6106,13 @@ export default function App() {
                       })()
                     ) : (
                       <div className="msg-content">
-                        {item.replyTo && (
+                        {item.replyTo && questionIds.has(item.replyTo.id) && (
+                          // A reply to the question of the day: a one-line tag, not the question again (critique fix 3).
+                          <button type="button" className="msg-question-tag" onClick={(e) => { e.stopPropagation(); scrollToMessage(item.replyTo.id) }}>
+                            <Icon name="help-circle-outline" size={14} /> {t('hi.question', { ns: 'chat' })}
+                          </button>
+                        )}
+                        {item.replyTo && !questionIds.has(item.replyTo.id) && (
                           <div
                             className={`msg-reply-quote${item.replyTo.id ? ' msg-reply-quote--tappable' : ''}`}
                             onClick={item.replyTo.id ? (e) => { e.stopPropagation(); scrollToMessage(item.replyTo.id) } : undefined}

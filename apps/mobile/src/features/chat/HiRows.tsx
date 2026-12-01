@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Space, Radius, Type, IconSize, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
-import { Avatar } from '@/ui';
+import { Avatar, CityFlag } from '@/ui';
+import { LinearGradient } from 'expo-linear-gradient';
+import { INK } from '@/ui/joy';
+import { CITY_CARD, WORLD_CARD } from '@/features/hi/HiQuestionCard';
 import { fetchEventParticipants, toggleEventParticipation } from '@/api/events';
 import { api } from '@/api/client';
 import { track } from '@/services/analytics';
@@ -20,20 +23,28 @@ import type { EventParticipant, HiladsEvent, Message } from '@/types';
 
 /** The question of the day: answers count and an Answer button (a reply to it, composer focused). */
 export function QuestionCard({ message, world, onAnswer }: { message: Message; world: boolean; onAnswer: () => void }) {
+  // The same card as on Hi (critique fix 3): the city's warm ground or World's teal, the question in white, icons.
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('chat');
+  const { city } = useApp();
   const answers = Number((message.payload as { answers?: number } | null)?.answers ?? 0);
+  const count = answers > 0 ? t('hi.answers', { count: answers }) : t('hi.firstAnswer');
   return (
-    <View style={styles.question} accessible accessibilityLabel={`${t('hi.question')}. ${message.content ?? ''}. ${answers > 0 ? t('hi.answers', { count: answers }) : t('hi.firstAnswer')}`}>
-      <Text style={styles.questionKicker}>{world ? '🌍' : '☕'} {t('hi.question')}</Text>
+    <LinearGradient colors={[...(world ? WORLD_CARD : CITY_CARD)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.question}
+                    accessible accessibilityLabel={`${t('hi.question')}. ${message.content ?? ''}. ${count}`}>
+      <View style={styles.questionPill}>
+        {world || !city?.country ? <Ionicons name="globe-outline" size={14} color={INK} /> : <CityFlag country={city.country} size={14} />}
+        <Text style={styles.questionKicker}>{t('hi.question')}</Text>
+      </View>
       <Text style={styles.questionText}>{message.content}</Text>
       <View style={styles.questionRow}>
-        <Text style={styles.questionCount}>💬 {answers > 0 ? t('hi.answers', { count: answers }) : t('hi.firstAnswer')}</Text>
+        <Ionicons name="chatbubbles-outline" size={16} color="#FFFFFF" />
+        <Text style={styles.questionCount}>{count}</Text>
         <Pressable onPress={onAnswer} style={styles.answerBtn} accessibilityRole="button" accessibilityLabel={t('hi.answer')} hitSlop={6}>
           <Text style={styles.answerText}>{t('hi.answer')}</Text>
         </Pressable>
       </View>
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -150,14 +161,14 @@ export function NextPlanRow({ channelId, guestId, nickname }: { channelId: strin
 }
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
-  question:      { marginVertical: Space.sm, marginHorizontal: Space.xs, padding: Space.md, borderRadius: Radius.card, borderWidth: 2, borderStyle: 'dashed',
-                   borderColor: c.cta, backgroundColor: c.primaryTint, gap: Space.xs },
-  questionKicker:{ ...Type.caption, fontWeight: '800', color: c.primaryOnTint },
-  questionText:  { ...Type.label, color: c.text },
-  questionRow:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.sm },
-  questionCount: { ...Type.caption, color: c.muted, flexShrink: 1 },
-  answerBtn:     { backgroundColor: c.cta, borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 36, justifyContent: 'center' },
-  answerText:    { ...Type.caption, fontWeight: '900', color: c.onCta },
+  question: { marginVertical: Space.sm, marginHorizontal: Space.xs, padding: Space.md, borderRadius: Radius.card, gap: Space.sm, overflow: 'hidden' },
+  questionPill:  { flexDirection: 'row', alignItems: 'center', gap: Space.xs, alignSelf: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: Radius.control, paddingHorizontal: Space.sm, paddingVertical: 2 },
+  questionKicker: { ...Type.caption, fontSize: 13, fontWeight: '800', color: INK },
+  questionText: { ...Type.label, fontSize: 18, lineHeight: 23, color: '#FFFFFF' },
+  questionRow: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
+  questionCount: { ...Type.caption, fontSize: 13, fontWeight: '700', color: '#FFFFFF', flex: 1 },
+  answerBtn: { backgroundColor: '#FFFFFF', borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 44, justifyContent: 'center' },
+  answerText:    { ...Type.label, fontSize: 15, color: '#8A3A12' },
   planLine:      { alignSelf: 'center', maxWidth: '92%', backgroundColor: c.goldTint, borderRadius: Radius.control, paddingHorizontal: Space.md, paddingVertical: Space.xs, marginVertical: Space.xs, minHeight: 32, justifyContent: 'center' },
   planLineText:  { ...Type.caption, fontWeight: '700', color: c.onGold, textAlign: 'center' },
   marker:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginVertical: Space.sm, paddingHorizontal: Space.sm },
