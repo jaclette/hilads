@@ -712,6 +712,12 @@
     "homeSearch": "搜尋城市…",
     "homeNoMatch": "找不到這座城市。試試「我的城市不在清單上」。",
     "homeClear": "移除我的家鄉",
-    "homeNotSet": "未設定"
+    "homeNotSet": "未設定",
+    "membersShort": "顯示在成員列表中",
+    "wavesShort": "從列表打招呼",
+    "promoShort": "出現在 Hilads 的貼文裡",
+    "photoLocationShort": "新照片在地圖上的位置",
+    "currentCityShort": "你現在玩的城市",
+    "backHomeShort": "你的家鄉城市"
   }
 }

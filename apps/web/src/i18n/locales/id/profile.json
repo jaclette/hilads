@@ -712,6 +712,12 @@
     "homeSearch": "Cari kota…",
     "homeNoMatch": "Kota nggak ketemu. Coba \"Kotaku nggak ada di daftar\".",
     "homeClear": "Hapus kota asalku",
-    "homeNotSet": "Belum diatur"
+    "homeNotSet": "Belum diatur",
+    "membersShort": "Di daftar orang",
+    "wavesShort": "Lambaian dari daftar",
+    "promoShort": "Di postingan Hilads",
+    "photoLocationShort": "Lokasi foto baru di peta",
+    "currentCityShort": "Tempat kamu main sekarang",
+    "backHomeShort": "Kota asalmu"
   }
 }

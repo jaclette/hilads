@@ -332,11 +332,16 @@ function Cities({ account, city, onSave, onChangeCity, failed }) {
   return (
     <>
       <div className="pp-rows">
-        <SRow icon="navigate-outline" theme="hidden_gem" label={t('hub.currentCity')} line={t('hub.currentCityLine')} value={city ?? ''} onClick={onChangeCity} />
+        <SRow icon="navigate-outline" theme="hidden_gem" label={t('hub.currentCity')} line={t('hub.currentCityShort')} value={city ?? ''} onClick={onChangeCity} />
       </div>
       <div className="pp-rows">
-        <SRow icon="home-outline" theme="get_around" label={t('hub.backHome')} line={t('hub.backHomeLine')}
+        <SRow icon="home-outline" theme="get_around" label={t('hub.backHome')} line={t('hub.backHomeShort')}
               value={home ? shortCityName(home.name) : t('hub.homeNotSet')} onClick={() => setPicking(true)} />
+      </div>
+      {/* The full explanation under the group (2026-12-03 critique): each row keeps one short line. */}
+      <div className="set-footnote">
+        <p><b>{t('hub.currentCity')}.</b> {t('hub.currentCityLine')}</p>
+        <p><b>{t('hub.backHome')}.</b> {t('hub.backHomeLine')}</p>
       </div>
       {picking && (
         <div className="v3-sheet-wrap" role="dialog" aria-modal="true" aria-label={t('hub.backHome')}>
@@ -374,15 +379,15 @@ function Privacy({ account, onSave, failed }) {
     answerPromo(next).catch(() => { onSave(account); failed() })
   }
   const rows = [
-    ['showInMembers', 'people-outline', 'night_out', t('settings.showInMembers', { ns: 'members' }), t('hub.membersLine'), account.showInMembers !== false, v => setPrivacy('showInMembers', v)],
-    ['allowWaves', 'hand-left-outline', 'local_find', t('settings.allowWaves', { ns: 'members' }), t('hub.wavesLine'), account.allowWaves !== false, v => setPrivacy('allowWaves', v)],
-    ['promo', 'camera-outline', 'taste', t('promo.setting', { ns: 'common' }), t('hub.promoLine'), account.promoConsent !== 'no', setPromo],
+    ['showInMembers', 'people-outline', 'night_out', t('settings.showInMembers', { ns: 'members' }), t('hub.membersShort'), t('hub.membersLine'), account.showInMembers !== false, v => setPrivacy('showInMembers', v)],
+    ['allowWaves', 'hand-left-outline', 'local_find', t('settings.allowWaves', { ns: 'members' }), t('hub.wavesShort'), t('hub.wavesLine'), account.allowWaves !== false, v => setPrivacy('allowWaves', v)],
+    ['promo', 'camera-outline', 'taste', t('promo.setting', { ns: 'common' }), t('hub.promoShort'), t('hub.promoLine'), account.promoConsent !== 'no', setPromo],
   ]
   return (
     <>
       <p className="dc-muted set-intro">{t('hub.privacyIntro')}</p>
       <div className="pp-rows">
-        {rows.map(([key, icon, theme, label, line, on, set]) => (
+        {rows.map(([key, icon, theme, label, line, , on, set]) => (
           <label key={key} className="pp-row set-row set-switch-row">
             <span className="pp-row-disc" style={tone(theme)}><Icon name={icon} size={20} /></span>
             <span className="set-row-text"><span className="pp-row-label">{label}</span><small>{line}</small></span>
@@ -390,6 +395,7 @@ function Privacy({ account, onSave, failed }) {
           </label>
         ))}
       </div>
+      <div className="set-footnote">{rows.map(([key, , , label, , full]) => <p key={key}><b>{label}.</b> {full}</p>)}</div>
     </>
   )
 }

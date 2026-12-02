@@ -28,7 +28,7 @@ import { LanguageRow } from '@/features/settings/LanguageRow';
 import { DirectionsRow } from '@/features/settings/DirectionsRow';
 import { PhotoLocationRow } from '@/features/settings/PhotoLocationRow';
 import { AppearanceRow } from '@/features/settings/AppearanceRow';
-import { GroupTitle, HubCard, toneOf } from '@/features/settings/SettingsParts';
+import { GroupFooter, GroupTitle, HubCard, toneOf } from '@/features/settings/SettingsParts';
 import type { ModeKey } from '@/types';
 
 const asMode = (m: string | null | undefined): ModeKey | null => (m === 'local' || m === 'exploring' ? m : null);
@@ -138,6 +138,7 @@ export default function SettingsHub() {
               <DirectionsRow divider tone={tone('hidden_gem')} />
               <PhotoLocationRow divider tone={tone('sip')} line />
             </RowGroup>
+            <GroupFooter items={[{ title: t('where.settingTitle', { ns: 'daily' }), text: t('hub.photoLocationLine') }]} />
           </>
         )}
         {footer}

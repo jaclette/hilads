@@ -646,6 +646,12 @@
     "discardTitle": "Wijzigingen weggooien?",
     "discardBody": "Je wijzigingen op dit scherm zijn nog niet opgeslagen.",
     "discard": "Weggooien",
-    "keepEditing": "Verder bewerken"
+    "keepEditing": "Verder bewerken",
+    "membersShort": "In de ledenlijsten",
+    "wavesShort": "Zwaaien vanuit de lijst",
+    "promoShort": "In posts van Hilads",
+    "photoLocationShort": "Waar nieuwe foto's op de kaart staan",
+    "currentCityShort": "Waar je nu speelt",
+    "backHomeShort": "Je thuisstad"
   }
 }

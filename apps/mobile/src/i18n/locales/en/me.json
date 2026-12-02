@@ -653,6 +653,12 @@
     "discardTitle": "Discard your changes?",
     "discardBody": "Your changes on this screen aren't saved yet.",
     "discard": "Discard",
-    "keepEditing": "Keep editing"
+    "keepEditing": "Keep editing",
+    "membersShort": "In People lists",
+    "wavesShort": "Waves from the People list",
+    "promoShort": "In Hilads' social posts",
+    "photoLocationShort": "Where new photos show on the map",
+    "currentCityShort": "Where you play now",
+    "backHomeShort": "Your home city"
   }
 }

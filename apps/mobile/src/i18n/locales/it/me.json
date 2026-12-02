@@ -660,6 +660,12 @@
     "discardTitle": "Scartare le modifiche?",
     "discardBody": "Le modifiche in questa schermata non sono ancora salvate.",
     "discard": "Scarta",
-    "keepEditing": "Continua a modificare"
+    "keepEditing": "Continua a modificare",
+    "membersShort": "Negli elenchi delle persone",
+    "wavesShort": "Saluti dall'elenco",
+    "promoShort": "Nei post di Hilads",
+    "photoLocationShort": "Dove appaiono le foto sulla mappa",
+    "currentCityShort": "Dove giochi ora",
+    "backHomeShort": "La tua città"
   }
 }

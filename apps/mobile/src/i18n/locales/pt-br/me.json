@@ -660,6 +660,12 @@
     "discardTitle": "Descartar as alterações?",
     "discardBody": "Suas alterações nesta tela ainda não foram salvas.",
     "discard": "Descartar",
-    "keepEditing": "Continuar editando"
+    "keepEditing": "Continuar editando",
+    "membersShort": "Nas listas de pessoas",
+    "wavesShort": "Acenos pela lista",
+    "promoShort": "Nos posts do Hilads",
+    "photoLocationShort": "Onde as fotos aparecem no mapa",
+    "currentCityShort": "Onde você joga agora",
+    "backHomeShort": "Sua cidade natal"
   }
 }

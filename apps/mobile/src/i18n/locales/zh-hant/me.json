@@ -633,6 +633,12 @@
     "discardTitle": "放棄變更？",
     "discardBody": "你在此頁面的變更尚未儲存。",
     "discard": "放棄",
-    "keepEditing": "繼續編輯"
+    "keepEditing": "繼續編輯",
+    "membersShort": "顯示在成員列表中",
+    "wavesShort": "從列表打招呼",
+    "promoShort": "出現在 Hilads 的貼文裡",
+    "photoLocationShort": "新照片在地圖上的位置",
+    "currentCityShort": "你現在玩的城市",
+    "backHomeShort": "你的家鄉城市"
   }
 }

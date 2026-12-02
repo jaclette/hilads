@@ -724,6 +724,12 @@
     "homeSearch": "शहर खोजें…",
     "homeNoMatch": "कोई शहर नहीं मिला। \"मेरा शहर लिस्ट में नहीं है\" आज़माएँ।",
     "homeClear": "मेरा शहर हटाएँ",
-    "homeNotSet": "सेट नहीं"
+    "homeNotSet": "सेट नहीं",
+    "membersShort": "लोगों की सूची में",
+    "wavesShort": "सूची से हाथ हिलाना",
+    "promoShort": "Hilads की पोस्ट में",
+    "photoLocationShort": "नई फ़ोटो मैप पर कहाँ दिखें",
+    "currentCityShort": "अभी आप कहाँ खेलते हैं",
+    "backHomeShort": "आपका घर वाला शहर"
   }
 }

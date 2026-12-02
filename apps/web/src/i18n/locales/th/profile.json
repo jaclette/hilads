@@ -712,6 +712,12 @@
     "homeSearch": "ค้นหาเมือง…",
     "homeNoMatch": "ไม่พบเมือง ลองกด \"ไม่มีเมืองของฉันในรายการ\"",
     "homeClear": "ลบเมืองบ้านเกิด",
-    "homeNotSet": "ยังไม่ได้ตั้ง"
+    "homeNotSet": "ยังไม่ได้ตั้ง",
+    "membersShort": "ในรายชื่อผู้คน",
+    "wavesShort": "โบกมือจากรายชื่อ",
+    "promoShort": "ในโพสต์ของ Hilads",
+    "photoLocationShort": "ตำแหน่งรูปใหม่บนแผนที่",
+    "currentCityShort": "ที่ที่คุณเล่นตอนนี้",
+    "backHomeShort": "เมืองบ้านเกิดของคุณ"
   }
 }

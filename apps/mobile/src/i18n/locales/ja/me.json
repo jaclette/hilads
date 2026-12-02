@@ -633,6 +633,12 @@
     "discardTitle": "変更を破棄しますか?",
     "discardBody": "この画面の変更はまだ保存されていません。",
     "discard": "破棄",
-    "keepEditing": "編集を続ける"
+    "keepEditing": "編集を続ける",
+    "membersShort": "メンバー一覧に表示",
+    "wavesShort": "一覧からの手を振る",
+    "promoShort": "Hiladsの投稿に掲載",
+    "photoLocationShort": "新しい写真の地図上の位置",
+    "currentCityShort": "今プレイしている都市",
+    "backHomeShort": "あなたのホームシティ"
   }
 }

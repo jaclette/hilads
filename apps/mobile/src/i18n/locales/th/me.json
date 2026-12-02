@@ -633,6 +633,12 @@
     "discardTitle": "ทิ้งการเปลี่ยนแปลงไหม?",
     "discardBody": "การเปลี่ยนแปลงในหน้านี้ยังไม่ได้บันทึก",
     "discard": "ทิ้ง",
-    "keepEditing": "แก้ไขต่อ"
+    "keepEditing": "แก้ไขต่อ",
+    "membersShort": "ในรายชื่อผู้คน",
+    "wavesShort": "โบกมือจากรายชื่อ",
+    "promoShort": "ในโพสต์ของ Hilads",
+    "photoLocationShort": "ตำแหน่งรูปใหม่บนแผนที่",
+    "currentCityShort": "ที่ที่คุณเล่นตอนนี้",
+    "backHomeShort": "เมืองบ้านเกิดของคุณ"
   }
 }

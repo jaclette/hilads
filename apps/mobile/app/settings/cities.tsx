@@ -15,7 +15,7 @@ import { shortCityName } from '@/i18n/cityName';
 import { Space, Spacing, type ThemeColors } from '@/constants';
 import { CityFlag, ListRow, RowGroup, Screen, ScreenHeader } from '@/ui';
 import { HomeCityPicker } from '@/features/compare/HomeCityPicker';
-import { toneOf } from '@/features/settings/SettingsParts';
+import { GroupFooter, toneOf } from '@/features/settings/SettingsParts';
 import { track } from '@/services/analytics';
 import type { HomeCityRef } from '@/types';
 
@@ -41,16 +41,17 @@ export default function SettingsCities() {
     <ScreenWrap title={t('hub.cities')}>
       <ScrollView contentContainerStyle={styles.content}>
         <RowGroup>
-          <ListRow icon="navigate-outline" tone={toneOf('hidden_gem', dark)} title={t('hub.currentCity')} subtitle={t('hub.currentCityLine')}
+          <ListRow icon="navigate-outline" tone={toneOf('hidden_gem', dark)} title={t('hub.currentCity')} subtitle={t('hub.currentCityShort')}
                    value={city?.name ? shortCityName(city.name) : ''} leading={undefined}
                    onPress={() => { track('here_change', { from: city?.name ?? null, source: null, surface: 'settings' }); router.push('/switch-city?mode=here' as never); }} />
         </RowGroup>
         <RowGroup>
-          <ListRow icon="home-outline" tone={toneOf('get_around', dark)} title={t('hub.backHome')} subtitle={t('hub.backHomeLine')}
+          <ListRow icon="home-outline" tone={toneOf('get_around', dark)} title={t('hub.backHome')} subtitle={t('hub.backHomeShort')}
                    value={home ? shortCityName(home.name) : t('backHomePlaceholder')}
                    leading={home ? <CityFlag country={home.country} size={16} /> : undefined}
                    onPress={() => setHomeOpen(true)} />
         </RowGroup>
+        <GroupFooter items={[{ title: t('hub.currentCity'), text: t('hub.currentCityLine') }, { title: t('hub.backHome'), text: t('hub.backHomeLine') }]} />
       </ScrollView>
       <HomeCityPicker visible={homeOpen} selected={home} onPick={saveHome} onClear={() => saveHome(null)} onClose={() => setHomeOpen(false)} />
     </ScreenWrap>

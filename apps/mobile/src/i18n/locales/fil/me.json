@@ -646,6 +646,12 @@
     "discardTitle": "Itapon ang mga pagbabago?",
     "discardBody": "Hindi pa naka-save ang mga pagbabago mo sa screen na ito.",
     "discard": "Itapon",
-    "keepEditing": "Ituloy ang pag-edit"
+    "keepEditing": "Ituloy ang pag-edit",
+    "membersShort": "Sa listahan ng mga tao",
+    "wavesShort": "Kaway mula sa listahan",
+    "promoShort": "Sa mga post ng Hilads",
+    "photoLocationShort": "Saan lalabas ang bagong litrato sa mapa",
+    "currentCityShort": "Kung saan ka naglalaro ngayon",
+    "backHomeShort": "Ang iyong bayan"
   }
 }

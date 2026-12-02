@@ -660,6 +660,12 @@
     "discardTitle": "Abandonner tes modifications ?",
     "discardBody": "Tes modifications sur cet écran ne sont pas encore enregistrées.",
     "discard": "Abandonner",
-    "keepEditing": "Continuer"
+    "keepEditing": "Continuer",
+    "membersShort": "Dans les listes de membres",
+    "wavesShort": "Coucous depuis la liste",
+    "promoShort": "Dans les posts de Hilads",
+    "photoLocationShort": "Où tes photos apparaissent sur la carte",
+    "currentCityShort": "Là où tu joues",
+    "backHomeShort": "Ta ville d'origine"
   }
 }

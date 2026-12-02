@@ -738,6 +738,12 @@
     "discardTitle": "تجاهل التغييرات؟",
     "discardBody": "تغييراتك في هذه الشاشة لم تُحفظ بعد.",
     "discard": "تجاهل",
-    "keepEditing": "متابعة التعديل"
+    "keepEditing": "متابعة التعديل",
+    "membersShort": "في قوائم الأشخاص",
+    "wavesShort": "تلويح من القائمة",
+    "promoShort": "في منشورات Hilads",
+    "photoLocationShort": "أين تظهر الصور الجديدة على الخريطة",
+    "currentCityShort": "حيث تلعب الآن",
+    "backHomeShort": "مدينتك الأم"
   }
 }

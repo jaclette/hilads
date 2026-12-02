@@ -646,6 +646,12 @@
     "discardTitle": "बदलाव छोड़ दें?",
     "discardBody": "इस स्क्रीन पर आपके बदलाव अभी सेव नहीं हुए हैं।",
     "discard": "छोड़ दें",
-    "keepEditing": "बदलाव जारी रखें"
+    "keepEditing": "बदलाव जारी रखें",
+    "membersShort": "लोगों की सूची में",
+    "wavesShort": "सूची से हाथ हिलाना",
+    "promoShort": "Hilads की पोस्ट में",
+    "photoLocationShort": "नई फ़ोटो मैप पर कहाँ दिखें",
+    "currentCityShort": "अभी आप कहाँ खेलते हैं",
+    "backHomeShort": "आपका घर वाला शहर"
   }
 }

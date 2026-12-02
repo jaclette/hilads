@@ -633,6 +633,12 @@
     "discardTitle": "Buang perubahan?",
     "discardBody": "Perubahanmu di layar ini belum disimpan.",
     "discard": "Buang",
-    "keepEditing": "Lanjut mengubah"
+    "keepEditing": "Lanjut mengubah",
+    "membersShort": "Di daftar orang",
+    "wavesShort": "Lambaian dari daftar",
+    "promoShort": "Di postingan Hilads",
+    "photoLocationShort": "Lokasi foto baru di peta",
+    "currentCityShort": "Tempat kamu main sekarang",
+    "backHomeShort": "Kota asalmu"
   }
 }

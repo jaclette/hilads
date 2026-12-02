@@ -724,6 +724,12 @@
     "homeSearch": "Städte suchen…",
     "homeNoMatch": "Keine Stadt gefunden. Versuch „Meine Stadt fehlt“.",
     "homeClear": "Meine Heimatstadt entfernen",
-    "homeNotSet": "Nicht festgelegt"
+    "homeNotSet": "Nicht festgelegt",
+    "membersShort": "In Mitgliederlisten",
+    "wavesShort": "Winken aus der Liste",
+    "promoShort": "In Hilads-Posts",
+    "photoLocationShort": "Wo neue Fotos auf der Karte erscheinen",
+    "currentCityShort": "Wo du gerade spielst",
+    "backHomeShort": "Deine Heimatstadt"
   }
 }

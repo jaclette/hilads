@@ -51,6 +51,21 @@ export function HubCard({ name, photo, cityLine, country, onEdit }: {
   );
 }
 
+/**
+ * The quiet note under a group (2026-12-03 critique): what the group's settings do, in full, so each row keeps one
+ * short line. Each item may lead with its setting's name in bold.
+ */
+export function GroupFooter({ items }: { items: { title?: string; text: string }[] }) {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <View style={styles.footerNote}>
+      {items.map((x, i) => (
+        <Text key={i} style={styles.footerText}>{x.title ? <Text style={styles.footerTitle}>{x.title}. </Text> : null}{x.text}</Text>
+      ))}
+    </View>
+  );
+}
+
 export function GroupTitle({ title }: { title: string }) {
   const styles = useThemedStyles(makeStyles);
   return <Text style={styles.group} accessibilityRole="header">{title}</Text>;
@@ -97,6 +112,9 @@ export function useUnsavedGuard(dirty: boolean) {
 }
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
+  footerNote:  { gap: Space.xs, paddingHorizontal: Space.xs, marginTop: -Space.xs },
+  footerText:  { ...Type.caption, color: c.muted },
+  footerTitle: { ...Type.caption, fontWeight: '700', color: c.muted },
   card:        { flexDirection: 'row', alignItems: 'center', gap: Space.md, padding: Space.md, borderRadius: Radius.hero },
   // By day the peach of highlighted cards with its warm hairline (2026-12-02; was the dark ink).
   cardDay:     { backgroundColor: c.primaryTint, borderWidth: 1.5, borderColor: c.ticketLine },

@@ -737,6 +737,12 @@
     "homeSearch": "Procurar cidades…",
     "homeNoMatch": "Nenhuma cidade encontrada. Experimenta \"A minha cidade não está na lista\".",
     "homeClear": "Remover a minha cidade",
-    "homeNotSet": "Não definida"
+    "homeNotSet": "Não definida",
+    "membersShort": "Nas listas de pessoas",
+    "wavesShort": "Acenos pela lista",
+    "promoShort": "Nas publicações do Hilads",
+    "photoLocationShort": "Onde as fotos aparecem no mapa",
+    "currentCityShort": "Onde jogas agora",
+    "backHomeShort": "A tua cidade natal"
   }
 }

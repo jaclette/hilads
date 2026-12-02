@@ -724,6 +724,12 @@
     "homeSearch": "Maghanap ng city…",
     "homeNoMatch": "Walang tugmang city. Subukan ang \"Wala sa listahan ang city ko\".",
     "homeClear": "Alisin ang hometown ko",
-    "homeNotSet": "Hindi pa naka-set"
+    "homeNotSet": "Hindi pa naka-set",
+    "membersShort": "Sa listahan ng mga tao",
+    "wavesShort": "Kaway mula sa listahan",
+    "promoShort": "Sa mga post ng Hilads",
+    "photoLocationShort": "Saan lalabas ang bagong litrato sa mapa",
+    "currentCityShort": "Kung saan ka naglalaro ngayon",
+    "backHomeShort": "Ang iyong bayan"
   }
 }

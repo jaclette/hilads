@@ -15,7 +15,7 @@ import { answerPromo } from '@/api/auth';
 import { Space, Spacing, Type, type ThemeColors } from '@/constants';
 import { RowGroup, Screen, ScreenHeader } from '@/ui';
 import { PhotoLocationRow } from '@/features/settings/PhotoLocationRow';
-import { SwitchRow, toneOf } from '@/features/settings/SettingsParts';
+import { GroupFooter, SwitchRow, toneOf } from '@/features/settings/SettingsParts';
 
 export default function SettingsPrivacy() {
   const styles = useThemedStyles(makeStyles);
@@ -43,16 +43,22 @@ export default function SettingsPrivacy() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.intro}>{t('hub.privacyIntro')}</Text>
         <RowGroup>
-          <SwitchRow icon="people-outline" theme="night_out" title={t('settings.showInMembers', { ns: 'members' })} line={t('hub.membersLine')}
+          <SwitchRow icon="people-outline" theme="night_out" title={t('settings.showInMembers', { ns: 'members' })} line={t('hub.membersShort')}
                      value={account.showInMembers !== false} onChange={v => setPrivacy('showInMembers', v)} testID="privacy-members" />
-          <SwitchRow icon="hand-left-outline" theme="local_find" title={t('settings.allowWaves', { ns: 'members' })} line={t('hub.wavesLine')} divider
+          <SwitchRow icon="hand-left-outline" theme="local_find" title={t('settings.allowWaves', { ns: 'members' })} line={t('hub.wavesShort')} divider
                      value={account.allowWaves !== false} onChange={v => setPrivacy('allowWaves', v)} testID="privacy-waves" />
-          <SwitchRow icon="images-outline" theme="taste" title={t('promo.setting', { ns: 'common' })} line={t('hub.promoLine')} divider
+          <SwitchRow icon="images-outline" theme="taste" title={t('promo.setting', { ns: 'common' })} line={t('hub.promoShort')} divider
                      value={account.promoConsent !== 'no'} onChange={setPromo} testID="privacy-promo" />
         </RowGroup>
+        <GroupFooter items={[
+          { title: t('settings.showInMembers', { ns: 'members' }), text: t('hub.membersLine') },
+          { title: t('settings.allowWaves', { ns: 'members' }), text: t('hub.wavesLine') },
+          { title: t('promo.setting', { ns: 'common' }), text: t('hub.promoLine') },
+        ]} />
         <RowGroup>
           <PhotoLocationRow tone={toneOf('hidden_gem', mode === 'dark')} line />
         </RowGroup>
+        <GroupFooter items={[{ text: t('hub.photoLocationLine') }]} />
       </ScrollView>
     </Screen>
   );

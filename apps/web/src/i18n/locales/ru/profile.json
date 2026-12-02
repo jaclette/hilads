@@ -768,6 +768,12 @@
     "homeSearch": "Найти город…",
     "homeNoMatch": "Такого города нет. Попробуй «Моего города нет в списке».",
     "homeClear": "Убрать родной город",
-    "homeNotSet": "Не указан"
+    "homeNotSet": "Не указан",
+    "membersShort": "В списках участников",
+    "wavesShort": "Приветы из списка",
+    "promoShort": "В постах Hilads",
+    "photoLocationShort": "Где новые фото видны на карте",
+    "currentCityShort": "Где ты играешь сейчас",
+    "backHomeShort": "Твой родной город"
   }
 }

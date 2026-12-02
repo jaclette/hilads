@@ -633,6 +633,12 @@
     "discardTitle": "Bỏ các thay đổi?",
     "discardBody": "Thay đổi của bạn trên màn hình này chưa được lưu.",
     "discard": "Bỏ",
-    "keepEditing": "Tiếp tục sửa"
+    "keepEditing": "Tiếp tục sửa",
+    "membersShort": "Trong danh sách mọi người",
+    "wavesShort": "Vẫy tay từ danh sách",
+    "promoShort": "Trong bài đăng của Hilads",
+    "photoLocationShort": "Ảnh mới hiện ở đâu trên bản đồ",
+    "currentCityShort": "Nơi bạn đang chơi",
+    "backHomeShort": "Thành phố quê nhà"
   }
 }

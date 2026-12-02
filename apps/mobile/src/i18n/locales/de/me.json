@@ -646,6 +646,12 @@
     "discardTitle": "Änderungen verwerfen?",
     "discardBody": "Deine Änderungen auf diesem Bildschirm sind noch nicht gespeichert.",
     "discard": "Verwerfen",
-    "keepEditing": "Weiter bearbeiten"
+    "keepEditing": "Weiter bearbeiten",
+    "membersShort": "In Mitgliederlisten",
+    "wavesShort": "Winken aus der Liste",
+    "promoShort": "In Hilads-Posts",
+    "photoLocationShort": "Wo neue Fotos auf der Karte erscheinen",
+    "currentCityShort": "Wo du gerade spielst",
+    "backHomeShort": "Deine Heimatstadt"
   }
 }

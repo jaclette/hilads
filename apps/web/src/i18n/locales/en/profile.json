@@ -733,6 +733,12 @@
     "homeSearch": "Search cities…",
     "homeNoMatch": "No city matches. Try \"My city isn't listed\".",
     "homeClear": "Remove my home city",
-    "homeNotSet": "Not set"
+    "homeNotSet": "Not set",
+    "membersShort": "In People lists",
+    "wavesShort": "Waves from the People list",
+    "promoShort": "In Hilads' social posts",
+    "photoLocationShort": "Where new photos show on the map",
+    "currentCityShort": "Where you play now",
+    "backHomeShort": "Your home city"
   }
 }

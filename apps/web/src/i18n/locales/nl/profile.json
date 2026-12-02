@@ -724,6 +724,12 @@
     "homeSearch": "Steden zoeken…",
     "homeNoMatch": "Geen stad gevonden. Probeer \"Mijn stad staat er niet bij\".",
     "homeClear": "Mijn thuisstad verwijderen",
-    "homeNotSet": "Niet ingesteld"
+    "homeNotSet": "Niet ingesteld",
+    "membersShort": "In de ledenlijsten",
+    "wavesShort": "Zwaaien vanuit de lijst",
+    "promoShort": "In posts van Hilads",
+    "photoLocationShort": "Waar nieuwe foto's op de kaart staan",
+    "currentCityShort": "Waar je nu speelt",
+    "backHomeShort": "Je thuisstad"
   }
 }

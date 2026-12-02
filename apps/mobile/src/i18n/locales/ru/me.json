@@ -692,6 +692,12 @@
     "discardTitle": "Отменить изменения?",
     "discardBody": "Изменения на этом экране ещё не сохранены.",
     "discard": "Отменить",
-    "keepEditing": "Продолжить"
+    "keepEditing": "Продолжить",
+    "membersShort": "В списках участников",
+    "wavesShort": "Приветы из списка",
+    "promoShort": "В постах Hilads",
+    "photoLocationShort": "Где новые фото видны на карте",
+    "currentCityShort": "Где ты играешь сейчас",
+    "backHomeShort": "Твой родной город"
   }
 }

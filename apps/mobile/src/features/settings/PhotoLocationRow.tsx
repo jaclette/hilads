@@ -23,6 +23,6 @@ export function PhotoLocationRow({ divider, tone, line }: { divider?: boolean; t
   };
   return (
     <ListRow icon="location-outline" title={t('where.settingTitle')} value={value ? t(`where.${value}`) : ''}
-             tone={tone} subtitle={line ? t('hub.photoLocationLine', { ns: 'me' }) : undefined} divider={divider} onPress={change} />
+             tone={tone} subtitle={line ? t('hub.photoLocationShort', { ns: 'me' }) : undefined} divider={divider} onPress={change} />
   );
 }

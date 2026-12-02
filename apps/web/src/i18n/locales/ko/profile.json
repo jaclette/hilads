@@ -712,6 +712,12 @@
     "homeSearch": "도시 검색…",
     "homeNoMatch": "일치하는 도시가 없어요. \"목록에 내 도시가 없어요\"를 눌러 보세요.",
     "homeClear": "고향 삭제",
-    "homeNotSet": "설정 안 됨"
+    "homeNotSet": "설정 안 됨",
+    "membersShort": "멤버 목록에 표시",
+    "wavesShort": "목록에서 손 흔들기",
+    "promoShort": "Hilads 게시물에 표시",
+    "photoLocationShort": "새 사진이 지도에 표시되는 위치",
+    "currentCityShort": "지금 플레이하는 도시",
+    "backHomeShort": "내 고향 도시"
   }
 }

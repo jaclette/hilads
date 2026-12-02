@@ -633,6 +633,12 @@
     "discardTitle": "변경 사항을 버릴까요?",
     "discardBody": "이 화면의 변경 사항이 아직 저장되지 않았어요.",
     "discard": "버리기",
-    "keepEditing": "계속 편집"
+    "keepEditing": "계속 편집",
+    "membersShort": "멤버 목록에 표시",
+    "wavesShort": "목록에서 손 흔들기",
+    "promoShort": "Hilads 게시물에 표시",
+    "photoLocationShort": "새 사진이 지도에 표시되는 위치",
+    "currentCityShort": "지금 플레이하는 도시",
+    "backHomeShort": "내 고향 도시"
   }
 }

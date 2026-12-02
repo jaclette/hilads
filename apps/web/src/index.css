@@ -13587,3 +13587,7 @@ div.tr-status { cursor: default; }
 .ac-in-collection { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 700; color: var(--text); }
 .ac-in-collection span { min-width: 32px; height: 32px; padding: 0 4px; border-radius: 16px; display: inline-grid; place-items: center; background: var(--primary-tint, var(--selected)); color: var(--primary-on-tint, var(--on-selected)); font-size: 15px; font-weight: 800; }
 .set-card-chev { color: var(--muted); flex-shrink: 0; }
+/* Settings: the full explanation under a group (2026-12-03 critique). */
+.set-footnote { display: flex; flex-direction: column; gap: 4px; margin: -4px 4px 0; }
+.set-footnote p { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.set-footnote b { font-weight: 700; }

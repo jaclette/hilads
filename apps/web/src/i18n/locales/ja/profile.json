@@ -712,6 +712,12 @@
     "homeSearch": "街を検索…",
     "homeNoMatch": "該当する街がありません。「リストにない」を試してね。",
     "homeClear": "地元の街を削除",
-    "homeNotSet": "未設定"
+    "homeNotSet": "未設定",
+    "membersShort": "メンバー一覧に表示",
+    "wavesShort": "一覧からの手を振る",
+    "promoShort": "Hiladsの投稿に掲載",
+    "photoLocationShort": "新しい写真の地図上の位置",
+    "currentCityShort": "今プレイしている都市",
+    "backHomeShort": "あなたのホームシティ"
   }
 }
