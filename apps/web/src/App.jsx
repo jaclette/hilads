@@ -650,6 +650,12 @@ function msgIsSameDay(ts1, ts2) {
          startOfDay(new Date(tsToMs(ts2))).getTime()
 }
 
+/** A message's time alone, where a date separator already says the day (the city and World chat, 2026-12-02). */
+function formatClock(ts) {
+  const ms = tsToMs(ts)
+  return ms ? new Date(ms).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' }) : ''
+}
+
 function formatMsgTime(ts) {
   const ms = tsToMs(ts)
   if (!ms) return ''
@@ -5940,8 +5946,10 @@ export default function App() {
             const nextItem = feed[i + 1]
             // group consecutive messages/images from the same sender
             const isGrouped = prevItem?.guestId === item.guestId && prevItem?.type !== 'activity'
-            // show time below the last bubble in a sender run
+            // The time once, under the last bubble of a run (2026-12-02 critique): one person's messages with no pause
+            // of 5 minutes or more; the time alone (formatClock), the date separators carry the day.
             const showTime = !nextItem || nextItem.guestId !== item.guestId || !['text', 'image'].includes(nextItem.type ?? '')
+              || tsToMs(nextItem.createdAt) - tsToMs(item.createdAt) >= 5 * 60_000
             // Show a date separator above the first message of a new day.
             // Anchor to the nearest OLDER item that actually carries a
             // timestamp: interleaved system/activity rows can lack one, and
@@ -6121,7 +6129,7 @@ export default function App() {
                   </div>
                   <ReactionPills reactions={item.reactions} isMine={isMine} onToggle={emoji => reactChannelMsg(item.id, emoji)} />
                   {showTime && item.createdAt && (
-                    <span className={`msg-time${isMine ? ' msg-time--mine' : ''}`}>{formatMsgTime(item.createdAt)}</span>
+                    <span className={`msg-time${isMine ? ' msg-time--mine' : ''}`}>{formatClock(item.createdAt)}</span>
                   )}
                 </div>
               </div>

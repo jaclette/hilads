@@ -33,7 +33,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { avatarColor } from '@/lib/avatarColors';
 import { thumbUrl } from '@/lib/imageThumb';
 import { countryToFlag } from '@/lib/countryFlag';
-import { formatSmartTime } from '@/lib/messageTime';
+import { formatClock, formatSmartTime } from '@/lib/messageTime';
 import type { Message, Badge } from '@/types';
 import { useApp } from '@/context/AppContext';
 import { canAccessProfile } from '@/lib/profileAccess';
@@ -221,6 +221,8 @@ interface Props {
   isGrouped?:   boolean;
   index?:       number;     // used for stagger delay on event items
   showTime?:    boolean;    // show timestamp below bubble (last in sender group)
+  /** The time alone under a bubble (a chat whose date separators carry the day: the city and World chat). */
+  clockOnly?:   boolean;
   dateLabel?:   string;     // if set, render a date separator above this item
   onPromptCta?: (subtype: string) => void;  // called when a prompt card CTA is tapped
   onLongPress?: (msg: Message) => void;     // called on long-press; parent handles reply UI
@@ -529,7 +531,7 @@ function FeedArrow({ onPress }: { onPress: () => void }) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false }: Props) {
+function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, clockOnly = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const router = useRouter();
@@ -836,7 +838,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
               </View>
               {showTime && (
                 <Text style={[styles.timestamp, isMine ? styles.timestampMine : styles.timestampOther]}>
-                  {formatSmartTime(message.createdAt)}
+                  {clockOnly ? formatClock(message.createdAt) : formatSmartTime(message.createdAt)}
                 </Text>
               )}
             </View>
@@ -890,7 +892,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
             )}
             {showTime && (
               <Text style={[styles.timestamp, isMine ? styles.timestampMine : styles.timestampOther]}>
-                {formatSmartTime(message.createdAt)}
+                {clockOnly ? formatClock(message.createdAt) : formatSmartTime(message.createdAt)}
               </Text>
             )}
           </View>
@@ -1076,7 +1078,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
           )}
           {showTime && (
             <Text style={[styles.timestamp, isMine ? styles.timestampMine : styles.timestampOther]}>
-              {formatSmartTime(message.createdAt)}
+              {clockOnly ? formatClock(message.createdAt) : formatSmartTime(message.createdAt)}
             </Text>
           )}
         </View>

@@ -771,12 +771,15 @@ export default function ChatTab() {
       item.type !== 'topic' &&
       item.type !== 'activity' &&
       item.type !== 'prompt';
+    // The time once, under the last bubble of a run (2026-12-02 critique): a run is one person's messages with no
+    // pause of 5 minutes or more; the time alone, the date separators carry the day.
     const showTime =
       item.type !== 'system' && item.type !== 'event' && item.type !== 'topic' &&
       item.type !== 'activity' && item.type !== 'prompt' && (
         !newerMsg ||
         newerMsg.guestId !== item.guestId ||
-        newerMsg.type === 'system'
+        newerMsg.type === 'system' ||
+        toMs(newerMsg.createdAt) - toMs(item.createdAt) >= 5 * 60_000
       );
     // Anchor the date separator to the nearest OLDER item that actually has a
     // timestamp. Interleaved system/activity/prompt rows can lack one, and
@@ -803,6 +806,7 @@ export default function ChatTab() {
         index={index}
         isGrouped={isGrouped}
         showTime={showTime}
+        clockOnly
         dateLabel={dateLabel}
         onPromptCta={handlePromptCta}
         onLongPress={handleMessageLongPress}

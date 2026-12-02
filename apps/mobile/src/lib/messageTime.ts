@@ -99,3 +99,10 @@ export function isSameDay(
 function startOfDay(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
+
+/** "3:58 PM" / "15:58": a message's time alone, where a date separator already says the day (2026-12-02). */
+export function formatClock(ts: number | string | undefined): string {
+  const ms = toMs(ts);
+  if (!ms) return '';
+  return new Date(ms).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' });
+}
