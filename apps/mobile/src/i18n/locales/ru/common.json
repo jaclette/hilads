@@ -239,7 +239,7 @@
   "directions": {
     "chooseTitle": "Открыть маршрут в",
     "ask": "Спрашивать каждый раз",
-    "setting": "Маршрут"
+    "setting": "Приложение карт"
   },
   "citySwitch": {
     "title": "Ты в городе {{city}}",

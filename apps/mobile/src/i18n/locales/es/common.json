@@ -237,7 +237,7 @@
   "directions": {
     "chooseTitle": "Abrir la ruta en",
     "ask": "Preguntar siempre",
-    "setting": "Cómo llegar"
+    "setting": "App de mapas"
   },
   "citySwitch": {
     "title": "Estás en {{city}}",

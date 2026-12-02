@@ -235,7 +235,7 @@
   "directions": {
     "chooseTitle": "Route openen in",
     "ask": "Elke keer vragen",
-    "setting": "Route"
+    "setting": "Kaarten-app"
   },
   "citySwitch": {
     "title": "Je bent in {{city}}",

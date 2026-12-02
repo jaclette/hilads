@@ -237,7 +237,7 @@
   "directions": {
     "chooseTitle": "Ouvrir l'itinéraire dans",
     "ask": "Demander à chaque fois",
-    "setting": "Itinéraire"
+    "setting": "Appli de cartes"
   },
   "citySwitch": {
     "title": "Tu es à {{city}}",

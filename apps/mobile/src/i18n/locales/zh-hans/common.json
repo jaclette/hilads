@@ -233,7 +233,7 @@
   "directions": {
     "chooseTitle": "用哪个应用导航",
     "ask": "每次都询问",
-    "setting": "导航"
+    "setting": "地图应用"
   },
   "citySwitch": {
     "title": "你在 {{city}}",

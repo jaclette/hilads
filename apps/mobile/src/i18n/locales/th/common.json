@@ -233,7 +233,7 @@
   "directions": {
     "chooseTitle": "เปิดเส้นทางใน",
     "ask": "ถามทุกครั้ง",
-    "setting": "เส้นทาง"
+    "setting": "แอปแผนที่"
   },
   "citySwitch": {
     "title": "คุณอยู่ที่ {{city}}",

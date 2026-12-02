@@ -235,7 +235,7 @@
   "directions": {
     "chooseTitle": "Open directions in",
     "ask": "Ask every time",
-    "setting": "Directions"
+    "setting": "Maps app"
   },
   "citySwitch": {
     "title": "You're in {{city}}",

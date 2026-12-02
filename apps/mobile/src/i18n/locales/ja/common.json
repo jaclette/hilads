@@ -233,7 +233,7 @@
   "directions": {
     "chooseTitle": "経路を開くアプリ",
     "ask": "毎回確認する",
-    "setting": "経路"
+    "setting": "地図アプリ"
   },
   "citySwitch": {
     "title": "{{city}}にいます",

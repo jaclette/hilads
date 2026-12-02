@@ -233,7 +233,7 @@
   "directions": {
     "chooseTitle": "Buka rute di",
     "ask": "Selalu tanya",
-    "setting": "Petunjuk arah"
+    "setting": "Aplikasi peta"
   },
   "citySwitch": {
     "title": "Kamu di {{city}}",

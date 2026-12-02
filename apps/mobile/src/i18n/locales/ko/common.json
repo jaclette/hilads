@@ -233,7 +233,7 @@
   "directions": {
     "chooseTitle": "길찾기 앱 선택",
     "ask": "매번 묻기",
-    "setting": "길찾기"
+    "setting": "지도 앱"
   },
   "citySwitch": {
     "title": "지금 {{city}}에 있어요",

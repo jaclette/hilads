@@ -446,10 +446,8 @@ function Account({ account, onDeleteAccount }) {
   }
   return (
     <div className="set-account">
-      <div className="modal-field">
-        <label className="modal-label" htmlFor="set-email">{t('fields.email')} <span className="modal-label-muted">{t('fields.readOnly')}</span></label>
-        <input id="set-email" className="modal-input modal-input--muted" type="email" value={account.email ?? ''} readOnly />
-      </div>
+      {/* A plain row, not an input (2026-12-03 critique): the address can't be changed here. */}
+      {account.email && <div className="set-email-row"><small>{t('fields.email')}</small><span>{account.email}</span></div>}
       <div className="set-danger">
         <b>{t('deleteAccount')}</b>
         <p className="dc-muted">{t('hub.deleteLine')}</p>

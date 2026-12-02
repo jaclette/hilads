@@ -13591,3 +13591,6 @@ div.tr-status { cursor: default; }
 .set-footnote { display: flex; flex-direction: column; gap: 4px; margin: -4px 4px 0; }
 .set-footnote p { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
 .set-footnote b { font-weight: 700; }
+.set-email-row { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
+.set-email-row small { font-size: 13px; color: var(--muted); }
+.set-email-row span { font-size: 15px; color: var(--text); overflow-wrap: anywhere; }

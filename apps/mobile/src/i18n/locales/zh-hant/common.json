@@ -233,7 +233,7 @@
   "directions": {
     "chooseTitle": "用哪個 App 開啟路線",
     "ask": "每次都詢問",
-    "setting": "路線"
+    "setting": "地圖應用程式"
   },
   "citySwitch": {
     "title": "你在 {{city}}",

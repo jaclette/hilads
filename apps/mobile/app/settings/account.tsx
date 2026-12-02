@@ -9,8 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { useApp } from '@/context/AppContext';
 import { useThemedStyles } from '@/context/ThemeContext';
 import { deleteAccount } from '@/api/auth';
-import { Space, Spacing, Type, type ThemeColors } from '@/constants';
-import { Button, Screen, ScreenHeader, TextField } from '@/ui';
+import { Radius, Space, Spacing, Type, type ThemeColors } from '@/constants';
+import { Button, Screen, ScreenHeader } from '@/ui';
 
 export default function SettingsAccount() {
   const styles = useThemedStyles(makeStyles);
@@ -32,7 +32,13 @@ export default function SettingsAccount() {
     <Screen>
       <ScreenHeader title={t('hub.account')} testID="settings-account" />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Spacing.xl + insets.bottom }]}>
-        {account.email ? <TextField label={t('fieldEmail')} value={account.email} editable={false} selectTextOnFocus={false} /> : null}
+        {/* A plain row, not a field (2026-12-03 critique: a field that refuses input felt broken); selectable to copy. */}
+        {account.email ? (
+          <View style={styles.emailRow} accessible accessibilityLabel={`${t('fieldEmail')}, ${account.email}`}>
+            <Text style={styles.emailLabel}>{t('fieldEmail')}</Text>
+            <Text style={styles.emailValue} selectable>{account.email}</Text>
+          </View>
+        ) : null}
         <View style={styles.danger}>
           <Text style={styles.dangerTitle} accessibilityRole="header">{t('deleteAccount')}</Text>
           <Text style={styles.dangerLine}>{t('hub.deleteLine')}</Text>
@@ -46,6 +52,9 @@ export default function SettingsAccount() {
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   content:     { flexGrow: 1, paddingHorizontal: Spacing.md, paddingTop: Space.sm, gap: Space.lg },
   danger:      { marginTop: 'auto', gap: Space.sm, paddingTop: Space.xl },
+  emailRow:    { gap: 2, padding: Space.md, borderRadius: Radius.card, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line },
+  emailLabel:  { ...Type.caption, color: c.muted },
+  emailValue:  { ...Type.body, color: c.text },
   dangerTitle: { ...Type.label, color: c.text },
   dangerLine:  { ...Type.caption, color: c.muted },
 });

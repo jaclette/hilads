@@ -235,7 +235,7 @@
   "directions": {
     "chooseTitle": "Route öffnen in",
     "ask": "Jedes Mal fragen",
-    "setting": "Route"
+    "setting": "Karten-App"
   },
   "citySwitch": {
     "title": "Du bist in {{city}}",
