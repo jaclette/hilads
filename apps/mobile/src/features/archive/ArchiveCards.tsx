@@ -174,7 +174,7 @@ function TodayCard({ today, best, played, collection, onOpen }: { today: DailyTo
   );
 }
 
-/** A past challenge: photo (or the theme colour + icon), tag, date, text, count, Played or "Not in your collection". */
+/** A past challenge: photo (or the theme colour + icon), tag, date, text, what's there (photos, countries), Played on mine; dashed when not mine. */
 function ArchiveCard({ item, signedIn, want, onPress }: { item: DailyArchiveItem; signedIn: boolean; want: 'world' | 'city'; onPress: () => void }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -187,10 +187,13 @@ function ArchiveCard({ item, signedIn, want, onPress }: { item: DailyArchiveItem
   const photo = item.bestProof?.thumbUrl ?? item.bestProof?.photoUrl ?? item.photos?.[0]?.thumbUrl ?? null;
   const count = want === 'city' ? item.counts.city ?? item.counts.world : item.counts.world;
   const date = new Date(`${c.date}T12:00:00Z`).toLocaleDateString(i18n.language, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  // What's there, never what I missed (2026-12-02 critique): "24 photos · 9 countries" (the countries for the world
+  // view only); the dashed border alone says it isn't in my collection.
+  const countries = want === 'world' ? item.counts.countries ?? 0 : 0;
+  const what = count > 0 ? [t('today.proofs', { count }), countries > 1 ? t('today.countries', { count: countries }) : null].filter(Boolean).join(' · ') : t('all.noPhotos');
   return (
     <Tappable style={[styles.card, missed && styles.cardMissed]} onPress={onPress} accessibilityRole="button"
-              accessibilityLabel={[date, themeName(c.theme?.key, { special: c.special }), c.text, t('today.proofs', { count }),
-                played ? t('all.played') : missed ? t('all.notCollected') : null].filter(Boolean).join(', ')}
+              accessibilityLabel={[date, themeName(c.theme?.key, { special: c.special }), c.text, what, played ? t('all.played') : null].filter(Boolean).join(', ')}
               testID="archive-card">
       <View style={styles.cardMedia}>
         {photo ? <Image source={{ uri: thumbUrl(photo) ?? undefined }} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -203,9 +206,9 @@ function ArchiveCard({ item, signedIn, want, onPress }: { item: DailyArchiveItem
         <Text style={styles.cardDate} numberOfLines={2}>{date}</Text>
         <Text style={styles.cardText} numberOfLines={4}>{c.text}</Text>
         <View style={styles.cardFoot}>
-          {missed ? <Text style={styles.cardMuted} numberOfLines={2}>{t('all.notCollected')}</Text> : (
+          {(
             <>
-              <Text style={styles.cardMuted} numberOfLines={1}>{count > 0 ? t('today.proofs', { count }) : t('all.noPhotos')}</Text>
+              <Text style={styles.cardMuted} numberOfLines={2}>{what}</Text>
               {played && (
                 <View style={styles.played}>
                   <Ionicons name="checkmark" size={13} color={colors.localText} />

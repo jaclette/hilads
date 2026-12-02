@@ -208,10 +208,9 @@ function ArchiveCard({ item, t, i18n, want, signedIn, onOpen }) {
         <small className="dc-muted">{date}</small>
         <b className="ac-card-text">{c.text}</b>
         <span className="ac-card-foot">
-          {missed ? <small className="dc-muted">{t('all.notCollected')}</small> : (<>
-            <small className="dc-muted">{count > 0 ? t('today.proofs', { count }) : t('all.noPhotos')}</small>
-            {played && <span className="ac-played"><Icon name="checkmark" size={13} />{t('all.played')}</span>}
-          </>)}
+          {/* What's there, never what I missed (2026-12-02 critique); the dashed border says it isn't mine. */}
+          <small className="dc-muted">{count > 0 ? [t('today.proofs', { count }), want === 'world' && (item.counts.countries ?? 0) > 1 ? t('today.countries', { count: item.counts.countries }) : null].filter(Boolean).join(' · ') : t('all.noPhotos')}</small>
+          {played && <span className="ac-played"><Icon name="checkmark" size={13} />{t('all.played')}</span>}
         </span>
       </span>
     </button>
@@ -309,8 +308,7 @@ function Month({ t, i18n, want, cityId, today, account, openDaily }) {
             <p className="ac-today-text">{item.challenge.text}</p>
             {item.photos?.length > 0 && <div className="ac-daycard-photos">{item.photos.slice(0, 2).map(p => <img key={p.proofId} src={thumbUrl(p.thumbUrl)} alt="" loading="lazy" />)}</div>}
             <div className="ac-card-foot">
-              {item.myStatus === 'approved' ? <span className="ac-played"><Icon name="checkmark" size={13} />{t('all.played')}</span>
-                : account ? <small className="dc-muted">{t('all.notCollected')}</small> : null}
+              {item.myStatus === 'approved' && <span className="ac-played"><Icon name="checkmark" size={13} />{t('all.played')}</span>}
               <small className="dc-muted">{t('today.proofs', { count: item.counts.world })}</small>
               <button type="button" className="dc-link ac-compare" onClick={() => openDaily('challenge', { date: item.challenge.date, source: 'archive_month' })}>
                 {t('all.compare')} <Icon name="arrow-forward" size={16} />

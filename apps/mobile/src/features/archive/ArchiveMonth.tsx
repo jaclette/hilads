@@ -209,7 +209,7 @@ function DayCard({ item, signedIn, onCompare }: { item: DailyArchiveItem; signed
           {played && (
             <View style={styles.played}><Ionicons name="checkmark" size={13} color={colors.localText} /><Text style={styles.playedText}>{t('all.played')}</Text></View>
           )}
-          {signedIn && !played && <Text style={styles.muted}>{t('all.notCollected')}</Text>}
+          {/* No "Not in your collection" (2026-12-02 critique): the dashed day disc says it; the card says what's there. */}
           <Text style={styles.muted}>{t('today.proofs', { count: item.counts.world })}</Text>
           <View style={styles.flex} />
           <Tappable onPress={onCompare} style={styles.compare} accessibilityRole="button" testID="archive-compare">
