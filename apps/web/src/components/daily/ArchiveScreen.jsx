@@ -134,11 +134,9 @@ function Cards({ t, i18n, want, cityId, today, account, openDaily }) {
 
   return (
     <>
-      <div className="ac-intro">
-        <p className="ac-kicker">{t('all.kicker')}</p>
-        <p className="ac-intro-text">{t('all.intro')}</p>
-      </div>
-      {account && collection !== null && (
+      {/* No eyebrow or intro (2026-12-02 critique): the live card leads, with my collection inside it; without a live
+          card (a theme filter, no challenge today) the collection stays on its own. */}
+      {account && collection !== null && !showToday && (
         <button type="button" className="ac-collection" onClick={() => openDaily('challenge', { date: 'today', source: 'archive_collection' })}>
           <span className="ac-collection-num">{collection}</span>
           <span className="ac-collection-body"><b>{t('all.collection', { count: collection })}</b>{!played && <small>{t('all.collectionMore')}</small>}</span>
@@ -164,6 +162,9 @@ function Cards({ t, i18n, want, cityId, today, account, openDaily }) {
             <p className="ac-today-text">{c.text}</p>
             {(best?.thumbUrl || best?.photoUrl) && <img className="ac-today-photo" src={thumbUrl(best.thumbUrl ?? best.photoUrl)} alt="" />}
             {city && <p className="dc-muted">{caption ? t('all.answered', { city, caption }) : t('all.answeredPhoto', { city })}</p>}
+            {account && collection !== null && (
+              <p className="ac-in-collection"><span>{collection}</span>{t('all.collection', { count: collection })}</p>
+            )}
             <button type="button" className={played ? 'btn-secondary ac-cta' : 'btn-primary ac-cta'}
                     onClick={() => openDaily('challenge', { date: 'today', source: played ? 'archive_world' : 'archive_snap' })}>
               <Icon name={played ? 'earth-outline' : 'camera-outline'} size={18} />{played ? t('all.seeWorld') : t('all.snap')}

@@ -13582,3 +13582,5 @@ div.tr-status { cursor: default; }
 .pp-header .header-art { right: 182px; }
 /* All challenges at large text / narrow widths (2026-12-02 critique): one card per row (the week hint sits under its title, .ac-week-head). */
 @media (max-width: 340px) { .ac-grid { grid-template-columns: 1fr; } }
+.ac-in-collection { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 700; color: var(--text); }
+.ac-in-collection span { min-width: 32px; height: 32px; padding: 0 4px; border-radius: 16px; display: inline-grid; place-items: center; background: var(--primary-tint, var(--selected)); color: var(--primary-on-tint, var(--on-selected)); font-size: 15px; font-weight: 800; }

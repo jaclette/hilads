@@ -83,12 +83,9 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
 
   const header = (
     <View style={styles.header}>
-      <View style={styles.intro}>
-        <Text style={styles.kicker} accessibilityRole="header">{t('all.kicker')}</Text>
-        <Text style={styles.introText}>{t('all.intro')}</Text>
-      </View>
-
-      {signedIn && archive.collection !== null && (
+      {/* No eyebrow or intro any more (2026-12-02 critique): the live card leads, with my collection inside it.
+          Without a live card (a theme filter, no challenge today), the collection stays on its own. */}
+      {signedIn && archive.collection !== null && !showToday && (
         <Tappable style={[styles.collection, mode === 'dark' && styles.collectionNight]} onPress={() => openToday('archive_collection')} accessibilityRole="button"
                   accessibilityLabel={`${archive.collection} ${t('all.collection', { count: archive.collection })}${playedToday ? '' : `. ${t('all.collectionMore')}`}`}
                   testID="archive-collection">
@@ -107,7 +104,8 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
       </ScrollView>
 
       {showToday && today?.challenge && (
-        <TodayCard today={today} best={best} played={playedToday} onOpen={() => openToday(playedToday ? 'archive_world' : 'archive_snap')} />
+        <TodayCard today={today} best={best} played={playedToday} collection={signedIn ? archive.collection : null}
+                   onOpen={() => openToday(playedToday ? 'archive_world' : 'archive_snap')} />
       )}
     </View>
   );
@@ -140,7 +138,7 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
 }
 
 /** Today's challenge, large: the theme band with "Live today", the text, the best photo so far, its city and caption, the CTA. */
-function TodayCard({ today, best, played, onOpen }: { today: DailyToday; best: DailyProof | null; played: boolean; onOpen: () => void }) {
+function TodayCard({ today, best, played, collection, onOpen }: { today: DailyToday; best: DailyProof | null; played: boolean; collection: number | null; onOpen: () => void }) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('daily');
   const c = today.challenge!;
@@ -162,6 +160,12 @@ function TodayCard({ today, best, played, onOpen }: { today: DailyToday; best: D
         ) : null}
         {!!city && (
           <Text style={styles.answered} numberOfLines={2}>{caption ? t('all.answered', { city, caption }) : t('all.answeredPhoto', { city })}</Text>
+        )}
+        {collection !== null && (
+          <View style={styles.inCollection} accessible accessibilityLabel={`${collection} ${t('all.collection', { count: collection })}`} testID="archive-collection">
+            <View style={styles.inCollectionNum}><Text style={styles.inCollectionNumText} maxFontSizeMultiplier={1.2}>{collection}</Text></View>
+            <Text style={styles.inCollectionText}>{t('all.collection', { count: collection })}</Text>
+          </View>
         )}
         <Button label={played ? t('all.seeWorld') : t('all.snap')} variant={played ? 'secondary' : 'primary'}
                 icon={played ? 'earth-outline' : 'camera-outline'} onPress={onOpen} testID="archive-today-cta" />
@@ -219,10 +223,11 @@ function ArchiveCard({ item, signedIn, want, onPress }: { item: DailyArchiveItem
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   flex:             { flex: 1 },
   list:             { paddingHorizontal: Gutter, paddingBottom: Space.xxl, gap: Space.md },
-  header:           { gap: Space.lg, marginBottom: Space.xs },
-  intro:            { gap: Space.xs, marginTop: Space.sm },
-  kicker:           { ...Type.caption, fontSize: 13, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', color: c.primaryText },
-  introText:        { ...Type.title, fontSize: 20, lineHeight: 26, color: c.text },
+  header:           { gap: Space.lg, marginBottom: Space.xs, marginTop: Space.sm },
+  inCollection:     { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  inCollectionNum:  { minWidth: 32, height: 32, paddingHorizontal: Space.xs, borderRadius: 16, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' },
+  inCollectionNumText: { fontSize: 15, fontWeight: '800', color: c.primaryOnTint },
+  inCollectionText: { ...Type.caption, fontSize: 14, fontWeight: '700', color: c.text, flex: 1 },
   // By day the peach of highlighted cards with the warm hairline (2026-12-02; was the dark ink, off-white at night);
   // at night the raised surface with the gold hairline (the Passport card).
   collection:       { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 72, padding: Space.md, borderRadius: Radius.card,
