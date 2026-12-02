@@ -333,6 +333,16 @@
     "slideToAnswer": "Desliza para responder",
     "answerA11y": "Responder la pregunta del día",
     "answersSoFar_one": "{{count}} respuesta por ahora",
-    "answersSoFar_other": "{{count}} respuestas por ahora"
+    "answersSoFar_other": "{{count}} respuestas por ahora",
+    "citiesAnswered_one": "{{count}} ciudad respondió",
+    "citiesAnswered_other": "{{count}} ciudades respondieron",
+    "firstAnswerCity": "Primera respuesta hoy en {{city}}",
+    "firstAnswerWorld": "Primera respuesta hoy en el World",
+    "whoElseCity": "¿Quién más conoce la ciudad?",
+    "whoElseWorld": "¿Quién más tiene una respuesta?",
+    "askFriend": "Pregunta a un amigo",
+    "shareQuestion": "{{question}} Respóndela conmigo en Hilads.",
+    "youLabel": "tú",
+    "answeredA11y": "Respondida"
   }
 }

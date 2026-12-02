@@ -23,6 +23,8 @@ export interface HiChannel extends ChannelState {
   channelId: string;          // '20' | 'world'
   name: string | null;
   country: string | null;
+  /** The city's page slug (Ask a friend's link: hilads.live/city/<slug>). */
+  slug?: string | null;
   here: number;
   /** Today's question (null: questions off, or an older server). */
   question?: HiQuestion | null;
@@ -49,6 +51,10 @@ export interface HiQuestion {
   id: string; text: string; answers: number;
   preview: { name: string; photoUrl: string | null; text: string } | null;
   mine: { text: string } | null;
+  /** The answered card's bubbles (2026-12-02): up to three real answers, mine among them, others from different cities first. */
+  sample?: { name: string | null; text: string; mine: boolean; city: string | null; country: string | null }[];
+  /** How many cities answered (World's footer). */
+  cities?: number;
 }
 
 export interface HiWave { userId: string; name: string; photoUrl: string | null; at: number }

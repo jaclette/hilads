@@ -331,6 +331,16 @@
     "slideToAnswer": "जवाब देने के लिए स्लाइड करें",
     "answerA11y": "आज के सवाल का जवाब दें",
     "answersSoFar_one": "अब तक {{count}} जवाब",
-    "answersSoFar_other": "अब तक {{count}} जवाब"
+    "answersSoFar_other": "अब तक {{count}} जवाब",
+    "citiesAnswered_one": "{{count}} शहर ने जवाब दिया",
+    "citiesAnswered_other": "{{count}} शहरों ने जवाब दिया",
+    "firstAnswerCity": "आज {{city}} में पहला जवाब",
+    "firstAnswerWorld": "आज World में पहला जवाब",
+    "whoElseCity": "शहर को और कौन जानता है?",
+    "whoElseWorld": "और किसके पास जवाब है?",
+    "askFriend": "दोस्त से पूछें",
+    "shareQuestion": "{{question}} Hilads पर मेरे साथ जवाब दें।",
+    "youLabel": "आप",
+    "answeredA11y": "जवाब दिया"
   }
 }

@@ -331,6 +331,16 @@
     "slideToAnswer": "I-slide para sumagot",
     "answerA11y": "Sagutin ang tanong ng araw",
     "answersSoFar_one": "{{count}} sagot sa ngayon",
-    "answersSoFar_other": "{{count}} sagot sa ngayon"
+    "answersSoFar_other": "{{count}} sagot sa ngayon",
+    "citiesAnswered_one": "{{count}} lungsod ang sumagot",
+    "citiesAnswered_other": "{{count}} lungsod ang sumagot",
+    "firstAnswerCity": "Unang sagot sa {{city}} ngayon",
+    "firstAnswerWorld": "Unang sagot sa World ngayon",
+    "whoElseCity": "Sino pa ang kilala ang lungsod?",
+    "whoElseWorld": "Sino pa ang may sagot?",
+    "askFriend": "Tanungin ang kaibigan",
+    "shareQuestion": "{{question}} Sagutin mo kasama ko sa Hilads.",
+    "youLabel": "ikaw",
+    "answeredA11y": "Nasagot na"
   }
 }

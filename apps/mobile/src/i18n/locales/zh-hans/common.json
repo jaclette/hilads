@@ -329,6 +329,16 @@
     "slideToAnswer": "滑动来回答",
     "answerA11y": "回答今日问题",
     "answersSoFar_one": "目前已有 {{count}} 个回答",
-    "answersSoFar_other": "目前已有 {{count}} 个回答"
+    "answersSoFar_other": "目前已有 {{count}} 个回答",
+    "citiesAnswered_one": "{{count}} 座城市已回答",
+    "citiesAnswered_other": "{{count}} 座城市已回答",
+    "firstAnswerCity": "今天 {{city}} 的第一个回答",
+    "firstAnswerWorld": "今天 World 的第一个回答",
+    "whoElseCity": "还有谁了解这座城市?",
+    "whoElseWorld": "还有谁想回答?",
+    "askFriend": "问问朋友",
+    "shareQuestion": "{{question}} 来 Hilads 和我一起回答。",
+    "youLabel": "你",
+    "answeredA11y": "已回答"
   }
 }

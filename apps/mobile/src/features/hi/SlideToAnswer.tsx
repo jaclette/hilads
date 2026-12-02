@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { I18nManager, Text, View, StyleSheet, type LayoutChangeEvent } from 'react-native';
+import { I18nManager, Text, StyleSheet, type LayoutChangeEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -51,7 +51,7 @@ export function SlideToAnswer({ label, a11yLabel, ink, onAnswer, onDragging, tes
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     onAnswer();
     // Back at the start once the chat has opened over it.
-    setTimeout(() => { x.value = 0; }, 600);
+    setTimeout(() => { x.set(0); }, 600);
   };
   const hold = (held: boolean) => onDragging?.(held);
 
@@ -59,7 +59,7 @@ export function SlideToAnswer({ label, a11yLabel, ink, onAnswer, onDragging, tes
     .activeOffsetX([-6, 6])
     .onBegin(() => {
       cancelAnimation(nudge);
-      nudge.value = 0;
+      nudge.set(0);
       runOnJS(hold)(true);
     })
     .onUpdate(e => { x.value = Math.min(max, Math.max(0, e.translationX * dir)); })

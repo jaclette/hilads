@@ -351,6 +351,18 @@
     "answersSoFar_one": "Пока {{count}} ответ",
     "answersSoFar_other": "Пока {{count}} ответов",
     "answersSoFar_few": "Пока {{count}} ответа",
-    "answersSoFar_many": "Пока {{count}} ответов"
+    "answersSoFar_many": "Пока {{count}} ответов",
+    "citiesAnswered_one": "Ответил {{count}} город",
+    "citiesAnswered_other": "Ответили {{count}} городов",
+    "firstAnswerCity": "Первый ответ сегодня в городе {{city}}",
+    "firstAnswerWorld": "Первый ответ сегодня в World",
+    "whoElseCity": "Кто ещё знает город?",
+    "whoElseWorld": "У кого ещё есть ответ?",
+    "askFriend": "Спросить друга",
+    "shareQuestion": "{{question}} Ответь вместе со мной в Hilads.",
+    "youLabel": "ты",
+    "answeredA11y": "Отвечено",
+    "citiesAnswered_few": "Ответили {{count}} города",
+    "citiesAnswered_many": "Ответили {{count}} городов"
   }
 }

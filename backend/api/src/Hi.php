@@ -300,7 +300,8 @@ final class Hi
         $q = $st->fetch(PDO::FETCH_ASSOC);
         if (!$q) return null;
         $st = $pdo->prepare("
-            SELECT m.user_id, m.guest_id, m.nickname, m.content, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo, u.username
+            SELECT m.user_id, m.guest_id, m.nickname, m.content, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo, u.username,
+                   u.current_city_id, m.country
             FROM messages m LEFT JOIN users u ON u.id = m.user_id
             WHERE m.reply_to_id = ? AND m.deleted_at IS NULL AND m.type = 'text' AND (u.id IS NULL OR u.deleted_at IS NULL)
             ORDER BY m.created_at DESC LIMIT 50");
@@ -308,14 +309,64 @@ final class Hi
         $answers = 0;
         $preview = null;
         $mine    = null;
+        $rows    = [];   // the answers I may see, latest first
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $a) {
             $isMe = ($userId !== null && $a['user_id'] === $userId) || ($userId === null && $guestId !== null && $a['guest_id'] === $guestId);
+            // Blocked people never show, accounts or guests (2026-12-02: guests too).
             if (!$isMe && $a['user_id'] !== null && self::blocked($blocked, (string) $a['user_id'])) continue;
+            if (!$isMe && $a['user_id'] === null && $a['guest_id'] !== null && in_array($a['guest_id'], $blocked['guest_ids'] ?? [], true)) continue;
             $answers++;
+            $a['me'] = $isMe;
+            $rows[] = $a;
             if ($isMe) { $mine ??= ['text' => (string) $a['content']]; continue; }
             $preview ??= ['name' => $a['username'] ?: $a['nickname'], 'photoUrl' => $a['photo'], 'text' => (string) $a['content']];
         }
-        return ['id' => (string) $q['id'], 'text' => (string) $q['content'], 'answers' => $answers, 'preview' => $preview, 'mine' => $mine];
+        [$sample, $cities] = self::sample($rows);
+        return ['id' => (string) $q['id'], 'text' => (string) $q['content'], 'answers' => $answers, 'preview' => $preview, 'mine' => $mine,
+                'sample' => $sample, 'cities' => $cities];
+    }
+
+    /**
+     * The answered card's bubbles (2026-12-02): up to three real answers, mine among them, the others from different
+     * cities first (World: "Same question. Different worlds."), each with its city (an account's current city, short
+     * name) or, for a guest, the country of the message. Also how many cities answered. Nothing invented: no answer, no bubble.
+     */
+    private static function sample(array $rows): array
+    {
+        $cityOf = static function (array $a): array {
+            static $cache = [];
+            $id = $a['current_city_id'] ?? null;
+            if ($id !== null && preg_match('/^city_(\d+)$/', (string) $id, $m)) {
+                if (!array_key_exists($id, $cache)) {
+                    $c = CityRepository::findById((int) $m[1]);
+                    $cache[$id] = $c ? ['key' => (string) $id, 'name' => CityNames::short($c['name'] ?? null) ?? ($c['name'] ?? null), 'country' => $c['country'] ?? null] : null;
+                }
+                if ($cache[$id] !== null) return $cache[$id];
+            }
+            $cc = $a['country'] ?? null;
+            return ['key' => $cc ? 'cc:' . $cc : 'u:' . ($a['user_id'] ?? $a['guest_id'] ?? ''), 'name' => null, 'country' => $cc];
+        };
+        $places = [];
+        $mine = null;
+        $others = [];
+        foreach ($rows as $a) {
+            $place = $cityOf($a);
+            $places[$place['key']] = true;
+            $item = ['name' => $a['me'] ? null : ($a['username'] ?: $a['nickname']), 'text' => (string) $a['content'], 'mine' => $a['me'],
+                     'city' => $place['name'], 'country' => $place['country'], 'cityKey' => $place['key']];
+            if ($a['me']) { $mine ??= $item; continue; }
+            $others[] = $item;
+        }
+        // Others from different cities first (and not mine), then the rest, latest first.
+        $picked = [];
+        $seen = $mine !== null ? [$mine['cityKey'] => true] : [];
+        foreach ($others as $o) { if (count($picked) < ($mine ? 2 : 3) && !isset($seen[$o['cityKey']])) { $picked[] = $o; $seen[$o['cityKey']] = true; } }
+        foreach ($others as $o) { if (count($picked) < ($mine ? 2 : 3) && !in_array($o, $picked, true)) $picked[] = $o; }
+        // Mine in the middle when there are two others (as the mockup), else after them.
+        $out = $picked;
+        if ($mine !== null) array_splice($out, min(1, count($out)), 0, [$mine]);
+        $out = array_map(static function (array $x): array { unset($x['cityKey']); return $x; }, $out);
+        return [$out, count($places)];
     }
 
     private static function blocked(array $set, string $userId): bool
@@ -482,7 +533,7 @@ final class Hi
             HiQuestions::ensure($cityChannel, CityNames::short($c['name'] ?? null));
             $q = self::question('city_' . $cityChannel, $userId, $guestId, $blocked);
             $channels[] = ['id' => 'city_' . $cityChannel, 'kind' => 'city', 'channelId' => (string) $cityChannel,
-                           'name' => $c['name'] ?? null, 'country' => $c['country'] ?? null,
+                           'name' => $c['name'] ?? null, 'country' => $c['country'] ?? null, 'slug' => isset($c['name']) ? DailyRules::slug((string) $c['name']) : null,
                            'here' => PresenceRepository::getCount($cityChannel), 'question' => $q,
                            'line' => $q !== null ? ['kind' => 'question', 'text' => $q['text']] : self::line($cityChannel, CityNames::short($c['name'] ?? null))] + ($tally['city'] ?? ['unread' => 0, 'mentions' => 0, 'muted' => false]);
         }

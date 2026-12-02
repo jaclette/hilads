@@ -371,6 +371,20 @@
     "answersSoFar_zero": "{{count}} إجابات حتى الآن",
     "answersSoFar_two": "{{count}} إجابات حتى الآن",
     "answersSoFar_few": "{{count}} إجابات حتى الآن",
-    "answersSoFar_many": "{{count}} إجابات حتى الآن"
+    "answersSoFar_many": "{{count}} إجابات حتى الآن",
+    "citiesAnswered_one": "أجابت {{count}} مدينة",
+    "citiesAnswered_other": "أجابت {{count}} مدن",
+    "firstAnswerCity": "أول إجابة في {{city}} اليوم",
+    "firstAnswerWorld": "أول إجابة في World اليوم",
+    "whoElseCity": "من غيرك يعرف المدينة؟",
+    "whoElseWorld": "من غيرك لديه إجابة؟",
+    "askFriend": "اسأل صديقًا",
+    "shareQuestion": "{{question}} أجب معي على Hilads.",
+    "youLabel": "أنت",
+    "answeredA11y": "تمت الإجابة",
+    "citiesAnswered_zero": "أجابت {{count}} مدن",
+    "citiesAnswered_two": "أجابت {{count}} مدن",
+    "citiesAnswered_few": "أجابت {{count}} مدن",
+    "citiesAnswered_many": "أجابت {{count}} مدن"
   }
 }

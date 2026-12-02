@@ -13,6 +13,8 @@ import type { HiChannel } from '@/api/hi';
 import { track } from '@/services/analytics';
 import { useApp } from '@/context/AppContext';
 import { lastHiCard, rememberHiCard } from './session';
+import { shareLink } from '@/lib/shareLink';
+import { BASE_URL, buildCityUrl } from '@/constants';
 import { SlideToAnswer } from './SlideToAnswer';
 
 /**
@@ -106,6 +108,7 @@ function Card({ c, onOpen, onDragging }: { c: HiChannel; onOpen: (a: QuestionAct
   const q = c.question ?? null;
   const latest = !q && c.line?.kind === 'latest' ? c.line : null;
 
+  if (q?.mine) return <AnsweredCard c={c} q={q} place={place} onOpen={onOpen} />;
   return (
     <LinearGradient colors={[...(world ? WORLD_CARD : CITY_CARD)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.card, styles.fill]}>
       <Ionicons name="help" size={150} style={styles.mark} />
@@ -119,12 +122,7 @@ function Card({ c, onOpen, onDragging }: { c: HiChannel; onOpen: (a: QuestionAct
       {q ? (
         <>
           <Text style={styles.question} accessibilityRole="header">{q.text}</Text>
-          {q.mine ? (
-            <View style={styles.box}>
-              <Text style={styles.boxLabel}>{t('hiHub.yourAnswer')}</Text>
-              <Text style={styles.boxText} numberOfLines={2}>{q.mine.text}</Text>
-            </View>
-          ) : (
+          {(
             // A quiet line under the question (2026-12-02): who answered and how many, or an invitation as plain text
             // (the white box looked like a text field and wasn't one).
             <Tappable style={styles.quiet} onPress={() => onOpen(q.answers > 0 ? 'preview' : 'answer')} accessibilityRole="button"
@@ -138,11 +136,7 @@ function Card({ c, onOpen, onDragging }: { c: HiChannel; onOpen: (a: QuestionAct
             </Tappable>
           )}
           <View style={styles.fill} />
-          {q.mine ? (
-            <Tappable style={styles.button} onPress={() => onOpen('see_answers')} accessibilityRole="button" testID={`hi-see-answers-${c.kind}`}>
-              <Text style={styles.buttonText} maxFontSizeMultiplier={1.4}>{t('hiHub.seeAnswers')}</Text>
-            </Tappable>
-          ) : (
+          {(
             <SlideToAnswer label={t('hiHub.slideToAnswer')} a11yLabel={account ? t('hiHub.answerA11y') : `${t('hiHub.answerA11y')}. ${t('hiHub.writeAnswerGuest')}`}
                            ink={world ? WORLD_CARD[1] : TERRA} onAnswer={() => onOpen('answer')} onDragging={onDragging} testID={`hi-answer-${c.kind}`} />
           )}
@@ -162,6 +156,86 @@ function Card({ c, onOpen, onDragging }: { c: HiChannel; onOpen: (a: QuestionAct
             <Text style={styles.buttonText} maxFontSizeMultiplier={1.4}>{t('hiHub.openChat')}</Text>
           </Tappable>
         </>
+      )}
+    </LinearGradient>
+  );
+}
+
+/** One line, cut at a whole word (the bubble keeps numberOfLines={1} as a safety net). */
+function wordCut(text: string, max = 44): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 12 ? cut.slice(0, space) : cut).replace(/[,.;:!?-]+$/, '')}…`;
+}
+
+/**
+ * The card once I answered (2026-12-02): full size like the other, the question smaller, a check mark in the corner,
+ * then up to three real answers as chat bubbles (World: the flag, the city and the name, "Same question. Different
+ * worlds."; my city: the name), mine on the right in pale yellow, and a footer: "N cities answered" (World) or
+ * "N answers" (city) + See answers. I'm the only one so far: my bubble, "First answer in <city> today", "Who else
+ * knows the city?" and Ask a friend (the share sheet: the question and the city's link). A bubble or See answers
+ * opens the chat at the question. Nothing invented: only answers from the server, blocked people already left out.
+ */
+function AnsweredCard({ c, q, place, onOpen }: { c: HiChannel; q: NonNullable<HiChannel['question']>; place: string; onOpen: (a: QuestionAction) => void }) {
+  const styles = useThemedStyles(makeStyles);
+  const { t } = useTranslation('common');
+  const world = c.kind === 'world';
+  const bubbles = q.sample?.length ? q.sample : [{ name: null, text: q.mine?.text ?? '', mine: true, city: null, country: null }];
+  const alone = q.answers <= 1;
+  const ask = () => {
+    track('hi_question_ask_friend', { scope: c.kind });
+    const url = !world && c.slug ? buildCityUrl(c.slug) : BASE_URL;
+    shareLink({ title: q.text, message: t('hiHub.shareQuestion', { question: q.text }), url }).catch(() => {});
+  };
+  return (
+    <LinearGradient colors={[...(world ? WORLD_CARD : CITY_CARD)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.card, styles.fill]}>
+      <Ionicons name="help" size={150} style={styles.mark} />
+      <View style={styles.top}>
+        <View style={styles.pill}>
+          {world ? <Ionicons name="globe-outline" size={16} color={INK} /> : <CityFlag country={c.country} size={16} />}
+          <Text style={styles.pillText} numberOfLines={2}>{t('hiHub.questionOf', { place })}</Text>
+        </View>
+        <View style={styles.check} accessible accessibilityLabel={t('hiHub.answeredA11y')}><Ionicons name="checkmark" size={14} color={WHITE} /></View>
+      </View>
+      <Text style={styles.questionSmall} accessibilityRole="header">{q.text}</Text>
+      <View style={styles.bubbles}>
+        {bubbles.map((b, i) => {
+          const who = b.mine ? t('hiHub.youLabel') : (b.name ?? '');
+          const where = world ? (b.city ?? null) : null;
+          const head = [where, who].filter(Boolean).join(' · ');
+          return (
+            <Tappable key={i} style={[styles.bubble, b.mine && styles.bubbleMine]} onPress={() => onOpen('see_answers')} accessibilityRole="button"
+                      accessibilityLabel={`${head}: ${b.text}`} testID={b.mine ? `hi-bubble-mine-${c.kind}` : undefined}>
+              <View style={styles.bubbleHead}>
+                {world && b.country ? <CityFlag country={b.country} size={12} /> : null}
+                <Text style={styles.bubbleWho} numberOfLines={1} maxFontSizeMultiplier={1.3}>{head}</Text>
+              </View>
+              <Text style={styles.bubbleText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{wordCut(b.text)}</Text>
+            </Tappable>
+          );
+        })}
+      </View>
+      <View style={styles.fill} />
+      {alone ? (
+        <View style={styles.alone}>
+          <View style={styles.aloneBody}>
+            <Text style={styles.aloneTitle} numberOfLines={2}>{world ? t('hiHub.firstAnswerWorld') : t('hiHub.firstAnswerCity', { city: place })}</Text>
+            <Text style={styles.aloneSub} numberOfLines={2}>{world ? t('hiHub.whoElseWorld') : t('hiHub.whoElseCity')}</Text>
+          </View>
+          <Tappable style={styles.smallBtn} onPress={ask} accessibilityRole="button" testID={`hi-ask-friend-${c.kind}`}>
+            <Ionicons name="share-outline" size={16} color={TERRA} />
+            <Text style={styles.buttonText} maxFontSizeMultiplier={1.3}>{t('hiHub.askFriend')}</Text>
+          </Tappable>
+        </View>
+      ) : (
+        <View style={styles.footer}>
+          <Text style={styles.footerText} numberOfLines={2}>{world ? t('hiHub.citiesAnswered', { count: q.cities ?? 1 }) : t('hiHub.answers', { count: q.answers })}</Text>
+          <Tappable style={styles.smallBtn} onPress={() => onOpen('see_answers')} accessibilityRole="button" testID={`hi-see-answers-${c.kind}`}>
+            <Text style={styles.buttonText} maxFontSizeMultiplier={1.3}>{t('hiHub.seeAnswers')}</Text>
+          </Tappable>
+        </View>
       )}
     </LinearGradient>
   );
@@ -196,6 +270,7 @@ function CompactCard({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) 
 
 const WHITE = '#FFFFFF';
 const TERRA = '#8A3A12';   // deep terracotta text on the white boxes (the light theme's on-selected)
+const MINE = '#FFF1C4';    // my answer's bubble: pale yellow, the same in both themes (the card grounds are)
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pager:       { flexGrow: 0 },
   pages:       { alignItems: 'stretch' },
@@ -216,6 +291,22 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   box:         { backgroundColor: WHITE, borderRadius: Radius.card - 4, paddingHorizontal: Space.md, paddingVertical: Space.sm + 2, gap: Space.xxs },
   boxLabel:    { ...Type.caption, fontSize: 13, fontWeight: '800', color: TERRA },
   boxText:     { ...Type.body, fontSize: 15, color: INK },
+  check:       { width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
+  questionSmall:{ ...Type.label, fontSize: 18, lineHeight: 23, color: WHITE },
+  bubbles:     { gap: Space.xs },
+  bubble:      { alignSelf: 'flex-start', maxWidth: '88%', backgroundColor: WHITE, borderRadius: 16, borderBottomStartRadius: 4,
+                 paddingHorizontal: Space.md, paddingVertical: Space.xs + 2, gap: 1 },
+  bubbleMine:  { alignSelf: 'flex-end', backgroundColor: MINE, borderBottomStartRadius: 16, borderBottomEndRadius: 4 },
+  bubbleHead:  { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  bubbleWho:   { ...Type.caption, fontSize: 12, fontWeight: '800', color: TERRA, flexShrink: 1 },
+  bubbleText:  { ...Type.body, fontSize: 14, color: INK },
+  footer:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  footerText:  { ...Type.caption, fontSize: 14, fontWeight: '700', color: WHITE, flex: 1 },
+  smallBtn:    { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 44, paddingHorizontal: Space.md, borderRadius: Radius.control, backgroundColor: WHITE },
+  alone:       { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  aloneBody:   { flex: 1, gap: 2 },
+  aloneTitle:  { ...Type.label, fontSize: 15, color: WHITE },
+  aloneSub:    { ...Type.caption, fontSize: 13, fontWeight: '600', color: WHITE, opacity: 0.9 },
   quiet:       { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 32, alignSelf: 'flex-start' },
   faces:       { flexDirection: 'row' },
   face:        { borderWidth: 2, borderColor: WHITE, borderRadius: 14 },

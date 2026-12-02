@@ -329,6 +329,16 @@
     "slideToAnswer": "밀어서 답하기",
     "answerA11y": "오늘의 질문에 답하기",
     "answersSoFar_one": "지금까지 답변 {{count}}개",
-    "answersSoFar_other": "지금까지 답변 {{count}}개"
+    "answersSoFar_other": "지금까지 답변 {{count}}개",
+    "citiesAnswered_one": "{{count}}개 도시가 답했어요",
+    "citiesAnswered_other": "{{count}}개 도시가 답했어요",
+    "firstAnswerCity": "오늘 {{city}}의 첫 답변",
+    "firstAnswerWorld": "오늘 World의 첫 답변",
+    "whoElseCity": "이 도시를 아는 사람 또 누구?",
+    "whoElseWorld": "답할 사람 또 누구?",
+    "askFriend": "친구에게 묻기",
+    "shareQuestion": "{{question}} Hilads에서 같이 답해요.",
+    "youLabel": "나",
+    "answeredA11y": "답변함"
   }
 }
