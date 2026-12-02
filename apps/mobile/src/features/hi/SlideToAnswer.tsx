@@ -81,7 +81,7 @@ export function SlideToAnswer({ label, a11yLabel, ink, onAnswer, onDragging, tes
     <Tappable style={styles.track} onPress={done} accessibilityRole="button" accessibilityLabel={a11yLabel} testID={testID}
               onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
       <Animated.View style={[styles.labelRow, labelStyle]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={styles.label} numberOfLines={1} maxFontSizeMultiplier={1.4}>{label}</Text>
+        <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.4}>{label}</Text>
         <Animated.View style={[styles.chevrons, chevStyle]}>
           {[0, 1, 2].map(i => <Ionicons key={i} name={rtl ? 'chevron-back' : 'chevron-forward'} size={14} color={WHITE} style={{ opacity: 0.5 + i * 0.25 }} />)}
         </Animated.View>
