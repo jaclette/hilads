@@ -207,7 +207,7 @@ export default function PassportScreen() {
       type: 'passport', photoUrl: account.profile_photo_url ?? null, theme: null, text: t('passport.title'),
       city: cardCityRow, username: account.username ?? null, stamps: page?.themes ?? [], earned: !!page?.earned,
       stats: { cities: stats?.citiesPlayed ?? 0, photos: stats?.photos ?? stats?.completed ?? 0, likes: stats?.likesReceived ?? 0 },
-      photos: best, local: account.mode === 'local', link,
+      photos: best, local: account.mode === 'local', link, ask: true,   // the viewer's line ("How many can you get in your city?"): on, 2026-12-03
     });
   };
   const mineCounts: MineCounts = { photos: stats ? (stats.photos ?? stats.completed ?? 0) : null, spots: mine?.spots ?? null, friends: mine?.friends ?? null,
