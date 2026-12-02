@@ -13533,3 +13533,28 @@ div.tr-status { cursor: default; }
 .set-danger .dc-muted { margin: 0; }
 .set-delete { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-8); min-height: 48px; border: 1.5px solid var(--red, #c0392b); border-radius: 14px; background: none; color: var(--red, #c0392b); font: inherit; font-weight: 800; cursor: pointer; }
 .set-toast { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 950; margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 700; text-align: center; }
+
+/* ── The three highlight cards by day (2026-12-02): the Passport identity card, Settings' card and Today's
+   All challenges card take the peach of highlighted cards (--primary-tint, the Local Twist card) with the warm
+   hairline, the dark ink and the muted tone (5:1 on the peach). The dark brown clashed with the cream page.
+   At night (and on the Halloween palette) they keep the raised surface with the gold hairline. ── */
+.pp-id, .set-card { --id-ink: var(--text); --id-sub: var(--muted); background: var(--primary-tint); border: 1.5px solid var(--ticket-line, var(--line)); }
+[data-theme="dark"] .pp-id, [data-event="halloween"] .pp-id,
+[data-theme="dark"] .set-card, [data-event="halloween"] .set-card { --id-sub: color-mix(in srgb, var(--text) 74%, transparent); }
+.pp-id-since, .pp-id-stat span, .set-card-body small { color: var(--id-sub); opacity: 1; }
+.pp-id-kicker { color: var(--primary-on-tint); }
+.pp-id-stat { background: var(--bg); }
+[data-theme="dark"] .pp-id-stat, [data-event="halloween"] .pp-id-stat { background: color-mix(in srgb, var(--id-ink) 8%, transparent); }
+.pp-id-mrz { color: var(--primary-on-tint); opacity: .72; }
+[data-theme="dark"] .pp-id-mrz, [data-event="halloween"] .pp-id-mrz { color: var(--id-ink); opacity: .74; }
+.tc-all { background: var(--primary-tint); color: var(--text); border: 1.5px solid var(--ticket-line, var(--line)); }
+[data-theme="dark"] .tc-all, [data-event="halloween"] .tc-all { background: var(--surface2); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
+.tc-all-body small { color: var(--muted); opacity: 1; }
+[data-theme="dark"] .tc-all-body small, [data-event="halloween"] .tc-all-body small { color: color-mix(in srgb, var(--text) 74%, transparent); }
+.tc-all > svg, .tc-all > .icon { box-sizing: border-box; width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--cta); color: var(--on-cta); }
+/* All challenges' collection banner (2026-12-02): the same light peach by day, the dark card at night. */
+.ac-collection { background: var(--primary-tint); color: var(--text); border: 1.5px solid var(--ticket-line, var(--line)); }
+[data-theme="dark"] .ac-collection, [data-event="halloween"] .ac-collection { background: var(--surface2); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
+.ac-collection-body small { color: var(--muted); opacity: 1; }
+[data-theme="dark"] .ac-collection-body small, [data-event="halloween"] .ac-collection-body small { color: color-mix(in srgb, var(--text) 74%, transparent); }
+.ac-collection > svg, .ac-collection > .icon { box-sizing: border-box; flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--cta); color: var(--on-cta); }

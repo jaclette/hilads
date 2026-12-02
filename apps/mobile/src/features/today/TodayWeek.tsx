@@ -175,7 +175,7 @@ export function TodayWeek({ today }: { today: DailyToday | null }) {
  */
 function AllChallengesCard() {
   const styles = useThemedStyles(makeStyles);
-  const { colors } = useTheme();
+  const { colors, theme: mode } = useTheme();
   const { t } = useTranslation('daily');
   const router = useRouter();
   const [photos, setPhotos] = useState<string[]>([]);
@@ -187,7 +187,7 @@ function AllChallengesCard() {
     return () => { alive = false; };
   }, []);
   return (
-    <Pressable style={({ pressed }) => [styles.allCard, pressed && styles.allPressed]} accessibilityRole="button"
+    <Pressable style={({ pressed }) => [styles.allCard, mode === 'dark' && styles.allCardNight, pressed && styles.allPressed]} accessibilityRole="button"
                accessibilityLabel={`${t('today.allPast')}. ${t('all.cardSub')}`} testID="today-archive"
                onPress={() => { track('today_all_challenges'); router.push('/daily/archive?source=today_week' as never); }}>
       {photos.length > 0 && (
@@ -202,7 +202,7 @@ function AllChallengesCard() {
         <Text style={styles.allTitle}>{t('today.allPast')}</Text>
         <Text style={styles.allSub}>{t('all.cardSub')}</Text>
       </View>
-      <Ionicons name="arrow-forward" size={20} color={colors.cta} />
+      <View style={styles.allArrow}><Ionicons name="arrow-forward" size={20} color={colors.onCta} /></View>
     </Pressable>
   );
 }
@@ -248,13 +248,18 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   badgeText:    { ...Type.caption, fontSize: 13, fontWeight: '800', color: Highlight.text },
   progress:     { ...Type.caption, fontSize: 14, color: c.muted },
   // All challenges, its own card under the week (2026-12-01): the ink ground, photos, title, line.
-  allCard:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 80, marginTop: Space.md, padding: Space.md, borderRadius: Radius.card, backgroundColor: c.text },
+  // By day the peach of highlighted cards (2026-12-02; was the dark ink, which also turned off-white at night);
+  // at night the raised surface with the gold hairline of the Passport card.
+  allCard:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 80, marginTop: Space.md, padding: Space.md, borderRadius: Radius.card,
+                  backgroundColor: c.primaryTint, borderWidth: 1.5, borderColor: c.ticketLine },
+  allCardNight: { backgroundColor: c.bg3, borderColor: tint(c.gold, 0.55) },
+  allArrow:     { width: 36, height: 36, borderRadius: 18, backgroundColor: c.cta, alignItems: 'center', justifyContent: 'center' },
   allPressed:   { opacity: 0.9 },
   stack:        { height: 60 },
   stackPhoto:   { position: 'absolute', top: 4, width: 52, height: 52, borderRadius: 10, borderWidth: 2, borderColor: c.bg2, backgroundColor: c.bg3 },
   allBody:      { flex: 1, gap: 2 },
-  allTitle:     { ...Type.label, fontSize: 17, color: c.bg },
-  allSub:       { ...Type.caption, fontSize: 13, color: c.bg, opacity: 0.85 },
+  allTitle:     { ...Type.label, fontSize: 17, color: c.text },
+  allSub:       { ...Type.caption, fontSize: 13, color: c.muted },
   streakText:   { ...Type.label, color: c.text },
   row:          { flexDirection: 'row', justifyContent: 'space-between', gap: Space.xs },
   day:          { flex: 1, alignItems: 'center', gap: Space.sm, minHeight: 44 },

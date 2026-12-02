@@ -15,7 +15,7 @@ import { thumbUrl } from '@/lib/imageThumb';
 import { track } from '@/services/analytics';
 import { Button, EmptyState, Tappable } from '@/ui';
 import { ThemeIcon } from '@/ui/ThemeIcon';
-import { themeColor } from '@/ui/joy';
+import { themeColor, tint } from '@/ui/joy';
 import type { DailyArchiveItem, DailyProof, DailyThemeKey, DailyToday } from '@/types';
 import { ThemeChip, ThemeTag } from './ThemeBits';
 
@@ -31,7 +31,7 @@ const mondayOf = (date: string) => addDays(date, -((new Date(`${date}T12:00:00Z`
 
 export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; cityId: string | null; today: DailyToday | null }) {
   const styles = useThemedStyles(makeStyles);
-  const { colors } = useTheme();
+  const { colors, theme: mode } = useTheme();
   const { t, i18n } = useTranslation('daily');
   const router = useRouter();
   const { account } = useApp();
@@ -86,7 +86,7 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
       </View>
 
       {signedIn && archive.collection !== null && (
-        <Tappable style={styles.collection} onPress={() => openToday('archive_collection')} accessibilityRole="button"
+        <Tappable style={[styles.collection, mode === 'dark' && styles.collectionNight]} onPress={() => openToday('archive_collection')} accessibilityRole="button"
                   accessibilityLabel={`${archive.collection} ${t('all.collection', { count: archive.collection })}${playedToday ? '' : `. ${t('all.collectionMore')}`}`}
                   testID="archive-collection">
           <View style={styles.collectionNum}><Text style={styles.collectionNumText} maxFontSizeMultiplier={1.2}>{archive.collection}</Text></View>
@@ -94,7 +94,7 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
             <Text style={styles.collectionTitle}>{t('all.collection', { count: archive.collection })}</Text>
             {!playedToday && <Text style={styles.collectionSub}>{t('all.collectionMore')}</Text>}
           </View>
-          <Ionicons name="arrow-forward" size={20} color={colors.cta} />
+          <View style={styles.collectionArrow}><Ionicons name="arrow-forward" size={20} color={colors.onCta} /></View>
         </Tappable>
       )}
 
@@ -220,12 +220,16 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   intro:            { gap: Space.xs, marginTop: Space.sm },
   kicker:           { ...Type.caption, fontSize: 13, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', color: c.primaryText },
   introText:        { ...Type.title, fontSize: 20, lineHeight: 26, color: c.text },
+  // By day the peach of highlighted cards with the warm hairline (2026-12-02; was the dark ink, off-white at night);
+  // at night the raised surface with the gold hairline (the Passport card).
   collection:       { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 72, padding: Space.md, borderRadius: Radius.card,
-                      backgroundColor: c.text },
+                      backgroundColor: c.primaryTint, borderWidth: 1.5, borderColor: c.ticketLine },
+  collectionNight:  { backgroundColor: c.bg3, borderColor: tint(c.gold, 0.55) },
+  collectionArrow:  { width: 36, height: 36, borderRadius: 18, backgroundColor: c.cta, alignItems: 'center', justifyContent: 'center' },
   collectionNum:    { width: 48, height: 48, borderRadius: 24, backgroundColor: c.cta, alignItems: 'center', justifyContent: 'center' },
   collectionNumText:{ fontSize: 20, fontWeight: '800', color: c.onCta },
-  collectionTitle:  { ...Type.label, fontSize: 16, color: c.bg },
-  collectionSub:    { ...Type.caption, fontSize: 13, color: c.bg, opacity: 0.85 },
+  collectionTitle:  { ...Type.label, fontSize: 16, color: c.text },
+  collectionSub:    { ...Type.caption, fontSize: 13, color: c.muted },
   chipsScroll:      { marginHorizontal: -Gutter, flexGrow: 0 },
   chips:            { gap: Space.sm, paddingHorizontal: Gutter },
   todayCard:        { borderRadius: Radius.card, backgroundColor: c.bg2, overflow: 'hidden', borderWidth: 1, borderColor: c.line, ...Elevation(c, 'rest') },

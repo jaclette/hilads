@@ -27,7 +27,8 @@ export function HubCard({ name, photo, cityLine, country, onEdit }: {
   const styles = useThemedStyles(makeStyles);
   const { colors, theme: mode } = useTheme();
   const { t } = useTranslation('me');
-  const ink = mode === 'dark' ? colors.text : colors.bg;
+  const ink = colors.text;
+  const sub = mode === 'dark' ? tint(colors.text, 0.8) : colors.muted;
   return (
     <Tappable onPress={onEdit} style={[styles.card, mode === 'dark' ? styles.cardNight : styles.cardDay]} accessibilityRole="button"
               accessibilityLabel={`${name}${cityLine ? `, ${cityLine}` : ''}, ${t('hub.edit')}`} testID="settings-card">
@@ -37,7 +38,7 @@ export function HubCard({ name, photo, cityLine, country, onEdit }: {
         {!!cityLine && (
           <View style={styles.cityRow}>
             {country ? <CityFlag country={country} size={13} /> : null}
-            <Text style={[styles.city, { color: tint(ink, 0.8) }]} numberOfLines={2}>{cityLine}</Text>
+            <Text style={[styles.city, { color: sub }]} numberOfLines={2}>{cityLine}</Text>
           </View>
         )}
       </View>
@@ -93,7 +94,8 @@ export function useUnsavedGuard(dirty: boolean) {
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   card:        { flexDirection: 'row', alignItems: 'center', gap: Space.md, padding: Space.md, borderRadius: Radius.hero },
-  cardDay:     { backgroundColor: c.text },
+  // By day the peach of highlighted cards with its warm hairline (2026-12-02; was the dark ink).
+  cardDay:     { backgroundColor: c.primaryTint, borderWidth: 1.5, borderColor: c.ticketLine },
   cardNight:   { backgroundColor: c.bg3, borderWidth: 1.5, borderColor: tint(c.gold, 0.55) },
   body:        { flex: 1, gap: 2, minWidth: 0 },
   name:        { ...Type.title },

@@ -9,9 +9,10 @@ import { LogoHat } from '@/features/event/SeasonalArt';
 import { thumbUrl } from '@/lib/imageThumb';
 
 /**
- * The Passport's identity card (2026-12-01 redesign): dark by design, like a passport's cover.
- * By day: the ink ground on the cream page. At night (and on the seasonal palette, a dark one):
- * the raised surface with a gold hairline, so it still reads as a card on the dark ground.
+ * The Passport's identity card (2026-12-01 redesign). By day (2026-12-02): the peach of highlighted cards
+ * (primaryTint, the Local Twist card) with the warm hairline, dark ink, the stats on the lighter cream; the dark
+ * brown clashed with the cream page. At night (and on the seasonal palette, a dark one): the raised surface
+ * with a gold hairline, so it still reads as a card on the dark ground.
  * "HILADS PASSPORT" and Share, the photo, @username, "Local of <city>", "Since <month year>",
  * photos / likes / cities, then one decorative machine-readable line (hidden from screen readers).
  */
@@ -36,7 +37,7 @@ export function IdentityCard({ name, photo, local, cityName, country, since, sta
   return (
     <View style={[styles.card, mode === 'dark' ? styles.cardNight : styles.cardDay]}>
       <View style={styles.top}>
-        <Text style={[styles.kicker, { color: mode === 'dark' ? colors.gold : colors.medalGold }]} maxFontSizeMultiplier={1.3}>{t('passport.cardTitle')}</Text>
+        <Text style={[styles.kicker, { color: mode === 'dark' ? colors.gold : colors.primaryOnTint }]} maxFontSizeMultiplier={1.3}>{t('passport.cardTitle')}</Text>
         <Tappable onPress={onShare} style={styles.share} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('passport.share')} testID="passport-share">
           <Ionicons name="share-social-outline" size={16} color={colors.onCta} />
           <Text style={styles.shareText} maxFontSizeMultiplier={1.3}>{t('passport.shareShort')}</Text>
@@ -61,7 +62,7 @@ export function IdentityCard({ name, photo, local, cityName, country, since, sta
       {stats && (
         <View style={styles.stats}>
           {([['photos', stats.photos], ['likes', stats.likes], ['cities', stats.cities]] as const).map(([k, n]) => (
-            <View key={k} style={[styles.stat, { backgroundColor: tint(ink.hex, 0.08) }]} accessible
+            <View key={k} style={[styles.stat, { backgroundColor: mode === 'dark' ? tint(ink.hex, 0.08) : colors.bg }]} accessible
                   accessibilityLabel={`${n ?? 0} ${t(`passportStats.${k}`, { count: n ?? 0 })}`}>
               <Text style={[styles.statN, { color: ink.text }]} maxFontSizeMultiplier={1.4}>{n ?? '–'}</Text>
               <Text style={[styles.statLabel, { color: ink.muted }]} numberOfLines={1} maxFontSizeMultiplier={1.4}>{t(`passportStats.${k}`, { count: n ?? 0 })}</Text>
@@ -72,17 +73,17 @@ export function IdentityCard({ name, photo, local, cityName, country, since, sta
       {/* Decoration only: one line, never wrapping, cut at the card's edge; hidden from screen readers. */}
       {line && (
         <View style={styles.mrzClip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={[styles.mrz, { color: ink.muted }]} numberOfLines={1} allowFontScaling={false}>{line}</Text>
+          <Text style={[styles.mrz, { color: mode === 'dark' ? ink.muted : tint(colors.primaryOnTint, 0.72) }]} numberOfLines={1} allowFontScaling={false}>{line}</Text>
         </View>
       )}
     </View>
   );
 }
 
-/** The card's text colours: cream on the ink ground by day, the night text on the raised surface at night. */
+/** The card's text colours: the dark ink and the muted tone on the peach by day (muted 5:1 on it), the night text at night. */
 function cardInk(c: ThemeColors, mode: ThemeName) {
-  const hex = mode === 'dark' ? c.text : c.bg;
-  return { hex, text: hex, muted: tint(hex, 0.74) };
+  if (mode === 'dark') return { hex: c.text, text: c.text, muted: tint(c.text, 0.74) };
+  return { hex: c.text, text: c.text, muted: c.muted };
 }
 
 /**
@@ -109,7 +110,7 @@ const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   card:      { padding: Space.lg, gap: Space.md, borderRadius: Radius.hero, overflow: 'hidden' },
-  cardDay:   { backgroundColor: c.text },
+  cardDay:   { backgroundColor: c.primaryTint, borderWidth: 1.5, borderColor: c.ticketLine },
   // At night the card is the raised surface with a gold hairline: a passport cover's foil edge.
   cardNight: { backgroundColor: c.bg3, borderWidth: 1.5, borderColor: tint(c.gold, 0.55) },
   top:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.sm },
