@@ -89,13 +89,14 @@ export default function SettingsScreen({ account, cityName, cityCountry, onBack,
           <span className="set-card-body">
             <b>{breakableHandle(account.username ? `@${account.username}` : account.display_name)}</b>
             {city && <small>{cityCountry && <CityFlag country={cityCountry} size={13} />}{t(account.mode === 'local' ? 'pp.passport.localOf' : 'pp.passport.exploring', { city })}</small>}
+            <small>{t('hub.profileValue')}</small>
           </span>
-          <span className="set-edit">{t('hub.edit')}</span>
+            {/* The card is the Profile entry (2026-12-03 critique): no separate Profile row, no tangerine Edit. */}
+          <Icon name="chevron-forward" size={20} className="set-card-chev" />
         </button>
 
         <p className="set-group">{t('hub.groupYou')}</p>
         <div className="pp-rows">
-          <SRow icon="person-outline" theme="taste" label={t('hub.profile')} value={t('hub.profileValue')} onClick={() => setSub('profile')} />
           <SRow icon="location-outline" theme="hidden_gem" label={t('hub.cities')} value={city ?? ''} onClick={() => setSub('cities')} />
         </div>
 

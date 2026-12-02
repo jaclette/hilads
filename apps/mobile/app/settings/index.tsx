@@ -91,9 +91,7 @@ export default function SettingsHub() {
 
             <GroupTitle title={t('hub.groupYou')} />
             <RowGroup>
-              <ListRow icon="person-outline" tone={tone('taste')} title={t('hub.profile')} value={t('hub.profileValue')}
-                       onPress={() => router.push('/settings/profile' as never)} />
-              <ListRow icon="location-outline" tone={tone('hidden_gem')} title={t('hub.cities')} value={cityName ?? ''} divider
+              <ListRow icon="location-outline" tone={tone('hidden_gem')} title={t('hub.cities')} value={cityName ?? ''}
                        onPress={() => router.push('/settings/cities' as never)} />
             </RowGroup>
 

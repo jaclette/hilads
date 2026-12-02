@@ -32,7 +32,7 @@ export function HubCard({ name, photo, cityLine, country, onEdit }: {
   const sub = mode === 'dark' ? tint(colors.text, 0.8) : colors.muted;
   return (
     <Tappable onPress={onEdit} style={[styles.card, mode === 'dark' ? styles.cardNight : styles.cardDay]} accessibilityRole="button"
-              accessibilityLabel={`${name}${cityLine ? `, ${cityLine}` : ''}, ${t('hub.edit')}`} testID="settings-card">
+              accessibilityLabel={`${name}${cityLine ? `, ${cityLine}` : ''}, ${t('hub.profile')}, ${t('hub.profileValue')}`} testID="settings-card">
       <Avatar uri={photo ? thumbUrl(photo) : null} name={name} size={56} ring />
       <View style={styles.body}>
         {/* The handle wraps at its own . _ - on two lines, never cut (2026-12-03 critique: "@hila…" at 200%). */}
@@ -43,8 +43,10 @@ export function HubCard({ name, photo, cityLine, country, onEdit }: {
             <Text style={[styles.city, { color: sub }]} numberOfLines={2}>{cityLine}</Text>
           </View>
         )}
+        {/* The card is the Profile entry (2026-12-03 critique): it replaces the Profile row and the tangerine Edit. */}
+        <Text style={[styles.city, { color: sub }]} numberOfLines={1}>{t('hub.profileValue')}</Text>
       </View>
-      <View style={styles.edit}><Text style={styles.editText} maxFontSizeMultiplier={1.3}>{t('hub.edit')}</Text></View>
+      <Ionicons name="chevron-forward" size={20} color={sub} />
     </Tappable>
   );
 }
@@ -103,8 +105,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   name:        { ...Type.title },
   cityRow:     { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   city:        { ...Type.caption, fontWeight: '600', flexShrink: 1 },
-  edit:        { minHeight: 36, paddingHorizontal: Space.md, borderRadius: Radius.full, backgroundColor: c.cta, alignItems: 'center', justifyContent: 'center' },
-  editText:    { ...Type.caption, fontWeight: '800', color: c.onCta },
   group:       { ...Type.caption, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', color: c.muted, marginTop: Space.md, marginBottom: Space.xs, marginLeft: Space.xs },
   switchRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.md, paddingVertical: Space.md, minHeight: 64 },
   divider:     { borderTopWidth: 1, borderTopColor: c.line },
