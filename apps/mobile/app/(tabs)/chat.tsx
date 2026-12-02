@@ -812,6 +812,8 @@ export default function ChatTab() {
         onLongPress={handleMessageLongPress}
         onReplyQuotePress={scrollToMessage}
         questionReply={!!item.replyTo?.id && questionIds.has(item.replyTo.id)}
+        // The "Question of the day" tag once per run (2026-12-02 critique): not again on the next answer from the same person.
+        questionTag={!(isGrouped && !!olderMsg?.replyTo?.id && questionIds.has(olderMsg.replyTo.id))}
         isHighlighted={highlightedMsgId === item.id}
         onReact={handleReact}
         autoDismiss={

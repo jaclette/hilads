@@ -229,6 +229,8 @@ interface Props {
   onReplyQuotePress?: (replyToId: string) => void;  // tap on quoted preview → scroll to parent
   /** A reply to the question of the day: a one-line tag instead of the whole question again (Hi critique fix 3). */
   questionReply?: boolean;
+  /** A question answer's tag; off on the next answers of a run from the same person (2026-12-02). */
+  questionTag?: boolean;
   isHighlighted?: boolean;                          // true = briefly flash orange highlight
   onReact?: (msg: Message, emoji: string) => void;  // called when a reaction pill is tapped
   onResolveJoinRequest?: (requestId: string, action: 'accept' | 'reject') => void; // hangout join req
@@ -531,7 +533,7 @@ function FeedArrow({ onPress }: { onPress: () => void }) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, clockOnly = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false }: Props) {
+function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, clockOnly = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, questionTag = true, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const router = useRouter();
@@ -977,7 +979,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
                 isMine ? styles.bubbleMine : styles.bubbleOther,
                 isFailed && styles.bubbleFailed,
               ]}>
-                {message.replyTo && questionReply && (
+                {message.replyTo && questionReply && questionTag && (
                   <TouchableOpacity onPress={message.replyTo.id && onReplyQuotePress ? () => onReplyQuotePress!(message.replyTo!.id!) : undefined}
                                     disabled={!message.replyTo.id || !onReplyQuotePress} accessibilityRole="button">
                     <View style={styles.questionTag}>

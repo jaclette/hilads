@@ -6069,7 +6069,8 @@ export default function App() {
                       })()
                     ) : (
                       <div className="msg-content">
-                        {item.replyTo && questionIds.has(item.replyTo.id) && (
+                        {/* The tag once per run (2026-12-02 critique): not again on the next answer from the same person. */}
+                        {item.replyTo && questionIds.has(item.replyTo.id) && !(isGrouped && prevItem?.replyTo && questionIds.has(prevItem.replyTo.id)) && (
                           // A reply to the question of the day: a one-line tag, not the question again (critique fix 3).
                           <button type="button" className="msg-question-tag" onClick={(e) => { e.stopPropagation(); scrollToMessage(item.replyTo.id) }}>
                             <Icon name="help-circle-outline" size={14} /> {t('hi.question', { ns: 'chat' })}
