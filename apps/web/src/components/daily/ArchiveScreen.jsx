@@ -261,7 +261,16 @@ function Month({ t, i18n, want, cityId, today, account, openDaily }) {
       </div>
       <div className="ac-cal">
         <div className="ac-cal-row">
-          {THEME_KEYS.map(k => <span key={k} className="ac-cal-cell"><span className="ac-theme-head" style={themeVars(k)} title={themeName(k)} aria-label={themeName(k)}><Icon name={themeIcon(k)} size={17} /></span></span>)}
+          {/* The weekdays, Monday first (2026-12-02 critique): each day's short name over its theme's icon. 2026-01-05 is a Monday. */}
+          {THEME_KEYS.map((k, i) => {
+            const day = new Date(2026, 0, 5 + i, 12)
+            return (
+              <span key={k} className="ac-cal-cell ac-cal-cell--head" aria-label={`${day.toLocaleDateString(i18n.language, { weekday: 'long' })}, ${themeName(k)}`}>
+                <span className="ac-day-name" aria-hidden="true">{day.toLocaleDateString(i18n.language, { weekday: 'short' }).replace('.', '')}</span>
+                <span className="ac-theme-head" style={themeVars(k)} aria-hidden="true"><Icon name={themeIcon(k)} size={15} /></span>
+              </span>
+            )
+          })}
         </div>
         {!cal ? <div className="archive-loading"><span className="wm-spinner" aria-hidden="true" /></div> : Array.from({ length: cells.length / 7 }, (_, w) => (
           <div key={w} className="ac-cal-row">

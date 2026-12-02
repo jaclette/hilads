@@ -106,13 +106,19 @@ export function ArchiveMonth({ want, cityId, today }: { want: 'world' | 'city'; 
       </View>
 
       <View style={styles.calendar}>
-        {/* The weekday themes, Monday first: each icon on its theme's tint (and its name for screen readers). */}
+        {/* The weekdays, Monday first (2026-12-02 critique: the icons alone left the days to count): each day's short
+            name over its theme's icon on the theme's tint, read as "Monday, Hidden gem". */}
         <View style={styles.weekRow}>
-          {THEME_KEYS.map(k => {
+          {THEME_KEYS.map((k, i) => {
             const tc = themeColor(k);
+            // 2026-01-05 is a Monday: weekday i (0 = Monday) is that date + i days.
+            const day = new Date(2026, 0, 5 + i, 12);
+            const short = day.toLocaleDateString(i18n.language, { weekday: 'short' }).replace('.', '');
+            const long = day.toLocaleDateString(i18n.language, { weekday: 'long' });
             return (
-              <View key={k} style={styles.cell} accessible accessibilityLabel={themeName(k)}>
-                <View style={[styles.themeHead, { backgroundColor: tc.tint }]}><ThemeIcon theme={k} size={17} color={tc.tone} /></View>
+              <View key={k} style={[styles.cell, styles.headCell]} accessible accessibilityLabel={`${long}, ${themeName(k)}`}>
+                <Text style={styles.dayName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2}>{short}</Text>
+                <View style={[styles.themeHead, { backgroundColor: tc.tint }]}><ThemeIcon theme={k} size={15} color={tc.tone} /></View>
               </View>
             );
           })}
@@ -227,7 +233,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   calendar:      { padding: Space.sm, borderRadius: Radius.card, borderWidth: 1, borderColor: c.line, backgroundColor: c.bg2, gap: 4 },
   weekRow:       { flexDirection: 'row' },
   cell:          { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48 },
-  themeHead:     { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  themeHead:     { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  headCell:      { gap: 4, paddingBottom: Space.xs },
+  dayName:       { ...Type.caption, fontSize: 13, fontWeight: '800', color: c.text },
   stamp:         { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   stampToday:    { borderWidth: 3, borderStyle: 'solid', borderColor: c.text },
   stampOn:       { transform: [{ scale: 1.06 }] },
