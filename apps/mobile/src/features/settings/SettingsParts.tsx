@@ -8,6 +8,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Avatar, CityFlag, Tappable } from '@/ui';
 import { themeColor, tint } from '@/ui/joy';
 import { thumbUrl } from '@/lib/imageThumb';
+import { breakableHandle } from '@/lib/handleBreak';
 
 /**
  * Settings pieces (2026-12-01 redesign): the hub's small identity card (the Passport card's look: the ink
@@ -34,7 +35,8 @@ export function HubCard({ name, photo, cityLine, country, onEdit }: {
               accessibilityLabel={`${name}${cityLine ? `, ${cityLine}` : ''}, ${t('hub.edit')}`} testID="settings-card">
       <Avatar uri={photo ? thumbUrl(photo) : null} name={name} size={56} ring />
       <View style={styles.body}>
-        <Text style={[styles.name, { color: ink }]} numberOfLines={1}>{name}</Text>
+        {/* The handle wraps at its own . _ - on two lines, never cut (2026-12-03 critique: "@hila…" at 200%). */}
+        <Text style={[styles.name, { color: ink }]} numberOfLines={2}>{breakableHandle(name)}</Text>
         {!!cityLine && (
           <View style={styles.cityRow}>
             {country ? <CityFlag country={country} size={13} /> : null}

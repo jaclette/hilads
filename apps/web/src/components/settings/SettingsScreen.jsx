@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { breakableHandle } from '../../lib/handleBreak'
 import { useTranslation } from 'react-i18next'
 import { thumbUrl } from '../../lib/imageThumb'
 import { updateProfile, uploadImage, deleteAccount, checkUsernameAvailability, savePrivacy, answerPromo, fetchChannels, fetchMyBlocks, unblockById } from '../../api'
@@ -86,7 +87,7 @@ export default function SettingsScreen({ account, cityName, cityCountry, onBack,
         <button type="button" className="set-card" onClick={() => setSub('profile')}>
           <Avatar account={account} size={56} />
           <span className="set-card-body">
-            <b>{account.username ? `@${account.username}` : account.display_name}</b>
+            <b>{breakableHandle(account.username ? `@${account.username}` : account.display_name)}</b>
             {city && <small>{cityCountry && <CityFlag country={cityCountry} size={13} />}{t(account.mode === 'local' ? 'pp.passport.localOf' : 'pp.passport.exploring', { city })}</small>}
           </span>
           <span className="set-edit">{t('hub.edit')}</span>
