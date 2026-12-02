@@ -309,6 +309,20 @@
     "cardA11y": "Kaart {{name}} tonen",
     "newMessageA11y": "Nieuw bericht: kies iemand",
     "writeAnswerGuest": "Antwoord, zonder account",
-    "recent": "Recente zoekopdrachten"
+    "recent": "Recente zoekopdrachten",
+    "slideToAnswer": "Schuif om te antwoorden",
+    "answerA11y": "De vraag van de dag beantwoorden",
+    "answersSoFar_one": "Tot nu toe {{count}} antwoord",
+    "answersSoFar_other": "Tot nu toe {{count}} antwoorden",
+    "citiesAnswered_one": "{{count}} stad antwoordde",
+    "citiesAnswered_other": "{{count}} steden antwoordden",
+    "firstAnswerCity": "Eerste antwoord vandaag in {{city}}",
+    "firstAnswerWorld": "Eerste antwoord vandaag in de World",
+    "whoElseCity": "Wie kent de stad nog meer?",
+    "whoElseWorld": "Wie heeft er nog een antwoord?",
+    "askFriend": "Vraag een vriend",
+    "shareQuestion": "{{question}} Beantwoord hem met mij op Hilads.",
+    "youLabel": "jij",
+    "answeredA11y": "Beantwoord"
   }
 }

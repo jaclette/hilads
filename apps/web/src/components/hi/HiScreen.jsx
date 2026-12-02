@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchHiHub, fetchMembers } from '../../api'
 import { track } from '../../lib/analytics'
+import { shareLink } from '../../lib/shareLink'
 import { refreshHi, useHiCounts } from '../../lib/hiCounts'
 import { shortCityName } from '../../i18n/cityName'
 import { CityFlag } from '../CityName'
@@ -276,6 +277,57 @@ function HiBubbles({ hub, t, tm, onNew, onChannel, onPerson, onSeeAll }) {
   )
 }
 
+/** One line, cut at a whole word. */
+const wordCut = (text, max = 44) => {
+  const v = (text || '').replace(/\s+/g, ' ').trim()
+  if (v.length <= max) return v
+  const cut = v.slice(0, max); const sp = cut.lastIndexOf(' ')
+  return `${(sp > 12 ? cut.slice(0, sp) : cut).replace(/[,.;:!?-]+$/, '')}…`
+}
+
+/**
+ * The card once I answered (2026-12-02, as the app): full size, the question smaller, a check mark, up to three real
+ * answers as bubbles (World: flag, city and name; mine on the right in pale yellow), then "N cities answered" /
+ * "N answers" + See answers, or, as the only answer so far, "First answer in <city> today" and Ask a friend.
+ */
+function Answered({ c, q, t, place, world, onOpen }) {
+  const bubbles = q.sample?.length ? q.sample : [{ name: null, text: q.mine?.text ?? '', mine: true, city: null, country: null }]
+  const alone = q.answers <= 1
+  const ask = async () => {
+    track('hi_question_ask_friend', { scope: c.kind, platform: 'web' })
+    const path = !world && c.slug ? `/city/${c.slug}` : '/'
+    await shareLink({ type: 'hi_question', path, text: t('hiHub.shareQuestion', { question: q.text }), source: 'hi_question' }).catch(() => {})
+  }
+  return (<>
+    <span className="hi-q-check" role="img" aria-label={t('hiHub.answeredA11y')}><Icon name="checkmark" size={14} /></span>
+    <h3 className="hi-q-text hi-q-text--small">{q.text}</h3>
+    <div className="hi-q-bubbles">
+      {bubbles.map((b, i) => {
+        const head = [world ? b.city : null, b.mine ? t('hiHub.youLabel') : b.name].filter(Boolean).join(' · ')
+        return (
+          <button key={i} type="button" className={`hi-q-bubble${b.mine ? ' hi-q-bubble--mine' : ''}`} onClick={() => onOpen(c, 'see_answers')} aria-label={`${head}: ${b.text}`}>
+            <small>{world && b.country ? <CityFlag country={b.country} size={12} /> : null}{head}</small>
+            <span>{wordCut(b.text)}</span>
+          </button>
+        )
+      })}
+    </div>
+    <span className="hi-q-fill" />
+    {alone ? (
+      <div className="hi-q-foot">
+        <span className="hi-q-foot-text"><b>{world ? t('hiHub.firstAnswerWorld') : t('hiHub.firstAnswerCity', { city: place })}</b>
+          <small>{world ? t('hiHub.whoElseWorld') : t('hiHub.whoElseCity')}</small></span>
+        <button type="button" className="hi-q-btn hi-q-small-btn" onClick={ask}><Icon name="share-outline" size={16} />{t('hiHub.askFriend')}</button>
+      </div>
+    ) : (
+      <div className="hi-q-foot">
+        <span className="hi-q-foot-text"><b>{world ? t('hiHub.citiesAnswered', { count: q.cities ?? 1 }) : t('hiHub.answers', { count: q.answers })}</b></span>
+        <button type="button" className="hi-q-btn hi-q-small-btn" onClick={() => onOpen(c, 'see_answers')}>{t('hiHub.seeAnswers')}</button>
+      </div>
+    )}
+  </>)
+}
+
 /**
  * The question of the day (option B): one large card per chat (my city, World), swiped sideways (scroll snap), the
  * dots under it tappable too. The full question, one real answer and "+N", then Answer. I answered: my answer and
@@ -303,8 +355,8 @@ function HiQuestionCard({ channels, t, onOpen, waiting, account }) {
           const place = world ? t('scope.world') : shortCityName(c.name ?? '')
           const q = c.question ?? null
           const latest = !q && c.line?.kind === 'latest' ? c.line : null
-          if (waiting || q?.mine) {
-            // One line + its button (fix 1): the conversations stay in view; it grows back once all is read.
+          if (waiting) {
+            // One line + its button (fix 1), both cards together: the conversations stay in view; it grows back once all is read.
             const text = q ? q.text : latest ? `${latest.nickname}: ${latest.text}` : t('hiHub.beFirst')
             const action = q ? (q.mine ? 'see_answers' : 'answer') : 'open_chat'
             const label = q ? (q.mine ? t('hiHub.seeAnswers') : t('hiHub.answer')) : t('hiHub.openChat')
@@ -323,28 +375,24 @@ function HiQuestionCard({ channels, t, onOpen, waiting, account }) {
                 <span className="hi-q-pill">{world ? <Icon name="globe-outline" size={16} /> : <CityFlag country={c.country} size={16} />}
                   {q ? t('hiHub.questionOf', { place }) : t('hiHub.chatA11y', { name: place })}</span>
               </div>
-              {q ? (<>
+              {q?.mine ? <Answered c={c} q={q} t={t} place={place} world={world} onOpen={onOpen} /> : q ? (<>
                 <h3 className="hi-q-text">{q.text}</h3>
-                {q.mine ? (
-                  <div className="hi-q-box"><small>{t('hiHub.yourAnswer')}</small><span className="hi-q-clamp2">{q.mine.text}</span></div>
-                ) : q.preview ? (
-                  <button type="button" className="hi-q-box hi-q-preview" onClick={() => onOpen(c, 'preview')}>
-                    <MemberAvatar photo={q.preview.photoUrl} name={q.preview.name} size={32} />
-                    <span className="hi-q-preview-body"><b>{q.preview.name}</b><span>{q.preview.text}</span></span>
-                    {q.answers > 1 && <em>+{q.answers - 1}</em>}
-                  </button>
-                ) : (
-                  <div className="hi-q-box"><span>{t('hiHub.beFirst')}</span></div>
-                )}
-                {q.mine
-                  ? <button type="button" className="hi-q-btn" onClick={() => onOpen(c, 'see_answers')}>{t('hiHub.seeAnswers')}</button>
-                  : <button type="button" className="hi-q-answer" onClick={() => onOpen(c, 'answer')} aria-label={`${t('hiHub.answer')}: ${q.text}`}>
-                      <span>{account ? t('hiHub.writeAnswer') : t('hiHub.writeAnswerGuest')}</span><b>{t('hiHub.answer')}</b>
-                    </button>}
+                {/* A quiet line under the question (2026-12-02): who answered and how many, or an invitation as plain text. */}
+                <button type="button" className="hi-q-quiet" onClick={() => onOpen(c, q.answers > 0 ? 'preview' : 'answer')}>
+                  {q.preview && <span className="hi-q-face"><MemberAvatar photo={q.preview.photoUrl} name={q.preview.name} size={24} /></span>}
+                  <span>{q.answers > 0 ? t('hiHub.answersSoFar', { count: q.answers }) : t('hiHub.beFirst')}</span>
+                </button>
+                <span className="hi-q-fill" />
+                {/* The web keeps a plain button (no slide). */}
+                <button type="button" className="hi-q-btn hi-q-answer-btn" onClick={() => onOpen(c, 'answer')}
+                        aria-label={account ? t('hiHub.answerA11y') : `${t('hiHub.answerA11y')}. ${t('hiHub.writeAnswerGuest')}`}>
+                  {t('hiHub.answer')}<Icon name="arrow-forward" size={18} />
+                </button>
               </>) : (<>
                 {latest
                   ? <div className="hi-q-box"><small>{latest.nickname}</small><span className="hi-q-clamp3">{latest.text}</span></div>
                   : <div className="hi-q-box"><span>{t('hiHub.beFirst')}</span></div>}
+                <span className="hi-q-fill" />
                 <button type="button" className="hi-q-btn" onClick={() => onOpen(c, 'open_chat')}>{t('hiHub.openChat')}</button>
               </>)}
             </section>

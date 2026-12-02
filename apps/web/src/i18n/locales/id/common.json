@@ -309,6 +309,20 @@
     "cardA11y": "Tampilkan kartu {{name}}",
     "newMessageA11y": "Pesan baru: pilih seseorang",
     "writeAnswerGuest": "Jawab, tanpa akun",
-    "recent": "Pencarian terbaru"
+    "recent": "Pencarian terbaru",
+    "slideToAnswer": "Geser untuk menjawab",
+    "answerA11y": "Jawab pertanyaan hari ini",
+    "answersSoFar_one": "{{count}} jawaban sejauh ini",
+    "answersSoFar_other": "{{count}} jawaban sejauh ini",
+    "citiesAnswered_one": "{{count}} kota menjawab",
+    "citiesAnswered_other": "{{count}} kota menjawab",
+    "firstAnswerCity": "Jawaban pertama di {{city}} hari ini",
+    "firstAnswerWorld": "Jawaban pertama di World hari ini",
+    "whoElseCity": "Siapa lagi yang kenal kota ini?",
+    "whoElseWorld": "Siapa lagi yang punya jawaban?",
+    "askFriend": "Tanya teman",
+    "shareQuestion": "{{question}} Jawab bareng aku di Hilads.",
+    "youLabel": "kamu",
+    "answeredA11y": "Sudah dijawab"
   }
 }

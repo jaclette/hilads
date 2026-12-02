@@ -13558,3 +13558,27 @@ div.tr-status { cursor: default; }
 .ac-collection-body small { color: var(--muted); opacity: 1; }
 [data-theme="dark"] .ac-collection-body small, [data-event="halloween"] .ac-collection-body small { color: color-mix(in srgb, var(--text) 74%, transparent); }
 .ac-collection > svg, .ac-collection > .icon { box-sizing: border-box; flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--cta); color: var(--on-cta); }
+
+/* ── Hi question card (2026-12-02): one height (the pager stretches its cards), a quiet line, a plain Answer button,
+   the answered card with real answers as bubbles ── */
+.hi-q-pager { align-items: stretch; }
+.hi-q-card { display: flex; flex-direction: column; }
+.hi-q-fill { flex: 1 1 auto; }
+.hi-q-quiet { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none;
+  color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; }
+.hi-q-face { display: inline-flex; border: 2px solid #fff; border-radius: 50%; }
+.hi-q-answer-btn { display: inline-flex; gap: 8px; width: 100%; }
+.hi-q-check { position: absolute; top: 24px; right: 24px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255,255,255,.24); color: #fff; }
+.hi-q-text--small { font-size: 18px !important; line-height: 23px !important; }
+.hi-q-bubbles { display: flex; flex-direction: column; gap: 6px; }
+.hi-q-bubble { align-self: flex-start; max-width: 88%; display: flex; flex-direction: column; gap: 1px; padding: 6px 12px; border: 0; border-radius: 16px 16px 16px 4px;
+  background: #fff; color: #2A1C13; font: inherit; text-align: left; cursor: pointer; }
+.hi-q-bubble--mine { align-self: flex-end; background: #FFF1C4; border-radius: 16px 16px 4px 16px; }
+.hi-q-bubble small { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: #8A3A12; }
+.hi-q-bubble span { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-q-foot { display: flex; align-items: center; gap: 8px; }
+.hi-q-foot-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; color: #fff; }
+.hi-q-foot-text b { font-size: 14px; font-weight: 800; }
+.hi-q-foot-text small { font-size: 13px; font-weight: 600; opacity: .9; }
+.hi-q-small-btn { display: inline-flex; gap: 6px; min-height: 44px; font-size: 15px; }

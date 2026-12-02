@@ -309,6 +309,20 @@
     "cardA11y": "顯示{{name}}卡片",
     "newMessageA11y": "新訊息：選擇一個人",
     "writeAnswerGuest": "無需帳號即可回答",
-    "recent": "最近搜尋"
+    "recent": "最近搜尋",
+    "slideToAnswer": "滑動來回答",
+    "answerA11y": "回答今日問題",
+    "answersSoFar_one": "目前已有 {{count}} 個回答",
+    "answersSoFar_other": "目前已有 {{count}} 個回答",
+    "citiesAnswered_one": "{{count}} 座城市已回答",
+    "citiesAnswered_other": "{{count}} 座城市已回答",
+    "firstAnswerCity": "今天{{city}}的第一個回答",
+    "firstAnswerWorld": "今天 World 的第一個回答",
+    "whoElseCity": "還有誰了解這座城市?",
+    "whoElseWorld": "還有誰想回答?",
+    "askFriend": "問問朋友",
+    "shareQuestion": "{{question}} 來 Hilads 和我一起回答。",
+    "youLabel": "你",
+    "answeredA11y": "已回答"
   }
 }

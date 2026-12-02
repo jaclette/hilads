@@ -309,6 +309,20 @@
     "cardA11y": "Show the {{name}} card",
     "newMessageA11y": "New message: pick someone",
     "writeAnswerGuest": "Answer, no account needed",
-    "recent": "Recent searches"
+    "recent": "Recent searches",
+    "slideToAnswer": "Slide to answer",
+    "answerA11y": "Answer the question of the day",
+    "answersSoFar_one": "{{count}} answer so far",
+    "answersSoFar_other": "{{count}} answers so far",
+    "citiesAnswered_one": "{{count}} city answered",
+    "citiesAnswered_other": "{{count}} cities answered",
+    "firstAnswerCity": "First answer in {{city}} today",
+    "firstAnswerWorld": "First answer in the World today",
+    "whoElseCity": "Who else knows the city?",
+    "whoElseWorld": "Who else has an answer?",
+    "askFriend": "Ask a friend",
+    "shareQuestion": "{{question}} Answer it with me on Hilads.",
+    "youLabel": "you",
+    "answeredA11y": "Answered"
   }
 }

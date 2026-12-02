@@ -309,6 +309,20 @@
     "cardA11y": "Mostrar o cartão de {{name}}",
     "newMessageA11y": "Nova mensagem: escolhe alguém",
     "writeAnswerGuest": "Responde, sem conta",
-    "recent": "Pesquisas recentes"
+    "recent": "Pesquisas recentes",
+    "slideToAnswer": "Desliza para responder",
+    "answerA11y": "Responder à pergunta do dia",
+    "answersSoFar_one": "{{count}} resposta até agora",
+    "answersSoFar_other": "{{count}} respostas até agora",
+    "citiesAnswered_one": "{{count}} cidade respondeu",
+    "citiesAnswered_other": "{{count}} cidades responderam",
+    "firstAnswerCity": "Primeira resposta hoje em {{city}}",
+    "firstAnswerWorld": "Primeira resposta hoje no World",
+    "whoElseCity": "Quem mais conhece a cidade?",
+    "whoElseWorld": "Quem mais tem uma resposta?",
+    "askFriend": "Pergunta a um amigo",
+    "shareQuestion": "{{question}} Responde comigo no Hilads.",
+    "youLabel": "tu",
+    "answeredA11y": "Respondida"
   }
 }

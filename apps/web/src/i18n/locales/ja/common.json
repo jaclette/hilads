@@ -309,6 +309,20 @@
     "cardA11y": "{{name}}のカードを表示",
     "newMessageA11y": "新しいメッセージ：相手を選ぶ",
     "writeAnswerGuest": "アカウントなしで答えられます",
-    "recent": "最近の検索"
+    "recent": "最近の検索",
+    "slideToAnswer": "スライドして答える",
+    "answerA11y": "今日の質問に答える",
+    "answersSoFar_one": "これまで{{count}}件の回答",
+    "answersSoFar_other": "これまで{{count}}件の回答",
+    "citiesAnswered_one": "{{count}}都市が回答",
+    "citiesAnswered_other": "{{count}}都市が回答",
+    "firstAnswerCity": "今日の{{city}}で最初の回答",
+    "firstAnswerWorld": "今日のWorldで最初の回答",
+    "whoElseCity": "ほかに街に詳しい人は?",
+    "whoElseWorld": "ほかに答えられる人は?",
+    "askFriend": "友達に聞く",
+    "shareQuestion": "{{question}} Hiladsで一緒に答えよう。",
+    "youLabel": "あなた",
+    "answeredA11y": "回答済み"
   }
 }

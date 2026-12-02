@@ -309,6 +309,20 @@
     "cardA11y": "Xem thẻ {{name}}",
     "newMessageA11y": "Tin nhắn mới: chọn một người",
     "writeAnswerGuest": "Trả lời, không cần tài khoản",
-    "recent": "Tìm kiếm gần đây"
+    "recent": "Tìm kiếm gần đây",
+    "slideToAnswer": "Trượt để trả lời",
+    "answerA11y": "Trả lời câu hỏi hôm nay",
+    "answersSoFar_one": "Đã có {{count}} câu trả lời",
+    "answersSoFar_other": "Đã có {{count}} câu trả lời",
+    "citiesAnswered_one": "{{count}} thành phố đã trả lời",
+    "citiesAnswered_other": "{{count}} thành phố đã trả lời",
+    "firstAnswerCity": "Câu trả lời đầu tiên ở {{city}} hôm nay",
+    "firstAnswerWorld": "Câu trả lời đầu tiên ở World hôm nay",
+    "whoElseCity": "Còn ai rành thành phố nữa?",
+    "whoElseWorld": "Còn ai có câu trả lời?",
+    "askFriend": "Hỏi bạn bè",
+    "shareQuestion": "{{question}} Trả lời cùng mình trên Hilads.",
+    "youLabel": "bạn",
+    "answeredA11y": "Đã trả lời"
   }
 }
