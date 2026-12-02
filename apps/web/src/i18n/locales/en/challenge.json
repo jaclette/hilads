@@ -925,6 +925,28 @@
       "dayToday": "{{date}}: {{theme}}, today",
       "noPhotos": "No photo yet",
       "cardSub": "See how every city answered"
+    },
+    "heroPlayed": {
+      "stamp": "Played",
+      "points": "+{{points}} points",
+      "now1": "1st in the world right now",
+      "now2": "2nd in the world right now",
+      "now3": "3rd in the world right now",
+      "first": "You're the first today",
+      "subFirst": "Bring a friend in: the world needs a second city.",
+      "share": "Share my photo",
+      "shareChallenge": "Share the challenge",
+      "next": "Next challenge in {{time}}",
+      "subLead_one": "{{count}} like. {{city}} leads with {{leader}}. Hold it for +{{points}}.",
+      "subLead_other": "{{count}} likes. {{city}} leads with {{leader}}. Hold it for +{{points}}.",
+      "subNext_one": "{{count}} like. {{city}} is next with {{next}}. Hold it for +{{points}}.",
+      "subNext_other": "{{count}} likes. {{city}} is next with {{next}}. Hold it for +{{points}}.",
+      "subHold_one": "{{count}} like. Hold it for +{{points}}.",
+      "subHold_other": "{{count}} likes. Hold it for +{{points}}.",
+      "toPodium_one": "{{count}} like to reach the podium",
+      "toPodium_other": "{{count}} likes to reach the podium",
+      "subOff_one": "Your photo has {{count}} like. The top 3 win up to +{{points}}.",
+      "subOff_other": "Your photo has {{count}} likes. The top 3 win up to +{{points}}."
     }
   },
   "scoreWin": {

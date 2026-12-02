@@ -892,6 +892,28 @@
       "dayToday": "{{date}}: {{theme}} วันนี้",
       "noPhotos": "ยังไม่มีรูป",
       "cardSub": "ดูว่าแต่ละเมืองตอบอย่างไร"
+    },
+    "heroPlayed": {
+      "stamp": "เล่นแล้ว",
+      "points": "+{{points}} คะแนน",
+      "now1": "อันดับ 1 ของโลกตอนนี้",
+      "now2": "อันดับ 2 ของโลกตอนนี้",
+      "now3": "อันดับ 3 ของโลกตอนนี้",
+      "first": "คุณเป็นคนแรกของวันนี้",
+      "subFirst": "ชวนเพื่อนมา: โลกต้องการเมืองที่สอง",
+      "share": "แชร์รูปของฉัน",
+      "shareChallenge": "แชร์ชาเลนจ์",
+      "next": "ชาเลนจ์ถัดไปในอีก {{time}}",
+      "subLead_one": "{{count}} ไลก์ {{city}} นำด้วย {{leader}} รักษาไว้เพื่อ +{{points}}",
+      "subLead_other": "{{count}} ไลก์ {{city}} นำด้วย {{leader}} รักษาไว้เพื่อ +{{points}}",
+      "subNext_one": "{{count}} ไลก์ {{city}} ตามมาด้วย {{next}} รักษาไว้เพื่อ +{{points}}",
+      "subNext_other": "{{count}} ไลก์ {{city}} ตามมาด้วย {{next}} รักษาไว้เพื่อ +{{points}}",
+      "subHold_one": "{{count}} ไลก์ รักษาไว้เพื่อ +{{points}}",
+      "subHold_other": "{{count}} ไลก์ รักษาไว้เพื่อ +{{points}}",
+      "toPodium_one": "อีก {{count}} ไลก์ขึ้นโพเดียม",
+      "toPodium_other": "อีก {{count}} ไลก์ขึ้นโพเดียม",
+      "subOff_one": "รูปของคุณมี {{count}} ไลก์ 3 อันดับแรกได้สูงสุด +{{points}}",
+      "subOff_other": "รูปของคุณมี {{count}} ไลก์ 3 อันดับแรกได้สูงสุด +{{points}}"
     }
   },
   "scoreWin": {

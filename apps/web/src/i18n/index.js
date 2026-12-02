@@ -436,6 +436,8 @@ i18n.use(initReactI18next).init({
 
 // Ranks are ordinals, never "#3": "You're {{rank, ordinal}}" → "You're 3rd", "Tu es 3e" (lib/ordinal).
 i18n.services.formatter?.add('ordinal', (value, lng) => ordinal(value, lng ?? i18n.language))
+// A feminine noun after it (French "la 1re place", never "1er place"); other languages: the same as ordinal.
+i18n.services.formatter?.add('ordinalF', (value, lng) => ((lng ?? i18n.language) === 'fr' && Math.round(Number(value)) === 1 ? '1re' : ordinal(value, lng ?? i18n.language)))
 
 const loaded = { en: true, fr: false, vi: false, es: false, it: false, 'pt-br': false, 'pt-pt': false, de: false, nl: false, 'zh-hans': false, 'zh-hant': false, ja: false, ko: false, fil: false, th: false, id: false, hi: false, ru: false, ar: false }
 

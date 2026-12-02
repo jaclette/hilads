@@ -924,6 +924,28 @@
       "dayToday": "{{date}}: {{theme}}, heute",
       "noPhotos": "Noch kein Foto",
       "cardSub": "Sieh, wie jede Stadt geantwortet hat"
+    },
+    "heroPlayed": {
+      "stamp": "Gespielt",
+      "points": "+{{points}} Punkte",
+      "now1": "Gerade Platz 1 weltweit",
+      "now2": "Gerade Platz 2 weltweit",
+      "now3": "Gerade Platz 3 weltweit",
+      "first": "Du bist heute die erste Person",
+      "subFirst": "Hol eine Freundin oder einen Freund dazu: Die Welt braucht eine zweite Stadt.",
+      "share": "Mein Foto teilen",
+      "shareChallenge": "Challenge teilen",
+      "next": "Nächste Challenge in {{time}}",
+      "subLead_one": "{{count}} Like. {{city}} führt mit {{leader}}. Halte durch für +{{points}}.",
+      "subLead_other": "{{count}} Likes. {{city}} führt mit {{leader}}. Halte durch für +{{points}}.",
+      "subNext_one": "{{count}} Like. {{city}} folgt mit {{next}}. Halte durch für +{{points}}.",
+      "subNext_other": "{{count}} Likes. {{city}} folgt mit {{next}}. Halte durch für +{{points}}.",
+      "subHold_one": "{{count}} Like. Halte durch für +{{points}}.",
+      "subHold_other": "{{count}} Likes. Halte durch für +{{points}}.",
+      "toPodium_one": "Noch {{count}} Like bis aufs Podium",
+      "toPodium_other": "Noch {{count}} Likes bis aufs Podium",
+      "subOff_one": "Dein Foto hat {{count}} Like. Die Top 3 gewinnen bis zu +{{points}}.",
+      "subOff_other": "Dein Foto hat {{count}} Likes. Die Top 3 gewinnen bis zu +{{points}}."
     }
   },
   "scoreWin": {

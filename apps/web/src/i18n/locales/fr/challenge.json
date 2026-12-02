@@ -832,8 +832,8 @@
         "player": "Toi · {{rank, ordinal}} · {{gap}} pts pour dépasser {{name}} ▲",
         "player_one": "Toi · {{rank, ordinal}} · {{gap}} pt pour dépasser {{name}} ▲",
         "none": "Joue aujourd'hui pour entrer au classement",
-        "photo_one": "Ta meilleure : {{rank, ordinal}} · {{count}} ❤️ pour la {{next, ordinal}} place",
-        "photo_other": "Ta meilleure : {{rank, ordinal}} · {{count}} ❤️ pour la {{next, ordinal}} place",
+        "photo_one": "Ta meilleure : {{rank, ordinal}} · {{count}} ❤️ pour la {{next, ordinalF}} place",
+        "photo_other": "Ta meilleure : {{rank, ordinal}} · {{count}} ❤️ pour la {{next, ordinalF}} place",
         "photoTop": "Ta meilleure : première place · personne au-dessus",
         "photoNone": "Aucune de tes photos n’est classée",
         "seasonLead": "Tu es premier cette saison ! Défends ta couronne",
@@ -881,7 +881,7 @@
         "photo": "Ta photo ici ?",
         "player": "Prends cette place",
         "city": "Ta ville ici ?",
-        "invite": "Qui prend la {{rank, ordinal}} place ? Invite un ami",
+        "invite": "Qui prend la {{rank, ordinalF}} place ? Invite un ami",
         "empty": "Personne n’a pris cette place"
       },
       "seasonEnds_one": "La saison se termine dans {{count}} jour",
@@ -952,6 +952,28 @@
       "dayToday": "{{date}} : {{theme}}, aujourd'hui",
       "noPhotos": "Pas encore de photo",
       "cardSub": "Vois comment chaque ville a répondu"
+    },
+    "heroPlayed": {
+      "stamp": "Joué",
+      "points": "+{{points}} points",
+      "now1": "1re au monde en ce moment",
+      "now2": "2e au monde en ce moment",
+      "now3": "3e au monde en ce moment",
+      "first": "Tu es le premier aujourd'hui",
+      "subFirst": "Fais venir un ami : le monde a besoin d'une deuxième ville.",
+      "share": "Partager ma photo",
+      "shareChallenge": "Partager le challenge",
+      "next": "Prochain challenge dans {{time}}",
+      "subLead_one": "{{count}} like. {{city}} mène avec {{leader}}. Tiens bon pour +{{points}}.",
+      "subLead_other": "{{count}} likes. {{city}} mène avec {{leader}}. Tiens bon pour +{{points}}.",
+      "subNext_one": "{{count}} like. {{city}} suit avec {{next}}. Tiens bon pour +{{points}}.",
+      "subNext_other": "{{count}} likes. {{city}} suit avec {{next}}. Tiens bon pour +{{points}}.",
+      "subHold_one": "{{count}} like. Tiens bon pour +{{points}}.",
+      "subHold_other": "{{count}} likes. Tiens bon pour +{{points}}.",
+      "toPodium_one": "{{count}} like pour monter sur le podium",
+      "toPodium_other": "{{count}} likes pour monter sur le podium",
+      "subOff_one": "Ta photo a {{count}} like. Le top 3 gagne jusqu'à +{{points}}.",
+      "subOff_other": "Ta photo a {{count}} likes. Le top 3 gagne jusqu'à +{{points}}."
     }
   },
   "scoreWin": {

@@ -925,6 +925,28 @@
       "dayToday": "{{date}}: {{theme}}, ngayon",
       "noPhotos": "Wala pang larawan",
       "cardSub": "Tingnan kung paano sumagot ang bawat lungsod"
+    },
+    "heroPlayed": {
+      "stamp": "Nalaro",
+      "points": "+{{points}} puntos",
+      "now1": "Ika-1 sa mundo ngayon",
+      "now2": "Ika-2 sa mundo ngayon",
+      "now3": "Ika-3 sa mundo ngayon",
+      "first": "Ikaw ang una ngayong araw",
+      "subFirst": "Mag-aya ng kaibigan: kailangan ng mundo ng ikalawang lungsod.",
+      "share": "Ibahagi ang litrato ko",
+      "shareChallenge": "Ibahagi ang challenge",
+      "next": "Susunod na challenge sa loob ng {{time}}",
+      "subLead_one": "{{count}} like. Nangunguna ang {{city}} sa {{leader}}. Panatilihin para sa +{{points}}.",
+      "subLead_other": "{{count}} likes. Nangunguna ang {{city}} sa {{leader}}. Panatilihin para sa +{{points}}.",
+      "subNext_one": "{{count}} like. Sumusunod ang {{city}} sa {{next}}. Panatilihin para sa +{{points}}.",
+      "subNext_other": "{{count}} likes. Sumusunod ang {{city}} sa {{next}}. Panatilihin para sa +{{points}}.",
+      "subHold_one": "{{count}} like. Panatilihin para sa +{{points}}.",
+      "subHold_other": "{{count}} likes. Panatilihin para sa +{{points}}.",
+      "toPodium_one": "{{count}} like pa para makaakyat sa podium",
+      "toPodium_other": "{{count}} likes pa para makaakyat sa podium",
+      "subOff_one": "May {{count}} like ang litrato mo. Ang top 3 ay mananalo ng hanggang +{{points}}.",
+      "subOff_other": "May {{count}} likes ang litrato mo. Ang top 3 ay mananalo ng hanggang +{{points}}."
     }
   },
   "scoreWin": {

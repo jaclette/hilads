@@ -10,14 +10,11 @@ import { useApp } from '@/context/AppContext';
 import { useScope } from '@/context/ScopeContext';
 import { shortCityName } from '@/i18n/cityName';
 import { track } from '@/services/analytics';
-import { DailyStatusChip } from '@/features/daily/DailyStatusChip';
-import { useVoteState } from '@/features/daily/votes';
-import { openPhotoFeed } from '@/features/daily/openFeed';
 import { useOriginal } from '@/features/daily/OriginalToggle';
 import { dailyTrackProps } from '@/features/daily/track';
 import { trackLocalPassEarned } from '@/features/daily/localPassTracking';
 import { ThemeIcon } from '@/ui/ThemeIcon';
-import { CoverPhoto, Photo } from '@/ui/Photo';
+import { CoverPhoto } from '@/ui/Photo';
 import { CoverScrim } from '@/ui/CoverScrim';
 import { themeColor } from '@/ui/joy';
 import { themeCover } from './covers';
@@ -33,8 +30,11 @@ import { requestFeatureLocation } from '@/lib/geoFeature';
 import { markGpsCity } from '@/lib/gpsCityCorrection';
 import { askDailyPush } from '@/services/push';
 import { formatCountdown, isFinalHours } from '@/hooks/useDaily';
-import { Button, WakingUp } from '@/ui';
+import { WakingUp } from '@/ui';
 import type { DailyCompareType, DailyToday, DailyTodayCountries } from '@/types';
+import { PlayedHero } from './PlayedHero';
+import { ShareSheet } from '@/features/share/ShareSheet';
+import { proofShare, todayShare, type ShareContent } from '@/features/share/content';
 import { isPlaceTheme, themeName } from '@/features/daily/themes';
 
 /** Brand term: English in every locale (SPEC 9.11). */
@@ -95,8 +95,8 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
     AsyncStorage.getItem(FIRST_PROOF_KEY).then(v => setFirstDone(v === '1')).catch(() => setFirstDone(true));
   }, [data?.myProof?.id]);
   const seasonal = useSeasonalLive();
-  // My photo's live likes (the played ticket shows them; the server pushes new ones).
-  const myVotes = useVoteState(data?.myProof?.id, account ? null : identity?.guestId ?? null);
+  // The played hero's share (my photo, or the challenge when I'm the only one so far).
+  const [share, setShare] = useState<ShareContent | null>(null);
   useEffect(() => {
     AsyncStorage.getItem(HOW_IT_WORKS_KEY).then(v => setHowSeen(v === '1')).catch(() => setHowSeen(true));
   }, []);
@@ -213,45 +213,18 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   // theme and question, and the way to the world's photos, so the mosaic comes up the screen: after
   // playing, what's new is how the world answered. Off the photo, the primary is tangerine again.
   if (myProof) {
-    const myLikes = myVotes?.voteCount ?? myProof.voteCount ?? 0;
-    const myComments = myProof.commentCount ?? 0;
+    // 2026-12-03 (docs/mockups/hilads_today_played_v2_mockup.html): the block talks about me, the grid under it shows
+    // the world. "See the world" went to the same screen as the grid's "See all": it's gone from here.
+    const onShare = (what: 'photo' | 'challenge', state: string) => {
+      track('today_hero_share', { what, state, rank: data?.myStanding?.rank ?? null });
+      setShare(what === 'photo' ? proofShare(myProof, challenge) : todayShare(challenge, data?.city ?? null));
+    };
     return (
-      <View style={[styles.ticket, styles.played]} testID="today-hero-played">
-        <Pressable style={styles.playedRow} onPress={openSheet} accessibilityRole="button" testID="today-hero"
-                   accessibilityLabel={`${DAILY_CHALLENGE}${challenge.theme ? `, ${themeLabel}` : ''}: ${challenge.text}`}>
-          <View style={styles.playedPhoto}>
-            <Photo thumb={myProof.thumbUrl} full={myProof.photoUrl} hash={myProof.thumbHash} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
-          </View>
-          <View style={styles.playedBody}>
-            <View style={styles.playedMeta}>
-              <View style={[styles.playedChip, { backgroundColor: tc.fill }]}>
-                {challenge.theme && <ThemeIcon theme={challenge.theme.key} special={challenge.special?.icon} size={13} color={tc.onFill} />}
-                <Text maxFontSizeMultiplier={1.6} style={[styles.playedChipText, { color: tc.onFill }]}>{themeLabel || DAILY_CHALLENGE}</Text>
-              </View>
-              {secondsLeft !== null && challenge.isActive && (
-                <Text maxFontSizeMultiplier={1.6} style={styles.playedTime}>{t('timeLeft', { time: formatCountdown(secondsLeft) })}</Text>
-              )}
-            </View>
-            <Text style={styles.playedHeadline} maxFontSizeMultiplier={1.6}>{headline}</Text>
-            {/* How my photo is doing: its likes and comments, a tap opens it with its comments. Shown
-                at zero too: honest, and still the way to my photo. */}
-            {myProof.status === 'approved' && (
-              <Pressable style={({ pressed }) => [styles.playedStats, pressed && styles.pressed]} hitSlop={4} testID="today-played-stats"
-                         onPress={() => { track('today_played_stats', { likes: myLikes, comments: myComments }); openPhotoFeed([myProof], myProof.id, 'today_played', { comment: null }); }}
-                         accessibilityRole="button"
-                         accessibilityLabel={[t('today.seeMine'), t('a11y.likes', { count: myLikes }), t('comments.count', { count: myComments })].join(', ')}>
-                <Ionicons name={myLikes > 0 ? 'heart' : 'heart-outline'} size={17} color={myLikes > 0 ? colors.primary : colors.muted} />
-                <Text style={styles.playedStatText} maxFontSizeMultiplier={1.6}>{myLikes}</Text>
-                <Ionicons name="chatbubble-outline" size={16} color={colors.muted} style={styles.playedStatGap} />
-                <Text style={styles.playedStatText} maxFontSizeMultiplier={1.6}>{myComments}</Text>
-                <Ionicons name="chevron-forward" size={15} color={colors.muted} />
-              </Pressable>
-            )}
-          </View>
-        </Pressable>
-        {myProof.status !== 'approved' && <DailyStatusChip status={myProof.status} />}
-        <Button icon="earth-outline" label={t('hero.played')} onPress={() => openCompare('hero_played')} />
-      </View>
+      <>
+        <PlayedHero proof={myProof} standing={data?.myStanding ?? null} theme={challenge.special ? 'special' : challenge.theme?.key ?? null}
+                    themeLabel={themeLabel || DAILY_CHALLENGE} tone={tc} secondsLeft={secondsLeft ?? 0} formatTime={formatCountdown} onShare={onShare} />
+        <ShareSheet content={share} source="today_hero" onClose={() => setShare(null)} />
+      </>
     );
   }
 
@@ -382,19 +355,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
                  backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
   stepText:    { ...Type.caption, fontWeight: '800', color: c.white },
   // Played: the compact ticket (my photo, the theme, the question, the way to the world).
-  played:      { padding: Space.lg, gap: Space.md },
-  playedRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.md },
-  playedPhoto: { width: 84, height: 84, borderRadius: Radius.inner, overflow: 'hidden', backgroundColor: c.bg3 },
-  playedBody:  { flex: 1, gap: Space.xs },
-  playedMeta:  { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Space.sm },
-  playedChip:  { flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.sm, paddingVertical: 2, borderRadius: Radius.control },
-  playedChipText: { ...Type.caption, fontWeight: '800' },
-  playedTime:  { ...Type.caption, color: c.muted },
-  playedHeadline: { ...Type.label, color: c.text },
   // My photo's likes and comments: a 44 pt row, its own tap (to my photo, its comments open).
-  playedStats: { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 44, alignSelf: 'flex-start', paddingRight: Space.sm },
-  playedStatText: { ...Type.label, color: c.text },
-  playedStatGap: { marginLeft: Space.sm },
   pressed:     { opacity: 0.6 },
   ticket:      { backgroundColor: c.bg2, borderWidth: 1, borderColor: c.ticketLine, borderRadius: Radius.hero, ...Elevation(c, 'rest') },
   placeholder: { minHeight: 180, alignItems: 'center', justifyContent: 'center' },

@@ -13594,3 +13594,24 @@ div.tr-status { cursor: default; }
 .set-email-row { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
 .set-email-row small { font-size: 13px; color: var(--muted); }
 .set-email-row span { font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
+
+/* Today, played (2026-12-03, as the app's PlayedHero). */
+.today-played2 { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 14px; }
+.tp2-top { display: flex; align-items: center; gap: 16px; padding-inline-start: 4px; }
+.tp2-pol { position: relative; flex: none; background: #fff; padding: 4px 4px 15px; border-radius: 5px; transform: rotate(-5deg); box-shadow: 0 5px 12px rgba(90,52,24,.25); margin-bottom: 8px; }
+.tp2-pol img { display: block; width: 78px; height: 78px; object-fit: cover; border-radius: 2px; background: var(--surface2); }
+.tp2-stamp { position: absolute; left: -14px; bottom: -16px; width: 54px; height: 54px; border-radius: 50%; border: 2.5px solid var(--ink); color: var(--ink);
+  background: rgba(255,255,255,.94); display: grid; place-items: center; transform: rotate(-12deg); }
+[data-theme="dark"] .tp2-stamp { background: color-mix(in srgb, var(--surface) 94%, transparent); }
+.tp2-stamp > span { width: 46px; height: 46px; border-radius: 50%; border: 1.2px dashed var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; line-height: 1.1; }
+.tp2-stamp--land { animation: tp2-land .42s cubic-bezier(.34,1.8,.64,1) both; }
+@keyframes tp2-land { from { opacity: 0; transform: rotate(-12deg) scale(1.8); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tp2-stamp--land { animation: none; } }
+.tp2-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.tp2-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.tp2-points { font-size: 13px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--gold-tint, #FBEFD0); color: var(--on-gold, #1A1206); }
+[data-theme="dark"] .tp2-points { background: color-mix(in srgb, var(--gold, #D9AE52) 20%, transparent); color: var(--gold, #D9AE52); }
+.tp2-headline { margin: 2px 0 0; display: flex; align-items: center; gap: 4px; font-size: 19px; line-height: 24px; font-weight: 800; color: var(--text); }
+.tp2-sub { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+.tp2-next { margin: -4px 0 0; text-align: center; font-size: 13px; color: var(--muted); }

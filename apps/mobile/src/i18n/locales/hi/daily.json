@@ -1121,5 +1121,27 @@
     "dayToday": "{{date}}: {{theme}}, आज",
     "noPhotos": "अभी कोई फ़ोटो नहीं",
     "cardSub": "देखो हर शहर ने क्या जवाब दिया"
+  },
+  "heroPlayed": {
+    "stamp": "खेला",
+    "points": "+{{points}} पॉइंट",
+    "now1": "अभी दुनिया में पहला स्थान",
+    "now2": "अभी दुनिया में दूसरा स्थान",
+    "now3": "अभी दुनिया में तीसरा स्थान",
+    "first": "आज आप सबसे पहले हैं",
+    "subFirst": "किसी दोस्त को लाएं: दुनिया को दूसरे शहर की ज़रूरत है।",
+    "share": "मेरी फ़ोटो शेयर करें",
+    "shareChallenge": "चैलेंज शेयर करें",
+    "next": "अगला चैलेंज {{time}} में",
+    "subLead_one": "{{count}} लाइक। {{city}} {{leader}} के साथ आगे है। +{{points}} के लिए टिके रहें।",
+    "subLead_other": "{{count}} लाइक। {{city}} {{leader}} के साथ आगे है। +{{points}} के लिए टिके रहें।",
+    "subNext_one": "{{count}} लाइक। {{city}} {{next}} के साथ पीछे है। +{{points}} के लिए टिके रहें।",
+    "subNext_other": "{{count}} लाइक। {{city}} {{next}} के साथ पीछे है। +{{points}} के लिए टिके रहें।",
+    "subHold_one": "{{count}} लाइक। +{{points}} के लिए टिके रहें।",
+    "subHold_other": "{{count}} लाइक। +{{points}} के लिए टिके रहें।",
+    "toPodium_one": "पोडियम तक {{count}} लाइक और",
+    "toPodium_other": "पोडियम तक {{count}} लाइक और",
+    "subOff_one": "आपकी फ़ोटो पर {{count}} लाइक है। टॉप 3 को +{{points}} तक मिलते हैं।",
+    "subOff_other": "आपकी फ़ोटो पर {{count}} लाइक हैं। टॉप 3 को +{{points}} तक मिलते हैं।"
   }
 }

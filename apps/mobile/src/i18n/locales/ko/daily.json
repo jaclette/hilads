@@ -1075,5 +1075,27 @@
     "dayToday": "{{date}}: {{theme}}, 오늘",
     "noPhotos": "아직 사진이 없어요",
     "cardSub": "도시마다 어떻게 답했는지 보세요"
+  },
+  "heroPlayed": {
+    "stamp": "완료",
+    "points": "+{{points}}점",
+    "now1": "지금 세계 1위",
+    "now2": "지금 세계 2위",
+    "now3": "지금 세계 3위",
+    "first": "오늘 첫 번째예요",
+    "subFirst": "친구를 불러요: 세계에 두 번째 도시가 필요해요.",
+    "share": "내 사진 공유",
+    "shareChallenge": "챌린지 공유",
+    "next": "다음 챌린지까지 {{time}}",
+    "subLead_one": "좋아요 {{count}}개. {{city}}가 {{leader}}개로 1위. 지키면 +{{points}}.",
+    "subLead_other": "좋아요 {{count}}개. {{city}}가 {{leader}}개로 1위. 지키면 +{{points}}.",
+    "subNext_one": "좋아요 {{count}}개. {{city}}가 {{next}}개로 추격 중. 지키면 +{{points}}.",
+    "subNext_other": "좋아요 {{count}}개. {{city}}가 {{next}}개로 추격 중. 지키면 +{{points}}.",
+    "subHold_one": "좋아요 {{count}}개. 지키면 +{{points}}.",
+    "subHold_other": "좋아요 {{count}}개. 지키면 +{{points}}.",
+    "toPodium_one": "시상대까지 좋아요 {{count}}개",
+    "toPodium_other": "시상대까지 좋아요 {{count}}개",
+    "subOff_one": "내 사진 좋아요 {{count}}개. 상위 3명은 최대 +{{points}}.",
+    "subOff_other": "내 사진 좋아요 {{count}}개. 상위 3명은 최대 +{{points}}."
   }
 }

@@ -892,6 +892,28 @@
       "dayToday": "{{date}}：{{theme}}、今日",
       "noPhotos": "まだ写真がありません",
       "cardSub": "各都市の答えを見てみよう"
+    },
+    "heroPlayed": {
+      "stamp": "プレイ済み",
+      "points": "+{{points}}ポイント",
+      "now1": "いま世界で1位",
+      "now2": "いま世界で2位",
+      "now3": "いま世界で3位",
+      "first": "今日のいちばん乗り",
+      "subFirst": "友達を呼ぼう：世界に2つ目の街が必要です。",
+      "share": "写真をシェア",
+      "shareChallenge": "チャレンジをシェア",
+      "next": "次のチャレンジまで{{time}}",
+      "subLead_one": "いいね{{count}}件。{{city}}が{{leader}}件で首位。キープで+{{points}}。",
+      "subLead_other": "いいね{{count}}件。{{city}}が{{leader}}件で首位。キープで+{{points}}。",
+      "subNext_one": "いいね{{count}}件。{{city}}が{{next}}件で追う。キープで+{{points}}。",
+      "subNext_other": "いいね{{count}}件。{{city}}が{{next}}件で追う。キープで+{{points}}。",
+      "subHold_one": "いいね{{count}}件。キープで+{{points}}。",
+      "subHold_other": "いいね{{count}}件。キープで+{{points}}。",
+      "toPodium_one": "表彰台まであといいね{{count}}件",
+      "toPodium_other": "表彰台まであといいね{{count}}件",
+      "subOff_one": "あなたの写真はいいね{{count}}件。上位3人は最大+{{points}}。",
+      "subOff_other": "あなたの写真はいいね{{count}}件。上位3人は最大+{{points}}。"
     }
   },
   "scoreWin": {

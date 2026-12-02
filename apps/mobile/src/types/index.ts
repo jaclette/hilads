@@ -954,6 +954,8 @@ export interface DailyToday {
   twistProposal?: { date: string; open: boolean; closesAt: number; status: DailyTwistProposalStatus | null } | null;
   /** Signed in and ever posted a proof (Today's brand line hides then). */
   hasProof?: boolean;
+  /** Where my approved photo stands in today's World podium (2026-12-03, Today's played hero); null otherwise. */
+  myStanding?: DailyStanding | null;
   /** Tomorrow's theme as a teaser (never its text). */
   tomorrow?:  { date: string; theme: DailyTheme | null; special?: DailySpecial | null } | null;
   /** My Local Pass progress in this city (signed in, with a city). */
@@ -1312,4 +1314,12 @@ export interface NearbyPlace {
   proofCount: number;
   themes:     DailyThemeKey[];
   inReview:   boolean;
+}
+
+/** Today's played hero (GET /daily/today myStanding): the World podium's order, the points from the scoring config. */
+export interface DailyStanding {
+  rank: number; likes: number; total: number; onPodium: boolean; toPodium: number;
+  leader: { likes: number; city: string | null } | null;
+  next: { likes: number; city: string | null } | null;
+  points: { proof: number; top1: number; top2: number; top3: number };
 }

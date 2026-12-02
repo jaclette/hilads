@@ -206,6 +206,7 @@ export type AnalyticsEvent =
   | 'archive_month_nav'         // All challenges › Month: previous / next { month }
   | 'today_week_play'           // Today: the week card's "Play today" button
   | 'today_all_challenges'      // Today: the All challenges card
+  | 'today_hero_share'          // Today's played hero: Share my photo / Share the challenge (2026-12-03)
   | 'hi_question_ask_friend'    // Hi: the answered card's Ask a friend (only answer so far)
   | 'passport_tab'              // Passport: a tab chosen (stamps | progress | mine)
   | 'passport_play'             // Passport: Play today's challenge from an empty state

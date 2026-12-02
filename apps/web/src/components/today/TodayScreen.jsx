@@ -15,7 +15,7 @@ import { ResultsCard } from '../ranks/ResultsCard'
 import TodayCountries, { todayCities, useTodayCountries } from './TodayCountries'
 import {
   challengeCover, useDaily, useDc, useCountdown, formatCountdown, isFinalHours, seedProofs, seedVotesLeft, StatusChip, setLastHere, setLastToday, useOriginal,
-  useVoteCount,
+  useVoteCount, RankMedal,
 } from '../daily/dailyShared'
 import { openPhotoComments } from '../daily/PhotoCommentsSheet'
 import { useCommentSummary } from '../daily/comments'
@@ -249,30 +249,10 @@ function Ticket({ data, countries, loading }) {
 
   // Played (in the app): the cover steps aside. A compact ticket with my photo, the day's theme and
   // question, and the way to the world's photos, so the mosaic comes up the screen (the app's own).
-  if (myProof) {
-    return (
-      <div className="today-ticket today-played">
-        <div className="today-played-row dc-clickable" role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open() }}
-             aria-label={`${DAILY_CHALLENGE}${theme ? `, ${themeLabel}` : ''}: ${challenge.text}`}>
-          <span className="today-played-photo"><img src={thumbUrl(myProof.thumbUrl || myProof.photoUrl)} onError={thumbFallback(myProof.photoUrl)} alt="" /></span>
-          <div className="today-played-body">
-            <div className="today-played-meta">
-              <span className="today-played-chip" style={{ '--c': hue.fill, '--on': hue.onFill }}>
-                {theme && <Icon name={themeIcon(theme, challenge.special)} size={13} />}{themeLabel || DAILY_CHALLENGE}
-              </span>
-              {secondsLeft !== null && challenge.isActive && <span className="today-played-time">{t('timeLeft', { time: formatCountdown(secondsLeft) })}</span>}
-            </div>
-            <p className="today-played-headline">{headline}</p>
-            {myProof.status === 'approved' && <PlayedStats proof={myProof} />}
-          </div>
-        </div>
-        {myProof.status !== 'approved' && <StatusChip status={myProof.status} />}
-        <button type="button" className="btn-primary today-played-cta" onClick={() => openCompare('hero_played')}>
-          <Icon name="earth-outline" size={20} />{t('hero.played')}
-        </button>
-      </div>
-    )
-  }
+  // Played (2026-12-03, as the app's PlayedHero): my photo as a polaroid with the Played stamp, the theme and
+  // "+10 points", one headline from the World podium's order, Share my photo, "Next challenge in". The grid's "See
+  // all" is the way to the world (the old "See the world" went to the same screen).
+  if (myProof) return <PlayedHero data={data} proof={myProof} theme={theme} themeLabel={themeLabel || DAILY_CHALLENGE} hue={hue} secondsLeft={secondsLeft} />
 
   return (
     <div className="today-hero dc-clickable" role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open() }}
@@ -313,6 +293,56 @@ function Ticket({ data, countries, loading }) {
  * How my photo is doing, on the played ticket: its likes and comments (live), shown at zero too;
  * a tap opens its comments (the sheet shows the photo).
  */
+function PlayedHero({ data, proof, theme, themeLabel, hue, secondsLeft }) {
+  const { t } = useDc()
+  const { t: tc } = useTranslation('common')
+  const challenge = data.challenge
+  const approved = proof.status === 'approved'
+  const s = approved ? data.myStanding ?? null : null
+  const alone = !!s && s.total <= 1
+  const state = !approved ? proof.status : !s ? 'unknown' : alone ? 'first' : s.onPodium ? `podium${s.rank}` : 'off'
+  const podiumPoints = s ? [s.points.top1, s.points.top2, s.points.top3][s.rank - 1] ?? 0 : 0
+  let headline = null, sub = null
+  if (s && alone) { headline = t('heroPlayed.first'); sub = t('heroPlayed.subFirst') }
+  else if (s && s.onPodium) {
+    headline = t(`heroPlayed.now${s.rank}`)
+    sub = s.rank > 1 && s.leader?.city ? t('heroPlayed.subLead', { count: s.likes, city: s.leader.city, leader: s.leader.likes, points: podiumPoints })
+      : s.rank === 1 && s.next?.city ? t('heroPlayed.subNext', { count: s.likes, city: s.next.city, next: s.next.likes, points: podiumPoints })
+      : t('heroPlayed.subHold', { count: s.likes, points: podiumPoints })
+  } else if (s) { headline = t('heroPlayed.toPodium', { count: s.toPodium }); sub = t('heroPlayed.subOff', { count: s.likes, points: s.points.top1 }) }
+  const what = approved && !alone ? 'photo' : 'challenge'
+  // The stamp lands once per photo (CSS animation), then stays still; reduce motion: still.
+  const [landed] = useState(() => { try { const k = `hilads_hero_stamp_${proof.id}`; const seen = localStorage.getItem(k); localStorage.setItem(k, '1'); return !!seen } catch { return true } })
+  const share = () => {
+    track('today_hero_share', { what, state, rank: s?.rank ?? null, platform_surface: 'web' })
+    if (what === 'photo') shareLink({ type: 'proof', path: `/p/${proof.id}`, text: tc('worlds.tagline', { defaultValue: 'Same challenge. Different worlds.' }), source: 'today_hero' })
+    else shareLink({ type: 'today', path: '/today', text: tc('shareLink.textToday', { challenge: challenge.text }), source: 'today_hero' })
+  }
+  return (
+    <div className="today-ticket today-played2">
+      <div className="tp2-top">
+        <span className="tp2-pol" aria-hidden="true">
+          <img src={thumbUrl(proof.thumbUrl || proof.photoUrl)} onError={thumbFallback(proof.photoUrl)} alt="" />
+          <span className={`tp2-stamp${landed ? '' : ' tp2-stamp--land'}`} style={{ '--ink': hue.tone }}><span><Icon name="checkmark" size={15} />{t('heroPlayed.stamp')}</span></span>
+        </span>
+        <div className="tp2-body">
+          <div className="tp2-chips">
+            <span className="today-played-chip" style={{ '--c': hue.fill, '--on': hue.onFill }}>{theme && <Icon name={themeIcon(theme, challenge.special)} size={13} />}{themeLabel}</span>
+            {approved && s && <span className="tp2-points">{t('heroPlayed.points', { points: s.points.proof })}</span>}
+          </div>
+          {!approved && <StatusChip status={proof.status} />}
+          {headline && <p className="tp2-headline">{s?.onPodium && !alone && <RankMedal rank={s.rank} podium size={24} />}<span>{headline}</span></p>}
+          {sub && <p className="tp2-sub">{sub}</p>}
+        </div>
+      </div>
+      <button type="button" className="btn-primary today-played-cta" onClick={share}>
+        <Icon name="share-outline" size={20} />{what === 'photo' ? t('heroPlayed.share') : t('heroPlayed.shareChallenge')}
+      </button>
+      {secondsLeft !== null && <p className="tp2-next">{t('heroPlayed.next', { time: formatCountdown(secondsLeft) })}</p>}
+    </div>
+  )
+}
+
 function PlayedStats({ proof }) {
   const { t } = useDc()
   const { t: tc } = useTranslation('challenge')

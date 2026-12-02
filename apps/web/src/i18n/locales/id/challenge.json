@@ -892,6 +892,28 @@
       "dayToday": "{{date}}: {{theme}}, hari ini",
       "noPhotos": "Belum ada foto",
       "cardSub": "Lihat jawaban setiap kota"
+    },
+    "heroPlayed": {
+      "stamp": "Main",
+      "points": "+{{points}} poin",
+      "now1": "Peringkat 1 dunia saat ini",
+      "now2": "Peringkat 2 dunia saat ini",
+      "now3": "Peringkat 3 dunia saat ini",
+      "first": "Kamu yang pertama hari ini",
+      "subFirst": "Ajak teman: dunia butuh kota kedua.",
+      "share": "Bagikan fotoku",
+      "shareChallenge": "Bagikan challenge",
+      "next": "Challenge berikutnya dalam {{time}}",
+      "subLead_one": "{{count}} suka. {{city}} memimpin dengan {{leader}}. Pertahankan untuk +{{points}}.",
+      "subLead_other": "{{count}} suka. {{city}} memimpin dengan {{leader}}. Pertahankan untuk +{{points}}.",
+      "subNext_one": "{{count}} suka. {{city}} menyusul dengan {{next}}. Pertahankan untuk +{{points}}.",
+      "subNext_other": "{{count}} suka. {{city}} menyusul dengan {{next}}. Pertahankan untuk +{{points}}.",
+      "subHold_one": "{{count}} suka. Pertahankan untuk +{{points}}.",
+      "subHold_other": "{{count}} suka. Pertahankan untuk +{{points}}.",
+      "toPodium_one": "{{count}} suka lagi menuju podium",
+      "toPodium_other": "{{count}} suka lagi menuju podium",
+      "subOff_one": "Fotomu punya {{count}} suka. Top 3 dapat hingga +{{points}}.",
+      "subOff_other": "Fotomu punya {{count}} suka. Top 3 dapat hingga +{{points}}."
     }
   },
   "scoreWin": {

@@ -1166,5 +1166,27 @@
     "dayToday": "{{date}}: {{theme}}, hoje",
     "noPhotos": "Ainda sem fotos",
     "cardSub": "Veja como cada cidade respondeu"
+  },
+  "heroPlayed": {
+    "stamp": "Jogado",
+    "points": "+{{points}} pontos",
+    "now1": "1º do mundo agora",
+    "now2": "2º do mundo agora",
+    "now3": "3º do mundo agora",
+    "first": "Você é o primeiro hoje",
+    "subFirst": "Chame um amigo: o mundo precisa de uma segunda cidade.",
+    "share": "Compartilhar minha foto",
+    "shareChallenge": "Compartilhar o challenge",
+    "next": "Próximo challenge em {{time}}",
+    "subLead_one": "{{count}} curtida. {{city}} lidera com {{leader}}. Segure para +{{points}}.",
+    "subLead_other": "{{count}} curtidas. {{city}} lidera com {{leader}}. Segure para +{{points}}.",
+    "subNext_one": "{{count}} curtida. {{city}} vem atrás com {{next}}. Segure para +{{points}}.",
+    "subNext_other": "{{count}} curtidas. {{city}} vem atrás com {{next}}. Segure para +{{points}}.",
+    "subHold_one": "{{count}} curtida. Segure para +{{points}}.",
+    "subHold_other": "{{count}} curtidas. Segure para +{{points}}.",
+    "toPodium_one": "{{count}} curtida para chegar ao pódio",
+    "toPodium_other": "{{count}} curtidas para chegar ao pódio",
+    "subOff_one": "Sua foto tem {{count}} curtida. O top 3 ganha até +{{points}}.",
+    "subOff_other": "Sua foto tem {{count}} curtidas. O top 3 ganha até +{{points}}."
   }
 }

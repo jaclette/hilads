@@ -13271,6 +13271,15 @@ $router->add('GET', '/api/v1/daily/today', function () {
     $out['twistProposal'] = $user !== null ? DailyTwistProposals::summaryFor($user) : null;
     // Ever posted a proof: Today's brand line shows until the first one (SPEC 9.3).
     $out['hasProof'] = $user !== null && DailyProofRepository::hasAny($user['id']);
+    // Today's played hero (2026-12-03): where my approved photo stands in the World podium right now.
+    $out['myStanding'] = null;
+    if ($user !== null && ($out['myProof']['status'] ?? null) === 'approved' && !empty($out['challenge']['id'])) {
+        try {
+            $out['myStanding'] = DailyStanding::forProof((string) $out['challenge']['id'], (string) $out['myProof']['id'], DailyI18n::current());
+        } catch (\Throwable $e) {
+            error_log('[daily] standing failed: ' . $e->getMessage());
+        }
+    }
     // A seasonal event's look (Halloween...): its theme and phase on this challenge date, else null.
     try {
         $out['event'] = SeasonalEvents::forViewer(DailyClock::currentDate(), $user);

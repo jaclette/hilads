@@ -1166,5 +1166,27 @@
     "dayToday": "{{date}}: {{theme}}, oggi",
     "noPhotos": "Ancora nessuna foto",
     "cardSub": "Guarda come ha risposto ogni città"
+  },
+  "heroPlayed": {
+    "stamp": "Giocato",
+    "points": "+{{points}} punti",
+    "now1": "1ª al mondo in questo momento",
+    "now2": "2ª al mondo in questo momento",
+    "now3": "3ª al mondo in questo momento",
+    "first": "Sei il primo oggi",
+    "subFirst": "Porta un amico: il mondo ha bisogno di una seconda città.",
+    "share": "Condividi la mia foto",
+    "shareChallenge": "Condividi la challenge",
+    "next": "Prossima challenge tra {{time}}",
+    "subLead_one": "{{count}} mi piace. {{city}} è in testa con {{leader}}. Resisti per +{{points}}.",
+    "subLead_other": "{{count}} mi piace. {{city}} è in testa con {{leader}}. Resisti per +{{points}}.",
+    "subNext_one": "{{count}} mi piace. {{city}} segue con {{next}}. Resisti per +{{points}}.",
+    "subNext_other": "{{count}} mi piace. {{city}} segue con {{next}}. Resisti per +{{points}}.",
+    "subHold_one": "{{count}} mi piace. Resisti per +{{points}}.",
+    "subHold_other": "{{count}} mi piace. Resisti per +{{points}}.",
+    "toPodium_one": "{{count}} mi piace per salire sul podio",
+    "toPodium_other": "{{count}} mi piace per salire sul podio",
+    "subOff_one": "La tua foto ha {{count}} mi piace. I primi 3 vincono fino a +{{points}}.",
+    "subOff_other": "La tua foto ha {{count}} mi piace. I primi 3 vincono fino a +{{points}}."
   }
 }

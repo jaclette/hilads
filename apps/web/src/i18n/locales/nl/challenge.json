@@ -924,6 +924,28 @@
       "dayToday": "{{date}}: {{theme}}, vandaag",
       "noPhotos": "Nog geen foto",
       "cardSub": "Zie hoe elke stad antwoordde"
+    },
+    "heroPlayed": {
+      "stamp": "Gespeeld",
+      "points": "+{{points}} punten",
+      "now1": "Nu 1e van de wereld",
+      "now2": "Nu 2e van de wereld",
+      "now3": "Nu 3e van de wereld",
+      "first": "Je bent vandaag de eerste",
+      "subFirst": "Haal een vriend erbij: de wereld heeft een tweede stad nodig.",
+      "share": "Mijn foto delen",
+      "shareChallenge": "Challenge delen",
+      "next": "Volgende challenge over {{time}}",
+      "subLead_one": "{{count}} like. {{city}} leidt met {{leader}}. Hou vol voor +{{points}}.",
+      "subLead_other": "{{count}} likes. {{city}} leidt met {{leader}}. Hou vol voor +{{points}}.",
+      "subNext_one": "{{count}} like. {{city}} volgt met {{next}}. Hou vol voor +{{points}}.",
+      "subNext_other": "{{count}} likes. {{city}} volgt met {{next}}. Hou vol voor +{{points}}.",
+      "subHold_one": "{{count}} like. Hou vol voor +{{points}}.",
+      "subHold_other": "{{count}} likes. Hou vol voor +{{points}}.",
+      "toPodium_one": "Nog {{count}} like tot het podium",
+      "toPodium_other": "Nog {{count}} likes tot het podium",
+      "subOff_one": "Je foto heeft {{count}} like. De top 3 wint tot +{{points}}.",
+      "subOff_other": "Je foto heeft {{count}} likes. De top 3 wint tot +{{points}}."
     }
   },
   "scoreWin": {

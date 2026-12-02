@@ -892,6 +892,28 @@
       "dayToday": "{{date}}：{{theme}}，今天",
       "noPhotos": "还没有照片",
       "cardSub": "看看每座城市怎么回答"
+    },
+    "heroPlayed": {
+      "stamp": "已玩",
+      "points": "+{{points}} 分",
+      "now1": "目前世界第1名",
+      "now2": "目前世界第2名",
+      "now3": "目前世界第3名",
+      "first": "你是今天第一个",
+      "subFirst": "拉个朋友来：世界需要第二座城市。",
+      "share": "分享我的照片",
+      "shareChallenge": "分享挑战",
+      "next": "下一个挑战还有 {{time}}",
+      "subLead_one": "{{count}} 个赞。{{city}} 以 {{leader}} 领先。守住可得 +{{points}}。",
+      "subLead_other": "{{count}} 个赞。{{city}} 以 {{leader}} 领先。守住可得 +{{points}}。",
+      "subNext_one": "{{count}} 个赞。{{city}} 以 {{next}} 紧随。守住可得 +{{points}}。",
+      "subNext_other": "{{count}} 个赞。{{city}} 以 {{next}} 紧随。守住可得 +{{points}}。",
+      "subHold_one": "{{count}} 个赞。守住可得 +{{points}}。",
+      "subHold_other": "{{count}} 个赞。守住可得 +{{points}}。",
+      "toPodium_one": "再要 {{count}} 个赞就上领奖台",
+      "toPodium_other": "再要 {{count}} 个赞就上领奖台",
+      "subOff_one": "你的照片有 {{count}} 个赞。前 3 名最多得 +{{points}}。",
+      "subOff_other": "你的照片有 {{count}} 个赞。前 3 名最多得 +{{points}}。"
     }
   },
   "scoreWin": {

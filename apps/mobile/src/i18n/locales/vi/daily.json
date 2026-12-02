@@ -1075,5 +1075,27 @@
     "dayToday": "{{date}}: {{theme}}, hôm nay",
     "noPhotos": "Chưa có ảnh",
     "cardSub": "Xem mỗi thành phố đã trả lời thế nào"
+  },
+  "heroPlayed": {
+    "stamp": "Đã chơi",
+    "points": "+{{points}} điểm",
+    "now1": "Đang hạng 1 thế giới",
+    "now2": "Đang hạng 2 thế giới",
+    "now3": "Đang hạng 3 thế giới",
+    "first": "Bạn là người đầu tiên hôm nay",
+    "subFirst": "Rủ một người bạn: thế giới cần thành phố thứ hai.",
+    "share": "Chia sẻ ảnh của tôi",
+    "shareChallenge": "Chia sẻ thử thách",
+    "next": "Thử thách tiếp theo sau {{time}}",
+    "subLead_one": "{{count}} lượt thích. {{city}} dẫn đầu với {{leader}}. Giữ vững để nhận +{{points}}.",
+    "subLead_other": "{{count}} lượt thích. {{city}} dẫn đầu với {{leader}}. Giữ vững để nhận +{{points}}.",
+    "subNext_one": "{{count}} lượt thích. {{city}} theo sau với {{next}}. Giữ vững để nhận +{{points}}.",
+    "subNext_other": "{{count}} lượt thích. {{city}} theo sau với {{next}}. Giữ vững để nhận +{{points}}.",
+    "subHold_one": "{{count}} lượt thích. Giữ vững để nhận +{{points}}.",
+    "subHold_other": "{{count}} lượt thích. Giữ vững để nhận +{{points}}.",
+    "toPodium_one": "Còn {{count}} lượt thích để lên bục",
+    "toPodium_other": "Còn {{count}} lượt thích để lên bục",
+    "subOff_one": "Ảnh của bạn có {{count}} lượt thích. Top 3 nhận tới +{{points}}.",
+    "subOff_other": "Ảnh của bạn có {{count}} lượt thích. Top 3 nhận tới +{{points}}."
   }
 }
