@@ -33,6 +33,17 @@ export function hiTime(sec, t, lang) {
   if (d.getTime() >= today.getTime() - 86_400_000) return t('time.yesterday')
   return d.toLocaleDateString(lang, { month: 'short', day: 'numeric' })
 }
+/** A recurring plan (2026-12-02, as the app): "Every day · 6:00 PM", "Every Tuesday · 6:00 PM", "Every 3 days · 6:00 PM". */
+const repeatWhen = (repeat, sec, lang, t) => {
+  const day = (d, style) => new Date(2026, 0, 4 + d, 12).toLocaleDateString(lang, { weekday: style }).replace('.', '')   // 2026-01-04: a Sunday
+  const days = repeat.weekdays ?? []
+  const rule = repeat.type === 'every_n_days' ? t('hiHub.everyNDays', { count: repeat.intervalDays ?? 1 })
+    : repeat.type === 'weekly' && days.length === 1 ? t('hiHub.everyWeekday', { day: day(days[0], 'long') })
+    : repeat.type === 'weekly' && days.length > 1 ? t('hiHub.everyWeekday', { day: days.map(d => day(d, 'short')).join(', ') })
+    : t('hiHub.everyDay')
+  return sec ? `${rule} · ${new Date(sec * 1000).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' })}` : rule
+}
+
 const planWhen = (sec, lang) => {
   if (!sec) return ''
   const d = new Date(sec * 1000)
@@ -94,10 +105,11 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
         <div className="hi-card">
           {convs.map(c => c.kind === 'plan' ? (
             <button type="button" key={`p${c.plan.channelId}`} className="hi-row" onClick={() => onOpenPlan(c.plan)}
-                    aria-label={[t('hiHub.planTag'), c.plan.title, planWhen(c.plan.nextAt ?? c.plan.startsAt, lang)].filter(Boolean).join(', ')}>
-              <DateTile at={c.plan.nextAt ?? c.plan.startsAt} lang={lang} />
+                    aria-label={[t('hiHub.planTag'), c.plan.title, c.plan.repeat ? repeatWhen(c.plan.repeat, c.plan.nextAt ?? c.plan.startsAt, lang, t) : planWhen(c.plan.nextAt ?? c.plan.startsAt, lang)].filter(Boolean).join(', ')}>
+              {c.plan.repeat ? <RepeatTile /> : <DateTile at={c.plan.nextAt ?? c.plan.startsAt} lang={lang} />}
               <span className="hi-row-body">
                 <b className={c.plan.unread > 0 && !c.plan.muted ? 'is-unread' : ''}>{c.plan.title}</b>
+                {c.plan.repeat && <small>{repeatWhen(c.plan.repeat, c.plan.nextAt ?? c.plan.startsAt, lang, t)}</small>}
                 <span className="hi-conv-line"><em className="hi-plan-tag">{t('hiHub.planTag')}</em>
                   <small className={c.plan.unread > 0 && !c.plan.muted ? 'is-unread' : ''}>{c.plan.last ? `${c.plan.last.nickname}: ${c.plan.last.image ? t('hiHub.photo') : c.plan.last.content}` : t('hiHub.noMessage')}</small></span>
               </span>
@@ -131,10 +143,10 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
           {hub.nearby.map(p => (
             <div key={p.channelId} className="hi-row">
               <button type="button" className="hi-row-open" onClick={() => onOpenPlan(p)}>
-                <DateTile at={p.startsAt} lang={lang} />
+                {p.repeat ? <RepeatTile /> : <DateTile at={p.startsAt} lang={lang} />}
                 <span className="hi-row-body">
                   <b>{p.title}</b>
-                  <small>{[planWhen(p.startsAt, lang), t('hiHub.going', { count: p.going }), p.place].filter(Boolean).join(' · ')}</small>
+                  <small>{[p.repeat ? repeatWhen(p.repeat, p.startsAt, lang, t) : planWhen(p.startsAt, lang), t('hiHub.going', { count: p.going }), p.place].filter(Boolean).join(' · ')}</small>
                 </span>
               </button>
               <button type="button" className="hi-join" onClick={() => onJoinPlan(p)}>{t('hiHub.join')}</button>
@@ -412,6 +424,11 @@ function HiQuestionCard({ channels, t, onOpen, waiting, account }) {
 }
 
 /** Weekday on a tangerine band, the day number under it: the next time a plan happens. */
+/** A recurring plan's tile: the repeat icon (a date would read as a one-off). */
+function RepeatTile() {
+  return <span className="hi-tile" aria-hidden="true"><span className="hi-tile-body hi-tile-full"><Icon name="repeat-outline" size={22} /></span></span>
+}
+
 function DateTile({ at, lang }) {
   if (!at) return <span className="hi-tile"><span className="hi-tile-body"><Icon name="calendar-outline" size={20} /></span></span>
   const d = new Date(at * 1000)

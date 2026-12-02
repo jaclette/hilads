@@ -341,6 +341,10 @@
     "askFriend": "दोस्त से पूछें",
     "shareQuestion": "{{question}} Hilads पर मेरे साथ जवाब दें।",
     "youLabel": "आप",
-    "answeredA11y": "जवाब दिया"
+    "answeredA11y": "जवाब दिया",
+    "everyDay": "हर दिन",
+    "everyWeekday": "हर {{day}}",
+    "everyNDays_one": "हर दिन",
+    "everyNDays_other": "हर {{count}} दिन"
   }
 }

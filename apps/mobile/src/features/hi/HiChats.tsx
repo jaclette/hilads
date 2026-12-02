@@ -12,7 +12,7 @@ import { WaveButton } from '@/features/members/WaveButton';
 import { track } from '@/services/analytics';
 import type { HiChannel, HiDm, HiHub, HiNearbyPlan, HiPlan, HiWave } from '@/api/hi';
 import i18n from '@/i18n';
-import { hiTime, planWhen } from './time';
+import { hiTime, planWhen, repeatWhen } from './time';
 import { INK } from '@/ui/joy';
 import { HiBubbles } from './HiBubbles';
 import { HiQuestionCard, type QuestionAction } from './HiQuestionCard';
@@ -113,11 +113,11 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate, onNeedAccount }:
           <View style={styles.card}>
             {hub.nearby.map((pl, i) => (
               <Tappable key={pl.channelId} style={[styles.row, i > 0 && styles.rowLine]} onPress={() => openPlan(pl.channelId)} accessibilityRole="button"
-                        accessibilityLabel={`${pl.title}, ${planWhen(pl.startsAt)}, ${t('hiHub.going', { count: pl.going })}`}>
-                <DateTile at={pl.startsAt} />
+                        accessibilityLabel={`${pl.title}, ${pl.repeat ? repeatWhen(pl.repeat, pl.startsAt) : planWhen(pl.startsAt)}, ${t('hiHub.going', { count: pl.going })}`}>
+                {pl.repeat ? <RepeatTile /> : <DateTile at={pl.startsAt} />}
                 <View style={styles.rowBody}>
                   <Text style={styles.rowTitle} numberOfLines={2}>{pl.title}</Text>
-                  <Text style={styles.rowSub} numberOfLines={2}>{[planWhen(pl.startsAt), t('hiHub.going', { count: pl.going }), pl.place].filter(Boolean).join(' · ')}</Text>
+                  <Text style={styles.rowSub} numberOfLines={2}>{[pl.repeat ? repeatWhen(pl.repeat, pl.startsAt) : planWhen(pl.startsAt), t('hiHub.going', { count: pl.going }), pl.place].filter(Boolean).join(' · ')}</Text>
                 </View>
                 <Button size="sm" label={t('hiHub.join')} onPress={() => onJoinPlan(pl)} maxFontSizeMultiplier={1.3} />
               </Tappable>
@@ -145,13 +145,16 @@ function PlanRow({ plan, first, onPress }: { plan: HiPlan; first: boolean; onPre
   const { t } = useTranslation('common');
   const unread = plan.unread > 0 && !plan.muted;
   const when = plan.nextAt ?? plan.startsAt;
+  // A recurring plan (2026-12-02): "Every day · 6:00 PM" under its name and a repeat tile; the date tile is for one-off plans.
+  const rule = plan.repeat ? repeatWhen(plan.repeat, when) : null;
   const last = plan.last ? `${plan.last.nickname}: ${plan.last.image ? t('hiHub.photo') : plan.last.content}` : t('hiHub.noMessage');
   return (
     <Tappable style={[styles.row, !first && styles.rowLine]} onPress={onPress} accessibilityRole="button" testID="hi-plan-row"
-              accessibilityLabel={[t('hiHub.planTag'), plan.title, planWhen(when), last, unread ? t('hiHub.unreadA11y', { count: plan.unread }) : null].filter(Boolean).join(', ')}>
-      <DateTile at={when} />
+              accessibilityLabel={[t('hiHub.planTag'), plan.title, rule ?? planWhen(when), last, unread ? t('hiHub.unreadA11y', { count: plan.unread }) : null].filter(Boolean).join(', ')}>
+      {rule ? <RepeatTile /> : <DateTile at={when} />}
       <View style={styles.rowBody}>
         <Text style={[styles.rowTitle, unread && styles.bold]} numberOfLines={2}>{plan.title}</Text>
+        {rule && <Text style={styles.rowSub} numberOfLines={2}>{rule}</Text>}
         <View style={styles.planLine}>
           <Text style={styles.planTag} maxFontSizeMultiplier={1.3}>{t('hiHub.planTag')}</Text>
           <Text style={[styles.rowSub, styles.flexText, unread && styles.subUnread]} numberOfLines={1}>{last}</Text>
@@ -159,6 +162,16 @@ function PlanRow({ plan, first, onPress }: { plan: HiPlan; first: boolean; onPre
       </View>
       <Meta at={plan.last?.at ?? null} unread={plan.muted ? 0 : plan.unread} muted={plan.muted} />
     </Tappable>
+  );
+}
+
+/** A recurring plan's tile: the repeat icon (a date would read as a one-off). */
+function RepeatTile() {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <View style={styles.tile} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={[styles.tileBody, styles.tileFull]}><Ionicons name="repeat" size={IconSize.md} style={styles.tileIcon} /></View>
+    </View>
   );
 }
 
@@ -250,6 +263,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   tileBody:    { height: 30, alignItems: 'center', justifyContent: 'center' },
   tileNum:     { fontSize: 19, lineHeight: 24, fontWeight: '800', color: c.onSelected },
   tileIcon:    { color: c.onSelected },
+  tileFull:    { height: 48 },
   online:      { position: 'absolute', right: 0, bottom: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: c.green, borderWidth: 2.5, borderColor: c.bg2 },
   meta:        { alignItems: 'flex-end', gap: Space.xs, minWidth: 40 },
   time:        { ...Type.caption, color: c.muted },

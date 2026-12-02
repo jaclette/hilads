@@ -359,6 +359,14 @@
     "citiesAnswered_zero": "أجابت {{count}} مدن",
     "citiesAnswered_two": "أجابت {{count}} مدن",
     "citiesAnswered_few": "أجابت {{count}} مدن",
-    "citiesAnswered_many": "أجابت {{count}} مدن"
+    "citiesAnswered_many": "أجابت {{count}} مدن",
+    "everyDay": "كل يوم",
+    "everyWeekday": "كل {{day}}",
+    "everyNDays_one": "كل يوم",
+    "everyNDays_other": "كل {{count}} أيام",
+    "everyNDays_zero": "كل {{count}} أيام",
+    "everyNDays_two": "كل {{count}} أيام",
+    "everyNDays_few": "كل {{count}} أيام",
+    "everyNDays_many": "كل {{count}} أيام"
   }
 }

@@ -131,6 +131,24 @@ final class Hi
     // ── Plans ─────────────────────────────────────────────────────────────────
 
     /**
+     * How a recurring plan repeats (2026-12-02, the Hi rows' "Every day · 18:00"): {type: daily|weekly|every_n_days,
+     * weekdays: [0=Sun..6=Sat] (weekly), intervalDays (every_n_days)}; null for a one-off plan (it keeps its date tile).
+     */
+    private static function repeat(array $r): ?array
+    {
+        $type = $r['recurrence_type'] ?? null;
+        if (!in_array($type, ['daily', 'weekly', 'every_n_days'], true)) return null;
+        $days = [];
+        if ($type === 'weekly') {
+            $raw = json_decode((string) ($r['series_weekdays'] ?? '[]'), true);
+            $days = array_values(array_unique(array_filter(array_map('intval', is_array($raw) ? $raw : []), static fn (int $d): bool => $d >= 0 && $d <= 6)));
+            sort($days);
+            if (count($days) === 7) return ['type' => 'daily', 'weekdays' => [], 'intervalDays' => null];
+        }
+        return ['type' => $type, 'weekdays' => $days, 'intervalDays' => $type === 'every_n_days' ? max(1, (int) ($r['interval_days'] ?? 1)) : null];
+    }
+
+    /**
      * The plans I joined that are still on (today or undated, not expired): latest message and how many
      * messages from others I haven't read.
      */
@@ -139,7 +157,7 @@ final class Hi
         if ($userId === null && $guestId === null) return [];
         $stmt = Database::pdo()->prepare("
             SELECT ch.id AS channel_id, ce.title, extract(epoch FROM ce.starts_at)::bigint AS starts_at, ce.location, ce.venue,
-                   ce.city_id, ep.last_read_at, ce.series_id,
+                   ce.city_id, ep.last_read_at, ce.series_id, es.recurrence_type, es.weekdays AS series_weekdays, es.interval_days,
                    lm.nickname AS last_nickname, lm.content AS last_content, lm.type AS last_type,
                    extract(epoch FROM lm.created_at)::bigint AS last_at,
                    (SELECT count(*) FROM messages m WHERE m.channel_id = ch.id AND m.type IN ('text', 'image') AND m.deleted_at IS NULL
@@ -148,6 +166,7 @@ final class Hi
             FROM event_participants ep
             JOIN channels ch        ON ch.id = ep.channel_id AND ch.type = 'event' AND ch.status = 'active'
             JOIN channel_events ce  ON ce.channel_id = ch.id
+            LEFT JOIN event_series es ON es.id = ce.series_id
             LEFT JOIN LATERAL (
                 SELECT nickname, CASE WHEN type = 'image' THEN '' ELSE content END AS content, type, created_at
                 FROM messages WHERE channel_id = ch.id AND type IN ('text', 'image') AND deleted_at IS NULL
@@ -170,6 +189,7 @@ final class Hi
                 // The next time it happens (a recurring plan: its next occurrence; else its start). 2026-12-01.
                 'nextAt'    => $next[(string) $r['channel_id']] ?? ($r['starts_at'] !== null ? (int) $r['starts_at'] : null),
                 'recurring' => !empty($r['series_id']),
+                'repeat'    => self::repeat($r),
                 'place'     => $r['venue'] ?: $r['location'],
                 'last'      => $r['last_at'] !== null ? ['nickname' => $r['last_nickname'], 'content' => $r['last_content'],
                                                          'image' => $r['last_type'] === 'image', 'at' => (int) $r['last_at']] : null,
@@ -184,9 +204,11 @@ final class Hi
     {
         $stmt = Database::pdo()->prepare("
             SELECT ch.id AS channel_id, ce.title, extract(epoch FROM ce.starts_at)::bigint AS starts_at, ce.venue, ce.location,
+                   es.recurrence_type, es.weekdays AS series_weekdays, es.interval_days,
                    (SELECT count(*) FROM event_participants p WHERE p.channel_id = ch.id) AS going
             FROM channel_events ce
             JOIN channels ch ON ch.id = ce.channel_id AND ch.type = 'event' AND ch.status = 'active'
+            LEFT JOIN event_series es ON es.id = ce.series_id
             WHERE ce.city_id = :city AND ce.source_type = 'hilads' AND ce.expires_at > now()
               AND (ce.occurrence_date IS NULL OR ce.occurrence_date >= CURRENT_DATE)
               AND NOT EXISTS (SELECT 1 FROM event_participants ep WHERE ep.channel_id = ch.id
@@ -197,6 +219,7 @@ final class Hi
         return array_map(static fn(array $r): array => [
             'channelId' => (string) $r['channel_id'], 'title' => (string) $r['title'],
             'startsAt' => $r['starts_at'] !== null ? (int) $r['starts_at'] : null,
+            'repeat'   => self::repeat($r),
             'place' => $r['venue'] ?: $r['location'], 'going' => (int) $r['going'],
         ], $stmt->fetchAll(PDO::FETCH_ASSOC));
     }

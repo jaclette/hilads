@@ -339,6 +339,10 @@
     "askFriend": "Tanya teman",
     "shareQuestion": "{{question}} Jawab bareng aku di Hilads.",
     "youLabel": "kamu",
-    "answeredA11y": "Sudah dijawab"
+    "answeredA11y": "Sudah dijawab",
+    "everyDay": "Setiap hari",
+    "everyWeekday": "Setiap {{day}}",
+    "everyNDays_one": "Setiap hari",
+    "everyNDays_other": "Setiap {{count}} hari"
   }
 }

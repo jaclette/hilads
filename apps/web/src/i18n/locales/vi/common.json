@@ -323,6 +323,10 @@
     "askFriend": "Hỏi bạn bè",
     "shareQuestion": "{{question}} Trả lời cùng mình trên Hilads.",
     "youLabel": "bạn",
-    "answeredA11y": "Đã trả lời"
+    "answeredA11y": "Đã trả lời",
+    "everyDay": "Mỗi ngày",
+    "everyWeekday": "{{day}} hằng tuần",
+    "everyNDays_one": "Mỗi ngày",
+    "everyNDays_other": "Mỗi {{count}} ngày"
   }
 }

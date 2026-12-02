@@ -323,6 +323,10 @@
     "askFriend": "Freund fragen",
     "shareQuestion": "{{question}} Antworte mit mir auf Hilads.",
     "youLabel": "du",
-    "answeredA11y": "Beantwortet"
+    "answeredA11y": "Beantwortet",
+    "everyDay": "Jeden Tag",
+    "everyWeekday": "Jeden {{day}}",
+    "everyNDays_one": "Jeden Tag",
+    "everyNDays_other": "Alle {{count}} Tage"
   }
 }

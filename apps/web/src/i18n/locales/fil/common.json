@@ -323,6 +323,10 @@
     "askFriend": "Tanungin ang kaibigan",
     "shareQuestion": "{{question}} Sagutin mo kasama ko sa Hilads.",
     "youLabel": "ikaw",
-    "answeredA11y": "Nasagot na"
+    "answeredA11y": "Nasagot na",
+    "everyDay": "Araw-araw",
+    "everyWeekday": "Tuwing {{day}}",
+    "everyNDays_one": "Araw-araw",
+    "everyNDays_other": "Tuwing {{count}} araw"
   }
 }

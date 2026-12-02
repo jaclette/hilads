@@ -339,6 +339,10 @@
     "askFriend": "친구에게 묻기",
     "shareQuestion": "{{question}} Hilads에서 같이 답해요.",
     "youLabel": "나",
-    "answeredA11y": "답변함"
+    "answeredA11y": "답변함",
+    "everyDay": "매일",
+    "everyWeekday": "매주 {{day}}",
+    "everyNDays_one": "매일",
+    "everyNDays_other": "{{count}}일마다"
   }
 }

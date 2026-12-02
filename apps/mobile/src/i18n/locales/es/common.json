@@ -343,6 +343,10 @@
     "askFriend": "Pregunta a un amigo",
     "shareQuestion": "{{question}} Respóndela conmigo en Hilads.",
     "youLabel": "tú",
-    "answeredA11y": "Respondida"
+    "answeredA11y": "Respondida",
+    "everyDay": "Todos los días",
+    "everyWeekday": "Cada {{day}}",
+    "everyNDays_one": "Todos los días",
+    "everyNDays_other": "Cada {{count}} días"
   }
 }

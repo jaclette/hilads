@@ -35,10 +35,13 @@ export interface HiPlan {
   channelId: string; title: string; startsAt: number | null; place: string | null;
   /** The next time it happens (a recurring plan: its next occurrence). */
   nextAt?: number | null; recurring?: boolean;
+  /** How it repeats (2026-12-02); null or absent for a one-off plan (older servers: absent). */
+  repeat?: PlanRepeat | null;
   last: { nickname: string; content: string; image: boolean; at: number } | null;
   unread: number; muted: boolean;
 }
-export interface HiNearbyPlan { channelId: string; title: string; startsAt: number | null; place: string | null; going: number }
+export interface HiNearbyPlan { channelId: string; title: string; startsAt: number | null; place: string | null; going: number; repeat?: PlanRepeat | null }
+export interface PlanRepeat { type: 'daily' | 'weekly' | 'every_n_days'; weekdays: number[]; intervalDays: number | null }
 export interface HiDm {
   conversationId: string; userId: string; name: string; photoUrl: string | null; online: boolean;
   last: { content: string; mine: boolean; at: number | null } | null;

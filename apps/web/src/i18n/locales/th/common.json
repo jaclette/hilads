@@ -323,6 +323,10 @@
     "askFriend": "ถามเพื่อน",
     "shareQuestion": "{{question}} มาตอบกับฉันใน Hilads",
     "youLabel": "คุณ",
-    "answeredA11y": "ตอบแล้ว"
+    "answeredA11y": "ตอบแล้ว",
+    "everyDay": "ทุกวัน",
+    "everyWeekday": "ทุก{{day}}",
+    "everyNDays_one": "ทุกวัน",
+    "everyNDays_other": "ทุก {{count}} วัน"
   }
 }

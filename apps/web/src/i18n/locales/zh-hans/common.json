@@ -323,6 +323,10 @@
     "askFriend": "问问朋友",
     "shareQuestion": "{{question}} 来 Hilads 和我一起回答。",
     "youLabel": "你",
-    "answeredA11y": "已回答"
+    "answeredA11y": "已回答",
+    "everyDay": "每天",
+    "everyWeekday": "每{{day}}",
+    "everyNDays_one": "每天",
+    "everyNDays_other": "每 {{count}} 天"
   }
 }

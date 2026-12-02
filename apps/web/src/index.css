@@ -13564,3 +13564,4 @@ div.tr-status { cursor: default; }
 .hi-q-foot-text b { font-size: 14px; font-weight: 800; }
 .hi-q-foot-text small { font-size: 13px; font-weight: 600; opacity: .9; }
 .hi-q-small-btn { display: inline-flex; gap: 6px; min-height: 44px; font-size: 15px; }
+.hi-tile-full { height: 48px; }

@@ -341,6 +341,12 @@
     "youLabel": "ты",
     "answeredA11y": "Отвечено",
     "citiesAnswered_few": "Ответили {{count}} города",
-    "citiesAnswered_many": "Ответили {{count}} городов"
+    "citiesAnswered_many": "Ответили {{count}} городов",
+    "everyDay": "Каждый день",
+    "everyWeekday": "Еженедельно: {{day}}",
+    "everyNDays_one": "Каждый день",
+    "everyNDays_other": "Каждые {{count}} дней",
+    "everyNDays_few": "Каждые {{count}} дня",
+    "everyNDays_many": "Каждые {{count}} дней"
   }
 }

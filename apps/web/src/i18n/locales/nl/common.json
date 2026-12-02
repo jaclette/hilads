@@ -323,6 +323,10 @@
     "askFriend": "Vraag een vriend",
     "shareQuestion": "{{question}} Beantwoord hem met mij op Hilads.",
     "youLabel": "jij",
-    "answeredA11y": "Beantwoord"
+    "answeredA11y": "Beantwoord",
+    "everyDay": "Elke dag",
+    "everyWeekday": "Elke {{day}}",
+    "everyNDays_one": "Elke dag",
+    "everyNDays_other": "Elke {{count}} dagen"
   }
 }

@@ -339,6 +339,10 @@
     "askFriend": "友達に聞く",
     "shareQuestion": "{{question}} Hiladsで一緒に答えよう。",
     "youLabel": "あなた",
-    "answeredA11y": "回答済み"
+    "answeredA11y": "回答済み",
+    "everyDay": "毎日",
+    "everyWeekday": "毎週{{day}}",
+    "everyNDays_one": "毎日",
+    "everyNDays_other": "{{count}}日ごと"
   }
 }
