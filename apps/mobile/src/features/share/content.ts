@@ -47,7 +47,9 @@ export type ShareContent =
       /** The link: my public passport (hilads.live/pp/<username>), or the city's page when I'm hidden from member lists. */
       link: string | null;
       /** One extra line for the viewer above the footer ("How many can you get in your city?"). */
-      ask?: boolean }
+      ask?: boolean;
+      /** The card city's Local Pass tier key (2026-12-03): its short word on the card. */
+      tier?: string | null }
   /** The Launch Season (contest): the prize, my rank / points or "I'm in", the deadline; links to my invite link (a friend who joins counts for me). */
   | { type: 'contest'; photoUrl: string | null; theme: null; themeLabel?: null; text: string; city: null; link: string; isTest: boolean;
       /** The campaign's name (Admin), in every share line. */

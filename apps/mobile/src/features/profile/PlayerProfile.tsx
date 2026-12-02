@@ -267,7 +267,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
             <>
               <Section title={t('p2.stamps')} />
               <CityPage cityName={shortCityName(mainPass.city.name ?? '')} country={mainPass.city.country} themes={mainPass.themes}
-                        stamps={mainPass.stamps} total={mainPass.total} earned={mainPass.earned} todayTheme={null} tomorrowTheme={null}
+                        stamps={mainPass.stamps} total={mainPass.total} earned={mainPass.earned} todayTheme={null} tomorrowTheme={null} levels={mainPass.levels ?? null}
                         onStamp={s => router.push(`/daily/${s.date}?proof=${s.proofId}` as never)} />
             </>
           )}

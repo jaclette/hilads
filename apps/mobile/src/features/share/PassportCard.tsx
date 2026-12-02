@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useRef } from 'react';
 import { PixelRatio, Text, View, type ImageStyle, type TextStyle, type ViewInstance, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
+import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { appFont } from '@/scaling';
 import { mediumUrl } from '@/lib/imageThumb';
@@ -105,6 +106,12 @@ export const PassportCard = forwardRef<ViewInstance, { content: Passport; onRead
               <Text style={s.city} numberOfLines={2}>{tm(c.local ? 'passport.localOf' : 'passport.exploring', { city })}</Text>
             </View>
           )}
+          {!!c.tier && (
+            <View style={s.tierRow}>
+              <Ionicons name="ribbon" size={u(15)} color={dark ? colors.gold : colors.primaryText} />
+              <Text style={s.tierText} numberOfLines={1}>{tm(`passport.levels.tier.${c.tier}`)}</Text>
+            </View>
+          )}
         </View>
       </View>
 
@@ -199,6 +206,8 @@ function styles(dark: boolean, c: ReturnType<typeof useTheme>['colors'], ink: st
     whoBody: { flex: 1, minWidth: 0, gap: u(3) } as ViewStyle,
     name: { fontFamily: appFont('800'), fontSize: u(26), lineHeight: u(30), color: ink, letterSpacing: -u(0.3) } as TextStyle,
     cityRow: { flexDirection: 'row', alignItems: 'center', gap: u(7) } as ViewStyle,
+    tierRow: { flexDirection: 'row', alignItems: 'center', gap: u(5), marginTop: u(2) } as ViewStyle,
+    tierText: { fontFamily: appFont('800'), fontSize: u(14), color: dark ? c.gold : c.primaryText } as TextStyle,
     flag: { width: u(20), height: u(14), borderRadius: u(2.5) } as ImageStyle,
     city: { fontFamily: appFont('700'), fontSize: u(16), color: ink, flexShrink: 1 } as TextStyle,
     stats: { flexDirection: 'row', gap: u(10), marginTop: u(14) } as ViewStyle,

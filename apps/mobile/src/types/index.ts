@@ -543,6 +543,7 @@ export interface Message {
   thumbAvatarUrl?: string | null; // sender's small proxied avatar (other authors)
   country?: string | null;        // sender's home-country ISO-2 (World flag)
   localPass?: boolean;            // city chat: the sender holds this city's Daily Challenge Local Pass
+  localPassTier?: number | null;  // its tier 1..5 (2026-12-03)
   replyTo?: ReplyRef;             // snapshot of the message this is a reply to
   mentions?: MentionRef[];        // @mentions resolved to current usernames by the backend
   reactions?: Reaction[];         // emoji reactions (empty array = none)
