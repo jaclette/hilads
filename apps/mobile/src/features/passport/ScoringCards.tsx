@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Space, Radius, Type, IconSize, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Avatar, Button, Card } from '@/ui';
+import { tint } from '@/ui/joy';
 import { RankMedal } from '@/features/daily/RankMedal';
 import type { Crew } from '@/features/invites/invite';
 import { seasonName } from '@/features/scoring/points';
@@ -19,7 +20,10 @@ import type { DailyUserStats } from '@/types';
 
 type Week = NonNullable<DailyUserStats['week']>;
 
-/** This week's 7 days: done (filled), today to play (ringed), missed (crossed), to come (empty). */
+/**
+ * This week's 7 days: done (filled), today to play (tangerine ring), missed (crossed), to come (an empty ring, drawn
+ * strong enough to read at night), no challenge that day (a small dot, no ring: nothing to play). 2026-12-02 critique.
+ */
 export function WeekCard({ week, style }: { week: Week; style?: StyleProp<ViewStyle> }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -43,7 +47,9 @@ export function WeekCard({ week, style }: { week: Week; style?: StyleProp<ViewSt
               d === 'done' && { backgroundColor: colors.cta, borderColor: colors.cta },
               d === 'today' && { borderColor: colors.cta, borderWidth: 2 },
               d === 'missed' && { borderColor: colors.line, backgroundColor: colors.bg3 },
-              d === 'off' && { opacity: 0.4 }]}>
+              d === 'next' && { borderColor: tint(colors.muted, 0.55), borderWidth: 1.5 },
+              d === 'off' && styles.dotOff]}>
+              {d === 'off' && <View style={[styles.offMark, { backgroundColor: tint(colors.muted, 0.45) }]} />}
               {d === 'done' && <Ionicons name="checkmark" size={IconSize.sm} color={colors.onCta} />}
               {d === 'missed' && <Ionicons name="close" size={IconSize.sm} color={colors.muted} />}
             </View>
@@ -61,7 +67,7 @@ export function WeekCard({ week, style }: { week: Week; style?: StyleProp<ViewSt
  * first photo is up; a dashed slot for each still to come), the rule with the scoring settings' values,
  * the invite button. The data comes from the Passport (loaded with its Progress tab).
  */
-export function CrewCard({ crew }: { crew: Crew | null }) {
+export function CrewCard({ crew, secondary = false }: { crew: Crew | null; secondary?: boolean }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('me');
@@ -94,7 +100,8 @@ export function CrewCard({ crew }: { crew: Crew | null }) {
           : t('crew.text', { friend: crew.points.friend, crew: crew.points.crew, max: crew.max })}
       </Text>
       {crew.friends.some(f => !f.credited) && <Text style={styles.hint}>{t('crew.pendingHint')}</Text>}
-      <Button icon="person-add-outline" label={t('crew.invite')} onPress={invite} testID="passport-crew-invite" />
+      {/* One tangerine action per screen: while today's challenge waits, inviting is the quieter one. */}
+      <Button icon="person-add-outline" label={t('crew.invite')} onPress={invite} variant={secondary ? 'secondary' : 'primary'} testID="passport-crew-invite" />
     </Card>
   );
 }
@@ -145,6 +152,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   day:        { alignItems: 'center', gap: Space.xxs, flex: 1 },
   dot:        { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' },
   dayLabel:   { ...Type.caption, color: c.muted },
+  dotOff:     { borderWidth: 0 },
+  offMark:    { width: 6, height: 6, borderRadius: 3 },
   slots:      { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
   slotEmpty:  { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.ticketLine },
   avatarRing: { width: 44, height: 44, borderWidth: 2, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

@@ -83,7 +83,7 @@ export function ProgressTab({ stats, streak, season, alltime, crew, cityName, ca
       </View>
       {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats!.seasonMedals!} />}
 
-      <CrewCard crew={crew} />
+      <CrewCard crew={crew} secondary={streak === 0 && canPlay} />
       {!!stats?.invitedBy && <InvitedBy by={stats.invitedBy} />}
 
       <Button variant="link" icon="help-circle-outline" label={t('passport.howPoints')} onPress={onHowPoints} style={styles.center} />

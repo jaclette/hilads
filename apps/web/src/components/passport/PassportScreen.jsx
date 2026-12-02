@@ -321,7 +321,7 @@ function ProgressTab({ t, i18n, stats, streak, prog, city, canPlay, onPlay, onOp
         )}
       </div>
       {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats.seasonMedals} />}
-      <CrewCard crew={prog?.crew ?? null} onOpen={onOpen} />
+      <CrewCard crew={prog?.crew ?? null} onOpen={onOpen} secondary={streak === 0 && canPlay} />
       {stats?.invitedBy && <InvitedBy by={stats.invitedBy} />}
       <button type="button" className="dc-link pp-help" style={ROW} onClick={onHelp}><Icon name="information-circle-outline" size={16} />{t('passport.howPoints')}</button>
     </div>

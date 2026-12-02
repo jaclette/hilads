@@ -56,7 +56,7 @@ export function WeekCard({ week, inset = false }) {
  * once their first photo is up; a dashed slot for each still to come), the rule with the scoring settings'
  * values, the invite button. The data comes from the Passport (loaded with its Progress tab).
  */
-export function CrewCard({ crew, onOpen }) {
+export function CrewCard({ crew, onOpen, secondary = false }) {
   const { t } = usePp()
   if (!crew) return null
   // "Bring your crew": the invite screen (share, shortcuts, the friends' statuses).
@@ -82,7 +82,8 @@ export function CrewCard({ crew, onOpen }) {
       </div>
       <p className="dc-muted">{crew.bonus ? t('crew.done', { points: crew.points.crew }) : t('crew.text', { friend: crew.points.friend, crew: crew.points.crew, max: crew.max })}</p>
       {crew.friends.some(f => !f.credited) && <p className="dc-muted">{t('crew.pendingHint')}</p>}
-      <button type="button" className="today-cta dc-full btn-primary" onClick={invite}><Icon name="person-add-outline" size={18} />{t('crew.invite')}</button>
+      {/* One tangerine action per screen: while today's challenge waits, inviting is the quieter one. */}
+      <button type="button" className={`today-cta dc-full ${secondary ? 'btn-secondary' : 'btn-primary'}`} onClick={invite}><Icon name="person-add-outline" size={18} />{t('crew.invite')}</button>
     </div>
   )
 }

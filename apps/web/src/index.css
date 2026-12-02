@@ -12350,7 +12350,10 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .pp-v2-dot--done { background: var(--cta, #FF7A3C); border-color: var(--cta, #FF7A3C); color: #fff; }
 .pp-v2-dot--today { border: 2px solid var(--cta, #FF7A3C); }
 .pp-v2-dot--missed { background: var(--bg3, rgba(0,0,0,.05)); color: var(--muted); }
-.pp-v2-dot--off { opacity: .4; }
+.pp-v2-dot--next { border: 1.5px solid color-mix(in srgb, var(--muted) 55%, transparent); }
+/* No challenge that day (2026-12-02): a small dot, no ring, nothing to play. */
+.pp-v2-dot--off { border: 0; }
+.pp-v2-dot--off::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 45%, transparent); }
 .pp-v2-bar { height: 8px; border-radius: 4px; background: var(--bg3, rgba(0,0,0,.06)); overflow: hidden; }
 .pp-v2-bar i { display: block; height: 8px; border-radius: 4px; background: var(--cta, #FF7A3C); }
 .pp-v2-bar i.gold { background: var(--gold, #D4A017); }
