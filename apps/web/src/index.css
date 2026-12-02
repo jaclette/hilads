@@ -13575,3 +13575,4 @@ div.tr-status { cursor: default; }
 .pp-avatar-wrap--sm .pp-avatar { width: 40px; height: 40px; font-size: 18px; }
 .pp-id-name--strip { font-size: 16px; -webkit-line-clamp: 1; }
 .pp-id-share--icon { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; flex-shrink: 0; }
+.pp-v2-day-today { color: var(--primary-text, var(--accent)); font-weight: 800; }

@@ -38,15 +38,15 @@ export function WeekCard({ week, inset = false }) {
   return (
     <div className={`pp-v2-card${inset ? ' pp-v2-card--inset' : ''}`}>
       <div className="pp-v2-head"><strong>{t('week.title')}</strong><span className={`pp-v2-pill${week.earned ? ' pp-v2-pill--gold' : ''}`}>{t('week.points', { points: week.points })}</span></div>
-      <div className="pp-v2-dots" role="img" aria-label={t('week.a11y', { done: week.done, total: week.total })}>
+      <div className="pp-v2-dots" role="img" aria-label={`${t('week.a11y', { done: week.done, total: week.total })}. ${status}`}>
         {week.days.map((d, i) => (
           <span key={i} className="pp-v2-day">
             <span className={`pp-v2-dot pp-v2-dot--${d}`}>{d === 'done' ? <Icon name="checkmark" size={14} /> : d === 'missed' ? <Icon name="close" size={14} /> : null}</span>
-            <span className="dc-muted">{days[i] ?? ''}</span>
+            <span className={d === 'today' ? 'pp-v2-day-today' : 'dc-muted'}>{days[i] ?? ''}</span>
           </span>
         ))}
       </div>
-      <p className="dc-muted">{status}</p>
+      <p className="dc-muted" aria-hidden="true">{status}</p>
     </div>
   )
 }

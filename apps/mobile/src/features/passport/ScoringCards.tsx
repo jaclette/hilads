@@ -40,7 +40,7 @@ export function WeekCard({ week, style }: { week: Week; style?: StyleProp<ViewSt
           <Text style={[styles.pillText, week.earned && { color: colors.onGold }]}>{t('week.points', { points: week.points })}</Text>
         </View>
       </View>
-      <View style={styles.dots} accessible accessibilityLabel={t('week.a11y', { done: week.done, total: week.total })}>
+      <View style={styles.dots} accessible accessibilityLabel={`${t('week.a11y', { done: week.done, total: week.total })}. ${status}`}>
         {week.days.map((d, i) => (
           <View key={i} style={styles.day}>
             <View style={[styles.dot,
@@ -53,11 +53,12 @@ export function WeekCard({ week, style }: { week: Week; style?: StyleProp<ViewSt
               {d === 'done' && <Ionicons name="checkmark" size={IconSize.sm} color={colors.onCta} />}
               {d === 'missed' && <Ionicons name="close" size={IconSize.sm} color={colors.muted} />}
             </View>
-            <Text style={styles.dayLabel} maxFontSizeMultiplier={1.3}>{days[i] ?? ''}</Text>
+            {/* Today's letter in tangerine and bold: where the week stands at a glance (2026-12-02 critique). */}
+            <Text style={[styles.dayLabel, d === 'today' && { color: colors.primaryText, fontWeight: '800' }]} maxFontSizeMultiplier={1.3}>{days[i] ?? ''}</Text>
           </View>
         ))}
       </View>
-      <Text style={styles.sub}>{status}</Text>
+      <Text style={styles.sub} importantForAccessibility="no" accessibilityElementsHidden>{status}</Text>
     </Card>
   );
 }
