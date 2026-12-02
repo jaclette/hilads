@@ -186,7 +186,37 @@
       "allTimeLabel": "Di sempre",
       "noneYet": "Ancora niente",
       "pioneer": "Pioniere",
-      "pioneerSub": "Prima foto a {{city}}"
+      "pioneerSub": "Prima foto a {{city}}",
+      "levels": {
+        "tier": {
+          "stamped": "Timbrato",
+          "regular": "Abituale",
+          "insider": "Insider",
+          "expert": "Esperto",
+          "icon": "Icona"
+        },
+        "level": "Livello {{level}} su 5",
+        "firstStamped": "Primo timbro il {{date}}",
+        "topLevel": "Livello massimo raggiunto",
+        "yourPhotos": "Le tue foto {{theme}}",
+        "passLevels": "Livelli del Local Pass",
+        "passLevelsIntro": "Il tuo Local Pass prende il livello del tuo timbro più basso in città: gioca ogni tema per salire.",
+        "tierRuleFirst": "Tutti e 7 i timbri ottenuti",
+        "tierRule": "Tutti e 7 i timbri al livello {{level}}",
+        "youAreHere": "Sei qui",
+        "atLevel": "{{at}} timbri su 7 al livello {{level}}",
+        "topTier": "Ogni timbro al livello massimo",
+        "times_one": "{{count}} volta",
+        "times_other": "{{count}} volte",
+        "more_one": "ancora {{count}}",
+        "more_other": "ancora {{count}}",
+        "timesIn_one": "{{count}} volta a {{city}}",
+        "timesIn_other": "{{count}} volte a {{city}}",
+        "toNext_one": "Ancora {{count}} per il livello {{level}}",
+        "toNext_other": "Ancora {{count}} per il livello {{level}}",
+        "toTier_one": "Ancora {{count}} {{theme}} per diventare {{tier}}",
+        "toTier_other": "Ancora {{count}} {{theme}} per diventare {{tier}}"
+      }
     },
     "points": {
       "title": "Come guadagnare punti",

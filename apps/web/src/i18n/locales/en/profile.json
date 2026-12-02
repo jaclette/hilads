@@ -178,7 +178,37 @@
       "allTimeLabel": "All time",
       "noneYet": "None yet",
       "pioneer": "Pioneer",
-      "pioneerSub": "First photo in {{city}}"
+      "pioneerSub": "First photo in {{city}}",
+      "levels": {
+        "tier": {
+          "stamped": "Stamped",
+          "regular": "Regular",
+          "insider": "Insider",
+          "expert": "Expert",
+          "icon": "Icon"
+        },
+        "level": "Level {{level}} of 5",
+        "firstStamped": "First stamped {{date}}",
+        "topLevel": "Top level reached",
+        "yourPhotos": "Your {{theme}} photos",
+        "passLevels": "Local Pass levels",
+        "passLevelsIntro": "Your Local Pass takes the level of your weakest stamp in the city: play every theme to move up.",
+        "tierRuleFirst": "All 7 stamps earned",
+        "tierRule": "All 7 stamps at level {{level}}",
+        "youAreHere": "You're here",
+        "atLevel": "{{at}} of 7 stamps at level {{level}}",
+        "topTier": "Every stamp at the top level",
+        "times_one": "{{count}} time",
+        "times_other": "{{count}} times",
+        "more_one": "{{count}} more",
+        "more_other": "{{count}} more",
+        "timesIn_one": "{{count}} time in {{city}}",
+        "timesIn_other": "{{count}} times in {{city}}",
+        "toNext_one": "{{count}} more to level {{level}}",
+        "toNext_other": "{{count}} more to level {{level}}",
+        "toTier_one": "{{count}} more {{theme}} to reach {{tier}}",
+        "toTier_other": "{{count}} more {{theme}} to reach {{tier}}"
+      }
     },
     "points": {
       "title": "How to earn points",

@@ -13615,3 +13615,23 @@ div.tr-status { cursor: default; }
 .tp2-headline { margin: 2px 0 0; display: flex; align-items: center; gap: 4px; font-size: 19px; line-height: 24px; font-weight: 800; color: var(--text); }
 .tp2-sub { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }
 .tp2-next { margin: -4px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+
+/* Levelling stamps (2026-12-03, as the app's StampArt): 2 filled, 3-4 a double rim, 4 a star, 5 a gold rim + star. */
+.pp-stamp.pp-lv2, .pp-stamp.pp-lv3, .pp-stamp.pp-lv4, .pp-stamp.pp-lv5 { background: var(--c); color: #fff; }
+.pp-stamp.pp-lv2 .pp-stamp-inner, .pp-stamp.pp-lv3 .pp-stamp-inner, .pp-stamp.pp-lv4 .pp-stamp-inner, .pp-stamp.pp-lv5 .pp-stamp-inner { border-color: rgba(255,255,255,.7); color: #fff; }
+.pp-stamp.pp-lv3, .pp-stamp.pp-lv4 { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--cl); }
+.pp-stamp.pp-lv5 { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--medal-gold, #F7B733); }
+.pp-stamp { position: relative; }
+.pp-lv-star { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--c); color: #fff; border: 2px solid var(--surface); }
+.pp-lv5 .pp-lv-star { background: var(--medal-gold, #F7B733); color: #2A1C13; }
+.pp-pips { display: flex; gap: 3px; justify-content: center; margin-top: 2px; }
+.pp-pips i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.pp-pips i.on { background: var(--c); }
+[data-theme="dark"] .pp-pips i.on { background: var(--ctd, var(--c)); }
+.pp-near { color: var(--primary-text, var(--accent)); font-weight: 800; }
+.pp-tier-name { font-size: 18px; font-weight: 800; color: var(--text); }
+.pp-tier-next { display: flex; flex-direction: column; gap: 6px; margin-top: -4px; font-size: 13px; font-weight: 600; color: var(--text); }
+.pp-tier-bar { display: block; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--medal-gold, #F7B733) 25%, transparent); }
+.pp-tier-bar i { display: block; height: 6px; border-radius: 3px; background: var(--gold, #D9AE52); }
+.feed-daily-pass { display: inline-flex; align-items: center; gap: 3px; }

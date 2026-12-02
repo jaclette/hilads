@@ -170,7 +170,37 @@
       "allTimeLabel": "ตลอดกาล",
       "noneYet": "ยังไม่มี",
       "pioneer": "ผู้บุกเบิก",
-      "pioneerSub": "รูปแรกใน {{city}}"
+      "pioneerSub": "รูปแรกใน {{city}}",
+      "levels": {
+        "tier": {
+          "stamped": "ประทับแล้ว",
+          "regular": "ขาประจำ",
+          "insider": "คนวงใน",
+          "expert": "ผู้เชี่ยวชาญ",
+          "icon": "ไอคอน"
+        },
+        "level": "ระดับ {{level}} จาก 5",
+        "firstStamped": "ประทับครั้งแรก {{date}}",
+        "topLevel": "ถึงระดับสูงสุดแล้ว",
+        "yourPhotos": "รูป {{theme}} ของคุณ",
+        "passLevels": "ระดับของ Local Pass",
+        "passLevelsIntro": "Local Pass ของคุณจะเท่ากับระดับแสตมป์ที่ต่ำที่สุดในเมือง เล่นทุกธีมเพื่อเลื่อนระดับ",
+        "tierRuleFirst": "ได้แสตมป์ครบ 7",
+        "tierRule": "แสตมป์ทั้ง 7 ระดับ {{level}}",
+        "youAreHere": "คุณอยู่ตรงนี้",
+        "atLevel": "{{at}} จาก 7 แสตมป์ถึงระดับ {{level}}",
+        "topTier": "แสตมป์ทุกอันถึงระดับสูงสุด",
+        "times_one": "{{count}} ครั้ง",
+        "times_other": "{{count}} ครั้ง",
+        "more_one": "อีก {{count}}",
+        "more_other": "อีก {{count}}",
+        "timesIn_one": "{{count}} ครั้งใน {{city}}",
+        "timesIn_other": "{{count}} ครั้งใน {{city}}",
+        "toNext_one": "อีก {{count}} ถึงระดับ {{level}}",
+        "toNext_other": "อีก {{count}} ถึงระดับ {{level}}",
+        "toTier_one": "อีก {{theme}} {{count}} ครั้งเพื่อเป็น {{tier}}",
+        "toTier_other": "อีก {{theme}} {{count}} ครั้งเพื่อเป็น {{tier}}"
+      }
     },
     "points": {
       "title": "วิธีได้คะแนน",

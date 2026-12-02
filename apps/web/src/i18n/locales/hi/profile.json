@@ -178,7 +178,37 @@
       "allTimeLabel": "अब तक",
       "noneYet": "अभी कुछ नहीं",
       "pioneer": "पायनियर",
-      "pioneerSub": "{{city}} में पहली फ़ोटो"
+      "pioneerSub": "{{city}} में पहली फ़ोटो",
+      "levels": {
+        "tier": {
+          "stamped": "मुहर लगी",
+          "regular": "नियमित",
+          "insider": "इनसाइडर",
+          "expert": "विशेषज्ञ",
+          "icon": "आइकन"
+        },
+        "level": "स्तर {{level}} / 5",
+        "firstStamped": "पहली मुहर {{date}}",
+        "topLevel": "सबसे ऊँचा स्तर पूरा",
+        "yourPhotos": "आपकी {{theme}} फ़ोटो",
+        "passLevels": "Local Pass के स्तर",
+        "passLevelsIntro": "आपका Local Pass शहर में आपकी सबसे कमज़ोर मुहर का स्तर लेता है: ऊपर जाने के लिए हर थीम खेलें।",
+        "tierRuleFirst": "सातों मुहरें मिलीं",
+        "tierRule": "सातों मुहरें स्तर {{level}} पर",
+        "youAreHere": "आप यहाँ हैं",
+        "atLevel": "7 में से {{at}} मुहरें स्तर {{level}} पर",
+        "topTier": "हर मुहर सबसे ऊँचे स्तर पर",
+        "times_one": "{{count}} बार",
+        "times_other": "{{count}} बार",
+        "more_one": "{{count}} और",
+        "more_other": "{{count}} और",
+        "timesIn_one": "{{city}} में {{count}} बार",
+        "timesIn_other": "{{city}} में {{count}} बार",
+        "toNext_one": "स्तर {{level}} तक {{count}} और",
+        "toNext_other": "स्तर {{level}} तक {{count}} और",
+        "toTier_one": "{{tier}} बनने के लिए {{count}} और {{theme}}",
+        "toTier_other": "{{tier}} बनने के लिए {{count}} और {{theme}}"
+      }
     },
     "points": {
       "title": "पॉइंट कैसे कमाएँ",

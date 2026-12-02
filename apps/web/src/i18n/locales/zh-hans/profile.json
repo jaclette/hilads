@@ -170,7 +170,37 @@
       "allTimeLabel": "历来",
       "noneYet": "还没有",
       "pioneer": "先锋",
-      "pioneerSub": "{{city}}的第一张照片"
+      "pioneerSub": "{{city}}的第一张照片",
+      "levels": {
+        "tier": {
+          "stamped": "已盖章",
+          "regular": "常客",
+          "insider": "内行",
+          "expert": "达人",
+          "icon": "标杆"
+        },
+        "level": "第 {{level}} 级（共 5 级）",
+        "firstStamped": "首次盖章 {{date}}",
+        "topLevel": "已达最高级",
+        "yourPhotos": "你的{{theme}}照片",
+        "passLevels": "Local Pass 等级",
+        "passLevelsIntro": "你的 Local Pass 等级取决于你在这座城市最低的印章：玩遍每个主题才能升级。",
+        "tierRuleFirst": "集齐 7 个印章",
+        "tierRule": "7 个印章都达到 {{level}} 级",
+        "youAreHere": "你在这里",
+        "atLevel": "7 个中有 {{at}} 个达到 {{level}} 级",
+        "topTier": "每个印章都已最高级",
+        "times_one": "{{count}} 次",
+        "times_other": "{{count}} 次",
+        "more_one": "还差 {{count}}",
+        "more_other": "还差 {{count}}",
+        "timesIn_one": "在{{city}} {{count}} 次",
+        "timesIn_other": "在{{city}} {{count}} 次",
+        "toNext_one": "再 {{count}} 次升到 {{level}} 级",
+        "toNext_other": "再 {{count}} 次升到 {{level}} 级",
+        "toTier_one": "再玩 {{count}} 次{{theme}}成为{{tier}}",
+        "toTier_other": "再玩 {{count}} 次{{theme}}成为{{tier}}"
+      }
     },
     "points": {
       "title": "怎么赚积分",

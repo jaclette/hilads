@@ -6018,7 +6018,11 @@ export default function App() {
                       )}
                       {/* Daily Challenge Local Pass of this city (city chats only). */}
                       {channelScope !== 'world' && item.localPass && (
-                        <span className="feed-daily-pass" title={t('daily.localPass')}><Icon name="ticket-outline" size={11} /></span>
+                        <span className="feed-daily-pass" title={t('daily.localPass')}>
+                          {/* The Local Pass tier's short word (2026-12-03, as the app), with the award icon. */}
+                          <Icon name={item.localPassTier ? 'ribbon' : 'ticket-outline'} size={11} />
+                          {item.localPassTier ? i18n.t(`pp.passport.levels.tier.${['stamped', 'regular', 'insider', 'expert', 'icon'][item.localPassTier - 1]}`, { ns: 'profile' }) : null}
+                        </span>
                       )}
                     </div>
                   )}

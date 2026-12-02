@@ -154,7 +154,7 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
 
           {pass && pass.done > 0 && (<>
             <h2 className="pp2-h">{tp('stamps')}<small>{tp('stampsOf', { done: pass.done, total: pass.total, city: shortCityName(pass.city.name ?? '') })}</small></h2>
-            <CityPage cityName={shortCityName(pass.city.name ?? '')} country={pass.city.country} themes={pass.themes} stamps={pass.stamps} total={pass.total} earned={pass.earned} todayTheme={null} tomorrowTheme={null} />
+            <CityPage cityName={shortCityName(pass.city.name ?? '')} country={pass.city.country} themes={pass.themes} stamps={pass.stamps} total={pass.total} earned={pass.earned} todayTheme={null} tomorrowTheme={null} levels={pass.levels ?? null} />
           </>)}
           {(stats?.specialStamps?.length ?? 0) > 0 && <SpecialStamps stamps={stats.specialStamps} />}
           {(stats?.pioneerOf?.length ?? 0) > 0 && <PioneerBadges pioneers={stats.pioneerOf} />}

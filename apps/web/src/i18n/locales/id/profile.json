@@ -170,7 +170,37 @@
       "allTimeLabel": "Sepanjang masa",
       "noneYet": "Belum ada",
       "pioneer": "Pelopor",
-      "pioneerSub": "Foto pertama di {{city}}"
+      "pioneerSub": "Foto pertama di {{city}}",
+      "levels": {
+        "tier": {
+          "stamped": "Bercap",
+          "regular": "Langganan",
+          "insider": "Orang dalam",
+          "expert": "Ahli",
+          "icon": "Ikon"
+        },
+        "level": "Level {{level}} dari 5",
+        "firstStamped": "Cap pertama {{date}}",
+        "topLevel": "Level tertinggi tercapai",
+        "yourPhotos": "Foto {{theme}}-mu",
+        "passLevels": "Level Local Pass",
+        "passLevelsIntro": "Local Pass-mu mengikuti level cap terendahmu di kota: mainkan semua tema untuk naik.",
+        "tierRuleFirst": "Ketujuh cap didapat",
+        "tierRule": "Ketujuh cap di level {{level}}",
+        "youAreHere": "Kamu di sini",
+        "atLevel": "{{at}} dari 7 cap di level {{level}}",
+        "topTier": "Semua cap di level tertinggi",
+        "times_one": "{{count}} kali",
+        "times_other": "{{count}} kali",
+        "more_one": "{{count}} lagi",
+        "more_other": "{{count}} lagi",
+        "timesIn_one": "{{count}} kali di {{city}}",
+        "timesIn_other": "{{count}} kali di {{city}}",
+        "toNext_one": "{{count}} lagi ke level {{level}}",
+        "toNext_other": "{{count}} lagi ke level {{level}}",
+        "toTier_one": "{{count}} {{theme}} lagi untuk jadi {{tier}}",
+        "toTier_other": "{{count}} {{theme}} lagi untuk jadi {{tier}}"
+      }
     },
     "points": {
       "title": "Cara dapat poin",

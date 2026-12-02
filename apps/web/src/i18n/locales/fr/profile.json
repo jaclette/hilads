@@ -186,7 +186,37 @@
       "allTimeLabel": "De tous les temps",
       "noneYet": "Rien pour l'instant",
       "pioneer": "Pionnier",
-      "pioneerSub": "Première photo à {{city}}"
+      "pioneerSub": "Première photo à {{city}}",
+      "levels": {
+        "tier": {
+          "stamped": "Tamponné",
+          "regular": "Habitué",
+          "insider": "Initié",
+          "expert": "Expert",
+          "icon": "Icône"
+        },
+        "level": "Niveau {{level}} sur 5",
+        "firstStamped": "Premier tampon le {{date}}",
+        "topLevel": "Niveau maximum atteint",
+        "yourPhotos": "Tes photos {{theme}}",
+        "passLevels": "Niveaux du Local Pass",
+        "passLevelsIntro": "Ton Local Pass prend le niveau de ton tampon le plus faible dans la ville : joue chaque thème pour monter.",
+        "tierRuleFirst": "Les 7 tampons obtenus",
+        "tierRule": "Les 7 tampons au niveau {{level}}",
+        "youAreHere": "Tu es ici",
+        "atLevel": "{{at}} tampons sur 7 au niveau {{level}}",
+        "topTier": "Chaque tampon au niveau maximum",
+        "times_one": "{{count}} fois",
+        "times_other": "{{count}} fois",
+        "more_one": "encore {{count}}",
+        "more_other": "encore {{count}}",
+        "timesIn_one": "{{count}} fois à {{city}}",
+        "timesIn_other": "{{count}} fois à {{city}}",
+        "toNext_one": "Encore {{count}} pour le niveau {{level}}",
+        "toNext_other": "Encore {{count}} pour le niveau {{level}}",
+        "toTier_one": "Encore {{count}} {{theme}} pour devenir {{tier}}",
+        "toTier_other": "Encore {{count}} {{theme}} pour devenir {{tier}}"
+      }
     },
     "points": {
       "title": "Comment gagner des points",

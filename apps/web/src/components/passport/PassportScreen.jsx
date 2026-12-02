@@ -273,7 +273,7 @@ function StampsTab({ t, i18n, progress, specials, pioneers, todayTheme, tomorrow
       {progress.map(p => (
         <CityPage key={p.city.id} cityName={shortCityName(p.city.name ?? '')} country={p.city.country} themes={p.themes}
                   stamps={p.stamps} total={p.total} earned={p.earned} onStamp={onStamp}
-                  todayTheme={p.city.id === cityNum ? todayTheme : null} tomorrowTheme={p.city.id === cityNum ? tomorrow : null} />
+                  todayTheme={p.city.id === cityNum ? todayTheme : null} tomorrowTheme={p.city.id === cityNum ? tomorrow : null} levels={p.levels ?? null} />
       ))}
       {!stamped && canPlay && <button type="button" className="today-cta dc-full btn-primary" onClick={onPlay}><Icon name="camera-outline" size={18} />{t('passport.playToday')}</button>}
       {(specials.length > 0 || pioneers.length > 0) && (
@@ -415,7 +415,7 @@ function Identity({ name, photo, mode, city, country, since = null, stats = null
  * missing ones dashed grey with their icon, then the Local Pass apart: a gold
  * row, the reward of the 7. "N of 7" counts the 7 themes only.
  */
-export function CityPage({ cityName, country, themes, stamps, total = 7, earned, todayTheme, tomorrowTheme, onStamp }) {
+export function CityPage({ cityName, country, themes, stamps, total = 7, earned, todayTheme, tomorrowTheme, onStamp, levels = null }) {
   const { t, i18n } = usePp()
   const have = new Set(themes)
   const todayMissing = todayTheme !== null && !have.has(todayTheme)
@@ -423,6 +423,11 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
     : todayMissing ? t('passport.hintToday', { theme: themeName(todayTheme, { city: cityName }) })
     : tomorrowTheme && tomorrowTheme.key !== 'special' ? t('passport.hintTomorrow', { theme: themeName(tomorrowTheme.key, { city: cityName }) })
     : null
+  // Levelling stamps (2026-12-03, as the app): the near goal = the earned stamp closest to its next level.
+  const lvOf = (k) => levels?.stamps?.[k] ?? null
+  const near = levels ? THEME_KEYS.filter(k => (lvOf(k)?.level ?? 0) > 0 && lvOf(k).level < 5)
+    .sort((a, b) => (lvOf(a).toNext - lvOf(b).toNext) || (lvOf(a).level - lvOf(b).level))[0] ?? null : null
+  const tierWord = (key) => t(`passport.levels.tier.${key}`)
   const day = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', timeZone: 'UTC' })
   return (
     <div className="pp-cpage" aria-label={t('passport.pageA11y', { city: cityName, count: have.size })}>
@@ -438,8 +443,10 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
           const c = themeColor(k)
           const ink = { '--c': c.fill, '--cl': c.line ?? c.fill, '--ct': c.light, '--ctd': c.dark }
           const earnedBy = stamps?.[k] ?? null
+          const lv = lvOf(k)
           const body = stamped ? (
-            <span className="pp-stamp" style={{ ...ink, transform: `rotate(${ROTATION[i]}deg)` }}><span className="pp-stamp-inner"><Icon name={themeIcon(k)} size={22} /></span></span>
+            <span className={`pp-stamp${lv ? ` pp-lv${lv.level}` : ''}`} style={{ ...ink, transform: `rotate(${ROTATION[i]}deg)` }}><span className="pp-stamp-inner"><Icon name={themeIcon(k)} size={22} /></span>
+              {lv && lv.level >= 4 && <span className="pp-lv-star"><Icon name="star" size={10} /></span>}</span>
           ) : (
             <span className={`pp-empty${next ? ' pp-empty--next' : ''}`} style={next ? ink : undefined}><Icon name={themeIcon(k)} size={22} /></span>
           )
@@ -450,7 +457,10 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
                         aria-label={`${themeName(k, { city: cityName })}, ${day(earnedBy.date)}`}>{body}</button>
               ) : body}
               <span className={`pp-label${!stamped && !next ? ' pp-label--off' : ''}`}>{themeName(k, { city: cityName })}</span>
-              {earnedBy && <span className="pp-date pp-date--stamp">{day(earnedBy.date)}</span>}
+              {lv && lv.level > 0 ? (<>
+                <span className="pp-pips" style={ink} aria-hidden="true">{[1, 2, 3, 4, 5].map(n => <i key={n} className={n <= lv.level ? 'on' : ''} />)}</span>
+                <span className={`pp-date pp-date--stamp${k === near ? ' pp-near' : ''}`}>{k === near ? t('passport.levels.more', { count: lv.toNext }) : t('passport.levels.times', { count: lv.plays })}</span>
+              </>) : earnedBy && <span className="pp-date pp-date--stamp">{day(earnedBy.date)}</span>}
             </div>
           )
         })}
@@ -460,9 +470,19 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
         <span className={`pp-seal${earned ? ' pp-seal--on' : ''}`}><Icon name={earned ? 'ribbon' : 'ribbon-outline'} size={26} /></span>
         <span className="pp-pass-body">
           <span className="pp-pass-title">{t('passport.localPass')}</span>
-          <span className="pp-pass-sub">{earned ? t('passport.passEarned', { city: cityName }) : t('passport.passToGo', { count: Math.max(0, total - have.size) })}</span>
+          {levels && levels.tier > 0 ? <span className="pp-tier-name">{tierWord(levels.tierKey)}</span>
+            : <span className="pp-pass-sub">{earned ? t('passport.passEarned', { city: cityName }) : t('passport.passToGo', { count: Math.max(0, total - have.size) })}</span>}
         </span>
       </div>
+      {levels && levels.tier > 0 && (
+        <div className="pp-tier-next">
+          {levels.nextTier ? (<>
+            <span className="pp-tier-bar"><i style={{ width: `${Math.round((levels.nextTier.at / 7) * 100)}%` }} /></span>
+            <span>{t('passport.levels.atLevel', { at: levels.nextTier.at, level: levels.nextTier.tier })}{levels.nextTier.missing[0] ? `. ${t('passport.levels.toTier', {
+              count: levels.nextTier.missing[0].more, theme: themeName(levels.nextTier.missing[0].theme, { city: cityName }), tier: tierWord(levels.nextTier.key) })}` : ''}</span>
+          </>) : <span>{t('passport.levels.topTier')}</span>}
+        </div>
+      )}
     </div>
   )
 }

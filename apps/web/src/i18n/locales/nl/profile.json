@@ -178,7 +178,37 @@
       "allTimeLabel": "Aller tijden",
       "noneYet": "Nog niets",
       "pioneer": "Pionier",
-      "pioneerSub": "Eerste foto in {{city}}"
+      "pioneerSub": "Eerste foto in {{city}}",
+      "levels": {
+        "tier": {
+          "stamped": "Gestempeld",
+          "regular": "Vaste gast",
+          "insider": "Insider",
+          "expert": "Kenner",
+          "icon": "Icoon"
+        },
+        "level": "Niveau {{level}} van 5",
+        "firstStamped": "Eerste stempel op {{date}}",
+        "topLevel": "Hoogste niveau bereikt",
+        "yourPhotos": "Je foto's: {{theme}}",
+        "passLevels": "Local Pass-niveaus",
+        "passLevelsIntro": "Je Local Pass krijgt het niveau van je zwakste stempel in de stad: speel elk thema om te stijgen.",
+        "tierRuleFirst": "Alle 7 stempels verdiend",
+        "tierRule": "Alle 7 stempels op niveau {{level}}",
+        "youAreHere": "Hier sta je",
+        "atLevel": "{{at}} van 7 stempels op niveau {{level}}",
+        "topTier": "Elke stempel op het hoogste niveau",
+        "times_one": "{{count}} keer",
+        "times_other": "{{count}} keer",
+        "more_one": "nog {{count}}",
+        "more_other": "nog {{count}}",
+        "timesIn_one": "{{count}} keer in {{city}}",
+        "timesIn_other": "{{count}} keer in {{city}}",
+        "toNext_one": "Nog {{count}} tot niveau {{level}}",
+        "toNext_other": "Nog {{count}} tot niveau {{level}}",
+        "toTier_one": "Nog {{count}}× {{theme}} tot {{tier}}",
+        "toTier_other": "Nog {{count}}× {{theme}} tot {{tier}}"
+      }
     },
     "points": {
       "title": "Zo verdien je punten",
