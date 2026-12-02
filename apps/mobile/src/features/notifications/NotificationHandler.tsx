@@ -21,7 +21,6 @@ import { resolveHangoutJoinRequest } from '@/api/topics';
 import { acceptInvitation, ignoreInvitation, acceptChallenge } from '@/api/challenges';
 import { sendWave } from '@/api/members';
 import { track } from '@/services/analytics';
-import { requestWorldScopeOpen } from '@/lib/worldScopeOpen';
 import { parseSharedHiladsLink, sharedLinkRoute } from '@/lib/sharedLink';
 import { isContentPush, requestFresh } from '@/lib/freshness';
 
@@ -275,13 +274,10 @@ function resolvePushRoute(data: NotifData): string | null {
       if (data.challengeId)          return `/challenge/${data.challengeId}`;
       if (data.eventId)              return `/event/${data.eventId}`;
       if (data.topicId)              return `/topic/${data.topicId}`;
-      if (data.channelId === 'world') {
-        // World lives inside the chat tab as a scope toggle - flag it so the tab
-        // switches to World scope on focus (the tab is persistent + city-default).
-        requestWorldScopeOpen();
-        return '/(tabs)/chat';
-      }
-      return '/(tabs)/chat'; // city chat (the user's current city channel)
+      // The chat names its scope (2026-12-02): a city mention opens the city chat even if World was the last
+      // one shown (the scope is app-wide), a World mention opens World.
+      if (data.channelId === 'world') return '/channel?scope=world';
+      return '/channel?scope=city'; // city chat (the user's current city channel)
 
     case 'topic_message':
     case 'new_topic':

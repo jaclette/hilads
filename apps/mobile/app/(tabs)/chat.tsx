@@ -174,7 +174,6 @@ export default function ChatTab() {
   const [showWorldArrivals, setShowWorldArrivals] = useState(false);
   const [quietCardOpen, setQuietCardOpen] = useState(false);
   const quietCardDismissed = useRef(false);
-  const didAutoWorld = useRef(false);
   const activeChannelId = channelScope === 'world' ? 'world' : channelId;
   // Today's Daily Challenge: one fetch shared by the city hero card, the World
   // pin and the live-city flag (which channel opens first, twists on cards).
@@ -387,17 +386,13 @@ export default function ChatTab() {
     }
   }, [channelScope]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Auto-enter the World channel on open for every city that is NOT live: a
-  // live city (cities.force_live, from the Daily Challenge "today" call) has a
-  // local layer worth landing in. Fires once per session, as soon as the
-  // resolved city and its live flag are known (World if that call fails).
+  // A city chat always opens on its city (2026-12-02): the old rule that sent every city that isn't live
+  // to World on the first open is gone (the hidden chat tab ran it too and flipped the app-wide scope, so
+  // a Berlin bubble landed on World). A link that names a scope (Hi, a push, hilads://channel?scope=) wins.
   useEffect(() => {
-    if (didAutoWorld.current || !city?.name || !identity?.guestId) return;
-    if (!daily.data && !daily.error) return; // wait for the live flag
-    didAutoWorld.current = true;
-    if (daily.data?.city?.isLive || linkParams.scope === 'city') return;
-    switchScope('world');
-  }, [city?.name, identity?.guestId, switchScope, daily.data, daily.error]);
+    const want = linkParams.scope;
+    if ((want === 'city' || want === 'world') && want !== channelScope) switchScope(want);
+  }, [linkParams.scope]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hi: the chat I'm looking at is read when I open it and when I leave it (what arrived while I
   // watched is seen), so the header icon's dot clears (2026-11-30). The other scope keeps its unread.

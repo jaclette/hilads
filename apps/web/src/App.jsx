@@ -3213,20 +3213,7 @@ export default function App() {
         track('anonymous_join_completed', { channel_id: location.channelId, has_challenge: !!pendingChallengeRef.current })
       }
 
-      // Auto-enter the World channel on open for every city EXCEPT Ho Chi Minh
-      // City, which has a real local user base worth landing in. Skip when
-      // opening straight into a challenge chat - that intent wins.
-      const _cityNorm = (location.city || '').trim().toLowerCase()
-      const _isHomeLocalCity = _cityNorm === 'ho chi minh city' || _cityNorm === 'saigon'
-      // Require a KNOWN city name: if a saved identity has no city, stay in the
-      // city channel rather than risk yanking an HCMC returner into World.
-      // Auto-enter the World (international) channel for every city EXCEPT the
-      // HCMC home base — it has a real local user base worth landing in, so HCMC
-      // always lands on its own city channel (even for /join signups).
-      const _forceWorld = opts?.forceWorld === true
-      if (!pendingChallengeRef.current && !_isHomeLocalCity && (_forceWorld || _cityNorm)) {
-        setTimeout(() => { switchScope('world') }, 0)
-      }
+      // A city always opens on its own chat (2026-12-02): the old rule that sent every city except Saigon to World is gone.
       // A Screen-2 challenge tap / /c/:id CTA queued a challenge to open once the
       // city is joined. Fetch the full object and open its chat.
       if (pendingChallengeRef.current) {
@@ -5204,7 +5191,7 @@ export default function App() {
             identifyUser(user.id, { account_type: 'registered', username: user.display_name })
             setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null })
             track('user_authenticated')
-            handleJoin(null, null, { forceWorld: cameFromJoinRef.current })
+            handleJoin(null, null)
           }}
           onBack={() => {
             // Came from the /join landing → go back THERE, not the stories landing.
