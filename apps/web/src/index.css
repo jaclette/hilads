@@ -13576,3 +13576,5 @@ div.tr-status { cursor: default; }
 .pp-id-name--strip { font-size: 16px; -webkit-line-clamp: 1; }
 .pp-id-share--icon { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; flex-shrink: 0; }
 .pp-v2-day-today { color: var(--primary-text, var(--accent)); font-weight: 800; }
+/* Passport (2026-12-02 critique): the line art ends before the header's three buttons instead of sitting behind them. */
+.pp-header .header-art { right: 182px; }

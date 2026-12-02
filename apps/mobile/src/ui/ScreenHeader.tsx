@@ -84,7 +84,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   spacer:       { flex: 1 },
   tab:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.md, paddingTop: Space.md, paddingBottom: Space.sm, overflow: 'hidden' },
   tabText:      { flexShrink: 1, gap: Space.xxs, zIndex: 1 },
-  artSlot:      { alignSelf: 'stretch', flexGrow: 1, flexShrink: 0, minWidth: 0, marginVertical: -10 },
+  // A gap before the buttons (2026-12-02 Passport critique): the drawing no longer touches the first icon.
+  artSlot:      { alignSelf: 'stretch', flexGrow: 1, flexShrink: 0, minWidth: 0, marginVertical: -10, marginRight: Space.md },
   tabTitle:     { fontSize: FontSizes.title, fontWeight: '800', color: c.text, letterSpacing: -0.3 },
   subtitle:     { fontSize: FontSizes.sm, lineHeight: 19, fontWeight: '500', color: c.muted },
   subtitleBtn:  { flexDirection: 'row', alignItems: 'center', gap: Space.xs, alignSelf: 'flex-start', maxWidth: '100%', minHeight: 24 },
