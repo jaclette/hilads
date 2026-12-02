@@ -60,7 +60,8 @@ export function PlanLine({ message }: { message: Message }) {
     <Pressable style={styles.planLine} disabled={!p.eventId} accessibilityRole="button" accessibilityLabel={text}
                onPress={() => { if (p.eventId) { track('plan_opened', { source: 'hi_line' }); router.push({ pathname: '/event/[id]', params: { id: p.eventId } }); } }}>
       <Ionicons name="calendar-outline" size={15} style={styles.planLineText} />
-      <Text style={styles.planLineText} numberOfLines={2}>{text}</Text>
+      {/* A quiet event line (2026-12-02 critique): no fill, wraps at whole words (three lines at most at large text). */}
+      <Text style={styles.planLineText} numberOfLines={3} maxFontSizeMultiplier={1.5}>{text}</Text>
     </Pressable>
   );
 }
@@ -170,8 +171,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   questionCount: { ...Type.caption, fontSize: 13, fontWeight: '700', color: '#FFFFFF', flex: 1 },
   answerBtn: { backgroundColor: '#FFFFFF', borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 44, justifyContent: 'center' },
   answerText:    { ...Type.label, fontSize: 15, color: '#8A3A12' },
-  planLine:      { alignSelf: 'center', maxWidth: '92%', backgroundColor: c.goldTint, borderRadius: Radius.control, paddingHorizontal: Space.md, paddingVertical: Space.xs, marginVertical: Space.xs, minHeight: 32, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: Space.xs },
-  planLineText:  { ...Type.caption, fontWeight: '700', color: c.text, textAlign: 'center', flexShrink: 1 },   // text on the tint reads in both themes (fix 8)
+  planLine:      { alignSelf: 'center', maxWidth: '92%', paddingHorizontal: Space.md, paddingVertical: Space.xs, marginVertical: Space.xs, minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: Space.xs },
+  planLineText:  { ...Type.caption, fontWeight: '600', color: c.muted, textAlign: 'center', flexShrink: 1 },
   marker:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginVertical: Space.sm, paddingHorizontal: Space.sm },
   markerLine:    { flex: 1, height: 1, backgroundColor: c.red },
   markerText:    { ...Type.caption, fontWeight: '800', color: c.red },

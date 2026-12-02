@@ -5728,6 +5728,11 @@ export default function App() {
                                    onAnswer={() => setReplyingTo({ id: item.id, nickname: item.nickname || 'Hilads', content: item.content ?? '', type: 'text' })} />
             }
             if (item.type === 'plan_line') {
+              // The same person's same plan announced again right after (2026-12-02 critique): one line, the newest.
+              // The next newer row actually drawn: past joins and earlier days' questions are not.
+              const newestQ = feed.findLast(f => f.type === 'hi_question')?.id
+              const nx = feed.slice(i + 1).find(f => !(f.type === 'hi_question' && f.id !== newestQ) && !(f.type === 'system' && f.event === 'join'))
+              if (nx?.type === 'plan_line' && nx.nickname === item.nickname && (nx.payload?.title ?? nx.content) === (item.payload?.title ?? item.content)) return null
               return <PlanLine key={item.id} item={item} onOpen={(id) => fetchEventById(id).then(d => { if (d?.event) handleSelectEvent(d.event) }).catch(() => {})} />
             }
             if (item.type === 'daily') {

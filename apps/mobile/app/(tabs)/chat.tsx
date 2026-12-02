@@ -755,7 +755,19 @@ export default function ChatTab() {
       return <QuestionCard message={item} world={channelScope === 'world'}
                            onAnswer={() => { handleReply(item); track('hi_question_answer', { scope: channelScope }); }} />;
     }
-    if (item.type === 'system' && item.event === 'plan_created') return <PlanLine message={item} />;
+    if (item.type === 'system' && item.event === 'plan_created') {
+      // The same person's same plan announced again right after (2026-12-02 critique): one line, the newest.
+      // The next newer row the feed actually shows: past joins and earlier days' questions (never drawn).
+      let n: Message | undefined;
+      for (let j = index - 1; j >= 0; j--) {
+        const m = allMessages[j];
+        const hidden = m.type === 'system' && (m.event === 'join' || (m.event === 'hi_question' && m.id !== newestQuestionId));
+        if (!hidden) { n = m; break; }
+      }
+      const title = (m: Message) => ((m.payload ?? {}) as { title?: string }).title ?? m.content ?? '';
+      if (n && n.type === 'system' && n.event === 'plan_created' && n.nickname === item.nickname && title(n) === title(item)) return null;
+      return <PlanLine message={item} />;
+    }
     const olderMsg = allMessages[index + 1]; // older (higher index in inverted list)
     const newerMsg = allMessages[index - 1]; // newer (lower index)
     const isGrouped =
