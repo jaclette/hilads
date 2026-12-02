@@ -19,7 +19,7 @@ import {
 import { thumbUrl } from '@/lib/imageThumb';
 import { formatSmartTime , isSameDay, formatDateLabel, toMs } from '@/lib/messageTime';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useRouter, useFocusEffect, useLocalSearchParams, useSegments } from 'expo-router';
 import { consumeCityFeedRefresh } from '@/lib/cityFeedRefresh';
 import { consumeWorldScopeOpen } from '@/lib/worldScopeOpen';
 import { useScope } from '@/context/ScopeContext';
@@ -107,6 +107,7 @@ function cityFlag(countryCode?: string): string {
 
 export default function ChatTab() {
   const styles = useThemedStyles(makeStyles);
+  const inTabs = useSegments()[0] === '(tabs)';
   const { colors } = useTheme();
   // Hi's question card (2026-12-01): ?question=<message id> opens the chat on today's question; &answer=1 also
   // starts the reply to it (the keyboard comes up, the question quoted above the composer).
@@ -854,7 +855,10 @@ export default function ChatTab() {
   }
 
   return (
-    <SafeAreaView style={[styles.container, { paddingBottom: 0 }]} edges={['top']}>
+    // Opened as the hidden tab, the tab bar sits under the composer; opened from Hi (/channel, a pushed screen) nothing
+    // does, so the bottom safe area is the screen's (Android's 3-button bar drew over the composer, 2026-12-02). The
+    // keyboard view then lifts the composer right onto the keyboard, as the private chats do.
+    <SafeAreaView style={styles.container} edges={inTabs ? ['top'] : ['top', 'bottom']}>
 
       {/* ── Header - 3-section redesign. Hidden while typing so the
           conversation + composer get the full screen. ── */}
