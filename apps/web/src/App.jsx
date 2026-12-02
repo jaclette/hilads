@@ -8,7 +8,7 @@ import { CityFlag, CityName } from './components/CityName'
 import HeaderArt from './components/HeaderArt'
 import { track, trackDeferred, identifyUser, setAnalyticsContext, resetAnalytics } from './lib/analytics'
 import { requestFeatureLocation } from './lib/gpsFeature'
-import { createGuestSession, resolveLocation, reverseGeocodeCountry, fetchMessages, fetchLeanMessages, sendMessage, fetchChannels, fetchMessageBadges, joinChannel, uploadImage, sendImageMessage, fetchEvents, fetchCityEvents, fetchCityTopics, fetchNowFeed, fetchUpcomingEvents, createTopic, fetchCityMembers, fetchCityAmbassadors, fetchEventMessages, sendEventMessage, sendEventImageMessage, fetchEventParticipants, fetchEventGoingList, toggleEventParticipation, authMe, authLogout, deleteAccount, createOrGetDirectConversation, fetchConversations, fetchConversationsUnread, markEventRead, fetchCityBySlug, fetchEventById, fetchTopicById, fetchChallengeById, fetchShowcaseItem, createChallenge, fetchCityChallenges, fetchEventInspiration, fetchUnreadCount, fetchMyEvents, deleteEvent, fetchUserEvents, fetchUserFriends, authForgotPassword, authValidateResetToken, authResetPassword, toggleChannelReaction, fetchCanCreateEvent, EventLimitReachedError, fetchHangoutParticipants, updateTopic, deleteTopic, setCurrentCity, editChannelMessage, deleteChannelMessage, editDmMessage, deleteDmMessage, fetchWorldMessages, sendWorldMessage, toggleWorldReaction, fetchWorldActivity, fetchWorldArrivals, markChannelRead, fetchUnread, fetchQuietContext, fetchDailyProofStates, prefetchDailyToday , onHiHeader, markPlanRead } from './api'
+import { createGuestSession, resolveLocation, reverseGeocodeCountry, fetchMessages, fetchLeanMessages, sendMessage, fetchChannels, fetchMessageBadges, joinChannel, uploadImage, sendImageMessage, fetchEvents, fetchCityEvents, fetchCityTopics, fetchNowFeed, fetchUpcomingEvents, createTopic, fetchCityMembers, fetchCityAmbassadors, fetchEventMessages, sendEventMessage, sendEventImageMessage, fetchEventParticipants, fetchEventGoingList, toggleEventParticipation, authMe, authLogout, deleteAccount, createOrGetDirectConversation, fetchConversations, fetchConversationsUnread, markEventRead, fetchCityBySlug, fetchEventById, fetchTopicById, fetchChallengeById, fetchShowcaseItem, createChallenge, fetchCityChallenges, fetchEventInspiration, fetchUnreadCount, fetchMyEvents, deleteEvent, fetchUserEvents, fetchUserFriends, authForgotPassword, authValidateResetToken, authResetPassword, toggleChannelReaction, fetchCanCreateEvent, EventLimitReachedError, fetchHangoutParticipants, updateTopic, deleteTopic, setCurrentCity, editChannelMessage, deleteChannelMessage, editDmMessage, deleteDmMessage, fetchWorldMessages, sendWorldMessage, toggleWorldReaction, fetchWorldActivity, fetchWorldArrivals, markChannelRead, fetchUnread, fetchDailyProofStates, prefetchDailyToday , onHiHeader, markPlanRead } from './api'
 import EventLimitReachedScreen from './components/EventLimitReachedScreen'
 import Lightbox from './components/Lightbox'
 import { ArrivalsBar, ArrivalsSheet } from './components/ArrivalsBar'
@@ -1104,10 +1104,8 @@ export default function App() {
   const [worldActivity, setWorldActivity] = useState(null) // { online, cities, crossCity }
   const [worldArrivals, setWorldArrivals] = useState([])   // global recent arrivals
   const [showWorldArrivals, setShowWorldArrivals] = useState(false)
-  const [quietCardOpen, setQuietCardOpen] = useState(false) // quiet-city → World nudge
   const channelScopeRef = useRef('city')
   const worldJoinedRef  = useRef(false)
-  const quietCardDismissedRef = useRef(false) // once per session
   useEffect(() => { channelScopeRef.current = channelScope }, [channelScope])
   // Desktop shows the app in a phone-width column once inside (index.css).
   useEffect(() => {
@@ -1117,22 +1115,6 @@ export default function App() {
   const [error, setError] = useState(null)
   const [city, setCity] = useState(() => loadIdentity()?.city ?? null)
   const [channelId, setChannelId] = useState(null)
-  // Quiet-city → World nudge (declared AFTER channelId so its deps array doesn't
-  // TDZ). Shown once per session when the city is quiet and World has unread
-  // activity; never routes a user from one quiet room to another (server-gated).
-  useEffect(() => {
-    if (status !== 'ready' || channelScope !== 'city' || !channelId || quietCardDismissedRef.current) return
-    if (worldUnread <= 0) return
-    let cancelled = false
-    fetchQuietContext(channelId).then(ctx => {
-      if (cancelled || quietCardDismissedRef.current) return
-      if (ctx.cityQuiet && ctx.worldActive) {
-        setQuietCardOpen(true)
-        track('quiet_city_card_shown', { city_id: channelId })
-      }
-    }).catch(() => {})
-    return () => { cancelled = true }
-  }, [status, channelId, channelScope, worldUnread]) // eslint-disable-line react-hooks/exhaustive-deps
   // Keep the World pills (N online / N cities) fresh while viewing World - the
   // aggregate is server-cached ~45s, so a single fetch on entry can show a stale
   // count. Re-poll every 30s so "0 en ligne" self-corrects.
@@ -5707,20 +5689,6 @@ export default function App() {
           <ScrollToLatest count={0} onClick={() => { const c = messagesContainerRef.current; if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }) }} />
         )}
         <div className="messages" ref={messagesContainerRef}>
-          {false && quietCardOpen && (
-            <button
-              type="button"
-              className="feed-quiet-card"
-              onClick={() => {
-                track('quiet_city_card_tapped', { city_id: channelId })
-                quietCardDismissedRef.current = true
-                setQuietCardOpen(false)
-                switchScope('world')
-              }}
-            >
-              {t('world.quietCard', { count: worldUnread })}
-            </button>
-          )}
           {loadingOlder && (
             <div className="messages-load-older">
               <span className="messages-load-older-spinner" />

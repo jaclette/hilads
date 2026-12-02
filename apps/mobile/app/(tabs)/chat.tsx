@@ -30,7 +30,7 @@ import { canAccessProfile } from '@/lib/profileAccess';
 import { localizeCityName, shortCityName } from '@/i18n/cityName';
 import { useMessages } from '@/hooks/useMessages';
 import { fetchMessages, sendMessage, sendImageMessage, toggleChannelReaction } from '@/api/channels';
-import { fetchWorldMessages, sendWorldMessage, toggleWorldReaction, fetchWorldArrivals, markChannelRead, fetchUnread, fetchQuietContext, type WorldArrival } from '@/api/world';
+import { fetchWorldMessages, sendWorldMessage, toggleWorldReaction, fetchWorldArrivals, markChannelRead, fetchUnread, type WorldArrival } from '@/api/world';
 import { fetchCityEvents, fetchCanCreateEvent } from '@/api/events';
 import type { HiladsEvent , Message, ReplyRef, MentionRef } from '@/types';
 import { socket } from '@/lib/socket';
@@ -173,8 +173,6 @@ export default function ChatTab() {
   // "N members" pill instead, and hide it entirely for empty cities (<2 members).
   const [worldArrivals, setWorldArrivals] = useState<WorldArrival[]>([]);
   const [showWorldArrivals, setShowWorldArrivals] = useState(false);
-  const [quietCardOpen, setQuietCardOpen] = useState(false);
-  const quietCardDismissed = useRef(false);
   const activeChannelId = channelScope === 'world' ? 'world' : channelId;
   // Today's Daily Challenge: one fetch shared by the city hero card, the World
   // pin and the live-city flag (which channel opens first, twists on cards).
@@ -441,21 +439,6 @@ export default function ChatTab() {
       else if (channelScope === 'world' && (cid === String(channelId) || cid === `city_${channelId}`)) setCityUnread(u => Math.min(u + 1, 999));
     });
   }, [channelScope, channelId, identity?.guestId, account?.id]);
-
-  // Quiet-city → World nudge (once per session): shown when this city is quiet
-  // and World has unread activity and is itself lively (server-gated).
-  useEffect(() => {
-    if (channelScope !== 'city' || !channelId || quietCardDismissed.current || worldUnread <= 0) return;
-    let cancelled = false;
-    fetchQuietContext(channelId).then(ctx => {
-      if (cancelled || quietCardDismissed.current) return;
-      if (ctx.cityQuiet && ctx.worldActive) {
-        setQuietCardOpen(true);
-        track('quiet_city_card_shown', { city_id: channelId });
-      }
-    }).catch(() => {});
-    return () => { cancelled = true; };
-  }, [channelScope, channelId, worldUnread]);
 
   // After a "share to my city" from another screen, the message was posted
   // out-of-band so this already-mounted tab never saw it - reload on focus.
@@ -1154,9 +1137,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   errorBanner:    { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 44, marginHorizontal: Spacing.md, marginBottom: Space.sm,
                     paddingHorizontal: Space.md, borderRadius: Radius.button, borderWidth: Border, borderColor: c.red, backgroundColor: c.bg2 },
   errorBannerText:{ flex: 1, fontSize: FontSizes.xs, fontWeight: '600', color: c.red },
-  quietCard:      { minHeight: 44, justifyContent: 'center', marginHorizontal: Spacing.md, marginTop: Space.sm, paddingVertical: Space.md, paddingHorizontal: Space.lg,
-                    borderRadius: Radius.card, borderWidth: Border, borderColor: c.ticketLine, backgroundColor: c.bg2 },
-  quietCardText:  { fontSize: FontSizes.sm, fontWeight: '700', color: c.text, textAlign: 'center' },
   center:         { flex: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.lg },
   listContent:    { paddingTop: 28, paddingBottom: 18 },
   loadingOlderWrap: { paddingVertical: Space.lg, alignItems: 'center' },
