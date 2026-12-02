@@ -7,7 +7,8 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { THEME_KEYS, themeName } from '@/features/daily/themes';
 import { ThemeIcon } from '@/ui/ThemeIcon';
 import { themeColor, tint } from '@/ui/joy';
-import type { DailyLocalPassProgress, DailyTheme, DailyThemeKey } from '@/types';
+import type { DailyLocalPassProgress, DailyTheme, DailyThemeKey, StampLevels } from '@/types';
+import { LevelPips, StampArt } from './StampArt';
 import { CityFlag } from '@/ui';
 
 // Each stamp sits at its own slight angle, like a real passport (passport.html).
@@ -21,7 +22,7 @@ const ROTATION = [-6, 5, -3, 7, -5, 4, -7];
  * Pass apart: a gold row, the reward of the 7. A hint links the next missing
  * stamp to today's theme. "N of 7" counts the 7 themes only.
  */
-export function CityPage({ cityName, country, themes, stamps, total = 7, earned, todayTheme, tomorrowTheme, width, onStamp }: {
+export function CityPage({ cityName, country, themes, stamps, total = 7, earned, todayTheme, tomorrowTheme, width, onStamp, levels, onOpenStamp, onOpenLevels }: {
   cityName: string;
   country?: string | null;
   themes: DailyThemeKey[];
@@ -31,8 +32,13 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
   todayTheme: DailyThemeKey | null;
   tomorrowTheme: DailyTheme | null;
   width?: number;
-  /** A stamp tapped: the photo that earned it. */
+  /** A stamp tapped: the photo that earned it (an older server, no levels). */
   onStamp?: (s: { date: string; proofId: string }) => void;
+  /** Levelling stamps (2026-12-03): each stamp's level and plays, the Local Pass tier. */
+  levels?: StampLevels | null;
+  /** A stamp tapped (with levels): its own screen. */
+  onOpenStamp?: (theme: DailyThemeKey) => void;
+  onOpenLevels?: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors, theme: mode } = useTheme();
@@ -43,6 +49,9 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
     : todayMissing ? t('passport.hintToday', { theme: themeName(todayTheme!, { city: cityName }) })
     : tomorrowTheme && tomorrowTheme.key !== 'special' ? t('passport.hintTomorrow', { theme: themeName(tomorrowTheme.key, { city: cityName }) })
     : null;
+  // The near goal: the earned stamp closest to its next level (fewest plays left, then the lowest level).
+  const near = levels ? THEME_KEYS.filter(k => (levels.stamps[k]?.level ?? 0) > 0 && (levels.stamps[k]?.level ?? 0) < 5)
+    .sort((a, b) => (levels.stamps[a]!.toNext - levels.stamps[b]!.toNext) || (levels.stamps[a]!.level - levels.stamps[b]!.level))[0] ?? null : null;
   const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
   return (
@@ -64,6 +73,26 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
           // The ring: the theme's tone by day, its light shade at night (the dark tones fade on the night ground, 2026-12-01).
           const ring = mode === 'dark' ? tc.textDark : tc.line ?? tc.fill;
           const earnedBy = stamps?.[k] ?? null;
+          const lv = levels?.stamps[k] ?? null;
+          if (levels && lv) {
+            const isNear = k === near;
+            const label = themeName(k, { city: cityName });
+            return (
+              <View key={k} style={styles.cell}>
+                <Tappable onPress={() => onOpenStamp?.(k)} accessibilityRole="button" testID="passport-stamp" disabled={!onOpenStamp}
+                          accessibilityLabel={`${label}, ${t('passport.levels.level', { level: lv.level })}, ${t('passport.levels.times', { count: lv.plays })}`}>
+                  <StampArt theme={k} level={lv.level} highlight={next} rotate={lv.level > 0 ? ROTATION[i] : 0} />
+                </Tappable>
+                <StampLabel text={label} style={[styles.label, lv.level === 0 && !next && styles.labelOff]} />
+                {lv.level > 0 && <LevelPips theme={k} level={lv.level} />}
+                {lv.level > 0 && (
+                  <Text style={[styles.date, isNear && styles.nearText]} maxFontSizeMultiplier={1.3}>
+                    {isNear ? t('passport.levels.more', { count: lv.toNext }) : t('passport.levels.times', { count: lv.plays })}
+                  </Text>
+                )}
+              </View>
+            );
+          }
           const body = stamped ? (
             <View style={[styles.stamp, { borderColor: ring, backgroundColor: tint(tc.fill, 0.22), transform: [{ rotate: `${ROTATION[i]}deg` }] }]}>
               <View style={[styles.stampInner, { borderColor: ring }]}><ThemeIcon theme={k} size={22} color={ink} /></View>
@@ -85,7 +114,29 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
           );
         })}
       </View>
-      {/* The Local Pass: the reward of the 7 stamps, never an 8th one. */}
+      {/* The Local Pass: the reward of the 7 stamps, never an 8th one. With levels: its tier and the way to the next. */}
+      {levels && levels.tier > 0 ? (
+        <Tappable style={[styles.pass, styles.passOn, styles.passCol]} onPress={onOpenLevels} disabled={!onOpenLevels} accessibilityRole="button" testID="passport-pass-levels">
+          <View style={styles.passRow}>
+            <View style={[styles.seal, styles.sealOn]}><Ionicons name="ribbon" size={26} color={colors.gold} /></View>
+            <View style={styles.passBody}>
+              <Text style={styles.passTitle}>{t('passport.localPass')}</Text>
+              <Text style={styles.tierName}>{t(`passport.levels.tier.${levels.tierKey}`)}</Text>
+            </View>
+            {onOpenLevels && <Ionicons name="chevron-forward" size={18} color={colors.muted} />}
+          </View>
+          {levels.nextTier ? (
+            <>
+              <View style={styles.bar}><View style={[styles.barFill, { width: `${Math.round((levels.nextTier.at / 7) * 100)}%` }]} /></View>
+              <Text style={styles.passSub}>
+                {t('passport.levels.atLevel', { at: levels.nextTier.at, level: levels.nextTier.tier })}
+                {levels.nextTier.missing[0] ? `. ${t('passport.levels.toTier', { count: levels.nextTier.missing[0].more,
+                  theme: themeName(levels.nextTier.missing[0].theme, { city: cityName }), tier: t(`passport.levels.tier.${levels.nextTier.key}`) })}` : ''}
+              </Text>
+            </>
+          ) : <Text style={styles.passSub}>{t('passport.levels.topTier')}</Text>}
+        </Tappable>
+      ) : (
       <View style={[styles.pass, earned && styles.passOn]}>
         <View style={[styles.seal, earned && styles.sealOn]}>
           <Ionicons name={earned ? 'ribbon' : 'ribbon-outline'} size={26} color={colors.gold} />
@@ -95,6 +146,7 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
           <Text style={styles.passSub}>{earned ? t('passport.passEarned', { city: cityName }) : t('passport.passToGo', { count: Math.max(0, total - have.size) })}</Text>
         </View>
       </View>
+      )}
     </View>
   );
 }
@@ -126,6 +178,12 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   seal:      { width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderStyle: 'dashed', borderColor: c.gold, alignItems: 'center', justifyContent: 'center' },
   sealOn:    { borderStyle: 'solid', borderWidth: 3, backgroundColor: tint(c.medalGold, 0.22) },
   passBody:  { flex: 1, gap: Space.xxs },
+  passCol:   { flexDirection: 'column', alignItems: 'stretch', gap: Space.sm },
+  passRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  tierName:  { ...Type.title, color: c.text },
+  bar:       { height: 6, borderRadius: 3, backgroundColor: tint(c.medalGold, 0.25), overflow: 'hidden' },
+  barFill:   { height: 6, borderRadius: 3, backgroundColor: c.gold },
+  nearText:  { color: c.primaryText, fontWeight: '800' },
   passTitle: { ...Type.label, color: c.gold },
   passSub:   { ...Type.caption, fontWeight: '600', color: c.text },
 });

@@ -148,7 +148,37 @@
     "allTimeLabel": "역대",
     "noneYet": "아직 없음",
     "pioneer": "개척자",
-    "pioneerSub": "{{city}}의 첫 사진"
+    "pioneerSub": "{{city}}의 첫 사진",
+    "levels": {
+      "tier": {
+        "stamped": "스탬프",
+        "regular": "단골",
+        "insider": "인사이더",
+        "expert": "전문가",
+        "icon": "아이콘"
+      },
+      "level": "레벨 {{level}} / 5",
+      "firstStamped": "첫 스탬프 {{date}}",
+      "topLevel": "최고 레벨 달성",
+      "yourPhotos": "내 {{theme}} 사진",
+      "passLevels": "Local Pass 레벨",
+      "passLevelsIntro": "Local Pass는 도시에서 가장 낮은 스탬프의 레벨을 따라가요. 모든 테마를 플레이해 올리세요.",
+      "tierRuleFirst": "스탬프 7개 획득",
+      "tierRule": "스탬프 7개 모두 레벨 {{level}}",
+      "youAreHere": "현재 단계",
+      "atLevel": "7개 중 {{at}}개가 레벨 {{level}}",
+      "topTier": "모든 스탬프가 최고 레벨",
+      "times_one": "{{count}}회",
+      "times_other": "{{count}}회",
+      "more_one": "{{count}}번 더",
+      "more_other": "{{count}}번 더",
+      "timesIn_one": "{{city}}에서 {{count}}회",
+      "timesIn_other": "{{city}}에서 {{count}}회",
+      "toNext_one": "레벨 {{level}}까지 {{count}}번",
+      "toNext_other": "레벨 {{level}}까지 {{count}}번",
+      "toTier_one": "{{tier}}까지 {{theme}} {{count}}번 더",
+      "toTier_other": "{{tier}}까지 {{theme}} {{count}}번 더"
+    }
   },
   "points": {
     "title": "포인트 받는 법",

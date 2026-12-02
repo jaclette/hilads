@@ -148,7 +148,37 @@
     "allTimeLabel": "Mọi thời đại",
     "noneYet": "Chưa có",
     "pioneer": "Người tiên phong",
-    "pioneerSub": "Ảnh đầu tiên ở {{city}}"
+    "pioneerSub": "Ảnh đầu tiên ở {{city}}",
+    "levels": {
+      "tier": {
+        "stamped": "Đã đóng dấu",
+        "regular": "Khách quen",
+        "insider": "Người trong cuộc",
+        "expert": "Chuyên gia",
+        "icon": "Biểu tượng"
+      },
+      "level": "Cấp {{level}}/5",
+      "firstStamped": "Đóng dấu đầu tiên {{date}}",
+      "topLevel": "Đã đạt cấp cao nhất",
+      "yourPhotos": "Ảnh {{theme}} của bạn",
+      "passLevels": "Các cấp Local Pass",
+      "passLevelsIntro": "Local Pass của bạn lấy cấp của con dấu thấp nhất trong thành phố: chơi mọi chủ đề để lên cấp.",
+      "tierRuleFirst": "Đủ 7 con dấu",
+      "tierRule": "Cả 7 con dấu ở cấp {{level}}",
+      "youAreHere": "Bạn ở đây",
+      "atLevel": "{{at}}/7 con dấu ở cấp {{level}}",
+      "topTier": "Mọi con dấu đã ở cấp cao nhất",
+      "times_one": "{{count}} lần",
+      "times_other": "{{count}} lần",
+      "more_one": "thêm {{count}}",
+      "more_other": "thêm {{count}}",
+      "timesIn_one": "{{count}} lần ở {{city}}",
+      "timesIn_other": "{{count}} lần ở {{city}}",
+      "toNext_one": "Thêm {{count}} để lên cấp {{level}}",
+      "toNext_other": "Thêm {{count}} để lên cấp {{level}}",
+      "toTier_one": "Thêm {{count}} {{theme}} để thành {{tier}}",
+      "toTier_other": "Thêm {{count}} {{theme}} để thành {{tier}}"
+    }
   },
   "points": {
     "title": "Cách kiếm điểm",

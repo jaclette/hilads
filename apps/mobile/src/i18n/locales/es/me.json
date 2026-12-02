@@ -168,7 +168,37 @@
     "allTimeLabel": "De todos los tiempos",
     "noneYet": "Nada todavía",
     "pioneer": "Pionero",
-    "pioneerSub": "Primera foto en {{city}}"
+    "pioneerSub": "Primera foto en {{city}}",
+    "levels": {
+      "tier": {
+        "stamped": "Sellado",
+        "regular": "Habitual",
+        "insider": "Conocedor",
+        "expert": "Experto",
+        "icon": "Icono"
+      },
+      "level": "Nivel {{level}} de 5",
+      "firstStamped": "Primer sello el {{date}}",
+      "topLevel": "Nivel máximo alcanzado",
+      "yourPhotos": "Tus fotos de {{theme}}",
+      "passLevels": "Niveles del Local Pass",
+      "passLevelsIntro": "Tu Local Pass toma el nivel de tu sello más bajo en la ciudad: juega cada tema para subir.",
+      "tierRuleFirst": "Los 7 sellos conseguidos",
+      "tierRule": "Los 7 sellos en nivel {{level}}",
+      "youAreHere": "Estás aquí",
+      "atLevel": "{{at}} de 7 sellos en nivel {{level}}",
+      "topTier": "Todos los sellos en el nivel máximo",
+      "times_one": "{{count}} vez",
+      "times_other": "{{count}} veces",
+      "more_one": "{{count}} más",
+      "more_other": "{{count}} más",
+      "timesIn_one": "{{count}} vez en {{city}}",
+      "timesIn_other": "{{count}} veces en {{city}}",
+      "toNext_one": "{{count}} más para el nivel {{level}}",
+      "toNext_other": "{{count}} más para el nivel {{level}}",
+      "toTier_one": "{{count}} {{theme}} más para ser {{tier}}",
+      "toTier_other": "{{count}} {{theme}} más para ser {{tier}}"
+    }
   },
   "points": {
     "title": "Cómo ganar puntos",

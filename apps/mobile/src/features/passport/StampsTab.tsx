@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
 import { Space, Radius, Type, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Button, CityFlag } from '@/ui';
@@ -30,6 +31,7 @@ export function StampsTab({ progress, specials, pioneers, todayTheme, tomorrow, 
   onStamp: (s: { date: string; proofId: string }) => void;
   onPlay: () => void;
 }) {
+  const router = useRouter();
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t, i18n } = useTranslation('me');
@@ -50,7 +52,8 @@ export function StampsTab({ progress, specials, pioneers, todayTheme, tomorrow, 
     <View style={styles.wrap}>
       {progress.map(p => (
         <CityPage key={p.city.id} cityName={shortCityName(p.city.name ?? '')} country={p.city.country} themes={p.themes}
-                  stamps={p.stamps} total={p.total} earned={p.earned} onStamp={onStamp}
+                  stamps={p.stamps} total={p.total} earned={p.earned} onStamp={onStamp} levels={p.levels ?? null}
+                  onOpenStamp={k => router.push(`/passport-stamp?city=${p.city.id}&theme=${k}` as never)} onOpenLevels={() => router.push(`/passport-levels?city=${p.city.id}` as never)}
                   todayTheme={p.city.id === currentCity ? todayTheme : null} tomorrowTheme={p.city.id === currentCity ? tomorrow : null} />
       ))}
       {!stamped && canPlay && <Button icon="camera-outline" label={t('passport.playToday')} onPress={onPlay} testID="passport-play" />}

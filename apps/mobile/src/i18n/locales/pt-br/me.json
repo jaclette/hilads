@@ -168,7 +168,37 @@
     "allTimeLabel": "De todos os tempos",
     "noneYet": "Nada ainda",
     "pioneer": "Pioneiro",
-    "pioneerSub": "Primeira foto em {{city}}"
+    "pioneerSub": "Primeira foto em {{city}}",
+    "levels": {
+      "tier": {
+        "stamped": "Carimbado",
+        "regular": "Frequentador",
+        "insider": "Conhecedor",
+        "expert": "Especialista",
+        "icon": "Ícone"
+      },
+      "level": "Nível {{level}} de 5",
+      "firstStamped": "Primeiro carimbo em {{date}}",
+      "topLevel": "Nível máximo alcançado",
+      "yourPhotos": "Suas fotos de {{theme}}",
+      "passLevels": "Níveis do Local Pass",
+      "passLevelsIntro": "Seu Local Pass fica no nível do seu carimbo mais baixo na cidade: jogue todos os temas para subir.",
+      "tierRuleFirst": "Os 7 carimbos conquistados",
+      "tierRule": "Os 7 carimbos no nível {{level}}",
+      "youAreHere": "Você está aqui",
+      "atLevel": "{{at}} de 7 carimbos no nível {{level}}",
+      "topTier": "Todos os carimbos no nível máximo",
+      "times_one": "{{count}} vez",
+      "times_other": "{{count}} vezes",
+      "more_one": "mais {{count}}",
+      "more_other": "mais {{count}}",
+      "timesIn_one": "{{count}} vez em {{city}}",
+      "timesIn_other": "{{count}} vezes em {{city}}",
+      "toNext_one": "Mais {{count}} para o nível {{level}}",
+      "toNext_other": "Mais {{count}} para o nível {{level}}",
+      "toTier_one": "Mais {{count}} {{theme}} para virar {{tier}}",
+      "toTier_other": "Mais {{count}} {{theme}} para virar {{tier}}"
+    }
   },
   "points": {
     "title": "Como ganhar pontos",

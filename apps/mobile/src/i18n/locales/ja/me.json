@@ -148,7 +148,37 @@
     "allTimeLabel": "歴代",
     "noneYet": "まだなし",
     "pioneer": "パイオニア",
-    "pioneerSub": "{{city}}で最初の写真"
+    "pioneerSub": "{{city}}で最初の写真",
+    "levels": {
+      "tier": {
+        "stamped": "スタンプ済み",
+        "regular": "常連",
+        "insider": "通",
+        "expert": "達人",
+        "icon": "アイコン"
+      },
+      "level": "レベル {{level}} / 5",
+      "firstStamped": "初スタンプ {{date}}",
+      "topLevel": "最高レベル達成",
+      "yourPhotos": "あなたの{{theme}}の写真",
+      "passLevels": "Local Pass のレベル",
+      "passLevelsIntro": "Local Passは街でいちばん低いスタンプのレベルになります。すべてのテーマで遊んで上げよう。",
+      "tierRuleFirst": "7つのスタンプを獲得",
+      "tierRule": "7つすべてがレベル{{level}}",
+      "youAreHere": "いまここ",
+      "atLevel": "7つ中{{at}}つがレベル{{level}}",
+      "topTier": "すべてのスタンプが最高レベル",
+      "times_one": "{{count}}回",
+      "times_other": "{{count}}回",
+      "more_one": "あと{{count}}",
+      "more_other": "あと{{count}}",
+      "timesIn_one": "{{city}}で{{count}}回",
+      "timesIn_other": "{{city}}で{{count}}回",
+      "toNext_one": "レベル{{level}}まであと{{count}}",
+      "toNext_other": "レベル{{level}}まであと{{count}}",
+      "toTier_one": "{{tier}}まであと{{theme}} {{count}}回",
+      "toTier_other": "{{tier}}まであと{{theme}} {{count}}回"
+    }
   },
   "points": {
     "title": "ポイントのもらい方",

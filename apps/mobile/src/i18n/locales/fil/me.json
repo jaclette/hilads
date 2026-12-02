@@ -158,7 +158,37 @@
     "allTimeLabel": "All time",
     "noneYet": "Wala pa",
     "pioneer": "Pioneer",
-    "pioneerSub": "Unang litrato sa {{city}}"
+    "pioneerSub": "Unang litrato sa {{city}}",
+    "levels": {
+      "tier": {
+        "stamped": "May tatak",
+        "regular": "Suki",
+        "insider": "Insider",
+        "expert": "Eksperto",
+        "icon": "Icon"
+      },
+      "level": "Level {{level}} sa 5",
+      "firstStamped": "Unang tatak noong {{date}}",
+      "topLevel": "Naabot ang pinakamataas na level",
+      "yourPhotos": "Mga litrato mo sa {{theme}}",
+      "passLevels": "Mga level ng Local Pass",
+      "passLevelsIntro": "Kinukuha ng Local Pass mo ang level ng pinakamahina mong tatak sa lungsod: laruin ang bawat tema para umakyat.",
+      "tierRuleFirst": "Nakuha ang 7 tatak",
+      "tierRule": "Lahat ng 7 tatak sa level {{level}}",
+      "youAreHere": "Nandito ka",
+      "atLevel": "{{at}} sa 7 tatak ang nasa level {{level}}",
+      "topTier": "Lahat ng tatak sa pinakamataas na level",
+      "times_one": "{{count}} beses",
+      "times_other": "{{count}} beses",
+      "more_one": "{{count}} pa",
+      "more_other": "{{count}} pa",
+      "timesIn_one": "{{count}} beses sa {{city}}",
+      "timesIn_other": "{{count}} beses sa {{city}}",
+      "toNext_one": "{{count}} pa para sa level {{level}}",
+      "toNext_other": "{{count}} pa para sa level {{level}}",
+      "toTier_one": "{{count}} pang {{theme}} para maging {{tier}}",
+      "toTier_other": "{{count}} pang {{theme}} para maging {{tier}}"
+    }
   },
   "points": {
     "title": "Paano makakuha ng points",

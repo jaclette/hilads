@@ -829,7 +829,22 @@ export interface DailyLocalPassProgress {
   earnedAt?: number | null;
   /** The first photo that earned each stamp (V3 polish 6; absent from an older server). */
   stamps?:   Partial<Record<DailyThemeKey, { date: string; proofId: string }>>;
+  /** Levelling stamps (2026-12-03; absent from an older server). */
+  levels?:   StampLevels;
 }
+
+/** A city's stamp levels and Local Pass tier (GET /users/{id}/daily, localPassProgress[].levels). */
+export interface StampLevels {
+  stamps:   Partial<Record<DailyThemeKey, { plays: number; level: number; toNext: number }>>;
+  /** 0..5: 0 none, 1 stamped, 2 regular, 3 insider, 4 expert, 5 icon. */
+  tier:     number;
+  tierKey:  LocalPassTierKey | null;
+  nextTier: { tier: number; key: LocalPassTierKey; at: number; missing: { theme: DailyThemeKey; more: number }[] } | null;
+}
+export type LocalPassTierKey = 'stamped' | 'regular' | 'insider' | 'expert' | 'icon';
+export const LOCAL_PASS_TIERS: LocalPassTierKey[] = ['stamped', 'regular', 'insider', 'expert', 'icon'];
+/** Plays needed for stamp levels 1..5 (server: DailyStampLevels::LEVELS). */
+export const STAMP_LEVELS = [1, 3, 7, 15, 30];
 
 export interface DailyPerson {
   id:          string;
