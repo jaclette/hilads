@@ -7,6 +7,7 @@ import { Avatar, AvatarSize, CityFlag, Tappable } from '@/ui';
 import { tint } from '@/ui/joy';
 import { LogoHat } from '@/features/event/SeasonalArt';
 import { thumbUrl } from '@/lib/imageThumb';
+import { breakableHandle } from '@/lib/handleBreak';
 
 /**
  * The Passport's identity card (2026-12-01 redesign). By day (2026-12-02): the peach of highlighted cards
@@ -47,7 +48,8 @@ export function IdentityCard({ name, photo, local, cityName, country, since, sta
         {/* A seasonal event's live day: the passport photo wears the hat. */}
         <View><Avatar uri={photo ? thumbUrl(photo) : null} name={name} size={AvatarSize.lg} ring /><LogoHat logoSize={AvatarSize.lg} /></View>
         <View style={styles.whoBody}>
-          <Text style={[styles.name, { color: ink.text }]} numberOfLines={1} accessibilityLabel={name}>{name}</Text>
+          {/* The handle wraps at its own . _ - (never cut, never split mid-word), on two lines at most. */}
+          <Text style={[styles.name, { color: ink.text }]} numberOfLines={2} accessibilityLabel={name}>{breakableHandle(name)}</Text>
           {!!cityName && (
             <View style={styles.cityRow}>
               {country ? <CityFlag country={country} size={14} /> : <Ionicons name="location-outline" size={14} color={ink.muted} />}

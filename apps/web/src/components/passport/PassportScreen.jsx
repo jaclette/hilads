@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { breakableHandle } from '../../lib/handleBreak'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n'
 import { LogoHat, setSeasonalEvent } from '../event/seasonal'
@@ -221,7 +222,7 @@ function IdCard({ name, photo, local, city, country, since, stats, line, copied,
           <LogoHat size={40} className="seasonal-hat seasonal-hat--avatar" />
         </span>
         <span className="pp-id-body">
-          <span className="pp-id-name" title={name}>{name}</span>
+          <span className="pp-id-name" title={name}>{breakableHandle(name)}</span>
           {city && <span className="pp-id-city">{country ? <CityFlag country={country} size={14} /> : <Icon name="location-outline" size={14} />}{t(local ? 'passport.localOf' : 'passport.exploring', { city })}</span>}
           {since && <span className="pp-id-since">{t('passport.sinceDate', { date: since })}</span>}
         </span>

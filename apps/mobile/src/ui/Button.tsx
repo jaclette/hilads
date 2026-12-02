@@ -41,7 +41,8 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
       {loading ? <ActivityIndicator color={color} /> : (
         <>
           {icon && <Ionicons name={icon} size={IconSize.md} color={color} />}
-          <Text style={[styles.label, size === 'sm' || variant === 'link' ? styles.labelSm : null, { color }]} numberOfLines={1} maxFontSizeMultiplier={maxFontSizeMultiplier}>{label}</Text>
+          {/* A full-size button wraps its label on two lines rather than cutting it (the Whole Words rule, 2026-12-02); a small one stays on one. */}
+          <Text style={[styles.label, size === 'sm' || variant === 'link' ? styles.labelSm : null, { color }]} numberOfLines={size === 'sm' ? 1 : 2} maxFontSizeMultiplier={maxFontSizeMultiplier}>{label}</Text>
         </>
       )}
     </Tappable>
@@ -50,13 +51,13 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   base:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm, minHeight: 44 },
-  md:        { minHeight: 48, borderRadius: Radius.control, paddingHorizontal: Space.xl },
+  md:        { minHeight: 48, borderRadius: Radius.control, paddingHorizontal: Space.xl, paddingVertical: Space.xs },
   sm:        { minHeight: 44, borderRadius: Radius.control, paddingHorizontal: Space.lg },
   primary:   { backgroundColor: c.cta },
   secondary: { backgroundColor: c.bg2, borderWidth: Border, borderColor: c.line },
   danger:    { borderWidth: Border, borderColor: c.red },
   link:      {},
   disabled:  { opacity: 0.5 },
-  label:     { ...Type.label },
+  label:     { ...Type.label, flexShrink: 1, textAlign: 'center' },
   labelSm:   { ...Type.body, fontWeight: '800' },
 });

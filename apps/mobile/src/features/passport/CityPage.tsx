@@ -1,4 +1,4 @@
-import { Text, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet, type StyleProp, type TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Space, Radius, Type, Elevation, type ThemeColors } from '@/constants';
@@ -79,7 +79,7 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
                 <Tappable onPress={() => onStamp(earnedBy)} accessibilityRole="button" testID="passport-stamp"
                           accessibilityLabel={`${themeName(k, { city: cityName })}, ${day(earnedBy.date)}`}>{body}</Tappable>
               ) : body}
-              <Text style={[styles.label, !stamped && !next && styles.labelOff]} numberOfLines={2} maxFontSizeMultiplier={1.3}>{themeName(k, { city: cityName })}</Text>
+              <StampLabel text={themeName(k, { city: cityName })} style={[styles.label, !stamped && !next && styles.labelOff]} />
               {earnedBy && <Text style={styles.date} maxFontSizeMultiplier={1.3}>{day(earnedBy.date)}</Text>}
             </View>
           );
@@ -129,3 +129,14 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   passTitle: { ...Type.label, color: c.gold },
   passSub:   { ...Type.caption, fontWeight: '600', color: c.text },
 });
+
+/**
+ * A stamp's name in its quarter-width cell (2026-12-02 critique, the Whole Words rule): one word ("Geheimtipp") stays
+ * on one line and shrinks to fit rather than splitting mid-word; several words wrap between words on two lines.
+ */
+function StampLabel({ text, style }: { text: string; style: StyleProp<TextStyle> }) {
+  const oneWord = !/\s/.test(text.trim());
+  return oneWord
+    ? <Text style={style} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.3}>{text}</Text>
+    : <Text style={style} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.3}>{text}</Text>;
+}

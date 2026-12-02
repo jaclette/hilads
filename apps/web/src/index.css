@@ -13427,7 +13427,8 @@ div.tr-status { cursor: default; }
 .pp-id-share { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--cta); color: var(--on-cta); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .pp-id-who { display: flex; align-items: center; gap: var(--sp-12); }
 .pp-id-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.pp-id-name { font-size: 20px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The handle wraps at its own . _ - (breakableHandle), two lines at most, never cut mid-word (2026-12-02). */
+.pp-id-name { font-size: 20px; font-weight: 800; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: normal; }
 .pp-id-city { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 .pp-id-since { font-size: 13px; opacity: .74; }
 .pp-id-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-8); }

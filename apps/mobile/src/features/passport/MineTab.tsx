@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Space, Radius, Type, type ThemeColors } from '@/constants';
@@ -23,6 +23,9 @@ export function MineTab({ counts, onOpen, onPropose, onViewAsOthers }: {
 }) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('me');
+  // Large text (2026-12-02 critique): one tile per row, so "Meine Vorschläge" keeps its words.
+  const { fontScale } = useWindowDimensions();
+  const oneColumn = fontScale >= 1.3;
   const tiles: { key: 'photos' | 'spots' | 'friends' | 'proposals'; icon: IconName; theme: string; title: string; n: number | null; sub?: string }[] = [
     { key: 'photos',    icon: 'images-outline',   theme: 'taste',      title: t('passport.myPhotos'),    n: counts.photos },
     { key: 'spots',     icon: 'location-outline', theme: 'sip',        title: t('passport.mySpots'),     n: counts.spots },
@@ -37,7 +40,7 @@ export function MineTab({ counts, onOpen, onPropose, onViewAsOthers }: {
           const tc = themeColor(x.theme);
           const sub = x.sub ?? (x.n === 0 ? t('passport.noneYet') : null);
           return (
-            <Tappable key={x.key} style={styles.tile} onPress={() => onOpen(x.key)} accessibilityRole="button" testID={`passport-mine-${x.key}`}
+            <Tappable key={x.key} style={[styles.tile, oneColumn && styles.tileWide]} onPress={() => onOpen(x.key)} accessibilityRole="button" testID={`passport-mine-${x.key}`}
                       accessibilityLabel={[x.title, x.n ?? '', sub ?? ''].filter(Boolean).join(', ')}>
               <View style={[styles.disc, { backgroundColor: tc.tint }]}>
                 <Ionicons name={x.icon} size={20} color={tc.tone} />
@@ -62,6 +65,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   grid:   { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
   tile:   { flexGrow: 1, flexBasis: '45%', flexDirection: 'row', alignItems: 'flex-start', gap: Space.sm, minHeight: 88, padding: Space.md,
             borderRadius: Radius.card, borderWidth: 1, borderColor: c.line, backgroundColor: c.bg2 },
+  tileWide:{ flexBasis: '100%' },
   disc:   { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   body:   { flex: 1, gap: 2, minWidth: 0 },
   n:      { ...Type.title, color: c.text },
