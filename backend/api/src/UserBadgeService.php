@@ -175,6 +175,8 @@ final class UserBadgeService
         );
         $stmt->execute([$channelKey, ...$userIds]);
         $passes = $cityChannelId > 0 ? DailyLocalPass::holdersIn($userIds, $channelKey) : [];
+        // The Local Pass tier (1..5, 2026-12-03): the chat shows its short name next to the pass mark.
+        $tiers  = $cityChannelId > 0 ? DailyStampLevels::tiersIn($userIds, $channelKey) : [];
 
         $result = [];
         foreach ($stmt->fetchAll() as $row) {
@@ -196,6 +198,7 @@ final class UserBadgeService
                 'is_ambassador'  => $isAmbassador,
                 // Holds this city's Daily Challenge Local Pass (V2-03).
                 'localPass'      => isset($passes[$uid]),
+                'localPassTier'  => $tiers[$uid] ?? null,
                 // Small proxied thumbnail (never the full image) for the chat
                 // message avatar. Prefer a pre-generated thumb; else proxy the full
                 // photo through /img-thumb (≤400px) so we never ship a 100KB+ avatar.

@@ -171,6 +171,8 @@ final class DailyLocalPass
                 'total'  => count(DailyThemes::THEMES),
                 'themes' => array_map([DailyThemes::class, 'client'], $themes),
                 'earned' => isset($earned[$cityId]),
+                // Levelling stamps (2026-12-03): plays and level per theme, the Local Pass tier, the way to the next.
+                'levels' => DailyStampLevels::page(DailyStampLevels::countRows($rows), isset($earned[$cityId])),
             ];
         }
         usort($progress, static fn(array $a, array $b): int => $b['done'] <=> $a['done']);

@@ -3901,6 +3901,7 @@ $router->add('POST', '/api/v1/channels/{channelId}/bootstrap', function (array $
                     // the sender's photo (web fetches this via /message-badges).
                     $msg['thumbAvatarUrl'] = $b['thumbAvatarUrl'] ?? null;
                     $msg['localPass']      = $b['localPass'] ?? false;
+                    $msg['localPassTier']  = $b['localPassTier'] ?? null;
                 } else {
                     $msg['primaryBadge']   = ['key' => 'ghost', 'label' => 'Ghost'];
                     $msg['contextBadge']   = null;
@@ -4564,6 +4565,7 @@ $router->add('GET', '/api/v1/channels/{channelId}/messages', function (array $pa
                     $msg['mode']           = $entry['mode'] ?? 'exploring';
                     $msg['thumbAvatarUrl'] = $entry['thumbAvatarUrl'] ?? null;
                     $msg['localPass']      = $entry['localPass'] ?? false;
+                    $msg['localPassTier']  = $entry['localPassTier'] ?? null;
                 } else {
                     $msg['primaryBadge']   = ['key' => 'ghost', 'label' => 'Ghost'];
                     $msg['contextBadge']   = null;
@@ -6944,6 +6946,7 @@ $router->add('POST', '/api/v1/channels/{channelId}/messages', function (array $p
     // City channel: the author's Local Pass of this city (V2-03), like on history.
     $message['localPass'] = !empty($msgSender['id'])
         && DailyLocalPass::holdersIn([$msgSender['id']], 'city_' . $channelId) !== [];
+    $message['localPassTier'] = !empty($msgSender['id']) ? (DailyStampLevels::tiersIn([$msgSender['id']], 'city_' . $channelId)[$msgSender['id']] ?? null) : null;
     broadcastMessageToWs($channelId, $message);
 
     // Notify registered users currently online in this city - non-fatal side effect.

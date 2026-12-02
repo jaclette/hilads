@@ -183,6 +183,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/ProfileCard.php';
     require_once __DIR__ . '/../src/PublicPassport.php';
     require_once __DIR__ . '/../src/DailyStanding.php';
+    require_once __DIR__ . '/../src/DailyStampLevels.php';
     require_once __DIR__ . '/../src/HiQuestions.php';
 require_once __DIR__ . '/../src/HiQuestions.php';
     require_once __DIR__ . '/../src/ScoringReport.php';
@@ -395,6 +396,7 @@ require_once __DIR__ . '/../src/PrivacyRetention.php';
 require_once __DIR__ . '/../src/ProfileCard.php';
 require_once __DIR__ . '/../src/PublicPassport.php';
 require_once __DIR__ . '/../src/DailyStanding.php';
+require_once __DIR__ . '/../src/DailyStampLevels.php';
 require_once __DIR__ . '/../src/HiQuestions.php';
 require_once __DIR__ . '/../src/DailyPromo.php';
 require_once __DIR__ . '/../src/GuestIdentity.php';
