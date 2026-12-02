@@ -6,7 +6,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import { Space, Radius, Spacing, Type, type ThemeColors } from '@/constants';
+import { BASE_URL, Space, Radius, Spacing, Type, buildCityUrl, sharePrefix, type ThemeColors } from '@/constants';
 import { HeaderInbox } from '@/features/shell/HeaderInbox';
 import { Avatar, AvatarSize, Button, Card, CityFlag, IconButton, ModeLabel, ScreenHeader, Segmented } from '@/ui';
 import { ShareSheet } from '@/features/share/ShareSheet';
@@ -18,7 +18,7 @@ import { shortCityName } from '@/i18n/cityName';
 import { thumbUrl } from '@/lib/imageThumb';
 import { useDailyToday } from '@/hooks/useDaily';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { fetchMyProposals, fetchUserDaily } from '@/api/daily';
+import { fetchMyDailyPhotos, fetchMyProposals, fetchUserDaily } from '@/api/daily';
 import { fetchUserFriends } from '@/api/users';
 import { fetchLeaderboard } from '@/api/leaderboard';
 import { fetchMySpots } from '@/api/passport';
@@ -29,7 +29,8 @@ import { StampsTab } from '@/features/passport/StampsTab';
 import { ProgressTab } from '@/features/passport/ProgressTab';
 import { MineTab, type MineCounts } from '@/features/passport/MineTab';
 import { PointsHelpSheet } from '@/features/passport/PointsHelpSheet';
-import type { DailyLocalPassProgress, DailyUserStats } from '@/types';
+import type { DailyLocalPassProgress, DailyProof, DailyUserStats } from '@/types';
+import { themeName } from '@/features/daily/themes';
 
 type Tab = 'stamps' | 'progress' | 'mine';
 const TAB_KEY = 'hilads.passport.tab';
@@ -191,13 +192,22 @@ export default function PassportScreen() {
   const openStamp = (s: { date: string; proofId: string }) => router.push(`/daily/${s.date}?proof=${s.proofId}` as never);
   const play = () => { track('passport_play', { tab: tab ?? 'stamps' }); router.push('/daily/today?source=passport' as never); };
   const ranks = (period: 'season' | 'alltime') => router.navigate(`/ranks?tab=players&period=${period}&scope=${cityKey ? 'city' : 'world'}` as never);
-  const sharePassport = () => {
-    const first = progress[0];
+  // The postcard (2026-12-03): the card city's page of stamps, my three most-liked public photos with their theme,
+  // and the link to my public passport (hilads.live/pp/<username>; my city's page when I'm hidden from member lists).
+  const sharePassport = async () => {
+    const page = progress.find(p => shortCityName(p.city.name) === cardCity) ?? progress[0];
+    const mine = await fetchMyDailyPhotos().catch(() => [] as DailyProof[]);
+    const best = [...mine].sort((a, b) => b.voteCount - a.voteCount || (b.createdAt ?? 0) - (a.createdAt ?? 0)).slice(0, 3)
+      .map(p => ({ url: p.photoUrl, theme: p.context?.theme?.key ?? null, label: p.context?.theme?.key ? themeName(p.context.theme.key) : p.context?.theme?.name ?? null }));
+    const cardCityRow = page ? { name: page.city.name, country: page.city.country ?? null } : city ? { name: city.name, country: city.country } : null;
+    const hidden = account.showInMembers === false;
+    const link = account.username && !hidden ? `${BASE_URL}${sharePrefix()}/pp/${encodeURIComponent(account.username)}`
+      : cardCityRow?.name ? buildCityUrl(cardCityRow.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')) : null;
     setShare({
       type: 'passport', photoUrl: account.profile_photo_url ?? null, theme: null, text: t('passport.title'),
-      city: first ? { name: first.city.name, country: first.city.country ?? null } : city ? { name: city.name, country: city.country } : null,
-      username: account.username ?? null, stamps: first?.themes ?? [], earned: !!first?.earned,
+      city: cardCityRow, username: account.username ?? null, stamps: page?.themes ?? [], earned: !!page?.earned,
       stats: { cities: stats?.citiesPlayed ?? 0, photos: stats?.photos ?? stats?.completed ?? 0, likes: stats?.likesReceived ?? 0 },
+      photos: best, local: account.mode === 'local', link,
     });
   };
   const mineCounts: MineCounts = { photos: stats ? (stats.photos ?? stats.completed ?? 0) : null, spots: mine?.spots ?? null, friends: mine?.friends ?? null,

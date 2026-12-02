@@ -589,7 +589,11 @@
       "leftMinutes_one": "{{count}} min",
       "leftMinutes_other": "{{count}} min"
     },
-    "textProofAsk": "Naglaro ako para sa {{city}} sa Hilads: {{challenge}} {{question}}"
+    "textProofAsk": "Naglaro ako para sa {{city}} sa Hilads: {{challenge}} {{question}}",
+    "statStamps_one": "tatak",
+    "statStamps_other": "tatak",
+    "seeMyCity": "Ang {{city}} ko",
+    "passportAsk": "Ilan ang makukuha mo sa lungsod mo?"
   },
   "represent": {
     "empty": "Hindi pa naglalaro ang {{city}} ngayon. Ikaw na ang mauna.",

@@ -589,7 +589,11 @@
       "leftMinutes_one": "{{count}} मिनट",
       "leftMinutes_other": "{{count}} मिनट"
     },
-    "textProofAsk": "मैंने Hilads पर {{city}} के लिए खेला: {{challenge}} {{question}}"
+    "textProofAsk": "मैंने Hilads पर {{city}} के लिए खेला: {{challenge}} {{question}}",
+    "statStamps_one": "स्टैम्प",
+    "statStamps_other": "स्टैम्प",
+    "seeMyCity": "मेरा {{city}}",
+    "passportAsk": "आप अपने शहर में कितने पा सकते हैं?"
   },
   "represent": {
     "empty": "{{city}} ने आज अभी तक नहीं खेला। सबसे पहले आप खेलें।",

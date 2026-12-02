@@ -564,7 +564,11 @@
       "leftMinutes_one": "{{count}}分",
       "leftMinutes_other": "{{count}}分"
     },
-    "textProofAsk": "Hiladsで{{city}}代表として参加したよ：{{challenge}} {{question}}"
+    "textProofAsk": "Hiladsで{{city}}代表として参加したよ：{{challenge}} {{question}}",
+    "statStamps_one": "スタンプ",
+    "statStamps_other": "スタンプ",
+    "seeMyCity": "私の{{city}}",
+    "passportAsk": "あなたの街ではいくつ集められる？"
   },
   "represent": {
     "empty": "{{city}}は今日まだ誰も参加していません。一番乗りしよう。",

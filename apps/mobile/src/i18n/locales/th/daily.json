@@ -564,7 +564,11 @@
       "leftMinutes_one": "{{count}} นาที",
       "leftMinutes_other": "{{count}} นาที"
     },
-    "textProofAsk": "ฉันเล่นให้ {{city}} บน Hilads: {{challenge}} {{question}}"
+    "textProofAsk": "ฉันเล่นให้ {{city}} บน Hilads: {{challenge}} {{question}}",
+    "statStamps_one": "แสตมป์",
+    "statStamps_other": "แสตมป์",
+    "seeMyCity": "{{city}} ของฉัน",
+    "passportAsk": "ในเมืองของคุณจะสะสมได้กี่อัน?"
   },
   "represent": {
     "empty": "{{city}}ยังไม่ได้เล่นวันนี้ มาเป็นคนแรกเลย",

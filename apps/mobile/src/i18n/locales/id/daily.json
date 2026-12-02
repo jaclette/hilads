@@ -564,7 +564,11 @@
       "leftMinutes_one": "{{count}} menit",
       "leftMinutes_other": "{{count}} menit"
     },
-    "textProofAsk": "Aku main untuk {{city}} di Hilads: {{challenge}} {{question}}"
+    "textProofAsk": "Aku main untuk {{city}} di Hilads: {{challenge}} {{question}}",
+    "statStamps_one": "stempel",
+    "statStamps_other": "stempel",
+    "seeMyCity": "{{city}}-ku",
+    "passportAsk": "Berapa yang bisa kamu dapat di kotamu?"
   },
   "represent": {
     "empty": "{{city}} belum main hari ini. Jadilah yang pertama.",

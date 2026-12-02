@@ -41,7 +41,13 @@ export type ShareContent =
       represent?: boolean }
   /** My passport (V3 polish 6): my photo, @username, my city, my stamps there and my stats; links to Hilads. */
   | { type: 'passport'; photoUrl: string | null; theme: null; themeLabel?: null; text: string; city: City; username: string | null;
-      stamps: DailyThemeKey[]; earned: boolean; stats: { cities: number; photos: number; likes: number } }
+      stamps: DailyThemeKey[]; earned: boolean; stats: { cities: number; photos: number; likes: number };
+      /** The postcard (2026-12-03): my three most-liked public photos with their theme, Local / Exploring. */
+      photos: { url: string; theme: string | null; label: string | null }[]; local: boolean;
+      /** The link: my public passport (hilads.live/pp/<username>), or the city's page when I'm hidden from member lists. */
+      link: string | null;
+      /** One extra line for the viewer above the footer ("How many can you get in your city?"). */
+      ask?: boolean }
   /** The Launch Season (contest): the prize, my rank / points or "I'm in", the deadline; links to my invite link (a friend who joins counts for me). */
   | { type: 'contest'; photoUrl: string | null; theme: null; themeLabel?: null; text: string; city: null; link: string; isTest: boolean;
       /** The campaign's name (Admin), in every share line. */
@@ -106,6 +112,7 @@ export function shareUrl(c: ShareContent): string {
   if (c.type === 'contest') return c.link;
   const path = c.type === 'proof' ? `/p/${c.id}` : c.type === 'spot' ? `/s/${c.id}` : c.type === 'index' ? `/d/${c.date}`
     : c.type === 'passport' ? '/' : '/today';
+  if (c.type === 'passport' && c.link) return c.link;
   const url = `${BASE_URL}${sharePrefix()}${path}`;
   if (c.type !== 'proof') return url;
   const q = [c.username ? `from=${encodeURIComponent(c.username)}` : null,

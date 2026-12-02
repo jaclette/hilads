@@ -31,6 +31,7 @@ const SITE = 'https://hilads.live'
 const LOCALES = Object.keys(SHARE_STRINGS)
 const HEX16 = /^[a-f0-9]{16}$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
+const USER = /^[a-z0-9_.-]{2,30}$/
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
@@ -72,6 +73,11 @@ async function load(type, id, locale) {
   if (type === 's' && HEX16.test(id)) {
     const d = await fetchJson(`${API_BASE}/api/v1/spots/${id}?${q}`)
     return d && d.spot ? { kind: 'spot', state: 'live', spot: d.spot, photos: (d.photos && d.photos.items) || [] } : null
+  }
+  if (type === 'pp' && USER.test(id)) {
+    // A player's public passport (2026-12-03, the passport share card's link).
+    const d = await fetchJson(`${API_BASE}/api/v1/passport/${encodeURIComponent(id)}?${q}`)
+    return d && d.user ? { kind: 'passport', state: 'live', passport: d } : null
   }
   if (type === 'd' && DATE.test(id)) {
     const d = await fetchJson(`${API_BASE}/api/v1/daily/challenges/${id}?scope=world&limit=30&${q}`)
@@ -122,7 +128,28 @@ function card(head, rest = '') {
 }
 
 /** The page's main block for its content. */
+/** A player's public passport: who, where, the stats that aren't zero, the three best photos with their theme, the stamps. */
+function passportBody(d, SS) {
+  const u = d.user
+  const city = d.city ? fmt(u.local ? SS.ppLocalOf : SS.ppExploring, { city: d.city.short || d.city.name }) : null
+  const stats = [[d.stats.photos, SS.ppPhotos], [d.stats.likes, SS.ppLikes], [d.stats.stamps, SS.ppStamps]].filter(([n]) => n > 0)
+    .map(([n, l]) => `<div class="pp-stat"><b>${n}</b><span>${esc(l)}</span></div>`).join('')
+  const photos = (d.photos || []).map(p => `<figure class="pp-pol"><img src="${esc(p.thumbUrl || sizedPhoto(p.photoUrl))}" alt="" loading="lazy" decoding="async" />${p.theme ? `<figcaption>${esc(themeLabel(p.theme, SS) || '')}</figcaption>` : ''}</figure>`).join('')
+  const stamps = (d.stamps || []).map(k => `<span class="pp-stamp">${esc((SS.themes && SS.themes[k]) || k)}</span>`).join('')
+  const avatar = u.photoUrl ? `<img class="pp-av" src="${esc(u.photoUrl)}" alt="" />` : `<span class="pp-av pp-av--empty">${esc((u.username || '?').slice(0, 1).toUpperCase())}</span>`
+  return card(`
+      <div class="kicker">${esc(SS.ppKicker)}</div>
+      <div class="pp-who">${avatar}<div><h1><bdi dir="ltr">@${esc(u.username)}</bdi></h1>${city ? `<div class="pp-city">${flagImg(d.city.country)}${esc(city)}</div>` : ''}</div></div>`, `
+      ${stats ? `<div class="pp-stats">${stats}</div>` : ''}
+      ${photos ? `<div class="pp-pols">${photos}</div>` : ''}
+      ${stamps ? `<div class="pp-stamps">${stamps}</div>` : ''}`)
+}
+
 function body(data, S, SS, locale) {
+  if (data && data.kind === 'passport') return passportBody(data.passport, SS)
+  if (!data && SS.__pp) {
+    return card(`<h1>${esc(SS.ppNotFound)}</h1>`, `<a class="link" href="/today">${esc(SS.seeToday)}</a>`)
+  }
   if (!data) {
     return card(`<h1>${esc(SS.notFound)}</h1>`, `<a class="link" href="/today">${esc(SS.seeToday)}</a>`)
   }
@@ -175,12 +202,16 @@ export function renderShare(type, id, data, locale) {
   const canonical = `${SITE}${path}`
   const kind = data ? data.kind : null
   const ogType = { proof: 'proof', spot: 'spot', day: 'day' }[kind]
-  const image = data ? `${SITE}/api/og?type=${ogType}&id=${encodeURIComponent(id)}` : `${SITE}/og/og-default.png`
+  // A passport's preview: its most-liked photo's card (or the default image).
+  const ppTop = kind === 'passport' && data.passport.photos && data.passport.photos[0] ? data.passport.photos[0].id : null
+  const image = kind === 'passport' ? (ppTop ? `${SITE}/api/og?type=proof&id=${encodeURIComponent(ppTop)}` : `${SITE}/og/og-default.png`)
+    : data ? `${SITE}/api/og?type=${ogType}&id=${encodeURIComponent(id)}` : `${SITE}/og/og-default.png`
   const c = data && data.challenge
   const title = !data ? 'Hilads'
     : kind === 'spot' ? `${data.spot.name}${data.spot.city ? ` · ${data.spot.city.name}` : ''} - Hilads`
+    : kind === 'passport' ? `@${data.passport.user.username} · ${SS.ppKicker}`
     : c ? `Daily Challenge: ${c.text}` : 'Hilads'
-  const description = S.tag
+  const description = kind === 'passport' ? SS.ppStartSub : S.tag
   const appPath = `${type}/${id}`
   const boot = { kind, id, state: data ? data.state : 'not_found', locale, appPath, playedFor: SS.playedFor }
 
@@ -254,10 +285,29 @@ export function renderShare(type, id, data, locale) {
     a.open{ background:var(--primary); }
     a.web{ background:var(--surface); color:var(--text); border:1.5px solid var(--line); }
     a.btn:active{ transform:scale(.98); }
+    a.btn[hidden]{ display:none; }   /* "Open in the app" stays hidden off mobile (display:flex beat the hidden attribute) */
     .ask{ display:flex; flex-direction:column; gap:6px; padding:18px; border-radius:22px; background:#FFD9C7; color:#3B1D0E; }
     .ask[hidden]{ display:none; }
     .ask:not([hidden]) + .photo img{ max-height:40svh; }  /* a friend's visit: the buttons stay near the fold */
     .from{ font-size:14px; font-weight:700; }
+    .pp-who{ display:flex; align-items:center; gap:12px; }
+    .pp-av{ width:56px; height:56px; border-radius:50%; border:3px solid #fff; object-fit:cover; flex:none; }
+    .pp-av--empty{ display:grid; place-items:center; background:#FFE6D8; color:#8A3A12; font-weight:800; font-size:24px; }
+    .pp-city{ display:flex; align-items:center; gap:6px; margin-top:4px; font-size:15px; font-weight:700; color:rgba(255,255,255,.92); }
+    .pp-stats{ display:flex; gap:8px; }
+    .pp-stat{ flex:1; display:flex; flex-direction:column; align-items:center; padding:10px 4px; border-radius:14px; background:var(--bg); }
+    .pp-stat b{ font-size:22px; }
+    .pp-stat span{ font-size:13px; color:var(--muted); font-weight:600; }
+    .pp-pols{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .pp-pol{ margin:0; padding:5px 5px 8px; background:#fff; border-radius:4px; box-shadow:0 4px 10px rgba(90,52,24,.18); text-align:center; }
+    .pp-pol:nth-child(odd){ transform:rotate(-3deg); } .pp-pol:nth-child(even){ transform:rotate(3deg); }
+    .pp-pol img{ width:100%; aspect-ratio:1; object-fit:cover; display:block; border-radius:2px; background:var(--surface2); }
+    .pp-pol figcaption{ font-size:12px; font-weight:700; margin-top:5px; color:var(--text); }
+    .pp-stamps{ display:flex; flex-wrap:wrap; gap:6px; }
+    .pp-stamp{ font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--surface2); color:var(--text); }
+    .pp-start{ display:flex; flex-direction:column; gap:4px; text-align:center; }
+    .pp-start b{ font-size:20px; letter-spacing:-.3px; }
+    .pp-start span{ font-size:14px; color:var(--muted); }
     .ask-q{ font-size:clamp(24px,7vw,30px); font-weight:800; letter-spacing:-.5px; line-height:1.15; text-wrap:balance; }
   </style>
 </head>
@@ -275,9 +325,10 @@ export function renderShare(type, id, data, locale) {
       <span class="tag">${esc(S.tag)}</span>
     </div>
 
-    ${body(data, S, SS, locale)}
+    ${body(data, S, type === 'pp' ? { ...SS, __pp: true } : SS, locale)}
 
     <div class="ctas">
+      ${type === 'pp' ? `<div class="pp-start"><b>${esc(SS.ppStart)}</b><span>${esc(SS.ppStartSub)}</span></div>` : ''}
       <a class="btn open" id="cta-open" href="hilads://${esc(appPath)}" hidden>${esc(S.open)}</a>
       <div class="stores" id="stores">
         <a class="btn" id="cta-ios" href="https://apps.apple.com/app/id6768905591" rel="noopener">
@@ -369,9 +420,9 @@ export function renderShare(type, id, data, locale) {
 
 export default async function handler(req, res) {
   const q = req.query || {}
-  const type = ['p', 's', 'd'].includes(q.type) ? q.type : null
+  const type = ['p', 's', 'd', 'pp'].includes(q.type) ? q.type : null
   const rawId = String(q.id || '').toLowerCase()
-  const id = HEX16.test(rawId) || DATE.test(rawId) ? rawId : ''
+  const id = HEX16.test(rawId) || DATE.test(rawId) || (type === 'pp' && USER.test(rawId)) ? rawId : ''
   const raw = String(q.locale || '').toLowerCase()
   const locale = raw && LOCALES.includes(raw) ? raw : 'en'
 

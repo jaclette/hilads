@@ -589,7 +589,11 @@
       "leftMinutes_one": "{{count}} min",
       "leftMinutes_other": "{{count}} min"
     },
-    "textProofAsk": "Ik speelde voor {{city}} op Hilads: {{challenge}} {{question}}"
+    "textProofAsk": "Ik speelde voor {{city}} op Hilads: {{challenge}} {{question}}",
+    "statStamps_one": "stempel",
+    "statStamps_other": "stempels",
+    "seeMyCity": "Mijn {{city}}",
+    "passportAsk": "Hoeveel haal jij in jouw stad?"
   },
   "represent": {
     "empty": "{{city}} heeft vandaag nog niet gespeeld. Speel als eerste.",

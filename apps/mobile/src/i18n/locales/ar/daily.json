@@ -705,7 +705,15 @@
       "leftMinutes_many": "{{count}} دقيقة",
       "leftMinutes_other": "{{count}} دقيقة"
     },
-    "textProofAsk": "لعبت لأجل {{city}} على Hilads: {{challenge}} {{question}}"
+    "textProofAsk": "لعبت لأجل {{city}} على Hilads: {{challenge}} {{question}}",
+    "statStamps_one": "ختم",
+    "statStamps_other": "أختام",
+    "seeMyCity": "{{city}} كما أراها",
+    "passportAsk": "كم يمكنك أن تجمع في مدينتك؟",
+    "statStamps_zero": "أختام",
+    "statStamps_two": "أختام",
+    "statStamps_few": "أختام",
+    "statStamps_many": "أختام"
   },
   "represent": {
     "empty": "لم تلعب {{city}} اليوم بعد. كن الأول.",

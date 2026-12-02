@@ -613,7 +613,11 @@
       "leftMinutes_other": "{{count}} min",
       "leftMinutes_many": "{{count}} min"
     },
-    "textProofAsk": "Joguei por {{city}} no Hilads: {{challenge}} {{question}}"
+    "textProofAsk": "Joguei por {{city}} no Hilads: {{challenge}} {{question}}",
+    "statStamps_one": "carimbo",
+    "statStamps_other": "carimbos",
+    "seeMyCity": "Veja minha {{city}}",
+    "passportAsk": "Quantos você consegue na sua cidade?"
   },
   "represent": {
     "empty": "{{city}} ainda não jogou hoje. Saia na frente.",

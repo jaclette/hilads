@@ -589,7 +589,11 @@
       "leftToAnswer": "⏳ {{time}} left to answer",
       "everyDay": "New challenge every day"
     },
-    "textProofAsk": "I played for {{city}} on Hilads: {{challenge}} {{question}}"
+    "textProofAsk": "I played for {{city}} on Hilads: {{challenge}} {{question}}",
+    "statStamps_one": "stamp",
+    "statStamps_other": "stamps",
+    "seeMyCity": "See my {{city}}",
+    "passportAsk": "How many can you get in your city?"
   },
   "represent": {
     "empty": "{{city}} hasn't played yet today. Be the first.",

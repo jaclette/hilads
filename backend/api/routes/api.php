@@ -13796,6 +13796,18 @@ $router->add('GET', '/api/v1/daily/proofs/{id}', function (array $params) {
     Response::json(['proof' => DailyProofRepository::format($proof, $user['id'] ?? null)]);
 });
 
+// GET /api/v1/passport/{username}?locale= - a player's public passport (hilads.live/pp/{username}, the passport
+// share card's link, 2026-12-03): only what the card shows (PublicPassport), no account needed. Hidden, deleted,
+// fake, demo, review or banned players: 404.
+$router->add('GET', '/api/v1/passport/{username}', function (array $params) {
+    $locale = preg_match('/^[a-z]{2}(-[a-z]{2,4})?$/', (string) ($_GET['locale'] ?? 'en')) ? (string) $_GET['locale'] : 'en';
+    $out = PublicPassport::byUsername((string) ($params['username'] ?? ''), $locale);
+    if ($out === null) {
+        Response::json(['error' => 'Passport not found', 'code' => 'not_found'], 404);
+    }
+    Response::json($out);
+});
+
 // GET /api/v1/daily/proofs/{id}/share?locale= - a shared proof link's public
 // page (hilads.live/p/{id}): state 'live' with the proof once approved, or
 // 'review' while it waits for moderation (no photo, only its date), always

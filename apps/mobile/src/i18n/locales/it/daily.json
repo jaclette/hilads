@@ -613,7 +613,11 @@
       "leftMinutes_other": "{{count}} min",
       "leftMinutes_many": "{{count}} min"
     },
-    "textProofAsk": "Ho giocato per {{city}} su Hilads: {{challenge}} {{question}}"
+    "textProofAsk": "Ho giocato per {{city}} su Hilads: {{challenge}} {{question}}",
+    "statStamps_one": "timbro",
+    "statStamps_other": "timbri",
+    "seeMyCity": "La mia {{city}}",
+    "passportAsk": "Quanti ne prendi nella tua città?"
   },
   "represent": {
     "empty": "{{city}} non ha ancora giocato oggi. Inizia tu.",

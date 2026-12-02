@@ -647,7 +647,13 @@
       "leftMinutes_many": "{{count}} мин",
       "leftMinutes_other": "{{count}} мин"
     },
-    "textProofAsk": "Я играю за город {{city}} в Hilads: {{challenge}} {{question}}"
+    "textProofAsk": "Я играю за город {{city}} в Hilads: {{challenge}} {{question}}",
+    "statStamps_one": "штамп",
+    "statStamps_other": "штампов",
+    "seeMyCity": "Мой {{city}}",
+    "passportAsk": "А сколько соберёшь ты в своём городе?",
+    "statStamps_few": "штампа",
+    "statStamps_many": "штампов"
   },
   "represent": {
     "empty": "{{city}}: сегодня ещё никто не играл. Будь первым.",

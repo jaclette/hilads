@@ -564,7 +564,11 @@
       "leftMinutes_one": "{{count}} phút",
       "leftMinutes_other": "{{count}} phút"
     },
-    "textProofAsk": "Mình đã chơi cho {{city}} trên Hilads: {{challenge}} {{question}}"
+    "textProofAsk": "Mình đã chơi cho {{city}} trên Hilads: {{challenge}} {{question}}",
+    "statStamps_one": "con dấu",
+    "statStamps_other": "con dấu",
+    "seeMyCity": "{{city}} của tôi",
+    "passportAsk": "Ở thành phố của bạn, bạn được bao nhiêu?"
   },
   "represent": {
     "empty": "Hôm nay {{city}} chưa ai chơi. Mở màn đi!",

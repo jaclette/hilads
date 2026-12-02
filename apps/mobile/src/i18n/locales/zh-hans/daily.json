@@ -564,7 +564,11 @@
       "leftMinutes_one": "{{count}} 分钟",
       "leftMinutes_other": "{{count}} 分钟"
     },
-    "textProofAsk": "我在 Hilads 为 {{city}} 出战：{{challenge}} {{question}}"
+    "textProofAsk": "我在 Hilads 为 {{city}} 出战：{{challenge}} {{question}}",
+    "statStamps_one": "个印章",
+    "statStamps_other": "个印章",
+    "seeMyCity": "我的{{city}}",
+    "passportAsk": "你在你的城市能集到几个？"
   },
   "represent": {
     "empty": "{{city}} 今天还没人出战，来当第一个吧。",
