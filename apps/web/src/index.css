@@ -13354,9 +13354,9 @@ div.tr-status { cursor: default; }
 .ac-today-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--surface2); }
 .ac-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
 .ac-week { display: flex; flex-direction: column; gap: 12px; }
-.ac-week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ac-week-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .ac-week-head h3 { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); }
-.ac-week-head small { font-size: 13px; color: var(--muted); text-align: right; }
+.ac-week-head small { font-size: 13px; color: var(--muted); }
 .ac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ac-card { display: flex; flex-direction: column; padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); overflow: hidden; font: inherit; text-align: left; color: var(--text); cursor: pointer; }
 .ac-card--missed { border: 1.5px dashed var(--muted); }
@@ -13578,3 +13578,5 @@ div.tr-status { cursor: default; }
 .pp-v2-day-today { color: var(--primary-text, var(--accent)); font-weight: 800; }
 /* Passport (2026-12-02 critique): the line art ends before the header's three buttons instead of sitting behind them. */
 .pp-header .header-art { right: 182px; }
+/* All challenges at large text / narrow widths (2026-12-02 critique): one card per row (the week hint sits under its title, .ac-week-head). */
+@media (max-width: 340px) { .ac-grid { grid-template-columns: 1fr; } }

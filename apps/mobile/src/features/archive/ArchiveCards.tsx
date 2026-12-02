@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, ScrollView, Text, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -38,6 +38,9 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
   const [theme, setTheme] = useState<DailyThemeKey | null>(null);
   const archive = useDailyArchive(cityId, theme, want, 14);
   const signedIn = !!account;
+  // Large text (2026-12-02 critique): one card per row, so a card's date and text keep their words.
+  const { fontScale } = useWindowDimensions();
+  const perRow = fontScale >= 1.3 ? 1 : 2;
 
   // Today's best photo so far (the world's, most voted first), for the large card.
   const [best, setBest] = useState<DailyProof | null>(null);
@@ -66,11 +69,11 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
         out.push({ kind: 'week', key: `w${m}`, label, first: out.length === 0 });
       }
       pair.push(item);
-      if (pair.length === 2) flush();
+      if (pair.length === perRow) flush();
     }
     flush();
     return out;
-  }, [archive.items, todayDate, t, i18n.language]);
+  }, [archive.items, todayDate, t, i18n.language, perRow]);
 
   const open = (date: string) => { track('archive_card_opened', { date }); router.push(`/daily/${date}?source=archive` as never); };
   const openToday = (source: string) => { track('archive_today_opened', { source }); router.push(`/daily/today?source=${source}` as never); };
@@ -129,7 +132,7 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
       ) : (
         <View style={styles.pair}>
           {r.items.map(it => <ArchiveCard key={it.challenge.id} item={it} signedIn={signedIn} want={want} onPress={() => open(it.challenge.date)} />)}
-          {r.items.length === 1 && <View style={styles.flex} />}
+          {r.items.length === 1 && perRow === 2 && <View style={styles.flex} />}
         </View>
       )}
     />
@@ -193,7 +196,7 @@ function ArchiveCard({ item, signedIn, want, onPress }: { item: DailyArchiveItem
         <View style={styles.cardTag}><ThemeTag theme={c.theme?.key} special={c.special?.icon} label={themeName(c.theme?.key, { special: c.special })} small /></View>
       </View>
       <View style={styles.cardBody}>
-        <Text style={styles.cardDate} numberOfLines={1}>{date}</Text>
+        <Text style={styles.cardDate} numberOfLines={2}>{date}</Text>
         <Text style={styles.cardText} numberOfLines={4}>{c.text}</Text>
         <View style={styles.cardFoot}>
           {missed ? <Text style={styles.cardMuted} numberOfLines={2}>{t('all.notCollected')}</Text> : (
@@ -241,9 +244,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   todayText:        { ...Type.title, fontSize: 19, lineHeight: 25, color: c.text },
   todayPhoto:       { width: '100%', aspectRatio: 4 / 3, borderRadius: Radius.card - 6, backgroundColor: c.bg3 },
   answered:         { ...Type.caption, fontSize: 14, color: c.muted },
-  weekRow:          { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: Space.sm, marginTop: Space.sm },
+  // The hint under the title (2026-12-02 critique): beside it, it squeezed and split words at large text.
+  weekRow:          { gap: 2, marginTop: Space.sm },
   weekTitle:        { ...Type.label, fontSize: 18, color: c.text },
-  weekHint:         { ...Type.caption, fontSize: 13, color: c.muted, flexShrink: 1, textAlign: 'right' },
+  weekHint:         { ...Type.caption, fontSize: 13, color: c.muted },
   pair:             { flexDirection: 'row', gap: Space.md },
   card:             { flex: 1, borderRadius: Radius.card, backgroundColor: c.bg2, overflow: 'hidden', borderWidth: 1, borderColor: c.line },
   cardMissed:       { borderStyle: 'dashed', borderWidth: 1.5, borderColor: c.mutedDim },
