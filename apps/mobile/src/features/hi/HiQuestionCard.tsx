@@ -66,8 +66,11 @@ export function HiQuestionCard({ channels, onOpen, waiting = false }: {
         <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onEnd}
                     style={styles.pager} contentContainerStyle={styles.pages}>
           {channels.map(c => (
-            <View key={c.id} style={{ width }}>
-              {waiting || c.question?.mine
+            // One height for both cards, whatever their state (2026-12-02): the pages stretch to the tallest and each
+            // card fills its page, its buttons at the bottom. Only something waiting in Conversations shrinks them,
+            // both together, to one line (an answered card no longer shrinks alone and left a hole under it).
+            <View key={c.id} style={[styles.page, { width }]}>
+              {waiting
                 ? <CompactCard c={c} onOpen={a => onOpen(c, a)} />
                 : <Card c={c} onOpen={a => onOpen(c, a)} />}
             </View>
@@ -101,7 +104,7 @@ function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void
   const latest = !q && c.line?.kind === 'latest' ? c.line : null;
 
   return (
-    <LinearGradient colors={[...(world ? WORLD_CARD : CITY_CARD)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
+    <LinearGradient colors={[...(world ? WORLD_CARD : CITY_CARD)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.card, styles.fill]}>
       <Ionicons name="help" size={150} style={styles.mark} />
       <View style={styles.top}>
         <View style={styles.pill}>
@@ -133,6 +136,7 @@ function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void
           ) : (
             <View style={styles.box}><Text style={styles.boxText}>{t('hiHub.beFirst')}</Text></View>
           )}
+          <View style={styles.fill} />
           {q.mine ? (
             <Tappable style={styles.button} onPress={() => onOpen('see_answers')} accessibilityRole="button" testID={`hi-see-answers-${c.kind}`}>
               <Text style={styles.buttonText} maxFontSizeMultiplier={1.4}>{t('hiHub.seeAnswers')}</Text>
@@ -155,6 +159,7 @@ function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void
           ) : (
             <View style={styles.box}><Text style={styles.boxText}>{t('hiHub.beFirst')}</Text></View>
           )}
+          <View style={styles.fill} />
           <Tappable style={styles.button} onPress={() => onOpen('open_chat')} accessibilityRole="button" testID={`hi-open-chat-${c.kind}`}>
             <Text style={styles.buttonText} maxFontSizeMultiplier={1.4}>{t('hiHub.openChat')}</Text>
           </Tappable>
@@ -165,7 +170,7 @@ function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void
 }
 
 /**
- * The card at one line (2026-12-01, Hi critique fix 1): when a conversation waits, or once I answered, the question
+ * The card at one line (2026-12-01, Hi critique fix 1): when a conversation waits (both cards together), the question
  * keeps one or two lines and its button, so the conversations show on a small phone. It grows back when all is read.
  */
 function CompactCard({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void }) {
@@ -178,7 +183,7 @@ function CompactCard({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) 
   const action: QuestionAction = q ? (q.mine ? 'see_answers' : 'answer') : 'open_chat';
   const label = q ? (q.mine ? t('hiHub.seeAnswers') : t('hiHub.answer')) : t('hiHub.openChat');
   return (
-    <LinearGradient colors={[...(world ? WORLD_CARD : CITY_CARD)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.compact}>
+    <LinearGradient colors={[...(world ? WORLD_CARD : CITY_CARD)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.compact, styles.fill]}>
       <View style={styles.compactIcon}>
         {world ? <Ionicons name="globe-outline" size={18} color={INK} /> : <CityFlag country={c.country} size={18} />}
       </View>
@@ -195,7 +200,9 @@ const WHITE = '#FFFFFF';
 const TERRA = '#8A3A12';   // deep terracotta text on the white boxes (the light theme's on-selected)
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pager:       { flexGrow: 0 },
-  pages:       { alignItems: 'flex-start' },
+  pages:       { alignItems: 'stretch' },
+  page:        { alignSelf: 'stretch' },
+  fill:        { flexGrow: 1 },
   card:        { borderRadius: Radius.hero, padding: Space.lg, gap: Space.md, overflow: 'hidden' },
   mark:        { position: 'absolute', right: -24, top: -18, color: WHITE, opacity: 0.12 },
   top:         { flexDirection: 'row', alignItems: 'center', gap: Space.sm, justifyContent: 'space-between' },
