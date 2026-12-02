@@ -874,8 +874,8 @@ export default function ChatTab() {
           subtitle={hiCounts ? [
             (hiCounts.here ?? 0) > 0 ? t('hi.here', { count: hiCounts.here }) : null,
             (hiCounts.members ?? 0) > 0 ? t('hi.members', { count: hiCounts.members }) : null,
-            // The World adds its cities ("1 here now · 412 members · 14 cities").
-            channelScope === 'world' && (hiCounts.cities ?? 0) > 0 ? t('hi.cities', { count: hiCounts.cities }) : null,
+            // No "· N cities" any more (2026-12-02 critique): it wrapped the World's line onto two lines with the chevron
+            // floating; the members screen keeps the cities.
           ].filter(Boolean).join(' · ') || undefined : undefined}
           // The members line opens Members (a real screen): stacked faces + chevron make it visibly tappable.
           subtitleLead={hiCounts?.avatars?.length ? <StackedFaces faces={hiCounts.avatars} /> : undefined}

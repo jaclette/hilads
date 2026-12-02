@@ -5627,7 +5627,7 @@ export default function App() {
                       const line = [
                         h.here > 0 ? t('hi.here', { ns: 'chat', count: h.here }) : null,
                         h.members > 0 ? t('hi.members', { ns: 'chat', count: h.members }) : null,
-                        channelScope === 'world' && h.cities > 0 ? t('hi.cities', { ns: 'chat', count: h.cities }) : null,
+                        // No "· N cities" (2026-12-02 critique): it wrapped the World line; the members screen keeps them.
                       ].filter(Boolean).join(' · ')
                       if (!line) return t('subtitles.hi', { ns: 'common' })
                       // The members line opens Members (a full screen): faces + chevron make it visibly tappable.
