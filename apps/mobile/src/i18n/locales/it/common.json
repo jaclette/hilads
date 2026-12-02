@@ -329,6 +329,10 @@
     "cardA11y": "Mostra la scheda {{name}}",
     "newMessageA11y": "Nuovo messaggio: scegli qualcuno",
     "writeAnswerGuest": "Rispondi, senza account",
-    "recent": "Ricerche recenti"
+    "recent": "Ricerche recenti",
+    "slideToAnswer": "Scorri per rispondere",
+    "answerA11y": "Rispondi alla domanda del giorno",
+    "answersSoFar_one": "{{count}} risposta finora",
+    "answersSoFar_other": "{{count}} risposte finora"
   }
 }

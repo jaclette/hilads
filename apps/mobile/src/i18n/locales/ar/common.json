@@ -363,6 +363,14 @@
     "cardA11y": "اعرض بطاقة {{name}}",
     "newMessageA11y": "رسالة جديدة: اختر شخصًا",
     "writeAnswerGuest": "أجب دون حساب",
-    "recent": "عمليات البحث الأخيرة"
+    "recent": "عمليات البحث الأخيرة",
+    "slideToAnswer": "اسحب للإجابة",
+    "answerA11y": "أجب عن سؤال اليوم",
+    "answersSoFar_one": "{{count}} إجابة حتى الآن",
+    "answersSoFar_other": "{{count}} إجابات حتى الآن",
+    "answersSoFar_zero": "{{count}} إجابات حتى الآن",
+    "answersSoFar_two": "{{count}} إجابات حتى الآن",
+    "answersSoFar_few": "{{count}} إجابات حتى الآن",
+    "answersSoFar_many": "{{count}} إجابات حتى الآن"
   }
 }

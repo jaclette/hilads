@@ -325,6 +325,10 @@
     "cardA11y": "{{name}}のカードを表示",
     "newMessageA11y": "新しいメッセージ：相手を選ぶ",
     "writeAnswerGuest": "アカウントなしで答えられます",
-    "recent": "最近の検索"
+    "recent": "最近の検索",
+    "slideToAnswer": "スライドして答える",
+    "answerA11y": "今日の質問に答える",
+    "answersSoFar_one": "これまで{{count}}件の回答",
+    "answersSoFar_other": "これまで{{count}}件の回答"
   }
 }

@@ -327,6 +327,10 @@
     "cardA11y": "Ipakita ang card ng {{name}}",
     "newMessageA11y": "Bagong mensahe: pumili ng tao",
     "writeAnswerGuest": "Sumagot, kahit walang account",
-    "recent": "Mga kamakailang hinanap"
+    "recent": "Mga kamakailang hinanap",
+    "slideToAnswer": "I-slide para sumagot",
+    "answerA11y": "Sagutin ang tanong ng araw",
+    "answersSoFar_one": "{{count}} sagot sa ngayon",
+    "answersSoFar_other": "{{count}} sagot sa ngayon"
   }
 }

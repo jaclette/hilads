@@ -325,6 +325,10 @@
     "cardA11y": "Xem thẻ {{name}}",
     "newMessageA11y": "Tin nhắn mới: chọn một người",
     "writeAnswerGuest": "Trả lời, không cần tài khoản",
-    "recent": "Tìm kiếm gần đây"
+    "recent": "Tìm kiếm gần đây",
+    "slideToAnswer": "Trượt để trả lời",
+    "answerA11y": "Trả lời câu hỏi hôm nay",
+    "answersSoFar_one": "Đã có {{count}} câu trả lời",
+    "answersSoFar_other": "Đã có {{count}} câu trả lời"
   }
 }

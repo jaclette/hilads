@@ -327,6 +327,10 @@
     "cardA11y": "Kaart {{name}} tonen",
     "newMessageA11y": "Nieuw bericht: kies iemand",
     "writeAnswerGuest": "Antwoord, zonder account",
-    "recent": "Recente zoekopdrachten"
+    "recent": "Recente zoekopdrachten",
+    "slideToAnswer": "Schuif om te antwoorden",
+    "answerA11y": "De vraag van de dag beantwoorden",
+    "answersSoFar_one": "Tot nu toe {{count}} antwoord",
+    "answersSoFar_other": "Tot nu toe {{count}} antwoorden"
   }
 }

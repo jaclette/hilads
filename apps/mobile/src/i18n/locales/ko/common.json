@@ -325,6 +325,10 @@
     "cardA11y": "{{name}} 카드 보기",
     "newMessageA11y": "새 메시지: 상대 선택",
     "writeAnswerGuest": "계정 없이 답할 수 있어요",
-    "recent": "최근 검색"
+    "recent": "최근 검색",
+    "slideToAnswer": "밀어서 답하기",
+    "answerA11y": "오늘의 질문에 답하기",
+    "answersSoFar_one": "지금까지 답변 {{count}}개",
+    "answersSoFar_other": "지금까지 답변 {{count}}개"
   }
 }

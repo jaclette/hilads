@@ -13,6 +13,7 @@ import type { HiChannel } from '@/api/hi';
 import { track } from '@/services/analytics';
 import { useApp } from '@/context/AppContext';
 import { lastHiCard, rememberHiCard } from './session';
+import { SlideToAnswer } from './SlideToAnswer';
 
 /**
  * Hi › Chats, the question of the day (docs/mockups/hilads_hi_screen_v2_mockup.html, option B): one large card per
@@ -41,6 +42,8 @@ export function HiQuestionCard({ channels, onOpen, waiting = false }: {
   const [width, setWidth] = useState(0);
   const start = Math.max(0, channels.findIndex(c => c.kind === lastHiCard()));
   const [page, setPage] = useState(start);
+  // The slide control's knob is held: the pager stops scrolling (the drag starts on the knob only).
+  const [held, setHeld] = useState(false);
   const pageRef = useRef(start);
 
   const go = (i: number, via: 'swipe' | 'dot') => {
@@ -63,7 +66,7 @@ export function HiQuestionCard({ channels, onOpen, waiting = false }: {
   return (
     <View onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} testID="hi-question">
       {width > 0 && (
-        <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onEnd}
+        <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onEnd} scrollEnabled={!held}
                     style={styles.pager} contentContainerStyle={styles.pages}>
           {channels.map(c => (
             // One height for both cards, whatever their state (2026-12-02): the pages stretch to the tallest and each
@@ -72,7 +75,7 @@ export function HiQuestionCard({ channels, onOpen, waiting = false }: {
             <View key={c.id} style={[styles.page, { width }]}>
               {waiting
                 ? <CompactCard c={c} onOpen={a => onOpen(c, a)} />
-                : <Card c={c} onOpen={a => onOpen(c, a)} />}
+                : <Card c={c} onOpen={a => onOpen(c, a)} onDragging={setHeld} />}
             </View>
           ))}
         </ScrollView>
@@ -94,7 +97,7 @@ export function HiQuestionCard({ channels, onOpen, waiting = false }: {
   );
 }
 
-function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void }) {
+function Card({ c, onOpen, onDragging }: { c: HiChannel; onOpen: (a: QuestionAction) => void; onDragging: (held: boolean) => void }) {
   const styles = useThemedStyles(makeStyles);
   const { account } = useApp();   // a guest can answer too: the hint says so (critique fix 6)
   const { t } = useTranslation('common');
@@ -121,20 +124,18 @@ function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void
               <Text style={styles.boxLabel}>{t('hiHub.yourAnswer')}</Text>
               <Text style={styles.boxText} numberOfLines={2}>{q.mine.text}</Text>
             </View>
-          ) : q.preview ? (
-            <Tappable style={styles.box} onPress={() => onOpen('preview')} accessibilityRole="button"
-                      accessibilityLabel={[`${q.preview.name}: ${q.preview.text}`, q.answers > 1 ? t('hiHub.answers', { count: q.answers }) : null].filter(Boolean).join(', ')}>
-              <View style={styles.previewRow}>
-                <Avatar uri={q.preview.photoUrl} name={q.preview.name} size={32} />
-                <View style={styles.previewBody}>
-                  <Text style={styles.previewName} numberOfLines={1}>{q.preview.name}</Text>
-                  <Text style={styles.boxText} numberOfLines={1}>{q.preview.text}</Text>
-                </View>
-                {q.answers > 1 && <Text style={styles.more} maxFontSizeMultiplier={1.4}>+{q.answers - 1}</Text>}
-              </View>
-            </Tappable>
           ) : (
-            <View style={styles.box}><Text style={styles.boxText}>{t('hiHub.beFirst')}</Text></View>
+            // A quiet line under the question (2026-12-02): who answered and how many, or an invitation as plain text
+            // (the white box looked like a text field and wasn't one).
+            <Tappable style={styles.quiet} onPress={() => onOpen(q.answers > 0 ? 'preview' : 'answer')} accessibilityRole="button"
+                      accessibilityLabel={q.answers > 0 ? t('hiHub.answersSoFar', { count: q.answers }) : t('hiHub.beFirst')}>
+              {q.preview && (
+                <View style={styles.faces}>
+                  <View style={styles.face}><Avatar uri={q.preview.photoUrl} name={q.preview.name} size={24} /></View>
+                </View>
+              )}
+              <Text style={styles.quietText} numberOfLines={1}>{q.answers > 0 ? t('hiHub.answersSoFar', { count: q.answers }) : t('hiHub.beFirst')}</Text>
+            </Tappable>
           )}
           <View style={styles.fill} />
           {q.mine ? (
@@ -142,11 +143,8 @@ function Card({ c, onOpen }: { c: HiChannel; onOpen: (a: QuestionAction) => void
               <Text style={styles.buttonText} maxFontSizeMultiplier={1.4}>{t('hiHub.seeAnswers')}</Text>
             </Tappable>
           ) : (
-            <Tappable style={styles.answerRow} onPress={() => onOpen('answer')} accessibilityRole="button"
-                      accessibilityLabel={`${t('hiHub.answer')}: ${q.text}`} testID={`hi-answer-${c.kind}`}>
-              <Text style={styles.answerHint} numberOfLines={2}>{account ? t('hiHub.writeAnswer') : t('hiHub.writeAnswerGuest')}</Text>
-              <View style={styles.answerBtn}><Text style={styles.buttonText} maxFontSizeMultiplier={1.4}>{t('hiHub.answer')}</Text></View>
-            </Tappable>
+            <SlideToAnswer label={t('hiHub.slideToAnswer')} a11yLabel={account ? t('hiHub.answerA11y') : `${t('hiHub.answerA11y')}. ${t('hiHub.writeAnswerGuest')}`}
+                           ink={world ? WORLD_CARD[1] : TERRA} onAnswer={() => onOpen('answer')} onDragging={onDragging} testID={`hi-answer-${c.kind}`} />
           )}
         </>
       ) : (
@@ -218,14 +216,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   box:         { backgroundColor: WHITE, borderRadius: Radius.card - 4, paddingHorizontal: Space.md, paddingVertical: Space.sm + 2, gap: Space.xxs },
   boxLabel:    { ...Type.caption, fontSize: 13, fontWeight: '800', color: TERRA },
   boxText:     { ...Type.body, fontSize: 15, color: INK },
-  previewRow:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  previewBody: { flex: 1, minWidth: 0 },
-  previewName: { ...Type.caption, fontSize: 13, fontWeight: '800', color: INK },
-  more:        { ...Type.caption, fontSize: 13, fontWeight: '800', color: TERRA },
-  answerRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 52, paddingVertical: Space.xs, borderRadius: Radius.control,
-                 backgroundColor: 'rgba(42,28,19,0.28)', paddingLeft: Space.md, paddingRight: Space.xs },
-  answerHint:  { ...Type.body, fontWeight: '700', color: WHITE, flex: 1 },
-  answerBtn:   { minHeight: 44, justifyContent: 'center', paddingHorizontal: Space.md, borderRadius: Radius.control, backgroundColor: WHITE },
+  quiet:       { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 32, alignSelf: 'flex-start' },
+  faces:       { flexDirection: 'row' },
+  face:        { borderWidth: 2, borderColor: WHITE, borderRadius: 14 },
+  quietText:   { ...Type.caption, fontSize: 14, fontWeight: '700', color: WHITE, flexShrink: 1 },
   button:      { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.control, backgroundColor: WHITE, paddingHorizontal: Space.md },
   buttonText:  { ...Type.label, fontSize: 16, color: TERRA },
   dots:        { flexDirection: 'row', justifyContent: 'center' },

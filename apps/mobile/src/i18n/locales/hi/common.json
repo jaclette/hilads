@@ -327,6 +327,10 @@
     "cardA11y": "{{name}} कार्ड दिखाओ",
     "newMessageA11y": "नया मैसेज: किसी को चुनो",
     "writeAnswerGuest": "बिना अकाउंट जवाब दो",
-    "recent": "हाल की खोजें"
+    "recent": "हाल की खोजें",
+    "slideToAnswer": "जवाब देने के लिए स्लाइड करें",
+    "answerA11y": "आज के सवाल का जवाब दें",
+    "answersSoFar_one": "अब तक {{count}} जवाब",
+    "answersSoFar_other": "अब तक {{count}} जवाब"
   }
 }

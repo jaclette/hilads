@@ -325,6 +325,10 @@
     "cardA11y": "แสดงการ์ด {{name}}",
     "newMessageA11y": "ข้อความใหม่: เลือกคน",
     "writeAnswerGuest": "ตอบได้เลย ไม่ต้องมีบัญชี",
-    "recent": "การค้นหาล่าสุด"
+    "recent": "การค้นหาล่าสุด",
+    "slideToAnswer": "เลื่อนเพื่อตอบ",
+    "answerA11y": "ตอบคำถามประจำวัน",
+    "answersSoFar_one": "ตอบแล้ว {{count}} คน",
+    "answersSoFar_other": "ตอบแล้ว {{count}} คน"
   }
 }

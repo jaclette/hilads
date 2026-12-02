@@ -325,6 +325,10 @@
     "cardA11y": "Tampilkan kartu {{name}}",
     "newMessageA11y": "Pesan baru: pilih seseorang",
     "writeAnswerGuest": "Jawab, tanpa akun",
-    "recent": "Pencarian terbaru"
+    "recent": "Pencarian terbaru",
+    "slideToAnswer": "Geser untuk menjawab",
+    "answerA11y": "Jawab pertanyaan hari ini",
+    "answersSoFar_one": "{{count}} jawaban sejauh ini",
+    "answersSoFar_other": "{{count}} jawaban sejauh ini"
   }
 }

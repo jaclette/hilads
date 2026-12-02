@@ -345,6 +345,12 @@
     "cardA11y": "Показать карточку {{name}}",
     "newMessageA11y": "Новое сообщение: выбери человека",
     "writeAnswerGuest": "Отвечай без аккаунта",
-    "recent": "Недавние поиски"
+    "recent": "Недавние поиски",
+    "slideToAnswer": "Сдвинь, чтобы ответить",
+    "answerA11y": "Ответить на вопрос дня",
+    "answersSoFar_one": "Пока {{count}} ответ",
+    "answersSoFar_other": "Пока {{count}} ответов",
+    "answersSoFar_few": "Пока {{count}} ответа",
+    "answersSoFar_many": "Пока {{count}} ответов"
   }
 }
