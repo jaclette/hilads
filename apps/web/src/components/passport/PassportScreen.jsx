@@ -157,7 +157,7 @@ export default function PassportScreen({ inbox = null, account, guestName, guest
                 photo={account.thumbAvatarUrl ?? account.profile_photo_url ?? null} local={account.mode === 'local'}
                 city={cardCity} country={home ? home.country : cityCountry} since={since} copied={copied} onShare={share}
                 stats={stats ? { photos: stats.photos ?? stats.completed ?? null, likes: stats.likesReceived ?? null, cities: stats.citiesPlayed ?? null } : null}
-                line={mrzLine(account.username, cardCity)} />
+                line={mrzLine(account.username, cardCity)} compact={tab === 'progress' || tab === 'mine'} />
         {/* Sticks to the top once the card scrolls away. */}
         <div className="pp-tabs">
           <div className="chat-scope" role="tablist">
@@ -204,8 +204,24 @@ export function mrzLine(username, city) {
 }
 
 /** The identity card: dark by design (the ink ground by day; the raised surface with a gold hairline at night). */
-function IdCard({ name, photo, local, city, country, since, stats, line, copied, onShare }) {
+function IdCard({ name, photo, local, city, country, since, stats, line, copied, onShare, compact = false }) {
   const { t } = usePp()
+  // Progress and Mine (2026-12-02 critique): a slim strip so the tab starts in view; Stamps keeps the full card.
+  if (compact) {
+    return (
+      <div className="pp-id pp-id--strip">
+        <span className="pp-avatar-wrap pp-avatar-wrap--sm">
+          {photo ? <img className="pp-avatar" src={thumbUrl(photo)} alt="" />
+            : <span className="pp-avatar pp-avatar--empty">{(name.replace('@', '') || '?')[0].toUpperCase()}</span>}
+        </span>
+        <span className="pp-id-body">
+          <span className="pp-id-name pp-id-name--strip" title={name}>{name}</span>
+          {city && <span className="pp-id-city">{country ? <CityFlag country={country} size={14} /> : <Icon name="location-outline" size={14} />}{t(local ? 'passport.localOf' : 'passport.exploring', { city })}</span>}
+        </span>
+        <button type="button" className="pp-id-share pp-id-share--icon" onClick={onShare} aria-label={t('passport.share')}><Icon name="share-social-outline" size={18} /></button>
+      </div>
+    )
+  }
   return (
     <div className="pp-id">
       <div className="pp-id-top">
@@ -229,7 +245,7 @@ function IdCard({ name, photo, local, city, country, since, stats, line, copied,
       </div>
       {stats && (
         <div className="pp-id-stats">
-          {[['photos', stats.photos], ['likes', stats.likes], ['cities', stats.cities]].map(([k, n]) => (
+          {[['photos', stats.photos], ['likes', stats.likes], ['cities', stats.cities]].filter(([k, n]) => k !== 'likes' || (n ?? 0) > 0).map(([k, n]) => (
             <span key={k} className="pp-id-stat"><strong>{n ?? '–'}</strong><span>{t(`passportStats.${k}`, { count: n ?? 0 })}</span></span>
           ))}
         </div>

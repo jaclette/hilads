@@ -13569,3 +13569,9 @@ div.tr-status { cursor: default; }
 .hi-q-foot-text small { font-size: 13px; font-weight: 600; opacity: .9; }
 .hi-q-small-btn { display: inline-flex; gap: 6px; min-height: 44px; font-size: 15px; }
 .hi-tile-full { height: 48px; }
+
+/* Passport identity strip on Progress and Mine (2026-12-02 critique). */
+.pp-id--strip { flex-direction: row; align-items: center; gap: var(--sp-12); padding: var(--sp-8) var(--sp-12); border-radius: var(--r-card, 20px); }
+.pp-avatar-wrap--sm .pp-avatar { width: 40px; height: 40px; font-size: 18px; }
+.pp-id-name--strip { font-size: 16px; -webkit-line-clamp: 1; }
+.pp-id-share--icon { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; flex-shrink: 0; }

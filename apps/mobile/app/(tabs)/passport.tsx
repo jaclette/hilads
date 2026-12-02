@@ -225,6 +225,7 @@ export default function PassportScreen() {
               : ready ? null : { photos: null, likes: null, cities: null }}
             mrz={{ username: account.username ?? null, city: cardCity }}
             onShare={sharePassport}
+            compact={tab === 'progress' || tab === 'mine'}
           />
         </View>
         {/* Sticks to the top once the card scrolls away. */}

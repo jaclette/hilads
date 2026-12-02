@@ -17,7 +17,7 @@ import { breakableHandle } from '@/lib/handleBreak';
  * "HILADS PASSPORT" and Share, the photo, @username, "Local of <city>", "Since <month year>",
  * photos / likes / cities, then one decorative machine-readable line (hidden from screen readers).
  */
-export function IdentityCard({ name, photo, local, cityName, country, since, stats, mrz, onShare }: {
+export function IdentityCard({ name, photo, local, cityName, country, since, stats, mrz, onShare, compact = false }: {
   name: string;
   photo: string | null;
   local: boolean;
@@ -29,12 +29,35 @@ export function IdentityCard({ name, photo, local, cityName, country, since, sta
   /** The decorative line's username and city (raw); no line when either can't be written in Latin capitals. */
   mrz: { username: string | null; city: string | null };
   onShare: () => void;
+  /** Progress and Mine (2026-12-02 critique): a slim strip (photo, handle, city, Share) so the tab starts in view; Stamps keeps the full card. */
+  compact?: boolean;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors, theme: mode } = useTheme();
   const { t } = useTranslation('me');
   const ink = cardInk(colors, mode);
   const line = mrzLine(mrz.username, mrz.city);
+  if (compact) {
+    return (
+      <View style={[styles.card, styles.strip, mode === 'dark' ? styles.cardNight : styles.cardDay]}>
+        <Avatar uri={photo ? thumbUrl(photo) : null} name={name} size={AvatarSize.md} ring />
+        <View style={styles.whoBody}>
+          <Text style={[styles.stripName, { color: ink.text }]} numberOfLines={1} accessibilityLabel={name}>{name}</Text>
+          {!!cityName && (
+            <View style={styles.cityRow}>
+              {country ? <CityFlag country={country} size={14} /> : <Ionicons name="location-outline" size={14} color={ink.muted} />}
+              <Text style={[styles.city, { color: ink.text }]} numberOfLines={1}>{t(local ? 'passport.localOf' : 'passport.exploring', { city: cityName })}</Text>
+            </View>
+          )}
+        </View>
+        <Tappable onPress={onShare} style={styles.shareIcon} hitSlop={4} accessibilityRole="button" accessibilityLabel={t('passport.share')} testID="passport-share">
+          <Ionicons name="share-social-outline" size={18} color={colors.onCta} />
+        </Tappable>
+      </View>
+    );
+  }
+  // Likes only once there are some: "0 likes" read as a headline failure (2026-12-02 critique).
+  const cells = stats ? ([['photos', stats.photos], ['likes', stats.likes], ['cities', stats.cities]] as const).filter(([k, n]) => k !== 'likes' || (n ?? 0) > 0) : [];
   return (
     <View style={[styles.card, mode === 'dark' ? styles.cardNight : styles.cardDay]}>
       <View style={styles.top}>
@@ -63,7 +86,7 @@ export function IdentityCard({ name, photo, local, cityName, country, since, sta
       </View>
       {stats && (
         <View style={styles.stats}>
-          {([['photos', stats.photos], ['likes', stats.likes], ['cities', stats.cities]] as const).map(([k, n]) => (
+          {cells.map(([k, n]) => (
             <View key={k} style={[styles.stat, { backgroundColor: mode === 'dark' ? tint(ink.hex, 0.08) : colors.bg }]} accessible
                   accessibilityLabel={`${n ?? 0} ${t(`passportStats.${k}`, { count: n ?? 0 })}`}>
               <Text style={[styles.statN, { color: ink.text }]} maxFontSizeMultiplier={1.4}>{n ?? '–'}</Text>
@@ -122,6 +145,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   who:       { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   whoBody:   { flex: 1, gap: Space.xxs, minWidth: 0 },
   name:      { ...Type.title },
+  strip:     { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingVertical: Space.sm, paddingHorizontal: Space.md, borderRadius: Radius.card },
+  stripName: { ...Type.label },
+  shareIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cta },
   cityRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   city:      { ...Type.caption, fontWeight: '600', flexShrink: 1 },
   since:     { ...Type.caption, fontWeight: '500' },
