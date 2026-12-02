@@ -13,6 +13,7 @@ import {
   View, TextInput, TouchableOpacity, Text, Pressable,
   ActivityIndicator, StyleSheet, Platform, Alert, Linking, Keyboard,
   Animated,
+  useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -81,6 +82,7 @@ interface Props {
 }
 
 export function ChatInput({ sending, onSendText, onSendImage, placeholder, pulse = false, pickImageRef, onTypingStart, onTypingStop, replyingTo, onCancelReply, editing, onSubmitEdit, onCancelEdit, mentionContext, mentionChannelId, onFocus, onBlur, dismissOnSend = false, onCreatePlan, onHiNow, prefill }: Props) {
+  const largeText = useWindowDimensions().fontScale >= 1.3;
   const styles      = useThemedStyles(makeStyles);
   const replyStyles = useThemedStyles(makeReplyStyles);
   const editStyles  = useThemedStyles(makeEditStyles);
@@ -559,7 +561,10 @@ export function ChatInput({ sending, onSendText, onSendImage, placeholder, pulse
         testID="chat-input"
         onChangeText={handleChangeText}
         onSelectionChange={({ nativeEvent: { selection } }) => { lastSel.current = selection; detectMention(selection.end); }}
-        placeholder={placeholder ?? t('composer.placeholderDefault')}
+        // Large text (2026-12-02 critique): the short default placeholder, so the empty composer stays one line instead
+        // of three with the room's sentence cut ("Frag die Welt, wie man's…"); text scaled to 1.6× at most.
+        placeholder={largeText ? t('composer.placeholderDefault') : placeholder ?? t('composer.placeholderDefault')}
+        maxFontSizeMultiplier={1.6}
         placeholderTextColor={colors.mutedDim}
         multiline
         maxLength={1000}
