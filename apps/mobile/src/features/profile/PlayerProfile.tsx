@@ -197,7 +197,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
       <ScrollView contentContainerStyle={{ paddingBottom: showActions ? 96 + insets.bottom : Space.xl + insets.bottom }} scrollEventThrottle={32}
                   onScroll={e => { const y = e.nativeEvent.contentOffset.y > 110; if (y !== scrolled) setScrolled(y); }}>
         {/* Cover: the wavy orange band, then the avatar over its edge. */}
-        <LinearGradient colors={['#FFB07A', '#F2783A', '#C24E1C']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        <LinearGradient colors={[colors.peekTop, colors.peekMid, colors.peekBottom]} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
                         style={[styles.cover, { height: 118 + insets.top }]}>
           <Svg viewBox="0 0 330 26" preserveAspectRatio="none" style={styles.wave}>
             <Path d="M0 18 C60 28 110 2 170 8 C230 13 270 26 330 12 L330 27 L0 27Z" fill={colors.bg} />
@@ -490,7 +490,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   rankBody:    { flex: 1 },
   rankLabel:   { ...Type.caption, fontWeight: '900', color: '#fff' },
   rankSubRow:  { flexDirection: 'row', alignItems: 'center', gap: Space.xxs },
-  rankSub:     { fontSize: 11, lineHeight: 15, fontWeight: '700', color: '#fff' },
+  rankSub:     { fontSize: 13, lineHeight: 17, fontWeight: '700', color: '#fff' },
   grid:        { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
   tile:        { width: '100%', height: '100%', borderRadius: Radius.inner, backgroundColor: c.bg3 },
   tileMedal:   { position: 'absolute', top: 4, left: 4 },

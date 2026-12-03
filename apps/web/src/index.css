@@ -12372,7 +12372,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 /* ── Player profile, the "mini Passport" (components/PublicProfileScreen.jsx) ───────────── */
 .pp2 { background: var(--bg); position: relative; display: flex; flex-direction: column; }
 .pp2-scroll { flex: 1; overflow-y: auto; padding-bottom: 96px; }
-.pp2-cover { height: 118px; background: linear-gradient(135deg, #FFB07A, #F2783A 55%, #C24E1C); position: relative; }
+.pp2-cover { height: 118px; background: linear-gradient(135deg, var(--peek-top), var(--peek-mid) 55%, var(--peek-bottom)); position: relative; }
 .pp2-cover svg { position: absolute; bottom: -1px; left: 0; width: 100%; height: 26px; fill: var(--bg); }
 .pp2-nav { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
 .pp2-navbtn { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,.92); color: #2B1A12; display: grid; place-items: center; }
@@ -12393,7 +12393,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .pp2-h small, .pp2-more { font-size: 12px; font-weight: 800; color: var(--primary-text, var(--cta)); background: none; border: none; padding: 0; }
 .pp2-ranks { display: flex; gap: 8px; }
 .pp2-rank { flex: 1; border-radius: 16px; padding: 10px 12px; color: #fff; display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 13px; }
-.pp2-rank b { font-size: 22px; } .pp2-rank span { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; opacity: .95; }
+.pp2-rank b { font-size: 22px; } .pp2-rank span { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; opacity: .95; }
 .pp2-rank--city { background: linear-gradient(135deg, #F6B93B, #E08E0B); } .pp2-rank--world { background: linear-gradient(135deg, #5B8DEF, #3461C9); }
 .pp2-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .pp2-tile { aspect-ratio: 1; border-radius: 12px; position: relative; overflow: hidden; border: none; padding: 0; background: var(--bg3); }
