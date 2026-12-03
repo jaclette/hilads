@@ -27,6 +27,8 @@ import { TODAY_STRINGS } from './_today-i18n.mjs'
 import { SHARE_STRINGS } from './_share-i18n.mjs'
 import { ordinal } from '../src/lib/ordinal.js'
 
+/** Locales with Apple's own App Store badge (public/badges/app-store); the others show the English one. */
+const APPLE_BADGES = ['en', 'fr', 'de', 'es', 'it', 'pt-br', 'pt-pt', 'nl', 'id', 'ja', 'ko', 'ru', 'th', 'vi', 'zh-hans', 'zh-hant']
 const SITE = 'https://hilads.live'
 const LOCALES = Object.keys(SHARE_STRINGS)
 const HEX16 = /^[a-f0-9]{16}$/
@@ -278,6 +280,12 @@ export function renderShare(type, id, data, locale) {
     .link{ color:var(--text); font-weight:700; }
     .ctas{ display:flex; flex-direction:column; gap:11px; margin-top:4px; }
     .stores{ display:flex; flex-direction:column; gap:11px; }
+    /* The official store badges (public passport, 2026-12-03): the brands' own art from /badges, same height (48 px,
+       above both minimums), never recoloured or stretched, with their clear space; side by side, stacked when narrow. */
+    .stores--badges{ flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px 16px; padding:4px 0; }
+    a.badge{ display:block; padding:6px; line-height:0; border-radius:12px; }
+    a.badge img{ display:block; height:48px; width:auto; }
+    a.badge:active{ transform:scale(.98); }
     a.btn{ display:flex; align-items:center; justify-content:center; gap:10px; min-height:56px; padding:0 18px; border-radius:16px;
       text-decoration:none; font-weight:700; font-size:16px; color:#fff; background:#1E150F; }
     a.btn small{ display:block; font-weight:500; font-size:11px; opacity:.7; line-height:1; margin-bottom:2px; }
@@ -330,6 +338,14 @@ export function renderShare(type, id, data, locale) {
     <div class="ctas">
       ${type === 'pp' ? `<div class="pp-start"><b>${esc(SS.ppStart)}</b><span>${esc(SS.ppStartSub)}</span></div>` : ''}
       <a class="btn open" id="cta-open" href="hilads://${esc(appPath)}" hidden>${esc(S.open)}</a>
+      ${type === 'pp' ? `<div class="stores stores--badges" id="stores">
+        <a class="badge" id="cta-ios" href="https://apps.apple.com/app/id6768905591" rel="noopener">
+          <img src="/badges/app-store/${APPLE_BADGES.includes(locale) ? locale : 'en'}.svg" alt="${esc(S.ios)} App Store" height="48" width="144">
+        </a>
+        <a class="badge" id="cta-android" href="https://play.google.com/store/apps/details?id=com.hilads.app" rel="noopener">
+          <img src="/badges/google-play/${locale}.png" alt="${esc(S.android)} Google Play" height="48">
+        </a>
+      </div>` : `
       <div class="stores" id="stores">
         <a class="btn" id="cta-ios" href="https://apps.apple.com/app/id6768905591" rel="noopener">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.417 2.2-1.11 3.02-.83.98-2.19 1.74-3.32 1.65-.14-1.1.42-2.27 1.08-3.02.75-.85 2.06-1.5 3.35-1.65zM20.5 17.02c-.55 1.27-.81 1.83-1.52 2.95-.99 1.57-2.39 3.52-4.12 3.53-1.54.02-1.94-.99-4.03-.98-2.09.01-2.53 1-4.07.97-1.73-.02-3.05-1.79-4.04-3.36C-.19 16.6-.46 11.5 1.4 8.79c1.05-1.55 2.71-2.53 4.28-2.53 1.6 0 2.61 1 3.93 1 1.28 0 2.06-1 3.91-1 1.4 0 2.88.76 3.94 2.08-3.46 1.9-2.9 6.84.14 8.68z"/></svg>
@@ -340,6 +356,7 @@ export function renderShare(type, id, data, locale) {
           <span class="lbl"><small>${esc(S.android)}</small>Google Play</span>
         </a>
       </div>
+      `}
       <a class="btn web" id="cta-web" href="/?auth=signup" rel="noopener">${esc(S.web)}</a>
     </div>
   </main>
@@ -364,6 +381,11 @@ export function renderShare(type, id, data, locale) {
     KEEP.forEach(function (k) { var v = sp.get(k); if (v) { pass.set(k, v); sup[k] = v; } });
     if (Object.keys(sup).length) { try { posthog.register(sup); } catch (e) {} }
     $('cta-web').setAttribute('href', '/?auth=signup' + (pass.toString() ? '&' + pass.toString() : ''));
+    // The store links keep the visit's UTM (Play: in the referrer the app reads; App Store: on the URL).
+    if (pass.toString()) {
+      $('cta-ios').setAttribute('href', $('cta-ios').getAttribute('href') + '?' + pass.toString());
+      $('cta-android').setAttribute('href', $('cta-android').getAttribute('href') + '&referrer=' + encodeURIComponent(pass.toString()));
+    }
 
     var ua = navigator.userAgent || '';
     var isAndroid = /android/i.test(ua), isMobile = /android|iphone|ipad|ipod/i.test(ua);
