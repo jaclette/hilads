@@ -48,3 +48,13 @@ Target: the notifications inbox (apps/mobile/app/notifications.tsx, src/features
 - Unread: one peach look (peach tint + peach dot, time in ink); selected chip peach; the category only in the small corner icon.
 - Game rows: same row with a drawn icon (trophy, ticket, flame, arrow) instead of an emoji; no leading emoji in the sentence.
 - Scope: all 5, one commit each, app + web, before/after.
+
+## Fixes (2026-12-03, app + web, one commit each, before/after in notifications/fixN)
+
+1. 4a53bde3e Local Pass row names its city (server writes cityName; the inbox fills it for older rows).
+2. eb667f426 One unread look: peach ground + peach dot, time in ink; selected chip peach.
+3. bc98075f9 Icons not emoji: chips, corner badges, game circles, empty state; no leading emoji in row sentences (stripLead). 05e332e5b: Hilads announcements show the logo in the app.
+4. 27e09cb90 Friends who joined with your link grouped in one row (groupKey 'signups', friendSignedUpMany, 19 locales).
+5. e50d7f8c1 Sturdier states: Mark all read from the list too, Undo bar after a delete (5 s), error view with Try again.
+
+Not pushed. Left: the chip counts count raw rows, not grouped items (Game 8 for 4 rows); the preferences screen still uses emoji; the push banner copy keeps its 🏆.
