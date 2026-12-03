@@ -5105,7 +5105,7 @@ export default function App() {
   }
 
   if (verifyEmailToken !== null) {
-    return <VerifyEmailScreen token={verifyEmailToken} onDone={() => { setVerifyEmailToken(null); window.history.replaceState(null, '', '/') }} />
+    return <VerifyEmailScreen token={verifyEmailToken} onDone={() => { window.location.assign('/trip') }} />
   }
 
   if (resetPasswordToken !== null) {
