@@ -42,9 +42,14 @@ final class EmailVerification
         return AuthService::sendEmail((string) $user['email'], $subject, $html, $text);
     }
 
-    /** The account a valid, unused, unexpired link verifies (once), or null. */
-    public static function verify(string $raw): ?string
+    /**
+     * The account a valid, unused, unexpired link verifies (once), or null. A link opened again (or an older link) of an
+     * account that is already confirmed answers that account too, $already true: "Email confirmed", never "no longer
+     * works" (2026-12-03: the owner, confirmed, opened the link twice and was told to ask for a new one).
+     */
+    public static function verify(string $raw, ?bool &$already = null): ?string
     {
+        $already = false;
         if (!preg_match('/^[a-f0-9]{64}$/', $raw)) {
             return null;
         }
@@ -57,7 +62,15 @@ final class EmailVerification
         $stmt->execute([hash('sha256', $raw)]);
         $userId = $stmt->fetchColumn();
         if ($userId === false) {
-            return null;
+            $known = $pdo->prepare("SELECT u.id FROM email_verification_tokens t JOIN users u ON u.id = t.user_id
+                                     WHERE t.token_hash = ? AND u.email_verified_at IS NOT NULL");
+            $known->execute([hash('sha256', $raw)]);
+            $id = $known->fetchColumn();
+            if ($id === false) {
+                return null;
+            }
+            $already = true;
+            return (string) $id;
         }
         $pdo->prepare("UPDATE users SET email_verified_at = coalesce(email_verified_at, now()) WHERE id = ?")->execute([$userId]);
         return (string) $userId;

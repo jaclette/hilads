@@ -347,7 +347,9 @@ final class Contest
         $totals       = [];
         // Only a participant whose email is confirmed has points counted (security audit H3); the others stay listed at 0
         // until they confirm (the app asks them: overview()'s me.emailVerified).
-        $counting = array_values(array_filter($participants, static fn(array $p): bool => filter_var($p['email_verified'] ?? false, FILTER_VALIDATE_BOOL)));
+        // The rule can be switched off (Admin › Launch Season, AppConfig::contestEmailRequired): then every participant counts.
+        $required = AppConfig::contestEmailRequired();
+        $counting = array_values(array_filter($participants, static fn(array $p): bool => !$required || filter_var($p['email_verified'] ?? false, FILTER_VALIDATE_BOOL)));
         if ($counting !== []) {
             [$sql, $params] = self::totalsQuery($season, $counting, $today);
             $stmt = $pdo->prepare($sql);
@@ -384,7 +386,7 @@ final class Contest
      */
     public static function qualifiedSql(string $u): string
     {
-        return "({$u}.email_verified_at IS NOT NULL AND {$u}.deleted_at IS NULL AND NOT (" . self::excludedSql($u, false) . ")"
+        return "(" . (AppConfig::contestEmailRequired() ? "{$u}.email_verified_at IS NOT NULL AND " : '') . "{$u}.deleted_at IS NULL AND NOT (" . self::excludedSql($u, false) . ")"
             . " AND {$u}.created_at < extract(epoch from now())::bigint - " . (self::MIN_ACCOUNT_DAYS * 86400)
             . " AND coalesce({$u}.first_install_id, '') <> ''"
             . " AND NOT EXISTS (SELECT 1 FROM users o WHERE o.first_install_id = {$u}.first_install_id AND o.id <> {$u}.id))";
@@ -1077,7 +1079,8 @@ final class Contest
             // Security audit H3: my points count once my email is confirmed (the app shows "Confirm your email").
             $v = Database::pdo()->prepare("SELECT email_verified_at IS NOT NULL FROM users WHERE id = ?");
             $v->execute([$userId]);
-            $me['emailVerified'] = filter_var($v->fetchColumn(), FILTER_VALIDATE_BOOL);
+            // The rule switched off: nothing to confirm (the app hides its "Confirm your email" card).
+            $me['emailVerified'] = !AppConfig::contestEmailRequired() || filter_var($v->fetchColumn(), FILTER_VALIDATE_BOOL);
         }
         return [
             'season'  => self::seasonPayload($season, $locale),

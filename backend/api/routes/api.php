@@ -1387,8 +1387,9 @@ $router->add('POST', '/api/v1/auth/signup', function () {
     UserSignups::record($user, $body, $signupGuest);
     UserSignups::touch($user['id']);
     // The confirmation link (security audit H3: contest points need a confirmed email). Never fatal.
+    // Not while the rule is off (Admin › Launch Season): the app then asks no one to confirm.
     try {
-        EmailVerification::send($user);
+        if (AppConfig::contestEmailRequired()) EmailVerification::send($user);
     } catch (\Throwable $e) {
         error_log('[auth] verification email not sent: ' . $e->getMessage());
     }
@@ -1548,11 +1549,15 @@ $router->add('POST', '/api/v1/auth/verify-email', function () {
     if (!DbRateLimiter::allow('verify_email|' . Request::ip(), 30, 3600)) {
         Response::json(['error' => 'Too many tries - slow down.', 'code' => 'rate_limited'], 429);
     }
-    $userId = EmailVerification::verify((string) ((Request::json() ?? [])['token'] ?? ''));
+    $userId = EmailVerification::verify((string) ((Request::json() ?? [])['token'] ?? ''), $already);
     if ($userId === null) {
         Response::json(['error' => 'This link is no longer valid. Ask for a new one in the app.', 'code' => 'invalid_token'], 410);
     }
-    Response::json(['ok' => true]);
+    if (!$already) {
+        // Their points count from now: the standings recompute at once (not at the cache's next refresh).
+        foreach (Database::pdo()->query("SELECT id FROM contest_seasons WHERE status = 'running'")->fetchAll(PDO::FETCH_COLUMN) as $sid) Contest::forget((int) $sid);
+    }
+    Response::json(['ok' => true, 'already' => $already]);
 });
 
 // POST /api/v1/auth/verify-email/send: a new confirmation link for the signed-in account (3 an hour).

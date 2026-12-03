@@ -165,6 +165,15 @@ final class AppConfig
         return (self::settings()['admin_photo_alerts'] ?? '1') === '1';
     }
 
+    /**
+     * Contests need a confirmed email (security audit H3): a participant's points, and the likes and invites that count,
+     * only from confirmed accounts. Admin › Launch Season switch (2026-12-03); on by default.
+     */
+    public static function contestEmailRequired(): bool
+    {
+        return (self::settings()['contest_email_required'] ?? '1') === '1';
+    }
+
     /** One setting (a back office switch), then the next read goes to the database. */
     public static function saveSetting(string $key, string $value, string $by): void
     {

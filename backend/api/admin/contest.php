@@ -69,7 +69,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $do   = (string) ($_POST['do'] ?? '');
     $back = $url($tab, array_filter(['user' => $_POST['user'] ?? null, 'q' => $_POST['q'] ?? null]));
     try {
-        if ($do === 'save_season') {
+        if ($do === 'email_rule') {
+            // Contests need a confirmed email (security audit H3), on or off at any time (2026-12-03).
+            $on = !empty($_POST['on']);
+            $me = class_exists('AdminAuth') ? AdminAuth::user() : null;
+            AppConfig::saveSetting('contest_email_required', $on ? '1' : '0', $me !== null ? (string) ($me['email'] ?? 'admin') : 'admin');
+            foreach ($pdo->query("SELECT id FROM contest_seasons WHERE status = 'running'")->fetchAll(PDO::FETCH_COLUMN) as $rid) {
+                Contest::log((int) $rid, 'email_rule', null, ['required' => $on]);
+                Contest::forget((int) $rid);
+            }
+            flash_set('success', $on
+                ? 'Confirmed email required again: only confirmed accounts count (points, likes, invites). The app asks the others to confirm.'
+                : 'Confirmed email no longer required: every participant counts, and the app stops asking. Standings recomputed.');
+            $back = $url('seasons');
+        } elseif ($do === 'save_season') {
             $fields = ['name' => trim((string) ($_POST['name'] ?? '')), 'start_date' => $dateField('start_date'),
                        'end_date' => $dateField('end_date'), 'final_week_start' => $dateField('final_week_start')];
             if ($fields['name'] === '') throw new InvalidArgumentException('Give the season a name.');
@@ -459,6 +472,15 @@ admin_nav('/admin/launch-season');
   </div>
 
 <?php if ($tab === 'seasons'): ?>
+  <?php $emailRule = AppConfig::contestEmailRequired(); ?>
+  <form method="post" class="form-card" style="max-width:none;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+    <?= csrf_input() ?><input type="hidden" name="do" value="email_rule"><input type="hidden" name="on" value="<?= $emailRule ? '' : '1' ?>">
+    <div style="flex:1;min-width:260px">
+      <b>Confirmed email required</b> <span class="badge <?= $emailRule ? 'b-ok' : 'b-mute' ?>"><?= $emailRule ? 'On' : 'Off' ?></span>
+      <div class="ls-muted" style="margin-top:4px">On: a participant's points, and the likes and invites that count, only from accounts that confirmed their email (anti-fake accounts); the app shows "Confirm your email" to the others. Off: everyone counts, nothing is asked. Every season, applies at once.</div>
+    </div>
+    <button class="btn <?= $emailRule ? 'btn-secondary' : 'btn-primary' ?>" onclick="return confirm('<?= $emailRule ? 'Stop requiring a confirmed email? Every participant will count.' : 'Require a confirmed email again? Unconfirmed accounts stop counting until they confirm.' ?>')"><?= $emailRule ? 'Turn off' : 'Turn on' ?></button>
+  </form>
   <?php
   $form = static function (?array $s) use ($esc, $pdo): void {
       $v = static fn(string $k, $d = '') => $esc($s[$k] ?? $d);
