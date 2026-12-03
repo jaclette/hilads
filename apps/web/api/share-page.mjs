@@ -85,7 +85,9 @@ async function load(type, id, locale) {
     const d = await fetchJson(`${API_BASE}/api/v1/daily/challenges/${id}?scope=world&limit=30&${q}`)
     if (!d || !d.challenge) return null
     const best = (d.proofs || []).slice().sort((a, b) => b.voteCount - a.voteCount || b.approvedAt - a.approvedAt).slice(0, 9)
-    return { kind: 'day', state: 'live', challenge: d.challenge, proofs: best }
+    // A closed day has its public challenge page (/challenge/{date}-{slug}): its slug, for the canonical.
+    const web = d.challenge.isActive ? null : await fetchJson(`${API_BASE}/api/v1/daily/web/challenges/${id}?locale=en`)
+    return { kind: 'day', state: 'live', challenge: d.challenge, proofs: best, webSlug: web && web.challenge ? web.challenge.slug || null : null }
   }
   return null
 }
@@ -201,8 +203,12 @@ export function renderShare(type, id, data, locale) {
   const S = TODAY_STRINGS[locale] || TODAY_STRINGS.en
   const SS = SHARE_STRINGS[locale] || SHARE_STRINGS.en
   const path = `/${type}/${id}`
-  const canonical = `${SITE}${path}`
   const kind = data ? data.kind : null
+  // A closed day repeats its challenge page: the canonical points there and the page may be crawled
+  // (SEO audit 2026-12-03; a noindex next to a canonical elsewhere would be a mixed signal). Everything else
+  // stays noindex, its own canonical.
+  const dayPage = kind === 'day' && data.webSlug ? `${SITE}${locale && locale !== 'en' ? `/${locale}` : ''}/challenge/${id}-${data.webSlug}` : null
+  const canonical = dayPage || `${SITE}${path}`
   const ogType = { proof: 'proof', spot: 'spot', day: 'day' }[kind]
   // A passport's preview: the passport card itself (/api/og?type=pp, 2026-12-03), its photos as polaroids.
   const image = kind === 'passport' ? `${SITE}/api/og?type=pp&id=${encodeURIComponent(data.passport.user.username)}`
@@ -221,14 +227,14 @@ export function renderShare(type, id, data, locale) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="robots" content="noindex, nofollow" />
+  ${dayPage ? '' : '<meta name="robots" content="noindex, nofollow" />'}
   <meta name="theme-color" content="#FBF6F0" />
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="${canonical}" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Hilads" />
-  <meta property="og:url" content="${canonical}" />
+  <meta property="og:url" content="${SITE}${path}" />
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
   <meta property="og:image" content="${esc(image)}" />
@@ -238,7 +244,7 @@ export function renderShare(type, id, data, locale) {
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
   <meta name="twitter:image" content="${esc(image)}" />
-  <meta name="apple-itunes-app" content="app-id=6768905591, app-argument=${esc(canonical)}" />
+  <meta name="apple-itunes-app" content="app-id=6768905591, app-argument=${esc(`${SITE}${path}`)}" />
   <style>
     :root{ --bg:#FBF6F0; --surface:#FFFFFF; --surface2:#F3EAE0; --accent:#C24A38; --primary:#C9501A;
       --text:#241A12; --muted:#6E5D4E; --line:#EADDD0; color-scheme:light; }
