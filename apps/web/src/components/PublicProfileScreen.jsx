@@ -172,7 +172,7 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
             {duels.total === 0 ? <div className="pp2-empty"><p className="dc-muted">{tp('noDuels')}</p></div> : (
               <div className="pp2-vs">
                 <div className="pp2-score" aria-label={tp('scoreA11y', { me: duels.me, them: duels.them, name: handle })}>
-                  <b>{duels.me}</b><span>{tp('you')}</span><u>VS</u><span>{handle}</span><b>{duels.them}</b>
+                  <span className="pp2-side"><b>{duels.me}</b><span>{tp('you')}</span></span><u>VS</u><span className="pp2-side"><b>{duels.them}</b><span>{breakable(handle)}</span></span>
                 </div>
                 {duels.duels.map(d => <DuelRow key={d.date} duel={d} onOpen={() => openPhoto([d.mine, d.theirs], d.mine.id)} />)}
                 {duels.total > duels.duels.length && <button type="button" className="today-cta dc-full btn-secondary" onClick={() => setSheet('duels')}>{tp('seeAllDuels')}</button>}
@@ -239,12 +239,16 @@ function PhotoGrid({ items, onOpen, tp }) {
   )
 }
 
+// A handle wraps after its separators (qa_​rich), never in the middle of a word.
+const breakable = (h) => (h ?? '').replace(/([._-])(?=\S)/g, '$1\u200B')
+
 function DuelRow({ duel, onOpen }) {
   const tc = themeColor(duel.theme)
   return (
     <button type="button" className="pp2-duel" onClick={onOpen} aria-label={themeName(duel.theme)}>
+      {/* The theme and the likes on their own line: whole words at any text size (as the app). */}
+      <span className="pp2-duel-head"><b style={{ color: tc.light }}>{themeName(duel.theme)}</b><small>{duel.mine.voteCount} – {duel.theirs.voteCount}</small></span>
       <span className="pp2-duel-ph"><img src={duel.mine.thumbUrl ?? duel.mine.photoUrl} alt="" loading="lazy" />{duel.winner === 'me' && <i>👑</i>}</span>
-      <span className="pp2-duel-mid"><b style={{ color: tc.light }}>{themeName(duel.theme)}</b><small>{duel.mine.voteCount} – {duel.theirs.voteCount}</small></span>
       <span className="pp2-duel-ph"><img src={duel.theirs.thumbUrl ?? duel.theirs.photoUrl} alt="" loading="lazy" />{duel.winner === 'them' && <i>👑</i>}</span>
     </button>
   )
@@ -269,7 +273,7 @@ function AllDuels({ userId, handle, tp, onClose, onOpen }) {
       <div className="pp2-subhead"><BackButton onClick={onClose} /><h1>{tp('vsTitle', { name: handle })}</h1></div>
       <div className="pp2-body">
         {data === null ? <p className="dc-muted">…</p> : (<>
-          <div className="pp2-score"><b>{data.me}</b><span>{tp('you')}</span><u>VS</u><span>{handle}</span><b>{data.them}</b></div>
+          <div className="pp2-score"><span className="pp2-side"><b>{data.me}</b><span>{tp('you')}</span></span><u>VS</u><span className="pp2-side"><b>{data.them}</b><span>{breakable(handle)}</span></span></div>
           {data.duels.map(d => <DuelRow key={d.date} duel={d} onOpen={() => onOpen([d.mine, d.theirs], d.mine.id)} />)}
         </>)}
       </div>

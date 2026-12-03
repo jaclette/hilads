@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, PixelRatio, Pressable, ScrollView, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -34,6 +34,7 @@ import { track } from '@/services/analytics';
 import type { DailyLocalPassProgress, DailyUserStats, HiladsEvent, PublicProfile } from '@/types';
 import i18n from '@/i18n';
 import { ordinal } from '@/lib/ordinal';
+import { breakableHandle } from '@/lib/handleBreak';
 
 type FriendState = 'none' | 'pending_out' | 'pending_in' | 'friend';
 
@@ -186,6 +187,8 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
   const progress: DailyLocalPassProgress[] = [...(stats?.localPassProgress ?? [])].sort((a, b) => Number(b.earned) - Number(a.earned) || b.done - a.done);
   const mainPass = progress[0] ?? null;
   const tile = (width - Gutter * 2 - Space.sm * 2) / 3;
+  // Large text: Message and Add friend stack, each on the full width, so their labels stay whole words.
+  const stackBar = PixelRatio.getFontScale() > 1.35;
   const openPhoto = (id: string) => openPhotoFeed(photos.map(p => p.proof), id, 'profile');
 
   return (
@@ -313,9 +316,9 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
               ) : (
                 <View style={styles.vs}>
                   <View style={styles.score} accessible accessibilityLabel={t('p2.scoreA11y', { me: card.duels.me, them: card.duels.them, name: handle })}>
-                    <Text style={styles.scoreNum}>{card.duels.me}</Text><Text style={styles.scoreWho}>{t('p2.you')}</Text>
+                    <View style={styles.scoreSide}><Text style={styles.scoreNum}>{card.duels.me}</Text><Text style={styles.scoreWho}>{t('p2.you')}</Text></View>
                     <View style={styles.vsBadge}><Text style={styles.vsBadgeText}>VS</Text></View>
-                    <Text style={styles.scoreWho}>{handle}</Text><Text style={styles.scoreNum}>{card.duels.them}</Text>
+                    <View style={styles.scoreSide}><Text style={styles.scoreNum}>{card.duels.them}</Text><Text style={styles.scoreWho}>{breakableHandle(handle)}</Text></View>
                   </View>
                   {card.duels.duels.map(d => <DuelRow key={d.date} duel={d} />)}
                   {card.duels.total > card.duels.duels.length && (
@@ -351,7 +354,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
 
       {/* Message (primary) and the friendship. */}
       {showActions && user && (
-        <View style={[styles.bar, { paddingBottom: Space.md + insets.bottom }]}>
+        <View style={[styles.bar, stackBar && styles.barStack, { paddingBottom: Space.md + insets.bottom }]}>
           <Button icon="chatbubble-outline" label={t('p2.message')} style={styles.barBtn}
                   onPress={() => router.push({ pathname: '/dm/[id]', params: { id: user.id, name: user.displayName } })} />
           <Button variant="secondary" style={styles.barBtn} disabled={friendBusy}
@@ -419,21 +422,26 @@ function RankCard({ colors, rank, label, sub, flag, globe }: { colors: [string, 
 function DuelRow({ duel }: { duel: Duel }) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('publicProfile');
+  const { theme: mode } = useTheme();
   const tc = themeColor(duel.theme);
+  const ink = mode === 'dark' ? tc.textDark : tc.textLight;
   return (
-    <Pressable style={styles.duel} onPress={() => openPhotoFeed([duel.mine, duel.theirs], duel.mine.id, 'profile_duel')} accessibilityRole="button"
+    <Pressable style={styles.duelWrap} onPress={() => openPhotoFeed([duel.mine, duel.theirs], duel.mine.id, 'profile_duel')} accessibilityRole="button"
                accessibilityLabel={t('p2.duelA11y', { theme: themeName(duel.theme), winner: duel.winner === 'me' ? t('p2.you') : '' })}>
+      {/* The theme and the likes on their own line: whole words at any text size. */}
+      <View style={styles.duelHead}>
+        <Text style={[styles.duelTheme, { color: ink }]}>{themeName(duel.theme)}</Text>
+        <Text style={styles.duelLikes}>{duel.mine.voteCount} – {duel.theirs.voteCount}</Text>
+      </View>
+      <View style={styles.duel}>
       <View style={styles.duelPhoto}>
         <Photo thumb={duel.mine.thumbUrl} full={duel.mine.photoUrl} hash={duel.mine.thumbHash ?? null} style={styles.tile} />
         {duel.winner === 'me' && <View style={styles.duelCrown}><Crown size={20} /></View>}
       </View>
-      <View style={styles.duelMid}>
-        <Text style={[styles.duelTheme, { color: tc.textLight }]} numberOfLines={1}>{themeName(duel.theme)}</Text>
-        <Text style={styles.duelLikes}>{duel.mine.voteCount} – {duel.theirs.voteCount}</Text>
-      </View>
       <View style={styles.duelPhoto}>
         <Photo thumb={duel.theirs.thumbUrl} full={duel.theirs.photoUrl} hash={duel.theirs.thumbHash ?? null} style={styles.tile} />
         {duel.winner === 'them' && <View style={styles.duelCrown}><Crown size={20} /></View>}
+      </View>
       </View>
     </Pressable>
   );
@@ -490,17 +498,20 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   vs:          { backgroundColor: c.bg2, borderRadius: Radius.card, padding: Space.md, gap: Space.sm },
   score:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm },
   scoreNum:    { fontSize: 22, lineHeight: 28, fontWeight: '900', color: c.text },
-  scoreWho:    { ...Type.caption, color: c.muted, maxWidth: 90 },
+  scoreSide:   { flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', flexWrap: 'wrap', columnGap: Space.xs },
+  scoreWho:    { ...Type.caption, color: c.muted, flexShrink: 1, textAlign: 'center' },
   vsBadge:     { width: 36, height: 36, borderRadius: 18, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
   vsBadgeText: { fontSize: 12, fontWeight: '900', color: c.onGold },
-  duel:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 44 },
+  duelWrap:    { gap: Space.xs, minHeight: 44 },
+  duelHead:    { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: Space.sm },
+  duel:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   duelPhoto:   { flex: 1, aspectRatio: 4 / 3 },
-  duelCrown:   { position: 'absolute', top: -8, right: -4 },
-  duelMid:     { width: 64, alignItems: 'center' },
+  duelCrown:   { position: 'absolute', top: 4, right: 4 },
   duelTheme:   { ...Type.caption, fontWeight: '800' },
   duelLikes:   { ...Type.caption, color: c.muted },
   bar:         { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: Space.sm, paddingHorizontal: Gutter, paddingTop: Space.md,
                  backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.line },
   barBtn:      { flex: 1 },
+  barStack:    { flexDirection: 'column', alignItems: 'stretch' },
   skel:        { backgroundColor: c.bg3, borderRadius: 8 },
 });
