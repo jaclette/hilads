@@ -39,7 +39,7 @@ export function BellButton({ onPress }: { onPress: () => void }) {
     <Pressable onPress={onPress} style={[styles.round, on && styles.on]} accessibilityRole="button" testID="header-bell"
                accessibilityLabel={on ? t('notificationsUnread', { count: total }) : t('notifications')}>
       <Animated.View style={ring}>
-        <Ionicons name={on ? 'notifications' : 'notifications-outline'} size={21} color={on ? colors.onCta : colors.text} />
+        <Ionicons name={on ? 'notifications' : 'notifications-outline'} size={21} color={on ? colors.onCtaFill : colors.text} />
       </Animated.View>
       {on && (
         <View style={styles.badge}>
@@ -53,7 +53,7 @@ export function BellButton({ onPress }: { onPress: () => void }) {
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   round:     { width: 44, height: 44, borderRadius: Radius.full, borderWidth: Border, borderColor: c.line, backgroundColor: c.bg2,
                alignItems: 'center', justifyContent: 'center' },
-  on:        { backgroundColor: c.cta, borderColor: c.cta },
+  on:        { backgroundColor: c.ctaTop, borderColor: c.ctaTop },
   badge:     { position: 'absolute', top: -4, right: -4, minWidth: 20, height: 20, paddingHorizontal: Space.xs, borderRadius: 10,
                backgroundColor: c.text, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: FontSizes.tiny, lineHeight: 14, fontWeight: '800', color: c.bg },

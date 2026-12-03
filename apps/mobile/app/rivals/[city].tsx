@@ -20,6 +20,7 @@ import { ShareSheet } from '@/features/share/ShareSheet';
 import { representShare, type ShareContent } from '@/features/share/content';
 import { CountUp } from '@/features/ranks/parts';
 import type { DailyProof } from '@/types';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 /**
  * A face-off (V6, Passport › Your rivals): "Saigon vs Berlin". Both flags with
@@ -77,7 +78,7 @@ export default function RivalScreen() {
           {me > them && <Text style={styles.trophy}>🏆</Text>}
         </View>
         <View style={styles.vsCol}>
-          <View style={styles.vs}><Text style={styles.vsText}>VS</Text></View>
+          <View style={styles.vs}><CtaFill /><Text style={styles.vsText}>VS</Text></View>
           <View style={styles.score}>
             <CountUp value={me} style={styles.scoreNum} />
             <Text style={styles.scoreDash}>–</Text>
@@ -166,8 +167,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   sideName:     { fontSize: FontSizes.body, fontWeight: '800', color: c.text, maxWidth: '100%' },
   trophy:       { fontSize: 20 },
   vsCol:        { alignItems: 'center', gap: Space.sm },
-  vs:           { width: 48, height: 48, borderRadius: 24, backgroundColor: c.cta, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
-  vsText:       { fontSize: FontSizes.md, fontWeight: '800', color: c.onCta },
+  vs:           { width: 48, height: 48, borderRadius: 24, ...ctaSurface(c), borderBottomWidth: 0, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
+  vsText:       { fontSize: FontSizes.md, fontWeight: '800', color: c.onCtaFill },
   score:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   scoreNum:     { fontSize: FontSizes.xxl, lineHeight: 39, fontWeight: '800', color: c.text },
   scoreDash:    { fontSize: FontSizes.xl, fontWeight: '800', color: c.muted },

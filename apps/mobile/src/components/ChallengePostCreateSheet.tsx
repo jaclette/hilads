@@ -14,6 +14,7 @@ import { Space, Border, FontSizes, Spacing, Radius, type ThemeColors } from '@/c
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { avatarColor } from '@/lib/avatarColors';
 import { IconButton } from '@/ui/IconButton';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 type Props = {
   visible:        boolean;
@@ -106,12 +107,13 @@ function SeedView({
       <Text style={styles.subtitle}>{t('postCreate.subtitle')}</Text>
 
       <TouchableOpacity style={styles.ctaPrimary} onPress={onPickPeople} activeOpacity={0.85}>
-        <Ionicons name="people" size={20} color={colors.onCta} />
+        <CtaFill radius={Radius.button} />
+        <Ionicons name="people" size={20} color={colors.onCtaFill} />
         <View style={{ flex: 1 }}>
           <Text style={styles.ctaPrimaryText}>{t('postCreate.ctaInvite', { city })}</Text>
           <Text style={styles.ctaPrimarySub}>{t('postCreate.ctaInviteSub', { audience: audienceLabel })}</Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.onCta} />
+        <Ionicons name="chevron-forward" size={18} color={colors.onCtaFill} />
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.ctaSecondary} onPress={onShare} activeOpacity={0.85}>
@@ -302,8 +304,9 @@ function PickerView({
         onPress={handleSend}
         activeOpacity={0.85}
       >
+        <CtaFill radius={Radius.button} />
         {sending
-          ? <ActivityIndicator color={colors.onCta} size="small" />
+          ? <ActivityIndicator color={colors.onCtaFill} size="small" />
           : (
             <Text style={styles.sendBtnText}>
               {selected.size === 0
@@ -339,13 +342,13 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   // ── Seed view CTAs ─────────────────────────────────────────────────────────
   ctaPrimary: {
     flexDirection: 'row', alignItems: 'center', gap: Space.md,
-    backgroundColor: c.cta,
+    ...ctaSurface(c),
     minHeight: 48, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md,
     borderRadius: Radius.button,
     marginTop: Spacing.xs,
   },
-  ctaPrimaryText: { color: c.onCta, fontSize: FontSizes.md, fontWeight: '800' },
-  ctaPrimarySub:  { color: c.onCta, opacity: 0.75, fontSize: FontSizes.sm, marginTop: Space.xxs },
+  ctaPrimaryText: { color: c.onCtaFill, fontSize: FontSizes.md, fontWeight: '800' },
+  ctaPrimarySub:  { color: c.onCtaFill, opacity: 0.92, fontSize: FontSizes.sm, marginTop: Space.xxs },
 
   ctaSecondary: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.md,
@@ -389,11 +392,11 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
 
   sendBtn: {
     marginTop: Spacing.sm,
-    backgroundColor: c.cta,
+    ...ctaSurface(c),
     borderRadius: Radius.button,
     minHeight: 48, paddingHorizontal: Space.lg,
     alignItems: 'center', justifyContent: 'center',
   },
   sendBtnDisabled: { opacity: 0.5 },
-  sendBtnText: { color: c.onCta, fontSize: FontSizes.md, fontWeight: '800' },
+  sendBtnText: { color: c.onCtaFill, fontSize: FontSizes.md, fontWeight: '800' },
 });

@@ -290,8 +290,9 @@ export function renderShare(type, id, data, locale) {
       text-decoration:none; font-weight:700; font-size:16px; color:#fff; background:#1E150F; }
     a.btn small{ display:block; font-weight:500; font-size:11px; opacity:.7; line-height:1; margin-bottom:2px; }
     a.btn .lbl{ text-align:left; line-height:1.05; }
-    a.open{ background:var(--primary); }
-    a.web{ background:var(--surface); color:var(--text); border:1.5px solid var(--line); }
+    /* The primary button (DESIGN.md, option B 2026-12-03): the orange gradient, white text, a warm lip. */
+    a.open{ background:linear-gradient(180deg,#D65820,#A43A12); color:#fff; box-shadow:0 3px 0 #8A3010, 0 6px 14px rgba(90,52,24,.18); }
+    a.web{ background:var(--surface); color:#C24A38; border:1.5px solid #FFE6D8; box-shadow:0 3px 0 #FFE6D8, 0 3px 10px rgba(90,52,24,.07); }
     a.btn:active{ transform:scale(.98); }
     a.btn[hidden]{ display:none; }   /* "Open in the app" stays hidden off mobile (display:flex beat the hidden attribute) */
     .ask{ display:flex; flex-direction:column; gap:6px; padding:18px; border-radius:22px; background:#FFD9C7; color:#3B1D0E; }

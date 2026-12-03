@@ -114,6 +114,12 @@ export const Colors = {
   // The joyful primary action (DESIGN.md): tangerine with ink text, same in both themes (7.6:1).
   cta:           '#FF7A3D',
   onCta:         '#2A1C13',
+  // The primary button (option B, 2026-12-03): a vertical gradient with white text and a warm 3D edge.
+  // White on it is 4.55:1 at the lightest point behind the label (5.1:1 at its middle); ctaEdge is the lip under it.
+  ctaTop:        '#D65820',
+  ctaBottom:     '#A43A12',
+  ctaEdge:       '#6E260A',
+  onCtaFill:     '#FFFFFF',
   // The peach highlight (key words, the Taste pill): same in both themes, see `Highlight`.
   highlightBg:   '#FFD2C2',
   stepBg:        '#1e1812',   // a soft block inside a card (Today's photo step): the sand inset, a shade off the card
@@ -199,8 +205,12 @@ export const LightColors: ThemeColors = {
   primaryText:   '#C9501A',
   primaryTint:   '#FFE6D8',
   primaryOnTint: '#8A3A12',
-  cta:           '#FF7A3D',   // tangerine, ink text on it (6.4:1)
+  cta:           '#FF7A3D',   // tangerine: badges, dots, rings (buttons use ctaTop/ctaBottom)
   onCta:         '#2A1C13',
+  ctaTop:        '#D65820',   // the primary button's gradient (white text 4.55:1 at its lightest under the label)
+  ctaBottom:     '#A43A12',
+  ctaEdge:       '#8A3010',   // the 3D lip under it (warm, never grey)
+  onCtaFill:     '#FFFFFF',
   highlightBg:   '#FFD2C2',
   stepBg:        '#FBF5EE',   // the ground colour
   line:          '#EADCCD',

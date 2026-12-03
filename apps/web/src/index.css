@@ -49,6 +49,14 @@
   /* The joyful primary action (DESIGN.md): tangerine, ink text on it (6.4:1). */
   --cta: #FF7A3D;
   --on-cta: #2A1C13;
+  /* The primary button (option B, 2026-12-03, as the app's CtaFill): a vertical gradient, white text 4.55:1 at its
+     lightest under the label, a warm 3D lip. --cta stays for badges, dots and rings. */
+  --cta-top: #D65820;
+  --cta-bottom: #A43A12;
+  --cta-edge: #8A3010;
+  --on-cta-fill: #FFFFFF;
+  --cta-fill: linear-gradient(180deg, var(--cta-top), var(--cta-bottom));
+  --cta-lip: 0 3px 0 var(--cta-edge), 0 6px 14px rgba(90, 52, 24, 0.18);
   /* The peach highlight (key words, the Taste pill): brown-orange on peach, 5.9:1. Twin of HIGHLIGHT in joy/Joy.jsx. */
   --highlight-bg: #FFD2C2;
   --highlight-text: #8A3418;
@@ -171,8 +179,10 @@
   --peek-mid: #A8401A;
   --peek-bottom: #8A3412;
   --peek-ink: #A8401A;
-  --cta: #FF7A3D;   /* same in both themes, ink text (7.6:1) */
+  --cta: #FF7A3D;   /* badges, dots, rings; buttons use --cta-fill */
   --on-cta: #2A1C13;
+  --cta-edge: #6E260A;
+  --cta-lip: 0 3px 0 var(--cta-edge), 0 6px 14px rgba(0, 0, 0, 0.35);
   --highlight-bg: #FFD2C2;   /* same in both themes: a fill */
   --highlight-text: #8A3418;
   --step-bg: #1e1812;   /* the sand inset, a shade off the dark card */
@@ -3359,8 +3369,8 @@ html, body, #root {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--cta);
-  color: var(--on-cta);
+  background: var(--cta-fill);
+  color: var(--on-cta-fill);
   border: none;
   border-radius: 50%;
   cursor: pointer;
@@ -10452,7 +10462,7 @@ body.has-app-promo-banner .page-header {
 .today-chip { font-size: var(--fs-xs); font-weight: 700; color: var(--primary-on-tint); background: var(--primary-tint); border-radius: var(--r-chip); padding: var(--sp-4) var(--sp-12); white-space: nowrap; }
 .today-text { font-size: var(--fs-xl); line-height: 1.3; font-weight: 800; color: var(--text); margin: 0; letter-spacing: -0.3px; }
 .today-meta { font-size: var(--fs-sm); color: var(--muted2); margin: 0; }
-.today-cta { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: var(--sp-8); border-radius: var(--r-button); background: var(--primary); color: #fff; font-size: var(--fs-body); font-weight: 800; text-decoration: none; border: none; font-family: inherit; cursor: pointer; transition: transform 0.12s ease; }
+.today-cta { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: var(--sp-8); border-radius: var(--r-button); background: var(--cta-fill); color: var(--on-cta-fill); box-shadow: var(--cta-lip); font-size: var(--fs-body); font-weight: 800; text-decoration: none; border: none; font-family: inherit; cursor: pointer; transition: transform 0.12s ease; }
 .today-cta:active { transform: scale(0.97); }
 /* The photo step: its own soft block (12 px from the Local Twist and the button via .today-bottom's gap). */
 .today-cta--taken { width: 100%; background: var(--surface); color: var(--text); border: 1.5px solid var(--line); }
@@ -11303,7 +11313,7 @@ html.kb-open .quick-row { display: none; }
               background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); font-size: var(--fs-xs); font-weight: 800; color: #fff; }
 /* The button on the photo: white, ink label, primary camera icon, white rings (75%); the primary
    (#D9622A, as on dark surfaces: the hero is always dark) stays for small accents. */
-.today-hero .today-cta { min-height: 52px; border-radius: var(--r-button); background: #fff; color: #2A1C13; }
+.today-hero .today-cta { min-height: 52px; border-radius: var(--r-button); background: #fff; color: #2A1C13; box-shadow: none; }
 .today-hero .today-cta-pulse::before, .today-hero .today-cta-pulse::after { border-color: rgba(255,255,255,.75); }
 /* The "sun orange" option: TodayScreen's HERO_CTA_TONE = 'sun'. */
 .today-hero .today-cta-pulse--sun .today-cta { background: #FF7A3D; }
@@ -11408,7 +11418,7 @@ button.today-cta { width: 100%; }
 .dm-vibe-btn,
 .dm-vibe-btn:hover:not(:disabled),
 .dm-vibe-btn:active:not(:disabled),
-.feed-daily-cta { background: var(--cta); color: var(--on-cta); font-weight: 800; }
+.feed-daily-cta { background: var(--cta-fill); color: var(--on-cta-fill); box-shadow: var(--cta-lip); font-weight: 800; }
 
 /* Today */
 .brand-line--joy { display: flex; align-items: center; gap: var(--sp-8); margin: var(--sp-2) 0 var(--sp-8); min-width: 0; }
@@ -11668,6 +11678,9 @@ html[data-event="halloween"],
   --peek-ink: #A8401A;
   --cta: #FF8A1F;
   --on-cta: #1A1030;
+  --cta-top: #C45808;
+  --cta-bottom: #984204;
+  --cta-edge: #5A2402;
   --step-bg: #2A1C4A;
   --elevated: #2A1C4A;
   --input-bg: #140C26;
@@ -11853,7 +11866,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 /* ── V6 notifications (n6-*): the bell, "While you were away", the inbox, settings, tab badges ── */
 .n6-bell { position: relative; }
 /* Two classes, declared later: beats .header-icon-btn:hover (desktop bell). */
-.n6-bell.n6-bell--on { background: var(--cta); border-color: var(--cta); color: var(--on-cta); }
+.n6-bell.n6-bell--on { background: var(--cta-top); border-color: var(--cta-top); color: #fff; }
 .n6-bell-icon { display: inline-flex; transform-origin: 50% 2px; }
 .n6-bell-icon--ring { animation: n6-ring 0.6s ease-in-out 0.3s; }
 @keyframes n6-ring { 0%, 100% { transform: rotate(0) } 15% { transform: rotate(16deg) } 30% { transform: rotate(-14deg) } 45% { transform: rotate(10deg) } 60% { transform: rotate(-8deg) } 75% { transform: rotate(4deg) } }
@@ -11941,7 +11954,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .n6-push-text { font-size: var(--fs-sm); line-height: 19px; font-weight: 700; color: var(--text); }
 .n6-push-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--sp-16); }
 .n6-push-later { background: none; border: 0; color: var(--muted); font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
-.n6-push-on { height: 36px; padding: 0 var(--sp-16); border-radius: var(--r-chip); border: 0; background: var(--cta); color: var(--on-cta); font-size: var(--fs-sm); font-weight: 800; cursor: pointer; }
+.n6-push-on { height: 36px; padding: 0 var(--sp-16); border-radius: var(--r-chip); border: 0; background: var(--cta-fill); color: var(--on-cta-fill); box-shadow: var(--cta-lip); font-size: var(--fs-sm); font-weight: 800; cursor: pointer; }
 .n6-saved { margin-left: auto; padding: var(--sp-4) var(--sp-12); border-radius: var(--r-chip); background: var(--primary-tint); color: var(--primary-on-tint); font-size: var(--fs-xs); font-weight: 800;
   animation: n6-saved 1.4s ease forwards; }
 @keyframes n6-saved { 0% { opacity: 0; transform: scale(0.8) } 15% { opacity: 1; transform: scale(1) } 80% { opacity: 1 } 100% { opacity: 0 } }
@@ -12020,7 +12033,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .r6-badge { padding: 1px var(--sp-8); border-radius: var(--r-control); background: var(--traveler-bg); color: var(--traveler-text); font-size: var(--fs-tiny); font-weight: 800; }
 .r6-badge--local { background: var(--local-bg); color: var(--local-text); }
 .r6-you { position: sticky; bottom: var(--sp-16); margin: var(--sp-16) var(--gutter); width: calc(100% - 2 * var(--gutter)); min-height: 52px; padding: var(--sp-12) var(--sp-24); border-radius: var(--r-control); border: 0;
-  background: var(--cta); color: var(--on-cta); box-shadow: var(--elev-float); font: inherit; font-size: var(--fs-body); font-weight: 800; text-align: left; cursor: pointer; animation: r6-rise 0.4s ease both; }
+  background: var(--cta-fill); color: var(--on-cta-fill); box-shadow: var(--cta-lip), var(--elev-float); font: inherit; font-size: var(--fs-body); font-weight: 800; text-align: left; cursor: pointer; animation: r6-rise 0.4s ease both; }
 .r6-track { display: block; height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; margin-top: var(--sp-4); }
 .r6-fill { display: block; height: 8px; border-radius: 4px; transition: width 0.8s cubic-bezier(.22,1,.36,1); }
 .r6-fun { display: flex; align-items: center; gap: var(--sp-8); margin: var(--sp-12) var(--gutter) 0; padding: var(--sp-12) var(--sp-16); border-radius: var(--r-card); background: color-mix(in srgb, var(--medal-gold) 22%, transparent); font-size: var(--fs-body); font-weight: 800; color: var(--text); }
@@ -12186,7 +12199,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
   border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .scb-pill input { flex: 1; min-width: 0; height: 42px; border: 0; background: none; color: #fff; font: inherit; font-size: var(--fs-body); outline: none; }
 .scb-pill input::placeholder { color: rgba(255, 255, 255, 0.75); }
-.scb-send { width: 32px; height: 32px; flex-shrink: 0; border: 0; border-radius: 50%; background: var(--cta); color: #2A1C13; cursor: pointer;
+.scb-send { width: 32px; height: 32px; flex-shrink: 0; border: 0; border-radius: 50%; background: var(--cta-fill); color: #fff; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; }
 .scb-quick { position: relative; width: 40px; height: 44px; flex-shrink: 0; border: 0; background: none; font-size: var(--fs-title); line-height: 1; cursor: pointer; }
 .scb-quick:active { transform: scale(0.9); }
@@ -12316,8 +12329,10 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.12s ease, opacity 0.15s ease;
 }
-.btn-primary { border: none; background: var(--cta); color: var(--on-cta); }
-.btn-secondary { border: 1.5px solid var(--line); background: var(--surface); color: var(--text); }
+/* Buttons (DESIGN.md, option B 2026-12-03): one primary per screen, the orange gradient with white text and a 3D lip;
+   secondary = white, terracotta text, a thin peach outline, the warm shadow. */
+.btn-primary { border: none; background: var(--cta-fill); color: var(--on-cta-fill); box-shadow: var(--cta-lip); }
+.btn-secondary { border: 1.5px solid var(--primary-tint); background: var(--surface); color: var(--primary-text); box-shadow: 0 3px 0 var(--primary-tint), 0 3px 10px rgba(90, 52, 24, 0.07); }
 .btn-primary:active:not(:disabled),
 .btn-secondary:active:not(:disabled) { transform: scale(0.97); }
 .btn-primary:disabled,
@@ -12452,7 +12467,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-plan-body { display: flex; flex-direction: column; min-width: 0; } .hi-plan-body b, .hi-plan-body small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hi-plan-body small { color: var(--muted); }
 .hi-plan-more { background: none; border: none; font-weight: 800; color: var(--primary-text, var(--cta)); }
-.hi-join { background: var(--cta); color: #fff; border: none; border-radius: 999px; padding: 8px 14px; font-weight: 900; min-width: 56px; min-height: 36px; }
+.hi-join { background: var(--cta-fill); color: #fff; box-shadow: var(--cta-lip); border: none; border-radius: 999px; padding: 8px 14px; font-weight: 900; min-width: 56px; min-height: 36px; }
 .hi-join.on { background: var(--primary-tint); color: var(--text); }
 .hi-sub { margin: 0; font-size: 13px; color: var(--muted); }
 
@@ -12828,8 +12843,8 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tr-board-bar { display: block; height: 8px; border-radius: 4px; background: var(--ls-board-tile); overflow: hidden; }
 .tr-board-bar i { display: block; height: 100%; border-radius: 4px; background: var(--medal-gold); }
 .tr-cta { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border: 0; border-radius: var(--r-control, 999px);
-  background: var(--cta); color: var(--on-cta); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; text-decoration: none; }
-.tr-cta.is-secondary { background: var(--surface); color: var(--text); border: 1.5px solid var(--line); }
+  background: var(--cta-fill); color: var(--on-cta-fill); box-shadow: var(--cta-lip); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; text-decoration: none; }
+.tr-cta.is-secondary { background: var(--surface); color: var(--primary-text); border: 1.5px solid var(--primary-tint); box-shadow: 0 3px 0 var(--primary-tint); }
 .tr-cta:disabled { opacity: .6; cursor: default; }
 .tr-cta:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .tr-played { display: flex; flex-direction: column; gap: 8px; }
@@ -12879,7 +12894,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 /* Boarding (the players' goal as a flight), my boarding pass, the Boarding share. */
 .tr-boarding { cursor: pointer; }
 .tr-boarding:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
-.tr-invite-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--cta); color: var(--on-cta); font-size: 13px; font-weight: 800; }
+.tr-invite-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--cta-fill); box-shadow: 0 2px 0 var(--cta-edge); color: var(--on-cta-fill); font-size: 13px; font-weight: 800; }
 .tr-seats { margin: 0; font-size: 20px; line-height: 25px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 .tr-seats.is-first { color: var(--primary-text); }
 .tr-pass { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; overflow: hidden;
@@ -12917,7 +12932,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tr-face { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--surface); overflow: hidden; background: var(--primary-tint); display: grid; place-items: center; color: var(--primary-text); font-size: 13px; }
 .tr-face + .tr-face { margin-left: -12px; }
 .tr-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tr-plane-dot { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: var(--cta); color: var(--on-cta); display: grid; place-items: center; }
+.tr-plane-dot { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: var(--cta-top); color: #fff; display: grid; place-items: center; }
 .tr-unlock { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 6px 0 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 13px; text-align: start; cursor: pointer; }
 .tr-unlock span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tr-unlock b { color: var(--primary-text); font-weight: 800; }
@@ -13301,7 +13316,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 40px; color: var(--muted); }
 .hi-meta small { font-size: 12px; }
 .hi-count { min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 800; font-style: normal; text-align: center; }
-.hi-join { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--cta); color: var(--on-cta); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.hi-join { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--cta-fill); box-shadow: 0 2px 0 var(--cta-edge); color: var(--on-cta-fill); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .hi-gate, .hi-empty { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
 .hi-gate b, .hi-empty b { font-size: 16px; }
 .hi-gate p, .hi-empty p { margin: 0; color: var(--muted); font-size: 14px; }
@@ -13338,7 +13353,7 @@ div.tr-status { cursor: default; }
 .ac-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--primary-text); }
 .ac-intro-text { margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; color: var(--text); }
 .ac-collection { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px; border: 0; border-radius: 20px; background: var(--text); color: var(--bg); font: inherit; text-align: left; cursor: pointer; }
-.ac-collection-num { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--cta); color: #2A1C13; font-size: 20px; font-weight: 800; }
+.ac-collection-num { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--cta-fill); box-shadow: 0 2px 0 var(--cta-edge); color: #fff; font-size: 20px; font-weight: 800; }
 .ac-collection-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .ac-collection-body b { font-size: 16px; }
 .ac-collection-body small { font-size: 13px; opacity: .85; }
@@ -13432,7 +13447,7 @@ div.tr-status { cursor: default; }
 .pp-id-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }
 .pp-id-kicker { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; color: var(--medal-gold); }
 [data-theme="dark"] .pp-id-kicker, [data-event="halloween"] .pp-id-kicker { color: var(--gold); }
-.pp-id-share { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--cta); color: var(--on-cta); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.pp-id-share { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--cta-fill); box-shadow: 0 2px 0 var(--cta-edge); color: var(--on-cta-fill); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .pp-id-who { display: flex; align-items: center; gap: var(--sp-12); }
 .pp-id-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 /* The handle wraps at its own . _ - (breakableHandle), two lines at most, never cut mid-word (2026-12-02). */
@@ -13491,7 +13506,7 @@ div.tr-status { cursor: default; }
 /* The handle wraps at its own . _ - (breakableHandle), two lines at most (2026-12-03 critique). */
 .set-card-body b { font-size: 19px; font-weight: 800; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .set-card-body small { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; opacity: .8; }
-.set-edit { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--cta); color: var(--on-cta); font-size: 13px; font-weight: 800; }
+.set-edit { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--cta-fill); box-shadow: 0 2px 0 var(--cta-edge); color: var(--on-cta-fill); font-size: 13px; font-weight: 800; }
 .set-avatar { flex: none; border-radius: 50%; object-fit: cover; border: 2px solid var(--cta); background: var(--surface2); }
 .set-avatar--empty { display: grid; place-items: center; font-weight: 800; font-size: 20px; color: var(--text); }
 .set-group { margin: var(--sp-12) 0 var(--sp-4) var(--sp-4); font-size: 13px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
@@ -13509,7 +13524,7 @@ div.tr-status { cursor: default; }
 .set-option--on { font-weight: 800; }
 .set-option--on > svg:last-child, .set-option--on > .icon:last-child { color: var(--primary-text); }
 .set-photo { position: relative; align-self: center; padding: 0; border: 0; background: none; cursor: pointer; margin: var(--sp-8) 0; }
-.set-photo-cam { position: absolute; right: 0; bottom: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--cta); color: var(--on-cta); border: 3px solid var(--bg); }
+.set-photo-cam { position: absolute; right: 0; bottom: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--cta-top); color: #fff; border: 3px solid var(--bg); }
 .set-save { margin-top: var(--sp-8); }
 .set-ambassador { display: flex; flex-direction: column; gap: var(--sp-8); padding-top: var(--sp-8); }
 .set-intro { margin: 0 0 var(--sp-8); }
@@ -13546,13 +13561,13 @@ div.tr-status { cursor: default; }
 [data-theme="dark"] .tc-all, [data-event="halloween"] .tc-all { background: var(--surface2); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
 .tc-all-body small { color: var(--muted); opacity: 1; }
 [data-theme="dark"] .tc-all-body small, [data-event="halloween"] .tc-all-body small { color: color-mix(in srgb, var(--text) 74%, transparent); }
-.tc-all > svg, .tc-all > .icon { box-sizing: border-box; width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--cta); color: var(--on-cta); }
+.tc-all > svg, .tc-all > .icon { box-sizing: border-box; width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--cta-top); color: #fff; }
 /* All challenges' collection banner (2026-12-02): the same light peach by day, the dark card at night. */
 .ac-collection { background: var(--primary-tint); color: var(--text); border: 1.5px solid var(--ticket-line, var(--line)); }
 [data-theme="dark"] .ac-collection, [data-event="halloween"] .ac-collection { background: var(--surface2); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
 .ac-collection-body small { color: var(--muted); opacity: 1; }
 [data-theme="dark"] .ac-collection-body small, [data-event="halloween"] .ac-collection-body small { color: color-mix(in srgb, var(--text) 74%, transparent); }
-.ac-collection > svg, .ac-collection > .icon { box-sizing: border-box; flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--cta); color: var(--on-cta); }
+.ac-collection > svg, .ac-collection > .icon { box-sizing: border-box; flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--cta-top); color: #fff; }
 
 /* ── Hi question card (2026-12-02): one height (the pager stretches its cards), a quiet line, a plain Answer button,
    the answered card with real answers as bubbles ── */

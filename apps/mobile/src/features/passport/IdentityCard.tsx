@@ -8,6 +8,7 @@ import { tint } from '@/ui/joy';
 import { LogoHat } from '@/features/event/SeasonalArt';
 import { thumbUrl } from '@/lib/imageThumb';
 import { breakableHandle } from '@/lib/handleBreak';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 /**
  * The Passport's identity card (2026-12-01 redesign). By day (2026-12-02): the peach of highlighted cards
@@ -51,7 +52,8 @@ export function IdentityCard({ name, photo, local, cityName, country, since, sta
           )}
         </View>
         <Tappable onPress={onShare} style={styles.shareIcon} hitSlop={4} accessibilityRole="button" accessibilityLabel={t('passport.share')} testID="passport-share">
-          <Ionicons name="share-social-outline" size={18} color={colors.onCta} />
+          <CtaFill />
+          <Ionicons name="share-social-outline" size={18} color={colors.onCtaFill} />
         </Tappable>
       </View>
     );
@@ -63,7 +65,8 @@ export function IdentityCard({ name, photo, local, cityName, country, since, sta
       <View style={styles.top}>
         <Text style={[styles.kicker, { color: mode === 'dark' ? colors.gold : colors.primaryOnTint }]} maxFontSizeMultiplier={1.3}>{t('passport.cardTitle')}</Text>
         <Tappable onPress={onShare} style={styles.share} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('passport.share')} testID="passport-share">
-          <Ionicons name="share-social-outline" size={16} color={colors.onCta} />
+          <CtaFill />
+          <Ionicons name="share-social-outline" size={16} color={colors.onCtaFill} />
           <Text style={styles.shareText} maxFontSizeMultiplier={1.3}>{t('passport.shareShort')}</Text>
         </Tappable>
       </View>
@@ -140,14 +143,14 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   cardNight: { backgroundColor: c.bg3, borderWidth: 1.5, borderColor: tint(c.gold, 0.55) },
   top:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.sm },
   kicker:    { ...Type.caption, fontSize: 12, fontWeight: '800', letterSpacing: 1.6, flexShrink: 1 },
-  share:     { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 36, paddingHorizontal: Space.md, borderRadius: Radius.full, backgroundColor: c.cta },
-  shareText: { ...Type.caption, fontWeight: '800', color: c.onCta },
+  share:     { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 36, paddingHorizontal: Space.md, borderRadius: Radius.full, ...ctaSurface(c), borderBottomWidth: 2 },
+  shareText: { ...Type.caption, fontWeight: '800', color: c.onCtaFill },
   who:       { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   whoBody:   { flex: 1, gap: Space.xxs, minWidth: 0 },
   name:      { ...Type.title },
   strip:     { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingVertical: Space.sm, paddingHorizontal: Space.md, borderRadius: Radius.card },
   stripName: { ...Type.label },
-  shareIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.cta },
+  shareIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', ...ctaSurface(c), borderBottomWidth: 2 },
   cityRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   city:      { ...Type.caption, fontWeight: '600', flexShrink: 1 },
   since:     { ...Type.caption, fontWeight: '500' },

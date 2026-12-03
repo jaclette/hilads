@@ -12,6 +12,7 @@ import { SharePanel } from '@/features/share/SharePanel';
 import type { ShareContent } from '@/features/share/content';
 import { campaignName, contestDate, contestGoal, fallbackOf, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
 import { BoardingTicket } from './BoardingTicket';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 /**
  * Boarding on the Trip's Overview, one row: the latest players' avatars, "186 players on board"
@@ -63,12 +64,13 @@ export function BoardingRow({ season: s, counter, onOpen, onInvite }: {
             ))}
           </View>
         ) : (
-          <View style={styles.planeDot}><Ionicons name="airplane" size={16} color={colors.onCta} /></View>
+          <View style={styles.planeDot}><Ionicons name="airplane" size={16} color={colors.onCtaFill} /></View>
         )}
         <Text style={[styles.status, !showCount && { color: colors.primaryText }]} numberOfLines={2} maxFontSizeMultiplier={1.4}>{status}</Text>
         <Pressable onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onInvite(); }}
                    style={({ pressed }) => [styles.invite, pressed && { opacity: 0.8 }]} accessibilityRole="button" hitSlop={6} testID="trip-boarding-invite">
-          <Ionicons name="person-add-outline" size={IconSize.sm} color={colors.onCta} />
+          <CtaFill />
+          <Ionicons name="person-add-outline" size={IconSize.sm} color={colors.onCtaFill} />
           <Text style={styles.inviteText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('trip.board.invite')}</Text>
         </Pressable>
       </Pressable>
@@ -208,10 +210,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   row:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 48 },
   faces:      { height: 32 },
   face:       { position: 'absolute', top: 0, borderRadius: 16, borderWidth: 2, borderColor: c.bg2, overflow: 'hidden' },
-  planeDot:   { width: 32, height: 32, borderRadius: 16, backgroundColor: c.cta, alignItems: 'center', justifyContent: 'center' },
+  planeDot:   { width: 32, height: 32, borderRadius: 16, backgroundColor: c.ctaTop, alignItems: 'center', justifyContent: 'center' },
   status:     { ...Type.label, fontSize: 16, color: c.text, flex: 1, fontVariant: ['tabular-nums'] },
-  invite:     { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.cta, borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 38 },
-  inviteText: { ...Type.caption, fontWeight: '800', color: c.onCta },
+  invite:     { flexDirection: 'row', alignItems: 'center', gap: 4, ...ctaSurface(c), borderBottomWidth: 2, borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 38 },
+  inviteText: { ...Type.caption, fontWeight: '800', color: c.onCtaFill },
   unlock:     { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: Space.xs, borderTopWidth: 1, borderTopColor: c.line, minHeight: 32 },
   unlockText: { ...Type.caption, color: c.muted, flex: 1 },
   unlockLink: { fontWeight: '800', color: c.primaryText },

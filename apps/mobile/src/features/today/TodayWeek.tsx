@@ -202,7 +202,7 @@ function AllChallengesCard() {
         <Text style={styles.allTitle}>{t('today.allPast')}</Text>
         <Text style={styles.allSub}>{t('all.cardSub')}</Text>
       </View>
-      <View style={styles.allArrow}><Ionicons name="arrow-forward" size={20} color={colors.onCta} /></View>
+      <View style={styles.allArrow}><Ionicons name="arrow-forward" size={20} color={colors.onCtaFill} /></View>
     </Pressable>
   );
 }
@@ -253,7 +253,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   allCard:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 80, marginTop: Space.md, padding: Space.md, borderRadius: Radius.card,
                   backgroundColor: c.primaryTint, borderWidth: 1.5, borderColor: c.ticketLine },
   allCardNight: { backgroundColor: c.bg3, borderColor: tint(c.gold, 0.55) },
-  allArrow:     { width: 36, height: 36, borderRadius: 18, backgroundColor: c.cta, alignItems: 'center', justifyContent: 'center' },
+  allArrow:     { width: 36, height: 36, borderRadius: 18, backgroundColor: c.ctaTop, alignItems: 'center', justifyContent: 'center' },
   allPressed:   { opacity: 0.9 },
   stack:        { height: 60 },
   stackPhoto:   { position: 'absolute', top: 4, width: 52, height: 52, borderRadius: 10, borderWidth: 2, borderColor: c.bg2, backgroundColor: c.bg3 },

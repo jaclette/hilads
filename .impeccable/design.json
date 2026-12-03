@@ -93,6 +93,14 @@
    "night-ground": {
     "role": "neutral",
     "displayName": "Night Page"
+   },
+   "cta-top": {
+    "role": "primary",
+    "displayName": "CTA gradient top"
+   },
+   "cta-bottom": {
+    "role": "primary",
+    "displayName": "CTA gradient bottom"
    }
   },
   "typographyMeta": {
@@ -163,9 +171,9 @@
    "name": "Primary Button",
    "kind": "button",
    "refersTo": "button-primary",
-   "description": "The screen's one primary action.",
+   "description": "The screen's one primary action: the CTA gradient (#D65820 → #A43A12) with white text and a warm 3D lip (white 4.55:1 at its lightest under the label).",
    "html": "<button class=\"ds-btn-primary\">Open the camera</button>",
-   "css": ".ds-btn-primary{background:#FF7A3D;color:#2A1C13;font:800 17px/22px 'Be Vietnam Pro',system-ui,sans-serif;height:48px;padding:0 24px;border:0;border-radius:999px;box-shadow:0 3px 10px rgba(90,52,24,.07);transition:transform .15s}.ds-btn-primary:hover{filter:brightness(1.04)}.ds-btn-primary:active{transform:scale(.97)}.ds-btn-primary:focus-visible{outline:2px solid #C9501A;outline-offset:2px}"
+   "css": ".ds-btn-primary{background:linear-gradient(180deg,#D65820,#A43A12);color:#fff;font:800 17px/22px 'Be Vietnam Pro',system-ui,sans-serif;height:52px;padding:0 24px;border:0;border-radius:999px;box-shadow:0 3px 0 #8A3010,0 3px 10px rgba(90,52,24,.18);cursor:pointer}.ds-btn-primary:active{transform:scale(.97)}"
   },
   {
    "name": "Photo Hero Button",
@@ -179,9 +187,9 @@
    "name": "Secondary Button",
    "kind": "button",
    "refersTo": "button-secondary",
-   "description": "A second, quieter action.",
+   "description": "A second, lesser action: white, terracotta text, a thin peach outline and lip, the warm shadow.",
    "html": "<button class=\"ds-btn-secondary\">See the world</button>",
-   "css": ".ds-btn-secondary{background:#fff;color:#2A1C13;font:800 17px/22px 'Be Vietnam Pro',system-ui,sans-serif;height:48px;padding:0 24px;border:1.5px solid #EADCCD;border-radius:999px;transition:transform .15s}.ds-btn-secondary:active{transform:scale(.97)}.ds-btn-secondary:focus-visible{outline:2px solid #C9501A;outline-offset:2px}"
+   "css": ".ds-btn-secondary{background:#fff;color:#C24A38;font:800 17px/22px 'Be Vietnam Pro',system-ui,sans-serif;height:52px;padding:0 24px;border:1.5px solid #FFE6D8;border-radius:999px;box-shadow:0 3px 0 #FFE6D8,0 3px 10px rgba(90,52,24,.07);cursor:pointer}.ds-btn-secondary:active{transform:scale(.97)}"
   },
   {
    "name": "Filter Chips",

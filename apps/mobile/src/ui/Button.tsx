@@ -3,13 +3,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { Space, Border, Radius, Type, IconSize, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Tappable } from './Tappable';
+import { CtaFill, ctaSurface } from './CtaFill';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /**
- * Button (design pass): a pill. primary = tangerine with ink text (the same in both themes),
- * secondary = card with a line border, danger = red outline (delete), link = primary text.
- * md 48 high, sm 44. Pressed: scale 0.97 + haptic (Tappable); disabled 50%; loading = spinner.
+ * Button (DESIGN.md "Buttons", option B, 2026-12-03): a pill. primary = the orange gradient with white text and
+ * a warm 3D lip (CtaFill), one per screen; secondary = white (the card) with terracotta text, a thin peach outline
+ * and the warm shadow; danger = red outline (delete); link = primary text. md 52 high, sm 44. Pressed: scale 0.97 +
+ * haptic (Tappable); disabled 50%; loading = spinner in the label's color.
  */
 export function Button({ label, onPress, variant = 'primary', size = 'md', icon, loading = false, disabled = false, style, accessibilityLabel, testID, maxFontSizeMultiplier }: {
   label: string;
@@ -27,7 +29,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
-  const color = variant === 'primary' ? colors.onCta : variant === 'secondary' ? colors.text : variant === 'danger' ? colors.red : colors.primaryText;
+  const color = variant === 'primary' ? colors.onCtaFill : variant === 'secondary' ? colors.primaryText : variant === 'danger' ? colors.red : colors.primaryText;
   return (
     <Tappable
       style={[styles.base, variant !== 'link' && (size === 'sm' ? styles.sm : styles.md), styles[variant], disabled && styles.disabled, style]}
@@ -38,6 +40,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
       testID={testID}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
     >
+      {variant === 'primary' && <CtaFill />}
       {loading ? <ActivityIndicator color={color} /> : (
         <>
           {icon && <Ionicons name={icon} size={IconSize.md} color={color} />}
@@ -51,10 +54,12 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   base:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm, minHeight: 44 },
-  md:        { minHeight: 48, borderRadius: Radius.control, paddingHorizontal: Space.xl, paddingVertical: Space.xs },
+  md:        { minHeight: 52, borderRadius: Radius.control, paddingHorizontal: Space.xl, paddingVertical: Space.xs },
   sm:        { minHeight: 44, borderRadius: Radius.control, paddingHorizontal: Space.lg },
-  primary:   { backgroundColor: c.cta },
-  secondary: { backgroundColor: c.bg2, borderWidth: Border, borderColor: c.line },
+  primary:   ctaSurface(c),
+  // White, terracotta text, a thin peach outline, the warm shadow (rest) and a peach lip.
+  secondary: { backgroundColor: c.bg2, borderWidth: 1.5, borderColor: c.primaryTint, borderBottomWidth: 3, borderBottomColor: c.primaryTint,
+               shadowColor: c.shadow, shadowOpacity: 0.07, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   danger:    { borderWidth: Border, borderColor: c.red },
   link:      {},
   disabled:  { opacity: 0.5 },

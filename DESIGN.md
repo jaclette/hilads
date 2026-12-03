@@ -11,6 +11,9 @@ colors:
   terracotta: "#C9501A"
   terracotta-text: "#C24A38"
   tangerine: "#FF7A3D"
+  cta-top: "#D65820"
+  cta-bottom: "#A43A12"
+  cta-edge: "#8A3010"
   peach-selected: "#FFE6D8"
   peach-on-selected: "#8A3A12"
   peach-highlight: "#FFD2C2"
@@ -81,22 +84,22 @@ spacing:
   gutter: "16px"
 components:
   button-primary:
-    backgroundColor: "{colors.tangerine}"
-    textColor: "{colors.ink}"
+    backgroundColor: "linear-gradient(180deg, {colors.cta-top}, {colors.cta-bottom})"
+    textColor: "#FFFFFF"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
     padding: "0 24px"
-    height: "48px"
+    height: "52px"
   button-secondary:
     backgroundColor: "{colors.card}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.terracotta-text}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
     padding: "0 24px"
-    height: "48px"
+    height: "52px"
   button-small:
-    backgroundColor: "{colors.tangerine}"
-    textColor: "{colors.ink}"
+    backgroundColor: "linear-gradient(180deg, {colors.cta-top}, {colors.cta-bottom})"
+    textColor: "#FFFFFF"
     rounded: "{rounded.control}"
     padding: "0 16px"
     height: "44px"
@@ -221,7 +224,8 @@ It is a game for every city, in 19 languages, with a very small audience today: 
 A warm paper palette: cream and sand grounds, brown ink, and one tangerine-to-terracotta accent family, with peach as the single selected state.
 
 ### Primary
-- **Tangerine** (tangerine): the joyful primary action. Fill of the primary button and the main call to action, with ink text on it (6.4:1), the same in both themes. Used once per screen. **One exception, on a photo:** the Today hero's play button sits on the cover photo and is white with an ink label and a tangerine camera icon (owner decision 2026-11-28, SPEC 9.3): white keeps its contrast over any cover, where tangerine would fight the photo. Everywhere else the primary is tangerine.
+- **Tangerine** (tangerine): the brand's bright orange, for badges, dots, rings and progress fills (with ink text when a badge carries words). Not a button fill since 2026-12-03: the primary button is the **CTA gradient** below.
+- **CTA gradient** (cta-top #D65820 → cta-bottom #A43A12, lip cta-edge #8A3010; Halloween #C45808 → #984204): the primary button's fill, with **white** text, the same in light and dark. White on it measures 4.55:1 at the lightest point behind the label and 5.1:1 at its middle (WCAG AA for 17 px text); the brighter mockup gradient (#FF8A4C → #E0601F) measured 2.3–3.6:1 and was darkened. App `CtaFill` + `ctaSurface` (src/ui/CtaFill.tsx), web `--cta-fill` / `--cta-lip`. **One exception, on a photo:** the Today hero's play button sits on the cover photo and is white with an ink label and a tangerine camera icon (owner decision 2026-11-28, SPEC 9.3): white keeps its contrast over any cover, where tangerine would fight the photo. Everywhere else the primary is tangerine.
 - **Terracotta** (terracotta): the structural brand color. Pins, active marks, links, accent words in headlines, the map sheet's wave. White text on it passes 4.5:1. As text on cream use **Deep Terracotta** (terracotta-text).
 
 ### Secondary
@@ -301,10 +305,12 @@ Round and friendly. Four radii: **control** (a full pill) for every button, chip
 ## Components
 
 ### Buttons
-- **Shape:** a full pill (999 px), 48 px tall (44 px small), 24 px side padding (16 px small).
-- **Primary:** tangerine fill, warm ink label (Label 17/800). One per screen.
+- **Shape:** a full pill (999 px), 52 px tall (44 px small, the minimum touch target), 24 px side padding (16 px small).
+- **Rule: one primary button per screen.** Everything else is secondary (white with a peach outline) or a plain text link. Icons stay line icons, labels are verbs, whole words (never cut).
+- **Primary (option B, 2026-12-03):** the CTA gradient (cta-top → cta-bottom, top to bottom), white label and icon (Label 17/800), a 3 px warm lip in cta-edge under it plus the warm rest shadow. Disabled at 50%; loading = a white spinner in place of the label. One shared component: app `Button` (variant primary) and `BottomBar` on `CtaFill`; web `.btn-primary` / `.today-cta`; back office `.btn-primary`.
 - **On a photo (the Today hero only):** white fill, warm ink label (17/800), a tangerine camera icon; 52 px tall with a 16 px radius; it breathes (1.00 → 1.02 every 3 s) with two white rings (75%) pulsing from its edge until the player has played, and a tangerine disc grows from it on press. Reduced motion: a static button. It is the screen's one primary action; never tangerine on the cover.
-- **Secondary:** card white with a 1.5 px hairline border, ink label.
+- **Secondary:** card white, terracotta label and icon, a thin peach outline (1.5 px, peach-selected) with a 3 px peach lip, the warm rest shadow. For a second, lesser action.
+- **Gold stays for prizes:** the campaign strip ("You're 1st · Finished"), "Perfect week +30", the Local Pass and other reward surfaces keep gold with ink text; they are not buttons of this system.
 - **Danger:** a red outline; **Link:** text only.
 - **Press:** every tappable scales to 0.97 with a light selection haptic; with reduced motion, a slight dim instead. Disabled at 50% opacity.
 

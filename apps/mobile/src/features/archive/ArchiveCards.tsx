@@ -18,6 +18,7 @@ import { ThemeIcon } from '@/ui/ThemeIcon';
 import { themeColor, tint } from '@/ui/joy';
 import type { DailyArchiveItem, DailyProof, DailyThemeKey, DailyToday } from '@/types';
 import { ThemeChip, ThemeTag } from './ThemeBits';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 /**
  * All challenges › Cards (2026-12-01): the intro, my collection (signed in), theme chips in their colours, today's
@@ -89,12 +90,12 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
         <Tappable style={[styles.collection, mode === 'dark' && styles.collectionNight]} onPress={() => openToday('archive_collection')} accessibilityRole="button"
                   accessibilityLabel={`${archive.collection} ${t('all.collection', { count: archive.collection })}${playedToday ? '' : `. ${t('all.collectionMore')}`}`}
                   testID="archive-collection">
-          <View style={styles.collectionNum}><Text style={styles.collectionNumText} maxFontSizeMultiplier={1.2}>{archive.collection}</Text></View>
+          <View style={styles.collectionNum}><CtaFill /><Text style={styles.collectionNumText} maxFontSizeMultiplier={1.2}>{archive.collection}</Text></View>
           <View style={styles.flex}>
             <Text style={styles.collectionTitle}>{t('all.collection', { count: archive.collection })}</Text>
             {!playedToday && <Text style={styles.collectionSub}>{t('all.collectionMore')}</Text>}
           </View>
-          <View style={styles.collectionArrow}><Ionicons name="arrow-forward" size={20} color={colors.onCta} /></View>
+          <View style={styles.collectionArrow}><Ionicons name="arrow-forward" size={20} color={colors.onCtaFill} /></View>
         </Tappable>
       )}
 
@@ -236,9 +237,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   collection:       { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 72, padding: Space.md, borderRadius: Radius.card,
                       backgroundColor: c.primaryTint, borderWidth: 1.5, borderColor: c.ticketLine },
   collectionNight:  { backgroundColor: c.bg3, borderColor: tint(c.gold, 0.55) },
-  collectionArrow:  { width: 36, height: 36, borderRadius: 18, backgroundColor: c.cta, alignItems: 'center', justifyContent: 'center' },
-  collectionNum:    { width: 48, height: 48, borderRadius: 24, backgroundColor: c.cta, alignItems: 'center', justifyContent: 'center' },
-  collectionNumText:{ fontSize: 20, fontWeight: '800', color: c.onCta },
+  collectionArrow:  { width: 36, height: 36, borderRadius: 18, backgroundColor: c.ctaTop, alignItems: 'center', justifyContent: 'center' },
+  collectionNum:    { width: 48, height: 48, borderRadius: 24, ...ctaSurface(c), borderBottomWidth: 0, alignItems: 'center', justifyContent: 'center' },
+  collectionNumText:{ fontSize: 20, fontWeight: '800', color: c.onCtaFill },
   collectionTitle:  { ...Type.label, fontSize: 16, color: c.text },
   collectionSub:    { ...Type.caption, fontSize: 13, color: c.muted },
   chipsScroll:      { marginHorizontal: -Gutter, flexGrow: 0 },

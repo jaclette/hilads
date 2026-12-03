@@ -14,6 +14,7 @@ import { fetchEventParticipants, toggleEventParticipation } from '@/api/events';
 import { api } from '@/api/client';
 import { track } from '@/services/analytics';
 import type { EventParticipant, HiladsEvent, Message } from '@/types';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 /**
  * The Hi chat's own rows (docs/mockups/hilads_hi_chat_mockup.html): the question of the day
@@ -156,6 +157,7 @@ export function NextPlanRow({ channelId, guestId, nickname }: { channelId: strin
       )}
       <Pressable onPress={join} disabled={busy || !guestId} style={[styles.joinBtn, going?.isIn && styles.joinBtnOn]} accessibilityRole="button"
                  accessibilityState={{ selected: !!going?.isIn }} accessibilityLabel={going?.isIn ? t('hi.going', { count: going.count }) : t('hi.join')}>
+        {!going?.isIn && <CtaFill />}
         <Text style={[styles.joinText, going?.isIn && styles.joinTextOn]}>{going?.isIn ? '✓' : t('hi.join')}</Text>
       </Pressable>
     </View>
@@ -190,8 +192,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   planTitle:     { ...Type.caption, fontWeight: '800', color: c.text },
   planMeta:      { ...Type.caption, color: c.muted },
   planMore:      { ...Type.caption, fontWeight: '800', color: c.primaryText },
-  joinBtn:       { backgroundColor: c.cta, borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 36, minWidth: 56, alignItems: 'center', justifyContent: 'center' },
-  joinBtnOn:     { backgroundColor: c.primaryTint },
-  joinText:      { ...Type.caption, fontWeight: '900', color: c.onCta },
+  joinBtn:       { ...ctaSurface(c), borderBottomWidth: 2, borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 36, minWidth: 56, alignItems: 'center', justifyContent: 'center' },
+  joinBtnOn:     { backgroundColor: c.primaryTint, borderBottomWidth: 0, shadowOpacity: 0, elevation: 0 },
+  joinText:      { ...Type.caption, fontWeight: '900', color: c.onCtaFill },
   joinTextOn:    { color: c.primaryOnTint },
 });

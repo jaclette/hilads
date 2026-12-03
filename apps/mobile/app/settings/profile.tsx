@@ -134,7 +134,7 @@ export default function SettingsProfile() {
                   accessibilityLabel={t('photoLabel', { ns: 'common', defaultValue: 'Photo' })} testID="settings-photo">
           <Avatar uri={photo ? thumbUrl(photo) : null} name={account.username ?? account.display_name ?? '?'} size={104} ring fallback="color" />
           <View style={styles.camera}>
-            {uploading ? <ActivityIndicator color={colors.onCta} size="small" /> : <Ionicons name="camera" size={18} color={colors.onCta} />}
+            {uploading ? <ActivityIndicator color={colors.onCtaFill} size="small" /> : <Ionicons name="camera" size={18} color={colors.onCtaFill} />}
           </View>
         </Tappable>
         <ModePicker value={mode} onChange={k => setMode(mode === k ? null : k)} heading={cityName ? t('hub.modeIn', { city: cityName }) : undefined} />
@@ -158,7 +158,7 @@ export default function SettingsProfile() {
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   content: { paddingHorizontal: Spacing.md, paddingTop: Space.sm, gap: Space.lg },
   photo:   { alignSelf: 'center' },
-  camera:  { position: 'absolute', right: 0, bottom: 0, width: 36, height: 36, borderRadius: 18, backgroundColor: c.cta,
+  camera:  { position: 'absolute', right: 0, bottom: 0, width: 36, height: 36, borderRadius: 18, backgroundColor: c.ctaTop,
              alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: c.bg },
   field:   { gap: Space.xs },
   counter: { ...Type.caption, color: c.muted, alignSelf: 'flex-end' },

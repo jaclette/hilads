@@ -35,6 +35,7 @@ import { uploadFile } from '@/api/uploads';
 import { AndroidCameraCapture } from '@/features/chat/AndroidCameraCapture';
 import { Space, Border, FontSizes, Spacing, Radius, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 type Props = {
   acceptanceId: string;
@@ -209,11 +210,12 @@ export function ChallengeProofBlock({
         disabled={busy === 'submit'}
         activeOpacity={0.85}
       >
+        <CtaFill radius={Radius.button} />
         {busy === 'submit'
-          ? <ActivityIndicator color={colors.onCta} />
+          ? <ActivityIndicator color={colors.onCtaFill} />
           : (
             <View style={styles.iconRow}>
-              <Ionicons name="camera-outline" size={compact ? 16 : 18} color={colors.onCta} />
+              <Ionicons name="camera-outline" size={compact ? 16 : 18} color={colors.onCtaFill} />
               <Text style={[styles.submitBtnText, compact && styles.submitBtnTextCompact]}>
                 {canRetry ? t('intl.proof.tryAgainCta', { count: attemptsLeft }) : t('intl.proof.submitCta')}
               </Text>
@@ -244,9 +246,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
     gap:              Spacing.sm,
   },
 
-  // The shared primary look (Button): tangerine with ink text.
+  // The shared primary look (Button): the orange gradient with white text.
   submitBtn: {
-    backgroundColor: c.cta,
+    ...ctaSurface(c),
     minHeight:       48,
     paddingHorizontal: Space.lg,
     borderRadius:    Radius.button,
@@ -254,7 +256,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
     justifyContent:  'center',
     marginTop:       Spacing.xs,
   },
-  submitBtnText: { color: c.onCta, fontWeight: '800', fontSize: FontSizes.md },
+  submitBtnText: { color: c.onCtaFill, fontWeight: '800', fontSize: FontSizes.md },
   // Compact variant - group photo channel, keeps the chat visible below (Button size sm).
   cardCompact:      { marginVertical: Spacing.xs, paddingVertical: Spacing.sm },
   submitBtnCompact: { minHeight: 44, marginTop: 0 },

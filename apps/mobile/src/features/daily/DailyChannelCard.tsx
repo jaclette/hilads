@@ -35,6 +35,7 @@ import type { CommentsTarget } from './PhotoCommentsSheet';
 import { useSeasonalLive } from '@/features/event/seasonal';
 import { EVENT_CARD } from '@/features/event/EventFrame';
 import { thumbUrl } from '@/lib/imageThumb';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 type TopProof = {
   rank: number; proofId: string; thumbUrl: string | null; user: DailyPerson;
@@ -137,7 +138,7 @@ export function DailyChannelCard({ message, isLive, onLongPress, onReact }: Prop
               <Text style={styles.twistText}>{tr?.twist ?? p.twist.text}</Text>
             </View>
           )}
-          <View style={styles.cta}><Text style={styles.ctaText}>{t('cta')}</Text></View>
+          <View style={styles.cta}><CtaFill radius={Radius.button} /><Text style={styles.ctaText}>{t('cta')}</Text></View>
           {p.yesterday && p.yesterdayTop3 && p.yesterdayTop3.length > 0 && (
             <View style={styles.top3}>
               <View style={styles.top3Head}>
@@ -372,8 +373,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   twistLabel:    { fontSize: FontSizes.xs, fontWeight: '700', color: c.muted },
   twistText:     { fontSize: FontSizes.sm, color: c.text },
   // Not a Button: the whole card is the touch target, this is its visible call to action (the primary button's look).
-  cta:           { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', backgroundColor: c.cta, borderRadius: Radius.button, paddingHorizontal: Space.lg },
-  ctaText:       { color: c.onCta, fontSize: FontSizes.md, fontWeight: '800' },
+  cta:           { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', ...ctaSurface(c), borderRadius: Radius.button, paddingHorizontal: Space.lg },
+  ctaText:       { color: c.onCtaFill, fontSize: FontSizes.md, fontWeight: '800' },
   authorRow:     { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   author:        { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   avatar:        { width: 30, height: 30, borderRadius: 15 },

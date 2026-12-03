@@ -19,6 +19,7 @@ import { detectActiveMention } from '@/lib/mentions';
 import { sendComment } from './comments';
 import { COMMENT_MAX } from './PhotoCommentsSheet';
 import type { TextInputInstance } from 'react-native';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 const QUICK = ['🔥', '😍', '😂'];
 
@@ -152,7 +153,8 @@ export function StoryCommentBar({ proof, onComposing }: { proof: DailyProof; onC
           />
           {text.trim().length > 0 && (
             <Pressable onPress={send} hitSlop={8} style={styles.send} accessibilityRole="button" accessibilityLabel={t('comments.send', { defaultValue: 'Send' })}>
-              <Ionicons name="arrow-up" size={18} color="#2A1C13" />
+              <CtaFill />
+              <Ionicons name="arrow-up" size={18} color="#FFFFFF" />
             </Pressable>
           )}
         </View>
@@ -190,7 +192,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pill:      { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingLeft: Space.lg, paddingRight: Space.sm, borderRadius: Radius.full,
                borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)', backgroundColor: 'rgba(0,0,0,0.28)' },
   input:     { flex: 1, paddingVertical: Space.md, fontSize: FontSizes.sm, color: c.white },
-  send:      { width: 32, height: 32, borderRadius: 16, backgroundColor: c.cta, alignItems: 'center', justifyContent: 'center' },
+  send:      { width: 32, height: 32, borderRadius: 16, ...ctaSurface(c), borderBottomWidth: 0, alignItems: 'center', justifyContent: 'center' },
   quick:     { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   quickText: { fontSize: FontSizes.xl },
   float:     { position: 'absolute', top: 0, fontSize: 30 },

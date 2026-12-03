@@ -10,6 +10,7 @@ import { Crown } from '@/ui/Crown';
 import { Tappable } from '@/ui/Tappable';
 import i18n from '@/i18n';
 import { ordinal } from '@/lib/ordinal';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 /** A podium place's medal color (1 gold, 2 silver, 3 bronze): the saturated medal fills, ink (`onMedal`) on top. */
 export function medalColor(c: ThemeColors, rank: number): string {
@@ -176,8 +177,9 @@ export function YouBar({ text, onPress }: { text: string; onPress?: () => void }
   return (
     <Animated.View style={[styles.youWrap, st]} pointerEvents="box-none">
       <Tappable onPress={onPress} style={styles.you} accessibilityRole="button" testID="ranks-you">
+        <CtaFill />
         <Text style={styles.youText} numberOfLines={2}>{text}</Text>
-        {!!onPress && <Ionicons name="arrow-down" size={IconSize.md} color={colors.onCta} />}
+        {!!onPress && <Ionicons name="arrow-down" size={IconSize.md} color={colors.onCtaFill} />}
       </Tappable>
     </Animated.View>
   );
@@ -227,8 +229,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   newText:     { ...Type.caption, fontWeight: '800', color: c.onSelected },
   youWrap:     { position: 'absolute', left: Gutter, right: Gutter, bottom: Space.lg },
   you:         { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.xl, paddingVertical: Space.md,
-                 borderRadius: Radius.control, backgroundColor: c.cta, ...Elevation(c, 'float') },
-  youText:     { flex: 1, ...Type.body, fontWeight: '800', color: c.onCta },
+                 borderRadius: Radius.control, ...ctaSurface(c), ...Elevation(c, 'float') },
+  youText:     { flex: 1, ...Type.body, fontWeight: '800', color: c.onCtaFill },
   track:       { height: 8, borderRadius: 4, backgroundColor: c.bg3, overflow: 'hidden', marginTop: Space.xs },
   fill:        { height: 8, borderRadius: 4 },
 });

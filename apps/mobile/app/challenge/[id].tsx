@@ -52,6 +52,7 @@ import { Space, Border, FontSizes, Spacing, Radius, buildChallengeUrl, type Them
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import type { Challenge, ChallengeType, ChallengeThreadSummary, Message, UserDTO } from '@/types';
 import { goBack } from '@/lib/nav';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 // Outline icon per challenge type (V3: no emoji as chrome).
 type IoniconName = keyof typeof Ionicons.glyphMap;
@@ -832,7 +833,8 @@ export default function ChallengeChatScreen() {
           ) : isEnded ? (
             isOwner ? (
               <TouchableOpacity style={[styles.statusPill, styles.statusPillRestart]} onPress={handleRelaunch} activeOpacity={0.8}>
-                <Ionicons name="refresh-outline" size={11} color={colors.onCta} />
+                <CtaFill radius={Radius.full} />
+                <Ionicons name="refresh-outline" size={11} color={colors.onCtaFill} />
                 <Text style={[styles.statusPillText, styles.statusPillTextRestart]}>{t('relaunch.cta', { defaultValue: 'Restart' })}</Text>
               </TouchableOpacity>
             ) : (
@@ -1016,6 +1018,7 @@ export default function ChallengeChatScreen() {
                 </Text>
               ) : (
                 <TouchableOpacity style={styles.groupPrimaryBtn} activeOpacity={0.85} onPress={() => setValidateOpen(true)}>
+                  <CtaFill radius={Radius.button} />
                   <Text style={styles.groupPrimaryBtnText}>
                     {t('group.validateCta', { defaultValue: 'Validate who showed up' })}  →
                   </Text>
@@ -1034,11 +1037,12 @@ export default function ChallengeChatScreen() {
                 disabled={!!challenge.closed_to_new_joins || joining}
                 onPress={handleGroupJoin}
               >
+                <CtaFill radius={Radius.button} />
                 <Text style={styles.groupPrimaryBtnText}>
                   {challenge.closed_to_new_joins
                     ? t('group.closed', { defaultValue: 'Closed to new joins' })
                     : <>
-                        <Ionicons name="add" size={16} color={colors.onCta} />{' '}
+                        <Ionicons name="add" size={16} color={colors.onCtaFill} />{' '}
                         {isGroupPhoto
                           ? t('group.joinContestCta', { defaultValue: 'Join the challenge (+2 pts)' })
                           : t('group.joinCta', { defaultValue: 'Join the challenge (+2 pts)' })}
@@ -1701,12 +1705,12 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   statusPillDone:      { backgroundColor: c.localBg,  borderColor: c.localText },
   statusPillLive:      { backgroundColor: c.goldTint, borderColor: c.gold },
   statusPillEnded:     { backgroundColor: c.bg3, borderColor: c.line },
-  statusPillRestart:   { backgroundColor: c.cta, borderColor: 'transparent' },
+  statusPillRestart:   { ...ctaSurface(c), borderBottomWidth: 0, borderColor: 'transparent' },
   statusPillText:      { fontSize: FontSizes.xs, fontWeight: '800', letterSpacing: 0.5 },
   statusPillTextDone:  { color: c.localText },
   statusPillTextLive:  { color: c.gold },
   statusPillTextEnded: { color: c.mutedDim },
-  statusPillTextRestart: { color: c.onCta },
+  statusPillTextRestart: { color: c.onCtaFill },
   statusLiveDot:       { width: 6, height: 6, borderRadius: 3, backgroundColor: c.green },
 
   // International chip - cyan, distinct from audience violet so Local vs
@@ -1769,10 +1773,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
     // Solid fill = unmistakably tappable. The old translucent/outlined style
     // read as an already-done state ("✓ validated") rather than a CTA.
     minHeight: 48, paddingVertical: Space.md, paddingHorizontal: Space.lg, borderRadius: Radius.button, alignItems: 'center', justifyContent: 'center',
-    // V3: the shared primary look (Button): tangerine with ink text.
-    backgroundColor: c.cta,
+    // The shared primary look (Button): the orange gradient with white text.
+    ...ctaSurface(c),
   },
-  groupPrimaryBtnText: { color: c.onCta, fontSize: FontSizes.md, fontWeight: '800', textAlign: 'center' },
+  groupPrimaryBtnText: { color: c.onCtaFill, fontSize: FontSizes.md, fontWeight: '800', textAlign: 'center' },
 
   // Visibility pill tints - applied to BOTH the TouchableOpacity (for
   // background + borderColor) and the inner Text (for color). Split into
@@ -1862,7 +1866,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
     minHeight:         48,
     justifyContent:    'center',
     borderRadius:      Radius.button,
-    backgroundColor:   c.cta,
+    ...ctaSurface(c),
   },
 
   // Manage / proof-spec modal - bottom-sheet style with backdrop. Reuses

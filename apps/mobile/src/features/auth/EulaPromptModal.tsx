@@ -18,6 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Trans, useTranslation } from 'react-i18next';
 import { Border, FontSizes, Radius, Spacing, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 const TERMS_URL   = 'https://hilads.live/terms';
 const PRIVACY_URL = 'https://hilads.live/privacy';
@@ -143,8 +144,9 @@ export function EulaPromptModal({ visible, loading, error, onAccept }: ModalProp
           accessibilityRole="button"
           accessibilityLabel={t('eula.accept')}
         >
+          <CtaFill radius={Radius.button} />
           {loading
-            ? <ActivityIndicator color={colors.onCta} />
+            ? <ActivityIndicator color={colors.onCtaFill} />
             : <Text style={styles.acceptBtnText}>{t('eula.accept')}</Text>
           }
         </Pressable>
@@ -252,7 +254,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
     lineHeight: 18,
   },
   acceptBtn: {
-    backgroundColor: c.cta,
+    ...ctaSurface(c),
     borderRadius:    Radius.button,
     minHeight:       48,
     alignItems:      'center',
@@ -266,7 +268,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
     opacity: 0.85,
   },
   acceptBtnText: {
-    color:      c.onCta,
+    color:      c.onCtaFill,
     fontSize:   FontSizes.md,
     fontWeight: '800',
     lineHeight: FontSizes.md * 1.25,

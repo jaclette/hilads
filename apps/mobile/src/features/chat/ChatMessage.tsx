@@ -44,6 +44,7 @@ import { LinkPreviewCard } from '@/features/chat/LinkPreviewCard';
 import { parseSharedHiladsLink, sharedLinkRoute } from '@/lib/sharedLink';
 import { fetchShowcaseItem, type ShowcaseItem } from '@/api/challenges';
 import { ShowcasePreviewSheet } from '@/features/challenges/ShowcasePreviewSheet';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 // ── Location message helpers ──────────────────────────────────────────────────
 // Messages starting with '📍' are location shares sent by the LocationPicker.
@@ -1049,6 +1050,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
                         activeOpacity={0.85}
                         accessibilityRole="button"
                       >
+                        <CtaFill radius={14} />
                         <Text style={styles.sharedLinkCtaText} numberOfLines={2}>
                           {isCampaign
                             ? t('campaignCta')
@@ -1141,8 +1143,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   bubbleTextMine: { color: c.white },
   // The primary token like every other button; a white ring keeps it distinct on my own (orange) bubble.
   // Button size sm's look (two lines allowed, so not the Button itself).
-  sharedLinkCta:  { alignSelf: 'flex-start', marginTop: Space.sm, minHeight: 44, justifyContent: 'center', paddingHorizontal: Space.lg, borderRadius: 14, backgroundColor: c.cta, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)' },
-  sharedLinkCtaText:     { fontSize: FontSizes.sm, fontWeight: '800', color: c.onCta },
+  sharedLinkCta:  { alignSelf: 'flex-start', marginTop: Space.sm, minHeight: 44, justifyContent: 'center', paddingHorizontal: Space.lg, borderRadius: 14, ...ctaSurface(c), borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', borderBottomColor: c.ctaEdge },
+  sharedLinkCtaText:     { fontSize: FontSizes.sm, fontWeight: '800', color: c.onCtaFill },
   sharedLinkCtaCampaign: { alignSelf: 'stretch', alignItems: 'center' },
   campaignScopePill:     { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: Space.xs, marginTop: Space.sm, marginBottom: Space.sm,
                            paddingHorizontal: Space.sm, height: 22, borderRadius: Radius.full, backgroundColor: c.gold },

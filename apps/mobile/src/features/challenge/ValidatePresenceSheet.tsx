@@ -22,6 +22,7 @@ import { avatarColor } from '@/lib/avatarColors';
 import type { UserDTO } from '@/types';
 import { Space, FontSizes, Spacing, Radius, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 interface Props {
   visible:      boolean;
@@ -132,8 +133,9 @@ export function ValidatePresenceSheet({ visible, participants, submitting, mode 
           disabled={submitting || selectedIds.length === 0 || !ratingOk || (isWinner && selectedIds.length !== 1)}
           onPress={() => onConfirm(selectedIds, isWinner ? null : rating)}
         >
+          <CtaFill radius={Radius.button} />
           {submitting
-            ? <ActivityIndicator color={colors.onCta} />
+            ? <ActivityIndicator color={colors.onCtaFill} />
             : <Text style={styles.confirmText}>
                 {isWinner
                   ? t('group.winnerConfirm', { defaultValue: 'Crown the winner' })
@@ -171,7 +173,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   confirmBtn: {
     // Solid fill - reads as a primary action, not an already-done state.
     marginTop: Space.lg, minHeight: 48, paddingHorizontal: Space.lg, borderRadius: Radius.button, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: c.cta,
+    ...ctaSurface(c),
   },
-  confirmText: { color: c.onCta, fontSize: FontSizes.md, fontWeight: '800' },
+  confirmText: { color: c.onCtaFill, fontSize: FontSizes.md, fontWeight: '800' },
 });
