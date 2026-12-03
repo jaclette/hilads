@@ -204,9 +204,8 @@ export function renderShare(type, id, data, locale) {
   const canonical = `${SITE}${path}`
   const kind = data ? data.kind : null
   const ogType = { proof: 'proof', spot: 'spot', day: 'day' }[kind]
-  // A passport's preview: its most-liked photo's card (or the default image).
-  const ppTop = kind === 'passport' && data.passport.photos && data.passport.photos[0] ? data.passport.photos[0].id : null
-  const image = kind === 'passport' ? (ppTop ? `${SITE}/api/og?type=proof&id=${encodeURIComponent(ppTop)}` : `${SITE}/og/og-default.png`)
+  // A passport's preview: the passport card itself (/api/og?type=pp, 2026-12-03), its photos as polaroids.
+  const image = kind === 'passport' ? `${SITE}/api/og?type=pp&id=${encodeURIComponent(data.passport.user.username)}`
     : data ? `${SITE}/api/og?type=${ogType}&id=${encodeURIComponent(id)}` : `${SITE}/og/og-default.png`
   const c = data && data.challenge
   const title = !data ? 'Hilads'

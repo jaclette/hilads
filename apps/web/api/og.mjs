@@ -35,7 +35,7 @@ const API_BASE  = process.env.HILADS_API_BASE || 'https://api.hilads.live';  // 
 const SITE_BASE = 'https://hilads.live';
 
 // Bump on each deploy so `?ping=1` confirms which build is actually live.
-const OG_BUILD = 'og-v9-wave';
+const OG_BUILD = 'og-v10-jpeg-pp';
 
 // Brand tokens - kept in sync with apps/web/src/index.css :root vars.
 const BG     = '#0d0b09';
@@ -69,6 +69,15 @@ async function fetchJson(url, ms = 1500) {
   } finally {
     clearTimeout(t);
   }
+}
+
+/**
+ * A photo for the card, small: the API's JPEG thumbnail of an uploaded photo (a tile ~13 KB, w=1080 ~70 KB) instead
+ * of the full original, so the card renders fast and stays light (SEO audit 2026-12-03). Other URLs as they are.
+ */
+function ogPhoto(url, w = null) {
+  const m = String(url ?? '').match(/(?:\/|[?&]f=)([a-f0-9]{32}\.(?:jpe?g|png|webp))(?=$|[&#?])/i);
+  return m ? `${API_BASE}/api/v1/img-thumb?f=${m[1].toLowerCase()}${w ? `&w=${w}` : ''}` : url;
 }
 
 function cityFlag(country) {
@@ -283,6 +292,51 @@ function FallbackCard() {
   });
 }
 
+// ── Public passport (/pp/{username}): the passport, not one of its photos ─────
+// Cream page: the player's best photos as three tilted polaroids on the left; on the right the kicker, the
+// handle, "Local of Saigon", the photos and stamps, the 7 theme stamps; the Hilads footer.
+const STAMP_COLORS = { hidden_gem: '#1F7A6E', taste: '#C2452B', get_around: '#2F5FC2', local_find: '#8A5A12',
+  night_out: '#5B3FB8', sip: '#B8306A', only_here: '#3E7A2E' };
+
+function PassportCard({ data }) {
+  const u = data.user, city = data.city;
+  const photos = (data.photos || []).slice(0, 3);
+  const tilt = [-6, 5, -3], pos = [[40, 44], [306, 34], [172, 318]];
+  const stamps = new Set(data.stamps || []);
+  return h('div', { style: { width: W, height: H, display: 'flex', position: 'relative', background: CREAM, color: INK } },
+    ...photos.map((p, i) => h('div', {
+      style: { position: 'absolute', left: pos[i][0], top: pos[i][1], width: 220, height: 262, display: 'flex', flexDirection: 'column',
+               background: '#fff', padding: '12px 12px 0', borderRadius: 6, transform: `rotate(${tilt[i]}deg)`,
+               boxShadow: '0 10px 24px rgba(90,52,24,0.22)' },
+    },
+      h('img', { src: ogPhoto(p.photoUrl), width: 196, height: 196, style: { width: 196, height: 196, objectFit: 'cover', borderRadius: 3 } }),
+      h('div', { style: { display: 'flex', justifyContent: 'center', paddingTop: 10, fontSize: 21, fontWeight: 800, color: INK } }, p.theme?.name || ''),
+    )),
+    h('div', { style: { position: 'absolute', left: 600, top: 0, width: W - 600, height: H, display: 'flex', flexDirection: 'column', padding: '56px 56px 44px 20px' } },
+      h('div', { style: { display: 'flex', fontSize: 22, fontWeight: 800, letterSpacing: 4, color: '#C24A38' } }, 'MY HILADS PASSPORT'),
+      h('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 14 } },
+        h('div', { style: { display: 'flex', fontSize: (u.username || '').length > 14 ? 50 : 62, fontWeight: 800, letterSpacing: -1.5 } }, `@${u.username}`),
+        city ? h('div', { style: { display: 'flex', fontSize: 30, fontWeight: 700, color: INK2 } },
+          `${cityFlag(city.country)} ${u.local ? 'Local of' : 'Playing in'} ${city.short || city.name}`) : null,
+        h('div', { style: { display: 'flex', fontSize: 28, fontWeight: 700, color: INK } },
+          `${data.stats?.photos ?? 0} photos · ${data.stats?.stamps ?? 0} of 7 stamps`),
+        h('div', { style: { display: 'flex', gap: 12, marginTop: 8 } },
+          ...Object.entries(STAMP_COLORS).map(([k, c]) => h('div', {
+            style: { width: 40, height: 40, borderRadius: 20, display: 'flex', background: stamps.has(k) ? c : 'transparent',
+                     border: stamps.has(k) ? `3px solid ${c}` : '3px dashed #D9C8B8' },
+          }))),
+      ),
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: 14 } },
+        HiladsMark(48),
+        h('div', { style: { display: 'flex', flexDirection: 'column' } },
+          h('div', { style: { display: 'flex', fontSize: 22, color: INK, fontWeight: 700 } }, 'How many can you get in your city?'),
+          h('div', { style: { display: 'flex', fontSize: 20, color: INK2, fontWeight: 600 } }, `hilads.live/pp/${u.username}`),
+        ),
+      ),
+    ),
+  );
+}
+
 // ── Handler ───────────────────────────────────────────────────────────────────
 export default async function handler(req, res) {
   const { type, id, ping, debug } = req.query || {};
@@ -314,7 +368,7 @@ export default async function handler(req, res) {
       const rows = (data?.countries ?? []).filter(r => r.photo?.url).slice(0, TILES);
       if (rows.length) {
         element = MosaicCard({
-          tiles: rows.map(r => ({ src: r.photo.url, label: countryLabel(r.country, r.photo.city), answer: r.answer })),
+          tiles: rows.map(r => ({ src: ogPhoto(r.photo.url), label: countryLabel(r.country, r.photo.city), answer: r.answer })),
           bottom: data.challenge.question || data.challenge.text,
         });
         cacheMaxAge = 86400;   // closed: it only changes if a photo is removed
@@ -339,7 +393,7 @@ export default async function handler(req, res) {
           : p && p.cityRank && p.cityRank <= 3 && p.city ? `${ORD[p.cityRank - 1]} in ${p.city.name}` : null;
         element = ShareCard({
           // A proof in review never shows its photo: the challenge's cover instead.
-          photo: p ? p.photoUrl : (data.challenge.coverUrl || themeCoverUrl(data.challenge.theme, data.challenge.special)),
+          photo: p ? ogPhoto(p.photoUrl, 1080) : (data.challenge.coverUrl || themeCoverUrl(data.challenge.theme, data.challenge.special)),
           kicker: themeKicker(data.challenge.theme, data.challenge.special),
           title: data.challenge.text,
           lines: p ? [p.city ? `${cityFlag(p.city.country)} ${p.city.name}` : null, p.user?.username ? `@${p.user.username} · ♥ ${p.voteCount}` : null] : [],
@@ -352,7 +406,7 @@ export default async function handler(req, res) {
       if (data?.spot) {
         const sp = data.spot;
         element = ShareCard({
-          photo: sp.cover?.photoUrl || null, kicker: 'Hilads spot', title: sp.name,
+          photo: ogPhoto(sp.cover?.photoUrl, 1080) || null, kicker: 'Hilads spot', title: sp.name,
           lines: [sp.city ? `${cityFlag(sp.city.country)} ${sp.city.name}` : null, `♥ ${sp.votes}`, sp.cover?.by ? `Photo by @${sp.cover.by}` : null],
           badge: null, path: `/s/${id}`,
         });
@@ -363,12 +417,18 @@ export default async function handler(req, res) {
       if (data?.challenge?.text) {
         const best = (data.proofs || []).slice().sort((a, b) => b.voteCount - a.voteCount)[0];
         element = ShareCard({
-          photo: best?.photoUrl || data.challenge.coverUrl || themeCoverUrl(data.challenge.theme, data.challenge.special),
+          photo: (best ? ogPhoto(best.photoUrl, 1080) : null) || data.challenge.coverUrl || themeCoverUrl(data.challenge.theme, data.challenge.special),
           kicker: themeKicker(data.challenge.theme, data.challenge.special), title: data.challenge.text,
           lines: [new Date(`${data.challenge.date}T12:00:00Z`).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })],
           badge: null, path: `/d/${id}`,
         });
         cacheMaxAge = data.challenge.isActive ? 300 : 3600;
+      }
+    } else if (type === 'pp' && id && /^[a-z0-9_.-]{2,30}$/i.test(id)) {
+      const data = await fetchJson(`${API_BASE}/api/v1/passport/${encodeURIComponent(id)}?locale=en`);
+      if (data?.user?.username) {
+        element = PassportCard({ data });
+        cacheMaxAge = 3600;
       }
     }
 
@@ -385,9 +445,19 @@ export default async function handler(req, res) {
     }
 
     const ir  = new ImageResponse(element, { width: W, height: H, fonts: await loadFonts() });
-    const buf = Buffer.from(await ir.arrayBuffer());
+    let buf = Buffer.from(await ir.arrayBuffer());
+    // A JPEG, not the 800 KB PNG (SEO audit 2026-12-03): WhatsApp and others drop previews over ~300 KB.
+    // sharp is a direct dependency; if it can't load, the PNG goes out as before.
+    let mime = 'image/png';
+    try {
+      const sharp = (await import('sharp')).default;
+      buf = await sharp(buf).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+      mime = 'image/jpeg';
+    } catch (e) {
+      console.warn('[og] jpeg encode failed, sending png:', String(e));
+    }
     res.statusCode = 200;
-    res.setHeader('Content-Type',  'image/png');
+    res.setHeader('Content-Type',  mime);
     res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${cacheMaxAge}, stale-while-revalidate=86400`);
     res.end(buf);
   } catch (err) {

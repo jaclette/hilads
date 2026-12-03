@@ -9,6 +9,9 @@
 
 User-agent: *
 Allow: /
+# The link-preview images (og:image) live under /api/og: X, LinkedIn and others read robots.txt
+# before fetching them, so they must stay allowed (the longer rule wins over Disallow: /api/).
+Allow: /api/og
 Disallow: /api/
 Disallow: /auth/
 Disallow: /*?*token=
