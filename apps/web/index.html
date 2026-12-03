@@ -64,7 +64,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
+    <!-- Not render-blocking (SEO audit 2026-12-03): the page paints in the fallback font, Be Vietnam Pro swaps in
+         when it lands (display=swap); the preload above starts the download early. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" /></noscript>
 
     <!-- Open Graph - absolute URLs required by FB, LinkedIn, WhatsApp; image must be PNG/JPG (SVG silently dropped by half the crawlers). The 1200×630 PNG is the universal social-card spec. -->
     <meta property="og:type"          content="website" />
