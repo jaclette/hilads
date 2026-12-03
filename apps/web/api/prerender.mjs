@@ -504,6 +504,9 @@ async function archivePage(locale) {
     const stats = c.photos ? ` - ${Tn(locale, 'daily.photos', c.photos)} · ${Tn(locale, 'daily.countries', c.countries)}` : ''
     return `<li><a href="${lp}${challengePath(c)}">${htmlEscape(headline(c))}</a> <small>${htmlEscape(dateLabel(c.date, locale))}${htmlEscape(stats)}</small></li>`
   }).join('\n        ')
+  const cityLinks = (Array.isArray(data.cities) ? data.cities : []).filter(c => c?.name && (c.photos ?? 0) >= CITY_INDEX_MIN)
+    .map(c => `<li><a href="${lp}/city/${cityToSlug(c.name)}">${htmlEscape(`${flagEmoji(c.country)} ${cityName(c.name, locale)}`.trim())}</a> <small>${htmlEscape(Tn(locale, 'daily.photos', c.photos))}</small></li>`)
+    .join('\n        ')
   const url = `${SITE_BASE}${lp}/challenges`
   return {
     meta: {
@@ -529,6 +532,9 @@ async function archivePage(locale) {
       `<p class="ssr-intro">${htmlEscape(T(locale, 'daily.archiveIntro'))}</p>`,
       `<p><a class="ssr-cta" href="${lp}/today">${htmlEscape(T(locale, 'daily.playCta'))}</a></p>`,
       items ? `<ul>\n        ${items}\n      </ul>` : '',
+      // The city pages worth indexing, linked from a crawled page (SEO audit 2026-12-03: they were reachable only
+      // from the sitemap). The same CITY_INDEX_MIN as the city page's robots and the sitemap.
+      cityLinks ? `<h2>${htmlEscape(T(locale, 'daily.citiesHeading'))}</h2>\n      <ul>\n        ${cityLinks}\n      </ul>` : '',
       `</main>`,
     ].join('\n'),
     indexable: true,
