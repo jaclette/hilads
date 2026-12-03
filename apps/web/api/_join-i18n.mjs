@@ -37,7 +37,11 @@ export const JOIN_STRINGS = {
   "how2": "Be in the top {{count}} before {{date}} to start the final week ahead.",
   "how3": "Finish first in the final week and win the trip.",
   "boardWhat": "You get your boarding pass, and your seat, with {{photos}} approved photos.",
-  "boardTakeoff": "The flight takes off when every seat is filled."
+  "boardTakeoff": "The flight takes off when every seat is filled.",
+  "boardSeats": "{{players}} of {{threshold}} seats taken",
+  "boardFirst": "Be among the first to board",
+  "ticketGrab": "Grab my seat",
+  "firstWins": "1st place wins the trip"
  },
  "fr": {
   "cta": "Télécharger l'app gratuite",
@@ -73,7 +77,11 @@ export const JOIN_STRINGS = {
   "how2": "Sois dans le top {{count}} avant le {{date}} pour démarrer la dernière semaine en avance.",
   "how3": "Finis premier de la dernière semaine et gagne le voyage.",
   "boardWhat": "Ta carte d'embarquement, et ta place, avec {{photos}} photos approuvées.",
-  "boardTakeoff": "Le vol décolle quand toutes les places sont prises."
+  "boardTakeoff": "Le vol décolle quand toutes les places sont prises.",
+  "boardSeats": "{{players}} places sur {{threshold}} occupées",
+  "boardFirst": "Embarque parmi les premiers",
+  "ticketGrab": "Je prends ma place",
+  "firstWins": "La 1re place gagne le voyage"
  },
  "de": {
   "cta": "Hol dir die kostenlose App",
@@ -109,7 +117,11 @@ export const JOIN_STRINGS = {
   "how2": "Sei vor dem {{date}} in den Top {{count}}, um die Finalwoche mit Vorsprung zu starten.",
   "how3": "Werde Erster in der Finalwoche und gewinne die Reise.",
   "boardWhat": "Mit {{photos}} freigegebenen Fotos bekommst du deine Bordkarte und deinen Platz.",
-  "boardTakeoff": "Der Flug startet, sobald alle Plätze belegt sind."
+  "boardTakeoff": "Der Flug startet, sobald alle Plätze belegt sind.",
+  "boardSeats": "{{players}} von {{threshold}} Plätzen belegt",
+  "boardFirst": "Sei unter den Ersten an Bord",
+  "ticketGrab": "Platz sichern",
+  "firstWins": "Platz eins gewinnt die Reise"
  },
  "es": {
   "cta": "Descarga la app gratis",
@@ -145,7 +157,11 @@ export const JOIN_STRINGS = {
   "how2": "Entra en el top {{count}} antes del {{date}} para empezar la última semana con ventaja.",
   "how3": "Termina primero en la última semana y gana el viaje.",
   "boardWhat": "Consigues tu tarjeta de embarque, y tu asiento, con {{photos}} fotos aprobadas.",
-  "boardTakeoff": "El vuelo despega cuando se ocupen todos los asientos."
+  "boardTakeoff": "El vuelo despega cuando se ocupen todos los asientos.",
+  "boardSeats": "{{players}} de {{threshold}} asientos ocupados",
+  "boardFirst": "Sé de los primeros en embarcar",
+  "ticketGrab": "Quiero mi asiento",
+  "firstWins": "El primer puesto gana el viaje"
  },
  "it": {
   "cta": "Scarica l'app gratis",
@@ -181,7 +197,11 @@ export const JOIN_STRINGS = {
   "how2": "Entra nella top {{count}} prima del {{date}} per iniziare l'ultima settimana in vantaggio.",
   "how3": "Arriva primo nell'ultima settimana e vinci il viaggio.",
   "boardWhat": "Ottieni la carta d'imbarco, e il tuo posto, con {{photos}} foto approvate.",
-  "boardTakeoff": "Il volo decolla quando tutti i posti sono occupati."
+  "boardTakeoff": "Il volo decolla quando tutti i posti sono occupati.",
+  "boardSeats": "{{players}} posti su {{threshold}} occupati",
+  "boardFirst": "Sii tra i primi a imbarcarti",
+  "ticketGrab": "Prendo il mio posto",
+  "firstWins": "Il primo posto vince il viaggio"
  },
  "pt-br": {
   "cta": "Baixe o app grátis",
@@ -217,7 +237,11 @@ export const JOIN_STRINGS = {
   "how2": "Fique no top {{count}} antes de {{date}} para começar a última semana na frente.",
   "how3": "Termine em primeiro na última semana e ganhe a viagem.",
   "boardWhat": "Você ganha seu cartão de embarque, e seu assento, com {{photos}} fotos aprovadas.",
-  "boardTakeoff": "O voo decola quando todos os assentos estiverem ocupados."
+  "boardTakeoff": "O voo decola quando todos os assentos estiverem ocupados.",
+  "boardSeats": "{{players}} de {{threshold}} assentos ocupados",
+  "boardFirst": "Seja um dos primeiros a embarcar",
+  "ticketGrab": "Quero meu lugar",
+  "firstWins": "O 1º lugar ganha a viagem"
  },
  "pt-pt": {
   "cta": "Instala a app gratuita",
@@ -253,7 +277,11 @@ export const JOIN_STRINGS = {
   "how2": "Fica no top {{count}} antes de {{date}} para começares a última semana com vantagem.",
   "how3": "Acaba em primeiro na última semana e ganha a viagem.",
   "boardWhat": "Ganhas o teu cartão de embarque, e o teu lugar, com {{photos}} fotos aprovadas.",
-  "boardTakeoff": "O voo descola quando todos os lugares estiverem ocupados."
+  "boardTakeoff": "O voo descola quando todos os lugares estiverem ocupados.",
+  "boardSeats": "{{players}} de {{threshold}} lugares ocupados",
+  "boardFirst": "Sê dos primeiros a embarcar",
+  "ticketGrab": "Quero o meu lugar",
+  "firstWins": "O 1.º lugar ganha a viagem"
  },
  "nl": {
   "cta": "Download de gratis app",
@@ -289,7 +317,11 @@ export const JOIN_STRINGS = {
   "how2": "Sta voor {{date}} in de top {{count}} om de laatste week met voorsprong te beginnen.",
   "how3": "Word eerste in de laatste week en win de reis.",
   "boardWhat": "Met {{photos}} goedgekeurde foto's krijg je je instapkaart, en je stoel.",
-  "boardTakeoff": "Het vliegtuig vertrekt zodra alle stoelen bezet zijn."
+  "boardTakeoff": "Het vliegtuig vertrekt zodra alle stoelen bezet zijn.",
+  "boardSeats": "{{players}} van {{threshold}} stoelen bezet",
+  "boardFirst": "Ga als een van de eersten aan boord",
+  "ticketGrab": "Pak mijn plek",
+  "firstWins": "De eerste plaats wint de reis"
  },
  "id": {
   "cta": "Dapatkan aplikasinya gratis",
@@ -325,7 +357,11 @@ export const JOIN_STRINGS = {
   "how2": "Masuk {{count}} teratas sebelum {{date}} untuk memulai minggu final dengan keunggulan.",
   "how3": "Jadi juara minggu final dan menangkan perjalanannya.",
   "boardWhat": "Kamu dapat boarding pass, dan kursimu, dengan {{photos}} foto yang disetujui.",
-  "boardTakeoff": "Pesawat lepas landas saat semua kursi terisi."
+  "boardTakeoff": "Pesawat lepas landas saat semua kursi terisi.",
+  "boardSeats": "{{players}} dari {{threshold}} kursi terisi",
+  "boardFirst": "Jadilah salah satu yang pertama naik",
+  "ticketGrab": "Ambil kursiku",
+  "firstWins": "Juara pertama memenangkan perjalanan"
  },
  "fil": {
   "cta": "Kunin ang libreng app",
@@ -361,7 +397,11 @@ export const JOIN_STRINGS = {
   "how2": "Mapasama sa top {{count}} bago ang {{date}} para may head start ka sa huling linggo.",
   "how3": "Mag-first place sa huling linggo at manalo ng trip.",
   "boardWhat": "Makukuha mo ang boarding pass mo, at ang upuan mo, sa {{photos}} na approved na photo.",
-  "boardTakeoff": "Lilipad ang eroplano kapag puno na ang lahat ng upuan."
+  "boardTakeoff": "Lilipad ang eroplano kapag puno na ang lahat ng upuan.",
+  "boardSeats": "{{players}} sa {{threshold}} na upuan ang okupado",
+  "boardFirst": "Maging isa sa mga unang sasakay",
+  "ticketGrab": "Kunin ang upuan ko",
+  "firstWins": "Ang nasa unang puwesto ang mananalo ng biyahe"
  },
  "hi": {
   "cta": "मुफ़्त ऐप पाएँ",
@@ -397,7 +437,11 @@ export const JOIN_STRINGS = {
   "how2": "फ़ाइनल वीक बढ़त के साथ शुरू करने के लिए {{date}} से पहले टॉप {{count}} में रहें।",
   "how3": "फ़ाइनल वीक में पहले स्थान पर आएँ और ट्रिप जीतें।",
   "boardWhat": "{{photos}} स्वीकृत फ़ोटो पर आपको बोर्डिंग पास और अपनी सीट मिल जाती है।",
-  "boardTakeoff": "सारी सीटें भरते ही फ़्लाइट उड़ान भरेगी।"
+  "boardTakeoff": "सारी सीटें भरते ही फ़्लाइट उड़ान भरेगी।",
+  "boardSeats": "{{threshold}} में से {{players}} सीटें भर चुकी हैं",
+  "boardFirst": "सबसे पहले बोर्ड करने वालों में शामिल हों",
+  "ticketGrab": "मेरी सीट लें",
+  "firstWins": "पहला स्थान ट्रिप जीतता है"
  },
  "ja": {
   "cta": "無料アプリを入手",
@@ -433,7 +477,11 @@ export const JOIN_STRINGS = {
   "how2": "{{date}} までに上位 {{count}} 人に入れば、リードを持ってファイナルウィークをスタート。",
   "how3": "ファイナルウィークで1位になって旅行をゲット。",
   "boardWhat": "承認写真 {{photos}} 枚で、搭乗券と座席をゲット。",
-  "boardTakeoff": "全席が埋まると、飛行機が離陸します。"
+  "boardTakeoff": "全席が埋まると、飛行機が離陸します。",
+  "boardSeats": "{{threshold}} 席中 {{players}} 席が埋まりました",
+  "boardFirst": "いち早く搭乗しよう",
+  "ticketGrab": "席を確保する",
+  "firstWins": "1位が旅行を獲得"
  },
  "ko": {
   "cta": "무료 앱 받기",
@@ -469,7 +517,11 @@ export const JOIN_STRINGS = {
   "how2": "{{date}} 전에 상위 {{count}}명에 들면 리드를 안고 파이널 위크를 시작해요.",
   "how3": "파이널 위크 1위로 여행을 차지하세요.",
   "boardWhat": "승인된 사진 {{photos}}장이면 탑승권과 좌석을 받아요.",
-  "boardTakeoff": "모든 좌석이 차면 비행기가 이륙해요."
+  "boardTakeoff": "모든 좌석이 차면 비행기가 이륙해요.",
+  "boardSeats": "{{threshold}}석 중 {{players}}석이 찼어요",
+  "boardFirst": "가장 먼저 탑승하세요",
+  "ticketGrab": "내 자리 잡기",
+  "firstWins": "1위가 여행을 받아요"
  },
  "ru": {
   "cta": "Скачать бесплатное приложение",
@@ -505,7 +557,11 @@ export const JOIN_STRINGS = {
   "how2": "Попади в топ-{{count}} до {{date}}, чтобы начать финальную неделю с форой.",
   "how3": "Стань первым в финальной неделе и выиграй поездку.",
   "boardWhat": "Посадочный талон, а с ним и место, ты получишь за {{photos}} одобренных фото.",
-  "boardTakeoff": "Самолёт взлетит, когда все места будут заняты."
+  "boardTakeoff": "Самолёт взлетит, когда все места будут заняты.",
+  "boardSeats": "Занято {{players}} из {{threshold}} мест",
+  "boardFirst": "Поднимись на борт одним из первых",
+  "ticketGrab": "Занять место",
+  "firstWins": "Первое место выигрывает поездку"
  },
  "ar": {
   "cta": "احصل على التطبيق مجانًا",
@@ -541,7 +597,11 @@ export const JOIN_STRINGS = {
   "how2": "كن ضمن أفضل {{count}} قبل {{date}} لتبدأ الأسبوع الأخير بأفضلية.",
   "how3": "كن الأول في الأسبوع الأخير واربح الرحلة.",
   "boardWhat": "تحصل على بطاقة صعودك، ومقعدك، مع {{photos}} من الصور المقبولة.",
-  "boardTakeoff": "تقلع الطائرة عندما تمتلئ كل المقاعد."
+  "boardTakeoff": "تقلع الطائرة عندما تمتلئ كل المقاعد.",
+  "boardSeats": "المقاعد المحجوزة: {{players}} من {{threshold}}",
+  "boardFirst": "كن من أوائل الصاعدين",
+  "ticketGrab": "احجز مقعدي",
+  "firstWins": "المركز الأول يفوز بالرحلة"
  },
  "th": {
   "cta": "รับแอปฟรี",
@@ -577,7 +637,11 @@ export const JOIN_STRINGS = {
   "how2": "ติด {{count}} อันดับแรกก่อน {{date}} เพื่อเริ่มสัปดาห์สุดท้ายแบบมีแต้มนำ",
   "how3": "เป็นที่ 1 ของสัปดาห์สุดท้ายแล้วคว้าทริปไปเลย",
   "boardWhat": "รับบัตรขึ้นเครื่องและที่นั่งของคุณ เมื่อมีรูปที่ผ่านการอนุมัติ {{photos}} รูป",
-  "boardTakeoff": "เครื่องบินจะออกเมื่อที่นั่งเต็มทุกที่"
+  "boardTakeoff": "เครื่องบินจะออกเมื่อที่นั่งเต็มทุกที่",
+  "boardSeats": "จองแล้ว {{players}} จาก {{threshold}} ที่นั่ง",
+  "boardFirst": "ขึ้นเครื่องเป็นกลุ่มแรก",
+  "ticketGrab": "จองที่นั่งของฉัน",
+  "firstWins": "อันดับหนึ่งได้ทริปนี้"
  },
  "vi": {
   "cta": "Tải ứng dụng miễn phí",
@@ -613,7 +677,11 @@ export const JOIN_STRINGS = {
   "how2": "Vào top {{count}} trước {{date}} để bắt đầu tuần cuối với lợi thế.",
   "how3": "Về nhất tuần cuối và thắng chuyến đi.",
   "boardWhat": "Bạn nhận thẻ lên máy bay, và ghế của mình, với {{photos}} ảnh được duyệt.",
-  "boardTakeoff": "Máy bay cất cánh khi mọi ghế đều kín."
+  "boardTakeoff": "Máy bay cất cánh khi mọi ghế đều kín.",
+  "boardSeats": "Đã kín {{players}} trên {{threshold}} ghế",
+  "boardFirst": "Lên máy bay trong số những người đầu tiên",
+  "ticketGrab": "Giữ chỗ của tôi",
+  "firstWins": "Hạng nhất thắng chuyến đi"
  },
  "zh-hans": {
   "cta": "免费下载应用",
@@ -649,7 +717,11 @@ export const JOIN_STRINGS = {
   "how2": "在 {{date}} 前进入前 {{count}} 名，带着领先分开启决赛周。",
   "how3": "拿下决赛周第一，赢得这次旅行。",
   "boardWhat": "拥有 {{photos}} 张通过审核的照片，即可获得登机牌和座位。",
-  "boardTakeoff": "所有座位坐满后，航班就起飞。"
+  "boardTakeoff": "所有座位坐满后，航班就起飞。",
+  "boardSeats": "{{threshold}} 个座位已占 {{players}} 个",
+  "boardFirst": "抢先登机",
+  "ticketGrab": "抢我的座位",
+  "firstWins": "第一名赢得这趟旅行"
  },
  "zh-hant": {
   "cta": "免費下載應用程式",
@@ -685,6 +757,10 @@ export const JOIN_STRINGS = {
   "how2": "在 {{date}} 前進入前 {{count}} 名，帶著領先分開啟決賽週。",
   "how3": "拿下決賽週第一，贏得這次旅行。",
   "boardWhat": "擁有 {{photos}} 張通過審核的照片，即可獲得登機證和座位。",
-  "boardTakeoff": "所有座位坐滿後，航班就起飛。"
+  "boardTakeoff": "所有座位坐滿後，航班就起飛。",
+  "boardSeats": "{{threshold}} 個座位已佔 {{players}} 個",
+  "boardFirst": "搶先登機",
+  "ticketGrab": "搶我的座位",
+  "firstWins": "第一名贏得這趟旅行"
  }
 }

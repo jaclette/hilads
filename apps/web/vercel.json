@@ -1,4 +1,10 @@
 {
+  "images": {
+    "sizes": [640, 828, 1080],
+    "formats": ["image/webp"],
+    "minimumCacheTTL": 2592000,
+    "remotePatterns": [{ "protocol": "https", "hostname": "pub-32e54159db324894b284ba8545db7658.r2.dev" }]
+  },
   "git": {
     "deploymentEnabled": {
       "main": false

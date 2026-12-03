@@ -91,6 +91,10 @@ function pickLocale(req) {
 const dateLabel = (d, locale) => {
   try { return new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }) } catch { return d }
 }
+// Vercel's image optimizer (vercel.json "images"): WebP at the width shown, q 70. If it can't serve a photo, the
+// image falls back to the original (onerror). Widths must be listed in vercel.json images.sizes.
+const opt = (url, w) => `/_vercel/image?url=${encodeURIComponent(url)}&w=${w}&q=70`
+const pic = (url, w, attrs) => `<img src="${esc(opt(url, w))}" data-orig="${esc(url)}" onerror="this.onerror=null;this.src=this.dataset.orig" ${attrs} />`
 const flag = (cc) => cc && /^[A-Za-z]{2}$/.test(cc) ? `<img class="flag" src="/flags/${cc.toLowerCase()}.svg" alt="" width="18" height="13" />` : ''
 
 // ── Icons (Ionicons outline paths, as the app) ───────────────────────────────
@@ -101,6 +105,7 @@ const ICON = {
   chevron: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M112 184l144 144 144-144"/>',
   arrow: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M268 112l144 144-144 144M392 256H100"/>',
   info: '<path d="M248 64C146.39 64 64 146.39 64 248s82.39 184 184 184 184-82.39 184-184S349.61 64 248 64z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M220 220h32v116"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M208 340h88"/><path d="M248 130a26 26 0 1026 26 26 26 0 00-26-26z" fill="currentColor"/>',
+  camera: '<path d="M350.54 148.68l-26.62-42.06C318.31 100.08 310.62 96 302 96h-92c-8.62 0-16.31 4.08-21.92 10.62l-26.62 42.06C155.85 155.23 148.62 160 140 160H80a32 32 0 00-32 32v192a32 32 0 0032 32h352a32 32 0 0032-32V192a32 32 0 00-32-32h-59c-8.65 0-16.85-4.77-22.46-11.32z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><circle cx="256" cy="272" r="80" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/>',
   gift: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M256 104v56h56a56 56 0 10-56-56zM256 104c0-30.93-21.6-56-48-56a48 48 0 000 96h48M256 160v320"/><rect x="64" y="160" width="384" height="112" rx="32" ry="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M416 272v144a48 48 0 01-48 48H144a48 48 0 01-48-48V272" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/>',
 }
 const icon = (name, size = 20) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true">${ICON[name]}</svg>`
@@ -123,10 +128,19 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
       </div>`
   const cta = (where) => `<a class="cta" data-cta="get_app" data-where="${where}" href="#get" data-ios="${esc(ios)}" data-android="${esc(android)}">${icon('download', 20)}<span>${esc(t('cta'))}</span></a>`
 
+  // The short sections' photo backgrounds (2026-12-03, docs/mockups/hilads_join_photo_mockup.html): the season's other
+  // campaign photos, then the itinerary's; each with its credit. Lazy, behind a night-colour placeholder (no white flash).
+  const pool = [...(s?.photos ?? []).slice(1), ...(s?.itinerary ?? []).map(d => d.photo).filter(Boolean)]
+  const bg = (i) => {
+    const p = pool.length ? pool[i % pool.length] : hero
+    if (!p) return ''
+    return `<div class="bg">${pic(p.url, 828, 'alt="" loading="lazy" decoding="async" width="828" height="552"')}<div class="bg-shade"></div></div>
+    ${p.credit ? `<small class="credit top">${esc([p.caption, p.credit].filter(Boolean).join(' · '))}</small>` : ''}`
+  }
   const sections = []
   // 1. Hero (dark)
   sections.push(`<section class="slide hero" data-tone="dark" id="s-hero">
-    ${hero ? `<img class="hero-bg" src="${esc(hero.url)}" alt="" fetchpriority="high" decoding="async" width="1280" height="960" />` : ''}
+    ${hero ? pic(hero.url, 828, 'class="hero-bg" alt="" fetchpriority="high" decoding="async" width="1280" height="960"') : ''}
     <div class="hero-shade"></div>
     <div class="brand"><img src="/logo/icon.svg" alt="" width="34" height="34" /><b>hilads</b></div>
     <div class="hero-in">
@@ -143,9 +157,10 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   // 2. A real challenge (light), only when one qualifies
   if (ex) {
     const q = ex.challenge.question || ex.challenge.text
-    sections.push(`<section class="slide light" data-tone="light" id="s-example">
-    <h2 class="center">${esc(t('tagline'))}</h2>
-    <p class="sub center">${esc(t('showcaseSub'))}</p>
+    sections.push(`<section class="slide photo" data-tone="dark" id="s-example">
+    ${bg(0)}
+    <h2>${esc(t('tagline'))}</h2>
+    <p class="sub">${esc(t('showcaseSub'))}</p>
     <div class="card ex">
       <span class="chip">${esc(t('realChallenge'))}</span>
       <h3>${esc(q)}</h3>
@@ -159,12 +174,21 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
 
   // 3. The seats (light), with the players' goal
   if (goal) {
-    sections.push(`<section class="slide light" data-tone="light" id="s-seats">
+    // The real count only from the season's "show the players count from" (the app's rule): never "3 of 500".
+    const c = s.counter
+    const showCount = c && c.players != null && c.players >= (c.showFrom ?? 0)
+    sections.push(`<section class="slide photo" data-tone="dark" id="s-seats">
+    ${bg(1)}
+    <h2>${esc(t('seatsTitle', { players: goal }))}</h2>
+    <p class="sub">${esc(t('boardWhat', { photos: s.goalPhotos }))}</p>
     <div class="card seats">
-      <div class="seat-badge"><b>${esc(goal)}</b><span>${esc(t('seatsWord'))}</span></div>
-      <div><h2>${esc(t('seatsTitle', { players: goal }))}</h2>
-        <p>${esc(t('boardWhat', { photos: s.goalPhotos }))} ${esc(t('boardTakeoff'))}</p>
-        ${condition ? `<p class="cond-light">${esc(condition)}</p>` : ''}</div>
+      <div class="seats-row">
+        <div class="seat-badge"><b>${esc(s.goalPhotos)}</b>${icon('camera', 16)}</div>
+        <div><h3>${esc(t('ticketGrab'))}</h3><p>${esc(t('boardTakeoff'))}</p></div>
+      </div>
+      ${showCount ? `<div class="meter" role="img" aria-label="${esc(t('boardSeats', { players: c.players, threshold: goal }))}"><i style="width:${Math.min(100, Math.round((c.players / goal) * 100))}%"></i></div>
+      <p class="meter-line">${esc(t('boardSeats', { players: c.players, threshold: goal }))}</p>` : `<p class="meter-line">${esc(t('boardFirst'))}</p>`}
+      ${condition ? `<p class="cond-light">${esc(condition)}</p>` : ''}
     </div>
   </section>`)
   }
@@ -172,7 +196,9 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   // 4. How to win (light)
   if (s) {
     const n = s.headstartTopN || 10
-    sections.push(`<section class="slide light" data-tone="light" id="s-how">
+    sections.push(`<section class="slide photo" data-tone="dark" id="s-how">
+    ${bg(2)}
+    <span class="prize-badge">${icon('trophy', 15)} ${esc(t('firstWins'))}</span>
     <h2>${esc(t('howTitle'))}</h2>
     <ol class="steps">
       <li><i>1</i><div><b>${esc(t('step1'))}</b><p>${esc(t('how1'))}</p></div></li>
@@ -188,7 +214,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
     <h2>${esc(t('weekTitle'))}</h2>
     <p class="note">${icon('info', 16)}<span>${esc(t('sample'))}</span></p>
     <ol class="days">
-      ${s.itinerary.map(d => `<li>${d.photo ? `<figure><img src="${esc(d.photo.url)}" alt="" loading="lazy" decoding="async" width="640" height="360" />${d.photo.credit ? `<small>${esc(d.photo.credit)}</small>` : ''}</figure>` : ''}
+      ${s.itinerary.map(d => `<li>${d.photo ? `<figure>${pic(d.photo.url, 828, 'alt="" loading="lazy" decoding="async" width="640" height="360"')}${d.photo.credit ? `<small>${esc(d.photo.credit)}</small>` : ''}</figure>` : ''}
         <span class="dayn">${esc(t('day', { n: d.day }))}</span><h3>${esc(d.title)}</h3><p>${esc(d.text)}</p></li>`).join('\n      ')}
     </ol>
   </section>`)
@@ -198,7 +224,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   const f = s?.founder
   sections.push(`<section class="slide light last" data-tone="light" id="get">
     ${f ? `<h2>${esc(t('founderTitle'))}</h2>
-    ${f.photo ? `<div class="polaroid"><img src="${esc(f.photo.url)}" alt="${esc(f.name)}" loading="lazy" decoding="async" width="300" height="360" /></div>` : ''}
+    ${f.photo ? `<div class="polaroid">${pic(f.photo.url, 640, `alt="${esc(f.name)}" loading="lazy" decoding="async" width="300" height="360"`)}</div>` : ''}
     <p class="quote">${esc(f.message)}</p>
     <p class="sign">${esc([f.name, f.role].filter(Boolean).join(', '))}</p>` : ''}
     <p class="gift">${icon('gift', 20)}<span>${esc(t('launchGift'))}</span></p>
@@ -231,7 +257,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
 <meta property="og:url" content="${SITE}/join" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/logo/icon.svg" />
-${hero ? `<link rel="preload" as="image" href="${esc(hero.url)}" fetchpriority="high" />` : ''}
+${hero ? `<link rel="preload" as="image" href="${esc(opt(hero.url, 828))}" fetchpriority="high" />` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'" />
 <style>
@@ -274,8 +300,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .ex-grid figcaption em{flex-basis:100%;font-style:normal;font-weight:600;color:var(--muted)}
 .flag{border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .more{align-self:center;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--terra);font-weight:800;text-decoration:none}
-.seats{display:flex;gap:14px;align-items:flex-start}.seats h2{font-size:22px}.seats p{color:var(--muted);margin-top:6px;font-size:15px}
-.seat-badge{flex:none;width:76px;height:76px;border-radius:16px;background:var(--peach);color:var(--terra);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.seat-badge{flex:none;width:64px;height:64px;border-radius:16px;background:var(--peach);color:var(--terra);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .seat-badge b{font-size:24px;line-height:1}.seat-badge span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
 .cond-light{color:var(--ink)!important;font-weight:700}
 .steps{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:16px}
@@ -298,6 +323,32 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .is-desktop .desk{display:flex}
 .foot{margin:10px -20px -28px;padding:18px 20px calc(18px + env(safe-area-inset-bottom));background:var(--night);display:flex;flex-direction:column;gap:12px}
 .foot nav{text-align:center;font-size:13px;color:#FFD36B;line-height:2}.foot nav a{color:#FFD36B;font-weight:700;text-decoration:none;padding:6px 2px}
+/* Photo sections (the short ones): the photo full bleed, a dark shade under the text, titles and short lines in
+   white; numbers, stats and photos on a white card. Bottom room for the sticky CTA. */
+.slide{padding-bottom:104px}.slide.hero{padding-bottom:22px}.slide.last{padding-bottom:28px}
+.photo{color:#fff;justify-content:flex-end;background:var(--night)}
+.photo .bg{position:absolute;inset:0;overflow:hidden;background:var(--night)}
+.photo .bg img{width:100%;height:100%;object-fit:cover;display:block}
+.bg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,30,33,.45) 0%,rgba(8,30,33,.4) 14%,rgba(8,30,33,.8) 34%,rgba(6,24,27,.93) 60%,rgba(6,24,27,.97) 100%)}
+.photo>*:not(.bg){position:relative}
+/* Short screens: the text climbs over the top of the photo, so the shade covers it all. */
+@media (max-height:740px){.bg-shade{background:linear-gradient(180deg,rgba(8,30,33,.72) 0%,rgba(8,30,33,.78) 40%,rgba(6,24,27,.93) 75%,rgba(6,24,27,.97) 100%)}}
+.photo h2{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35)}.photo .sub{color:rgba(255,255,255,.92)}
+.photo .card{color:var(--ink)}
+.credit.top{position:absolute!important;top:22px;right:12px;bottom:auto;font-size:11px;color:rgba(255,255,255,.8);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.prize-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#2A1C13;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
+.photo .steps b{color:#fff}.photo .steps p{color:rgba(255,255,255,.9)}
+.photo .steps i{background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+.photo .steps i.gold{background:var(--gold);color:#2A1C13;border-color:var(--gold)}
+.seats{display:flex;flex-direction:column;gap:12px}.seats-row{display:flex;gap:12px;align-items:flex-start}
+.seats-row h3{font-size:17px}.seats-row p{color:var(--muted);font-size:14px;margin-top:2px}
+.seat-badge{width:64px;height:64px;gap:2px}
+.meter{height:10px;border-radius:5px;background:#F3EAE0;overflow:hidden}.meter i{display:block;height:100%;background:var(--cta);border-radius:5px}
+.meter-line{font-weight:800;font-size:14px}
+.sticky{position:fixed;left:50%;bottom:0;transform:translate(-50%,120%);width:min(480px,100%);padding:10px 16px calc(12px + env(safe-area-inset-bottom));z-index:15;
+  transition:transform .25s ease;pointer-events:none}
+.sticky.on{transform:translate(-50%,0);pointer-events:auto}.sticky .cta{margin:0}
+@media (prefers-reduced-motion:reduce){.sticky{transition:none}}
 .consent{position:fixed;left:50%;top:22px;transform:translateX(-50%);width:min(456px,calc(100% - 24px));background:#fff;color:var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 10px 22px rgba(90,52,24,.25);z-index:30;display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.35}
 .consent[hidden]{display:none}.consent p{flex:1}.consent div{display:flex;gap:6px;flex:none}
 .consent button{min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--peach);background:#fff;color:var(--terra);font:inherit;font-weight:800}
@@ -310,6 +361,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 <main class="page" id="page">
 ${sections.join('\n')}
 </main>
+<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}</div>
 <div class="consent" id="consent" role="dialog" aria-live="polite" hidden><p>${esc(t('consentText'))} <a href="/privacy">${esc(t('privacy'))}</a></p><div><button type="button" id="c-no">${esc(t('consentDecline'))}</button><button type="button" class="ok" id="c-ok">${esc(t('consentAccept'))}</button></div></div>
 <script>window.__JOIN=${JSON.stringify(boot).replace(/</g, '\\u003c')};</script>
 <script>
@@ -345,6 +397,8 @@ ${sections.join('\n')}
       bars[i].style.width=(y>=top+len-1||i<cur?100:i===cur?Math.max(6,f*100):0)+'%'; }
     barBox.className='bars'+(secs[cur]&&secs[cur].dataset.tone==='light'?' light':'');
     if(cue&&y>20)cue.classList.add('gone');
+    var st=document.getElementById('sticky'),ft=document.querySelector('.foot');
+    if(st){ var ftTop=ft?ft.getBoundingClientRect().top:1e9, on=y>40&&ftTop>window.innerHeight-20; st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); }
     if(!seen[cur]){seen[cur]=1;cap('join_section',{n:cur+1,id:secs[cur].id});fb('ScrollDepth',{section:cur+1});} }
   var raf=0; page.addEventListener('scroll',function(){ if(!raf)raf=requestAnimationFrame(function(){raf=0;onScroll();}); },{passive:true}); onScroll();
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-cta]'); if(!a)return;
