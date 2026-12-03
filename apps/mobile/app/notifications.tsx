@@ -2,8 +2,8 @@
  * Notifications (V6): filter chips per category with their unread counts,
  * sections (New, Today, Yesterday, This week, Earlier), grouped rows ("Lan and
  * 3 others liked your photo") that open their target, swipe right to mark
- * read / unread, swipe left to delete, pull to refresh, endless scroll, a
- * playful empty state per filter. "Mark all read" sweeps the list; ⚙️ opens
+ * read / unread, swipe left to delete, pull to refresh, endless scroll, an
+ * empty state per filter (its icon). "Mark all read" sweeps the list; ⚙️ opens
  * the preferences (their own screen). New notifications slide in at the top.
  */
 
@@ -27,13 +27,14 @@ import { tint } from '@/ui/joy';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { InboxRow } from '@/features/notifications/InboxRow';
 import { sectionOf, type SectionKey } from '@/features/notifications/inboxText';
-import { CATEGORY_EMOJI } from '@/features/notifications/categories';
+import { CATEGORY_ICON } from '@/features/notifications/categories';
+import { Ionicons } from '@expo/vector-icons';
 import { patchNotifCounts, refreshNotifCounts, useNotifCounts } from '@/features/notifications/counts';
 import { PushOffBanner } from '@/features/notifications/PushOffBanner';
 
 type Filter = 'all' | NotifCategory;
 const SECTIONS: SectionKey[] = ['new', 'today', 'yesterday', 'week', 'earlier'];
-const EMPTY_EMOJI: Record<Filter, string> = { all: '📸', social: '💬', game: '🏆', plans: '📅', city: '👋', hilads: '✨' };
+const EMPTY_ICON: Record<Filter, React.ComponentProps<typeof Ionicons>['name']> = { all: 'notifications-outline', ...CATEGORY_ICON };
 
 export default function NotificationsScreen() {
   const styles = useThemedStyles(makeStyles);
@@ -180,9 +181,8 @@ export default function NotificationsScreen() {
               <Pressable key={f} onPress={() => { Haptics.selectionAsync().catch(() => {}); setOnly(null); setFilter(f); }} accessibilityRole="tab"
                          accessibilityState={{ selected: on }} testID={`inbox-chip-${f}`}
                          style={[styles.chip, on && styles.chipOn]}>
-                <Text style={[styles.chipText, on && styles.chipTextOn]}>
-                  {f === 'all' ? t('inbox.all') : `${CATEGORY_EMOJI[f]} ${t(`inbox.cat.${f}`)}`}
-                </Text>
+                {f !== 'all' && <Ionicons name={CATEGORY_ICON[f]} size={16} color={on ? colors.onSelected : colors.muted} />}
+                <Text style={[styles.chipText, on && styles.chipTextOn]}>{f === 'all' ? t('inbox.all') : t(`inbox.cat.${f}`)}</Text>
                 {n > 0 && (
                   <View style={[styles.chipCount, on && styles.chipCountOn]}>
                     <Text style={[styles.chipCountText, on && styles.chipTextOn]}>{n > 99 ? '99+' : n}</Text>
@@ -219,12 +219,12 @@ export default function NotificationsScreen() {
             }}
             onEndReached={() => load('more')}
             onEndReachedThreshold={0.5}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} title="🔔" />}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
             contentContainerStyle={!items.length ? styles.emptyWrap : styles.list}
             ListEmptyComponent={(
               <View style={styles.empty} testID="inbox-empty">
                 <View style={styles.emptyBubble}>
-                  <Text style={styles.emptyEmoji}>{EMPTY_EMOJI[filter]}</Text>
+                  <Ionicons name={EMPTY_ICON[filter]} size={40} color={colors.primaryOnTint} />
                 </View>
                 <Text style={styles.emptyText}>{t(`inbox.empty.${filter}`)}</Text>
               </View>
@@ -282,7 +282,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   emptyWrap:     { flexGrow: 1 },
   empty:         { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40, paddingVertical: 60, gap: Space.lg },
   emptyBubble:   { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryTint },
-  emptyEmoji:    { fontSize: 44, lineHeight: 54 },
   emptyText:     { fontSize: FontSizes.body, lineHeight: 22, fontWeight: '700', color: c.text, textAlign: 'center' },
   sweep:         { position: 'absolute', top: 0, bottom: 0, left: 0 },
   skelRow:       { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.lg, paddingVertical: Space.md },

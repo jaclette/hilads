@@ -47,7 +47,21 @@ function keyOf(item: InboxItem): string | null {
  * language ("**Lan** and 3 others liked your photo"); game rows lead with
  * their emoji. Unknown types keep the server's title (bold) and body.
  */
+
+/** A leading emoji or symbol ("🏆 ", "💬 ", "▲ ") off a sentence: the row's icon already says it (critique fix 3). */
+const LEAD = /^(?:[\p{Extended_Pictographic}\u25B2\u25BC\u21A9\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]|\s)+/u;
+export function stripLead(text: RowText): RowText {
+  const first = text.parts[0];
+  if (!first) return text;
+  const trimmed = first.text.replace(LEAD, '');
+  return trimmed === first.text ? text : { ...text, parts: [{ ...first, text: trimmed }, ...text.parts.slice(1)].filter(p => p.text !== '') };
+}
+
 export function rowText(item: InboxItem, t: TFn): RowText {
+  return stripLead(rowSentence(item, t));
+}
+
+function rowSentence(item: InboxItem, t: TFn): RowText {
   const d = item.data ?? {};
   const city = shortCityName(d.cityName ?? '');
   const plain = (text: string): RowText => ({ parts: [{ text, bold: false }], quote: null });

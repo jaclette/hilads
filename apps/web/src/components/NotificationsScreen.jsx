@@ -13,7 +13,7 @@ import AvatarWithFlag from './AvatarWithFlag'
 import { thumbUrl } from '../lib/imageThumb'
 import { CATEGORIES, patchNotifCounts, refreshNotifCounts, useNotifCounts } from '../lib/notifCounts'
 import { calendarDaysAgo, parseTime, rowText, sectionOf } from './notifications/inboxText'
-import { CATEGORY_EMOJI, categoryColor } from './notifications/categories'
+import { CATEGORY_ICON, categoryColor } from './notifications/categories'
 
 /**
  * "now", "5m", "3h" today; from yesterday on, by calendar day in the reader's time zone, so
@@ -31,8 +31,11 @@ function timeAgo(raw) {
 }
 
 const SECTIONS = ['new', 'today', 'yesterday', 'week', 'earlier']
-const EMPTY_EMOJI = { all: '📸', social: '💬', game: '🏆', plans: '📅', city: '👋', hilads: '✨' }
-const GAME_ICON = { daily_result: '🏆', daily_local_pass: '🎟️', daily_rank: '📈', daily_twist_completed: '🌀', daily_twist_picked: '🌀' }
+const EMPTY_ICON = { all: 'notifications-outline', ...CATEGORY_ICON }
+// Game rows: a drawn icon instead of an avatar (icons, not emoji; the same set as the app's InboxRow).
+const GAME_ICON = { daily_result: 'trophy-outline', daily_local_pass: 'ticket-outline', daily_rank: 'podium-outline', daily_twist_completed: 'repeat-outline',
+  daily_twist_picked: 'repeat-outline', daily_season_result: 'flag-outline', daily_season_ending: 'hourglass-outline', daily_perfect_week: 'flame-outline',
+  daily_friend_joined: 'people-outline', daily_friend_signed_up: 'person-add-outline', daily_crew_bonus: 'gift-outline' }
 const PUSH_DISMISSED = 'hilads_push_off_banner_dismissed'
 const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})` }
 
@@ -158,7 +161,8 @@ export default function NotificationsScreen({ onBack, onNavigate, onOpenSettings
           const n = f === 'all' ? counts.total : counts.unread[f] ?? 0
           return (
             <button key={f} type="button" role="tab" aria-selected={on} className={`n6-chip${on ? ' n6-chip--on' : ''}`} onClick={() => { setOnly(null); setFilter(f) }}>
-              {f === 'all' ? t('inbox.all') : `${CATEGORY_EMOJI[f]} ${t(`inbox.cat.${f}`)}`}
+              {f !== 'all' && <Icon name={CATEGORY_ICON[f]} size={16} />}
+              {f === 'all' ? t('inbox.all') : t(`inbox.cat.${f}`)}
               {n > 0 && <span className="n6-chip-count">{n > 99 ? '99+' : n}</span>}
             </button>
           )
@@ -189,7 +193,7 @@ export default function NotificationsScreen({ onBack, onNavigate, onOpenSettings
           </div>
         ) : items.length === 0 ? (
           <div className="n6-empty">
-            <span className="n6-empty-bubble">{EMPTY_EMOJI[filter]}</span>
+            <span className="n6-empty-bubble"><Icon name={EMPTY_ICON[filter]} size={40} /></span>
             <p className="n6-empty-text">{t(`inbox.empty.${filter}`)}</p>
           </div>
         ) : (
@@ -235,7 +239,7 @@ function Row({ item, fresh, onOpen, onToggleRead, onDelete }) {
         <button type="button" className="n6-row-main" onClick={() => onOpen(item)}
                 aria-label={[text.parts.map(p => p.text).join(''), text.quote, timeAgo(item.created_at)].filter(Boolean).join('. ')}>
           <span className="n6-lead">
-            {icon ? <span className="n6-game" style={{ background: tint(c.fill, 0.25) }}>{icon}</span>
+            {icon ? <span className="n6-game" style={{ background: tint(c.fill, 0.22), '--g-light': c.light, '--g-dark': c.dark }}><Icon name={icon} size={24} /></span>
               : system ? <span className="n6-logo"><img src="/logo/icon.svg" alt="" /></span>
               : item.actors.length > 1 ? (
                 <span className="n6-stack">
@@ -243,7 +247,7 @@ function Row({ item, fresh, onOpen, onToggleRead, onDelete }) {
                   <span className="n6-stack-front"><AvatarWithFlag userId={item.actors[0].id} displayName={item.actors[0].name} photoUrl={item.actors[0].photoUrl} size={32} /></span>
                 </span>
               ) : <AvatarWithFlag userId={item.actors[0].id} displayName={item.actors[0].name} photoUrl={item.actors[0].photoUrl} size={46} />}
-            {!icon && <span className="n6-cat" style={{ background: c.fill }}>{CATEGORY_EMOJI[item.category]}</span>}
+            {!icon && <span className="n6-cat" style={{ background: c.fill, color: c.onFill }}><Icon name={CATEGORY_ICON[item.category]} size={12} /></span>}
           </span>
           <span className="n6-text">
             <span className="n6-sentence">{text.parts.map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>))}</span>

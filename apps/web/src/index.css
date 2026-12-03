@@ -11909,7 +11909,10 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .n6-row { position: relative; display: flex; align-items: center; background: var(--bg); }
 .n6-row-main { flex: 1; display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-12) var(--sp-24) var(--sp-12) var(--sp-16); background: none; border: 0; color: inherit; text-align: left; cursor: pointer; min-width: 0; }
 .n6-lead { position: relative; width: 46px; height: 46px; flex-shrink: 0; }
-.n6-game { width: 46px; height: 46px; border-radius: 23px; display: flex; align-items: center; justify-content: center; font-size: var(--fs-xl); }
+.n6-game { width: 46px; height: 46px; border-radius: 23px; display: flex; align-items: center; justify-content: center; color: var(--g-light); }
+[data-theme="dark"] .n6-game { color: var(--g-dark); }
+.n6-chip svg { flex-shrink: 0; opacity: .8; }
+.n6-empty-bubble { color: var(--primary-on-tint); }
 .n6-stack { position: relative; display: block; width: 46px; height: 46px; }
 .n6-stack-back { position: absolute; top: 0; right: 0; display: flex; border-radius: 50%; border: 2px solid var(--bg); }
 .n6-stack-front { position: absolute; bottom: 0; left: 0; display: flex; border-radius: 50%; border: 2px solid var(--bg); }

@@ -13,16 +13,18 @@ import { thumbUrl } from '@/lib/imageThumb';
 import type { InboxItem } from '@/api/notifications';
 import { relativeTime } from './NotifRow';
 import { rowText } from './inboxText';
-import { CATEGORY_EMOJI, categoryColor } from './categories';
+import { CATEGORY_ICON, categoryColor } from './categories';
 import { WaveButton } from '@/features/members/WaveButton';
 
-/** Game rows get a big emoji instead of an avatar. */
-const GAME_ICON: Record<string, string> = { daily_result: '🏆', daily_local_pass: '🎟️', daily_rank: '📈', daily_twist_completed: '🌀', daily_twist_picked: '🌀',
-  daily_season_result: '🏁', daily_season_ending: '⏳', daily_perfect_week: '🔥', daily_friend_joined: '🤝', daily_friend_signed_up: '🎉', daily_crew_bonus: '🎉' };
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+/** Game rows get a drawn icon instead of an avatar (critique fix 3, 2026-12-03: icons, not emoji). */
+export const GAME_ICON: Record<string, IconName> = { daily_result: 'trophy-outline', daily_local_pass: 'ticket-outline', daily_rank: 'podium-outline',
+  daily_twist_completed: 'repeat-outline', daily_twist_picked: 'repeat-outline', daily_season_result: 'flag-outline', daily_season_ending: 'hourglass-outline',
+  daily_perfect_week: 'flame-outline', daily_friend_joined: 'people-outline', daily_friend_signed_up: 'person-add-outline', daily_crew_bonus: 'gift-outline' };
 
 /**
  * One inbox item (V6): avatar (stacked when several people) with the
- * category's emoji on its corner, the sentence with bold names, a quote for
+ * category's icon on its corner, the sentence with bold names, a quote for
  * comments, the time, and the photo on the right. Unread: the shared peach
  * ground and a peach dot (one look for every category). Swipe right: read / unread; swipe left: delete.
  */
@@ -77,7 +79,7 @@ export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, on
                  accessibilityLabel={[text.parts.map(p => p.text).join(''), text.quote, relativeTime(item.created_at)].filter(Boolean).join('. ')}>
         <View style={styles.lead}>
           {icon ? (
-            <View style={[styles.gameIcon, { backgroundColor: tint(cat.fill, 0.25) }]}><Text style={styles.gameEmoji}>{icon}</Text></View>
+            <View style={[styles.gameIcon, { backgroundColor: tint(cat.fill, 0.22) }]}><Ionicons name={icon} size={24} color={cat.text} /></View>
           ) : item.actors.length > 1 ? (
             <View style={styles.stack}>
               <View style={[styles.stackBack, { borderColor: colors.bg }]}><Avatar uri={item.actors[1].photoUrl} name={item.actors[1].name} size={32} /></View>
@@ -88,7 +90,7 @@ export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, on
           )}
           {!icon && (
             <View style={[styles.catBadge, { backgroundColor: cat.fill, borderColor: colors.bg }]}>
-              <Text style={styles.catEmoji}>{CATEGORY_EMOJI[item.category]}</Text>
+              <Ionicons name={CATEGORY_ICON[item.category]} size={12} color={cat.onFill} />
             </View>
           )}
         </View>
@@ -120,10 +122,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   stackBack:  { position: 'absolute', top: 0, right: 0, borderRadius: 18, borderWidth: 2 },
   stackFront: { position: 'absolute', bottom: 0, left: 0, borderRadius: 18, borderWidth: 2 },
   gameIcon:   { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  gameEmoji:  { fontSize: 24, lineHeight: 30 },
   catBadge:   { position: 'absolute', right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, borderWidth: 2,
                 alignItems: 'center', justifyContent: 'center' },
-  catEmoji:   { fontSize: 11, lineHeight: 14 },
   body:       { flex: 1, gap: Space.xxs },
   sentence:   { fontSize: FontSizes.body, lineHeight: 20, color: c.text },
   bold:       { fontWeight: '800' },

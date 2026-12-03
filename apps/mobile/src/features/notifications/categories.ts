@@ -18,6 +18,11 @@ export const CATEGORY_EMOJI: Record<NotifCategory, string> = {
   social: '💬', game: '🏆', plans: '📅', city: '👋', hilads: '✨',
 };
 
+/** Each category's drawn icon (Ionicons, the inbox chips and row badges; critique fix 3, 2026-12-03: icons, not emoji). */
+export const CATEGORY_ICON = {
+  social: 'chatbubble-outline', game: 'trophy-outline', plans: 'calendar-outline', city: 'location-outline', hilads: 'sparkles-outline',
+} as const satisfies Record<NotifCategory, string>;
+
 export function categoryColor(category: NotifCategory, dark: boolean): { fill: string; onFill: string; text: string } {
   const c = themeColor(THEME_OF[category]);
   return { fill: c.fill, onFill: c.onFill, text: dark ? c.textDark : c.textLight };

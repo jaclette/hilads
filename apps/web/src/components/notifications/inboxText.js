@@ -34,7 +34,21 @@ function keyOf(item) {
 const MARK = '\u0001'
 
 /** A row's sentence split so names render bold: {parts: [{text, bold}], quote}. Same rules as the app. */
+
+/** A leading emoji or symbol ("🏆 ", "💬 ", "▲ ") off a sentence: the row's icon already says it (as in the app). */
+const LEAD = /^(?:[\p{Extended_Pictographic}\u25B2\u25BC\u21A9\uFE0F\u200D\u{1F3FB}-\u{1F3FF}]|\s)+/u
+export function stripLead(text) {
+  const first = text.parts[0]
+  if (!first) return text
+  const trimmed = first.text.replace(LEAD, '')
+  return trimmed === first.text ? text : { ...text, parts: [{ ...first, text: trimmed }, ...text.parts.slice(1)].filter(p => p.text !== '') }
+}
+
 export function rowText(item, t) {
+  return stripLead(rowSentence(item, t))
+}
+
+function rowSentence(item, t) {
   const d = item.data ?? {}
   const city = shortCityName(d.cityName ?? '')
   const plain = (text) => ({ parts: [{ text, bold: false }], quote: null })
