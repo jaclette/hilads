@@ -12,8 +12,7 @@ import { useApp } from '@/context/AppContext';
 import { Avatar, Button, Crown, EmptyState, Photo } from '@/ui';
 import { FlagSticker, themeColor } from '@/ui/joy';
 import { RankMedal } from '@/features/daily/RankMedal';
-import { CityPage } from '@/features/passport/CityPage';
-import { SpecialStamps } from '@/features/passport/SpecialStamps';
+import { StampStrip } from '@/features/passport/StampStrip';
 import { PioneerBadges } from '@/features/passport/PioneerBadges';
 import { SeasonMedals } from '@/features/passport/ScoringCards';
 import { ReportModal } from '@/features/profile/ReportModal';
@@ -258,26 +257,6 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
             </>
           )}
 
-          {/* Stamps, Local Pass, Pioneer, season medals (a skeleton in their place while the stats load,
-              so the photos below don't jump down when they land). */}
-          {!statsDone && (
-            <>
-              <Section title={t('p2.stamps')} />
-              <View style={[styles.skel, { height: 220, borderRadius: Radius.card }]} />
-            </>
-          )}
-          {mainPass && mainPass.done > 0 && (
-            <>
-              <Section title={t('p2.stamps')} />
-              <CityPage cityName={shortCityName(mainPass.city.name ?? '')} country={mainPass.city.country} themes={mainPass.themes}
-                        stamps={mainPass.stamps} total={mainPass.total} earned={mainPass.earned} todayTheme={null} tomorrowTheme={null} levels={mainPass.levels ?? null}
-                        onStamp={s => router.push(`/daily/${s.date}?proof=${s.proofId}` as never)} />
-            </>
-          )}
-          {(stats?.specialStamps?.length ?? 0) > 0 && <SpecialStamps stamps={stats!.specialStamps!} />}
-          {(stats?.pioneerOf?.length ?? 0) > 0 && <PioneerBadges pioneers={stats!.pioneerOf!} />}
-          {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats!.seasonMedals!} />}
-
           {/* Photos: best first, the podium's medal, the likes. */}
           <Section title={t('p2.photosTitle')}
                    aside={card && card.photos.total > photos.length ? t('p2.seeAll', { n: card.photos.total }) : undefined}
@@ -304,6 +283,19 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
               ))}
             </View>
           )}
+
+
+          {/* Stamps after the photos (profile critique 2026-12-03): one line, the tier and the 7 stamps at their level;
+              a tap opens the full page with the special stamps. Pioneer and season medals stay here. */}
+          {!statsDone && <View style={[styles.skel, { height: 96, borderRadius: Radius.card, marginTop: Space.md }]} />}
+          {mainPass && mainPass.done > 0 && (
+            <>
+              <Section title={t('p2.stamps')} />
+              <StampStrip pass={mainPass} onPress={() => router.push(`/user/stamps/${userId}` as never)} />
+            </>
+          )}
+          {(stats?.pioneerOf?.length ?? 0) > 0 && <PioneerBadges pioneers={stats!.pioneerOf!} />}
+          {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats!.seasonMedals!} />}
 
           {/* You vs them. */}
           {!isSelf && !preview && card?.duels && (

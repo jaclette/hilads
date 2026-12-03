@@ -415,7 +415,7 @@ function Identity({ name, photo, mode, city, country, since = null, stats = null
  * missing ones dashed grey with their icon, then the Local Pass apart: a gold
  * row, the reward of the 7. "N of 7" counts the 7 themes only.
  */
-export function CityPage({ cityName, country, themes, stamps, total = 7, earned, todayTheme, tomorrowTheme, onStamp, levels = null }) {
+export function CityPage({ cityName, country, themes, stamps, total = 7, earned, todayTheme, tomorrowTheme, onStamp, levels = null, nearHint = true }) {
   const { t, i18n } = usePp()
   const have = new Set(themes)
   const todayMissing = todayTheme !== null && !have.has(todayTheme)
@@ -425,7 +425,7 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
     : null
   // Levelling stamps (2026-12-03, as the app): the near goal = the earned stamp closest to its next level.
   const lvOf = (k) => levels?.stamps?.[k] ?? null
-  const near = levels ? THEME_KEYS.filter(k => (lvOf(k)?.level ?? 0) > 0 && lvOf(k).level < 5)
+  const near = levels && nearHint ? THEME_KEYS.filter(k => (lvOf(k)?.level ?? 0) > 0 && lvOf(k).level < 5)
     .sort((a, b) => (lvOf(a).toNext - lvOf(b).toNext) || (lvOf(a).level - lvOf(b).level))[0] ?? null : null
   const tierWord = (key) => t(`passport.levels.tier.${key}`)
   const day = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', timeZone: 'UTC' })

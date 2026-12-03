@@ -13640,3 +13640,16 @@ div.tr-status { cursor: default; }
 .pp-tier-bar { display: block; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--medal-gold, #F7B733) 25%, transparent); }
 .pp-tier-bar i { display: block; height: 6px; border-radius: 3px; background: var(--gold, #D9AE52); }
 .feed-daily-pass { display: inline-flex; align-items: center; gap: 3px; }
+
+/* Profile stamp strip (2026-12-03, profile critique): the tier and the 7 stamps small, opens the full page. */
+.pp2-strip { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 12px; border-radius: 20px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); text-align: left; cursor: pointer; }
+.pp2-strip-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pp2-strip-head b { font-size: 15px; }
+.pp2-strip-tier { flex: 1; display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 13px; font-weight: 800; }
+.pp2-strip-tier svg { color: var(--gold); }
+.pp2-strip-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; }
+.pp2-strip-row .pp-stamp, .pp2-strip-row .pp-empty { width: 30px; height: 30px; }
+.pp2-strip-row .pp-stamp, .pp2-strip-row .pp-empty { border-width: 2px; }
+.pp2-strip-row .pp-stamp-inner { width: 22px; height: 22px; border-width: 1px; }
+.pp2-strip-row .pp-stamp.pp-lv3, .pp2-strip-row .pp-stamp.pp-lv4 { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--cl); }
+.pp2-strip-row .pp-lv-star { width: 13px; height: 13px; top: -6px; border-width: 1.5px; }

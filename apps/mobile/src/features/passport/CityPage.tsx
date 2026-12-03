@@ -22,7 +22,7 @@ const ROTATION = [-6, 5, -3, 7, -5, 4, -7];
  * Pass apart: a gold row, the reward of the 7. A hint links the next missing
  * stamp to today's theme. "N of 7" counts the 7 themes only.
  */
-export function CityPage({ cityName, country, themes, stamps, total = 7, earned, todayTheme, tomorrowTheme, width, onStamp, levels, onOpenStamp, onOpenLevels }: {
+export function CityPage({ cityName, country, themes, stamps, total = 7, earned, todayTheme, tomorrowTheme, width, onStamp, levels, onOpenStamp, onOpenLevels, nearHint = true }: {
   cityName: string;
   country?: string | null;
   themes: DailyThemeKey[];
@@ -39,6 +39,8 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
   /** A stamp tapped (with levels): its own screen. */
   onOpenStamp?: (theme: DailyThemeKey) => void;
   onOpenLevels?: () => void;
+  /** "1 more" on the stamp closest to its level: my own page only (another player's reads as an instruction to me). */
+  nearHint?: boolean;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors, theme: mode } = useTheme();
@@ -50,7 +52,7 @@ export function CityPage({ cityName, country, themes, stamps, total = 7, earned,
     : tomorrowTheme && tomorrowTheme.key !== 'special' ? t('passport.hintTomorrow', { theme: themeName(tomorrowTheme.key, { city: cityName }) })
     : null;
   // The near goal: the earned stamp closest to its next level (fewest plays left, then the lowest level).
-  const near = levels ? THEME_KEYS.filter(k => (levels.stamps[k]?.level ?? 0) > 0 && (levels.stamps[k]?.level ?? 0) < 5)
+  const near = levels && nearHint ? THEME_KEYS.filter(k => (levels.stamps[k]?.level ?? 0) > 0 && (levels.stamps[k]?.level ?? 0) < 5)
     .sort((a, b) => (levels.stamps[a]!.toNext - levels.stamps[b]!.toNext) || (levels.stamps[a]!.level - levels.stamps[b]!.level))[0] ?? null : null;
   const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 

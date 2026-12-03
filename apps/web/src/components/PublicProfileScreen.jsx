@@ -13,7 +13,8 @@ import { FlagSticker, themeColor } from './joy/Joy'
 import { RankMedal } from './daily/dailyShared'
 import { CityPage, PioneerBadges, SpecialStamps } from './passport/PassportScreen'
 import { SeasonMedals } from './passport/ScoringCards'
-import { themeName } from './map/spotsShared'
+import { THEME_KEYS, themeName } from './map/spotsShared'
+import { themeIcon } from '../lib/icons'
 import { useBackLayer } from '../lib/backLayers'
 import { track } from '../lib/analytics'
 
@@ -152,13 +153,6 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
             </div>
           </>)}
 
-          {pass && pass.done > 0 && (<>
-            <h2 className="pp2-h">{tp('stamps')}<small>{tp('stampsOf', { done: pass.done, total: pass.total, city: shortCityName(pass.city.name ?? '') })}</small></h2>
-            <CityPage cityName={shortCityName(pass.city.name ?? '')} country={pass.city.country} themes={pass.themes} stamps={pass.stamps} total={pass.total} earned={pass.earned} todayTheme={null} tomorrowTheme={null} levels={pass.levels ?? null} />
-          </>)}
-          {(stats?.specialStamps?.length ?? 0) > 0 && <SpecialStamps stamps={stats.specialStamps} />}
-          {(stats?.pioneerOf?.length ?? 0) > 0 && <PioneerBadges pioneers={stats.pioneerOf} />}
-          {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats.seasonMedals} />}
 
           <h2 className="pp2-h">{tp('photosTitle')}
             {card && card.photos.total > photos.length && <button type="button" className="pp2-more" onClick={() => setSheet('photos')}>{tp('seeAll', { n: card.photos.total })}</button>}</h2>
@@ -166,6 +160,15 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
             : photos.length === 0 ? (
               <div className="pp2-empty"><span aria-hidden="true">📸</span><p className="pp2-empty-title">{isSelf ? tp('noPhotosSelf') : tp('noPhotos', { name: handle })}</p><p className="dc-muted">{tp('noPhotosText')}</p></div>
             ) : <PhotoGrid items={photos} onOpen={(id) => openPhoto(photos.map(p => p.proof), id)} tp={tp} />}
+
+          {/* Stamps after the photos (profile critique 2026-12-03, as the app): one line, the tier and the 7 stamps
+              at their level; it opens the full page with the special stamps. */}
+          {pass && pass.done > 0 && (<>
+            <h2 className="pp2-h">{tp('stamps')}</h2>
+            <StampStrip pass={pass} tp={tp} onOpen={() => setSheet('stamps')} />
+          </>)}
+          {(stats?.pioneerOf?.length ?? 0) > 0 && <PioneerBadges pioneers={stats.pioneerOf} />}
+          {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats.seasonMedals} />}
 
           {!isSelf && !preview && duels && (<>
             <h2 className="pp2-h">{tp('vsTitle', { name: handle })}{duels.total > 0 && <small>{tp('duels', { count: duels.total })}</small>}</h2>
@@ -219,6 +222,7 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
         </div>
       )}
       {sheet === 'photos' && <AllPhotos userId={userId} tp={tp} onClose={() => setSheet(null)} onOpen={openPhoto} />}
+      {sheet === 'stamps' && <AllStamps passes={passes} specials={stats?.specialStamps ?? []} tp={tp} onClose={() => setSheet(null)} />}
       {sheet === 'duels' && <AllDuels userId={userId} handle={handle} tp={tp} onClose={() => setSheet(null)} onOpen={openPhoto} />}
     </div>
   )
@@ -251,6 +255,43 @@ function DuelRow({ duel, onOpen }) {
       <span className="pp2-duel-ph"><img src={duel.mine.thumbUrl ?? duel.mine.photoUrl} alt="" loading="lazy" />{duel.winner === 'me' && <i>👑</i>}</span>
       <span className="pp2-duel-ph"><img src={duel.theirs.thumbUrl ?? duel.theirs.photoUrl} alt="" loading="lazy" />{duel.winner === 'them' && <i>👑</i>}</span>
     </button>
+  )
+}
+
+
+function StampStrip({ pass, tp, onOpen }) {
+  const city = shortCityName(pass.city.name ?? '')
+  const have = new Set(pass.themes)
+  const tierKey = pass.levels?.tierKey ?? (pass.earned ? 'stamped' : null)
+  const line = tierKey ? `Local Pass · ${i18n.t(`pp.passport.levels.tier.${tierKey}`, { ns: 'profile' })}` : tp('stampsOf', { done: pass.done, total: pass.total, city })
+  return (
+    <button type="button" className="pp2-strip" onClick={onOpen} aria-label={`${city}, ${line}`}>
+      <span className="pp2-strip-head"><FlagSticker country={pass.city.country} size={16} /><b>{city}</b>
+        <span className="pp2-strip-tier">{tierKey && <Icon name="ribbon" size={14} />}{line}</span><Icon name="chevron-forward" size={18} /></span>
+      <span className="pp2-strip-row" aria-hidden="true">
+        {THEME_KEYS.map(k => {
+          const lv = pass.levels?.stamps?.[k]?.level ?? (have.has(k) ? 1 : 0)
+          const c = themeColor(k)
+          return <span key={k} className={lv > 0 ? `pp-stamp pp-lv${lv}` : 'pp-empty'} style={{ '--c': c.fill, '--cl': c.line ?? c.fill, '--ct': c.light, '--ctd': c.dark }}>
+            <span className="pp-stamp-inner"><Icon name={themeIcon(k)} size={13} /></span>{lv >= 4 && <span className="pp-lv-star"><Icon name="star" size={7} /></span>}</span>
+        })}
+      </span>
+    </button>
+  )
+}
+
+function AllStamps({ passes, specials, tp, onClose }) {
+  return (
+    <div className="full-page pp2 pp2-sub">
+      <div className="pp2-subhead"><BackButton onClick={onClose} /><h1>{tp('stamps')}</h1></div>
+      <div className="pp2-body">
+        {passes.filter(p => p.done > 0).map(p => (
+          <CityPage key={p.city.id} cityName={shortCityName(p.city.name ?? '')} country={p.city.country} themes={p.themes} stamps={p.stamps}
+                    total={p.total} earned={p.earned} todayTheme={null} tomorrowTheme={null} levels={p.levels ?? null} nearHint={false} />
+        ))}
+        {specials.length > 0 && <SpecialStamps stamps={specials} />}
+      </div>
+    </div>
   )
 }
 
