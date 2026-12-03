@@ -135,10 +135,12 @@ final class DailyNotify
             $loc  = self::locale((string) $proof['user_id']);
             $stmt = Database::pdo()->prepare("SELECT name FROM channels WHERE id = ?");
             $stmt->execute([$proof['city_id']]);
-            $city = CityNames::short((string) ($stmt->fetchColumn() ?: ''), $loc);
+            // The inbox row shows the city too (2026-12-03: it read cityName, which wasn't written: "Local Pass of !").
+            $cityRaw = (string) ($stmt->fetchColumn() ?: '');
+            $city = CityNames::short($cityRaw, $loc);
             $body = DailyPushText::render('bell_local_pass', $loc, ['city' => $city]) ?? "You earned the Local Pass of {$city}! 🎟️";
             self::bell((string) $proof['user_id'], 'daily_local_pass', $body,
-                       ['cityId' => (string) $proof['city_id'], 'proofId' => $proof['id'], 'date' => (string) ($proof['challenge_date'] ?? '')]);
+                       ['cityId' => (string) $proof['city_id'], 'cityName' => (string) ($cityRaw ?? ''), 'proofId' => $proof['id'], 'date' => (string) ($proof['challenge_date'] ?? '')]);
         } catch (\Throwable $e) {
             error_log('[daily] local pass notification failed: ' . $e->getMessage());
         }

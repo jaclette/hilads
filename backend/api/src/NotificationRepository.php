@@ -593,9 +593,23 @@ class NotificationRepository
             foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $p) $thumbs[$p['id']] = R2Uploader::thumbProxy($p['photo_url'] ?? null);
         }
 
+        // A city named by its id only (Local Pass rows written before 2026-12-03 had no cityName): its name, one query.
+        $cityIds = [];
+        foreach ($items as $it) {
+            if (empty($it['data']['cityName']) && !empty($it['data']['cityId']) && str_starts_with($it['type'], 'daily_')) $cityIds[(string) $it['data']['cityId']] = true;
+        }
+        $cityNames = [];
+        if ($cityIds !== []) {
+            $ids  = array_keys($cityIds);
+            $stmt = Database::pdo()->prepare('SELECT id::text AS id, name FROM channels WHERE id::text IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
+            $stmt->execute($ids);
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $ch) $cityNames[$ch['id']] = $ch['name'];
+        }
+
         $out = [];
         foreach ($items as $it) {
             $d = $it['data'];
+            if (empty($d['cityName']) && isset($d['cityId'], $cityNames[(string) $d['cityId']])) $d['cityName'] = $cityNames[(string) $d['cityId']];
             $object = null;
             if (!empty($d['proofId'])) {
                 $object = ['kind' => 'photo', 'id' => (string) $d['proofId'], 'date' => $d['date'] ?? null,
