@@ -5648,6 +5648,10 @@ run($pdo, "ALTER TABLE contest_seasons ADD CONSTRAINT contest_seasons_status_che
 // 2026-12-01: when each admin last opened Users (the sidebar's "new sign-ups" badge). Reversal: DROP COLUMN users_seen_at.
 run($pdo, "ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS users_seen_at TIMESTAMPTZ", 'admin_users.users_seen_at');
 
+// 2026-12-03: the season the /join landing page shows (Admin › Launch Season, "Show on /join"; at most one).
+// It may be a test season: /join never shows its name or test markers. Reversal: DROP COLUMN show_on_join.
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS show_on_join BOOLEAN NOT NULL DEFAULT false", 'contest_seasons.show_on_join');
+
 // 2026-11-30, security audit L21: row-level security on every table of public, with no policy: a safety net. Nothing
 // changes for the API (it connects as the tables' owner, postgres, which also has BYPASSRLS); any other role (anon,
 // authenticated: Supabase's public keys) reads and writes nothing, even if a grant reopened the schema one day. Every

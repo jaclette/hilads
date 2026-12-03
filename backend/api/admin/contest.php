@@ -81,7 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // The players' goal is optional: empty = no goal, the prize is unconditional (no "unlock" anywhere).
             $fields['prize_threshold_players'] = trim((string) ($_POST['prize_threshold_players'] ?? '')) === '' ? null : $intField('prize_threshold_players', 1);
             $fields['is_test'] = !empty($_POST['is_test']) ? 'true' : 'false';
+            // The season the /join landing shows (2026-12-03): at most one, its name and test markers never shown there.
+            $fields['show_on_join'] = !empty($_POST['show_on_join']) ? 'true' : 'false';
             $id = (int) ($_POST['id'] ?? 0);
+            if ($fields['show_on_join'] === 'true') {
+                $pdo->prepare("UPDATE contest_seasons SET show_on_join = false WHERE show_on_join AND id <> ?")->execute([$id]);
+            }
             // Two real seasons on the same days would count the same points (2026-12-01).
             if ($o = ContestSeasons::overlapping($id ?: null, $fields['start_date'], $fields['end_date'], $fields['is_test'] === 'true')) {
                 throw new InvalidArgumentException("These dates overlap “{$o}”: two real seasons can’t share days (they would count the same points).");
@@ -376,7 +381,8 @@ $badge = static function (?array $s) use ($esc): string {
               'over' => 'Over · not ended', 'ended' => 'Ended', 'archived' => 'Archived'][$phase];
     $cls = ['draft' => 'b-mute', 'upcoming' => 'b-info', 'season' => 'b-ok', 'final' => 'b-brand', 'over' => 'b-warn', 'ended' => 'b-mute', 'archived' => 'b-mute'][$phase];
     return '<span class="badge ' . $cls . '">' . $esc($s['paused'] ? $label . ' · paused' : $label) . '</span>'
-         . ($s['is_test'] ? ' <span class="badge b-violet">TEST</span>' : '');
+         . ($s['is_test'] ? ' <span class="badge b-violet">TEST</span>' : '')
+         . (!empty($s['show_on_join']) ? ' <span class="badge b-info">On /join</span>' : '');
 };
 $who = static fn(array $r): string => $esc($r['username'] ? '@' . $r['username'] : ($r['displayName'] ?? $r['userId']));
 
@@ -474,6 +480,7 @@ admin_nav('/admin/launch-season');
           <?php endforeach; ?>
         </div>
         <p style="margin:12px 0 0"><label><input type="checkbox" name="is_test" value="1"<?= !empty($s['is_test']) ? ' checked' : '' ?>> Test season: only the testers below see it (and only they get the "season is live" push); never in a real season</label></p>
+        <p style="margin:8px 0 0"><label><input type="checkbox" name="show_on_join" value="1"<?= !empty($s['show_on_join']) ? ' checked' : '' ?>> Show on /join: the ad landing page reads this season's photos, itinerary, founder, prize and goal (one season at a time; its name and "test" are never shown there)</label></p>
         <?php if (!$s): $others = $pdo->query("SELECT id, name, is_test FROM contest_seasons ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC); ?>
           <?php if ($others): ?>
             <p style="margin:8px 0 0"><label>Copy content from

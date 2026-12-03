@@ -14192,6 +14192,13 @@ $router->add('GET', '/api/v1/contest', function () {
     Response::json(Contest::overview($user['id'] ?? null, $locale));
 });
 
+// GET /api/v1/contest/landing?locale= - the /join page's campaign content (Contest::landing). Public, cached.
+$router->add('GET', '/api/v1/contest/landing', function () {
+    $locale = in_array($_GET['locale'] ?? '', Contest::LOCALES, true) ? (string) $_GET['locale'] : 'en';
+    header('Cache-Control: public, max-age=300');
+    Response::json(Cache::remember('contest_landing_' . $locale, 120, static fn(): array => Contest::landing($locale)));
+});
+
 // POST /api/v1/contest/join {seasonId, ageConfirmed: true, country: 'FR', rulesAccepted: true}
 $router->add('POST', '/api/v1/contest/join', function () {
     $user = AuthService::requireAuth('contest_join');

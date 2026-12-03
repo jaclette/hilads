@@ -1,0 +1,382 @@
+/**
+ * hilads.live/join (and /{locale}/join): the Launch Season ad landing (2026-12-03, docs/mockups/hilads_join_mockup.html).
+ *
+ * Server-rendered, no framework, one small inline script. A vertical "stories" page: six sections that snap to a
+ * screen each, story bars at the top that follow the real scroll, a scroll cue on the hero.
+ *
+ * One source with the app: the campaign content (hero photos, prize, the players' goal, the head start, the dates,
+ * the 7-day itinerary with photos and credits, the founder) comes from GET /api/v1/contest/landing, i.e. the season
+ * ticked "Show on /join" in Admin › Launch Season (the same fields the app's Trip tab reads). That answer never
+ * carries the season's name or its test flag: a visitor never sees "test". The app's Trip strings are reused
+ * (_join-i18n.mjs). The real-challenge example is auto-picked: the most recent closed challenge with real published
+ * photos from 3 different cities; none → the section is left out.
+ *
+ * The CTA is a smart link: iOS → App Store, Android → Google Play (UTM kept, src/lib/storeLinks.mjs), desktop → the
+ * last section's official badges and a QR code (hilads.live/get). Meta Pixel: only when META_PIXEL_ID is set (Vercel
+ * env); EU / EEA / UK / CH visitors get a consent banner first. PostHog as on the other public pages.
+ */
+
+import { JOIN_STRINGS } from './_join-i18n.mjs'
+import { API_BASE, sizedPhoto } from './_daily.mjs'
+import { storeLink, getLink } from '../src/lib/storeLinks.mjs'
+
+const LOCALES = Object.keys(JOIN_STRINGS)
+const SITE = 'https://hilads.live'
+const APPLE_BADGES = ['en', 'fr', 'de', 'es', 'it', 'pt-br', 'pt-pt', 'nl', 'id', 'ja', 'ko', 'ru', 'th', 'vi', 'zh-hans', 'zh-hant']
+// Consent before the Meta Pixel (ePrivacy / UK PECR).
+const CONSENT_COUNTRIES = new Set(['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT',
+  'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'])
+
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+const fill = (s, v = {}) => String(s ?? '').replace(/\{\{\s*(\w+)(?:,[^}]*)?\}\}/g, (_, k) => (v[k] ?? ''))
+
+// ── Data (module cache: a warm function answers in milliseconds) ─────────────
+const cache = new Map()
+async function getJson(url, ttl = 120, ms = 2500) {
+  const hit = cache.get(url)
+  if (hit && hit.until > Date.now()) return hit.data
+  const ctrl = new AbortController()
+  const t = setTimeout(() => ctrl.abort(), ms)
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json', 'X-Hilads-SSR': '1' } })
+    const data = r.ok ? await r.json() : null
+    if (data) cache.set(url, { data, until: Date.now() + ttl * 1000 })
+    return data
+  } catch {
+    return hit ? hit.data : null
+  } finally {
+    clearTimeout(t)
+  }
+}
+
+/** The most recent closed challenge with real published photos from 3 different cities (one each), else null. */
+async function showcase(locale) {
+  const list = await getJson(`${API_BASE}/api/v1/daily/web/challenges?locale=${locale}&themes=2&themesRev=4`, 600)
+  for (const c of (list?.items ?? []).filter(i => (i.countries ?? 0) >= 3).slice(0, 8)) {
+    const d = await getJson(`${API_BASE}/api/v1/daily/web/challenges/${c.date}?locale=${locale}&themes=2&themesRev=4`, 600)
+    const seen = new Set()
+    const rows = []
+    for (const r of d?.countries ?? []) {
+      const city = r?.photo?.city
+      if (!r?.photo?.url || !city || seen.has(city)) continue
+      seen.add(city)
+      rows.push(r)
+      if (rows.length === 3) break
+    }
+    if (rows.length === 3) return { challenge: d.challenge, rows, path: `/challenge/${c.date}-${c.slug}` }
+  }
+  return null
+}
+
+function pickLocale(req) {
+  const q = String(req.query?.locale || '')
+  if (LOCALES.includes(q)) return q
+  for (const part of String(req.headers?.['accept-language'] || '').split(',')) {
+    const tag = part.split(';')[0].trim().toLowerCase()
+    if (!tag) continue
+    if (tag.startsWith('zh')) return /tw|hk|mo|hant/.test(tag) ? 'zh-hant' : 'zh-hans'
+    if (tag.startsWith('pt')) return tag.includes('br') ? 'pt-br' : 'pt-pt'
+    if (tag === 'tl' || tag.startsWith('fil')) return 'fil'
+    const base = tag.split('-')[0]
+    if (LOCALES.includes(base)) return base
+  }
+  return 'en'
+}
+
+const dateLabel = (d, locale) => {
+  try { return new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }) } catch { return d }
+}
+const flag = (cc) => cc && /^[A-Za-z]{2}$/.test(cc) ? `<img class="flag" src="/flags/${cc.toLowerCase()}.svg" alt="" width="18" height="13" />` : ''
+
+// ── Icons (Ionicons outline paths, as the app) ───────────────────────────────
+const ICON = {
+  download: '<path d="M336 176h40a40 40 0 0140 40v208a40 40 0 01-40 40H136a40 40 0 01-40-40V216a40 40 0 0140-40h40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M176 272l80 80 80-80M256 48v288"/>',
+  trophy: '<path d="M176 464h160M256 464V336M384 224c0-50.64-.08-134.63-.12-160a16 16 0 00-16-16l-223.79.26a16 16 0 00-16 15.95c0 30.58-.13 129.17-.13 159.79 0 64.28 83 112 128 112S384 288.28 384 224z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M128 96H48v16c0 55.22 33.55 112 80 112M384 96h80v16c0 55.22-33.55 112-80 112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/>',
+  plane: '<path d="M407.72 224c-3.4 0-14.79.1-18 .3l-64.9 1.7a1.83 1.83 0 01-1.69-.9L193.55 67.56a9 9 0 00-6.66-3.56H160l73 161a2.35 2.35 0 01-2.26 3.35l-121.69 1.8a8.06 8.06 0 01-6.6-3.1l-37-45c-3-3.9-8.62-6-14.17-6H33.07c-1.81 0-3 1.69-2.5 3.38l19.4 65.92a8.1 8.1 0 010 5.2l-19.4 65.92c-.56 1.69.69 3.39 2.5 3.39H51c5.5 0 11.2-2.1 14.17-6l37-45a8.06 8.06 0 016.6-3.1l121.69 1.8a2.35 2.35 0 012.26 3.35L160 448h26.89a9 9 0 006.66-3.56l129.58-157.5a1.83 1.83 0 011.69-.9l64.9 1.7c3.21.2 14.6.3 18 .3C452 288 480 270.4 480 256s-28-32-72.28-32z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"/>',
+  chevron: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M112 184l144 144 144-144"/>',
+  arrow: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M268 112l144 144-144 144M392 256H100"/>',
+  info: '<path d="M248 64C146.39 64 64 146.39 64 248s82.39 184 184 184 184-82.39 184-184S349.61 64 248 64z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M220 220h32v116"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M208 340h88"/><path d="M248 130a26 26 0 1026 26 26 26 0 00-26-26z" fill="currentColor"/>',
+  gift: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M256 104v56h56a56 56 0 10-56-56zM256 104c0-30.93-21.6-56-48-56a48 48 0 000 96h48M256 160v320"/><rect x="64" y="160" width="384" height="112" rx="32" ry="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M416 272v144a48 48 0 01-48 48H144a48 48 0 01-48-48V272" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/>',
+}
+const icon = (name, size = 20) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true">${ICON[name]}</svg>`
+
+// ── Page ─────────────────────────────────────────────────────────────────────
+export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
+  const T = JOIN_STRINGS[locale] || JOIN_STRINGS.en
+  const t = (k, v) => fill(T[k] ?? JOIN_STRINGS.en[k], v)
+  const prize = s?.prize || {}
+  const hero = s?.photos?.[0] || null
+  const goal = s?.goalPlayers || null
+  const condition = goal ? (s.fallbackSet ? t('conditionFallback', { count: goal, prize: s.fallbackPrize }) : t('condition', { count: goal })) : null
+  const ios = storeLink('ios', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
+  const android = storeLink('android', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
+  const appleBadge = `/badges/app-store/${APPLE_BADGES.includes(locale) ? locale : 'en'}.svg`
+  const playBadge = `/badges/google-play/${locale}.png`
+  const badges = `<div class="badges">
+        <a class="badge" data-cta="appstore" href="${esc(ios)}" rel="noopener"><img src="${appleBadge}" alt="Download on the App Store" height="48" width="144" loading="lazy" /></a>
+        <a class="badge" data-cta="playstore" href="${esc(android)}" rel="noopener"><img src="${playBadge}" alt="Get it on Google Play" height="48" loading="lazy" /></a>
+      </div>`
+  const cta = (where) => `<a class="cta" data-cta="get_app" data-where="${where}" href="#get" data-ios="${esc(ios)}" data-android="${esc(android)}">${icon('download', 20)}<span>${esc(t('cta'))}</span></a>`
+
+  const sections = []
+  // 1. Hero (dark)
+  sections.push(`<section class="slide hero" data-tone="dark" id="s-hero">
+    ${hero ? `<img class="hero-bg" src="${esc(hero.url)}" alt="" fetchpriority="high" decoding="async" width="1280" height="960" />` : ''}
+    <div class="hero-shade"></div>
+    <div class="brand"><img src="/logo/icon.svg" alt="" width="34" height="34" /><b>hilads</b></div>
+    <div class="hero-in">
+      <div class="kicker">${icon('plane', 15)} LAUNCH SEASON</div>
+      <h1>${esc(prize.title || 'Win a week in Vietnam')}</h1>
+      <p class="lead">${icon('trophy', 18)}<span>${esc(t('forFirst'))}${prize.subtitle ? ` · ${esc(prize.subtitle)}` : ''}</span></p>
+      ${condition ? `<p class="cond">${esc(condition)}</p>` : ''}
+      ${cta('hero')}
+      <div class="cue" aria-hidden="true"><span>${esc(t('scroll'))}</span>${icon('chevron', 22)}</div>
+    </div>
+    ${hero?.credit ? `<small class="credit">${esc([hero.caption, hero.credit].filter(Boolean).join(' · '))}</small>` : ''}
+  </section>`)
+
+  // 2. A real challenge (light), only when one qualifies
+  if (ex) {
+    const q = ex.challenge.question || ex.challenge.text
+    sections.push(`<section class="slide light" data-tone="light" id="s-example">
+    <h2 class="center">${esc(t('tagline'))}</h2>
+    <p class="sub center">${esc(t('showcaseSub'))}</p>
+    <div class="card ex">
+      <span class="chip">${esc(t('realChallenge'))}</span>
+      <h3>${esc(q)}</h3>
+      <div class="ex-grid">
+        ${ex.rows.map(r => `<figure><img src="${esc(sizedPhoto(r.photo.url))}" alt="${esc(`${r.photo.city}${r.answer ? ` · ${r.answer}` : ''}`)}" loading="lazy" decoding="async" width="200" height="200" /><figcaption>${flag(r.country)}<span>${esc(r.photo.city)}</span>${r.answer ? `<em>${esc(r.answer)}</em>` : ''}</figcaption></figure>`).join('')}
+      </div>
+      <a class="more" href="${esc(locale === 'en' ? ex.path : `/${locale}${ex.path}`)}">${esc(t('seeAll'))} ${icon('arrow', 16)}</a>
+    </div>
+  </section>`)
+  }
+
+  // 3. The seats (light), with the players' goal
+  if (goal) {
+    sections.push(`<section class="slide light" data-tone="light" id="s-seats">
+    <div class="card seats">
+      <div class="seat-badge"><b>${esc(goal)}</b><span>${esc(t('seatsWord'))}</span></div>
+      <div><h2>${esc(t('seatsTitle', { players: goal }))}</h2>
+        <p>${esc(t('boardWhat', { photos: s.goalPhotos }))} ${esc(t('boardTakeoff'))}</p>
+        ${condition ? `<p class="cond-light">${esc(condition)}</p>` : ''}</div>
+    </div>
+  </section>`)
+  }
+
+  // 4. How to win (light)
+  if (s) {
+    const n = s.headstartTopN || 10
+    sections.push(`<section class="slide light" data-tone="light" id="s-how">
+    <h2>${esc(t('howTitle'))}</h2>
+    <ol class="steps">
+      <li><i>1</i><div><b>${esc(t('step1'))}</b><p>${esc(t('how1'))}</p></div></li>
+      <li><i>2</i><div><b>${esc(t('step2', { count: n }))}</b><p>${esc(t('how2', { count: n, date: dateLabel(s.finalWeekStart, locale) }))}</p></div></li>
+      <li><i class="gold">3</i><div><b>${esc(t('step3'))}</b><p>${esc(t('how3'))}</p></div></li>
+    </ol>
+  </section>`)
+  }
+
+  // 5. Your week (light): the itinerary from the season
+  if (s?.itinerary?.length) {
+    sections.push(`<section class="slide light long" data-tone="light" id="s-week">
+    <h2>${esc(t('weekTitle'))}</h2>
+    <p class="note">${icon('info', 16)}<span>${esc(t('sample'))}</span></p>
+    <ol class="days">
+      ${s.itinerary.map(d => `<li>${d.photo ? `<figure><img src="${esc(d.photo.url)}" alt="" loading="lazy" decoding="async" width="640" height="360" />${d.photo.credit ? `<small>${esc(d.photo.credit)}</small>` : ''}</figure>` : ''}
+        <span class="dayn">${esc(t('day', { n: d.day }))}</span><h3>${esc(d.title)}</h3><p>${esc(d.text)}</p></li>`).join('\n      ')}
+    </ol>
+  </section>`)
+  }
+
+  // 6. The founder (light) + stores, then the footer (dark)
+  const f = s?.founder
+  sections.push(`<section class="slide light last" data-tone="light" id="get">
+    ${f ? `<h2>${esc(t('founderTitle'))}</h2>
+    ${f.photo ? `<div class="polaroid"><img src="${esc(f.photo.url)}" alt="${esc(f.name)}" loading="lazy" decoding="async" width="300" height="360" /></div>` : ''}
+    <p class="quote">${esc(f.message)}</p>
+    <p class="sign">${esc([f.name, f.role].filter(Boolean).join(', '))}</p>` : ''}
+    <p class="gift">${icon('gift', 20)}<span>${esc(t('launchGift'))}</span></p>
+    <div class="desk">
+      <h3>${esc(t('desktopTitle'))}</h3>
+      <p>${esc(t('desktopScan'))}</p>
+      ${qrSvg ? `<div class="qr">${qrSvg}</div>` : ''}
+    </div>
+    ${badges}
+    <footer class="foot">
+      ${cta('footer')}
+      <nav><a href="${esc(s?.rulesUrl || '/launch-season/rules')}">${esc(t('rules'))}</a> · <a href="${esc(s?.rulesUrl || '/launch-season/rules')}">${esc(t('eligibility'))}</a> · <a href="/privacy">${esc(t('privacy'))}</a> · <a data-cta="web" href="/?utm_source=${esc(encodeURIComponent(utm.source || 'join'))}">${esc(t('openWeb'))} ›</a></nav>
+    </footer>
+  </section>`)
+
+  const boot = { pixel: pixelId || null, consent: !!(pixelId && CONSENT_COUNTRIES.has(country)), locale, sections: sections.length }
+  return `<!doctype html>
+<html lang="${esc(locale)}"${locale === 'ar' ? ' dir="rtl"' : ''}>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#0E2F33" />
+<title>${esc(prize.title || 'Hilads')} · Hilads</title>
+<meta name="description" content="${esc(condition || t('tagline'))}" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="${esc(prize.title || 'Hilads')}" />
+<meta property="og:description" content="${esc(condition || t('tagline'))}" />
+<meta property="og:image" content="${esc(hero?.url || `${SITE}/og/og-default.png`)}" />
+<meta property="og:url" content="${SITE}/join" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/logo/icon.svg" />
+${hero ? `<link rel="preload" as="image" href="${esc(hero.url)}" fetchpriority="high" />` : ''}
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+<style>
+:root{--ground:#FBF5EE;--card:#fff;--ink:#2A1C13;--muted:#6F5B4D;--line:#EADCCD;--terra:#C24A38;--peach:#FFE6D8;--peach-ink:#8A3A12;--cta:#E86520;--gold:#D9AE52;--night:#0E2F33}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;color:var(--ink);background:#E9DFD4;-webkit-font-smoothing:antialiased}
+.ico{display:inline-block;vertical-align:-3px;flex:none}
+.page{position:relative;max-width:480px;height:100svh;margin:0 auto;overflow-y:auto;scroll-snap-type:y proximity;background:var(--ground);overscroll-behavior:contain}
+.bars{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:flex;gap:4px;padding:10px 14px 0;z-index:20;pointer-events:none}
+.bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden;transition:background .2s}
+.bars i b{display:block;height:100%;width:0;background:#fff}
+.bars.light i{background:rgba(194,74,56,.18)}.bars.light i b{background:var(--terra)}
+.slide{position:relative;min-height:100svh;scroll-snap-align:start;padding:56px 20px 28px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.slide.long,.slide.last{justify-content:flex-start}
+h1,h2,h3{margin:0;letter-spacing:-.01em}h2{font-size:26px;line-height:1.15;font-weight:800}h3{font-size:19px;line-height:1.25;font-weight:800}
+p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);font-size:15px}
+.hero{color:#fff;justify-content:flex-end;padding-bottom:22px;background:var(--night)}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,30,33,.55) 0%,rgba(8,30,33,.05) 30%,rgba(8,30,33,.55) 55%,rgba(6,24,27,.94) 100%)}
+.hero-in{position:relative;display:flex;flex-direction:column;gap:12px}
+.brand{position:absolute;top:28px;left:20px;display:flex;align-items:center;gap:8px;font-size:20px}
+.kicker{display:inline-flex;align-items:center;gap:6px;color:#FFD36B;font-weight:800;font-size:13px;letter-spacing:.12em}
+.hero h1{font-size:44px;line-height:1.02;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.lead{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:17px}.lead .ico{color:#FFD36B;margin-top:2px}
+.cond{font-size:15px;color:rgba(255,255,255,.92)}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 24px;border-radius:999px;background:var(--cta);color:#fff;font-weight:800;font-size:19px;text-decoration:none;box-shadow:0 6px 16px rgba(226,99,28,.32);margin-top:6px}
+.cta:active{filter:brightness(.94);transform:scale(.98)}
+.cue{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;opacity:.9;transition:opacity .3s}
+.cue .ico{animation:bob 1.6s ease-in-out infinite}.cue.gone{opacity:0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.cue .ico{animation:none}.cta{transition:none}}
+.credit{position:absolute;right:10px;bottom:6px;font-size:11px;color:rgba(255,255,255,.75)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 3px 10px rgba(90,52,24,.07)}
+.chip{align-self:flex-start;display:inline-block;background:var(--peach);color:var(--peach-ink);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+.ex{display:flex;flex-direction:column;gap:12px}
+.ex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ex-grid figure{margin:0;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.ex-grid figure>img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#F3EAE0}
+.ex-grid figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;font-size:13px;font-weight:800}
+.ex-grid figcaption em{flex-basis:100%;font-style:normal;font-weight:600;color:var(--muted)}
+.flag{border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.more{align-self:center;display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--terra);font-weight:800;text-decoration:none}
+.seats{display:flex;gap:14px;align-items:flex-start}.seats h2{font-size:22px}.seats p{color:var(--muted);margin-top:6px;font-size:15px}
+.seat-badge{flex:none;width:76px;height:76px;border-radius:16px;background:var(--peach);color:var(--terra);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.seat-badge b{font-size:24px;line-height:1}.seat-badge span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.cond-light{color:var(--ink)!important;font-weight:700}
+.steps{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:16px}
+.steps li{display:flex;gap:12px}.steps i{flex:none;width:32px;height:32px;border-radius:16px;background:var(--peach);color:var(--terra);font-style:normal;font-weight:800;display:grid;place-items:center}
+.steps i.gold{background:var(--gold);color:#2A1C13}.steps b{font-size:17px}.steps p{color:var(--muted);font-size:15px;margin-top:2px}
+.note{display:flex;gap:6px;align-items:flex-start;color:var(--muted);font-size:14px;font-weight:600}
+.days{list-style:none;margin:4px 0 0;padding:0 0 0 18px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:22px}
+.days li{position:relative}.days li::before{content:'';position:absolute;left:-25px;top:8px;width:10px;height:10px;border-radius:5px;background:var(--cta)}
+.days figure{margin:0 0 10px;position:relative;border-radius:16px;overflow:hidden;background:#F3EAE0}
+.days figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.days figure small{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.dayn{display:block;color:var(--terra);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em}.days p{color:var(--muted);font-size:15px;margin-top:2px}
+.polaroid{align-self:center;background:#fff;padding:10px 10px 28px;border-radius:6px;transform:rotate(-3deg);box-shadow:0 10px 24px rgba(90,52,24,.2)}
+.polaroid img{display:block;width:200px;height:240px;object-fit:cover;border-radius:3px}
+.quote{font-size:16px;line-height:1.55}.sign{color:var(--terra);font-weight:800;font-style:italic}
+.gift{display:flex;gap:10px;align-items:flex-start;background:var(--peach);color:var(--peach-ink);border-radius:16px;padding:12px 14px;font-weight:800;font-size:15px}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;padding:4px 0}.badge{display:block;padding:6px;line-height:0}.badge img{height:48px;width:auto}
+.desk{display:none;text-align:center;gap:8px;flex-direction:column;align-items:center}.desk p{color:var(--muted);font-size:15px}
+.qr{width:168px;height:168px;background:#fff;border-radius:16px;padding:10px;border:1px solid var(--line)}.qr svg{width:100%;height:100%;display:block}
+.is-desktop .desk{display:flex}
+.foot{margin:10px -20px -28px;padding:18px 20px calc(18px + env(safe-area-inset-bottom));background:var(--night);display:flex;flex-direction:column;gap:12px}
+.foot nav{text-align:center;font-size:13px;color:#FFD36B;line-height:2}.foot nav a{color:#FFD36B;font-weight:700;text-decoration:none;padding:6px 2px}
+.consent{position:fixed;left:50%;top:22px;transform:translateX(-50%);width:min(456px,calc(100% - 24px));background:#fff;color:var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 10px 22px rgba(90,52,24,.25);z-index:30;display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.35}
+.consent[hidden]{display:none}.consent p{flex:1}.consent div{display:flex;gap:6px;flex:none}
+.consent button{min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--peach);background:#fff;color:var(--terra);font:inherit;font-weight:800}
+.consent button.ok{background:var(--cta);border-color:var(--cta);color:#fff}
+@media (min-width:700px){body{display:block}}
+</style>
+</head>
+<body>
+<div class="bars" id="bars" aria-hidden="true">${sections.map(() => '<i><b></b></i>').join('')}</div>
+<main class="page" id="page">
+${sections.join('\n')}
+</main>
+<div class="consent" id="consent" role="dialog" aria-live="polite" hidden><p>${esc(t('consentText'))} <a href="/privacy">${esc(t('privacy'))}</a></p><div><button type="button" id="c-no">${esc(t('consentDecline'))}</button><button type="button" class="ok" id="c-ok">${esc(t('consentAccept'))}</button></div></div>
+<script>window.__JOIN=${JSON.stringify(boot).replace(/</g, '\\u003c')};</script>
+<script>
+(function(){
+  var B=window.__JOIN||{},page=document.getElementById('page'),bars=[].slice.call(document.querySelectorAll('#bars i b')),barBox=document.getElementById('bars');
+  var secs=[].slice.call(document.querySelectorAll('.slide')),cue=document.querySelector('.cue');
+  var ua=navigator.userAgent||'',isIOS=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),isAndroid=/android/i.test(ua);
+  if(!isIOS&&!isAndroid)document.documentElement.classList.add('is-desktop');
+  // The smart link: the store of this phone, else the last section (badges + QR).
+  [].forEach.call(document.querySelectorAll('a.cta'),function(a){ if(isIOS)a.href=a.dataset.ios; else if(isAndroid)a.href=a.dataset.android; });
+  // PostHog, as on the other public pages.
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister getFeatureFlag isFeatureEnabled reloadFeatureFlags identify setPersonProperties reset get_distinct_id opt_in_capturing opt_out_capturing set_config".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init('phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM',{api_host:'https://hi.hilads.live',ui_host:'https://eu.posthog.com',autocapture:false,capture_pageleave:false,disable_session_recording:true,disable_toolbar:true});
+  var sp=new URLSearchParams(location.search),sup={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid'].forEach(function(k){var v=sp.get(k);if(v)sup[k]=v;});
+  try{if(Object.keys(sup).length)posthog.register(sup);}catch(e){}
+  function cap(ev,p){try{posthog.capture(ev,p);}catch(e){}}
+  cap('join_page_view',{locale:B.locale,platform:isIOS?'ios':isAndroid?'android':'desktop'});
+  // Meta Pixel: only with an ID; consent first where the law asks for it.
+  var fbOn=false;
+  function loadPixel(){ if(fbOn||!B.pixel)return; fbOn=true;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',B.pixel);fbq('track','PageView'); }
+  function fb(ev,p){ if(fbOn&&window.fbq)try{fbq('trackCustom',ev,p);}catch(e){} }
+  var KEY='hilads_join_consent',c=null; try{c=localStorage.getItem(KEY);}catch(e){}
+  if(B.pixel){ if(!B.consent||c==='yes')loadPixel(); else if(c!=='no'){ var box=document.getElementById('consent'); box.hidden=false;
+    document.getElementById('c-ok').onclick=function(){try{localStorage.setItem(KEY,'yes');}catch(e){} box.hidden=true; loadPixel();};
+    document.getElementById('c-no').onclick=function(){try{localStorage.setItem(KEY,'no');}catch(e){} box.hidden=true;}; } }
+  // Story bars: the real scroll position; white over the dark hero, terracotta over the cream sections.
+  var seen={};
+  function onScroll(){ var y=page.scrollTop,h=page.clientHeight,cur=0;
+    for(var i=0;i<secs.length;i++){ var top=secs[i].offsetTop,len=Math.max(1,secs[i].offsetHeight-(i===secs.length-1?h:0));
+      var f=Math.max(0,Math.min(1,(y-top+ (i===secs.length-1?0:h*0.5))/len)); if(y+h*0.5>=top)cur=i;
+      bars[i].style.width=(y>=top+len-1||i<cur?100:i===cur?Math.max(6,f*100):0)+'%'; }
+    barBox.className='bars'+(secs[cur]&&secs[cur].dataset.tone==='light'?' light':'');
+    if(cue&&y>20)cue.classList.add('gone');
+    if(!seen[cur]){seen[cur]=1;cap('join_section',{n:cur+1,id:secs[cur].id});fb('ScrollDepth',{section:cur+1});} }
+  var raf=0; page.addEventListener('scroll',function(){ if(!raf)raf=requestAnimationFrame(function(){raf=0;onScroll();}); },{passive:true}); onScroll();
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-cta]'); if(!a)return;
+    var what=a.dataset.cta,plat=isIOS?'ios':isAndroid?'android':'desktop'; cap('join_cta',{target:what,where:a.dataset.where||null,platform:plat});
+    if(what!=='web')fb('GetApp',{target:what,platform:plat});
+    if(what==='get_app'&&!isIOS&&!isAndroid){ e.preventDefault(); (document.querySelector('.desk')||document.getElementById('get')).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
+    else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href; setTimeout(function(){location.href=u;},160); } });
+})();
+</script>
+</body>
+</html>`
+}
+
+export default async function handler(req, res) {
+  const locale = pickLocale(req)
+  const [land, ex] = await Promise.all([
+    getJson(`${API_BASE}/api/v1/contest/landing?locale=${locale}`),
+    showcase(locale).catch(() => null),
+  ])
+  const q = req.query || {}
+  const utm = { source: q.utm_source || null, medium: q.utm_medium || null, campaign: q.utm_campaign || null }
+  let qrSvg = ''
+  try {
+    const { default: qrcode } = await import('qrcode-generator')
+    const qr = qrcode(0, 'M')
+    qr.addData(getLink({ action: 'join', surface: 'join' }) + `&utm_source=${encodeURIComponent(utm.source || 'hilads_web')}&utm_medium=qr&utm_campaign=${encodeURIComponent(utm.campaign || 'launch_season')}`)
+    qr.make()
+    qrSvg = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })
+  } catch { qrSvg = '' }
+  const html = renderJoin({
+    locale, s: land?.season || null, ex, utm,
+    country: String(req.headers?.['x-vercel-ip-country'] || '').toUpperCase(),
+    pixelId: process.env.META_PIXEL_ID || null, qrSvg,
+  })
+  res.statusCode = 200
+  res.setHeader('Content-Type', 'text/html; charset=utf-8')
+  // Per visitor (language, country for the consent): not shared at the CDN; the API data is cached in the function.
+  res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate')
+  res.end(html)
+}

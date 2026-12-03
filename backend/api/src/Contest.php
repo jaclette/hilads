@@ -130,6 +130,7 @@ final class Contest
             ? (int) $r['prize_threshold_players'] : null;
         $r['is_test'] = DailyProofRepository::bool($r['is_test']);
         $r['paused']  = DailyProofRepository::bool($r['paused']);
+        $r['show_on_join'] = DailyProofRepository::bool($r['show_on_join'] ?? false);
         $prize = json_decode((string) ($r['prize_i18n'] ?? ''), true);
         $r['prize_i18n'] = is_array($prize) && $prize !== [] ? $prize : self::DEFAULT_PRIZE;
         $fb = json_decode((string) ($r['fallback_prize_i18n'] ?? ''), true);
@@ -984,6 +985,46 @@ final class Contest
         ];
     }
 
+    /**
+     * The public name of a season: its name without the word "test" (2026-12-03, /join and the public rules: an ad
+     * visitor never sees "Test"). "Test Launch Season" → "Launch Season".
+     */
+    public static function publicName(array $s): string
+    {
+        $n = trim((string) preg_replace(['/\btest\b/iu', '/\s{2,}/'], ['', ' '], (string) ($s['name'] ?? '')));
+        return $n !== '' ? $n : 'Launch Season';
+    }
+
+    /** The season /join shows (Admin › Launch Season › "Show on /join"), else null. Never an archived one. */
+    public static function joinSeason(): ?array
+    {
+        $r = Database::pdo()->query("SELECT * FROM contest_seasons WHERE show_on_join AND status <> 'archived' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+        return $r ? self::normalizeSeason($r) : null;
+    }
+
+    /**
+     * GET /contest/landing: what /join shows, read from the season itself (one place to edit; the app's Trip tab reads
+     * the same fields): photos, itinerary, founder, prize and fallback, the players' goal, the head start, the dates,
+     * the points, the players on board. Never its name, its test flag or anyone's data. {season: null} when none is set.
+     */
+    public static function landing(?string $locale): array
+    {
+        $s = self::joinSeason();
+        if ($s === null) return ['season' => null];
+        $p = self::seasonPayload($s, $locale);
+        $st = self::standings($s);
+        return ['season' => [
+            'prize' => $p['prize'], 'fallbackPrize' => $p['fallbackPrize'], 'fallbackSet' => $p['fallbackSet'],
+            'photos' => $p['photos'], 'itinerary' => $p['itinerary'] ?? [], 'founder' => $p['founder'] ?? null,
+            'phase' => $p['phase'], 'startDate' => $p['startDate'], 'endDate' => $p['endDate'], 'finalWeekStart' => $p['finalWeekStart'],
+            'points' => $p['points'], 'headstartTopN' => $s['headstart_top_n'],
+            'goalPlayers' => $s['prize_threshold_players'], 'goalPhotos' => $s['prize_threshold_photos'],
+            'counter' => isset($st['counter']) ? ['players' => $st['counter']['players'] ?? null, 'showFrom' => $st['counter']['showFrom'] ?? null,
+                                                  'reached' => $st['counter']['reached'] ?? null] : null,
+            'rulesUrl' => 'https://hilads.live/launch-season/rules' . ($s['is_test'] ? '?season=' . $s['id'] : ''),
+        ]];
+    }
+
     /** GET /contest: the season I see, the counter, and me. */
     public static function overview(?string $userId, ?string $locale = null): array
     {
@@ -1106,7 +1147,8 @@ final class Contest
         $stmt->execute([$season['id'], $locale, $locale]);
         $r = $stmt->fetch(PDO::FETCH_ASSOC);
         return [
-            'season'    => ['id' => $season['id'], 'name' => $season['name'], 'startDate' => $season['start_date'], 'endDate' => $season['end_date']],
+            // The public name (no "test": the rules page is linked from /join, 2026-12-03).
+            'season'    => ['id' => $season['id'], 'name' => self::publicName($season), 'startDate' => $season['start_date'], 'endDate' => $season['end_date']],
             'locale'    => $r['locale'] ?? 'en',
             'body'      => self::fillRules($r['body'] ?? self::placeholderRules($season), $season, (string) ($r['locale'] ?? $locale)),
             'isFinal'   => $r ? DailyProofRepository::bool($r['is_final']) : false,
@@ -1214,7 +1256,7 @@ MD;
         if (is_string($sv)) $sv = json_decode($sv, true);
         $pt = self::pointsTable();
         $vals = [
-            'season' => (string) $s['name'], 'start' => $date($s['start_date']), 'final_start' => $date($s['final_week_start']),
+            'season' => self::publicName($s), 'start' => $date($s['start_date']), 'final_start' => $date($s['final_week_start']),
             'end' => $date($s['end_date']), 'weeks' => (string) $weeks,
             'season_weeks' => (string) ($s['start_date'] && $s['final_week_start'] ? max(0, (int) round((strtotime($s['final_week_start']) - strtotime($s['start_date'])) / 86400 / 7)) : 0),
             'play' => (string) $pt['play'], 'top1' => (string) $pt['podium'][0], 'top2' => (string) $pt['podium'][1], 'top3' => (string) $pt['podium'][2],
