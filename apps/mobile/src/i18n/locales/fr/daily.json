@@ -768,7 +768,13 @@
     "more_one": "+{{count}} autre",
     "more_many": "+{{count}} autres",
     "more_other": "+{{count}} autres",
-    "you": "Toi"
+    "you": "Toi",
+    "photosTitle": "Le monde, en photos",
+    "citiesPlayed_one": "{{count}} ville a joué · touche-la pour la voir en grand",
+    "citiesPlayed_other": "{{count}} villes ont joué · touches-en une pour la voir en grand",
+    "seeAllCities_one": "Voir {{count}} ville",
+    "seeAllCities_other": "Voir les {{count}} villes",
+    "playThis": "Jouer"
   },
   "myCity": {
     "in_one": "À {{city}} · {{count}} photo",

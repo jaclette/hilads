@@ -778,7 +778,21 @@
       "more_few": "+{{count}} أخرى",
       "more_many": "+{{count}} أخرى",
       "more_other": "+{{count}} أخرى",
-      "you": "أنت"
+      "you": "أنت",
+      "photosTitle": "العالم بالصور",
+      "citiesPlayed_zero": "لم تلعب أي مدينة",
+      "citiesPlayed_one": "لعبت مدينة واحدة · اضغط لرؤيتها كاملة",
+      "citiesPlayed_two": "لعبت مدينتان · اضغط على واحدة لرؤيتها كاملة",
+      "citiesPlayed_few": "لعبت {{count}} مدن · اضغط على واحدة لرؤيتها كاملة",
+      "citiesPlayed_many": "لعبت {{count}} مدينة · اضغط على واحدة لرؤيتها كاملة",
+      "citiesPlayed_other": "لعبت {{count}} مدينة · اضغط على واحدة لرؤيتها كاملة",
+      "seeAllCities_zero": "عرض المدن",
+      "seeAllCities_one": "عرض المدينة",
+      "seeAllCities_two": "عرض المدينتين",
+      "seeAllCities_few": "عرض المدن الـ{{count}}",
+      "seeAllCities_many": "عرض المدن الـ{{count}}",
+      "seeAllCities_other": "عرض المدن الـ{{count}}",
+      "playThis": "العب"
     },
     "myCity": {
       "in_zero": "في {{city}} · لا صور",

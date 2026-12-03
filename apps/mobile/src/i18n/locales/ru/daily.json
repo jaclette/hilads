@@ -812,7 +812,17 @@
     "more_few": "и ещё {{count}}",
     "more_many": "и ещё {{count}}",
     "more_other": "и ещё {{count}}",
-    "you": "Ты"
+    "you": "Ты",
+    "photosTitle": "Мир в фото",
+    "citiesPlayed_one": "Сыграл {{count}} город · нажми, чтобы открыть",
+    "citiesPlayed_few": "Сыграли {{count}} города · нажми на любой, чтобы открыть",
+    "citiesPlayed_many": "Сыграли {{count}} городов · нажми на любой, чтобы открыть",
+    "citiesPlayed_other": "Сыграли {{count}} города · нажми на любой, чтобы открыть",
+    "seeAllCities_one": "Смотреть {{count}} город",
+    "seeAllCities_few": "Смотреть все {{count}} города",
+    "seeAllCities_many": "Смотреть все {{count}} городов",
+    "seeAllCities_other": "Смотреть все {{count}} города",
+    "playThis": "Сыграть"
   },
   "myCity": {
     "in_one": "{{city}} · {{count}} фото",

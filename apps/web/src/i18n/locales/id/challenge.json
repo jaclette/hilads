@@ -678,7 +678,11 @@
       "title": "Kata dunia",
       "first": "Jadilah yang pertama main",
       "more_other": "+{{count}} lagi",
-      "you": "Kamu"
+      "you": "Kamu",
+      "photosTitle": "Dunia, dalam foto",
+      "citiesPlayed_other": "{{count}} kota bermain · ketuk satu untuk melihat penuh",
+      "seeAllCities_other": "Lihat semua {{count}} kota",
+      "playThis": "Mainkan"
     },
     "myCity": {
       "in_other": "Di {{city}} · {{count}} foto",

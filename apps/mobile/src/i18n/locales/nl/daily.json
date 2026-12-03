@@ -736,7 +736,13 @@
     "first": "Speel als eerste",
     "more_one": "+{{count}} meer",
     "more_other": "+{{count}} meer",
-    "you": "Jij"
+    "you": "Jij",
+    "photosTitle": "De wereld, in foto's",
+    "citiesPlayed_one": "{{count}} stad speelde mee · tik om groot te zien",
+    "citiesPlayed_other": "{{count}} steden speelden mee · tik er een om groot te zien",
+    "seeAllCities_one": "{{count}} stad bekijken",
+    "seeAllCities_other": "Alle {{count}} steden bekijken",
+    "playThis": "Speel mee"
   },
   "myCity": {
     "in_one": "In {{city}} · {{count}} foto",

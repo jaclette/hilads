@@ -27,6 +27,7 @@ import { themeName, isPlaceTheme } from '@/features/daily/themes';
 import { answerText } from '@/features/compare/format';
 import { WorldBubbles } from '@/features/challenge/WorldBubbles';
 import { answerChips } from '@/features/challenge/worldAnswers';
+import { WorldPhotos, worldCities } from '@/features/challenge/WorldPhotos';
 import { themeCover } from '@/features/today/covers';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { todayShare, type ShareContent } from '@/features/share/content';
@@ -245,6 +246,10 @@ function Challenge({ date, openProofId, source, pushType, shareProof, commentPar
   const cityShort = myCityName ? shortCityName(myCityName) : null;
   const ruleLine = isPlaceTheme(challenge.theme?.key) ? t('proofHint.place') : t('proofHint.noPlace');
   const myCountry = items.find(g => g.city.id === myCityId)?.country ?? (here?.country ?? sheet!.city?.country ?? null);
+  // A past challenge (2026-12-03): "The world, in photos", a city per card (an older server without cities: the chips).
+  const myCityNum = myCityId != null ? Number(String(myCityId).replace(/^city_/, '')) : null;
+  const inPhotos = !challenge.isActive && !!countries?.cities;
+  const world = inPhotos ? worldCities(countries!.cities, myCityNum, myProof) : [];
 
   return (
     <View style={styles.screen} testID="daily-sheet">
@@ -273,11 +278,18 @@ function Challenge({ date, openProofId, source, pushType, shareProof, commentPar
             </View>
           )}
 
-          {/* 2. The world says. */}
-          <View style={styles.block}>
-            <Text style={styles.title}>{t('worldSays.title')}</Text>
-            <WorldBubbles chips={answerChips(countries, myCityId != null ? Number(String(myCityId).replace(/^city_/, '')) : null, i18n.language)} seed={challenge.date} onOpen={openAnswer} onFirst={canPlay && !myProof ? play : undefined} />
-          </View>
+          {/* 2. The world: in photos on a past challenge, else the answers' chips. */}
+          {inPhotos ? (
+            world.length > 0 && (
+              <WorldPhotos cities={world} total={countries!.cityCount ?? world.length} withAnswer={!!challenge.compare}
+                           onOpen={c => openAnswer(c.ids)} onSeeAll={() => seeAll(null)} />
+            )
+          ) : (
+            <View style={styles.block}>
+              <Text style={styles.title}>{t('worldSays.title')}</Text>
+              <WorldBubbles chips={answerChips(countries, myCityNum, i18n.language)} seed={challenge.date} onOpen={openAnswer} onFirst={canPlay && !myProof ? play : undefined} />
+            </View>
+          )}
 
           {/* The Local Twist of my city (locals of a live city). */}
           {sheet!.twist && isLive && (
@@ -335,6 +347,12 @@ function Challenge({ date, openProofId, source, pushType, shareProof, commentPar
                   <Text style={styles.rowTitle}>{t('yourProof')}</Text>
                   <DailyStatusChip status={myProof.status} />
                 </View>
+                {/* My city's count on the same row (it was a second row with the same photo). */}
+                {!!cityShort && !!mine && mine.count > 0 && (
+                  <TouchableOpacity onPress={() => seeAll(myCountry)} accessibilityRole="button" testID="challenge-my-city">
+                    <Text style={styles.cityLine}>{t('myCity.in', { city: cityShort, count: mine.count })} ›</Text>
+                  </TouchableOpacity>
+                )}
                 {myProof.status === 'pending' && <Text style={styles.muted}>{t('pendingHint')}</Text>}
                 {!!myProof.rejectionReason && <Text style={styles.reason}>{t('reasonLabel', { reason: myProof.rejectionReason })}</Text>}
                 <View style={styles.row}>
@@ -352,7 +370,7 @@ function Challenge({ date, openProofId, source, pushType, shareProof, commentPar
           )}
 
           {/* 4. My city: its top photo, or be its first. */}
-          {cityShort && (mine?.top ? (
+          {cityShort && !myProof && !inPhotos && (mine?.top ? (
             <TouchableOpacity style={styles.cardRow} onPress={() => seeAll(myCountry)} accessibilityRole="button" testID="challenge-my-city">
               <Photo thumb={mine.top.thumbUrl} full={mine.top.photoUrl} hash={mine.top.thumbHash} style={styles.thumb} contentFit="cover" />
               <View style={styles.flex}>
@@ -440,6 +458,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   thumb:       { width: 64, height: 64, borderRadius: 12, backgroundColor: c.bg3 },
   camera:      { width: 48, height: 48, borderRadius: 24, backgroundColor: c.bg2, alignItems: 'center', justifyContent: 'center' },
   rowTitle:    { fontSize: FontSizes.md, fontWeight: '800', color: c.text },
+  cityLine:    { fontSize: FontSizes.sm, fontWeight: '700', color: c.primaryText, paddingVertical: Space.xs },
   rowAnswer:   { fontSize: FontSizes.sm, fontWeight: '800', color: c.primaryText, marginTop: Space.xxs },
   muted:       { fontSize: FontSizes.xs, fontWeight: '600', color: c.muted },
   reason:      { fontSize: FontSizes.xs, fontWeight: '600', color: c.red },

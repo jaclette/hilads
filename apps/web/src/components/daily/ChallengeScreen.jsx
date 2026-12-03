@@ -14,6 +14,7 @@ import { answerText } from './compareShared'
 import { compareCountryGroups, compareCountryProofs } from './countryOrder'
 import WorldBubbles from './WorldBubbles'
 import { answerChips } from './worldAnswers'
+import WorldPhotos, { worldCities } from './WorldPhotos'
 import {
   useDaily, useDc, useCountdown, formatCountdown, isFinalHours, formatAmount, personName, seedProofs, seedVotesLeft,
   StatusChip, OriginalToggle, useOriginal, ProposedBy, useHere, getLastToday, SheetSkeleton, challengeCover,
@@ -177,6 +178,10 @@ function Challenge({ date, proofId = null, source = null, onBack }) {
   const items = [...(countries?.items ?? [])].sort((a, b) => compareCountryGroups(a, b, here?.country ?? sheet.city?.country ?? null))
   const myCountry = items.find(g => g.city.id === myCityId)?.country ?? here?.country ?? sheet.city?.country ?? null
   const cityShort = myCityName ? shortCityName(myCityName) : null
+  // A past challenge (2026-12-03, as the app): "The world, in photos" (an older server without cities: the chips).
+  const myCityNum = myCityId != null ? Number(String(myCityId).replace(/^city_/, '')) : null
+  const inPhotos = !challenge.isActive && !!countries?.cities
+  const world = inPhotos ? worldCities(countries.cities, myCityNum, myProof) : []
   const canPlay = challenge.isActive
   const showBar = canPlay || !!myProof
   const hue = themeColor(challenge.special ? 'special' : challenge.theme?.key)
@@ -207,11 +212,16 @@ function Challenge({ date, proofId = null, source = null, onBack }) {
             </div>
           )}
 
-          {/* 2. The world says. */}
-          <section className="dch-block">
-            <h2 className="dch-title">{t('worldSays.title')}</h2>
-            <WorldBubbles chips={answerChips(countries, myCityId != null ? Number(String(myCityId).replace(/^city_/, '')) : null, i18n.language)} seed={challenge.date} onOpen={openAnswer} onFirst={canPlay && !myProof ? play : undefined} />
-          </section>
+          {/* 2. The world: in photos on a past challenge, else the answers' chips. */}
+          {inPhotos ? (world.length > 0 && (
+            <WorldPhotos cities={world} total={countries.cityCount ?? world.length} withAnswer={!!challenge.compare}
+                         onOpen={c => openAnswer(c.ids)} onSeeAll={() => seeAll(null)} />
+          )) : (
+            <section className="dch-block">
+              <h2 className="dch-title">{t('worldSays.title')}</h2>
+              <WorldBubbles chips={answerChips(countries, myCityNum, i18n.language)} seed={challenge.date} onOpen={openAnswer} onFirst={canPlay && !myProof ? play : undefined} />
+            </section>
+          )}
 
           {/* The Local Twist of my city (locals of a live city). */}
           {sheet.twist && isLive && (
@@ -262,6 +272,8 @@ function Challenge({ date, proofId = null, source = null, onBack }) {
               <img className="dch-thumb" src={thumbUrl(myProof.thumbUrl || myProof.photoUrl)} style={placeholderStyle(myProof.thumbHash)} onError={thumbFallback(myProof.photoUrl)} alt="" loading="lazy" />
               <span className="dch-row-body">
                 <span className="dch-row-title">{t('yourProof')} <StatusChip status={myProof.status} /></span>
+                {/* My city's count on the same row (it was a second row with the same photo). */}
+                {cityShort && mine && mine.count > 0 && <span className="dch-row-city">{t('myCity.in', { city: cityShort, count: mine.count })}</span>}
                 {myProof.status === 'pending' && <span className="dc-muted">{t('pendingHint')}</span>}
                 {myProof.rejectionReason && <span className="dc-reason">{t('reasonLabel', { reason: myProof.rejectionReason })}</span>}
               </span>
@@ -269,7 +281,7 @@ function Challenge({ date, proofId = null, source = null, onBack }) {
           )}
 
           {/* 4. My city: its top photo, or be its first. */}
-          {cityShort && (mine?.top ? (
+          {cityShort && !myProof && !inPhotos && (mine?.top ? (
             <button type="button" className="dch-row" onClick={() => seeAll(myCountry)}>
               <img className="dch-thumb" src={thumbUrl(mine.top.thumbUrl || mine.top.photoUrl)} style={placeholderStyle(mine.top.thumbHash)} onError={thumbFallback(mine.top.photoUrl)} alt="" loading="lazy" />
               <span className="dch-row-body">

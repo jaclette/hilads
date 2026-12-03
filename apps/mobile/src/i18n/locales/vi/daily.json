@@ -703,7 +703,11 @@
     "title": "Thế giới nói gì",
     "first": "Làm người trả lời đầu tiên",
     "more_other": "+{{count}} nữa",
-    "you": "Bạn"
+    "you": "Bạn",
+    "photosTitle": "Thế giới qua ảnh",
+    "citiesPlayed_other": "{{count}} thành phố đã chơi · chạm để xem lớn",
+    "seeAllCities_other": "Xem cả {{count}} thành phố",
+    "playThis": "Chơi"
   },
   "myCity": {
     "in_other": "Ở {{city}} · {{count}} ảnh",

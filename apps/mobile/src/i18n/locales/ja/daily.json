@@ -703,7 +703,11 @@
     "title": "世界の答え",
     "first": "最初に参加しよう",
     "more_other": "ほか{{count}}件",
-    "you": "あなた"
+    "you": "あなた",
+    "photosTitle": "世界を写真で",
+    "citiesPlayed_other": "{{count}}都市がプレイ · タップで大きく見る",
+    "seeAllCities_other": "{{count}}都市をすべて見る",
+    "playThis": "プレイする"
   },
   "myCity": {
     "in_other": "{{city}} · 写真{{count}}枚",

@@ -703,7 +703,11 @@
     "title": "全世界怎麼說",
     "first": "來當第一個出戰的人",
     "more_other": "還有 {{count}} 個",
-    "you": "你"
+    "you": "你",
+    "photosTitle": "照片裡的世界",
+    "citiesPlayed_other": "{{count}} 個城市參與 · 點一下看大圖",
+    "seeAllCities_other": "查看全部 {{count}} 個城市",
+    "playThis": "來玩"
   },
   "myCity": {
     "in_other": "{{city}} · {{count}} 張照片",

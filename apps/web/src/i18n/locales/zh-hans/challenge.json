@@ -678,7 +678,11 @@
       "title": "全世界怎么说",
       "first": "来当第一个出战的人",
       "more_other": "+{{count}}",
-      "you": "你"
+      "you": "你",
+      "photosTitle": "照片里的世界",
+      "citiesPlayed_other": "{{count}} 个城市参与 · 点一下看大图",
+      "seeAllCities_other": "查看全部 {{count}} 个城市",
+      "playThis": "来玩"
     },
     "myCity": {
       "in_other": "{{city}} · {{count}} 张照片",

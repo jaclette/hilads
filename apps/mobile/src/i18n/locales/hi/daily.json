@@ -736,7 +736,13 @@
     "first": "सबसे पहले खेलें",
     "more_one": "+{{count}} और",
     "more_other": "+{{count}} और",
-    "you": "आप"
+    "you": "आप",
+    "photosTitle": "दुनिया, फ़ोटो में",
+    "citiesPlayed_one": "{{count}} शहर ने खेला · पूरा देखने के लिए टैप करें",
+    "citiesPlayed_other": "{{count}} शहरों ने खेला · पूरा देखने के लिए किसी पर टैप करें",
+    "seeAllCities_one": "{{count}} शहर देखें",
+    "seeAllCities_other": "सभी {{count}} शहर देखें",
+    "playThis": "खेलें"
   },
   "myCity": {
     "in_one": "{{city}} में · {{count}} फ़ोटो",

@@ -736,7 +736,13 @@
     "first": "Mach den Anfang",
     "more_one": "+{{count}} weitere",
     "more_other": "+{{count}} weitere",
-    "you": "Du"
+    "you": "Du",
+    "photosTitle": "Die Welt in Fotos",
+    "citiesPlayed_one": "{{count}} Stadt hat gespielt · tippen für groß",
+    "citiesPlayed_other": "{{count}} Städte haben gespielt · eine antippen für groß",
+    "seeAllCities_one": "{{count}} Stadt ansehen",
+    "seeAllCities_other": "Alle {{count}} Städte ansehen",
+    "playThis": "Mitspielen"
   },
   "myCity": {
     "in_one": "In {{city}} · {{count}} Foto",

@@ -678,7 +678,11 @@
       "title": "세계의 대답",
       "first": "가장 먼저 참여해 보세요",
       "more_other": "+{{count}}개 더",
-      "you": "나"
+      "you": "나",
+      "photosTitle": "사진으로 보는 세계",
+      "citiesPlayed_other": "{{count}}개 도시 참여 · 탭하면 크게 보여요",
+      "seeAllCities_other": "{{count}}개 도시 모두 보기",
+      "playThis": "플레이하기"
     },
     "myCity": {
       "in_other": "{{city}} · 사진 {{count}}장",

@@ -698,7 +698,13 @@
       "first": "Ikaw na ang unang maglaro",
       "more_one": "+{{count}} pa",
       "more_other": "+{{count}} pa",
-      "you": "Ikaw"
+      "you": "Ikaw",
+      "photosTitle": "Ang mundo, sa mga litrato",
+      "citiesPlayed_one": "{{count}} lungsod ang naglaro · i-tap para makita nang buo",
+      "citiesPlayed_other": "{{count}} lungsod ang naglaro · mag-tap ng isa para makita nang buo",
+      "seeAllCities_one": "Tingnan ang {{count}} lungsod",
+      "seeAllCities_other": "Tingnan ang lahat ng {{count}} lungsod",
+      "playThis": "Laruin"
     },
     "myCity": {
       "in_one": "Sa {{city}} · {{count}} photo",

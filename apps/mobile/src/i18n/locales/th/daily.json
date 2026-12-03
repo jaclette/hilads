@@ -703,7 +703,11 @@
     "title": "ทั่วโลกว่า",
     "first": "มาเป็นคนแรกที่เล่น",
     "more_other": "+อีก {{count}}",
-    "you": "คุณ"
+    "you": "คุณ",
+    "photosTitle": "โลกในภาพถ่าย",
+    "citiesPlayed_other": "{{count}} เมืองร่วมเล่น · แตะเพื่อดูเต็มจอ",
+    "seeAllCities_other": "ดูทั้ง {{count}} เมือง",
+    "playThis": "เล่นเลย"
   },
   "myCity": {
     "in_other": "ใน{{city}} · {{count}} รูป",
