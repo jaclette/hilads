@@ -23,8 +23,8 @@ const GAME_ICON: Record<string, string> = { daily_result: '🏆', daily_local_pa
 /**
  * One inbox item (V6): avatar (stacked when several people) with the
  * category's emoji on its corner, the sentence with bold names, a quote for
- * comments, the time, and the photo on the right. Unread: a soft orange
- * ground and a dot. Swipe right: read / unread; swipe left: delete.
+ * comments, the time, and the photo on the right. Unread: the shared peach
+ * ground and a peach dot (one look for every category). Swipe right: read / unread; swipe left: delete.
  */
 export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, onDelete }: {
   item: InboxItem;
@@ -72,7 +72,7 @@ export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, on
         ref.current?.close();
       }}
     >
-      <Pressable onPress={() => onPress(item)} style={[styles.row, unread && { backgroundColor: tint(cat.fill, theme === 'dark' ? 0.14 : 0.1) }]}
+      <Pressable onPress={() => onPress(item)} style={[styles.row, unread && styles.rowUnread]}
                  accessibilityRole="button" testID="inbox-row"
                  accessibilityLabel={[text.parts.map(p => p.text).join(''), text.quote, relativeTime(item.created_at)].filter(Boolean).join('. ')}>
         <View style={styles.lead}>
@@ -97,14 +97,14 @@ export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, on
             {text.parts.map((p, i) => <Text key={i} style={p.bold ? styles.bold : undefined}>{p.text}</Text>)}
           </Text>
           {!!text.quote && <Text style={styles.quote} numberOfLines={2}>“{text.quote}”</Text>}
-          <Text style={[styles.time, unread && { color: cat.text }]}>{relativeTime(item.created_at)}</Text>
+          <Text style={[styles.time, unread && styles.timeUnread]}>{relativeTime(item.created_at)}</Text>
         </View>
         {thumb ? <Image source={{ uri: thumbUrl(thumb) ?? thumb }} style={styles.thumb} contentFit="cover" cachePolicy="memory-disk" /> : null}
         {/* Wave 👋: "Wave back" right in the row (a wave back: the suggestion to chat). */}
         {(item.type === 'wave' || item.type === 'wave_back' || item.type === 'welcome') && item.actors[0]?.id ? (
           <WaveButton user={{ id: item.actors[0].id, displayName: item.actors[0].name }} initial={item.type === 'wave_back' ? 'mutual' : 'received'} source="notification" />
         ) : null}
-        {unread && <View style={[styles.dot, { backgroundColor: cat.fill }]} />}
+        {unread && <View style={styles.dot} />}
       </Pressable>
     </ReanimatedSwipeable>
   );
@@ -112,6 +112,9 @@ export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, on
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   row:        { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingVertical: Space.md, paddingLeft: Space.lg, paddingRight: Space.xl, backgroundColor: c.bg },
+  // Unread: one look for every category, the shared peach (critique fix 2, 2026-12-03); the category stays in the corner icon.
+  rowUnread:  { backgroundColor: c.primaryTint },
+  timeUnread: { color: c.text },
   lead:       { width: 46, height: 46 },
   stack:      { width: 46, height: 46 },
   stackBack:  { position: 'absolute', top: 0, right: 0, borderRadius: 18, borderWidth: 2 },
@@ -127,7 +130,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   quote:      { fontSize: FontSizes.sm, lineHeight: 19, color: c.muted },
   time:       { fontSize: FontSizes.xs, lineHeight: 16, fontWeight: '700', color: c.muted, marginTop: Space.xxs },
   thumb:      { width: 48, height: 48, borderRadius: 10, backgroundColor: c.bg3 },
-  dot:        { position: 'absolute', right: 8, top: '50%', width: 8, height: 8, borderRadius: 4 },
+  dot:        { position: 'absolute', right: 8, top: '50%', width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },
   action:     { width: 96, alignItems: 'center', justifyContent: 'center', gap: Space.xs },
   actionLeft: { borderTopRightRadius: Radius.card, borderBottomRightRadius: Radius.card },
   actionRight: { borderTopLeftRadius: Radius.card, borderBottomLeftRadius: Radius.card },

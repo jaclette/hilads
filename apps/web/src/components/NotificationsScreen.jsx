@@ -155,11 +155,9 @@ export default function NotificationsScreen({ onBack, onNavigate, onOpenSettings
       <div className="n6-chips" role="tablist">
         {['all', ...CATEGORIES].map(f => {
           const on = filter === f
-          const c = f === 'all' ? null : categoryColor(f)
           const n = f === 'all' ? counts.total : counts.unread[f] ?? 0
           return (
-            <button key={f} type="button" role="tab" aria-selected={on} className={`n6-chip${on ? ' n6-chip--on' : ''}`}
-                    style={on && c ? { background: c.fill, borderColor: c.fill, color: c.onFill } : undefined} onClick={() => { setOnly(null); setFilter(f) }}>
+            <button key={f} type="button" role="tab" aria-selected={on} className={`n6-chip${on ? ' n6-chip--on' : ''}`} onClick={() => { setOnly(null); setFilter(f) }}>
               {f === 'all' ? t('inbox.all') : `${CATEGORY_EMOJI[f]} ${t(`inbox.cat.${f}`)}`}
               {n > 0 && <span className="n6-chip-count">{n > 99 ? '99+' : n}</span>}
             </button>
@@ -191,7 +189,7 @@ export default function NotificationsScreen({ onBack, onNavigate, onOpenSettings
           </div>
         ) : items.length === 0 ? (
           <div className="n6-empty">
-            <span className="n6-empty-bubble" style={{ background: filter === 'all' ? 'var(--primary-tint)' : tint(categoryColor(filter).fill, 0.25) }}>{EMPTY_EMOJI[filter]}</span>
+            <span className="n6-empty-bubble">{EMPTY_EMOJI[filter]}</span>
             <p className="n6-empty-text">{t(`inbox.empty.${filter}`)}</p>
           </div>
         ) : (
@@ -231,11 +229,9 @@ function Row({ item, fresh, onOpen, onToggleRead, onDelete }) {
   }, [menu])
   // The web has no swipe actions (the app's are native only): a plain, opaque row; ✓ and 🗑 on hover
   // (desktop), a "…" menu on touch screens.
-  const tinted = tint(c.fill, 0.12)
   return (
     <div className={`n6-row-wrap${fresh ? ' n6-row-wrap--fresh' : ''}`}>
-      <div className={`n6-row${item.read ? '' : ' n6-row--unread'}`}
-           style={item.read ? undefined : { background: `linear-gradient(${tinted}, ${tinted}), var(--bg)` }}>
+      <div className={`n6-row${item.read ? '' : ' n6-row--unread'}`}>
         <button type="button" className="n6-row-main" onClick={() => onOpen(item)}
                 aria-label={[text.parts.map(p => p.text).join(''), text.quote, timeAgo(item.created_at)].filter(Boolean).join('. ')}>
           <span className="n6-lead">
@@ -255,7 +251,7 @@ function Row({ item, fresh, onOpen, onToggleRead, onDelete }) {
             <span className="n6-time">{timeAgo(item.created_at)}</span>
           </span>
           {thumb && <img loading="lazy" className="notif-thumb" src={thumbUrl(thumb)} alt="" />}
-          {!item.read && <span className="n6-dot" style={{ background: c.fill }} />}
+          {!item.read && <span className="n6-dot" />}
         </button>
         {/* Wave 👋: "Wave back" in the row; a mutual wave opens the waver's profile (Message is there). */}
         {(item.type === 'wave' || item.type === 'wave_back' || item.type === 'welcome') && item.actors?.[0]?.id && (

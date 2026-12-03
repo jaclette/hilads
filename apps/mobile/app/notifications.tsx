@@ -27,7 +27,7 @@ import { tint } from '@/ui/joy';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { InboxRow } from '@/features/notifications/InboxRow';
 import { sectionOf, type SectionKey } from '@/features/notifications/inboxText';
-import { CATEGORY_EMOJI, categoryColor } from '@/features/notifications/categories';
+import { CATEGORY_EMOJI } from '@/features/notifications/categories';
 import { patchNotifCounts, refreshNotifCounts, useNotifCounts } from '@/features/notifications/counts';
 import { PushOffBanner } from '@/features/notifications/PushOffBanner';
 
@@ -37,7 +37,7 @@ const EMPTY_EMOJI: Record<Filter, string> = { all: '📸', social: '💬', game:
 
 export default function NotificationsScreen() {
   const styles = useThemedStyles(makeStyles);
-  const { colors, theme } = useTheme();
+  const { colors } = useTheme();
   const { t } = useTranslation('notifications');
   const { t: tc } = useTranslation('common');
   const router = useRouter();
@@ -175,18 +175,17 @@ export default function NotificationsScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {chips.map(f => {
             const on = filter === f;
-            const c = f === 'all' ? null : categoryColor(f, theme === 'dark');
             const n = f === 'all' ? counts.total : counts.unread[f] ?? 0;
             return (
               <Pressable key={f} onPress={() => { Haptics.selectionAsync().catch(() => {}); setOnly(null); setFilter(f); }} accessibilityRole="tab"
                          accessibilityState={{ selected: on }} testID={`inbox-chip-${f}`}
-                         style={[styles.chip, on && { backgroundColor: c ? c.fill : colors.text, borderColor: c ? c.fill : colors.text }]}>
-                <Text style={[styles.chipText, on && { color: c ? c.onFill : colors.bg }]}>
+                         style={[styles.chip, on && styles.chipOn]}>
+                <Text style={[styles.chipText, on && styles.chipTextOn]}>
                   {f === 'all' ? t('inbox.all') : `${CATEGORY_EMOJI[f]} ${t(`inbox.cat.${f}`)}`}
                 </Text>
                 {n > 0 && (
-                  <View style={[styles.chipCount, { backgroundColor: on ? tint('#000000', 0.15) : c ? tint(c.fill, 0.3) : colors.primaryTint }]}>
-                    <Text style={[styles.chipCountText, on && { color: c ? c.onFill : colors.bg }]}>{n > 99 ? '99+' : n}</Text>
+                  <View style={[styles.chipCount, on && styles.chipCountOn]}>
+                    <Text style={[styles.chipCountText, on && styles.chipTextOn]}>{n > 99 ? '99+' : n}</Text>
                   </View>
                 )}
               </Pressable>
@@ -224,7 +223,7 @@ export default function NotificationsScreen() {
             contentContainerStyle={!items.length ? styles.emptyWrap : styles.list}
             ListEmptyComponent={(
               <View style={styles.empty} testID="inbox-empty">
-                <View style={[styles.emptyBubble, { backgroundColor: filter === 'all' ? colors.primaryTint : tint(categoryColor(filter, theme === 'dark').fill, 0.25) }]}>
+                <View style={styles.emptyBubble}>
                   <Text style={styles.emptyEmoji}>{EMPTY_EMOJI[filter]}</Text>
                 </View>
                 <Text style={styles.emptyText}>{t(`inbox.empty.${filter}`)}</Text>
@@ -266,9 +265,13 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   chips:         { paddingHorizontal: Space.lg, paddingBottom: Space.md, gap: Space.sm },
   chip:          { flexDirection: 'row', alignItems: 'center', gap: Space.sm, height: 38, paddingHorizontal: Space.lg, borderRadius: Radius.full,
                    borderWidth: 1.5, borderColor: c.line, backgroundColor: c.bg2 },
+  // Selected: the shared peach (the One Peach Rule), never a category colour (critique fix 2, 2026-12-03).
+  chipOn:        { backgroundColor: c.selected, borderColor: c.selected },
   chipText:      { fontSize: FontSizes.sm, lineHeight: 18, fontWeight: '800', color: c.text },
-  chipCount:     { minWidth: 20, height: 20, paddingHorizontal: Space.xs, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  chipCountText: { fontSize: FontSizes.tiny, lineHeight: 14, fontWeight: '800', color: c.text },
+  chipTextOn:    { color: c.onSelected },
+  chipCount:     { minWidth: 20, height: 20, paddingHorizontal: Space.xs, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryTint },
+  chipCountOn:   { backgroundColor: c.bg2 },
+  chipCountText: { fontSize: FontSizes.tiny, lineHeight: 14, fontWeight: '800', color: c.primaryOnTint },
   list:          { paddingBottom: 32 },
   onlyBar:       { flexDirection: 'row', alignItems: 'center', gap: Space.md, marginHorizontal: Space.lg, marginTop: Space.sm, paddingVertical: Space.sm, paddingLeft: Space.lg, paddingRight: Space.sm,
                    borderRadius: Radius.card, backgroundColor: c.primaryTint },
@@ -278,7 +281,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   section:       { paddingHorizontal: Space.lg, paddingTop: Space.lg, paddingBottom: Space.xs, fontSize: FontSizes.xs, lineHeight: 17, fontWeight: '800', color: c.muted, backgroundColor: c.bg },
   emptyWrap:     { flexGrow: 1 },
   empty:         { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40, paddingVertical: 60, gap: Space.lg },
-  emptyBubble:   { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
+  emptyBubble:   { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryTint },
   emptyEmoji:    { fontSize: 44, lineHeight: 54 },
   emptyText:     { fontSize: FontSizes.body, lineHeight: 22, fontWeight: '700', color: c.text, textAlign: 'center' },
   sweep:         { position: 'absolute', top: 0, bottom: 0, left: 0 },
