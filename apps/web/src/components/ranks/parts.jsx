@@ -145,7 +145,7 @@ export function RaceBar({ ratio, color, delay = 0 }) {
 }
 
 /** The #1 crown (design pass): drawn in the medal gold with an ink outline, never the 👑 emoji (the app's Crown). */
-function Crown() {
+export function Crown() {
   return (
     <svg className="r6-crown" width="30" height="24" viewBox="0 0 30 24" aria-hidden="true">
       <path d="M3 8.5 L8.5 14 L15 4.5 L21.5 14 L27 8.5 L25 21 L5 21 Z" fill="var(--medal-gold)" stroke="var(--on-medal)" strokeWidth="1.8" strokeLinejoin="round" />

@@ -13,6 +13,7 @@ import { FlagSticker, themeColor } from './joy/Joy'
 import { RankMedal } from './daily/dailyShared'
 import { CityPage, PioneerBadges, SpecialStamps } from './passport/PassportScreen'
 import { SeasonMedals } from './passport/ScoringCards'
+import { Crown } from './ranks/parts'
 import { THEME_KEYS, themeName } from './map/spotsShared'
 import { themeIcon } from '../lib/icons'
 import { useBackLayer } from '../lib/backLayers'
@@ -127,13 +128,13 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
         <div className="pp2-head">
           <div className="pp2-avatar">
             {user ? <AvatarWithFlag userId={user.id} displayName={user.displayName} photoUrl={user.avatarUrl ?? user.thumbAvatarUrl} size={86} /> : <span className="pp2-skel pp2-skel--av" />}
-            {card?.crown && <span className="pp2-crown" role="img" aria-label={tp('crownA11y')}>👑</span>}
+            {card?.crown && <span className="pp2-crown" role="img" aria-label={tp('crownA11y')}><Crown /></span>}
           </div>
           {user ? <h1 className="pp2-name">{handle}</h1> : <span className="pp2-skel pp2-skel--name" />}
           <div className="pp2-tags">
             {cityName && <span className="pp2-tag"><FlagSticker country={cityCountry} size={16} />{cityName}</span>}
             {user?.mode && <span className={`pp2-tag${user.mode === 'local' ? ' pp2-tag--local' : ''}`}>{i18n.t(user.mode === 'local' ? 'dc.local' : 'dc.traveler', { ns: 'challenge', defaultValue: user.mode === 'local' ? 'Local' : 'Traveler' })}</span>}
-            {streak > 0 && <span className="pp2-tag">🔥 {i18n.t('dc.streak', { ns: 'challenge', count: streak })}</span>}
+            {streak > 0 && <span className="pp2-tag"><Icon name="flame" size={14} />{i18n.t('dc.streak', { ns: 'challenge', count: streak })}</span>}
           </div>
           {since && <p className={`pp2-since${isNew ? ' pp2-newline' : ''}`}>{isNew ? (cityName ? tp('newIn', { city: cityName, date: since }) : tp('newOn', { date: since })) : tp('since', { date: since })}</p>}
           {friends > 0 && <p className="pp2-since">{tp('friends', { count: friends })}</p>}
@@ -151,7 +152,7 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
             <h2 className="pp2-h">{card.season.pre ? tp('preSeason') : tp('season')}</h2>
             <div className="pp2-ranks">
               {card.season.city && <div className="pp2-rank pp2-rank--city"><b>{card.season.city.rank}</b><div>{tp('inCity', { city: shortCityName(card.season.city.city.name ?? '') })}<span><FlagSticker country={card.season.city.city.country} size={12} /> {i18n.t('dc.ranks.pts', { ns: 'challenge', count: card.season.city.points })}</span></div></div>}
-              {card.season.world && <div className="pp2-rank pp2-rank--world"><b>{card.season.world.rank}</b><div>{tp('world')}<span>🌍 {i18n.t('dc.ranks.pts', { ns: 'challenge', count: card.season.world.points })}</span></div></div>}
+              {card.season.world && <div className="pp2-rank pp2-rank--world"><b>{card.season.world.rank}</b><div>{tp('world')}<span><Icon name="globe-outline" size={13} />{i18n.t('dc.ranks.pts', { ns: 'challenge', count: card.season.world.points })}</span></div></div>}
             </div>
           </>)}
 
@@ -161,7 +162,7 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
             {card && card.photos.total > photos.length && <button type="button" className="pp2-more" onClick={() => setSheet('photos')}>{tp('seeAll', { n: card.photos.total })}</button>}</h2>
           {!card ? <div className="pp2-grid">{[0, 1, 2].map(i => <span key={i} className="pp2-skel pp2-skel--tile" />)}</div>
             : photos.length === 0 ? (
-              <div className="pp2-empty"><span aria-hidden="true">📸</span><p className="pp2-empty-title">{isSelf ? tp('noPhotosSelf') : tp('noPhotos', { name: handle })}</p><p className="dc-muted">{tp('noPhotosText')}</p></div>
+              <div className="pp2-empty"><span aria-hidden="true"><Icon name="camera-outline" size={30} /></span><p className="pp2-empty-title">{isSelf ? tp('noPhotosSelf') : tp('noPhotos', { name: handle })}</p><p className="dc-muted">{tp('noPhotosText')}</p></div>
             ) : <PhotoGrid items={photos} onOpen={(id) => openPhoto(photos.map(p => p.proof), id)} tp={tp} />}
           </>)}
 
@@ -237,10 +238,10 @@ function PhotoGrid({ items, onOpen, tp }) {
     <div className="pp2-grid">
       {items.map(p => (
         <button key={p.proof.id} type="button" className="pp2-tile" onClick={() => onOpen(p.proof.id)}
-                aria-label={[p.podium ? tp('podiumA11y', { rank: p.podium }) : null, `❤️ ${p.proof.voteCount}`].filter(Boolean).join(', ')}>
+                aria-label={[p.podium ? tp('podiumA11y', { rank: p.podium }) : null, String(p.proof.voteCount)].filter(Boolean).join(', ')}>
           <img src={p.proof.thumbUrl ?? p.proof.photoUrl} alt="" loading="lazy" />
           {p.podium && p.podium <= 3 && <span className="pp2-tile-medal"><RankMedal rank={p.podium} podium size={22} /></span>}
-          <em>❤️ {p.proof.voteCount}</em>
+          <em><Icon name="heart" size={11} />{p.proof.voteCount}</em>
         </button>
       ))}
     </div>
@@ -256,8 +257,8 @@ function DuelRow({ duel, onOpen }) {
     <button type="button" className="pp2-duel" onClick={onOpen} aria-label={themeName(duel.theme)}>
       {/* The theme and the likes on their own line: whole words at any text size (as the app). */}
       <span className="pp2-duel-head"><b style={{ color: tc.light }}>{themeName(duel.theme)}</b><small>{duel.mine.voteCount} – {duel.theirs.voteCount}</small></span>
-      <span className="pp2-duel-ph"><img src={duel.mine.thumbUrl ?? duel.mine.photoUrl} alt="" loading="lazy" />{duel.winner === 'me' && <i>👑</i>}</span>
-      <span className="pp2-duel-ph"><img src={duel.theirs.thumbUrl ?? duel.theirs.photoUrl} alt="" loading="lazy" />{duel.winner === 'them' && <i>👑</i>}</span>
+      <span className="pp2-duel-ph"><img src={duel.mine.thumbUrl ?? duel.mine.photoUrl} alt="" loading="lazy" />{duel.winner === 'me' && <i><Crown /></i>}</span>
+      <span className="pp2-duel-ph"><img src={duel.theirs.thumbUrl ?? duel.theirs.photoUrl} alt="" loading="lazy" />{duel.winner === 'them' && <i><Crown /></i>}</span>
     </button>
   )
 }

@@ -12379,7 +12379,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .pp2-preview { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.92); color: #2B1A12; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
 .pp2-head { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: -52px; padding: 0 16px; position: relative; }
 .pp2-avatar { position: relative; border: 4px solid var(--bg); border-radius: 50%; background: var(--bg); }
-.pp2-crown { position: absolute; right: -10px; bottom: -4px; font-size: 24px; transform: rotate(12deg); }
+.pp2-crown { position: absolute; right: -10px; bottom: -4px; transform: rotate(12deg); line-height: 0; }
 .pp2-name { font-size: 21px; font-weight: 900; margin: 4px 0 0; color: var(--text); }
 .pp2-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .pp2-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--bg2); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; }
@@ -12399,7 +12399,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .pp2-tile { aspect-ratio: 1; border-radius: 12px; position: relative; overflow: hidden; border: none; padding: 0; background: var(--bg3); }
 .pp2-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pp2-tile-medal { position: absolute; top: 4px; left: 4px; }
-.pp2-tile em { position: absolute; right: 5px; bottom: 4px; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: rgba(0,0,0,.5); border-radius: 8px; padding: 1px 5px; }
+.pp2-tile em { display: inline-flex; align-items: center; gap: 3px; position: absolute; right: 5px; bottom: 4px; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: rgba(0,0,0,.5); border-radius: 8px; padding: 1px 5px; }
 .pp2-empty { background: var(--bg2); border-radius: 18px; padding: 18px; text-align: center; }
 .pp2-empty span { font-size: 32px; } .pp2-empty p { margin: 4px 0 0; }
 .pp2-empty--page { margin: 120px 16px 0; display: flex; flex-direction: column; gap: 10px; }
@@ -12407,7 +12407,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .pp2-vs { background: var(--bg2); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .pp2-score { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .pp2-score b { font-size: 22px; font-weight: 900; } .pp2-score span { font-size: 12px; color: var(--muted); font-weight: 800; }
-.pp2-score u { text-decoration: none; background: var(--gold); color: #fff; border-radius: 50%; width: 36px; height: 36px; display: grid; place-items: center; font-size: 12px; font-weight: 900; transform: rotate(-8deg); }
+.pp2-score u { text-decoration: none; background: var(--text); color: var(--bg); border-radius: 50%; width: 36px; height: 36px; display: grid; place-items: center; font-size: 12px; font-weight: 900; transform: rotate(-8deg); }
 .pp2-duel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; border: none; background: none; padding: 0; width: 100%; }
 .pp2-duel-head { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; font-size: 13px; }
 .pp2-duel-head small { color: var(--muted); }
@@ -13658,3 +13658,7 @@ div.tr-status { cursor: default; }
 .pp2-since.pp2-newline { font-size: 15px; font-weight: 700; color: var(--text); text-align: center; }
 .pp2-hi { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 20px; background: var(--primary-tint, var(--peach)); color: var(--primary-on-tint, var(--text)); }
 .pp2-hi p { margin: 0; font-size: 15px; }
+
+.pp2-tag svg { color: var(--primary-text); }
+.pp2-empty span svg { color: var(--muted); }
+.pp2-duel-ph i svg { width: 22px; height: 18px; }

@@ -226,7 +226,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
                 <Text style={[styles.tagText, user.mode === 'local' && styles.tagLocalText]}>{t(user.mode === 'local' ? 'local' : 'traveler', { ns: 'daily' })}</Text>
               </View>
             )}
-            {streak > 0 && <View style={styles.tag}><Text style={styles.tagText}>🔥 {t('streak', { ns: 'daily', count: streak })}</Text></View>}
+            {streak > 0 && <View style={styles.tag}><Ionicons name="flame" size={14} color={colors.primaryText} /><Text style={styles.tagText}>{t('streak', { ns: 'daily', count: streak })}</Text></View>}
           </View>
           {!!since && <Text style={[styles.since, isNew && styles.newLine]}>
             {isNew ? (cityName ? t('p2.newIn', { city: cityName, date: since }) : t('p2.newOn', { date: since })) : t('p2.since', { date: since })}
@@ -275,7 +275,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
             <View style={styles.grid}>{[0, 1, 2].map(i => <View key={i} style={[styles.skel, { width: tile, height: tile, borderRadius: Radius.inner }]} />)}</View>
           ) : photos.length === 0 ? (
             <View style={styles.emptyCard}>
-              <Text style={styles.emptyEmoji} accessibilityElementsHidden importantForAccessibility="no">📸</Text>
+              <Ionicons name="camera-outline" size={30} color={colors.muted} accessibilityElementsHidden importantForAccessibility="no" />
               <Text style={styles.emptyTitle}>{isSelf ? t('p2.noPhotosSelf') : t('p2.noPhotos', { name: handle })}</Text>
               <Text style={styles.emptyText}>{t('p2.noPhotosText')}</Text>
             </View>
@@ -288,7 +288,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
                            style={{ width: tile, height: tile }}>
                   <Photo thumb={p.proof.thumbUrl} full={p.proof.photoUrl} hash={p.proof.thumbHash ?? null} style={styles.tile} />
                   {!!p.podium && p.podium <= 3 && <View style={styles.tileMedal}><RankMedal rank={p.podium} podium size={22} /></View>}
-                  <View style={styles.tileLikes}><Text style={styles.tileLikesText}>❤️ {p.proof.voteCount}</Text></View>
+                  <View style={styles.tileLikes}><Ionicons name="heart" size={11} color="#FFFFFF" /><Text style={styles.tileLikesText}>{p.proof.voteCount}</Text></View>
                 </Pressable>
               ))}
             </View>
@@ -412,7 +412,7 @@ function RankCard({ colors, rank, label, sub, flag, globe }: { colors: [string, 
         <View style={styles.rankBody}>
           <Text style={styles.rankLabel} numberOfLines={1}>{label}</Text>
           <View style={styles.rankSubRow}>
-            {globe ? <Text style={styles.rankSub}>🌍</Text> : <FlagSticker country={flag} size={14} />}
+            {globe ? <Ionicons name="globe-outline" size={14} color="#FFFFFF" /> : <FlagSticker country={flag} size={14} />}
             <Text style={styles.rankSub}>{sub}</Text>
           </View>
         </View>
@@ -494,10 +494,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   grid:        { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
   tile:        { width: '100%', height: '100%', borderRadius: Radius.inner, backgroundColor: c.bg3 },
   tileMedal:   { position: 'absolute', top: 4, left: 4 },
-  tileLikes:   { position: 'absolute', right: 4, bottom: 4, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 8, paddingHorizontal: 5 },
+  tileLikes:   { position: 'absolute', right: 4, bottom: 4, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 8, paddingHorizontal: 5 },
   tileLikesText: { fontSize: 11, lineHeight: 16, fontWeight: '900', color: '#fff' },
   emptyCard:   { backgroundColor: c.bg2, borderRadius: Radius.card, padding: Space.lg, alignItems: 'center', gap: Space.xs },
-  emptyEmoji:  { fontSize: 32, lineHeight: 40 },
   emptyTitle:  { ...Type.label, color: c.text, textAlign: 'center' },
   emptyText:   { ...Type.body, color: c.muted, textAlign: 'center' },
   vs:          { backgroundColor: c.bg2, borderRadius: Radius.card, padding: Space.md, gap: Space.sm },
@@ -505,8 +504,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   scoreNum:    { fontSize: 22, lineHeight: 28, fontWeight: '900', color: c.text },
   scoreSide:   { flex: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', flexWrap: 'wrap', columnGap: Space.xs },
   scoreWho:    { ...Type.caption, color: c.muted, flexShrink: 1, textAlign: 'center' },
-  vsBadge:     { width: 36, height: 36, borderRadius: 18, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
-  vsBadgeText: { fontSize: 12, fontWeight: '900', color: c.onGold },
+  vsBadge:     { width: 36, height: 36, borderRadius: 18, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
+  vsBadgeText: { fontSize: 12, fontWeight: '900', color: c.bg },
   duelWrap:    { gap: Space.xs, minHeight: 44 },
   duelHead:    { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: Space.sm },
   duel:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
