@@ -114,6 +114,9 @@
     "addFriend": "Toevoegen",
     "reported": "Al gemeld",
     "report": "Melden",
-    "block": "Blokkeren"
+    "block": "Blokkeren",
+    "newIn": "Nieuw in {{city}} sinds {{date}}",
+    "newOn": "Nieuw op Hilads sinds {{date}}",
+    "sayHi": "Nog geen foto. Zeg hoi voor de eerste komt."
   }
 }

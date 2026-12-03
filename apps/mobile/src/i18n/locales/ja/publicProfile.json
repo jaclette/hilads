@@ -113,6 +113,9 @@
     "addFriend": "友だち追加",
     "reported": "報告済み",
     "report": "報告",
-    "block": "ブロック"
+    "block": "ブロック",
+    "newIn": "{{date}}から{{city}}の新顔",
+    "newOn": "{{date}}からHiladsの新顔",
+    "sayHi": "まだ写真はありません。最初の1枚の前にあいさつしよう。"
   }
 }

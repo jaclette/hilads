@@ -186,6 +186,8 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
   const progress: DailyLocalPassProgress[] = [...(stats?.localPassProgress ?? [])].sort((a, b) => Number(b.earned) - Number(a.earned) || b.done - a.done);
   const mainPass = progress[0] ?? null;
   const tile = (width - Gutter * 2 - Space.sm * 2) / 3;
+  // A brand-new player (no photo yet): no row of zeros, no empty cards; "New in Saigon since …" and a reason to say hi.
+  const isNew = statsDone && !!stats && (stats.photos ?? 0) === 0 && !!card && photos.length === 0;
   // Large text: Message and Add friend stack, each on the full width, so their labels stay whole words.
   const stackBar = PixelRatio.getFontScale() > 1.35;
   const openPhoto = (id: string) => openPhotoFeed(photos.map(p => p.proof), id, 'profile');
@@ -226,18 +228,20 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
             )}
             {streak > 0 && <View style={styles.tag}><Text style={styles.tagText}>🔥 {t('streak', { ns: 'daily', count: streak })}</Text></View>}
           </View>
-          {!!since && <Text style={styles.since}>{t('p2.since', { date: since })}</Text>}
+          {!!since && <Text style={[styles.since, isNew && styles.newLine]}>
+            {isNew ? (cityName ? t('p2.newIn', { city: cityName, date: since }) : t('p2.newOn', { date: since })) : t('p2.since', { date: since })}
+          </Text>}
           {friends !== null && friends > 0 && <Text style={styles.since}>{t('p2.friends', { count: friends })}</Text>}
           {!!stats?.invitedBy && <Text style={styles.since}>{t('crew.invitedBy', { ns: 'me', name: stats.invitedBy.username ? '@' + stats.invitedBy.username : stats.invitedBy.displayName ?? '' })}</Text>}
         </View>
 
         <View style={styles.body}>
           {/* Photos, likes received, World wins. */}
-          <View style={styles.stats}>
+          {!isNew && <View style={styles.stats}>
             <Stat value={stats?.photos ?? null} label={t('p2.photos', { count: stats?.photos ?? 0 })} />
             <Stat value={stats?.likesReceived ?? null} label={t('p2.likes', { count: stats?.likesReceived ?? 0 })} />
             <Stat value={card?.wins ?? null} label={t('p2.wins', { count: card?.wins ?? 0 })} />
-          </View>
+          </View>}
 
           {/* This season: the same numbers as World › Players. */}
           {card && (card.season.city || card.season.world) && (
@@ -257,7 +261,13 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
             </>
           )}
 
-          {/* Photos: best first, the podium's medal, the likes. */}
+          {/* Photos: best first, the podium's medal, the likes. A new player: one line to say hi instead. */}
+          {isNew && !isSelf && !preview ? (
+            <View style={styles.hiCard}>
+              <Ionicons name="hand-left-outline" size={22} color={colors.primaryText} />
+              <Text style={styles.hiText}>{t('p2.sayHi')}</Text>
+            </View>
+          ) : <>
           <Section title={t('p2.photosTitle')}
                    aside={card && card.photos.total > photos.length ? t('p2.seeAll', { n: card.photos.total }) : undefined}
                    onAside={() => router.push(`/user/photos/${userId}` as never)} />
@@ -285,6 +295,8 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
           )}
 
 
+          </>}
+
           {/* Stamps after the photos (profile critique 2026-12-03): one line, the tier and the 7 stamps at their level;
               a tap opens the full page with the special stamps. Pioneer and season medals stay here. */}
           {!statsDone && <View style={[styles.skel, { height: 96, borderRadius: Radius.card, marginTop: Space.md }]} />}
@@ -298,14 +310,12 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
           {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats!.seasonMedals!} />}
 
           {/* You vs them. */}
-          {!isSelf && !preview && card?.duels && (
+          {!isSelf && !preview && !!card?.duels && card.duels.total > 0 && (
             <>
               <Section title={t('p2.vsTitle', { name: handle })}
                        aside={card.duels.total > 0 ? t('p2.duels', { count: card.duels.total }) : undefined}
                        onAside={card.duels.total > card.duels.duels.length ? () => router.push(`/duels/${userId}` as never) : undefined} />
-              {card.duels.total === 0 ? (
-                <View style={styles.emptyCard}><Text style={styles.emptyText}>{t('p2.noDuels')}</Text></View>
-              ) : (
+              {(
                 <View style={styles.vs}>
                   <View style={styles.score} accessible accessibilityLabel={t('p2.scoreA11y', { me: card.duels.me, them: card.duels.them, name: handle })}>
                     <View style={styles.scoreSide}><Text style={styles.scoreNum}>{card.duels.me}</Text><Text style={styles.scoreWho}>{t('p2.you')}</Text></View>
@@ -462,6 +472,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   tagText:     { ...Type.caption, fontWeight: '800', color: c.text },
   tagLocalText:{ color: c.primaryOnTint },
   since:       { ...Type.caption, color: c.muted },
+  newLine:     { ...Type.body, fontWeight: '700', color: c.text, textAlign: 'center' },
+  hiCard:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, backgroundColor: c.primaryTint, borderRadius: Radius.card, padding: Space.md, marginTop: Space.md },
+  hiText:      { ...Type.body, color: c.primaryOnTint, flex: 1 },
   body:        { paddingHorizontal: Gutter, gap: Space.sm, marginTop: Space.md },
   stats:       { flexDirection: 'row', gap: Space.sm },
   stat:        { flex: 1, backgroundColor: c.bg2, borderRadius: Radius.card, paddingVertical: Space.sm, alignItems: 'center', gap: Space.xxs },

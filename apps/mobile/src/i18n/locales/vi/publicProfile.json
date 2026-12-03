@@ -113,6 +113,9 @@
     "addFriend": "Kết bạn",
     "reported": "Đã báo cáo",
     "report": "Báo cáo",
-    "block": "Chặn"
+    "block": "Chặn",
+    "newIn": "Gương mặt mới ở {{city}} từ {{date}}",
+    "newOn": "Gương mặt mới trên Hilads từ {{date}}",
+    "sayHi": "Chưa có ảnh nào. Chào một tiếng trước tấm đầu tiên nhé."
   }
 }

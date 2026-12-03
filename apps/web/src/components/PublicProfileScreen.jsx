@@ -109,6 +109,8 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
   const pass = passes[0] ?? null
   const openPhoto = (list, id) => onOpenPhotos?.(list, id)
   const duels = card?.duels ?? null
+  // A brand-new player (no photo yet, as the app): no row of zeros, no empty cards; "New in Saigon since …" and a reason to say hi.
+  const isNew = !!stats && (stats.photos ?? 0) === 0 && !!card && photos.length === 0
 
   return (
     <div className="full-page pp2">
@@ -133,17 +135,17 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
             {user?.mode && <span className={`pp2-tag${user.mode === 'local' ? ' pp2-tag--local' : ''}`}>{i18n.t(user.mode === 'local' ? 'dc.local' : 'dc.traveler', { ns: 'challenge', defaultValue: user.mode === 'local' ? 'Local' : 'Traveler' })}</span>}
             {streak > 0 && <span className="pp2-tag">🔥 {i18n.t('dc.streak', { ns: 'challenge', count: streak })}</span>}
           </div>
-          {since && <p className="pp2-since">{tp('since', { date: since })}</p>}
+          {since && <p className={`pp2-since${isNew ? ' pp2-newline' : ''}`}>{isNew ? (cityName ? tp('newIn', { city: cityName, date: since }) : tp('newOn', { date: since })) : tp('since', { date: since })}</p>}
           {friends > 0 && <p className="pp2-since">{tp('friends', { count: friends })}</p>}
           {stats?.invitedBy && <p className="pp2-since">{i18n.t('pp.crew.invitedBy', { ns: 'profile', name: stats.invitedBy.username ? '@' + stats.invitedBy.username : stats.invitedBy.displayName ?? '' })}</p>}
         </div>
 
         <div className="pp2-body">
-          <div className="pp2-stats">
+          {!isNew && <div className="pp2-stats">
             {[[stats?.photos, 'photos'], [stats?.likesReceived, 'likes'], [card?.wins, 'wins']].map(([v, k]) => (
               <div key={k} className="pp2-stat">{v !== undefined && v !== null ? <b>{v}</b> : <span className="pp2-skel pp2-skel--num" />}<span>{tp(k, { count: v ?? 0 })}</span></div>
             ))}
-          </div>
+          </div>}
 
           {card && (card.season.city || card.season.world) && (<>
             <h2 className="pp2-h">{card.season.pre ? tp('preSeason') : tp('season')}</h2>
@@ -154,12 +156,14 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
           </>)}
 
 
+          {isNew && !isSelf && !preview ? <div className="pp2-hi"><Icon name="hand-left-outline" size={22} /><p>{tp('sayHi')}</p></div> : (<>
           <h2 className="pp2-h">{tp('photosTitle')}
             {card && card.photos.total > photos.length && <button type="button" className="pp2-more" onClick={() => setSheet('photos')}>{tp('seeAll', { n: card.photos.total })}</button>}</h2>
           {!card ? <div className="pp2-grid">{[0, 1, 2].map(i => <span key={i} className="pp2-skel pp2-skel--tile" />)}</div>
             : photos.length === 0 ? (
               <div className="pp2-empty"><span aria-hidden="true">📸</span><p className="pp2-empty-title">{isSelf ? tp('noPhotosSelf') : tp('noPhotos', { name: handle })}</p><p className="dc-muted">{tp('noPhotosText')}</p></div>
             ) : <PhotoGrid items={photos} onOpen={(id) => openPhoto(photos.map(p => p.proof), id)} tp={tp} />}
+          </>)}
 
           {/* Stamps after the photos (profile critique 2026-12-03, as the app): one line, the tier and the 7 stamps
               at their level; it opens the full page with the special stamps. */}
@@ -170,9 +174,9 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
           {(stats?.pioneerOf?.length ?? 0) > 0 && <PioneerBadges pioneers={stats.pioneerOf} />}
           {(stats?.seasonMedals?.length ?? 0) > 0 && <SeasonMedals medals={stats.seasonMedals} />}
 
-          {!isSelf && !preview && duels && (<>
+          {!isSelf && !preview && duels && duels.total > 0 && (<>
             <h2 className="pp2-h">{tp('vsTitle', { name: handle })}{duels.total > 0 && <small>{tp('duels', { count: duels.total })}</small>}</h2>
-            {duels.total === 0 ? <div className="pp2-empty"><p className="dc-muted">{tp('noDuels')}</p></div> : (
+            {(
               <div className="pp2-vs">
                 <div className="pp2-score" aria-label={tp('scoreA11y', { me: duels.me, them: duels.them, name: handle })}>
                   <span className="pp2-side"><b>{duels.me}</b><span>{tp('you')}</span></span><u>VS</u><span className="pp2-side"><b>{duels.them}</b><span>{breakable(handle)}</span></span>

@@ -113,6 +113,9 @@
     "addFriend": "Tambah teman",
     "reported": "Sudah dilaporkan",
     "report": "Laporkan",
-    "block": "Blokir"
+    "block": "Blokir",
+    "newIn": "Baru di {{city}} sejak {{date}}",
+    "newOn": "Baru di Hilads sejak {{date}}",
+    "sayHi": "Belum ada foto. Sapa dulu sebelum foto pertamanya."
   }
 }

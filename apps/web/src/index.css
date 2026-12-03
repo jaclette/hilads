@@ -13653,3 +13653,8 @@ div.tr-status { cursor: default; }
 .pp2-strip-row .pp-stamp-inner { width: 22px; height: 22px; border-width: 1px; }
 .pp2-strip-row .pp-stamp.pp-lv3, .pp2-strip-row .pp-stamp.pp-lv4 { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--cl); }
 .pp2-strip-row .pp-lv-star { width: 13px; height: 13px; top: -6px; border-width: 1.5px; }
+
+/* A brand-new player's profile (2026-12-03, as the app). */
+.pp2-since.pp2-newline { font-size: 15px; font-weight: 700; color: var(--text); text-align: center; }
+.pp2-hi { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 20px; background: var(--primary-tint, var(--peach)); color: var(--primary-on-tint, var(--text)); }
+.pp2-hi p { margin: 0; font-size: 15px; }

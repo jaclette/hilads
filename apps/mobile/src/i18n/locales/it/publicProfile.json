@@ -115,6 +115,9 @@
     "addFriend": "Aggiungi",
     "reported": "Già segnalato",
     "report": "Segnala",
-    "block": "Blocca"
+    "block": "Blocca",
+    "newIn": "Volto nuovo a {{city}} da {{date}}",
+    "newOn": "Volto nuovo su Hilads da {{date}}",
+    "sayHi": "Ancora nessuna foto. Saluta prima della prima."
   }
 }

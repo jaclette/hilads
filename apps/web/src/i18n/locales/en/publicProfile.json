@@ -141,6 +141,9 @@
     "addFriend": "Add friend",
     "reported": "Already reported",
     "report": "Report",
-    "block": "Block"
+    "block": "Block",
+    "newIn": "New in {{city}} since {{date}}",
+    "newOn": "New on Hilads since {{date}}",
+    "sayHi": "No photo yet. Say hi before their first one."
   }
 }

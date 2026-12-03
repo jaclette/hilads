@@ -115,6 +115,9 @@
     "addFriend": "Ajouter",
     "reported": "Déjà signalé",
     "report": "Signaler",
-    "block": "Bloquer"
+    "block": "Bloquer",
+    "newIn": "Nouvelle tête à {{city}} depuis {{date}}",
+    "newOn": "Nouvelle tête sur Hilads depuis {{date}}",
+    "sayHi": "Pas encore de photo. Dis bonjour avant la première."
   }
 }

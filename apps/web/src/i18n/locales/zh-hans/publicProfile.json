@@ -140,6 +140,9 @@
     "addFriend": "加好友",
     "reported": "已举报",
     "report": "举报",
-    "block": "拉黑"
+    "block": "拉黑",
+    "newIn": "{{date}}起来到{{city}}的新面孔",
+    "newOn": "{{date}}起加入 Hilads 的新面孔",
+    "sayHi": "还没有照片。在第一张之前先打个招呼吧。"
   }
 }

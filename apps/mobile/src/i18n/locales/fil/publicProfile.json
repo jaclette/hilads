@@ -114,6 +114,9 @@
     "addFriend": "Add friend",
     "reported": "Na-report na",
     "report": "I-report",
-    "block": "I-block"
+    "block": "I-block",
+    "newIn": "Bago sa {{city}} mula {{date}}",
+    "newOn": "Bago sa Hilads mula {{date}}",
+    "sayHi": "Wala pang litrato. Mag-hi bago ang una niya."
   }
 }

@@ -142,6 +142,9 @@
     "addFriend": "Añadir",
     "reported": "Ya reportado",
     "report": "Reportar",
-    "block": "Bloquear"
+    "block": "Bloquear",
+    "newIn": "Cara nueva en {{city}} desde {{date}}",
+    "newOn": "Cara nueva en Hilads desde {{date}}",
+    "sayHi": "Aún no hay fotos. Saluda antes de la primera."
   }
 }

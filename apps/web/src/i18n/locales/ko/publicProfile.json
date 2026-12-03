@@ -140,6 +140,9 @@
     "addFriend": "친구 추가",
     "reported": "신고함",
     "report": "신고",
-    "block": "차단"
+    "block": "차단",
+    "newIn": "{{date}}부터 {{city}}의 새 얼굴",
+    "newOn": "{{date}}부터 Hilads의 새 얼굴",
+    "sayHi": "아직 사진이 없어요. 첫 사진 전에 인사해 보세요."
   }
 }
