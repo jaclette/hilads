@@ -8,8 +8,8 @@ import { CtaFill, ctaSurface } from './CtaFill';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /**
- * Button (DESIGN.md "Buttons", option B, 2026-12-03): a pill. primary = the orange gradient with white text and
- * a warm 3D lip (CtaFill), one per screen; secondary = white (the card) with terracotta text, a thin peach outline
+ * Button (DESIGN.md "Buttons", option A, 2026-12-03): a pill. primary = one flat, lighter orange (#E86520) with a
+ * white 19 px / 800 label and a soft orange shadow, no ledge (CtaFill + ctaSurface), one per screen; secondary = white (the card) with terracotta text, a thin peach outline
  * and the warm shadow; danger = red outline (delete); link = primary text. md 52 high, sm 44. Pressed: scale 0.97 +
  * haptic (Tappable); disabled 50%; loading = spinner in the label's color.
  */
@@ -45,7 +45,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
         <>
           {icon && <Ionicons name={icon} size={IconSize.md} color={color} />}
           {/* A full-size button wraps its label on two lines rather than cutting it (the Whole Words rule, 2026-12-02); a small one stays on one. */}
-          <Text style={[styles.label, size === 'sm' || variant === 'link' ? styles.labelSm : null, { color }]} numberOfLines={size === 'sm' ? 1 : 2} maxFontSizeMultiplier={maxFontSizeMultiplier}>{label}</Text>
+          <Text style={[styles.label, size === 'sm' || variant === 'link' ? styles.labelSm : null, variant === 'primary' && styles.labelPrimary, { color }]} numberOfLines={size === 'sm' ? 1 : 2} maxFontSizeMultiplier={maxFontSizeMultiplier}>{label}</Text>
         </>
       )}
     </Tappable>
@@ -65,4 +65,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   disabled:  { opacity: 0.5 },
   label:     { ...Type.label, flexShrink: 1, textAlign: 'center' },
   labelSm:   { ...Type.body, fontWeight: '800' },
+  // White on the flat orange is 3.33:1: AA only as large text (≥ 18.66 px bold), so the primary label is 19 px / 800.
+  labelPrimary: { fontSize: 19, lineHeight: 24, fontWeight: '800' },
 });

@@ -94,13 +94,9 @@
     "role": "neutral",
     "displayName": "Night Page"
    },
-   "cta-top": {
+   "cta": {
     "role": "primary",
-    "displayName": "CTA gradient top"
-   },
-   "cta-bottom": {
-    "role": "primary",
-    "displayName": "CTA gradient bottom"
+    "displayName": "CTA orange"
    }
   },
   "typographyMeta": {
@@ -171,9 +167,9 @@
    "name": "Primary Button",
    "kind": "button",
    "refersTo": "button-primary",
-   "description": "The screen's one primary action: the CTA gradient (#D65820 → #A43A12) with white text and a warm 3D lip (white 4.55:1 at its lightest under the label).",
+   "description": "The screen's one primary action: one flat, lighter orange (#E86520), white 19 px / 800 label (3.33:1, AA as large text), a soft orange shadow, no ledge.",
    "html": "<button class=\"ds-btn-primary\">Open the camera</button>",
-   "css": ".ds-btn-primary{background:linear-gradient(180deg,#D65820,#A43A12);color:#fff;font:800 17px/22px 'Be Vietnam Pro',system-ui,sans-serif;height:52px;padding:0 24px;border:0;border-radius:999px;box-shadow:0 3px 0 #8A3010,0 3px 10px rgba(90,52,24,.18);cursor:pointer}.ds-btn-primary:active{transform:scale(.97)}"
+   "css": ".ds-btn-primary{background:#E86520;color:#fff;font:800 19px/24px 'Be Vietnam Pro',system-ui,sans-serif;height:52px;padding:0 24px;border:0;border-radius:999px;box-shadow:0 6px 16px rgba(226,99,28,.32);cursor:pointer}.ds-btn-primary:active{transform:scale(.97)}"
   },
   {
    "name": "Photo Hero Button",

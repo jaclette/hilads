@@ -49,14 +49,14 @@
   /* The joyful primary action (DESIGN.md): tangerine, ink text on it (6.4:1). */
   --cta: #FF7A3D;
   --on-cta: #2A1C13;
-  /* The primary button (option B, 2026-12-03, as the app's CtaFill): a vertical gradient, white text 4.55:1 at its
-     lightest under the label, a warm 3D lip. --cta stays for badges, dots and rings. */
-  --cta-top: #D65820;
-  --cta-bottom: #A43A12;
-  --cta-edge: #8A3010;
+  /* The primary button (option A, 2026-12-03, as the app's CtaFill): one flat, lighter orange, white text 3.33:1
+     (AA as large text: the label is 19 px / 800), no ledge, a soft orange shadow. --cta stays for badges, dots, rings. */
+  --cta-top: #E86520;
+  --cta-bottom: #E86520;
+  --cta-edge: #E2631C;
   --on-cta-fill: #FFFFFF;
-  --cta-fill: linear-gradient(180deg, var(--cta-top), var(--cta-bottom));
-  --cta-lip: 0 3px 0 var(--cta-edge), 0 6px 14px rgba(90, 52, 24, 0.18);
+  --cta-fill: var(--cta-top);
+  --cta-lip: 0 6px 16px rgba(226, 99, 28, 0.32);
   /* The peach highlight (key words, the Taste pill): brown-orange on peach, 5.9:1. Twin of HIGHLIGHT in joy/Joy.jsx. */
   --highlight-bg: #FFD2C2;
   --highlight-text: #8A3418;
@@ -181,8 +181,7 @@
   --peek-ink: #A8401A;
   --cta: #FF7A3D;   /* badges, dots, rings; buttons use --cta-fill */
   --on-cta: #2A1C13;
-  --cta-edge: #6E260A;
-  --cta-lip: 0 3px 0 var(--cta-edge), 0 6px 14px rgba(0, 0, 0, 0.35);
+  --cta-lip: 0 6px 16px rgba(0, 0, 0, 0.4);
   --highlight-bg: #FFD2C2;   /* same in both themes: a fill */
   --highlight-text: #8A3418;
   --step-bg: #1e1812;   /* the sand inset, a shade off the dark card */
@@ -11678,9 +11677,9 @@ html[data-event="halloween"],
   --peek-ink: #A8401A;
   --cta: #FF8A1F;
   --on-cta: #1A1030;
-  --cta-top: #C45808;
-  --cta-bottom: #984204;
-  --cta-edge: #5A2402;
+  --cta-top: #E06A10;
+  --cta-bottom: #E06A10;
+  --cta-lip: 0 6px 16px rgba(0, 0, 0, 0.4);
   --step-bg: #2A1C4A;
   --elevated: #2A1C4A;
   --input-bg: #140C26;
@@ -12332,6 +12331,9 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 /* Buttons (DESIGN.md, option B 2026-12-03): one primary per screen, the orange gradient with white text and a 3D lip;
    secondary = white, terracotta text, a thin peach outline, the warm shadow. */
 .btn-primary { border: none; background: var(--cta-fill); color: var(--on-cta-fill); box-shadow: var(--cta-lip); }
+/* White on the flat orange is 3.33:1: AA as large text only, so full-size primary labels are 19 px / 800. */
+.today-cta.btn-primary, .tr-cta:not(.is-secondary), .r6-you { font-size: 19px; font-weight: 800; }
+.btn-primary:active:not(:disabled), .tr-cta:not(.is-secondary):active { filter: brightness(0.94); }
 .btn-secondary { border: 1.5px solid var(--primary-tint); background: var(--surface); color: var(--primary-text); box-shadow: 0 3px 0 var(--primary-tint), 0 3px 10px rgba(90, 52, 24, 0.07); }
 .btn-primary:active:not(:disabled),
 .btn-secondary:active:not(:disabled) { transform: scale(0.97); }
@@ -12894,7 +12896,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 /* Boarding (the players' goal as a flight), my boarding pass, the Boarding share. */
 .tr-boarding { cursor: pointer; }
 .tr-boarding:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
-.tr-invite-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--cta-fill); box-shadow: 0 2px 0 var(--cta-edge); color: var(--on-cta-fill); font-size: 13px; font-weight: 800; }
+.tr-invite-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--cta-fill); box-shadow: var(--cta-lip); color: var(--on-cta-fill); font-size: 13px; font-weight: 800; }
 .tr-seats { margin: 0; font-size: 20px; line-height: 25px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 .tr-seats.is-first { color: var(--primary-text); }
 .tr-pass { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; overflow: hidden;
@@ -13316,7 +13318,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 40px; color: var(--muted); }
 .hi-meta small { font-size: 12px; }
 .hi-count { min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 800; font-style: normal; text-align: center; }
-.hi-join { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--cta-fill); box-shadow: 0 2px 0 var(--cta-edge); color: var(--on-cta-fill); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.hi-join { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--cta-fill); box-shadow: var(--cta-lip); color: var(--on-cta-fill); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .hi-gate, .hi-empty { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
 .hi-gate b, .hi-empty b { font-size: 16px; }
 .hi-gate p, .hi-empty p { margin: 0; color: var(--muted); font-size: 14px; }
@@ -13353,7 +13355,7 @@ div.tr-status { cursor: default; }
 .ac-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--primary-text); }
 .ac-intro-text { margin: 0; font-size: 20px; line-height: 26px; font-weight: 800; color: var(--text); }
 .ac-collection { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px; border: 0; border-radius: 20px; background: var(--text); color: var(--bg); font: inherit; text-align: left; cursor: pointer; }
-.ac-collection-num { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--cta-fill); box-shadow: 0 2px 0 var(--cta-edge); color: #fff; font-size: 20px; font-weight: 800; }
+.ac-collection-num { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--cta-fill); box-shadow: var(--cta-lip); color: #fff; font-size: 20px; font-weight: 800; }
 .ac-collection-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .ac-collection-body b { font-size: 16px; }
 .ac-collection-body small { font-size: 13px; opacity: .85; }
@@ -13447,7 +13449,7 @@ div.tr-status { cursor: default; }
 .pp-id-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }
 .pp-id-kicker { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; color: var(--medal-gold); }
 [data-theme="dark"] .pp-id-kicker, [data-event="halloween"] .pp-id-kicker { color: var(--gold); }
-.pp-id-share { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--cta-fill); box-shadow: 0 2px 0 var(--cta-edge); color: var(--on-cta-fill); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.pp-id-share { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--cta-fill); box-shadow: var(--cta-lip); color: var(--on-cta-fill); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .pp-id-who { display: flex; align-items: center; gap: var(--sp-12); }
 .pp-id-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 /* The handle wraps at its own . _ - (breakableHandle), two lines at most, never cut mid-word (2026-12-02). */
@@ -13506,7 +13508,7 @@ div.tr-status { cursor: default; }
 /* The handle wraps at its own . _ - (breakableHandle), two lines at most (2026-12-03 critique). */
 .set-card-body b { font-size: 19px; font-weight: 800; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .set-card-body small { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; opacity: .8; }
-.set-edit { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--cta-fill); box-shadow: 0 2px 0 var(--cta-edge); color: var(--on-cta-fill); font-size: 13px; font-weight: 800; }
+.set-edit { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--cta-fill); box-shadow: var(--cta-lip); color: var(--on-cta-fill); font-size: 13px; font-weight: 800; }
 .set-avatar { flex: none; border-radius: 50%; object-fit: cover; border: 2px solid var(--cta); background: var(--surface2); }
 .set-avatar--empty { display: grid; place-items: center; font-weight: 800; font-size: 20px; color: var(--text); }
 .set-group { margin: var(--sp-12) 0 var(--sp-4) var(--sp-4); font-size: 13px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }

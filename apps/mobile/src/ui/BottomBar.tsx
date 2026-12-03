@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Elevation, Gutter, IconSize, Radius, Space, Type, type ThemeColors } from '@/constants';
+import { Gutter, IconSize, Radius, Space, Type, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Tappable } from './Tappable';
 import { CtaFill, ctaSurface } from './CtaFill';
@@ -36,6 +36,7 @@ export const BOTTOM_BAR_SPACE = 52 + Space.lg * 2;
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   bar:   { position: 'absolute', left: Gutter, right: Gutter, bottom: Space.lg, minHeight: 52, flexDirection: 'row', alignItems: 'center',
            gap: Space.md, paddingHorizontal: Space.xl, paddingVertical: Space.md, borderRadius: Radius.control,
-           ...Elevation(c, 'float'), ...ctaSurface(c), shadowOpacity: Elevation(c, 'float').shadowOpacity, shadowRadius: 22 },
-  label: { flex: 1, ...Type.body, fontWeight: '800', color: c.onCtaFill },
+           ...ctaSurface(c) },
+  // 19 px / 800: white on the flat orange (3.33:1) is AA as large text only.
+  label: { flex: 1, ...Type.body, fontSize: 19, lineHeight: 24, fontWeight: '800', color: c.onCtaFill },
 });

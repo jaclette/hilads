@@ -115,10 +115,11 @@ export const Colors = {
   cta:           '#FF7A3D',
   onCta:         '#2A1C13',
   // The primary button (option B, 2026-12-03): a vertical gradient with white text and a warm 3D edge.
-  // White on it is 4.55:1 at the lightest point behind the label (5.1:1 at its middle); ctaEdge is the lip under it.
-  ctaTop:        '#D65820',
-  ctaBottom:     '#A43A12',
-  ctaEdge:       '#6E260A',
+  // Option A (2026-12-03, docs/mockups/hilads_cta_light_mockup.html): one flat, lighter orange (ctaTop = ctaBottom),
+  // white 3.33:1 = AA for the 19 px bold label (large text); ctaEdge is the soft shadow's color (black on the night ground).
+  ctaTop:        '#E86520',
+  ctaBottom:     '#E86520',
+  ctaEdge:       '#000000',
   onCtaFill:     '#FFFFFF',
   // The peach highlight (key words, the Taste pill): same in both themes, see `Highlight`.
   highlightBg:   '#FFD2C2',
@@ -207,9 +208,9 @@ export const LightColors: ThemeColors = {
   primaryOnTint: '#8A3A12',
   cta:           '#FF7A3D',   // tangerine: badges, dots, rings (buttons use ctaTop/ctaBottom)
   onCta:         '#2A1C13',
-  ctaTop:        '#D65820',   // the primary button's gradient (white text 4.55:1 at its lightest under the label)
-  ctaBottom:     '#A43A12',
-  ctaEdge:       '#8A3010',   // the 3D lip under it (warm, never grey)
+  ctaTop:        '#E86520',   // the primary button: flat, lighter orange (option A 2026-12-03); white 3.33:1, AA at 19 px bold
+  ctaBottom:     '#E86520',
+  ctaEdge:       '#E2631C',   // its soft, diffuse shadow (no ledge), the warm orange
   onCtaFill:     '#FFFFFF',
   highlightBg:   '#FFD2C2',
   stepBg:        '#FBF5EE',   // the ground colour

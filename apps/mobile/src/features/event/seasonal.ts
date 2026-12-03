@@ -61,9 +61,9 @@ const HALLOWEEN_COLORS: ThemeColors = {
   primaryOnTint: '#FFC48A',
   cta:           '#FF8A1F',
   onCta:         '#1A1030',
-  ctaTop:        '#C45808',   // Halloween's primary button: white 4.9:1 under the label
-  ctaBottom:     '#984204',
-  ctaEdge:       '#5A2402',
+  ctaTop:        '#E06A10',   // Halloween's primary button: flat pumpkin, white 3.37:1 (AA, 19 px bold)
+  ctaBottom:     '#E06A10',
+  ctaEdge:       '#000000',
   stepBg:        '#2A1C4A',
   line:          '#3D2A64',
   ticketLine:    '#5A3E85',
