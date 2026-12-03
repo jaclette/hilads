@@ -247,7 +247,7 @@ function Row({ item, fresh, onOpen, onToggleRead, onDelete }) {
                   <span className="n6-stack-front"><AvatarWithFlag userId={item.actors[0].id} displayName={item.actors[0].name} photoUrl={item.actors[0].photoUrl} size={32} /></span>
                 </span>
               ) : <AvatarWithFlag userId={item.actors[0].id} displayName={item.actors[0].name} photoUrl={item.actors[0].photoUrl} size={46} />}
-            {!icon && <span className="n6-cat" style={{ background: c.fill, color: c.onFill }}><Icon name={CATEGORY_ICON[item.category]} size={12} /></span>}
+            {!icon && !system && <span className="n6-cat" style={{ background: c.fill, color: c.onFill }}><Icon name={CATEGORY_ICON[item.category]} size={12} /></span>}
           </span>
           <span className="n6-text">
             <span className="n6-sentence">{text.parts.map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>))}</span>

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import { Space, FontSizes, Radius, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
-import { Avatar } from '@/ui';
+import { Avatar, BrandMark } from '@/ui';
 import { tint } from '@/ui/joy';
 import { thumbUrl } from '@/lib/imageThumb';
 import type { InboxItem } from '@/api/notifications';
@@ -42,6 +42,8 @@ export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, on
   const cat = categoryColor(item.category, theme === 'dark');
   const unread = !item.read;
   const icon = GAME_ICON[item.type];
+  // A Hilads notification (an announcement) or one without a person: the Hilads logo (as on the web), not a "✨" letter avatar.
+  const system = !icon && (item.category === 'hilads' || !item.actors[0]?.name);
   const thumb = item.object?.kind === 'photo' ? item.object.thumbUrl : null;
 
   return (
@@ -80,15 +82,17 @@ export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, on
         <View style={styles.lead}>
           {icon ? (
             <View style={[styles.gameIcon, { backgroundColor: tint(cat.fill, 0.22) }]}><Ionicons name={icon} size={24} color={cat.text} /></View>
+          ) : system ? (
+            <View style={styles.logo}><BrandMark size="md" /></View>
           ) : item.actors.length > 1 ? (
             <View style={styles.stack}>
               <View style={[styles.stackBack, { borderColor: colors.bg }]}><Avatar uri={item.actors[1].photoUrl} name={item.actors[1].name} size={32} /></View>
               <View style={[styles.stackFront, { borderColor: colors.bg }]}><Avatar uri={item.actors[0].photoUrl} name={item.actors[0].name} size={32} /></View>
             </View>
           ) : (
-            <Avatar uri={item.actors[0]?.photoUrl ?? null} name={item.actors[0]?.name ?? '✨'} size={46} />
+            <Avatar uri={item.actors[0]?.photoUrl ?? null} name={item.actors[0].name} size={46} />
           )}
-          {!icon && (
+          {!icon && !system && (
             <View style={[styles.catBadge, { backgroundColor: cat.fill, borderColor: colors.bg }]}>
               <Ionicons name={CATEGORY_ICON[item.category]} size={12} color={cat.onFill} />
             </View>
@@ -121,6 +125,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   stack:      { width: 46, height: 46 },
   stackBack:  { position: 'absolute', top: 0, right: 0, borderRadius: 18, borderWidth: 2 },
   stackFront: { position: 'absolute', bottom: 0, left: 0, borderRadius: 18, borderWidth: 2 },
+  logo:       { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
   gameIcon:   { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   catBadge:   { position: 'absolute', right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, borderWidth: 2,
                 alignItems: 'center', justifyContent: 'center' },
