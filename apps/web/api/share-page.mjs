@@ -214,11 +214,24 @@ export function renderShare(type, id, data, locale) {
   const image = kind === 'passport' ? `${SITE}/api/og?type=pp&id=${encodeURIComponent(data.passport.user.username)}`
     : data ? `${SITE}/api/og?type=${ogType}&id=${encodeURIComponent(id)}` : `${SITE}/og/og-default.png`
   const c = data && data.challenge
+  // Titles and descriptions from the page's own content (SEO audit 2026-12-03): the short question rather than
+  // the long instruction, who and where; the localized tagline after. No more one generic description for all.
+  const q = c ? (c.compare && c.compare.question) || c.question || c.text : ''
+  const short = (t, n = 70) => (t.length <= n ? t : `${t.slice(0, t.lastIndexOf(' ', n - 1) > 30 ? t.lastIndexOf(' ', n - 1) : n - 1)}…`)
+  const pr = kind === 'proof' ? data.proof : null
+  const ans = pr && pr.answer && pr.answer.value != null && String(pr.answer.value).trim() ? `${pr.answer.value}${pr.answer.unit ? ` ${pr.answer.unit}` : ''}` : ''
+  const who = pr ? [pr.user && pr.user.username ? `@${pr.user.username}` : null, pr.city ? pr.city.name : null].filter(Boolean).join(', ') : ''
   const title = !data ? 'Hilads'
     : kind === 'spot' ? `${data.spot.name}${data.spot.city ? ` · ${data.spot.city.name}` : ''} - Hilads`
     : kind === 'passport' ? `@${data.passport.user.username} · ${SS.ppKicker}`
-    : c ? `Daily Challenge: ${c.text}` : 'Hilads'
-  const description = kind === 'passport' ? SS.ppStartSub : S.tag
+    : kind === 'proof' && c ? `${short(q)}${who ? ` · ${who}` : ''} | Hilads`
+    : kind === 'day' && c ? `${short(q)} · ${dateLabel(c.date, locale)} | Hilads`
+    : c ? `${short(q)} | Hilads` : 'Hilads'
+  const description = kind === 'passport' ? SS.ppStartSub
+    : kind === 'proof' && c ? `${q} ${ans ? `“${ans}”` : ''}${who ? ` (${who})` : ''}. ${S.tag}`.replace(/\s+\(/, ' (').replace(/ +\./, '.')
+    : kind === 'spot' ? `${data.spot.name}${data.spot.city ? `, ${data.spot.city.name}` : ''}. ${S.tag}`
+    : kind === 'day' && c ? `${c.text} ${S.tag}`
+    : S.tag
   const appPath = `${type}/${id}`
   const boot = { kind, id, state: data ? data.state : 'not_found', locale, appPath, playedFor: SS.playedFor }
 
