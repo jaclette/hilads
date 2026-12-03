@@ -354,6 +354,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($season !== null && $do === 'undo_invalidation') {
             Contest::undoInvalidation($season['id'], (int) ($_POST['id'] ?? 0));
             flash_set('success', 'Counts again.');
+        } elseif ($season !== null && $do === 'remove_participant') {
+            // Take a player out of the season (2026-12-03, the owner re-testing): their join, head-start and "Notify me"
+            // go; they can join again from the app, their points then counted from that new join day. Not on an ended season
+            // (its results are frozen). The game (photos, points) is not affected.
+            if (in_array($season['status'], ['ended', 'archived'], true)) throw new InvalidArgumentException('This season is ended: its results are frozen. Reopen it first.');
+            $uid = (string) ($_POST['user'] ?? '');
+            if (Contest::participant($season['id'], $uid) === null) throw new InvalidArgumentException('Not a participant of this season.');
+            $pdo->beginTransaction();
+            foreach (['contest_participants', 'contest_headstart', 'contest_interest'] as $tbl) {
+                $pdo->prepare("DELETE FROM {$tbl} WHERE season_id = ? AND user_id = ?")->execute([$season['id'], $uid]);
+            }
+            $pdo->commit();
+            Contest::log($season['id'], 'remove_participant', $uid);
+            Contest::forget($season['id']);
+            flash_set('success', 'Removed from this season. They can join again from the app (their points then count from that day).');
+            $back = $url('participants');
         } elseif ($season !== null && in_array($do, ['disqualify', 'undo_disqualify'], true)) {
             Contest::disqualify($season['id'], (string) ($_POST['user'] ?? ''), $do === 'disqualify', (string) ($_POST['reason'] ?? ''));
             flash_set('success', $do === 'disqualify' ? 'Disqualified.' : 'Back in the contest.');
@@ -915,6 +931,9 @@ admin_nav('/admin/launch-season');
         <form method="post" class="ls-inline" onsubmit="return confirm('Put this player back in the contest?')"><?= csrf_input() ?><input type="hidden" name="do" value="undo_disqualify"><input type="hidden" name="user" value="<?= $esc($user) ?>"><button class="btn btn-secondary btn-sm">Undo disqualification</button></form>
       <?php else: ?>
         <form method="post" class="ls-inline" onsubmit="return confirm('Disqualify this player from the contest? (The game is not affected.)')"><?= csrf_input() ?><input type="hidden" name="do" value="disqualify"><input type="hidden" name="user" value="<?= $esc($user) ?>"><input type="text" name="reason" placeholder="Reason" required><button class="btn btn-danger btn-sm">Disqualify</button></form>
+      <?php endif; ?>
+      <?php if (!in_array($season['status'], ['ended', 'archived'], true)): ?>
+        <form method="post" class="ls-inline" style="margin-top:8px" onsubmit="return confirm('Remove this player from the season? Their join, head-start and Notify me are deleted; they can join again from the app (points then counted from that day). The game is not affected.')"><?= csrf_input() ?><input type="hidden" name="do" value="remove_participant"><input type="hidden" name="user" value="<?= $esc($user) ?>"><button class="btn btn-secondary btn-sm">Remove from this season</button></form>
       <?php endif; ?>
 
       <h3 style="font-size:14px;color:var(--text);margin-top:18px">Photos in the season</h3>
