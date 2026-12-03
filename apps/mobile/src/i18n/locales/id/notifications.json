@@ -90,6 +90,9 @@
     "read": "Dibaca",
     "unread": "Belum dibaca",
     "delete": "Hapus",
+    "deleted": "Notifikasi dihapus",
+    "undo": "Urungkan",
+    "loadError": "Notifikasimu tidak bisa dimuat.",
     "row": {
       "like": "{{names}} suka fotomu",
       "mention": "{{names}} menyebut kamu",

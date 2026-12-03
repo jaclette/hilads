@@ -70,6 +70,9 @@
     "read": "Gelesen",
     "unread": "Ungelesen",
     "delete": "Löschen",
+    "deleted": "Benachrichtigung gelöscht",
+    "undo": "Rückgängig",
+    "loadError": "Deine Benachrichtigungen konnten nicht geladen werden.",
     "row": {
       "like": "{{names}} gefällt dein Foto",
       "mention": "{{names}} hat dich erwähnt",

@@ -11913,6 +11913,15 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 [data-theme="dark"] .n6-game { color: var(--g-dark); }
 .n6-chip svg { flex-shrink: 0; opacity: .8; }
 .n6-empty-bubble { color: var(--primary-on-tint); }
+.n6-retry { height: 44px; padding: 0 var(--sp-24); border-radius: var(--r-chip); border: 1.5px solid var(--line); background: var(--bg2); color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
+/* The undo bar after a delete (critique fix 5): ink on the ground's opposite, at the bottom, thumb height. */
+.n6-undo { position: fixed; left: 50%; bottom: calc(var(--sp-24) + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(448px, calc(100% - 32px));
+  display: flex; align-items: center; gap: var(--sp-12); padding: 0 var(--sp-4) 0 var(--sp-16); min-height: 52px; border-radius: var(--r-card, 20px);
+  background: var(--text); color: var(--bg); font-size: var(--fs-sm); font-weight: 700; box-shadow: 0 10px 22px rgba(90, 52, 24, 0.16); z-index: 30; animation: n6-undo-in .18s ease-out; }
+.n6-undo span { flex: 1; }
+.n6-undo button { min-height: 44px; padding: 0 var(--sp-16); border: 0; background: none; color: var(--primary-tint); font: inherit; font-weight: 800; cursor: pointer; }
+@keyframes n6-undo-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .n6-undo { animation: none; } }
 .n6-stack { position: relative; display: block; width: 46px; height: 46px; }
 .n6-stack-back { position: absolute; top: 0; right: 0; display: flex; border-radius: 50%; border: 2px solid var(--bg); }
 .n6-stack-front { position: absolute; bottom: 0; left: 0; display: flex; border-radius: 50%; border: 2px solid var(--bg); }

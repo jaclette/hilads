@@ -69,6 +69,9 @@
     "read": "Đã đọc",
     "unread": "Chưa đọc",
     "delete": "Xóa",
+    "deleted": "Đã xóa thông báo",
+    "undo": "Hoàn tác",
+    "loadError": "Không tải được thông báo của bạn.",
     "row": {
       "like": "{{names}} đã thả tim ảnh của bạn",
       "mention": "{{names}} nhắc tới bạn",

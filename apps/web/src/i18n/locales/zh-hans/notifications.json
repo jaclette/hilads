@@ -69,6 +69,9 @@
     "read": "已读",
     "unread": "未读",
     "delete": "删除",
+    "deleted": "已删除通知",
+    "undo": "撤销",
+    "loadError": "无法加载你的通知。",
     "row": {
       "like": "{{names}} 赞了你的照片",
       "mention": "{{names}} 提到了你",

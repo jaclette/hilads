@@ -90,6 +90,9 @@
     "read": "읽음",
     "unread": "안 읽음",
     "delete": "삭제",
+    "deleted": "알림을 삭제했어요",
+    "undo": "실행 취소",
+    "loadError": "알림을 불러오지 못했어요.",
     "row": {
       "like": "{{names}} 님이 사진을 좋아해요",
       "mention": "{{names}} 님이 언급했어요",

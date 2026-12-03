@@ -90,6 +90,9 @@
     "read": "Lu",
     "unread": "Non lu",
     "delete": "Supprimer",
+    "deleted": "Notification supprimée",
+    "undo": "Annuler",
+    "loadError": "Impossible de charger tes notifications.",
     "row": {
       "like": "{{names}} a aimé ta photo",
       "mention": "{{names}} t'a mentionné",

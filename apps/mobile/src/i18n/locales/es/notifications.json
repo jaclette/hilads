@@ -90,6 +90,9 @@
     "read": "Leído",
     "unread": "No leído",
     "delete": "Borrar",
+    "deleted": "Notificación eliminada",
+    "undo": "Deshacer",
+    "loadError": "No se pudieron cargar tus notificaciones.",
     "row": {
       "like": "A {{names}} le gustó tu foto",
       "mention": "{{names}} te mencionó",

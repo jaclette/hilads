@@ -70,6 +70,9 @@
     "read": "Letta",
     "unread": "Non letta",
     "delete": "Elimina",
+    "deleted": "Notifica eliminata",
+    "undo": "Annulla",
+    "loadError": "Impossibile caricare le tue notifiche.",
     "row": {
       "like": "A {{names}} piace la tua foto",
       "mention": "{{names}} ti ha menzionato",

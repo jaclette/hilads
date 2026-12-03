@@ -70,6 +70,9 @@
     "read": "Nabasa",
     "unread": "Hindi pa nabasa",
     "delete": "Burahin",
+    "deleted": "Na-delete ang notification",
+    "undo": "I-undo",
+    "loadError": "Hindi ma-load ang mga notification mo.",
     "row": {
       "like": "Nag-like si {{names}} sa photo mo",
       "mention": "Na-mention ka ni {{names}}",

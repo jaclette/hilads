@@ -90,6 +90,9 @@
     "read": "已讀",
     "unread": "未讀",
     "delete": "刪除",
+    "deleted": "已刪除通知",
+    "undo": "復原",
+    "loadError": "無法載入你的通知。",
     "row": {
       "like": "{{names}} 對你的照片按讚",
       "mention": "{{names}} 提到你",

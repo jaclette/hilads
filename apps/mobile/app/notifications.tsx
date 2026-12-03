@@ -22,7 +22,7 @@ import {
   markNotificationsUnread, NOTIF_CATEGORIES, type InboxItem, type NotifCategory,
 } from '@/api/notifications';
 import { Space, FontSizes, Radius, type ThemeColors } from '@/constants';
-import { IconButton, Screen, ScreenHeader } from '@/ui';
+import { Button, IconButton, Screen, ScreenHeader } from '@/ui';
 import { tint } from '@/ui/joy';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { InboxRow } from '@/features/notifications/InboxRow';
@@ -58,6 +58,8 @@ export default function NotificationsScreen() {
   const [cursor, setCursor] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  // The first page failed (offline, server down): an error with Retry, never the "all quiet" empty state.
+  const [failed, setFailed] = useState(false);
   const known = useRef(new Set<number>());   // ids already shown: new ones slide in
   const fresh = useRef(new Set<number>());
 
@@ -79,14 +81,19 @@ export default function NotificationsScreen() {
       const wavers = [...new Set(page.items.filter(i => i.type === 'wave' || i.type === 'wave_back' || i.type === 'welcome').map(i => i.actors[0]?.id).filter((x): x is string => !!x))];
       if (wavers.length && account) fetchWaveStates(wavers).then(setWaveStates).catch(() => {});
       setCursor(page.nextCursor);
+      setFailed(false);
     } catch {
-      if (current.current === asked) setItems(prev => prev ?? []);
+      if (current.current === asked) {
+        setItems(prev => prev ?? []);
+        if (mode === 'first') setFailed(true);
+      }
     } finally {
       setLoadingMore(false);
     }
   }, [filter, cursor, loadingMore]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { setItems(null); setCursor(null); known.current.clear(); load('first'); }, [filter]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Another filter: a pending delete is committed first (its undo belongs to the list it left).
+  useEffect(() => { if (pendingRef.current) commit(); setItems(null); setCursor(null); setFailed(false); known.current.clear(); load('first'); }, [filter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Once the first page is on screen (its "New" section drawn), everything is seen:
   // the "While you were away" card won't show it again.
@@ -128,9 +135,39 @@ export default function NotificationsScreen() {
     readLocally(item.ids, !item.read);
     (item.read ? markNotificationsUnread(item.ids) : markNotificationsRead(item.ids)).then(refreshNotifCounts);
   };
+  // Delete: the row leaves at once, "Notification deleted · Undo" for 5 s, then it's deleted on the server
+  // (a swipe while scrolling could delete by mistake; critique fix 5). A second delete commits the first.
+  const [pending, setPending] = useState<{ item: InboxItem; index: number } | null>(null);
+  const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingRef = useRef(pending);
+  pendingRef.current = pending;
+  const commit = useCallback(() => {
+    const p = pendingRef.current;
+    if (pendingTimer.current) clearTimeout(pendingTimer.current);
+    pendingTimer.current = null;
+    if (p) deleteNotifications(p.item.ids).then(refreshNotifCounts);
+    setPending(null);
+  }, []);
+  useEffect(() => () => { const p = pendingRef.current; if (p) deleteNotifications(p.item.ids).then(refreshNotifCounts); if (pendingTimer.current) clearTimeout(pendingTimer.current); }, []);
   const remove = (item: InboxItem) => {
+    if (pendingRef.current) commit();
+    const index = items?.findIndex(i => i.id === item.id) ?? -1;
     setItems(prev => prev?.filter(i => i.id !== item.id) ?? prev);
-    deleteNotifications(item.ids).then(refreshNotifCounts);
+    setPending({ item, index });
+    pendingTimer.current = setTimeout(commit, 5000);
+  };
+  const undo = () => {
+    const p = pendingRef.current;
+    if (!p) return;
+    if (pendingTimer.current) clearTimeout(pendingTimer.current);
+    pendingTimer.current = null;
+    setItems(prev => {
+      if (!prev) return prev;
+      const next = [...prev];
+      next.splice(Math.max(0, Math.min(p.index, next.length)), 0, p.item);
+      return next;
+    });
+    setPending(null);
   };
 
   // "Mark all read": a light sweeps across the list, a success haptic, every row turns calm.
@@ -155,7 +192,8 @@ export default function NotificationsScreen() {
     return SECTIONS.filter(k => by.has(k)).map(k => ({ key: k, data: by.get(k)! }));
   }, [items, only]);
 
-  const anyUnread = filter === 'all' ? counts.total > 0 : (counts.unread[filter] ?? 0) > 0;
+  // The counts come from their own call: the list itself also says whether something is unread (critique fix 5).
+  const anyUnread = (filter === 'all' ? counts.total > 0 : (counts.unread[filter] ?? 0) > 0) || !!items?.some(i => !i.read);
   const chips: Filter[] = ['all', ...NOTIF_CATEGORIES];
 
   return (
@@ -221,7 +259,13 @@ export default function NotificationsScreen() {
             onEndReachedThreshold={0.5}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
             contentContainerStyle={!items.length ? styles.emptyWrap : styles.list}
-            ListEmptyComponent={(
+            ListEmptyComponent={failed ? (
+              <View style={styles.empty} testID="inbox-error">
+                <View style={styles.emptyBubble}><Ionicons name="cloud-offline-outline" size={40} color={colors.primaryOnTint} /></View>
+                <Text style={styles.emptyText}>{t('inbox.loadError')}</Text>
+                <Button variant="secondary" size="sm" label={tc('retry')} onPress={() => { setItems(null); load('first'); }} testID="inbox-retry" />
+              </View>
+            ) : (
               <View style={styles.empty} testID="inbox-empty">
                 <View style={styles.emptyBubble}>
                   <Ionicons name={EMPTY_ICON[filter]} size={40} color={colors.primaryOnTint} />
@@ -230,6 +274,14 @@ export default function NotificationsScreen() {
               </View>
             )}
           />
+        )}
+        {pending && (
+          <Animated.View entering={reduced ? undefined : FadeInDown.duration(180)} style={styles.undoBar} testID="inbox-undo-bar" accessibilityLiveRegion="polite">
+            <Text style={styles.undoText} numberOfLines={2}>{t('inbox.deleted')}</Text>
+            <Pressable onPress={undo} hitSlop={10} accessibilityRole="button" style={styles.undoBtn} testID="inbox-undo">
+              <Text style={styles.undoBtnText}>{t('inbox.undo')}</Text>
+            </Pressable>
+          </Animated.View>
         )}
         <Animated.View pointerEvents="none" style={[styles.sweep, { width: width * 0.5, backgroundColor: tint(colors.cta, 0.18) }, sweepStyle]} />
       </View>
@@ -284,6 +336,13 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   emptyBubble:   { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryTint },
   emptyText:     { fontSize: FontSizes.body, lineHeight: 22, fontWeight: '700', color: c.text, textAlign: 'center' },
   sweep:         { position: 'absolute', top: 0, bottom: 0, left: 0 },
+  // The undo bar: ink on the ground's opposite, at the bottom, thumb height (critique fix 5).
+  undoBar:       { position: 'absolute', left: Space.lg, right: Space.lg, bottom: Space.xl, flexDirection: 'row', alignItems: 'center', gap: Space.md,
+                   paddingLeft: Space.lg, paddingRight: Space.xs, minHeight: 52, borderRadius: Radius.card, backgroundColor: c.text,
+                   shadowColor: c.shadow, shadowOpacity: 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
+  undoText:      { flex: 1, fontSize: FontSizes.sm, lineHeight: 19, fontWeight: '700', color: c.bg },
+  undoBtn:       { minHeight: 44, paddingHorizontal: Space.lg, justifyContent: 'center' },
+  undoBtnText:   { fontSize: FontSizes.sm, fontWeight: '800', color: c.primaryTint },
   skelRow:       { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.lg, paddingVertical: Space.md },
   skelAvatar:    { width: 46, height: 46, borderRadius: 23, backgroundColor: c.bg3 },
   skelBody:      { flex: 1, gap: Space.sm },

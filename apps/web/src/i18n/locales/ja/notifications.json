@@ -69,6 +69,9 @@
     "read": "既読",
     "unread": "未読",
     "delete": "削除",
+    "deleted": "通知を削除しました",
+    "undo": "元に戻す",
+    "loadError": "通知を読み込めませんでした。",
     "row": {
       "like": "{{names}}さんが写真にいいね",
       "mention": "{{names}}さんからメンション",

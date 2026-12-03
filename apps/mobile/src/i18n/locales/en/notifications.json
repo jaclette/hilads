@@ -90,6 +90,9 @@
     "read": "Read",
     "unread": "Unread",
     "delete": "Delete",
+    "deleted": "Notification deleted",
+    "undo": "Undo",
+    "loadError": "Couldn't load your notifications.",
     "row": {
       "like": "{{names}} liked your photo",
       "mention": "{{names}} mentioned you",

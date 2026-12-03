@@ -70,6 +70,9 @@
     "read": "Lida",
     "unread": "Não lida",
     "delete": "Apagar",
+    "deleted": "Notificação apagada",
+    "undo": "Desfazer",
+    "loadError": "Não foi possível carregar suas notificações.",
     "row": {
       "like": "{{names}} curtiu sua foto",
       "mention": "{{names}} te mencionou",

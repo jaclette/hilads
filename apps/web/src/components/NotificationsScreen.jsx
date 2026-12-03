@@ -52,12 +52,15 @@ export default function NotificationsScreen({ onBack, onNavigate, onOpenSettings
   // only: the item ids from the "While you were away" card's "+3", until "All".
   const [only, setOnly] = useState(() => (onlyIds?.length ? new Set(onlyIds) : null))
   const { t } = useTranslation('notifications')
+  const { t: tc } = useTranslation('common')
   const counts = useNotifCounts()
   const [filter, setFilter] = useState('all')
   const [items, setItems] = useState(null)
   const [cursor, setCursor] = useState(null)
   const [loadingMore, setLoadingMore] = useState(false)
   const [sweep, setSweep] = useState(0)
+  // The first page failed: an error with Retry, never the "all quiet" empty state (as in the app).
+  const [failed, setFailed] = useState(false)
   const current = useRef(filter)
   current.current = filter
   const fresh = useRef(new Set())
@@ -78,14 +81,19 @@ export default function NotificationsScreen({ onBack, onNavigate, onOpenSettings
         return mode === 'more' && prev ? [...prev, ...page.items.filter(i => !prev.some(p => p.id === i.id))] : page.items
       })
       setCursor(page.nextCursor)
+      setFailed(false)
     } catch {
-      if (current.current === asked) setItems(prev => prev ?? [])
+      if (current.current === asked) {
+        setItems(prev => prev ?? [])
+        if (mode === 'first') setFailed(true)
+      }
     } finally {
       setLoadingMore(false)
     }
   }, [filter, cursor, loadingMore])
 
-  useEffect(() => { setItems(null); setCursor(null); load('first') }, [filter]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Another filter: a pending delete is committed first (its undo belongs to the list it left).
+  useEffect(() => { if (pendingRef.current) commit(); setItems(null); setCursor(null); setFailed(false); load('first') }, [filter]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Once the first page is drawn (its "New" section), everything is seen.
   const markedSeen = useRef(false)
@@ -122,9 +130,41 @@ export default function NotificationsScreen({ onBack, onNavigate, onOpenSettings
     readLocally(item.ids, !item.read)
     ;(item.read ? markNotificationsUnread(item.ids) : markNotificationsRead(item.ids)).then(refreshNotifCounts)
   }
+  // Delete: the row leaves at once, "Notification deleted · Undo" for 5 s, then it's deleted on the server
+  // (as in the app). A second delete commits the first.
+  const [pending, setPending] = useState(null)
+  const pendingRef = useRef(null)
+  pendingRef.current = pending
+  const pendingTimer = useRef(null)
+  const commit = useCallback(() => {
+    const p = pendingRef.current
+    clearTimeout(pendingTimer.current)
+    pendingTimer.current = null
+    if (p) deleteNotifications(p.item.ids).then(refreshNotifCounts)
+    pendingRef.current = null
+    setPending(null)
+  }, [])
+  useEffect(() => () => { const p = pendingRef.current; if (p) deleteNotifications(p.item.ids).then(refreshNotifCounts); clearTimeout(pendingTimer.current) }, [])
   const remove = (item) => {
+    if (pendingRef.current) commit()
+    const index = items?.findIndex(i => i.id === item.id) ?? -1
     setItems(prev => prev?.filter(i => i.id !== item.id) ?? prev)
-    deleteNotifications(item.ids).then(refreshNotifCounts)
+    setPending({ item, index })
+    pendingTimer.current = setTimeout(commit, 5000)
+  }
+  const undo = () => {
+    const p = pendingRef.current
+    if (!p) return
+    clearTimeout(pendingTimer.current)
+    pendingTimer.current = null
+    setItems(prev => {
+      if (!prev) return prev
+      const next = [...prev]
+      next.splice(Math.max(0, Math.min(p.index, next.length)), 0, p.item)
+      return next
+    })
+    pendingRef.current = null
+    setPending(null)
   }
   const markAll = () => {
     setSweep(s => s + 1)
@@ -142,7 +182,8 @@ export default function NotificationsScreen({ onBack, onNavigate, onOpenSettings
     }
     return SECTIONS.filter(k => by.has(k)).map(k => ({ key: k, items: by.get(k) }))
   }, [items, only])
-  const anyUnread = filter === 'all' ? counts.total > 0 : (counts.unread[filter] ?? 0) > 0
+  // The counts come from their own call: the list itself also says whether something is unread.
+  const anyUnread = (filter === 'all' ? counts.total > 0 : (counts.unread[filter] ?? 0) > 0) || !!items?.some(i => !i.read)
 
   return (
     <div className="full-page notif-page n6-page">
@@ -191,6 +232,12 @@ export default function NotificationsScreen({ onBack, onNavigate, onOpenSettings
               </div>
             ))}
           </div>
+        ) : items.length === 0 && failed ? (
+          <div className="n6-empty">
+            <span className="n6-empty-bubble"><Icon name="cloud-offline-outline" size={40} /></span>
+            <p className="n6-empty-text">{t('inbox.loadError')}</p>
+            <button type="button" className="n6-retry" onClick={() => { setItems(null); load('first') }}>{tc('retry')}</button>
+          </div>
         ) : items.length === 0 ? (
           <div className="n6-empty">
             <span className="n6-empty-bubble"><Icon name={EMPTY_ICON[filter]} size={40} /></span>
@@ -208,6 +255,12 @@ export default function NotificationsScreen({ onBack, onNavigate, onOpenSettings
         )}
         {cursor && <div ref={sentinel} className="n6-sentinel">{loadingMore ? t('loading') : ''}</div>}
       </div>
+      {pending && (
+        <div className="n6-undo" role="status" aria-live="polite">
+          <span>{t('inbox.deleted')}</span>
+          <button type="button" onClick={undo}>{t('inbox.undo')}</button>
+        </div>
+      )}
     </div>
   )
 }
