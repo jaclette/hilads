@@ -14,6 +14,8 @@
  *   /city/{slug}               today's challenge and how the city answered
  *   /challenges                every past Daily Challenge
  *   /challenge/{date}-{slug}   a past Daily Challenge: each country's top photo and answer
+ *   type=app                   the app's own screens (/map, /passport…): the shell, 200, noindex
+ *   type=notfound              any other path: the shell, 404, noindex (no soft 404s)
  * Old-concept pages answer 301 to their city page: /event/{id}, /e/{id},
  * /venue/{id}, /challenge/{slug}-{16hex}; /city/{slug}/past and
  * /city/{slug}/{category} redirect in vercel.json. A gone one answers 410.
@@ -715,6 +717,17 @@ export default async function handler(req, res) {
   const rawLocale = (req.query || {}).locale
   const locale = I18N_LOCALES.includes(rawLocale) ? rawLocale : 'en'
   const localePrefix = locale === 'en' ? '' : `/${locale}`
+
+  // The app's own screens (/map, /passport, /settings, /t/…; SEO audit 2026-12-03): the SPA shell as before,
+  // 200 so the screen opens, but noindex (personal, changing, no content of their own). type=notfound (the
+  // catch-all) has no page: it falls to the 404 + noindex shell below, never a 200 copy of the home.
+  if (type === 'app') {
+    send(res, 200, {
+      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'x-prerender': 'app-shell', ...(shellSource ? { 'x-prerender-shell': shellSource } : {}),
+    }, injectRobotsNoindex(setHtmlLang(shell, locale)))
+    return
+  }
 
   let page = null
   try {

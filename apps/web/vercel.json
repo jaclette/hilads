@@ -45,6 +45,10 @@
       "destination": "/:locale/city/:slug",
       "permanent": true
     },
+    { "source": "/:kind(city|challenge|p|s|d|pp|event|e|venue)/:id/", "destination": "/:kind/:id", "permanent": true },
+    { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/:kind(city|challenge|p|s|d|pp|event|e|venue)/:id/", "destination": "/:locale/:kind/:id", "permanent": true },
+    { "source": "/:page(challenges|cities|today|join|privacy|terms|support|child-safety|world|passport|trip|launch-season|contest|settings|map|conversations|chats|notifications|friend-requests|reset-password|verify-email|forgot-password|delete-account|leaderboard|design)/", "destination": "/:page", "permanent": true },
+    { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/:page(challenges|today|launch-season|world|passport|trip|launch-season|contest|settings|map|conversations|chats|notifications|friend-requests|reset-password|verify-email|forgot-password|delete-account|leaderboard|design)/", "destination": "/:locale/:page", "permanent": true },
     {
       "source": "/(.*)",
       "has": [{ "type": "host", "value": "hilads.vercel.app" }],
@@ -128,8 +132,11 @@
     { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)",  "destination": "/api/prerender?type=home&locale=:locale" },
     { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/", "destination": "/api/prerender?type=home&locale=:locale" },
 
-    { "source": "/(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/(.*)",         "destination": "/index.html" },
-
-    { "source": "/(.*)",                 "destination": "/index.html" }
+    { "source": "/:screen(world|passport|trip|launch-season|contest|settings|map|conversations|chats|notifications|friend-requests|reset-password|verify-email|forgot-password|delete-account|leaderboard|design)", "destination": "/api/prerender?type=app" },
+    { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/:screen(world|passport|trip|launch-season|contest|settings|map|conversations|chats|notifications|friend-requests|reset-password|verify-email|forgot-password|delete-account|leaderboard|design)", "destination": "/api/prerender?type=app&locale=:locale" },
+    { "source": "/:kind(t|c)/:id", "destination": "/api/prerender?type=app" },
+    { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/:kind(t|c)/:id", "destination": "/api/prerender?type=app&locale=:locale" },
+    { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/(.*)", "destination": "/api/prerender?type=notfound&locale=:locale" },
+    { "source": "/(.*)", "destination": "/api/prerender?type=notfound" }
   ]
 }
