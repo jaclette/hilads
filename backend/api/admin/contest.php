@@ -83,6 +83,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fields['is_test'] = !empty($_POST['is_test']) ? 'true' : 'false';
             // The season the /join landing shows (2026-12-03): at most one, its name and test markers never shown there.
             $fields['show_on_join'] = !empty($_POST['show_on_join']) ? 'true' : 'false';
+            // The challenge /join shows as its real example (YYYY-MM-DD of a past challenge), empty = automatic.
+            $sd = trim((string) ($_POST['join_showcase_date'] ?? ''));
+            if ($sd !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $sd)) throw new InvalidArgumentException('Showcase challenge: a date YYYY-MM-DD, or empty.');
+            $fields['join_showcase_date'] = $sd === '' ? null : $sd;
             $id = (int) ($_POST['id'] ?? 0);
             if ($fields['show_on_join'] === 'true') {
                 $pdo->prepare("UPDATE contest_seasons SET show_on_join = false WHERE show_on_join AND id <> ?")->execute([$id]);
@@ -481,6 +485,7 @@ admin_nav('/admin/launch-season');
         </div>
         <p style="margin:12px 0 0"><label><input type="checkbox" name="is_test" value="1"<?= !empty($s['is_test']) ? ' checked' : '' ?>> Test season: only the testers below see it (and only they get the "season is live" push); never in a real season</label></p>
         <p style="margin:8px 0 0"><label><input type="checkbox" name="show_on_join" value="1"<?= !empty($s['show_on_join']) ? ' checked' : '' ?>> Show on /join: the ad landing page reads this season's photos, itinerary, founder, prize and goal (one season at a time; its name and "test" are never shown there)</label></p>
+        <p style="margin:8px 0 0"><label>/join's real challenge example: <input type="date" name="join_showcase_date" value="<?= $esc((string) ($s['join_showcase_date'] ?? '')) ?>"> <span class="muted">a past challenge with photos from 3+ cities; empty = the most recent one that has them</span></label></p>
         <?php if (!$s): $others = $pdo->query("SELECT id, name, is_test FROM contest_seasons ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC); ?>
           <?php if ($others): ?>
             <p style="margin:8px 0 0"><label>Copy content from

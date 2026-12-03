@@ -8,8 +8,8 @@
  * the 7-day itinerary with photos and credits, the founder) comes from GET /api/v1/contest/landing, i.e. the season
  * ticked "Show on /join" in Admin › Launch Season (the same fields the app's Trip tab reads). That answer never
  * carries the season's name or its test flag: a visitor never sees "test". The app's Trip strings are reused
- * (_join-i18n.mjs). The real-challenge example is auto-picked: the most recent closed challenge with real published
- * photos from 3 different cities; none → the section is left out.
+ * (_join-i18n.mjs). The real-challenge example is the one pinned in Admin (the season's showcase date), else the most
+ * recent closed challenge with real published photos from 3 different cities; none → the section is left out.
  *
  * The CTA is a smart link: iOS → App Store, Android → Google Play (UTM kept, src/lib/storeLinks.mjs), desktop → the
  * last section's official badges and a QR code (hilads.live/get). Meta Pixel: only when META_PIXEL_ID is set (Vercel
@@ -49,10 +49,15 @@ async function getJson(url, ttl = 120, ms = 2500) {
   }
 }
 
-/** The most recent closed challenge with real published photos from 3 different cities (one each), else null. */
-async function showcase(locale) {
+/**
+ * The real example: the challenge pinned in Admin (the season's join_showcase_date) when it has real published photos
+ * from 3 different cities, else the most recent closed challenge that has them (one each), else null.
+ */
+export async function showcase(locale, pinned) {
   const list = await getJson(`${API_BASE}/api/v1/daily/web/challenges?locale=${locale}&themes=2&themesRev=4`, 600)
-  for (const c of (list?.items ?? []).filter(i => (i.countries ?? 0) >= 3).slice(0, 8)) {
+  const items = (list?.items ?? []).filter(i => (i.countries ?? 0) >= 3)
+  const first = pinned ? items.filter(i => i.date === pinned) : []
+  for (const c of [...first, ...items.filter(i => i.date !== pinned).slice(0, 8)]) {
     const d = await getJson(`${API_BASE}/api/v1/daily/web/challenges/${c.date}?locale=${locale}&themes=2&themesRev=4`, 600)
     const seen = new Set()
     const rows = []
@@ -355,10 +360,8 @@ ${sections.join('\n')}
 
 export default async function handler(req, res) {
   const locale = pickLocale(req)
-  const [land, ex] = await Promise.all([
-    getJson(`${API_BASE}/api/v1/contest/landing?locale=${locale}`),
-    showcase(locale).catch(() => null),
-  ])
+  const land = await getJson(`${API_BASE}/api/v1/contest/landing?locale=${locale}`)
+  const ex = await showcase(locale, land?.season?.showcaseDate || null).catch(() => null)
   const q = req.query || {}
   const utm = { source: q.utm_source || null, medium: q.utm_medium || null, campaign: q.utm_campaign || null }
   let qrSvg = ''

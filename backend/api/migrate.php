@@ -5651,6 +5651,9 @@ run($pdo, "ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS users_seen_at TIMEST
 // 2026-12-03: the season the /join landing page shows (Admin › Launch Season, "Show on /join"; at most one).
 // It may be a test season: /join never shows its name or test markers. Reversal: DROP COLUMN show_on_join.
 run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS show_on_join BOOLEAN NOT NULL DEFAULT false", 'contest_seasons.show_on_join');
+// 2026-12-03: the challenge /join shows as its real example (a past challenge's date); NULL = the most recent one
+// with photos from 3 cities. Reversal: DROP COLUMN join_showcase_date.
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS join_showcase_date DATE", 'contest_seasons.join_showcase_date');
 
 // 2026-11-30, security audit L21: row-level security on every table of public, with no policy: a safety net. Nothing
 // changes for the API (it connects as the tables' owner, postgres, which also has BYPASSRLS); any other role (anon,

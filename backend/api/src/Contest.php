@@ -1022,6 +1022,8 @@ final class Contest
             'counter' => isset($st['counter']) ? ['players' => $st['counter']['players'] ?? null, 'showFrom' => $st['counter']['showFrom'] ?? null,
                                                   'reached' => $st['counter']['reached'] ?? null] : null,
             'rulesUrl' => 'https://hilads.live/launch-season/rules' . ($s['is_test'] ? '?season=' . $s['id'] : ''),
+            // The pinned real example (Admin), else null: /join then picks the most recent one with 3 cities.
+            'showcaseDate' => !empty($s['join_showcase_date']) ? (string) $s['join_showcase_date'] : null,
         ]];
     }
 
