@@ -741,15 +741,20 @@ admin_nav('/admin/launch-season');
       <span class="ls-muted">· State from the dates: <b style="color:var(--text)"><?= $esc(['upcoming' => 'Upcoming (teaser, Notify me)', 'season' => 'Running', 'final' => 'Running · final week', 'over' => 'Past its end date, not ended', 'ended' => 'Ended', 'archived' => 'Archived (hidden from the apps)', 'draft' => 'Draft (not published)'][Contest::phase($season)] ?? Contest::phase($season)) ?></b></span>
     </div>
 
-    <?php if ($season['is_test']): ?>
+    <?php
+    $stmt = $pdo->prepare("SELECT u.id, u.username, u.display_name FROM contest_testers t JOIN users u ON u.id = t.user_id WHERE t.season_id = ? ORDER BY u.username");
+    $stmt->execute([$season['id']]);
+    $testerRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // A season turned real still lists its testers (2026-12-03): they don't count in a real season until removed here.
+    if ($season['is_test'] || $testerRows !== []): ?>
       <h2 style="font-size:15px;color:var(--text);margin-top:24px">Testers</h2>
-      <?php
-      $stmt = $pdo->prepare("SELECT u.id, u.username, u.display_name FROM contest_testers t JOIN users u ON u.id = t.user_id WHERE t.season_id = ? ORDER BY u.username");
-      $stmt->execute([$season['id']]);
-      ?>
-      <p class="ls-muted">Only these accounts see this test season and can join it. A tester can never join a real season.</p>
+      <?php if ($season['is_test']): ?>
+        <p class="ls-muted">Only these accounts see this test season and can join it. A tester can never join a real season.</p>
+      <?php else: ?>
+        <div class="callout warn" style="margin:8px 0">This is a real season now: these testers can't join it and don't count in its ranking (the app tells them "This account can't take part"). Remove them to let them play like everyone.</div>
+      <?php endif; ?>
       <div class="table-wrapper"><table><tbody>
-        <?php foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $t): ?>
+        <?php foreach ($testerRows as $t): ?>
           <tr><td>@<?= $esc($t['username']) ?></td><td><?= $esc($t['display_name']) ?></td>
             <td class="td-actions"><form method="post" class="ls-inline"><?= csrf_input() ?><input type="hidden" name="do" value="tester_remove"><input type="hidden" name="user_id" value="<?= $esc($t['id']) ?>"><button class="btn btn-secondary btn-sm">Remove</button></form></td></tr>
         <?php endforeach; ?>
