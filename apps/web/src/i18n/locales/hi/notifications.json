@@ -100,6 +100,7 @@
       "friendJoined": "ने पहली फ़ोटो पोस्ट की 🤝 +{{points}} ({{count}}/{{max}})",
       "crewBonus": "🎉 आपका क्रू पूरा हो गया! +{{points}}",
       "friendSignedUp": "आपके लिंक से Hilads से जुड़े 🎉 उनकी पहली फ़ोटो = आपको +{{points}}",
+      "friendSignedUpMany": "{{names}} तुम्हारे लिंक से Hilads से जुड़े 🎉 हर पहली फ़ोटो पर तुम्हें +{{points}}",
       "wave": "{{names}} ने आपको हाथ हिलाया 👋",
       "waveBack": "{{names}} ने भी हाथ हिलाया 🎉",
       "welcome": "{{names}} ने Hilads पर आपका स्वागत किया 👋"

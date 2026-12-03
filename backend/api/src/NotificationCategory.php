@@ -101,6 +101,8 @@ final class NotificationCategory
             'profile_view'               => 'views',
             'event_join'                 => isset($data['eventId']) ? "join:{$data['eventId']}" : null,
             'vibe_received'              => 'vibes',
+            // Friends who joined with my link, one item a day (critique fix 4, 2026-12-03: six identical rows in a row).
+            'daily_friend_signed_up'     => 'signups',
             default                      => null,
         };
     }

@@ -121,6 +121,7 @@
       "friendJoined": "a posté sa première photo 🤝 +{{points}} ({{count}}/{{max}})",
       "crewBonus": "🎉 Ton crew est au complet ! +{{points}}",
       "friendSignedUp": "a rejoint Hilads avec ton lien 🎉 Sa première photo = +{{points}} pour toi",
+      "friendSignedUpMany": "{{names}} ont rejoint Hilads avec ton lien 🎉 +{{points}} pour toi par première photo",
       "wave": "{{names}} t'a fait coucou 👋",
       "waveBack": "{{names}} t'a fait coucou en retour 🎉",
       "welcome": "{{names}} te souhaite la bienvenue sur Hilads 👋"

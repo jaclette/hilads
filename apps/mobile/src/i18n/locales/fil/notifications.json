@@ -120,6 +120,7 @@
       "friendJoined": "ay nag-post ng unang photo 🤝 +{{points}} ({{count}}/{{max}})",
       "crewBonus": "🎉 Kumpleto na ang crew mo! +{{points}}",
       "friendSignedUp": "ay sumali sa Hilads gamit ang link mo 🎉 Unang photo niya = +{{points}} para sa'yo",
+      "friendSignedUpMany": "{{names}} ay sumali sa Hilads gamit ang link mo 🎉 +{{points}} para sa iyo sa bawat unang litrato",
       "wave": "Kumaway sa'yo si {{names}} 👋",
       "waveBack": "Kumaway pabalik si {{names}} 🎉",
       "welcome": "Binati ka ni {{names}} sa Hilads 👋"

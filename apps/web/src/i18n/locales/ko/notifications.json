@@ -98,6 +98,7 @@
       "friendJoined": "님이 첫 사진을 올렸어요 🤝 +{{points}} ({{count}}/{{max}})",
       "crewBonus": "🎉 크루 완성! +{{points}}",
       "friendSignedUp": "님이 내 링크로 Hilads에 가입했어요 🎉 첫 사진 = 나에게 +{{points}}",
+      "friendSignedUpMany": "{{names}}이 당신의 링크로 Hilads에 가입했어요 🎉 첫 사진마다 +{{points}}",
       "wave": "{{names}} 님이 손을 흔들었어요 👋",
       "waveBack": "{{names}} 님도 손을 흔들었어요 🎉",
       "welcome": "{{names}} 님이 Hilads에 온 걸 환영해요 👋"

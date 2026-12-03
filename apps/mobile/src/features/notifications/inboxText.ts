@@ -83,6 +83,15 @@ function rowSentence(item: InboxItem, t: TFn): RowText {
     return plain(d.rank === 1 ? t('inbox.row.seasonEndingFirst', { count: d.days ?? 3 }) : t('inbox.row.seasonEnding', { count: d.days ?? 3, rank: d.rank }));
   }
   if (item.type === 'daily_perfect_week') return plain(t('inbox.row.perfectWeek', { points: d.points ?? 30 }));
+  if (item.type === 'daily_friend_signed_up' && item.count > 1) {
+    // Several friends joined with my link the same day: one row ("Lan and 5 others joined Hilads with your link…").
+    const parts: RowText['parts'] = [];
+    t('inbox.row.friendSignedUpMany', { names: MARK, points: d.points ?? 10 }).split(MARK).forEach((chunk, i) => {
+      if (i > 0) parts.push({ text: namesOf(item, t), bold: true });
+      if (chunk) parts.push({ text: chunk, bold: false });
+    });
+    return { parts, quote: null };
+  }
   if (item.type === 'daily_friend_signed_up') {
     return { parts: [{ text: d.name ?? (d.username ? '@' + d.username : ''), bold: true }, { text: ' ' + t('inbox.row.friendSignedUp', { points: d.points ?? 10 }), bold: false }], quote: null };
   }

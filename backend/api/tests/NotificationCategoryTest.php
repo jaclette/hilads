@@ -51,6 +51,9 @@ final class NotificationCategoryTest extends TestCase
         $this->assertSame(NotificationCategory::groupKey('city_join', ['channelId' => 'city_1', 'arriverName' => 'a']),
                           NotificationCategory::groupKey('city_join', ['channelId' => 'city_1', 'arriverName' => 'b']));
         $this->assertNull(NotificationCategory::groupKey('mention', ['senderUserId' => 'x']));
+        // Friends who joined with my link fold into one item (critique fix 4).
+        $this->assertSame(NotificationCategory::groupKey('daily_friend_signed_up', ['friendId' => 'a', 'name' => 'A']),
+                          NotificationCategory::groupKey('daily_friend_signed_up', ['friendId' => 'b', 'name' => 'B']));
     }
 
     public function testActorAndDeepLink(): void

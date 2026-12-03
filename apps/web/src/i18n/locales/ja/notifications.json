@@ -98,6 +98,7 @@
       "friendJoined": "さんが最初の写真を投稿 🤝 +{{points}}（{{count}}/{{max}}）",
       "crewBonus": "🎉 クルーがそろった！+{{points}}",
       "friendSignedUp": "さんがあなたのリンクからHiladsに参加 🎉 最初の写真であなたに +{{points}}",
+      "friendSignedUpMany": "{{names}}があなたのリンクからHiladsに参加 🎉 最初の写真ごとにあなたに +{{points}}",
       "wave": "{{names}}さんが手を振っています 👋",
       "waveBack": "{{names}}さんが手を振り返しました 🎉",
       "welcome": "{{names}}さんがHiladsへようこそと言っています 👋"

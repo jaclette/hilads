@@ -119,6 +119,7 @@
       "friendJoined": "đã đăng ảnh đầu tiên 🤝 +{{points}} ({{count}}/{{max}})",
       "crewBonus": "🎉 Hội của bạn đã đủ người! +{{points}}",
       "friendSignedUp": "đã tham gia Hilads qua link của bạn 🎉 Ảnh đầu tiên của họ = +{{points}} cho bạn",
+      "friendSignedUpMany": "{{names}} đã tham gia Hilads qua link của bạn 🎉 +{{points}} cho bạn với mỗi ảnh đầu tiên",
       "wave": "{{names}} vẫy tay chào bạn 👋",
       "waveBack": "{{names}} đã vẫy tay lại 🎉",
       "welcome": "{{names}} chào mừng bạn đến với Hilads 👋"

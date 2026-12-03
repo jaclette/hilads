@@ -120,6 +120,7 @@
       "friendJoined": "plaatste de eerste foto 🤝 +{{points}} ({{count}}/{{max}})",
       "crewBonus": "🎉 Je crew is compleet! +{{points}}",
       "friendSignedUp": "doet mee met Hilads via jouw link 🎉 De eerste foto = +{{points}} voor jou",
+      "friendSignedUpMany": "{{names}} kwamen via jouw link bij Hilads 🎉 +{{points}} voor jou per eerste foto",
       "wave": "{{names}} zwaaide naar je 👋",
       "waveBack": "{{names}} zwaaide terug 🎉",
       "welcome": "{{names}} heet je welkom op Hilads 👋"
