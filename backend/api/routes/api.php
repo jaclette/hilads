@@ -2704,8 +2704,9 @@ $router->add('GET', '/api/v1/cities/by-slug/{slug}', function (array $params) {
 
     $build = static function () use ($slug): ?array {
         foreach (CityRepository::all() as $city) {
-            $citySlug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($city['name'])), '-');
-            if ($citySlug !== $slug) continue;
+            // The folded slug ("san-jose") or the older one ("san-jos"); the answer carries the folded one.
+            if (!DailyRules::citySlugMatches((string) $city['name'], $slug)) continue;
+            $citySlug = DailyRules::citySlug((string) $city['name']);
             // Chat volume drives SEO indexability (consumed by the prerender's
             // robots logic). City chat messages are keyed by the 'city_<id>'
             // channel; count every row (text/image + system) - a city with any
@@ -2735,7 +2736,7 @@ $router->add('GET', '/api/v1/cities/by-slug/{slug}', function (array $params) {
         $to = mergedCityBySlug($slug);
         if ($to !== null) {
             Response::json(['error' => 'City merged', 'code' => 'city_merged', 'channelId' => $to['id'], 'city' => $to['name'],
-                'slug' => trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($to['name'])), '-')], 404);
+                'slug' => DailyRules::citySlug((string) $to['name'])], 404);
         }
         Response::json(['error' => 'City not found'], 404);
     }
@@ -2753,7 +2754,7 @@ function mergedCityBySlug(string $slug): ?array
         return null;
     }
     foreach ($rows as $r) {
-        if (trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($r['name'])), '-') !== $slug) continue;
+        if (!DailyRules::citySlugMatches((string) $r['name'], $slug)) continue;
         $into = CityRepository::mergedInto((int) substr($r['id'], 5));
         return $into !== null ? CityRepository::findById($into) : null;
     }
@@ -2876,8 +2877,7 @@ function resolveCityBySlug(string $slug): ?array
     $slug = strtolower(trim($slug));
     if ($slug === '') return null;
     foreach (CityRepository::all() as $c) {
-        $citySlug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($c['name'])), '-');
-        if ($citySlug === $slug) return $c;
+        if (DailyRules::citySlugMatches((string) $c['name'], $slug)) return $c;
     }
     return null;
 }
@@ -3150,8 +3150,7 @@ $router->add('GET', '/api/v1/cities/{slug}/venues', function (array $params) {
     $build = static function () use ($slug): ?array {
         $city = null;
         foreach (CityRepository::all() as $c) {
-            $citySlug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($c['name'])), '-');
-            if ($citySlug === $slug) { $city = $c; break; }
+            if (DailyRules::citySlugMatches((string) $c['name'], $slug)) { $city = $c; break; }
         }
         if ($city === null) return null;
 

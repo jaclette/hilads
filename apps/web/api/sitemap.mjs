@@ -7,7 +7,7 @@
  * Contents - exactly the indexable pages (prerender.mjs decides the robots tag
  * with the same rules; a noindex page listed here would contradict it):
  *   - home and /challenges, every language
- *   - the city pages of the cities that played a Daily Challenge, every language
+ *   - the city pages of the cities with at least CITY_INDEX_MIN players' photos, every language
  *   - past Daily Challenges with 3 countries or more: the English page only,
  *     every language from 15 countries
  * Old-concept pages (venues, events, 1-to-1 challenges, city categories and
@@ -25,13 +25,17 @@ const SITE_BASE = (process.env.HILADS_SITE_BASE || 'https://hilads.live').replac
 
 const SITEMAP_LOCALES = ['en', 'fr', 'vi', 'es', 'it', 'pt-br', 'pt-pt', 'de', 'nl', 'zh-hans', 'zh-hant', 'ja', 'ko', 'fil', 'th', 'id', 'hi', 'ru', 'ar']
 
-// Mirrors prerender.mjs INDEX_MIN / ALL_LOCALES_MIN - keep in sync.
+// Mirrors prerender.mjs INDEX_MIN / ALL_LOCALES_MIN / CITY_INDEX_MIN - keep in sync.
 const INDEX_MIN       = 3
 const ALL_LOCALES_MIN = 15
+const CITY_INDEX_MIN  = 5   // a city page: at least this many players' photos
 
-// Mirrors App.jsx / prerender.mjs cityToSlug - keep in sync.
 function cityToSlug(name) {
-  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  // Accents folded ("San José" → "san-jose", SEO audit 2026-12-03; the API accepts the older "san-jos" too,
+  // and the prerender 301s it). Mirrors DailyRules::citySlug - keep in sync.
+  return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/ß/g, 'ss')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
 function xmlEscape(s) {
@@ -80,7 +84,7 @@ export function indexablePages({ items, cities }) {
   const seen = new Set()
   for (const c of cities) {
     const slug = cityToSlug(c?.name)
-    if (!slug || seen.has(slug)) continue
+    if (!slug || seen.has(slug) || !((c?.photos ?? 0) >= CITY_INDEX_MIN)) continue
     seen.add(slug)
     pages.push({ path: `/city/${slug}`, lastmod: today, changefreq: 'daily', priority: '0.8', alternates: true })
   }

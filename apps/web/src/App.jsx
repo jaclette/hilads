@@ -145,7 +145,11 @@ if (typeof window !== 'undefined') {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function cityToSlug(name) {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  // Accents folded ("San José" → "san-jose", SEO audit 2026-12-03; the API accepts the older "san-jos" too,
+  // and the prerender 301s it). Mirrors DailyRules::citySlug - keep in sync.
+  return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/ß/g, 'ss')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
 // Leading locale segment to strip from deep-link paths (Option A): ANY supported

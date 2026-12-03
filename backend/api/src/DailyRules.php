@@ -176,4 +176,32 @@ final class DailyRules
     {
         return trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($name)), '-');
     }
+
+    /**
+     * A city's URL slug with its accents folded ("San José" → "san-jose", SEO audit 2026-12-03). The plain slug()
+     * dropped accented letters ("san-jos"); lookups accept both (citySlugMatches), the prerender 301s the old one.
+     */
+    public static function citySlug(string $name): string
+    {
+        $ascii = class_exists('Normalizer')
+            ? (string) preg_replace('/\p{Mn}+/u', '', (string) Normalizer::normalize($name, Normalizer::FORM_D))
+            : strtr($name, ['à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a', 'ç' => 'c', 'è' => 'e', 'é' => 'e',
+                            'ê' => 'e', 'ë' => 'e', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i', 'ñ' => 'n', 'ò' => 'o', 'ó' => 'o',
+                            'ô' => 'o', 'õ' => 'o', 'ö' => 'o', 'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u', 'ý' => 'y', 'ÿ' => 'y']);
+        // Without intl: the Vietnamese vowels too ("Đà Nẵng" → "da-nang"), then the letters with no decomposition.
+        foreach (['a' => 'ạảãàáâậầấẩẫăặằắẳẵ', 'e' => 'ẹẻẽèéêệềếểễ', 'i' => 'ịỉĩìí', 'o' => 'ọỏõòóôộồốổỗơợờớởỡ',
+                  'u' => 'ụủũùúưựừứửữ', 'y' => 'ỳýỵỷỹ'] as $plain => $marked) {
+            foreach (mb_str_split($marked) as $ch) {
+                $ascii = str_replace([$ch, mb_strtoupper($ch)], $plain, $ascii);
+            }
+        }
+        $ascii = strtr($ascii, ['đ' => 'd', 'Đ' => 'D', 'ø' => 'o', 'Ø' => 'O', 'ł' => 'l', 'Ł' => 'L', 'ß' => 'ss']);
+        return trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($ascii)), '-');
+    }
+
+    /** A URL slug names this city: the folded slug or the older one (links already out there). */
+    public static function citySlugMatches(string $name, string $slug): bool
+    {
+        return $slug !== '' && (self::citySlug($name) === $slug || self::slug($name) === $slug);
+    }
 }

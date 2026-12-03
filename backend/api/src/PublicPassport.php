@@ -61,7 +61,7 @@ final class PublicPassport
             return [
                 'user'   => ['id' => $userId, 'username' => $u['username'], 'photoUrl' => $u['photo'], 'local' => $u['mode'] === 'local'],
                 'city'   => $city ? ['id' => (int) $city['id'], 'name' => $city['name'], 'short' => CityNames::short($city['name'] ?? null, $locale),
-                                     'country' => $city['country'] ?? null, 'slug' => DailyRules::slug((string) $city['name'])] : null,
+                                     'country' => $city['country'] ?? null, 'slug' => DailyRules::citySlug((string) $city['name'])] : null,
                 'stats'  => ['photos' => (int) $counts['photos'], 'likes' => (int) $counts['likes'], 'stamps' => count($stamps)],
                 'stamps' => $stamps,
                 'earned' => (bool) ($page['earned'] ?? false),

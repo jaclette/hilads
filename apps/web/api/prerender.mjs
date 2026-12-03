@@ -96,6 +96,8 @@ const I18N_LOCALES = ['en', 'fr', 'vi', 'es', 'it', 'pt-br', 'pt-pt', 'de', 'nl'
 // the answers aren't translated, so below that the 18 other languages are
 // near-duplicates Google refuses to index (it did, ~10k URLs, before).
 const INDEX_MIN       = 3
+// A city page is indexable from this many players' photos (sitemap.mjs mirrors it).
+const CITY_INDEX_MIN  = 5
 const ALL_LOCALES_MIN = 15
 
 // '' for the default (English) locale; '/fr' | '/vi' otherwise. Keeps SSR
@@ -201,9 +203,12 @@ async function getShell(req) {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-// Mirrors apps/web/src/App.jsx cityToSlug() - keep in sync.
 function cityToSlug(name) {
-  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  // Accents folded ("San José" → "san-jose", SEO audit 2026-12-03; the API accepts the older "san-jos" too,
+  // and the prerender 301s it). Mirrors DailyRules::citySlug - keep in sync.
+  return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/ß/g, 'ss')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
 // The trailing 16-hex id of an old event / venue / challenge URL.
@@ -541,6 +546,8 @@ async function cityPage(slug, locale) {
     if (moved && moved !== slug) return { redirect: `${localePrefixFor(locale)}/city/${moved}` }
   }
   if (!city?.city || !city.channelId) return null
+  // An older slug ("san-jos" for San José): 301 to the folded one the API answers with.
+  if (city.slug && city.slug !== slug) return { redirect: `${localePrefixFor(locale)}/city/${city.slug}` }
   const [{ data: today }, { data: recentData }] = await Promise.all([
     fetchJson(`${API_BASE}/api/v1/daily/today?locale=${encodeURIComponent(locale)}`),
     fetchJson(`${API_BASE}/api/v1/daily/web/cities/${encodeURIComponent(city.channelId)}?locale=${encodeURIComponent(locale)}`),
@@ -577,9 +584,10 @@ async function cityPage(slug, locale) {
       `<p><a href="${lp}/challenges">${htmlEscape(T(locale, 'city.archiveLink'))}</a></p>`,
       `</main>`,
     ].join('\n'),
-    // A city that never played is a thin page: it stays out of the index (and the sitemap).
-    indexable: recent.length > 0,
-    hreflang:  recent.length > 0,
+    // A city with fewer than CITY_INDEX_MIN players' photos is a thin page: out of the index and the
+    // sitemap (SEO audit 2026-12-03: one photo, e.g. Theix, was indexed).
+    indexable: recent.length > 0 && (recentData?.photos ?? 0) >= CITY_INDEX_MIN,
+    hreflang:  recent.length > 0 && (recentData?.photos ?? 0) >= CITY_INDEX_MIN,
     canonicalPath: `/city/${slug}`,
     cache: untilNextDrop(today),
   }

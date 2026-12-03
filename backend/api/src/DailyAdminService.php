@@ -1056,7 +1056,7 @@ final class DailyAdminService
     {
         $slug = DailyRules::slug($slug);
         foreach (CityRepository::all() as $c) {
-            if (DailyRules::slug((string) $c['name']) === $slug) {
+            if (DailyRules::citySlugMatches((string) $c['name'], $slug)) {
                 return 'city_' . $c['id'];
             }
         }
