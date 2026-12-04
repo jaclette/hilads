@@ -68,7 +68,7 @@ export async function showcase(locale, pinned) {
       rows.push(r)
       if (rows.length === 3) break
     }
-    if (rows.length === 3) return { challenge: d.challenge, rows, path: `/challenge/${c.date}-${c.slug}` }
+    if (rows.length === 3) return { challenge: d.challenge, rows, date: c.date, path: `/challenge/${c.date}-${c.slug}` }
   }
   return null
 }
@@ -88,6 +88,10 @@ function pickLocale(req) {
   return 'en'
 }
 
+// The real challenge's day on its card: "Tue, Dec 1, 2026" in the visitor's language (2026-12-04: it's a real one).
+const dayLabel = (d, locale) => {
+  try { return new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) } catch { return d }
+}
 const dateLabel = (d, locale) => {
   try { return new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }) } catch { return d }
 }
@@ -117,6 +121,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   const prize = s?.prize || {}
   const hero = s?.photos?.[0] || null
   const goal = s?.goalPlayers || null
+  // The prize's length in days: the season's itinerary (one entry a day), else the launch prize's 7. Always a digit.
+  const days = s?.itinerary?.length >= 2 ? s.itinerary.length : 7
   const condition = goal ? (s.fallbackSet ? t('conditionFallback', { count: goal, prize: s.fallbackPrize }) : t('condition', { count: goal })) : null
   const ios = storeLink('ios', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
   const android = storeLink('android', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
@@ -146,7 +152,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
     <div class="hero-in">
       <div class="kicker">${icon('plane', 15)} LAUNCH SEASON</div>
       <h1>${esc(prize.title || 'Win a week in Vietnam')}</h1>
-      <p class="lead">${icon('trophy', 18)}<span>${esc(t('forFirst'))}${prize.subtitle ? ` · ${esc(prize.subtitle)}` : ''}</span></p>
+      <div class="vii"><b>${days}</b><span>${esc(t('daysIn'))}<small>${esc(t('flights'))}</small></span></div>
+      <p class="lead">${icon('trophy', 18)}<span>${esc(t('forFirst'))}</span></p>
       ${condition ? `<p class="cond">${esc(condition)}</p>` : ''}
       ${cta('hero')}
       <div class="cue" aria-hidden="true"><span>${esc(t('scroll'))}</span>${icon('chevron', 22)}</div>
@@ -162,7 +169,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
     <h2>${esc(t('tagline'))}</h2>
     <p class="sub">${esc(t('showcaseSub'))}</p>
     <div class="card ex">
-      <span class="chip">${esc(t('realChallenge'))}</span>
+      <div class="ex-top"><span class="chip">${esc(t('realChallenge'))}</span>${ex.date ? `<time class="ex-date" datetime="${esc(ex.date)}">${esc(dayLabel(ex.date, locale))}</time>` : ''}</div>
       <h3>${esc(q)}</h3>
       <div class="ex-grid">
         ${ex.rows.map(r => `<figure><img src="${esc(sizedPhoto(r.photo.url))}" alt="${esc(`${r.photo.city}${r.answer ? ` · ${r.answer}` : ''}`)}" loading="lazy" decoding="async" width="200" height="200" /><figcaption>${flag(r.country)}<span>${esc(r.photo.city)}</span>${r.answer ? `<em>${esc(r.answer)}</em>` : ''}</figcaption></figure>`).join('')}
@@ -211,7 +218,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   // 5. Your week (light): the itinerary from the season
   if (s?.itinerary?.length) {
     sections.push(`<section class="slide light long" data-tone="light" id="s-week">
-    <h2>${esc(t('weekTitle'))}</h2>
+    <h2>${esc(t('weekTitle', { count: days }))}</h2>
     <p class="note">${icon('info', 16)}<span>${esc(t('sample'))}</span></p>
     <ol class="days">
       ${s.itinerary.map(d => `<li>${d.photo ? `<figure>${pic(d.photo.url, 828, 'alt="" loading="lazy" decoding="async" width="640" height="360"')}${d.photo.credit ? `<small>${esc(d.photo.credit)}</small>` : ''}</figure>` : ''}
@@ -291,6 +298,11 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 @media (prefers-reduced-motion:reduce){.cue .ico{animation:none}.cta{transition:none}}
 .credit{position:absolute;right:10px;bottom:6px;font-size:11px;color:rgba(255,255,255,.75)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 3px 10px rgba(90,52,24,.07)}
+.ex-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.ex-date{font-size:13px;font-weight:700;color:var(--muted)}
+/* The prize's length, one big gold digit beside its words (2026-12-04, mockup hilads_join_vii B). */
+.vii{display:flex;align-items:center;gap:14px;margin:4px 0 2px}
+.vii b{font-size:84px;line-height:.78;font-weight:800;color:#FFC93C;text-shadow:0 3px 14px rgba(0,0,0,.4);font-variant-numeric:lining-nums}
+.vii span{font-size:19px;font-weight:800;line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,.4)}.vii small{display:block;font-size:15px;font-weight:600;opacity:.92;margin-top:2px}
 .chip{align-self:flex-start;display:inline-block;background:var(--peach);color:var(--peach-ink);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
 .ex{display:flex;flex-direction:column;gap:12px}
 .ex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}

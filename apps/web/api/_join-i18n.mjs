@@ -14,7 +14,7 @@ export const JOIN_STRINGS = {
   "step1": "Score points",
   "step2": "The top {{count}} get a head start",
   "step3": "Final week: first place wins",
-  "weekTitle": "Your week in Vietnam",
+  "weekTitle": "Your {{count}} days in Vietnam",
   "sample": "A sample itinerary: the real trip is planned with the winner.",
   "day": "Day {{n}}",
   "founderTitle": "A word from the founder",
@@ -41,7 +41,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{players}} of {{threshold}} seats taken",
   "boardFirst": "Be among the first to board",
   "ticketGrab": "Grab my seat",
-  "firstWins": "1st place wins the trip"
+  "firstWins": "1st place wins the trip",
+  "daysIn": "days in Vietnam",
+  "flights": "return flights included"
  },
  "fr": {
   "cta": "Télécharger l'app gratuite",
@@ -54,7 +56,7 @@ export const JOIN_STRINGS = {
   "step1": "Marque des points",
   "step2": "Le top {{count}} part avec de l'avance",
   "step3": "Semaine finale : la première place gagne",
-  "weekTitle": "Ta semaine au Vietnam",
+  "weekTitle": "Tes {{count}} jours au Vietnam",
   "sample": "Un exemple d'itinéraire : le vrai voyage se prépare avec le gagnant.",
   "day": "Jour {{n}}",
   "founderTitle": "Le mot du fondateur",
@@ -81,7 +83,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{players}} places sur {{threshold}} occupées",
   "boardFirst": "Embarque parmi les premiers",
   "ticketGrab": "Je prends ma place",
-  "firstWins": "La 1re place gagne le voyage"
+  "firstWins": "La 1re place gagne le voyage",
+  "daysIn": "jours au Vietnam",
+  "flights": "vols aller-retour compris"
  },
  "de": {
   "cta": "Hol dir die kostenlose App",
@@ -94,7 +98,7 @@ export const JOIN_STRINGS = {
   "step1": "Punkte sammeln",
   "step2": "Die Top {{count}} starten mit Vorsprung",
   "step3": "Finale Woche: Platz eins gewinnt",
-  "weekTitle": "Deine Woche in Vietnam",
+  "weekTitle": "Deine {{count}} Tage in Vietnam",
   "sample": "Ein Beispiel-Reiseplan: Die echte Reise wird mit dem Gewinner geplant.",
   "day": "Tag {{n}}",
   "founderTitle": "Ein Wort vom Gründer",
@@ -121,7 +125,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{players}} von {{threshold}} Plätzen belegt",
   "boardFirst": "Sei unter den Ersten an Bord",
   "ticketGrab": "Platz sichern",
-  "firstWins": "Platz eins gewinnt die Reise"
+  "firstWins": "Platz eins gewinnt die Reise",
+  "daysIn": "Tage in Vietnam",
+  "flights": "Hin- und Rückflug inklusive"
  },
  "es": {
   "cta": "Descarga la app gratis",
@@ -134,7 +140,7 @@ export const JOIN_STRINGS = {
   "step1": "Suma puntos",
   "step2": "El top {{count}} sale con ventaja",
   "step3": "Semana final: gana el primer puesto",
-  "weekTitle": "Tu semana en Vietnam",
+  "weekTitle": "Tus {{count}} días en Vietnam",
   "sample": "Un itinerario de ejemplo: el viaje real se planifica con quien gane.",
   "day": "Día {{n}}",
   "founderTitle": "Unas palabras del fundador",
@@ -161,7 +167,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{players}} de {{threshold}} asientos ocupados",
   "boardFirst": "Sé de los primeros en embarcar",
   "ticketGrab": "Quiero mi asiento",
-  "firstWins": "El primer puesto gana el viaje"
+  "firstWins": "El primer puesto gana el viaje",
+  "daysIn": "días en Vietnam",
+  "flights": "vuelos de ida y vuelta incluidos"
  },
  "it": {
   "cta": "Scarica l'app gratis",
@@ -174,7 +182,7 @@ export const JOIN_STRINGS = {
   "step1": "Fai punti",
   "step2": "I primi {{count}} partono in vantaggio",
   "step3": "Settimana finale: vince il primo posto",
-  "weekTitle": "La tua settimana in Vietnam",
+  "weekTitle": "I tuoi {{count}} giorni in Vietnam",
   "sample": "Un itinerario di esempio: il viaggio vero si organizza con chi vince.",
   "day": "Giorno {{n}}",
   "founderTitle": "Due parole dal fondatore",
@@ -201,7 +209,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{players}} posti su {{threshold}} occupati",
   "boardFirst": "Sii tra i primi a imbarcarti",
   "ticketGrab": "Prendo il mio posto",
-  "firstWins": "Il primo posto vince il viaggio"
+  "firstWins": "Il primo posto vince il viaggio",
+  "daysIn": "giorni in Vietnam",
+  "flights": "voli di andata e ritorno inclusi"
  },
  "pt-br": {
   "cta": "Baixe o app grátis",
@@ -214,7 +224,7 @@ export const JOIN_STRINGS = {
   "step1": "Faça pontos",
   "step2": "O top {{count}} sai na frente",
   "step3": "Semana final: o primeiro lugar vence",
-  "weekTitle": "Sua semana no Vietnã",
+  "weekTitle": "Seus {{count}} dias no Vietnã",
   "sample": "Um roteiro de exemplo: a viagem de verdade é planejada com quem vencer.",
   "day": "Dia {{n}}",
   "founderTitle": "Uma palavra do fundador",
@@ -241,7 +251,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{players}} de {{threshold}} assentos ocupados",
   "boardFirst": "Seja um dos primeiros a embarcar",
   "ticketGrab": "Quero meu lugar",
-  "firstWins": "O 1º lugar ganha a viagem"
+  "firstWins": "O 1º lugar ganha a viagem",
+  "daysIn": "dias no Vietnã",
+  "flights": "passagens de ida e volta incluídas"
  },
  "pt-pt": {
   "cta": "Instala a app gratuita",
@@ -254,7 +266,7 @@ export const JOIN_STRINGS = {
   "step1": "Faz pontos",
   "step2": "O top {{count}} parte com vantagem",
   "step3": "Semana final: ganha o primeiro lugar",
-  "weekTitle": "A tua semana no Vietname",
+  "weekTitle": "Os teus {{count}} dias no Vietname",
   "sample": "Um itinerário de exemplo: a viagem verdadeira é planeada com quem ganhar.",
   "day": "Dia {{n}}",
   "founderTitle": "Uma palavra do fundador",
@@ -281,7 +293,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{players}} de {{threshold}} lugares ocupados",
   "boardFirst": "Sê dos primeiros a embarcar",
   "ticketGrab": "Quero o meu lugar",
-  "firstWins": "O 1.º lugar ganha a viagem"
+  "firstWins": "O 1.º lugar ganha a viagem",
+  "daysIn": "dias no Vietname",
+  "flights": "voos de ida e volta incluídos"
  },
  "nl": {
   "cta": "Download de gratis app",
@@ -294,7 +308,7 @@ export const JOIN_STRINGS = {
   "step1": "Verzamel punten",
   "step2": "De top {{count}} begint met voorsprong",
   "step3": "Finaleweek: de eerste plaats wint",
-  "weekTitle": "Jouw week in Vietnam",
+  "weekTitle": "Jouw {{count}} dagen in Vietnam",
   "sample": "Een voorbeeldreisplan: de echte reis plannen we samen met de winnaar.",
   "day": "Dag {{n}}",
   "founderTitle": "Een woord van de oprichter",
@@ -321,7 +335,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{players}} van {{threshold}} stoelen bezet",
   "boardFirst": "Ga als een van de eersten aan boord",
   "ticketGrab": "Pak mijn plek",
-  "firstWins": "De eerste plaats wint de reis"
+  "firstWins": "De eerste plaats wint de reis",
+  "daysIn": "dagen in Vietnam",
+  "flights": "retourvluchten inbegrepen"
  },
  "id": {
   "cta": "Dapatkan aplikasinya gratis",
@@ -334,7 +350,7 @@ export const JOIN_STRINGS = {
   "step1": "Kumpulkan poin",
   "step2": "{{count}} teratas mulai lebih dulu",
   "step3": "Minggu final: juara pertama menang",
-  "weekTitle": "Seminggumu di Vietnam",
+  "weekTitle": "{{count}} harimu di Vietnam",
   "sample": "Contoh rencana perjalanan: perjalanan aslinya disusun bersama pemenang.",
   "day": "Hari {{n}}",
   "founderTitle": "Sepatah kata dari pendiri",
@@ -361,7 +377,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{players}} dari {{threshold}} kursi terisi",
   "boardFirst": "Jadilah salah satu yang pertama naik",
   "ticketGrab": "Ambil kursiku",
-  "firstWins": "Juara pertama memenangkan perjalanan"
+  "firstWins": "Juara pertama memenangkan perjalanan",
+  "daysIn": "hari di Vietnam",
+  "flights": "termasuk tiket pesawat pulang-pergi"
  },
  "fil": {
   "cta": "Kunin ang libreng app",
@@ -374,7 +392,7 @@ export const JOIN_STRINGS = {
   "step1": "Mag-ipon ng puntos",
   "step2": "Lamang agad ang top {{count}}",
   "step3": "Final week: panalo ang nasa una",
-  "weekTitle": "Ang linggo mo sa Vietnam",
+  "weekTitle": "Ang {{count}} araw mo sa Vietnam",
   "sample": "Halimbawang itinerary: pinaplano ang totoong biyahe kasama ang mananalo.",
   "day": "Araw {{n}}",
   "founderTitle": "Mensahe mula sa founder",
@@ -401,7 +419,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{players}} sa {{threshold}} na upuan ang okupado",
   "boardFirst": "Maging isa sa mga unang sasakay",
   "ticketGrab": "Kunin ang upuan ko",
-  "firstWins": "Ang nasa unang puwesto ang mananalo ng biyahe"
+  "firstWins": "Ang nasa unang puwesto ang mananalo ng biyahe",
+  "daysIn": "araw sa Vietnam",
+  "flights": "kasama ang round-trip flights"
  },
  "hi": {
   "cta": "मुफ़्त ऐप पाएँ",
@@ -414,7 +434,7 @@ export const JOIN_STRINGS = {
   "step1": "पॉइंट कमाएँ",
   "step2": "टॉप {{count}} को बढ़त मिलती है",
   "step3": "फ़ाइनल वीक: पहला स्थान जीतता है",
-  "weekTitle": "वियतनाम में आपका हफ़्ता",
+  "weekTitle": "वियतनाम में तुम्हारे {{count}} दिन",
   "sample": "एक नमूना यात्रा-योजना: असली ट्रिप विजेता के साथ मिलकर तय होती है।",
   "day": "दिन {{n}}",
   "founderTitle": "संस्थापक की बात",
@@ -441,7 +461,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{threshold}} में से {{players}} सीटें भर चुकी हैं",
   "boardFirst": "सबसे पहले बोर्ड करने वालों में शामिल हों",
   "ticketGrab": "मेरी सीट लें",
-  "firstWins": "पहला स्थान ट्रिप जीतता है"
+  "firstWins": "पहला स्थान ट्रिप जीतता है",
+  "daysIn": "दिन वियतनाम में",
+  "flights": "आने-जाने की फ़्लाइट्स शामिल"
  },
  "ja": {
   "cta": "無料アプリを入手",
@@ -454,7 +476,7 @@ export const JOIN_STRINGS = {
   "step1": "ポイントを貯める",
   "step2": "上位{{count}}人はリードしてスタート",
   "step3": "最終週：1位が優勝",
-  "weekTitle": "ベトナムでのあなたの1週間",
+  "weekTitle": "ベトナムでの{{count}}日間",
   "sample": "旅程は一例です。実際の旅は優勝者と一緒に計画します。",
   "day": "{{n}}日目",
   "founderTitle": "創業者からひとこと",
@@ -481,7 +503,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{threshold}} 席中 {{players}} 席が埋まりました",
   "boardFirst": "いち早く搭乗しよう",
   "ticketGrab": "席を確保する",
-  "firstWins": "1位が旅行を獲得"
+  "firstWins": "1位が旅行を獲得",
+  "daysIn": "日間のベトナム",
+  "flights": "往復航空券込み"
  },
  "ko": {
   "cta": "무료 앱 받기",
@@ -494,7 +518,7 @@ export const JOIN_STRINGS = {
   "step1": "포인트 모으기",
   "step2": "상위 {{count}}명은 앞서서 시작",
   "step3": "마지막 주: 1위가 우승",
-  "weekTitle": "베트남에서의 일주일",
+  "weekTitle": "베트남에서의 {{count}}일",
   "sample": "예시 일정이에요. 실제 여행은 우승자와 함께 계획해요.",
   "day": "{{n}}일차",
   "founderTitle": "창업자의 한마디",
@@ -521,7 +545,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{threshold}}석 중 {{players}}석이 찼어요",
   "boardFirst": "가장 먼저 탑승하세요",
   "ticketGrab": "내 자리 잡기",
-  "firstWins": "1위가 여행을 받아요"
+  "firstWins": "1위가 여행을 받아요",
+  "daysIn": "일 베트남 여행",
+  "flights": "왕복 항공권 포함"
  },
  "ru": {
   "cta": "Скачать бесплатное приложение",
@@ -534,7 +560,7 @@ export const JOIN_STRINGS = {
   "step1": "Набирай очки",
   "step2": "Топ-{{count}} стартует с форой",
   "step3": "Финальная неделя: побеждает первое место",
-  "weekTitle": "Твоя неделя во Вьетнаме",
+  "weekTitle": "Твои {{count}} дней во Вьетнаме",
   "sample": "Пример маршрута: настоящую поездку планируем вместе с победителем.",
   "day": "День {{n}}",
   "founderTitle": "Слово основателя",
@@ -561,7 +587,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "Занято {{players}} из {{threshold}} мест",
   "boardFirst": "Поднимись на борт одним из первых",
   "ticketGrab": "Занять место",
-  "firstWins": "Первое место выигрывает поездку"
+  "firstWins": "Первое место выигрывает поездку",
+  "daysIn": "дней во Вьетнаме",
+  "flights": "перелёт туда и обратно включён"
  },
  "ar": {
   "cta": "احصل على التطبيق مجانًا",
@@ -574,7 +602,7 @@ export const JOIN_STRINGS = {
   "step1": "اجمع النقاط",
   "step2": "أفضل {{count}} يبدؤون بتقدّم",
   "step3": "الأسبوع الأخير: المركز الأول يفوز",
-  "weekTitle": "أسبوعك في فيتنام",
+  "weekTitle": "أيامك الـ{{count}} في فيتنام",
   "sample": "برنامج رحلة على سبيل المثال: الرحلة الحقيقية نخطّطها مع الفائز.",
   "day": "اليوم {{n}}",
   "founderTitle": "كلمة من المؤسس",
@@ -601,7 +629,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "المقاعد المحجوزة: {{players}} من {{threshold}}",
   "boardFirst": "كن من أوائل الصاعدين",
   "ticketGrab": "احجز مقعدي",
-  "firstWins": "المركز الأول يفوز بالرحلة"
+  "firstWins": "المركز الأول يفوز بالرحلة",
+  "daysIn": "أيام في فيتنام",
+  "flights": "تشمل تذاكر الطيران ذهابًا وإيابًا"
  },
  "th": {
   "cta": "รับแอปฟรี",
@@ -614,7 +644,7 @@ export const JOIN_STRINGS = {
   "step1": "สะสมคะแนน",
   "step2": "ท็อป {{count}} ได้ออกตัวก่อน",
   "step3": "สัปดาห์สุดท้าย: อันดับหนึ่งชนะ",
-  "weekTitle": "หนึ่งสัปดาห์ของคุณในเวียดนาม",
+  "weekTitle": "{{count}} วันของคุณในเวียดนาม",
   "sample": "ตัวอย่างแผนการเดินทาง: ทริปจริงวางแผนร่วมกับผู้ชนะ",
   "day": "วันที่ {{n}}",
   "founderTitle": "ข้อความจากผู้ก่อตั้ง",
@@ -641,7 +671,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "จองแล้ว {{players}} จาก {{threshold}} ที่นั่ง",
   "boardFirst": "ขึ้นเครื่องเป็นกลุ่มแรก",
   "ticketGrab": "จองที่นั่งของฉัน",
-  "firstWins": "อันดับหนึ่งได้ทริปนี้"
+  "firstWins": "อันดับหนึ่งได้ทริปนี้",
+  "daysIn": "วันในเวียดนาม",
+  "flights": "รวมตั๋วเครื่องบินไป-กลับ"
  },
  "vi": {
   "cta": "Tải ứng dụng miễn phí",
@@ -654,7 +686,7 @@ export const JOIN_STRINGS = {
   "step1": "Ghi điểm",
   "step2": "Top {{count}} xuất phát trước",
   "step3": "Tuần chung kết: hạng nhất thắng",
-  "weekTitle": "Tuần của bạn ở Việt Nam",
+  "weekTitle": "{{count}} ngày của bạn ở Việt Nam",
   "sample": "Lịch trình mẫu: chuyến đi thật được lên kế hoạch cùng người thắng.",
   "day": "Ngày {{n}}",
   "founderTitle": "Lời từ nhà sáng lập",
@@ -681,7 +713,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "Đã kín {{players}} trên {{threshold}} ghế",
   "boardFirst": "Lên máy bay trong số những người đầu tiên",
   "ticketGrab": "Giữ chỗ của tôi",
-  "firstWins": "Hạng nhất thắng chuyến đi"
+  "firstWins": "Hạng nhất thắng chuyến đi",
+  "daysIn": "ngày ở Việt Nam",
+  "flights": "bao gồm vé máy bay khứ hồi"
  },
  "zh-hans": {
   "cta": "免费下载应用",
@@ -694,7 +728,7 @@ export const JOIN_STRINGS = {
   "step1": "赚取积分",
   "step2": "前 {{count}} 名领先起步",
   "step3": "决赛周：第一名获胜",
-  "weekTitle": "你在越南的一周",
+  "weekTitle": "你的{{count}}天越南之旅",
   "sample": "行程仅为示例：真实旅程将与获胜者一起安排。",
   "day": "第 {{n}} 天",
   "founderTitle": "创始人的话",
@@ -721,7 +755,9 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{threshold}} 个座位已占 {{players}} 个",
   "boardFirst": "抢先登机",
   "ticketGrab": "抢我的座位",
-  "firstWins": "第一名赢得这趟旅行"
+  "firstWins": "第一名赢得这趟旅行",
+  "daysIn": "天越南之旅",
+  "flights": "含往返机票"
  },
  "zh-hant": {
   "cta": "免費下載應用程式",
@@ -734,7 +770,7 @@ export const JOIN_STRINGS = {
   "step1": "賺取積分",
   "step2": "前 {{count}} 名領先起步",
   "step3": "決賽週：第一名獲勝",
-  "weekTitle": "你在越南的一週",
+  "weekTitle": "你的{{count}}天越南之旅",
   "sample": "行程僅為範例：真實旅程將與得獎者一起安排。",
   "day": "第 {{n}} 天",
   "founderTitle": "創辦人的話",
@@ -761,6 +797,8 @@ export const JOIN_STRINGS = {
   "boardSeats": "{{threshold}} 個座位已佔 {{players}} 個",
   "boardFirst": "搶先登機",
   "ticketGrab": "搶我的座位",
-  "firstWins": "第一名贏得這趟旅行"
+  "firstWins": "第一名贏得這趟旅行",
+  "daysIn": "天越南之旅",
+  "flights": "含來回機票"
  }
 }
