@@ -18,7 +18,7 @@
 
 import { JOIN_STRINGS } from './_join-i18n.mjs'
 import { API_BASE, sizedPhoto } from './_daily.mjs'
-import { storeLink, getLink } from '../src/lib/storeLinks.mjs'
+import { storeLink, getLink, storeClickScript } from '../src/lib/storeLinks.mjs'
 
 const LOCALES = Object.keys(JOIN_STRINGS)
 const SITE = 'https://hilads.live'
@@ -420,6 +420,7 @@ ${sections.join('\n')}
     else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href; setTimeout(function(){location.href=u;},160); } });
 })();
 </script>
+<script>${storeClickScript(process.env.APPSTORE_PT)}</script>
 </body>
 </html>`
 }

@@ -76,6 +76,30 @@ final class UserSignups
         return $r ? [$r['channel_id'], $r['name']] : [null, null];
     }
 
+    /**
+     * The sign-up's campaign for PostHog (user_registered): the web's UTM / click ids (this visit's,
+     * else the first ones the browser kept) and, on Android, the Play install referrer's. One
+     * `signup_source` to split by: the utm_source, else the network of a click id, else 'none'.
+     */
+    public static function analyticsSource(?array $body): array
+    {
+        $source = is_array($body['source'] ?? null) ? $body['source'] : [];
+        $utm = self::cleanUtm($source['utm'] ?? null) ?? [];
+        $ref = is_string($source['store_referrer'] ?? null) ? $source['store_referrer'] : '';
+        if (!$utm && $ref !== '') {
+            parse_str(str_contains($ref, '%3D') ? urldecode($ref) : $ref, $parsed);
+            $utm = self::cleanUtm($parsed) ?? [];
+        }
+        $out = [];
+        foreach ($utm as $k => $v) {
+            $out['signup_' . $k] = $v;
+        }
+        $out['signup_source'] = strtolower($utm['utm_source']
+            ?? (isset($utm['ttclid']) ? 'tiktok' : (isset($utm['fbclid']) ? 'meta' : (isset($utm['gclid']) ? 'google' : 'none'))));
+        $out['signup_platform'] = class_exists('Request') ? (Request::platform() ?? 'web') : null;
+        return $out;
+    }
+
     /** Record a fresh sign-up. $body: the sign-up request (locale?, source? {utm, share, store_referrer}). */
     public static function record(array $user, array $body, ?string $guestId): void
     {

@@ -287,3 +287,18 @@ export function resetAnalytics(): void {
   _ctx = {};
   if (!__DEV__) posthog.reset();
 }
+
+/**
+ * The campaign behind an Android install (Play Install Referrer, first launch): an event, plus
+ * person properties set once (install_source, install_utm_*), so sign-ups and photos can be
+ * split by the ad or link that brought the install. iOS gives the app no referrer.
+ */
+export function trackInstallAttribution(attr: Record<string, string>): void {
+  const once: Record<string, string> = { install_source: attr.install_source };
+  for (const [k, v] of Object.entries(attr)) if (k.startsWith('utm_')) once['install_' + k] = v;
+  if (ANALYTICS_OFF) {
+    if (__DEV__) console.log('[analytics] install_attributed', attr);
+    return;
+  }
+  posthog.capture('install_attributed', { platform: 'mobile', ...attr, $set_once: once });
+}

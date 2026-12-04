@@ -12,10 +12,31 @@ const UTM_KEYS = [
  * carries the utm_* - letting us attribute the whole funnel to a creative.
  * Best-effort; returns the captured params (also handy for landing_view).
  */
+const FIRST_KEY = 'hilads_utm_first'
+const FIRST_TTL_MS = 90 * 24 * 3600 * 1000
+
+/** The first campaign that brought this browser (90 days), kept across visits: a visitor who
+ *  came from an ad and signs up days later is still credited to it (owner, 2026-12-04). */
+export function firstTouch() {
+  try {
+    const f = JSON.parse(localStorage.getItem(FIRST_KEY) || 'null')
+    if (!f || !f.at || Date.now() - f.at > FIRST_TTL_MS) return null
+    const { at, ...utm } = f
+    return utm
+  } catch { return null }
+}
+
+/** This visit's campaign, else the first one kept: for store links and the sign-up. */
+export function visitorAttribution() {
+  try {
+    return JSON.parse(sessionStorage.getItem('hilads_utm') || 'null') || firstTouch() || {}
+  } catch { return firstTouch() || {} }
+}
+
 /** The entry's UTM params and share link, for the sign-up's `source`. */
 export function signupSource() {
   try {
-    const utm = JSON.parse(sessionStorage.getItem('hilads_utm') || 'null')
+    const utm = JSON.parse(sessionStorage.getItem('hilads_utm') || 'null') || firstTouch()
     const share = sessionStorage.getItem('hilads_share')
     return { ...(utm ? { utm } : {}), ...(share ? { share } : {}) }
   } catch { return {} }
@@ -33,6 +54,7 @@ export function captureUtm() {
       withPosthog(ph => { if (typeof ph.register === 'function') ph.register(out) })
       // Kept for the sign-up's source (Back office › a user's Sign-up), this browser session.
       try { sessionStorage.setItem('hilads_utm', JSON.stringify(out)) } catch { /* private mode */ }
+      try { if (!firstTouch()) localStorage.setItem(FIRST_KEY, JSON.stringify({ ...out, at: Date.now() })) } catch { /* private mode */ }
     }
     // A share link that brought this visitor (a photo, a challenge, a city): its path, for the sign-up.
     try {

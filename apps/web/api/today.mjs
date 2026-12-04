@@ -25,6 +25,7 @@
 
 import { API_BASE, fetchDailyToday, cacheSeconds, cacheHeader } from './_daily.mjs'
 import { TODAY_STRINGS } from './_today-i18n.mjs'
+import { storeClickScript } from '../src/lib/storeLinks.mjs'
 
 const SITE = 'https://hilads.live'
 const THEME_EMOJI = {
@@ -404,6 +405,7 @@ export function renderToday(data, locale, prefixed) {
     wire('cta-web', 'web_signup');
   })();
   </script>
+<script>${storeClickScript(process.env.APPSTORE_PT)}</script>
 </body>
 </html>`
 }

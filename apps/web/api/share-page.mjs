@@ -26,6 +26,7 @@ import { API_BASE, sizedPhoto } from './_daily.mjs'
 import { TODAY_STRINGS } from './_today-i18n.mjs'
 import { SHARE_STRINGS } from './_share-i18n.mjs'
 import { ordinal } from '../src/lib/ordinal.js'
+import { storeClickScript } from '../src/lib/storeLinks.mjs'
 
 /** Locales with Apple's own App Store badge (public/badges/app-store); the others show the English one. */
 const APPLE_BADGES = ['en', 'fr', 'de', 'es', 'it', 'pt-br', 'pt-pt', 'nl', 'id', 'ja', 'ko', 'ru', 'th', 'vi', 'zh-hans', 'zh-hant']
@@ -456,6 +457,7 @@ export function renderShare(type, id, data, locale) {
     wire('cta-web', 'web_signup');
   })();
   </script>
+<script>${storeClickScript(process.env.APPSTORE_PT)}</script>
 </body>
 </html>`
 }

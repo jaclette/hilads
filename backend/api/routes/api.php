@@ -1398,7 +1398,7 @@ $router->add('POST', '/api/v1/auth/signup', function () {
         'guest_id' => $signupGuest,
         'user_id'  => $user['id'],
         'is_guest' => false,
-    ]);
+    ] + UserSignups::analyticsSource($body));
     AnalyticsService::mergeGuest($user['id'], $signupGuest);
 
     // _token is included so mobile clients can persist it directly (set-cookie

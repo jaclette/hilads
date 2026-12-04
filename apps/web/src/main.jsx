@@ -7,7 +7,8 @@ import OpenInAppBanner from './components/OpenInAppBanner'
 import i18n, { resolveInitialLocale, loadLocale, RTL_LOCALES } from './i18n'
 
 import { posthogOff, posthogReady } from './lib/posthogQueue'
-import { captureUtm } from './lib/utm'
+import { captureUtm, visitorAttribution } from './lib/utm'
+import { withAttribution } from './lib/storeLinks.mjs'
 import { initTheme } from './lib/theme'
 import { installKeyboardViewport } from './lib/keyboardViewport'
 import { captureInviteRef } from './lib/invite'
@@ -87,6 +88,12 @@ else {
 // Capture ad UTM/click-ids from the entry URL as PostHog super properties so the
 // whole landing→join funnel is attributable to the creative that drove the click.
 captureUtm()
+// Every store link tapped carries the campaign that brought this visitor (Play referrer, App Store ct/pt),
+// so an install can be credited to it (tracking item 4). One listener for all the badges and buttons.
+document.addEventListener('click', (e) => {
+    const a = e.target?.closest?.('a[href]')
+    if (a && /play\.google\.com|apps\.apple\.com/.test(a.href)) a.href = withAttribution(a.href, visitorAttribution(), import.meta.env.VITE_APPSTORE_PT)
+}, true)
 // Scoring v2: an invite link's ?ref=CODE, kept for the sign-up.
 captureInviteRef()
 

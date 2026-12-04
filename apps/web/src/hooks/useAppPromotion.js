@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { appPromotion, detectOs, isInNativeApp, honorsDnt } from '../lib/appPromotion'
 import { track } from '../lib/analytics'
+import { visitorAttribution } from '../lib/utm'
+import { withAttribution } from '../lib/storeLinks.mjs'
 
 const BANNER_KEY       = 'hilads_app_promo_banner_until'
 const INTERSTITIAL_KEY = 'hilads_app_promo_interstitial_until'
@@ -92,7 +94,7 @@ export default function useAppPromotion() {
 
   function trackCtaClick(surface = 'banner') {
     safeTrack('app_banner_cta_clicked', { os, surface })
-    if (storeUrl) window.location.assign(storeUrl)
+    if (storeUrl) window.location.assign(withAttribution(storeUrl, visitorAttribution(), import.meta.env.VITE_APPSTORE_PT))
   }
 
   return {

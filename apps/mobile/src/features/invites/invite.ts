@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Application from 'expo-application';
 import { Platform } from 'react-native';
 import { api } from '@/api/client';
+import { trackInstallAttribution } from '@/services/analytics';
+import { parseInstallReferrer } from './installReferrer';
 
 /**
  * Invitations (scoring v2). A link hilads.live/today?ref=CODE opened the app: the code
@@ -43,6 +45,7 @@ export function captureInvite(url: string | null | undefined): void {
  */
 const REFERRER_DONE = 'hilads_install_referrer_done';
 const RAW_REFERRER = 'hilads_install_referrer';
+const ATTRIBUTED_DONE = 'hilads_install_attributed';
 
 /** The Play install referrer kept at first launch (Android), for the sign-up's source. */
 export async function installReferrer(): Promise<string | null> {
@@ -51,17 +54,23 @@ export async function installReferrer(): Promise<string | null> {
 export async function captureInstallReferrer(): Promise<void> {
   if (Platform.OS !== 'android') return;
   try {
-    if (await AsyncStorage.getItem(REFERRER_DONE)) return;
-    await AsyncStorage.setItem(REFERRER_DONE, '1');
-    if (await AsyncStorage.getItem(KEY)) return;
+    // PostHog has its own flag: a new install's first launch runs the store build's code (it reads the
+    // referrer but never sent it), the update arrives for the second launch, and Play keeps the
+    // referrer, so it is read again then. Also credits existing installs once.
+    const done = await AsyncStorage.getItem(REFERRER_DONE);
+    const attributed = await AsyncStorage.getItem(ATTRIBUTED_DONE);
+    if (done && attributed) return;
+    await AsyncStorage.multiSet([[REFERRER_DONE, '1'], [ATTRIBUTED_DONE, '1']]);
     const referrer = await Promise.race([
       Application.getInstallReferrerAsync(),
       new Promise<string>(resolve => setTimeout(() => resolve(''), 5000)),
     ]);
+    if (!attributed) trackInstallAttribution(parseInstallReferrer(referrer));
+    if (done) return;
     // The raw referrer goes with the sign-up too (Back office › a user's Sign-up: store, campaign).
     if (referrer) await AsyncStorage.setItem(RAW_REFERRER, String(referrer).slice(0, 300));
     const m = /(?:^|&)ref=([A-Za-z0-9]{5,12})(?:&|$)/.exec(decodeURIComponent(referrer ?? ''));
-    if (m) await AsyncStorage.setItem(KEY, m[1].toUpperCase());
+    if (m && !(await AsyncStorage.getItem(KEY))) await AsyncStorage.setItem(KEY, m[1].toUpperCase());
   } catch {
     // no Play Store (emulator, sideload) or the service is down: the same-network fallback stays
   }
