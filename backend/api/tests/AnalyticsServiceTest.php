@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+
+require_once __DIR__ . '/../src/UserRepository.php';
+require_once __DIR__ . '/../src/AnalyticsService.php';
+
+/**
+ * Server-side PostHog events (fix 2026-12-04): queued during the request, sent in one /batch/ call
+ * after the response. Nothing here touches the network: tests never register the shutdown send.
+ */
+final class AnalyticsServiceTest extends TestCase
+{
+    private string|false $prevKey;
+
+    protected function setUp(): void
+    {
+        $this->prevKey = getenv('POSTHOG_API_KEY');
+        putenv('POSTHOG_API_KEY=phc_test');
+        AnalyticsService::reset();
+    }
+
+    protected function tearDown(): void
+    {
+        AnalyticsService::reset();
+        putenv($this->prevKey === false ? 'POSTHOG_API_KEY' : 'POSTHOG_API_KEY=' . $this->prevKey);
+    }
+
+    public function testCaptureQueuesInsteadOfSendingInline(): void
+    {
+        AnalyticsService::capture('user_registered', 'u1', ['city' => 'paris']);
+        AnalyticsService::defer('joined_city', 'g1', ['channel' => 20]);
+
+        $q = AnalyticsService::pending();
+        $this->assertCount(2, $q);
+        $this->assertSame('user_registered', $q[0]['event']);
+        $this->assertSame('u1', $q[0]['distinct_id']);
+        $this->assertSame('paris', $q[0]['properties']['city']);
+        $this->assertSame('backend', $q[0]['properties']['platform']);
+        $this->assertSame('hilads-backend', $q[0]['properties']['$lib']);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $q[0]['timestamp']);
+        $this->assertSame('joined_city', $q[1]['event']);
+    }
+
+    public function testNothingIsQueuedWithoutAKeyOrAnId(): void
+    {
+        putenv('POSTHOG_API_KEY');
+        AnalyticsService::capture('user_registered', 'u1');
+        putenv('POSTHOG_API_KEY=phc_test');
+        AnalyticsService::capture('user_registered', '');
+        $this->assertSame([], AnalyticsService::pending());
+    }
+
+    public function testTheBatchPayloadHasPostHogsShape(): void
+    {
+        $e = AnalyticsService::buildEvent('photo_posted', 'u9', ['n' => 3], '2026-12-04T10:00:00Z');
+        $b = AnalyticsService::buildBatch('phc_x', [$e]);
+        $this->assertSame('phc_x', $b['api_key']);
+        $this->assertSame([[
+            'event' => 'photo_posted', 'distinct_id' => 'u9',
+            'properties' => ['n' => 3, 'platform' => 'backend', '$lib' => 'hilads-backend'],
+            'timestamp' => '2026-12-04T10:00:00Z',
+        ]], $b['batch']);
+    }
+
+    public function testFlushWithAnEmptyQueueSendsNothing(): void
+    {
+        $this->assertFalse(AnalyticsService::flush());
+    }
+
+    public function testThePostHogReplyCanNeverReachTheApiResponse(): void
+    {
+        // The 16 April version had CURLOPT_RETURNTRANSFER => false: a successful send would have
+        // printed {"status":"Ok"} after the API's JSON. Guard the source against that coming back.
+        $src = file_get_contents(__DIR__ . '/../src/AnalyticsService.php');
+        $this->assertStringContainsString('CURLOPT_RETURNTRANSFER    => true', $src);
+        $this->assertStringNotContainsString('CURLOPT_RETURNTRANSFER => false', $src);
+    }
+}

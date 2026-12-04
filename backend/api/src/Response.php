@@ -20,6 +20,37 @@ class Response
         exit;
     }
 
+    private static bool $finished = false;
+
+    /**
+     * From a shutdown function: deliver the response already written (still in the output buffer
+     * that index.php opens) and close the connection, so the work that follows (analytics) no longer
+     * delays the client. Same Content-Length + "Connection: close" method as jsonAndContinue.
+     * Does nothing in the CLI, or when the headers have already gone out (a streamed response).
+     */
+    public static function finishEarly(): void
+    {
+        if (self::$finished || PHP_SAPI === 'cli') {
+            return;
+        }
+        self::$finished = true;
+        if (headers_sent()) {
+            return;
+        }
+        $body = '';
+        while (ob_get_level() > 0) {
+            $body = (string) ob_get_clean() . $body;
+        }
+        ignore_user_abort(true);
+        header('Content-Length: ' . strlen($body));
+        header('Connection: close');
+        echo $body;
+        flush();
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        }
+    }
+
     /**
      * Send the whole response now and keep running, for slow side effects (push fan-out).
      * Render runs mod_php (no fastcgi_finish_request): a Content-Length and "Connection: close"
