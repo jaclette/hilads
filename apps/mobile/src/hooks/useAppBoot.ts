@@ -4,7 +4,7 @@ import { useApp } from '@/context/AppContext';
 import { loadOrCreateIdentity, generateSessionId, saveIdentity, loadDetectedCity } from '@/lib/identity';
 import { socket } from '@/lib/socket';
 import { bootstrapChannel, fetchChannels, fetchCityById } from '@/api/channels';
-import { fetchIpCity } from '@/api/geo';
+import { fetchIpCity, type IpDetectResult } from '@/api/geo';
 import { authMe } from '@/api/auth';
 import { fetchMyBlocks } from '@/api/blocks';
 import { blockedSetFromApiRows } from '@/lib/blockFilter';
@@ -62,13 +62,13 @@ export function useAppBoot(): Result {
     // First-launch city selection WITHOUT GPS. Holds the boot screen until the
     // IP lookup settles (≤500ms), then either silently auto-joins the matched
     // city (auto guest nickname) or routes to the first-time picker.
-    async function runFirstLaunchDetection(identity: GuestIdentity, sessionId: string) {
-      track('first_launch_ip_detection_started');
-      const { city, failure } = await fetchIpCity();
+    // The lookup itself starts at the top of boot (see Phase 1), in parallel with the auth check.
+    async function runFirstLaunchDetection(identity: GuestIdentity, sessionId: string, lookup: Promise<IpDetectResult>) {
+      const { city, failure, match } = await lookup;
       if (cancelled) return;
 
       if (city) {
-        track('first_launch_ip_detection_resolved', { city: city.name });
+        track('first_launch_ip_detection_resolved', { city: city.name, match });
         const nickname = identity.nickname; // auto-generated at boot; editable later in ME
         setCity(city);
         const updated = { ...identity, channelId: city.channelId };
@@ -94,7 +94,7 @@ export function useAppBoot(): Result {
         // it can safely fix an IP mislocaction without overriding a manual switch).
         setDetectedCity(city);
         setJustPlacedCity(city); // one-shot "On t'a placé à {city}" banner
-        track('first_launch_city_selected', { chosen_city: city.name, method: 'ip_auto' });
+        track('first_launch_city_selected', { chosen_city: city.name, method: 'ip_auto', match });
         setJoined(true);
         setBooting(false);
       } else {
@@ -121,6 +121,14 @@ export function useAppBoot(): Result {
         // Restore last-known geo city (from a prior session) so "Back to my
         // location" is available without a boot prompt.
         if (cachedDetectedCity) setDetectedCity(cachedDetectedCity);
+
+        // A new user (no city yet): start the IP → city lookup now, so it runs while the
+        // WebSocket connects and the auth check answers, instead of after them.
+        let ipLookup: Promise<IpDetectResult> | null = null;
+        if (!identity.channelId) {
+          track('first_launch_ip_detection_started');
+          ipLookup = fetchIpCity();
+        }
 
         // Phase 2: WebSocket
         const offConnected    = socket.on('connected',    () => setWsConnected(true));
@@ -237,7 +245,7 @@ export function useAppBoot(): Result {
           // install that got stuck without one): IP-detect the city, no GPS.
           // Wait for the auth check first so a logged-in user isn't misrouted.
           authPromise.then(() => {
-            if (!cancelled) runFirstLaunchDetection(identity, sessionId);
+            if (!cancelled) runFirstLaunchDetection(identity, sessionId, ipLookup ?? fetchIpCity());
           });
         }
 

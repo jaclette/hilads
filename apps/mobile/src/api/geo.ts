@@ -1,5 +1,4 @@
 import { BASE_URL } from '@/constants';
-import type { City } from '@/types';
 
 // First-launch IP→city detection, with NO GPS prompt.
 //
@@ -11,17 +10,16 @@ import type { City } from '@/types';
 // Returns a City on a confident match, or null on unknown / timeout / offline /
 // error - in which case the caller routes to the first-time city picker.
 
-// Generous vs web (600ms): mobile networks are more variable, and this only gates
-// the first-launch path, never blocks boot indefinitely (AbortController below).
-const GEO_TIMEOUT_MS = 500;
+// Same budget as the web (1.5 s). /api/geo itself takes ~0.25 s at the edge, plus the network:
+// 0.4-0.6 s on a fast line, more for a phone's first connection on mobile data. The old 500 ms
+// made 237 of ~500 new users in 90 days time out to the city picker (2026-12-04). It only gates
+// the first launch, and the AbortController below still caps it.
+export const GEO_TIMEOUT_MS = 1500;
 
-export type IpDetectFailure = 'timeout' | 'offline' | 'error';
+import { parseGeo, type IpDetectFailure, type IpDetectResult } from './geoParse';
 
-export interface IpDetectResult {
-  city: City | null;
-  /** Present only when city is null, for the first_launch_ip_detection_failed reason. */
-  failure?: IpDetectFailure;
-}
+export { parseGeo };
+export type { IpDetectFailure, IpDetectResult };
 
 export async function fetchIpCity(): Promise<IpDetectResult> {
   const ctrl = new AbortController();
@@ -32,21 +30,7 @@ export async function fetchIpCity(): Promise<IpDetectResult> {
       headers: { Accept: 'application/json' },
     });
     if (!r.ok) return { city: null, failure: 'error' };
-    const json: any = await r.json();
-    if (json && json.state === 'city_matched' && json.channelId) {
-      const name: string = json.city;
-      return {
-        city: {
-          channelId: String(json.channelId),
-          name,
-          country: json.country ?? '',
-          timezone: json.timezone ?? 'UTC',
-          slug: (name ?? '').toLowerCase().replace(/\s+/g, '-'),
-        },
-      };
-    }
-    // Valid response, but no confident match → unknown (not a failure).
-    return { city: null };
+    return parseGeo(await r.json());
   } catch (e: any) {
     // Abort (timeout) vs network-down (offline) vs anything else.
     const failure: IpDetectFailure = e?.name === 'AbortError' ? 'timeout' : 'offline';
@@ -55,3 +39,4 @@ export async function fetchIpCity(): Promise<IpDetectResult> {
     clearTimeout(timer);
   }
 }
+
