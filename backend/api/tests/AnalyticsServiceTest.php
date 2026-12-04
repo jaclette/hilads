@@ -40,6 +40,7 @@ final class AnalyticsServiceTest extends TestCase
         $this->assertSame('paris', $q[0]['properties']['city']);
         $this->assertSame('backend', $q[0]['properties']['platform']);
         $this->assertSame('hilads-backend', $q[0]['properties']['$lib']);
+        $this->assertTrue($q[0]['properties']['$geoip_disable'], 'never the server\'s own location');
         $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $q[0]['timestamp']);
         $this->assertSame('joined_city', $q[1]['event']);
     }
@@ -60,7 +61,7 @@ final class AnalyticsServiceTest extends TestCase
         $this->assertSame('phc_x', $b['api_key']);
         $this->assertSame([[
             'event' => 'photo_posted', 'distinct_id' => 'u9',
-            'properties' => ['n' => 3, 'platform' => 'backend', '$lib' => 'hilads-backend'],
+            'properties' => ['n' => 3, 'platform' => 'backend', '$lib' => 'hilads-backend', '$geoip_disable' => true],
             'timestamp' => '2026-12-04T10:00:00Z',
         ]], $b['batch']);
     }

@@ -124,6 +124,9 @@ class AnalyticsService
     {
         $properties['platform'] = 'backend';
         $properties['$lib']     = 'hilads-backend';
+        // Sent from Render's servers (Singapore): PostHog must not geolocate that address, or every
+        // server event would move the player's country and city to Singapore (2026-12-04).
+        $properties['$geoip_disable'] = true;
         return [
             'event'       => $event,
             'distinct_id' => $distinctId,
