@@ -103,6 +103,7 @@ final class DailyModerationService
         }
         $after = DailyProofRepository::findById($proofId);
         // Represent your city (SPEC 9.16): presence, first-of-the-day tracking, the city's Pioneer.
+        PlayerAnalytics::photoApproved($after ?? []);
         try {
             DailyPresence::afterApproval($after);
         } catch (\Throwable $e) {

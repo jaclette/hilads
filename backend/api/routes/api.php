@@ -14216,6 +14216,7 @@ $router->add('POST', '/api/v1/contest/join', function () {
     }
     try {
         $r = Contest::join($season, $user['id'], $body, Contest::isDevBuild());
+        if ($r === 'joined') PlayerAnalytics::contestJoined($season, $user['id'], strtoupper(trim((string) ($body['country'] ?? ''))) ?: null);
     } catch (InvalidArgumentException $e) {
         $code = $e->getMessage();
         Response::json(['error' => 'Cannot join', 'code' => $code], str_starts_with($code, 'invalid_') ? 400 : 403);
@@ -14705,6 +14706,7 @@ $router->add('POST', '/api/v1/daily/proofs', function () {
     }
     // The player has their answer now; the pushes go out after it (they took seconds, in the request).
     Response::jsonAndContinue(['proof' => DailyProofRepository::format($proof, $user['id']), 'cityFirstToday' => $cityFirst], 201);
+    PlayerAnalytics::photoPosted($proof);
     // Everyone hears it, every photo, right away: "📸 Linh just played in Saigon!" over the challenge.
     if (($proof['moderation_status'] ?? null) === 'approved') {
         try {
