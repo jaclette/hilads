@@ -32,6 +32,10 @@ installGuestKeyFetch()
 // the slash and version keep a phone brand like CUBOT out.
 const BOT_UA_RE = /Googlebot|bingbot|YandexBot|DuckDuckBot|Slurp|Baiduspider|Applebot|Twitterbot|facebookexternalhit|LinkedInBot|Slackbot|Discordbot|TelegramBot|AhrefsBot|SemrushBot|MJ12bot|PetalBot|GPTBot|ClaudeBot|Bytespider|[a-z](?:bot|crawler|spider)\/\d/i
 const IS_BOT = typeof navigator !== 'undefined' && BOT_UA_RE.test(navigator.userAgent || '')
+// A dev server or a local preview build sends nothing (347 localhost events polluted the project
+// before 2026-12-04, with the production key in apps/web/.env).
+const IS_LOCAL = typeof location !== 'undefined' && /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0|.*\.local|.*\.localhost)$/.test(location.hostname)
+const NO_ANALYTICS = IS_BOT || IS_LOCAL
 
 // Key + host come from env (VITE_POSTHOG_KEY / VITE_POSTHOG_HOST) — never hard
 // coded. Set VITE_POSTHOG_KEY in .env (local) and in the Vercel dashboard (prod).
@@ -55,6 +59,9 @@ const loadPosthog = () => import('posthog-js').then(({ default: posthog }) => po
     capture_dead_clicks: false,
     capture_performance: false,
     capture_pageleave: false,  // not useful for a SPA chat context
+    // Never record sessions, whatever the project setting says (owner, 2026-12-04: 74 sessions had
+    // been recorded because stopSessionRecording() in `loaded` raced the remote config).
+    disable_session_recording: true,
     // Session recording generates a continuous stream of `s/?ip=0` requests
     // (DOM snapshots sent throughout the session) - stop it so it doesn't
     // compete for bandwidth with critical API calls during channel load.
@@ -70,7 +77,7 @@ const loadPosthog = () => import('posthog-js').then(({ default: posthog }) => po
         posthogReady(ph)
     },
 })).catch(() => posthogOff())
-if (!POSTHOG_KEY) posthogOff()
+if (!POSTHOG_KEY || IS_LOCAL) posthogOff()
 else {
     const idle = (fn) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500))
     if (document.readyState === 'complete') idle(loadPosthog)
@@ -172,4 +179,4 @@ function BootShellDone() {
 bootstrap()
 
 } // end if (!IS_BOT)
-if (IS_BOT) posthogOff()
+if (NO_ANALYTICS) posthogOff()

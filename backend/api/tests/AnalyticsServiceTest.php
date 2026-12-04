@@ -65,6 +65,30 @@ final class AnalyticsServiceTest extends TestCase
         ]], $b['batch']);
     }
 
+    public function testTheReviewAccountIsDroppedAndInternalAccountsAreMarked(): void
+    {
+        $ev = fn ($id) => AnalyticsService::buildEvent('joined_city', $id, [], '2026-12-04T10:00:00Z');
+        $out = AnalyticsService::markInternal([$ev('rev'), $ev('owner'), $ev('player')], ['rev' => 'review', 'owner' => 'internal']);
+        $this->assertSame(['owner', 'player'], array_column($out, 'distinct_id'));
+        $this->assertSame(['$internal_or_test_user' => true], $out[0]['properties']['$set']);
+        $this->assertArrayNotHasKey('$set', $out[1]['properties']);
+    }
+
+    public function testAnExistingSetIsKept(): void
+    {
+        $e = AnalyticsService::buildEvent('x', 'owner', ['$set' => ['plan' => 'a']], '2026-12-04T10:00:00Z');
+        $out = AnalyticsService::markInternal([$e], ['owner' => 'internal']);
+        $this->assertSame(['plan' => 'a', '$internal_or_test_user' => true], $out[0]['properties']['$set']);
+    }
+
+    public function testInternalUsernamesComeFromTheEnvironment(): void
+    {
+        putenv('ANALYTICS_INTERNAL_USERNAMES= Jaclette, qa_rich,,QA iOS ,jaclette');
+        $this->assertSame(['jaclette', 'qa_rich', 'qa ios'], AnalyticsService::internalUsernames());
+        putenv('ANALYTICS_INTERNAL_USERNAMES');
+        $this->assertSame([], AnalyticsService::internalUsernames());
+    }
+
     public function testFlushWithAnEmptyQueueSendsNothing(): void
     {
         $this->assertFalse(AnalyticsService::flush());

@@ -9,6 +9,7 @@
  */
 
 import PostHog from 'posthog-react-native';
+import * as Device from 'expo-device';
 
 // ── Event catalogue ───────────────────────────────────────────────────────────
 
@@ -235,10 +236,13 @@ export function setAnalyticsContext(ctx: Payload): void {
 
 // ── PostHog singleton ─────────────────────────────────────────────────────────
 
+// No analytics from dev builds, nor from simulators / emulators (release builds run there for QA:
+// ~25k events with $is_emulator before 2026-12-04).
+const ANALYTICS_OFF = __DEV__ || !Device.isDevice;
+
 const posthog = new PostHog('phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM', {
   host: 'https://eu.i.posthog.com',
-  // Disable in dev so we don't pollute analytics with test data
-  disabled: __DEV__,
+  disabled: ANALYTICS_OFF,
 });
 
 // ── Public API ────────────────────────────────────────────────────────────────

@@ -31,10 +31,6 @@ class AnalyticsService
         if (!self::apiKey() || $distinctId === '') {
             return;
         }
-        // The store review account (users.is_review) is never tracked.
-        if (UserRepository::isReview($distinctId)) {
-            return;
-        }
 
         self::$queue[] = self::buildEvent($event, $distinctId, $properties, gmdate('Y-m-d\TH:i:s\Z'));
 
@@ -73,6 +69,11 @@ class AnalyticsService
         self::$queue = [];
         $apiKey = self::apiKey();
         if (!$queue || !$apiKey) {
+            return false;
+        }
+        // After the response: the store review account is dropped, internal accounts are marked.
+        $queue = self::markInternal($queue, self::internalIds());
+        if (!$queue) {
             return false;
         }
 
@@ -120,6 +121,68 @@ class AnalyticsService
     public static function buildBatch(string $apiKey, array $events): array
     {
         return ['api_key' => $apiKey, 'batch' => array_values($events)];
+    }
+
+    /**
+     * The review account's events are dropped (it is never tracked). Events of internal accounts
+     * set the person property $internal_or_test_user = true, the property the project's
+     * "Internal / Test users" cohort (95542, the test-account filter) checks.
+     *
+     * @param array<string,string> $internal user id → 'review' | 'internal'
+     */
+    public static function markInternal(array $queue, array $internal): array
+    {
+        $out = [];
+        foreach ($queue as $e) {
+            $kind = $internal[$e['distinct_id']] ?? null;
+            if ($kind === 'review') {
+                continue;
+            }
+            if ($kind === 'internal') {
+                $e['properties']['$set'] = ($e['properties']['$set'] ?? []) + ['$internal_or_test_user' => true];
+            }
+            $out[] = $e;
+        }
+        return $out;
+    }
+
+    /**
+     * Accounts that are not real players (one query, only when something is sent):
+     * admins, the review account, fake and demo accounts, contest testers, and the usernames
+     * listed in ANALYTICS_INTERNAL_USERNAMES (comma-separated: the owner, QA accounts, friends).
+     *
+     * @return array<string,string> user id → 'review' | 'internal'
+     */
+    public static function internalIds(): array
+    {
+        $names = self::internalUsernames();
+        try {
+            $ph = $names ? implode(',', array_fill(0, count($names), '?')) : "''";
+            $st = Database::pdo()->prepare(
+                "SELECT id, is_review FROM users
+                  WHERE is_review OR is_admin OR is_fake OR is_demo
+                     OR id IN (SELECT user_id FROM contest_testers)
+                     OR lower(username) IN ($ph)"
+            );
+            $st->execute($names);
+            $out = [];
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $out[(string) $r['id']] = $r['is_review'] ? 'review' : 'internal';
+            }
+            return $out;
+        } catch (\Throwable $e) {
+            error_log('[analytics] internal accounts lookup failed: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /** @return list<string> lower-case usernames from ANALYTICS_INTERNAL_USERNAMES */
+    public static function internalUsernames(): array
+    {
+        $raw = (string) (getenv('ANALYTICS_INTERNAL_USERNAMES') ?: '');
+        return array_values(array_unique(array_filter(array_map(
+            static fn ($n) => strtolower(trim($n)), explode(',', $raw)
+        ), static fn ($n) => $n !== '')));
     }
 
     /** Events waiting to be sent (tests). */

@@ -232,6 +232,7 @@ export function renderToday(data, locale, prefixed) {
     posthog.init('phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM', {
       api_host: 'https://hi.hilads.live', ui_host: 'https://eu.posthog.com',
       autocapture: false, capture_pageleave: false, disable_session_recording: true, disable_toolbar: true,
+      opt_out_capturing_by_default: /^(localhost|127\.)/.test(location.hostname),
     });
     function cap(ev, props){ try { posthog.capture(ev, props); } catch (e) {} }
     function $(id){ return document.getElementById(id); }
