@@ -13,7 +13,11 @@ import { clearOffline, readOffline } from '@/lib/offlineCache';
 import { applyStoredLocale } from '@/i18n';
 import { getColdStartNotificationRoute } from '@/features/notifications/NotificationHandler';
 import { track, identifyUser } from '@/services/analytics';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { GuestIdentity, User } from '@/types';
+
+const FIRST_LAUNCH_TRACKED = 'hilads_first_launch_tracked';
+type FirstTrack = typeof track;
 
 // Boot: max time to wait for fetchChannels() before giving up. If the API is
 // unreachable, fetch() has no built-in timeout and the OS TCP timeout is ~75s.
@@ -63,12 +67,12 @@ export function useAppBoot(): Result {
     // IP lookup settles (≤500ms), then either silently auto-joins the matched
     // city (auto guest nickname) or routes to the first-time picker.
     // The lookup itself starts at the top of boot (see Phase 1), in parallel with the auth check.
-    async function runFirstLaunchDetection(identity: GuestIdentity, sessionId: string, lookup: Promise<IpDetectResult>) {
+    async function runFirstLaunchDetection(identity: GuestIdentity, sessionId: string, lookup: Promise<IpDetectResult>, trackFirst: FirstTrack) {
       const { city, failure, match } = await lookup;
       if (cancelled) return;
 
       if (city) {
-        track('first_launch_ip_detection_resolved', { city: city.name, match });
+        trackFirst('first_launch_ip_detection_resolved', { city: city.name, match });
         const nickname = identity.nickname; // auto-generated at boot; editable later in ME
         setCity(city);
         const updated = { ...identity, channelId: city.channelId };
@@ -94,13 +98,13 @@ export function useAppBoot(): Result {
         // it can safely fix an IP mislocaction without overriding a manual switch).
         setDetectedCity(city);
         setJustPlacedCity(city); // one-shot "On t'a placé à {city}" banner
-        track('first_launch_city_selected', { chosen_city: city.name, method: 'ip_auto', match });
+        trackFirst('first_launch_city_selected', { chosen_city: city.name, method: 'ip_auto', match });
         setJoined(true);
         setBooting(false);
       } else {
-        if (failure) track('first_launch_ip_detection_failed', { reason: failure });
-        else track('first_launch_ip_detection_resolved', { city: 'unknown' });
-        track('first_launch_city_picker_shown');
+        if (failure) trackFirst('first_launch_ip_detection_failed', { reason: failure });
+        else trackFirst('first_launch_ip_detection_resolved', { city: 'unknown' });
+        trackFirst('first_launch_city_picker_shown');
         setRedirect('/switch-city?firstTime=1');
         setBooting(false);
       }
@@ -125,8 +129,16 @@ export function useAppBoot(): Result {
         // A new user (no city yet): start the IP → city lookup now, so it runs while the
         // WebSocket connects and the auth check answers, instead of after them.
         let ipLookup: Promise<IpDetectResult> | null = null;
+        // The first_launch_* events: once per install. Until a city is picked the detection runs
+        // on every launch, and they used to fire every time (~19 per person, 2026-12-04).
+        let trackFirst: FirstTrack = () => {};
         if (!identity.channelId) {
-          track('first_launch_ip_detection_started');
+          const already = await AsyncStorage.getItem(FIRST_LAUNCH_TRACKED).catch(() => null);
+          if (!already) {
+            AsyncStorage.setItem(FIRST_LAUNCH_TRACKED, '1').catch(() => {});
+            trackFirst = track;
+          }
+          trackFirst('first_launch_ip_detection_started');
           ipLookup = fetchIpCity();
         }
 
@@ -251,7 +263,7 @@ export function useAppBoot(): Result {
           // install that got stuck without one): IP-detect the city, no GPS.
           // Wait for the auth check first so a logged-in user isn't misrouted.
           authPromise.then(() => {
-            if (!cancelled) runFirstLaunchDetection(identity, sessionId, ipLookup ?? fetchIpCity());
+            if (!cancelled) runFirstLaunchDetection(identity, sessionId, ipLookup ?? fetchIpCity(), trackFirst);
           });
         }
 

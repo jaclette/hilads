@@ -260,8 +260,8 @@ export function useCastVote(proof, source) {
       votes.set(proof.id, { ...state, myVote: r.voted, voteCount: r.voteCount, validatedByLocal: r.validatedByLocal })
       votesLeft = r.votesLeft
       emit()
-      track('daily_vote_cast', { action, challenge_date: proof.date, city: proof.city?.name ?? null, is_local: account.mode === 'local', platform_surface: 'web' })
-      track('vote_cast', { action, source, challenge_date: proof.date, city: proof.city?.name ?? null, own_city: ownCity, platform_surface: 'web' })
+      // One event per vote (2026-12-04): daily_vote_cast duplicated it; is_local rides here.
+      track('vote_cast', { action, source, challenge_date: proof.date, city: proof.city?.name ?? null, own_city: ownCity, is_local: account.mode === 'local', platform_surface: 'web' })
       return r.voted
     } catch (err) {
       setError(t(`vote.errors.${err.code}`, { defaultValue: t('vote.errors.generic') }))

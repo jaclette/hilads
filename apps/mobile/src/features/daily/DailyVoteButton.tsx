@@ -121,8 +121,8 @@ export function useCastVote({ proofId, date, cityName = null, cityId = null, sou
       return false;
     }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    track('daily_vote_cast', { action, challenge_date: date, city: cityName, is_local: account.mode === 'local' });
-    track('vote_cast', { action, source, challenge_date: date, city: cityName, own_city: ownCity });
+    // One event per vote (2026-12-04): daily_vote_cast duplicated it; is_local rides here.
+    track('vote_cast', { action, source, challenge_date: date, city: cityName, own_city: ownCity, is_local: account.mode === 'local' });
     return res.voted;
   };
 

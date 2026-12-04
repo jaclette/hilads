@@ -79,7 +79,6 @@ export type AnalyticsEvent =
   | 'daily_proof_posted'
   | 'daily_push_permission'
   | 'daily_notification_opened'
-  | 'daily_vote_cast'
   // Sharing (SPEC 9.14): { content_type, source } + share_completed { channel, activity? }; link_opened { content_type, utm_source }.
   // Share card redo: share_opened (the panel), share_template_selected { template, method }, share_target { channel, template },
   // share_link_visit { from, template } when a share card's link opens the app (the web landing sends its own).
@@ -90,8 +89,7 @@ export type AnalyticsEvent =
   | 'share_target'
   | 'share_link_visit'
   | 'link_opened'
-  // Same challenge. Different worlds (SPEC 10.11): compare_answer_posted { type }, back_home_added { has_answer, has_price, has_line }.
-  | 'compare_answer_posted'
+  // Same challenge. Different worlds (SPEC 10.11): daily_proof_posted { compare_type }, back_home_added { has_answer, has_price, has_line }.
   | 'back_home_added'
   | 'world_board_viewed'
   | 'world_teaser_tapped'

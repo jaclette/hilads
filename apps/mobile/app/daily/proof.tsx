@@ -506,8 +506,9 @@ function DailyProofScreenContent() {
         ...dailyTrackProps({ challenge: today?.challenge ?? null, city: today?.city ?? null, myProof: saved }, account?.mode),
         edit: !!original, has_caption: !!input.caption, has_price: !!input.price,
         has_place: !!saved.spot, new_place: input.newPlace !== undefined, has_answer: input.answer != null,
+        // One event per photo (2026-12-04): compare_answer_posted duplicated it; its type rides here.
+        compare_type: compare && input.answer != null ? compare.type : null,
       });
-      if (compare && input.answer != null) track('compare_answer_posted', { type: compare.type, edit: !!original });
       if (input.backHome) {
         track('back_home_added', {
           has_answer: input.backHome.answer != null, has_price: !!input.backHome.price, has_line: !!input.backHome.line,
