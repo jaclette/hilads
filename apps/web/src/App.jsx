@@ -2327,6 +2327,8 @@ export default function App() {
           if (data) {
             accountRef.current = data.user // sync ref so handleJoin reads it immediately
             setAccount(data.user)
+            // One PostHog person per human: the account id on every visit, not only at log-in.
+            identifyUser(data.user.id, { account_type: 'registered' })
             // Auto-rejoin if the user has a saved city - skip the landing page entirely
             const saved = loadIdentity()
             if (saved?.channelId) {
@@ -5117,7 +5119,7 @@ export default function App() {
             localStorage.setItem(AUTH_FLAG_KEY, '1')
             accountRef.current = user
             setAccount(user)
-            identifyUser(user.id, { account_type: 'registered', username: user.display_name })
+            identifyUser(user.id, { account_type: 'registered' })
             setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null })
             track('user_authenticated')
           }
@@ -5180,7 +5182,7 @@ export default function App() {
             setShowAuthScreen(false)
             setShowProfileDrawer(false)
             if (isSignup) setShowAccountWelcome(true)
-            identifyUser(user.id, { account_type: 'registered', username: user.display_name })
+            identifyUser(user.id, { account_type: 'registered' })
             setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null })
             track('user_authenticated')
             handleJoin(null, null)
@@ -7458,7 +7460,7 @@ export default function App() {
             setShowAuthScreen(false)
             setShowProfileDrawer(false)
             if (isSignup) setShowAccountWelcome(true)
-            identifyUser(user.id, { account_type: 'registered', username: user.display_name })
+            identifyUser(user.id, { account_type: 'registered' })
             setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null })
             track('user_authenticated')
           }}
@@ -7585,7 +7587,7 @@ export default function App() {
               setAccount(user)
               arriveAsAccount(user)
               if (isSignup) setShowAccountWelcome(true)
-              identifyUser(user.id, { account_type: 'registered', username: user.display_name })
+              identifyUser(user.id, { account_type: 'registered' })
               setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null })
               track('user_authenticated')
               // Which gated action converted (W5, same event as the app).

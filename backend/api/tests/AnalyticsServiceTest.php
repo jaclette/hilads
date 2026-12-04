@@ -89,6 +89,18 @@ final class AnalyticsServiceTest extends TestCase
         $this->assertSame([], AnalyticsService::internalUsernames());
     }
 
+    public function testSignUpMergesTheGuestIntoTheAccount(): void
+    {
+        AnalyticsService::mergeGuest('u1', 'g1');
+        AnalyticsService::mergeGuest('u1', null);
+        AnalyticsService::mergeGuest('u1', 'u1');
+        $q = AnalyticsService::pending();
+        $this->assertCount(1, $q);
+        $this->assertSame('$merge_dangerously', $q[0]['event']);
+        $this->assertSame('u1', $q[0]['distinct_id']);
+        $this->assertSame('g1', $q[0]['properties']['alias']);
+    }
+
     public function testFlushWithAnEmptyQueueSendsNothing(): void
     {
         $this->assertFalse(AnalyticsService::flush());

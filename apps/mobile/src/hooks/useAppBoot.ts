@@ -12,7 +12,7 @@ import { clearToken, loadSavedToken } from '@/services/session';
 import { clearOffline, readOffline } from '@/lib/offlineCache';
 import { applyStoredLocale } from '@/i18n';
 import { getColdStartNotificationRoute } from '@/features/notifications/NotificationHandler';
-import { track } from '@/services/analytics';
+import { track, identifyUser } from '@/services/analytics';
 import type { GuestIdentity, User } from '@/types';
 
 // Boot: max time to wait for fetchChannels() before giving up. If the API is
@@ -140,6 +140,9 @@ export function useAppBoot(): Result {
         // a 5xx / 502 during a deploy: open signed in with the account kept on the phone and ask
         // again in the background until the API answers (5 s, 10 s, 20 s… up to a minute apart).
         const signIn = (user: User) => {
+          // One PostHog person per human: the account id on every launch, not only at sign-in
+          // (338 app-only persons were split from their web twin before 2026-12-04).
+          identifyUser(user.id, { account_type: 'registered' });
           setAccount(user);
           socket.joinUser(user.id);
           fetchMyBlocks()
@@ -172,6 +175,9 @@ export function useAppBoot(): Result {
           })
           .then(user => {
             if (!cancelled && user) signIn(user);
+            // A guest: the public guest id, the distinct id the server's events use too (one person
+            // while a guest; merged into the account by the server at sign-up).
+            else if (!cancelled) identifyUser(identity.guestId, { account_type: 'guest' });
             return user ?? null;
           })
           .catch(err => {

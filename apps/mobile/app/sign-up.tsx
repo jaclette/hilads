@@ -104,7 +104,7 @@ export default function SignUpScreen() {
       setWelcomeInviter(invite?.inviter ?? null);
       setAccount(user);
       setShowAccountWelcome(true);   // one-time congrats screen (rendered in the root layout)
-      identifyUser(user.id, { account_type: 'registered', username: user.username ?? user.display_name });
+      identifyUser(user.id, { account_type: 'registered' });
       setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null });
       track('user_authenticated');
       track('auth_signup');

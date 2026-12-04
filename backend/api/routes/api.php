@@ -1399,6 +1399,7 @@ $router->add('POST', '/api/v1/auth/signup', function () {
         'user_id'  => $user['id'],
         'is_guest' => false,
     ]);
+    AnalyticsService::mergeGuest($user['id'], $signupGuest);
 
     // _token is included so mobile clients can persist it directly (set-cookie
     // headers are not reliably accessible from React Native fetch on Android).

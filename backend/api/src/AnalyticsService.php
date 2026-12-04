@@ -41,6 +41,20 @@ class AnalyticsService
         }
     }
 
+    /**
+     * Merge a guest's PostHog person into the account's (sign-up only): the guest's server events
+     * (distinct id = the public guest id) and the web / app events identified with it become the
+     * account's history. PostHog's $merge_dangerously merges even an identified guest person, which
+     * a client identify() can't. Not at sign-in: two accounts used on one device would merge.
+     */
+    public static function mergeGuest(string $userId, ?string $guestId): void
+    {
+        if ($guestId === null || $guestId === '' || $guestId === $userId) {
+            return;
+        }
+        self::capture('$merge_dangerously', $userId, ['alias' => $guestId]);
+    }
+
     /** Kept for existing call sites: capture() already sends after the response. */
     public static function defer(string $event, string $distinctId, array $properties = []): void
     {
