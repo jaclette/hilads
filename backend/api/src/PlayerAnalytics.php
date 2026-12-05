@@ -25,14 +25,40 @@ class PlayerAnalytics
             if ($userId === '') return;
             $status = (string) ($proof['moderation_status'] ?? 'pending');
             AnalyticsService::capture('photo_posted', $userId, self::proofProps($proof) + [
-                'status'       => $status,
-                'posted_count' => self::count($userId, false),
-            ]);
+                'status'        => $status,
+                'posted_count'  => self::count($userId, false),
+                // Where it was posted (web since 2026-12-05) and the campaign that brought the account.
+                'post_platform' => class_exists('Request') ? (Request::platform() === 'unknown' ? 'web' : Request::platform()) : null,
+            ] + self::signupUtm($userId));
             // A trusted author's photo is approved at once: no moderation step will send it.
             if ($status === 'approved') self::photoApproved($proof);
         } catch (\Throwable $e) {
             error_log('[analytics] photo_posted: ' . $e->getMessage());
         }
+    }
+
+    /** The account's sign-up utm tags (user_signups.utm) as signup_utm_* properties; [] when none. */
+    public static function signupUtm(string $userId): array
+    {
+        try {
+            $st = Database::pdo()->prepare("SELECT utm FROM user_signups WHERE user_id = ?");
+            $st->execute([$userId]);
+            return self::utmProps(json_decode((string) ($st->fetchColumn() ?: 'null'), true));
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    /** {utm_source: x} → {signup_utm_source: x}, known keys only. Pure. */
+    public static function utmProps(mixed $utm): array
+    {
+        $out = [];
+        foreach (is_array($utm) ? $utm : [] as $k => $v) {
+            if (in_array($k, ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'], true) && is_scalar($v)) {
+                $out['signup_' . $k] = (string) $v;
+            }
+        }
+        return $out;
     }
 
     public static function photoApproved(array $proof): void

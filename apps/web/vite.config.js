@@ -12,7 +12,9 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api': 'http://localhost:8000',
+      // api/*.mjs imported by the app itself (the Today landing's city snapshot, api/_cities.mjs) is a module,
+      // served by Vite; every other /api path goes to the local functions.
+      '/api': { target: 'http://localhost:8000', bypass: (req) => (/^\/api\/[\w-]+\.mjs(\?|$)/.test(req.url) ? req.url : undefined) },
     },
   },
 })

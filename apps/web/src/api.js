@@ -50,7 +50,8 @@ export async function createGuestSession(nickname, legacyGuestId = null) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify({ nickname, ...(legacyGuestId ? { legacyGuestId } : {}) }),
+    // The campaign that brought this visitor (utm_*): on the server's guest_created event and the person.
+    body: JSON.stringify({ nickname, ...(legacyGuestId ? { legacyGuestId } : {}), source: signupSource() }),
   })
   if (!res.ok) throw new Error('Failed to create session')
   return res.json()
@@ -2460,6 +2461,32 @@ export function fetchDailyArchive({ scope = 'world', cityId, before, theme, limi
 /** order 'new': Today's photos (newest first, players' photos only, up to 60). */
 export function fetchDailyTodayProofs({ scope = 'world', cityId, limit = 12, locale, order } = {}) {
   return daily('GET', '/daily/today/proofs', { params: { scope, cityId: cityNum(cityId), limit, locale, order } })
+}
+
+/** The web's Today landing (2026-12-05): one players' photo per city, the cities count, the challenge text and its deadline. */
+export function fetchTodayLanding(locale) {
+  return daily('GET', '/daily/today/proofs', { params: { scope: 'cities', players: '1', limit: 12, locale } })
+}
+
+/** Publish my photo for today's challenge (web, since 2026-12-05). An account is required: 401 code signup_required. */
+export function postDailyProof({ photoUrl, caption }) {
+  return daily('POST', '/daily/proofs', { body: { photoUrl, caption: caption || null, locationPrecision: 'city' } })
+}
+
+/**
+ * "Email me tomorrow's challenge": an account with the email only, opted in to the daily email (it confirms the
+ * address first). Signs this browser in. Errors carry .code (email_taken, invalid_email) and .status.
+ */
+export async function emailOnlySignup(email, nickname) {
+  const res = await fetch(`${BASE}/auth/email-signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Platform': 'web' },
+    credentials: 'include',
+    body: JSON.stringify({ email, nickname, eula_accepted: true, locale: i18n.language, source: signupSource() }),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Signup failed'), { code: data.code ?? null, status: res.status })
+  return data // { user, token }
 }
 
 export async function fetchDailyProof(id, locale) {

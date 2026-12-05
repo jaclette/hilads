@@ -5669,6 +5669,25 @@ try {
 } catch (Throwable $e) {
     echo '  ERR row-level security: ' . $e->getMessage() . "\n";
 }
+// "Email me tomorrow's challenge" (web landing, 2026-12-05): opt-in, language, unsubscribe token, and who got which date.
+// Reversal: DROP TABLE daily_email_sends; ALTER TABLE users DROP COLUMN daily_email_opt_in_at, DROP COLUMN daily_email_off_at,
+// DROP COLUMN daily_email_locale, DROP COLUMN daily_email_token;
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_email_opt_in_at TIMESTAMPTZ", 'users.daily_email_opt_in_at');
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_email_off_at TIMESTAMPTZ", 'users.daily_email_off_at');
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_email_locale TEXT", 'users.daily_email_locale');
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_email_token TEXT", 'users.daily_email_token');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_daily_email_token ON users (daily_email_token) WHERE daily_email_token IS NOT NULL", 'idx_users_daily_email_token');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_users_daily_email ON users (id) WHERE daily_email_opt_in_at IS NOT NULL AND daily_email_off_at IS NULL", 'idx_users_daily_email');
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS daily_email_sends (
+        challenge_date DATE NOT NULL,
+        user_id        TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        sent_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (challenge_date, user_id)
+    )
+", 'daily_email_sends');
+run($pdo, "ALTER TABLE daily_email_sends ENABLE ROW LEVEL SECURITY", 'daily_email_sends rls');
+
 // The functions the Supabase advisor flags (mutable search_path): pinned to public, extensions, pg_temp, which is how they
 // resolve today ("$user", public, extensions: pgcrypto's gen_random_bytes / digest live in extensions on Supabase).
 try {

@@ -23,12 +23,7 @@ final class EmailVerification
         if (self::isVerified($user) || empty($user['email'])) {
             return false;
         }
-        $pdo = Database::pdo();
-        $pdo->prepare("UPDATE email_verification_tokens SET used_at = now() WHERE user_id = ? AND used_at IS NULL")->execute([$user['id']]);
-        $raw = bin2hex(random_bytes(32));
-        $pdo->prepare("INSERT INTO email_verification_tokens (token_hash, user_id, expires_at) VALUES (?, ?, now() + make_interval(hours => ?))")
-            ->execute([hash('sha256', $raw), $user['id'], self::TTL_HOURS]);
-        $url = rtrim(getenv('APP_URL') ?: 'https://hilads.live', '/') . '/verify-email?token=' . $raw;
+        $url = self::newLink($user);
         $first = explode(' ', (string) ($user['display_name'] ?? ''))[0] ?: 'there';
         $h = static fn(string $s): string => htmlspecialchars($s);
         $subject = 'Confirm your email for Hilads';
@@ -40,6 +35,17 @@ final class EmailVerification
         $text = "{$subject}\n\nHi {$first},\n\nConfirm this is your email (your points then count in Hilads contests):\n{$url}\n\n"
             . 'The link works for ' . self::TTL_HOURS . " hours. Didn't sign up? Ignore this email.";
         return AuthService::sendEmail((string) $user['email'], $subject, $html, $text);
+    }
+
+    /** A new confirmation link for this account (earlier ones stop working). Also the "later" email's double opt-in (DailyEmail). */
+    public static function newLink(array $user): string
+    {
+        $pdo = Database::pdo();
+        $pdo->prepare("UPDATE email_verification_tokens SET used_at = now() WHERE user_id = ? AND used_at IS NULL")->execute([$user['id']]);
+        $raw = bin2hex(random_bytes(32));
+        $pdo->prepare("INSERT INTO email_verification_tokens (token_hash, user_id, expires_at) VALUES (?, ?, now() + make_interval(hours => ?))")
+            ->execute([hash('sha256', $raw), $user['id'], self::TTL_HOURS]);
+        return rtrim(getenv('APP_URL') ?: 'https://hilads.live', '/') . '/verify-email?token=' . $raw;
     }
 
     /**

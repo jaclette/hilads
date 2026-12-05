@@ -1406,6 +1406,58 @@ $router->add('POST', '/api/v1/auth/signup', function () {
     Response::json(['user' => AuthService::ownFields($user), 'token' => $user['_token']], 201);
 });
 
+// POST /api/v1/auth/email-signup {email, locale, eula_accepted, source?} - "Email me tomorrow's challenge" (web landing,
+// 2026-12-05): an account with the email only, opted in to the daily challenge email. It gets ONE email (confirm the
+// address); the daily email goes to confirmed addresses only (DailyEmail). Signed in at once, like a sign-up.
+$router->add('POST', '/api/v1/auth/email-signup', function () {
+    enforceRateLimit('auth_signup', 10, 600);
+    $body = Request::json();
+    if ($body === null) Response::json(['error' => 'Invalid JSON body'], 400);
+    if (($body['eula_accepted'] ?? null) !== true) {
+        Response::json(['error' => 'EULA acceptance required'], 422);
+    }
+    $guestId = GuestIdentity::current();
+    // The guest's nickname (the client's, shown in the city already) names the account; never the email.
+    $nickname = is_string($body['nickname'] ?? null) && mb_strlen(trim($body['nickname'])) <= 20 ? $body['nickname'] : null;
+    $user = AuthService::emailOnlySignup((string) ($body['email'] ?? ''), $guestId, $nickname);
+    $locale = is_string($body['locale'] ?? null) ? $body['locale'] : 'en';
+    DailyEmail::optIn($user['id'], $locale);
+    Invites::recordDevice($user['id']);
+    GuestLinks::link($user['id'], $guestId, 'signup');
+    UserSignups::record($user, $body + ['locale' => $locale], $guestId);
+    UserSignups::touch($user['id']);
+    try {
+        DailyEmail::sendWelcome(UserRepository::findById($user['id']) ?? $user);
+    } catch (\Throwable $e) {
+        error_log('[daily-email] welcome not sent: ' . $e->getMessage());
+    }
+    AnalyticsService::capture('user_registered', $user['id'], [
+        'guest_id' => $guestId, 'user_id' => $user['id'], 'is_guest' => false, 'method' => 'email_only',
+    ] + UserSignups::analyticsSource($body));
+    AnalyticsService::mergeGuest($user['id'], $guestId);
+    Response::json(['user' => AuthService::ownFields($user), 'token' => $user['_token']], 201);
+});
+
+// GET|POST /api/v1/email/unsubscribe?t= - the daily challenge email's one-click unsubscribe (link and
+// List-Unsubscribe-Post). Answers a small page; the token is the account's random daily_email_token.
+$unsubscribeEmail = function () {
+    $ok = DailyEmail::unsubscribe((string) ($_GET['t'] ?? ''));
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        Response::json(['ok' => $ok]);
+    }
+    $s = DailyEmail::strings(UserSignups::language($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null) !== null
+        ? DailyI18n::normalize(UserSignups::language($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null)) : 'en');
+    http_response_code($ok ? 200 : 404);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hilads</title></head>'
+       . '<body style="margin:0;padding:48px 20px;background:#FCF3EC;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#2B1A12">'
+       . '<div style="max-width:420px;margin:0 auto"><p style="font-weight:800;font-size:20px;color:#E86520">Hilads</p><p style="font-size:18px">'
+       . htmlspecialchars($ok ? $s['unsubscribed'] : 'This link no longer works.') . '</p></div></body></html>';
+    exit;
+};
+$router->add('GET', '/api/v1/email/unsubscribe', $unsubscribeEmail);
+$router->add('POST', '/api/v1/email/unsubscribe', $unsubscribeEmail);
+
 $router->add('POST', '/api/v1/auth/login', function () {
     $body = Request::json();
     // The store review account's sign-in is not rate limited: reviewers often share IPs.
@@ -2341,7 +2393,10 @@ $router->add('POST', '/api/v1/guest/session', function () {
         : NicknameGenerator::generate();
 
     if (!$rotated) {
-        AnalyticsService::defer('guest_created', $guestId, ['nickname' => $nickname]);
+        // The campaign that brought the visitor (web: utm_* of the landing URL), on the event and set once on the person.
+        $utm = UserSignups::cleanUtm(is_array($body['source'] ?? null) ? ($body['source']['utm'] ?? null) : null) ?? [];
+        $utm = array_intersect_key($utm, array_flip(['utm_source', 'utm_medium', 'utm_campaign']));
+        AnalyticsService::defer('guest_created', $guestId, ['nickname' => $nickname] + $utm + ($utm ? ['$set_once' => $utm] : []));
     }
 
     Response::json(['guestId' => $guestId, 'guestKey' => $key, 'nickname' => $nickname, 'rotated' => $rotated], 201);
@@ -13353,10 +13408,13 @@ $router->add('GET', '/api/v1/daily/today/proofs', function () {
     $limit  = max(1, min($feed ? 60 : 20, (int) ($_GET['limit'] ?? 12)));
     // Today around the world: one card per city, its most voted answer (V4 votes).
     if (($_GET['scope'] ?? 'world') === 'cities') {
-        $strip = DailyProofRepository::perCity($challenge['id'], $limit);
+        // players=1 (the web's Today landing): players' photos only (no demo, seed or suggestion), and the cities count.
+        $strip = DailyProofRepository::perCity($challenge['id'], $limit, ($_GET['players'] ?? '') === '1');
         $viewerId = $user['id'] ?? null;
         $visible  = DailyVotes::annotate(filterByBlocks($strip['rows'], dailyBlocks($user), 'user_id', 'guest_id'), $viewerId);
         Response::json(['date' => $date, 'scope' => 'cities', 'city' => null, 'total' => $strip['total'], 'countries' => $strip['countries'],
+                        'cities' => $strip['cities'] ?? null, 'endsAt' => DailyClock::nextDropAt()->getTimestamp(),
+                        'challenge' => ['text' => DailyChallengeRepository::formatChallenge($challenge, null, DailyI18n::current())['text'] ?? null],
                         'ranked' => false, 'proofs' => array_map(
                             static fn(array $r): array => DailyProofRepository::format($r, $viewerId) + ['rank' => null, 'cityCount' => (int) $r['city_count']],
                             $visible)]);

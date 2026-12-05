@@ -394,7 +394,7 @@ export default function LandingPage({
   const heroJoinRef = useRef(null)
 
   useEffect(() => {
-    track('landing_viewed')
+    track('legacy_landing_viewed')
   }, [])
 
   function scrollToJoin() {

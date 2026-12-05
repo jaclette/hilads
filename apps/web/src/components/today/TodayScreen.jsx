@@ -185,7 +185,7 @@ function usePulseVisible(el) {
 function Ticket({ data, countries, loading }) {
   const { t } = useDc()
   const seasonal = useSeasonalLive()
-  const { scope, openDaily } = useDaily()
+  const { scope, openDaily, account, startWebPlay } = useDaily()
   const [showOriginal] = useOriginal()
   const secondsLeft = useCountdown(data?.challenge ? data.nextDropAt : null)
   const [pulseEl, setPulseEl] = useState(null)
@@ -275,10 +275,13 @@ function Ticket({ data, countries, loading }) {
         </div>
         {showSteps && <Steps compareType={challenge.compare?.type ?? null} price={!!challenge.compare?.priceLabel} />}
         {challenge.isActive ? (
-          // White on the photo, pulsing (paused off screen, in a hidden tab, with reduced motion). The web opens the app modal.
+          // White on the photo, pulsing (paused off screen, in a hidden tab, with reduced motion). A guest plays on the web; an account gets the app modal.
           <span ref={setPulseEl} className={`today-cta-pulse${HERO_CTA_TONE === 'sun' ? ' today-cta-pulse--sun' : ''}${isFinalHours(secondsLeft) ? ' today-cta-pulse--fast' : ''}${pulseOn ? '' : ' today-cta-pulse--paused'}`}>
             <button type="button" className="today-cta"
                onClick={(e) => { e.stopPropagation(); navigator.vibrate?.(8); track('web_today_take_clicked', { store: store ?? 'ios', surface: 'today' })
+                 // A visitor without an account plays on the web (2026-12-05): the photo picker opens in this tap.
+                 // Signed-in visitors keep the app modal, unchanged.
+                 if (!account && startWebPlay) { startWebPlay('today_hero'); return }
                  openAppModal({ action: 'play', city: cityShort, cityId: here?.id ?? null, surface: 'today_hero' }) }}>
               <Icon name="camera-outline" size={20} />{ctaLabel}
             </button>

@@ -42,6 +42,14 @@ export function signupSource() {
   } catch { return {} }
 }
 
+/** utm_source / utm_medium / utm_campaign of this visit (else the first kept): for events and the person. */
+export function campaignTags() {
+  const a = visitorAttribution()
+  const out = {}
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) if (a[k]) out[k] = a[k]
+  return out
+}
+
 export function captureUtm() {
   try {
     const p = new URLSearchParams(window.location.search)

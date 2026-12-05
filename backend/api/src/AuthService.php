@@ -330,7 +330,9 @@ class AuthService
         }
 
         $user = UserRepository::findByEmail($email);
-        if ($user === null || empty($user['password_hash'])) {
+        // An email-only account ("Email me tomorrow's challenge", no password yet) sets its first password
+        // through this same link. A Google-only account still never gets one.
+        if ($user === null || (empty($user['password_hash']) && !empty($user['google_id']))) {
             // User not found or OAuth-only account - silent success
             return;
         }
@@ -541,6 +543,73 @@ class AuthService
             return false;
         }
         return true;
+    }
+
+    /**
+     * Up to 100 emails in one call (Resend's batch endpoint), each already in Resend's shape
+     * (from, to, subject, html, text, headers?). False on any error: nothing of the batch is assumed sent.
+     */
+    public static function sendEmailBatch(array $emails): bool
+    {
+        $apiKey = getenv('RESEND_API_KEY');
+        if (!$apiKey || !$emails) {
+            if (!$apiKey) error_log('[AuthService] RESEND_API_KEY not set - batch not sent');
+            return false;
+        }
+        $ch = curl_init('https://api.resend.com/emails/batch');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => json_encode(array_values($emails), JSON_UNESCAPED_UNICODE),
+            CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $apiKey, 'Content-Type: application/json'],
+            CURLOPT_TIMEOUT        => 20,
+        ]);
+        $response = curl_exec($ch);
+        $status   = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($status < 200 || $status >= 300) {
+            error_log('[AuthService] Resend batch error ' . $status . ': ' . $response);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * "Email me tomorrow's challenge": an account with an email only (no password: it can set one later with
+     * "Forgot password"), opted in to the daily email. The name is the guest's nickname, never the email.
+     * A known email answers 409 like the sign-up (the screen then offers to log in).
+     */
+    public static function emailOnlySignup(string $email, ?string $guestId, ?string $nickname): array
+    {
+        $email = strtolower(trim($email));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 254) {
+            Response::json(['error' => 'Invalid email address', 'code' => 'invalid_email'], 422);
+        }
+        if (UserRepository::findByEmail($email) !== null) {
+            Response::json(['error' => 'An account with this email already exists', 'code' => 'email_taken'], 409);
+        }
+        $name = mb_substr(trim(strip_tags((string) $nickname)), 0, 30);
+        if ($name === '') {
+            $name = 'Player';
+        }
+        try {
+            $user = UserRepository::create([
+                'email'         => $email,
+                'password_hash' => null,
+                'username'      => UsernameService::generateUnique($name),
+                'display_name'  => $name,
+                'guest_id'      => $guestId,
+                'mode'          => 'exploring',
+            ]);
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() === 'email_already_exists') {
+                Response::json(['error' => 'An account with this email already exists', 'code' => 'email_taken'], 409);
+            }
+            throw $e;
+        }
+        $user = UserRepository::acceptEula($user['id']);
+        $user['_token'] = self::createDbSession($user['id']);
+        return $user;
     }
 
     // ── Profile field sanitisation ────────────────────────────────────────────

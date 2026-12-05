@@ -51,6 +51,10 @@ import { updateProfile, setNetHint } from './api'
 import { searchCities, pickCity, setMyCity } from './api'
 import LandingPage from './components/LandingPage'
 import StoriesLanding from './components/StoriesLanding'
+import TodayLanding from './components/TodayLanding'
+import { openPhotoPicker, requestPlay, setPlayContext } from './lib/webPlay'
+import { guessCity } from './lib/landingCity.mjs'
+import { campaignTags } from './lib/utm'
 import { FEATURED_CITY, MIN_LIVE_COUNT } from './config/featuredCity'
 import { saigonRecheckOutcome } from './lib/saigonRecheck'
 import AttendeeAvatars from './components/AttendeeAvatars'
@@ -244,6 +248,16 @@ function parseDeepLink() {
 function isBareHome(link) {
   if (link !== null) return false
   try { return !new URLSearchParams(window.location.search).get('auth') } catch { return true }
+}
+
+/**
+ * The web's Today landing (2026-12-05): a new visitor on / (no account, no saved guest and city) sees
+ * today's challenge and plays from there; nothing is created before Play or the email. Everyone else as before.
+ */
+function isTodayLandingVisit() {
+  try {
+    return isBareHome(parseDeepLink()) && !localStorage.getItem(AUTH_FLAG_KEY) && !loadIdentity()?.channelId && !loadGuestId()
+  } catch { return false }
 }
 
 function isPublicEntryLink(link) {
@@ -1078,8 +1092,16 @@ export default function App() {
   // later return to onboarding (logout, failed join) shows the landing again.
   const [entryJoin, setEntryJoin] = useState(() => {
     const link = parseDeepLink()
-    try { return (isPublicEntryLink(link) || isBareHome(link)) && !localStorage.getItem(AUTH_FLAG_KEY) } catch { return false }
+    try { return (isPublicEntryLink(link) || isBareHome(link)) && !localStorage.getItem(AUTH_FLAG_KEY) && !isTodayLandingVisit() } catch { return false }
   })
+  // The Today landing (new visitors on /) and its city: IP, else the browser's time zone, else its language.
+  const [todayLanding, setTodayLanding] = useState(() => isTodayLandingVisit())
+  const todayLandingRef = useRef(todayLanding); todayLandingRef.current = todayLanding
+  const [landingCity, setLandingCity] = useState(null)              // {channelId, city, country, timezone, how}
+  const [landingCityStatus, setLandingCityStatus] = useState('detecting') // detecting | ok | failed
+  const [landingStories, setLandingStories] = useState(null)        // null, or {photo} : the stories from the landing
+  const playAfterPickRef = useRef(false)
+  const [todayKey, setTodayKey] = useState(0)
   useEffect(() => { if (status !== 'onboarding') setEntryJoin(false) }, [status])
   // ── World channel (global companion channel) ──
   const [channelScope, setChannelScope] = useState('city') // 'city' | 'world'
@@ -1544,6 +1566,20 @@ export default function App() {
   useBackLayer(passportSub !== null, () => setPassportSub(null))
   useBackLayer(showWorldArrivals, () => setShowWorldArrivals(false))
   useBackLayer(showCityPicker, () => setShowCityPicker(false))
+  // The web play flow (mounted beside App, main.jsx) gets the account, the city it plays from, the guest and
+  // what to do after a sign-up / a publish. The callbacks go through refs: the latest render's functions.
+  const webAuthRef = useRef(null); webAuthRef.current = completeWebAuth
+  const webDoneRef = useRef(null)
+  webDoneRef.current = () => { goToTodayTab(); setTodayKey(k => k + 1) }
+  useEffect(() => {
+    setPlayContext({
+      account, cityName: city ? shortCityName(city) : null, channelId: channelId ?? landingCity?.channelId ?? null,
+      guestId: guest?.guestId ?? null, guestNickname: nickname,
+      onAuthed: (u, isSignup) => webAuthRef.current?.(u, isSignup),
+      onForgotPassword: () => setShowForgotPassword(true),
+      onDone: () => webDoneRef.current?.(),
+    })
+  }, [account, city, channelId, landingCity, guest, nickname])
   useBackLayer(showEventDrawer, () => setShowEventDrawer(false))
   useBackLayer(showPeopleDrawer, () => setShowPeopleDrawer(false))
   useBackLayer(showArrivalsSheet, () => setShowArrivalsSheet(false))
@@ -2101,12 +2137,12 @@ export default function App() {
   //   anything else (unknown / data centre / too slow / error) → null: the caller shows the city
   //   picker. NEVER a default city (it used to be Saigon for everyone not found in time).
   const GEO_BUDGET_MS = 1500
-  function fetchGeo(path, { raw = false } = {}) {
+  function fetchGeo(path, { raw = false, budget = GEO_BUDGET_MS } = {}) {
     const t0 = performance.now()
     let timedOut = false
     return Promise.race([
       fetch('/api/geo', { headers: { Accept: 'application/json' } }).then(r => (r.ok ? r.json() : null)).catch(() => null),
-      new Promise(resolve => setTimeout(() => { timedOut = true; resolve(null) }, GEO_BUDGET_MS)),
+      new Promise(resolve => setTimeout(() => { timedOut = true; resolve(null) }, budget)),
     ]).then(geo => {
       if (geo?.network === 'datacenter') setNetHint('dc')
       track('geo_detection', {
@@ -2149,6 +2185,43 @@ export default function App() {
       setDetectedCity('unknown')
       previewFeaturedCity()
       return null
+    })
+  }
+
+  // The Today landing's city (2026-12-05). The landing is on screen at once, whatever this takes:
+  //   1. IP (/api/geo), 3 s (the owner's own Reddit visit timed out at 1.5 s and got the picker)
+  //   2. the browser's time zone (Asia/Ho_Chi_Minh → Saigon), 3. its language's country (es-AR → Argentina)
+  //   none → "Choose your city" (the picker opens on that, or on Play). Never a default city.
+  // Returns the location to join, or null. Nothing is joined here: Play does.
+  function resolveTodayCity() {
+    featuredEntryRef.current = true
+    geoPickerRef.current = false
+    const citiesP = import('../api/_cities.mjs').then(m => m.CITIES).catch(() => [])
+    const done = (loc, method, extra = {}) => {
+      track('city_auto_detected', { success: !!loc, method: method ?? 'none', city: loc?.city ?? null, ...extra, ...campaignTags() })
+      setLandingCity(loc)
+      setLandingCityStatus(loc ? 'ok' : 'failed')
+      if (loc) {
+        setCity(loc.city)
+        setCityCountry(loc.country ?? null)
+        setPreviewChannelId(loc.channelId)
+        setPreviewTimezone(loc.timezone ?? 'UTC')
+        setDetectedCity(loc.city)
+      } else {
+        setDetectedCity('unknown')
+      }
+      return loc
+    }
+    return fetchGeo('today_landing', { budget: 3000 }).then(async (geo) => {
+      if (geo) {
+        setIpChannelId(geo.channelId)
+        return done({ channelId: geo.channelId, city: geo.city, country: geo.country, timezone: geo.timezone, how: 'ip' }, 'ip', { geo_state: geo.state })
+      }
+      let tz = null
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone } catch { tz = null }
+      const langs = (typeof navigator !== 'undefined' && (navigator.languages?.length ? navigator.languages : [navigator.language])) || []
+      const { location, method } = guessCity(await citiesP, { tz, langs })
+      return done(location ? { ...location, how: 'ip' } : null, method, { timezone: tz })
     })
   }
 
@@ -2305,7 +2378,10 @@ export default function App() {
       const entryLink   = parseDeepLink()
       const storiesEntry = !entryLink || entryLink.type === 'landing_challenge'
       const willAutoRejoin = !!localStorage.getItem(AUTH_FLAG_KEY) && !!loadIdentity()?.channelId
-      if (storiesEntry && !willAutoRejoin) {
+      if (todayLandingRef.current) {
+        // A new visitor on /: the Today landing finds their city (IP, time zone, language), no join.
+        locPromiseRef.current = resolveTodayCity()
+      } else if (storiesEntry && !willAutoRejoin) {
         // Bare / : IP-detect the closest supported city (State A/B), no GPS prompt.
         // (/c/:id already set locPromiseRef above, so it never reaches here.)
         locPromiseRef.current = resolveLandingCity()
@@ -2362,7 +2438,8 @@ export default function App() {
       // Auto-create a guest session in the background. LandingPage stays the
       // entry point only for direct hilads.live/ visits (the marketing path).
       const link = parseDeepLink()
-      if ((isPublicEntryLink(link) || isBareHome(link)) && !guestAutoJoinedRef.current) {
+      // The Today landing joins on Play only (2026-12-05).
+      if ((isPublicEntryLink(link) || isBareHome(link)) && !guestAutoJoinedRef.current && !todayLandingRef.current) {
         guestAutoJoinedRef.current = true
         // handleJoin awaits locPromiseRef.current (already set by the deep-link
         // resolver effect above), creates the guest session, joins the
@@ -3272,8 +3349,10 @@ export default function App() {
       // first paint of the city channel. Context (_ctx) is captured at call-time
       // inside trackDeferred so city/country/user are still correct.
       if (!savedGuestId) {
-        identifyUser(session.guestId, { account_type: 'guest' })
-        trackDeferred('guest_created')
+        // The campaign that brought them, set once on the person (utm_* of the entry, else the first one kept).
+        const utm = campaignTags()
+        identifyUser(session.guestId, { account_type: 'guest' }, Object.keys(utm).length ? utm : undefined)
+        trackDeferred('guest_created', utm)
       }
       trackDeferred('joined_city', { city: location.city ?? rejoinData?.city ?? null, channel_id: location.channelId })
 
@@ -4411,12 +4490,56 @@ export default function App() {
   function joinCityFromOb(newChannelId, cityName, timezone, country) {
     track('city_picker_selected', { city: cityName })
     setObPickingCity(false)
+    // The Today landing: "change" sets the city it plays from (no join until Play).
+    if (todayLandingRef.current) {
+      track('city_changed', { from: landingCity?.city ?? null, to: cityName, ...campaignTags() })
+      const loc = { channelId: newChannelId, city: cityName, timezone: timezone ?? 'UTC', country: country ?? null, how: 'picked' }
+      setLandingCity(loc)
+      setLandingCityStatus('ok')
+      setCity(cityName)
+      setCityCountry(country ?? null)
+      setPreviewChannelId(newChannelId)
+      setPreviewTimezone(timezone ?? 'UTC')
+      locPromiseRef.current = Promise.resolve(loc)
+      // Play was tapped with no city: the play flow opens now (its "Choose a photo" is the next tap).
+      if (playAfterPickRef.current) { playAfterPickRef.current = false; startTodayPlay(loc, false) }
+      return
+    }
     setCity(cityName)
     setCityCountry(country ?? null)
     setPreviewChannelId(newChannelId)
     setPreviewTimezone(timezone ?? 'UTC')
     locPromiseRef.current = Promise.resolve({ channelId: newChannelId, city: cityName, timezone: timezone ?? 'UTC', country: country ?? null })
     handleJoin(null)
+  }
+
+  // Play on the Today landing: the photo picker opens in this tap, the guest + city join start meanwhile.
+  function playFromLanding() {
+    track('play_today_clicked', { city: landingCity?.city ?? null, city_status: landingCityStatus, ...campaignTags() })
+    if (!landingCity && landingCityStatus === 'detecting') {
+      // Still finding the city (a slow IP lookup, 3 s at most): the photo picker opens now, the join
+      // waits for the city (locPromiseRef); none found → the picker opens after the photo.
+      openPhotoPicker()
+      requestPlay('landing')
+      setTodayLanding(false)
+      handleJoin(null, null, { featured: true })
+      return
+    }
+    if (!landingCity) {
+      // No city (all detection failed): the picker first.
+      playAfterPickRef.current = true
+      openLandingCityPicker()
+      return
+    }
+    startTodayPlay(landingCity, true)
+  }
+
+  function startTodayPlay(loc, withPicker) {
+    if (withPicker) openPhotoPicker()
+    requestPlay('landing')
+    setTodayLanding(false)
+    locPromiseRef.current = Promise.resolve(loc)
+    handleJoin(null, null, { featured: true })
   }
 
   function retryGeo() {
@@ -5087,14 +5210,15 @@ export default function App() {
           {/* Challenges first - the app's headline feature */}
           {challengeCount > 0 && <span className="city-row-challenges">{t('picker.challenges', { count: challengeCount })}</span>}
           {/* Presence: ≥2 online → "X online"; <2 online → "X members" (if any); none → nothing */}
+          {/* Without an account (2026-12-05): members from 5 up only, and no chat-era counts (events, messages). */}
           {ch.activeUsers >= 2
             ? <span className="city-row-users">{t('picker.online', { count: ch.activeUsers })}</span>
-            : memberCount > 0
+            : memberCount >= (account ? 1 : 5)
               ? <span className="city-row-members">{t('picker.members', { count: memberCount })}</span>
               : null}
-          {eventCount > 0 && <span className="city-row-events">{t('picker.events', { count: eventCount })}</span>}
-          {topicCount > 0 && <span className="city-row-topics">{t('picker.hangout', { count: topicCount })}</span>}
-          {ch.messageCount > 0 && <span className="city-row-count">{t('picker.msgs', { count: ch.messageCount })}</span>}
+          {account && eventCount > 0 && <span className="city-row-events">{t('picker.events', { count: eventCount })}</span>}
+          {account && topicCount > 0 && <span className="city-row-topics">{t('picker.hangout', { count: topicCount })}</span>}
+          {account && ch.messageCount > 0 && <span className="city-row-count">{t('picker.msgs', { count: ch.messageCount })}</span>}
         </div>
       </button>
     )
@@ -5213,8 +5337,37 @@ export default function App() {
       )
     }
 
+    // The Today landing (new visitors on /, 2026-12-05). "See all answers" opens the photo stories here,
+    // without a guest (voting, commenting: the sign-up). The city picker below opens on "change".
+    const landingDailyCtx = {
+      account, cityId: landingCity?.channelId ?? null, scope: 'world', here: null, cityCountry, cityName: city,
+      openDaily: () => {}, openProfile: () => {}, openSpot: () => {}, openMapTheme: () => {},
+      needAccount: () => { setLandingStories(null); setObAuthInitialTab('signup'); setObShowAuth(true) },
+      openNotifications: () => {}, openNotification: () => {}, openRanks: () => {}, openToday: () => setLandingStories(null), openCityChat: () => {},
+    }
     return (
       <>
+        {todayLanding ? (landingStories ? (
+          <DailyContext.Provider value={landingDailyCtx}>
+            <Suspense fallback={null}>
+              <StoriesScreen city={landingStories.city} photo={landingStories.photo} source="today_landing" onBack={() => setLandingStories(null)} />
+            </Suspense>
+          </DailyContext.Provider>
+        ) : (
+          <TodayLanding
+            city={landingCity}
+            cityStatus={landingCityStatus}
+            account={account}
+            onPlay={playFromLanding}
+            onChangeCity={openLandingCityPicker}
+            onSeeAll={(p) => {
+              track('see_all_answers_clicked', { from_photo: !!p, ...campaignTags() })
+              setLandingStories({ city: p?.city?.id ?? null, photo: p?.id ?? null })
+            }}
+            onEmailSignedIn={(user) => completeWebAuth(user, false)}
+            onSignIn={() => { setObAuthInitialTab('login'); setObShowAuth(true) }}
+          />
+        )) : (
         <StoriesLanding
           cityName={city}
           cityCountry={cityCountry}
@@ -5235,6 +5388,7 @@ export default function App() {
           onSignUp={() => { setObAuthInitialTab('signup'); setObShowAuth(true) }}
           onSignIn={() => { setObAuthInitialTab('login');  setObShowAuth(true) }}
         />
+        )}
 
         {obPickingCity && (
           <div className="full-page">
@@ -5479,6 +5633,18 @@ export default function App() {
     }
   }
 
+  // An account made or signed in from the web play flow or the landing's email (2026-12-05): same steps as the
+  // Me tab's sign-up, without leaving the screen the visitor is on.
+  function completeWebAuth(user, isSignup) {
+    try { localStorage.setItem(AUTH_FLAG_KEY, '1') } catch { /* private mode */ }
+    accountRef.current = user
+    setAccount(user)
+    if (status === 'ready') arriveAsAccount(user)
+    identifyUser(user.id, { account_type: 'registered' })
+    setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null })
+    track('user_authenticated', { via: isSignup ? 'web_play_signup' : 'web_play_login' })
+  }
+
   const dailyCtx = {
     // The browsed city (the header's), before joining too.
     account, cityId: channelId ?? previewChannelId, scope: channelScope,
@@ -5505,6 +5671,8 @@ export default function App() {
     openToday: () => goToTodayTab(),
     // The city's chat (Hi), from Today's row (no longer a tab).
     openCityChat: () => { track('city_chat_opened', { source: 'today', mentions: notifCounts.badges.chat ?? 0 }); goToCityChannel() },
+    // A guest plays on the web (2026-12-05): the photo picker opens in the tap, then the play flow.
+    startWebPlay: (source) => { track('play_today_clicked', { surface: source, city: city ?? null, ...campaignTags() }); openPhotoPicker(); requestPlay(source) },
   }
 
   return (
@@ -6340,7 +6508,7 @@ export default function App() {
           <RanksScreen header={renderAppHeader()} initial={ranksParams} />
         )}
         {showToday && !showMap && !showProfileDrawer && !showLeaderboard && (
-          <TodayScreen header={renderAppHeader()} onOpenContest={() => goToTripTab()} />
+          <TodayScreen key={todayKey} header={renderAppHeader()} onOpenContest={() => goToTripTab()} />
         )}
       </>
 

@@ -112,6 +112,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/DbRateLimiter.php';
     require_once __DIR__ . '/../src/Reports.php';
     require_once __DIR__ . '/../src/EmailVerification.php';
+    require_once __DIR__ . '/../src/DailyEmail.php';
     require_once __DIR__ . '/../src/PushOnce.php';
     require_once __DIR__ . '/../src/Members.php';
     require_once __DIR__ . '/../src/Waves.php';
@@ -407,6 +408,7 @@ require_once __DIR__ . '/../src/InternalGate.php';
 require_once __DIR__ . '/../src/Uploads.php';
 require_once __DIR__ . '/../src/Reports.php';
 require_once __DIR__ . '/../src/EmailVerification.php';
+require_once __DIR__ . '/../src/DailyEmail.php';
 
 $router = new Router();
 

@@ -97,7 +97,7 @@ function AppModal() {
 }
 
 /** The QR code (desktop only): qrcode-generator, loaded on demand. */
-function QrCode({ text }) {
+export function QrCode({ text }) {
   const [svg, setSvg] = useState(null)
   useEffect(() => {
     let alive = true

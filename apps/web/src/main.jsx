@@ -8,6 +8,7 @@ import i18n, { resolveInitialLocale, loadLocale, RTL_LOCALES } from './i18n'
 
 import { posthogOff, posthogReady } from './lib/posthogQueue'
 import { captureUtm, visitorAttribution } from './lib/utm'
+import { WebPlayHost } from './components/WebPlayFlow'
 import { withAttribution } from './lib/storeLinks.mjs'
 import { initTheme } from './lib/theme'
 import { installKeyboardViewport } from './lib/keyboardViewport'
@@ -165,6 +166,7 @@ async function bootstrap() {
     createRoot(document.getElementById('root')).render(
         <>
             <App />
+            <WebPlayHost />
             <OpenInAppBanner />
             <BootShellDone />
         </>,

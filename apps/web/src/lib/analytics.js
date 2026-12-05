@@ -26,8 +26,9 @@ export function trackDeferred(event, props = {}) {
   _ric(() => withPosthog(ph => ph.capture(event, { platform: PLATFORM, ...snapshot, ...props })))
 }
 
-export function identifyUser(id, props = {}) {
-  withPosthog(ph => ph.identify(id, props))
+/** setOnce: person properties set only if absent (the first campaign stays the person's). */
+export function identifyUser(id, props = {}, setOnce = undefined) {
+  withPosthog(ph => ph.identify(id, props, setOnce))
 }
 
 export function resetAnalytics() {

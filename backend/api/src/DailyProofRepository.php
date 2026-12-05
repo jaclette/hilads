@@ -618,10 +618,13 @@ final class DailyProofRepository
      * with the most answers first: {total, countries, rows (+ city_count)}.
      * Approved proofs only, like the strip. Cached 15 s.
      */
-    public static function perCity(string $challengeId, int $limit): array
+    public static function perCity(string $challengeId, int $limit, bool $playersOnly = false): array
     {
-        return Cache::remember("daily_percity_v2_{$challengeId}_{$limit}", 15, static function () use ($challengeId, $limit): array {
+        $only = $playersOnly ? '1' : '0';
+        return Cache::remember("daily_percity_v3_{$challengeId}_{$limit}_{$only}", 15, static function () use ($challengeId, $limit, $playersOnly): array {
             $pdo  = Database::pdo();
+            // The web landing (playersOnly): players' photos only, never a demo, seed or suggestion photo.
+            $players = $playersOnly ? 'AND NOT p.is_suggestion AND NOT coalesce(p.is_seed, false) AND NOT coalesce(p.is_demo, false)' : '';
             $stmt = $pdo->prepare("
                 SELECT id, city_count FROM (
                     SELECT p.id, count(*) FILTER (WHERE NOT p.is_suggestion) OVER (PARTITION BY p.city_id) AS city_count,
@@ -629,7 +632,7 @@ final class DailyProofRepository
                            row_number() OVER (PARTITION BY p.city_id
                                               ORDER BY p.is_suggestion, p.vote_count DESC, p.created_at ASC, p.id) AS rn
                     FROM daily_proofs p
-                    WHERE p.challenge_id = ? AND p.moderation_status = 'approved' AND p.city_id IS NOT NULL
+                    WHERE p.challenge_id = ? AND p.moderation_status = 'approved' AND p.city_id IS NOT NULL {$players}
                 ) x
                 WHERE rn = 1
                 ORDER BY only_suggestions, city_count DESC, id
@@ -649,14 +652,14 @@ final class DailyProofRepository
                 }
             }
             $stmt = $pdo->prepare("
-                SELECT count(*) AS total, count(DISTINCT c.country) AS countries
+                SELECT count(*) AS total, count(DISTINCT c.country) AS countries, count(DISTINCT p.city_id) AS cities
                 FROM daily_proofs p
                 LEFT JOIN cities c ON c.channel_id = p.city_id
-                WHERE p.challenge_id = ? AND p.moderation_status = 'approved' AND NOT p.is_suggestion
+                WHERE p.challenge_id = ? AND p.moderation_status = 'approved' AND NOT p.is_suggestion {$players}
             ");
             $stmt->execute([$challengeId]);
             $counts = $stmt->fetch(PDO::FETCH_ASSOC);
-            return ['total' => (int) $counts['total'], 'countries' => (int) $counts['countries'], 'rows' => $rows];
+            return ['total' => (int) $counts['total'], 'countries' => (int) $counts['countries'], 'cities' => (int) $counts['cities'], 'rows' => $rows];
         }) ?? ['total' => 0, 'countries' => 0, 'rows' => []];
     }
 

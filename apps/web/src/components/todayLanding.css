@@ -1,0 +1,157 @@
+/* The web's Today landing + the web play flow (2026-12-05). The ad's look: peach ground, Lexend,
+   white city pills. Always light (the visitor has no theme yet). Lexend is loaded by TodayLanding only;
+   the play flow falls back to the app's font when it isn't. */
+
+.tl, .wpf {
+  --tl-bg: #FCF3EC;
+  --tl-ink: #2B1A12;
+  --tl-ink2: #7C2D12;
+  --tl-muted: #6F5B50;
+  --tl-line: #EADDD0;
+  --tl-cta: #E86520;
+  --tl-on-cta: #FFFFFF;
+  --tl-accent: #FF7A3D;
+  --tl-card: #FFFFFF;
+  font-family: 'Lexend', var(--font, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  color: var(--tl-ink);
+  background: var(--tl-bg);
+}
+
+.tl { min-height: 100dvh; padding: env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom)); }
+.tl-wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; }
+.tl-wrap--narrow { max-width: 440px; }
+.tl-file { position: fixed; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.tl-brand { padding: 16px 0 8px; color: var(--tl-ink); }
+
+.tl-hero { padding: 4px 0 16px; }
+/* The first screen of a phone in an in-app browser (~650 px tall): photos and Play both visible. */
+@media (max-height: 760px) and (max-width: 899px) { .tl-title { font-size: clamp(28px, 7.6vw, 40px); } .tl-brand { padding-top: 10px; } }
+.tl-eyebrow { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--tl-ink2); letter-spacing: .01em; }
+.tl-title { margin: 0; font-size: clamp(30px, 8.6vw, 46px); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.tl-title--md { font-size: clamp(26px, 7vw, 36px); margin-bottom: 20px; }
+.tl-title-skel { display: block; height: 1.1em; width: 85%; border-radius: 12px; background: var(--tl-line); }
+.tl-deadline { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 16px; color: var(--tl-muted); }
+
+.tl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tl-grid--1 { grid-template-columns: 1fr; }
+.tl-grid--3 .tl-tile:first-child { grid-row: span 2; aspect-ratio: auto; }
+.tl-tile { position: relative; display: block; aspect-ratio: 1 / 1; border: 0; padding: 0; border-radius: 22px; overflow: hidden; background: var(--tl-line); cursor: pointer; font: inherit; }
+.tl-tile > img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+.tl-tile:hover > img { transform: scale(1.03); }
+.tl-tile:focus-visible { outline: 3px solid var(--tl-cta); outline-offset: 2px; }
+.tl-tile--skel { animation: tl-pulse 1.4s ease-in-out infinite; }
+@keyframes tl-pulse { 50% { opacity: .55; } }
+.tl-pill {
+  position: absolute; inset-inline-start: 10px; bottom: 10px; max-width: calc(100% - 20px);
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: #FFFFFF; color: var(--tl-ink); font-weight: 700; font-size: 14px; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 8px rgba(43, 26, 18, .12);
+}
+.tl-pill .city-flag { border-radius: 3px; flex: none; }
+.tl-count { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--tl-ink2); }
+.tl-empty { margin: 0; padding: 22px 18px; border-radius: 22px; background: var(--tl-card); font-size: 17px; color: var(--tl-ink2); }
+
+.tl-actions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding-top: 22px; }
+.tl-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 0 24px;
+  border: 0; border-radius: 999px; background: var(--tl-cta); color: var(--tl-on-cta);
+  font: inherit; font-size: 19px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, filter .12s ease;
+}
+.tl-cta:active { transform: scale(.98); }
+.tl-cta:hover { filter: brightness(.96); }
+.tl-cta:disabled { opacity: .6; cursor: default; }
+.tl-cta:focus-visible, .tl-secondary:focus-visible, .tl-link:focus-visible { outline: 3px solid var(--tl-ink); outline-offset: 3px; }
+.tl-cta--md { min-height: 54px; font-size: 17px; }
+.tl-secondary {
+  min-height: 54px; padding: 8px 18px; border: 2px solid var(--tl-ink); border-radius: 999px; background: transparent;
+  color: var(--tl-ink); font: inherit; font-size: 16px; font-weight: 600; line-height: 1.25; cursor: pointer; text-wrap: balance;
+}
+.tl-city { margin: 0; text-align: center; font-size: 15px; color: var(--tl-muted); }
+.tl-link { border: 0; padding: 4px 2px; background: none; color: var(--tl-ink2); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tl-seeall { display: inline-flex; align-items: center; justify-content: center; gap: 2px; align-self: center; min-height: 44px; text-decoration: none; }
+
+/* "Not now? Get tomorrow's challenge" */
+.tl-later-top { padding: 12px 0 8px; }
+.tl-back { width: 44px; height: 44px; margin-inline-start: -10px; border: 0; border-radius: 50%; background: none; color: var(--tl-ink); cursor: pointer; display: grid; place-items: center; }
+.tl-later-block { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 24px; background: var(--tl-card); }
+.tl-later-head { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 17px; line-height: 1.4; font-weight: 600; }
+.tl-later-head svg { flex: none; margin-top: 2px; color: var(--tl-cta); }
+.tl-stores { display: flex; flex-wrap: wrap; gap: 10px; }
+.tl-store {
+  flex: 1 1 160px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 18px;
+  border-radius: 14px; background: #111; color: #fff; text-decoration: none;
+}
+.tl-store span { display: flex; flex-direction: column; line-height: 1.1; text-align: start; }
+.tl-store small { font-size: 11px; opacity: .85; }
+.tl-store b { font-size: 18px; }
+.tl-store-play { font-size: 20px; }
+.tl-qr { display: flex; align-items: center; gap: 16px; }
+.tl-qr .app-modal-qr { width: 132px; height: 132px; flex: none; background: #fff; border-radius: 12px; }
+.tl-qr .app-modal-qr svg { width: 100%; height: 100%; }
+.tl-qr-hint { margin: 0; font-size: 15px; color: var(--tl-muted); }
+.tl-or { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--tl-muted); font-size: 14px; }
+.tl-or::before, .tl-or::after { content: ''; flex: 1; height: 1px; background: var(--tl-line); }
+.tl-email { display: flex; flex-direction: column; gap: 10px; }
+.tl-input {
+  min-height: 54px; padding: 0 18px; border: 2px solid var(--tl-line); border-radius: 16px; background: #fff;
+  color: var(--tl-ink); font: inherit; font-size: 17px;
+}
+.tl-input:focus { outline: none; border-color: var(--tl-cta); }
+.tl-error { margin: 0; color: #B3261E; font-size: 15px; }
+.tl-done { margin: 0; padding: 14px 16px; border-radius: 16px; background: #E7F4EA; color: #17643A; font-size: 16px; line-height: 1.45; }
+.tl-terms { margin: 0; font-size: 13px; line-height: 1.45; color: var(--tl-muted); }
+.tl-terms a { color: inherit; }
+
+/* Desktop: the challenge and the buttons on the left, the photos on the right. */
+@media (min-width: 900px) {
+  .tl { display: grid; place-items: center; padding: 40px 48px; }
+  .tl-wrap:not(.tl-wrap--narrow) {
+    max-width: 1080px; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-areas: 'brand grid' 'hero grid' 'actions grid'; column-gap: 56px; align-items: start;
+  }
+  .tl-brand { grid-area: brand; }
+  .tl-hero { grid-area: hero; }
+  .tl-actions { grid-area: actions; max-width: 420px; }
+  .tl-grid-wrap { grid-area: grid; align-self: center; }
+  .tl-grid { grid-template-columns: repeat(3, 1fr); }
+  .tl-tile { aspect-ratio: 4 / 5; }
+  .tl-grid--3 { grid-template-columns: repeat(2, 1fr); }
+  .tl-grid--4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-tile > img, .tl-cta { transition: none; }
+  .tl-tile--skel { animation: none; }
+}
+
+/* ── The play flow (full screen, over everything) ───────────────────────── */
+.wpf { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; overflow-y: auto; padding: env(safe-area-inset-top) 16px calc(20px + env(safe-area-inset-bottom)); }
+.wpf-top { display: flex; justify-content: flex-end; padding: 8px 0; max-width: 480px; width: 100%; margin: 0 auto; }
+.wpf-close { width: 44px; height: 44px; margin-inline-end: -8px; border: 0; border-radius: 50%; background: none; color: var(--tl-ink); cursor: pointer; display: grid; place-items: center; }
+.wpf-body { max-width: 480px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.wpf-body--center { flex: 1; justify-content: center; text-align: center; }
+.wpf-title { margin: 0; font-size: clamp(26px, 7vw, 34px); line-height: 1.12; font-weight: 800; letter-spacing: -0.01em; }
+.wpf-sub { margin: 0; font-size: 16px; line-height: 1.45; color: var(--tl-muted); }
+.wpf-error { margin: 0; color: #B3261E; font-size: 15px; }
+.wpf-photo { position: relative; border-radius: 24px; overflow: hidden; background: var(--tl-line); aspect-ratio: 4 / 5; max-height: 58dvh; }
+.wpf-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wpf-uploading { position: absolute; inset-inline: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.92); font-size: 14px; font-weight: 600; width: fit-content; }
+.wpf-uploading .loading-spinner { width: 16px; height: 16px; border-width: 2px; margin: 0; }
+.wpf-change { align-self: center; min-height: 44px; border: 0; background: none; color: var(--tl-ink2); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.wpf-caption { min-height: 54px; padding: 0 18px; border: 2px solid var(--tl-line); border-radius: 16px; background: #fff; color: var(--tl-ink); font: inherit; font-size: 17px; }
+.wpf-caption:focus { outline: none; border-color: var(--tl-cta); }
+.wpf-city { margin: 0; text-align: center; font-size: 15px; color: var(--tl-muted); }
+.wpf-done-photo { width: 160px; height: 200px; object-fit: cover; border-radius: 20px; align-self: center; transform: rotate(-3deg); box-shadow: 0 10px 30px rgba(43,26,18,.18); margin-bottom: 8px; }
+.wpf-tomorrow { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 6px; padding: 18px; border-radius: 22px; background: #fff; text-align: start; }
+.wpf-tomorrow-title { margin: 0; font-size: 18px; font-weight: 700; }
+
+/* The account step: the existing sign-up, with the photo it publishes above the tabs. */
+.wpf-auth { position: fixed; inset: 0; z-index: 3000; }
+.wpf-auth .full-page { position: absolute; inset: 0; }
+.wpf-auth-intro { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px; border-radius: 18px; background: var(--primary-tint, #FCF3EC); }
+.wpf-auth-thumb { width: 64px; height: 80px; flex: none; object-fit: cover; border-radius: 12px; }
+.wpf-auth-title { margin: 0 0 4px; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.wpf-auth-sub { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted, #6E5D4E); }
+.wpf-auth .page-body > * { flex-shrink: 0; }

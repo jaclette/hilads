@@ -49,6 +49,8 @@ final class DailyDrop
         $out['rates'] = Currencies::refreshIfStale($now);
         // Photo placeholders the inserts didn't get (spots, back office, demo): never throws.
         $out['hashes'] = DailyProofRepository::fillHashes(30);
+        // "Email me tomorrow's challenge" (web landing): today's challenge to the confirmed sign-ups, a batch per tick.
+        $out['emails'] = class_exists('DailyEmail') ? DailyEmail::sendDue($now) : ['status' => 'not_loaded'];
         try {
             $out['pushes'] = DailyPushes::sendDue($now);
         } catch (\Throwable $e) {

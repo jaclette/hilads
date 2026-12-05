@@ -137,6 +137,9 @@ const CARD = { top_local: ['sip', 'trophy-outline'], top_player: ['sip', 'trophy
 const HELLO = { ES: 'hola', MX: 'hola', AR: 'hola', CO: 'hola', CL: 'hola', PE: 'hola', FR: 'bonjour', BE: 'bonjour', VN: 'xin chào', DE: 'hallo', AT: 'servus',
   NL: 'hoi', IT: 'ciao', PT: 'olá', BR: 'oi', JP: 'こんにちは', KR: '안녕하세요', TH: 'สวัสดี', ID: 'halo', PH: 'kumusta', IN: 'namaste', RU: 'привет', CN: '你好', TW: '你好', TR: 'merhaba', GR: 'yassou' }
 
+/** A city's member count on its row: from 5 up for a visitor without an account (2026-12-05: "1 member" reads empty). */
+const showMembers = (n, account) => (account ? n > 0 : n >= 5)
+
 export default function MembersScreen({ scope: initialScope, account, onBack, onOpenProfile, onNeedAccount, onOpenChat, onPickCity, embedded = false, searchQuery = '', top = null }) {
   const { t } = useTranslation('members')
   const world = initialScope.scope === 'world'
@@ -219,7 +222,7 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
           <div className="mb-list">
             {shown.map(c => (
               <button type="button" key={c.id} className="mb-city-row" onClick={() => pickCity(c.id)} aria-label={t('cityA11y', { city: c.name, count: c.members })}>
-                <CityFlag country={c.country} size={20} /><b>{c.name}</b><small>{t('memberCount', { count: c.members })}</small><Icon name="chevron-forward" size={16} />
+                <CityFlag country={c.country} size={20} /><b>{c.name}</b>{showMembers(c.members, account) && <small>{t('memberCount', { count: c.members })}</small>}<Icon name="chevron-forward" size={16} />
               </button>
             ))}
             {!shown.length && <p className="mb-empty">{t('noCityResults', { q: cityQuery.trim() })}</p>}
@@ -260,7 +263,7 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
             {summary.cities.slice(0, 20).map(c => (
               <button type="button" key={c.id} className={`mb-city${worldCity === c.id ? ' is-on' : ''}`} onClick={() => pickCity(c.id)} aria-pressed={worldCity === c.id}
                       aria-label={t('cityA11y', { city: c.name, count: c.members })}>
-                <CityFlag country={c.country} size={18} /><b>{c.name}</b><small>{c.members}</small></button>
+                <CityFlag country={c.country} size={18} /><b>{c.name}</b>{showMembers(c.members, account) && <small>{c.members}</small>}</button>
             ))}
           </div>
         </>)}
@@ -334,7 +337,7 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
           <div className="mb-list">
             {cityMatches.map(c => (
               <button type="button" key={c.id} className="mb-city-row" onClick={() => { if (!embedded) setQuery(''); pickCity(c.id) }}>
-                <CityFlag country={c.country} size={16} /><b>{c.name}</b><small>{t('memberCount', { count: c.members })}</small>
+                <CityFlag country={c.country} size={16} /><b>{c.name}</b>{showMembers(c.members, account) && <small>{t('memberCount', { count: c.members })}</small>}
               </button>
             ))}
           </div>

@@ -41,6 +41,8 @@ foreach ([
     'NotificationCategory', 'Spots', 'Ranks',
     // Scoring v2: the rules and switches (AppConfig: app_settings), seasons, invites.
     'AppConfig', 'Scoring', 'DailySeasons', 'Invites',
+    // The daily challenge email (web landing's "Email me tomorrow's challenge").
+    'AuthService', 'EmailVerification', 'DailyEmail',
 ] as $class) {
     require_once __DIR__ . "/../src/{$class}.php";
 }

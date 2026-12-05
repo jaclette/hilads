@@ -10,7 +10,8 @@ const MODES = [
   { key: 'exploring', icon: 'compass-outline' },
 ]
 
-export default function AuthScreen({ guestId, guestNickname, onSuccess, onBack, onForgotPassword, initialTab = 'signup' }) {
+// intro: an optional line above the tabs (the web play flow: "Create a free account to publish your photo").
+export default function AuthScreen({ guestId, guestNickname, onSuccess, onBack, onForgotPassword, initialTab = 'signup', intro = null }) {
   const { t } = useTranslation('auth')
   const [tab, setTab]         = useState(initialTab) // 'signup' | 'login'
   // Scoring v2: arrived from a friend's invite link → "Invited by @minh".
@@ -87,6 +88,7 @@ export default function AuthScreen({ guestId, guestNickname, onSuccess, onBack, 
       </div>
 
       <div className="page-body page-body--centered" ref={bodyRef}>
+        {intro}
         <div className="auth-tabs">
           <button
             className={`auth-tab${tab === 'signup' ? ' auth-tab--active' : ''}`}
