@@ -195,6 +195,9 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/scoring') {
     require __DIR__ . '/scoring.php';
 
+} elseif ($uri === '/admin/arrivals/recent') {
+    require __DIR__ . '/arrivals_recent.php';
+
 } elseif ($uri === '/admin/arrivals') {
     require __DIR__ . '/arrivals.php';
 

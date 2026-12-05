@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 admin_require_login();
 require_once __DIR__ . '/_people.php';
+require_once __DIR__ . '/_recent_arrivals.php';
 
 $pdo = Database::pdo();
 
@@ -352,8 +353,9 @@ admin_nav('/admin/arrivals');
         <p style="color:var(--faint);font-size:13px;margin:0 0 12px"><?= count($cities) ?> cities · <?= number_format($totalArr) ?> arrivals · <?= htmlspecialchars($rangeLabel, ENT_QUOTES) ?> (UTC+7)</p>
 
         <?php
+        // A bar filters Recent arrivals to its city (the table's "Who arrived →" still opens the city detail).
         $chartLink = static fn(string $id): string =>
-            '/admin/arrivals?channel=' . urlencode($id) . '&from=' . urlencode($from) . '&to=' . urlencode($to);
+            '/admin/arrivals?' . http_build_query(['from' => $from, 'to' => $to, 'view' => $view, 'ra_city' => $id]) . '#recent';
         include __DIR__ . '/_city_bar_chart.php';
         ?>
 
@@ -383,6 +385,18 @@ admin_nav('/admin/arrivals');
             </table>
         </div>
     <?php endif; ?>
+
+    <?php
+    // Recent arrivals, below the chart: the latest arrivals of every city in the range.
+    $cityOptions = $pdo->prepare("
+        SELECT c.id, c.name, ci.country, COUNT(*) AS n
+        FROM messages m JOIN channels c ON c.id = m.channel_id LEFT JOIN cities ci ON ci.channel_id = c.id
+        WHERE m.type = 'system' AND m.event = 'join' AND m.created_at >= :ds::timestamptz AND m.created_at < :de::timestamptz
+        GROUP BY c.id, c.name, ci.country ORDER BY n DESC LIMIT 200
+    ");
+    $cityOptions->execute([':ds' => $ds, ':de' => $de]);
+    echo recent_arrivals_section($pdo, recent_arrivals_filters($_GET, $ds, $de), $from, $to, $view, $cityOptions->fetchAll(PDO::FETCH_ASSOC));
+    ?>
 <?php endif; ?>
 </div>
 <?php

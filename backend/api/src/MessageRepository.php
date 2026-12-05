@@ -536,6 +536,19 @@ class MessageRepository
         ];
     }
 
+    /** utm_source / utm_campaign of the visit, from this request's body (`utm`), short and clean; [] when none. */
+    public static function joinUtm(): array
+    {
+        $body = class_exists('Request') ? Request::json() : null;
+        $utm = is_array($body['utm'] ?? null) ? $body['utm'] : [];
+        $out = [];
+        foreach (['utm_source', 'utm_campaign'] as $k) {
+            $v = $utm[$k] ?? null;
+            if (is_string($v) && ($v = trim($v)) !== '') $out[$k] = mb_substr($v, 0, 80);
+        }
+        return $out;
+    }
+
     public static function addJoinEvent(int $channelId, string $guestId, string $nickname, ?string $userId = null, ?string $country = null, ?string $ip = null, string $platform = 'unknown', ?string $how = null, ?string $flag = null): array
     {
         $id = bin2hex(random_bytes(8));
@@ -549,8 +562,9 @@ class MessageRepository
             INSERT INTO messages (id, channel_id, type, event, guest_id, user_id, nickname, country, ip_address, ip_hash, geo_city, platform, payload)
             VALUES (?, ?, 'system', 'join', ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)
         ")->execute([$id, self::dbKey($channelId), $guestId, $userId, $nickname, $country, $ip, $ipHash, $geoCity, $platform,
-                     // How the city was chosen, and a suspect arrival's flag (Admin › Arrivals only: never sent to the apps).
-                     $how !== null || $flag !== null ? json_encode(array_filter(['how' => $how, 'flag' => $flag])) : null]);
+                     // How the city was chosen, a suspect arrival's flag, and the campaign of the visit (the web sends its
+                     // utm_source / utm_campaign with the join since 2026-12-05). Admin › Arrivals only: never sent to the apps.
+                     ($extra = array_filter(['how' => $how, 'flag' => $flag] + self::joinUtm())) ? json_encode($extra) : null]);
         // A signed-in arrival ties this device's guest id to the account, and is its latest activity.
         if ($userId !== null && class_exists('GuestLinks')) {
             GuestLinks::link($userId, $guestId, 'device');

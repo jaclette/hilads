@@ -1,4 +1,4 @@
-import { signupSource } from './lib/utm'
+import { signupSource, campaignTags } from './lib/utm'
 import i18n from './i18n'
 import { registerCityNames } from './i18n/cityName'
 
@@ -317,6 +317,9 @@ export async function joinChannel(channelId, sessionId, guestId, nickname, previ
   if (previousChannelId) body.previousChannelId = previousChannelId
   if (how) body.how = how
   if (netHint) body.net = netHint
+  // The visit's campaign (utm_source / utm_campaign), stored on the arrival: Admin › Arrivals › Recent arrivals' Source.
+  const utm = campaignTags()
+  if (utm.utm_source) body.utm = { utm_source: utm.utm_source, ...(utm.utm_campaign ? { utm_campaign: utm.utm_campaign } : {}) }
   const res = await fetch(`${BASE}/channels/${channelId}/join`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Platform': 'web' },
