@@ -8,6 +8,7 @@ import Icon from '../Icon'
 import { FlagSticker, themeColor } from '../joy/Joy'
 import { todayCities } from '../today/TodayCountries'
 import { AnswerChip, captionRepeatsAnswer } from './compareShared'
+import { shareLink } from '../../lib/shareLink'
 import { lastCountries, rememberCountries } from './countryOrder'
 import { LocalPassBadge, ReportProofSheet, getLastToday, personName, seedProofs, useCastVote, useDaily, useDc } from './dailyShared'
 import { CommentButton, commentsTargetOf, useCommentsOpen } from './PhotoCommentsSheet'
@@ -291,6 +292,11 @@ function Bottom({ proof, onProfile, onReport }) {
             <span className="dc-photos-count">{state?.voteCount ?? proof.voteCount}</span>
           </button>
           <CommentButton target={commentsTargetOf(proof)} variant="side" />
+          {/* Share (2026-12-05, owner: like the photo feed from "See all"): the photo's page, native share or copy. */}
+          <button type="button" className="dc-photos-heart" aria-label={t('share.shareProof')}
+                  onClick={() => shareLink({ type: 'proof', path: `/p/${proof.id}`, text: t('worlds.tagline'), source: 'stories' })}>
+            <span className="dc-photos-heart-btn"><Icon name="paper-plane-outline" size={24} /></span>
+          </button>
           {/* Report (someone else's photo): the reasons sheet (the photo feed's flag). */}
           {onReport && !state?.isMine && (
             <button type="button" className="dc-photos-heart" aria-label={t('report.title')} onClick={onReport}>
