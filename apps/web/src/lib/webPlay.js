@@ -8,12 +8,52 @@ let listener = null
 
 export function registerPhotoInput(el) { input = el }
 
-/** Open the device's picker (camera or gallery) now, in the caller's tap. False when no input is mounted. */
+/**
+ * Open the device's picker (camera or gallery) now, in the caller's tap. False when no input is mounted.
+ * Some in-app browsers never open it (2026-12-05: the Reddit app on Android: an Android WebView shows a
+ * file picker only if its app supports one). When the page neither loses focus nor gets a file within
+ * 1.5 s, the play flow is told (onPickerBlocked) and offers to open the page in the phone's browser.
+ */
 export function openPhotoPicker() {
   if (!input) return false
   try { input.value = '' } catch { /* some browsers refuse */ }
+  let opened = false
+  const mark = () => { opened = true }
+  const events = ['blur', 'pagehide']
+  events.forEach((e) => window.addEventListener(e, mark, { once: true }))
+  document.addEventListener('visibilitychange', mark, { once: true })
+  input.addEventListener('change', mark, { once: true })
   input.click()
+  setTimeout(() => {
+    events.forEach((e) => window.removeEventListener(e, mark))
+    document.removeEventListener('visibilitychange', mark)
+    if (!opened && !input?.files?.length) blockedListener?.()
+  }, 1500)
   return true
+}
+
+let blockedListener = null
+export function onPickerBlocked(fn) { blockedListener = fn; return () => { if (blockedListener === fn) blockedListener = null } }
+
+/** This page in the phone's own browser (same path, the visit's utm tags kept): an Android intent to Chrome, else the URL. */
+export function browserLink(tags = {}) {
+  const q = new URLSearchParams({ ...tags, from_app_browser: '1' }).toString()
+  const url = `${window.location.origin}/?${q}`
+  const ua = navigator.userAgent || ''
+  if (!/android/i.test(ua)) return { url, intent: null }
+  const host = window.location.host
+  return { url, intent: `intent://${host}/?${q}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end` }
+}
+
+/** The app hosting this page, when it's an in-app browser we know (for the hint and analytics). */
+export function inAppBrowser() {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : ''
+  if (/Reddit\//i.test(ua)) return 'reddit'
+  if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'facebook'
+  if (/Instagram/i.test(ua)) return 'instagram'
+  if (/musical_ly|TikTok|BytedanceWebview/i.test(ua)) return 'tiktok'
+  if (/; wv\)/.test(ua)) return 'android_webview'
+  return null
 }
 
 /** The play flow listens: open(source) shows it (with what's kept of this session's photo). */

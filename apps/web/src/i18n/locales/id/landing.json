@@ -175,7 +175,13 @@
       "seeToday": "Lihat foto hari ini",
       "change": "Ganti foto",
       "uploadFailed": "Gagal mengunggah. Coba foto lain.",
-      "close": "Tutup"
+      "close": "Tutup",
+      "blockedTitle": "Browser ini tidak bisa membuka fotomu",
+      "blockedBody": "Browser bawaan aplikasi tidak mengizinkan situs memakai kamera atau galerimu. Buka Hilads di browser HP-mu untuk main.",
+      "openChrome": "Buka di Chrome",
+      "menuHint": "Atau ketuk ⋮ di atas, lalu “Buka di browser”.",
+      "menuHintIos": "Ketuk ••• di atas, lalu “Buka di Safari”.",
+      "openBrowser": "Buka di browser-mu"
     }
   }
 }

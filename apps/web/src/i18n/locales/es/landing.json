@@ -186,7 +186,13 @@
       "seeToday": "Ver las fotos de hoy",
       "change": "Cambiar foto",
       "uploadFailed": "No se pudo subir. Prueba con otra foto.",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "blockedTitle": "Este navegador no puede abrir tus fotos",
+      "blockedBody": "El navegador integrado de la app no deja que las webs usen tu cámara ni tu galería. Abre Hilads en el navegador de tu teléfono para jugar.",
+      "openChrome": "Abrir en Chrome",
+      "menuHint": "O toca ⋮ arriba y luego “Abrir en el navegador”.",
+      "menuHintIos": "Toca ••• arriba y luego “Abrir en Safari”.",
+      "openBrowser": "Abrir en tu navegador"
     }
   }
 }

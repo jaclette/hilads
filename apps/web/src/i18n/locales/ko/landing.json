@@ -175,7 +175,13 @@
       "seeToday": "오늘의 사진 보기",
       "change": "사진 바꾸기",
       "uploadFailed": "업로드에 실패했어요. 다른 사진으로 해보세요.",
-      "close": "닫기"
+      "close": "닫기",
+      "blockedTitle": "이 브라우저에서는 사진을 열 수 없어요",
+      "blockedBody": "앱 안의 브라우저는 웹사이트가 카메라나 갤러리를 쓰지 못하게 해요. 휴대폰 브라우저에서 Hilads를 열어 참여하세요.",
+      "openChrome": "Chrome에서 열기",
+      "menuHint": "또는 위쪽 ⋮를 누르고 '브라우저에서 열기'를 선택하세요.",
+      "menuHintIos": "위쪽 •••를 누르고 'Safari에서 열기'를 선택하세요.",
+      "openBrowser": "브라우저에서 열기"
     }
   }
 }

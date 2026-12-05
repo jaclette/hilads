@@ -175,7 +175,13 @@
       "seeToday": "查看今天的照片",
       "change": "更换照片",
       "uploadFailed": "上传失败，请换一张照片试试。",
-      "close": "关闭"
+      "close": "关闭",
+      "blockedTitle": "这个浏览器打不开你的照片",
+      "blockedBody": "应用内置的浏览器不允许网页使用相机或相册。请用手机浏览器打开 Hilads 来参加。",
+      "openChrome": "在 Chrome 中打开",
+      "menuHint": "或点击顶部的 ⋮，再选择“在浏览器中打开”。",
+      "menuHintIos": "点击顶部的 •••，再选择“在 Safari 中打开”。",
+      "openBrowser": "在浏览器中打开"
     }
   }
 }

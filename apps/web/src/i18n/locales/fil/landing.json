@@ -181,7 +181,13 @@
       "seeToday": "Tingnan ang mga litrato ngayon",
       "change": "Palitan ang litrato",
       "uploadFailed": "Hindi na-upload. Subukan ang ibang litrato.",
-      "close": "Isara"
+      "close": "Isara",
+      "blockedTitle": "Hindi mabuksan ng browser na ito ang mga litrato mo",
+      "blockedBody": "Hindi pinapayagan ng built-in na browser ng app na gamitin ng mga website ang camera o gallery mo. Buksan ang Hilads sa browser ng phone mo para maglaro.",
+      "openChrome": "Buksan sa Chrome",
+      "menuHint": "O i-tap ang ⋮ sa itaas, saka ang “Open in browser”.",
+      "menuHintIos": "I-tap ang ••• sa itaas, saka ang “Open in Safari”.",
+      "openBrowser": "Buksan sa browser mo"
     }
   }
 }

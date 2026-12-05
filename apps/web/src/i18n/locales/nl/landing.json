@@ -181,7 +181,13 @@
       "seeToday": "Bekijk de foto's van vandaag",
       "change": "Andere foto",
       "uploadFailed": "Uploaden is niet gelukt. Probeer een andere foto.",
-      "close": "Sluiten"
+      "close": "Sluiten",
+      "blockedTitle": "Deze browser kan je foto's niet openen",
+      "blockedBody": "De ingebouwde browser van de app geeft websites geen toegang tot je camera of galerij. Open Hilads in de browser van je telefoon om te spelen.",
+      "openChrome": "Openen in Chrome",
+      "menuHint": "Of tik bovenaan op ⋮ en dan op ‘Openen in browser’.",
+      "menuHintIos": "Tik bovenaan op ••• en dan op ‘Openen in Safari’.",
+      "openBrowser": "Openen in je browser"
     }
   }
 }

@@ -175,7 +175,13 @@
       "seeToday": "Xem ảnh hôm nay",
       "change": "Đổi ảnh",
       "uploadFailed": "Tải lên không thành công. Thử ảnh khác nhé.",
-      "close": "Đóng"
+      "close": "Đóng",
+      "blockedTitle": "Trình duyệt này không mở được ảnh của bạn",
+      "blockedBody": "Trình duyệt trong ứng dụng không cho trang web truy cập máy ảnh hay thư viện. Hãy mở Hilads bằng trình duyệt của điện thoại để chơi.",
+      "openChrome": "Mở bằng Chrome",
+      "menuHint": "Hoặc chạm ⋮ ở trên cùng, rồi “Mở trong trình duyệt”.",
+      "menuHintIos": "Chạm ••• ở trên cùng, rồi “Mở trong Safari”.",
+      "openBrowser": "Mở bằng trình duyệt"
     }
   }
 }

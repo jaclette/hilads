@@ -175,7 +175,13 @@
       "seeToday": "今日の写真を見る",
       "change": "写真を変更",
       "uploadFailed": "アップロードできませんでした。別の写真で試してください。",
-      "close": "閉じる"
+      "close": "閉じる",
+      "blockedTitle": "このブラウザでは写真を開けません",
+      "blockedBody": "アプリ内ブラウザでは、カメラや写真を使えません。スマホのブラウザで Hilads を開いて参加してください。",
+      "openChrome": "Chromeで開く",
+      "menuHint": "または上の ⋮ をタップして「ブラウザで開く」を選んでください。",
+      "menuHintIos": "上の ••• をタップして「Safariで開く」を選んでください。",
+      "openBrowser": "ブラウザで開く"
     }
   }
 }

@@ -6,7 +6,7 @@ import { uploadImage, postDailyProof, setMyCity } from '../api'
 import { loadGuestKey } from '../lib/guestKey'
 import { track } from '../lib/analytics'
 import { campaignTags } from '../lib/utm'
-import { registerPhotoInput, onPlayRequest, keptPhoto, keepPhoto, subscribePlayContext, getPlayContext } from '../lib/webPlay'
+import { registerPhotoInput, onPlayRequest, keptPhoto, keepPhoto, subscribePlayContext, getPlayContext, openPhotoPicker, onPickerBlocked, browserLink, inAppBrowser } from '../lib/webPlay'
 import { storeForAgent, storeLink } from '../lib/storeLinks.mjs'
 import './todayLanding.css'
 
@@ -35,6 +35,12 @@ export default function WebPlayFlow({ account, cityName, channelId, guestId, gue
   const accountRef = useRef(account); accountRef.current = account
 
   useEffect(() => { registerPhotoInput(inputRef.current); return () => registerPhotoInput(null) }, [])
+  // The picker didn't open (an in-app browser without one): offer the phone's browser.
+  const [blocked, setBlocked] = useState(false)
+  useEffect(() => onPickerBlocked(() => {
+    setBlocked(true)
+    track('photo_picker_blocked', { in_app: inAppBrowser(), source: sourceRef.current, ...campaignTags() })
+  }), [])
   useEffect(() => onPlayRequest((source) => {
     sourceRef.current = source || 'today'
     const kept = keptPhoto()
@@ -56,6 +62,7 @@ export default function WebPlayFlow({ account, cityName, channelId, guestId, gue
   async function onFile(e) {
     const file = e.target.files?.[0]
     if (!file) return
+    setBlocked(false)
     setOpen(true)
     setError(null)
     setPreview(URL.createObjectURL(file))
@@ -158,9 +165,11 @@ export default function WebPlayFlow({ account, cityName, channelId, guestId, gue
             <h2 className="wpf-title">{t('today.flow.title')}</h2>
             <p className="wpf-sub">{t('today.flow.chooseHint')}</p>
             {error && <p className="wpf-error" role="alert">{error}</p>}
-            <button type="button" className="tl-cta" onClick={() => inputRef.current?.click()}>
-              <Icon name="camera-outline" size={22} />{t('today.flow.choose')}
-            </button>
+            {blocked ? <BlockedPicker /> : (
+              <button type="button" className="tl-cta" onClick={() => openPhotoPicker()}>
+                <Icon name="camera-outline" size={22} />{t('today.flow.choose')}
+              </button>
+            )}
           </div>
         )}
 
@@ -170,7 +179,7 @@ export default function WebPlayFlow({ account, cityName, channelId, guestId, gue
               {preview && <img src={preview} alt="" />}
               {uploading && <span className="wpf-uploading"><span className="loading-spinner" />{t('today.flow.uploading')}</span>}
             </div>
-            <button type="button" className="wpf-change" onClick={() => inputRef.current?.click()} disabled={step === 'publishing'}>
+            <button type="button" className="wpf-change" onClick={() => openPhotoPicker()} disabled={step === 'publishing'}>
               {t('today.flow.change')}
             </button>
             <input className="wpf-caption" type="text" maxLength={140} value={caption} placeholder={t('today.flow.captionPlaceholder')}
@@ -198,6 +207,23 @@ export default function WebPlayFlow({ account, cityName, channelId, guestId, gue
         )}
       </div>
     </>
+  )
+}
+
+/** This browser can't open photos (an app's built-in browser): the phone's own browser, where Play works. */
+function BlockedPicker() {
+  const { t } = useTranslation('landing')
+  const { url, intent } = browserLink(campaignTags())
+  const ios = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent || '')
+  const go = () => track('open_in_browser_clicked', { in_app: inAppBrowser(), intent: !!intent, ...campaignTags() })
+  return (
+    <div className="wpf-blocked" role="alert">
+      <p className="wpf-blocked-title">{t('today.flow.blockedTitle')}</p>
+      <p className="wpf-sub">{t('today.flow.blockedBody')}</p>
+      {intent && <a className="tl-cta" href={intent} onClick={go}>{t('today.flow.openChrome')}</a>}
+      <p className="wpf-blocked-hint">{ios ? t('today.flow.menuHintIos') : t('today.flow.menuHint')}</p>
+      {!intent && <a className="tl-link" href={url} target="_blank" rel="noopener noreferrer" onClick={go}>{t('today.flow.openBrowser')}</a>}
+    </div>
   )
 }
 
