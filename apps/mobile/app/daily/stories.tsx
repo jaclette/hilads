@@ -36,6 +36,8 @@ import { lastCountries, todayCities } from '@/features/today/useTodayCountries';
 import { cachedPileProof } from '@/features/today/TodayCountries';
 import { SeasonalScope } from '@/features/event/SeasonalArt';
 import { getLastToday } from '@/hooks/useDaily';
+import { proofShare, type ShareContent } from '@/features/share/content';
+import { ShareSheet } from '@/features/share/ShareSheet';
 import * as Haptics from 'expo-haptics';
 import type { DailyCityGroup, DailyProof } from '@/types';
 
@@ -93,6 +95,8 @@ function Stories() {
   const [paused, setPaused] = useState(false);
   // My own photo's heart lists who liked it.
   const [votersOf, setVotersOf] = useState<string | null>(null);
+  // Share (2026-12-05, owner: the same paper plane as the photo feed opened from "See all"): today's photos only.
+  const [share, setShare] = useState<ShareContent | null>(null);
   const [reduceMotion, setReduceMotion] = useState(false);
   const progress = useRef(new Animated.Value(0)).current;
 
@@ -188,14 +192,14 @@ function Stories() {
   zooming.current = zoom.zooming;
   useEffect(() => { progress.setValue(0); }, [proof?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!proof || paused || interacting || commentsOpen || composing || votersOf || reduceMotion || zoom.zooming) return;
+    if (!proof || paused || interacting || commentsOpen || composing || votersOf || share || reduceMotion || zoom.zooming) return;
     let anim: Animated.CompositeAnimation | null = null;
     progress.stopAnimation(at => {
       anim = Animated.timing(progress, { toValue: 1, duration: Math.max(0, (1 - at) * PHOTO_MS), easing: Easing.linear, useNativeDriver: false });
       anim.start(({ finished }) => { if (finished) next(); });
     });
     return () => { anim?.stop(); };
-  }, [proof?.id, paused, interacting, commentsOpen, composing, votersOf, reduceMotion, zoom.zooming]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [proof?.id, paused, interacting, commentsOpen, composing, votersOf, share, reduceMotion, zoom.zooming]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Swipe down closes; never with two fingers (a pinch) nor while zoomed.
   const pan = useRef(PanResponder.create({
@@ -217,6 +221,8 @@ function Stories() {
 
   // The segments fill in today's theme color (the theme color system, V3 polish 7).
   const tc = themeColor(getLastToday()?.challenge?.special ? 'special' : getLastToday()?.challenge?.theme?.key);
+  // Today's challenge (the stories are today's photos): what Share puts on the card.
+  const shareChallenge = getLastToday()?.challenge ?? null;
   const barColor = { backgroundColor: tc.line ?? tc.fill };
   const openProfile = (p: DailyProof) => {
     if (!canAccessProfile(account)) { router.push('/auth-gate?reason=view_profile' as never); return; }
@@ -267,10 +273,12 @@ function Stories() {
 
       {/* Typing a comment: the photo dims; a tap on it closes the keyboard. */}
       {composing && <Pressable style={[StyleSheet.absoluteFill, styles.dim]} onPress={() => Keyboard.dismiss()} accessibilityRole="button" accessibilityLabel={t('back')} />}
-      {proof && <Bottom proof={proof} insetBottom={insets.bottom + (proof.status === 'approved' ? COMMENT_BAR_H : 0)} onProfile={() => openProfile(proof)} onVoters={() => setVotersOf(proof.id)} />}
+      {proof && <Bottom proof={proof} insetBottom={insets.bottom + (proof.status === 'approved' ? COMMENT_BAR_H : 0)} onProfile={() => openProfile(proof)} onVoters={() => setVotersOf(proof.id)}
+                        onShare={shareChallenge && proof.challengeId === shareChallenge.id ? () => setShare(proofShare(proof, shareChallenge)) : null} />}
       {/* The inline comment bar (on my own photo too: people reply there). */}
       {proof?.status === 'approved' && <StoryCommentBar proof={proof} onComposing={setComposing} />}
       </View>
+      <ShareSheet content={share} source="stories" onClose={() => setShare(null)} />
       <DailyVotersSheet proofId={votersOf} onClose={() => setVotersOf(null)}
                         onOpenUser={id => {
                           setVotersOf(null);
@@ -315,8 +323,8 @@ function TapZones({ proof, onPrev, onNext, onHold }: {
 }
 
 /** The photo's player, answer, caption and heart (on my own photo: who liked it). */
-function Bottom({ proof, insetBottom, onProfile, onVoters }: {
-  proof: DailyProof; insetBottom: number; onProfile: () => void; onVoters: () => void;
+function Bottom({ proof, insetBottom, onProfile, onVoters, onShare }: {
+  proof: DailyProof; insetBottom: number; onProfile: () => void; onVoters: () => void; onShare: (() => void) | null;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -359,6 +367,11 @@ function Bottom({ proof, insetBottom, onProfile, onVoters }: {
           <Text style={styles.count}>{state?.voteCount ?? proof.voteCount}</Text>
         </TouchableOpacity>
         <CommentButton target={commentsTargetOf(proof)} variant="side" />
+        {onShare && (
+          <TouchableOpacity onPress={onShare} accessibilityRole="button" accessibilityLabel={t('share.shareProof')} testID="stories-share" hitSlop={6}>
+            <View style={styles.heart}><Ionicons name="paper-plane" size={24} color={colors.white} /></View>
+          </TouchableOpacity>
+        )}
         {/* Report: someone else's photo (the photo feed's flag). */}
         {!state?.isMine && proof.user.id !== account?.id && (
           <TouchableOpacity onPress={() => askReportPhoto('daily', proof.id, account ? null : identity?.guestId)}
