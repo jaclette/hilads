@@ -16,8 +16,8 @@ declare(strict_types=1);
 final class AdminDashboard
 {
     private const TZ = 'Asia/Ho_Chi_Minh';
-    private const REAL_PHOTO = "NOT p.is_seed AND NOT p.is_demo AND NOT p.is_suggestion AND p.moderation_status NOT IN ('rejected', 'removed')";
-    private const REAL_USER  = "NOT coalesce(u.is_fake, false) AND NOT coalesce(u.is_demo, false) AND NOT coalesce(u.is_review, false)";
+    public const REAL_PHOTO = "NOT p.is_seed AND NOT p.is_demo AND NOT p.is_suggestion AND p.moderation_status NOT IN ('rejected', 'removed')";
+    public const REAL_USER  = "NOT coalesce(u.is_fake, false) AND NOT coalesce(u.is_demo, false) AND NOT coalesce(u.is_review, false)";
 
     /** Run a block, turning a failure into an error the page can show. */
     private static function safe(string $name, callable $f): array
@@ -83,11 +83,11 @@ final class AdminDashboard
 
     /** An author / visitor who is a real person: a guest, or an account that isn't test, seed, review or the house
      *  @hilads account. Staff (is_admin) count: their messages as players are real activity. */
-    private const REAL_PERSON = "(m.user_id IS NULL OR EXISTS (SELECT 1 FROM users u WHERE u.id = m.user_id AND NOT coalesce(u.is_fake, false)
+    public const REAL_PERSON = "(m.user_id IS NULL OR EXISTS (SELECT 1 FROM users u WHERE u.id = m.user_id AND NOT coalesce(u.is_fake, false)
         AND NOT coalesce(u.is_demo, false) AND NOT coalesce(u.is_review, false) AND u.username IS DISTINCT FROM 'hilads'))";
 
     /** An arrival that counts: not flagged as suspect (an IP lookup from another connection, MessageRepository::addJoinEvent). */
-    private const REAL_ARRIVAL = "(m.payload IS NULL OR m.payload->>'flag' IS NULL)";
+    public const REAL_ARRIVAL = "(m.payload IS NULL OR m.payload->>'flag' IS NULL)";
 
     /** The city's Hilads name ("Saigon", not "Ho Chi Minh City"), as the apps show it. */
     private static function cityName(?string $name): string

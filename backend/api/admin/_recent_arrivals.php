@@ -243,11 +243,7 @@ function recent_arrivals_section(PDO $pdo, array $f, string $from, string $to, s
     $state = array_filter(['ra_city' => $f['city'], 'ra_src' => $f['src'] !== 'all' ? $f['src'] : '', 'ra_type' => $f['type'] !== 'all' ? $f['type'] : '', 'ra_internal' => $f['internal'] ? '1' : '']);
     $sel = 'background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px';
     ob_start(); ?>
-    <section id="recent" style="margin-top:28px">
-        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-            <h2 style="margin:0;font-size:18px">Recent arrivals</h2>
-            <span id="ra-updated" style="color:var(--faint);font-size:12px">Updated just now</span>
-        </div>
+    <section id="recent">
         <form method="GET" action="/admin/arrivals#recent" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
             <input type="hidden" name="from" value="<?= ui_e($from) ?>"><input type="hidden" name="to" value="<?= ui_e($to) ?>"><input type="hidden" name="view" value="<?= ui_e($view) ?>">
             <select name="ra_city" onchange="this.form.submit()" style="<?= $sel ?>" aria-label="City">
@@ -273,6 +269,7 @@ function recent_arrivals_section(PDO $pdo, array $f, string $from, string $to, s
                 <input type="checkbox" name="ra_internal" value="1"<?= $f['internal'] ? ' checked' : '' ?> onchange="this.form.submit()"> Show internal
             </label>
             <?php if ($state): ?><a href="<?= $q([]) ?>" class="btn btn-secondary btn-sm">Clear</a><?php endif; ?>
+            <span id="ra-updated" style="margin-left:auto;color:var(--faint);font-size:12px">Updated just now</span>
         </form>
         <p style="color:var(--faint);font-size:12px;margin:0 0 10px">Source: the visit's campaign (stored with web arrivals since 2026-12-05), else the account's sign-up campaign, "app" for iOS / Android, "direct" for a web visit with none; older web guests show "unknown". Played: a photo for the challenge of that day. Photo: any photo after arriving (guests can't post: only once they have an account).</p>
         <div class="table-wrapper">

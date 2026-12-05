@@ -5,6 +5,7 @@ declare(strict_types=1);
 admin_require_login();
 require_once __DIR__ . '/_people.php';
 require_once __DIR__ . '/_recent_arrivals.php';
+require_once __DIR__ . '/_arrivals_metrics.php';
 
 $pdo = Database::pdo();
 
@@ -25,7 +26,8 @@ if ($to < $from) { $to = $from; }
 if ((strtotime($to) - strtotime($from)) / 86400 > 92) {
     $to = (new DateTime($from))->modify('+92 days')->format('Y-m-d');
 }
-$view = (($_GET['view'] ?? '') === 'daily') ? 'daily' : 'sum';
+// Tabs (2026-12-05 redesign): recent (default) | sum (by city) | daily | sources.
+$view = in_array($_GET['view'] ?? '', ['recent', 'sum', 'daily', 'sources'], true) ? (string) $_GET['view'] : 'recent';
 
 // UTC bounds for [from, to] inclusive.
 $ds = $from . ' 00:00:00+07:00';
@@ -247,40 +249,104 @@ admin_nav('/admin/arrivals');
     <?php endif; ?>
 
 <?php else:
-    // ── Range views: accumulation (sum) or per-day breakdown ────────────────
-    $prevFrom = (new DateTime($from))->modify('-1 day')->format('Y-m-d');
-    $nextTo   = (new DateTime($to))->modify('+1 day')->format('Y-m-d');
+    // ── Range views (2026-12-05 redesign): metrics, then the tabs; Recent arrivals first ──────────────────
+    $days = (int) round((strtotime($to) - strtotime($from)) / 86400) + 1;
+    $pFrom = (new DateTime($from))->modify("-{$days} days")->format('Y-m-d');
+    $pDs = $pFrom . ' 00:00:00+07:00';
+    $met  = arrivals_metrics($pdo, $ds, $de);
+    $prev = arrivals_metrics($pdo, $pDs, $ds);
+    $mv = static fn(string $k, array $a): int => (int) ($a[$k] ?? 0);
+    $yesterday = (new DateTime($today))->modify('-1 day')->format('Y-m-d');
+    $presets = [
+        'Today'     => [$today, $today],
+        'Yesterday' => [$yesterday, $yesterday],
+        '7 days'    => [(new DateTime($today))->modify('-6 days')->format('Y-m-d'), $today],
+        '30 days'   => [(new DateTime($today))->modify('-29 days')->format('Y-m-d'), $today],
+    ];
+    $tabHref = static fn(string $v): string => '/admin/arrivals?' . http_build_query(['from' => $from, 'to' => $to, 'view' => $v]);
+    $prevLabel = $days === 1 ? 'the day before' : "the {$days} days before";
     ?>
-    <?= ui_page_head('Moderation', 'Arrivals', 'Who arrived in each city over a date range ("X arrived" in the city chat). Open a city to see who arrived, and ban a guest if needed.') ?>
+    <?= ui_page_head('Growth', 'Arrivals', 'People who opened Hilads in a city ("X arrived" in the city chat): who they are, where they came from, and whether they played.') ?>
 
-    <!-- Range + view controls -->
-    <form method="GET" action="/admin/arrivals" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <span style="color:var(--faint);font-size:13px;font-weight:600">From</span>
-        <input type="date" name="from" value="<?= htmlspecialchars($from, ENT_QUOTES) ?>" max="<?= $today ?>"
-               onchange="this.form.submit()" onclick="if(this.showPicker)this.showPicker()"
-               style="background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px">
+    <!-- Range: presets, then a custom From / To -->
+    <form method="GET" action="/admin/arrivals" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <nav class="seg" aria-label="Range">
+            <?php foreach ($presets as $label => [$pf, $pt]): ?>
+                <a href="<?= ui_e('/admin/arrivals?' . http_build_query(['from' => $pf, 'to' => $pt, 'view' => $view])) ?>"<?= $from === $pf && $to === $pt ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+            <?php endforeach; ?>
+        </nav>
+        <span style="color:var(--faint);font-size:13px;font-weight:600;margin-left:6px">From</span>
+        <input type="date" name="from" value="<?= ui_e($from) ?>" max="<?= $today ?>" onchange="this.form.submit()" onclick="if(this.showPicker)this.showPicker()"
+               style="background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px" aria-label="From">
         <span style="color:var(--faint);font-size:13px;font-weight:600">to</span>
-        <input type="date" name="to" value="<?= htmlspecialchars($to, ENT_QUOTES) ?>" max="<?= $today ?>"
-               onchange="this.form.submit()" onclick="if(this.showPicker)this.showPicker()"
-               style="background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px">
-        <input type="hidden" name="view" value="<?= htmlspecialchars($view, ENT_QUOTES) ?>">
-        <a href="/admin/arrivals" class="btn btn-secondary btn-sm">Today</a>
+        <input type="date" name="to" value="<?= ui_e($to) ?>" max="<?= $today ?>" onchange="this.form.submit()" onclick="if(this.showPicker)this.showPicker()"
+               style="background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px" aria-label="To">
+        <input type="hidden" name="view" value="<?= ui_e($view) ?>">
+        <span style="color:var(--faint);font-size:12px">UTC+7 · compared with <?= $prevLabel ?></span>
     </form>
 
-    <!-- View toggle: Accumulation vs Per day -->
-    <div style="display:flex;gap:8px;margin-bottom:16px">
-        <?php
-        $viewOpts = ['sum' => 'Total', 'daily' => 'Per day'];
-        foreach ($viewOpts as $vk => $vlabel):
-            $active = $view === $vk;
-            $href = '/admin/arrivals?from=' . urlencode($from) . '&to=' . urlencode($to) . '&view=' . $vk;
-        ?>
-            <a href="<?= $href ?>" class="btn btn-sm <?= $active ? 'btn-primary' : 'btn-secondary' ?>"><?= $vlabel ?></a>
-        <?php endforeach; ?>
+    <!-- Metrics: internal people, test accounts and suspect arrivals left out -->
+    <div class="grid kpis arr-kpis" style="margin-bottom:18px">
+        <div class="card kpi" title="Different people (an account, else a guest) who arrived in a city. Internal people, test / demo / review accounts and suspect arrivals left out.">
+            <div class="label">People arrived</div><div class="value num"><?= number_format($mv('people', $met)) ?></div><?= arrivals_delta($mv('people', $met), $mv('people', $prev)) ?>
+            <div class="tile-note"><?= number_format($mv('guests', $met)) ?> guests · <?= number_format($mv('accounts', $met)) ?> accounts</div></div>
+        <div class="card kpi" title="Devices whose first arrival ever is in this range (a new guest id). The rest of the people came back.">
+            <div class="label">First visits</div><div class="value num"><?= number_format($mv('first_visits', $met)) ?></div><?= arrivals_delta($mv('first_visits', $met), $mv('first_visits', $prev)) ?>
+            <div class="tile-note"><?= number_format(max(0, $mv('people', $met) - $mv('first_visits', $met))) ?> returning</div></div>
+        <div class="card kpi" title="Accounts created in this range (test / demo / review and internal accounts left out).">
+            <div class="label">Sign-ups</div><div class="value num"><?= number_format($mv('signups', $met)) ?></div><?= arrivals_delta($mv('signups', $met), $mv('signups', $prev)) ?>
+            <div class="tile-note"><?= $mv('people', $met) > 0 && $mv('signups', $met) <= $mv('people', $met) ? round($mv('signups', $met) / $mv('people', $met) * 100) . '% of people' : 'accounts created' ?></div></div>
+        <div class="card kpi" title="People who arrived and posted a photo in this range (guests can't post: only with an account).">
+            <div class="label">Played</div><div class="value num"><?= number_format($mv('played', $met)) ?></div><?= arrivals_delta($mv('played', $met), $mv('played', $prev)) ?>
+            <div class="tile-note"><?= $mv('people', $met) > 0 ? round($mv('played', $met) / $mv('people', $met) * 100) . '% of people' : '–' ?></div></div>
+        <div class="card kpi" title="Hilads cities with at least one arrival, and the countries people connected from.">
+            <div class="label">Cities</div><div class="value num"><?= number_format($mv('cities', $met)) ?></div><?= arrivals_delta($mv('cities', $met), $mv('cities', $prev)) ?>
+            <div class="tile-note"><?= number_format($mv('countries', $met)) ?> countries</div></div>
+        <?php $topSrc = null; foreach ($met['sources'] ?? [] as $sr) { if (!in_array($sr['key'], ['app', 'direct', 'unknown'], true)) { $topSrc = $sr; break; } } ?>
+        <a class="card kpi" href="<?= ui_e($tabHref('sources')) ?>" title="People by where they came from: the campaign of the visit (web), else the account's sign-up campaign. Opens the Sources tab.">
+            <div class="label">Top campaign</div><div class="value" style="font-size:20px;margin-top:8px"><?= $topSrc ? ui_e($topSrc['key']) : '<span class="faint">none</span>' ?></div>
+            <div class="tile-note"><?= $topSrc ? number_format($topSrc['n']) . ' people' : 'no campaign traffic' ?></div></a>
     </div>
 
+    <?= ui_tabs([
+        ['Recent arrivals', $tabHref('recent'), null, $view === 'recent'],
+        ['By city', $tabHref('sum'), $mv('cities', $met), $view === 'sum'],
+        ['Per day', $tabHref('daily'), null, $view === 'daily'],
+        ['Sources', $tabHref('sources'), null, $view === 'sources'],
+    ], 'Arrivals view') ?>
+    <div style="height:14px"></div>
+
     <?php
-    if ($view === 'daily'):
+    if ($view === 'recent'):
+        // The latest arrivals of every city in the range (filters, Load more, 60 s refresh).
+        $cityOptions = $pdo->prepare("
+            SELECT c.id, c.name, ci.country, COUNT(*) AS n
+            FROM messages m JOIN channels c ON c.id = m.channel_id LEFT JOIN cities ci ON ci.channel_id = c.id
+            WHERE m.type = 'system' AND m.event = 'join' AND m.created_at >= :ds::timestamptz AND m.created_at < :de::timestamptz
+            GROUP BY c.id, c.name, ci.country ORDER BY n DESC LIMIT 200
+        ");
+        $cityOptions->execute([':ds' => $ds, ':de' => $de]);
+        echo recent_arrivals_section($pdo, recent_arrivals_filters($_GET, $ds, $de), $from, $to, 'recent', $cityOptions->fetchAll(PDO::FETCH_ASSOC));
+
+    elseif ($view === 'sources'):
+        // Where people came from, and on what.
+        $people = $mv('people', $met);
+        $srcLabel = static fn(string $k): string => match ($k) {
+            'app' => '📱 App', 'direct' => '🌐 Direct (web)', 'unknown' => '<span class="faint">Unknown (web, before 2026-12-05)</span>',
+            default => ui_e($k),
+        };
+        ?>
+        <div class="grid cols-3">
+            <div class="card card-pad"><h2 style="margin:0 0 10px;font-size:15px">Sources</h2>
+                <?= arrivals_bars(array_map(static fn($r) => [$srcLabel($r['key']), $r['n']], $met['sources'] ?? []), $people) ?>
+                <p class="faint" style="font-size:12px;margin:10px 0 0">The campaign of the web visit (utm_source), else the account's sign-up campaign. A person can count in two sources.</p></div>
+            <div class="card card-pad"><h2 style="margin:0 0 10px;font-size:15px">Platforms</h2>
+                <?= arrivals_bars(array_map(static fn($r) => [people_platform($r['key']), $r['n']], $met['platforms'] ?? []), $people) ?></div>
+            <div class="card card-pad"><h2 style="margin:0 0 10px;font-size:15px">Connected from</h2>
+                <?= arrivals_bars(array_map(static fn($r) => [people_flag($r['key']) . ' ' . ui_e($r['key']), $r['n']], $met['countries_top'] ?? []), $people) ?></div>
+        </div>
+    <?php
+    elseif ($view === 'daily'):
         // Per-(city, UTC-day) counts pivoted in PHP.
         $stmt = $pdo->prepare("
             SELECT c.id, c.name, ci.country,
@@ -355,7 +421,7 @@ admin_nav('/admin/arrivals');
         <?php
         // A bar filters Recent arrivals to its city (the table's "Who arrived →" still opens the city detail).
         $chartLink = static fn(string $id): string =>
-            '/admin/arrivals?' . http_build_query(['from' => $from, 'to' => $to, 'view' => $view, 'ra_city' => $id]) . '#recent';
+            '/admin/arrivals?' . http_build_query(['from' => $from, 'to' => $to, 'view' => 'recent', 'ra_city' => $id]) . '#recent';
         include __DIR__ . '/_city_bar_chart.php';
         ?>
 
@@ -386,17 +452,6 @@ admin_nav('/admin/arrivals');
         </div>
     <?php endif; ?>
 
-    <?php
-    // Recent arrivals, below the chart: the latest arrivals of every city in the range.
-    $cityOptions = $pdo->prepare("
-        SELECT c.id, c.name, ci.country, COUNT(*) AS n
-        FROM messages m JOIN channels c ON c.id = m.channel_id LEFT JOIN cities ci ON ci.channel_id = c.id
-        WHERE m.type = 'system' AND m.event = 'join' AND m.created_at >= :ds::timestamptz AND m.created_at < :de::timestamptz
-        GROUP BY c.id, c.name, ci.country ORDER BY n DESC LIMIT 200
-    ");
-    $cityOptions->execute([':ds' => $ds, ':de' => $de]);
-    echo recent_arrivals_section($pdo, recent_arrivals_filters($_GET, $ds, $de), $from, $to, $view, $cityOptions->fetchAll(PDO::FETCH_ASSOC));
-    ?>
 <?php endif; ?>
 </div>
 <?php
