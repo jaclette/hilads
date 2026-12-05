@@ -121,6 +121,10 @@ function serverLink(data: NotifData): string | null {
 function deepLinkRoute(data: NotifData): string | null {
   const dl = data.deepLink;
   if (typeof dl !== 'string' || !dl.startsWith('/')) return null;
+  // The web's All challenges page (/challenges, any locale) is the app's /daily/archive (2026-12-05: a push
+  // with that link landed on "not found"; universal links already went through +native-intent).
+  if (/^\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?challenges\/?(?:\?|$)/i.test(dl)) return '/daily/archive?source=push';
+  if (/^\/daily\/archive\/?(?:\?|$)/.test(dl)) return dl.includes('?') ? dl : '/daily/archive?source=push';
   const parsed = parseSharedHiladsLink('https://hilads.live' + dl);
   return parsed ? sharedLinkRoute(parsed) : dl;
 }
