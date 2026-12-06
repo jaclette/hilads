@@ -12,6 +12,8 @@ import { RankMedal, getLastToday, personName, seedProofs, useDaily, useDc, useHe
 import { hasUnseen, useSeen } from '../daily/seen'
 import { useSeasonalLive } from '../event/seasonal'
 import { thumbUrl } from '../../lib/imageThumb'
+import { themeIcon } from '../../lib/icons'
+import { themeName } from '../map/spotsShared'
 import { placeholderStyle } from '../../lib/thumbhash'
 
 const MAX_SEGMENTS = 8
@@ -87,6 +89,32 @@ function loadTour(cityId, locale, day) {
  *   said…"), and my city's slot to be the first.
  * Players' photos only (never a Hilads pick).
  */
+/**
+ * Yesterday's challenge above yesterday's cards (2026-12-06): "Yesterday", the theme tag, the question in full
+ * (it wraps, never cut). A click opens yesterday's comparison, as "See the world's answers" does.
+ */
+function YesterdayHeader({ challenge, t, i18n, onOpen }) {
+  const key = challenge.special ? 'special' : challenge.theme?.key
+  const c = themeColor(key)
+  const label = themeName(challenge.theme?.key, { special: challenge.special })
+  const when = i18n.t('time.yesterday', { ns: 'common' })
+  return (
+    <button type="button" className="tc-yesterday" onClick={onOpen} title={t('all.seeWorld')}
+            aria-label={`${when}, ${label}, ${challenge.text}. ${t('all.seeWorld')}`}>
+      <span className="tc-yesterday-text">
+        <span className="tc-yesterday-kicker">
+          <span className="tc-yesterday-when">{when}</span>
+          <span className="ac-tag ac-tag--small" style={{ '--tint': c.tint, '--tone': c.tone }}>
+            <Icon name={themeIcon(challenge.theme?.key, challenge.special)} size={13} />{label}
+          </span>
+        </span>
+        <span className="tc-yesterday-q">{challenge.text}</span>
+      </span>
+      <Icon name="chevron-forward" size={18} />
+    </button>
+  )
+}
+
 export default function TodayCountries({ today, data }) {
   const { t, i18n } = useDc()
   const { openDaily } = useDaily()
@@ -122,8 +150,11 @@ export default function TodayCountries({ today, data }) {
     || (b.totalLikes ?? b.top.voteCount) - (a.totalLikes ?? a.top.voteCount)
     || b.count - a.count).slice(0, MOSAIC_MAX).map(withMine)
   const theme = themeColor(challenge.special ? 'special' : challenge.theme?.key)
-  // Yesterday's podium first, one card per city.
-  const slides = tour?.slides ?? []
+  // Yesterday's podium first, one card per city; only with yesterday's challenge above them (photos without their
+  // question read as noise).
+  const before = tour?.challenge ?? null
+  const beforeTheme = themeColor(before?.special ? 'special' : before?.theme?.key)
+  const slides = before ? tour?.slides ?? [] : []
   const yesterday = slides.map((s, i) => ({ s, i })).sort((a, b) => (a.s.podium ?? 99) - (b.s.podium ?? 99))
     .filter((x, k, all) => all.findIndex(y => y.s.city.id === x.s.city.id) === k).slice(0, 3)
 
@@ -140,11 +171,16 @@ export default function TodayCountries({ today, data }) {
             <span className="tc-title">{cities.length > 0 ? t(copy?.played ?? 'stories.played', { count: cities.length }) : t('worlds.tagline')}</span>
             {cities.length > 0 && <button type="button" className="dc-link" onClick={() => openDaily('countries', { source: 'today_mosaic' })}>{t('today.seeAll')}</button>}
           </div>
-          {cities.length === 0 && yesterday.length > 0 && <p className="dc-muted">{t('mosaic.yesterday')}</p>}
+          {cities.length === 0 && yesterday.length > 0 && before && (
+            <YesterdayHeader challenge={before} t={t} i18n={i18n} onOpen={() => {
+              track('today_yesterday_opened', { date: before.date, platform_surface: 'web' })
+              openDaily('challenge', { date: before.date, source: 'today_yesterday' })
+            }} />
+          )}
           <div className="tc-grid">
             {cities.length > 0
               ? cards.map(g => <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={photo => openCity(g, photo)} mineId={mineId} />)
-              : yesterday.map(({ s, i }) => <CityCard key={s.proof.id} faded pileColor={theme.fill} group={{
+              : yesterday.map(({ s, i }) => <CityCard key={s.proof.id} faded pileColor={beforeTheme.fill} group={{
                   city: { id: s.city.id, name: s.city.name, country: s.city.country ?? '' }, count: s.count ?? 1, authorCount: null,
                   authors: [], totalLikes: null, latestAt: 0, unseen: false, ids: [s.proof.id], top: s.proof,
                 }} onOpen={() => openDaily('photos', { list: slides.map(x => x.proof), proofId: slides[i].proof.id, source: 'today_empty' })} />)}

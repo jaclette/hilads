@@ -27,7 +27,9 @@ import { Avatar, AvatarSize, DualPhoto, Photo, SectionTitle, Tappable } from '@/
 import { selfieOf } from '@/features/daily/selfie';
 import { prefetchProof } from '@/lib/prefetch';
 import { FlagSticker, themeColor, tint } from '@/ui/joy';
-import type { DailyCityGroup, DailyProof, DailyToday, DailyTodayCountries } from '@/types';
+import { ThemeTag } from '@/features/archive/ThemeBits';
+import { themeName } from '@/features/daily/themes';
+import type { DailyChallenge, DailyCityGroup, DailyProof, DailyToday, DailyTodayCountries } from '@/types';
 import { todayCities } from './useTodayCountries';
 
 const MAX_SEGMENTS = 8;   // a pile's dots, at most
@@ -92,7 +94,15 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
     router.push(`/daily/stories?city=${g.city.id}&source=today_mosaic${photo ? `&photo=${photo}` : ''}` as never);
   };
   openRef.current = (g, photo) => openCity(g, photo);
-  const yesterday = (tour?.slides ?? []).slice().sort((a, b) => (a.podium ?? 99) - (b.podium ?? 99)).slice(0, 3);
+  // Yesterday's cards only with yesterday's challenge above them: photos without their question read as noise.
+  const before = tour?.challenge ?? null;
+  const yesterday = before ? (tour?.slides ?? []).slice().sort((a, b) => (a.podium ?? 99) - (b.podium ?? 99)).slice(0, 3) : [];
+  const beforeTheme = themeColor(before?.special ? 'special' : before?.theme?.key);
+  const openYesterday = () => {
+    if (!before) return;
+    track('today_yesterday_opened', { date: before.date });
+    router.push(`/daily/${before.date}?source=today_yesterday` as never);
+  };
 
   return (
     <View style={styles.wrap} testID="today-countries">
@@ -101,11 +111,11 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
           {/* The screen's second beat after the hero: a section title, not a card's. */}
           <SectionTitle title={cities.length > 0 ? t(copy?.played ?? 'stories.played', { count: cities.length }) : t('worlds.tagline')}
                         action={cities.length > 0 ? { label: t('today.seeAll'), onPress: () => router.push('/daily/countries?source=today_mosaic' as never) } : undefined} />
-          {cities.length === 0 && yesterday.length > 0 && <Text style={styles.invite}>{t('mosaic.yesterday')}</Text>}
+          {cities.length === 0 && yesterday.length > 0 && before && <YesterdayHeader challenge={before} onPress={openYesterday} />}
           <View style={styles.grid}>
             {cities.length > 0
               ? cards.map(g => <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={openTile} mineId={mineId} />)
-              : yesterday.map(s => <CityCard key={s.proof.id} faded pileColor={theme.fill} group={{
+              : yesterday.map(s => <CityCard key={s.proof.id} faded pileColor={beforeTheme.fill} group={{
                   city: { id: s.city.id, name: s.city.name, country: s.city.country ?? '' }, count: s.count, authorCount: null,
                   authors: [], totalLikes: null, latestAt: 0, unseen: false, ids: [s.proof.id], top: s.proof,
                 }} onOpen={() => openPhotoFeed((tour?.slides ?? []).map(x => x.proof), s.proof.id, 'today_empty')} />)}
@@ -117,6 +127,32 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
         </View>
       )}
     </View>
+  );
+}
+
+/**
+ * Yesterday's challenge above yesterday's cards (2026-12-06): "Yesterday", the theme tag, the question in full
+ * (it wraps, never cut). A tap opens yesterday's comparison, as "See the world's answers" does.
+ */
+function YesterdayHeader({ challenge, onPress }: { challenge: DailyChallenge; onPress: () => void }) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t } = useTranslation('daily');
+  const key = challenge.special ? 'special' : challenge.theme?.key;
+  const label = themeName(challenge.theme?.key, { special: challenge.special });
+  const when = t('time.yesterday', { ns: 'common' });
+  return (
+    <Tappable style={styles.yHead} onPress={onPress} accessibilityRole="button" testID="today-yesterday"
+              accessibilityLabel={[when, label, challenge.text].join(', ')} accessibilityHint={t('all.seeWorld')}>
+      <View style={styles.yText}>
+        <View style={styles.yKicker}>
+          <Text style={styles.yWhen} maxFontSizeMultiplier={1.6}>{when}</Text>
+          <ThemeTag theme={key} special={challenge.special?.icon} label={label} small />
+        </View>
+        <Text style={styles.yQuestion}>{challenge.text}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={IconSize.md} color={colors.muted} />
+    </Tappable>
   );
 }
 
@@ -505,5 +541,11 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   votesText: { ...Type.caption, color: c.muted },
   commentsText: { marginRight: Space.sm },
   invite:    { ...Type.body, color: c.muted },
+  // Yesterday's challenge: a 44 pt+ tap target, the chevron saying it opens.
+  yHead:     { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 44, paddingVertical: Space.xs },
+  yText:     { flex: 1, gap: Space.xs },
+  yKicker:   { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Space.sm },
+  yWhen:     { ...Type.caption, fontWeight: '800', color: c.muted, textTransform: 'uppercase', letterSpacing: 0.4 },
+  yQuestion: { ...Type.label, color: c.text },
   hint:      { ...Type.caption, color: c.muted, textAlign: 'center' },
 });

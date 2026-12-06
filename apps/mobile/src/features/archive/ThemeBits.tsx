@@ -45,7 +45,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
                   paddingHorizontal: Space.sm, paddingVertical: 3 },
   tagSmall:     { paddingHorizontal: 7, paddingVertical: 2 },
   tagText:      { ...Type.caption, fontSize: 13, fontWeight: '800' },
-  tagTextSmall: { fontSize: 13 },
+  tagTextSmall: { fontSize: 13, fontWeight: '800' },   // repeated: a variant without its weight turns Regular on small phones (scaling.ts)
   chip:         { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: Space.md, borderRadius: Radius.control },
   chipText:     { ...Type.caption, fontSize: 14, fontWeight: '800' },
   all:          { backgroundColor: c.bg2, borderWidth: 1.5, borderColor: c.line },
