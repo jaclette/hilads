@@ -84,6 +84,7 @@ require_once __DIR__ . '/../src/DailyI18n.php';
 require_once __DIR__ . '/../src/DailyPushText.php';
 require_once __DIR__ . '/../src/DailyPushes.php';
 require_once __DIR__ . '/../src/PushOnce.php';
+require_once __DIR__ . '/../src/NewPhotoPush.php';
 require_once __DIR__ . '/../src/Members.php';
 require_once __DIR__ . '/../src/Waves.php';
 require_once __DIR__ . '/../src/GuestLinks.php';

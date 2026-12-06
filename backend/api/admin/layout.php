@@ -286,6 +286,7 @@ function admin_menu(): array
             ['/admin/scoring', 'Scoring', 'scales', '#^/admin/scoring#', null],
             ['/admin/launch-season', 'Seasons', 'trophy', '#^/admin/launch-season#', null],
             ['/admin/scoring#fair-play', 'Fair play', 'shield', '#^$#', null],
+            ['/admin/game-settings', 'Settings', 'cog', '#^/admin/game-settings#', null],
         ]],
         ['growth', 'Growth', [
             ['/admin/arrivals', 'Arrivals', 'door', '#^/admin/arrivals#', null],

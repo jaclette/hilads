@@ -357,6 +357,9 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/push') {
     require __DIR__ . '/push.php';
 
+} elseif ($uri === '/admin/game-settings') {
+    require __DIR__ . '/game_settings.php';
+
 } elseif ($uri === '/admin/app-versions') {
     require __DIR__ . '/app_versions.php';
 

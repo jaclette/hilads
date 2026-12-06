@@ -21,8 +21,8 @@ declare(strict_types=1);
  * - first_vote: queued and sent right away when a proof gets its first vote
  *   (prompt 12); later votes are told by the digest;
  * - top10, proposal_approved, proposal_day, proposal_result;
- * - new_photo: queued for everyone when a photo goes live (someone just
- *   played), once per recipient and day, text stored at queue time.
+ * - new_photo: sent (not queued) when a photo goes live (someone just
+ *   played), once per recipient and photo; who and when: NewPhotoPush.
  *
  * Every push says what the challenge is: the morning "🌸 Today: Traditions"
  * and the reminder "🌸 Traditions · 6h left" carry the challenge text as
@@ -818,10 +818,12 @@ final class DailyPushes
 
     /**
      * Someone just played (the founder's call, 2026-10-21; every photo since
-     * 2026-10-25): when a photo goes live, everyone with Daily pushes hears it
-     * right away - "📸 Linh just played in Saigon!" over the challenge. Every
-     * photo, any hour, outside the daily cap and the queue; not to its author,
-     * nor to anyone who blocked them. Returns the devices sent to.
+     * 2026-10-25): when a photo goes live, its recipients hear it right away -
+     * "📸 Linh just played in Saigon!" over the challenge. Outside the Daily cap
+     * and the queue; who and when come from NewPhotoPush (Admin › Game › Settings,
+     * 2026-12-06: off / every / capped / digest, scope, quiet hours; defaults =
+     * everyone with Daily pushes, any hour). Never its author, nor anyone who
+     * blocked them. Returns the devices sent to.
      */
     public static function sendNewPhoto(array $proof, DateTimeImmutable $now): int
     {
@@ -834,43 +836,11 @@ final class DailyPushes
         if ($challenge === null || !DailyClock::isActive($date, $now)) {
             return 0;
         }
-        $author = (string) $proof['user_id'];
-        $pdo    = Database::pdo();
-        $stmt   = $pdo->prepare("SELECT blocker_user_id, blocker_guest_id FROM blocks WHERE blocked_user_id = ?");
-        $stmt->execute([$author]);
-        $blockedBy = [];
-        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $b) {
-            $blockedBy[$b['blocker_user_id'] !== null ? 'u:' . $b['blocker_user_id'] : 'g:' . $b['blocker_guest_id']] = true;
-        }
-        $authorGuest = $pdo->prepare("SELECT guest_id FROM users WHERE id = ?");
-        $authorGuest->execute([$author]);
-        $authorGuestId = $authorGuest->fetchColumn() ?: null;
-
-        // Devices by language: users with Daily pushes on, then guests' own devices.
-        $locales = [];
-        foreach (self::userRecipients() as $u) {
-            if ($u['id'] !== $author && !isset($blockedBy['u:' . $u['id']])) {
-                $locales['u:' . $u['id']] = $u['locale'];
-            }
-        }
-        $devices = [];   // recipient key => [locale, tokens]
-        foreach ($pdo->query("
-            SELECT user_id, guest_id, token, locale FROM mobile_push_tokens t
-            WHERE t.user_id IS NOT NULL
-               OR (t.guest_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM users u WHERE u.guest_id = t.guest_id))
-        ")->fetchAll(PDO::FETCH_ASSOC) as $t) {
-            if ($t['user_id'] !== null) {
-                $key = 'u:' . $t['user_id'];
-                $loc = $locales[$key] ?? null;
-            } else {
-                $key  = 'g:' . $t['guest_id'];
-                $skip = $t['guest_id'] === $authorGuestId || isset($blockedBy[$key]);
-                $loc  = $skip ? null : DailyI18n::normalize($t['locale']);
-            }
-            if ($loc !== null) {
-                $devices[$key] ??= [$loc, []];
-                $devices[$key][1][] = $t['token'];
-            }
+        // Who, under Admin › Game › Settings (NewPhotoPush): mode, scope, cap, quiet hours. The defaults are
+        // the behaviour from before: everyone with Daily pushes, any hour, never the author or their blockers.
+        $devices = NewPhotoPush::devicesForPhoto($proof, $now);
+        if ($devices === []) {
+            return 0;
         }
         $tokens = self::newPhotoTokens((string) $proof['id'], $devices);
 
@@ -918,6 +888,25 @@ final class DailyPushes
         $body  = mb_strlen($text . ' ' . $see) <= self::BODY_MAX ? $text . ' ' . $see : $text;
         return ['title' => $title, 'body' => $body,
                 'data'  => self::data((string) $proof['challenge_date']) + ['proofId' => (string) $proof['id']]];
+    }
+
+    /** The new-photo digest: "📸 12 people in Saigon played today's challenge" / "See their photos 👀". Opens today's photos. */
+    public static function newPhotoDigestMessage(string $date, int $people, string $cityName, string $locale = 'en'): array
+    {
+        $locale = DailyPushText::has($locale) ? $locale : 'en';
+        $city   = CityNames::short($cityName, $locale);
+        $line   = DailyPushText::render('new_photo_digest', $locale, ['n' => $people, 'city' => $city]) ?? "{$people} people in {$city} played today's challenge";
+        $see    = DailyPushText::render('new_photo_see_all', $locale) ?? 'See their photos 👀';
+        return ['title' => '📸 ' . $line, 'body' => $see, 'data' => self::data($date) + ['kind' => 'new_photo_digest']];
+    }
+
+    /** The new-photo world fallback: "📸 5 cities played today's challenge" / "See their photos 👀". Opens today's photos. */
+    public static function newPhotoWorldMessage(string $date, int $cities, string $locale = 'en'): array
+    {
+        $locale = DailyPushText::has($locale) ? $locale : 'en';
+        $line   = DailyPushText::render('new_photo_world', $locale, ['n' => $cities]) ?? "{$cities} cities played today's challenge";
+        $see    = DailyPushText::render('new_photo_see_all', $locale) ?? 'See their photos 👀';
+        return ['title' => '📸 ' . $line, 'body' => $see, 'data' => self::data($date) + ['kind' => 'new_photo_world']];
     }
 
     /** Digests of the selected Local Twists' authors (registered users), at the drop. */

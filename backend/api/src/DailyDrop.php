@@ -51,6 +51,8 @@ final class DailyDrop
         $out['hashes'] = DailyProofRepository::fillHashes(30);
         // "Email me tomorrow's challenge" (web landing): today's challenge to the confirmed sign-ups, a batch per tick.
         $out['emails'] = class_exists('DailyEmail') ? DailyEmail::sendDue($now) : ['status' => 'not_loaded'];
+        // "New photo" digests and the world fallback (Admin › Game › Settings): idle in the default mode. Never throws.
+        $out['newPhoto'] = class_exists('NewPhotoPush') ? NewPhotoPush::sendDue($now) : ['status' => 'not_loaded'];
         try {
             $out['pushes'] = DailyPushes::sendDue($now);
         } catch (\Throwable $e) {

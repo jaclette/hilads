@@ -61,6 +61,7 @@ final class AdminAuth
         ['#^/admin/settings#',                            'settings'],
         ['#^/admin/audit#',                               'settings'],
         ['#^/admin/app-versions#',                        'system'],
+        ['#^/admin/game-settings#',                       'system'],
         ['#^/admin/(challenges|campaigns)#',              'archive'],
         ['#^/admin/(photos|reports|messages|bans|arrivals)#', 'moderation'],
         ['#^/admin/daily/today#',                         'live'],
