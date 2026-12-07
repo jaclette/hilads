@@ -145,6 +145,7 @@ function passportBody(d, SS) {
   return card(`
       <div class="kicker">${esc(SS.ppKicker)}</div>
       <div class="pp-who">${avatar}<div><h1><bdi dir="ltr">@${esc(u.username)}</bdi></h1>${city ? `<div class="pp-city">${flagImg(d.city.country)}${esc(city)}</div>` : ''}</div></div>`, `
+      ${d.early && d.early.season ? `<div class="pp-early"><span aria-hidden="true">✦</span>${esc(fmt(SS.ppEarly || '', { season: d.early.season }))}</div>` : ''}
       ${stats ? `<div class="pp-stats">${stats}</div>` : ''}
       ${photos ? `<div class="pp-pols">${photos}</div>` : ''}
       ${stamps ? `<div class="pp-stamps">${stamps}</div>` : ''}`)
@@ -322,6 +323,8 @@ export function renderShare(type, id, data, locale) {
     .pp-av{ width:56px; height:56px; border-radius:50%; border:3px solid #fff; object-fit:cover; flex:none; }
     .pp-av--empty{ display:grid; place-items:center; background:#FFE6D8; color:#8A3A12; font-weight:800; font-size:24px; }
     .pp-city{ display:flex; align-items:center; gap:6px; margin-top:4px; font-size:15px; font-weight:700; color:rgba(255,255,255,.92); }
+    .pp-early{ display:inline-flex; align-items:center; gap:6px; max-width:100%; margin-bottom:12px; padding:6px 12px; border-radius:999px; background:var(--bg); color:var(--text); font-size:14px; font-weight:700; }
+    .pp-early span{ color:#C24A38; }
     .pp-stats{ display:flex; gap:8px; }
     .pp-stat{ flex:1; display:flex; flex-direction:column; align-items:center; padding:10px 4px; border-radius:14px; background:var(--bg); }
     .pp-stat b{ font-size:22px; }

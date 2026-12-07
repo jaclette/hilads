@@ -200,7 +200,8 @@
         "toNext_other": "再 {{count}} 次升到 {{level}} 級",
         "toTier_one": "再玩 {{count}} 次{{theme}}成為{{tier}}",
         "toTier_other": "再玩 {{count}} 次{{theme}}成為{{tier}}"
-      }
+      },
+      "earlyPlayer": "早期玩家 · 在 {{season}} 之前加入"
     },
     "points": {
       "title": "如何賺積分",
@@ -485,8 +486,10 @@
         "join": "加入比賽",
         "signIn": "登入後加入",
         "ranking": "查看排名",
-        "notify": "開始時通知我",
-        "notifyOn": "開始時我們會通知你"
+        "notify": "我要參加",
+        "notifyOn": "你已加入",
+        "notifyOnLine": "開始那天我們會告訴你。",
+        "notifyConsent": "開始那天，我們會給你發一則通知和一封郵件。"
       },
       "ranking": {
         "before": "決賽週之前",
@@ -656,8 +659,8 @@
       "notify": {
         "email": "你的電子郵件",
         "emailPlaceholder": "you@example.com",
-        "emailSend": "通知我",
-        "emailDone": "好了，開始時我們會寄信給你。",
+        "emailSend": "我要參加",
+        "emailDone": "你已加入。開始那天我們會寄信給你。",
         "emailInvalid": "請檢查電子郵件地址。",
         "emailNote": "開始時只寄一封信，沒有其他。"
       },
@@ -668,8 +671,8 @@
       "ticket": {
         "grab": "加入比賽",
         "helper": "免費 · 約一分鐘 · 積分從你加入當天開始計算",
-        "remind": "開始時提醒我",
-        "remindOn": "我們會提醒你"
+        "remind": "我要參加",
+        "remindOn": "你已加入"
       },
       "away": {
         "up": "你在比賽中升到{{rank, ordinal}} ✈️",

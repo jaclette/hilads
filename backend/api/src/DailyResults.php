@@ -352,6 +352,8 @@ final class DailyResults
             // V3 polish 6: the passport's identity and the cities I've been compared with.
             ...self::passportFacts($userId, $userRow),
             'comparedCities'    => self::comparedCities($userId),
+            // The Passport card's "Early player · joined before {season}" (Contest::earlyPlayer, no points).
+            'earlyPlayer'       => class_exists('Contest') ? Contest::earlyPlayer($userId) : null,
         ];
     }
 

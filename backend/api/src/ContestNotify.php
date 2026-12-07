@@ -15,25 +15,25 @@ final class ContestNotify
 
     /** [title, body] per locale (else English). "Launch Trip" is replaced by the season's Name (one campaign name, critique 2026-11-29). */
     private const TEXT = [
-        'en' => ['The Launch Trip has started ✈️', 'Play today\'s challenge to enter the race: finish first in the final week to win the trip.'],
-        'fr' => ['Le Launch Trip a commencé ✈️', 'Joue le défi du jour pour entrer dans la course : finis premier de la dernière semaine pour gagner le voyage.'],
-        'vi' => ['Launch Trip đã bắt đầu ✈️', 'Chơi thử thách hôm nay để vào cuộc đua: dẫn đầu tuần cuối để thắng chuyến đi.'],
-        'es' => ['El Launch Trip ha empezado ✈️', 'Juega el reto de hoy para entrar en la carrera: termina primero en la última semana y gana el viaje.'],
-        'it' => ['Il Launch Trip è iniziato ✈️', 'Gioca la sfida di oggi per entrare in gara: arriva primo nell\'ultima settimana e vinci il viaggio.'],
-        'pt-br' => ['O Launch Trip começou ✈️', 'Jogue o desafio de hoje para entrar na corrida: termine em primeiro na última semana e ganhe a viagem.'],
-        'pt-pt' => ['O Launch Trip começou ✈️', 'Joga o desafio de hoje para entrar na corrida: termina em primeiro na última semana e ganha a viagem.'],
-        'de' => ['Der Launch Trip hat begonnen ✈️', 'Spiel die heutige Challenge, um ins Rennen zu kommen: Werde Erster der Finalwoche und gewinne die Reise.'],
-        'nl' => ['De Launch Trip is begonnen ✈️', 'Speel de challenge van vandaag om mee te racen: eindig als eerste in de laatste week en win de reis.'],
-        'zh-hans' => ['Launch Trip 开始啦 ✈️', '玩今天的挑战即可参赛：拿下决赛周第 1 名，赢取这趟旅行。'],
-        'zh-hant' => ['Launch Trip 開始囉 ✈️', '玩今天的挑戰即可參賽：拿下決賽週第 1 名，贏得這趟旅行。'],
-        'ja' => ['Launch Trip がスタート ✈️', '今日のチャレンジをプレイしてレースに参加：ファイナルウィークで1位になって旅行をゲット。'],
-        'ko' => ['Launch Trip이 시작됐어요 ✈️', '오늘의 챌린지를 플레이하고 레이스에 참가하세요: 파이널 위크 1위가 여행을 차지해요.'],
-        'fil' => ['Nagsimula na ang Launch Trip ✈️', 'Laruin ang challenge ngayon para makasali sa race: manguna sa huling linggo para manalo ng trip.'],
-        'th' => ['Launch Trip เริ่มแล้ว ✈️', 'เล่นชาเลนจ์วันนี้เพื่อเข้าร่วมการแข่งขัน: เป็นอันดับ 1 ของสัปดาห์สุดท้ายเพื่อคว้าทริปนี้'],
-        'id' => ['Launch Trip sudah dimulai ✈️', 'Mainkan tantangan hari ini untuk ikut balapan: jadilah yang pertama di minggu final untuk memenangkan perjalanannya.'],
-        'hi' => ['Launch Trip शुरू हो गया ✈️', 'रेस में शामिल होने के लिए आज का चैलेंज खेलें: फ़ाइनल वीक में पहले स्थान पर रहकर ट्रिप जीतें।'],
-        'ru' => ['Launch Trip начался ✈️', 'Сыграй сегодняшний челлендж, чтобы войти в гонку: займи первое место в финальной неделе и выиграй поездку.'],
-        'ar' => ['بدأ Launch Trip ✈️', 'العب تحدي اليوم لتدخل السباق: كن الأول في الأسبوع الأخير لتفوز بالرحلة.'],
+        'en' => ['The Launch Trip has started ✈️', 'Join the race today, then play the daily challenge: finish first in the final week to win the trip.'],
+        'fr' => ['Le Launch Trip a commencé ✈️', 'Rejoins la course aujourd\'hui, puis joue le défi du jour : finis premier de la dernière semaine pour gagner le voyage.'],
+        'vi' => ['Launch Trip đã bắt đầu ✈️', 'Tham gia cuộc đua hôm nay, rồi chơi thử thách mỗi ngày: dẫn đầu tuần cuối để thắng chuyến đi.'],
+        'es' => ['El Launch Trip ha empezado ✈️', 'Únete hoy a la carrera y juega el reto diario: termina primero en la última semana y gana el viaje.'],
+        'it' => ['Il Launch Trip è iniziato ✈️', 'Entra oggi in gara, poi gioca la sfida del giorno: arriva primo nell\'ultima settimana e vinci il viaggio.'],
+        'pt-br' => ['O Launch Trip começou ✈️', 'Entre na corrida hoje e jogue o desafio diário: termine em primeiro na última semana e ganhe a viagem.'],
+        'pt-pt' => ['O Launch Trip começou ✈️', 'Entra hoje na corrida e joga o desafio diário: termina em primeiro na última semana e ganha a viagem.'],
+        'de' => ['Der Launch Trip hat begonnen ✈️', 'Steig heute ins Rennen ein und spiel dann die tägliche Challenge: Werde Erster der Finalwoche und gewinne die Reise.'],
+        'nl' => ['De Launch Trip is begonnen ✈️', 'Doe vandaag mee aan de race en speel daarna de dagelijkse challenge: eindig als eerste in de laatste week en win de reis.'],
+        'zh-hans' => ['Launch Trip 开始啦 ✈️', '今天就加入比赛，然后每天玩挑战：拿下决赛周第 1 名，赢取这趟旅行。'],
+        'zh-hant' => ['Launch Trip 開始囉 ✈️', '今天就加入比賽，然後每天玩挑戰：拿下決賽週第 1 名，贏得這趟旅行。'],
+        'ja' => ['Launch Trip がスタート ✈️', '今日レースに参加して、毎日のチャレンジをプレイしよう：ファイナルウィークで1位になって旅行をゲット。'],
+        'ko' => ['Launch Trip이 시작됐어요 ✈️', '오늘 레이스에 참가하고 매일 챌린지를 플레이하세요: 파이널 위크 1위가 여행을 차지해요.'],
+        'fil' => ['Nagsimula na ang Launch Trip ✈️', 'Sumali sa race ngayon, tapos laruin ang daily challenge: manguna sa huling linggo para manalo ng trip.'],
+        'th' => ['Launch Trip เริ่มแล้ว ✈️', 'เข้าร่วมการแข่งขันวันนี้ แล้วเล่นชาเลนจ์รายวัน: เป็นอันดับ 1 ของสัปดาห์สุดท้ายเพื่อคว้าทริปนี้'],
+        'id' => ['Launch Trip sudah dimulai ✈️', 'Ikut balapan hari ini, lalu mainkan tantangan harian: jadilah yang pertama di minggu final untuk memenangkan perjalanannya.'],
+        'hi' => ['Launch Trip शुरू हो गया ✈️', 'आज ही रेस में शामिल हों, फिर रोज़ का चैलेंज खेलें: फ़ाइनल वीक में पहले स्थान पर रहकर ट्रिप जीतें।'],
+        'ru' => ['Launch Trip начался ✈️', 'Присоединяйся к гонке сегодня и играй в ежедневный челлендж: займи первое место в финальной неделе и выиграй поездку.'],
+        'ar' => ['بدأ Launch Trip ✈️', 'انضم إلى السباق اليوم، ثم العب التحدي اليومي: كن الأول في الأسبوع الأخير لتفوز بالرحلة.'],
     ];
 
     /** The email's button and footer line per locale (web visitors who left their email). */
@@ -59,10 +59,23 @@ final class ContestNotify
         'ar' => ['افتح Hilads', 'طلبت أن نخبرك عند البدء. هذه هي الرسالة الوحيدة بهذا الشأن.'],
     ];
 
-    public static function register(int $seasonId, string $userId): void
+    /**
+     * "I'm in" from a signed-in user. $emailOk: the tap was made under the line "We'll send you a notification and
+     * one email on start day" (apps from 2026-12-07 send emailOk: true); that is the consent for that ONE email,
+     * never used for anything else. An older app's tap (no line shown) gets the push only.
+     * Returns true when this tap is new (the apps' contest_preregistered event).
+     */
+    public static function register(int $seasonId, string $userId, bool $emailOk = false): bool
     {
-        Database::pdo()->prepare("INSERT INTO contest_interest (season_id, user_id) VALUES (?, ?) ON CONFLICT DO NOTHING")
-            ->execute([$seasonId, $userId]);
+        $pdo = Database::pdo();
+        $ins = $pdo->prepare("INSERT INTO contest_interest (season_id, user_id, email_ok) VALUES (?, ?, ?) ON CONFLICT DO NOTHING");
+        $ins->execute([$seasonId, $userId, $emailOk ? 'true' : 'false']);
+        if ($ins->rowCount() === 1) return true;
+        if ($emailOk) {
+            $pdo->prepare("UPDATE contest_interest SET email_ok = true WHERE season_id = ? AND user_id = ? AND NOT email_ok AND email_sent_at IS NULL AND email_unsubscribed_at IS NULL")
+                ->execute([$seasonId, $userId]);
+        }
+        return false;
     }
 
     public static function isRegistered(int $seasonId, string $userId): bool
@@ -73,19 +86,21 @@ final class ContestNotify
     }
 
     /** "Notify me" from an app guest (no account): its device's push token is found by guest_id at the start. */
-    public static function registerGuest(int $seasonId, string $guestId, ?string $locale): void
+    public static function registerGuest(int $seasonId, string $guestId, ?string $locale): bool
     {
-        Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, guest_id, locale) VALUES (?, ?, ?)
-                                  ON CONFLICT (season_id, guest_id) WHERE guest_id IS NOT NULL DO NOTHING")
-            ->execute([$seasonId, $guestId, $locale]);
+        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, guest_id, locale) VALUES (?, ?, ?)
+                                  ON CONFLICT (season_id, guest_id) WHERE guest_id IS NOT NULL DO NOTHING");
+        $st->execute([$seasonId, $guestId, $locale]);
+        return $st->rowCount() === 1;
     }
 
     /** "Notify me" from the web: the email, sent once with Resend when the race starts. */
-    public static function registerEmail(int $seasonId, string $email, ?string $locale): void
+    public static function registerEmail(int $seasonId, string $email, ?string $locale): bool
     {
-        Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, email, locale) VALUES (?, ?, ?)
-                                  ON CONFLICT (season_id, lower(email)) WHERE email IS NOT NULL DO NOTHING")
-            ->execute([$seasonId, mb_strtolower(trim($email)), $locale]);
+        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, email, locale) VALUES (?, ?, ?)
+                                  ON CONFLICT (season_id, lower(email)) WHERE email IS NOT NULL DO NOTHING");
+        $st->execute([$seasonId, mb_strtolower(trim($email)), $locale]);
+        return $st->rowCount() === 1;
     }
 
     /** A plausible email (one @, a dot in the domain, no spaces, at most 254 chars). */
@@ -97,17 +112,152 @@ final class ContestNotify
 
     public static function count(int $seasonId): int
     {
-        $st = Database::pdo()->prepare("SELECT COUNT(*) FROM contest_interest WHERE season_id = ?");
-        $st->execute([$seasonId]);
-        return (int) $st->fetchColumn();
+        $c = self::counts($seasonId);
+        return $c['users'] + $c['webEmails'] + $c['appGuests'];
     }
 
-    public static function text(?string $locale, ?string $name = null): array
+    /** Admin › Launch Season's "I'm in": signed-in users (of which the start-day email can go to), web visitors with an email, app guests (push only). */
+    public static function counts(int $seasonId): array
     {
-        [$title, $body] = self::TEXT[$locale ?? 'en'] ?? self::TEXT['en'];
+        $st = Database::pdo()->prepare("
+            SELECT (SELECT COUNT(*) FROM contest_interest WHERE season_id = :s) AS users,
+                   (SELECT COUNT(*) FROM contest_interest ci JOIN users u ON u.id = ci.user_id
+                     WHERE ci.season_id = :s AND ci.email_ok AND ci.email_unsubscribed_at IS NULL
+                       AND u.email IS NOT NULL AND u.email_verified_at IS NOT NULL AND u.deleted_at IS NULL) AS user_emails,
+                   (SELECT COUNT(*) FROM contest_interest_guest WHERE season_id = :s AND email IS NOT NULL) AS web_emails,
+                   (SELECT COUNT(*) FROM contest_interest_guest WHERE season_id = :s AND email IS NULL) AS app_guests
+        ");
+        $st->execute(['s' => $seasonId]);
+        $r = $st->fetch(\PDO::FETCH_ASSOC) ?: [];
+        return ['users' => (int) ($r['users'] ?? 0), 'userEmails' => (int) ($r['user_emails'] ?? 0),
+                'webEmails' => (int) ($r['web_emails'] ?? 0), 'appGuests' => (int) ($r['app_guests'] ?? 0)];
+    }
+
+    /**
+     * The start-day email's one-click unsubscribe (the link and List-Unsubscribe-Post): a signed-in user's row stops
+     * the email (the push stays), a web visitor's row is deleted (the email was all it held). False for an unknown token.
+     */
+    public static function unsubscribe(string $token): bool
+    {
+        if (!preg_match('/^[a-f0-9]{32}$/', $token)) return false;
+        $pdo = Database::pdo();
+        $u = $pdo->prepare("UPDATE contest_interest SET email_ok = false, email_unsubscribed_at = coalesce(email_unsubscribed_at, now()) WHERE email_token = ?");
+        $u->execute([$token]);
+        if ($u->rowCount() > 0) return true;
+        $g = $pdo->prepare("DELETE FROM contest_interest_guest WHERE email_token = ? AND email IS NOT NULL");
+        $g->execute([$token]);
+        return $g->rowCount() > 0;
+    }
+
+    public static function unsubscribeUrl(string $token): string
+    {
+        return rtrim(getenv('API_PUBLIC_URL') ?: 'https://api.hilads.live', '/') . '/api/v1/contest/unsubscribe?t=' . $token;
+    }
+
+    /** The unsubscribe page's line per locale. */
+    public const UNSUBSCRIBED = [
+        'en' => "Done. You won't get this email.",
+        'fr' => 'C\'est fait. Tu ne recevras pas cet email.',
+        'vi' => 'Xong. Bạn sẽ không nhận email này.',
+        'es' => 'Hecho. No recibirás este email.',
+        'it' => 'Fatto. Non riceverai questa email.',
+        'pt-br' => 'Pronto. Você não vai receber este e-mail.',
+        'pt-pt' => 'Feito. Não vais receber este email.',
+        'de' => 'Erledigt. Du bekommst diese E-Mail nicht.',
+        'nl' => 'Klaar. Je krijgt deze e-mail niet.',
+        'zh-hans' => '好了，你不会收到这封邮件。',
+        'zh-hant' => '好了，你不會收到這封郵件。',
+        'ja' => '完了しました。このメールは届きません。',
+        'ko' => '완료됐어요. 이 이메일은 받지 않아요.',
+        'fil' => 'Tapos na. Hindi mo matatanggap ang email na ito.',
+        'th' => 'เรียบร้อย คุณจะไม่ได้รับอีเมลนี้',
+        'id' => 'Selesai. Kamu tidak akan menerima email ini.',
+        'hi' => 'हो गया। आपको यह ईमेल नहीं मिलेगा।',
+        'ru' => 'Готово. Ты не получишь это письмо.',
+        'ar' => 'تم. لن تصلك هذه الرسالة.',
+    ];
+
+    /**
+     * The start-day push and email: [title, body]. $lastJoin (Contest::lastJoinDate): "Join by <date> to be able to win."
+     * is added to the body; without one (no final-week requirement, or nobody can make it) that sentence is left out.
+     */
+    public static function text(?string $locale, ?string $name = null, ?string $lastJoin = null): array
+    {
+        $l = DailyI18n::normalize($locale);
+        [$title, $body] = self::TEXT[$l] ?? self::TEXT['en'];
         $name = trim((string) $name);
+        if ($lastJoin !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $lastJoin)) {
+            $body .= ' ' . str_replace('{{date}}', self::shortDate($lastJoin, $l), self::JOIN_BY[$l] ?? self::JOIN_BY['en']);
+        }
         return [$name !== '' ? str_replace('Launch Trip', $name, $title) : $title, $body];
     }
+
+    /** The season's last day to join and still win, for the start-day text; null when there is none or it is before the start. */
+    public static function deadline(array $season): ?string
+    {
+        $last = Contest::lastJoinDate($season);
+        return $last !== null && $last >= (string) $season['start_date'] ? $last : null;
+    }
+
+    /** "Join by {{date}} to be able to win." per locale (the apps' contest.joinBy), added when the season has a last day to join. */
+    private const JOIN_BY = [
+        'ar' => 'انضم بحلول {{date}} لتتمكن من الفوز.',
+        'de' => 'Mach bis zum {{date}} mit, um gewinnen zu können.',
+        'en' => 'Join by {{date}} to be able to win.',
+        'es' => 'Únete a más tardar el {{date}} para poder ganar.',
+        'fil' => 'Sumali hanggang {{date}} para may tsansang manalo.',
+        'fr' => 'Rejoins la course d\'ici le {{date}} pour pouvoir gagner.',
+        'hi' => 'जीत सकने के लिए {{date}} तक जुड़ें।',
+        'id' => 'Gabung paling lambat {{date}} agar bisa menang.',
+        'it' => 'Entra entro il {{date}} per poter vincere.',
+        'ja' => '優勝を狙うなら{{date}}までに参加しよう。',
+        'ko' => '우승하려면 {{date}}까지 참가하세요.',
+        'nl' => 'Doe uiterlijk {{date}} mee om te kunnen winnen.',
+        'pt-br' => 'Entre até {{date}} para poder ganhar.',
+        'pt-pt' => 'Entra até {{date}} para poderes ganhar.',
+        'ru' => 'Присоединяйся до {{date}} включительно, чтобы иметь шанс на победу.',
+        'th' => 'เข้าร่วมภายใน {{date}} เพื่อมีสิทธิ์ชนะ',
+        'vi' => 'Tham gia muộn nhất vào {{date}} để có thể thắng.',
+        'zh-hans' => '最晚于 {{date}} 加入，才有机会获胜。',
+        'zh-hant' => '最晚於 {{date}} 加入，才有機會獲勝。',
+    ];
+
+    /** Month names for the deadline (the server has no intl extension); pt-br / pt-pt share 'pt'. */
+    private const MONTHS = [
+        'en' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        'fr' => ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+        'es' => ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+        'it' => ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
+        'pt' => ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+        'de' => ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+        'nl' => ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
+        'fil' => ['Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo', 'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre'],
+        'th' => ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+        'id' => ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+        'hi' => ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
+        'ru' => ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+        'ar' => ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+    ];
+
+    /** A day as the reader writes it: "15 January", "15 janvier", "15. Januar", "1月15日", "ngày 15 tháng 1"… */
+    public static function shortDate(string $ymd, ?string $locale): string
+    {
+        $l = DailyI18n::normalize($locale);
+        $t = strtotime($ymd . ' 12:00:00 UTC');
+        $d = (int) gmdate('j', $t);
+        $m = (int) gmdate('n', $t);
+        $name = static fn(string $k): string => self::MONTHS[$k][$m - 1];
+        return match ($l) {
+            'zh-hans', 'zh-hant', 'ja' => "{$m}月{$d}日",
+            'ko'                       => "{$m}월 {$d}일",
+            'vi'                       => "ngày {$d} tháng {$m}",
+            'de'                       => "{$d}. " . $name('de'),
+            'es', 'pt-br', 'pt-pt'     => "{$d} de " . $name($l === 'es' ? 'es' : 'pt'),
+            'fil'                      => $name('fil') . " {$d}",
+            default                    => "{$d} " . $name(isset(self::MONTHS[$l]) ? $l : 'en'),
+        };
+    }
+
 
     /**
      * The cron: every published, unpaused season whose first day has come (and not ended) and
@@ -119,7 +269,7 @@ final class ContestNotify
         $pdo   = Database::pdo();
         $today = DailyClock::currentDate();
         $sent  = 0;
-        $due = $pdo->prepare("SELECT id, name, is_test FROM contest_seasons
+        $due = $pdo->prepare("SELECT id, name, is_test, start_date, final_week_start, final_week_min_photos FROM contest_seasons
                               WHERE status = 'running' AND NOT paused AND live_notified_at IS NULL AND start_date <= ? AND end_date >= ?");
         $due->execute([$today, $today]);
         foreach ($due->fetchAll(\PDO::FETCH_ASSOC) as $s) {
@@ -127,11 +277,14 @@ final class ContestNotify
             $claim->execute([$s['id']]);
             if (!$claim->fetchColumn()) continue;
             // A test season: its testers only (the season is invisible to anyone else anyway).
-            $who = $pdo->prepare("SELECT ci.user_id, u.locale FROM contest_interest ci JOIN users u ON u.id = ci.user_id
+            $who = $pdo->prepare("SELECT ci.user_id, u.locale, ci.email_token,
+                                         (ci.email_ok AND ci.email_unsubscribed_at IS NULL AND ci.email_sent_at IS NULL AND u.email IS NOT NULL
+                                          AND u.email_verified_at IS NOT NULL AND u.deleted_at IS NULL AND NOT coalesce(u.is_review, false)) AS email_ok, u.email
+                                  FROM contest_interest ci JOIN users u ON u.id = ci.user_id
                                   WHERE ci.season_id = ?" . ($s['is_test'] ? " AND EXISTS (SELECT 1 FROM contest_testers t WHERE t.season_id = ci.season_id AND t.user_id = ci.user_id)" : ''));
             $who->execute([$s['id']]);
             foreach ($who->fetchAll(\PDO::FETCH_ASSOC) as $r) {
-                [$title, $body] = self::text($r['locale'] ?? null, $s['name']);
+                [$title, $body] = self::text($r['locale'] ?? null, $s['name'], self::deadline($s));
                 try {
                     NotificationRepository::createUnchecked($r['user_id'], self::TYPE, $title, $body,
                         ['deepLink' => '/contest', 'seasonId' => (int) $s['id']], $r['locale'] ?? null);
@@ -139,8 +292,20 @@ final class ContestNotify
                 } catch (\Throwable $e) {
                     error_log('[contest-live] push failed for user=' . $r['user_id'] . ' err=' . $e->getMessage());
                 }
+                // The one start-day email, only for a confirmed email whose tap was made under the consent line.
+                if (DailyProofRepository::bool($r['email_ok'])) {
+                    $mark = $pdo->prepare("UPDATE contest_interest SET email_sent_at = now() WHERE season_id = ? AND user_id = ? AND email_sent_at IS NULL RETURNING 1");
+                    $mark->execute([$s['id'], $r['user_id']]);
+                    if ($mark->fetchColumn()) {
+                        try {
+                            $sent += self::sendEmail((string) $r['email'], $r['locale'] ?? null, $title, $body, (string) $r['email_token']) ? 1 : 0;
+                        } catch (\Throwable $e) {
+                            error_log('[contest-live] email failed for user=' . $r['user_id'] . ' err=' . $e->getMessage());
+                        }
+                    }
+                }
             }
-            $sent += self::dispatchGuests((int) $s['id'], (bool) $s['is_test'], (string) $s['name']);
+            $sent += self::dispatchGuests((int) $s['id'], (bool) $s['is_test'], (string) $s['name'], self::deadline($s));
             error_log('[contest-live] season ' . $s['id'] . ': ' . $sent . ' push(es) / email(s)');
         }
         return $sent;
@@ -151,17 +316,17 @@ final class ContestNotify
      * (mobile_push_tokens by guest_id, unless that device already belongs to an account that asked
      * too), web visitors the email. Never for a test season (testers have accounts). Each row once.
      */
-    private static function dispatchGuests(int $seasonId, bool $isTest, string $name = ''): int
+    private static function dispatchGuests(int $seasonId, bool $isTest, string $name = '', ?string $lastJoin = null): int
     {
         if ($isTest) return 0;
         $pdo  = Database::pdo();
         $rows = $pdo->prepare("UPDATE contest_interest_guest SET notified_at = now() WHERE season_id = ? AND notified_at IS NULL
-                               RETURNING guest_id, email, locale");
+                               RETURNING guest_id, email, locale, email_token");
         $rows->execute([$seasonId]);
         $sent = 0;
         foreach ($rows->fetchAll(\PDO::FETCH_ASSOC) as $r) {
             $locale = $r['locale'] ?? null;
-            [$title, $body] = self::text($locale, $name);
+            [$title, $body] = self::text($locale, $name, $lastJoin);
             try {
                 if (!empty($r['guest_id'])) {
                     $tok = $pdo->prepare("SELECT token FROM mobile_push_tokens t WHERE t.guest_id = ?
@@ -170,7 +335,7 @@ final class ContestNotify
                     $sent += MobilePushService::sendToTokens($tok->fetchAll(\PDO::FETCH_COLUMN), $title, $body,
                         ['deepLink' => '/trip', 'seasonId' => $seasonId], self::TYPE);
                 } elseif (!empty($r['email'])) {
-                    $sent += self::sendEmail((string) $r['email'], $locale, $title, $body) ? 1 : 0;
+                    $sent += self::sendEmail((string) $r['email'], $locale, $title, $body, (string) ($r['email_token'] ?? '')) ? 1 : 0;
                 }
             } catch (\Throwable $e) {
                 error_log('[contest-live] guest notify failed: ' . $e->getMessage());
@@ -180,24 +345,15 @@ final class ContestNotify
     }
 
     /** The one "it has started" email (Resend; skipped without RESEND_API_KEY). */
-    private static function sendEmail(string $to, ?string $locale, string $title, string $body): bool
+    private static function sendEmail(string $to, ?string $locale, string $title, string $body, string $token): bool
     {
         $key = getenv('RESEND_API_KEY');
         if (!$key) { error_log('[contest-live] RESEND_API_KEY not set - email skipped'); return false; }
-        $l = DailyI18n::normalize($locale);
-        [$button, $footer] = self::EMAIL[$l] ?? self::EMAIL['en'];
-        $url = 'https://hilads.live' . ($l !== 'en' ? '/' . $l : '') . '/trip?utm_source=email&utm_medium=notify&utm_campaign=launch_trip';
-        $h   = static fn(string $x): string => htmlspecialchars($x);
-        $dir = $l === 'ar' ? ' dir="rtl"' : '';
-        $html = '<!DOCTYPE html><html lang="' . $h($l) . '"' . $dir . '><body style="font-family:sans-serif;background:#FBF6F0;color:#241A12;margin:0;padding:40px 20px">'
-            . '<div style="max-width:480px;margin:0 auto"><h2 style="margin-bottom:8px">' . $h($title) . '</h2><p>' . $h($body) . '</p>'
-            . '<p style="margin:28px 0"><a href="' . $h($url) . '" style="background:#C24A38;color:#fff;text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:700;font-size:16px">' . $h($button) . '</a></p>'
-            . '<p style="color:#6E5D4E;font-size:14px">' . $h($footer) . '</p></div></body></html>';
+        $msg = self::emailMessage($to, $locale, $title, $body, $token);
         $ch = curl_init('https://api.resend.com/emails');
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_TIMEOUT => 10,
-            CURLOPT_POSTFIELDS => json_encode(['from' => 'Hilads <no-reply@hilads.live>', 'to' => [$to], 'subject' => $title,
-                                               'html' => $html, 'text' => "{$title}\n\n{$body}\n\n{$url}\n\n{$footer}"]),
+            CURLOPT_POSTFIELDS => json_encode($msg),
             CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Content-Type: application/json'],
         ]);
         $res = curl_exec($ch);
@@ -205,5 +361,30 @@ final class ContestNotify
         curl_close($ch);
         if ($status < 200 || $status >= 300) { error_log('[contest-live] Resend error ' . $status . ': ' . $res); return false; }
         return true;
+    }
+
+    /**
+     * The start-day email (Resend's message shape), with its unsubscribe link and List-Unsubscribe headers.
+     * Pure apart from the URLs' env (Admin › Launch Season previews it, ContestNotifyTest checks it).
+     */
+    public static function emailMessage(string $to, ?string $locale, string $title, string $body, string $token): array
+    {
+        $l = DailyI18n::normalize($locale);
+        [$button, $footer] = self::EMAIL[$l] ?? self::EMAIL['en'];
+        $unsubWord = DailyEmail::strings($l)['unsubscribe'];
+        $url   = 'https://hilads.live' . ($l !== 'en' ? '/' . $l : '') . '/trip?utm_source=email&utm_medium=notify&utm_campaign=launch_trip';
+        $unsub = $token !== '' ? self::unsubscribeUrl($token) : null;
+        $h     = static fn(string $x): string => htmlspecialchars($x);
+        $dir   = $l === 'ar' ? ' dir="rtl"' : '';
+        $html  = '<!DOCTYPE html><html lang="' . $h($l) . '"' . $dir . '><body style="font-family:sans-serif;background:#FBF6F0;color:#241A12;margin:0;padding:40px 20px">'
+            . '<div style="max-width:480px;margin:0 auto"><h2 style="margin-bottom:8px">' . $h($title) . '</h2><p>' . $h($body) . '</p>'
+            . '<p style="margin:28px 0"><a href="' . $h($url) . '" style="background:#E86520;color:#fff;text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:700;font-size:16px">' . $h($button) . '</a></p>'
+            . '<p style="color:#6E5D4E;font-size:14px">' . $h($footer)
+            . ($unsub !== null ? ' <a href="' . $h($unsub) . '" style="color:#6E5D4E">' . $h($unsubWord) . '</a>' : '')
+            . '</p></div></body></html>';
+        $msg = ['from' => 'Hilads <no-reply@hilads.live>', 'to' => [$to], 'subject' => $title, 'html' => $html,
+                'text' => "{$title}\n\n{$body}\n\n{$button}: {$url}\n\n{$footer}" . ($unsub !== null ? "\n{$unsubWord}: {$unsub}" : '')];
+        if ($unsub !== null) $msg['headers'] = ['List-Unsubscribe' => '<' . $unsub . '>', 'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click'];
+        return $msg;
     }
 }

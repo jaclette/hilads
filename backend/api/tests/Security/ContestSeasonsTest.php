@@ -32,6 +32,7 @@ final class ContestSeasonsTest extends TestCase
 
     protected function tearDown(): void
     {
+        if (!isset($this->p)) return;   // skipped in setUp (no local stack): nothing was created
         foreach ($this->ids as $id) {
             E2E::db("DELETE FROM contest_admin_log WHERE season_id = {$id}");
             E2E::db("DELETE FROM contest_seasons WHERE id = {$id}");

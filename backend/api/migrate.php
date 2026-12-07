@@ -5739,4 +5739,16 @@ run($pdo, "ALTER TABLE contest_seasons ALTER COLUMN final_week_min_photos SET DE
 run($pdo, "ALTER TABLE contest_seasons ALTER COLUMN prize_threshold_photos SET DEFAULT 1", 'contest_seasons.prize_threshold_photos default 1');
 run($pdo, "ALTER TABLE contest_seasons ALTER COLUMN seats_show_from SET DEFAULT 50", 'contest_seasons.seats_show_from default 50');
 
+// Launch Season "I'm in" (2026-12-07): the one start-day email for signed-in users who tapped under the consent line
+// (email_ok), its one-click unsubscribe (email_token, also on web visitors' rows), sent once (email_sent_at).
+// Reversal: ALTER TABLE contest_interest DROP COLUMN email_ok, DROP COLUMN email_token, DROP COLUMN email_sent_at,
+//           DROP COLUMN email_unsubscribed_at; ALTER TABLE contest_interest_guest DROP COLUMN email_token.
+run($pdo, "ALTER TABLE contest_interest ADD COLUMN IF NOT EXISTS email_ok BOOLEAN NOT NULL DEFAULT false", 'contest_interest.email_ok');
+run($pdo, "ALTER TABLE contest_interest ADD COLUMN IF NOT EXISTS email_token TEXT NOT NULL DEFAULT replace(gen_random_uuid()::text, '-', '')", 'contest_interest.email_token');
+run($pdo, "ALTER TABLE contest_interest ADD COLUMN IF NOT EXISTS email_sent_at TIMESTAMPTZ", 'contest_interest.email_sent_at');
+run($pdo, "ALTER TABLE contest_interest ADD COLUMN IF NOT EXISTS email_unsubscribed_at TIMESTAMPTZ", 'contest_interest.email_unsubscribed_at');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_contest_interest_email_token ON contest_interest (email_token)", 'uq_contest_interest_email_token');
+run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS email_token TEXT DEFAULT replace(gen_random_uuid()::text, '-', '')", 'contest_interest_guest.email_token');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_contest_interest_guest_email_token ON contest_interest_guest (email_token)", 'uq_contest_interest_guest_email_token');
+
 echo "\nDone.\n";

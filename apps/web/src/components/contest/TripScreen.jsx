@@ -569,13 +569,19 @@ function PrimaryCta({ data, crew, account, t, i18n, onCta, onSection, onJoin, on
   if (isOver(s)) return btn('podium-outline', t('trip.cta.ranking'), () => { onCta('see_ranking'); onSection('ranking') }, true)
   if (!account) return null   // guests: "Grab my seat" and "Remind me" sit under the ticket
   if (s.phase === 'upcoming') {
-    // "Notify me when it starts" (members; people without an account leave an email under the ticket).
+    // "I'm in" (members; people without an account leave an email under the ticket). Before the tap, the consent line
+    // for the one start-day email; after it, the promise.
     const notified = me?.joined === true || !!me?.notified
-    return btn(notified ? 'checkmark-circle-outline' : 'notifications-outline', t(notified ? 'trip.cta.notifyOn' : 'trip.cta.notify'), () => {
-      if (notified) return
-      onCta('notify'); setBusy(true)
-      notifyContest(s.id, i18n.language).then(setData).catch(() => {}).finally(() => setBusy(false))
-    }, notified)
+    return (
+      <div className="tr-played">
+        {btn(notified ? 'checkmark-circle-outline' : 'notifications-outline', t(notified ? 'trip.cta.notifyOn' : 'trip.cta.notify'), () => {
+          if (notified) return
+          onCta('notify'); setBusy(true)
+          notifyContest(s.id, i18n.language).then(setData).catch(() => {}).finally(() => setBusy(false))
+        }, notified)}
+        <p className="tr-ticket-help">{t(notified ? 'trip.cta.notifyOnLine' : 'trip.cta.notifyConsent')}</p>
+      </div>
+    )
   }
   if (!me) return null
   if (me.joined === false) return me.canJoin ? btn('rocket-outline', t('trip.cta.join'), onJoin) : null
@@ -590,7 +596,7 @@ function PrimaryCta({ data, crew, account, t, i18n, onCta, onSection, onJoin, on
   )
 }
 
-// The web's "Notify me when it starts" without an account: an email, kept for one message when the race starts.
+// The web's "I'm in" without an account: an email, kept for one message when the race starts.
 const NOTIFY_KEY = 'hilads_trip_notify'
 function NotifyEmail({ s, t, i18n, onCta }) {
   const [email, setEmail] = useState('')
@@ -608,7 +614,7 @@ function NotifyEmail({ s, t, i18n, onCta }) {
   }
   return (
     <form className="tr-notify" onSubmit={submit} noValidate>
-      <label htmlFor="tr-notify-email">{t('trip.cta.notify')}</label>
+      <label htmlFor="tr-notify-email">{t('trip.notify.email')}</label>
       <div className="tr-notify-row">
         <input id="tr-notify-email" type="email" inputMode="email" autoComplete="email" placeholder={t('trip.notify.emailPlaceholder')}
                aria-label={t('trip.notify.email')} value={email} onChange={e => { setEmail(e.target.value); if (state === 'invalid') setState('idle') }}

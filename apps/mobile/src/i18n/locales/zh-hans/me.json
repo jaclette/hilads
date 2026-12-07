@@ -178,7 +178,8 @@
       "toNext_other": "再 {{count}} 次升到 {{level}} 级",
       "toTier_one": "再玩 {{count}} 次{{theme}}成为{{tier}}",
       "toTier_other": "再玩 {{count}} 次{{theme}}成为{{tier}}"
-    }
+    },
+    "earlyPlayer": "早期玩家 · 在 {{season}} 之前加入"
   },
   "points": {
     "title": "怎么赚积分",
@@ -447,8 +448,10 @@
       "join": "加入比赛",
       "signIn": "登录后加入",
       "ranking": "查看排名",
-      "notify": "开始时通知我",
-      "notifyOn": "开始时我们会通知你"
+      "notify": "我要参加",
+      "notifyOn": "你已加入",
+      "notifyOnLine": "开始那天我们会告诉你。",
+      "notifyConsent": "开始那天，我们会给你发一条通知和一封邮件。"
     },
     "ranking": {
       "before": "决赛周之前",
@@ -618,8 +621,8 @@
     "ticket": {
       "grab": "加入比赛",
       "helper": "免费 · 约一分钟 · 积分从你加入当天开始计算",
-      "remind": "开始时提醒我",
-      "remindOn": "我们会提醒你"
+      "remind": "我要参加",
+      "remindOn": "你已加入"
     },
     "away": {
       "up": "你在比赛中升到{{rank, ordinal}} ✈️",

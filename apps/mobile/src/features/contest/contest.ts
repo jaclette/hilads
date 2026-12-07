@@ -160,9 +160,12 @@ export function joinContest(seasonId: number, country: string): Promise<ContestO
   return api.post('/contest/join', { seasonId, country, ageConfirmed: true, rulesAccepted: true });
 }
 
-/** The Upcoming phase's "Notify me" (no age / country / rules yet): one push when the season starts. */
-export function notifyContest(seasonId: number, locale?: string, guestId?: string | null): Promise<ContestOverview & { ok: true }> {
-  return api.post('/contest/notify', guestId ? { seasonId, guestId } : { seasonId }, { params: locale ? { locale } : undefined });
+/**
+ * The Upcoming phase's "I'm in" (no age / country / rules yet): one push when the season starts, and for a signed-in
+ * user one email (emailOk: the tap was made under the consent line). preregistered: this tap is new.
+ */
+export function notifyContest(seasonId: number, locale?: string, guestId?: string | null): Promise<ContestOverview & { ok: true; preregistered?: boolean }> {
+  return api.post('/contest/notify', guestId ? { seasonId, guestId } : { seasonId, emailOk: true }, { params: locale ? { locale } : undefined });
 }
 
 /** The fallback prize, only when Admin has set one: never the placeholder "a prize to be announced" promised as

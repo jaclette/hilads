@@ -1261,6 +1261,8 @@ export interface DailyUserStats {
   citiesPlayed?:   number;
   homeCity?:       { id: number; name: string | null; country: string | null } | null;
   memberSince?:    number | null;
+  /** The Passport's "Early player · joined before {season}" (a photo before the first real Launch Season), else null. */
+  earlyPlayer?:    { season: string } | null;
   /** The cities (not mine) compared with my photos, the most shared first (12 at most). */
   comparedCities?: { id: number; name: string | null; country: string | null; duels?: number }[];   // duels: shared challenges (V6)
   /** Scoring v2: season medals (top 3 of a finished season), newest first. */

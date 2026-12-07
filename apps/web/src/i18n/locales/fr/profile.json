@@ -216,7 +216,8 @@
         "toNext_other": "Encore {{count}} pour le niveau {{level}}",
         "toTier_one": "Encore {{count}} {{theme}} pour devenir {{tier}}",
         "toTier_other": "Encore {{count}} {{theme}} pour devenir {{tier}}"
-      }
+      },
+      "earlyPlayer": "Joueur de la première heure · arrivé avant {{season}}"
     },
     "points": {
       "title": "Comment gagner des points",
@@ -510,8 +511,10 @@
         "join": "Rejoindre la course",
         "signIn": "Connecte-toi pour participer",
         "ranking": "Voir le classement",
-        "notify": "Préviens-moi au départ",
-        "notifyOn": "On te prévient au départ"
+        "notify": "J'en suis",
+        "notifyOn": "Tu en es",
+        "notifyOnLine": "On te prévient le jour où ça commence.",
+        "notifyConsent": "On t'enverra une notification et un seul email le jour du lancement."
       },
       "ranking": {
         "before": "Avant la dernière semaine",
@@ -681,8 +684,8 @@
       "notify": {
         "email": "Ton e-mail",
         "emailPlaceholder": "toi@exemple.com",
-        "emailSend": "Préviens-moi",
-        "emailDone": "C’est noté. On t’écrit au départ.",
+        "emailSend": "J'en suis",
+        "emailDone": "Tu en es. On t'écrit le jour où ça commence.",
         "emailInvalid": "Vérifie l’adresse e-mail.",
         "emailNote": "Un seul e-mail au départ. Rien d’autre."
       },
@@ -693,8 +696,8 @@
       "ticket": {
         "grab": "Je rejoins la course",
         "helper": "Gratuit · une minute environ · tes points comptent dès ton inscription",
-        "remind": "Préviens-moi au départ",
-        "remindOn": "On te prévient"
+        "remind": "J'en suis",
+        "remindOn": "Tu en es"
       },
       "away": {
         "up": "Tu remontes {{rank, ordinal}} dans la course ✈️",

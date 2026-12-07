@@ -766,7 +766,10 @@ admin_nav('/admin/launch-season');
       <?php endif; ?>
       <?php if ($season['status'] !== 'draft') $act('freeze', 'Take the head-start now', 'btn-secondary', 'Replace the head-start with the current season top ' . $season['headstart_top_n'] . '?'); ?>
       <span class="ls-muted">Head-start: <?= $season['headstart_frozen_at'] ? 'frozen ' . $esc(substr((string) $season['headstart_frozen_at'], 0, 16)) : 'taken automatically at the first drop of the final week' ?></span>
-      <span class="ls-muted">· Notify me: <b style="color:var(--text)"><?= class_exists('ContestNotify') ? ContestNotify::count((int) $season['id']) : 0 ?></b> tap(s)<?= $season['is_test'] ? ' (testers only)' : '' ?> · live push: <?= !empty($season['live_notified_at']) ? 'sent ' . $esc(substr((string) $season['live_notified_at'], 0, 16)) : 'sent by the cron once ' . $esc($season['start_date']) . ' arrives' ?></span>
+      <?php $ic = class_exists('ContestNotify') ? ContestNotify::counts((int) $season['id']) : ['users' => 0, 'userEmails' => 0, 'webEmails' => 0, 'appGuests' => 0]; ?>
+      <span class="ls-muted">· I'm in: <b style="color:var(--text)"><?= $ic['users'] + $ic['webEmails'] + $ic['appGuests'] ?></b>
+        (signed-in users <b style="color:var(--text)"><?= $ic['users'] ?></b>, <?= $ic['userEmails'] ?> with the start-day email ·
+        web visitors with email <b style="color:var(--text)"><?= $ic['webEmails'] ?></b> · app guests, push only <b style="color:var(--text)"><?= $ic['appGuests'] ?></b>)<?= $season['is_test'] ? ' (testers only)' : '' ?> · live push: <?= !empty($season['live_notified_at']) ? 'sent ' . $esc(substr((string) $season['live_notified_at'], 0, 16)) : 'sent by the cron once ' . $esc($season['start_date']) . ' arrives' ?></span>
       <span class="ls-muted">· State from the dates: <b style="color:var(--text)"><?= $esc(['upcoming' => 'Upcoming (teaser, Notify me)', 'season' => 'Running', 'final' => 'Running · final week', 'over' => 'Past its end date, not ended', 'ended' => 'Ended', 'archived' => 'Archived (hidden from the apps)', 'draft' => 'Draft (not published)'][Contest::phase($season)] ?? Contest::phase($season)) ?></b></span>
     </div>
 

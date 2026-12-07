@@ -111,6 +111,7 @@ function TicketBlock({ data, onCta, onOpen }: { data: ContestOverview; onCta: Ct
           <Button variant="secondary" label={t(notify.notified ? 'trip.ticket.remindOn' : 'trip.ticket.remind')} loading={notify.busy}
                   onPress={() => { if (!notify.notified) { onCta('notify', { guest: true }); notify.notify(); } }} testID="trip-remind" />
         )}
+        {s.phase === 'upcoming' && notify.notified && <Text style={styles.ticketHelp}>{t('trip.cta.notifyOnLine')}</Text>}
       </View>
     );
   }
@@ -258,11 +259,15 @@ function PrimaryCta({ data, crew, onSection, onCta }: { data: ContestOverview; c
   }
   if (!account) return null;   // guests: "Grab my seat" and "Remind me" sit under the ticket
   if (s.phase === 'upcoming') {
-    // "Notify me when it starts" (push permission asked on the tap).
+    // "I'm in" (push permission asked on the tap).
+    // "I'm in": before the tap, the consent line for the one start-day email; after it, the promise.
     return (
-      <Button icon={notify.notified ? 'checkmark-circle-outline' : 'notifications-outline'} variant={notify.notified ? 'secondary' : 'primary'} loading={notify.busy}
-              label={t(notify.notified ? 'trip.cta.notifyOn' : 'trip.cta.notify')} testID="trip-cta"
-              onPress={() => { if (!notify.notified) { onCta('notify', { guest: !account }); notify.notify(); } }} />
+      <View style={styles.played}>
+        <Button icon={notify.notified ? 'checkmark-circle-outline' : 'notifications-outline'} variant={notify.notified ? 'secondary' : 'primary'} loading={notify.busy}
+                label={t(notify.notified ? 'trip.cta.notifyOn' : 'trip.cta.notify')} testID="trip-cta"
+                onPress={() => { if (!notify.notified) { onCta('notify', { guest: !account }); notify.notify(); } }} />
+        <Text style={styles.ticketHelp}>{t(notify.notified ? 'trip.cta.notifyOnLine' : 'trip.cta.notifyConsent')}</Text>
+      </View>
     );
   }
   if (!me) return null;

@@ -178,7 +178,8 @@
       "toNext_other": "{{count}} lagi ke level {{level}}",
       "toTier_one": "{{count}} {{theme}} lagi untuk jadi {{tier}}",
       "toTier_other": "{{count}} {{theme}} lagi untuk jadi {{tier}}"
-    }
+    },
+    "earlyPlayer": "Pemain awal · bergabung sebelum {{season}}"
   },
   "points": {
     "title": "Cara dapat poin",
@@ -447,8 +448,10 @@
       "join": "Ikut balapan",
       "signIn": "Masuk untuk ikut",
       "ranking": "Lihat peringkat",
-      "notify": "Kabari aku saat dimulai",
-      "notifyOn": "Kami kabari saat dimulai"
+      "notify": "Aku ikut",
+      "notifyOn": "Kamu ikut",
+      "notifyOnLine": "Kami kabari kamu di hari mulainya.",
+      "notifyConsent": "Kami akan kirim satu notifikasi dan satu email di hari mulai."
     },
     "ranking": {
       "before": "Sebelum minggu final",
@@ -618,8 +621,8 @@
     "ticket": {
       "grab": "Ikut balapan",
       "helper": "Gratis · sekitar semenit · poinmu dihitung sejak hari kamu bergabung",
-      "remind": "Ingatkan aku saat dimulai",
-      "remindOn": "Kami ingatkan"
+      "remind": "Aku ikut",
+      "remindOn": "Kamu ikut"
     },
     "away": {
       "up": "Kamu naik ke peringkat {{rank, ordinal}} di balapan ✈️",

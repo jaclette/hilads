@@ -188,7 +188,8 @@
       "toNext_other": "Nog {{count}} tot niveau {{level}}",
       "toTier_one": "Nog {{count}}× {{theme}} tot {{tier}}",
       "toTier_other": "Nog {{count}}× {{theme}} tot {{tier}}"
-    }
+    },
+    "earlyPlayer": "Vroege speler · erbij vóór {{season}}"
   },
   "points": {
     "title": "Zo verdien je punten",
@@ -460,8 +461,10 @@
       "join": "Doe mee aan de race",
       "signIn": "Log in om mee te doen",
       "ranking": "Bekijk de ranglijst",
-      "notify": "Laat het me weten als het begint",
-      "notifyOn": "We laten het je weten"
+      "notify": "Ik doe mee",
+      "notifyOn": "Je doet mee",
+      "notifyOnLine": "We laten het je weten op de dag dat het begint.",
+      "notifyConsent": "We sturen je op de startdag een melding en één e-mail."
     },
     "ranking": {
       "before": "Voor de laatste week",
@@ -631,8 +634,8 @@
     "ticket": {
       "grab": "Doe mee aan de race",
       "helper": "Gratis · ongeveer een minuut · je punten tellen vanaf de dag dat je meedoet",
-      "remind": "Herinner me als het begint",
-      "remindOn": "We herinneren je"
+      "remind": "Ik doe mee",
+      "remindOn": "Je doet mee"
     },
     "away": {
       "up": "Je bent gestegen naar de {{rank, ordinal}} plek in de race ✈️",

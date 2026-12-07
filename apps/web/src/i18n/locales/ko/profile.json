@@ -200,7 +200,8 @@
         "toNext_other": "레벨 {{level}}까지 {{count}}번",
         "toTier_one": "{{tier}}까지 {{theme}} {{count}}번 더",
         "toTier_other": "{{tier}}까지 {{theme}} {{count}}번 더"
-      }
+      },
+      "earlyPlayer": "얼리 플레이어 · {{season}} 전에 합류"
     },
     "points": {
       "title": "포인트 받는 법",
@@ -485,8 +486,10 @@
         "join": "레이스 참가하기",
         "signIn": "로그인하고 참가하기",
         "ranking": "순위 보기",
-        "notify": "시작하면 알려 주세요",
-        "notifyOn": "시작하면 알려 드릴게요"
+        "notify": "참가할게요",
+        "notifyOn": "참가 완료",
+        "notifyOnLine": "시작하는 날 알려 드릴게요.",
+        "notifyConsent": "시작하는 날 알림 하나와 이메일 한 통을 보내 드릴게요."
       },
       "ranking": {
         "before": "파이널 위크 전",
@@ -656,8 +659,8 @@
       "notify": {
         "email": "이메일",
         "emailPlaceholder": "you@example.com",
-        "emailSend": "알려 주세요",
-        "emailDone": "완료. 시작하면 이메일로 알려 드릴게요.",
+        "emailSend": "참가할게요",
+        "emailDone": "참가 완료. 시작하는 날 이메일로 알려 드릴게요.",
         "emailInvalid": "이메일 주소를 확인하세요.",
         "emailNote": "시작할 때 이메일 한 통만 보내요. 그 외엔 없어요."
       },
@@ -668,8 +671,8 @@
       "ticket": {
         "grab": "레이스 참가하기",
         "helper": "무료 · 약 1분 · 포인트는 가입한 날부터 집계돼요",
-        "remind": "시작하면 알려 주세요",
-        "remindOn": "알려 드릴게요"
+        "remind": "참가할게요",
+        "remindOn": "참가 완료"
       },
       "away": {
         "up": "레이스에서 {{rank, ordinal}}로 올라갔어요 ✈️",

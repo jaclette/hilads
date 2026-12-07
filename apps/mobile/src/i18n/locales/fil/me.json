@@ -188,7 +188,8 @@
       "toNext_other": "{{count}} pa para sa level {{level}}",
       "toTier_one": "{{count}} pang {{theme}} para maging {{tier}}",
       "toTier_other": "{{count}} pang {{theme}} para maging {{tier}}"
-    }
+    },
+    "earlyPlayer": "Maagang player · sumali bago ang {{season}}"
   },
   "points": {
     "title": "Paano makakuha ng points",
@@ -460,8 +461,10 @@
       "join": "Sumali sa race",
       "signIn": "Mag-sign in para sumali",
       "ranking": "Tingnan ang ranking",
-      "notify": "Sabihan ako pag nagsimula",
-      "notifyOn": "Sasabihan ka namin pag nagsimula"
+      "notify": "Kasali ako",
+      "notifyOn": "Kasali ka na",
+      "notifyOnLine": "Sasabihan ka namin sa araw ng simula.",
+      "notifyConsent": "Magpapadala kami ng isang notification at isang email sa araw ng simula."
     },
     "ranking": {
       "before": "Bago ang huling linggo",
@@ -631,8 +634,8 @@
     "ticket": {
       "grab": "Sumali sa race",
       "helper": "Libre · mga isang minuto · bibilang ang points mo mula sa araw na sumali ka",
-      "remind": "Paalalahanan ako pag nagsimula",
-      "remindOn": "Paaalalahanan ka namin"
+      "remind": "Kasali ako",
+      "remindOn": "Kasali ka na"
     },
     "away": {
       "up": "Umakyat ka sa {{rank, ordinal}} sa race ✈️",

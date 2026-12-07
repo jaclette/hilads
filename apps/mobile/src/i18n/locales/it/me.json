@@ -198,7 +198,8 @@
       "toNext_other": "Ancora {{count}} per il livello {{level}}",
       "toTier_one": "Ancora {{count}} {{theme}} per diventare {{tier}}",
       "toTier_other": "Ancora {{count}} {{theme}} per diventare {{tier}}"
-    }
+    },
+    "earlyPlayer": "Giocatore della prima ora · arrivato prima di {{season}}"
   },
   "points": {
     "title": "Come guadagnare punti",
@@ -474,8 +475,10 @@
       "join": "Entra in gara",
       "signIn": "Accedi per partecipare",
       "ranking": "Vedi la classifica",
-      "notify": "Avvisami quando inizia",
-      "notifyOn": "Ti avviseremo quando inizia"
+      "notify": "Ci sto",
+      "notifyOn": "Ci sei",
+      "notifyOnLine": "Ti avvisiamo il giorno in cui inizia.",
+      "notifyConsent": "Ti invieremo una notifica e una sola email il giorno dell'inizio."
     },
     "ranking": {
       "before": "Prima dell'ultima settimana",
@@ -645,8 +648,8 @@
     "ticket": {
       "grab": "Entra in gara",
       "helper": "Gratis · circa un minuto · i tuoi punti contano dal giorno in cui ti iscrivi",
-      "remind": "Ricordamelo quando inizia",
-      "remindOn": "Te lo ricorderemo"
+      "remind": "Ci sto",
+      "remindOn": "Ci sei"
     },
     "away": {
       "up": "Sei salito al {{rank, ordinal}} posto nella gara ✈️",

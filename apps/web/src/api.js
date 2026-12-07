@@ -1,4 +1,5 @@
 import { signupSource, campaignTags } from './lib/utm'
+import { track } from './lib/analytics'
 import i18n from './i18n'
 import { registerCityNames } from './i18n/cityName'
 
@@ -2698,15 +2699,19 @@ export async function fetchContestRanking(phase) {
   return res.json()
 }
 
-/** The Upcoming phase's "Notify me" (no age / country / rules yet): one push when the season starts. */
-// Without an account, `email`: one email when the race starts (ContestNotify).
+/** The Upcoming phase's "I'm in" (no age / country / rules yet): one push and one email when the season starts. */
+// Signed in: emailOk, the tap was made under the consent line ("one email on start day"). Without an account, `email`:
+// that one email (ContestNotify). A new pre-registration sends contest_preregistered with the visit's utm tags.
 export async function notifyContest(seasonId, locale, email = null) {
   const res = await fetch(`${BASE}/contest/notify${locale ? `?locale=${encodeURIComponent(locale)}` : ''}`, {
     method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(email ? { seasonId, email } : { seasonId }),
+    body: JSON.stringify(email ? { seasonId, email } : { seasonId, emailOk: true }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(body.code || 'contest_notify')
+  if (body.preregistered) {
+    track('contest_preregistered', { season_id: seasonId, guest: !!email, ...campaignTags() })
+  }
   return body
 }
 

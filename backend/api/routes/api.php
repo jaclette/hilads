@@ -1458,6 +1458,26 @@ $unsubscribeEmail = function () {
 $router->add('GET', '/api/v1/email/unsubscribe', $unsubscribeEmail);
 $router->add('POST', '/api/v1/email/unsubscribe', $unsubscribeEmail);
 
+// GET|POST /api/v1/contest/unsubscribe?t= - the Launch Season start-day email's one-click unsubscribe (link and
+// List-Unsubscribe-Post). The token is the "I'm in" row's random email_token. Answers a small page.
+$unsubscribeContest = function () {
+    $ok = ContestNotify::unsubscribe((string) ($_GET['t'] ?? ''));
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        Response::json(['ok' => $ok]);
+    }
+    $lang = UserSignups::language($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null);
+    $l    = $lang !== null ? DailyI18n::normalize($lang) : 'en';
+    http_response_code($ok ? 200 : 404);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hilads</title></head>'
+       . '<body style="margin:0;padding:48px 20px;background:#FCF3EC;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#2B1A12">'
+       . '<div style="max-width:420px;margin:0 auto"><p style="font-weight:800;font-size:20px;color:#E86520">Hilads</p><p style="font-size:18px">'
+       . htmlspecialchars($ok ? (ContestNotify::UNSUBSCRIBED[$l] ?? ContestNotify::UNSUBSCRIBED['en']) : 'This link no longer works.') . '</p></div></body></html>';
+    exit;
+};
+$router->add('GET', '/api/v1/contest/unsubscribe', $unsubscribeContest);
+$router->add('POST', '/api/v1/contest/unsubscribe', $unsubscribeContest);
+
 $router->add('POST', '/api/v1/auth/login', function () {
     $body = Request::json();
     // The store review account's sign-in is not rate limited: reviewers often share IPs.
@@ -14297,20 +14317,22 @@ $router->add('POST', '/api/v1/contest/notify', function () {
         Response::json(['error' => 'Nothing to be notified about', 'code' => 'closed'], 409);
     }
     if ($user !== null) {
-        ContestNotify::register($season['id'], $user['id']);
+        // emailOk: the tap was made under "We'll send you a notification and one email on start day" (the consent).
+        $new = ContestNotify::register($season['id'], $user['id'], ($body['emailOk'] ?? null) === true);
     } else {
         $guestId = trim((string) ($body['guestId'] ?? ''));
         $email   = trim((string) ($body['email'] ?? ''));
         if ($email !== '') {
             if (!ContestNotify::validEmail($email)) Response::json(['error' => 'Invalid email', 'code' => 'invalid_email'], 400);
-            ContestNotify::registerEmail($season['id'], $email, $locale);
+            $new = ContestNotify::registerEmail($season['id'], $email, $locale);
         } elseif (preg_match('/^[A-Za-z0-9_-]{8,64}$/', $guestId)) {
-            ContestNotify::registerGuest($season['id'], $guestId, $locale);
+            $new = ContestNotify::registerGuest($season['id'], $guestId, $locale);
         } else {
             Response::json(['error' => 'Sign in, or send a guestId or an email', 'code' => 'invalid'], 400);
         }
     }
-    Response::json(['ok' => true] + Contest::overview($user['id'] ?? null, $locale));
+    // preregistered: a new "I'm in" (the apps send contest_preregistered once, with their utm tags and platform).
+    Response::json(['ok' => true, 'preregistered' => $new] + Contest::overview($user['id'] ?? null, $locale));
 });
 
 // GET /api/v1/contest/ranking?phase=season|final - the contest's own ranking (top 100 + me).

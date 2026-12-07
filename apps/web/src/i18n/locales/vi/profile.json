@@ -200,7 +200,8 @@
         "toNext_other": "Thêm {{count}} để lên cấp {{level}}",
         "toTier_one": "Thêm {{count}} {{theme}} để thành {{tier}}",
         "toTier_other": "Thêm {{count}} {{theme}} để thành {{tier}}"
-      }
+      },
+      "earlyPlayer": "Người chơi sớm · tham gia trước {{season}}"
     },
     "points": {
       "title": "Cách kiếm điểm",
@@ -485,8 +486,10 @@
         "join": "Tham gia cuộc đua",
         "signIn": "Đăng nhập để tham gia",
         "ranking": "Xem bảng xếp hạng",
-        "notify": "Báo cho tôi khi bắt đầu",
-        "notifyOn": "Chúng tôi sẽ báo khi bắt đầu"
+        "notify": "Mình tham gia",
+        "notifyOn": "Bạn đã tham gia",
+        "notifyOnLine": "Chúng mình sẽ báo bạn vào ngày bắt đầu.",
+        "notifyConsent": "Chúng mình sẽ gửi bạn một thông báo và một email vào ngày bắt đầu."
       },
       "ranking": {
         "before": "Trước tuần cuối",
@@ -656,8 +659,8 @@
       "notify": {
         "email": "Email của bạn",
         "emailPlaceholder": "ban@vidu.com",
-        "emailSend": "Báo cho tôi",
-        "emailDone": "Xong. Chúng tôi sẽ email cho bạn khi bắt đầu.",
+        "emailSend": "Mình tham gia",
+        "emailDone": "Bạn đã tham gia. Chúng mình sẽ email bạn vào ngày bắt đầu.",
         "emailInvalid": "Kiểm tra lại địa chỉ email.",
         "emailNote": "Chỉ một email khi bắt đầu. Không gì khác."
       },
@@ -668,8 +671,8 @@
       "ticket": {
         "grab": "Tham gia cuộc đua",
         "helper": "Miễn phí · khoảng một phút · điểm được tính từ ngày bạn tham gia",
-        "remind": "Nhắc tôi khi bắt đầu",
-        "remindOn": "Chúng tôi sẽ nhắc bạn"
+        "remind": "Mình tham gia",
+        "remindOn": "Bạn đã tham gia"
       },
       "away": {
         "up": "Bạn đã lên hạng {{rank, ordinal}} trong cuộc đua ✈️",

@@ -304,7 +304,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
   // The Upcoming phase (teaser): nothing playable for the contest yet, "Notify me" instead of Join.
   const upcoming = s.phase === 'upcoming'
   const notified = me?.joined === true || !!me?.notified
-  const notify = () => { if (!notified) notifyContest(s.id, i18n.language).then(setData).catch(() => {}) }
+  const notify = () => { if (!notified) notifyContest(s.id, i18n.language).then(setData).catch(() => {}) }   // "I'm in"
   const goal = contestGoal(data.counter)
   const condition = prizeCondition(s, data.counter, t)
   const cta = upcoming
@@ -366,7 +366,8 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
           </div>
         </div>
       </div>
-      {cta && <div className="inv-footer"><button type="button" className={`today-cta dc-full ${cta.done ? 'btn-secondary' : 'btn-primary'}`} onClick={cta.go} disabled={cta.done}><Icon name={cta.icon || (me?.joined ? 'trophy-outline' : 'rocket-outline')} size={18} />{cta.label}</button></div>}
+      {cta && <div className="inv-footer"><button type="button" className={`today-cta dc-full ${cta.done ? 'btn-secondary' : 'btn-primary'}`} onClick={cta.go} disabled={cta.done}><Icon name={cta.icon || (me?.joined ? 'trophy-outline' : 'rocket-outline')} size={18} />{cta.label}</button>
+        {upcoming && account && <p className="ls-cta-line">{t(notified ? 'trip.cta.notifyOnLine' : 'trip.cta.notifyConsent')}</p>}</div>}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18n from '@/i18n';
 import { useApp } from '@/context/AppContext';
@@ -8,7 +9,7 @@ import { notifyContest, type ContestMeNotJoined, type ContestOverview } from './
 import { setContestOverview } from './useContestTab';
 
 /**
- * "Notify me when it starts" (before the campaign starts), for members AND people without an
+ * "I'm in" (before the campaign starts), for members AND people without an
  * account: asks for push permission (the device's token is registered for the account, or the
  * guest), then POST /contest/notify (member: by account; guest: by guestId). One push when the race
  * starts (ContestNotify). A guest's tap is kept on the device (the server can't tell them apart).
@@ -36,6 +37,8 @@ export function useTripNotify(data: ContestOverview | null, onDone?: (d: Contest
       if (account) { setContestOverview(res); onDone?.(res); }
       else { guestDone = s.id; AsyncStorage.setItem(KEY, String(s.id)).catch(() => {}); subs.forEach(f => f()); }
       track('trip_notify', { guest: !account, push: await hasPushPermission() });
+      // A new pre-registration (the person's install_utm_* carry the campaign; iOS gives none).
+      if (res.preregistered) track('contest_preregistered', { season_id: s.id, guest: !account, platform: Platform.OS });
     } catch { /* stays tappable */ } finally { setBusy(false); }
   };
   return { notified, busy, notify };

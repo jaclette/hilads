@@ -18,7 +18,7 @@ import { CtaFill, ctaSurface } from '@/ui/CtaFill';
  * "HILADS PASSPORT" and Share, the photo, @username, "Local of <city>", "Since <month year>",
  * photos / likes / cities, then one decorative machine-readable line (hidden from screen readers).
  */
-export function IdentityCard({ name, photo, local, cityName, country, since, stats, mrz, onShare, compact = false }: {
+export function IdentityCard({ name, photo, local, cityName, country, since, early = null, stats, mrz, onShare, compact = false }: {
   name: string;
   photo: string | null;
   local: boolean;
@@ -26,6 +26,8 @@ export function IdentityCard({ name, photo, local, cityName, country, since, sta
   country: string | null;
   /** "March 2026" (formatted). */
   since: string | null;
+  /** "Early player · joined before {season}": the first real season's name, else null (no points, a mark only). */
+  early?: string | null;
   stats: { photos: number | null; likes: number | null; cities: number | null } | null;
   /** The decorative line's username and city (raw); no line when either can't be written in Latin capitals. */
   mrz: { username: string | null; city: string | null };
@@ -87,6 +89,12 @@ export function IdentityCard({ name, photo, local, cityName, country, since, sta
           {!!since && <Text style={[styles.since, { color: ink.muted }]} numberOfLines={1}>{t('passport.sinceDate', { date: since })}</Text>}
         </View>
       </View>
+      {!!early && (
+        <View style={[styles.early, { backgroundColor: mode === 'dark' ? tint(colors.gold, 0.14) : colors.bg }]} testID="passport-early">
+          <Ionicons name="sparkles" size={14} color={mode === 'dark' ? colors.gold : colors.primaryOnTint} />
+          <Text style={[styles.earlyText, { color: ink.text }]} numberOfLines={2}>{t('passport.earlyPlayer', { season: early })}</Text>
+        </View>
+      )}
       {stats && (
         <View style={styles.stats}>
           {cells.map(([k, n]) => (
@@ -154,6 +162,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   cityRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   city:      { ...Type.caption, fontWeight: '600', flexShrink: 1 },
   since:     { ...Type.caption, fontWeight: '500' },
+  early:     { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Space.xs, paddingVertical: Space.xs, paddingHorizontal: Space.sm, borderRadius: Radius.full, maxWidth: '100%' },
+  earlyText: { ...Type.caption, fontWeight: '700', flexShrink: 1 },
   stats:     { flexDirection: 'row', gap: Space.sm },
   stat:      { flex: 1, alignItems: 'center', paddingVertical: Space.sm, borderRadius: Radius.card, gap: 2 },
   statN:     { ...Type.title },

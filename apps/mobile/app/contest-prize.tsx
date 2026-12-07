@@ -173,6 +173,10 @@ export default function ContestPrizeScreen() {
         <View style={[styles.footer, { paddingBottom: insets.bottom + Space.sm }]}>
           <Button icon={upcoming ? (notified ? 'checkmark-circle-outline' : 'notifications-outline') : joined ? 'trophy-outline' : 'rocket-outline'}
                   variant={upcoming && notified ? 'secondary' : undefined} label={cta.label} onPress={cta.go} maxFontSizeMultiplier={1.3} testID="contest-prize-cta" />
+          {/* "I'm in": before the tap the consent for the one start-day email (signed in), after it the promise. */}
+          {upcoming && (notified || account) && (
+            <Text style={styles.ctaLine}>{t(notified ? 'trip.cta.notifyOnLine' : 'trip.cta.notifyConsent')}</Text>
+          )}
         </View>
       )}
       {share.sheet}
@@ -196,6 +200,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   condRow:   { flexDirection: 'row', alignItems: 'flex-start', gap: Space.sm },
   text:      { ...Type.body, fontSize: 16, lineHeight: 24, color: c.text },
   muted:     { ...Type.caption, color: c.muted },
+  ctaLine:   { ...Type.caption, color: c.muted, textAlign: 'center', marginTop: Space.xs },
   meta:      { flexDirection: 'row', gap: Space.sm, marginTop: Space.xs },
   metaCol:   { flex: 1, padding: Space.sm, borderRadius: Radius.control, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line, alignItems: 'center' },
   metaLabel: { ...Type.caption, color: c.muted },

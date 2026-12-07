@@ -216,7 +216,8 @@
         "toNext_other": "{{count}} más para el nivel {{level}}",
         "toTier_one": "{{count}} {{theme}} más para ser {{tier}}",
         "toTier_other": "{{count}} {{theme}} más para ser {{tier}}"
-      }
+      },
+      "earlyPlayer": "Jugador de la primera hora · llegó antes de {{season}}"
     },
     "points": {
       "title": "Cómo ganar puntos",
@@ -510,8 +511,10 @@
         "join": "Unirme a la carrera",
         "signIn": "Inicia sesión para unirte",
         "ranking": "Ver la clasificación",
-        "notify": "Avísame cuando empiece",
-        "notifyOn": "Te avisaremos cuando empiece"
+        "notify": "Me apunto",
+        "notifyOn": "Estás dentro",
+        "notifyOnLine": "Te avisamos el día que empiece.",
+        "notifyConsent": "Te enviaremos una notificación y un solo email el día del inicio."
       },
       "ranking": {
         "before": "Antes de la última semana",
@@ -681,8 +684,8 @@
       "notify": {
         "email": "Tu email",
         "emailPlaceholder": "tu@ejemplo.com",
-        "emailSend": "Avísame",
-        "emailDone": "Listo. Te escribiremos cuando empiece.",
+        "emailSend": "Me apunto",
+        "emailDone": "Estás dentro. Te escribimos el día que empiece.",
         "emailInvalid": "Revisa la dirección de email.",
         "emailNote": "Un solo email cuando empiece. Nada más."
       },
@@ -693,8 +696,8 @@
       "ticket": {
         "grab": "Unirme a la carrera",
         "helper": "Gratis · un minuto más o menos · tus puntos cuentan desde el día que te unes",
-        "remind": "Avísame cuando empiece",
-        "remindOn": "Te avisaremos"
+        "remind": "Me apunto",
+        "remindOn": "Estás dentro"
       },
       "away": {
         "up": "Subiste al {{rank, ordinal}} puesto en la carrera ✈️",

@@ -66,6 +66,8 @@ final class PublicPassport
                 'stamps' => $stamps,
                 'earned' => (bool) ($page['earned'] ?? false),
                 'photos' => $photos,
+                // "Early player · joined before {season}" (Contest::earlyPlayer: a photo before the first real season; no points).
+                'early'  => class_exists('Contest') ? Contest::earlyPlayer($userId) : null,
             ];
         });
     }

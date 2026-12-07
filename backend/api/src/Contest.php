@@ -1114,6 +1114,31 @@ final class Contest
         return $n !== '' ? $n : 'Launch Season';
     }
 
+    /**
+     * The Passport's "Early player · joined before {season}" stamp (2026-12-07): the first real season users can see
+     * (running and not paused, or ended; never a test, draft or archived one), and at least one approved photo of the
+     * player on a challenge dated before its start. Computed on read, no table; it never gives or counts a point.
+     * Null without such a season or such a photo.
+     */
+    public static function earlyPlayer(string $userId): ?array
+    {
+        try {
+            $pdo = Database::pdo();
+            $s = $pdo->query("SELECT name, start_date FROM contest_seasons
+                              WHERE NOT is_test AND ((status = 'running' AND NOT paused) OR status = 'ended')
+                              ORDER BY start_date, id LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+            if (!$s) return null;
+            $st = $pdo->prepare("SELECT EXISTS (SELECT 1 FROM daily_proofs p JOIN daily_challenges dc ON dc.id = p.challenge_id
+                                 WHERE p.user_id = ? AND p.moderation_status = 'approved' AND NOT p.is_seed AND NOT p.is_demo
+                                   AND NOT coalesce(p.is_suggestion, false) AND dc.challenge_date < ?::date)");
+            $st->execute([$userId, $s['start_date']]);
+            return DailyProofRepository::bool($st->fetchColumn()) ? ['season' => self::publicName($s)] : null;
+        } catch (\Throwable $e) {
+            error_log('[contest] earlyPlayer: ' . $e->getMessage());
+            return null;
+        }
+    }
+
     /** The season /join shows (Admin › Launch Season › "Show on /join"), else null. Never an archived one. */
     public static function joinSeason(): ?array
     {

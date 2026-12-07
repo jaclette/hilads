@@ -200,7 +200,8 @@
         "toNext_other": "レベル{{level}}まであと{{count}}",
         "toTier_one": "{{tier}}まであと{{theme}} {{count}}回",
         "toTier_other": "{{tier}}まであと{{theme}} {{count}}回"
-      }
+      },
+      "earlyPlayer": "アーリープレイヤー · {{season}} 開始前から参加"
     },
     "points": {
       "title": "ポイントのもらい方",
@@ -485,8 +486,10 @@
         "join": "レースに参加",
         "signIn": "サインインして参加",
         "ranking": "ランキングを見る",
-        "notify": "開始したら知らせて",
-        "notifyOn": "開始したらお知らせします"
+        "notify": "参加する",
+        "notifyOn": "参加済み",
+        "notifyOnLine": "開始日にお知らせします。",
+        "notifyConsent": "開始日に通知とメールを1通だけお送りします。"
       },
       "ranking": {
         "before": "ファイナルウィーク前",
@@ -656,8 +659,8 @@
       "notify": {
         "email": "メールアドレス",
         "emailPlaceholder": "you@example.com",
-        "emailSend": "知らせて",
-        "emailDone": "登録しました。開始したらメールでお知らせします。",
+        "emailSend": "参加する",
+        "emailDone": "参加済みです。開始日にメールでお知らせします。",
         "emailInvalid": "メールアドレスを確認してください。",
         "emailNote": "開始時にメールを1通だけ。それ以外は送りません。"
       },
@@ -668,8 +671,8 @@
       "ticket": {
         "grab": "レースに参加する",
         "helper": "無料 · 約1分 · ポイントは参加した日からカウント",
-        "remind": "開始したら知らせて",
-        "remindOn": "お知らせします"
+        "remind": "参加する",
+        "remindOn": "参加済み"
       },
       "away": {
         "up": "レースで{{rank, ordinal}}に上がりました ✈️",

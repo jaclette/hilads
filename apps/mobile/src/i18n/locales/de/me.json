@@ -188,7 +188,8 @@
       "toNext_other": "Noch {{count}} bis Stufe {{level}}",
       "toTier_one": "Noch {{count}}× {{theme}} bis {{tier}}",
       "toTier_other": "Noch {{count}}× {{theme}} bis {{tier}}"
-    }
+    },
+    "earlyPlayer": "Früher Spieler · dabei vor {{season}}"
   },
   "points": {
     "title": "So sammelst du Punkte",
@@ -460,8 +461,10 @@
       "join": "Beim Rennen mitmachen",
       "signIn": "Anmelden zum Mitmachen",
       "ranking": "Rangliste ansehen",
-      "notify": "Sag mir Bescheid, wenn es losgeht",
-      "notifyOn": "Wir sagen dir Bescheid"
+      "notify": "Ich bin dabei",
+      "notifyOn": "Du bist dabei",
+      "notifyOnLine": "Wir sagen dir am Starttag Bescheid.",
+      "notifyConsent": "Wir schicken dir am Starttag eine Benachrichtigung und eine einzige E-Mail."
     },
     "ranking": {
       "before": "Vor der Finalwoche",
@@ -631,8 +634,8 @@
     "ticket": {
       "grab": "Beim Rennen mitmachen",
       "helper": "Gratis · etwa eine Minute · deine Punkte zählen ab dem Tag, an dem du dabei bist",
-      "remind": "Erinnere mich zum Start",
-      "remindOn": "Wir erinnern dich"
+      "remind": "Ich bin dabei",
+      "remindOn": "Du bist dabei"
     },
     "away": {
       "up": "Du bist im Rennen auf Platz {{rank, ordinal}} geklettert ✈️",

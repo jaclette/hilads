@@ -188,7 +188,8 @@
       "toNext_other": "{{count}} more to level {{level}}",
       "toTier_one": "{{count}} more {{theme}} to reach {{tier}}",
       "toTier_other": "{{count}} more {{theme}} to reach {{tier}}"
-    }
+    },
+    "earlyPlayer": "Early player · joined before {{season}}"
   },
   "points": {
     "title": "How to earn points",
@@ -460,8 +461,10 @@
       "join": "Join the race",
       "signIn": "Sign in to join",
       "ranking": "See the ranking",
-      "notify": "Notify me when it starts",
-      "notifyOn": "We'll tell you when it starts"
+      "notify": "I'm in",
+      "notifyOn": "You're in",
+      "notifyOnLine": "We'll tell you the day it starts.",
+      "notifyConsent": "We'll send you a notification and one email on start day."
     },
     "ranking": {
       "before": "Before the final week",
@@ -631,8 +634,8 @@
     "ticket": {
       "grab": "Join the race",
       "helper": "Free · about a minute · your points count from the day you join",
-      "remind": "Remind me when it starts",
-      "remindOn": "We'll remind you"
+      "remind": "I'm in",
+      "remindOn": "You're in"
     },
     "away": {
       "up": "You climbed to {{rank, ordinal}} in the race ✈️",
