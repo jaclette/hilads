@@ -112,6 +112,7 @@ const ICON = {
   camera: '<path d="M350.54 148.68l-26.62-42.06C318.31 100.08 310.62 96 302 96h-92c-8.62 0-16.31 4.08-21.92 10.62l-26.62 42.06C155.85 155.23 148.62 160 140 160H80a32 32 0 00-32 32v192a32 32 0 0032 32h352a32 32 0 0032-32V192a32 32 0 00-32-32h-59c-8.65 0-16.85-4.77-22.46-11.32z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><circle cx="256" cy="272" r="80" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/>',
   gift: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M256 104v56h56a56 56 0 10-56-56zM256 104c0-30.93-21.6-56-48-56a48 48 0 000 96h48M256 160v320"/><rect x="64" y="160" width="384" height="112" rx="32" ry="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M416 272v144a48 48 0 01-48 48H144a48 48 0 01-48-48V272" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/>',
 }
+ICON.personAdd = '<path d="M376 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-4-55 35-96 88-96s92 42 88 96z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M288 304c-87 0-175.3 48-191.64 138.6-2 10.92 4.21 21.4 15.65 21.4H464c11.44 0 17.62-10.48 15.65-21.4C463.3 352 375 304 288 304z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M88 176v112M144 232H32"/>'
 const icon = (name, size = 20) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true">${ICON[name]}</svg>`
 
 // ── Page ─────────────────────────────────────────────────────────────────────
@@ -121,9 +122,12 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   const prize = s?.prize || {}
   const hero = s?.photos?.[0] || null
   const goal = s?.goalPlayers || null
-  // The prize's length in days: the season's itinerary (one entry a day), else the launch prize's 7. Always a digit.
-  const days = s?.itinerary?.length >= 2 ? s.itinerary.length : 7
-  const condition = goal ? (s.fallbackSet ? t('conditionFallback', { count: goal, prize: s.fallbackPrize }) : t('condition', { count: goal })) : null
+  // The prize's length in days: the season's itinerary (one entry a day), else none (2026-12-07: never a made-up 7).
+  const days = s?.itinerary?.length >= 2 ? s.itinerary.length : null
+  // The players' goal as a shared goal (2026-12-07): "500 players and the trip is on", "Unlocked!" once reached; the fallback
+  // prize is said on the players' slide, not here.
+  const heroReached = goal ? (!!s.counter?.reached || (s.counter?.players ?? 0) >= goal) : false
+  const condition = goal ? (heroReached ? t('playersReached') : t('playersTitle', { goal })) : null
   const ios = storeLink('ios', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
   const android = storeLink('android', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
   const appleBadge = `/badges/app-store/${APPLE_BADGES.includes(locale) ? locale : 'en'}.svg`
@@ -152,7 +156,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
     <div class="hero-in">
       <div class="kicker">${icon('plane', 15)} LAUNCH SEASON</div>
       <h1>${esc(prize.title || 'Win a week in Vietnam')}</h1>
-      <div class="vii"><b>${days}</b><span>${esc(t('daysIn'))}<small>${esc(t('flights'))}</small></span></div>
+      ${days ? `<div class="vii"><b>${days}</b><span>${esc(t('daysIn'))}<small>${esc(t('flights'))}</small></span></div>` : ''}
       <p class="lead">${icon('trophy', 18)}<span>${esc(t('forFirst'))}</span></p>
       ${condition ? `<p class="cond">${esc(condition)}</p>` : ''}
       ${cta('hero')}
@@ -179,21 +183,48 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   </section>`)
   }
 
-  // 3. The players' goal (2026-12-07, plain words, the owner's content): "{{goal}} players unlock the trip", every player who posts
-  // a photo counts, the real count from the season's "show the players count from" (else "Be one of the first players"), and
-  // what the winner gets below the goal, at the same size. Never a photo number here (that's the final week's rule, in "How to win").
+  // 3. The players' goal as a shared goal (2026-12-07, the owner's content): "{{goal}} players and the trip is on", every player
+  // who posts a photo counts; the bar and "N players to go" only from the season's "show the count from" (and never at 0),
+  // else "Be one of the first players"; "Unlocked!" once reached; what the winner still gets below the goal, at the same size.
+  // Then the app (primary) and "Invite your friends" (secondary): a signed-in player shares their invite link (friend points),
+  // a visitor this page's link (utm share/join). The texts are built here from the season (goal, trip length, destination).
+  let share = null
   if (goal) {
-    const c = s.counter
-    const showCount = c && c.players != null && c.players >= (c.showFrom ?? 0)
-    const below = s.fallbackSet && s.fallbackPrize ? t('playersBelow', { goal, prize: s.fallbackPrize }) : null
+    const c = s.counter || {}
+    const players = c.players ?? 0
+    const reached = !!c.reached || players >= goal
+    const showCount = !reached && players > 0 && players >= (c.showFrom ?? 0)
+    const remaining = Math.max(0, goal - players)
+    const destination = s.destination || ''
+    const below = !reached && s.fallbackSet && s.fallbackPrize ? t('playersBelow', { prize: s.fallbackPrize }) : null
+    const status = reached
+      ? `<div class="meter"><i style="width:100%"></i></div><p class="meter-line">${esc(t('playersReached'))}</p>`
+      : showCount
+        ? `<div class="meter" role="img" aria-label="${esc(t(remaining === 1 ? 'playersToGoOne' : 'playersToGo', { remaining }))}"><i style="width:${Math.min(100, Math.round((players / goal) * 100))}%"></i></div>
+      <p class="meter-line">${esc(t(remaining === 1 ? 'playersToGoOne' : 'playersToGo', { remaining }))}</p>`
+        : `<p class="meter-line">${esc(t('playersFirst'))}</p>`
+    // The trip's length only from the season's itinerary (one entry a day), else no length at all.
+    const tripDays = s.itinerary?.length >= 2 ? s.itinerary.length : null
+    const trip = destination ? (tripDays ? t('tripDays', { days: tripDays, destination }) : t('tripNoDays', { destination })) : null
+    const friendPts = s.points?.friend ?? null
+    share = trip ? {
+      member: t(reached ? 'shareMemberOn' : 'shareMember', { trip, goal }),
+      visitor: t(reached ? 'shareVisitorOn' : 'shareVisitor', { trip, goal }),
+      url: `https://hilads.live${locale === 'en' ? '' : `/${locale}`}/join?utm_source=share&utm_medium=join`,
+      api: API_BASE,
+      copied: t('copied'),
+    } : null
     sections.push(`<section class="slide photo" data-tone="dark" id="s-seats">
     ${bg(1)}
     <h2>${esc(t('playersTitle', { goal }))}</h2>
-    <p class="sub">${esc(t('playersLine'))}</p>
+    <p class="sub">${esc(t('playersLine', { destination: destination || '' }))}</p>
     <div class="card seats">
-      ${showCount ? `<div class="meter" role="img" aria-label="${esc(t('playersCount', { players: c.players, goal }))}"><i style="width:${Math.min(100, Math.round((c.players / goal) * 100))}%"></i></div>
-      <p class="meter-line">${esc(t('playersCount', { players: c.players, goal }))}</p>` : `<p class="meter-line">${esc(t('playersFirst'))}</p>`}
+      ${status}
       ${below ? `<p class="meter-below">${esc(below)}</p>` : ''}
+      ${cta('seats')}
+      ${share ? `<button type="button" class="cta2" id="share-btn" data-where="seats">${icon('personAdd', 20)}<span>${esc(t('invite'))}</span></button>
+      ${friendPts ? `<p class="share-note" id="share-note" hidden>${esc(t('inviteNote', { points: friendPts }))}</p>` : ''}
+      <p class="share-done" id="share-done" role="status" aria-live="polite"></p>` : ''}
     </div>
   </section>`)
   }
@@ -239,7 +270,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   // 5. Your week (light): the itinerary from the season
   if (s?.itinerary?.length) {
     sections.push(`<section class="slide light long" data-tone="light" id="s-week">
-    <h2>${esc(t('weekTitle', { count: days }))}</h2>
+    <h2>${esc(t('weekTitle', { count: s.itinerary.length }))}</h2>
     <p class="note">${icon('info', 16)}<span>${esc(t('sample'))}</span></p>
     <ol class="days">
       ${s.itinerary.map(d => `<li>${d.photo ? `<figure>${pic(d.photo.url, 828, 'alt="" loading="lazy" decoding="async" width="640" height="360"')}${d.photo.credit ? `<small>${esc(d.photo.credit)}</small>` : ''}</figure>` : ''}
@@ -268,7 +299,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
     </footer>
   </section>`)
 
-  const boot = { pixel: pixelId || null, consent: !!(pixelId && CONSENT_COUNTRIES.has(country)), locale, sections: sections.length }
+  const boot = { pixel: pixelId || null, consent: !!(pixelId && CONSENT_COUNTRIES.has(country)), locale, sections: sections.length, share }
   return `<!doctype html>
 <html lang="${esc(locale)}"${locale === 'ar' ? ' dir="rtl"' : ''}>
 <head>
@@ -386,6 +417,11 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .seat-badge{width:64px;height:64px;gap:2px}
 .meter{height:10px;border-radius:5px;background:#F3EAE0;overflow:hidden}.meter i{display:block;height:100%;background:var(--cta);border-radius:5px}
 .meter-line{font-weight:800;font-size:15px}
+.seats .cta{margin-top:4px;font-size:17px;padding:0 16px;text-align:center}
+.cta2{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:999px;border:2px solid var(--cta);background:#fff;color:var(--terra);font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.cta2:active{transform:scale(.98)}
+.share-note{color:var(--muted);font-size:13px;text-align:center;line-height:1.4}
+.share-done{color:var(--terra);font-size:14px;font-weight:800;text-align:center;min-height:0}.share-done:empty{display:none}
 .sticky{position:fixed;left:50%;bottom:0;transform:translate(-50%,120%);width:min(480px,100%);padding:10px 16px calc(12px + env(safe-area-inset-bottom));z-index:15;
   transition:transform .25s ease;pointer-events:none}
 .sticky.on{transform:translate(-50%,0);pointer-events:auto}.sticky .cta{margin:0}
@@ -447,6 +483,21 @@ ${sections.join('\n')}
     if(what!=='web')fb('GetApp',{target:what,platform:plat});
     if(what==='get_app'&&!isIOS&&!isAndroid){ e.preventDefault(); (document.querySelector('.desk')||document.getElementById('get')).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
     else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href; setTimeout(function(){location.href=u;},160); } });
+  // "Invite your friends": a signed-in player (the site's session, same site) shares their invite link (friend points),
+  // a visitor this page's link. The phone's share sheet, else the link copied ("Link copied").
+  var S=B.share,sb=document.getElementById('share-btn');
+  if(S&&sb){ var me=null;
+    try{ fetch(S.api+'/api/v1/me/invite',{credentials:'include'}).then(function(r){return r.ok?r.json():null;}).then(function(j){ if(j&&j.link){ me=j.link; var n=document.getElementById('share-note'); if(n)n.hidden=false; } }).catch(function(){}); }catch(e){}
+    sb.addEventListener('click',function(){
+      var link=me||S.url,text=me?S.member:S.visitor,plat=isIOS?'ios':isAndroid?'android':'desktop',canShare=(isIOS||isAndroid)&&navigator.share;
+      var props={signed_in:!!me,platform:plat,method:canShare?'share':'copy'}; for(var k in sup)props[k]=sup[k];
+      cap('join_share_clicked',props);
+      if(canShare){ navigator.share({text:text,url:link}).then(function(){cap('join_share_completed',props);}).catch(function(){}); return; }
+      var done=function(){ var d=document.getElementById('share-done'); d.textContent=S.copied; setTimeout(function(){d.textContent='';},2500); cap('join_share_completed',props); };
+      var all=text+' '+link;
+      var old=function(){ var ta=document.createElement('textarea'); ta.value=all; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ if(document.execCommand('copy'))done(); }catch(e){} ta.remove(); };
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(all).then(done).catch(old); else old();
+    }); }
 })();
 </script>
 <script>${storeClickScript(process.env.APPSTORE_PT)}</script>

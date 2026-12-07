@@ -13,7 +13,7 @@ export type ContestShareData = {
   prize: string; subtitle: string; when: string; username: string | null; photoUrl?: string | null;
   rank: number | null; points: number | null; isTest: boolean;
   /** The Boarding card: the players' goal as seats on the flight (null = my rank card). */
-  boarding?: { players: number; threshold: number; showCount: boolean } | null;
+  boarding?: { players: number; threshold: number; showCount: boolean; reached?: boolean } | null;
 };
 
 const W = 1080 / PixelRatio.get();
@@ -54,10 +54,11 @@ export const ContestShareCard = forwardRef<ViewInstance, { data: ContestShareDat
         {!!data.subtitle && <Text style={s.sub} numberOfLines={2}>{data.subtitle}</Text>}
         {data.boarding ? (
           <View style={s.board}>
-            {data.boarding.showCount ? (
-              <Text style={s.seats}>{data.boarding.threshold > 0 ? t('trip.board.cardSeats', { players: data.boarding.players, threshold: data.boarding.threshold })
-                : t('trip.board.onBoard', { count: data.boarding.players })}</Text>
-            ) : <Text style={s.seats}>{t('trip.board.first')}</Text>}
+            {/* The shared goal (2026-12-07): "N players to go", "Unlocked! The trip is on.", never "N / goal". */}
+            <Text style={s.seats}>{data.boarding.threshold > 0 && data.boarding.reached ? t('trip.unlock.reached')
+              : !data.boarding.showCount ? t('trip.board.first')
+              : data.boarding.threshold > 0 ? t(data.boarding.threshold - data.boarding.players === 1 ? 'trip.unlock.toGoOne' : 'trip.unlock.toGo', { remaining: Math.max(0, data.boarding.threshold - data.boarding.players) })
+              : t('trip.board.onBoard', { count: data.boarding.players })}</Text>
             <Text style={s.grab}>{t('trip.board.cardGrab')} ✈️</Text>
           </View>
         ) : (

@@ -702,6 +702,22 @@
         "okText": "决赛周 {{date}} 开始。",
         "out": "你没能在决赛周前发满 {{photos}} 张照片，因此本赛季无法获胜。继续玩，赚取 Hilads 积分吧。",
         "progress": "{{n}}/{{photos}} 张照片"
+      },
+      "unlock": {
+        "title": "{{goal}} 名玩家，旅行就成行",
+        "line": "一起解锁：每位发照片的玩家，都让{{destination}}更近一步。",
+        "toGoOne": "还差 {{remaining}} 名玩家",
+        "toGo": "还差 {{remaining}} 名玩家",
+        "reached": "已解锁！旅行成行。",
+        "below": "如果没达到呢？冠军仍可带走{{prize}}。",
+        "invite": "邀请朋友",
+        "note": "每位发出第一张照片的朋友 = 你 +{{points}} 分（赛季期间）。",
+        "tripDays": "{{destination}} {{days}} 日游",
+        "tripNoDays": "{{destination}}之旅",
+        "shareMember": "我在 Hilads 上玩，争取赢得{{trip}}。需要 {{goal}} 名玩家才能解锁旅行，来和我一起玩：",
+        "shareMemberOn": "我在 Hilads 上玩，争取赢得{{trip}}。来和我一起玩：",
+        "shareVisitor": "玩每日拍照游戏，赢取{{trip}}。{{goal}} 名玩家即可解锁：",
+        "shareVisitorOn": "玩每日拍照游戏，赢取{{trip}}："
       }
     }
   },

@@ -652,6 +652,22 @@
       "okText": "Dimulai {{date}}.",
       "out": "Kamu tidak mencapai {{photos}} foto sebelum minggu final, jadi kamu tidak bisa menang musim ini. Terus main untuk poin Hilads-mu.",
       "progress": "{{n}} dari {{photos}} foto"
+    },
+    "unlock": {
+      "title": "{{goal}} pemain dan perjalanannya jadi",
+      "line": "Kita buka bersama: setiap pemain yang memposting foto membuat {{destination}} makin dekat.",
+      "toGoOne": "{{remaining}} pemain lagi",
+      "toGo": "{{remaining}} pemain lagi",
+      "reached": "Terbuka! Perjalanannya jadi.",
+      "below": "Kalau tidak tercapai? Pemenang tetap membawa pulang {{prize}}.",
+      "invite": "Ajak temanmu",
+      "note": "Setiap teman yang memposting foto pertama = +{{points}} poin untukmu (selama musim).",
+      "tripDays": "{{days}} hari di {{destination}}",
+      "tripNoDays": "perjalanan ke {{destination}}",
+      "shareMember": "Aku main di Hilads untuk memenangkan {{trip}}. Butuh {{goal}} pemain untuk membuka perjalanannya, ayo main bareng aku:",
+      "shareMemberOn": "Aku main di Hilads untuk memenangkan {{trip}}. Ayo main bareng aku:",
+      "shareVisitor": "Menangkan {{trip}} lewat game foto harian. Terbuka di {{goal}} pemain:",
+      "shareVisitorOn": "Menangkan {{trip}} lewat game foto harian:"
     }
   },
   "hub": {

@@ -714,6 +714,22 @@
         "okText": "It starts {{date}}.",
         "out": "You didn't reach {{photos}} photos before the final week, so you can't win this season. Keep playing for your Hilads points.",
         "progress": "{{n}} of {{photos}} photos"
+      },
+      "unlock": {
+        "title": "{{goal}} players and the trip is on",
+        "line": "We unlock it together: every player who posts a photo brings {{destination}} closer.",
+        "toGoOne": "{{remaining}} player to go",
+        "toGo": "{{remaining}} players to go",
+        "reached": "Unlocked! The trip is on.",
+        "below": "And if we don't get there? The winner still takes home {{prize}}.",
+        "invite": "Invite your friends",
+        "note": "Each friend who posts a first photo = +{{points}} points for you (during the season).",
+        "tripDays": "{{days}} days in {{destination}}",
+        "tripNoDays": "a trip to {{destination}}",
+        "shareMember": "I'm playing to win {{trip}} on Hilads. We need {{goal}} players to unlock the trip, come play with me:",
+        "shareMemberOn": "I'm playing to win {{trip}} on Hilads. Come play with me:",
+        "shareVisitor": "Win {{trip}} with a daily photo game. It unlocks at {{goal}} players:",
+        "shareVisitorOn": "Win {{trip}} with a daily photo game:"
       }
     }
   },

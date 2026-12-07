@@ -337,8 +337,11 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
     const onKey = e => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
-  const pct = goal === null ? 1 : showCount ? Math.min(1, counter.players / Math.max(1, goal)) : 0
-  const status = !showCount ? t('trip.board.first') : goal !== null ? t('trip.board.seats', { players: counter.players, threshold: goal }) : t('trip.board.onBoard', { count: counter.players })
+  const pct = goal === null || reached ? 1 : showCount ? Math.min(1, counter.players / Math.max(1, goal)) : 0
+  // The shared goal (2026-12-07, the owner's texts, same as /join and the app): "N players to go", never "N / goal".
+  const remaining = goal === null ? 0 : Math.max(0, goal - counter.players)
+  const toGo = t(remaining === 1 ? 'trip.unlock.toGoOne' : 'trip.unlock.toGo', { remaining })
+  const status = goal !== null && reached ? t('trip.unlock.reached') : !showCount ? t('trip.board.first') : goal !== null ? toGo : t('trip.board.onBoard', { count: counter.players })
   const name = campaignName(s, t)
   const text = !showCount ? t('trip.board.shareTextFirst', { name })
     : goal !== null ? t('trip.board.shareText', { name, players: counter.players, threshold: goal }) : t('trip.board.shareTextOnBoard', { name, count: counter.players })
@@ -363,9 +366,9 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
   return createPortal(
     <div className="tr-share-scrim" role="dialog" aria-modal="true" aria-label={t('trip.board.title')} onClick={onClose}>
       <div className="tr-share tr-bsheet" onClick={e => e.stopPropagation()}>
-        <h3 className="tr-card-title">{goal !== null && reached ? t('trip.board.full') : t('trip.board.title')}</h3>
-        <p className={showCount ? 'tr-seats' : 'tr-seats is-first'}>{status}</p>
-        {goal !== null && (
+        <h3 className="tr-card-title">{goal !== null ? t('trip.unlock.title', { goal }) : t('trip.board.title')}</h3>
+        <p className={showCount || reached ? 'tr-seats' : 'tr-seats is-first'}>{status}</p>
+        {goal !== null && (showCount || reached) && (
           <div className="tr-track" aria-hidden="true">
             <span className="tr-track-bg" /><span className="tr-track-fill" style={{ width: `${pct * 100}%` }} />
             <span className="tr-track-dot" style={{ left: `${pct * 100}%` }} />
@@ -373,13 +376,13 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
           </div>
         )}
         <p className="tr-muted">{goal === null ? t('trip.board.noGoalText')
-          : reached ? t('trip.board.fullText') : `${t('trip.board.takeoff', { count: goal })} ${t('trip.board.what')}`}</p>
+          : reached ? t('trip.board.fullText') : t('trip.unlock.line', { destination: s.tab?.destination || '' })}</p>
         {!isOver(s) && <TripTicket s={s} counter={counter} me={me} account={account} cityName={cityName} t={t} i18n={i18n}
                                    onClick={account ? undefined : () => { onClose(); onSignUp() }} />}
         {goal !== null && !reached && fallbackOf(s) && (
           <p className="tr-fallback"><Icon name="gift-outline" size={16} />
             <span>{isOver(s) ? t('trip.board.notFullText', { prize: fallbackOf(s) })
-              : t('trip.board.fallback', { goal, date: shortDate(s.endDate, i18n.language), prize: fallbackOf(s) })}</span>
+              : t('trip.unlock.below', { prize: fallbackOf(s) })}</span>
           </p>
         )}
         <h4 className="tr-bsheet-sub">{t('trip.board.inviteTitle')}</h4>
@@ -387,7 +390,7 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
         <div className="tr-share-card" aria-hidden="true">
           <span className="tr-share-art">{cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
           <span className="tr-share-body"><small>Hilads · Launch Trip</small>
-            <b>{!showCount ? t('trip.board.first') : goal !== null ? t('trip.board.cardSeats', { players: counter.players, threshold: goal }) : t('trip.board.onBoard', { count: counter.players })}</b>
+            <b>{status}</b>
             <em>{t('trip.board.cardGrab')} ✈️</em></span>
         </div>
         <div className="tr-share-targets">{targets.map(([ch, icon, label]) => (

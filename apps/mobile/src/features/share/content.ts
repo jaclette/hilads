@@ -56,7 +56,7 @@ export type ShareContent =
       name?: string;
       subtitle: string; when: string; username: string | null; rank: number | null; points: number | null;
       /** The Boarding share (the players' goal as seats on a flight): "186 / 500 seats taken. Grab yours"; null = my rank card. */
-      boarding?: { players: number; threshold: number; showCount: boolean } | null }
+      boarding?: { players: number; threshold: number; showCount: boolean; reached?: boolean } | null }
   /** A comparison of the Hilads Index (SPEC 10.9): its question, then one line per city ("Saigon · €1.20"); links to its latest day. */
   | { type: 'index'; photoUrl: string | null; theme: ThemeKey | null; themeLabel?: string | null; date: string; text: string; city: null;
       lines: { country: string | null; city: string; value: string }[] };

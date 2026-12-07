@@ -652,6 +652,22 @@
       "okText": "Tuần cuối bắt đầu {{date}}.",
       "out": "Bạn chưa đạt {{photos}} ảnh trước tuần cuối nên không thể thắng mùa này. Hãy tiếp tục chơi để kiếm điểm Hilads.",
       "progress": "{{n}}/{{photos}} ảnh"
+    },
+    "unlock": {
+      "title": "{{goal}} người chơi là chuyến đi thành hiện thực",
+      "line": "Cùng nhau mở khóa: mỗi người chơi đăng ảnh lại đưa {{destination}} đến gần hơn.",
+      "toGoOne": "Còn {{remaining}} người chơi nữa",
+      "toGo": "Còn {{remaining}} người chơi nữa",
+      "reached": "Đã mở khóa! Chuyến đi đã chắc chắn.",
+      "below": "Nếu không đạt thì sao? Người thắng vẫn mang về {{prize}}.",
+      "invite": "Mời bạn bè",
+      "note": "Mỗi người bạn đăng ảnh đầu tiên = +{{points}} điểm cho bạn (trong mùa giải).",
+      "tripDays": "{{days}} ngày ở {{destination}}",
+      "tripNoDays": "một chuyến đi {{destination}}",
+      "shareMember": "Mình đang chơi để giành {{trip}} trên Hilads. Cần {{goal}} người chơi để mở khóa chuyến đi, vào chơi cùng mình nhé:",
+      "shareMemberOn": "Mình đang chơi để giành {{trip}} trên Hilads. Vào chơi cùng mình nhé:",
+      "shareVisitor": "Giành {{trip}} với một trò chơi ảnh mỗi ngày. Mở khóa khi đủ {{goal}} người chơi:",
+      "shareVisitorOn": "Giành {{trip}} với một trò chơi ảnh mỗi ngày:"
     }
   },
   "hub": {

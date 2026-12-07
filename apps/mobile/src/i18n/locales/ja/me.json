@@ -652,6 +652,22 @@
       "okText": "{{date}}にスタートします。",
       "out": "ファイナルウィークまでに写真{{photos}}枚に届かなかったため、今シーズンは優勝できません。Hilads のポイントのためにプレイを続けよう。",
       "progress": "写真 {{n}} / {{photos}}枚"
+    },
+    "unlock": {
+      "title": "{{goal}}人集まれば旅行が決定",
+      "line": "みんなで解放しよう：写真を投稿するプレイヤーが増えるほど、{{destination}}が近づく。",
+      "toGoOne": "あと{{remaining}}人",
+      "toGo": "あと{{remaining}}人",
+      "reached": "解放！旅行が決定しました。",
+      "below": "届かなかったら？それでも優勝者は{{prize}}を獲得します。",
+      "invite": "友だちを招待",
+      "note": "友だちが初めて写真を投稿するたびに、あなたに +{{points}} ポイント（シーズン中）。",
+      "tripDays": "{{destination}}{{days}}日間の旅",
+      "tripNoDays": "{{destination}}への旅",
+      "shareMember": "Hiladsで{{trip}}をかけてプレイ中。旅行の解放には{{goal}}人必要なので、一緒にプレイしよう：",
+      "shareMemberOn": "Hiladsで{{trip}}をかけてプレイ中。一緒にプレイしよう：",
+      "shareVisitor": "毎日の写真ゲームで{{trip}}をゲットしよう。{{goal}}人で解放：",
+      "shareVisitorOn": "毎日の写真ゲームで{{trip}}をゲットしよう："
     }
   },
   "hub": {

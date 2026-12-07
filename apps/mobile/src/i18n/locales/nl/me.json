@@ -665,6 +665,22 @@
       "okText": "Die begint op {{date}}.",
       "out": "Je hebt de {{photos}} foto's voor de laatste week niet gehaald, dus je kunt dit seizoen niet winnen. Speel verder voor je Hilads-punten.",
       "progress": "{{n}} van {{photos}} foto's"
+    },
+    "unlock": {
+      "title": "{{goal}} spelers en de reis gaat door",
+      "line": "We ontgrendelen hem samen: elke speler die een foto post, brengt {{destination}} dichterbij.",
+      "toGoOne": "Nog {{remaining}} speler",
+      "toGo": "Nog {{remaining}} spelers",
+      "reached": "Ontgrendeld! De reis gaat door.",
+      "below": "En als het ons niet lukt? De winnaar krijgt toch {{prize}}.",
+      "invite": "Nodig je vrienden uit",
+      "note": "Elke vriend die een eerste foto post = +{{points}} punten voor jou (tijdens het seizoen).",
+      "tripDays": "{{days}} dagen in {{destination}}",
+      "tripNoDays": "een reis naar {{destination}}",
+      "shareMember": "Ik speel op Hilads om {{trip}} te winnen. We hebben {{goal}} spelers nodig om de reis te ontgrendelen, kom met me spelen:",
+      "shareMemberOn": "Ik speel op Hilads om {{trip}} te winnen. Kom met me spelen:",
+      "shareVisitor": "Win {{trip}} met een dagelijks fotospel. Ontgrendeld bij {{goal}} spelers:",
+      "shareVisitorOn": "Win {{trip}} met een dagelijks fotospel:"
     }
   },
   "hub": {

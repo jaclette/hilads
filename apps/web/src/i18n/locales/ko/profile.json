@@ -702,6 +702,22 @@
         "okText": "{{date}}에 시작해요.",
         "out": "파이널 위크 전까지 사진 {{photos}}장을 채우지 못해서 이번 시즌에는 우승할 수 없어요. Hilads 점수를 위해 계속 플레이하세요.",
         "progress": "사진 {{n}} / {{photos}}장"
+      },
+      "unlock": {
+        "title": "{{goal}}명이 모이면 여행 확정",
+        "line": "함께 열어요: 사진을 올리는 플레이어가 늘수록 {{destination}} 여행이 가까워져요.",
+        "toGoOne": "{{remaining}}명 남았어요",
+        "toGo": "{{remaining}}명 남았어요",
+        "reached": "열렸어요! 여행 확정.",
+        "below": "목표에 못 미치면요? 우승자는 그래도 이 상품을 받아요: {{prize}}",
+        "invite": "친구 초대하기",
+        "note": "친구가 첫 사진을 올릴 때마다 = 나에게 +{{points}}점 (시즌 중).",
+        "tripDays": "{{destination}} {{days}}일 여행",
+        "tripNoDays": "{{destination}} 여행",
+        "shareMember": "Hilads에서 {{trip}}에 도전 중이에요. 여행을 열려면 {{goal}}명이 필요해요, 같이 해요:",
+        "shareMemberOn": "Hilads에서 {{trip}}에 도전 중이에요. 같이 해요:",
+        "shareVisitor": "매일 하는 사진 게임으로 {{trip}}을 따 보세요. {{goal}}명이 모이면 열려요:",
+        "shareVisitorOn": "매일 하는 사진 게임으로 {{trip}}을 따 보세요:"
       }
     }
   },

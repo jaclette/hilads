@@ -727,6 +727,22 @@
         "okText": "Inizia il {{date}}.",
         "out": "Non sei arrivato a {{photos}} foto prima dell'ultima settimana, quindi non puoi vincere questa stagione. Continua a giocare per i tuoi punti Hilads.",
         "progress": "{{n}} foto su {{photos}}"
+      },
+      "unlock": {
+        "title": "{{goal}} giocatori e il viaggio è fatto",
+        "line": "Lo sblocchiamo insieme: ogni giocatore che pubblica una foto ci avvicina alla partenza.",
+        "toGoOne": "Manca {{remaining}} giocatore",
+        "toGo": "Mancano {{remaining}} giocatori",
+        "reached": "Sbloccato! Il viaggio è fatto.",
+        "below": "E se non ci arriviamo? Il vincitore si porta a casa comunque {{prize}}.",
+        "invite": "Invita i tuoi amici",
+        "note": "Ogni amico che pubblica la sua prima foto = +{{points}} punti per te (durante la stagione).",
+        "tripDays": "{{days}} giorni in {{destination}}",
+        "tripNoDays": "un viaggio in {{destination}}",
+        "shareMember": "Sto giocando per vincere {{trip}} su Hilads. Servono {{goal}} giocatori per sbloccare il viaggio, vieni a giocare con me:",
+        "shareMemberOn": "Sto giocando per vincere {{trip}} su Hilads. Vieni a giocare con me:",
+        "shareVisitor": "Vinci {{trip}} con un gioco fotografico quotidiano. Si sblocca a {{goal}} giocatori:",
+        "shareVisitorOn": "Vinci {{trip}} con un gioco fotografico quotidiano:"
       }
     }
   },

@@ -1160,6 +1160,8 @@ final class Contest
         return ['season' => [
             'prize' => $p['prize'], 'fallbackPrize' => $p['fallbackPrize'], 'fallbackSet' => $p['fallbackSet'],
             'photos' => $p['photos'], 'itinerary' => $p['itinerary'] ?? [], 'founder' => $p['founder'] ?? null,
+            // The trip's destination (Admin › Launch Season › tab, in the reader's language): /join's players slide and share text.
+            'destination' => $p['tab']['destination'] ?? null,
             'phase' => $p['phase'], 'startDate' => $p['startDate'], 'endDate' => $p['endDate'], 'finalWeekStart' => $p['finalWeekStart'],
             'points' => $p['points'], 'headstartTopN' => $s['headstart_top_n'],
             'goalPlayers' => $s['prize_threshold_players'], 'goalPhotos' => $s['prize_threshold_photos'],

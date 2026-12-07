@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, Text, View, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, Share, Text, View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Space, Radius, Type, IconSize, type ThemeColors } from '@/constants';
+import { BASE_URL, Space, Radius, Type, IconSize, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
-import { Avatar, Card, Sheet, SheetScrollView, SheetTitle } from '@/ui';
+import { Avatar, Button, Card, Sheet, SheetScrollView, SheetTitle } from '@/ui';
+import { fetchCrew } from '@/features/invites/invite';
+import { track } from '@/services/analytics';
 import { SharePanel } from '@/features/share/SharePanel';
 import type { ShareContent } from '@/features/share/content';
 import { campaignName, contestDate, contestGoal, fallbackOf, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
@@ -104,22 +106,27 @@ export function BoardingSheet({ visible, season: s, counter, me, buildShare, onC
     buildShare().then(setContent).catch(() => {});
   }, [visible]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pct = goal === null ? 1 : showCount ? Math.min(1, counter.players / Math.max(1, goal)) : 0;
-  const status = !showCount ? t('trip.board.first')
-    : goal !== null ? t('trip.board.seats', { players: counter.players, threshold: goal }) : t('trip.board.onBoard', { count: counter.players });
+  const pct = goal === null ? 1 : reached ? 1 : showCount ? Math.min(1, counter.players / Math.max(1, goal)) : 0;
+  // The players' goal as a shared goal (2026-12-07, the owner's texts, same as /join): "N players to go" from the season's
+  // "show the count from", else "Be one of the first players"; "Unlocked! The trip is on." once reached.
+  const remaining = goal === null ? 0 : Math.max(0, goal - counter.players);
+  const status = goal !== null && reached ? t('trip.unlock.reached')
+    : !showCount ? t('trip.board.first')
+    : goal !== null ? t(remaining === 1 ? 'trip.unlock.toGoOne' : 'trip.unlock.toGo', { remaining }) : t('trip.board.onBoard', { count: counter.players });
   // The fallback prize only once Admin has set it (critique 2026-11-29).
   const fallback = fallbackOf(s);
   const signUp = () => { onClose(); router.push(`/auth-gate?reason=contest&returnTo=${encodeURIComponent(s.phase === 'upcoming' ? '/trip' : '/contest-join')}` as never); };
+  const destination = s.tab?.destination?.trim() || '';
+  const friendPts = s.points?.friend ?? null;
 
   return (
     <Sheet visible={visible} onClose={onClose} closeLabel={t('back', { ns: 'daily' })}>
       <SheetScrollView contentContainerStyle={styles.sheet} testID="trip-boarding-sheet">
-        <SheetTitle>{goal !== null && reached ? t('trip.board.full') : t('trip.board.title')}</SheetTitle>
-        <Text style={showCount ? styles.seats : styles.seatsFirst}>{status}</Text>
-        {goal !== null && <Track pct={pct} reached={reached} />}
+        <SheetTitle>{goal !== null ? t('trip.unlock.title', { goal }) : t('trip.board.title')}</SheetTitle>
+        <Text style={showCount || reached ? styles.seats : styles.seatsFirst}>{status}</Text>
+        {goal !== null && (showCount || reached) && <Track pct={pct} reached={reached} />}
         <Text style={styles.muted}>
-          {goal === null ? t('trip.board.noGoalText')
-            : reached ? t('trip.board.fullText') : `${t('trip.board.takeoff', { count: goal })} ${t('trip.board.what')}`}
+          {goal === null ? t('trip.board.noGoalText') : reached ? t('trip.board.fullText') : t('trip.unlock.line', { destination })}
         </Text>
 
         {/* My place in the race, or the one a guest would get. */}
@@ -129,17 +136,54 @@ export function BoardingSheet({ visible, season: s, counter, me, buildShare, onC
           <View style={styles.fallback}>
             <Ionicons name="gift-outline" size={IconSize.sm} color={colors.primaryOnTint} />
             <Text style={styles.fallbackText}>
-              {isOver(s) ? t('trip.board.notFullText', { prize: fallback }) : t('trip.board.fallback', { goal, date: contestDate(s.endDate, i18n.language), prize: fallback })}
+              {isOver(s) ? t('trip.board.notFullText', { prize: fallback }) : t('trip.unlock.below', { prize: fallback })}
             </Text>
           </View>
         )}
 
-        <Text style={[styles.inviteTitle]} accessibilityRole="header">{t('trip.board.inviteTitle')}</Text>
-        <Text style={styles.muted}>{account ? t('trip.board.inviteText') : t('trip.board.inviteTextGuest', { name: campaignName(s, t) })}</Text>
+        {goal !== null && !isOver(s) && <InviteFriends season={s} reached={reached} goal={goal} destination={destination} />}
+        {goal !== null && !isOver(s) && !!account && friendPts !== null && <Text style={styles.note}>{t('trip.unlock.note', { points: friendPts })}</Text>}
+        {goal === null && (
+          <>
+            <Text style={[styles.inviteTitle]} accessibilityRole="header">{t('trip.board.inviteTitle')}</Text>
+            <Text style={styles.muted}>{account ? t('trip.board.inviteText') : t('trip.board.inviteTextGuest', { name: campaignName(s, t) })}</Text>
+          </>
+        )}
         {content ? <SharePanel content={content} source="trip_boarding" compact previewHeight={250} /> : <View style={{ height: 120 }} />}
       </SheetScrollView>
     </Sheet>
   );
+}
+
+/**
+ * "Invite your friends" (2026-12-07, the owner's texts, same as /join): the phone's share sheet. A member shares their
+ * invite link (a friend's first photo = friend points for them), a guest the /join page (utm share/join). The trip's length
+ * only from the season's itinerary (one entry a day), its destination from Admin; the goal sentence until it's reached.
+ */
+function InviteFriends({ season: s, reached, goal, destination }: { season: ContestSeason; reached: boolean; goal: number; destination: string }) {
+  const { t, i18n } = useTranslation('me');
+  const { account } = useApp();
+  const days = (s.itinerary?.length ?? 0) >= 2 ? s.itinerary!.length : null;
+  const trip = destination ? (days ? t('trip.unlock.tripDays', { days, destination }) : t('trip.unlock.tripNoDays', { destination })) : null;
+  if (!trip) return null;
+  const go = async () => {
+    const props = { surface: 'trip_app', signed_in: !!account, platform: Platform.OS };
+    track('join_share_clicked', props);
+    let link = '';
+    if (account) { try { link = (await fetchCrew()).link; } catch { /* the page's link below */ } }
+    if (!link) {
+      const lang = i18n.language && i18n.language !== 'en' ? `/${i18n.language.toLowerCase()}` : '';
+      link = `${BASE_URL}${lang}/join?utm_source=share&utm_medium=join`;
+    }
+    const text = account && link.includes('ref=')
+      ? t(reached ? 'trip.unlock.shareMemberOn' : 'trip.unlock.shareMember', { trip, goal })
+      : t(reached ? 'trip.unlock.shareVisitorOn' : 'trip.unlock.shareVisitor', { trip, goal });
+    try {
+      const r = await Share.share(Platform.OS === 'ios' ? { message: text, url: link } : { message: `${text} ${link}` });
+      if (r.action === Share.sharedAction) track('join_share_completed', props);
+    } catch { /* closed */ }
+  };
+  return <Button variant="secondary" icon="person-add-outline" label={t('trip.unlock.invite')} onPress={go} testID="trip-invite-friends" />;
 }
 
 /**
@@ -245,5 +289,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   placeKicker:{ ...Type.caption, fontWeight: '800', color: c.muted },
   placeBig:   { ...Type.title, color: c.text, fontVariant: ['tabular-nums'] },
   fallback:   { flexDirection: 'row', gap: Space.xs, alignItems: 'flex-start', backgroundColor: c.primaryTint, borderRadius: Radius.inner, padding: Space.sm },
-  fallbackText: { ...Type.caption, color: c.primaryOnTint, flex: 1 },
+  fallbackText: { ...Type.body, color: c.primaryOnTint, flex: 1 },
+  note:       { ...Type.caption, color: c.muted, textAlign: 'center' },
 });

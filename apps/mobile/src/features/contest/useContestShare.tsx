@@ -41,7 +41,8 @@ export function useContestShare(data: ContestOverview | null) {
         : t('contest.endsOn', { date: contestDate(s.endDate, i18n.language) }),
       username: account?.username ?? null, rank, points,
       boarding: opts?.boarding && data?.counter
-        ? { players: data.counter.players, threshold: contestGoal(data.counter) ?? 0, showCount: data.counter.players > 0 && data.counter.players >= (data.counter.showFrom ?? 0) }
+        ? { players: data.counter.players, threshold: contestGoal(data.counter) ?? 0, showCount: data.counter.players > 0 && data.counter.players >= (data.counter.showFrom ?? 0),
+            reached: contestGoal(data.counter) !== null && !!(data.counter.reached ?? data.counter.players >= (contestGoal(data.counter) ?? 0)) }
         : null,
     };
   };

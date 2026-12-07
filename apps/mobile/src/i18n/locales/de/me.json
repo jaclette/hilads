@@ -665,6 +665,22 @@
       "okText": "Sie beginnt am {{date}}.",
       "out": "Du hast die {{photos}} Fotos vor der Finalwoche nicht erreicht und kannst diese Saison nicht gewinnen. Spiel weiter für deine Hilads-Punkte.",
       "progress": "{{n}} von {{photos}} Fotos"
+    },
+    "unlock": {
+      "title": "{{goal}} Spieler, und die Reise steht",
+      "line": "Wir schalten sie gemeinsam frei: Jeder Spieler, der ein Foto postet, bringt uns {{destination}} näher.",
+      "toGoOne": "Noch {{remaining}} Spieler",
+      "toGo": "Noch {{remaining}} Spieler",
+      "reached": "Freigeschaltet! Die Reise steht.",
+      "below": "Und wenn wir es nicht schaffen? Der Gewinner bekommt trotzdem {{prize}}.",
+      "invite": "Lade deine Freunde ein",
+      "note": "Jeder Freund, der sein erstes Foto postet = +{{points}} Punkte für dich (während der Saison).",
+      "tripDays": "{{days}} Tage in {{destination}}",
+      "tripNoDays": "eine Reise nach {{destination}}",
+      "shareMember": "Ich spiele auf Hilads um {{trip}}. Wir brauchen {{goal}} Spieler, um die Reise freizuschalten, spiel mit mir:",
+      "shareMemberOn": "Ich spiele auf Hilads um {{trip}}. Spiel mit mir:",
+      "shareVisitor": "Gewinne {{trip}} mit einem täglichen Fotospiel. Freigeschaltet ab {{goal}} Spielern:",
+      "shareVisitorOn": "Gewinne {{trip}} mit einem täglichen Fotospiel:"
     }
   },
   "hub": {
