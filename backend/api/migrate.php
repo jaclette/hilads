@@ -5751,4 +5751,8 @@ run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_contest_interest_email_token ON 
 run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS email_token TEXT DEFAULT replace(gen_random_uuid()::text, '-', '')", 'contest_interest_guest.email_token');
 run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_contest_interest_guest_email_token ON contest_interest_guest (email_token)", 'uq_contest_interest_guest_email_token');
 
+// Launch Season live count (2026-12-07): "Already 24 players in the race" from count_show_from (default 10); the progress bar
+// keeps seats_show_from (default 50). Reversal: ALTER TABLE contest_seasons DROP COLUMN count_show_from.
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS count_show_from INTEGER NOT NULL DEFAULT 10 CHECK (count_show_from >= 0)", 'contest_seasons.count_show_from');
+
 echo "\nDone.\n";

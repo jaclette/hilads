@@ -698,6 +698,17 @@
       "playText": "Post je foto van de dag: +{{play}} punten. De 3 foto's met de meeste stemmen van de dag krijgen +{{top1}}, +{{top2}} en +{{top3}}.",
       "photos_one": "{{count}} foto",
       "photos_other": "{{count}} foto's"
+    },
+    "live": {
+      "firstSignup": "Meld je als een van de eersten aan",
+      "signedUp_one": "Al {{count}} aanmelding voor de start. Doe mee.",
+      "signedUp_other": "Al {{count}} aanmeldingen voor de start. Doe mee.",
+      "inRace_one": "Al {{count}} speler in de race",
+      "inRace_other": "Al {{count}} spelers in de race",
+      "toGo_one": "Nog {{count}} om de reis te ontgrendelen",
+      "toGo_other": "Nog {{count}} om de reis te ontgrendelen",
+      "reached_one": "{{count}} speler: reis ontgrendeld!",
+      "reached_other": "{{count}} spelers: reis ontgrendeld!"
     }
   },
   "hub": {

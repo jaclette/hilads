@@ -683,6 +683,14 @@
       "unlockBoxShort": "滿 {{goal}} 名玩家即解鎖旅行。",
       "playText": "發布你的每日照片：+{{play}} 分。當天得票最多的 3 張照片分別獲得 +{{top1}}、+{{top2}} 和 +{{top3}}。",
       "photos_other": "{{count}} 張照片"
+    },
+    "live": {
+      "firstSignup": "成為最早報名的人之一",
+      "signedUp_other": "已有 {{count}} 人報名等待開賽，快加入吧。",
+      "inRace_other": "已有 {{count}} 名玩家參賽",
+      "toGo_other": "還差 {{count}} 人解鎖旅行",
+      "reached_one": "{{count}} 名玩家：旅行已解鎖！",
+      "reached_other": "{{count}} 名玩家：旅行已解鎖！"
     }
   },
   "hub": {

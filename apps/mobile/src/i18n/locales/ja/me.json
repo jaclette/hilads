@@ -683,6 +683,14 @@
       "unlockBoxShort": "{{goal}}人集まると旅行が解放されます。",
       "playText": "毎日の写真を投稿：+{{play}} ポイント。その日いちばん票を集めた写真 3 枚に +{{top1}}、+{{top2}}、+{{top3}}。",
       "photos_other": "{{count}}枚"
+    },
+    "live": {
+      "firstSignup": "最初の登録者になろう",
+      "signedUp_other": "すでに{{count}}人がスタートに登録済み。一緒に参加しよう。",
+      "inRace_other": "すでに{{count}}人がレースに参加中",
+      "toGo_other": "旅行の解放まであと{{count}}人",
+      "reached_one": "{{count}}人達成：旅行が解放されました！",
+      "reached_other": "{{count}}人達成：旅行が解放されました！"
     }
   },
   "hub": {

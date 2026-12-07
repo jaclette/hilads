@@ -76,7 +76,16 @@ export const JOIN_STRINGS = {
   "daysN_one": "{{count}} day",
   "daysN_other": "{{count}} days",
   "daysWord_one": "day",
-  "daysWord_other": "days"
+  "daysWord_other": "days",
+  "liveFirstSignup": "Be one of the first to sign up",
+  "liveSignedUp_one": "Already {{count}} signed up for the start. Join them.",
+  "liveSignedUp_other": "Already {{count}} signed up for the start. Join them.",
+  "liveInRace_one": "Already {{count}} player in the race",
+  "liveInRace_other": "Already {{count}} players in the race",
+  "liveToGo_one": "{{count}} to go to unlock the trip",
+  "liveToGo_other": "{{count}} to go to unlock the trip",
+  "liveReached_one": "{{count}} player: trip unlocked!",
+  "liveReached_other": "{{count}} players: trip unlocked!"
  },
  "fr": {
   "cta": "Télécharger l'app gratuite",
@@ -151,7 +160,16 @@ export const JOIN_STRINGS = {
   "daysN_one": "{{count}} jour",
   "daysN_other": "{{count}} jours",
   "daysWord_one": "jour",
-  "daysWord_other": "jours"
+  "daysWord_other": "jours",
+  "liveFirstSignup": "Sois parmi les premiers inscrits",
+  "liveSignedUp_one": "Déjà {{count}} inscrit pour le départ. Rejoins-le.",
+  "liveSignedUp_other": "Déjà {{count}} inscrits pour le départ. Rejoins-les.",
+  "liveInRace_one": "Déjà {{count}} joueur dans la course",
+  "liveInRace_other": "Déjà {{count}} joueurs dans la course",
+  "liveToGo_one": "Plus que {{count}} pour débloquer le voyage",
+  "liveToGo_other": "Plus que {{count}} pour débloquer le voyage",
+  "liveReached_one": "{{count}} joueur : voyage débloqué !",
+  "liveReached_other": "{{count}} joueurs : voyage débloqué !"
  },
  "de": {
   "cta": "Hol dir die kostenlose App",
@@ -226,7 +244,16 @@ export const JOIN_STRINGS = {
   "daysN_one": "{{count}} Tag",
   "daysN_other": "{{count}} Tage",
   "daysWord_one": "Tag",
-  "daysWord_other": "Tage"
+  "daysWord_other": "Tage",
+  "liveFirstSignup": "Sei unter den Ersten, die sich anmelden",
+  "liveSignedUp_one": "Schon {{count}} Person für den Start angemeldet. Mach mit.",
+  "liveSignedUp_other": "Schon {{count}} Leute für den Start angemeldet. Mach mit.",
+  "liveInRace_one": "Schon {{count}} Spieler im Rennen",
+  "liveInRace_other": "Schon {{count}} Spieler im Rennen",
+  "liveToGo_one": "Noch {{count}}, dann ist die Reise freigeschaltet",
+  "liveToGo_other": "Noch {{count}}, dann ist die Reise freigeschaltet",
+  "liveReached_one": "{{count}} Spieler: Reise freigeschaltet!",
+  "liveReached_other": "{{count}} Spieler: Reise freigeschaltet!"
  },
  "es": {
   "cta": "Descarga la app gratis",
@@ -301,7 +328,16 @@ export const JOIN_STRINGS = {
   "daysN_one": "{{count}} día",
   "daysN_other": "{{count}} días",
   "daysWord_one": "día",
-  "daysWord_other": "días"
+  "daysWord_other": "días",
+  "liveFirstSignup": "Sé de los primeros en apuntarte",
+  "liveSignedUp_one": "Ya hay {{count}} inscrito para el inicio. Únete.",
+  "liveSignedUp_other": "Ya hay {{count}} inscritos para el inicio. Únete a ellos.",
+  "liveInRace_one": "Ya hay {{count}} jugador en la carrera",
+  "liveInRace_other": "Ya hay {{count}} jugadores en la carrera",
+  "liveToGo_one": "Falta {{count}} para desbloquear el viaje",
+  "liveToGo_other": "Faltan {{count}} para desbloquear el viaje",
+  "liveReached_one": "{{count}} jugador: ¡viaje desbloqueado!",
+  "liveReached_other": "{{count}} jugadores: ¡viaje desbloqueado!"
  },
  "it": {
   "cta": "Scarica l'app gratis",
@@ -376,7 +412,16 @@ export const JOIN_STRINGS = {
   "daysN_one": "{{count}} giorno",
   "daysN_other": "{{count}} giorni",
   "daysWord_one": "giorno",
-  "daysWord_other": "giorni"
+  "daysWord_other": "giorni",
+  "liveFirstSignup": "Sii tra i primi a iscriverti",
+  "liveSignedUp_one": "Già {{count}} iscritto per la partenza. Unisciti.",
+  "liveSignedUp_other": "Già {{count}} iscritti per la partenza. Unisciti a loro.",
+  "liveInRace_one": "Già {{count}} giocatore in gara",
+  "liveInRace_other": "Già {{count}} giocatori in gara",
+  "liveToGo_one": "Ne manca {{count}} per sbloccare il viaggio",
+  "liveToGo_other": "Ne mancano {{count}} per sbloccare il viaggio",
+  "liveReached_one": "{{count}} giocatore: viaggio sbloccato!",
+  "liveReached_other": "{{count}} giocatori: viaggio sbloccato!"
  },
  "pt-br": {
   "cta": "Baixe o app grátis",
@@ -451,7 +496,16 @@ export const JOIN_STRINGS = {
   "daysN_one": "{{count}} dia",
   "daysN_other": "{{count}} dias",
   "daysWord_one": "dia",
-  "daysWord_other": "dias"
+  "daysWord_other": "dias",
+  "liveFirstSignup": "Seja um dos primeiros a se inscrever",
+  "liveSignedUp_one": "Já tem {{count}} inscrito para o início. Junte-se.",
+  "liveSignedUp_other": "Já são {{count}} inscritos para o início. Junte-se a eles.",
+  "liveInRace_one": "Já tem {{count}} jogador na corrida",
+  "liveInRace_other": "Já são {{count}} jogadores na corrida",
+  "liveToGo_one": "Falta {{count}} para desbloquear a viagem",
+  "liveToGo_other": "Faltam {{count}} para desbloquear a viagem",
+  "liveReached_one": "{{count}} jogador: viagem desbloqueada!",
+  "liveReached_other": "{{count}} jogadores: viagem desbloqueada!"
  },
  "pt-pt": {
   "cta": "Instala a app gratuita",
@@ -526,7 +580,16 @@ export const JOIN_STRINGS = {
   "daysN_one": "{{count}} dia",
   "daysN_other": "{{count}} dias",
   "daysWord_one": "dia",
-  "daysWord_other": "dias"
+  "daysWord_other": "dias",
+  "liveFirstSignup": "Sê um dos primeiros a inscrever-te",
+  "liveSignedUp_one": "Já há {{count}} inscrito para o arranque. Junta-te.",
+  "liveSignedUp_other": "Já são {{count}} inscritos para o arranque. Junta-te a eles.",
+  "liveInRace_one": "Já há {{count}} jogador na corrida",
+  "liveInRace_other": "Já são {{count}} jogadores na corrida",
+  "liveToGo_one": "Falta {{count}} para desbloquear a viagem",
+  "liveToGo_other": "Faltam {{count}} para desbloquear a viagem",
+  "liveReached_one": "{{count}} jogador: viagem desbloqueada!",
+  "liveReached_other": "{{count}} jogadores: viagem desbloqueada!"
  },
  "nl": {
   "cta": "Download de gratis app",
@@ -601,7 +664,16 @@ export const JOIN_STRINGS = {
   "daysN_one": "{{count}} dag",
   "daysN_other": "{{count}} dagen",
   "daysWord_one": "dag",
-  "daysWord_other": "dagen"
+  "daysWord_other": "dagen",
+  "liveFirstSignup": "Meld je als een van de eersten aan",
+  "liveSignedUp_one": "Al {{count}} aanmelding voor de start. Doe mee.",
+  "liveSignedUp_other": "Al {{count}} aanmeldingen voor de start. Doe mee.",
+  "liveInRace_one": "Al {{count}} speler in de race",
+  "liveInRace_other": "Al {{count}} spelers in de race",
+  "liveToGo_one": "Nog {{count}} om de reis te ontgrendelen",
+  "liveToGo_other": "Nog {{count}} om de reis te ontgrendelen",
+  "liveReached_one": "{{count}} speler: reis ontgrendeld!",
+  "liveReached_other": "{{count}} spelers: reis ontgrendeld!"
  },
  "id": {
   "cta": "Dapatkan aplikasinya gratis",
@@ -672,7 +744,13 @@ export const JOIN_STRINGS = {
   "heroTitle": "Menangkan {{days}} di {{destination}}",
   "unlockToGo_other": "{{count}} pemain lagi untuk membuka perjalanan",
   "daysN_other": "{{count}} hari",
-  "daysWord_other": "hari"
+  "daysWord_other": "hari",
+  "liveFirstSignup": "Jadilah salah satu yang pertama mendaftar",
+  "liveSignedUp_other": "Sudah {{count}} orang mendaftar untuk mulai. Ayo gabung.",
+  "liveInRace_other": "Sudah {{count}} pemain dalam balapan",
+  "liveToGo_other": "{{count}} lagi untuk membuka perjalanan",
+  "liveReached_one": "{{count}} pemain: perjalanan terbuka!",
+  "liveReached_other": "{{count}} pemain: perjalanan terbuka!"
  },
  "fil": {
   "cta": "Kunin ang libreng app",
@@ -747,7 +825,16 @@ export const JOIN_STRINGS = {
   "daysN_one": "{{count}} araw",
   "daysN_other": "{{count}} araw",
   "daysWord_one": "araw",
-  "daysWord_other": "araw"
+  "daysWord_other": "araw",
+  "liveFirstSignup": "Maging isa sa mga unang mag-sign up",
+  "liveSignedUp_one": "{{count}} na ang naka-sign up para sa simula. Sumali ka na.",
+  "liveSignedUp_other": "{{count}} na ang naka-sign up para sa simula. Sumali ka na.",
+  "liveInRace_one": "{{count}} player na ang nasa race",
+  "liveInRace_other": "{{count}} players na ang nasa race",
+  "liveToGo_one": "{{count}} na lang para ma-unlock ang trip",
+  "liveToGo_other": "{{count}} na lang para ma-unlock ang trip",
+  "liveReached_one": "{{count}} player: unlocked na ang trip!",
+  "liveReached_other": "{{count}} players: unlocked na ang trip!"
  },
  "hi": {
   "cta": "मुफ़्त ऐप पाएँ",
@@ -822,7 +909,16 @@ export const JOIN_STRINGS = {
   "daysN_one": "{{count}} दिन",
   "daysN_other": "{{count}} दिन",
   "daysWord_one": "दिन",
-  "daysWord_other": "दिन"
+  "daysWord_other": "दिन",
+  "liveFirstSignup": "सबसे पहले साइन अप करने वालों में शामिल हों",
+  "liveSignedUp_one": "शुरुआत के लिए {{count}} लोग साइन अप कर चुके हैं। उनके साथ जुड़ें।",
+  "liveSignedUp_other": "शुरुआत के लिए {{count}} लोग साइन अप कर चुके हैं। उनके साथ जुड़ें।",
+  "liveInRace_one": "रेस में पहले से {{count}} खिलाड़ी",
+  "liveInRace_other": "रेस में पहले से {{count}} खिलाड़ी",
+  "liveToGo_one": "ट्रिप अनलॉक होने में बस {{count}} बाकी",
+  "liveToGo_other": "ट्रिप अनलॉक होने में बस {{count}} बाकी",
+  "liveReached_one": "{{count}} खिलाड़ी: ट्रिप अनलॉक हो गई!",
+  "liveReached_other": "{{count}} खिलाड़ी: ट्रिप अनलॉक हो गई!"
  },
  "ja": {
   "cta": "無料アプリを入手",
@@ -893,7 +989,13 @@ export const JOIN_STRINGS = {
   "heroTitle": "{{destination}}{{days}}の旅をゲット",
   "unlockToGo_other": "旅行の解放まであと{{count}}人",
   "daysN_other": "{{count}}日間",
-  "daysWord_other": "日間"
+  "daysWord_other": "日間",
+  "liveFirstSignup": "最初の登録者になろう",
+  "liveSignedUp_other": "すでに{{count}}人がスタートに登録済み。一緒に参加しよう。",
+  "liveInRace_other": "すでに{{count}}人がレースに参加中",
+  "liveToGo_other": "旅行の解放まであと{{count}}人",
+  "liveReached_one": "{{count}}人達成：旅行が解放されました！",
+  "liveReached_other": "{{count}}人達成：旅行が解放されました！"
  },
  "ko": {
   "cta": "무료 앱 받기",
@@ -964,7 +1066,13 @@ export const JOIN_STRINGS = {
   "heroTitle": "{{destination}} {{days}} 여행을 받아 가세요",
   "unlockToGo_other": "여행이 열리기까지 {{count}}명 남았어요",
   "daysN_other": "{{count}}일",
-  "daysWord_other": "일"
+  "daysWord_other": "일",
+  "liveFirstSignup": "가장 먼저 신청하세요",
+  "liveSignedUp_other": "벌써 {{count}}명이 시작을 기다리며 신청했어요. 함께해요.",
+  "liveInRace_other": "벌써 {{count}}명이 레이스에 참가 중이에요",
+  "liveToGo_other": "여행이 열리기까지 {{count}}명 남았어요",
+  "liveReached_one": "{{count}}명 달성: 여행이 열렸어요!",
+  "liveReached_other": "{{count}}명 달성: 여행이 열렸어요!"
  },
  "ru": {
   "cta": "Скачать бесплатное приложение",
@@ -1047,7 +1155,22 @@ export const JOIN_STRINGS = {
   "daysWord_one": "день",
   "daysWord_few": "дня",
   "daysWord_many": "дней",
-  "daysWord_other": "дня"
+  "daysWord_other": "дня",
+  "liveFirstSignup": "Запишись одним из первых",
+  "liveSignedUp_one": "Уже {{count}} человек записался к старту. Присоединяйся.",
+  "liveSignedUp_few": "Уже {{count}} человека записались к старту. Присоединяйся.",
+  "liveSignedUp_many": "Уже {{count}} человек записались к старту. Присоединяйся.",
+  "liveSignedUp_other": "Уже {{count}} человека записались к старту. Присоединяйся.",
+  "liveInRace_one": "Уже {{count}} игрок в гонке",
+  "liveInRace_few": "Уже {{count}} игрока в гонке",
+  "liveInRace_many": "Уже {{count}} игроков в гонке",
+  "liveInRace_other": "Уже {{count}} игрока в гонке",
+  "liveToGo_one": "До открытия поездки остался {{count}}",
+  "liveToGo_few": "До открытия поездки осталось {{count}}",
+  "liveToGo_many": "До открытия поездки осталось {{count}}",
+  "liveToGo_other": "До открытия поездки осталось {{count}}",
+  "liveReached_one": "Нас {{count}}: поездка открыта!",
+  "liveReached_other": "Нас {{count}}: поездка открыта!"
  },
  "ar": {
   "cta": "احصل على التطبيق مجانًا",
@@ -1138,7 +1261,28 @@ export const JOIN_STRINGS = {
   "daysWord_two": "يومان",
   "daysWord_few": "أيام",
   "daysWord_many": "يومًا",
-  "daysWord_other": "يوم"
+  "daysWord_other": "يوم",
+  "liveFirstSignup": "كن من أوائل المسجّلين",
+  "liveSignedUp_zero": "سجّل {{count}} شخص للانطلاق بالفعل. انضم إليهم.",
+  "liveSignedUp_one": "سجّل شخص واحد للانطلاق بالفعل. انضم إليه.",
+  "liveSignedUp_two": "سجّل شخصان للانطلاق بالفعل. انضم إليهما.",
+  "liveSignedUp_few": "سجّل {{count}} أشخاص للانطلاق بالفعل. انضم إليهم.",
+  "liveSignedUp_many": "سجّل {{count}} شخصًا للانطلاق بالفعل. انضم إليهم.",
+  "liveSignedUp_other": "سجّل {{count}} شخص للانطلاق بالفعل. انضم إليهم.",
+  "liveInRace_zero": "{{count}} لاعب في السباق بالفعل",
+  "liveInRace_one": "لاعب واحد في السباق بالفعل",
+  "liveInRace_two": "لاعبان في السباق بالفعل",
+  "liveInRace_few": "{{count}} لاعبين في السباق بالفعل",
+  "liveInRace_many": "{{count}} لاعبًا في السباق بالفعل",
+  "liveInRace_other": "{{count}} لاعب في السباق بالفعل",
+  "liveToGo_zero": "بقي {{count}} لفتح الرحلة",
+  "liveToGo_one": "بقي {{count}} لفتح الرحلة",
+  "liveToGo_two": "بقي {{count}} لفتح الرحلة",
+  "liveToGo_few": "بقي {{count}} لفتح الرحلة",
+  "liveToGo_many": "بقي {{count}} لفتح الرحلة",
+  "liveToGo_other": "بقي {{count}} لفتح الرحلة",
+  "liveReached_one": "{{count}} لاعبًا: تم فتح الرحلة!",
+  "liveReached_other": "{{count}} لاعبًا: تم فتح الرحلة!"
  },
  "th": {
   "cta": "รับแอปฟรี",
@@ -1209,7 +1353,13 @@ export const JOIN_STRINGS = {
   "heroTitle": "ลุ้นทริป{{destination}} {{days}}",
   "unlockToGo_other": "อีก {{count}} คนจะปลดล็อกทริป",
   "daysN_other": "{{count}} วัน",
-  "daysWord_other": "วัน"
+  "daysWord_other": "วัน",
+  "liveFirstSignup": "มาเป็นหนึ่งในคนแรกที่ลงชื่อ",
+  "liveSignedUp_other": "มีผู้ลงชื่อรอเริ่มแล้ว {{count}} คน มาร่วมด้วยกัน",
+  "liveInRace_other": "มีผู้เล่นในการแข่งขันแล้ว {{count}} คน",
+  "liveToGo_other": "อีก {{count}} คนจะปลดล็อกทริป",
+  "liveReached_one": "ครบ {{count}} คน: ปลดล็อกทริปแล้ว!",
+  "liveReached_other": "ครบ {{count}} คน: ปลดล็อกทริปแล้ว!"
  },
  "vi": {
   "cta": "Tải ứng dụng miễn phí",
@@ -1280,7 +1430,13 @@ export const JOIN_STRINGS = {
   "heroTitle": "Thắng {{days}} ở {{destination}}",
   "unlockToGo_other": "Còn {{count}} người chơi nữa để mở khóa chuyến đi",
   "daysN_other": "{{count}} ngày",
-  "daysWord_other": "ngày"
+  "daysWord_other": "ngày",
+  "liveFirstSignup": "Hãy là một trong những người đăng ký đầu tiên",
+  "liveSignedUp_other": "Đã có {{count}} người đăng ký chờ ngày bắt đầu. Tham gia cùng họ nhé.",
+  "liveInRace_other": "Đã có {{count}} người chơi trong cuộc đua",
+  "liveToGo_other": "Còn {{count}} người nữa để mở khóa chuyến đi",
+  "liveReached_one": "{{count}} người chơi: đã mở khóa chuyến đi!",
+  "liveReached_other": "{{count}} người chơi: đã mở khóa chuyến đi!"
  },
  "zh-hans": {
   "cta": "免费下载应用",
@@ -1351,7 +1507,13 @@ export const JOIN_STRINGS = {
   "heroTitle": "赢取{{destination}} {{days}}之旅",
   "unlockToGo_other": "还差 {{count}} 名玩家解锁旅行",
   "daysN_other": "{{count}} 天",
-  "daysWord_other": "天"
+  "daysWord_other": "天",
+  "liveFirstSignup": "成为最早报名的人之一",
+  "liveSignedUp_other": "已有 {{count}} 人报名等待开赛，快加入吧。",
+  "liveInRace_other": "已有 {{count}} 名玩家参赛",
+  "liveToGo_other": "还差 {{count}} 人解锁旅行",
+  "liveReached_one": "{{count}} 名玩家：旅行已解锁！",
+  "liveReached_other": "{{count}} 名玩家：旅行已解锁！"
  },
  "zh-hant": {
   "cta": "免費下載應用程式",
@@ -1422,6 +1584,12 @@ export const JOIN_STRINGS = {
   "heroTitle": "贏取{{destination}} {{days}}之旅",
   "unlockToGo_other": "還差 {{count}} 名玩家解鎖旅行",
   "daysN_other": "{{count}} 天",
-  "daysWord_other": "天"
+  "daysWord_other": "天",
+  "liveFirstSignup": "成為最早報名的人之一",
+  "liveSignedUp_other": "已有 {{count}} 人報名等待開賽，快加入吧。",
+  "liveInRace_other": "已有 {{count}} 名玩家參賽",
+  "liveToGo_other": "還差 {{count}} 人解鎖旅行",
+  "liveReached_one": "{{count}} 名玩家：旅行已解鎖！",
+  "liveReached_other": "{{count}} 名玩家：旅行已解鎖！"
  }
 }

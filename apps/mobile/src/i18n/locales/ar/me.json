@@ -830,6 +830,29 @@
       "photos_few": "{{count}} صور",
       "photos_many": "{{count}} صورة",
       "photos_other": "{{count}} صورة"
+    },
+    "live": {
+      "firstSignup": "كن من أوائل المسجّلين",
+      "signedUp_zero": "سجّل {{count}} شخص للانطلاق بالفعل. انضم إليهم.",
+      "signedUp_one": "سجّل شخص واحد للانطلاق بالفعل. انضم إليه.",
+      "signedUp_two": "سجّل شخصان للانطلاق بالفعل. انضم إليهما.",
+      "signedUp_few": "سجّل {{count}} أشخاص للانطلاق بالفعل. انضم إليهم.",
+      "signedUp_many": "سجّل {{count}} شخصًا للانطلاق بالفعل. انضم إليهم.",
+      "signedUp_other": "سجّل {{count}} شخص للانطلاق بالفعل. انضم إليهم.",
+      "inRace_zero": "{{count}} لاعب في السباق بالفعل",
+      "inRace_one": "لاعب واحد في السباق بالفعل",
+      "inRace_two": "لاعبان في السباق بالفعل",
+      "inRace_few": "{{count}} لاعبين في السباق بالفعل",
+      "inRace_many": "{{count}} لاعبًا في السباق بالفعل",
+      "inRace_other": "{{count}} لاعب في السباق بالفعل",
+      "toGo_zero": "بقي {{count}} لفتح الرحلة",
+      "toGo_one": "بقي {{count}} لفتح الرحلة",
+      "toGo_two": "بقي {{count}} لفتح الرحلة",
+      "toGo_few": "بقي {{count}} لفتح الرحلة",
+      "toGo_many": "بقي {{count}} لفتح الرحلة",
+      "toGo_other": "بقي {{count}} لفتح الرحلة",
+      "reached_one": "{{count}} لاعبًا: تم فتح الرحلة!",
+      "reached_other": "{{count}} لاعبًا: تم فتح الرحلة!"
     }
   },
   "hub": {

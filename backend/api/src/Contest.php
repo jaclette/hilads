@@ -81,7 +81,7 @@ final class Contest
     /** The Ionicons a campaign tab may use (Admin). */
     public const TAB_ICONS = ['airplane', 'trophy', 'gift', 'star', 'flag', 'rocket', 'sparkles', 'globe', 'ribbon', 'medal'];
     public const SETTINGS = ['vote_cap_per_photo', 'referral_points', 'referral_min_photos', 'referral_cap',
-                             'headstart_top_n', 'prize_threshold_players', 'prize_threshold_photos', 'seats_show_from', 'final_week_min_photos'];
+                             'headstart_top_n', 'prize_threshold_players', 'prize_threshold_photos', 'seats_show_from', 'count_show_from', 'final_week_min_photos'];
 
     /** The locales the prize text can be written in (the apps' 19). */
     public const LOCALES = ['en', 'fr', 'vi', 'es', 'it', 'pt-br', 'pt-pt', 'de', 'nl', 'zh-hans', 'zh-hant', 'ja', 'ko', 'fil', 'th', 'id', 'hi', 'ru', 'ar'];
@@ -679,6 +679,8 @@ final class Contest
             'counter' => ['players' => $onBoard, 'threshold' => $goal ?? 0, 'goal' => $goal, 'photos' => $threshold, 'seatNext' => count($inRace) + 1,
                           'finalPhotos' => $finalMin, 'lastJoinDate' => self::lastJoinDate($season),
                           'reached' => $goal === null || $qualified >= $goal, 'showFrom' => (int) ($season['seats_show_from'] ?? 0),
+                          // 2026-12-07: the live count's thresholds: say the number from countFrom (Admin, default 10), the bar from showFrom (default 50).
+                          'countFrom' => (int) ($season['count_show_from'] ?? 10),
                           'recent' => $recent],
             'totals'  => ['participants' => count($rows), 'photos' => array_sum(array_column($rows, 'photos'))],
         ];
@@ -1139,6 +1141,16 @@ final class Contest
         }
     }
 
+    /**
+     * Before the start (the Upcoming phase), how many tapped "I'm in" (signed-in users, web emails, app guests): the live count
+     * /join and the Trip tab show then ("Already 24 signed up for the start"). Null once the season has started.
+     */
+    public static function signedUp(array $season): ?int
+    {
+        if (self::phase($season) !== 'upcoming' || !class_exists('ContestNotify')) return null;
+        try { return ContestNotify::count((int) $season['id']); } catch (\Throwable) { return null; }
+    }
+
     /** The season /join shows (Admin › Launch Season › "Show on /join"), else null. Never an archived one. */
     public static function joinSeason(): ?array
     {
@@ -1167,6 +1179,7 @@ final class Contest
             'goalPlayers' => $s['prize_threshold_players'], 'goalPhotos' => $s['prize_threshold_photos'],
             'finalWeekMinPhotos' => (int) $s['final_week_min_photos'], 'lastJoinDate' => self::lastJoinDate($s), 'today' => DailyClock::currentDate(),
             'counter' => isset($st['counter']) ? ['players' => $st['counter']['players'] ?? null, 'showFrom' => $st['counter']['showFrom'] ?? null,
+                                                  'countFrom' => $st['counter']['countFrom'] ?? 10, 'signedUp' => self::signedUp($s),
                                                   'reached' => $st['counter']['reached'] ?? null] : null,
             'rulesUrl' => 'https://hilads.live/launch-season/rules' . ($s['is_test'] ? '?season=' . $s['id'] : ''),
             // The pinned real example (Admin), else null: /join then picks the most recent one with 3 cities.
@@ -1235,7 +1248,7 @@ final class Contest
         }
         return [
             'season'  => self::seasonPayload($season, $locale),
-            'counter' => $st['counter'] ?? null,
+            'counter' => isset($st['counter']) ? $st['counter'] + ['signedUp' => self::signedUp($season)] : null,
             'participants' => $st['totals']['participants'] ?? 0,
             'me'      => $me,
         ];

@@ -11,7 +11,7 @@ import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
-import { campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, unlockLine } from './ContestScreen'
+import { campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, liveCount } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
 import { storeLink } from '../../lib/storeLinks.mjs'
@@ -301,8 +301,11 @@ function boardingState(counter) {
 // Boarding, one row: the latest players' faces, "186 players on board" (below showFrom: "Be among the first to board"), Invite.
 // With a players' goal: one short line "Trip unlocks at 500 players · details". The row and Invite open the Boarding sheet.
 function BoardingRow({ s, counter, t, onOpen }) {
-  const { goal, reached, showCount } = boardingState(counter)
-  const status = showCount ? t('trip.board.onBoard', { count: counter.players }) : t('trip.board.first')
+  const { goal, reached } = boardingState(counter)
+  // The live count (2026-12-07): "Be one of the first players" / "Already 24 players in the race" / "500 players: trip unlocked!".
+  const live = liveCount(s, counter, t)
+  const showCount = live.counted || reached
+  const status = live.line
   const faces = (counter.recent ?? []).slice(0, 4)
   return (
     <section className="tr-card tr-brow-card">
@@ -318,7 +321,7 @@ function BoardingRow({ s, counter, t, onOpen }) {
       {goal !== null && !isOver(s) && (
         <button type="button" className="tr-unlock" onClick={onOpen}>
           <Icon name={reached ? 'lock-open-outline' : 'lock-closed-outline'} size={14} />
-          <span>{unlockLine(counter, t)}<b> · {t('trip.board.details')}</b></span>
+          <span>{live.goalLine}<b> · {t('trip.board.details')}</b></span>
         </button>
       )}
     </section>
@@ -337,11 +340,10 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
     const onKey = e => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
-  const pct = goal === null || reached ? 1 : showCount ? Math.min(1, counter.players / Math.max(1, goal)) : 0
-  // The shared goal (2026-12-07, the owner's texts, same as /join and the app): "N players to go", never "N / goal".
-  const remaining = goal === null ? 0 : Math.max(0, goal - counter.players)
-  const toGo = t(remaining === 1 ? 'trip.unlock.toGoOne' : 'trip.unlock.toGo', { remaining })
-  const status = goal !== null && reached ? t('trip.unlock.reached') : !showCount ? t('trip.board.first') : goal !== null ? toGo : t('trip.board.onBoard', { count: counter.players })
+  // The live count (2026-12-07, the same as /join and the app): the goal as the title, the count, the bar and "N to go".
+  const live = liveCount(s, counter, t)
+  const pct = reached ? 1 : live.pct
+  const status = live.line
   const name = campaignName(s, t)
   const text = !showCount ? t('trip.board.shareTextFirst', { name })
     : goal !== null ? t('trip.board.shareText', { name, players: counter.players, threshold: goal }) : t('trip.board.shareTextOnBoard', { name, count: counter.players })
@@ -366,15 +368,16 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
   return createPortal(
     <div className="tr-share-scrim" role="dialog" aria-modal="true" aria-label={t('trip.board.title')} onClick={onClose}>
       <div className="tr-share tr-bsheet" onClick={e => e.stopPropagation()}>
-        <h3 className="tr-card-title">{unlockLine(counter, t) ?? t('trip.board.title')}</h3>
-        {(goal === null || (!showCount && !reached)) && <p className={showCount || reached ? 'tr-seats' : 'tr-seats is-first'}>{status}</p>}
-        {goal !== null && (showCount || reached) && (
+        <h3 className="tr-card-title">{live.goalLine ?? t('trip.board.title')}</h3>
+        {!reached && <p className={live.counted ? 'tr-seats' : 'tr-seats is-first'}>{status}</p>}
+        {goal !== null && (live.showBar || reached) && (
           <div className="tr-track" aria-hidden="true">
             <span className="tr-track-bg" /><span className="tr-track-fill" style={{ width: `${pct * 100}%` }} />
             <span className="tr-track-dot" style={{ left: `${pct * 100}%` }} />
             <span className="tr-track-gift"><Icon name="gift" size={22} /></span>
           </div>
         )}
+        {live.toGo && <p className="tr-muted"><b>{live.toGo}</b></p>}
         <p className="tr-muted">{goal === null ? t('trip.board.noGoalText')
           : reached ? t('trip.board.fullText') : t('trip.unlock.line', { destination: s.tab?.destination || '' })}</p>
         {!isOver(s) && <TripTicket s={s} counter={counter} me={me} account={account} cityName={cityName} t={t} i18n={i18n}

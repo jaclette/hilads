@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new InvalidArgumentException('Dates: start ≤ final week start ≤ end.');
             }
             // The campaign counts the regular points (2026-11-26): only these settings are used and posted.
-            foreach (['headstart_top_n', 'prize_threshold_photos', 'seats_show_from'] as $k) $fields[$k] = $intField($k, in_array($k, ['headstart_top_n', 'seats_show_from'], true) ? 0 : 1);
+            foreach (['headstart_top_n', 'prize_threshold_photos', 'seats_show_from', 'count_show_from'] as $k) $fields[$k] = $intField($k, in_array($k, ['headstart_top_n', 'seats_show_from', 'count_show_from'], true) ? 0 : 1);
             // The players' goal is optional: empty = no goal, the prize is unconditional (no "unlock" anywhere).
             $fields['prize_threshold_players'] = trim((string) ($_POST['prize_threshold_players'] ?? '')) === '' ? null : $intField('prize_threshold_players', 1);
             // Photos before the final week to play it (2026-12-07): empty = no requirement (the seasons from before).
@@ -503,9 +503,9 @@ admin_nav('/admin/launch-season');
   $form = static function (?array $s) use ($esc, $pdo): void {
       $v = static fn(string $k, $d = '') => $esc($s[$k] ?? $d);
       // Points are the regular Hilads points (config/scoring.php): no likes cap or referral settings any more.
-      $defaults = ['headstart_top_n' => 10, 'prize_threshold_players' => 500, 'prize_threshold_photos' => 1, 'seats_show_from' => 50, 'final_week_min_photos' => 10];
+      $defaults = ['headstart_top_n' => 10, 'prize_threshold_players' => 500, 'prize_threshold_photos' => 1, 'count_show_from' => 10, 'seats_show_from' => 50, 'final_week_min_photos' => 10];
       $labels = ['headstart_top_n' => 'Head-start top N', 'prize_threshold_players' => "Players' goal: players needed",
-                 'prize_threshold_photos' => "Players' goal: photos for a player to count", 'seats_show_from' => 'Show the players count from (players)',
+                 'prize_threshold_photos' => "Players' goal: photos for a player to count", 'count_show_from' => 'Show the live count from (players, or "I\'m in" before the start)', 'seats_show_from' => 'Show the progress bar from (players)',
                  'final_week_min_photos' => 'Photos before the final week to play it'];
       ?>
       <form method="post" class="form-card" style="max-width:none">

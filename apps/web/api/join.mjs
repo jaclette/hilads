@@ -131,15 +131,27 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   }
   // The prize's length in days: the season's itinerary (one entry a day), else none (2026-12-07: never a made-up 7).
   const days = s?.itinerary?.length >= 2 ? s.itinerary.length : null
-  // The players' goal, one line in three states everywhere (2026-12-07, the owner's wording): "The trip unlocks at 500 players"
-  // while the count is hidden (below "show the count from", or 0), "314 players to go to unlock the trip" once shown, "Trip unlocked!".
+  // The live count (2026-12-07, the owner's states; the same in the app's Trip tab). Before the start, the "I'm in" count:
+  // "Be one of the first to sign up", from countFrom (Admin, default 10) "Already 24 signed up for the start. Join them."
+  // During the season, the players counter (players with the required approved photos, never "signed up"): "Be one of the
+  // first players", from countFrom "Already 24 players in the race", from showFrom (default 50) the bar and "314 to go to
+  // unlock the trip", and "500 players: trip unlocked!" once reached.
   const cnt = s?.counter || {}
+  const upcoming = s?.phase === 'upcoming'
+  const countFrom = cnt.countFrom ?? 10
+  const barFrom = cnt.showFrom ?? 50
   const players = cnt.players ?? 0
-  const reached = goal ? (!!cnt.reached || players >= goal) : false
-  const showCount = !!goal && !reached && players > 0 && players >= (cnt.showFrom ?? 0)
+  const reached = goal ? (!upcoming && (!!cnt.reached || players >= goal)) : false
   const remaining = goal ? Math.max(0, goal - players) : 0
-  const unlockLine = !goal ? null : reached ? t('unlockDone') : showCount ? P('unlockToGo', remaining) : t('unlockAt', { goal })
-  const condition = unlockLine
+  const showBar = !upcoming && !!goal && !reached && players >= countFrom && players >= barFrom
+  const live = upcoming
+    ? ((cnt.signedUp ?? 0) >= countFrom ? P('liveSignedUp', cnt.signedUp) : t('liveFirstSignup'))
+    : reached ? P('liveReached', goal)
+    : players >= countFrom ? P('liveInRace', players) : t('playersFirst')
+  const toGo = showBar ? P('liveToGo', remaining) : null
+  const condition = goal || upcoming ? [live, toGo].filter(Boolean).join('. ').replace(/\.\./g, '.') : null
+  // The players' slide title states the goal; its card carries the live count.
+  const unlockLine = !goal ? null : reached ? P('liveReached', goal) : t('unlockAt', { goal })
   const heroTitle = days && s?.destination ? t('heroTitle', { days: P('daysN', days), destination: s.destination }) : (prize.title || 'Win a week in Vietnam')
   const ios = storeLink('ios', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
   const android = storeLink('android', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
@@ -205,11 +217,10 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   if (goal) {
     const destination = s.destination || ''
     const below = !reached && s.fallbackSet && s.fallbackPrize ? t('playersBelow', { prize: s.fallbackPrize }) : null
-    // The title says where we are (unlockLine); the card shows the bar once the count is shown (full when reached),
-    // else "Be one of the first players".
+    // The card: the live count, then the bar and "N to go" from the bar threshold (full bar once reached: the title says it).
     const status = reached ? `<div class="meter"><i style="width:100%"></i></div>`
-      : showCount ? `<div class="meter" role="img" aria-label="${esc(unlockLine)}"><i style="width:${Math.min(100, Math.round((players / goal) * 100))}%"></i></div>`
-      : `<p class="meter-line">${esc(t('playersFirst'))}</p>`
+      : `<p class="meter-line">${esc(live)}</p>${showBar ? `<div class="meter" role="img" aria-label="${esc(toGo)}"><i style="width:${Math.min(100, Math.round((players / goal) * 100))}%"></i></div>
+      <p class="meter-sub">${esc(toGo)}</p>` : ''}`
     // The trip's length only from the season's itinerary (one entry a day), else no length at all.
     const tripDays = s.itinerary?.length >= 2 ? s.itinerary.length : null
     const trip = destination ? (tripDays ? t('tripDays', { days: tripDays, destination }) : t('tripNoDays', { destination })) : null
@@ -435,6 +446,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .seat-badge{width:64px;height:64px;gap:2px}
 .meter{height:10px;border-radius:5px;background:#F3EAE0;overflow:hidden}.meter i{display:block;height:100%;background:var(--cta);border-radius:5px}
 .meter-line{font-weight:800;font-size:15px}
+.meter-sub{font-size:14px;font-weight:700;color:var(--muted)}
 .cta2{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:999px;border:2px solid var(--cta);background:#fff;color:var(--terra);font:inherit;font-weight:800;font-size:17px;cursor:pointer}
 .cta2:active{transform:scale(.98)}
 .share-note{color:var(--muted);font-size:13px;text-align:center;line-height:1.4}

@@ -108,6 +108,8 @@ export interface ContestOverview {
   season: ContestSeason | null;
   /** The players' goal, told as boarding a flight: seats taken / seats; showFrom = below it the app says "Be among the first to board" (never "0"). */
   counter?: { players: number; threshold: number; photos: number; reached?: boolean; showFrom?: number;
+              /** The live count's threshold (Admin, default 10) and, before the start, the "I'm in" count (2026-12-07). */
+              countFrom?: number; signedUp?: number | null;
               /** Photos before the final week to play it (0 = none) and the last day to join for it. */
               finalPhotos?: number; lastJoinDate?: string | null;
               /** The players' goal (the trip unlocks at it), null = no goal: the prize is unconditional (older API: absent = threshold). */
@@ -175,25 +177,45 @@ export function fallbackOf(s: ContestSeason): string | null {
 }
 
 /**
- * The players' goal, one line in three states wherever the trip is promised (2026-12-07, the owner's wording, the same as /join):
- * "The trip unlocks at 500 players" while the count is hidden (below the season's "show the count from", or 0), "314 players to
- * go to unlock the trip" once shown, "Trip unlocked!" when reached; null without a goal (the prize is unconditional). The fallback
- * prize is said in "How to win" and the unlock sheet.
+ * The live count (2026-12-07, the owner's states, the same as /join). Before the start, the "I'm in" count: "Be one of the first
+ * to sign up", from countFrom (Admin, default 10) "Already 24 signed up for the start. Join them.". During the season, the players
+ * counter (players with the required approved photos, never "signed up"): "Be one of the first players", from countFrom
+ * "Already 24 players in the race", from showFrom (default 50) the bar and "314 to go to unlock the trip", once reached
+ * "500 players: trip unlocked!". goalLine: the goal itself ("The trip unlocks at 500 players"), for titles.
  */
-export function unlockLine(counter: ContestOverview['counter'] | null | undefined,
-  t: (key: string, o?: Record<string, unknown>) => string): string | null {
+export function liveCount(s: Pick<ContestSeason, 'phase'> | null | undefined, counter: ContestOverview['counter'] | null | undefined,
+  t: (key: string, o?: Record<string, unknown>) => string) {
   const goal = contestGoal(counter);
-  if (goal === null || !counter) return null;
-  const reached = !!counter.reached || counter.players >= goal;
-  if (reached) return t('trip.unlock.done', { ns: 'me' });
-  const shown = counter.players > 0 && counter.players >= (counter.showFrom ?? 0);
-  return shown ? t('trip.unlock.toGoUnlock', { ns: 'me', count: goal - counter.players }) : t('trip.unlock.at', { ns: 'me', goal });
+  const upcoming = s?.phase === 'upcoming';
+  const countFrom = counter?.countFrom ?? 10;
+  const barFrom = counter?.showFrom ?? 50;
+  const players = counter?.players ?? 0;
+  const reached = goal !== null && !upcoming && (!!counter?.reached || players >= goal);
+  const remaining = goal === null ? 0 : Math.max(0, goal - players);
+  const showBar = !upcoming && goal !== null && !reached && players >= countFrom && players >= barFrom;
+  const signed = counter?.signedUp ?? 0;
+  const line = upcoming
+    ? (signed >= countFrom ? t('trip.live.signedUp', { ns: 'me', count: signed }) : t('trip.live.firstSignup', { ns: 'me' }))
+    : reached ? t('trip.live.reached', { ns: 'me', count: goal })
+    : players >= countFrom ? t('trip.live.inRace', { ns: 'me', count: players }) : t('trip.board.first', { ns: 'me' });
+  const toGo = showBar ? t('trip.live.toGo', { ns: 'me', count: remaining }) : null;
+  const goalLine = goal === null ? null : reached ? t('trip.live.reached', { ns: 'me', count: goal }) : t('trip.unlock.at', { ns: 'me', goal });
+  return { goal, upcoming, reached, showBar, line, toGo, goalLine, pct: goal ? Math.min(1, players / Math.max(1, goal)) : 1,
+           counted: !upcoming && players >= countFrom };
 }
 
-/** Kept for its callers: the three-state unlock line (the season isn't needed any more). */
-export function prizeCondition(_s: ContestSeason, counter: ContestOverview['counter'] | null | undefined,
+/** The Trip line under the prize (hero): the live count, and "314 to go to unlock the trip" from the bar threshold. */
+export function prizeCondition(s: ContestSeason, counter: ContestOverview['counter'] | null | undefined,
   t: (key: string, o?: Record<string, unknown>) => string): string | null {
-  return unlockLine(counter, t);
+  if (!counter || (contestGoal(counter) === null && s.phase !== 'upcoming')) return null;
+  const l = liveCount(s, counter, t);
+  return [l.line, l.toGo].filter(Boolean).join('. ').replace(/\.\./g, '.');
+}
+
+/** The goal line for titles and the row under the ticket (kept name for its callers). */
+export function unlockLine(counter: ContestOverview['counter'] | null | undefined,
+  t: (key: string, o?: Record<string, unknown>) => string, s?: Pick<ContestSeason, 'phase'> | null): string | null {
+  return liveCount(s, counter, t).goalLine;
 }
 
 /** The campaign's one name, from Admin › Launch Season (its season "Name"), everywhere: sign-up, join, share, tab

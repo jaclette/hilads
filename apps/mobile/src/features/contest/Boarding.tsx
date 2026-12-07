@@ -12,7 +12,7 @@ import { fetchCrew } from '@/features/invites/invite';
 import { track } from '@/services/analytics';
 import { SharePanel } from '@/features/share/SharePanel';
 import type { ShareContent } from '@/features/share/content';
-import { campaignName, contestDate, contestGoal, fallbackOf, unlockLine, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
+import { campaignName, contestDate, contestGoal, fallbackOf, liveCount, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 /**
@@ -50,8 +50,11 @@ export function BoardingRow({ season: s, counter, onOpen, onInvite }: {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('me');
-  const { goal, reached, showCount } = boardingState(counter);
-  const status = showCount ? t('trip.board.onBoard', { count: counter.players }) : t('trip.board.first');
+  const { goal, reached } = boardingState(counter);
+  // The live count (2026-12-07): "Be one of the first players" / "Already 24 players in the race" / "500 players: trip unlocked!".
+  const live = liveCount(s, counter, t);
+  const showCount = live.counted || reached;
+  const status = live.line;
   const faces = (counter.recent ?? []).slice(0, 4);
   return (
     <Card style={styles.card}>
@@ -80,7 +83,7 @@ export function BoardingRow({ season: s, counter, onOpen, onInvite }: {
         <Pressable onPress={onOpen} accessibilityRole="button" hitSlop={4} style={styles.unlock} testID="trip-unlock-line">
           <Ionicons name={reached ? 'lock-open' : 'lock-closed-outline'} size={14} color={reached ? colors.green : colors.muted} />
           <Text style={styles.unlockText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-            {unlockLine(counter, t)}
+            {live.goalLine}
             <Text style={styles.unlockLink}>{' · '}{t('trip.board.details')}</Text>
           </Text>
         </Pressable>
@@ -99,20 +102,15 @@ export function BoardingSheet({ visible, season: s, counter, me, buildShare, onC
   const { t, i18n } = useTranslation('me');
   const router = useRouter();
   const { account } = useApp();
-  const { goal, reached, showCount } = boardingState(counter);
+  const { goal, reached } = boardingState(counter);
   const [content, setContent] = useState<ShareContent | null>(null);
   useEffect(() => {
     if (!visible) return;
     buildShare().then(setContent).catch(() => {});
   }, [visible]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pct = goal === null ? 1 : reached ? 1 : showCount ? Math.min(1, counter.players / Math.max(1, goal)) : 0;
-  // The players' goal as a shared goal (2026-12-07, the owner's texts, same as /join): "N players to go" from the season's
-  // "show the count from", else "Be one of the first players"; "Unlocked! The trip is on." once reached.
-  const remaining = goal === null ? 0 : Math.max(0, goal - counter.players);
-  const status = goal !== null && reached ? t('trip.unlock.reached')
-    : !showCount ? t('trip.board.first')
-    : goal !== null ? t(remaining === 1 ? 'trip.unlock.toGoOne' : 'trip.unlock.toGo', { remaining }) : t('trip.board.onBoard', { count: counter.players });
+  // The live count (2026-12-07, the same as /join): the goal as the title, then the count, the bar and "N to go" from the bar threshold.
+  const live = liveCount(s, counter, t);
   // The fallback prize only once Admin has set it (critique 2026-11-29).
   const fallback = fallbackOf(s);
   const signUp = () => { onClose(); router.push(`/auth-gate?reason=contest&returnTo=${encodeURIComponent(s.phase === 'upcoming' ? '/trip' : '/contest-join')}` as never); };
@@ -122,10 +120,10 @@ export function BoardingSheet({ visible, season: s, counter, me, buildShare, onC
   return (
     <Sheet visible={visible} onClose={onClose} closeLabel={t('back', { ns: 'daily' })}>
       <SheetScrollView contentContainerStyle={styles.sheet} testID="trip-boarding-sheet">
-        <SheetTitle>{unlockLine(counter, t) ?? t('trip.board.title')}</SheetTitle>
-        {/* The title says where we are; below it the bar once the count is shown, else "Be one of the first players". */}
-        {(goal === null || (!showCount && !reached)) && <Text style={showCount || reached ? styles.seats : styles.seatsFirst}>{status}</Text>}
-        {goal !== null && (showCount || reached) && <Track pct={pct} reached={reached} />}
+        <SheetTitle>{live.goalLine ?? t('trip.board.title')}</SheetTitle>
+        {!reached && <Text style={live.counted ? styles.seats : styles.seatsFirst}>{live.line}</Text>}
+        {goal !== null && (live.showBar || reached) && <Track pct={reached ? 1 : live.pct} reached={reached} />}
+        {!!live.toGo && <Text style={styles.muted}>{live.toGo}</Text>}
         <Text style={styles.muted}>
           {goal === null ? t('trip.board.noGoalText') : reached ? t('trip.board.fullText') : t('trip.unlock.line', { destination })}
         </Text>

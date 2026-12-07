@@ -698,6 +698,17 @@
       "playText": "Poste dein Tagesfoto: +{{play}} Punkte. Die 3 Fotos des Tages mit den meisten Stimmen bekommen +{{top1}}, +{{top2}} und +{{top3}}.",
       "photos_one": "{{count}} Foto",
       "photos_other": "{{count}} Fotos"
+    },
+    "live": {
+      "firstSignup": "Sei unter den Ersten, die sich anmelden",
+      "signedUp_one": "Schon {{count}} Person für den Start angemeldet. Mach mit.",
+      "signedUp_other": "Schon {{count}} Leute für den Start angemeldet. Mach mit.",
+      "inRace_one": "Schon {{count}} Spieler im Rennen",
+      "inRace_other": "Schon {{count}} Spieler im Rennen",
+      "toGo_one": "Noch {{count}}, dann ist die Reise freigeschaltet",
+      "toGo_other": "Noch {{count}}, dann ist die Reise freigeschaltet",
+      "reached_one": "{{count}} Spieler: Reise freigeschaltet!",
+      "reached_other": "{{count}} Spieler: Reise freigeschaltet!"
     }
   },
   "hub": {

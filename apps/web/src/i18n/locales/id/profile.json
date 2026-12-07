@@ -733,6 +733,14 @@
         "unlockBoxShort": "Perjalanan terbuka di {{goal}} pemain.",
         "playText": "Posting foto harianmu: +{{play}} poin. 3 foto dengan vote terbanyak hari itu dapat +{{top1}}, +{{top2}}, dan +{{top3}}.",
         "photos_other": "{{count}} foto"
+      },
+      "live": {
+        "firstSignup": "Jadilah salah satu yang pertama mendaftar",
+        "signedUp_other": "Sudah {{count}} orang mendaftar untuk mulai. Ayo gabung.",
+        "inRace_other": "Sudah {{count}} pemain dalam balapan",
+        "toGo_other": "{{count}} lagi untuk membuka perjalanan",
+        "reached_one": "{{count}} pemain: perjalanan terbuka!",
+        "reached_other": "{{count}} pemain: perjalanan terbuka!"
       }
     }
   },

@@ -747,6 +747,17 @@
         "playText": "Post your daily photo: +{{play}} points. The day's 3 most-voted photos win +{{top1}}, +{{top2}} and +{{top3}}.",
         "photos_one": "{{count}} photo",
         "photos_other": "{{count}} photos"
+      },
+      "live": {
+        "firstSignup": "Be one of the first to sign up",
+        "signedUp_one": "Already {{count}} signed up for the start. Join them.",
+        "signedUp_other": "Already {{count}} signed up for the start. Join them.",
+        "inRace_one": "Already {{count}} player in the race",
+        "inRace_other": "Already {{count}} players in the race",
+        "toGo_one": "{{count}} to go to unlock the trip",
+        "toGo_other": "{{count}} to go to unlock the trip",
+        "reached_one": "{{count}} player: trip unlocked!",
+        "reached_other": "{{count}} players: trip unlocked!"
       }
     }
   },

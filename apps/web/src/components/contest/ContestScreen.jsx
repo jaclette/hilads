@@ -51,20 +51,41 @@ export function fallbackOf(s) {
 /** The trip's condition, said up front wherever the trip is promised (critique 2026-11-29): null when
  *  the prize is unconditional (no goal) or the goal is reached. */
 /**
- * The players' goal, one line in three states (2026-12-07, the owner's wording, the same as /join and the app): "The trip unlocks
- * at 500 players" while the count is hidden (below "show the count from", or 0), "314 players to go to unlock the trip" once shown,
- * "Trip unlocked!" when reached; null without a goal. The fallback prize is said in "How to win" and the unlock sheet.
+ * The live count (2026-12-07, the owner's states; the app's liveCount and /join). Before the start, the "I'm in" count: "Be one
+ * of the first to sign up", from countFrom (Admin, default 10) "Already 24 signed up for the start. Join them.". During the
+ * season, the players counter (players with the required approved photos, never "signed up"): "Be one of the first players",
+ * from countFrom "Already 24 players in the race", from showFrom (default 50) the bar and "314 to go to unlock the trip", once
+ * reached "500 players: trip unlocked!". goalLine: the goal itself, for titles.
  */
-export function unlockLine(counter, t) {
+export function liveCount(s, counter, t) {
   const goal = contestGoal(counter)
-  if (goal === null || !counter) return null
-  if (counter.reached || counter.players >= goal) return t('trip.unlock.done')
-  const shown = counter.players > 0 && counter.players >= (counter.showFrom ?? 0)
-  return shown ? t('trip.unlock.toGoUnlock', { count: goal - counter.players }) : t('trip.unlock.at', { goal })
+  const upcoming = s?.phase === 'upcoming'
+  const countFrom = counter?.countFrom ?? 10
+  const barFrom = counter?.showFrom ?? 50
+  const players = counter?.players ?? 0
+  const reached = goal !== null && !upcoming && (!!counter?.reached || players >= goal)
+  const remaining = goal === null ? 0 : Math.max(0, goal - players)
+  const showBar = !upcoming && goal !== null && !reached && players >= countFrom && players >= barFrom
+  const signed = counter?.signedUp ?? 0
+  const line = upcoming
+    ? (signed >= countFrom ? t('trip.live.signedUp', { count: signed }) : t('trip.live.firstSignup'))
+    : reached ? t('trip.live.reached', { count: goal })
+    : players >= countFrom ? t('trip.live.inRace', { count: players }) : t('trip.board.first')
+  const toGo = showBar ? t('trip.live.toGo', { count: remaining }) : null
+  const goalLine = goal === null ? null : reached ? t('trip.live.reached', { count: goal }) : t('trip.unlock.at', { goal })
+  return { goal, upcoming, reached, showBar, line, toGo, goalLine, pct: goal ? Math.min(1, players / Math.max(1, goal)) : 1, counted: !upcoming && players >= countFrom }
 }
 
-export function prizeCondition(_s, counter, t) {
-  return unlockLine(counter, t)
+/** The goal line for titles and the row under the ticket. */
+export function unlockLine(counter, t, s = null) {
+  return liveCount(s, counter, t).goalLine
+}
+
+/** The Trip line under the prize (hero): the live count, and "314 to go to unlock the trip" from the bar threshold. */
+export function prizeCondition(s, counter, t) {
+  if (!counter || (contestGoal(counter) === null && s?.phase !== 'upcoming')) return null
+  const l = liveCount(s, counter, t)
+  return [l.line, l.toGo].filter(Boolean).join('. ').replace(/\.\./g, '.')
 }
 
 export function countdownTarget(s) {

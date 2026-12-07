@@ -747,6 +747,17 @@
         "playText": "I-post ang daily photo mo: +{{play}} points. Ang 3 photo na may pinakamaraming votes sa araw ay makakakuha ng +{{top1}}, +{{top2}} at +{{top3}}.",
         "photos_one": "{{count}} photo",
         "photos_other": "{{count}} photos"
+      },
+      "live": {
+        "firstSignup": "Maging isa sa mga unang mag-sign up",
+        "signedUp_one": "{{count}} na ang naka-sign up para sa simula. Sumali ka na.",
+        "signedUp_other": "{{count}} na ang naka-sign up para sa simula. Sumali ka na.",
+        "inRace_one": "{{count}} player na ang nasa race",
+        "inRace_other": "{{count}} players na ang nasa race",
+        "toGo_one": "{{count}} na lang para ma-unlock ang trip",
+        "toGo_other": "{{count}} na lang para ma-unlock ang trip",
+        "reached_one": "{{count}} player: unlocked na ang trip!",
+        "reached_other": "{{count}} players: unlocked na ang trip!"
       }
     }
   },

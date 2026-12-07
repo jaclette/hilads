@@ -733,6 +733,14 @@
         "unlockBoxShort": "Chuyến đi mở khóa khi đủ {{goal}} người chơi.",
         "playText": "Đăng ảnh hằng ngày của bạn: +{{play}} điểm. 3 ảnh được bình chọn nhiều nhất trong ngày nhận +{{top1}}, +{{top2}} và +{{top3}}.",
         "photos_other": "{{count}} ảnh"
+      },
+      "live": {
+        "firstSignup": "Hãy là một trong những người đăng ký đầu tiên",
+        "signedUp_other": "Đã có {{count}} người đăng ký chờ ngày bắt đầu. Tham gia cùng họ nhé.",
+        "inRace_other": "Đã có {{count}} người chơi trong cuộc đua",
+        "toGo_other": "Còn {{count}} người nữa để mở khóa chuyến đi",
+        "reached_one": "{{count}} người chơi: đã mở khóa chuyến đi!",
+        "reached_other": "{{count}} người chơi: đã mở khóa chuyến đi!"
       }
     }
   },

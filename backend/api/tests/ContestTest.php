@@ -138,7 +138,7 @@ final class ContestTest extends TestCase
         $photos = [self::photo('a', '2026-12-02', 0), self::photo('a', '2026-12-03', 0), self::photo('b', '2026-12-02', 0), self::photo('b', '2026-12-03', 0)];
         $st = Contest::compute(self::SEASON, [self::p('a'), self::p('b')], [], $photos, []);
         self::assertSame(['players' => 2, 'threshold' => 2, 'goal' => 2, 'photos' => 2, 'seatNext' => 3, 'finalPhotos' => 0, 'lastJoinDate' => null,
-                          'reached' => true, 'showFrom' => 0, 'recent' => []], $st['counter']);
+                          'reached' => true, 'showFrom' => 0, 'countFrom' => 10, 'recent' => []], $st['counter']);
     }
 
     public function testNoGoalMeansEveryoneInTheRaceIsOnBoardAndThePrizeIsUnconditional(): void

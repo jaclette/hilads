@@ -712,6 +712,17 @@
       "playText": "Publica a tua foto do dia: +{{play}} pontos. As 3 fotos mais votadas do dia ganham +{{top1}}, +{{top2}} e +{{top3}}.",
       "photos_one": "{{count}} foto",
       "photos_other": "{{count}} fotos"
+    },
+    "live": {
+      "firstSignup": "Sê um dos primeiros a inscrever-te",
+      "signedUp_one": "Já há {{count}} inscrito para o arranque. Junta-te.",
+      "signedUp_other": "Já são {{count}} inscritos para o arranque. Junta-te a eles.",
+      "inRace_one": "Já há {{count}} jogador na corrida",
+      "inRace_other": "Já são {{count}} jogadores na corrida",
+      "toGo_one": "Falta {{count}} para desbloquear a viagem",
+      "toGo_other": "Faltam {{count}} para desbloquear a viagem",
+      "reached_one": "{{count}} jogador: viagem desbloqueada!",
+      "reached_other": "{{count}} jogadores: viagem desbloqueada!"
     }
   },
   "hub": {

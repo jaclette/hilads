@@ -733,6 +733,14 @@
         "unlockBoxShort": "{{goal}}명이 모이면 여행이 열려요.",
         "playText": "오늘의 사진을 올리세요: +{{play}}점. 그날 가장 많은 표를 받은 사진 3장은 +{{top1}}, +{{top2}}, +{{top3}}을 받아요.",
         "photos_other": "사진 {{count}}장"
+      },
+      "live": {
+        "firstSignup": "가장 먼저 신청하세요",
+        "signedUp_other": "벌써 {{count}}명이 시작을 기다리며 신청했어요. 함께해요.",
+        "inRace_other": "벌써 {{count}}명이 레이스에 참가 중이에요",
+        "toGo_other": "여행이 열리기까지 {{count}}명 남았어요",
+        "reached_one": "{{count}}명 달성: 여행이 열렸어요!",
+        "reached_other": "{{count}}명 달성: 여행이 열렸어요!"
       }
     }
   },

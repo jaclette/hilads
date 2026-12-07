@@ -43,7 +43,7 @@ final class ContestSeasons
     {
         $season = Contest::season($id) ?? throw new InvalidArgumentException('Unknown season.');
         $pdo = Database::pdo();
-        $cols = ['start_date', 'end_date', 'final_week_start', 'headstart_top_n', 'prize_threshold_photos', 'prize_threshold_players', 'seats_show_from', 'final_week_min_photos', 'is_test'];
+        $cols = ['start_date', 'end_date', 'final_week_start', 'headstart_top_n', 'prize_threshold_photos', 'prize_threshold_players', 'seats_show_from', 'count_show_from', 'final_week_min_photos', 'is_test'];
         $st = $pdo->prepare("INSERT INTO contest_seasons (name, " . implode(', ', $cols) . ") SELECT ?, " . implode(', ', $cols) . " FROM contest_seasons WHERE id = ? RETURNING id");
         $st->execute([mb_substr($season['name'] . ' (copy)', 0, 120), $id]);
         $new = (int) $st->fetchColumn();
