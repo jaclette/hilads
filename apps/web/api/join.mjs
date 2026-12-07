@@ -202,8 +202,11 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   // it's still possible, "Join by {{date}} to be able to win."
   if (s) {
     const min = s.finalWeekMinPhotos || 0
+    // The points, from the season (the regular Hilads points: config/scoring.php via GET /contest/landing).
+    const pt = s.points || {}
+    const pod = pt.podium || [30, 20, 10]
     const steps = [
-      [t('winA'), false],
+      [t('winA', { play: pt.play ?? 10, top1: pod[0], top2: pod[1], top3: pod[2] }), false],
       min > 0 ? [t('winB', { photos: min }), false] : null,
       [t('winC'), true],
       goal ? [t('winD', { goal }), false] : null,
@@ -217,6 +220,17 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
       ${steps.map(([line, win], i) => `<li><i${win ? ' class="gold"' : ''}>${i + 1}</i><div><b>${esc(line)}</b></div></li>`).join('\n      ')}
     </ol>
     ${joinBy ? `<p class="join-by">${icon('info', 16)}<span>${esc(joinBy)}</span></p>` : ''}
+    <details class="pts">
+      <summary>${esc(t('pointsLink'))}</summary>
+      <table>
+        <tr><td>${esc(t('ptsPhoto'))}</td><td>+${esc(pt.play ?? 10)}</td></tr>
+        <tr><td>${esc(t('ptsTop'))}</td><td>+${esc(pod[0])} / +${esc(pod[1])} / +${esc(pod[2])}</td></tr>
+        <tr><td>${esc(t('ptsFriend', { count: pt.friendsPerMonth ?? 5 }))}</td><td>+${esc(pt.friend ?? 10)}</td></tr>
+        <tr><td>${esc(t('ptsCrew', { count: pt.crewSize ?? 5 }))}</td><td>+${esc(pt.crew ?? 50)}</td></tr>
+      </table>
+      <p>${esc(t('ptsVotes'))}</p>
+      <p>${esc(t('ptsNot'))}</p>
+    </details>
   </section>`)
   }
 
@@ -359,6 +373,12 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .photo .steps i.gold{background:var(--gold);color:#2A1C13;border-color:var(--gold)}
 .seats{display:flex;flex-direction:column;gap:12px}.seats-row{display:flex;gap:12px;align-items:flex-start}
 .meter-below{font-size:15px;line-height:1.4;color:var(--ink);font-weight:600}
+.pts{background:rgba(255,255,255,.96);color:var(--ink);border-radius:16px;padding:0 14px}
+.pts summary{cursor:pointer;font-weight:800;font-size:15px;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.pts summary::-webkit-details-marker{display:none}.pts summary::after{content:'+';font-size:20px;font-weight:700}.pts[open] summary::after{content:'–'}
+.pts table{width:100%;border-collapse:collapse;font-size:14px}.pts td{padding:8px 0;border-top:1px solid rgba(0,0,0,.08);vertical-align:top}
+.pts td:last-child{text-align:right;font-weight:800;white-space:nowrap;padding-left:10px}
+.pts p{font-size:13px;line-height:1.4;margin:8px 0;color:var(--muted)}.pts p:last-child{margin-bottom:12px}
 .join-by{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700;color:#fff;background:rgba(0,0,0,.35);border-radius:14px;padding:10px 12px}
 .seats-row h3{font-size:17px}.seats-row p{color:var(--muted);font-size:14px;margin-top:2px}
 .seat-badge{width:64px;height:64px;gap:2px}

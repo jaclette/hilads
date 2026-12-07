@@ -154,7 +154,7 @@ function HowToWin({ s, goal = null }) {
   const d = x => shortDate(x, i18n.language)
   const min = s.finalWeekMinPhotos ?? 0
   const steps = [
-    ['camera-outline', t('contest.step1Title'), t('trip.rules.how1'), false],
+    ['camera-outline', t('contest.step1Title', { play: (s.points ?? { play: 10 }).play, top1: s.points?.podium?.[0] ?? 30, top2: s.points?.podium?.[1] ?? 20, top3: s.points?.podium?.[2] ?? 10 }), t('trip.rules.how1'), false],
     min > 0 ? ['images-outline', t('contest.step2Title', { count: min }), t('trip.rules.how2', { date: d(dayBefore(s.finalWeekStart)) }), false] : null,
     ['trophy-outline', t('contest.step3Title'), t('trip.rules.how3', { count: r.headstartTopN }), true],
     goal !== null ? ['lock-open-outline', t('contest.step4Title', { count: goal }), t('trip.rules.how4'), false] : null,

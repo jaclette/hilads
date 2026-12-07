@@ -26,7 +26,7 @@ export function HowToWin({ season: s, goal = null }: { season: ContestSeason; co
   const min = s.finalWeekMinPhotos ?? 0;
   const d = (x: string) => contestDate(x, i18n.language);
   const steps = [
-    { icon: 'camera-outline' as const, title: t('contest.step1Title'), text: t('trip.rules.how1'), win: false },
+    { icon: 'camera-outline' as const, title: t('contest.step1Title', { play: (s.points ?? { play: 10 }).play, top1: s.points?.podium?.[0] ?? 30, top2: s.points?.podium?.[1] ?? 20, top3: s.points?.podium?.[2] ?? 10 }), text: t('trip.rules.how1'), win: false },
     min > 0 ? { icon: 'images-outline' as const, title: t('contest.step2Title', { count: min }), text: t('trip.rules.how2', { date: d(dayBefore(s.finalWeekStart)) }), win: false } : null,
     { icon: 'trophy-outline' as const, title: t('contest.step3Title'), text: t('trip.rules.how3', { count: r.headstartTopN }), win: true },
     goal !== null ? { icon: 'lock-open-outline' as const, title: t('contest.step4Title', { count: goal }), text: t('trip.rules.how4'), win: false } : null,

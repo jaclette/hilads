@@ -628,7 +628,7 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
         <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.rules.howTitle')}</Text>
         {/* The owner's four steps (2026-12-07); 2 and 4 only when the season has them. */}
         {[
-          { line: t('contest.step1Title'), win: false },
+          { line: t('contest.step1Title', { play: (s.points ?? { play: 10 }).play, top1: s.points?.podium?.[0] ?? 30, top2: s.points?.podium?.[1] ?? 20, top3: s.points?.podium?.[2] ?? 10 }), win: false },
           (s.finalWeekMinPhotos ?? 0) > 0 ? { line: t('contest.step2Title', { count: s.finalWeekMinPhotos }), win: false } : null,
           { line: t('contest.step3Title'), win: true },
           goal !== null ? { line: t('contest.step4Title', { count: goal }), win: false } : null,

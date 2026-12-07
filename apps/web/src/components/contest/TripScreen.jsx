@@ -818,7 +818,7 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
         <h3 className="tr-card-title">{t('trip.rules.howTitle')}</h3>
         {/* The owner's four steps (2026-12-07); 2 and 4 only when the season has them. */}
         <ol className="tr-how">{[
-          [t('contest.step1Title'), false],
+          [t('contest.step1Title', { play: (s.points ?? { play: 10 }).play, top1: s.points?.podium?.[0] ?? 30, top2: s.points?.podium?.[1] ?? 20, top3: s.points?.podium?.[2] ?? 10 }), false],
           s.finalWeekMinPhotos > 0 ? [t('contest.step2Title', { count: s.finalWeekMinPhotos }), false] : null,
           [t('contest.step3Title'), true],
           goal !== null ? [t('contest.step4Title', { count: goal }), false] : null,
