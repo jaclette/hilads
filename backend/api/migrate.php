@@ -5729,4 +5729,14 @@ try {
     echo "  rank recalc: SKIPPED (" . $e->getMessage() . ")\n";
 }
 
+
+// Launch Season, final-week rule (2026-12-07): final_week_min_photos approved photos before the final week to play it.
+// No default on ADD, so the existing seasons (the paused test season) get NULL = no requirement; new seasons 10.
+// The players' goal now counts a player from 1 photo: new seasons default prize_threshold_photos to 1 (existing rows keep
+// theirs) and show the count from 50 players. Reversal: DROP COLUMN final_week_min_photos; the two defaults back to 10 / 20.
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS final_week_min_photos INTEGER CHECK (final_week_min_photos IS NULL OR final_week_min_photos >= 0)", 'contest_seasons.final_week_min_photos');
+run($pdo, "ALTER TABLE contest_seasons ALTER COLUMN final_week_min_photos SET DEFAULT 10", 'contest_seasons.final_week_min_photos default');
+run($pdo, "ALTER TABLE contest_seasons ALTER COLUMN prize_threshold_photos SET DEFAULT 1", 'contest_seasons.prize_threshold_photos default 1');
+run($pdo, "ALTER TABLE contest_seasons ALTER COLUMN seats_show_from SET DEFAULT 50", 'contest_seasons.seats_show_from default 50');
+
 echo "\nDone.\n";

@@ -10,13 +10,14 @@ import { useDailyToday } from '@/hooks/useDaily';
 import { Avatar, Button, Card, Crown } from '@/ui';
 import { api } from '@/api/client';
 import type { Crew } from '@/features/invites/invite';
-import { contestDate, contestGoal, fallbackOf, phaseDay, prizeCondition, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
+import { contestDate, contestGoal, fallbackOf, phaseDay, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
          type ContestRow, type ContestSeason } from './contest';
 import { Podium } from './RankingParts';
 import { ordinal } from '@/lib/ordinal';
 import { SouvenirLine } from './SouvenirLine';
 import { LS } from './HalongArt';
 import { BoardingRow, BoardingSheet, LockedPass, showBoardingRow, TripTicket } from './Boarding';
+import { FinalQualify } from './FinalQualify';
 import type { ShareContent } from '@/features/share/content';
 import { useTripNotify } from './useTripNotify';
 import { PlayCard, BonusDivider, BonusCard, PointsNotes } from '@/features/scoring/PointsCards';
@@ -73,6 +74,7 @@ export function TripOverview({ data, ranking, crew, onSection, onCta, onShareBoa
         </>
       )}
       {!isOver(s) && data.counter && <TicketBlock data={data} onCta={onCta} onOpen={() => { onCta('ticket'); setSheet(true); }} />}
+      {!isOver(s) && <FinalQualify data={data} />}
       {!isOver(s) && <MyStatus data={data} />}
       <PrimaryCta data={data} crew={crew} onSection={onSection} onCta={onCta} />
     </View>
@@ -200,6 +202,7 @@ function MyStatus({ data }: { data: ContestOverview }) {
   if (j.disqualified) return <View style={styles.board}><Text style={styles.boardMuted}>{t('contest.dq')}</Text></View>;
   if (j.excluded) return <View style={styles.board}><Text style={styles.boardMuted}>{t('contest.excluded')}</Text></View>;
   const race = j.race;
+  if (race?.part === 'final' && j.finalEligible === false) return null;
   if (!race || race.rank === null || race.points <= 0) {
     return (
       <View style={styles.board} accessible accessibilityLabel={`${t('trip.me.notScored')}. ${t('trip.me.notScoredText')}`}>
@@ -354,7 +357,7 @@ export const headstartFor = (rank: number | null | undefined, topN: number): num
 
 export function TripRanking({ season: s, ranking, meId, passPhotos = 0, onRules }: {
   season: ContestSeason; ranking: ContestRanking | null; meId: string | null;
-  /** Approved photos for the boarding pass (Admin's prize threshold photos); 0 = no pass marker. */
+  /** Photos before the final week to play it (Admin); 0 = no "qualified" marker. */
   passPhotos?: number;
   /** The legend leads to Rules (the final week). */
   onRules?: () => void;
@@ -372,7 +375,8 @@ export function TripRanking({ season: s, ranking, meId, passPhotos = 0, onRules 
   const fewer = rows.length <= hs;
   const zoneRows = race ? rows.slice(0, hs) : [];
   const restRows = race ? rows.slice(hs) : rows.slice(3);
-  const hasPass = (r: ContestRow) => passPhotos > 0 && r.photos >= passPhotos;
+  // Qualified for the final week (the server's finalEligible): a check mark, its legend under the title.
+  const hasPass = (r: ContestRow) => passPhotos > 0 && r.finalEligible === true;
   const bonus = (r: ContestRow) => (final ? r.headstart : race ? headstartFor(r.rank, hs) : 0);
   return (
     <View style={styles.stack}>
@@ -394,8 +398,8 @@ export function TripRanking({ season: s, ranking, meId, passPhotos = 0, onRules 
           </View>
           {passPhotos > 0 && (
             <View style={styles.legendLine}>
-              <Ionicons name="ticket-outline" size={IconSize.sm} color={colors.primaryText} />
-              <Text style={styles.legendText}>{t('trip.ranking.passLegend', { count: passPhotos })}</Text>
+              <Ionicons name="checkmark-circle" size={IconSize.sm} color={colors.green} />
+              <Text style={styles.legendText}>{t('trip.ranking.passLegend')}</Text>
             </View>
           )}
         </Pressable>
@@ -506,8 +510,8 @@ function RaceRow({ row, me, bonus = 0, pass = false, chip = false }: { row: Cont
       <View style={{ flex: 1, gap: 2 }}>
         <View style={styles.nameRow}>
           <Text style={[styles.text, { fontWeight: '700', flexShrink: 1 }]} numberOfLines={1}>{me ? t('contest.youLabel') : name}</Text>
-          {/* The boarding pass: a ticket icon, not a color (its legend is under the title). */}
-          {pass && <Ionicons name="ticket-outline" size={IconSize.sm} color={colors.primaryText} accessibilityLabel={t('trip.ranking.passA11y')} />}
+          {/* Qualified for the final week: a check mark, not a color (its legend is under the title). */}
+          {pass && <Ionicons name="checkmark-circle" size={IconSize.sm} color={colors.green} accessibilityLabel={t('trip.ranking.passA11y')} />}
           {bonus > 0 && !chip && <Text style={styles.hs}>{t('contest.hsBadge', { count: bonus })}</Text>}
         </View>
       </View>
@@ -622,12 +626,21 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
     <View style={styles.stack}>
       <Card style={styles.card}>
         <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.rules.howTitle')}</Text>
-        {[t('trip.rules.how1'), t('trip.rules.how2', { count: hs, date: d(s.finalWeekStart) }), [t('trip.rules.how3', { date: d(s.endDate) }), prizeCondition(s, counter, t)].filter(Boolean).join(' ')].map((line, i) => (
+        {/* The owner's four steps (2026-12-07); 2 and 4 only when the season has them. */}
+        {[
+          { line: t('contest.step1Title'), win: false },
+          (s.finalWeekMinPhotos ?? 0) > 0 ? { line: t('contest.step2Title', { count: s.finalWeekMinPhotos }), win: false } : null,
+          { line: t('contest.step3Title'), win: true },
+          goal !== null ? { line: t('contest.step4Title', { count: goal }), win: false } : null,
+        ].filter((x): x is { line: string; win: boolean } => x !== null).map((x, i) => (
           <View key={i} style={styles.howRow}>
-            <View style={[styles.howNum, i === 2 && { backgroundColor: colors.medalGold }]}><Text style={[styles.howNumText, i === 2 && { color: colors.onMedal }]}>{i + 1}</Text></View>
-            <Text style={[styles.text, { flex: 1 }]}>{line}</Text>
+            <View style={[styles.howNum, x.win && { backgroundColor: colors.medalGold }]}><Text style={[styles.howNumText, x.win && { color: colors.onMedal }]}>{i + 1}</Text></View>
+            <Text style={[styles.text, { flex: 1 }]}>{x.line}</Text>
           </View>
         ))}
+        {!!s.lastJoinDate && (!s.today || s.today <= s.lastJoinDate) && s.phase !== 'final' && (
+          <Text style={[styles.text, { fontWeight: '700' }]}>{t('contest.joinBy', { date: d(s.lastJoinDate) })}</Text>
+        )}
       </Card>
 
       {/* How points are counted: the main card, then the friends bonus (the same split as "How Hilads works"). */}
@@ -653,6 +666,7 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
 
       <Card style={styles.card}>
         <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.rules.finalTitle')}</Text>
+        {(s.finalWeekMinPhotos ?? 0) > 0 && <Text style={[styles.text, { fontWeight: '700' }]}>{t('trip.rules.final0', { photos: s.finalWeekMinPhotos })}</Text>}
         <Text style={styles.text}>{t('trip.rules.final1', { date: d(s.finalWeekStart) })}</Text>
         {hs > 0 && <Text style={styles.text}>{t('trip.rules.final2', { count: hs })}</Text>}
         <Text style={styles.text}>{t('trip.rules.final3')}</Text>
@@ -670,11 +684,11 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
       {goal !== null && counter && (
         <Card style={styles.card}>
           <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.rules.goalTitle')}</Text>
-          <Text style={styles.text}>{t('trip.rules.goalText', { players: goal, photos: counter.photos })}</Text>
+          <Text style={styles.text}>{t('trip.rules.goalText', { players: goal })}</Text>
           <Text style={[styles.text, { fontWeight: '700' }]}>
             {(counter.reached ?? counter.players >= goal) ? t('trip.rules.goalReached', { goal }) : t('trip.rules.goalProgress', { players: counter.players, goal })}
           </Text>
-          {!!fallbackOf(s) && <Text style={styles.text}>{t('trip.rules.fallbackText', { date: d(s.endDate), prize: fallbackOf(s) })}</Text>}
+          {!!fallbackOf(s) && <Text style={styles.text}>{t('trip.rules.fallbackText', { goal, date: d(s.endDate), prize: fallbackOf(s) })}</Text>}
         </Card>
       )}
 

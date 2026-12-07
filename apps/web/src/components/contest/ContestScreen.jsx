@@ -141,25 +141,37 @@ function useShare(data, account) {
   }
 }
 
-/** "How to win": the 3 steps of a season (a ranking, never a draw). */
-function HowToWin({ s, condition = null }) {
+const dayBefore = (date) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10) }
+
+/**
+ * "How to win" (2026-12-07, the owner's wording; the app's HowToWin): 1. Play the daily photo challenge. 2. Post {{photos}} photos
+ * to play the final week. 3. Finish first in the final week. 4. The trip unlocks at {{goal}} players. Then, while it's still
+ * possible, "Join by {{date}} to be able to win." Steps 2 and 4 only when the season has them.
+ */
+function HowToWin({ s, goal = null }) {
   const { t, i18n } = useT()
   const r = s.rules
+  const d = x => shortDate(x, i18n.language)
+  const min = s.finalWeekMinPhotos ?? 0
   const steps = [
-    // The campaign counts the regular Hilads points (2026-11-26): the same steps as the Trip tab's Rules.
-    ['camera-outline', t('contest.step1Title', { date: shortDate(s.finalWeekStart, i18n.language) }), t('trip.rules.how1')],
-    ['podium-outline', t('contest.step2Title', { count: r.headstartTopN }), t('trip.rules.how2', { count: r.headstartTopN, date: shortDate(s.finalWeekStart, i18n.language) })],
-    ['trophy-outline', t('contest.step3Title'), [t('trip.rules.how3'), condition].filter(Boolean).join(' ')],
-  ]
+    ['camera-outline', t('contest.step1Title'), t('trip.rules.how1'), false],
+    min > 0 ? ['images-outline', t('contest.step2Title', { count: min }), t('trip.rules.how2', { date: d(dayBefore(s.finalWeekStart)) }), false] : null,
+    ['trophy-outline', t('contest.step3Title'), t('trip.rules.how3', { count: r.headstartTopN }), true],
+    goal !== null ? ['lock-open-outline', t('contest.step4Title', { count: goal }), t('trip.rules.how4'), false] : null,
+  ].filter(Boolean)
+  const joinBy = s.lastJoinDate && (!s.today || s.today <= s.lastJoinDate) && s.phase !== 'final' ? t('contest.joinBy', { date: d(s.lastJoinDate) }) : null
   return (
-    <ol className="ls-steps">
-      {steps.map(([icon, title, text], i) => (
-        <li key={i} className={i === 2 ? 'win' : ''}>
-          <span className="ls-step-num">{i + 1}</span>
-          <span className="ls-step-body"><strong><Icon name={icon} size={16} /> {title}</strong><span>{text}</span></span>
-        </li>
-      ))}
-    </ol>
+    <>
+      <ol className="ls-steps">
+        {steps.map(([icon, title, text, win], i) => (
+          <li key={i} className={win ? 'win' : ''}>
+            <span className="ls-step-num">{i + 1}</span>
+            <span className="ls-step-body"><strong><Icon name={icon} size={16} /> {title}</strong><span>{text}</span></span>
+          </li>
+        ))}
+      </ol>
+      {joinBy && <p className="ls-join-by"><Icon name="calendar-outline" size={16} /> {joinBy}</p>}
+    </>
   )
 }
 
@@ -285,7 +297,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
   const s = data?.season
   const name = campaignName(s, t)
   if (!s) return <Empty data={data} failed={failed} load={load} onBack={onBack} />
-  if (joining) return <JoinForm season={s} suggested={data.me?.suggestedCountry} onBack={() => setJoining(false)} onDone={() => { setJoining(false); onOpenHome() }} />
+  if (joining) return <JoinForm season={s} suggested={data.me?.suggestedCountry} canStillWin={data.me?.canStillWin} goal={contestGoal(data.counter)} onBack={() => setJoining(false)} onDone={() => { setJoining(false); onOpenHome() }} />
   const me = data.me
   const target = countdownTarget(s)
   const final = ['final', 'over'].includes(s.phase)
@@ -334,15 +346,17 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
           {/* Dates and conditions in plain words, then the Trip tab's Rules section. */}
           <section className="pp-v2-card ls-card ls-howwin"><strong className="ls-howwin-title">{t('trip.prize.conditionsTitle')}</strong>
             <ul className="tr-who">{[
-              t('trip.rules.final1', { date: shortDate(s.finalWeekStart, i18n.language) }), [t('trip.rules.how3'), condition].filter(Boolean).join(' '),
+              t('trip.rules.final1', { date: shortDate(s.finalWeekStart, i18n.language) }),
+              s.finalWeekMinPhotos > 0 ? t('trip.rules.final0', { photos: s.finalWeekMinPhotos }) : null,
+              t('trip.rules.how3', { count: s.rules.headstartTopN }),
               // The players' goal and the fallback only when the campaign has a goal (empty = unconditional).
-              goal !== null ? t('trip.rules.goalText', { players: goal, photos: data.counter.photos }) : null,
-              goal !== null && fallbackOf(s) ? t('trip.rules.fallbackText', { date: shortDate(s.endDate, i18n.language), prize: fallbackOf(s) }) : null,
+              goal !== null ? t('trip.rules.goalText', { players: goal }) : null,
+              goal !== null && fallbackOf(s) ? t('trip.rules.fallbackText', { goal, date: shortDate(s.endDate, i18n.language), prize: fallbackOf(s) }) : null,
               `${t('trip.rules.who1')} ${t('trip.rules.who2')} ${t('trip.rules.who3')}`,
             ].filter(Boolean).map((line, i) => <li key={i}><Icon name="checkmark" size={16} />{line}</li>)}</ul>
             {onOpenRules && <button type="button" className="ls-link ls-link-btn" onClick={onOpenRules}>{t('trip.prize.rulesLink')} ›</button>}
           </section>
-          <section className="pp-v2-card ls-card ls-howwin"><strong className="ls-howwin-title">{t('contest.howWinTitle')}</strong><HowToWin s={s} condition={condition} /></section>
+          <section className="pp-v2-card ls-card ls-howwin"><strong className="ls-howwin-title">{t('contest.howWinTitle')}</strong><HowToWin s={s} goal={goal} /></section>
           <SampleItinerary days={s.itinerary} />
           {s.founder && <FounderWord f={s.founder} />}
           <p className="ls-giftline"><Icon name="gift-outline" size={18} /> {t('contest.launchGift')}</p>
@@ -375,7 +389,7 @@ export default function ContestScreen({ account, onBack, onOpenProfile, onOpenIn
   useEffect(() => { if (s) fetchContestRanking(final ? 'final' : 'season').then(setRanking).catch(() => {}) }, [s, final])
 
   if (!s) return <Empty data={data} failed={failed} load={load} onBack={onBack} />
-  if (joining) return <JoinForm season={s} suggested={data.me?.suggestedCountry} onBack={() => setJoining(false)} onDone={() => { setJoining(false); load() }} />
+  if (joining) return <JoinForm season={s} suggested={data.me?.suggestedCountry} canStillWin={data.me?.canStillWin} goal={contestGoal(data.counter)} onBack={() => setJoining(false)} onDone={() => { setJoining(false); load() }} />
 
   const r = s.rules
   const me = data.me
@@ -475,7 +489,7 @@ export default function ContestScreen({ account, onBack, onOpenProfile, onOpenIn
           <button type="button" className="ls-link ls-link-btn" onClick={() => setHow(v => !v)} aria-expanded={how}><Icon name="help-circle-outline" size={16} /> {t('contest.howWinTitle')}</button>
           <a className="ls-link" href={s.rulesUrl.replace('https://hilads.live', '')} target="_blank" rel="noopener">{t('contest.rulesShort')} <Icon name="open-outline" size={14} /></a>
         </div>
-        {how && <div className="pp-v2-card ls-card"><HowToWin s={s} /></div>}
+        {how && <div className="pp-v2-card ls-card"><HowToWin s={s} goal={contestGoal(data.counter)} /></div>}
       </div>
     </div>
   )
@@ -584,7 +598,7 @@ function RankRow({ row, me, t, onOpenProfile, bonus = 0 }) {
   )
 }
 
-export function JoinForm({ season, suggested, onBack, onDone }) {
+export function JoinForm({ season, suggested, canStillWin = true, goal = null, onBack, onDone }) {
   const { t, i18n } = useT()
   const name = campaignName(season, t)
   const [age, setAge] = useState(false)
@@ -616,6 +630,11 @@ export function JoinForm({ season, suggested, onBack, onDone }) {
           <h1 className="ls-photo-title">{season.prize?.title || season.name}</h1>
         </PrizePhotos>
         <p>{t('contest.joinText')}</p>
+        {/* The final week's photos (2026-12-07): until the last day to join, the date; after it, said before joining, never after. */}
+        {season.lastJoinDate && season.finalWeekMinPhotos > 0 && (canStillWin === false
+          ? <p className="ls-too-late" role="alert"><Icon name="information-circle-outline" size={18} />
+              <span>{goal !== null ? t('contest.tooLate', { photos: season.finalWeekMinPhotos, goal }) : t('contest.tooLateNoGoal', { photos: season.finalWeekMinPhotos })}</span></p>
+          : <p className="ls-join-by"><Icon name="calendar-outline" size={16} /> {t('contest.joinBy', { date: shortDate(season.lastJoinDate, i18n.language) })}</p>)}
         <div className="pp-v2-card ls-form">
           <label className="ls-check"><input type="checkbox" checked={age} onChange={e => setAge(e.target.checked)} /> {t('contest.age')}</label>
           <label className="ls-field">{t('contest.country')}

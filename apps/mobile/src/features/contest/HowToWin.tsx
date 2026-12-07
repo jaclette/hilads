@@ -5,31 +5,40 @@ import { Space, Type, IconSize, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { contestDate, type ContestSeason } from './contest';
 
+/** The day before a challenge date (the last day photos count before the final week). */
+function dayBefore(date: string): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
 /**
- * "How to win", the three steps of the campaign (it is a ranking, never a draw): the regular
- * Hilads points, the head start of the top N, the final week whose #1 wins. Every number and date
- * comes from the season (GET /contest).
+ * "How to win" (2026-12-07, the owner's wording): 1. Play the daily photo challenge. 2. Post {{photos}} photos to play the
+ * final week. 3. Finish first in the final week. 4. The trip unlocks at {{goal}} players. Then, while it's still possible,
+ * "Join by {{date}} to be able to win." Steps 2 and 4 only when the season has them (Admin). Every number and date comes from
+ * the season (GET /contest).
  */
-export function HowToWin({ season: s, condition = null }: { season: ContestSeason; condition?: string | null }) {
+export function HowToWin({ season: s, goal = null }: { season: ContestSeason; condition?: string | null; goal?: number | null }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t, i18n } = useTranslation('me');
   const r = s.rules;
+  const min = s.finalWeekMinPhotos ?? 0;
+  const d = (x: string) => contestDate(x, i18n.language);
   const steps = [
-    { icon: 'camera-outline' as const, title: t('contest.step1Title', { date: contestDate(s.finalWeekStart, i18n.language) }),
-      text: t('trip.rules.how1') },
-    { icon: 'podium-outline' as const, title: t('contest.step2Title', { count: r.headstartTopN }),
-      text: t('trip.rules.how2', { count: r.headstartTopN, date: contestDate(s.finalWeekStart, i18n.language) }) },
-    { icon: 'trophy-outline' as const, title: t('contest.step3Title'),
-      // The trip's condition follows the promise (critique 2026-11-29).
-      text: [t('trip.rules.how3', { date: contestDate(s.endDate, i18n.language) }), condition].filter(Boolean).join(' ') },
-  ];
+    { icon: 'camera-outline' as const, title: t('contest.step1Title'), text: t('trip.rules.how1'), win: false },
+    min > 0 ? { icon: 'images-outline' as const, title: t('contest.step2Title', { count: min }), text: t('trip.rules.how2', { date: d(dayBefore(s.finalWeekStart)) }), win: false } : null,
+    { icon: 'trophy-outline' as const, title: t('contest.step3Title'), text: t('trip.rules.how3', { count: r.headstartTopN }), win: true },
+    goal !== null ? { icon: 'lock-open-outline' as const, title: t('contest.step4Title', { count: goal }), text: t('trip.rules.how4'), win: false } : null,
+  ].filter((x): x is NonNullable<typeof x> => x !== null);
+  const today = s.today ?? null;
+  const joinBy = s.lastJoinDate && (!today || today <= s.lastJoinDate) && s.phase !== 'final' ? t('contest.joinBy', { date: d(s.lastJoinDate) }) : null;
   return (
     <View style={styles.wrap}>
       {steps.map((st, i) => (
         <View key={i} style={styles.step} accessible accessibilityLabel={`${i + 1}. ${st.title}. ${st.text}`}>
           <View style={styles.rail}>
-            <View style={[styles.num, i === 2 && styles.numWin]}><Text style={[styles.numText, i === 2 && styles.numTextWin]}>{i + 1}</Text></View>
+            <View style={[styles.num, st.win && styles.numWin]}><Text style={[styles.numText, st.win && styles.numTextWin]}>{i + 1}</Text></View>
             {i < steps.length - 1 && <View style={styles.line} />}
           </View>
           <View style={styles.body}>
@@ -41,6 +50,12 @@ export function HowToWin({ season: s, condition = null }: { season: ContestSeaso
           </View>
         </View>
       ))}
+      {!!joinBy && (
+        <View style={styles.joinBy}>
+          <Ionicons name="calendar-outline" size={IconSize.sm} color={colors.primaryOnTint} />
+          <Text style={styles.joinByText}>{joinBy}</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -58,4 +73,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   head:       { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 30 },
   title:      { ...Type.label, fontWeight: '800', color: c.text, flexShrink: 1 },
   text:       { ...Type.body, color: c.text },
+  joinBy:     { flexDirection: 'row', alignItems: 'center', gap: Space.xs, backgroundColor: c.primaryTint, borderRadius: 12, padding: Space.sm },
+  joinByText: { ...Type.label, color: c.primaryOnTint, flex: 1 },
 });

@@ -179,39 +179,44 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   </section>`)
   }
 
-  // 3. The seats (light), with the players' goal
+  // 3. The players' goal (2026-12-07, plain words, the owner's content): "{{goal}} players unlock the trip", every player who posts
+  // a photo counts, the real count from the season's "show the players count from" (else "Be one of the first players"), and
+  // what the winner gets below the goal, at the same size. Never a photo number here (that's the final week's rule, in "How to win").
   if (goal) {
-    // The real count only from the season's "show the players count from" (the app's rule): never "3 of 500".
     const c = s.counter
     const showCount = c && c.players != null && c.players >= (c.showFrom ?? 0)
+    const below = s.fallbackSet && s.fallbackPrize ? t('playersBelow', { goal, prize: s.fallbackPrize }) : null
     sections.push(`<section class="slide photo" data-tone="dark" id="s-seats">
     ${bg(1)}
-    <h2>${esc(t('seatsTitle', { players: goal }))}</h2>
-    <p class="sub">${esc(t('boardWhat', { photos: s.goalPhotos }))}</p>
+    <h2>${esc(t('playersTitle', { goal }))}</h2>
+    <p class="sub">${esc(t('playersLine'))}</p>
     <div class="card seats">
-      <div class="seats-row">
-        <div class="seat-badge"><b>${esc(s.goalPhotos)}</b>${icon('camera', 16)}</div>
-        <div><h3>${esc(t('ticketGrab'))}</h3><p>${esc(t('boardTakeoff'))}</p></div>
-      </div>
-      ${showCount ? `<div class="meter" role="img" aria-label="${esc(t('boardSeats', { players: c.players, threshold: goal }))}"><i style="width:${Math.min(100, Math.round((c.players / goal) * 100))}%"></i></div>
-      <p class="meter-line">${esc(t('boardSeats', { players: c.players, threshold: goal }))}</p>` : `<p class="meter-line">${esc(t('boardFirst'))}</p>`}
-      ${condition ? `<p class="cond-light">${esc(condition)}</p>` : ''}
+      ${showCount ? `<div class="meter" role="img" aria-label="${esc(t('playersCount', { players: c.players, goal }))}"><i style="width:${Math.min(100, Math.round((c.players / goal) * 100))}%"></i></div>
+      <p class="meter-line">${esc(t('playersCount', { players: c.players, goal }))}</p>` : `<p class="meter-line">${esc(t('playersFirst'))}</p>`}
+      ${below ? `<p class="meter-below">${esc(below)}</p>` : ''}
     </div>
   </section>`)
   }
 
-  // 4. How to win (light)
+  // 4. How to win (2026-12-07, the owner's four lines): the photos rule and the goal only when the season has them; then, while
+  // it's still possible, "Join by {{date}} to be able to win."
   if (s) {
-    const n = s.headstartTopN || 10
+    const min = s.finalWeekMinPhotos || 0
+    const steps = [
+      [t('winA'), false],
+      min > 0 ? [t('winB', { photos: min }), false] : null,
+      [t('winC'), true],
+      goal ? [t('winD', { goal }), false] : null,
+    ].filter(Boolean)
+    const joinBy = min > 0 && s.lastJoinDate && (!s.today || s.today <= s.lastJoinDate) ? t('joinBy', { date: dateLabel(s.lastJoinDate, locale) }) : null
     sections.push(`<section class="slide photo" data-tone="dark" id="s-how">
     ${bg(2)}
     <span class="prize-badge">${icon('trophy', 15)} ${esc(t('firstWins'))}</span>
     <h2>${esc(t('howTitle'))}</h2>
     <ol class="steps">
-      <li><i>1</i><div><b>${esc(t('step1'))}</b><p>${esc(t('how1'))}</p></div></li>
-      <li><i>2</i><div><b>${esc(t('step2', { count: n }))}</b><p>${esc(t('how2', { count: n, date: dateLabel(s.finalWeekStart, locale) }))}</p></div></li>
-      <li><i class="gold">3</i><div><b>${esc(t('step3'))}</b><p>${esc(t('how3'))}</p></div></li>
+      ${steps.map(([line, win], i) => `<li><i${win ? ' class="gold"' : ''}>${i + 1}</i><div><b>${esc(line)}</b></div></li>`).join('\n      ')}
     </ol>
+    ${joinBy ? `<p class="join-by">${icon('info', 16)}<span>${esc(joinBy)}</span></p>` : ''}
   </section>`)
   }
 
@@ -353,10 +358,12 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .photo .steps i{background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.5)}
 .photo .steps i.gold{background:var(--gold);color:#2A1C13;border-color:var(--gold)}
 .seats{display:flex;flex-direction:column;gap:12px}.seats-row{display:flex;gap:12px;align-items:flex-start}
+.meter-below{font-size:15px;line-height:1.4;color:var(--ink);font-weight:600}
+.join-by{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700;color:#fff;background:rgba(0,0,0,.35);border-radius:14px;padding:10px 12px}
 .seats-row h3{font-size:17px}.seats-row p{color:var(--muted);font-size:14px;margin-top:2px}
 .seat-badge{width:64px;height:64px;gap:2px}
 .meter{height:10px;border-radius:5px;background:#F3EAE0;overflow:hidden}.meter i{display:block;height:100%;background:var(--cta);border-radius:5px}
-.meter-line{font-weight:800;font-size:14px}
+.meter-line{font-weight:800;font-size:15px}
 .sticky{position:fixed;left:50%;bottom:0;transform:translate(-50%,120%);width:min(480px,100%);padding:10px 16px calc(12px + env(safe-area-inset-bottom));z-index:15;
   transition:transform .25s ease;pointer-events:none}
 .sticky.on{transform:translate(-50%,0);pointer-events:auto}.sticky .cta{margin:0}

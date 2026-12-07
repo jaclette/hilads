@@ -20,7 +20,12 @@ declare(strict_types=1);
  * - Ties: most likes received on the phase's photos, then the first to reach the score.
  * - Only players with points are ranked ("Play to enter the race", never "#1" with 0).
  * - The prize goal: prize_threshold_players participants with prize_threshold_photos approved
- *   photos each; not reached = the fallback prize (Admin › Launch Season › Prize).
+ *   photos each (1 since 2026-12-07: a player who posted a photo counts); not reached = the fallback
+ *   prize (Admin › Launch Season › Prize).
+ * - The final week (2026-12-07): only players with final_week_min_photos approved photos dated before
+ *   final_week_start play it (are ranked in it, can win, can get a head start). One photo a day at most
+ *   (one challenge a day, one photo per challenge), so a player must join by lastJoinDate() to make it.
+ *   0 / NULL (seasons from before) = no requirement.
  * - Everything is computed on read (cached CACHE_TTL s); only the head-start is stored.
  * - Invalidating a photo for the campaign removes its points and its likes here (the game keeps them).
  * - Test seasons (is_test): only contest_testers see and join them; testers never join a
@@ -73,7 +78,7 @@ final class Contest
     /** The Ionicons a campaign tab may use (Admin). */
     public const TAB_ICONS = ['airplane', 'trophy', 'gift', 'star', 'flag', 'rocket', 'sparkles', 'globe', 'ribbon', 'medal'];
     public const SETTINGS = ['vote_cap_per_photo', 'referral_points', 'referral_min_photos', 'referral_cap',
-                             'headstart_top_n', 'prize_threshold_players', 'prize_threshold_photos', 'seats_show_from'];
+                             'headstart_top_n', 'prize_threshold_players', 'prize_threshold_photos', 'seats_show_from', 'final_week_min_photos'];
 
     /** The locales the prize text can be written in (the apps' 19). */
     public const LOCALES = ['en', 'fr', 'vi', 'es', 'it', 'pt-br', 'pt-pt', 'de', 'nl', 'zh-hans', 'zh-hant', 'ja', 'ko', 'fil', 'th', 'id', 'hi', 'ru', 'ar'];
@@ -363,6 +368,7 @@ final class Contest
                     $t[$part . 'Reached']                = (int) ($r["{$part}_reached"] ?? 0);
                 }
                 $t['photos']      = (int) ($r['photos'] ?? 0);
+                $t['seasonPhotos'] = (int) ($r['season_photos'] ?? 0);
                 $t['days']        = (int) ($r['days'] ?? 0);
                 $t['seasonLikes'] = (int) ($r['season_likes'] ?? 0);
                 $t['finalLikes']  = (int) ($r['final_likes'] ?? 0);
@@ -496,14 +502,15 @@ final class Contest
                 SELECT ph.id AS proof_id, coalesce(qvotes.n, 0) AS n FROM ph LEFT JOIN qvotes ON qvotes.proof_id = ph.id
             ),
             pht AS (
-                SELECT ph.user_id, count(*) AS photos, count(DISTINCT ph.challenge_date) AS days,
+                SELECT ph.user_id, count(*) AS photos, count(*) FILTER (WHERE ph.is_season) AS season_photos,
+                       count(DISTINCT ph.challenge_date) AS days,
                        coalesce(sum(l.n) FILTER (WHERE ph.is_season), 0)     AS season_likes,
                        coalesce(sum(l.n) FILTER (WHERE NOT ph.is_season), 0) AS final_likes,
                        coalesce(sum(l.n), 0)                                 AS all_likes
                 FROM ph LEFT JOIN likes l ON l.proof_id = ph.id
                 GROUP BY ph.user_id
             )
-            SELECT evt.*, p.user_id AS participant_id, pht.photos, pht.days, pht.season_likes, pht.final_likes, pht.all_likes
+            SELECT evt.*, p.user_id AS participant_id, pht.photos, pht.season_photos, pht.days, pht.season_likes, pht.final_likes, pht.all_likes
             FROM p LEFT JOIN evt ON evt.user_id = p.user_id LEFT JOIN pht ON pht.user_id = p.user_id
         ";
         $fws = (string) $season['final_week_start'];
@@ -529,7 +536,7 @@ final class Contest
 
     private static function emptyTotals(): array
     {
-        return ['photos' => 0, 'days' => 0, 'seasonLikes' => 0, 'finalLikes' => 0, 'allLikes' => 0,
+        return ['photos' => 0, 'seasonPhotos' => 0, 'days' => 0, 'seasonLikes' => 0, 'finalLikes' => 0, 'allLikes' => 0,
                 'seasonBy' => self::ZERO_BY, 'finalBy' => self::ZERO_BY, 'seasonPoints' => 0, 'finalPoints' => 0,
                 'prevSeasonPoints' => 0, 'prevFinalPoints' => 0, 'seasonReached' => 0, 'finalReached' => 0];
     }
@@ -568,6 +575,7 @@ final class Contest
             $totals[$id][(string) $ph['date'] < $fws ? 'seasonLikes' : 'finalLikes'] += $likes;
             $totals[$id]['allLikes'] += $likes;
             $totals[$id]['photos']++;
+            if ((string) $ph['date'] < $fws) $totals[$id]['seasonPhotos']++;
             $totals[$id]['dates'][(string) $ph['date']] = true;
         }
         foreach ($events as $e) {
@@ -601,7 +609,7 @@ final class Contest
                 'thumb' => $p['thumb'] ?? null, 'country' => $p['country'] ?? null,
                 'joinedAt' => (string) $p['joined_at'], 'joinDate' => (string) ($p['join_date'] ?? $season['start_date']),
                 'disqualified' => DailyProofRepository::bool($p['disqualified'] ?? false), 'dqReason' => $p['dq_reason'] ?? null,
-                'photos' => $t['photos'], 'seasonLikes' => $t['seasonLikes'], 'finalLikes' => $t['finalLikes'], 'allLikes' => $t['allLikes'],
+                'photos' => $t['photos'], 'seasonPhotos' => $t['seasonPhotos'], 'seasonLikes' => $t['seasonLikes'], 'finalLikes' => $t['finalLikes'], 'allLikes' => $t['allLikes'],
                 'seasonBy' => $t['seasonBy'], 'finalBy' => $t['finalBy'], 'seasonPoints' => $t['seasonPoints'], 'finalPoints' => $t['finalPoints'],
                 'prevSeasonPoints' => $t['prevSeasonPoints'], 'prevFinalPoints' => $t['prevFinalPoints'],
                 'seasonReached' => $t['seasonReached'], 'finalReached' => $t['finalReached'],
@@ -611,17 +619,22 @@ final class Contest
         }
 
         $threshold = (int) $season['prize_threshold_photos'];
+        $finalMin  = (int) ($season['final_week_min_photos'] ?? 0);
         $qualified = 0;
         foreach ($rows as &$r) {
             $r['finalPoints']     += $r['headstart'];
             $r['prevFinalPoints'] += $r['headstart'];
             if (!$r['disqualified'] && $r['photos'] >= $threshold) $qualified++;
+            // The final week: final_week_min_photos approved photos before it (0 = everyone in the race).
+            $r['finalEligible'] = !$r['disqualified'] && self::meetsFinalMin($r['seasonPhotos'], $finalMin);
         }
         unset($r);
 
         // Only players with points are ranked. Ties: most likes on the phase's photos, then the first to the score.
         $order = static function (string $points, string $likes, string $reached) use ($rows): array {
-            $ids = array_keys(array_filter($rows, static fn(array $r): bool => !$r['disqualified'] && $r[$points] > 0));
+            // The final week ranks only the players qualified for it.
+            $ids = array_keys(array_filter($rows, static fn(array $r): bool => !$r['disqualified'] && $r[$points] > 0
+                && ($points === 'seasonPoints' || $points === 'prevSeasonPoints' || $r['finalEligible'])));
             usort($ids, static function ($x, $y) use ($rows, $points, $likes, $reached): int {
                 $a = $rows[$x]; $b = $rows[$y];
                 return [$b[$points], $b[$likes], $a[$reached] ?: PHP_INT_MAX, (string) $x] <=> [$a[$points], $a[$likes], $b[$reached] ?: PHP_INT_MAX, (string) $y];
@@ -656,10 +669,83 @@ final class Contest
             // threshold: 0 when there's no goal (older apps read it as reached).
             // The boarding pass's seat: everyone in the race has one, by the order they joined; the next one is free.
             'counter' => ['players' => $onBoard, 'threshold' => $goal ?? 0, 'goal' => $goal, 'photos' => $threshold, 'seatNext' => count($inRace) + 1,
+                          'finalPhotos' => $finalMin, 'lastJoinDate' => self::lastJoinDate($season),
                           'reached' => $goal === null || $qualified >= $goal, 'showFrom' => (int) ($season['seats_show_from'] ?? 0),
                           'recent' => $recent],
             'totals'  => ['participants' => count($rows), 'photos' => array_sum(array_column($rows, 'photos'))],
         ];
+    }
+
+    /** The season ranking's players who may get a head start: the ones qualified for the final week, in order. */
+    public static function headstartOrder(array $seasonOrder, array $rows): array
+    {
+        return array_values(array_filter($seasonOrder, static fn($id): bool => !empty($rows[$id]['finalEligible'])));
+    }
+
+    // ── The final week's photo requirement (2026-12-07) ──────────────────────
+
+    /** Enough photos before the final week? $min 0 = no requirement. */
+    public static function meetsFinalMin(int $seasonPhotos, int $min): bool
+    {
+        return $min <= 0 || $seasonPhotos >= $min;
+    }
+
+    /**
+     * The last challenge date a player can join on and still reach $min photos before the final week: one photo a
+     * day at most, the join day included, so final_week_start - $min days. Null without a requirement.
+     */
+    public static function lastJoinDate(array $season): ?string
+    {
+        $min = (int) ($season['final_week_min_photos'] ?? 0);
+        if ($min <= 0 || empty($season['final_week_start'])) return null;
+        return (new DateTimeImmutable((string) $season['final_week_start'] . ' 12:00:00', new DateTimeZone('UTC')))
+            ->modify("-{$min} days")->format('Y-m-d');
+    }
+
+    /** Challenge days from $from to the day before $to (Y-m-d), 0 when none. */
+    public static function daysBetween(string $from, string $to): int
+    {
+        return max(0, (int) round((strtotime($to . ' 12:00:00 UTC') - strtotime($from . ' 12:00:00 UTC')) / 86400));
+    }
+
+    /**
+     * Where a player stands for the final week (pure; ContestTest). $today: the current challenge date;
+     * $postedToday: they already have a photo on today's challenge (posted, approved or pending).
+     * state: none (no requirement) / ok (qualified) / open (photos to go, still possible) / tight (photos to go
+     * = days left: one a day from now) / impossible (can't make it before the final week) / out (the final week
+     * started without them).
+     * @return array{state: string, min: int, photos: int, toGo: int, daysLeft: int}
+     */
+    public static function finalStatus(array $season, int $seasonPhotos, string $today, bool $postedToday): array
+    {
+        $min = (int) ($season['final_week_min_photos'] ?? 0);
+        $fws = (string) $season['final_week_start'];
+        $toGo = max(0, $min - $seasonPhotos);
+        // Days on which a counted photo can still be posted: from today (or the start), to the day before the final week.
+        $from = max($today, (string) $season['start_date']);
+        $days = $today >= $fws ? 0 : self::daysBetween($from, $fws) - ($postedToday && $from === $today ? 1 : 0);
+        $days = max(0, $days);
+        $state = match (true) {
+            $min <= 0          => 'none',
+            $toGo === 0        => 'ok',
+            $today >= $fws     => 'out',
+            $toGo > $days      => 'impossible',
+            $toGo === $days    => 'tight',
+            default            => 'open',
+        };
+        return ['state' => $state, 'min' => $min, 'photos' => $seasonPhotos, 'toGo' => $toGo, 'daysLeft' => $days];
+    }
+
+    /** Has the player a photo (not rejected) on today's challenge? */
+    private static function postedToday(string $userId): bool
+    {
+        $st = Database::pdo()->prepare("
+            SELECT 1 FROM daily_proofs dp JOIN daily_challenges dc ON dc.id = dp.challenge_id
+            WHERE dp.user_id = ? AND dc.challenge_date = ? AND dp.moderation_status <> 'rejected'
+              AND NOT COALESCE(dp.is_seed, false) AND NOT COALESCE(dp.is_suggestion, false) LIMIT 1
+        ");
+        $st->execute([$userId, DailyClock::currentDate()]);
+        return $st->fetchColumn() !== false;
     }
 
     /** Head-start of a season rank: N for #1 … 1 for #N (0 outside the top N). */
@@ -686,7 +772,9 @@ final class Contest
             $s   = self::rank($season, $participants, $totals, []);
             $ins = $pdo->prepare("INSERT INTO contest_headstart (season_id, user_id, rank, points) VALUES (?, ?, ?, ?)");
             $n   = 0;
-            foreach ($s['season'] as $i => $id) {
+            // The top N players QUALIFIED for the final week (2026-12-07): a non-qualified player is skipped and
+            // the next qualified one moves up.
+            foreach (self::headstartOrder($s['season'], $s['rows']) as $i => $id) {
                 $pts = self::headstartPoints($i + 1, (int) $season['headstart_top_n']);
                 if ($pts <= 0 || $s['rows'][$id]['seasonPoints'] <= 0) break;
                 $ins->execute([$season['id'], $id, $i + 1, $pts]);
@@ -924,6 +1012,8 @@ final class Contest
         ] + (class_exists('ContestTrip') ? ContestTrip::payload($s, $locale) : []) + [
             'id' => $s['id'], 'name' => $s['name'], 'isTest' => $s['is_test'], 'phase' => self::phase($s),
             'startDate' => $s['start_date'], 'endDate' => $s['end_date'], 'finalWeekStart' => $s['final_week_start'],
+            // The final week's photo requirement (0 = none) and the last day to join and still reach it (null = none).
+            'finalWeekMinPhotos' => (int) $s['final_week_min_photos'], 'lastJoinDate' => self::lastJoinDate($s),
             // The current challenge date (the timeline's "day 2 of 2").
             'today' => DailyClock::currentDate(),
             // The real moments (the daily drop, ISO UTC) for the countdowns: the season starts at its first
@@ -983,7 +1073,7 @@ final class Contest
             'by' => $final ? $r['finalBy'] : $r['seasonBy'],
             'likes' => $likes, 'votes' => $likes, 'referral' => 0,
             'headstart' => $final ? $r['headstart'] : 0,
-            'days' => $r['days'], 'photos' => $r['photos'],
+            'days' => $r['days'], 'photos' => $r['photos'], 'finalEligible' => $r['finalEligible'] ?? true,
         ];
     }
 
@@ -1021,6 +1111,7 @@ final class Contest
             'phase' => $p['phase'], 'startDate' => $p['startDate'], 'endDate' => $p['endDate'], 'finalWeekStart' => $p['finalWeekStart'],
             'points' => $p['points'], 'headstartTopN' => $s['headstart_top_n'],
             'goalPlayers' => $s['prize_threshold_players'], 'goalPhotos' => $s['prize_threshold_photos'],
+            'finalWeekMinPhotos' => (int) $s['final_week_min_photos'], 'lastJoinDate' => self::lastJoinDate($s), 'today' => DailyClock::currentDate(),
             'counter' => isset($st['counter']) ? ['players' => $st['counter']['players'] ?? null, 'showFrom' => $st['counter']['showFrom'] ?? null,
                                                   'reached' => $st['counter']['reached'] ?? null] : null,
             'rulesUrl' => 'https://hilads.live/launch-season/rules' . ($s['is_test'] ? '?season=' . $s['id'] : ''),
@@ -1059,7 +1150,10 @@ final class Contest
                     // Older apps read this shape.
                     'points' => ['votes' => $r['seasonLikes'], 'finalVotes' => $r['finalLikes'], 'referral' => 0,
                                  'headstart' => $r['headstart'], 'season' => $r['seasonPoints'], 'final' => $r['finalPoints']],
-                    'photos' => $r['photos'], 'days' => $r['days'],
+                    'photos' => $r['photos'], 'days' => $r['days'], 'seasonPhotos' => $r['seasonPhotos'],
+                    // The final week: qualified, or how many photos to go and the days left to post them.
+                    'finalEligible' => $r['finalEligible'],
+                    'final' => self::finalStatus($season, $r['seasonPhotos'], DailyClock::currentDate(), self::postedToday($userId)),
                     // My seat on the boarding pass: my place in the order players joined (the disqualified left out).
                     'seat' => self::seatOf($st['rows'], $userId),
                 ];
@@ -1070,7 +1164,10 @@ final class Contest
                 $stmt  = Database::pdo()->prepare("SELECT home_country FROM users WHERE id = ?");
                 $stmt->execute([$userId]);
                 $cc    = $stmt->fetchColumn() ?: (class_exists('Request') ? Request::country() : null);
+                $last  = self::lastJoinDate($season);
                 $me = ['joined' => false, 'canJoin' => $block === null, 'reason' => $block, 'suggestedCountry' => $cc ? strtoupper((string) $cc) : null,
+                       // Joining after the last day to join still counts toward the players' goal, but can't win (the Join screen says so first).
+                       'canStillWin' => $last === null || DailyClock::currentDate() <= $last,
                        // The Upcoming phase's "Notify me" (ContestNotify): already tapped?
                        'notified' => class_exists('ContestNotify') && ContestNotify::isRegistered($season['id'], $userId)];
             }
@@ -1169,7 +1266,8 @@ final class Contest
      * itself shows the DRAFT banner until the admin ticks Final. [TBD: …] = for the owner / lawyer.
      */
     public const RULES_TOKENS = ['season', 'start', 'final_start', 'end', 'weeks', 'season_weeks', 'play', 'top1', 'top2', 'top3', 'week',
-                                 'friend', 'crew', 'crew_size', 'friends_month', 'hs_top', 'hs_top_place', 'players', 'photos', 'fallback', 'souvenir_to'];
+                                 'friend', 'crew', 'crew_size', 'friends_month', 'hs_top', 'hs_top_place', 'players', 'photos', 'fallback', 'souvenir_to',
+                                 'final_photos', 'last_join'];
 
     public static function placeholderRules(?array $s = null): string
     {
@@ -1187,7 +1285,7 @@ Before {{start}}, the app may show a preview of the Contest. Points earned befor
 ## 3. Who can enter
 - Entry is free. No purchase is needed.
 - You must be 18 or older when you join.
-- One person, one account, one entry. Using several accounts leads to disqualification.
+- One account per person, one entry. Duplicate or fake accounts are disqualified and do not count, neither in the rankings nor toward the players' goal (section 6).
 - Residents of [TBD: excluded countries] and of any country where this kind of contest is not allowed cannot enter.
 - [TBD: confirm] Hilads employees and their households cannot win.
 - To enter, tap "Join" in the app during the Contest, confirm you are 18 or older, choose your country and accept these rules.
@@ -1201,18 +1299,19 @@ The Contest uses the regular Hilads points, the same ones as in the app's rankin
 Points earned before you join, or on challenges dated outside the Contest, don't count. Photos and points removed by moderation are removed from the Contest too.
 
 ## 5. Final week and winner
-- The final week has its own ranking. Points start from zero on {{final_start}}: only points from the final week's challenges count in it.
-- **Head start:** the top {{hs_top}} of the ranking before the final week start it with a bonus: {{hs_top}} points for first place, down to 1 point for {{hs_top_place}} place.
+- **Who plays the final week:** only participants with at least {{final_photos}} approved photos posted during the Contest before {{final_start}}. You can post at most one photo a day (one daily challenge a day, one photo per challenge), so to reach {{final_photos}} photos you must join on {{last_join}} at the latest. Participants who join later can still play and their photos count toward the players' goal (section 6), but they can't play the final week or win.
+- The final week has its own ranking. Points start from zero on {{final_start}}: only points from the final week's challenges count in it, and only participants who qualified (above) are ranked in it.
+- **Head start:** the top {{hs_top}} qualified participants of the ranking before the final week start it with a bonus: {{hs_top}} points for first place, down to 1 point for {{hs_top_place}} place. A participant who didn't qualify gets no head start; the next qualified participant moves up.
 - **Ties:** the player whose photos got the most likes during the final week is ahead; if still tied, the first to reach the score.
-- The winner is the player who finishes first in the final-week ranking when the Contest ends on {{end}}, after the checks in section 9. Hilads announces the result in the app within [TBD] days and contacts the winner in the app and by email. If the winner doesn't answer within [TBD] days, or isn't eligible, the next eligible participant in the final-week ranking wins.
+- The winner is the qualified participant who finishes first in the final-week ranking when the Contest ends on {{end}}, after the checks in section 9. Hilads announces the result in the app within [TBD] days and contacts the winner in the app and by email. If the winner doesn't answer within [TBD] days, or isn't eligible, the next eligible participant in the final-week ranking wins.
 
-## 6. Boarding: the players' goal
-The flight has {{players}} seats. A participant takes a seat (gets their boarding pass) once they have posted {{photos}} or more approved photos during the Contest. The trip is unlocked when every seat is taken, that is when at least {{players}} different participants have their boarding pass. The app shows the seats taken at all times.
+## 6. The players' goal
+The trip is unlocked when at least {{players}} different participants have each posted at least {{photos}} approved photo during the Contest. Disqualified participants and duplicate or fake accounts don't count. The app shows the number of players reached.
 
-If the flight isn't full when the Contest ends, the winner of the final week still wins: they receive {{fallback}} instead of the trip.
+If fewer than {{players}} participants have done so when the Contest ends, the winner of the final week still wins: they receive {{fallback}} instead of the trip.
 
 ## 7. Prize
-If every seat is taken (section 6), a one-week trip to Vietnam for the winner:
+If the players' goal is reached (section 6), a one-week trip to Vietnam for the winner:
 - A round-trip international economy flight from the airport nearest the winner's home, up to USD 2,000. If the flight costs more than USD 2,000, the winner pays the difference or picks cheaper dates.
 - Lodging and transport in Vietnam are included.
 - Not included: visa, travel insurance, meals and personal expenses.
@@ -1226,7 +1325,7 @@ Prizes are personal and non-transferable, and cannot be exchanged for cash. If a
 Joining doesn't change how you play or how your Hilads points are counted: the Contest only reads them. Leaving the Contest or being disqualified never removes your Hilads points.
 
 ## 9. Fair play and moderation
-Hilads moderates photos and may invalidate photos, likes or referred friends for the Contest, and disqualify an entry, in case of fraud or rule breaking: fake or multiple accounts, bought or exchanged likes, automated activity, photos that aren't yours, or anything against the Hilads community rules. Before awarding a prize, Hilads may ask the winner to prove their identity, age and country.
+Hilads moderates photos and may invalidate photos, likes or referred friends for the Contest, and disqualify an entry, in case of fraud or rule breaking: fake or duplicate accounts (which never count toward the players' goal), bought or exchanged likes, automated activity, photos that aren't yours, or anything against the Hilads community rules. Before awarding a prize, Hilads may ask the winner to prove their identity, age and country.
 
 ## 10. Your photos
 You keep the rights to your photos. By posting during the Contest, you allow Hilads to show your photos, credited with your username, in the app, on the website and in Hilads communications about the Contest, worldwide, for free, [TBD: for how long]. Only post photos you took yourself; if a person can be recognised, make sure they agree.
@@ -1249,7 +1348,7 @@ MD;
     public static function fillRules(string $body, ?array $s, string $locale = 'en'): string
     {
         $s ??= ['name' => 'Launch Trip', 'start_date' => null, 'end_date' => null, 'final_week_start' => null,
-                'headstart_top_n' => 10, 'prize_threshold_players' => 500, 'prize_threshold_photos' => 10];
+                'headstart_top_n' => 10, 'prize_threshold_players' => 500, 'prize_threshold_photos' => 1, 'final_week_min_photos' => 10];
         $date = static function (?string $d) use ($locale): string {
             if (!$d) return '…';
             $t = strtotime($d . ' 12:00:00 UTC');
@@ -1271,6 +1370,8 @@ MD;
             'hs_top_place' => class_exists('Ordinal') ? Ordinal::format((int) $s['headstart_top_n'], $locale) : (string) $s['headstart_top_n'],
             'players' => (string) $s['prize_threshold_players'], 'photos' => (string) $s['prize_threshold_photos'],
             'fallback' => self::fallbackPrize($s, $locale),
+            'final_photos' => (string) (int) ($s['final_week_min_photos'] ?? 0),
+            'last_join' => $date(self::lastJoinDate($s)),
             'souvenir_to' => (string) max(2, min(50, (int) ((is_array($sv) ? $sv['to'] ?? null : null) ?? 10))),
         ];
         return preg_replace_callback('/\{\{(\w+)\}\}/', static fn(array $m): string => $vals[$m[1]] ?? $m[0], $body) ?? $body;

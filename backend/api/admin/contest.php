@@ -93,6 +93,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach (['headstart_top_n', 'prize_threshold_photos', 'seats_show_from'] as $k) $fields[$k] = $intField($k, in_array($k, ['headstart_top_n', 'seats_show_from'], true) ? 0 : 1);
             // The players' goal is optional: empty = no goal, the prize is unconditional (no "unlock" anywhere).
             $fields['prize_threshold_players'] = trim((string) ($_POST['prize_threshold_players'] ?? '')) === '' ? null : $intField('prize_threshold_players', 1);
+            // Photos before the final week to play it (2026-12-07): empty = no requirement (the seasons from before).
+            $fields['final_week_min_photos'] = trim((string) ($_POST['final_week_min_photos'] ?? '')) === '' ? null : $intField('final_week_min_photos', 1);
             $fields['is_test'] = !empty($_POST['is_test']) ? 'true' : 'false';
             // The season the /join landing shows (2026-12-03): at most one, its name and test markers never shown there.
             $fields['show_on_join'] = !empty($_POST['show_on_join']) ? 'true' : 'false';
@@ -501,9 +503,10 @@ admin_nav('/admin/launch-season');
   $form = static function (?array $s) use ($esc, $pdo): void {
       $v = static fn(string $k, $d = '') => $esc($s[$k] ?? $d);
       // Points are the regular Hilads points (config/scoring.php): no likes cap or referral settings any more.
-      $defaults = ['headstart_top_n' => 10, 'prize_threshold_players' => 500, 'prize_threshold_photos' => 10, 'seats_show_from' => 20];
+      $defaults = ['headstart_top_n' => 10, 'prize_threshold_players' => 500, 'prize_threshold_photos' => 1, 'seats_show_from' => 50, 'final_week_min_photos' => 10];
       $labels = ['headstart_top_n' => 'Head-start top N', 'prize_threshold_players' => "Players' goal: players needed",
-                 'prize_threshold_photos' => "Players' goal: photos each", 'seats_show_from' => 'Show the players count from (players)'];
+                 'prize_threshold_photos' => "Players' goal: photos for a player to count", 'seats_show_from' => 'Show the players count from (players)',
+                 'final_week_min_photos' => 'Photos before the final week to play it'];
       ?>
       <form method="post" class="form-card" style="max-width:none">
         <?= csrf_input() ?><input type="hidden" name="do" value="save_season"><input type="hidden" name="id" value="<?= (int) ($s['id'] ?? 0) ?>">
@@ -516,6 +519,13 @@ admin_nav('/admin/launch-season');
             <?php if ($k === 'prize_threshold_players'): $goal = $s ? ($s[$k] ?? null) : $defaults[$k]; ?>
               <label><?= $esc($l) ?><input type="number" min="1" name="<?= $k ?>" value="<?= $goal === null ? '' : (int) $goal ?>" placeholder="No goal">
                 <small class="ls-muted">The trip unlocks at this many players. Empty = no goal: the prize is unconditional and every "unlock" / "takes off" line disappears.</small></label>
+            <?php elseif ($k === 'final_week_min_photos'): $fm = $s ? ($s[$k] ?? null) : $defaults[$k];
+                $last = $s && $fm ? Contest::lastJoinDate(['final_week_min_photos' => (int) $fm, 'final_week_start' => $s['final_week_start'] ?? null]) : null; ?>
+              <label><?= $esc($l) ?><input type="number" min="1" name="<?= $k ?>" value="<?= $fm === null || (int) $fm === 0 ? '' : (int) $fm ?>" placeholder="No requirement">
+                <small class="ls-muted">One photo a day at most, so a player must join by the last day to join below.<?php if ($last): ?>
+                  <br><strong>Last day to join and still qualify: <?= $esc($last) ?></strong>. After it, ads must stop promising the trip to new players (they can still help unlock it).
+                  <?php if ($s && $last < (string) ($s['start_date'] ?? '')): ?><br><strong style="color:var(--bad)">Before the start date: nobody can qualify. Lower the photos or move the final week.</strong><?php endif; ?>
+                <?php endif; ?></small></label>
             <?php else: ?>
             <label><?= $esc($l) ?><input type="number" min="0" name="<?= $k ?>" value="<?= $v($k, $defaults[$k]) ?>" required></label>
             <?php endif; ?>

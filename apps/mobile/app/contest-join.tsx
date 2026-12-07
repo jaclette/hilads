@@ -9,7 +9,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Button, Card, CityFlag, Screen, ScreenHeader, Sheet, SheetFlatList, SheetTitle, TextField } from '@/ui';
 import { FLAGS } from '@/ui/flags';
 import { countryName } from '@/features/compare/HomeCityPicker';
-import { campaignName, fetchContest, joinContest, type ContestOverview } from '@/features/contest/contest';
+import { campaignName, contestDate, contestGoal, fetchContest, joinContest, type ContestMeNotJoined, type ContestOverview } from '@/features/contest/contest';
 import { refreshContestTab } from '@/features/contest/useContestTab';
 import { track } from '@/services/analytics';
 
@@ -85,6 +85,24 @@ export default function ContestJoinScreen() {
         <Text style={styles.emoji} accessibilityElementsHidden importantForAccessibility="no">🚀</Text>
         <Text style={styles.title}>{name}</Text>
         <Text style={styles.text}>{t('contest.joinText')}</Text>
+        {/* The final week's photos (2026-12-07): until the last day to join, the date; after it, said before joining, never after. */}
+        {!!season && !!season.lastJoinDate && (season.finalWeekMinPhotos ?? 0) > 0 && (
+          (data?.me as ContestMeNotJoined | undefined)?.canStillWin === false ? (
+            <View style={styles.late} accessibilityRole="alert" testID="contest-too-late">
+              <Ionicons name="information-circle" size={IconSize.md} color={colors.warning} />
+              <Text style={[styles.text, { flex: 1 }]}>
+                {contestGoal(data?.counter) !== null
+                  ? t('contest.tooLate', { photos: season.finalWeekMinPhotos, goal: contestGoal(data?.counter) })
+                  : t('contest.tooLateNoGoal', { photos: season.finalWeekMinPhotos })}
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.joinBy} testID="contest-join-by">
+              <Ionicons name="calendar-outline" size={IconSize.sm} color={colors.primaryOnTint} />
+              <Text style={styles.joinByText}>{t('contest.joinBy', { date: contestDate(season.lastJoinDate, i18n.language) })}</Text>
+            </View>
+          )
+        )}
 
         <Card style={styles.card}>
           <Check on={age} onPress={() => setAge(v => !v)} label={t('contest.age')} testID="contest-age" />
@@ -145,6 +163,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   link:       { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 44 },
   linkText:   { ...Type.label, fontWeight: '800', color: c.primaryText },
   error:      { ...Type.caption, color: c.red, textAlign: 'center' },
+  late:       { flexDirection: 'row', gap: Space.sm, alignItems: 'flex-start', padding: Space.md, borderRadius: Radius.card,
+                borderWidth: 1.5, borderColor: c.warning, backgroundColor: c.bg2 },
+  joinBy:     { flexDirection: 'row', alignItems: 'center', gap: Space.xs, backgroundColor: c.primaryTint, borderRadius: Radius.inner, padding: Space.sm },
+  joinByText: { ...Type.label, color: c.primaryOnTint, flex: 1 },
   footer:     { paddingHorizontal: Gutter, paddingTop: Space.sm, paddingBottom: Space.sm },
   sheet:      { maxHeight: '85%' },
   row:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 48, paddingHorizontal: Space.xs },

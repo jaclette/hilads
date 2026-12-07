@@ -43,6 +43,9 @@ export interface ContestSeason {
   startDate: string;
   endDate: string;
   finalWeekStart: string;
+  /** Photos before the final week to play it (0 = no requirement), and the last day to join and still reach them (2026-12-07; absent on an older API). */
+  finalWeekMinPhotos?: number;
+  lastJoinDate?: string | null;
   /** The current challenge date (the timeline's "day 2 of 2"; older API: absent). */
   today?: string;
   /** The daily drops (ISO UTC) the season starts at, the final week starts at, it ends at (older API: absent). */
@@ -67,6 +70,10 @@ export interface ContestMeJoined {
   photos?: number;
   days?: number;
   referrals?: { active: number; cap: number; minPhotos: number; friends: { username: string | null; photos: number; status: ContestFriendStatus }[] };
+  /** Approved photos before the final week, and where I stand for it (2026-12-07; absent on an older API). */
+  seasonPhotos?: number;
+  finalEligible?: boolean;
+  final?: ContestFinalStatus;
   /** My place in the current race (before the final week, or the final week's). */
   /** My seat on the boarding pass (my place in the order players joined). */
   seat?: number | null;
@@ -81,12 +88,28 @@ export interface ContestMeNotJoined {
   suggestedCountry?: string | null;
   /** The Upcoming phase's "Notify me": already tapped (an older API: absent). */
   notified?: boolean;
+  /** false after the last day to join: joining still counts toward the players' goal, but can't win (absent: true). */
+  canStillWin?: boolean;
+}
+
+/**
+ * Where a player stands for the final week (2026-12-07): none (no requirement), ok (qualified), open (photos to go),
+ * tight (photos to go = days left), impossible (can't make it before the final week), out (the final week started without them).
+ */
+export interface ContestFinalStatus {
+  state: 'none' | 'ok' | 'open' | 'tight' | 'impossible' | 'out';
+  min: number;
+  photos: number;
+  toGo: number;
+  daysLeft: number;
 }
 
 export interface ContestOverview {
   season: ContestSeason | null;
   /** The players' goal, told as boarding a flight: seats taken / seats; showFrom = below it the app says "Be among the first to board" (never "0"). */
   counter?: { players: number; threshold: number; photos: number; reached?: boolean; showFrom?: number;
+              /** Photos before the final week to play it (0 = none) and the last day to join for it. */
+              finalPhotos?: number; lastJoinDate?: string | null;
               /** The players' goal (the trip unlocks at it), null = no goal: the prize is unconditional (older API: absent = threshold). */
               goal?: number | null;
               /** The next free seat on the boarding pass (players in the race + 1). */
@@ -113,6 +136,8 @@ export interface ContestRow {
   headstart: number;
   days: number;
   photos: number;
+  /** Qualified for the final week (absent on an older API: true). */
+  finalEligible?: boolean;
 }
 
 export interface ContestRanking {

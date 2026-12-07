@@ -137,7 +137,8 @@ final class ContestTest extends TestCase
     {
         $photos = [self::photo('a', '2026-12-02', 0), self::photo('a', '2026-12-03', 0), self::photo('b', '2026-12-02', 0), self::photo('b', '2026-12-03', 0)];
         $st = Contest::compute(self::SEASON, [self::p('a'), self::p('b')], [], $photos, []);
-        self::assertSame(['players' => 2, 'threshold' => 2, 'goal' => 2, 'photos' => 2, 'seatNext' => 3, 'reached' => true, 'showFrom' => 0, 'recent' => []], $st['counter']);
+        self::assertSame(['players' => 2, 'threshold' => 2, 'goal' => 2, 'photos' => 2, 'seatNext' => 3, 'finalPhotos' => 0, 'lastJoinDate' => null,
+                          'reached' => true, 'showFrom' => 0, 'recent' => []], $st['counter']);
     }
 
     public function testNoGoalMeansEveryoneInTheRaceIsOnBoardAndThePrizeIsUnconditional(): void
@@ -207,7 +208,7 @@ final class ContestTest extends TestCase
 
     public function testRulesTemplateIsFilledFromTheSeason(): void
     {
-        $md = Contest::fillRules(Contest::placeholderRules(), self::SEASON + ['souvenir' => ['enabled' => true, 'to' => 8],
+        $md = Contest::fillRules(Contest::placeholderRules(), self::withFinalMin(10) + ['souvenir' => ['enabled' => true, 'to' => 8],
                                                                                'fallback_prize_i18n' => ['en' => 'a Vietnam souvenir pack']]);
         self::assertStringNotContainsString('{{', $md, 'every placeholder is filled');
         self::assertStringContainsString('+10 points for each daily challenge you play', $md);
@@ -217,8 +218,105 @@ final class ContestTest extends TestCase
         self::assertStringNotContainsString('capped at', $md, 'likes no longer score');
         self::assertStringNotContainsString('#', (string) preg_replace('/^#+ /m', '', $md), 'no "#" rank notation (markdown headings aside)');
         self::assertStringContainsString('10 points for first place, down to 1 point for 10th place', $md);
-        self::assertStringContainsString('every seat is taken', $md);
+        self::assertStringContainsString("If the players' goal is reached (section 6)", $md);
+        self::assertStringContainsString('at least 1 approved photo during the Contest', $md);
+        self::assertStringContainsString('at least 10 approved photos posted during the Contest before 22 December 2026', $md);
+        self::assertStringContainsString('you must join on 12 December 2026 at the latest', $md);
+        self::assertStringContainsString('Duplicate or fake accounts are disqualified and do not count', $md);
+        foreach (['seat', 'boarding', 'flight is', 'takes off'] as $w) self::assertStringNotContainsStringIgnoringCase($w, $md, "no flight metaphor: {$w}");
         self::assertStringContainsString('[TBD:', $md, 'open points stay visible until the text is final');
         self::assertStringNotContainsString('DRAFT', Contest::placeholderRules());
+    }
+
+    // ── The final week's photo requirement (2026-12-07) ─────────────────────
+
+    private static function withFinalMin(int $min): array
+    {
+        return ['final_week_min_photos' => $min, 'prize_threshold_photos' => 1] + self::SEASON;
+    }
+
+    /** $n photos for $user on consecutive days from $from. */
+    private static function photos(string $user, string $from, int $n): array
+    {
+        $out = [];
+        for ($i = 0; $i < $n; $i++) {
+            $out[] = self::photo($user, gmdate('Y-m-d', strtotime("{$from} 12:00 UTC +{$i} days")), 0);
+        }
+        return $out;
+    }
+
+    public function testOnePhotoCountsTowardThePlayersGoal(): void
+    {
+        $st = Contest::compute(['prize_threshold_players' => 2] + self::withFinalMin(10),
+            [self::p('a'), self::p('b'), self::p('c'), self::p('d', '2026-12-01', true)],
+            [], [self::photo('a', '2026-12-02', 0), self::photo('b', '2026-12-22', 0), self::photo('d', '2026-12-02', 0)], []);
+        self::assertSame(2, $st['counter']['players'], 'a and b count (1 photo each, before or in the final week); c has none, d is disqualified');
+        self::assertTrue($st['counter']['reached']);
+        self::assertSame(10, $st['counter']['finalPhotos']);
+    }
+
+    public function testOnlyPhotosBeforeTheFinalWeekQualify(): void
+    {
+        $photos = [...self::photos('a', '2026-12-01', 10), ...self::photos('b', '2026-12-13', 9), ...self::photos('b', '2026-12-22', 3)];
+        $st = Contest::compute(self::withFinalMin(10), [self::p('a'), self::p('b')], [], $photos, []);
+        self::assertSame(10, $st['rows']['a']['seasonPhotos']);
+        self::assertTrue($st['rows']['a']['finalEligible']);
+        self::assertSame(9, $st['rows']['b']['seasonPhotos'], 'final-week photos never qualify');
+        self::assertSame(12, $st['rows']['b']['photos']);
+        self::assertFalse($st['rows']['b']['finalEligible']);
+    }
+
+    public function testTheFinalWeekRanksOnlyQualifiedPlayersAndTheWinnerIsQualified(): void
+    {
+        $photos = [...self::photos('a', '2026-12-01', 10), ...self::photos('b', '2026-12-12', 5)];
+        $events = [self::e('a', '2026-12-22', 'daily_proof', 10), self::e('b', '2026-12-22', 'daily_proof', 10),
+                   self::e('b', '2026-12-23', 'daily_top1', 30)];
+        $st = Contest::compute(self::withFinalMin(10), [self::p('a'), self::p('b')], $events, $photos, []);
+        self::assertSame(['a'], $st['final'], 'b has more final points but did not qualify');
+        self::assertNull($st['rows']['b']['finalRank']);
+        self::assertSame(40, $st['rows']['b']['finalPoints'], 'their points are kept, just not ranked');
+        self::assertSame(['a'], array_slice($st['final'], 0, 1));
+    }
+
+    public function testNoRequirementKeepsTheOldBehaviour(): void
+    {
+        $events = [self::e('a', '2026-12-22', 'daily_proof', 10), self::e('b', '2026-12-22', 'daily_proof', 10, 900)];
+        foreach ([0, null] as $min) {
+            $st = Contest::compute(['final_week_min_photos' => $min] + self::SEASON, [self::p('a'), self::p('b')], $events, [], []);
+            self::assertCount(2, $st['final']);
+            self::assertTrue($st['rows']['a']['finalEligible']);
+        }
+    }
+
+    public function testTheHeadStartSkipsPlayersWhoDidNotQualify(): void
+    {
+        $rows = ['x' => ['finalEligible' => false], 'y' => ['finalEligible' => true], 'z' => ['finalEligible' => true]];
+        self::assertSame(['y', 'z'], Contest::headstartOrder(['x', 'y', 'z'], $rows));
+        self::assertSame(2, Contest::headstartPoints(1, 2), 'y, 2nd of the season, gets the #1 head start');
+    }
+
+    public function testTheLastDayToJoin(): void
+    {
+        self::assertSame('2026-12-12', Contest::lastJoinDate(self::withFinalMin(10)), 'final week 22 Dec, 10 photos: join by 12 Dec (12…21 = 10 days)');
+        self::assertSame(10, Contest::daysBetween('2026-12-12', '2026-12-22'));
+        self::assertNull(Contest::lastJoinDate(self::withFinalMin(0)));
+        self::assertNull(Contest::lastJoinDate(self::SEASON));
+    }
+
+    public function testAPlayersFinalStatus(): void
+    {
+        $s = self::withFinalMin(10);
+        $f = static fn(int $photos, string $today, bool $posted = false) => Contest::finalStatus($s, $photos, $today, $posted);
+        self::assertSame(['state' => 'open', 'min' => 10, 'photos' => 3, 'toGo' => 7, 'daysLeft' => 9], $f(3, '2026-12-13'));
+        self::assertSame('tight', $f(3, '2026-12-15')['state'], '7 to go, 7 days left (15…21)');
+        self::assertSame('tight', $f(3, '2026-12-14', true)['state'], 'today already played: 7 to go, 7 days left (15…21)');
+        self::assertSame(['state' => 'impossible', 'toGo' => 7, 'daysLeft' => 6], array_intersect_key($f(3, '2026-12-16'), ['state' => 1, 'toGo' => 1, 'daysLeft' => 1]));
+        self::assertSame('impossible', $f(3, '2026-12-15', true)['state'], 'today played: 6 days left for 7');
+        self::assertSame('ok', $f(10, '2026-12-16')['state']);
+        self::assertSame('ok', $f(12, '2026-12-23')['state']);
+        self::assertSame('out', $f(9, '2026-12-22')['state']);
+        self::assertSame('none', Contest::finalStatus(self::SEASON, 0, '2026-12-22', false)['state']);
+        // Before the start: every day of the first part is still ahead.
+        self::assertSame(21, Contest::finalStatus($s, 0, '2026-11-20', false)['daysLeft']);
     }
 }

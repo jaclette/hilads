@@ -13718,3 +13718,43 @@ div.tr-status { cursor: default; }
 .wp-cap > span:last-child { min-width: 0; }
 .wp-all { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; border: none; background: none; color: var(--primary-text); font-size: 15px; font-weight: 800; cursor: pointer; }
 .dch-row-city { font-size: 14px; font-weight: 700; color: var(--primary-text); }
+
+/* ── Launch Season, plain words (2026-12-07): the place card, the final week's photos, the join-by date ── */
+.tr-track-dot { position: absolute; top: 8px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--cta); border: 3px solid var(--surface);
+  transition: left 1.2s cubic-bezier(.22,1,.36,1); }
+.tr-place { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; min-height: 72px; border-radius: 20px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); text-align: left; font: inherit; }
+.tr-place.is-tap { cursor: pointer; } .tr-place:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.tr-place-icon { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--primary-tint); color: var(--primary-text);
+  display: flex; align-items: center; justify-content: center; }
+.tr-place-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tr-place-text small { font-size: 12px; font-weight: 800; color: var(--muted); }
+.tr-place-text b { font-size: 22px; line-height: 1.2; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tr-place-text span { font-size: 13px; color: var(--muted); }
+.tr-qualify { display: flex; gap: 12px; padding: 14px 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.tr-qualify.is-ok { border-color: var(--green); align-items: center; }
+.tr-qualify.is-tight { border-color: var(--warning); }
+.tr-qualify > span:last-child { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tr-qualify b { font-size: 16px; font-weight: 800; }
+.tr-qualify small { font-size: 13px; color: var(--muted); }
+.tr-qualify p { margin: 0; font-size: 15px; line-height: 1.4; }
+.tr-qualify-kick { font-weight: 800; }
+.tr-qualify-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--primary-tint); color: var(--primary-text);
+  display: flex; align-items: center; justify-content: center; }
+.tr-qualify.is-ok .tr-qualify-icon { background: var(--surface2); color: var(--green); }
+.tr-qualify.is-tight .tr-qualify-icon { color: var(--warning); }
+.tr-qualify-icon.is-muted { background: var(--surface2); color: var(--muted); }
+.tr-qualify-body { display: grid !important; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
+.tr-qualify-body > b, .tr-qualify-body > p { grid-column: 1 / -1; }
+.tr-qualify-bar { height: 10px; border-radius: 5px; background: var(--primary-tint); overflow: hidden; }
+.tr-qualify-bar i { display: block; height: 100%; border-radius: 5px; background: var(--cta); }
+.tr-qualify.is-tight .tr-qualify-bar i { background: var(--warning); }
+.tr-qualify-count { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tr-qualify-line { font-weight: 700; }
+.tr-qualify-tight { color: var(--warning); }
+.tr-qual-mark { display: inline-flex; color: var(--green); }
+.ls-join-by { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--primary-tint);
+  color: var(--primary-on-tint); font-weight: 700; }
+.ls-too-late { display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--warning);
+  background: var(--surface); color: var(--text); margin: 0; }
+.ls-too-late svg { flex: none; color: var(--warning); margin-top: 2px; }

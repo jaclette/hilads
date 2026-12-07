@@ -119,10 +119,11 @@ export default function ContestPrizeScreen() {
               <Text style={styles.howTitle} accessibilityRole="header">{t('trip.prize.conditionsTitle')}</Text>
               {[
                 t('trip.rules.final1', { date: contestDate(s.finalWeekStart, i18n.language) }),
-                [t('trip.rules.how3'), condition].filter(Boolean).join(' '),
+                (s.finalWeekMinPhotos ?? 0) > 0 ? t('trip.rules.final0', { photos: s.finalWeekMinPhotos }) : null,
+                t('trip.rules.how3', { count: s.rules.headstartTopN }),
                 // The players' goal and the fallback only when the campaign has a goal (empty = unconditional).
-                goal !== null && data?.counter ? t('trip.rules.goalText', { players: goal, photos: data.counter.photos }) : null,
-                goal !== null && fallbackOf(s) ? t('trip.rules.fallbackText', { date: contestDate(s.endDate, i18n.language), prize: fallbackOf(s) }) : null,
+                goal !== null ? t('trip.rules.goalText', { players: goal }) : null,
+                goal !== null && fallbackOf(s) ? t('trip.rules.fallbackText', { goal, date: contestDate(s.endDate, i18n.language), prize: fallbackOf(s) }) : null,
                 `${t('trip.rules.who1')} ${t('trip.rules.who2')} ${t('trip.rules.who3')}`,
               ].filter(Boolean).map((line, i) => (
                 <View key={i} style={styles.condRow}>
@@ -138,7 +139,7 @@ export default function ContestPrizeScreen() {
             </View>
             <View style={styles.howCard}>
               <Text style={styles.howTitle} accessibilityRole="header">{t('contest.howWinTitle')}</Text>
-              <HowToWin season={s} condition={condition} />
+              <HowToWin season={s} condition={condition} goal={goal} />
             </View>
             <SampleItinerary days={s.itinerary ?? []} />
             {s.founder && <FounderWord founder={s.founder} />}

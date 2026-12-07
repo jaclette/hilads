@@ -105,7 +105,7 @@ export default function TripScreen({ account, inbox = null, cityName = null, ini
   if (overlay === 'join' && s) {
     return (
       <div className="full-page full-page--tab tr-page">
-        <JoinForm season={s} suggested={data.me?.suggestedCountry} onBack={() => setOverlay(null)} onDone={() => { setOverlay(null); load() }} />
+        <JoinForm season={s} suggested={data.me?.suggestedCountry} canStillWin={data.me?.canStillWin} goal={contestGoal(data.counter)} onBack={() => setOverlay(null)} onDone={() => { setOverlay(null); load() }} />
       </div>
     )
   }
@@ -181,7 +181,7 @@ export default function TripScreen({ account, inbox = null, cityName = null, ini
                                                onSection={k => go(k, 'cta')} onJoin={() => { cta('join'); setOverlay('join') }} onSignUp={onSignUp}
                                                onOpenToday={onOpenToday} onOpenProfile={onOpenProfile} setData={setData} />}
           {section === 'ranking' && <Ranking s={s} ranking={ranking} meId={account?.id ?? null} t={t} i18n={i18n} onOpenProfile={onOpenProfile}
-                                             passPhotos={data.counter?.photos ?? 0} onRules={() => { cta('zone_legend'); go('rules', 'cta') }} />}
+                                             passPhotos={data.counter?.finalPhotos ?? 0} onRules={() => { cta('zone_legend'); go('rules', 'cta') }} />}
           {section === 'friends' && <Friends s={s} crew={crew} account={account} t={t} onCta={cta} onSignUp={onSignUp} />}
           {section === 'rules' && <Rules s={s} counter={data.counter} t={t} i18n={i18n} onCta={cta} onSection={k => go(k, 'cta')} />}
         </div>
@@ -245,6 +245,7 @@ function Overview({ data, ranking, crew, account, cityName, t, i18n, onCta, onSe
       {sheet && <BoardingSheet s={s} counter={data.counter} me={data.me} account={account} cityName={cityName} t={t} i18n={i18n} onSignUp={onSignUp} onClose={() => setSheet(false)} />}
       {!isOver(s) && data.counter && <TicketBlock data={data} account={account} cityName={cityName} t={t} i18n={i18n} onCta={onCta}
                                                    onGrab={() => { onCta('grab_seat'); onSignUp() }} onJoin={onJoin} onOpen={() => { onCta('ticket'); setSheet(true) }} />}
+      {!isOver(s) && <FinalQualify data={data} t={t} i18n={i18n} />}
       {!isOver(s) && <MyStatus data={data} account={account} t={t} i18n={i18n} onSignUp={() => { onCta('sign_up'); onSignUp() }} />}
       <PrimaryCta data={data} crew={crew} account={account} t={t} i18n={i18n} onCta={onCta} onSection={onSection} onJoin={onJoin}
                   onSignUp={onSignUp} onOpenToday={onOpenToday} setData={setData} />
@@ -310,7 +311,7 @@ function BoardingRow({ s, counter, t, onOpen }) {
         {faces.length > 0 && showCount ? (
           <span className="tr-faces" aria-hidden="true">{faces.map(f => (
             <span key={f.userId} className="tr-face">{f.photoUrl ? <img src={f.photoUrl} alt="" /> : <b>{(f.name ?? '?').slice(0, 1).toUpperCase()}</b>}</span>))}</span>
-        ) : <span className="tr-plane-dot" aria-hidden="true"><Icon name="airplane-outline" size={16} /></span>}
+        ) : <span className="tr-plane-dot" aria-hidden="true"><Icon name="people-outline" size={16} /></span>}
         <b className={`tr-brow-status${showCount ? '' : ' is-first'}`}>{status}</b>
         <button type="button" className="tr-invite-chip" onClick={e => { e.stopPropagation(); onOpen() }}><Icon name="person-add-outline" size={16} />{t('trip.board.invite')}</button>
       </div>
@@ -367,18 +368,18 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
         {goal !== null && (
           <div className="tr-track" aria-hidden="true">
             <span className="tr-track-bg" /><span className="tr-track-fill" style={{ width: `${pct * 100}%` }} />
-            <span className="tr-track-plane" style={{ left: `${pct * 100}%` }}><Icon name="airplane-outline" size={22} /></span>
+            <span className="tr-track-dot" style={{ left: `${pct * 100}%` }} />
             <span className="tr-track-gift"><Icon name="gift" size={22} /></span>
           </div>
         )}
         <p className="tr-muted">{goal === null ? t('trip.board.noGoalText')
-          : reached ? t('trip.board.fullText') : `${t('trip.board.takeoff', { count: goal })} ${t('trip.board.what', { photos: counter.photos })}`}</p>
+          : reached ? t('trip.board.fullText') : `${t('trip.board.takeoff', { count: goal })} ${t('trip.board.what')}`}</p>
         {!isOver(s) && <TripTicket s={s} counter={counter} me={me} account={account} cityName={cityName} t={t} i18n={i18n}
                                    onClick={account ? undefined : () => { onClose(); onSignUp() }} />}
         {goal !== null && !reached && fallbackOf(s) && (
           <p className="tr-fallback"><Icon name="gift-outline" size={16} />
             <span>{isOver(s) ? t('trip.board.notFullText', { prize: fallbackOf(s) })
-              : t('trip.board.fallback', { date: shortDate(s.endDate, i18n.language), prize: fallbackOf(s) })}</span>
+              : t('trip.board.fallback', { goal, date: shortDate(s.endDate, i18n.language), prize: fallbackOf(s) })}</span>
           </p>
         )}
         <h4 className="tr-bsheet-sub">{t('trip.board.inviteTitle')}</h4>
@@ -398,56 +399,71 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
   )
 }
 
-// The Launch Trip boarding pass (docs/mockups/hilads_boarding_pass_mockup.html, the app's BoardingTicket): a tilted yellow
-// ticket, notches, a dashed tear line and the stub. Route: my city ✈️ the campaign's destination; passenger "You? 👀" (a guest)
-// or my handle; the boarding date; the price (Free) or my photos (with a goal); the seat (honest: a guest's is the next free one,
-// mine my place in the join order) with a barcode. The plane drifts (not with reduce motion); the "Boarded" stamp lands once.
-function TripTicket({ s, counter, me, account, cityName, t, i18n, onClick }) {
-  const goal = contestGoal(counter)
+// My place in the race (2026-12-07, was the boarding-pass ticket; the app's TripTicket): "Player no. 12", the order players
+// joined, and the start date. A guest or a member who hasn't joined: the number they would get, the card leads to joining.
+// Never a photo count: the final week's photos have their own card (FinalQualify).
+function TripTicket({ s, counter, me, account, t, i18n, onClick }) {
   const joined = account && me?.joined && !me.excluded && !me.disqualified ? me : null
-  const photos = joined && goal !== null ? { n: joined.photos ?? 0, of: counter.photos } : null
-  const earned = !!joined && (goal === null || (joined.photos ?? 0) >= counter.photos)
-  // A seat is earned (critique 2026-11-29): its number once earned, else a lock and "at 10 photos".
-  const seat = earned ? (joined?.seat ?? null) : null
-  const seatText = seat ?? t('trip.ticket.seatAt', { count: counter.photos })
-  const handle = account ? (account.username ? '@' + account.username : account.display_name ?? null) : null
-  const from = cityName || t('trip.ticket.yourCity')
-  const dest = s.tab?.destination || 'Vietnam'
-  const date = shortDate(s.startDate, i18n.language)
-  const third = photos ? [t('trip.ticket.photos'), `${Math.min(photos.n, photos.of)} / ${photos.of}`] : [t('trip.ticket.price'), t('trip.ticket.free')]
-  const route = `${from} ✈ ${dest}`
-  const chars = [...from].length + [...dest].length
-  const routeSize = chars <= 12 ? 21 : chars <= 16 ? 18 : chars <= 21 ? 15 : chars <= 27 ? 12.5 : 11
-  const label = handle ? t('trip.ticket.a11yMember', { route, seat: seatText, date, value: third.join(' ') }) + (earned ? `. ${t('trip.ticket.stamp')}` : '')
-    : t('trip.ticket.a11yGuest', { route, seat: seatText, date })
-  // The stamp lands once per campaign (then it's just there).
-  const [stampAnim] = useState(() => {
-    if (!earned) return false
-    try { const k = `hilads_trip_stamp_${s.id}`; if (localStorage.getItem(k)) return false; localStorage.setItem(k, '1'); return true } catch { return false }
-  })
-  const bars = []
-  let x = ((seat ?? s.id ?? 1) * 9301 + 49297) % 233280
-  for (let i = 0; i < 18; i++) { x = (x * 9301 + 49297) % 233280; bars.push(1 + (x % 3)) }
+  const n = joined?.seat ?? counter.seatNext ?? null
+  const date = t(s.phase !== 'upcoming' ? 'trip.place.started' : 'trip.place.starts', { date: shortDate(s.startDate, i18n.language) })
+  const big = n === null ? null : joined ? t('trip.place.player', { n }) : t('trip.place.next', { n })
   const Tag = onClick ? 'button' : 'div'
   return (
-    <Tag type={onClick ? 'button' : undefined} className={`tr-ticket${onClick ? ' is-tap' : ''}`} onClick={onClick} aria-label={label} role={onClick ? undefined : 'img'}>
-      <span className="tr-ticket-main">
-        <small className="tr-ticket-kick">{t('trip.ticket.kicker')}</small>
-        {/* The route shrinks to fit (a long city name), never cut. */}
-        <span className="tr-ticket-route" style={{ '--rs': routeSize }}><b>{from}</b><i aria-hidden="true">✈️</i><b>{dest}</b></span>
-        <span className="tr-ticket-fields">
-          <span className="grow"><small>{t('trip.ticket.passenger')}</small><b>{handle ?? t('trip.ticket.you')}</b></span>
-          <span><small>{t('trip.ticket.boarding')}</small><b>{date}</b></span>
-          <span><small>{third[0]}</small><b>{third[1]}</b></span>
-        </span>
-        {earned && <span className={`tr-ticket-stamp${stampAnim ? ' is-new' : ''}`} aria-hidden="true">{t('trip.ticket.stamp')} ✓</span>}
+    <Tag type={onClick ? 'button' : undefined} className={`tr-place${onClick ? ' is-tap' : ''}`} onClick={onClick}
+         aria-label={n !== null ? t('trip.place.a11y', { n, date }) : t('trip.place.title')}>
+      <span className="tr-place-icon" aria-hidden="true"><Icon name={joined ? 'flag' : 'flag-outline'} size={20} /></span>
+      <span className="tr-place-text">
+        <small>{t('trip.place.title')}</small>
+        {big && <b>{big}</b>}
+        <span>{date}</span>
       </span>
-      <span className="tr-ticket-stub">
-        <small>{t('trip.ticket.seat')}</small>
-        {seat !== null ? <b>{seat}</b> : <span className="tr-ticket-seat-at"><Icon name="lock-closed-outline" size={18} />{seatText}</span>}
-        <span className="tr-ticket-bars" aria-hidden="true">{bars.map((w, i) => <i key={i} style={{ width: w, background: i % 2 ? 'transparent' : undefined }} />)}</span>
-      </span>
+      {!joined && onClick && <Icon name="chevron-forward" size={18} />}
     </Tag>
+  )
+}
+
+// The final week's photos (2026-12-07; the app's FinalQualify): final_week_min_photos approved photos before the final week
+// to play it and win, one a day at most. From the server's me.final: open / tight ("7 photos to go, 9 days left" + the bar),
+// impossible, ok ("You're in the final week ✓"), out (the final week started without them). Nothing without a requirement.
+function FinalQualify({ data, t, i18n }) {
+  const s = data.season
+  const me = data.me?.joined ? data.me : null
+  const f = me && !me.disqualified && !me.excluded ? me.final : null
+  if (!s || !f || f.state === 'none' || !['season', 'final', 'upcoming'].includes(s.phase)) return null
+  const goal = contestGoal(data.counter)
+  if (f.state === 'ok') {
+    return (
+      <div className="tr-qualify is-ok">
+        <span className="tr-qualify-icon" aria-hidden="true"><Icon name="checkmark" size={20} /></span>
+        <span><b>{t('trip.qualify.ok')}</b>{s.phase !== 'final' && <small>{t('trip.qualify.okText', { date: shortDate(s.finalWeekStart, i18n.language) })}</small>}</span>
+      </div>
+    )
+  }
+  if (f.state === 'out' || f.state === 'impossible') {
+    const text = f.state === 'out' ? t('trip.qualify.out', { photos: f.min })
+      : goal !== null ? t('trip.qualify.impossible', { photos: f.min, goal }) : t('trip.qualify.impossibleNoGoal', { photos: f.min })
+    return (
+      <div className="tr-qualify">
+        <span className="tr-qualify-icon is-muted" aria-hidden="true"><Icon name="information-circle-outline" size={20} /></span>
+        <span><small className="tr-qualify-kick">{t('trip.qualify.title')}</small><p>{text}</p></span>
+      </div>
+    )
+  }
+  const tight = f.state === 'tight'
+  const line = `${t('trip.qualify.toGo', { count: f.toGo })}, ${t('trip.qualify.daysLeft', { count: f.daysLeft })}`
+  const pct = Math.min(1, f.photos / Math.max(1, f.min))
+  return (
+    <div className={`tr-qualify${tight ? ' is-tight' : ''}`}>
+      <span className="tr-qualify-icon" aria-hidden="true"><Icon name={tight ? 'alert-circle-outline' : 'camera-outline'} size={20} /></span>
+      <span className="tr-qualify-body">
+        <b>{t('trip.qualify.rule', { photos: f.min })}</b>
+        <span className="tr-qualify-bar" role="img" aria-label={t('trip.qualify.progress', { n: f.photos, photos: f.min })}>
+          <i style={{ width: `${pct * 100}%` }} /></span>
+        <span className="tr-qualify-count">{f.photos} / {f.min}</span>
+        <p className="tr-qualify-line">{line}</p>
+        {tight && <p className="tr-qualify-tight">{t('trip.qualify.tight')}</p>}
+      </span>
+    </div>
   )
 }
 
@@ -479,7 +495,7 @@ function TicketBlock({ data, account, cityName, t, i18n, onCta, onGrab, onJoin, 
 function Locked({ t, onClick, text }) {
   return (
     <button type="button" className="tr-locked" onClick={onClick}>
-      <span className="tr-locked-icon"><Icon name="ticket-outline" size={20} /></span>
+      <span className="tr-locked-icon"><Icon name="flag-outline" size={20} /></span>
       <span className="tr-locked-text"><b>{text ?? t('trip.board.locked')}</b><small>{t('trip.board.lockedText')}</small></span>
       <Icon name="chevron-forward" size={18} />
     </button>
@@ -514,6 +530,8 @@ function MyStatus({ data, account, t, i18n, onSignUp }) {
   if (me.disqualified) return board(t('contest.dq'))
   if (me.excluded) return board(t('contest.excluded'))
   const race = me.race
+  // Not qualified for the final week: no final rank (the FinalQualify card says why).
+  if (race?.part === 'final' && me.finalEligible === false) return null
   if (!race || !race.rank || race.points <= 0) {
     return (
       <section className="tr-board">
@@ -667,7 +685,8 @@ function Ranking({ s, ranking, meId, t, i18n, onOpenProfile, passPhotos = 0, onR
   // The race before the final week: the head-start zone, like qualification places in a football table (2026-11-30).
   const race = !final && s.phase === 'season' && hs > 0
   const fewer = rows.length <= hs
-  const hasPass = r => passPhotos > 0 && r.photos >= passPhotos
+  // Qualified for the final week (the server's finalEligible): a check mark, its legend under the title.
+  const hasPass = r => passPhotos > 0 && r.finalEligible === true
   const bonus = r => (final ? r.headstart : race ? headstartFor(r.rank, hs) : 0)
   const zoneRows = race ? rows.slice(0, hs) : []
   const restRows = race ? rows.slice(hs) : rows.slice(3)
@@ -680,7 +699,7 @@ function Ranking({ s, ranking, meId, t, i18n, onOpenProfile, passPhotos = 0, onR
           <span className="tr-legend-line"><i className="tr-swatch" aria-hidden="true" />
             <span>{fewer ? t('trip.ranking.zoneAll', { count: hs }) : t('trip.ranking.zone', { count: hs, first: ordinal(1, i18n.language), last: ordinal(hs, i18n.language) })}</span>
             {onRules && <Icon name="chevron-forward" size={14} />}</span>
-          {passPhotos > 0 && <span className="tr-legend-line"><Icon name="ticket-outline" size={16} /><span>{t('trip.ranking.passLegend', { count: passPhotos })}</span></span>}
+          {passPhotos > 0 && <span className="tr-legend-line"><span className="tr-qual-mark"><Icon name="checkmark-circle" size={16} /></span><span>{t('trip.ranking.passLegend')}</span></span>}
         </button>
       )}
       {mine?.rank && <div className="tr-pinned"><small>{t('trip.ranking.you')}</small><RaceRow row={mine} me bonus={bonus(mine)} pass={hasPass(mine)} chip={race} t={t} onOpenProfile={onOpenProfile} /></div>}
@@ -721,7 +740,7 @@ function RaceRow({ row, me, bonus, pass = false, chip = false, t, onOpenProfile 
       <span className="tr-row-n">{row.rank}</span>
       <AvatarWithFlag userId={row.userId} displayName={row.displayName ?? row.username} photoUrl={row.photoUrl} size={36} />
       <span className="tr-row-name">{me ? t('contest.youLabel') : name}
-        {pass && <span className="tr-pass" aria-hidden="true"><Icon name="ticket-outline" size={14} /></span>}
+        {pass && <span className="tr-qual-mark" aria-hidden="true"><Icon name="checkmark-circle" size={14} /></span>}
         {bonus > 0 && !chip && <span className="ls-hs">{t('contest.hsBadge', { count: bonus })}</span>}</span>
       {move && <span className={`tr-row-move${moved === null ? ' new' : moved > 0 ? ' up' : ' down'}`} aria-hidden="true">{move}</span>}
       <b className="tr-row-pts">{row.points}</b>
@@ -797,8 +816,14 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
     <div className="tr-stack">
       <section className="tr-card">
         <h3 className="tr-card-title">{t('trip.rules.howTitle')}</h3>
-        <ol className="tr-how">{[t('trip.rules.how1'), t('trip.rules.how2', { count: hs, date: d(s.finalWeekStart) }), [t('trip.rules.how3', { date: d(s.endDate) }), prizeCondition(s, counter, t)].filter(Boolean).join(' ')]
-          .map((line, i) => <li key={i}><i className={i === 2 ? 'win' : ''}>{i + 1}</i><span>{line}</span></li>)}</ol>
+        {/* The owner's four steps (2026-12-07); 2 and 4 only when the season has them. */}
+        <ol className="tr-how">{[
+          [t('contest.step1Title'), false],
+          s.finalWeekMinPhotos > 0 ? [t('contest.step2Title', { count: s.finalWeekMinPhotos }), false] : null,
+          [t('contest.step3Title'), true],
+          goal !== null ? [t('contest.step4Title', { count: goal }), false] : null,
+        ].filter(Boolean).map(([line, win], i) => <li key={i}><i className={win ? 'win' : ''}>{i + 1}</i><span>{line}</span></li>)}</ol>
+        {s.lastJoinDate && (!s.today || s.today <= s.lastJoinDate) && s.phase !== 'final' && <p><b>{t('contest.joinBy', { date: d(s.lastJoinDate) })}</b></p>}
       </section>
       {/* How points are counted: the main card, then the friends bonus (docs/mockups/hilads_rules_points_mockup.html). */}
       <h3 className="tr-section-label">{t('trip.rules.pointsTitle')}</h3>
@@ -827,6 +852,7 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
       </ul>
       <section className="tr-card">
         <h3 className="tr-card-title">{t('trip.rules.finalTitle')}</h3>
+        {s.finalWeekMinPhotos > 0 && <p><b>{t('trip.rules.final0', { photos: s.finalWeekMinPhotos })}</b></p>}
         <p>{t('trip.rules.final1', { date: d(s.finalWeekStart) })}</p>
         {hs > 0 && <p>{t('trip.rules.final2', { count: hs })}</p>}
         <p>{t('trip.rules.final3')}</p>
@@ -842,9 +868,9 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
       {goal !== null && (
         <section className="tr-card">
           <h3 className="tr-card-title">{t('trip.rules.goalTitle')}</h3>
-          <p>{t('trip.rules.goalText', { players: goal, photos: counter.photos })}</p>
+          <p>{t('trip.rules.goalText', { players: goal })}</p>
           <p><b>{(counter.reached ?? counter.players >= goal) ? t('trip.rules.goalReached', { goal }) : t('trip.rules.goalProgress', { players: counter.players, goal })}</b></p>
-          {fallbackOf(s) && <p>{t('trip.rules.fallbackText', { date: d(s.endDate), prize: fallbackOf(s) })}</p>}
+          {fallbackOf(s) && <p>{t('trip.rules.fallbackText', { goal, date: d(s.endDate), prize: fallbackOf(s) })}</p>}
         </section>
       )}
       <section className="tr-card">

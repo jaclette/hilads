@@ -11,16 +11,16 @@ import { Avatar, Card, Sheet, SheetScrollView, SheetTitle } from '@/ui';
 import { SharePanel } from '@/features/share/SharePanel';
 import type { ShareContent } from '@/features/share/content';
 import { campaignName, contestDate, contestGoal, fallbackOf, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
-import { BoardingTicket } from './BoardingTicket';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 /**
- * Boarding on the Trip's Overview, one row: the latest players' avatars, "186 players on board"
- * (below the server's showFrom: "Be among the first to board", never a count near 0) and Invite.
+ * The players' goal on the Trip's Overview, one row: the latest players' avatars, "186 players"
+ * (below the server's showFrom: "Be one of the first players", never a count near 0) and Invite.
  * With a players' goal (Admin › Launch Season, may be empty), one short line under it: "Trip unlocks
- * at 500 players · details". The row opens the Boarding sheet: the whole explanation (the goal and
- * its progress, my boarding pass, what happens if it isn't reached) and the invite share right there.
- * Without a goal, nothing says "unlock" or "takes off": the prize is unconditional.
+ * at 500 players · details". The row opens the sheet: the goal and its progress, my place in the race,
+ * what happens if it isn't reached, and the invite share right there. Without a goal, nothing says
+ * "unlock": the prize is unconditional. Plain words since 2026-12-07 (no flight metaphor), and never the
+ * photo number here: a player counts from their first photo; the final week's photos have their own card.
  */
 type Counter = NonNullable<ContestOverview['counter']>;
 const isOver = (s: ContestSeason) => s.phase === 'over' || s.phase === 'ended';
@@ -64,7 +64,7 @@ export function BoardingRow({ season: s, counter, onOpen, onInvite }: {
             ))}
           </View>
         ) : (
-          <View style={styles.planeDot}><Ionicons name="airplane" size={16} color={colors.onCtaFill} /></View>
+          <View style={styles.planeDot}><Ionicons name="people" size={16} color={colors.onCtaFill} /></View>
         )}
         <Text style={[styles.status, !showCount && { color: colors.primaryText }]} numberOfLines={2} maxFontSizeMultiplier={1.4}>{status}</Text>
         <Pressable onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); onInvite(); }}
@@ -119,17 +119,17 @@ export function BoardingSheet({ visible, season: s, counter, me, buildShare, onC
         {goal !== null && <Track pct={pct} reached={reached} />}
         <Text style={styles.muted}>
           {goal === null ? t('trip.board.noGoalText')
-            : reached ? t('trip.board.fullText') : `${t('trip.board.takeoff', { count: goal })} ${t('trip.board.what', { photos: counter.photos })}`}
+            : reached ? t('trip.board.fullText') : `${t('trip.board.takeoff', { count: goal })} ${t('trip.board.what')}`}
         </Text>
 
-        {/* My boarding pass (the ticket), or a guest's waiting for its passenger. */}
+        {/* My place in the race, or the one a guest would get. */}
         {!isOver(s) && <TripTicket season={s} counter={counter} me={me} onPress={account ? () => {} : signUp} />}
 
         {goal !== null && !reached && !!fallback && (
           <View style={styles.fallback}>
             <Ionicons name="gift-outline" size={IconSize.sm} color={colors.primaryOnTint} />
             <Text style={styles.fallbackText}>
-              {isOver(s) ? t('trip.board.notFullText', { prize: fallback }) : t('trip.board.fallback', { date: contestDate(s.endDate, i18n.language), prize: fallback })}
+              {isOver(s) ? t('trip.board.notFullText', { prize: fallback }) : t('trip.board.fallback', { goal, date: contestDate(s.endDate, i18n.language), prize: fallback })}
             </Text>
           </View>
         )}
@@ -143,34 +143,44 @@ export function BoardingSheet({ visible, season: s, counter, me, buildShare, onC
 }
 
 /**
- * My boarding pass ticket from the overview: a guest's (passenger "You? 👀", the next free seat), a member
- * who hasn't joined yet (my handle, the next seat), or mine (my seat, my photos with a goal, the stamp).
+ * My place in the race (2026-12-07, was the boarding-pass ticket): "Player no. 12", the order players joined, and
+ * the start date. A guest or a member who hasn't joined: the number they would get, the card leads to joining.
+ * Never a photo count: the final week's photos have their own card (FinalQualify).
  */
 export function TripTicket({ season: s, counter, me, onPress }: {
   season: ContestSeason; counter: Counter; me: ContestOverview['me'] | null; onPress: () => void;
 }) {
-  const { account, city } = useApp();
-  const goal = contestGoal(counter);
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t, i18n } = useTranslation('me');
+  const { account } = useApp();
   const joined = account && me?.joined === true && !(me as ContestMeJoined).excluded && !(me as ContestMeJoined).disqualified ? (me as ContestMeJoined) : null;
-  const photos = joined && goal !== null ? { n: joined.photos ?? 0, of: counter.photos } : null;
-  const earned = !!joined && (goal === null || (joined.photos ?? 0) >= counter.photos);
-  const handle = account ? (account.username ? '@' + account.username : account.display_name ?? null) : null;
+  const n = joined?.seat ?? counter.seatNext ?? null;
+  const started = s.phase !== 'upcoming';
+  const date = t(started ? 'trip.place.started' : 'trip.place.starts', { date: contestDate(s.startDate, i18n.language) });
+  const big = n === null ? null : joined ? t('trip.place.player', { n }) : t('trip.place.next', { n });
   return (
-    <BoardingTicket seasonId={s.id} from={city?.name ?? null} destination={s.tab?.destination || 'Vietnam'} startDate={s.startDate}
-                    // A seat is earned (critique 2026-11-29): its number once earned, else "at 10 photos".
-                    seat={earned ? (joined?.seat ?? null) : null} seatAt={counter.photos} passenger={handle} photos={photos} earned={earned}
-                    onPress={onPress} testID="trip-ticket" />
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.place, pressed && { opacity: 0.85 }]} accessibilityRole="button"
+               accessibilityLabel={n !== null ? t('trip.place.a11y', { n, date }) : t('trip.place.title')} testID="trip-ticket">
+      <View style={styles.placeIcon}><Ionicons name={joined ? 'flag' : 'flag-outline'} size={20} color={colors.primaryText} /></View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={styles.placeKicker}>{t('trip.place.title')}</Text>
+        {!!big && <Text style={styles.placeBig} maxFontSizeMultiplier={1.4}>{big}</Text>}
+        <Text style={styles.muted}>{date}</Text>
+      </View>
+      {!joined && <Ionicons name="chevron-forward" size={18} color={colors.primaryText} />}
+    </Pressable>
   );
 }
 
-/** "Create your account to get your boarding pass": the friendly locked card for people without an account. */
+/** "Create your account to join the race": the friendly locked card for people without an account. */
 export function LockedPass({ onPress, text }: { onPress: () => void; text?: string }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('me');
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.locked, pressed && { opacity: 0.85 }]} accessibilityRole="button" testID="trip-locked">
-      <View style={styles.lockedIcon}><Ionicons name="ticket-outline" size={20} color={colors.primaryText} /></View>
+      <View style={styles.lockedIcon}><Ionicons name="flag-outline" size={20} color={colors.primaryText} /></View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={styles.lockedTitle}>{text ?? t('trip.board.locked')}</Text>
         <Text style={styles.muted}>{t('trip.board.lockedText')}</Text>
@@ -197,9 +207,7 @@ function Track({ pct, reached }: { pct: number; reached: boolean }) {
     <View style={styles.track} onLayout={e => setWidth(e.nativeEvent.layout.width)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.trackBg} />
       <View style={[styles.trackFill, { width: `${pct * 100}%` }]} />
-      <Animated.View style={[styles.trackPlane, { transform: [{ translateX: pos }] }]}>
-        <Ionicons name="airplane" size={22} color={colors.primaryText} />
-      </Animated.View>
+      <Animated.View style={[styles.trackDot, { transform: [{ translateX: pos }] }]} />
       <View style={styles.trackGift}><Ionicons name="gift" size={22} color={reached ? colors.medalGold : colors.muted} /></View>
     </View>
   );
@@ -229,8 +237,13 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   track:      { height: 34, justifyContent: 'center', marginRight: 26 },
   trackBg:    { position: 'absolute', left: 0, right: 0, height: 12, borderRadius: 6, backgroundColor: c.primaryTint },
   trackFill:  { position: 'absolute', left: 0, height: 12, borderRadius: 6, backgroundColor: c.cta },
-  trackPlane: { position: 'absolute', left: -11, top: 6 },
+  trackDot:   { position: 'absolute', left: -9, top: 8, width: 18, height: 18, borderRadius: 9, backgroundColor: c.cta, borderWidth: 3, borderColor: c.bg2 },
   trackGift:  { position: 'absolute', right: -28, top: 5 },
+  place:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, padding: Space.md, borderRadius: Radius.card,
+                borderWidth: 1, borderColor: c.line, backgroundColor: c.bg2, minHeight: 72 },
+  placeIcon:  { width: 40, height: 40, borderRadius: 20, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' },
+  placeKicker:{ ...Type.caption, fontWeight: '800', color: c.muted },
+  placeBig:   { ...Type.title, color: c.text, fontVariant: ['tabular-nums'] },
   fallback:   { flexDirection: 'row', gap: Space.xs, alignItems: 'flex-start', backgroundColor: c.primaryTint, borderRadius: Radius.inner, padding: Space.sm },
   fallbackText: { ...Type.caption, color: c.primaryOnTint, flex: 1 },
 });
