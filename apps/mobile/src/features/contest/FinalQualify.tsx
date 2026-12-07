@@ -27,11 +27,11 @@ export function FinalQualify({ data }: { data: ContestOverview }) {
 
   if (f.state === 'ok') {
     return (
-      <View style={[styles.card, styles.ok]} accessible accessibilityLabel={`${t('trip.qualify.ok')}. ${t('trip.qualify.okText', { date: contestDate(s.finalWeekStart, i18n.language) })}`} testID="trip-qualify">
+      <View style={[styles.card, styles.ok]} accessible accessibilityLabel={`${t('trip.qualify.ok')}. ${t('trip.qualify.okText', { date: contestDate(s.finalWeekStart, i18n.language) }).replace(/\.\.$/, '.')}`} testID="trip-qualify">
         <View style={[styles.icon, { backgroundColor: colors.bg3 }]}><Ionicons name="checkmark" size={20} color={colors.green} /></View>
         <View style={styles.body}>
           <Text style={styles.title}>{t('trip.qualify.ok')}</Text>
-          {s.phase !== 'final' && <Text style={styles.muted}>{t('trip.qualify.okText', { date: contestDate(s.finalWeekStart, i18n.language) })}</Text>}
+          {s.phase !== 'final' && <Text style={styles.muted}>{t('trip.qualify.okText', { date: contestDate(s.finalWeekStart, i18n.language) }).replace(/\.\.$/, '.')}</Text>}
         </View>
       </View>
     );

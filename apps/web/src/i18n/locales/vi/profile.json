@@ -505,9 +505,9 @@
         "noteFinal": "Điểm đã tính lại từ đầu vào {{date}}. Top {{count}} trước đó được giữ điểm cộng trước (tối đa +{{count}}). Người về nhất vào {{end}} thắng.",
         "ties": "Hòa điểm: nhiều lượt bình chọn nhất, sau đó là người đạt số điểm đó trước, rồi đến người tham gia cuộc thi sớm nhất.",
         "ptsNote": "Điểm chuyến đi tính từ ngày bạn tham gia, không gồm thưởng tuần hoàn hảo, nên có thể khác với {{world}}.",
-        "zone": "Top {{count}} vào tuần chung kết với điểm cộng: {{first}} được +{{count}}, giảm dần đến {{last}} được +1.",
+        "zone": "Top {{count}} vào tuần cuối với điểm cộng: {{first}} được +{{count}}, giảm dần đến {{last}} được +1.",
         "zoneAll": "Mọi người trong top {{count}} đều có điểm cộng.",
-        "legendHint": "Mở luật của tuần chung kết",
+        "legendHint": "Mở luật của tuần cuối",
         "passLegend": "Đủ điều kiện chơi tuần cuối",
         "cutLine": "Vạch điểm cộng",
         "passA11y": "đủ điều kiện chơi tuần cuối",
@@ -515,8 +515,8 @@
         "statusOut": "Tham gia cuộc đua để có tên trên bảng",
         "hsA11y_one": "điểm cộng +{{count}}",
         "hsA11y_other": "điểm cộng +{{count}}",
-        "statusTop_one": "Bạn đang {{place}} · bạn sẽ vào tuần chung kết với +{{count}}",
-        "statusTop_other": "Bạn đang {{place}} · bạn sẽ vào tuần chung kết với +{{count}}",
+        "statusTop_one": "Bạn đang {{place}} · bạn sẽ vào tuần cuối với +{{count}}",
+        "statusTop_other": "Bạn đang {{place}} · bạn sẽ vào tuần cuối với +{{count}}",
         "statusChase_one": "Bạn đang {{place}} · còn {{count}} điểm để có điểm cộng",
         "statusChase_other": "Bạn đang {{place}} · còn {{count}} điểm để có điểm cộng"
       },
@@ -717,7 +717,22 @@
         "shareMember": "Mình đang chơi để giành {{trip}} trên Hilads. Cần {{goal}} người chơi để mở khóa chuyến đi, vào chơi cùng mình nhé:",
         "shareMemberOn": "Mình đang chơi để giành {{trip}} trên Hilads. Vào chơi cùng mình nhé:",
         "shareVisitor": "Giành {{trip}} với một trò chơi ảnh mỗi ngày. Mở khóa khi đủ {{goal}} người chơi:",
-        "shareVisitorOn": "Giành {{trip}} với một trò chơi ảnh mỗi ngày:"
+        "shareVisitorOn": "Giành {{trip}} với một trò chơi ảnh mỗi ngày:",
+        "at": "Chuyến đi mở khóa khi đủ {{goal}} người chơi",
+        "done": "Đã mở khóa chuyến đi!",
+        "toGoUnlock_other": "Còn {{count}} người chơi nữa để mở khóa chuyến đi"
+      },
+      "how": {
+        "playTitle": "Chơi mỗi ngày",
+        "qualifyTitle": "Vào tuần cuối",
+        "qualifyText": "Đăng {{photos}} trước {{date}}.",
+        "winTitle": "Về nhất",
+        "winText": "Người đứng đầu bảng xếp hạng tuần cuối thắng chuyến đi {{destination}}: {{summary}}",
+        "winTextShort": "Người đứng đầu bảng xếp hạng tuần cuối thắng chuyến đi {{destination}}.",
+        "unlockBox": "Chuyến đi mở khóa khi đủ {{goal}} người chơi. Nếu ít hơn, người thắng nhận {{prize}}.",
+        "unlockBoxShort": "Chuyến đi mở khóa khi đủ {{goal}} người chơi.",
+        "playText": "Đăng ảnh hằng ngày của bạn: +{{play}} điểm. 3 ảnh được bình chọn nhiều nhất trong ngày nhận +{{top1}}, +{{top2}} và +{{top3}}.",
+        "photos_other": "{{count}} ảnh"
       }
     }
   },

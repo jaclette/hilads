@@ -50,11 +50,21 @@ export function fallbackOf(s) {
 
 /** The trip's condition, said up front wherever the trip is promised (critique 2026-11-29): null when
  *  the prize is unconditional (no goal) or the goal is reached. */
-export function prizeCondition(s, counter, t) {
+/**
+ * The players' goal, one line in three states (2026-12-07, the owner's wording, the same as /join and the app): "The trip unlocks
+ * at 500 players" while the count is hidden (below "show the count from", or 0), "314 players to go to unlock the trip" once shown,
+ * "Trip unlocked!" when reached; null without a goal. The fallback prize is said in "How to win" and the unlock sheet.
+ */
+export function unlockLine(counter, t) {
   const goal = contestGoal(counter)
-  if (goal === null || counter?.reached) return null
-  const fallback = fallbackOf(s)
-  return fallback ? t('trip.conditionFallback', { count: goal, prize: fallback }) : t('trip.condition', { count: goal })
+  if (goal === null || !counter) return null
+  if (counter.reached || counter.players >= goal) return t('trip.unlock.done')
+  const shown = counter.players > 0 && counter.players >= (counter.showFrom ?? 0)
+  return shown ? t('trip.unlock.toGoUnlock', { count: goal - counter.players }) : t('trip.unlock.at', { goal })
+}
+
+export function prizeCondition(_s, counter, t) {
+  return unlockLine(counter, t)
 }
 
 export function countdownTarget(s) {
@@ -144,32 +154,38 @@ function useShare(data, account) {
 const dayBefore = (date) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10) }
 
 /**
- * "How to win" (2026-12-07, the owner's wording; the app's HowToWin): 1. Play the daily photo challenge. 2. Post {{photos}} photos
- * to play the final week. 3. Finish first in the final week. 4. The trip unlocks at {{goal}} players. Then, while it's still
- * possible, "Join by {{date}} to be able to win." Steps 2 and 4 only when the season has them.
+ * "How to win" (2026-12-07, the owner's three steps; the app's HowToWin and /join): 1. Play every day. 2. Qualify for the final
+ * week (only with a final-week photo requirement). 3. Finish first, with what the prize includes (the season's prize subtitle).
+ * Then two boxes of the same size: the players' goal with what the winner gets below it, and "Join by {{date}}" while possible.
  */
-function HowToWin({ s, goal = null }) {
+export function HowToWin({ s, goal = null, reached = false }) {
   const { t, i18n } = useT()
-  const r = s.rules
   const d = x => shortDate(x, i18n.language)
   const min = s.finalWeekMinPhotos ?? 0
+  const p = s.points
+  const dest = (s.tab?.destination || '').trim()
+  let summary = (s.prize?.subtitle || '').trim()
+  if (summary && !/[.!?。！？]$/.test(summary)) summary += '.'
   const steps = [
-    ['camera-outline', t('contest.step1Title', { play: (s.points ?? { play: 10 }).play, top1: s.points?.podium?.[0] ?? 30, top2: s.points?.podium?.[1] ?? 20, top3: s.points?.podium?.[2] ?? 10 }), t('trip.rules.how1'), false],
-    min > 0 ? ['images-outline', t('contest.step2Title', { count: min }), t('trip.rules.how2', { date: d(dayBefore(s.finalWeekStart)) }), false] : null,
-    ['trophy-outline', t('contest.step3Title'), t('trip.rules.how3', { count: r.headstartTopN }), true],
-    goal !== null ? ['lock-open-outline', t('contest.step4Title', { count: goal }), t('trip.rules.how4'), false] : null,
+    ['camera-outline', t('trip.how.playTitle'), t('trip.how.playText', { play: p?.play ?? 10, top1: p?.podium?.[0] ?? 30, top2: p?.podium?.[1] ?? 20, top3: p?.podium?.[2] ?? 10 }), false],
+    min > 0 ? ['images-outline', t('trip.how.qualifyTitle'), t('trip.how.qualifyText', { photos: t('trip.how.photos', { count: min }), date: d(s.finalWeekStart) }).replace(/\.\.$/, '.'), false] : null,
+    ['trophy-outline', t('trip.how.winTitle'), dest ? (summary ? t('trip.how.winText', { destination: dest, summary }) : t('trip.how.winTextShort', { destination: dest })) : '', true],
   ].filter(Boolean)
-  const joinBy = s.lastJoinDate && (!s.today || s.today <= s.lastJoinDate) && s.phase !== 'final' ? t('contest.joinBy', { date: d(s.lastJoinDate) }) : null
+  const fallback = fallbackOf(s)
+  const unlock = goal === null ? null : reached ? t('trip.unlock.reached')
+    : fallback ? t('trip.how.unlockBox', { goal, prize: fallback }) : t('trip.how.unlockBoxShort', { goal })
+  const joinBy = min > 0 && s.lastJoinDate && (!s.today || s.today <= s.lastJoinDate) && s.phase !== 'final' ? t('contest.joinBy', { date: d(s.lastJoinDate) }) : null
   return (
     <>
       <ol className="ls-steps">
         {steps.map(([icon, title, text, win], i) => (
           <li key={i} className={win ? 'win' : ''}>
             <span className="ls-step-num">{i + 1}</span>
-            <span className="ls-step-body"><strong><Icon name={icon} size={16} /> {title}</strong><span>{text}</span></span>
+            <span className="ls-step-body"><strong><Icon name={icon} size={16} /> {title}</strong>{text && <span>{text}</span>}</span>
           </li>
         ))}
       </ol>
+      {unlock && <p className="ls-join-by"><Icon name={reached ? 'lock-open-outline' : 'lock-closed-outline'} size={16} /> {unlock}</p>}
       {joinBy && <p className="ls-join-by"><Icon name="calendar-outline" size={16} /> {joinBy}</p>}
     </>
   )
@@ -356,7 +372,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
             ].filter(Boolean).map((line, i) => <li key={i}><Icon name="checkmark" size={16} />{line}</li>)}</ul>
             {onOpenRules && <button type="button" className="ls-link ls-link-btn" onClick={onOpenRules}>{t('trip.prize.rulesLink')} ›</button>}
           </section>
-          <section className="pp-v2-card ls-card ls-howwin"><strong className="ls-howwin-title">{t('contest.howWinTitle')}</strong><HowToWin s={s} goal={goal} /></section>
+          <section className="pp-v2-card ls-card ls-howwin"><strong className="ls-howwin-title">{t('contest.howWinTitle')}</strong><HowToWin s={s} goal={goal} reached={!!data.counter?.reached} /></section>
           <SampleItinerary days={s.itinerary} />
           {s.founder && <FounderWord f={s.founder} />}
           <p className="ls-giftline"><Icon name="gift-outline" size={18} /> {t('contest.launchGift')}</p>
@@ -490,7 +506,7 @@ export default function ContestScreen({ account, onBack, onOpenProfile, onOpenIn
           <button type="button" className="ls-link ls-link-btn" onClick={() => setHow(v => !v)} aria-expanded={how}><Icon name="help-circle-outline" size={16} /> {t('contest.howWinTitle')}</button>
           <a className="ls-link" href={s.rulesUrl.replace('https://hilads.live', '')} target="_blank" rel="noopener">{t('contest.rulesShort')} <Icon name="open-outline" size={14} /></a>
         </div>
-        {how && <div className="pp-v2-card ls-card"><HowToWin s={s} goal={contestGoal(data.counter)} /></div>}
+        {how && <div className="pp-v2-card ls-card"><HowToWin s={s} goal={contestGoal(data.counter)} reached={!!data.counter?.reached} /></div>}
       </div>
     </div>
   )

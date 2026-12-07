@@ -175,16 +175,25 @@ export function fallbackOf(s: ContestSeason): string | null {
 }
 
 /**
- * The trip's condition, said up front wherever the trip is promised (critique 2026-11-29): "The trip
- * unlocks at 500 players[, otherwise the winner gets <fallback>]", while the campaign has a players'
- * goal not yet reached; null when the prize is unconditional (no goal) or the goal is reached.
+ * The players' goal, one line in three states wherever the trip is promised (2026-12-07, the owner's wording, the same as /join):
+ * "The trip unlocks at 500 players" while the count is hidden (below the season's "show the count from", or 0), "314 players to
+ * go to unlock the trip" once shown, "Trip unlocked!" when reached; null without a goal (the prize is unconditional). The fallback
+ * prize is said in "How to win" and the unlock sheet.
  */
-export function prizeCondition(s: ContestSeason, counter: ContestOverview['counter'] | null | undefined,
+export function unlockLine(counter: ContestOverview['counter'] | null | undefined,
   t: (key: string, o?: Record<string, unknown>) => string): string | null {
   const goal = contestGoal(counter);
-  if (goal === null || counter?.reached) return null;
-  const fallback = fallbackOf(s);
-  return fallback ? t('trip.conditionFallback', { count: goal, prize: fallback }) : t('trip.condition', { count: goal });
+  if (goal === null || !counter) return null;
+  const reached = !!counter.reached || counter.players >= goal;
+  if (reached) return t('trip.unlock.done', { ns: 'me' });
+  const shown = counter.players > 0 && counter.players >= (counter.showFrom ?? 0);
+  return shown ? t('trip.unlock.toGoUnlock', { ns: 'me', count: goal - counter.players }) : t('trip.unlock.at', { ns: 'me', goal });
+}
+
+/** Kept for its callers: the three-state unlock line (the season isn't needed any more). */
+export function prizeCondition(_s: ContestSeason, counter: ContestOverview['counter'] | null | undefined,
+  t: (key: string, o?: Record<string, unknown>) => string): string | null {
+  return unlockLine(counter, t);
 }
 
 /** The campaign's one name, from Admin › Launch Season (its season "Name"), everywhere: sign-up, join, share, tab

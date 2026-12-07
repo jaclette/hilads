@@ -804,7 +804,32 @@
       "shareMember": "ألعب على Hilads لأربح {{trip}}. نحتاج {{goal}} لاعبًا لفتح الرحلة، تعال العب معي:",
       "shareMemberOn": "ألعب على Hilads لأربح {{trip}}. تعال العب معي:",
       "shareVisitor": "اربح {{trip}} مع لعبة صور يومية. تُفتح عند {{goal}} لاعبًا:",
-      "shareVisitorOn": "اربح {{trip}} مع لعبة صور يومية:"
+      "shareVisitorOn": "اربح {{trip}} مع لعبة صور يومية:",
+      "at": "تُفتح الرحلة عند {{goal}} لاعبًا",
+      "done": "تم فتح الرحلة!",
+      "toGoUnlock_zero": "بقي {{count}} لاعب لفتح الرحلة",
+      "toGoUnlock_one": "بقي لاعب واحد لفتح الرحلة",
+      "toGoUnlock_two": "بقي لاعبان لفتح الرحلة",
+      "toGoUnlock_few": "بقي {{count}} لاعبين لفتح الرحلة",
+      "toGoUnlock_many": "بقي {{count}} لاعبًا لفتح الرحلة",
+      "toGoUnlock_other": "بقي {{count}} لاعب لفتح الرحلة"
+    },
+    "how": {
+      "playTitle": "العب كل يوم",
+      "qualifyTitle": "تأهّل للأسبوع الأخير",
+      "qualifyText": "انشر {{photos}} قبل {{date}}.",
+      "winTitle": "احتل المركز الأول",
+      "winText": "صاحب المركز الأول في ترتيب الأسبوع الأخير يربح رحلة إلى {{destination}}: {{summary}}",
+      "winTextShort": "صاحب المركز الأول في ترتيب الأسبوع الأخير يربح رحلة إلى {{destination}}.",
+      "unlockBox": "تُفتح الرحلة عند {{goal}} لاعبًا. إن كان العدد أقل، يحصل الفائز على {{prize}}.",
+      "unlockBoxShort": "تُفتح الرحلة عند {{goal}} لاعبًا.",
+      "playText": "انشر صورتك اليومية: ‎+{{play}} نقاط. تحصل أكثر 3 صور تصويتًا في اليوم على ‎+{{top1}} و‎+{{top2}} و‎+{{top3}}.",
+      "photos_zero": "{{count}} صورة",
+      "photos_one": "صورة واحدة",
+      "photos_two": "صورتان",
+      "photos_few": "{{count}} صور",
+      "photos_many": "{{count}} صورة",
+      "photos_other": "{{count}} صورة"
     }
   },
   "hub": {

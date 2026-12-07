@@ -12,7 +12,7 @@ import { fetchCrew } from '@/features/invites/invite';
 import { track } from '@/services/analytics';
 import { SharePanel } from '@/features/share/SharePanel';
 import type { ShareContent } from '@/features/share/content';
-import { campaignName, contestDate, contestGoal, fallbackOf, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
+import { campaignName, contestDate, contestGoal, fallbackOf, unlockLine, type ContestMeJoined, type ContestOverview, type ContestSeason } from './contest';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
 /**
@@ -80,7 +80,7 @@ export function BoardingRow({ season: s, counter, onOpen, onInvite }: {
         <Pressable onPress={onOpen} accessibilityRole="button" hitSlop={4} style={styles.unlock} testID="trip-unlock-line">
           <Ionicons name={reached ? 'lock-open' : 'lock-closed-outline'} size={14} color={reached ? colors.green : colors.muted} />
           <Text style={styles.unlockText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-            {reached ? t('trip.board.unlocked') : t('trip.board.unlockLine', { count: goal })}
+            {unlockLine(counter, t)}
             <Text style={styles.unlockLink}>{' · '}{t('trip.board.details')}</Text>
           </Text>
         </Pressable>
@@ -122,8 +122,9 @@ export function BoardingSheet({ visible, season: s, counter, me, buildShare, onC
   return (
     <Sheet visible={visible} onClose={onClose} closeLabel={t('back', { ns: 'daily' })}>
       <SheetScrollView contentContainerStyle={styles.sheet} testID="trip-boarding-sheet">
-        <SheetTitle>{goal !== null ? t('trip.unlock.title', { goal }) : t('trip.board.title')}</SheetTitle>
-        <Text style={showCount || reached ? styles.seats : styles.seatsFirst}>{status}</Text>
+        <SheetTitle>{unlockLine(counter, t) ?? t('trip.board.title')}</SheetTitle>
+        {/* The title says where we are; below it the bar once the count is shown, else "Be one of the first players". */}
+        {(goal === null || (!showCount && !reached)) && <Text style={showCount || reached ? styles.seats : styles.seatsFirst}>{status}</Text>}
         {goal !== null && (showCount || reached) && <Track pct={pct} reached={reached} />}
         <Text style={styles.muted}>
           {goal === null ? t('trip.board.noGoalText') : reached ? t('trip.board.fullText') : t('trip.unlock.line', { destination })}

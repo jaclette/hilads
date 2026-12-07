@@ -11,7 +11,7 @@ import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
-import { campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize } from './ContestScreen'
+import { campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, unlockLine } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
 import { storeLink } from '../../lib/storeLinks.mjs'
@@ -318,7 +318,7 @@ function BoardingRow({ s, counter, t, onOpen }) {
       {goal !== null && !isOver(s) && (
         <button type="button" className="tr-unlock" onClick={onOpen}>
           <Icon name={reached ? 'lock-open-outline' : 'lock-closed-outline'} size={14} />
-          <span>{reached ? t('trip.board.unlocked') : t('trip.board.unlockLine', { count: goal })}<b> · {t('trip.board.details')}</b></span>
+          <span>{unlockLine(counter, t)}<b> · {t('trip.board.details')}</b></span>
         </button>
       )}
     </section>
@@ -366,8 +366,8 @@ function BoardingSheet({ s, counter, me, account, cityName, t, i18n, onSignUp, o
   return createPortal(
     <div className="tr-share-scrim" role="dialog" aria-modal="true" aria-label={t('trip.board.title')} onClick={onClose}>
       <div className="tr-share tr-bsheet" onClick={e => e.stopPropagation()}>
-        <h3 className="tr-card-title">{goal !== null ? t('trip.unlock.title', { goal }) : t('trip.board.title')}</h3>
-        <p className={showCount || reached ? 'tr-seats' : 'tr-seats is-first'}>{status}</p>
+        <h3 className="tr-card-title">{unlockLine(counter, t) ?? t('trip.board.title')}</h3>
+        {(goal === null || (!showCount && !reached)) && <p className={showCount || reached ? 'tr-seats' : 'tr-seats is-first'}>{status}</p>}
         {goal !== null && (showCount || reached) && (
           <div className="tr-track" aria-hidden="true">
             <span className="tr-track-bg" /><span className="tr-track-fill" style={{ width: `${pct * 100}%` }} />
@@ -438,7 +438,7 @@ function FinalQualify({ data, t, i18n }) {
     return (
       <div className="tr-qualify is-ok">
         <span className="tr-qualify-icon" aria-hidden="true"><Icon name="checkmark" size={20} /></span>
-        <span><b>{t('trip.qualify.ok')}</b>{s.phase !== 'final' && <small>{t('trip.qualify.okText', { date: shortDate(s.finalWeekStart, i18n.language) })}</small>}</span>
+        <span><b>{t('trip.qualify.ok')}</b>{s.phase !== 'final' && <small>{t('trip.qualify.okText', { date: shortDate(s.finalWeekStart, i18n.language) }).replace(/\.\.$/, '.')}</small>}</span>
       </div>
     )
   }
@@ -827,14 +827,8 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
     <div className="tr-stack">
       <section className="tr-card">
         <h3 className="tr-card-title">{t('trip.rules.howTitle')}</h3>
-        {/* The owner's four steps (2026-12-07); 2 and 4 only when the season has them. */}
-        <ol className="tr-how">{[
-          [t('contest.step1Title', { play: (s.points ?? { play: 10 }).play, top1: s.points?.podium?.[0] ?? 30, top2: s.points?.podium?.[1] ?? 20, top3: s.points?.podium?.[2] ?? 10 }), false],
-          s.finalWeekMinPhotos > 0 ? [t('contest.step2Title', { count: s.finalWeekMinPhotos }), false] : null,
-          [t('contest.step3Title'), true],
-          goal !== null ? [t('contest.step4Title', { count: goal }), false] : null,
-        ].filter(Boolean).map(([line, win], i) => <li key={i}><i className={win ? 'win' : ''}>{i + 1}</i><span>{line}</span></li>)}</ol>
-        {s.lastJoinDate && (!s.today || s.today <= s.lastJoinDate) && s.phase !== 'final' && <p><b>{t('contest.joinBy', { date: d(s.lastJoinDate) })}</b></p>}
+        {/* The owner's three steps + the goal and "Join by" boxes (2026-12-07): the prize page's HowToWin (and the app's, /join's). */}
+        <HowToWin s={s} goal={goal} reached={!!counter?.reached || (goal !== null && (counter?.players ?? 0) >= goal)} />
       </section>
       {/* How points are counted: the main card, then the friends bonus (docs/mockups/hilads_rules_points_mockup.html). */}
       <h3 className="tr-section-label">{t('trip.rules.pointsTitle')}</h3>

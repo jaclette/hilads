@@ -717,7 +717,22 @@
         "shareMember": "我在 Hilads 上玩，争取赢得{{trip}}。需要 {{goal}} 名玩家才能解锁旅行，来和我一起玩：",
         "shareMemberOn": "我在 Hilads 上玩，争取赢得{{trip}}。来和我一起玩：",
         "shareVisitor": "玩每日拍照游戏，赢取{{trip}}。{{goal}} 名玩家即可解锁：",
-        "shareVisitorOn": "玩每日拍照游戏，赢取{{trip}}："
+        "shareVisitorOn": "玩每日拍照游戏，赢取{{trip}}：",
+        "at": "满 {{goal}} 名玩家即解锁旅行",
+        "done": "旅行已解锁！",
+        "toGoUnlock_other": "还差 {{count}} 名玩家解锁旅行"
+      },
+      "how": {
+        "playTitle": "每天都玩",
+        "qualifyTitle": "晋级决赛周",
+        "qualifyText": "在 {{date}} 前发布 {{photos}}。",
+        "winTitle": "拿下第一",
+        "winText": "决赛周排名第一的玩家赢得{{destination}}之旅：{{summary}}",
+        "winTextShort": "决赛周排名第一的玩家赢得{{destination}}之旅。",
+        "unlockBox": "满 {{goal}} 名玩家即解锁旅行。未达到时，冠军获得{{prize}}。",
+        "unlockBoxShort": "满 {{goal}} 名玩家即解锁旅行。",
+        "playText": "发布你的每日照片：+{{play}} 分。当天得票最多的 3 张照片分别获得 +{{top1}}、+{{top2}} 和 +{{top3}}。",
+        "photos_other": "{{count}} 张照片"
       }
     }
   },

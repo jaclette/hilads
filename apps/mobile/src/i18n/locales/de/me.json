@@ -680,7 +680,24 @@
       "shareMember": "Ich spiele auf Hilads um {{trip}}. Wir brauchen {{goal}} Spieler, um die Reise freizuschalten, spiel mit mir:",
       "shareMemberOn": "Ich spiele auf Hilads um {{trip}}. Spiel mit mir:",
       "shareVisitor": "Gewinne {{trip}} mit einem täglichen Fotospiel. Freigeschaltet ab {{goal}} Spielern:",
-      "shareVisitorOn": "Gewinne {{trip}} mit einem täglichen Fotospiel:"
+      "shareVisitorOn": "Gewinne {{trip}} mit einem täglichen Fotospiel:",
+      "at": "Die Reise wird ab {{goal}} Spielern freigeschaltet",
+      "done": "Reise freigeschaltet!",
+      "toGoUnlock_one": "Noch {{count}} Spieler, dann ist die Reise freigeschaltet",
+      "toGoUnlock_other": "Noch {{count}} Spieler, dann ist die Reise freigeschaltet"
+    },
+    "how": {
+      "playTitle": "Spiel jeden Tag",
+      "qualifyTitle": "Qualifizier dich für die Finalwoche",
+      "qualifyText": "Poste {{photos}} vor dem {{date}}.",
+      "winTitle": "Werde Erster",
+      "winText": "Platz 1 im Ranking der Finalwoche gewinnt die Reise nach {{destination}}: {{summary}}",
+      "winTextShort": "Platz 1 im Ranking der Finalwoche gewinnt die Reise nach {{destination}}.",
+      "unlockBox": "Die Reise wird ab {{goal}} Spielern freigeschaltet. Darunter bekommt der Gewinner {{prize}}.",
+      "unlockBoxShort": "Die Reise wird ab {{goal}} Spielern freigeschaltet.",
+      "playText": "Poste dein Tagesfoto: +{{play}} Punkte. Die 3 Fotos des Tages mit den meisten Stimmen bekommen +{{top1}}, +{{top2}} und +{{top3}}.",
+      "photos_one": "{{count}} Foto",
+      "photos_other": "{{count}} Fotos"
     }
   },
   "hub": {

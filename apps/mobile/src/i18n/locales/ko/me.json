@@ -467,9 +467,9 @@
       "noteFinal": "{{date}}에 점수가 0부터 다시 시작됐어요. 그 전 상위 {{count}}명은 리드를 유지했어요(최대 +{{count}}). {{end}}에 1위인 사람이 우승해요.",
       "ties": "동점일 때: 표를 더 많이 받은 사람, 그다음은 그 점수에 먼저 도달한 사람, 마지막으로 대회에 먼저 참가한 사람.",
       "ptsNote": "여행 포인트는 참가한 날부터 계산되고 완벽한 주 보너스는 빠져서 {{world}}와 다를 수 있어요.",
-      "zone": "상위 {{count}}명은 마지막 주를 앞서서 시작해요: {{first}} +{{count}}부터 {{last}} +1까지.",
+      "zone": "상위 {{count}}명은 파이널 위크를 앞서서 시작해요: {{first}} +{{count}}부터 {{last}} +1까지.",
       "zoneAll": "상위 {{count}}명 모두 앞서서 시작해요.",
-      "legendHint": "마지막 주 규칙을 열어요",
+      "legendHint": "파이널 위크 규칙을 열어요",
       "passLegend": "파이널 위크 참가 자격 획득",
       "cutLine": "앞선 출발 기준선",
       "passA11y": "파이널 위크 참가 자격 획득",
@@ -477,8 +477,8 @@
       "statusOut": "레이스에 참여하고 순위에 오르세요",
       "hsA11y_one": "앞선 출발 +{{count}}",
       "hsA11y_other": "앞선 출발 +{{count}}",
-      "statusTop_one": "지금 {{place}} · 마지막 주를 +{{count}}로 시작해요",
-      "statusTop_other": "지금 {{place}} · 마지막 주를 +{{count}}로 시작해요",
+      "statusTop_one": "지금 {{place}} · 파이널 위크를 +{{count}}로 시작해요",
+      "statusTop_other": "지금 {{place}} · 파이널 위크를 +{{count}}로 시작해요",
       "statusChase_one": "지금 {{place}} · 앞선 출발까지 {{count}}점",
       "statusChase_other": "지금 {{place}} · 앞선 출발까지 {{count}}점"
     },
@@ -667,7 +667,22 @@
       "shareMember": "Hilads에서 {{trip}}에 도전 중이에요. 여행을 열려면 {{goal}}명이 필요해요, 같이 해요:",
       "shareMemberOn": "Hilads에서 {{trip}}에 도전 중이에요. 같이 해요:",
       "shareVisitor": "매일 하는 사진 게임으로 {{trip}}을 따 보세요. {{goal}}명이 모이면 열려요:",
-      "shareVisitorOn": "매일 하는 사진 게임으로 {{trip}}을 따 보세요:"
+      "shareVisitorOn": "매일 하는 사진 게임으로 {{trip}}을 따 보세요:",
+      "at": "{{goal}}명이 모이면 여행이 열려요",
+      "done": "여행이 열렸어요!",
+      "toGoUnlock_other": "여행이 열리기까지 {{count}}명 남았어요"
+    },
+    "how": {
+      "playTitle": "매일 플레이",
+      "qualifyTitle": "파이널 위크 진출",
+      "qualifyText": "{{date}} 전까지 {{photos}}을 올리세요.",
+      "winTitle": "1위 하기",
+      "winText": "파이널 위크 랭킹 1위가 {{destination}} 여행을 받아요: {{summary}}",
+      "winTextShort": "파이널 위크 랭킹 1위가 {{destination}} 여행을 받아요.",
+      "unlockBox": "{{goal}}명이 모이면 여행이 열려요. 그보다 적으면 우승자는 다음 상품을 받아요: {{prize}}",
+      "unlockBoxShort": "{{goal}}명이 모이면 여행이 열려요.",
+      "playText": "오늘의 사진을 올리세요: +{{play}}점. 그날 가장 많은 표를 받은 사진 3장은 +{{top1}}, +{{top2}}, +{{top3}}을 받아요.",
+      "photos_other": "사진 {{count}}장"
     }
   },
   "hub": {

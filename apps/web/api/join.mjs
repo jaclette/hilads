@@ -112,6 +112,7 @@ const ICON = {
   camera: '<path d="M350.54 148.68l-26.62-42.06C318.31 100.08 310.62 96 302 96h-92c-8.62 0-16.31 4.08-21.92 10.62l-26.62 42.06C155.85 155.23 148.62 160 140 160H80a32 32 0 00-32 32v192a32 32 0 0032 32h352a32 32 0 0032-32V192a32 32 0 00-32-32h-59c-8.65 0-16.85-4.77-22.46-11.32z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><circle cx="256" cy="272" r="80" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/>',
   gift: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32" d="M256 104v56h56a56 56 0 10-56-56zM256 104c0-30.93-21.6-56-48-56a48 48 0 000 96h48M256 160v320"/><rect x="64" y="160" width="384" height="112" rx="32" ry="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M416 272v144a48 48 0 01-48 48H144a48 48 0 01-48-48V272" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/>',
 }
+ICON.lock = '<path d="M336 208v-95a80 80 0 00-160 0v95" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><rect x="96" y="208" width="320" height="272" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/>'
 ICON.personAdd = '<path d="M376 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-4-55 35-96 88-96s92 42 88 96z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M288 304c-87 0-175.3 48-191.64 138.6-2 10.92 4.21 21.4 15.65 21.4H464c11.44 0 17.62-10.48 15.65-21.4C463.3 352 375 304 288 304z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M88 176v112M144 232H32"/>'
 const icon = (name, size = 20) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true">${ICON[name]}</svg>`
 
@@ -122,12 +123,24 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   const prize = s?.prize || {}
   const hero = s?.photos?.[0] || null
   const goal = s?.goalPlayers || null
+  // The plural of a counted string ("{{count}} days"): the language's plural category (Intl), else "other".
+  const P = (key, n) => {
+    let cat = 'other'
+    try { cat = new Intl.PluralRules(locale).select(n) } catch { /* other */ }
+    return t(T[`${key}_${cat}`] != null || JOIN_STRINGS.en[`${key}_${cat}`] != null ? `${key}_${cat}` : `${key}_other`, { count: n })
+  }
   // The prize's length in days: the season's itinerary (one entry a day), else none (2026-12-07: never a made-up 7).
   const days = s?.itinerary?.length >= 2 ? s.itinerary.length : null
-  // The players' goal as a shared goal (2026-12-07): "500 players and the trip is on", "Unlocked!" once reached; the fallback
-  // prize is said on the players' slide, not here.
-  const heroReached = goal ? (!!s.counter?.reached || (s.counter?.players ?? 0) >= goal) : false
-  const condition = goal ? (heroReached ? t('playersReached') : t('playersTitle', { goal })) : null
+  // The players' goal, one line in three states everywhere (2026-12-07, the owner's wording): "The trip unlocks at 500 players"
+  // while the count is hidden (below "show the count from", or 0), "314 players to go to unlock the trip" once shown, "Trip unlocked!".
+  const cnt = s?.counter || {}
+  const players = cnt.players ?? 0
+  const reached = goal ? (!!cnt.reached || players >= goal) : false
+  const showCount = !!goal && !reached && players > 0 && players >= (cnt.showFrom ?? 0)
+  const remaining = goal ? Math.max(0, goal - players) : 0
+  const unlockLine = !goal ? null : reached ? t('unlockDone') : showCount ? P('unlockToGo', remaining) : t('unlockAt', { goal })
+  const condition = unlockLine
+  const heroTitle = days && s?.destination ? t('heroTitle', { days: P('daysN', days), destination: s.destination }) : (prize.title || 'Win a week in Vietnam')
   const ios = storeLink('ios', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
   const android = storeLink('android', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
   const appleBadge = `/badges/app-store/${APPLE_BADGES.includes(locale) ? locale : 'en'}.svg`
@@ -155,8 +168,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
     <div class="brand"><img src="/logo/icon.svg" alt="" width="34" height="34" /><b>hilads</b></div>
     <div class="hero-in">
       <div class="kicker">${icon('plane', 15)} LAUNCH SEASON</div>
-      <h1>${esc(prize.title || 'Win a week in Vietnam')}</h1>
-      ${days ? `<div class="vii"><b>${days}</b><span>${esc(t('daysIn'))}<small>${esc(t('flights'))}</small></span></div>` : ''}
+      <h1>${esc(heroTitle)}</h1>
+      ${days ? `<div class="vii"><b>${days}</b><span>${esc(P('daysWord', days))}<small>${esc(t('flights'))}</small></span></div>` : ''}
       <p class="lead">${icon('trophy', 18)}<span>${esc(t('forFirst'))}</span></p>
       ${condition ? `<p class="cond">${esc(condition)}</p>` : ''}
       ${cta('hero')}
@@ -190,19 +203,13 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   // a visitor this page's link (utm share/join). The texts are built here from the season (goal, trip length, destination).
   let share = null
   if (goal) {
-    const c = s.counter || {}
-    const players = c.players ?? 0
-    const reached = !!c.reached || players >= goal
-    const showCount = !reached && players > 0 && players >= (c.showFrom ?? 0)
-    const remaining = Math.max(0, goal - players)
     const destination = s.destination || ''
     const below = !reached && s.fallbackSet && s.fallbackPrize ? t('playersBelow', { prize: s.fallbackPrize }) : null
-    const status = reached
-      ? `<div class="meter"><i style="width:100%"></i></div><p class="meter-line">${esc(t('playersReached'))}</p>`
-      : showCount
-        ? `<div class="meter" role="img" aria-label="${esc(t(remaining === 1 ? 'playersToGoOne' : 'playersToGo', { remaining }))}"><i style="width:${Math.min(100, Math.round((players / goal) * 100))}%"></i></div>
-      <p class="meter-line">${esc(t(remaining === 1 ? 'playersToGoOne' : 'playersToGo', { remaining }))}</p>`
-        : `<p class="meter-line">${esc(t('playersFirst'))}</p>`
+    // The title says where we are (unlockLine); the card shows the bar once the count is shown (full when reached),
+    // else "Be one of the first players".
+    const status = reached ? `<div class="meter"><i style="width:100%"></i></div>`
+      : showCount ? `<div class="meter" role="img" aria-label="${esc(unlockLine)}"><i style="width:${Math.min(100, Math.round((players / goal) * 100))}%"></i></div>`
+      : `<p class="meter-line">${esc(t('playersFirst'))}</p>`
     // The trip's length only from the season's itinerary (one entry a day), else no length at all.
     const tripDays = s.itinerary?.length >= 2 ? s.itinerary.length : null
     const trip = destination ? (tripDays ? t('tripDays', { days: tripDays, destination }) : t('tripNoDays', { destination })) : null
@@ -216,12 +223,11 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
     } : null
     sections.push(`<section class="slide photo" data-tone="dark" id="s-seats">
     ${bg(1)}
-    <h2>${esc(t('playersTitle', { goal }))}</h2>
+    <h2>${esc(unlockLine)}</h2>
     <p class="sub">${esc(t('playersLine', { destination: destination || '' }))}</p>
     <div class="card seats">
       ${status}
       ${below ? `<p class="meter-below">${esc(below)}</p>` : ''}
-      ${cta('seats')}
       ${share ? `<button type="button" class="cta2" id="share-btn" data-where="seats">${icon('personAdd', 20)}<span>${esc(t('invite'))}</span></button>
       ${friendPts ? `<p class="share-note" id="share-note" hidden>${esc(t('inviteNote', { points: friendPts }))}</p>` : ''}
       <p class="share-done" id="share-done" role="status" aria-live="polite"></p>` : ''}
@@ -229,27 +235,39 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   </section>`)
   }
 
-  // 4. How to win (2026-12-07, the owner's four lines): the photos rule and the goal only when the season has them; then, while
+  // 4. How to win (2026-12-07, the owner's three steps): play every day; qualify for the final week (only when the season has a
+  // final-week photo requirement, with the language's plural); finish first, with what the prize includes (the season's prize
+  // subtitle, never more). Then two boxes of the same size: the players' goal with what the winner gets below it, and, while
   // it's still possible, "Join by {{date}} to be able to win."
   if (s) {
     const min = s.finalWeekMinPhotos || 0
     // The points, from the season (the regular Hilads points: config/scoring.php via GET /contest/landing).
     const pt = s.points || {}
     const pod = pt.podium || [30, 20, 10]
+    const photosN = (n) => {
+      let cat = 'other'
+      try { cat = new Intl.PluralRules(locale).select(n) } catch { /* other */ }
+      return t(T['howPhotos_' + cat] != null ? 'howPhotos_' + cat : 'howPhotos_other', { count: n })
+    }
+    const dest = s.destination || ''
+    let summary = String(prize.subtitle || '').trim()
+    if (summary && !/[.!?。！？]$/.test(summary)) summary += '.'
     const steps = [
-      [t('winA', { play: pt.play ?? 10, top1: pod[0], top2: pod[1], top3: pod[2] }), false],
-      min > 0 ? [t('winB', { photos: min }), false] : null,
-      [t('winC'), true],
-      goal ? [t('winD', { goal }), false] : null,
+      [t('howPlayTitle'), t('howPlayText', { play: pt.play ?? 10, top1: pod[0], top2: pod[1], top3: pod[2] }), false],
+      min > 0 && s.finalWeekStart ? [t('howQualifyTitle'), t('howQualifyText', { photos: photosN(min), date: dateLabel(s.finalWeekStart, locale) }), false] : null,
+      [t('howWinTitle'), dest ? (summary ? t('howWinText', { destination: dest, summary }) : t('howWinTextShort', { destination: dest })) : '', true],
     ].filter(Boolean)
+    const unlock = !goal ? null : reached ? t('unlockDone')
+      : s.fallbackSet && s.fallbackPrize ? t('howUnlockBox', { goal, prize: s.fallbackPrize }) : t('howUnlockBoxShort', { goal })
     const joinBy = min > 0 && s.lastJoinDate && (!s.today || s.today <= s.lastJoinDate) ? t('joinBy', { date: dateLabel(s.lastJoinDate, locale) }) : null
     sections.push(`<section class="slide photo" data-tone="dark" id="s-how">
     ${bg(2)}
     <span class="prize-badge">${icon('trophy', 15)} ${esc(t('firstWins'))}</span>
     <h2>${esc(t('howTitle'))}</h2>
     <ol class="steps">
-      ${steps.map(([line, win], i) => `<li><i${win ? ' class="gold"' : ''}>${i + 1}</i><div><b>${esc(line)}</b></div></li>`).join('\n      ')}
+      ${steps.map(([title, text, win], i) => `<li><i${win ? ' class="gold"' : ''}>${i + 1}</i><div><b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ''}</div></li>`).join('\n      ')}
     </ol>
+    ${unlock ? `<p class="join-by">${icon('lock', 16)}<span>${esc(unlock)}</span></p>` : ''}
     ${joinBy ? `<p class="join-by">${icon('info', 16)}<span>${esc(joinBy)}</span></p>` : ''}
     <details class="pts">
       <summary>${esc(t('pointsLink'))}</summary>
@@ -412,12 +430,11 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .pts table{width:100%;border-collapse:collapse;font-size:14px}.pts td{padding:8px 0;border-top:1px solid rgba(0,0,0,.08);vertical-align:top}
 .pts td:last-child{text-align:right;font-weight:800;white-space:nowrap;padding-left:10px}
 .pts p{font-size:13px;line-height:1.4;margin:8px 0;color:var(--muted)}.pts p:last-child{margin-bottom:12px}
-.join-by{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700;color:#fff;background:rgba(0,0,0,.35);border-radius:14px;padding:10px 12px}
+.join-by{display:flex;gap:8px;align-items:flex-start;font-size:15px;font-weight:700;color:#fff;background:rgba(0,0,0,.35);border-radius:14px;padding:10px 12px}
 .seats-row h3{font-size:17px}.seats-row p{color:var(--muted);font-size:14px;margin-top:2px}
 .seat-badge{width:64px;height:64px;gap:2px}
 .meter{height:10px;border-radius:5px;background:#F3EAE0;overflow:hidden}.meter i{display:block;height:100%;background:var(--cta);border-radius:5px}
 .meter-line{font-weight:800;font-size:15px}
-.seats .cta{margin-top:4px;font-size:17px;padding:0 16px;text-align:center}
 .cta2{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:999px;border:2px solid var(--cta);background:#fff;color:var(--terra);font:inherit;font-weight:800;font-size:17px;cursor:pointer}
 .cta2:active{transform:scale(.98)}
 .share-note{color:var(--muted);font-size:13px;text-align:center;line-height:1.4}

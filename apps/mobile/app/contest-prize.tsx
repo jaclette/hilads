@@ -139,7 +139,7 @@ export default function ContestPrizeScreen() {
             </View>
             <View style={styles.howCard}>
               <Text style={styles.howTitle} accessibilityRole="header">{t('contest.howWinTitle')}</Text>
-              <HowToWin season={s} condition={condition} goal={goal} />
+              <HowToWin season={s} goal={goal} reached={!!data?.counter?.reached} />
             </View>
             <SampleItinerary days={s.itinerary ?? []} />
             {s.founder && <FounderWord founder={s.founder} />}

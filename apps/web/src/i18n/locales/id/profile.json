@@ -717,7 +717,22 @@
         "shareMember": "Aku main di Hilads untuk memenangkan {{trip}}. Butuh {{goal}} pemain untuk membuka perjalanannya, ayo main bareng aku:",
         "shareMemberOn": "Aku main di Hilads untuk memenangkan {{trip}}. Ayo main bareng aku:",
         "shareVisitor": "Menangkan {{trip}} lewat game foto harian. Terbuka di {{goal}} pemain:",
-        "shareVisitorOn": "Menangkan {{trip}} lewat game foto harian:"
+        "shareVisitorOn": "Menangkan {{trip}} lewat game foto harian:",
+        "at": "Perjalanan terbuka di {{goal}} pemain",
+        "done": "Perjalanan terbuka!",
+        "toGoUnlock_other": "{{count}} pemain lagi untuk membuka perjalanan"
+      },
+      "how": {
+        "playTitle": "Main setiap hari",
+        "qualifyTitle": "Lolos ke minggu final",
+        "qualifyText": "Posting {{photos}} sebelum {{date}}.",
+        "winTitle": "Jadi yang pertama",
+        "winText": "Peringkat pertama minggu final memenangkan perjalanan ke {{destination}}: {{summary}}",
+        "winTextShort": "Peringkat pertama minggu final memenangkan perjalanan ke {{destination}}.",
+        "unlockBox": "Perjalanan terbuka di {{goal}} pemain. Di bawah itu, pemenang mendapat {{prize}}.",
+        "unlockBoxShort": "Perjalanan terbuka di {{goal}} pemain.",
+        "playText": "Posting foto harianmu: +{{play}} poin. 3 foto dengan vote terbanyak hari itu dapat +{{top1}}, +{{top2}}, dan +{{top3}}.",
+        "photos_other": "{{count}} foto"
       }
     }
   },

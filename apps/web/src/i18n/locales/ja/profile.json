@@ -505,9 +505,9 @@
         "noteFinal": "{{date}} にポイントがゼロからスタート。その前の上位 {{count}} 人はリードを持ち越し（最大 +{{count}}）。{{end}} 時点の1位が優勝。",
         "ties": "同点の場合：票数が多い人、次にそのスコアに先に到達した人、最後にコンテストに先に参加した人。",
         "ptsNote": "旅のポイントは参加日から数え、パーフェクトウィークのボーナスは含まないため、{{world}} と異なることがあります。",
-        "zone": "上位{{count}}人は最終週をリードして始めます: {{first}}は+{{count}}、{{last}}は+1。",
+        "zone": "上位{{count}}人はファイナルウィークをリードして始めます: {{first}}は+{{count}}、{{last}}は+1。",
         "zoneAll": "上位{{count}}人は全員リードして始めます。",
-        "legendHint": "最終週のルールを開きます",
+        "legendHint": "ファイナルウィークのルールを開きます",
         "passLegend": "ファイナルウィーク参加資格あり",
         "cutLine": "リードの境界線",
         "passA11y": "ファイナルウィーク参加資格あり",
@@ -515,8 +515,8 @@
         "statusOut": "レースに参加してランキングに載ろう",
         "hsA11y_one": "リード +{{count}}",
         "hsA11y_other": "リード +{{count}}",
-        "statusTop_one": "あなたは{{place}} · 最終週を+{{count}}で始められます",
-        "statusTop_other": "あなたは{{place}} · 最終週を+{{count}}で始められます",
+        "statusTop_one": "あなたは{{place}} · ファイナルウィークを+{{count}}で始められます",
+        "statusTop_other": "あなたは{{place}} · ファイナルウィークを+{{count}}で始められます",
         "statusChase_one": "あなたは{{place}} · リードまであと{{count}}pt",
         "statusChase_other": "あなたは{{place}} · リードまであと{{count}}pt"
       },
@@ -717,7 +717,22 @@
         "shareMember": "Hiladsで{{trip}}をかけてプレイ中。旅行の解放には{{goal}}人必要なので、一緒にプレイしよう：",
         "shareMemberOn": "Hiladsで{{trip}}をかけてプレイ中。一緒にプレイしよう：",
         "shareVisitor": "毎日の写真ゲームで{{trip}}をゲットしよう。{{goal}}人で解放：",
-        "shareVisitorOn": "毎日の写真ゲームで{{trip}}をゲットしよう："
+        "shareVisitorOn": "毎日の写真ゲームで{{trip}}をゲットしよう：",
+        "at": "{{goal}}人集まると旅行が解放されます",
+        "done": "旅行が解放されました！",
+        "toGoUnlock_other": "旅行の解放まであと{{count}}人"
+      },
+      "how": {
+        "playTitle": "毎日プレイ",
+        "qualifyTitle": "ファイナルウィークへの出場権を獲得",
+        "qualifyText": "{{date}}までに写真を{{photos}}投稿しよう。",
+        "winTitle": "1位になる",
+        "winText": "ファイナルウィークのランキング1位が{{destination}}旅行を獲得：{{summary}}",
+        "winTextShort": "ファイナルウィークのランキング1位が{{destination}}旅行を獲得。",
+        "unlockBox": "{{goal}}人集まると旅行が解放されます。届かない場合、優勝者は{{prize}}を獲得します。",
+        "unlockBoxShort": "{{goal}}人集まると旅行が解放されます。",
+        "playText": "毎日の写真を投稿：+{{play}} ポイント。その日いちばん票を集めた写真 3 枚に +{{top1}}、+{{top2}}、+{{top3}}。",
+        "photos_other": "{{count}}枚"
       }
     }
   },

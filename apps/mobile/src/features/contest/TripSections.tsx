@@ -18,6 +18,7 @@ import { SouvenirLine } from './SouvenirLine';
 import { LS } from './HalongArt';
 import { BoardingRow, BoardingSheet, LockedPass, showBoardingRow, TripTicket } from './Boarding';
 import { FinalQualify } from './FinalQualify';
+import { HowToWin } from './HowToWin';
 import type { ShareContent } from '@/features/share/content';
 import { useTripNotify } from './useTripNotify';
 import { PlayCard, BonusDivider, BonusCard, PointsNotes } from '@/features/scoring/PointsCards';
@@ -633,21 +634,8 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
     <View style={styles.stack}>
       <Card style={styles.card}>
         <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.rules.howTitle')}</Text>
-        {/* The owner's four steps (2026-12-07); 2 and 4 only when the season has them. */}
-        {[
-          { line: t('contest.step1Title', { play: (s.points ?? { play: 10 }).play, top1: s.points?.podium?.[0] ?? 30, top2: s.points?.podium?.[1] ?? 20, top3: s.points?.podium?.[2] ?? 10 }), win: false },
-          (s.finalWeekMinPhotos ?? 0) > 0 ? { line: t('contest.step2Title', { count: s.finalWeekMinPhotos }), win: false } : null,
-          { line: t('contest.step3Title'), win: true },
-          goal !== null ? { line: t('contest.step4Title', { count: goal }), win: false } : null,
-        ].filter((x): x is { line: string; win: boolean } => x !== null).map((x, i) => (
-          <View key={i} style={styles.howRow}>
-            <View style={[styles.howNum, x.win && { backgroundColor: colors.medalGold }]}><Text style={[styles.howNumText, x.win && { color: colors.onMedal }]}>{i + 1}</Text></View>
-            <Text style={[styles.text, { flex: 1 }]}>{x.line}</Text>
-          </View>
-        ))}
-        {!!s.lastJoinDate && (!s.today || s.today <= s.lastJoinDate) && s.phase !== 'final' && (
-          <Text style={[styles.text, { fontWeight: '700' }]}>{t('contest.joinBy', { date: d(s.lastJoinDate) })}</Text>
-        )}
+        {/* The owner's three steps + the goal and "Join by" boxes (2026-12-07): the same component as the prize screen and /join. */}
+        <HowToWin season={s} goal={goal} reached={!!counter?.reached || (goal !== null && (counter?.players ?? 0) >= goal)} />
       </Card>
 
       {/* How points are counted: the main card, then the friends bonus (the same split as "How Hilads works"). */}

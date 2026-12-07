@@ -729,7 +729,24 @@
         "shareMember": "I'm playing to win {{trip}} on Hilads. We need {{goal}} players to unlock the trip, come play with me:",
         "shareMemberOn": "I'm playing to win {{trip}} on Hilads. Come play with me:",
         "shareVisitor": "Win {{trip}} with a daily photo game. It unlocks at {{goal}} players:",
-        "shareVisitorOn": "Win {{trip}} with a daily photo game:"
+        "shareVisitorOn": "Win {{trip}} with a daily photo game:",
+        "at": "The trip unlocks at {{goal}} players",
+        "done": "Trip unlocked!",
+        "toGoUnlock_one": "{{count}} player to go to unlock the trip",
+        "toGoUnlock_other": "{{count}} players to go to unlock the trip"
+      },
+      "how": {
+        "playTitle": "Play every day",
+        "qualifyTitle": "Qualify for the final week",
+        "qualifyText": "Post {{photos}} before {{date}}.",
+        "winTitle": "Finish first",
+        "winText": "Top of the final-week ranking wins the trip to {{destination}}: {{summary}}",
+        "winTextShort": "Top of the final-week ranking wins the trip to {{destination}}.",
+        "unlockBox": "The trip unlocks at {{goal}} players. Below that, the winner gets {{prize}}.",
+        "unlockBoxShort": "The trip unlocks at {{goal}} players.",
+        "playText": "Post your daily photo: +{{play}} points. The day's 3 most-voted photos win +{{top1}}, +{{top2}} and +{{top3}}.",
+        "photos_one": "{{count}} photo",
+        "photos_other": "{{count}} photos"
       }
     }
   },
