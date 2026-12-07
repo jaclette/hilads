@@ -520,11 +520,14 @@ admin_nav('/admin/launch-season');
               <label><?= $esc($l) ?><input type="number" min="1" name="<?= $k ?>" value="<?= $goal === null ? '' : (int) $goal ?>" placeholder="No goal">
                 <small class="ls-muted">The trip unlocks at this many players. Empty = no goal: the prize is unconditional and every "unlock" / "takes off" line disappears.</small></label>
             <?php elseif ($k === 'final_week_min_photos'): $fm = $s ? ($s[$k] ?? null) : $defaults[$k];
-                $last = $s && $fm ? Contest::lastJoinDate(['final_week_min_photos' => (int) $fm, 'final_week_start' => $s['final_week_start'] ?? null]) : null; ?>
+                $cfg  = $s && $fm ? ['final_week_min_photos' => (int) $fm, 'final_week_start' => $s['final_week_start'] ?? null, 'start_date' => $s['start_date'] ?? null] : null;
+                $last = $cfg ? Contest::lastJoinDate($cfg) : null;
+                $win  = $cfg ? Contest::joinWindowDays($cfg) : null; ?>
               <label><?= $esc($l) ?><input type="number" min="1" name="<?= $k ?>" value="<?= $fm === null || (int) $fm === 0 ? '' : (int) $fm ?>" placeholder="No requirement">
                 <small class="ls-muted">One photo a day at most, so a player must join by the last day to join below.<?php if ($last): ?>
-                  <br><strong>Last day to join and still qualify: <?= $esc($last) ?></strong>. After it, ads must stop promising the trip to new players (they can still help unlock it).
-                  <?php if ($s && $last < (string) ($s['start_date'] ?? '')): ?><br><strong style="color:var(--bad)">Before the start date: nobody can qualify. Lower the photos or move the final week.</strong><?php endif; ?>
+                  <br><strong>Last day to join and still qualify: <?= $esc($last) ?></strong><?php if ($win !== null && $win > 0): ?> (a new player can join and qualify during <?= (int) $win ?> day<?= $win === 1 ? '' : 's' ?>)<?php endif; ?>. After it, ads must stop promising the trip to new players (they can still help unlock it).
+                  <?php if ($win === 0): ?><br><strong style="color:var(--bad)">Before the start date: nobody can qualify. Lower the photos or move the final week.</strong>
+                  <?php elseif ($win !== null && $win < Contest::JOIN_WINDOW_MIN): ?><br><strong style="color:var(--bad)">Only <?= (int) $win ?> day<?= $win === 1 ? '' : 's' ?> to join and qualify (less than <?= Contest::JOIN_WINDOW_MIN ?>): make the season before the final week longer, or ask for fewer photos.</strong><?php endif; ?>
                 <?php endif; ?></small></label>
             <?php else: ?>
             <label><?= $esc($l) ?><input type="number" min="0" name="<?= $k ?>" value="<?= $v($k, $defaults[$k]) ?>" required></label>

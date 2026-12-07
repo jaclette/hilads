@@ -504,7 +504,7 @@ function RaceRow({ row, me, bonus = 0, pass = false, chip = false }: { row: Cont
   const moveA11y = moved === null ? (move ? t('trip.ranking.new') : '') : moved > 0 ? t('trip.ranking.up', { count: moved }) : moved < 0 ? t('trip.ranking.down', { count: -moved }) : '';
   return (
     <Pressable style={[styles.raceRow, me && styles.raceRowMe]} onPress={() => router.push({ pathname: '/user/[id]', params: { id: row.userId } })}
-               accessibilityRole="button" accessibilityLabel={`${ordinal(row.rank, i18n.language)}, ${name}${me ? `, ${t('contest.youLabel')}` : ''}, ${t('contest.pts', { count: row.points })}${pass ? `, ${t('trip.ranking.passA11y')}` : ''}${chip && bonus > 0 ? `, ${t('trip.ranking.hsA11y', { count: bonus })}` : ''}${moveA11y ? `, ${moveA11y}` : ''}`}>
+               accessibilityRole="button" accessibilityLabel={`${ordinal(row.rank, i18n.language)}, ${name}${me ? `, ${t('contest.youLabel')}` : ''}, ${t('contest.pts', { count: row.points })}, ${t('contest.votesN', { count: (row.votes ?? row.likes ?? 0) })}${pass ? `, ${t('trip.ranking.passA11y')}` : ''}${chip && bonus > 0 ? `, ${t('trip.ranking.hsA11y', { count: bonus })}` : ''}${moveA11y ? `, ${moveA11y}` : ''}`}>
       <Text style={styles.raceNum}>{row.rank}</Text>
       <Avatar uri={row.photoUrl} name={row.displayName ?? row.username ?? ''} size={36} />
       <View style={{ flex: 1, gap: 2 }}>
@@ -514,6 +514,8 @@ function RaceRow({ row, me, bonus = 0, pass = false, chip = false }: { row: Cont
           {pass && <Ionicons name="checkmark-circle" size={IconSize.sm} color={colors.green} accessibilityLabel={t('trip.ranking.passA11y')} />}
           {bonus > 0 && !chip && <Text style={styles.hs}>{t('contest.hsBadge', { count: bonus })}</Text>}
         </View>
+        {/* Votes next to points (2026-12-07): most players tie on points, votes rank them. */}
+        <Text style={styles.rowVotes} numberOfLines={1}>{t('contest.votesN', { count: (row.votes ?? row.likes ?? 0) })}</Text>
       </View>
       {move && <Text style={[styles.raceMove, { color: moved === null ? colors.primaryText : moved > 0 ? colors.green : colors.red }]}>{move}</Text>}
       <Text style={styles.racePts}>{row.points}</Text>
@@ -662,6 +664,8 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
         { emoji: '✅', text: t('trip.rules.note1') },
         { emoji: '📅', text: t('trip.rules.note2', { date: d(s.startDate) }) },
         { emoji: '🔥', text: t('trip.rules.note3') },
+        { emoji: '🤝', text: t('trip.rules.friendsNotFinal') },
+        { emoji: '⚖️', text: t('trip.rules.tiesVotes') },
       ]} />
 
       <Card style={styles.card}>
@@ -770,6 +774,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   raceRow:    { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingVertical: Space.sm, minHeight: 52, borderTopWidth: 1, borderTopColor: c.line },
   raceRowMe:  { backgroundColor: c.primaryTint, borderRadius: Radius.inner, paddingHorizontal: Space.sm, borderTopWidth: 0 },
   raceNum:    { ...Type.label, fontSize: 15, color: c.muted, width: 26, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  rowVotes:   { ...Type.caption, color: c.muted },
   raceMove:   { ...Type.caption, fontWeight: '800', fontVariant: ['tabular-nums'] },
   racePts:    { ...Type.label, fontSize: 16, color: c.text, minWidth: 40, textAlign: 'right', fontVariant: ['tabular-nums'] },
   nameRow:    { flexDirection: 'row', alignItems: 'center', gap: Space.xs, flexWrap: 'wrap' },

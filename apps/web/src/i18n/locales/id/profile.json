@@ -425,7 +425,9 @@
       "step4Title": "Perjalanan terbuka di {{count}} pemain",
       "joinBy": "Gabung paling lambat {{date}} agar bisa menang.",
       "tooLate": "Kalau gabung sekarang, kamu tidak bisa lagi mencapai {{photos}} foto sebelum minggu final, jadi kamu tidak bisa menang musim ini. Fotomu tetap dihitung untuk target {{goal}} pemain.",
-      "tooLateNoGoal": "Kalau gabung sekarang, kamu tidak bisa lagi mencapai {{photos}} foto sebelum minggu final, jadi kamu tidak bisa menang musim ini. Kamu tetap bisa main untuk poin Hilads-mu."
+      "tooLateNoGoal": "Kalau gabung sekarang, kamu tidak bisa lagi mencapai {{photos}} foto sebelum minggu final, jadi kamu tidak bisa menang musim ini. Kamu tetap bisa main untuk poin Hilads-mu.",
+      "votesN_one": "{{count}} vote",
+      "votesN_other": "{{count}} vote"
     },
     "trip": {
       "sections": {
@@ -498,7 +500,7 @@
         "emptyUpcoming": "Balapan dimulai {{date}}.",
         "noteBefore": "Minggu final mulai {{date}}: poin dimulai dari nol. {{count}} teratas tetap unggul (hingga +{{count}}).",
         "noteFinal": "Poin dimulai dari nol pada {{date}}. {{count}} teratas sebelumnya tetap unggul (hingga +{{count}}). Peringkat pertama pada {{end}} menang.",
-        "ties": "Seri: vote terbanyak di minggu final, lalu yang pertama mencapai skor itu.",
+        "ties": "Seri: vote terbanyak, lalu yang pertama mencapai skor itu, lalu yang paling awal ikut kontes.",
         "ptsNote": "Poin trip dihitung sejak hari kamu bergabung, tanpa bonus minggu sempurna, jadi bisa berbeda dari {{world}}.",
         "zone": "{{count}} teratas memulai minggu final lebih dulu: +{{count}} untuk peringkat {{first}}, turun sampai +1 untuk peringkat {{last}}.",
         "zoneAll": "Semua di {{count}} teratas mulai lebih dulu.",
@@ -549,7 +551,7 @@
         "finalTitle": "Minggu final",
         "final1": "Pada {{date}}, poin dimulai dari nol.",
         "final2": "{{count}} pemain teratas yang lolos mulai dengan keunggulan: +{{count}} untuk peringkat pertama, turun hingga +1 untuk peringkat {{count, ordinal}}.",
-        "final3": "Seri: vote terbanyak di minggu final, lalu yang pertama mencapai skor itu.",
+        "final3": "Seri: vote terbanyak, lalu yang pertama mencapai skor itu, lalu yang paling awal ikut kontes.",
         "prizeTitle": "Hadiahnya",
         "goalTitle": "Membuka perjalanan",
         "goalText": "Perjalanan terbuka di {{players}} pemain. Setiap pemain yang memposting foto dihitung.",
@@ -583,7 +585,9 @@
         "note2": "Dihitung sejak hari kamu ikut balapan (tantangan mulai {{date}}).",
         "note3": "Bonus minggu sempurna tidak dihitung untuk perjalanan ini.",
         "how4": "Setiap pemain yang memposting foto dihitung.",
-        "final0": "Posting {{photos}} foto untuk ikut minggu final."
+        "final0": "Posting {{photos}} foto untuk ikut minggu final.",
+        "friendsNotFinal": "Bonus teman dihitung selama musim, tidak di minggu final.",
+        "tiesVotes": "Poin sama? Pemain dengan vote terbanyak ada di atas."
       },
       "over": {
         "title": "Balapan sudah selesai",

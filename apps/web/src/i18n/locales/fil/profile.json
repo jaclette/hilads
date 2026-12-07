@@ -437,7 +437,9 @@
       "step4Title": "Mabubuksan ang trip sa {{count}} player",
       "joinBy": "Sumali hanggang {{date}} para may tsansang manalo.",
       "tooLate": "Kung sasali ka ngayon, hindi mo na maaabot ang {{photos}} photo bago ang huling linggo, kaya hindi ka na puwedeng manalo ngayong season. Bilang pa rin ang mga photo mo sa {{goal}} player.",
-      "tooLateNoGoal": "Kung sasali ka ngayon, hindi mo na maaabot ang {{photos}} photo bago ang huling linggo, kaya hindi ka na puwedeng manalo ngayong season. Puwede ka pa ring maglaro para sa Hilads points mo."
+      "tooLateNoGoal": "Kung sasali ka ngayon, hindi mo na maaabot ang {{photos}} photo bago ang huling linggo, kaya hindi ka na puwedeng manalo ngayong season. Puwede ka pa ring maglaro para sa Hilads points mo.",
+      "votesN_one": "{{count}} vote",
+      "votesN_other": "{{count}} votes"
     },
     "trip": {
       "sections": {
@@ -510,7 +512,7 @@
         "emptyUpcoming": "Magsisimula ang race sa {{date}}.",
         "noteBefore": "Huling linggo mula {{date}}: babalik sa zero ang points. May head start ang top {{count}} (hanggang +{{count}}).",
         "noteFinal": "Bumalik sa zero ang points noong {{date}}. May head start ang top {{count}} bago noon (hanggang +{{count}}). Ang nasa first place sa {{end}} ang panalo.",
-        "ties": "Kapag tabla: pinakamaraming votes sa huling linggo, tapos ang unang nakaabot sa score.",
+        "ties": "Kapag tabla: pinakamaraming votes, tapos ang unang nakaabot sa score, tapos ang pinakaunang sumali sa contest.",
         "ptsNote": "Binibilang ang trip points mula sa araw na sumali ka, walang perfect-week bonus, kaya puwedeng iba sa {{world}}.",
         "zone": "Ang top {{count}} ay may lamang sa simula ng huling linggo: +{{count}} sa {{first}}, pababa hanggang +1 sa {{last}}.",
         "zoneAll": "Lahat ng nasa top {{count}} ay may lamang sa simula.",
@@ -561,7 +563,7 @@
         "finalTitle": "Huling linggo",
         "final1": "Sa {{date}}, babalik sa zero ang points.",
         "final2": "May head start ang top {{count}} na qualified na player: +{{count}} para sa first place, pababa hanggang +1 para sa {{count, ordinal}} na puwesto.",
-        "final3": "Kapag tabla: pinakamaraming votes sa huling linggo, tapos ang unang nakaabot sa score.",
+        "final3": "Kapag tabla: pinakamaraming votes, tapos ang unang nakaabot sa score, tapos ang pinakaunang sumali sa contest.",
         "prizeTitle": "Ang premyo",
         "goalTitle": "Pag-unlock ng trip",
         "goalText": "Mabubuksan ang trip sa {{players}} player. Bilang ang bawat player na nagpo-post ng photo.",
@@ -595,7 +597,9 @@
         "note2": "Bibilang mula sa araw na sumali ka sa race (mga challenge mula {{date}}).",
         "note3": "Hindi bibilang sa trip ang perfect week bonus.",
         "how4": "Bilang ang bawat player na nagpo-post ng photo.",
-        "final0": "Mag-post ng {{photos}} photo para malaro ang huling linggo."
+        "final0": "Mag-post ng {{photos}} photo para malaro ang huling linggo.",
+        "friendsNotFinal": "Bilang ang friend bonuses sa buong season, pero hindi sa huling linggo.",
+        "tiesVotes": "Tabla sa points? Mas mataas ang player na may mas maraming votes."
       },
       "over": {
         "title": "Tapos na ang race",

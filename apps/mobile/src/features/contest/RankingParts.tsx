@@ -27,13 +27,14 @@ export function Podium({ rows, meId, bonusFor }: { rows: ContestRow[]; meId: str
         const me = row.userId === meId;
         return (
           <Pressable key={row.userId} style={[styles.step, place === 0 && { flex: 1.15 }]} onPress={() => router.push({ pathname: '/user/[id]', params: { id: row.userId } })}
-                     accessibilityRole="button" accessibilityLabel={`${ordinal(row.rank, i18n.language)}, ${name}, ${t('contest.pts', { count: row.points })}${me ? `, ${t('contest.youLabel')}` : ''}`}>
+                     accessibilityRole="button" accessibilityLabel={`${ordinal(row.rank, i18n.language)}, ${name}, ${t('contest.pts', { count: row.points })}, ${t('contest.votesN', { count: (row.votes ?? row.likes ?? 0) })}${me ? `, ${t('contest.youLabel')}` : ''}`}>
             {place === 0 && <View style={styles.crown}><Crown size={24} /></View>}
             <View style={[styles.ring, { borderColor: medal[place] ?? colors.line }]}>
               <Avatar uri={row.photoUrl} name={row.displayName ?? row.username ?? ''} size={place === 0 ? 58 : 48} />
             </View>
             <Text style={styles.stepName} numberOfLines={1}>{name}</Text>
-            <Text style={styles.muted} numberOfLines={1}>{t('contest.pts', { count: row.points })}</Text>
+            {/* Votes next to points (2026-12-07): most players tie on points, votes rank them. */}
+            <Text style={styles.muted} numberOfLines={1}>{t('contest.pts', { count: row.points })} · {t('contest.votesN', { count: (row.votes ?? row.likes ?? 0) })}</Text>
             {me && <Text style={styles.you}>{t('contest.youLabel')}</Text>}
             {!!bonusFor && bonusFor(row) > 0 && <Text style={styles.hs}>{t('contest.hsBadge', { count: bonusFor(row) })}</Text>}
             <View style={[styles.block, { height: heights[place] ?? 40, backgroundColor: medal[place] ?? colors.line }]}>

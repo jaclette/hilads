@@ -17,7 +17,10 @@ declare(strict_types=1);
  * - Before the final week: points on challenges dated start_date … final_week_start - 1.
  * - At the final week the top headstart_top_n are frozen (N points for #1 … 1 for #N).
  *   Final = points on final-week challenges + head-start.
- * - Ties: most likes received on the phase's photos, then the first to reach the score.
+ * - Ties: most likes (votes) received on the phase's photos, then the first to reach the score, then the earliest to join
+ *   the contest, then the earliest account (2026-12-07; was the user id).
+ * - Friend and crew points count before the final week only (2026-12-07): never in the final week's points, tie-break
+ *   time or breakdown. They still count in the permanent Hilads ranking.
  * - Only players with points are ranked ("Play to enter the race", never "#1" with 0).
  * - The prize goal: prize_threshold_players participants with prize_threshold_photos approved
  *   photos each (1 since 2026-12-07: a player who posted a photo counts); not reached = the fallback
@@ -322,7 +325,8 @@ final class Contest
         $test = $season['is_test'];
         $stmt = Database::pdo()->prepare("
             SELECT cp.user_id, cp.joined_at, cp.disqualified, cp.dq_reason, cp.country,
-                   u.username, u.display_name, u.profile_thumb_photo_url AS thumb, u.email_verified_at IS NOT NULL AS email_verified
+                   u.username, u.display_name, u.profile_thumb_photo_url AS thumb, u.email_verified_at IS NOT NULL AS email_verified,
+                   u.created_at AS account_created
             FROM contest_participants cp JOIN users u ON u.id = cp.user_id
             WHERE cp.season_id = ? AND u.deleted_at IS NULL AND NOT (" . self::excludedSql('u', $test) . ")
             " . ($test ? '' : "AND NOT EXISTS (SELECT 1 FROM contest_testers t WHERE t.user_id = cp.user_id)") . "
@@ -416,7 +420,8 @@ final class Contest
         $in    = implode(',', array_fill(0, count($kinds), '?'));
         $sums  = [];
         $args  = [];
-        foreach (['season' => 'ev.is_season', 'final' => 'NOT ev.is_season'] as $part => $cond) {
+        // The final week never counts friend / crew points (2026-12-07): before it they do.
+        foreach (['season' => 'ev.is_season', 'final' => "NOT ev.is_season AND ev.kind NOT IN ('friend_joined', 'crew_bonus')"] as $part => $cond) {
             foreach (array_keys(self::ZERO_BY) as $group) {
                 $of = array_keys(array_filter(self::KIND_GROUPS, static fn(string $g): bool => $g === $group));
                 if ($of === []) {
@@ -583,6 +588,7 @@ final class Contest
             $group = self::KIND_GROUPS[(string) $e['kind']] ?? null;
             if ($group === null || !isset($totals[$id]) || (string) $e['date'] < $join[$id]) continue;
             $part = (string) $e['date'] < $fws ? 'season' : 'final';
+            if ($part === 'final' && $group === 'friends') continue;   // friend points: before the final week only
             $pts  = (int) $e['points'];
             $totals[$id][$part . 'By'][$group] += $pts;
             $totals[$id][$part . 'Points'] += $pts;
@@ -607,7 +613,7 @@ final class Contest
             $rows[$id] = [
                 'userId' => $id, 'username' => $p['username'] ?? null, 'displayName' => $p['display_name'] ?? null,
                 'thumb' => $p['thumb'] ?? null, 'country' => $p['country'] ?? null,
-                'joinedAt' => (string) $p['joined_at'], 'joinDate' => (string) ($p['join_date'] ?? $season['start_date']),
+                'joinedAt' => (string) $p['joined_at'], 'accountCreated' => (int) ($p['account_created'] ?? 0), 'joinDate' => (string) ($p['join_date'] ?? $season['start_date']),
                 'disqualified' => DailyProofRepository::bool($p['disqualified'] ?? false), 'dqReason' => $p['dq_reason'] ?? null,
                 'photos' => $t['photos'], 'seasonPhotos' => $t['seasonPhotos'], 'seasonLikes' => $t['seasonLikes'], 'finalLikes' => $t['finalLikes'], 'allLikes' => $t['allLikes'],
                 'seasonBy' => $t['seasonBy'], 'finalBy' => $t['finalBy'], 'seasonPoints' => $t['seasonPoints'], 'finalPoints' => $t['finalPoints'],
@@ -637,7 +643,9 @@ final class Contest
                 && ($points === 'seasonPoints' || $points === 'prevSeasonPoints' || $r['finalEligible'])));
             usort($ids, static function ($x, $y) use ($rows, $points, $likes, $reached): int {
                 $a = $rows[$x]; $b = $rows[$y];
-                return [$b[$points], $b[$likes], $a[$reached] ?: PHP_INT_MAX, (string) $x] <=> [$a[$points], $a[$likes], $b[$reached] ?: PHP_INT_MAX, (string) $y];
+                // Last resorts (2026-12-07): the earliest to join the contest, then the earliest account; the id only if both are equal.
+                return [$b[$points], $b[$likes], $a[$reached] ?: PHP_INT_MAX, self::joinTs($a), $a['accountCreated'] ?: PHP_INT_MAX, (string) $x]
+                   <=> [$a[$points], $a[$likes], $b[$reached] ?: PHP_INT_MAX, self::joinTs($b), $b['accountCreated'] ?: PHP_INT_MAX, (string) $y];
             });
             return array_map('strval', $ids);
         };
@@ -676,6 +684,13 @@ final class Contest
         ];
     }
 
+    /** A row's contest join time (unix), for the ties; unknown last. */
+    private static function joinTs(array $r): int
+    {
+        $t = strtotime((string) ($r['joinedAt'] ?? ''));
+        return $t === false ? PHP_INT_MAX : $t;
+    }
+
     /** The season ranking's players who may get a head start: the ones qualified for the final week, in order. */
     public static function headstartOrder(array $seasonOrder, array $rows): array
     {
@@ -700,6 +715,18 @@ final class Contest
         if ($min <= 0 || empty($season['final_week_start'])) return null;
         return (new DateTimeImmutable((string) $season['final_week_start'] . ' 12:00:00', new DateTimeZone('UTC')))
             ->modify("-{$min} days")->format('Y-m-d');
+    }
+
+    /**
+     * The days on which a NEW player can still join and reach the final week's photos: from the start to the last day to
+     * join, both included (0 = nobody can; null = no requirement). The admin warns below JOIN_WINDOW_MIN.
+     */
+    public const JOIN_WINDOW_MIN = 14;
+    public static function joinWindowDays(array $season): ?int
+    {
+        $last = self::lastJoinDate($season);
+        if ($last === null || empty($season['start_date'])) return null;
+        return $last < (string) $season['start_date'] ? 0 : self::daysBetween((string) $season['start_date'], $last) + 1;
     }
 
     /** Challenge days from $from to the day before $to (Y-m-d), 0 when none. */
@@ -1292,9 +1319,11 @@ Before {{start}}, the app may show a preview of the Contest. Points earned befor
 
 ## 4. Points
 The Contest uses the regular Hilads points, the same ones as in the app's rankings, except the perfect-week bonus, which doesn't count in the Contest. They count for the Contest from the day you join, on the daily challenges dated during the Contest:
-- **Play:** +{{play}} points for each daily challenge you play (one approved photo, once a day).
-- **Podium:** +{{top1}}, +{{top2}} or +{{top3}} points when your photo is 1st, 2nd or 3rd of the day worldwide (most likes; a tie goes to the photo posted first).
-- **Friends:** +{{friend}} points when a friend who signed up with your invite link has their first photo approved, for up to {{friends_month}} friends a calendar month, and +{{crew}} more points for your {{crew_size}}th friend of the month. A friend who already had an account, or who uses the same phone as you, doesn't count.
+- **Daily photo:** +{{play}} points for each daily challenge you play (one approved photo, once a day).
+- **The day's top 3:** +{{top1}}, +{{top2}} or +{{top3}} points when your photo is 1st, 2nd or 3rd of the day worldwide. The top 3 are the day's 3 photos with the most votes; a tie goes to the photo posted first; a photo needs at least one vote to place. Only votes from accounts that meet section 9 count (a confirmed email, an account at least 3 days old, one account per device).
+- **Friends:** +{{friend}} points when a friend who signed up with your invite link has their first photo approved, for up to {{friends_month}} friends a calendar month, and +{{crew}} more points (crew bonus) for your {{crew_size}}th friend of the month. A friend who already had an account, or who uses the same phone as you, doesn't count. **Friend bonuses count during the season, not in the final week.**
+- **Votes:** votes don't give points on their own: they decide the day's top 3, and they break ties (section 5).
+- **Not counted in the Contest:** the perfect-week bonus (it counts only in the permanent Hilads ranking).
 
 Points earned before you join, or on challenges dated outside the Contest, don't count. Photos and points removed by moderation are removed from the Contest too.
 
@@ -1302,7 +1331,7 @@ Points earned before you join, or on challenges dated outside the Contest, don't
 - **Who plays the final week:** only participants with at least {{final_photos}} approved photos posted during the Contest before {{final_start}}. You can post at most one photo a day (one daily challenge a day, one photo per challenge), so to reach {{final_photos}} photos you must join on {{last_join}} at the latest. Participants who join later can still play and their photos count toward the players' goal (section 6), but they can't play the final week or win.
 - The final week has its own ranking. Points start from zero on {{final_start}}: only points from the final week's challenges count in it, and only participants who qualified (above) are ranked in it.
 - **Head start:** the top {{hs_top}} qualified participants of the ranking before the final week start it with a bonus: {{hs_top}} points for first place, down to 1 point for {{hs_top_place}} place. A participant who didn't qualify gets no head start; the next qualified participant moves up.
-- **Ties:** the player whose photos got the most likes during the final week is ahead; if still tied, the first to reach the score.
+- **Ties** (in the ranking before the final week and in the final-week ranking): the player whose photos got the most votes in that part of the Contest is ahead; if still tied, the first to reach the score; if still tied, the earliest to join the Contest. Since most players earn the same {{play}} points a day, votes will often decide the order.
 - The winner is the qualified participant who finishes first in the final-week ranking when the Contest ends on {{end}}, after the checks in section 9. Hilads announces the result in the app within [TBD] days and contacts the winner in the app and by email. If the winner doesn't answer within [TBD] days, or isn't eligible, the next eligible participant in the final-week ranking wins.
 
 ## 6. The players' goal

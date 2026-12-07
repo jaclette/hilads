@@ -400,7 +400,9 @@
     "step4Title": "Die Reise wird bei {{count}} Spielern freigeschaltet",
     "joinBy": "Mach bis zum {{date}} mit, um gewinnen zu können.",
     "tooLate": "Wenn du jetzt einsteigst, schaffst du die {{photos}} Fotos vor der Finalwoche nicht mehr und kannst diese Saison nicht gewinnen. Deine Fotos zählen trotzdem für die {{goal}} Spieler.",
-    "tooLateNoGoal": "Wenn du jetzt einsteigst, schaffst du die {{photos}} Fotos vor der Finalwoche nicht mehr und kannst diese Saison nicht gewinnen. Du kannst trotzdem für deine Hilads-Punkte spielen."
+    "tooLateNoGoal": "Wenn du jetzt einsteigst, schaffst du die {{photos}} Fotos vor der Finalwoche nicht mehr und kannst diese Saison nicht gewinnen. Du kannst trotzdem für deine Hilads-Punkte spielen.",
+    "votesN_one": "{{count}} Stimme",
+    "votesN_other": "{{count}} Stimmen"
   },
   "trip": {
     "sections": {
@@ -473,7 +475,7 @@
       "emptyUpcoming": "Das Rennen startet am {{date}}.",
       "noteBefore": "Finalwoche ab {{date}}: Die Punkte starten wieder bei null. Die Top {{count}} behalten einen Vorsprung (bis zu +{{count}}).",
       "noteFinal": "Die Punkte starteten am {{date}} wieder bei null. Die Top {{count}} davor behielten einen Vorsprung (bis zu +{{count}}). Wer am {{end}} Erster ist, gewinnt.",
-      "ties": "Gleichstand: die meisten Stimmen in der Finalwoche, dann wer den Punktestand zuerst erreicht.",
+      "ties": "Gleichstand: die meisten Stimmen, dann wer den Punktestand zuerst erreicht, dann wer zuerst beim Wettbewerb mitgemacht hat.",
       "ptsNote": "Trip-Punkte zählen ab deinem Beitritt, ohne den Bonus für die perfekte Woche, und können daher von {{world}} abweichen.",
       "zone": "Die Top {{count}} starten mit Vorsprung in die Finalwoche: +{{count}} für Platz {{first}}, bis +1 für Platz {{last}}.",
       "zoneAll": "Alle in den Top {{count}} starten mit Vorsprung.",
@@ -524,7 +526,7 @@
       "finalTitle": "Finalwoche",
       "final1": "Am {{date}} starten die Punkte wieder bei null.",
       "final2": "Die Top {{count}} der qualifizierten Spieler starten mit Vorsprung: +{{count}} für den ersten Platz, bis hinunter zu +1 für den {{count, ordinal}} Platz.",
-      "final3": "Gleichstand: die meisten Stimmen in der Finalwoche, dann wer den Punktestand zuerst erreicht.",
+      "final3": "Gleichstand: die meisten Stimmen, dann wer den Punktestand zuerst erreicht, dann wer zuerst beim Wettbewerb mitgemacht hat.",
       "prizeTitle": "Der Preis",
       "goalTitle": "Die Reise freischalten",
       "goalText": "Die Reise wird bei {{players}} Spielern freigeschaltet. Jeder Spieler, der ein Foto postet, zählt.",
@@ -558,7 +560,9 @@
       "note2": "Sie zählen ab dem Tag, an dem du ins Rennen gehst (Challenges ab dem {{date}}).",
       "note3": "Der Bonus für die perfekte Woche zählt nicht für die Reise.",
       "how4": "Jeder Spieler, der ein Foto postet, zählt.",
-      "final0": "Poste {{photos}} Fotos, um die Finalwoche zu spielen."
+      "final0": "Poste {{photos}} Fotos, um die Finalwoche zu spielen.",
+      "friendsNotFinal": "Freundes-Boni zählen während der Saison, nicht in der Finalwoche.",
+      "tiesVotes": "Punktgleich? Wer mehr Stimmen hat, steht weiter oben."
     },
     "over": {
       "title": "Das Rennen ist vorbei",

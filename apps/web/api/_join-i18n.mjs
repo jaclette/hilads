@@ -47,7 +47,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "A friend who joined with your link posts their first photo (up to {{count}} friends a month)",
   "ptsCrew": "Crew bonus: {{count}} friends in the same month",
   "ptsVotes": "Votes don't add points on their own: they decide the day's top 3.",
-  "ptsNot": "Not counted in the contest: the perfect-week bonus."
+  "ptsNot": "Not counted in the contest: the perfect-week bonus.",
+  "ptsFriendsSeason": "Friend bonuses count during the season, not in the final week.",
+  "ptsTies": "Tied on points? The player with the most votes ranks higher."
  },
  "fr": {
   "cta": "Télécharger l'app gratuite",
@@ -93,7 +95,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Un ami qui a rejoint avec ton lien poste sa première photo (jusqu'à {{count}} amis par mois)",
   "ptsCrew": "Bonus d'équipe : {{count}} amis dans le même mois",
   "ptsVotes": "Les votes ne rapportent pas de points en eux-mêmes : ils décident du top 3 du jour.",
-  "ptsNot": "Non compté dans le concours : le bonus de semaine parfaite."
+  "ptsNot": "Non compté dans le concours : le bonus de semaine parfaite.",
+  "ptsFriendsSeason": "Les bonus amis comptent pendant la saison, pas pendant la dernière semaine.",
+  "ptsTies": "Égalité de points ? Le joueur qui a le plus de votes passe devant."
  },
  "de": {
   "cta": "Hol dir die kostenlose App",
@@ -139,7 +143,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Ein Freund, der über deinen Link dabei ist, postet sein erstes Foto (bis zu {{count}} Freunde pro Monat)",
   "ptsCrew": "Crew-Bonus: {{count}} Freunde im selben Monat",
   "ptsVotes": "Stimmen bringen allein keine Punkte: Sie entscheiden über die Top 3 des Tages.",
-  "ptsNot": "Zählt nicht im Wettbewerb: der Bonus für die perfekte Woche."
+  "ptsNot": "Zählt nicht im Wettbewerb: der Bonus für die perfekte Woche.",
+  "ptsFriendsSeason": "Freundes-Boni zählen während der Saison, nicht in der Finalwoche.",
+  "ptsTies": "Punktgleich? Wer mehr Stimmen hat, steht weiter oben."
  },
  "es": {
   "cta": "Descarga la app gratis",
@@ -185,7 +191,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Un amigo que se unió con tu enlace publica su primera foto (hasta {{count}} amigos al mes)",
   "ptsCrew": "Bonus de grupo: {{count}} amigos en el mismo mes",
   "ptsVotes": "Los votos no suman puntos por sí solos: deciden el top 3 del día.",
-  "ptsNot": "No cuenta en el concurso: el bonus de semana perfecta."
+  "ptsNot": "No cuenta en el concurso: el bonus de semana perfecta.",
+  "ptsFriendsSeason": "Los bonus por amigos cuentan durante la temporada, no en la última semana.",
+  "ptsTies": "¿Empate a puntos? Queda por delante el jugador con más votos."
  },
  "it": {
   "cta": "Scarica l'app gratis",
@@ -231,7 +239,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Un amico entrato con il tuo link pubblica la sua prima foto (fino a {{count}} amici al mese)",
   "ptsCrew": "Bonus gruppo: {{count}} amici nello stesso mese",
   "ptsVotes": "I voti da soli non danno punti: decidono la top 3 del giorno.",
-  "ptsNot": "Non conta nel concorso: il bonus della settimana perfetta."
+  "ptsNot": "Non conta nel concorso: il bonus della settimana perfetta.",
+  "ptsFriendsSeason": "I bonus amici contano durante la stagione, non nell'ultima settimana.",
+  "ptsTies": "Pari punti? Passa davanti il giocatore con più voti."
  },
  "pt-br": {
   "cta": "Baixe o app grátis",
@@ -277,7 +287,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Um amigo que entrou pelo seu link posta a primeira foto (até {{count}} amigos por mês)",
   "ptsCrew": "Bônus de turma: {{count}} amigos no mesmo mês",
   "ptsVotes": "Votos não dão pontos sozinhos: eles decidem o top 3 do dia.",
-  "ptsNot": "Não conta na disputa: o bônus de semana perfeita."
+  "ptsNot": "Não conta na disputa: o bônus de semana perfeita.",
+  "ptsFriendsSeason": "Os bônus de amigos contam durante a temporada, não na última semana.",
+  "ptsTies": "Empate em pontos? Fica na frente o jogador com mais votos."
  },
  "pt-pt": {
   "cta": "Instala a app gratuita",
@@ -323,7 +335,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Um amigo que entrou pelo teu link publica a primeira foto (até {{count}} amigos por mês)",
   "ptsCrew": "Bónus de grupo: {{count}} amigos no mesmo mês",
   "ptsVotes": "Os votos não dão pontos sozinhos: decidem o top 3 do dia.",
-  "ptsNot": "Não conta na corrida: o bónus de semana perfeita."
+  "ptsNot": "Não conta na corrida: o bónus de semana perfeita.",
+  "ptsFriendsSeason": "Os bónus de amigos contam durante a temporada, não na última semana.",
+  "ptsTies": "Empatado em pontos? Fica à frente o jogador com mais votos."
  },
  "nl": {
   "cta": "Download de gratis app",
@@ -369,7 +383,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Een vriend die via jouw link meedoet, post zijn eerste foto (tot {{count}} vrienden per maand)",
   "ptsCrew": "Crewbonus: {{count}} vrienden in dezelfde maand",
   "ptsVotes": "Stemmen leveren op zich geen punten op: ze bepalen de top 3 van de dag.",
-  "ptsNot": "Telt niet mee in de wedstrijd: de bonus voor een perfecte week."
+  "ptsNot": "Telt niet mee in de wedstrijd: de bonus voor een perfecte week.",
+  "ptsFriendsSeason": "Vriendenbonussen tellen tijdens het seizoen, niet in de laatste week.",
+  "ptsTies": "Gelijk aantal punten? De speler met de meeste stemmen staat hoger."
  },
  "id": {
   "cta": "Dapatkan aplikasinya gratis",
@@ -415,7 +431,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Teman yang gabung lewat link-mu memposting foto pertamanya (maksimal {{count}} teman per bulan)",
   "ptsCrew": "Bonus geng: {{count}} teman di bulan yang sama",
   "ptsVotes": "Vote tidak menambah poin dengan sendirinya: vote menentukan 3 teratas hari itu.",
-  "ptsNot": "Tidak dihitung dalam kontes: bonus minggu sempurna."
+  "ptsNot": "Tidak dihitung dalam kontes: bonus minggu sempurna.",
+  "ptsFriendsSeason": "Bonus teman dihitung selama musim, tidak di minggu final.",
+  "ptsTies": "Poin sama? Pemain dengan vote terbanyak ada di atas."
  },
  "fil": {
   "cta": "Kunin ang libreng app",
@@ -461,7 +479,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Nag-post ng unang photo ang kaibigang sumali gamit ang link mo (hanggang {{count}} kaibigan kada buwan)",
   "ptsCrew": "Crew bonus: {{count}} kaibigan sa iisang buwan",
   "ptsVotes": "Hindi nagdadagdag ng points ang votes mismo: sila ang nagpapasya ng top 3 ng araw.",
-  "ptsNot": "Hindi bilang sa contest: ang perfect-week bonus."
+  "ptsNot": "Hindi bilang sa contest: ang perfect-week bonus.",
+  "ptsFriendsSeason": "Bilang ang friend bonuses sa buong season, pero hindi sa huling linggo.",
+  "ptsTies": "Tabla sa points? Mas mataas ang player na may mas maraming votes."
  },
  "hi": {
   "cta": "मुफ़्त ऐप पाएँ",
@@ -507,7 +527,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "आपके लिंक से जुड़ा दोस्त अपनी पहली फ़ोटो पोस्ट करता है (महीने में {{count}} दोस्तों तक)",
   "ptsCrew": "क्रू बोनस: एक ही महीने में {{count}} दोस्त",
   "ptsVotes": "वोट अपने आप अंक नहीं देते: वे दिन के टॉप 3 तय करते हैं।",
-  "ptsNot": "प्रतियोगिता में नहीं गिना जाता: परफ़ेक्ट वीक बोनस।"
+  "ptsNot": "प्रतियोगिता में नहीं गिना जाता: परफ़ेक्ट वीक बोनस।",
+  "ptsFriendsSeason": "दोस्तों वाले बोनस सीज़न के दौरान गिने जाते हैं, फ़ाइनल वीक में नहीं।",
+  "ptsTies": "अंक बराबर? ज़्यादा वोट वाला खिलाड़ी ऊपर रहता है।"
  },
  "ja": {
   "cta": "無料アプリを入手",
@@ -553,7 +575,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "あなたのリンクから参加した友だちが最初の写真を投稿（月 {{count}} 人まで）",
   "ptsCrew": "クルーボーナス：同じ月に友だち {{count}} 人",
   "ptsVotes": "投票そのものはポイントになりません：その日のトップ 3 を決めます。",
-  "ptsNot": "コンテストでは対象外：パーフェクトウィークのボーナス。"
+  "ptsNot": "コンテストでは対象外：パーフェクトウィークのボーナス。",
+  "ptsFriendsSeason": "友だちボーナスはシーズン中に加算され、ファイナルウィークでは加算されません。",
+  "ptsTies": "ポイントが同じなら？票数の多いプレイヤーが上位になります。"
  },
  "ko": {
   "cta": "무료 앱 받기",
@@ -599,7 +623,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "내 링크로 가입한 친구가 첫 사진을 올림 (한 달에 친구 {{count}}명까지)",
   "ptsCrew": "크루 보너스: 같은 달에 친구 {{count}}명",
   "ptsVotes": "투표 자체로는 점수가 오르지 않아요: 그날의 톱 3를 정해요.",
-  "ptsNot": "대회에는 포함되지 않음: 퍼펙트 위크 보너스."
+  "ptsNot": "대회에는 포함되지 않음: 퍼펙트 위크 보너스.",
+  "ptsFriendsSeason": "친구 보너스는 시즌 동안 집계되고, 파이널 위크에는 집계되지 않아요.",
+  "ptsTies": "점수가 같다면? 표를 더 많이 받은 플레이어가 위에 올라요."
  },
  "ru": {
   "cta": "Скачать бесплатное приложение",
@@ -645,7 +671,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Друг, пришедший по твоей ссылке, публикует первое фото (до {{count}} друзей в месяц)",
   "ptsCrew": "Бонус за компанию: {{count}} друзей за один месяц",
   "ptsVotes": "Голоса сами по себе не дают очков: они определяют топ-3 дня.",
-  "ptsNot": "Не идёт в зачёт конкурса: бонус за идеальную неделю."
+  "ptsNot": "Не идёт в зачёт конкурса: бонус за идеальную неделю.",
+  "ptsFriendsSeason": "Бонусы за друзей идут в зачёт в течение сезона, но не в финальную неделю.",
+  "ptsTies": "Равенство очков? Выше тот, у кого больше голосов."
  },
  "ar": {
   "cta": "احصل على التطبيق مجانًا",
@@ -691,7 +719,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "صديق انضم عبر رابطك ينشر أول صورة له (حتى {{count}} أصدقاء في الشهر)",
   "ptsCrew": "مكافأة الشلة: {{count}} أصدقاء في الشهر نفسه",
   "ptsVotes": "الأصوات وحدها لا تمنح نقاطًا: إنها تحدد أفضل 3 في اليوم.",
-  "ptsNot": "لا تُحتسب في المسابقة: مكافأة الأسبوع المثالي."
+  "ptsNot": "لا تُحتسب في المسابقة: مكافأة الأسبوع المثالي.",
+  "ptsFriendsSeason": "تُحتسب مكافآت الأصدقاء خلال الموسم، لا في الأسبوع الأخير.",
+  "ptsTies": "تعادل في النقاط؟ يتقدّم اللاعب صاحب الأصوات الأكثر."
  },
  "th": {
   "cta": "รับแอปฟรี",
@@ -737,7 +767,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "เพื่อนที่เข้าร่วมผ่านลิงก์ของคุณโพสต์รูปแรก (สูงสุด {{count}} คนต่อเดือน)",
   "ptsCrew": "โบนัสแก๊ง: เพื่อน {{count}} คนในเดือนเดียวกัน",
   "ptsVotes": "โหวตไม่ได้เพิ่มคะแนนโดยตรง: แต่ใช้ตัดสิน 3 อันดับแรกของวัน",
-  "ptsNot": "ไม่นับในการแข่งขัน: โบนัสสัปดาห์สมบูรณ์แบบ"
+  "ptsNot": "ไม่นับในการแข่งขัน: โบนัสสัปดาห์สมบูรณ์แบบ",
+  "ptsFriendsSeason": "โบนัสเพื่อนนับระหว่างซีซัน แต่ไม่นับในสัปดาห์สุดท้าย",
+  "ptsTies": "คะแนนเท่ากัน? ผู้เล่นที่ได้โหวตมากกว่าจะอยู่อันดับสูงกว่า"
  },
  "vi": {
   "cta": "Tải ứng dụng miễn phí",
@@ -783,7 +815,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "Một người bạn tham gia qua link của bạn đăng ảnh đầu tiên (tối đa {{count}} bạn mỗi tháng)",
   "ptsCrew": "Thưởng nhóm: {{count}} người bạn trong cùng một tháng",
   "ptsVotes": "Lượt bình chọn không tự cộng điểm: chúng quyết định top 3 của ngày.",
-  "ptsNot": "Không tính trong cuộc thi: thưởng tuần hoàn hảo."
+  "ptsNot": "Không tính trong cuộc thi: thưởng tuần hoàn hảo.",
+  "ptsFriendsSeason": "Thưởng bạn bè được tính trong mùa, không tính trong tuần cuối.",
+  "ptsTies": "Bằng điểm? Người chơi có nhiều lượt bình chọn hơn xếp trên."
  },
  "zh-hans": {
   "cta": "免费下载应用",
@@ -829,7 +863,9 @@ export const JOIN_STRINGS = {
   "ptsFriend": "通过你的链接加入的好友发布第一张照片（每月最多 {{count}} 位好友）",
   "ptsCrew": "好友团奖励：同一个月内 {{count}} 位好友",
   "ptsVotes": "投票本身不加分：它们决定当天的前 3 名。",
-  "ptsNot": "不计入比赛：完美周奖励。"
+  "ptsNot": "不计入比赛：完美周奖励。",
+  "ptsFriendsSeason": "好友奖励在赛季期间计入，决赛周不计入。",
+  "ptsTies": "积分相同？得票更多的玩家排名更高。"
  },
  "zh-hant": {
   "cta": "免費下載應用程式",
@@ -875,6 +911,8 @@ export const JOIN_STRINGS = {
   "ptsFriend": "透過你的連結加入的好友發布第一張照片（每月最多 {{count}} 位好友）",
   "ptsCrew": "好友團獎勵：同一個月內 {{count}} 位好友",
   "ptsVotes": "投票本身不加分：它們決定當天的前 3 名。",
-  "ptsNot": "不計入比賽：完美週獎勵。"
+  "ptsNot": "不計入比賽：完美週獎勵。",
+  "ptsFriendsSeason": "好友獎勵在賽季期間計入，決賽週不計入。",
+  "ptsTies": "積分相同？得票更多的玩家排名更高。"
  }
 }

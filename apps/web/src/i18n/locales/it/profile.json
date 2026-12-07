@@ -449,7 +449,9 @@
       "step4Title": "Il viaggio si sblocca a {{count}} giocatori",
       "joinBy": "Entra entro il {{date}} per poter vincere.",
       "tooLate": "Entrando ora, non puoi più arrivare a {{photos}} foto prima dell'ultima settimana, quindi non puoi vincere questa stagione. Le tue foto contano comunque per i {{goal}} giocatori.",
-      "tooLateNoGoal": "Entrando ora, non puoi più arrivare a {{photos}} foto prima dell'ultima settimana, quindi non puoi vincere questa stagione. Puoi comunque giocare per i tuoi punti Hilads."
+      "tooLateNoGoal": "Entrando ora, non puoi più arrivare a {{photos}} foto prima dell'ultima settimana, quindi non puoi vincere questa stagione. Puoi comunque giocare per i tuoi punti Hilads.",
+      "votesN_one": "{{count}} voto",
+      "votesN_other": "{{count}} voti"
     },
     "trip": {
       "sections": {
@@ -523,7 +525,7 @@
         "emptyUpcoming": "La gara inizia il {{date}}.",
         "noteBefore": "Ultima settimana dal {{date}}: i punti ripartono da zero. La top {{count}} mantiene un vantaggio (fino a +{{count}}).",
         "noteFinal": "I punti sono ripartiti da zero il {{date}}. La top {{count}} di prima ha mantenuto un vantaggio (fino a +{{count}}). Vince il primo classificato del {{end}}.",
-        "ties": "Parità: più voti nell'ultima settimana, poi chi ha raggiunto il punteggio per primo.",
+        "ties": "Parità: più voti, poi chi ha raggiunto il punteggio per primo, poi chi è entrato prima nel concorso.",
         "ptsNote": "I punti del viaggio contano dal giorno in cui ti sei iscritto, senza il bonus settimana perfetta: possono differire da {{world}}.",
         "zone": "I primi {{count}} partono in vantaggio nella settimana finale: +{{count}} al {{first}}, fino a +1 al {{last}}.",
         "zoneAll": "Tutti nei primi {{count}} partono in vantaggio.",
@@ -574,7 +576,7 @@
         "finalTitle": "Ultima settimana",
         "final1": "Il {{date}} i punti ripartono da zero.",
         "final2": "I primi {{count}} giocatori qualificati partono in vantaggio: +{{count}} per il primo posto, giù fino a +1 per il {{count, ordinal}} posto.",
-        "final3": "Parità: più voti nell'ultima settimana, poi chi ha raggiunto il punteggio per primo.",
+        "final3": "Parità: più voti, poi chi ha raggiunto il punteggio per primo, poi chi è entrato prima nel concorso.",
         "prizeTitle": "Il premio",
         "goalTitle": "Sbloccare il viaggio",
         "goalText": "Il viaggio si sblocca a {{players}} giocatori. Conta ogni giocatore che pubblica una foto.",
@@ -608,7 +610,9 @@
         "note2": "Contano dal giorno in cui entri in gara (sfide dal {{date}}).",
         "note3": "Il bonus settimana perfetta non conta per il viaggio.",
         "how4": "Conta ogni giocatore che pubblica una foto.",
-        "final0": "Pubblica {{photos}} foto per giocare l'ultima settimana."
+        "final0": "Pubblica {{photos}} foto per giocare l'ultima settimana.",
+        "friendsNotFinal": "I bonus amici contano durante la stagione, non nell'ultima settimana.",
+        "tiesVotes": "Pari punti? Passa davanti il giocatore con più voti."
       },
       "over": {
         "title": "La gara è finita",

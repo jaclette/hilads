@@ -570,7 +570,7 @@ export function Podium({ rows, meId, t, onOpenProfile, bonusFor }) {
             {place === 0 && <svg className="ls-crown" width="26" height="21" viewBox="0 0 30 24" aria-hidden="true"><path d="M3 8.5 L8.5 14 L15 4.5 L21.5 14 L27 8.5 L25 21 L5 21 Z" fill="var(--medal-gold)" stroke="var(--on-medal)" strokeWidth="1.8" strokeLinejoin="round" /><circle cx="3" cy="7.5" r="2.2" fill="var(--medal-gold)" stroke="var(--on-medal)" strokeWidth="1.5" /><circle cx="15" cy="3.5" r="2.2" fill="var(--medal-gold)" stroke="var(--on-medal)" strokeWidth="1.5" /><circle cx="27" cy="7.5" r="2.2" fill="var(--medal-gold)" stroke="var(--on-medal)" strokeWidth="1.5" /></svg>}
             <span className="ls-ring"><AvatarWithFlag userId={row.userId} displayName={row.displayName ?? row.username} photoUrl={row.photoUrl} size={place === 0 ? 58 : 48} /></span>
             <span className="ls-step-name">{name}</span>
-            <span className="dc-muted">{t('contest.pts', { count: row.points })}</span>
+            <span className="dc-muted">{t('contest.pts', { count: row.points })} · {t('contest.votesN', { count: (row.votes ?? row.likes ?? 0) })}</span>
             {row.userId === meId && <span className="ls-you">{t('contest.youLabel')}</span>}
             {bonusFor && bonusFor(row) > 0 && <span className="ls-hs">{t('contest.hsBadge', { count: bonusFor(row) })}</span>}
             <span className="ls-block">{row.rank}</span>

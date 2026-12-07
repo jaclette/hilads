@@ -229,6 +229,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
         <tr><td>${esc(t('ptsCrew', { count: pt.crewSize ?? 5 }))}</td><td>+${esc(pt.crew ?? 50)}</td></tr>
       </table>
       <p>${esc(t('ptsVotes'))}</p>
+      <p>${esc(t('ptsTies'))}</p>
+      <p>${esc(t('ptsFriendsSeason'))}</p>
       <p>${esc(t('ptsNot'))}</p>
     </details>
   </section>`)

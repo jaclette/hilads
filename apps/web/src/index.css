@@ -13758,3 +13758,4 @@ div.tr-status { cursor: default; }
 .ls-too-late { display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--warning);
   background: var(--surface); color: var(--text); margin: 0; }
 .ls-too-late svg { flex: none; color: var(--warning); margin-top: 2px; }
+.tr-row-votes { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }

@@ -400,7 +400,9 @@
     "step4Title": "De reis wordt ontgrendeld bij {{count}} spelers",
     "joinBy": "Doe uiterlijk {{date}} mee om te kunnen winnen.",
     "tooLate": "Als je nu meedoet, haal je de {{photos}} foto's voor de laatste week niet meer, dus kun je dit seizoen niet winnen. Je foto's tellen wel mee voor de {{goal}} spelers.",
-    "tooLateNoGoal": "Als je nu meedoet, haal je de {{photos}} foto's voor de laatste week niet meer, dus kun je dit seizoen niet winnen. Je kunt nog steeds spelen voor je Hilads-punten."
+    "tooLateNoGoal": "Als je nu meedoet, haal je de {{photos}} foto's voor de laatste week niet meer, dus kun je dit seizoen niet winnen. Je kunt nog steeds spelen voor je Hilads-punten.",
+    "votesN_one": "{{count}} stem",
+    "votesN_other": "{{count}} stemmen"
   },
   "trip": {
     "sections": {
@@ -473,7 +475,7 @@
       "emptyUpcoming": "De race start op {{date}}.",
       "noteBefore": "Laatste week vanaf {{date}}: de punten beginnen weer bij nul. De top {{count}} houdt een voorsprong (tot +{{count}}).",
       "noteFinal": "De punten begonnen op {{date}} weer bij nul. De top {{count}} daarvoor hield een voorsprong (tot +{{count}}). Wie op {{end}} eerste staat, wint.",
-      "ties": "Gelijkspel: de meeste stemmen in de laatste week, daarna wie de score als eerste haalde.",
+      "ties": "Gelijkspel: de meeste stemmen, daarna wie de score als eerste haalde, daarna wie als eerste meedeed aan de wedstrijd.",
       "ptsNote": "Trippunten tellen vanaf de dag dat je meedeed, zonder de bonus voor een perfecte week, dus ze kunnen afwijken van {{world}}.",
       "zone": "De top {{count}} begint de finaleweek met voorsprong: +{{count}} voor de {{first}}, tot +1 voor de {{last}}.",
       "zoneAll": "Iedereen in de top {{count}} begint met voorsprong.",
@@ -524,7 +526,7 @@
       "finalTitle": "Laatste week",
       "final1": "Op {{date}} beginnen de punten weer bij nul.",
       "final2": "De top {{count}} van de gekwalificeerde spelers begint met voorsprong: +{{count}} voor de eerste plaats, aflopend tot +1 voor de {{count, ordinal}} plaats.",
-      "final3": "Gelijkspel: de meeste stemmen in de laatste week, daarna wie de score als eerste haalde.",
+      "final3": "Gelijkspel: de meeste stemmen, daarna wie de score als eerste haalde, daarna wie als eerste meedeed aan de wedstrijd.",
       "prizeTitle": "De prijs",
       "goalTitle": "De reis ontgrendelen",
       "goalText": "De reis wordt ontgrendeld bij {{players}} spelers. Elke speler die een foto post, telt mee.",
@@ -558,7 +560,9 @@
       "note2": "Ze tellen vanaf de dag dat je meedoet aan de race (challenges vanaf {{date}}).",
       "note3": "De bonus voor een perfecte week telt niet voor de reis.",
       "how4": "Elke speler die een foto post, telt mee.",
-      "final0": "Post {{photos}} foto's om de laatste week te spelen."
+      "final0": "Post {{photos}} foto's om de laatste week te spelen.",
+      "friendsNotFinal": "Vriendenbonussen tellen tijdens het seizoen, niet in de laatste week.",
+      "tiesVotes": "Gelijk aantal punten? De speler met de meeste stemmen staat hoger."
     },
     "over": {
       "title": "De race is voorbij",

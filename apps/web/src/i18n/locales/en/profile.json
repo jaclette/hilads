@@ -437,7 +437,9 @@
       "step4Title": "The trip unlocks at {{count}} players",
       "joinBy": "Join by {{date}} to be able to win.",
       "tooLate": "Joining now, you can't reach {{photos}} photos before the final week, so you can't win this season. Your photos still count toward the {{goal}} players.",
-      "tooLateNoGoal": "Joining now, you can't reach {{photos}} photos before the final week, so you can't win this season. You can still play for your Hilads points."
+      "tooLateNoGoal": "Joining now, you can't reach {{photos}} photos before the final week, so you can't win this season. You can still play for your Hilads points.",
+      "votesN_one": "{{count}} vote",
+      "votesN_other": "{{count}} votes"
     },
     "trip": {
       "sections": {
@@ -510,7 +512,7 @@
         "emptyUpcoming": "The race starts {{date}}.",
         "noteBefore": "Final week from {{date}}: points start from zero. The top {{count}} keep a head start (up to +{{count}}).",
         "noteFinal": "Points started from zero on {{date}}. The top {{count}} before it kept a head start (up to +{{count}}). First place on {{end}} wins.",
-        "ties": "Ties: most votes in the final week, then the first to reach the score.",
+        "ties": "Ties: most votes, then the first to reach the score, then the earliest to join the contest.",
         "ptsNote": "Trip points count from the day you joined, without the perfect-week bonus, so they can differ from {{world}}.",
         "zone": "Top {{count}} start the final week ahead: +{{count}} for {{first}}, down to +1 for {{last}}.",
         "zoneAll": "Everyone in the top {{count}} starts ahead.",
@@ -561,7 +563,7 @@
         "finalTitle": "Final week",
         "final1": "On {{date}}, points start from zero.",
         "final2": "The top {{count}} players who qualified start with a head start: +{{count}} for first place, down to +1 for {{count, ordinal}} place.",
-        "final3": "Ties: most votes in the final week, then the first to reach the score.",
+        "final3": "Ties: most votes, then the first to reach the score, then the earliest to join the contest.",
         "prizeTitle": "The prize",
         "goalTitle": "Unlocking the trip",
         "goalText": "The trip unlocks at {{players}} players. Every player who posts a photo counts.",
@@ -595,7 +597,9 @@
         "note2": "They count from the day you join the race (challenges from {{date}}).",
         "note3": "The perfect-week bonus doesn't count for the trip.",
         "how4": "Every player who posts a photo counts.",
-        "final0": "Post {{photos}} photos to play the final week."
+        "final0": "Post {{photos}} photos to play the final week.",
+        "friendsNotFinal": "Friend bonuses count during the season, not in the final week.",
+        "tiesVotes": "Tied on points? The player with the most votes ranks higher."
       },
       "over": {
         "title": "The race is over",

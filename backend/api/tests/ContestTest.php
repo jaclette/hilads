@@ -319,4 +319,35 @@ final class ContestTest extends TestCase
         // Before the start: every day of the first part is still ahead.
         self::assertSame(21, Contest::finalStatus($s, 0, '2026-11-20', false)['daysLeft']);
     }
+
+    // ── Friend points and ties (2026-12-07) ─────────────────────────────────
+
+    public function testFriendPointsCountBeforeTheFinalWeekOnly(): void
+    {
+        $st = Contest::compute(self::SEASON, [self::p('a')], [
+            self::e('a', '2026-12-10', 'friend_joined', 10, 100), self::e('a', '2026-12-11', 'crew_bonus', 50, 200),
+            self::e('a', '2026-12-22', 'daily_proof', 10, 300),
+            self::e('a', '2026-12-23', 'friend_joined', 10, 900), self::e('a', '2026-12-23', 'crew_bonus', 50, 950),
+        ], [], []);
+        $r = $st['rows']['a'];
+        self::assertSame(60, $r['seasonPoints'], 'friend and crew points count before the final week');
+        self::assertSame(60, $r['seasonBy']['friends']);
+        self::assertSame(10, $r['finalPoints'], 'not in the final week');
+        self::assertSame(0, $r['finalBy']['friends']);
+        self::assertSame(300, $r['finalReached'], 'nor in its tie-break time');
+    }
+
+    public function testTiesGoToTheEarliestToJoinThenTheEarliestAccount(): void
+    {
+        $p = static fn(string $id, string $at, int $created) => ['user_id' => $id, 'username' => $id, 'joined_at' => $at, 'join_date' => '2026-12-01',
+                                                                  'disqualified' => false, 'account_created' => $created];
+        $ev = static fn(string $u) => self::e($u, '2026-12-02', 'daily_proof', 10, 500);   // same points, same moment, no votes
+        $st = Contest::compute(self::SEASON, [$p('z', '2026-12-01 09:00:00+00', 100), $p('a', '2026-12-01 10:00:00+00', 50)], [$ev('z'), $ev('a')], [], []);
+        self::assertSame(['z', 'a'], $st['season'], 'z joined the contest first (the id would have put a first)');
+        $st = Contest::compute(self::SEASON, [$p('z', '2026-12-01 10:00:00+00', 100), $p('a', '2026-12-01 10:00:00+00', 50)], [$ev('z'), $ev('a')], [], []);
+        self::assertSame(['a', 'z'], $st['season'], 'same join time: the earliest account');
+        $st = Contest::compute(self::SEASON, [$p('a', '2026-12-01 10:00:00+00', 50), $p('z', '2026-12-01 09:00:00+00', 100)],
+            [$ev('z'), $ev('a'), self::e('a', '2026-12-03', 'daily_top3', 0, 600)], [self::photo('a', '2026-12-02', 4)], []);
+        self::assertSame(['a', 'z'], $st['season'], 'votes come before the join time');
+    }
 }

@@ -736,12 +736,14 @@ function RaceRow({ row, me, bonus, pass = false, chip = false, t, onOpenProfile 
   const moveA11y = moved === null ? t('trip.ranking.new') : moved > 0 ? t('trip.ranking.up', { count: moved }) : moved < 0 ? t('trip.ranking.down', { count: -moved }) : ''
   return (
     <button type="button" className={`tr-row${me ? ' is-me' : ''}`} onClick={() => onOpenProfile(row.userId, row.displayName ?? row.username)}
-            aria-label={`${ordinal(row.rank, i18next.language)}, ${name}${me ? `, ${t('contest.youLabel')}` : ''}, ${t('contest.pts', { count: row.points })}${pass ? `, ${t('trip.ranking.passA11y')}` : ''}${chip && bonus > 0 ? `, ${t('trip.ranking.hsA11y', { count: bonus })}` : ''}${moveA11y ? `, ${moveA11y}` : ''}`}>
+            aria-label={`${ordinal(row.rank, i18next.language)}, ${name}${me ? `, ${t('contest.youLabel')}` : ''}, ${t('contest.pts', { count: row.points })}, ${t('contest.votesN', { count: (row.votes ?? row.likes ?? 0) })}${pass ? `, ${t('trip.ranking.passA11y')}` : ''}${chip && bonus > 0 ? `, ${t('trip.ranking.hsA11y', { count: bonus })}` : ''}${moveA11y ? `, ${moveA11y}` : ''}`}>
       <span className="tr-row-n">{row.rank}</span>
       <AvatarWithFlag userId={row.userId} displayName={row.displayName ?? row.username} photoUrl={row.photoUrl} size={36} />
       <span className="tr-row-name">{me ? t('contest.youLabel') : name}
         {pass && <span className="tr-qual-mark" aria-hidden="true"><Icon name="checkmark-circle" size={14} /></span>}
-        {bonus > 0 && !chip && <span className="ls-hs">{t('contest.hsBadge', { count: bonus })}</span>}</span>
+        {bonus > 0 && !chip && <span className="ls-hs">{t('contest.hsBadge', { count: bonus })}</span>}
+        {/* Votes next to points (2026-12-07): most players tie on points, votes rank them. */}
+        <small className="tr-row-votes">{t('contest.votesN', { count: (row.votes ?? row.likes ?? 0) })}</small></span>
       {move && <span className={`tr-row-move${moved === null ? ' new' : moved > 0 ? ' up' : ' down'}`} aria-hidden="true">{move}</span>}
       <b className="tr-row-pts">{row.points}</b>
       {chip && bonus > 0 && <span className="tr-hs-chip" aria-hidden="true">+{bonus}</span>}
@@ -849,6 +851,8 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
         <li><span aria-hidden="true">✅</span>{t('trip.rules.note1')}</li>
         <li><span aria-hidden="true">📅</span>{t('trip.rules.note2', { date: d(s.startDate) })}</li>
         <li><span aria-hidden="true">🔥</span>{t('trip.rules.note3')}</li>
+        <li><span aria-hidden="true">🤝</span>{t('trip.rules.friendsNotFinal')}</li>
+        <li><span aria-hidden="true">⚖️</span>{t('trip.rules.tiesVotes')}</li>
       </ul>
       <section className="tr-card">
         <h3 className="tr-card-title">{t('trip.rules.finalTitle')}</h3>

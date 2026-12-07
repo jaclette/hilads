@@ -449,7 +449,9 @@
       "step4Title": "A viagem é liberada com {{count}} jogadores",
       "joinBy": "Entre até {{date}} para poder ganhar.",
       "tooLate": "Entrando agora, você não consegue mais chegar a {{photos}} fotos antes da última semana, então não pode ganhar nesta temporada. Suas fotos ainda contam para os {{goal}} jogadores.",
-      "tooLateNoGoal": "Entrando agora, você não consegue mais chegar a {{photos}} fotos antes da última semana, então não pode ganhar nesta temporada. Você ainda pode jogar pelos seus pontos do Hilads."
+      "tooLateNoGoal": "Entrando agora, você não consegue mais chegar a {{photos}} fotos antes da última semana, então não pode ganhar nesta temporada. Você ainda pode jogar pelos seus pontos do Hilads.",
+      "votesN_one": "{{count}} voto",
+      "votesN_other": "{{count}} votos"
     },
     "trip": {
       "sections": {
@@ -523,7 +525,7 @@
         "emptyUpcoming": "A disputa começa em {{date}}.",
         "noteBefore": "Última semana a partir de {{date}}: os pontos voltam a zero. O top {{count}} mantém uma vantagem (até +{{count}}).",
         "noteFinal": "Os pontos voltaram a zero em {{date}}. O top {{count}} de antes manteve uma vantagem (até +{{count}}). O primeiro colocado em {{end}} ganha.",
-        "ties": "Empates: mais votos na última semana, depois quem chegou primeiro à pontuação.",
+        "ties": "Empates: mais votos, depois quem chegou primeiro à pontuação, depois quem entrou primeiro na disputa.",
         "ptsNote": "Os pontos da viagem contam desde o dia em que você entrou, sem o bônus de semana perfeita, então podem ser diferentes do {{world}}.",
         "zone": "O top {{count}} começa a semana final na frente: +{{count}} para o {{first}}, até +1 para o {{last}}.",
         "zoneAll": "Todo mundo no top {{count}} começa na frente.",
@@ -574,7 +576,7 @@
         "finalTitle": "Última semana",
         "final1": "Em {{date}}, os pontos voltam a zero.",
         "final2": "O top {{count}} dos jogadores classificados começa com vantagem: +{{count}} para o primeiro lugar, descendo até +1 para o {{count, ordinal}} lugar.",
-        "final3": "Empates: mais votos na última semana, depois quem chegou primeiro à pontuação.",
+        "final3": "Empates: mais votos, depois quem chegou primeiro à pontuação, depois quem entrou primeiro na disputa.",
         "prizeTitle": "O prêmio",
         "goalTitle": "Liberar a viagem",
         "goalText": "A viagem é liberada com {{players}} jogadores. Todo jogador que posta uma foto conta.",
@@ -608,7 +610,9 @@
         "note2": "Eles contam a partir do dia em que você entra na corrida (desafios a partir de {{date}}).",
         "note3": "O bônus de semana perfeita não conta para a viagem.",
         "how4": "Todo jogador que posta uma foto conta.",
-        "final0": "Poste {{photos}} fotos para jogar a última semana."
+        "final0": "Poste {{photos}} fotos para jogar a última semana.",
+        "friendsNotFinal": "Os bônus de amigos contam durante a temporada, não na última semana.",
+        "tiesVotes": "Empate em pontos? Fica na frente o jogador com mais votos."
       },
       "over": {
         "title": "A disputa acabou",
