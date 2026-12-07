@@ -347,6 +347,8 @@
     "everyNDays_one": "Каждый день",
     "everyNDays_other": "Каждые {{count}} дней",
     "everyNDays_few": "Каждые {{count}} дня",
-    "everyNDays_many": "Каждые {{count}} дней"
+    "everyNDays_many": "Каждые {{count}} дней",
+    "moreNew": "+{{count}} новых",
+    "moreNewA11y": "Ещё новых игроков: {{count}}. Открывает «Люди»"
   }
 }

@@ -13309,6 +13309,10 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .hi-bubble-count { position: absolute; top: -2px; right: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; border: 2px solid var(--bg);
   background: var(--primary); color: var(--on-primary, #fff); font-style: normal; font-size: 13px; font-weight: 800; line-height: 18px; text-align: center; }
 .hi-bubble-dot { position: absolute; top: 1px; right: 1px; width: 14px; height: 14px; border-radius: 50%; background: var(--cta); border: 2px solid var(--bg); }
+.flag-badge { position: absolute; left: -1px; bottom: 0; display: flex; padding: 2px; border-radius: 4px; background: var(--bg); line-height: 0; pointer-events: none; }
+.flag-badge--sm { left: -3px; bottom: -3px; }
+.hi-bubble-more { font-size: 17px; font-weight: 900; color: var(--primary-text); }
+.mb-ring { position: relative; }
 .hi-bubble-online { position: absolute; right: 1px; bottom: 1px; width: 16px; height: 16px; border-radius: 50%; background: var(--green); border: 2.5px solid var(--bg); }
 .hi-bubble-new { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); padding: 0 6px; border-radius: 8px; background: var(--selected); color: var(--on-selected);
   font-style: normal; font-size: 13px; font-weight: 800; line-height: 18px; }

@@ -136,7 +136,7 @@ export default function HiScreen() {
         <ScrollView contentContainerStyle={styles.list}
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           {hub ? (
-            <HiChats hub={hub} onPeople={() => setView('people')} onJoinPlan={joinPlan} onNeedAccount={signUp}
+            <HiChats hub={hub} onPeople={() => setView('people')} onPeopleWorld={() => { setPeopleScope('world'); setView('people'); }} onJoinPlan={joinPlan} onNeedAccount={signUp}
                      guestGate={account ? undefined : (
                        <View style={styles.gate}>
                          <Text style={styles.gateTitle}>{t('hiHub.guestDmTitle')}</Text>

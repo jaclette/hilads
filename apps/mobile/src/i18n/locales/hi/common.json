@@ -345,6 +345,8 @@
     "everyDay": "हर दिन",
     "everyWeekday": "हर {{day}}",
     "everyNDays_one": "हर दिन",
-    "everyNDays_other": "हर {{count}} दिन"
+    "everyNDays_other": "हर {{count}} दिन",
+    "moreNew": "+{{count}} नए",
+    "moreNewA11y": "{{count}} और नए खिलाड़ी। लोग खोलता है"
   }
 }

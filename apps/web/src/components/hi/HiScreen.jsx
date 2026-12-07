@@ -8,6 +8,7 @@ import { shortCityName } from '../../i18n/cityName'
 import { CityFlag } from '../CityName'
 import BackButton from '../BackButton'
 import Icon from '../Icon'
+import { markNewOpened, openedNew } from '../../lib/openedNew'
 import { breakableHandle } from '../../lib/handleBreak'
 import MembersScreen, { MemberAvatar, MemberRow, WaveButton } from '../MembersScreen'
 
@@ -91,7 +92,8 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
       <HiBubbles hub={hub} t={t} tm={tm}
                  onNew={() => { track('hi_bubble_tap', { type: 'new', platform: 'web' }); if (!account) { onNeedAccount('send_dm'); return } setView('people') }}
                  onChannel={c => { track('hi_bubble_tap', { type: c.kind, platform: 'web' }); track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', platform: 'web' }); onOpenChannel(c.kind) }}
-                 onPerson={b => { track('hi_bubble_tap', { type: 'person', here: b.here, platform: 'web' }); if (!account) { onNeedAccount('wave'); return } onOpenProfile(b.id, b.name) }}
+                 onPerson={b => { track('hi_bubble_tap', { type: 'person', here: b.here, platform: 'web' }); if (!account) { onNeedAccount('wave'); return } if (!b.here && hub.people.bubbles?.fresh) markNewOpened(b.id); onOpenProfile(b.id, b.name) }}
+                 onMoreNew={n => { track('hi_bubble_tap', { type: 'more_new', count: n, platform: 'web' }); setPeopleScope('world'); setView('people') }}
                  onSeeAll={() => { track('hi_bubble_tap', { type: 'see_all', platform: 'web' }); setView('people') }} />
 
       <HiQuestionCard channels={hub.channels} t={t} waiting={waiting} account={account}
@@ -243,12 +245,21 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
 }
 
 /**
- * The bubbles row (docs/mockups/hilads_hi_screen_v2_mockup.html, option B): New, my city, World, then people here
- * now (green dot) and just landed (10 at most, then See all). The chats carry their unread marker: a number for
- * mentions and replies to me, a dot for new messages.
+ * The bubbles row (docs/mockups/hilads_hi_screen_v2_mockup.html, option B): New, my city, World, then people here now
+ * (green dot), then the new players from every city (2026-12-07: my city first, newest first, the ones I opened in this
+ * browser or welcomed after the others without NEW; 8 at most, then "+N new" to People › World). Every person carries the
+ * flag of their current city's country. An older server (no 'fresh'): its own list, unchanged.
  */
-function HiBubbles({ hub, t, tm, onNew, onChannel, onPerson, onSeeAll }) {
-  const people = hub.people.bubbles?.list ?? []
+function HiBubbles({ hub, t, tm, onNew, onChannel, onPerson, onSeeAll, onMoreNew }) {
+  const b = hub.people.bubbles ?? {}
+  const freshAll = b.fresh
+  const people = freshAll ? (b.list ?? []).filter(p => p.here) : b.list ?? []
+  const hereIds = new Set(people.map(p => p.id))
+  const opened = openedNew()
+  const ordered = (freshAll ?? []).filter(f => !hereIds.has(f.id)).map(f => ({ ...f, seen: f.welcomed || !!opened[f.id] }))
+  const all = [...ordered.filter(f => !f.seen), ...ordered.filter(f => f.seen)]
+  const fresh = freshAll ? all.slice(0, b.freshMax ?? 8) : []
+  const freshMore = freshAll ? Math.max(0, Math.max(b.freshTotal ?? 0, all.length) - fresh.length - (freshAll.length - ordered.length)) : 0
   return (
     <div className="hi-bubbles" role="list">
       <button type="button" role="listitem" className="hi-bubble" aria-label={t('hiHub.newMessageA11y')} onClick={onNew}>
@@ -274,12 +285,30 @@ function HiBubbles({ hub, t, tm, onNew, onChannel, onPerson, onSeeAll }) {
                 aria-label={p.here ? tm('hereA11y', { name: p.name }) : t('hiHub.newA11y', { name: p.name })}>
           <span className="hi-bubble-face">
             <MemberAvatar photo={p.photoUrl} name={p.name} size={60} />
+            {p.country && <span className="flag-badge"><CityFlag country={p.country} size={18} /></span>}
             {p.here ? <i className="hi-bubble-online" /> : <em className="hi-bubble-new">{tm('newTag')}</em>}
           </span>
           <span className="hi-bubble-label">{breakableHandle(p.name)}</span>
         </button>
       ))}
-      {hub.people.bubbles?.more && (
+      {fresh.map(p => (
+        <button key={`new-${p.id}`} type="button" role="listitem" className="hi-bubble" onClick={() => onPerson({ ...p, here: false, new: true })}
+                aria-label={t('hiHub.newA11y', { name: p.name })}>
+          <span className="hi-bubble-face">
+            <MemberAvatar photo={p.photoUrl} name={p.name} size={60} />
+            {p.country && <span className="flag-badge"><CityFlag country={p.country} size={18} /></span>}
+            {!p.seen && <em className="hi-bubble-new">{tm('newTag')}</em>}
+          </span>
+          <span className="hi-bubble-label">{breakableHandle(p.name)}</span>
+        </button>
+      ))}
+      {freshMore > 0 && (
+        <button type="button" role="listitem" className="hi-bubble" aria-label={t('hiHub.moreNewA11y', { count: freshMore })} onClick={() => onMoreNew(freshMore)}>
+          <span className="hi-bubble-face hi-bubble-plain"><b className="hi-bubble-more">+{freshMore > 99 ? 99 : freshMore}</b></span>
+          <span className="hi-bubble-label">{t('hiHub.moreNew', { count: freshMore })}</span>
+        </button>
+      )}
+      {!freshAll && b.more && (
         <button type="button" role="listitem" className="hi-bubble" aria-label={t('hiHub.seeAll')} onClick={onSeeAll}>
           <span className="hi-bubble-face hi-bubble-plain"><Icon name="people-outline" size={24} /></span>
           <span className="hi-bubble-label">{t('hiHub.seeAll')}</span>

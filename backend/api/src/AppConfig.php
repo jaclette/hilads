@@ -174,6 +174,16 @@ final class AppConfig
         return (self::settings()['contest_email_required'] ?? '1') === '1';
     }
 
+    /**
+     * "New" players (2026-12-07, Admin › Game › Settings): accounts created in the last N hours, the same window for the
+     * Hi bubbles row's NEW and People › Just landed. Default 168 (7 days); 48 to shorten it, no app update needed.
+     */
+    public static function newPlayerHours(): int
+    {
+        $v = (int) (self::settings()['new_player_hours'] ?? 168);
+        return $v >= 1 && $v <= 720 ? $v : 168;
+    }
+
     /** One setting (a back office switch), then the next read goes to the database. */
     public static function saveSetting(string $key, string $value, string $by): void
     {

@@ -327,6 +327,8 @@
     "everyDay": "Jeden Tag",
     "everyWeekday": "Jeden {{day}}",
     "everyNDays_one": "Jeden Tag",
-    "everyNDays_other": "Alle {{count}} Tage"
+    "everyNDays_other": "Alle {{count}} Tage",
+    "moreNew": "+{{count}} neue",
+    "moreNewA11y": "{{count}} weitere neue Spieler. Öffnet Leute"
   }
 }

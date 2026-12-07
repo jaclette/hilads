@@ -578,8 +578,11 @@ final class Hi
                        'avatars' => array_map(static fn($m) => ['id' => $m['id'], 'name' => $m['displayName'] ?? null, 'photoUrl' => $m['photo'] ?? null],
                                               array_slice($here !== [] ? $here : ($s['justLanded'] ?? []), 0, 3)),
                        'suggest' => array_slice($here, 0, 3),
-                       // The bubbles row (2026-12-01): here now, then just landed (this week), 10 at most.
-                       'bubbles' => self::bubbles($here, $s['justLanded'] ?? [], $userId)];
+                       // The bubbles row (2026-12-01): here now, then just landed, 10 at most (apps before 2026-12-07 read 'list').
+                       // Since 2026-12-07 'fresh': the new players from every city (Admin's window, default 7 days), mine first,
+                       // newest first, each with its country; the app puts the ones I welcomed or opened after the others.
+                       'bubbles' => self::bubbles($here, $s['justLanded'] ?? [], $userId)
+                                    + self::fresh($userId, $guestId, $cityChannel)];
         } catch (\Throwable $e) {
             error_log('[hi] people: ' . $e->getMessage());
         }
@@ -605,10 +608,72 @@ final class Hi
                 $id = (string) ($m['id'] ?? '');
                 if ($id === '' || $id === $userId || isset($seen[$id])) continue;
                 $seen[$id] = true;
-                $out[] = ['id' => $id, 'name' => $m['displayName'] ?? null, 'photoUrl' => $m['photo'] ?? null, 'here' => $isHere, 'new' => !$isHere];
+                $out[] = ['id' => $id, 'name' => $m['displayName'] ?? null, 'photoUrl' => $m['photo'] ?? null, 'here' => $isHere, 'new' => !$isHere,
+                          'country' => $m['country'] ?? null];
             }
         }
         return ['list' => array_slice($out, 0, 10), 'more' => count($out) > 10];
+    }
+
+    /** How many new players the row shows before "+N new" (the app applies it after its own "opened" order). */
+    public const FRESH_MAX = 8;
+    private const FRESH_LIST = 40;
+
+    /**
+     * The new players from every city for the bubbles row (2026-12-07): {fresh: [{id, name, photoUrl, country, welcomed}],
+     * freshTotal}. One shared list per minute (accounts created within Admin's "new" window, the People rules: visible,
+     * not fake / demo / review, not banned), then per viewer: no blocks either way, not me, internal accounts only for an
+     * internal viewer, my city first then the newest, the ones I already welcomed after the others.
+     */
+    public static function fresh(?string $userId, ?string $guestId, ?int $cityChannel): array
+    {
+        try {
+            $hours = Members::newHours();
+            $cached = Cache::remember('hi_fresh_v2_' . $hours, 60, static function () use ($hours): array {
+                $pdo = Database::pdo();
+                $where = Members::VISIBLE . " AND to_timestamp(u.created_at) > now() - interval '{$hours} hours'";
+                $rows = $pdo->query("
+                    SELECT u.id, u.guest_id, u.username, u.display_name, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo,
+                           u.current_city_id, u.created_at, coalesce(u.hidden_from_rankings, false) AS internal
+                    FROM users u WHERE {$where} ORDER BY u.created_at DESC, u.id LIMIT 200")->fetchAll(PDO::FETCH_ASSOC);
+                $total = count($rows) < 200 ? count($rows) : (int) $pdo->query("SELECT count(*) FROM users u WHERE {$where}")->fetchColumn();
+                return ['rows' => $rows, 'total' => $total];
+            });
+            $all = $cached['rows'];
+            $blocks   = BlockRepository::getBidirectional($userId, $guestId);
+            $bUsers   = array_flip($blocks['user_ids'] ?? []);
+            $bGuests  = array_flip($blocks['guest_ids'] ?? []);
+            $internal = Members::viewerInternal($userId);
+            $mine     = $cityChannel !== null ? 'city_' . $cityChannel : null;
+            $rows = array_values(array_filter($all, static fn(array $r): bool =>
+                (string) $r['id'] !== $userId && !isset($bUsers[(string) $r['id']])
+                && ($r['guest_id'] === null || !isset($bGuests[(string) $r['guest_id']]))
+                && ($internal || !DailyProofRepository::bool($r['internal']))));
+            // My city first, then the newest (the cached list is already newest first; usort is stable).
+            usort($rows, static fn(array $a, array $b): int => (int) ($b['current_city_id'] === $mine && $mine !== null) <=> (int) ($a['current_city_id'] === $mine && $mine !== null));
+            // Beyond the 200 kept, the rest counts as-is ("+N new" stays right at any volume).
+            $total = count($rows) + max(0, (int) $cached['total'] - count($all));
+            $rows  = array_slice($rows, 0, self::FRESH_LIST);
+            // The ones I already welcomed (a 'welcome' wave, any day): after the others, without their NEW badge.
+            $welcomed = [];
+            if ($userId !== null && $rows !== []) {
+                $ids = array_column($rows, 'id');
+                $st = Database::pdo()->prepare("SELECT DISTINCT to_user_id FROM waves WHERE from_user_id = ? AND source = 'welcome'
+                                                AND to_user_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")");
+                $st->execute([$userId, ...$ids]);
+                $welcomed = array_flip(array_map('strval', $st->fetchAll(PDO::FETCH_COLUMN)));
+            }
+            $out = array_map(static fn(array $r): array => [
+                'id' => (string) $r['id'], 'name' => $r['username'] ?: $r['display_name'], 'photoUrl' => $r['photo'],
+                'country' => preg_match('/^city_(\d+)$/', (string) $r['current_city_id'], $m) ? CityRepository::countryOf((int) $m[1]) : null,
+                'welcomed' => isset($welcomed[(string) $r['id']]),
+            ], $rows);
+            usort($out, static fn(array $a, array $b): int => (int) $a['welcomed'] <=> (int) $b['welcomed']);
+            return ['fresh' => $out, 'freshTotal' => $total, 'freshMax' => self::FRESH_MAX];
+        } catch (\Throwable $e) {
+            error_log('[hi] fresh: ' . $e->getMessage());
+            return ['fresh' => [], 'freshTotal' => 0, 'freshMax' => self::FRESH_MAX];
+        }
     }
 
     /** The card's line: the question of the day, else the latest message. */

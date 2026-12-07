@@ -393,6 +393,8 @@
     "everyNDays_zero": "كل {{count}} أيام",
     "everyNDays_two": "كل {{count}} أيام",
     "everyNDays_few": "كل {{count}} أيام",
-    "everyNDays_many": "كل {{count}} أيام"
+    "everyNDays_many": "كل {{count}} أيام",
+    "moreNew": "+{{count}} جديد",
+    "moreNewA11y": "لاعبون جدد آخرون: {{count}}. يفتح الناس"
   }
 }

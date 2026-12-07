@@ -17,8 +17,46 @@ final class Members
 {
     public const PAGE    = 30;
     public const FILTERS = ['all', 'here', 'locals', 'travelers', 'friends', 'new'];
-    /** "New": arrived in the city (World: joined Hilads) in the last NEW_DAYS days. */
+    /** "New": joined Hilads in the last NEW_DAYS days (the default; the live window is AppConfig::newPlayerHours, Admin). */
     public const NEW_DAYS = 7;
+
+    /** The "new" window in hours (Admin › Game › Settings, default 7 days): Just landed, the NEW tag, the Hi bubbles. */
+    public static function newHours(): int
+    {
+        return class_exists('AppConfig') ? AppConfig::newPlayerHours() : self::NEW_DAYS * 24;
+    }
+
+    /** Created within the "new" window (a timestamp string, as to_timestamp(created_at) gives it). */
+    public static function isNewAt(?string $createdAt): bool
+    {
+        $t = $createdAt !== null && $createdAt !== '' ? strtotime($createdAt) : false;
+        return $t !== false && $t > time() - self::newHours() * 3600;
+    }
+
+    /**
+     * Internal accounts (2026-12-07: users.hidden_from_rankings, the team's own and test accounts) are left out of the
+     * new players (the Hi bubbles row, Just landed) unless the viewer is internal too. SQL for u, or 'true'.
+     */
+    public static function internalFilter(?string $viewerId): string
+    {
+        return self::viewerInternal($viewerId) ? 'true' : 'NOT coalesce(u.hidden_from_rankings, false)';
+    }
+
+    public static function viewerInternal(?string $viewerId): bool
+    {
+        if ($viewerId === null) return false;
+        static $memo = [];
+        if (!array_key_exists($viewerId, $memo)) {
+            try {
+                $st = Database::pdo()->prepare("SELECT coalesce(hidden_from_rankings, false) FROM users WHERE id = ?");
+                $st->execute([$viewerId]);
+                $memo[$viewerId] = DailyProofRepository::bool($st->fetchColumn());
+            } catch (\Throwable) {
+                $memo[$viewerId] = false;
+            }
+        }
+        return $memo[$viewerId];
+    }
     private const PRESENCE_TTL = 300; // PresenceRepository::TTL
     private const HERE_MAX = 30;
 
@@ -118,8 +156,8 @@ final class Members
             case 'travelers': $where .= ' AND u.mode IS NOT NULL AND NOT ' . self::LOCAL; break;
             case 'friends':   $where .= " AND {$friendSql}"; if ($viewerId !== null) $args[] = $viewerId; break;
             case 'new':
-                // New = joined Hilads in the last NEW_DAYS days (the NEW tag and "Joined yesterday" say the same).
-                $where .= " AND to_timestamp(u.created_at) > now() - interval '" . self::NEW_DAYS . " days'";
+                // New = joined Hilads within the "new" window (the NEW tag and "Joined yesterday" say the same).
+                $where .= " AND to_timestamp(u.created_at) > now() - interval '" . self::newHours() . " hours' AND " . self::internalFilter($viewerId);
                 break;
         }
         $q = trim(mb_substr($q, 0, 60));
@@ -201,7 +239,9 @@ final class Members
                 'photos'      => $photos[$id] ?? 0,
                 'duels'       => $duels[$id] ?? 0,
                 'joinedDays'  => self::daysAgo($r['created_at']),
-                'isNew'       => self::daysAgo($r['created_at']) !== null && self::daysAgo($r['created_at']) < self::NEW_DAYS,
+                'isNew'       => self::isNewAt($r['created_at']),
+                // The country of the player's current city (2026-12-07: the flag on the avatar, the same rule everywhere).
+                'country'     => preg_match('/^city_(\d+)$/', (string) $r['current_city_id'], $cm) ? CityRepository::countryOf((int) $cm[1]) : null,
                 'city'        => $world && $cityNum !== null ? [
                     'id'      => $cityNum,
                     'name'    => CityNames::short($r['current_city_id'] ? $r['city_name'] : ($cityRow['name'] ?? null), DailyI18n::current()),
@@ -307,14 +347,15 @@ final class Members
             $here = self::decorate($stmt->fetchAll(PDO::FETCH_ASSOC), $viewerId, $cityId === null);
         }
 
-        // Just landed: members who joined Hilads in the last NEW_DAYS days, newest first, with how many welcomed them.
+        // Just landed: members who joined Hilads within the "new" window (Admin, default 7 days), newest first, with how many
+        // welcomed them; internal accounts only for an internal viewer.
         $stmt = $pdo->prepare("
             SELECT u.id, u.username, u.display_name, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo,
                    u.mode, u.home_city_id, u.current_city_id, ch.name AS city_name, " . self::LAST_CITY . ",
                    to_timestamp(u.created_at) AS created_at, coalesce(u.current_city_set_at, to_timestamp(u.created_at)) AS arrived_at,
                    coalesce(u.allow_waves, true) AS allow_waves, false AS here, false AS friend
             FROM users u LEFT JOIN channels ch ON ch.id = u.current_city_id
-            WHERE {$where} AND to_timestamp(u.created_at) > now() - interval '" . self::NEW_DAYS . " days'
+            WHERE {$where} AND to_timestamp(u.created_at) > now() - interval '" . self::newHours() . " hours' AND " . self::internalFilter($viewerId) . "
             ORDER BY u.created_at DESC, u.id LIMIT 20");
         $stmt->execute($args);
         $landed = self::decorate($stmt->fetchAll(PDO::FETCH_ASSOC), $viewerId, $cityId === null);
@@ -328,7 +369,7 @@ final class Members
             $stmt = $pdo->prepare("SELECT to_timestamp(created_at) AS created_at, current_city_id FROM users WHERE id = ?");
             $stmt->execute([$viewerId]);
             if ($u = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                $me = ['isNew' => (self::daysAgo($u['created_at']) ?? 99) < self::NEW_DAYS, 'hasCity' => $u['current_city_id'] !== null];
+                $me = ['isNew' => self::isNewAt($u['created_at']), 'hasCity' => $u['current_city_id'] !== null];
             }
         }
 

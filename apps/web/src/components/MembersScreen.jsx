@@ -277,6 +277,7 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
                 <div key={p.id} className="mb-here">
                   <button type="button" className={`mb-ring${me ? ' is-me' : ''}`} onClick={() => open(p)} aria-label={me ? t('you') : t('hereA11y', { name: p.displayName })}>
                     <MemberAvatar photo={p.photo} name={p.displayName} size={48} />
+                    {p.country && <span className="flag-badge flag-badge--sm"><CityFlag country={p.country} size={16} /></span>}
                   </button>
                   {!me && p.canWave && <WaveButton variant="badge" user={p} initial={p.wave} source="here_now" account={account} onNeedAccount={onNeedAccount} onOpenChat={onOpenChat} />}
                   <span>{me ? t('you') : breakableHandle(p.displayName)}</span>

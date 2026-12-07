@@ -327,6 +327,8 @@
     "everyDay": "Araw-araw",
     "everyWeekday": "Tuwing {{day}}",
     "everyNDays_one": "Araw-araw",
-    "everyNDays_other": "Tuwing {{count}} araw"
+    "everyNDays_other": "Tuwing {{count}} araw",
+    "moreNew": "+{{count}} bago",
+    "moreNewA11y": "{{count}} pang bagong player. Binubuksan ang Mga tao"
   }
 }

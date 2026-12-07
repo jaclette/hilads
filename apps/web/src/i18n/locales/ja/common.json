@@ -327,6 +327,8 @@
     "everyDay": "毎日",
     "everyWeekday": "毎週{{day}}",
     "everyNDays_one": "毎日",
-    "everyNDays_other": "{{count}}日ごと"
+    "everyNDays_other": "{{count}}日ごと",
+    "moreNew": "+{{count}}人の新人",
+    "moreNewA11y": "ほかに新しいプレイヤーが{{count}}人。みんなを開く"
   }
 }

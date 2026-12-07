@@ -343,6 +343,8 @@
     "everyDay": "매일",
     "everyWeekday": "매주 {{day}}",
     "everyNDays_one": "매일",
-    "everyNDays_other": "{{count}}일마다"
+    "everyNDays_other": "{{count}}일마다",
+    "moreNew": "+{{count}}명 새로",
+    "moreNewA11y": "새 플레이어 {{count}}명 더 보기. 사람들 열기"
   }
 }

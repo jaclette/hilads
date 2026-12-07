@@ -2,7 +2,7 @@ import { ScrollView, Text, View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Space, Radius, Type, Border, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
-import { Avatar, CityFlag, Tappable } from '@/ui';
+import { Avatar, CityFlag, FlagBadge, Tappable } from '@/ui';
 import { THEME_COLORS } from '@/ui/joy';
 import type { Member, MemberCity, SpotlightCard } from '@/api/members';
 import { breakableHandle } from '@/lib/handleBreak';
@@ -22,7 +22,7 @@ export function MembersSection({ title, aside, onAside }: { title: string; aside
   );
 }
 
-/** Here now: a row of faces with the green ring; me first (dashed ring); a 👋 badge on the others. */
+/** Here now: a row of faces with the green ring and their flag; me first (dashed ring); a 👋 badge on the others. */
 export function HereNowRow({ people, meId, onOpen }: { people: Member[]; meId?: string | null; onOpen: (m: Member) => void }) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('members');
@@ -39,6 +39,8 @@ export function HereNowRow({ people, meId, onOpen }: { people: Member[]; meId?: 
                 <View style={[styles.ring, me && styles.ringMe]}>
                   <Avatar uri={p.photo} name={p.displayName} size={48} />
                 </View>
+                {/* The flag of their current city's country (2026-12-07, the same rule as the Hi bubbles). */}
+                <FlagBadge country={p.country} size={16} />
               </Tappable>
               {!me && p.canWave && <WaveButton variant="badge" user={p} initial={p.wave} source="here_now" />}
             </View>

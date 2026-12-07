@@ -15,6 +15,7 @@ import i18n from '@/i18n';
 import { hiTime, planWhen, repeatWhen } from './time';
 import { INK } from '@/ui/joy';
 import { HiBubbles } from './HiBubbles';
+import { markNewOpened, useOpenedNew } from './openedNew';
 import { HiQuestionCard, type QuestionAction } from './HiQuestionCard';
 
 /**
@@ -23,9 +24,11 @@ import { HiQuestionCard, type QuestionAction } from './HiQuestionCard';
  * waves I got. Never empty: a new member sees people here now to wave at. Every count and name is
  * real data (GET /hi).
  */
-export function HiChats({ hub, onPeople, onJoinPlan, guestGate, onNeedAccount }: {
+export function HiChats({ hub, onPeople, onPeopleWorld, onJoinPlan, guestGate, onNeedAccount }: {
   hub: HiHub;
   onPeople: () => void;
+  /** "+N new": People › World (its Just landed list). */
+  onPeopleWorld?: () => void;
   /** Guests: a person or New in the bubbles row asks for an account (the existing sign-up card). */
   onNeedAccount: (reason: 'send_dm' | 'wave') => void;
   onJoinPlan: (p: HiNearbyPlan) => void;
@@ -61,18 +64,34 @@ export function HiChats({ hub, onPeople, onJoinPlan, guestGate, onNeedAccount }:
     ...hub.waves.map(wave => ({ kind: 'wave' as const, at: wave.at, wave })),
   ].sort((a, b) => b.at - a.at);
   const noConvs = !!account && convs.length === 0;
+  // The bubbles row (2026-12-07): here now as before, then the new players from every city (the server's order: my city
+  // first, newest first), the ones I opened on this phone or welcomed after the others, without NEW; 8 at most, then "+N new".
+  // An older server (no 'fresh'): its own list, unchanged.
+  const opened = useOpenedNew();
+  const freshAll = p.bubbles?.fresh;
+  const rowHere = freshAll ? (p.bubbles?.list ?? []).filter(b => b.here) : p.bubbles?.list ?? [];
+  const hereIds = new Set(rowHere.map(b => b.id));
+  const ordered = (freshAll ?? []).filter(f => !hereIds.has(f.id)).map(f => ({ ...f, seen: f.welcomed || !!opened[f.id] }));
+  const rowFreshAll = [...ordered.filter(f => !f.seen), ...ordered.filter(f => f.seen)];
+  const cap = p.bubbles?.freshMax ?? 8;
+  const rowFresh = freshAll ? rowFreshAll.slice(0, cap) : undefined;
+  const freshTotal = Math.max(p.bubbles?.freshTotal ?? 0, rowFreshAll.length);
+  const freshMore = freshAll ? Math.max(0, freshTotal - (rowFresh?.length ?? 0) - (freshAll.length - ordered.length)) : 0;
   // Something waits for me in Conversations: the question card shrinks so it shows (critique fix 1).
   const waiting = convs.some(c => c.kind === 'wave' || (c.kind === 'plan' ? c.plan.unread > 0 && !c.plan.muted : c.dm.unread > 0 && !c.dm.muted));
 
   return (
     <View style={styles.stack}>
       {/* 1. The bubbles: New, my city, World, people here now and just landed (2026-12-01). */}
-      <HiBubbles channels={hub.channels} people={p.bubbles?.list ?? []} more={p.bubbles?.more ?? false}
+      <HiBubbles channels={hub.channels} people={rowHere} more={p.bubbles?.fresh ? false : p.bubbles?.more ?? false}
+                 fresh={rowFresh} freshMore={freshMore}
+                 onMoreNew={() => { track('hi_bubble_tap', { type: 'more_new', count: freshMore }); (onPeopleWorld ?? onPeople)(); }}
                  onNew={() => { track('hi_bubble_tap', { type: 'new' }); if (!account) { onNeedAccount('send_dm'); return; } onPeople(); }}
                  onChannel={c => { track('hi_bubble_tap', { type: c.kind }); openChannel(c); }}
                  onPerson={b => {
                    track('hi_bubble_tap', { type: 'person', here: b.here });
                    if (!account) { onNeedAccount('wave'); return; }
+                   if (!b.here && p.bubbles?.fresh) markNewOpened(b.id);
                    router.push({ pathname: '/user/[id]', params: { id: b.id, name: b.name ?? '' } } as never);
                  }}
                  onSeeAll={() => { track('hi_bubble_tap', { type: 'see_all' }); onPeople(); }} />

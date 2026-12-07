@@ -23,6 +23,8 @@ export interface Member {
   joinedDays:  number | null;
   /** Joined Hilads in the last 7 days (the NEW tag). */
   isNew?:      boolean;
+  /** The country of their current city (2026-12-07: the flag on the avatar). */
+  country?:    string | null;
   /** World rows only. */
   city:        MemberCity | null;
   /** World rows: no city at all ("No city yet"). */

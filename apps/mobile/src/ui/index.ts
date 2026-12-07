@@ -9,6 +9,7 @@ export { Button } from './Button';
 export { Card } from './Card';
 export { Chip } from './Chip';
 export { CityFlag, CityName } from './CityName';
+export { FlagBadge } from './FlagBadge';
 export { EmptyState } from './EmptyState';
 export { WakingUp } from './WakingUp';
 export { HeaderArt } from './HeaderArt';

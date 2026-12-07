@@ -347,6 +347,8 @@
     "everyDay": "Todos los días",
     "everyWeekday": "Cada {{day}}",
     "everyNDays_one": "Todos los días",
-    "everyNDays_other": "Cada {{count}} días"
+    "everyNDays_other": "Cada {{count}} días",
+    "moreNew": "+{{count}} nuevos",
+    "moreNewA11y": "{{count}} jugadores nuevos más. Abre Gente"
   }
 }

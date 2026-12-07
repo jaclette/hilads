@@ -327,6 +327,8 @@
     "everyDay": "ทุกวัน",
     "everyWeekday": "ทุก{{day}}",
     "everyNDays_one": "ทุกวัน",
-    "everyNDays_other": "ทุก {{count}} วัน"
+    "everyNDays_other": "ทุก {{count}} วัน",
+    "moreNew": "+{{count}} คนใหม่",
+    "moreNewA11y": "ผู้เล่นใหม่อีก {{count}} คน เปิดหน้าผู้คน"
   }
 }

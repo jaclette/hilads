@@ -48,7 +48,11 @@ export interface HiDm {
   unread: number; muted: boolean;
 }
 /** A person in the bubbles row: here now (green dot) or just landed this week. */
-export interface HiBubble { id: string; name: string | null; photoUrl: string | null; here: boolean; new: boolean }
+export interface HiBubble { id: string; name: string | null; photoUrl: string | null; here: boolean; new: boolean;
+  /** The country of their current city (2026-12-07: the flag on the bubble). */
+  country?: string | null }
+/** A new player from any city (2026-12-07): welcomed = I already sent them a welcome wave (after the others, no NEW). */
+export interface HiFresh { id: string; name: string | null; photoUrl: string | null; country: string | null; welcomed: boolean }
 /** Today's question in a channel (the posted message): its answers, one answer from someone else, mine. */
 export interface HiQuestion {
   id: string; text: string; answers: number;
@@ -66,7 +70,9 @@ export interface HiHub {
   counts:   { count: number; dot: boolean };
   people:   { here: number; new: number; cityMembers: number | null; worldMembers: number;
               avatars: { id: string; name: string | null; photoUrl: string | null }[]; suggest?: Member[];
-              bubbles?: { list: HiBubble[]; more: boolean } };
+              bubbles?: { list: HiBubble[]; more: boolean;
+                          /** Since 2026-12-07: the new players from every city (my city first, newest first), the total and the row's cap. */
+                          fresh?: HiFresh[]; freshTotal?: number; freshMax?: number } };
   channels: HiChannel[];
   plans:    HiPlan[];
   nearby:   HiNearbyPlan[];

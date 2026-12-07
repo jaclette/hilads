@@ -343,6 +343,8 @@
     "everyDay": "Setiap hari",
     "everyWeekday": "Setiap {{day}}",
     "everyNDays_one": "Setiap hari",
-    "everyNDays_other": "Setiap {{count}} hari"
+    "everyNDays_other": "Setiap {{count}} hari",
+    "moreNew": "+{{count}} baru",
+    "moreNewA11y": "{{count}} pemain baru lainnya. Buka Orang"
   }
 }

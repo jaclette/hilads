@@ -347,6 +347,8 @@
     "everyDay": "Ogni giorno",
     "everyWeekday": "Ogni {{day}}",
     "everyNDays_one": "Ogni giorno",
-    "everyNDays_other": "Ogni {{count}} giorni"
+    "everyNDays_other": "Ogni {{count}} giorni",
+    "moreNew": "+{{count}} nuovi",
+    "moreNewA11y": "Altri {{count}} nuovi giocatori. Apre Persone"
   }
 }

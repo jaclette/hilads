@@ -14,6 +14,22 @@ if (!AdminAuth::isSuper()) {
     exit('Super admin only.');
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['do'] ?? '') === 'new_players') {
+    // The "new players" window (2026-12-07): the Hi bubbles row's NEW and People › Just landed.
+    csrf_verify();
+    $hours = (int) ($_POST['new_player_hours'] ?? 0);
+    if ($hours < 1 || $hours > 720) {
+        flash_set('error', 'Between 1 and 720 hours.');
+    } else {
+        $before = (string) AppConfig::newPlayerHours();
+        AppConfig::saveSetting('new_player_hours', (string) $hours, admin_actor());
+        if ($before !== (string) $hours) AdminAuth::log('new_player_hours', 'app_settings', 'new_player_hours', ['hours' => $before], ['hours' => (string) $hours]);
+        flash_set('success', $before !== (string) $hours ? 'Saved. It applies within a minute.' : 'Nothing changed.');
+    }
+    header('Location: /admin/game-settings');
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
     try {
@@ -62,6 +78,19 @@ admin_nav('/admin/game-settings');
     <?= ui_page_head('Game', 'Settings', 'Super admin only. Changes apply within 5 seconds, no deploy, and every save is logged.') ?>
     <?= flash_html() ?>
     <?php if ($err): ?><div class="flash flash-error"><?= $h($err) ?></div><?php endif; ?>
+
+    <div class="card" style="max-width:760px;margin-bottom:18px">
+        <div class="card-head"><h2 style="margin:0;font-size:18px">New players</h2></div>
+        <div class="card-body">
+            <p class="faint" style="margin-top:0">Who counts as "new": accounts created in the last N hours. Used by the Hi screen's bubbles row
+                (NEW, from every city, 8 at most then "+N new") and People › Just landed. 168 = 7 days, 48 = 2 days.</p>
+            <form method="post" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+                <?= csrf_input() ?><input type="hidden" name="do" value="new_players">
+                <label>Window (hours)<input type="number" name="new_player_hours" min="1" max="720" value="<?= (int) AppConfig::newPlayerHours() ?>" style="width:120px"></label>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+        </div>
+    </div>
 
     <div class="card" style="max-width:760px">
         <div class="card-head"><h2 style="margin:0;font-size:18px">"New photo" pushes</h2></div>
