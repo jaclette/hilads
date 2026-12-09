@@ -159,7 +159,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   const condition = goal || upcoming ? [live, toGo].filter(Boolean).join('. ').replace(/\.\./g, '.') : null
   // The players' slide title states the goal; its card carries the live count.
   const unlockLine = !goal ? null : reached ? P('liveReached', goal) : t('unlockAt', { goal })
-  const heroTitle = days && s?.destination ? t('heroTitle', { days: P('daysN', days), destination: s.destination }) : (prize.title || 'Win a week in Vietnam')
+  // No season (none, or a guessing teaser running: 2026-12-10): the neutral tagline, never a destination.
+  const heroTitle = days && s?.destination ? t('heroTitle', { days: P('daysN', days), destination: s.destination }) : (prize.title || t('tagline'))
   const ios = storeLink('ios', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
   const android = storeLink('android', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
   const appleBadge = `/badges/app-store/${APPLE_BADGES.includes(locale) ? locale : 'en'}.svg`
