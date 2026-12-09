@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
  * The guessing teaser's three photos (2026-12-10, owner: real photos instead of the drawings), in the options' order
  * (a, b, c = Vietnam, Japan, Mexico), equal width, a "?" on each: nothing points at the answer. Wikimedia Commons,
  * free to use without attribution (assets/teaser/CREDITS.txt): Ha Giang rice terraces (public domain), Fushimi Inari
- * torii (CC0), Chichén Itzá (public domain). Square crops; the web has the same files in public/teaser/.
+ * torii (CC0), Mazatlán houses (public domain; replaced Chichén Itzá 2026-12-09). Square crops; the web has the same files in public/teaser/.
  */
 export const TEASER_PHOTOS = [require('../../../assets/teaser/vn.jpg'), require('../../../assets/teaser/jp.jpg'), require('../../../assets/teaser/mx.jpg')];
 
