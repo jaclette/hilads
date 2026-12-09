@@ -9,12 +9,12 @@ import { authMe } from '@/api/auth';
 import { fetchMyBlocks } from '@/api/blocks';
 import { blockedSetFromApiRows } from '@/lib/blockFilter';
 import { clearToken, loadSavedToken } from '@/services/session';
-import { clearOffline, readOffline } from '@/lib/offlineCache';
-import { applyStoredLocale } from '@/i18n';
+import { clearOffline, readOffline, writeOffline, SAVED_CITY_KEY } from '@/lib/offlineCache';
+import i18n, { applyStoredLocale } from '@/i18n';
 import { getColdStartNotificationRoute } from '@/features/notifications/NotificationHandler';
 import { track, identifyUser } from '@/services/analytics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { GuestIdentity, User } from '@/types';
+import type { City, GuestIdentity, User } from '@/types';
 
 const FIRST_LAUNCH_TRACKED = 'hilads_first_launch_tracked';
 type FirstTrack = typeof track;
@@ -77,6 +77,7 @@ export function useAppBoot(): Result {
         setCity(city);
         const updated = { ...identity, channelId: city.channelId };
         saveIdentity(updated).catch(() => {});
+        writeOffline(SAVED_CITY_KEY, city);
         setIdentity(updated);
         bootstrapChannel(city.channelId, sessionId, identity.guestId, nickname, undefined, 'ip')
           .then(boot => {
@@ -202,9 +203,49 @@ export function useAppBoot(): Result {
           // Returning user (has already chosen a city): auto-rejoin it. No GPS,
           // no re-detection - their city choice is respected as-is.
           // One lookup by id (a merged city answers with the city it lives in
-          // now); an older server without it: the whole list.
+          // now); an older server without it: the whole list. Only a 404 by id
+          // means the city is gone: a list without it proves nothing.
           const savedCity = fetchCityById(identity.channelId)
-            .catch(() => fetchChannels().then(list => list.find(c => c.channelId === identity.channelId) ?? null));
+            .catch(() => fetchChannels().then(list => {
+              const found = list.find(c => c.channelId === identity.channelId);
+              if (!found) throw new Error('boot: saved city not confirmed');
+              return found;
+            }));
+
+          // Join the saved city and open the app. Also used with the copy kept on the phone
+          // when the server is slow or unreachable.
+          const enterSavedCity = async (saved: City, user: User | null) => {
+            const displayName = user?.display_name ?? identity.nickname;
+            if (saved.channelId !== identity.channelId) {
+              const moved = { ...identity, channelId: saved.channelId };
+              saveIdentity(moved).catch(() => {});
+              setIdentity(moved);
+            }
+            setCity(saved);
+            bootstrapChannel(saved.channelId, sessionId, identity.guestId, displayName, undefined, 'saved')
+              .then(boot => {
+                if (!cancelled) {
+                  setBootstrapData({
+                    channelId:           saved.channelId,
+                    messages:            boot.messages,
+                    hasMore:             boot.hasMore,
+                    hasUnreadDMs:        boot.hasUnreadDMs,
+                    unreadNotifications: boot.unreadNotifications,
+                    hi:                  boot.hi ?? null,
+                  });
+                  if (boot.unreadNotifications !== null) setUnreadNotifications(boot.unreadNotifications);
+                }
+              })
+              .catch(() => {});
+            socket.joinCity(saved.channelId, sessionId, displayName, user?.id, identity.guestId);
+            setJoined(true);
+            const notifRoute = await getColdStartNotificationRoute();
+            setBooting(false);
+            if (notifRoute) {
+              setTimeout(() => router.push(notifRoute as Parameters<typeof router.push>[0]), 300);
+            }
+          };
+
           Promise.race([
             Promise.all([authPromise, savedCity]),
             new Promise<never>((_, reject) =>
@@ -213,48 +254,31 @@ export function useAppBoot(): Result {
           ])
             .then(async ([user, saved]) => {
               if (cancelled) return;
-              const displayName = user?.display_name ?? identity.nickname;
               if (saved) {
-                if (saved.channelId !== identity.channelId) {
-                  const moved = { ...identity, channelId: saved.channelId };
-                  saveIdentity(moved).catch(() => {});
-                  setIdentity(moved);
-                }
-                setCity(saved);
-                bootstrapChannel(saved.channelId, sessionId, identity.guestId, displayName, undefined, 'saved')
-                  .then(boot => {
-                    if (!cancelled) {
-                      setBootstrapData({
-                        channelId:           saved.channelId,
-                        messages:            boot.messages,
-                        hasMore:             boot.hasMore,
-                        hasUnreadDMs:        boot.hasUnreadDMs,
-                        unreadNotifications: boot.unreadNotifications,
-                        hi:                  boot.hi ?? null,
-                      });
-                      if (boot.unreadNotifications !== null) setUnreadNotifications(boot.unreadNotifications);
-                    }
-                  })
-                  .catch(() => {});
-                socket.joinCity(saved.channelId, sessionId, displayName, user?.id, identity.guestId);
-                setJoined(true);
-                const notifRoute = await getColdStartNotificationRoute();
-                setBooting(false);
-                if (notifRoute) {
-                  setTimeout(() => router.push(notifRoute as Parameters<typeof router.push>[0]), 300);
-                }
+                writeOffline(SAVED_CITY_KEY, saved);
+                await enterSavedCity(saved, user);
               } else {
-                // Their saved city no longer exists → let them re-pick (normal
-                // picker; they're an existing user, not first-launch).
+                // The server says their saved city no longer exists → let them re-pick
+                // (normal picker; they're an existing user, not first-launch).
                 console.log('[boot] saved city not found → city picker');
+                clearOffline(SAVED_CITY_KEY);
                 setRedirect('/switch-city');
                 setBooting(false);
               }
             })
-            .catch(() => {
-              if (!cancelled) {
-                console.log('[boot] returning-user channel fetch failed → city picker');
-                setRedirect('/switch-city');
+            .catch(async err => {
+              if (cancelled) return;
+              // Slow or unreachable server (a deploy, a bad network): NEVER the city picker. A tap
+              // there became the player's city and told their friends they had "landed" in it
+              // (2026-12-08: a Berlin player put in Kolkata after an 8 s timeout). Their city is
+              // the one saved on the phone: open it; without a copy, the retry screen.
+              console.warn('[boot] returning-user city fetch failed, keeping the saved city:', String(err));
+              const cached = await readOffline<City>(SAVED_CITY_KEY);
+              if (cancelled) return;
+              if (cached && String(cached.channelId) === String(identity.channelId)) {
+                await enterSavedCity(cached, await readOffline<User>('account'));
+              } else {
+                setBootError(i18n.t('common:wakingUp.title'));
                 setBooting(false);
               }
             });

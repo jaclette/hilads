@@ -43,7 +43,7 @@ import type { City } from '@/types';
 import { Space, FontSizes, Spacing, Radius, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Card, Chip, CityFlag, ListRow, RowGroup, Screen, ScreenHeader, TextField, WakingUp } from '@/ui';
-import { readOffline, writeOffline } from '@/lib/offlineCache';
+import { readOffline, writeOffline, SAVED_CITY_KEY } from '@/lib/offlineCache';
 import { KeyboardArea } from '@/ui/keyboard';
 
 // ── Live activity dot - mirrors web .activity-dot.live pulse animation ───────
@@ -251,6 +251,7 @@ export default function SwitchCityScreen() {
     if (identity) {
       const updated = { ...identity, channelId: item.channelId };
       saveIdentity(updated).catch(() => {});
+      writeOffline(SAVED_CITY_KEY, item);
       setIdentity(updated);
     }
     if (identity && sessionId) {

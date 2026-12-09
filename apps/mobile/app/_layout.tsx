@@ -187,11 +187,13 @@ function RootLayoutInner() {
   // !account so it never covers /switch-city for them.) Guests keep seeing
   // the landing. Fires once when the state settles post-boot; deps don't
   // change while sitting on /switch-city, so there's no redirect loop.
+  // Never on a boot error (server unreachable): the retry screen covers it, and the picker
+  // under it turned a returning player's next tap into their city (2026-12-08).
   useEffect(() => {
-    if (!booting && !joined && account && !city) {
+    if (!booting && !bootError && !joined && account && !city) {
       router.replace('/switch-city');
     }
-  }, [booting, joined, account, city]);
+  }, [booting, bootError, joined, account, city]);
 
   useEffect(() => {
     if (!booting && !bootError && joined) track('app_open');

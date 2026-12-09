@@ -7,6 +7,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  */
 const PREFIX = 'hilads_offline_v1:';
 
+/** The player's city (identity.channelId) as last confirmed: boot opens it when the server is slow. */
+export const SAVED_CITY_KEY = 'savedCity';
+
 export async function readOffline<T>(key: string): Promise<T | null> {
   try {
     const raw = await AsyncStorage.getItem(PREFIX + key);
