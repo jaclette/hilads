@@ -1,11 +1,10 @@
-import { forwardRef, useEffect, useMemo, useRef } from 'react';
+import { forwardRef, useEffect, useRef } from 'react';
 import { PixelRatio, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SvgXml } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import type { ViewInstance } from 'react-native';
 import { appFont } from '@/scaling';
-import { teaserBand } from './teaserArtSvg';
+import { TeaserPhotos } from './teaserPhotos';
 
 const W = 1080 / PixelRatio.get();
 const u = (n: number) => (n * W) / 360;          // designed on a 360 x 640 canvas, captured at 1080 x 1920
@@ -20,16 +19,17 @@ export type TeaserShareData = { headline: string; guess: string | null; answer: 
 export const TeaserShareCard = forwardRef<ViewInstance, { data: TeaserShareData; onReady: () => void }>(function TeaserShareCard({ data, onReady }, ref) {
   const { t } = useTranslation('me');
   const done = useRef(false);
+  const ready = () => { if (!done.current) { done.current = true; requestAnimationFrame(() => setTimeout(onReady, 150)); } };
+  // The photos are bundled: ready once all three have drawn (or after a timeout).
   useEffect(() => {
-    const id = setTimeout(() => { if (!done.current) { done.current = true; onReady(); } }, 250);
+    const id = setTimeout(ready, 3000);
     return () => clearTimeout(id);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const band = useMemo(() => teaserBand(Math.round(W), Math.round(u(300))), []);
   const won = data.right === true && !!data.answer;
   return (
     <View ref={ref} collapsable={false} style={s.card}>
       <LinearGradient colors={['#FF8A3D', '#E8532A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} />
-      <View style={{ height: u(300) }}><SvgXml xml={band} width={W} height={u(300)} /></View>
+      <TeaserPhotos height={u(300)} chip={u(34)} gap={u(4)} onLoad={ready} />
       <View style={s.body}>
         <Text style={s.kicker}>Hilads · Launch Trip</Text>
         <Text style={s.headline} numberOfLines={3}>{won ? t('trip.teaser.shareWon', { answer: data.answer }) : data.headline}</Text>

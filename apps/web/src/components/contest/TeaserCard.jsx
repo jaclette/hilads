@@ -1,14 +1,19 @@
-import { teaserBand, teaserThumb } from './teaserArtSvg'
-
 /**
  * The guessing teaser's card (2026-12-10, the app's TeaserCard): ONE design in two sizes, on Today and on the Trip
- * page. Large: the triptych band (the three options, a "?" on each) over the sunset-orange band with the headline, the
- * line under it and the action in words. Small: the triptych as a thumbnail, the same orange, the same worded action.
- * The art is our own static SVG string (no user data in it).
+ * page. Large: the three photos (the three options, a "?" on each) over the sunset-orange band with the headline, the
+ * line under it and the action in words. Small: the photos as a thumbnail, the same orange, the same worded action.
+ * Photos (owner, 2026-12-10): public/teaser/{vn,jp,mx}.jpg, in the options' order, free to use (public/teaser/CREDITS.txt).
  */
-const BAND = teaserBand(390, 104)
-const BAND_TALL = teaserBand(390, 132)
-const THUMB = teaserThumb(48)
+export const TEASER_PHOTOS = ['/teaser/vn.jpg', '/teaser/jp.jpg', '/teaser/mx.jpg']
+
+/** The three photos side by side, a "?" in each one's bottom-right corner (clear of the card's tag). */
+export function TeaserPhotos({ className = '' }) {
+  return (
+    <span className={`tzp ${className}`} aria-hidden="true">
+      {TEASER_PHOTOS.map((src, i) => <span key={src} className="tzp-panel"><img src={src} alt="" decoding="async" /><i className={`tzp-q r${i}`}>?</i></span>)}
+    </span>
+  )
+}
 
 export default function TeaserCard({ size, tall = false, tag, test, title, sub, action, progress, ...rest }) {
   const bar = progress != null
@@ -17,7 +22,10 @@ export default function TeaserCard({ size, tall = false, tag, test, title, sub, 
   if (size === 'small') {
     return (
       <div className="tzc tzc--sm" {...rest}>
-        <span className="tzc-thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: THUMB }} />
+        <span className="tzc-thumb" aria-hidden="true">
+          <span className="tzp tzp--thumb">{TEASER_PHOTOS.map(src => <span key={src} className="tzp-panel"><img src={src} alt="" decoding="async" /></span>)}</span>
+          <i className="tzp-q tzp-q--mid">?</i>
+        </span>
         <span className="tzc-sm-texts"><b>{title}</b>{sub && <small>{sub}</small>}</span>
         {test && <span className="ls-test">{test}</span>}
         {action}
@@ -27,7 +35,7 @@ export default function TeaserCard({ size, tall = false, tag, test, title, sub, 
   }
   return (
     <div className={`tzc tzc--lg${tall ? ' is-tall' : ''}`} {...rest}>
-      <span className="tzc-band" aria-hidden="true" dangerouslySetInnerHTML={{ __html: tall ? BAND_TALL : BAND }} />
+      <TeaserPhotos className="tzc-band" />
       {(tag || test) && <span className="tzc-tags">{tag && <span className="tzc-tag">{tag.toUpperCase()}</span>}{test && <span className="ls-test">{test}</span>}</span>}
       <span className="tzc-text"><span className="tzc-words"><b>{title}</b>{sub && <small>{sub}</small>}</span>{action}</span>
       {bar}

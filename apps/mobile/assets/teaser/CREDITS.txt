@@ -1,0 +1,8 @@
+The guessing teaser's three photos (2026-12-10), from Wikimedia Commons, free to use without attribution:
+vn.jpg  Rice terraces in Ha Giang, Vietnam (2012) by minhphuc_99kdd, public domain
+        https://commons.wikimedia.org/wiki/File:Rice_terraces_in_Ha_Giang,_Vietnam_-_2012_-_121_(10062070653).jpg
+jp.jpg  Fushimi Inari torii (2018) by Balon Greyjoy, CC0
+        https://commons.wikimedia.org/wiki/File:20181110_Fushimi_Inari_Torii_12.jpg
+mx.jpg  Pyramid of Kukulkan, Chichen Itza (2008) by Altairisfar, public domain
+        https://commons.wikimedia.org/wiki/File:Pyramid_of_Kukulkan_Chichen_Itza_01.JPG
+Square crops, 600 px. The same files are in apps/mobile/assets/teaser/.

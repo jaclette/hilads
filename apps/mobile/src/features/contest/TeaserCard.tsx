@@ -1,12 +1,11 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SvgXml } from 'react-native-svg';
-import { teaserBand, teaserThumb } from './teaserArtSvg';
+import { TeaserPhotos, TeaserThumb } from './teaserPhotos';
 
 /**
  * The guessing teaser's card (2026-12-10): ONE design in two sizes, the same object on Today and on the Trip screen.
- * Large: the triptych band (the three options, a "?" on each) over a sunset-orange band with the headline, the line
+ * Large: the three photos (the three options, a "?" on each) over a sunset-orange band with the headline, the line
  * under it and the action in words. Small: the triptych as a thumbnail, the same orange, the same worded action.
  * Fixed colors (a printed object): the same in light and dark. No picture of one destination alone, ever.
  */
@@ -17,16 +16,13 @@ export function TeaserCard({ size, height, tag, test, title, sub, action, progre
   action?: ReactNode; progress?: number | null; testID?: string;
 }) {
   const bandH = size === 'large' ? Math.max(72, height - 74) : 0;
-  const [w, setW] = useState(0);
-  const band = useMemo(() => (size === 'large' && w > 0 ? teaserBand(Math.round(w), bandH) : null), [size, w, bandH]);
-  const thumb = useMemo(() => (size === 'small' ? teaserThumb(48) : null), [size]);
   return (
-    <View style={[styles.card, size === 'small' ? styles.small : null, { height }]} testID={testID} onLayout={e => setW(e.nativeEvent.layout.width)}>
+    <View style={[styles.card, size === 'small' ? styles.small : null, { height }]} testID={testID}>
       <LinearGradient colors={TEASER_ORANGE} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       {size === 'large' ? (
         <>
           <View style={{ height: bandH }}>
-            {band && <SvgXml xml={band} width="100%" height={bandH} />}
+            <TeaserPhotos height={bandH} chip={bandH > 110 ? 30 : 24} />
             {(!!tag || !!test) && (
               <View style={styles.tagRow} pointerEvents="none">
                 {!!tag && <Text style={styles.tag} numberOfLines={1}>{tag.toUpperCase()}</Text>}
@@ -44,7 +40,7 @@ export function TeaserCard({ size, height, tag, test, title, sub, action, progre
         </>
       ) : (
         <>
-          <View style={styles.thumb}>{thumb && <SvgXml xml={thumb} width={48} height={48} />}</View>
+          <View style={styles.thumb}><TeaserThumb size={48} /></View>
           <View style={{ flex: 1 }}>
             <Text style={styles.smallTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} maxFontSizeMultiplier={1.2}>{title}</Text>
             {!!sub && <Text style={styles.smallSub} numberOfLines={1} maxFontSizeMultiplier={1.2}>{sub}</Text>}

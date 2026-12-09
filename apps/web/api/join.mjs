@@ -19,7 +19,6 @@
 import { JOIN_STRINGS } from './_join-i18n.mjs'
 import { API_BASE, sizedPhoto } from './_daily.mjs'
 import { storeLink, getLink, storeClickScript } from '../src/lib/storeLinks.mjs'
-import { teaserBand } from '../src/components/contest/teaserArtSvg.js'
 
 const LOCALES = Object.keys(JOIN_STRINGS)
 const SITE = 'https://hilads.live'
@@ -203,7 +202,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     const answerDay = tz.revealAt ? dateLabel(tz.revealAt.slice(0, 10), locale).replace(/ /g, '\u00a0') : null
     sections.push(`<section class="slide hero tzh" data-tone="dark" id="s-hero">
     <div class="brand"><img src="/logo/icon.svg" alt="" width="34" height="34" /><b>hilads</b></div>
-    <div class="tz-band" aria-hidden="true">${teaserBand(390, 150)}</div>
+    <div class="tz-band" aria-hidden="true">${['vn', 'jp', 'mx'].map((k, i) => `<span><img src="/teaser/${k}.jpg" alt="" decoding="async" fetchpriority="high" /><i class="r${i}">?</i></span>`).join('')}</div>
     <div class="hero-in">
       <div class="kicker">${icon('plane', 15)} LAUNCH SEASON</div>
       <h1>${esc(tz.headline)}</h1>
@@ -423,7 +422,10 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .lead{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:17px}.lead .ico{color:#FFD36B;margin-top:2px}
 .cond{font-size:15px;color:rgba(255,255,255,.92)}
 .tzh{justify-content:flex-start;padding-top:72px}
-.tz-band{position:relative;height:150px;border-radius:22px;overflow:hidden;flex:0 0 auto}.tz-band svg{display:block;width:100%;height:100%}
+.tz-band{position:relative;height:150px;border-radius:22px;overflow:hidden;flex:0 0 auto;display:flex;gap:3px;background:#FFF5EA}
+.tz-band span{position:relative;flex:1;overflow:hidden;background:#E9DDD0}.tz-band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tz-band i{position:absolute;bottom:8px;right:8px;width:24px;height:30px;border-radius:6px;background:#FFD84A;color:#2B1A12;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tz-band i.r0{transform:rotate(-6deg)}.tz-band i.r1{transform:rotate(4deg)}.tz-band i.r2{transform:rotate(-3deg)}
 .tzh h1{font-size:36px}
 .tz-q{font-size:26px;font-weight:800;margin-top:4px}
 .tz-opts{display:grid;gap:8px}
