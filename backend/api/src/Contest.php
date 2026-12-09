@@ -1335,7 +1335,11 @@ final class Contest
     public static function landing(?string $locale): array
     {
         $s = self::joinSeason();
-        if ($s === null) return ['season' => null];
+        if ($s === null) {
+            // No season ticked for /join: a running teaser still gives /join its line (2026-12-10).
+            $v = self::visibleFor(null);
+            return $v !== null && self::phase($v) === 'teaser' ? ['season' => null, 'teaser' => self::landingTeaser($v, $locale)] : ['season' => null];
+        }
         // The guessing teaser (2026-12-09): while one runs, /join gets no season at all, whichever season has "Show on
         // /join" ticked (an older season would show the destination), until /join's teaser page exists.
         if (self::phase($s) === 'teaser') return ['season' => null, 'teaser' => self::landingTeaser($s, $locale)];
