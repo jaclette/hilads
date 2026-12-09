@@ -11,7 +11,7 @@ import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
-import { campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, liveCount } from './ContestScreen'
+import { campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, useNow, headstartOf, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, liveCount } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
 import { storeLink } from '../../lib/storeLinks.mjs'
@@ -637,6 +637,10 @@ function Winner({ data, ranking, t, onOpenProfile }) {
   const w = s.winner
   const me = data.me?.joined ? data.me : null
   const name = w ? (w.username ? '@' + w.username : w.displayName ?? '') : ''
+  // The announcement time (Admin), while it is still to come (2026-12-09); past it without a winner: "checking", no countdown.
+  const now = useNow(30_000)
+  const announceAt = s.resultsAt ? Date.parse(s.resultsAt) : NaN
+  const announceLeft = !w && Number.isFinite(announceAt) && announceAt > now ? announceAt - now : null
   return (
     <section className="tr-card is-reached tr-winner">
       {w ? (
@@ -650,6 +654,8 @@ function Winner({ data, ranking, t, onOpenProfile }) {
           <Icon name="hourglass-outline" size={34} />
           <h3 className="tr-card-title">{t('trip.over.title')}</h3>
           <p className="tr-muted">{t('trip.over.text')}</p>
+          {announceLeft !== null && <p><b>{t('trip.over.announceIn', { time: shortLeft(announceLeft, t) })}</b></p>}
+          {s.provisional === true && <span className="tr-provisional">{t('trip.over.provisional')}</span>}
           {ranking?.rows?.length > 0 && <Podium rows={ranking.rows.slice(0, 3)} meId={ranking.me?.userId ?? null} t={t} onOpenProfile={onOpenProfile} />}
         </>
       )}
@@ -660,8 +666,8 @@ function Winner({ data, ranking, t, onOpenProfile }) {
 
 // ── Ranking ───────────────────────────────────────────────────────────────────
 
-// The head start a place in the race would earn at the final week: +N for 1st down to +1 for Nth (Contest::headstartPoints).
-const headstartFor = (rank, topN) => (rank != null && rank >= 1 && rank <= topN ? topN - rank + 1 : 0)
+// The head start a place in the race would earn at the final week: (N - rank + 1) x per rank, 0 outside the top N (Contest::headstartPoints).
+const headstartFor = (rank, topN, per = 1) => (rank != null && rank >= 1 && rank <= topN ? (topN - rank + 1) * Math.max(1, per) : 0)
 
 /** Where I stand in the race, before the final week (the app's raceStatus): from real data only. */
 function raceStatus(s, ranking, joined) {
@@ -669,8 +675,8 @@ function raceStatus(s, ranking, joined) {
   if (!joined) return { kind: 'out' }
   const me = ranking.me
   if (!me || !me.rank || me.points <= 0) return { kind: 'zero' }
-  const hs = s.rules.headstartTopN
-  if (me.rank <= hs) return { kind: 'top', rank: me.rank, headstart: headstartFor(me.rank, hs) }
+  const { topN: hs, per } = headstartOf(s)
+  if (me.rank <= hs) return { kind: 'top', rank: me.rank, headstart: headstartFor(me.rank, hs, per) }
   const last = ranking.rows[hs - 1]
   return { kind: 'chase', rank: me.rank, gap: Math.max(1, (last?.points ?? 0) - me.points) }
 }
@@ -691,7 +697,7 @@ function RaceStatusBubble({ status, t, onClick }) {
 
 function Ranking({ s, ranking, meId, t, i18n, onOpenProfile, passPhotos = 0, onRules }) {
   const final = ranking?.phase === 'final'
-  const hs = s.rules.headstartTopN
+  const { topN: hs, per, max } = headstartOf(s)
   const mine = ranking?.me ?? null
   const rows = ranking?.rows ?? []
   // The race before the final week: the head-start zone, like qualification places in a football table (2026-11-30).
@@ -699,17 +705,18 @@ function Ranking({ s, ranking, meId, t, i18n, onOpenProfile, passPhotos = 0, onR
   const fewer = rows.length <= hs
   // Qualified for the final week (the server's finalEligible): a check mark, its legend under the title.
   const hasPass = r => passPhotos > 0 && r.finalEligible === true
-  const bonus = r => (final ? r.headstart : race ? headstartFor(r.rank, hs) : 0)
+  const bonus = r => (final ? r.headstart : race ? headstartFor(r.rank, hs, per) : 0)
   const zoneRows = race ? rows.slice(0, hs) : []
   const restRows = race ? rows.slice(hs) : rows.slice(3)
   return (
     <div className="tr-stack">
       <h3 className="tr-section-title">{t(final ? 'trip.ranking.final' : 'trip.ranking.before')}
-        {s.phase === 'final' && <span className="tr-live"><i className="tr-live-dot" aria-hidden="true" />{t('trip.ranking.live')}</span>}</h3>
+        {s.phase === 'final' && <span className="tr-live"><i className="tr-live-dot" aria-hidden="true" />{t('trip.ranking.live')}</span>}
+        {s.provisional === true && <span className="tr-provisional">{t('trip.over.provisional')}</span>}</h3>
       {race && rows.length > 0 && (
         <button type="button" className="tr-legend" onClick={onRules} disabled={!onRules} data-testid="trip-zone-legend">
           <span className="tr-legend-line"><i className="tr-swatch" aria-hidden="true" />
-            <span>{fewer ? t('trip.ranking.zoneAll', { count: hs }) : t('trip.ranking.zone', { count: hs, first: ordinal(1, i18n.language), last: ordinal(hs, i18n.language) })}</span>
+            <span>{fewer ? t('trip.ranking.zoneAll', { count: hs }) : t('trip.ranking.zone', { count: hs, max, min: per, first: ordinal(1, i18n.language), last: ordinal(hs, i18n.language) })}</span>
             {onRules && <Icon name="chevron-forward" size={14} />}</span>
           {passPhotos > 0 && <span className="tr-legend-line"><span className="tr-qual-mark"><Icon name="checkmark-circle" size={16} /></span><span>{t('trip.ranking.passLegend')}</span></span>}
         </button>
@@ -733,8 +740,8 @@ function Ranking({ s, ranking, meId, t, i18n, onOpenProfile, passPhotos = 0, onR
         </section>
       )}
       <p className="tr-note"><Icon name="flag-outline" size={20} />
-        <span>{final ? t('trip.ranking.noteFinal', { date: shortDate(s.finalWeekStart, i18n.language), count: hs, end: shortDate(s.endDate, i18n.language) })
-          : t('trip.ranking.noteBefore', { date: shortDate(s.finalWeekStart, i18n.language), count: hs })} {t('trip.ranking.ties')}</span></p>
+        <span>{final ? t('trip.ranking.noteFinal', { date: shortDate(s.finalWeekStart, i18n.language), count: hs, max, end: shortDate(s.endDate, i18n.language) })
+          : t('trip.ranking.noteBefore', { date: shortDate(s.finalWeekStart, i18n.language), count: hs, max })} {t('trip.ranking.ties')}</span></p>
       {/* Same "pts" as World, different totals: said here (critique 2026-11-29). */}
       <p className="tr-muted">{t('trip.ranking.ptsNote', { world: i18next.t('scope.world', { ns: 'common' }) })}</p>
     </div>
@@ -824,7 +831,7 @@ function Friends({ s, crew, account, t, onCta, onSignUp }) {
 function Rules({ s, counter, t, i18n, onCta, onSection }) {
   const d = x => shortDate(x, i18n.language)
   const p = s.points ?? { play: 10, podium: [30, 20, 10], week: 30, friend: 10, crew: 50, crewSize: 5, friendsPerMonth: 5 }
-  const hs = s.rules.headstartTopN
+  const { topN: hs, max, min } = headstartOf(s)
   const goal = contestGoal(counter)
   return (
     <div className="tr-stack">
@@ -844,6 +851,8 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
             <div key={i} className="pc-place"><RankMedal rank={i + 1} podium size={26} /><span>{t('trip.rules.place', { rank: i + 1 })}</span><span className="pc-pts">+{pts}</span></div>
           ))}
         </div>
+        {/* The day's places 4 to 10, only once the server pays them (the day's top 10). */}
+        {p.top10 && <p className="tr-muted">{t('trip.rules.top10', { points: p.top10.points, photos: p.top10.minPhotos })}</p>}
       </section>
       <div className="pc-divider" aria-hidden="true"><span>{t('trip.rules.plusBonus')}</span></div>
       <section className="pc-bonus">
@@ -859,13 +868,16 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
         <li><span aria-hidden="true">🔥</span>{t('trip.rules.note3')}</li>
         <li><span aria-hidden="true">🤝</span>{t('trip.rules.friendsNotFinal')}</li>
         <li><span aria-hidden="true">⚖️</span>{t('trip.rules.tiesVotes')}</li>
+        <li><span aria-hidden="true">🚫</span>{t('trip.rules.fairPlay')}</li>
       </ul>
       <section className="tr-card">
         <h3 className="tr-card-title">{t('trip.rules.finalTitle')}</h3>
         {s.finalWeekMinPhotos > 0 && <p><b>{t('trip.rules.final0', { photos: s.finalWeekMinPhotos })}</b></p>}
         <p>{t('trip.rules.final1', { date: d(s.finalWeekStart) })}</p>
-        {hs > 0 && <p>{t('trip.rules.final2', { count: hs })}</p>}
+        {hs > 0 && <p>{t('trip.rules.final2', { count: hs, max, min })}</p>}
+        {s.rules.finalVotesStrict === true && <p>{t('trip.rules.finalVotes')}</p>}
         <p>{t('trip.rules.final3')}</p>
+        {s.resultsAt && <p>{t('trip.rules.provisional')}</p>}
       </section>
       <section className="tr-card">
         <h3 className="tr-card-title">{t('trip.rules.prizeTitle')}</h3>
@@ -885,7 +897,7 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
       )}
       <section className="tr-card">
         <h3 className="tr-card-title">{t('trip.rules.whoTitle')}</h3>
-        <ul className="tr-who">{['who1', 'who2', 'who3', 'who4'].map(k => <li key={k}><Icon name="checkmark" size={16} />{t(`trip.rules.${k}`)}</li>)}</ul>
+        <ul className="tr-who">{['who1', 'who2', 'who3', 'who4', 'who5'].map(k => <li key={k}><Icon name="checkmark" size={16} />{t(`trip.rules.${k}`)}</li>)}</ul>
       </section>
       <a className="tr-cta is-secondary" href={s.rulesUrl} target="_blank" rel="noreferrer" onClick={() => onCta('rules_full')}>
         <Icon name="open-outline" size={20} />{t('trip.rules.full')}</a>

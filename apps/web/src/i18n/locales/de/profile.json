@@ -221,7 +221,8 @@
       "week": "Perfekte Woche (alle 7 Tage)",
       "friend": "Ein Freund, den du eingeladen hast, postet sein erstes Foto",
       "crew": "Deine Crew ist komplett ({{count}} Freunde)",
-      "season": "Die Saisonrangliste startet am 1. jedes Monats neu."
+      "season": "Die Saisonrangliste startet am 1. jedes Monats neu.",
+      "top10": "Weltweit Platz 4 bis 10 des Tages (ab {{photos}} Fotos)"
     },
     "tabFriends": "Freunde",
     "friendRequests": "Freundschaftsanfragen",
@@ -513,11 +514,11 @@
         "down": "{{count}} Plätze runter",
         "empty": "Noch hat niemand gepunktet. Spiel die heutige Challenge und sei der Erste.",
         "emptyUpcoming": "Das Rennen startet am {{date}}.",
-        "noteBefore": "Finalwoche ab {{date}}: Die Punkte starten wieder bei null. Die Top {{count}} behalten einen Vorsprung (bis zu +{{count}}).",
-        "noteFinal": "Die Punkte starteten am {{date}} wieder bei null. Die Top {{count}} davor behielten einen Vorsprung (bis zu +{{count}}). Wer am {{end}} Erster ist, gewinnt.",
+        "noteBefore": "Finalwoche ab {{date}}: Die Punkte starten wieder bei null. Die Top {{count}} behalten einen Vorsprung (bis zu +{{max}}).",
+        "noteFinal": "Die Punkte starteten am {{date}} wieder bei null. Die Top {{count}} davor behielten einen Vorsprung (bis zu +{{max}}). Wer am {{end}} Erster ist, gewinnt.",
         "ties": "Gleichstand: die meisten Stimmen, dann wer den Punktestand zuerst erreicht, dann wer zuerst beim Wettbewerb mitgemacht hat.",
         "ptsNote": "Trip-Punkte zählen ab deinem Beitritt, ohne den Bonus für die perfekte Woche, und können daher von {{world}} abweichen.",
-        "zone": "Die Top {{count}} starten mit Vorsprung in die Finalwoche: +{{count}} für Platz {{first}}, bis +1 für Platz {{last}}.",
+        "zone": "Die Top {{count}} starten mit Vorsprung in die Finalwoche: +{{max}} für Platz {{first}}, bis +{{min}} für Platz {{last}}.",
         "zoneAll": "Alle in den Top {{count}} starten mit Vorsprung.",
         "legendHint": "Öffnet die Regeln der Finalwoche",
         "passLegend": "Für die Finalwoche qualifiziert",
@@ -565,7 +566,7 @@
         "pointsNote": "Dieselben Punkte wie überall in Hilads, ab dem Tag, an dem du mitmachst, für die Challenges ab dem {{date}}.",
         "finalTitle": "Finalwoche",
         "final1": "Am {{date}} starten die Punkte wieder bei null.",
-        "final2": "Die Top {{count}} der qualifizierten Spieler starten mit Vorsprung: +{{count}} für den ersten Platz, bis hinunter zu +1 für den {{count, ordinal}} Platz.",
+        "final2": "Die Top {{count}} der qualifizierten Spieler starten mit Vorsprung: +{{max}} für den ersten Platz, bis hinunter zu +{{min}} für den {{count, ordinal}} Platz.",
         "final3": "Gleichstand: die meisten Stimmen, dann wer den Punktestand zuerst erreicht, dann wer zuerst beim Wettbewerb mitgemacht hat.",
         "prizeTitle": "Der Preis",
         "goalTitle": "Die Reise freischalten",
@@ -602,7 +603,12 @@
         "how4": "Jeder Spieler, der ein Foto postet, zählt.",
         "final0": "Poste {{photos}} Fotos, um die Finalwoche zu spielen.",
         "friendsNotFinal": "Freundes-Boni zählen während der Saison, nicht in der Finalwoche.",
-        "tiesVotes": "Punktgleich? Wer mehr Stimmen hat, steht weiter oben."
+        "tiesVotes": "Punktgleich? Wer mehr Stimmen hat, steht weiter oben.",
+        "finalVotes": "In der Finalwoche zählen nur Stimmen von Spielern, die vor ihrem Beginn ein Konto und ein freigegebenes Foto hatten. Die Stimmenzahl in der App kann von der für das Rennen gezählten abweichen.",
+        "fairPlay": "Keine Mehrfachkonten und kein organisierter Stimmentausch. Hilads kann Stimmen streichen und Spieler disqualifizieren.",
+        "provisional": "Die Rangliste beim Abschluss ist vorläufig. Der Gewinner wird nach der Prüfung zur angekündigten Zeit bekanntgegeben.",
+        "who5": "Mitglieder des Hilads-Teams und ihre nahen Angehörigen können nicht gewinnen.",
+        "top10": "Platz 4 bis 10: je +{{points}}, an Tagen mit mindestens {{photos}} Fotos."
       },
       "over": {
         "title": "Das Rennen ist vorbei",
@@ -611,7 +617,9 @@
         "winnerTitle": "{{name}} gewinnt!",
         "winnerTrip": "{{name}} gewinnt {{prize}}.",
         "winnerFallback": "Das Ziel der Spieler wurde nicht erreicht: {{name}} gewinnt {{prize}}.",
-        "yourRank": "Du bist {{rank, ordinal}} geworden"
+        "yourRank": "Du bist {{rank, ordinal}} geworden",
+        "provisional": "Vorläufige Rangliste",
+        "announceIn": "Gewinner in {{time}}"
       },
       "banner": {
         "rank": "{{rank, ordinal}} Platz · {{count}} Pkt.",
@@ -629,7 +637,8 @@
         "enter": "Ins Rennen →",
         "rankSee": "Du bist {{rank, ordinal}} · Zum Rennen →",
         "see": "Zum Rennen →",
-        "overCta": "Zum Gewinner →"
+        "overCta": "Zum Gewinner →",
+        "overResultsCta": "Ergebnisse ansehen →"
       },
       "board": {
         "title": "Die Reise freischalten",

@@ -5755,4 +5755,17 @@ run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_contest_interest_guest_email_tok
 // keeps seats_show_from (default 50). Reversal: ALTER TABLE contest_seasons DROP COLUMN count_show_from.
 run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS count_show_from INTEGER NOT NULL DEFAULT 10 CHECK (count_show_from >= 0)", 'contest_seasons.count_show_from');
 
+// Launch Season final week (2026-12-09). Every default keeps the seasons from before as they are.
+// - headstart_per_rank: the head start is (top N - rank + 1) x this (1 = N for #1 ... 1 for #N; the real season 3 = 30 ... 3).
+// - final_week_strict_votes: in the final week a like counts for the contest only from an account created before the final
+//   week's drop with an approved photo dated before it (off = the qualified-account rule alone, as before).
+// - results_at: when the winner is announced (null = as soon as Admin confirms them, as before); results_notified_at: the
+//   announcement push to the participants went out (ContestNotify::dispatchResults, once).
+// Reversal: ALTER TABLE contest_seasons DROP COLUMN headstart_per_rank, DROP COLUMN final_week_strict_votes,
+//           DROP COLUMN results_at, DROP COLUMN results_notified_at.
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS headstart_per_rank INTEGER NOT NULL DEFAULT 1 CHECK (headstart_per_rank >= 1)", 'contest_seasons.headstart_per_rank');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS final_week_strict_votes BOOLEAN NOT NULL DEFAULT false", 'contest_seasons.final_week_strict_votes');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS results_at TIMESTAMPTZ", 'contest_seasons.results_at');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS results_notified_at TIMESTAMPTZ", 'contest_seasons.results_notified_at');
+
 echo "\nDone.\n";

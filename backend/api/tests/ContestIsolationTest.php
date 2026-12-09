@@ -7,8 +7,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Launch Season isolation: the contest code only READS the permanent score (score_events),
  * never writes it, never sends
- * a push or a notification (one exception: ContestNotify's single "season is live" push to the
- * Notify-me taps), and only writes contest_* tables. A source check, so a later change that
+ * a push or a notification (two exceptions in ContestNotify: the single "season is live" push to the
+ * Notify-me taps, and since 2026-12-09 the winner announcement to the participants), and only writes contest_* tables. A source check, so a later change that
  * breaks the rule fails here.
  */
 final class ContestIsolationTest extends TestCase
@@ -58,8 +58,26 @@ final class ContestIsolationTest extends TestCase
                   'DailyNotify', 'DailyPushes', 'score_alltime', 'score_month'] as $needle) {
             self::assertFalse(str_contains($src, $needle), "ContestNotify.php must not use {$needle}");
         }
-        self::assertSame(1, substr_count($src, 'NotificationRepository::'), 'ContestNotify sends exactly one kind of notification');
+        self::assertSame(1, substr_count($src, 'NotificationRepository::'), 'ContestNotify writes notifications in one place');
         self::assertStringContainsString("TYPE = 'contest_live'", $src);
+        // 2026-12-09, the owner's second exception: the winner announcement. The one writer only takes the two notices.
+        self::assertStringContainsString("RESULTS_TYPE = 'contest_results'", $src);
+        self::assertMatchesRegularExpression('/in_array\(\$type, \[self::TYPE, self::RESULTS_TYPE\], true\)/', $src, 'only the two contest notices');
+        preg_match_all('/self::bell\([^,]+, self::([A-Z_]+),/', $src, $m);
+        self::assertSame(['TYPE', 'RESULTS_TYPE'], array_values(array_unique($m[1])), 'the live notice and the announcement, nothing else');
+    }
+
+    public function testTheAnnouncementGoesToTheParticipantsOnceAfterTheWinnerIsAnnounced(): void
+    {
+        $src = self::sources(true)[__DIR__ . '/../src/ContestNotify.php'];
+        preg_match('/function dispatchResults\(\).*?\n    \}/s', $src, $fn);
+        self::assertNotEmpty($fn);
+        $fn = $fn[0];
+        self::assertStringContainsString('FROM contest_participants cp', $fn, 'participants only');
+        self::assertStringContainsString('NOT cp.disqualified', $fn);
+        self::assertStringContainsString('Contest::announced(', $fn, 'never before the winner is announced');
+        self::assertStringContainsString('results_notified_at IS NULL RETURNING id', $fn, 'claimed once');
+        self::assertStringContainsString('results_at IS NOT NULL', $fn, 'a season without an announcement time never pushes');
     }
 
     public function testWritesOnlyContestTables(): void

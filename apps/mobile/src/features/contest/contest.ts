@@ -9,7 +9,9 @@ import { api } from '@/api/client';
 export type ContestPhase = 'upcoming' | 'season' | 'final' | 'over' | 'ended';
 
 /** The regular points the campaign counts (config/scoring.php), for the Rules section. */
-export interface ContestPoints { play: number; podium: [number, number, number]; week: number; friend: number; crew: number; crewSize: number; friendsPerMonth: number }
+export interface ContestPoints { play: number; podium: [number, number, number]; week: number; friend: number; crew: number; crewSize: number; friendsPerMonth: number;
+  /** The day's places 4 to 10 (the day's top 10, once the server pays them): points each, and the photos a day needs. Absent = top 3 only. */
+  top10?: { points: number; minPhotos: number } }
 
 /** Points by kind: play, podium, friends (+ crew bonus); week is always 0 (the perfect week isn't counted). */
 export interface ContestBy { play: number; podium: number; week: number; friends: number }
@@ -52,7 +54,12 @@ export interface ContestSeason {
   startsAt?: string | null;
   finalAt?: string | null;
   endsAt?: string | null;
-  rules: { headstartTopN: number; voteCap: number; referralPoints: number; referralMinPhotos: number; referralCap: number };
+  rules: { headstartTopN: number; voteCap: number; referralPoints: number; referralMinPhotos: number; referralCap: number;
+           /** 2026-12-09: the head start's points per rank (#1 gets topN × this; absent = 1), the final week's strict voters. */
+           headstartPerRank?: number; finalVotesStrict?: boolean };
+  /** 2026-12-09: the ranking at the close is provisional until the winner is announced; when that will be (ISO UTC, null = not set). */
+  provisional?: boolean;
+  resultsAt?: string | null;
   rulesUrl: string;
 }
 

@@ -191,7 +191,8 @@
     "week": "Tuần hoàn hảo (đủ 7 ngày)",
     "friend": "Một người bạn bạn mời đăng ảnh đầu tiên",
     "crew": "Hội của bạn đủ người ({{count}} bạn)",
-    "season": "Bảng xếp hạng mùa giải bắt đầu lại vào ngày 1 mỗi tháng."
+    "season": "Bảng xếp hạng mùa giải bắt đầu lại vào ngày 1 mỗi tháng.",
+    "top10": "Hạng 4 đến 10 thế giới trong ngày (từ {{photos}} ảnh)"
   },
   "fieldBackHome": "Thành phố quê nhà (Còn ở quê bạn?)",
   "backHomePlaceholder": "Chưa đặt",
@@ -463,11 +464,11 @@
       "down": "xuống {{count}}",
       "empty": "Chưa ai ghi điểm. Chơi thử thách hôm nay để là người đầu tiên.",
       "emptyUpcoming": "Cuộc đua bắt đầu {{date}}.",
-      "noteBefore": "Tuần cuối từ {{date}}: điểm tính lại từ đầu. Top {{count}} được giữ điểm cộng trước (tối đa +{{count}}).",
-      "noteFinal": "Điểm đã tính lại từ đầu vào {{date}}. Top {{count}} trước đó được giữ điểm cộng trước (tối đa +{{count}}). Người về nhất vào {{end}} thắng.",
+      "noteBefore": "Tuần cuối từ {{date}}: điểm tính lại từ đầu. Top {{count}} được giữ điểm cộng trước (tối đa +{{max}}).",
+      "noteFinal": "Điểm đã tính lại từ đầu vào {{date}}. Top {{count}} trước đó được giữ điểm cộng trước (tối đa +{{max}}). Người về nhất vào {{end}} thắng.",
       "ties": "Hòa điểm: nhiều lượt bình chọn nhất, sau đó là người đạt số điểm đó trước, rồi đến người tham gia cuộc thi sớm nhất.",
       "ptsNote": "Điểm chuyến đi tính từ ngày bạn tham gia, không gồm thưởng tuần hoàn hảo, nên có thể khác với {{world}}.",
-      "zone": "Top {{count}} vào tuần cuối với điểm cộng: {{first}} được +{{count}}, giảm dần đến {{last}} được +1.",
+      "zone": "Top {{count}} vào tuần cuối với điểm cộng: {{first}} được +{{max}}, giảm dần đến {{last}} được +{{min}}.",
       "zoneAll": "Mọi người trong top {{count}} đều có điểm cộng.",
       "legendHint": "Mở luật của tuần cuối",
       "passLegend": "Đủ điều kiện chơi tuần cuối",
@@ -515,7 +516,7 @@
       "pointsNote": "Cùng điểm như mọi nơi trong Hilads, từ ngày bạn tham gia, cho các thử thách từ {{date}} trở đi.",
       "finalTitle": "Tuần cuối",
       "final1": "Vào {{date}}, điểm được tính lại từ đầu.",
-      "final2": "Top {{count}} người chơi đủ điều kiện bắt đầu với điểm cộng trước: +{{count}} cho người về nhất, giảm dần đến +1 cho {{count, ordinal}}.",
+      "final2": "Top {{count}} người chơi đủ điều kiện bắt đầu với điểm cộng trước: +{{max}} cho người về nhất, giảm dần đến +{{min}} cho {{count, ordinal}}.",
       "final3": "Hòa điểm: nhiều lượt bình chọn nhất, sau đó là người đạt số điểm đó trước, rồi đến người tham gia cuộc thi sớm nhất.",
       "prizeTitle": "Giải thưởng",
       "goalTitle": "Mở khóa chuyến đi",
@@ -552,7 +553,12 @@
       "how4": "Mọi người chơi đăng ảnh đều được tính.",
       "final0": "Đăng {{photos}} ảnh để được chơi tuần cuối.",
       "friendsNotFinal": "Thưởng bạn bè được tính trong mùa, không tính trong tuần cuối.",
-      "tiesVotes": "Bằng điểm? Người chơi có nhiều lượt bình chọn hơn xếp trên."
+      "tiesVotes": "Bằng điểm? Người chơi có nhiều lượt bình chọn hơn xếp trên.",
+      "finalVotes": "Trong tuần cuối, chỉ phiếu của những người chơi đã có tài khoản và một ảnh được duyệt trước khi tuần này bắt đầu mới được tính. Số phiếu hiển thị trong app có thể khác với số dùng cho cuộc đua.",
+      "fairPlay": "Không dùng nhiều tài khoản, không đổi phiếu có tổ chức. Hilads có thể hủy phiếu và loại người chơi.",
+      "provisional": "Bảng xếp hạng lúc kết thúc là tạm thời. Người thắng được công bố sau khi kiểm tra, vào giờ đã thông báo.",
+      "who5": "Thành viên đội ngũ Hilads và người thân trong gia đình họ không thể thắng.",
+      "top10": "Hạng 4 đến 10: +{{points}} mỗi hạng, vào những ngày có từ {{photos}} ảnh."
     },
     "over": {
       "title": "Cuộc đua đã kết thúc",
@@ -561,7 +567,9 @@
       "winnerTitle": "{{name}} thắng!",
       "winnerTrip": "{{name}} thắng {{prize}}.",
       "winnerFallback": "Mục tiêu chung chưa đạt: {{name}} thắng {{prize}}.",
-      "yourRank": "Bạn kết thúc ở {{rank, ordinal}}"
+      "yourRank": "Bạn kết thúc ở {{rank, ordinal}}",
+      "provisional": "Bảng xếp hạng tạm thời",
+      "announceIn": "Công bố người thắng sau {{time}}"
     },
     "banner": {
       "rank": "Bạn đang {{rank, ordinal}} · {{count}} điểm",
@@ -579,7 +587,8 @@
       "enter": "Vào cuộc đua →",
       "rankSee": "Bạn hạng {{rank, ordinal}} · Xem cuộc đua →",
       "see": "Xem cuộc đua →",
-      "overCta": "Xem người thắng →"
+      "overCta": "Xem người thắng →",
+      "overResultsCta": "Xem kết quả →"
     },
     "board": {
       "title": "Mở khóa chuyến đi",

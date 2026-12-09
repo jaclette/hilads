@@ -229,7 +229,8 @@
       "week": "Semana perfeita (os 7 dias)",
       "friend": "Um amigo que convidaste publica a primeira foto",
       "crew": "A tua crew está completa ({{count}} amigos)",
-      "season": "A classificação da temporada recomeça no dia 1 de cada mês."
+      "season": "A classificação da temporada recomeça no dia 1 de cada mês.",
+      "top10": "Lugares 4 a 10 do dia no mundo ({{photos}} fotos ou mais)"
     },
     "tabFriends": "Amigos",
     "friendRequests": "Pedidos de amizade",
@@ -526,11 +527,11 @@
         "down": "desceu {{count}}",
         "empty": "Ninguém pontuou ainda. Joga o desafio de hoje para seres o primeiro.",
         "emptyUpcoming": "A corrida começa a {{date}}.",
-        "noteBefore": "Semana final a partir de {{date}}: os pontos voltam a zero. O top {{count}} mantém uma vantagem (até +{{count}}).",
-        "noteFinal": "Os pontos voltaram a zero a {{date}}. O top {{count}} anterior manteve uma vantagem (até +{{count}}). Ganha o primeiro classificado a {{end}}.",
+        "noteBefore": "Semana final a partir de {{date}}: os pontos voltam a zero. O top {{count}} mantém uma vantagem (até +{{max}}).",
+        "noteFinal": "Os pontos voltaram a zero a {{date}}. O top {{count}} anterior manteve uma vantagem (até +{{max}}). Ganha o primeiro classificado a {{end}}.",
         "ties": "Empates: mais votos, depois quem chegou primeiro à pontuação, depois quem entrou primeiro na corrida.",
         "ptsNote": "Os pontos da viagem contam desde o dia em que entraste, sem o bónus de semana perfeita, por isso podem ser diferentes do {{world}}.",
-        "zone": "O top {{count}} começa a semana final em vantagem: +{{count}} para o {{first}}, até +1 para o {{last}}.",
+        "zone": "O top {{count}} começa a semana final em vantagem: +{{max}} para o {{first}}, até +{{min}} para o {{last}}.",
         "zoneAll": "Todos no top {{count}} começam em vantagem.",
         "legendHint": "Abre as regras da semana final",
         "passLegend": "Qualificado para a semana final",
@@ -578,7 +579,7 @@
         "pointsNote": "Os mesmos pontos de todo o Hilads, a partir do dia em que entras, nos desafios a partir de {{date}}.",
         "finalTitle": "Semana final",
         "final1": "A {{date}}, os pontos voltam a zero.",
-        "final2": "O top {{count}} dos jogadores qualificados começa com vantagem: +{{count}} para o primeiro lugar, a descer até +1 para o {{count, ordinal}} lugar.",
+        "final2": "O top {{count}} dos jogadores qualificados começa com vantagem: +{{max}} para o primeiro lugar, a descer até +{{min}} para o {{count, ordinal}} lugar.",
         "final3": "Empates: mais votos, depois quem chegou primeiro à pontuação, depois quem entrou primeiro na corrida.",
         "prizeTitle": "O prémio",
         "goalTitle": "Desbloquear a viagem",
@@ -615,7 +616,12 @@
         "how4": "Conta cada jogador que publica uma foto.",
         "final0": "Publica {{photos}} fotos para jogares a semana final.",
         "friendsNotFinal": "Os bónus de amigos contam durante a temporada, não na semana final.",
-        "tiesVotes": "Empatado em pontos? Fica à frente o jogador com mais votos."
+        "tiesVotes": "Empatado em pontos? Fica à frente o jogador com mais votos.",
+        "finalVotes": "Na semana final, só contam os votos de jogadores que tinham conta e uma foto aprovada antes do início. O número de votos que vês na app pode ser diferente do usado na corrida.",
+        "fairPlay": "Nada de contas múltiplas nem trocas organizadas de votos. A Hilads pode anular votos e desclassificar jogadores.",
+        "provisional": "A classificação no fecho é provisória. O vencedor é anunciado depois das verificações, à hora anunciada.",
+        "who5": "Os membros da equipa Hilads e os seus familiares próximos não podem ganhar.",
+        "top10": "Do 4.º ao 10.º lugar: +{{points}} cada, nos dias com {{photos}} fotos ou mais."
       },
       "over": {
         "title": "A corrida terminou",
@@ -624,7 +630,9 @@
         "winnerTitle": "{{name}} ganhou!",
         "winnerTrip": "{{name}} ganha {{prize}}.",
         "winnerFallback": "O objetivo dos jogadores não foi atingido: {{name}} ganha {{prize}}.",
-        "yourRank": "Acabaste em {{rank, ordinal}}"
+        "yourRank": "Acabaste em {{rank, ordinal}}",
+        "provisional": "Classificação provisória",
+        "announceIn": "Vencedor anunciado dentro de {{time}}"
       },
       "banner": {
         "rank": "Estás em {{rank, ordinal}} · {{count}} pts",
@@ -642,7 +650,8 @@
         "enter": "Entra na corrida →",
         "rankSee": "Estás em {{rank, ordinal}} · Ver a corrida →",
         "see": "Ver a corrida →",
-        "overCta": "Ver o vencedor →"
+        "overCta": "Ver o vencedor →",
+        "overResultsCta": "Ver os resultados →"
       },
       "board": {
         "title": "Desbloquear a viagem",

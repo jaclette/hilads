@@ -160,7 +160,8 @@ export function LaunchSeasonCard() {
 /** The pill's words: a guest, a member not in the race yet, in it (with my rank), the end. */
 function ctaLabel(data: ContestOverview, signedIn: boolean, t: (k: string, o?: Record<string, unknown>) => string): string {
   const s = data.season!;
-  if (s.phase === 'over' || s.phase === 'ended') return t('trip.banner.overCta');
+  // "See the winner" only once there is one to see (2026-12-09: it showed during the checks too).
+  if (s.phase === 'over' || s.phase === 'ended') return t(s.winner ? 'trip.banner.overCta' : 'trip.banner.overResultsCta');
   if (!signedIn) return t('trip.banner.grab');
   const joined = data.me?.joined ? (data.me as ContestMeJoined) : null;
   const race = joined?.race;

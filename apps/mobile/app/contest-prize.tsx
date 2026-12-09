@@ -124,7 +124,7 @@ export default function ContestPrizeScreen() {
                 // The players' goal and the fallback only when the campaign has a goal (empty = unconditional).
                 goal !== null ? t('trip.rules.goalText', { players: goal }) : null,
                 goal !== null && fallbackOf(s) ? t('trip.rules.fallbackText', { goal, date: contestDate(s.endDate, i18n.language), prize: fallbackOf(s) }) : null,
-                `${t('trip.rules.who1')} ${t('trip.rules.who2')} ${t('trip.rules.who3')}`,
+                `${t('trip.rules.who1')} ${t('trip.rules.who2')} ${t('trip.rules.who3')} ${t('trip.rules.who5')}`,
               ].filter(Boolean).map((line, i) => (
                 <View key={i} style={styles.condRow}>
                   <Ionicons name="checkmark" size={IconSize.sm} color={colors.green} />

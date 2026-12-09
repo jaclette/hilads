@@ -542,7 +542,9 @@ function PointsSheet({ onClose, onGo }) {
   const p = useScoringPoints()
   // A row with a destination is tappable (chevron): Play → Today, Win → this season's players,
   // Perfect week → the week card, Invite → "Bring your crew".
-  const POINTS = [['proof', `+${p.proof}`, 'today'], ['top', p.top.map(n => `+${n}`).join(' / '), 'week'], ['week', `+${p.perfectWeek ?? 30}`, 'week-card'],
+  // The day's places 4 to 10 only once the server pays them (the day's top 10).
+  const POINTS = [['proof', `+${p.proof}`, 'today'], ['top', p.top.map(n => `+${n}`).join(' / '), 'week'],
+                  ...(p.top10 ? [['top10', `+${p.top10.points}`, 'week']] : []), ['week', `+${p.perfectWeek ?? 30}`, 'week-card'],
                   ['friend', `+${p.friendJoined ?? 10}`, 'invite'], ['crew', `+${p.crewBonus ?? 50}`, 'invite']]
   return (
     <div className="v3-sheet-wrap" role="dialog" aria-modal="true" aria-label={t('points.title')}>
@@ -554,7 +556,7 @@ function PointsSheet({ onClose, onGo }) {
         <div className="pp-points-list">
           {POINTS.map(([key, pts, to]) => (
             <button key={key} type="button" className="pp-points-row pp-points-row--tap" onClick={() => onGo(to)}>
-              <span>{t(`points.${key}`, { count: p.crewSize ?? 5 })}</span><strong>{pts}</strong>
+              <span>{t(`points.${key}`, { count: p.crewSize ?? 5, photos: p.top10?.minPhotos ?? 50 })}</span><strong>{pts}</strong>
               <Icon name="chevron-forward" size={16} style={{ color: 'var(--muted2)' }} />
             </button>
           ))}

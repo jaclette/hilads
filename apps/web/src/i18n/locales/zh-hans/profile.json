@@ -213,7 +213,8 @@
       "week": "完美一周（7 天全勤）",
       "friend": "你邀请的朋友发出第一张照片",
       "crew": "小队集齐（{{count}} 位朋友）",
-      "season": "赛季排行榜在每月 1 日重新开始。"
+      "season": "赛季排行榜在每月 1 日重新开始。",
+      "top10": "当日全球第 4 至 10 名（照片达 {{photos}} 张以上）"
     },
     "tabFriends": "好友",
     "friendRequests": "好友请求",
@@ -501,11 +502,11 @@
         "down": "下降 {{count}} 名",
         "empty": "还没有人得分。玩今天的挑战，抢下第一。",
         "emptyUpcoming": "比赛于 {{date}} 开始。",
-        "noteBefore": "决赛周从 {{date}} 开始：积分从零开始。前 {{count}} 名保留领先分（最多 +{{count}}）。",
-        "noteFinal": "积分已于 {{date}} 从零开始。此前的前 {{count}} 名保留了领先分（最多 +{{count}}）。{{end}} 时排名第一的玩家获胜。",
+        "noteBefore": "决赛周从 {{date}} 开始：积分从零开始。前 {{count}} 名保留领先分（最多 +{{max}}）。",
+        "noteFinal": "积分已于 {{date}} 从零开始。此前的前 {{count}} 名保留了领先分（最多 +{{max}}）。{{end}} 时排名第一的玩家获胜。",
         "ties": "同分时：先比票数，再看谁先达到该分数，最后看谁最早加入比赛。",
         "ptsNote": "旅行积分从你加入当天开始计算，不含完美周奖励，因此可能与 {{world}} 不同。",
-        "zone": "前 {{count}} 名带着领先进入决赛周：{{first}} +{{count}}，依次递减到{{last}} +1。",
+        "zone": "前 {{count}} 名带着领先进入决赛周：{{first}} +{{max}}，依次递减到{{last}} +{{min}}。",
         "zoneAll": "前 {{count}} 名的每个人都带着领先开始。",
         "legendHint": "打开决赛周规则",
         "passLegend": "已获得决赛周资格",
@@ -553,7 +554,7 @@
         "pointsNote": "与 Hilads 各处相同的积分，从你加入当天起，计算 {{date}} 起的挑战。",
         "finalTitle": "决赛周",
         "final1": "{{date}} 积分从零开始。",
-        "final2": "获得资格的前 {{count}} 名玩家带着领先分开始：第一名 +{{count}}，依次递减到{{count, ordinal}} +1。",
+        "final2": "获得资格的前 {{count}} 名玩家带着领先分开始：第一名 +{{max}}，依次递减到{{count, ordinal}} +{{min}}。",
         "final3": "同分时：先比票数，再看谁先达到该分数，最后看谁最早加入比赛。",
         "prizeTitle": "奖品",
         "goalTitle": "解锁旅行",
@@ -590,7 +591,12 @@
         "how4": "每位发布照片的玩家都计入。",
         "final0": "发布 {{photos}} 张照片，参加决赛周。",
         "friendsNotFinal": "好友奖励在赛季期间计入，决赛周不计入。",
-        "tiesVotes": "积分相同？得票更多的玩家排名更高。"
+        "tiesVotes": "积分相同？得票更多的玩家排名更高。",
+        "finalVotes": "决赛周只计算在它开始前已有账号和一张通过审核照片的玩家的投票。应用里显示的票数可能和比赛使用的票数不同。",
+        "fairPlay": "禁止多个账号和有组织的互投。Hilads 可以取消投票并取消玩家资格。",
+        "provisional": "截止时的排名为暂定排名。冠军会在核查后于公布的时间揭晓。",
+        "who5": "Hilads 团队成员及其近亲不能获奖。",
+        "top10": "第 4 至 10 名：每名 +{{points}}，仅限当天照片达 {{photos}} 张以上时。"
       },
       "over": {
         "title": "比赛结束了",
@@ -599,7 +605,9 @@
         "winnerTitle": "{{name}} 获胜！",
         "winnerTrip": "{{name}} 赢得{{prize}}。",
         "winnerFallback": "玩家共同目标未达成：{{name}} 赢得{{prize}}。",
-        "yourRank": "你的最终排名：{{rank, ordinal}}"
+        "yourRank": "你的最终排名：{{rank, ordinal}}",
+        "provisional": "暂定排名",
+        "announceIn": "{{time}}后揭晓冠军"
       },
       "banner": {
         "rank": "你是{{rank, ordinal}} · {{count}} 分",
@@ -617,7 +625,8 @@
         "enter": "加入比赛 →",
         "rankSee": "你是{{rank, ordinal}} · 查看比赛 →",
         "see": "查看比赛 →",
-        "overCta": "查看获胜者 →"
+        "overCta": "查看获胜者 →",
+        "overResultsCta": "查看结果 →"
       },
       "board": {
         "title": "解锁旅行",

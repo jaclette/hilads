@@ -250,7 +250,14 @@ function FounderWord({ f }) {
 }
 
 /** The head start a ranking row brings into the final week (season: what its rank would earn; final: what it has). */
-const bonusOf = (row, tab, topN) => tab === 'final' ? row.headstart : row.points > 0 && row.rank <= topN ? topN - row.rank + 1 : 0
+const bonusOf = (row, tab, topN, per = 1) => tab === 'final' ? row.headstart : row.points > 0 && row.rank <= topN ? (topN - row.rank + 1) * Math.max(1, per) : 0
+
+/** The season's head start (2026-12-09): the top N, the points per rank, the most (#1) and the least (#N). */
+export function headstartOf(s) {
+  const topN = s.rules.headstartTopN
+  const per = Math.max(1, s.rules.headstartPerRank ?? 1)
+  return { topN, per, max: topN * per, min: per }
+}
 
 /** The season's photos (Admin › Launch Season › Photos) with page dots, else the illustration. */
 function PrizePhotos({ photos, children, short }) {
@@ -389,7 +396,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
               // The players' goal and the fallback only when the campaign has a goal (empty = unconditional).
               goal !== null ? t('trip.rules.goalText', { players: goal }) : null,
               goal !== null && fallbackOf(s) ? t('trip.rules.fallbackText', { goal, date: shortDate(s.endDate, i18n.language), prize: fallbackOf(s) }) : null,
-              `${t('trip.rules.who1')} ${t('trip.rules.who2')} ${t('trip.rules.who3')}`,
+              `${t('trip.rules.who1')} ${t('trip.rules.who2')} ${t('trip.rules.who3')} ${t('trip.rules.who5')}`,
             ].filter(Boolean).map((line, i) => <li key={i}><Icon name="checkmark" size={16} />{line}</li>)}</ul>
             {onOpenRules && <button type="button" className="ls-link ls-link-btn" onClick={onOpenRules}>{t('trip.prize.rulesLink')} ›</button>}
           </section>
@@ -516,8 +523,8 @@ export default function ContestScreen({ account, onBack, onOpenProfile, onOpenIn
           {!ranking ? <div className="dc-center"><span className="wm-spinner" aria-hidden="true" /></div>
             : ranking.rows.length === 0 ? <p className="dc-muted">{t('contest.empty')}</p> : (
               <>
-                <Podium rows={ranking.rows.slice(0, 3)} meId={account?.id} t={t} onOpenProfile={onOpenProfile} bonusFor={row => bonusOf(row, final ? 'final' : 'season', r.headstartTopN)} />
-                {mine && mine.rank > 3 && <RankRow row={mine} me t={t} onOpenProfile={onOpenProfile} bonus={bonusOf(mine, final ? 'final' : 'season', r.headstartTopN)} />}
+                <Podium rows={ranking.rows.slice(0, 3)} meId={account?.id} t={t} onOpenProfile={onOpenProfile} bonusFor={row => bonusOf(row, final ? 'final' : 'season', r.headstartTopN, r.headstartPerRank)} />
+                {mine && mine.rank > 3 && <RankRow row={mine} me t={t} onOpenProfile={onOpenProfile} bonus={bonusOf(mine, final ? 'final' : 'season', r.headstartTopN, r.headstartPerRank)} />}
               </>
             )}
           <button type="button" className="ls-see-all" onClick={() => onOpenRanking(final ? 'final' : 'season')}>{t('contest.seeRanking')} <Icon name="chevron-forward" size={16} /></button>
@@ -561,11 +568,11 @@ export function ContestRanking({ account, onBack, onOpenProfile, initialTab = 's
         <div className="pp-v2-card ls-card">
           {!ranking && <div className="dc-center"><span className="wm-spinner" aria-hidden="true" /></div>}
           {ranking && ranking.rows.length === 0 && <p className="dc-muted">{t('contest.empty')}</p>}
-          {ranking && ranking.rows.length > 0 && <Podium rows={ranking.rows.slice(0, 3)} meId={account?.id} t={t} onOpenProfile={onOpenProfile} bonusFor={row => bonusOf(row, tab, topN)} />}
-          {ranking?.rows.slice(3).map(row => <RankRow key={row.userId} row={row} me={row.userId === account?.id} t={t} onOpenProfile={onOpenProfile} bonus={bonusOf(row, tab, topN)} />)}
+          {ranking && ranking.rows.length > 0 && <Podium rows={ranking.rows.slice(0, 3)} meId={account?.id} t={t} onOpenProfile={onOpenProfile} bonusFor={row => bonusOf(row, tab, topN, s?.rules.headstartPerRank)} />}
+          {ranking?.rows.slice(3).map(row => <RankRow key={row.userId} row={row} me={row.userId === account?.id} t={t} onOpenProfile={onOpenProfile} bonus={bonusOf(row, tab, topN, s?.rules.headstartPerRank)} />)}
         </div>
       </div>
-      {ranking?.me && <div className="ls-pinned"><RankRow row={ranking.me} me t={t} onOpenProfile={onOpenProfile} bonus={bonusOf(ranking.me, tab, topN)} /></div>}
+      {ranking?.me && <div className="ls-pinned"><RankRow row={ranking.me} me t={t} onOpenProfile={onOpenProfile} bonus={bonusOf(ranking.me, tab, topN, s?.rules.headstartPerRank)} /></div>}
     </div>
   )
 }

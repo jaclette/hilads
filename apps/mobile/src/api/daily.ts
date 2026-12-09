@@ -350,6 +350,8 @@ export type Season = { key: string; startsOn: string; endsOn: string; endsAt: st
 export type DailyPoints = {
   proof: number; vote: number; top: [number, number, number]; minVotesToWin: number;
   v2?: boolean; perfectWeek?: number; friendJoined?: number; crewBonus?: number; invitesPerSeason?: number; crewSize?: number;
+  /** The day's places 4 to 10, once the server pays them (the day's top 10): points each, photos a day needs. Absent = top 3 only. */
+  top10?: { points: number; minPhotos: number };
   season?: Season;
 };
 export async function fetchDailyPoints(): Promise<DailyPoints> {

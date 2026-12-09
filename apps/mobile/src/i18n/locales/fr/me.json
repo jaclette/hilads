@@ -211,7 +211,8 @@
     "week": "Semaine parfaite (les 7 jours)",
     "friend": "Un ami que tu as invité publie sa première photo",
     "crew": "Ton crew est au complet ({{count}} amis)",
-    "season": "Le classement de la saison repart à zéro le 1er de chaque mois."
+    "season": "Le classement de la saison repart à zéro le 1er de chaque mois.",
+    "top10": "Places 4 à 10 du jour dans le monde ({{photos}} photos ou plus)"
   },
   "fieldBackHome": "Ville d'origine (Et chez toi ?)",
   "backHomePlaceholder": "Non renseignée",
@@ -490,11 +491,11 @@
       "down": "descend de {{count}}",
       "empty": "Personne n'a encore marqué. Joue au défi du jour pour être le premier.",
       "emptyUpcoming": "La course commence le {{date}}.",
-      "noteBefore": "Semaine finale à partir du {{date}} : les points repartent de zéro. Le top {{count}} garde une avance (jusqu'à +{{count}}).",
-      "noteFinal": "Les points sont repartis de zéro le {{date}}. Le top {{count}} d'avant a gardé une avance (jusqu'à +{{count}}). Le premier le {{end}} gagne.",
+      "noteBefore": "Semaine finale à partir du {{date}} : les points repartent de zéro. Le top {{count}} garde une avance (jusqu'à +{{max}}).",
+      "noteFinal": "Les points sont repartis de zéro le {{date}}. Le top {{count}} d'avant a gardé une avance (jusqu'à +{{max}}). Le premier le {{end}} gagne.",
       "ties": "Égalités : le plus de votes, puis le premier à atteindre le score, puis le premier inscrit au concours.",
       "ptsNote": "Les points du voyage comptent depuis ton inscription, sans le bonus semaine parfaite : ils peuvent différer de ceux de {{world}}.",
-      "zone": "Le top {{count}} démarre la semaine finale en avance : +{{count}} pour le {{first}}, jusqu’à +1 pour le {{last}}.",
+      "zone": "Le top {{count}} démarre la semaine finale en avance : +{{max}} pour le {{first}}, jusqu’à +{{min}} pour le {{last}}.",
       "zoneAll": "Tout le top {{count}} démarre en avance.",
       "legendHint": "Ouvre les règles de la semaine finale",
       "passLegend": "Qualifié pour la semaine finale",
@@ -542,7 +543,7 @@
       "pointsNote": "Les mêmes points que partout dans Hilads, dès ton inscription, sur les défis à partir du {{date}}.",
       "finalTitle": "Semaine finale",
       "final1": "Le {{date}}, les points repartent de zéro.",
-      "final2": "Les {{count}} premiers joueurs qualifiés démarrent avec une avance : +{{count}} pour le premier, jusqu'à +1 pour le {{count, ordinal}}.",
+      "final2": "Les {{count}} premiers joueurs qualifiés démarrent avec une avance : +{{max}} pour le premier, jusqu'à +{{min}} pour le {{count, ordinal}}.",
       "final3": "Égalités : le plus de votes, puis le premier à atteindre le score, puis le premier inscrit au concours.",
       "prizeTitle": "Le prix",
       "goalTitle": "Débloquer le voyage",
@@ -579,7 +580,12 @@
       "how4": "Chaque joueur qui poste une photo compte.",
       "final0": "Poste {{photos}} photos pour jouer la semaine finale.",
       "friendsNotFinal": "Les bonus amis comptent pendant la saison, pas pendant la semaine finale.",
-      "tiesVotes": "Égalité de points ? Le joueur qui a le plus de votes passe devant."
+      "tiesVotes": "Égalité de points ? Le joueur qui a le plus de votes passe devant.",
+      "finalVotes": "Pendant la semaine finale, seuls comptent les votes des joueurs qui avaient un compte et une photo validée avant son début. Le nombre de votes affiché dans l'app peut différer de celui utilisé pour la course.",
+      "fairPlay": "Pas de comptes multiples ni d'échanges de votes organisés. Hilads peut annuler des votes et disqualifier des joueurs.",
+      "provisional": "Le classement à la clôture est provisoire. Le gagnant est annoncé après vérification, à l'heure annoncée.",
+      "who5": "Les membres de l'équipe Hilads et leurs proches ne peuvent pas gagner.",
+      "top10": "De la 4e à la 10e place : +{{points}} chacune, les jours avec {{photos}} photos ou plus."
     },
     "over": {
       "title": "La course est finie",
@@ -588,7 +594,9 @@
       "winnerTitle": "{{name}} gagne !",
       "winnerTrip": "{{name}} gagne {{prize}}.",
       "winnerFallback": "L'objectif des joueurs n'a pas été atteint : {{name}} gagne {{prize}}.",
-      "yourRank": "Tu as fini {{rank, ordinal}}"
+      "yourRank": "Tu as fini {{rank, ordinal}}",
+      "provisional": "Classement provisoire",
+      "announceIn": "Gagnant annoncé dans {{time}}"
     },
     "banner": {
       "rank": "Tu es {{rank, ordinal}} · {{count}} pts",
@@ -606,7 +614,8 @@
       "enter": "Entre dans la course →",
       "rankSee": "Tu es {{rank, ordinal}} · Voir la course →",
       "see": "Voir la course →",
-      "overCta": "Voir le gagnant →"
+      "overCta": "Voir le gagnant →",
+      "overResultsCta": "Voir les résultats →"
     },
     "board": {
       "title": "Débloquer le voyage",

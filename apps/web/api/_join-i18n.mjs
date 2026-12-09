@@ -85,7 +85,13 @@ export const JOIN_STRINGS = {
   "liveToGo_one": "{{count}} to go to unlock the trip",
   "liveToGo_other": "{{count}} to go to unlock the trip",
   "liveReached_one": "{{count}} player: trip unlocked!",
-  "liveReached_other": "{{count}} players: trip unlocked!"
+  "liveReached_other": "{{count}} players: trip unlocked!",
+  "ptsHead": "Final-week head start for the season's top {{count}}: +{{max}} for first place, down to +{{min}}.",
+  "ptsTop10": "4th to 10th place: +{{points}} each, on days with {{photos}}+ photos.",
+  "ptsFinalVotes": "In the final week, only votes from players who had an account and an approved photo before it started count. The vote count you see in the app can differ from the one used for the race.",
+  "ptsFairPlay": "No multiple accounts and no organised vote exchanges. Hilads can cancel votes and disqualify players.",
+  "ptsProvisional": "The ranking at the close is provisional. The winner is announced after checks, at the announced time.",
+  "ptsStaff": "Hilads team members and their close family can't win."
  },
  "fr": {
   "cta": "Télécharger l'app gratuite",
@@ -169,7 +175,13 @@ export const JOIN_STRINGS = {
   "liveToGo_one": "Plus que {{count}} pour débloquer le voyage",
   "liveToGo_other": "Plus que {{count}} pour débloquer le voyage",
   "liveReached_one": "{{count}} joueur : voyage débloqué !",
-  "liveReached_other": "{{count}} joueurs : voyage débloqué !"
+  "liveReached_other": "{{count}} joueurs : voyage débloqué !",
+  "ptsHead": "Avance pour la semaine finale pour le top {{count}} de la saison : +{{max}} pour la 1re place, jusqu'à +{{min}}.",
+  "ptsTop10": "De la 4e à la 10e place : +{{points}} chacune, les jours avec {{photos}} photos ou plus.",
+  "ptsFinalVotes": "Pendant la semaine finale, seuls comptent les votes des joueurs qui avaient un compte et une photo validée avant son début. Le nombre de votes affiché dans l'app peut différer de celui utilisé pour la course.",
+  "ptsFairPlay": "Pas de comptes multiples ni d'échanges de votes organisés. Hilads peut annuler des votes et disqualifier des joueurs.",
+  "ptsProvisional": "Le classement à la clôture est provisoire. Le gagnant est annoncé après vérification, à l'heure annoncée.",
+  "ptsStaff": "Les membres de l'équipe Hilads et leurs proches ne peuvent pas gagner."
  },
  "de": {
   "cta": "Hol dir die kostenlose App",
@@ -253,7 +265,13 @@ export const JOIN_STRINGS = {
   "liveToGo_one": "Noch {{count}}, dann ist die Reise freigeschaltet",
   "liveToGo_other": "Noch {{count}}, dann ist die Reise freigeschaltet",
   "liveReached_one": "{{count}} Spieler: Reise freigeschaltet!",
-  "liveReached_other": "{{count}} Spieler: Reise freigeschaltet!"
+  "liveReached_other": "{{count}} Spieler: Reise freigeschaltet!",
+  "ptsHead": "Vorsprung in der Finalwoche für die Top {{count}} der Saison: +{{max}} für Platz 1, bis hinunter zu +{{min}}.",
+  "ptsTop10": "Platz 4 bis 10: je +{{points}}, an Tagen mit mindestens {{photos}} Fotos.",
+  "ptsFinalVotes": "In der Finalwoche zählen nur Stimmen von Spielern, die vor ihrem Beginn ein Konto und ein freigegebenes Foto hatten. Die Stimmenzahl in der App kann von der für das Rennen gezählten abweichen.",
+  "ptsFairPlay": "Keine Mehrfachkonten und kein organisierter Stimmentausch. Hilads kann Stimmen streichen und Spieler disqualifizieren.",
+  "ptsProvisional": "Die Rangliste beim Abschluss ist vorläufig. Der Gewinner wird nach der Prüfung zur angekündigten Zeit bekanntgegeben.",
+  "ptsStaff": "Mitglieder des Hilads-Teams und ihre nahen Angehörigen können nicht gewinnen."
  },
  "es": {
   "cta": "Descarga la app gratis",
@@ -337,7 +355,13 @@ export const JOIN_STRINGS = {
   "liveToGo_one": "Falta {{count}} para desbloquear el viaje",
   "liveToGo_other": "Faltan {{count}} para desbloquear el viaje",
   "liveReached_one": "{{count}} jugador: ¡viaje desbloqueado!",
-  "liveReached_other": "{{count}} jugadores: ¡viaje desbloqueado!"
+  "liveReached_other": "{{count}} jugadores: ¡viaje desbloqueado!",
+  "ptsHead": "Ventaja para la semana final del top {{count}} de la temporada: +{{max}} para el primer puesto, bajando hasta +{{min}}.",
+  "ptsTop10": "Del 4.º al 10.º puesto: +{{points}} cada uno, los días con {{photos}} fotos o más.",
+  "ptsFinalVotes": "En la semana final solo cuentan los votos de jugadores que tenían cuenta y una foto aprobada antes de que empezara. El número de votos que ves en la app puede ser distinto del que cuenta para la carrera.",
+  "ptsFairPlay": "Nada de cuentas múltiples ni intercambios de votos organizados. Hilads puede anular votos y descalificar a jugadores.",
+  "ptsProvisional": "La clasificación al cierre es provisional. El ganador se anuncia tras las comprobaciones, a la hora anunciada.",
+  "ptsStaff": "Los miembros del equipo de Hilads y sus familiares cercanos no pueden ganar."
  },
  "it": {
   "cta": "Scarica l'app gratis",
@@ -421,7 +445,13 @@ export const JOIN_STRINGS = {
   "liveToGo_one": "Ne manca {{count}} per sbloccare il viaggio",
   "liveToGo_other": "Ne mancano {{count}} per sbloccare il viaggio",
   "liveReached_one": "{{count}} giocatore: viaggio sbloccato!",
-  "liveReached_other": "{{count}} giocatori: viaggio sbloccato!"
+  "liveReached_other": "{{count}} giocatori: viaggio sbloccato!",
+  "ptsHead": "Vantaggio per la settimana finale per la top {{count}} della stagione: +{{max}} al primo posto, fino a +{{min}}.",
+  "ptsTop10": "Dal 4° al 10° posto: +{{points}} ciascuno, nei giorni con almeno {{photos}} foto.",
+  "ptsFinalVotes": "Nella settimana finale contano solo i voti dei giocatori che avevano un account e una foto approvata prima del suo inizio. Il numero di voti che vedi nell'app può essere diverso da quello usato per la gara.",
+  "ptsFairPlay": "Niente account multipli né scambi di voti organizzati. Hilads può annullare voti e squalificare giocatori.",
+  "ptsProvisional": "La classifica alla chiusura è provvisoria. Il vincitore viene annunciato dopo i controlli, all'ora annunciata.",
+  "ptsStaff": "I membri del team Hilads e i loro familiari stretti non possono vincere."
  },
  "pt-br": {
   "cta": "Baixe o app grátis",
@@ -505,7 +535,13 @@ export const JOIN_STRINGS = {
   "liveToGo_one": "Falta {{count}} para desbloquear a viagem",
   "liveToGo_other": "Faltam {{count}} para desbloquear a viagem",
   "liveReached_one": "{{count}} jogador: viagem desbloqueada!",
-  "liveReached_other": "{{count}} jogadores: viagem desbloqueada!"
+  "liveReached_other": "{{count}} jogadores: viagem desbloqueada!",
+  "ptsHead": "Vantagem na semana final para o top {{count}} da temporada: +{{max}} para o 1º lugar, até +{{min}}.",
+  "ptsTop10": "Do 4º ao 10º lugar: +{{points}} cada, nos dias com {{photos}} fotos ou mais.",
+  "ptsFinalVotes": "Na semana final, só contam os votos de jogadores que tinham conta e uma foto aprovada antes do início. O número de votos que você vê no app pode ser diferente do usado na corrida.",
+  "ptsFairPlay": "Nada de contas múltiplas nem troca organizada de votos. A Hilads pode anular votos e desclassificar jogadores.",
+  "ptsProvisional": "O ranking no encerramento é provisório. O vencedor é anunciado após as verificações, no horário anunciado.",
+  "ptsStaff": "Membros da equipe Hilads e seus familiares próximos não podem ganhar."
  },
  "pt-pt": {
   "cta": "Instala a app gratuita",
@@ -589,7 +625,13 @@ export const JOIN_STRINGS = {
   "liveToGo_one": "Falta {{count}} para desbloquear a viagem",
   "liveToGo_other": "Faltam {{count}} para desbloquear a viagem",
   "liveReached_one": "{{count}} jogador: viagem desbloqueada!",
-  "liveReached_other": "{{count}} jogadores: viagem desbloqueada!"
+  "liveReached_other": "{{count}} jogadores: viagem desbloqueada!",
+  "ptsHead": "Vantagem na semana final para o top {{count}} da temporada: +{{max}} para o 1.º lugar, até +{{min}}.",
+  "ptsTop10": "Do 4.º ao 10.º lugar: +{{points}} cada, nos dias com {{photos}} fotos ou mais.",
+  "ptsFinalVotes": "Na semana final, só contam os votos de jogadores que tinham conta e uma foto aprovada antes do início. O número de votos que vês na app pode ser diferente do usado na corrida.",
+  "ptsFairPlay": "Nada de contas múltiplas nem trocas organizadas de votos. A Hilads pode anular votos e desclassificar jogadores.",
+  "ptsProvisional": "A classificação no fecho é provisória. O vencedor é anunciado depois das verificações, à hora anunciada.",
+  "ptsStaff": "Os membros da equipa Hilads e os seus familiares próximos não podem ganhar."
  },
  "nl": {
   "cta": "Download de gratis app",
@@ -673,7 +715,13 @@ export const JOIN_STRINGS = {
   "liveToGo_one": "Nog {{count}} om de reis te ontgrendelen",
   "liveToGo_other": "Nog {{count}} om de reis te ontgrendelen",
   "liveReached_one": "{{count}} speler: reis ontgrendeld!",
-  "liveReached_other": "{{count}} spelers: reis ontgrendeld!"
+  "liveReached_other": "{{count}} spelers: reis ontgrendeld!",
+  "ptsHead": "Voorsprong in de finaleweek voor de top {{count}} van het seizoen: +{{max}} voor de eerste plaats, aflopend tot +{{min}}.",
+  "ptsTop10": "Plaats 4 tot 10: +{{points}} per plaats, op dagen met minstens {{photos}} foto's.",
+  "ptsFinalVotes": "In de finaleweek tellen alleen stemmen van spelers die vóór de start een account en een goedgekeurde foto hadden. Het aantal stemmen in de app kan afwijken van het aantal dat voor de race telt.",
+  "ptsFairPlay": "Geen meerdere accounts en geen georganiseerde stemruil. Hilads kan stemmen schrappen en spelers diskwalificeren.",
+  "ptsProvisional": "De ranglijst bij de sluiting is voorlopig. De winnaar wordt na controle bekendgemaakt, op het aangekondigde tijdstip.",
+  "ptsStaff": "Leden van het Hilads-team en hun naaste familie kunnen niet winnen."
  },
  "id": {
   "cta": "Dapatkan aplikasinya gratis",
@@ -750,7 +798,13 @@ export const JOIN_STRINGS = {
   "liveInRace_other": "Sudah {{count}} pemain dalam balapan",
   "liveToGo_other": "{{count}} lagi untuk membuka perjalanan",
   "liveReached_one": "{{count}} pemain: perjalanan terbuka!",
-  "liveReached_other": "{{count}} pemain: perjalanan terbuka!"
+  "liveReached_other": "{{count}} pemain: perjalanan terbuka!",
+  "ptsHead": "Keunggulan awal di minggu final untuk top {{count}} musim ini: +{{max}} untuk peringkat 1, turun sampai +{{min}}.",
+  "ptsTop10": "Peringkat 4 sampai 10: masing-masing +{{points}}, pada hari dengan {{photos}}+ foto.",
+  "ptsFinalVotes": "Di minggu final, hanya vote dari pemain yang sudah punya akun dan foto yang disetujui sebelum minggu itu dimulai yang dihitung. Jumlah vote yang kamu lihat di aplikasi bisa berbeda dari yang dipakai untuk balapan.",
+  "ptsFairPlay": "Dilarang memakai banyak akun dan bertukar vote secara terorganisir. Hilads bisa membatalkan vote dan mendiskualifikasi pemain.",
+  "ptsProvisional": "Peringkat saat penutupan bersifat sementara. Pemenang diumumkan setelah pemeriksaan, pada waktu yang diumumkan.",
+  "ptsStaff": "Anggota tim Hilads dan keluarga dekatnya tidak bisa menang."
  },
  "fil": {
   "cta": "Kunin ang libreng app",
@@ -834,7 +888,13 @@ export const JOIN_STRINGS = {
   "liveToGo_one": "{{count}} na lang para ma-unlock ang trip",
   "liveToGo_other": "{{count}} na lang para ma-unlock ang trip",
   "liveReached_one": "{{count}} player: unlocked na ang trip!",
-  "liveReached_other": "{{count}} players: unlocked na ang trip!"
+  "liveReached_other": "{{count}} players: unlocked na ang trip!",
+  "ptsHead": "Head start sa huling linggo para sa top {{count}} ng season: +{{max}} sa unang puwesto, pababa hanggang +{{min}}.",
+  "ptsTop10": "Ika-4 hanggang ika-10 puwesto: +{{points}} bawat isa, sa mga araw na may {{photos}}+ photo.",
+  "ptsFinalVotes": "Sa huling linggo, ang mga boto lang ng mga player na may account at aprubadong photo bago ito nagsimula ang bibilangin. Puwedeng iba ang bilang ng boto na nakikita mo sa app sa ginagamit para sa karera.",
+  "ptsFairPlay": "Bawal ang maraming account at ang organisadong palitan ng boto. Puwedeng kanselahin ng Hilads ang mga boto at i-disqualify ang mga player.",
+  "ptsProvisional": "Pansamantala ang ranking sa pagsasara. Iaanunsyo ang nanalo pagkatapos ng pagsusuri, sa inanunsyong oras.",
+  "ptsStaff": "Hindi puwedeng manalo ang mga miyembro ng Hilads team at ang malapit nilang pamilya."
  },
  "hi": {
   "cta": "मुफ़्त ऐप पाएँ",
@@ -918,7 +978,13 @@ export const JOIN_STRINGS = {
   "liveToGo_one": "ट्रिप अनलॉक होने में बस {{count}} बाकी",
   "liveToGo_other": "ट्रिप अनलॉक होने में बस {{count}} बाकी",
   "liveReached_one": "{{count}} खिलाड़ी: ट्रिप अनलॉक हो गई!",
-  "liveReached_other": "{{count}} खिलाड़ी: ट्रिप अनलॉक हो गई!"
+  "liveReached_other": "{{count}} खिलाड़ी: ट्रिप अनलॉक हो गई!",
+  "ptsHead": "सीज़न के टॉप {{count}} को फ़ाइनल वीक में बढ़त: पहले स्थान को +{{max}}, घटते हुए +{{min}} तक।",
+  "ptsTop10": "4वें से 10वें स्थान तक: हर एक +{{points}}, उन दिनों जब {{photos}}+ फ़ोटो हों।",
+  "ptsFinalVotes": "फ़ाइनल वीक में सिर्फ़ उन खिलाड़ियों के वोट गिने जाते हैं जिनका अकाउंट और एक मंज़ूर फ़ोटो इसके शुरू होने से पहले था। ऐप में दिखने वाले वोट, रेस में गिने गए वोट से अलग हो सकते हैं।",
+  "ptsFairPlay": "कई अकाउंट और मिलकर वोटों की अदला-बदली मना है। Hilads वोट रद्द कर सकता है और खिलाड़ियों को बाहर कर सकता है।",
+  "ptsProvisional": "बंद होने पर रैंकिंग अस्थायी होती है। विजेता की घोषणा जाँच के बाद, बताए गए समय पर होती है।",
+  "ptsStaff": "Hilads टीम के सदस्य और उनके करीबी परिवार वाले नहीं जीत सकते।"
  },
  "ja": {
   "cta": "無料アプリを入手",
@@ -995,7 +1061,13 @@ export const JOIN_STRINGS = {
   "liveInRace_other": "すでに{{count}}人がレースに参加中",
   "liveToGo_other": "旅行の解放まであと{{count}}人",
   "liveReached_one": "{{count}}人達成：旅行が解放されました！",
-  "liveReached_other": "{{count}}人達成：旅行が解放されました！"
+  "liveReached_other": "{{count}}人達成：旅行が解放されました！",
+  "ptsHead": "シーズン上位 {{count}} 人はファイナルウィークでリードからスタート：1位 +{{max}}、以下 +{{min}} まで。",
+  "ptsTop10": "4位〜10位：各 +{{points}}（写真が {{photos}} 枚以上の日のみ）",
+  "ptsFinalVotes": "ファイナルウィークでは、開始前にアカウントと承認済みの写真があったプレイヤーの投票だけがカウントされます。アプリに表示される票数は、レースで使われる票数と異なる場合があります。",
+  "ptsFairPlay": "複数アカウントや組織的な投票の交換は禁止です。Hilads は投票を取り消し、プレイヤーを失格にできます。",
+  "ptsProvisional": "締め切り時点のランキングは暫定です。優勝者は確認のあと、告知した時刻に発表されます。",
+  "ptsStaff": "Hilads チームのメンバーとその近親者は優勝できません。"
  },
  "ko": {
   "cta": "무료 앱 받기",
@@ -1072,7 +1144,13 @@ export const JOIN_STRINGS = {
   "liveInRace_other": "벌써 {{count}}명이 레이스에 참가 중이에요",
   "liveToGo_other": "여행이 열리기까지 {{count}}명 남았어요",
   "liveReached_one": "{{count}}명 달성: 여행이 열렸어요!",
-  "liveReached_other": "{{count}}명 달성: 여행이 열렸어요!"
+  "liveReached_other": "{{count}}명 달성: 여행이 열렸어요!",
+  "ptsHead": "시즌 상위 {{count}}명은 파이널 위크를 앞서서 시작해요: 1위 +{{max}}, 순위별로 +{{min}}까지.",
+  "ptsTop10": "4위~10위: 각 +{{points}}, 사진이 {{photos}}장 이상인 날에만.",
+  "ptsFinalVotes": "파이널 위크에는 시작 전에 계정과 승인된 사진이 있던 플레이어의 투표만 집계돼요. 앱에 보이는 투표 수는 레이스에 쓰이는 투표 수와 다를 수 있어요.",
+  "ptsFairPlay": "여러 계정 사용과 조직적인 투표 교환은 금지예요. Hilads는 투표를 취소하고 플레이어를 실격시킬 수 있어요.",
+  "ptsProvisional": "마감 시점의 순위는 잠정 순위예요. 우승자는 확인 후 공지된 시간에 발표돼요.",
+  "ptsStaff": "Hilads 팀원과 그 가까운 가족은 우승할 수 없어요."
  },
  "ru": {
   "cta": "Скачать бесплатное приложение",
@@ -1170,7 +1248,13 @@ export const JOIN_STRINGS = {
   "liveToGo_many": "До открытия поездки осталось {{count}}",
   "liveToGo_other": "До открытия поездки осталось {{count}}",
   "liveReached_one": "Нас {{count}}: поездка открыта!",
-  "liveReached_other": "Нас {{count}}: поездка открыта!"
+  "liveReached_other": "Нас {{count}}: поездка открыта!",
+  "ptsHead": "Фора в финальную неделю для топ-{{count}} сезона: +{{max}} за 1-е место и дальше по убыванию до +{{min}}.",
+  "ptsTop10": "С 4-го по 10-е место: +{{points}} за каждое, в дни, когда {{photos}}+ фото.",
+  "ptsFinalVotes": "В финальную неделю считаются только голоса игроков, у которых до её начала были аккаунт и одобренное фото. Число голосов в приложении может отличаться от того, что учитывается в гонке.",
+  "ptsFairPlay": "Запрещены несколько аккаунтов и организованный обмен голосами. Hilads может отменять голоса и дисквалифицировать игроков.",
+  "ptsProvisional": "Рейтинг на момент закрытия предварительный. Победителя объявят после проверки, в объявленное время.",
+  "ptsStaff": "Члены команды Hilads и их близкие родственники не могут выиграть."
  },
  "ar": {
   "cta": "احصل على التطبيق مجانًا",
@@ -1282,7 +1366,13 @@ export const JOIN_STRINGS = {
   "liveToGo_many": "بقي {{count}} لفتح الرحلة",
   "liveToGo_other": "بقي {{count}} لفتح الرحلة",
   "liveReached_one": "{{count}} لاعبًا: تم فتح الرحلة!",
-  "liveReached_other": "{{count}} لاعبًا: تم فتح الرحلة!"
+  "liveReached_other": "{{count}} لاعبًا: تم فتح الرحلة!",
+  "ptsHead": "أفضلية في الأسبوع النهائي لأفضل {{count}} في الموسم: ‎+{{max}} للمركز الأول، تنازليًا حتى ‎+{{min}}.",
+  "ptsTop10": "من المركز 4 إلى 10: ‎+{{points}} لكل مركز، في الأيام التي فيها {{photos}} صورة أو أكثر.",
+  "ptsFinalVotes": "في الأسبوع النهائي، تُحتسب فقط أصوات اللاعبين الذين كان لديهم حساب وصورة مقبولة قبل بدايته. قد يختلف عدد الأصوات الظاهر في التطبيق عن العدد المستخدم في السباق.",
+  "ptsFairPlay": "ممنوع استخدام حسابات متعددة أو تبادل الأصوات بشكل منظم. يمكن لـ Hilads إلغاء الأصوات واستبعاد اللاعبين.",
+  "ptsProvisional": "الترتيب عند الإغلاق مؤقت. يُعلن الفائز بعد التحقق، في الموعد المعلن.",
+  "ptsStaff": "لا يمكن لأعضاء فريق Hilads وأفراد عائلاتهم المقربين الفوز."
  },
  "th": {
   "cta": "รับแอปฟรี",
@@ -1359,7 +1449,13 @@ export const JOIN_STRINGS = {
   "liveInRace_other": "มีผู้เล่นในการแข่งขันแล้ว {{count}} คน",
   "liveToGo_other": "อีก {{count}} คนจะปลดล็อกทริป",
   "liveReached_one": "ครบ {{count}} คน: ปลดล็อกทริปแล้ว!",
-  "liveReached_other": "ครบ {{count}} คน: ปลดล็อกทริปแล้ว!"
+  "liveReached_other": "ครบ {{count}} คน: ปลดล็อกทริปแล้ว!",
+  "ptsHead": "ท็อป {{count}} ของซีซันได้แต้มนำในสัปดาห์สุดท้าย: อันดับ 1 ได้ +{{max}} ลดลงจนถึง +{{min}}",
+  "ptsTop10": "อันดับ 4 ถึง 10: +{{points}} ต่ออันดับ ในวันที่มีรูป {{photos}} รูปขึ้นไป",
+  "ptsFinalVotes": "ในสัปดาห์สุดท้าย จะนับเฉพาะโหวตจากผู้เล่นที่มีบัญชีและรูปที่ผ่านการอนุมัติก่อนสัปดาห์นี้เริ่ม จำนวนโหวตที่เห็นในแอปอาจต่างจากที่ใช้ในการแข่งขัน",
+  "ptsFairPlay": "ห้ามใช้หลายบัญชีและห้ามแลกโหวตกันอย่างเป็นระบบ Hilads สามารถยกเลิกโหวตและตัดสิทธิ์ผู้เล่นได้",
+  "ptsProvisional": "อันดับตอนปิดการแข่งขันเป็นอันดับชั่วคราว ผู้ชนะจะประกาศหลังการตรวจสอบ ตามเวลาที่แจ้งไว้",
+  "ptsStaff": "ทีมงาน Hilads และครอบครัวใกล้ชิดไม่สามารถเป็นผู้ชนะได้"
  },
  "vi": {
   "cta": "Tải ứng dụng miễn phí",
@@ -1436,7 +1532,13 @@ export const JOIN_STRINGS = {
   "liveInRace_other": "Đã có {{count}} người chơi trong cuộc đua",
   "liveToGo_other": "Còn {{count}} người nữa để mở khóa chuyến đi",
   "liveReached_one": "{{count}} người chơi: đã mở khóa chuyến đi!",
-  "liveReached_other": "{{count}} người chơi: đã mở khóa chuyến đi!"
+  "liveReached_other": "{{count}} người chơi: đã mở khóa chuyến đi!",
+  "ptsHead": "Điểm khởi đầu cho tuần cuối dành cho top {{count}} của mùa: +{{max}} cho hạng nhất, giảm dần đến +{{min}}.",
+  "ptsTop10": "Hạng 4 đến 10: +{{points}} mỗi hạng, vào những ngày có từ {{photos}} ảnh.",
+  "ptsFinalVotes": "Trong tuần cuối, chỉ phiếu của những người chơi đã có tài khoản và một ảnh được duyệt trước khi tuần này bắt đầu mới được tính. Số phiếu hiển thị trong app có thể khác với số dùng cho cuộc đua.",
+  "ptsFairPlay": "Không dùng nhiều tài khoản, không đổi phiếu có tổ chức. Hilads có thể hủy phiếu và loại người chơi.",
+  "ptsProvisional": "Bảng xếp hạng lúc kết thúc là tạm thời. Người thắng được công bố sau khi kiểm tra, vào giờ đã thông báo.",
+  "ptsStaff": "Thành viên đội ngũ Hilads và người thân trong gia đình họ không thể thắng."
  },
  "zh-hans": {
   "cta": "免费下载应用",
@@ -1513,7 +1615,13 @@ export const JOIN_STRINGS = {
   "liveInRace_other": "已有 {{count}} 名玩家参赛",
   "liveToGo_other": "还差 {{count}} 人解锁旅行",
   "liveReached_one": "{{count}} 名玩家：旅行已解锁！",
-  "liveReached_other": "{{count}} 名玩家：旅行已解锁！"
+  "liveReached_other": "{{count}} 名玩家：旅行已解锁！",
+  "ptsHead": "赛季前 {{count}} 名在决赛周获得领先分：第 1 名 +{{max}}，依次递减至 +{{min}}。",
+  "ptsTop10": "第 4 至 10 名：每名 +{{points}}，仅限当天照片达 {{photos}} 张以上时。",
+  "ptsFinalVotes": "决赛周只计算在它开始前已有账号和一张通过审核照片的玩家的投票。应用里显示的票数可能和比赛使用的票数不同。",
+  "ptsFairPlay": "禁止多个账号和有组织的互投。Hilads 可以取消投票并取消玩家资格。",
+  "ptsProvisional": "截止时的排名为暂定排名。冠军会在核查后于公布的时间揭晓。",
+  "ptsStaff": "Hilads 团队成员及其近亲不能获奖。"
  },
  "zh-hant": {
   "cta": "免費下載應用程式",
@@ -1590,6 +1698,12 @@ export const JOIN_STRINGS = {
   "liveInRace_other": "已有 {{count}} 名玩家參賽",
   "liveToGo_other": "還差 {{count}} 人解鎖旅行",
   "liveReached_one": "{{count}} 名玩家：旅行已解鎖！",
-  "liveReached_other": "{{count}} 名玩家：旅行已解鎖！"
+  "liveReached_other": "{{count}} 名玩家：旅行已解鎖！",
+  "ptsHead": "賽季前 {{count}} 名在決賽週獲得領先分：第 1 名 +{{max}}，依次遞減至 +{{min}}。",
+  "ptsTop10": "第 4 至 10 名：每名 +{{points}}，僅限當天照片達 {{photos}} 張以上時。",
+  "ptsFinalVotes": "決賽週只計算在它開始前已有帳號和一張通過審核照片的玩家的投票。App 裡顯示的票數可能和比賽使用的票數不同。",
+  "ptsFairPlay": "禁止多個帳號和有組織的互投。Hilads 可以取消投票並取消玩家資格。",
+  "ptsProvisional": "截止時的排名為暫定排名。冠軍會在核查後於公布的時間揭曉。",
+  "ptsStaff": "Hilads 團隊成員及其近親不能獲獎。"
  }
 }

@@ -201,7 +201,8 @@
     "week": "Perfect week (lahat ng 7 araw)",
     "friend": "Nag-post ng unang photo ang kaibigang inimbita mo",
     "crew": "Kumpleto na ang crew mo ({{count}} kaibigan)",
-    "season": "Nagsisimula ulit ang ranking ng season tuwing ika-1 ng buwan."
+    "season": "Nagsisimula ulit ang ranking ng season tuwing ika-1 ng buwan.",
+    "top10": "Ika-4 hanggang ika-10 puwesto sa mundo ngayong araw ({{photos}}+ photo)"
   },
   "fieldBackHome": "Hometown (E sa inyo?)",
   "backHomePlaceholder": "Hindi pa naka-set",
@@ -476,11 +477,11 @@
       "down": "bumaba ng {{count}}",
       "empty": "Wala pang naka-score. Laruin ang challenge ngayon para mauna.",
       "emptyUpcoming": "Magsisimula ang race sa {{date}}.",
-      "noteBefore": "Final week mula {{date}}: babalik sa zero ang points. May head start ang top {{count}} (hanggang +{{count}}).",
-      "noteFinal": "Bumalik sa zero ang points noong {{date}}. May head start ang top {{count}} bago noon (hanggang +{{count}}). Ang nasa first place sa {{end}} ang panalo.",
+      "noteBefore": "Final week mula {{date}}: babalik sa zero ang points. May head start ang top {{count}} (hanggang +{{max}}).",
+      "noteFinal": "Bumalik sa zero ang points noong {{date}}. May head start ang top {{count}} bago noon (hanggang +{{max}}). Ang nasa first place sa {{end}} ang panalo.",
       "ties": "Kapag tabla: pinakamaraming votes, tapos ang unang nakaabot sa score, tapos ang pinakaunang sumali sa contest.",
       "ptsNote": "Binibilang ang trip points mula sa araw na sumali ka, walang perfect-week bonus, kaya puwedeng iba sa {{world}}.",
-      "zone": "Ang top {{count}} ay may lamang sa simula ng final week: +{{count}} sa {{first}}, pababa hanggang +1 sa {{last}}.",
+      "zone": "Ang top {{count}} ay may lamang sa simula ng final week: +{{max}} sa {{first}}, pababa hanggang +{{min}} sa {{last}}.",
       "zoneAll": "Lahat ng nasa top {{count}} ay may lamang sa simula.",
       "legendHint": "Binubuksan ang mga patakaran ng final week",
       "passLegend": "Qualified sa final week",
@@ -528,7 +529,7 @@
       "pointsNote": "Parehong points gaya sa buong Hilads, mula sa araw na sumali ka, sa mga challenge mula {{date}}.",
       "finalTitle": "Final week",
       "final1": "Sa {{date}}, babalik sa zero ang points.",
-      "final2": "May head start ang top {{count}} na qualified na player: +{{count}} para sa first place, pababa hanggang +1 para sa {{count, ordinal}} na puwesto.",
+      "final2": "May head start ang top {{count}} na qualified na player: +{{max}} para sa first place, pababa hanggang +{{min}} para sa {{count, ordinal}} na puwesto.",
       "final3": "Kapag tabla: pinakamaraming votes, tapos ang unang nakaabot sa score, tapos ang pinakaunang sumali sa contest.",
       "prizeTitle": "Ang premyo",
       "goalTitle": "Pag-unlock ng trip",
@@ -565,7 +566,12 @@
       "how4": "Bilang ang bawat player na nagpo-post ng photo.",
       "final0": "Mag-post ng {{photos}} photo para malaro ang final week.",
       "friendsNotFinal": "Bilang ang friend bonuses sa buong season, pero hindi sa final week.",
-      "tiesVotes": "Tabla sa points? Mas mataas ang player na may mas maraming votes."
+      "tiesVotes": "Tabla sa points? Mas mataas ang player na may mas maraming votes.",
+      "finalVotes": "Sa huling linggo, ang mga boto lang ng mga player na may account at aprubadong photo bago ito nagsimula ang bibilangin. Puwedeng iba ang bilang ng boto na nakikita mo sa app sa ginagamit para sa karera.",
+      "fairPlay": "Bawal ang maraming account at ang organisadong palitan ng boto. Puwedeng kanselahin ng Hilads ang mga boto at i-disqualify ang mga player.",
+      "provisional": "Pansamantala ang ranking sa pagsasara. Iaanunsyo ang nanalo pagkatapos ng pagsusuri, sa inanunsyong oras.",
+      "who5": "Hindi puwedeng manalo ang mga miyembro ng Hilads team at ang malapit nilang pamilya.",
+      "top10": "Ika-4 hanggang ika-10 puwesto: +{{points}} bawat isa, sa mga araw na may {{photos}}+ photo."
     },
     "over": {
       "title": "Tapos na ang race",
@@ -574,7 +580,9 @@
       "winnerTitle": "Panalo si {{name}}!",
       "winnerTrip": "Panalo si {{name}} ng {{prize}}.",
       "winnerFallback": "Hindi naabot ang goal ng mga player: panalo si {{name}} ng {{prize}}.",
-      "yourRank": "Natapos ka sa {{rank, ordinal}} na puwesto"
+      "yourRank": "Natapos ka sa {{rank, ordinal}} na puwesto",
+      "provisional": "Pansamantalang ranking",
+      "announceIn": "Iaanunsyo ang nanalo sa loob ng {{time}}"
     },
     "banner": {
       "rank": "Nasa {{rank, ordinal}} na puwesto ka · {{count}} pts",
@@ -592,7 +600,8 @@
       "enter": "Sumali sa race →",
       "rankSee": "Nasa {{rank, ordinal}} na puwesto ka · Tingnan ang race →",
       "see": "Tingnan ang race →",
-      "overCta": "Tingnan ang nanalo →"
+      "overCta": "Tingnan ang nanalo →",
+      "overResultsCta": "Tingnan ang resulta →"
     },
     "board": {
       "title": "Pag-unlock ng trip",

@@ -15,7 +15,8 @@ declare(strict_types=1);
  * NOT the perfect-week bonus, since 2026-11-26) earned on challenges dated inside the campaign, from the challenge day the player
  * joined. The regular invite rule applies as it is (the friend's first approved photo).
  * - Before the final week: points on challenges dated start_date … final_week_start - 1.
- * - At the final week the top headstart_top_n are frozen (N points for #1 … 1 for #N).
+ * - At the final week the top headstart_top_n are frozen (N points for #1 … 1 for #N), times headstart_per_rank
+ *   (2026-12-09; 1 = as before, the real season 3: 30 for #1 … 3 for #10).
  *   Final = points on final-week challenges + head-start.
  * - Ties: most likes (votes) received on the phase's photos, then the first to reach the score, then the earliest to join
  *   the contest, then the earliest account (2026-12-07; was the user id).
@@ -29,6 +30,11 @@ declare(strict_types=1);
  *   final_week_start play it (are ranked in it, can win, can get a head start). One photo a day at most
  *   (one challenge a day, one photo per challenge), so a player must join by lastJoinDate() to make it.
  *   0 / NULL (seasons from before) = no requirement.
+ * - Final-week votes (2026-12-09, final_week_strict_votes): a like on a final-week photo counts for the contest (the day's
+ *   places, the tie-break) only from an account created before the final week's drop with an approved photo dated before
+ *   it. The game's own like counts are unchanged, and a voter is never told. Off = the qualified-account rule alone.
+ * - The result (2026-12-09): the ranking at the close is provisional; the winner shows (and ContestNotify pushes the
+ *   participants once) when the season is ended, Admin confirmed the winner and results_at (if set) has come.
  * - Everything is computed on read (cached CACHE_TTL s); only the head-start is stored.
  * - Invalidating a photo for the campaign removes its points and its likes here (the game keeps them).
  * - Test seasons (is_test): only contest_testers see and join them; testers never join a
@@ -81,7 +87,8 @@ final class Contest
     /** The Ionicons a campaign tab may use (Admin). */
     public const TAB_ICONS = ['airplane', 'trophy', 'gift', 'star', 'flag', 'rocket', 'sparkles', 'globe', 'ribbon', 'medal'];
     public const SETTINGS = ['vote_cap_per_photo', 'referral_points', 'referral_min_photos', 'referral_cap',
-                             'headstart_top_n', 'prize_threshold_players', 'prize_threshold_photos', 'seats_show_from', 'count_show_from', 'final_week_min_photos'];
+                             'headstart_top_n', 'prize_threshold_players', 'prize_threshold_photos', 'seats_show_from', 'count_show_from', 'final_week_min_photos',
+                             'headstart_per_rank'];
 
     /** The locales the prize text can be written in (the apps' 19). */
     public const LOCALES = ['en', 'fr', 'vi', 'es', 'it', 'pt-br', 'pt-pt', 'de', 'nl', 'zh-hans', 'zh-hant', 'ja', 'ko', 'fil', 'th', 'id', 'hi', 'ru', 'ar'];
@@ -138,6 +145,11 @@ final class Contest
             ? (int) $r['prize_threshold_players'] : null;
         $r['is_test'] = DailyProofRepository::bool($r['is_test']);
         $r['paused']  = DailyProofRepository::bool($r['paused']);
+        // 2026-12-09 (absent before the migration = as before): the head start's points per rank, the final week's voters.
+        $r['headstart_per_rank'] = max(1, $r['headstart_per_rank']);
+        $r['final_week_strict_votes'] = DailyProofRepository::bool($r['final_week_strict_votes'] ?? false);
+        $r['results_at'] = ($r['results_at'] ?? null) ?: null;
+        $r['results_notified_at'] = ($r['results_notified_at'] ?? null) ?: null;
         $r['show_on_join'] = DailyProofRepository::bool($r['show_on_join'] ?? false);
         $prize = json_decode((string) ($r['prize_i18n'] ?? ''), true);
         $r['prize_i18n'] = is_array($prize) && $prize !== [] ? $prize : self::DEFAULT_PRIZE;
@@ -438,6 +450,7 @@ final class Contest
         }
         $qv = self::qualifiedSql('vu');
         $qf = self::qualifiedSql('fu');
+        [$strict, $strictArgs] = self::finalVoterSql($season, 'vu', 'dc');
         $sql = "
             WITH p AS (
                 SELECT * FROM unnest(string_to_array(?, ','), string_to_array(?, ',')::date[]) AS p(user_id, join_date)
@@ -462,7 +475,7 @@ final class Contest
                 JOIN users vu            ON vu.id = v.voter_user_id
                 JOIN daily_proofs dp     ON dp.id = v.proof_id
                 JOIN daily_challenges dc ON dc.id = dp.challenge_id
-                WHERE dc.challenge_date BETWEEN ?::date AND ?::date AND {$qv}
+                WHERE dc.challenge_date BETWEEN ?::date AND ?::date AND {$qv}{$strict}
                   AND NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = ? AND ci.kind = 'vote'
                                   AND ci.target_id = v.id::text AND ci.undone_at IS NULL)
                 GROUP BY v.proof_id
@@ -527,7 +540,7 @@ final class Contest
         return [$sql, array_merge(
             [implode(',', array_column($participants, 'user_id')), implode(',', array_column($participants, 'join_date'))],
             [$fws], $kinds, [$start, $end, $sid],                                  // eb
-            [$start, $end, $sid],                                                   // qvotes
+            [$start, $end], $strictArgs, [$sid],                                    // qvotes
             [$start, $end, $today, $sid],                                           // cand (closed days only)
             [$crew, Scoring::points('daily_top1'), Scoring::points('daily_top2'), Scoring::points('daily_top3'), $fws,
              DailyResults::MIN_VOTES_TO_WIN, $minPhotos],                          // ev
@@ -777,10 +790,53 @@ final class Contest
         return $st->fetchColumn() !== false;
     }
 
-    /** Head-start of a season rank: N for #1 … 1 for #N (0 outside the top N). */
-    public static function headstartPoints(int $rank, int $topN): int
+    /** Head-start of a season rank: N for #1 … 1 for #N (0 outside the top N), times $perRank (2026-12-09; 1 = as before). */
+    public static function headstartPoints(int $rank, int $topN, int $perRank = 1): int
     {
-        return $rank >= 1 && $rank <= $topN ? $topN - $rank + 1 : 0;
+        return $rank >= 1 && $rank <= $topN ? ($topN - $rank + 1) * max(1, $perRank) : 0;
+    }
+
+    // ── The final week's voters (2026-12-09) ─────────────────────────────────
+
+    /**
+     * Does a like count for the contest? (pure; the SQL of finalVoterSql() says the same.) Before the final week, or with
+     * final_week_strict_votes off: yes (the qualified-account rule is checked apart). In the final week with it on: only
+     * from an account created before the final week's drop with an approved photo dated before the final week.
+     * $voterCreated: the account's creation (unix); $voterFirstPhotoDate: its earliest approved photo's challenge date.
+     */
+    public static function finalVoteCounts(array $season, string $challengeDate, int $voterCreated, ?string $voterFirstPhotoDate): bool
+    {
+        $fws = (string) $season['final_week_start'];
+        if (empty($season['final_week_strict_votes']) || $challengeDate < $fws) return true;
+        return $voterCreated < DailyClock::dropAt($fws)->getTimestamp()
+            && $voterFirstPhotoDate !== null && $voterFirstPhotoDate < $fws;
+    }
+
+    /** finalVoteCounts() as an SQL condition on the voter $u and the voted photo's challenge $c: [' AND …', params], or ['', []]. */
+    public static function finalVoterSql(array $season, string $u, string $c): array
+    {
+        if (empty($season['final_week_strict_votes'])) return ['', []];
+        $fws = (string) $season['final_week_start'];
+        return ["
+                  AND ({$c}.challenge_date < ?::date OR ({$u}.created_at < ?
+                       AND EXISTS (SELECT 1 FROM daily_proofs vp JOIN daily_challenges vc ON vc.id = vp.challenge_id
+                                   WHERE vp.user_id = {$u}.id AND vc.challenge_date < ?::date AND vp.moderation_status = 'approved'
+                                     AND NOT vp.is_demo AND NOT vp.is_seed AND NOT vp.is_suggestion)))",
+                [$fws, DailyClock::dropAt($fws)->getTimestamp(), $fws]];
+    }
+
+    // ── The result: provisional, then announced (2026-12-09) ─────────────────
+
+    /**
+     * The winner may be shown (and the announcement pushed): the season is ended, Admin set and confirmed the winner, and
+     * results_at, if set, has come. Otherwise the apps say "We're checking the results".
+     */
+    public static function announced(array $s, ?int $now = null): bool
+    {
+        if (empty($s['winner_user_id']) || empty($s['winner_confirmed_at'])) return false;
+        if (empty($s['results_at'])) return true;   // as before: shown as soon as Admin confirms
+        if (($s['status'] ?? null) !== 'ended') return false;
+        return ($now ?? time()) >= strtotime((string) $s['results_at']);
     }
 
     /**
@@ -804,7 +860,7 @@ final class Contest
             // The top N players QUALIFIED for the final week (2026-12-07): a non-qualified player is skipped and
             // the next qualified one moves up.
             foreach (self::headstartOrder($s['season'], $s['rows']) as $i => $id) {
-                $pts = self::headstartPoints($i + 1, (int) $season['headstart_top_n']);
+                $pts = self::headstartPoints($i + 1, (int) $season['headstart_top_n'], (int) ($season['headstart_per_rank'] ?? 1));
                 if ($pts <= 0 || $s['rows'][$id]['seasonPoints'] <= 0) break;
                 $ins->execute([$season['id'], $id, $i + 1, $pts]);
                 $n++;
@@ -1052,11 +1108,17 @@ final class Contest
             'points' => self::pointsTable(),
             'rules' => [
                 'headstartTopN' => $s['headstart_top_n'],
+                // 2026-12-09: the head start's points per rank (#1 gets topN x this), the final week's strict voters.
+                'headstartPerRank' => $s['headstart_per_rank'], 'finalVotesStrict' => $s['final_week_strict_votes'],
                 // Older apps (likes + referral scoring) read these; the campaign no longer uses them.
                 'voteCap' => $s['vote_cap_per_photo'], 'referralPoints' => $s['referral_points'],
                 'referralMinPhotos' => $s['referral_min_photos'], 'referralCap' => $s['referral_cap'],
             ],
             'winner' => self::winner($s),
+            // The result (2026-12-09): the ranking at the close stays provisional until the winner is announced; resultsAt
+            // (ISO UTC, null = none set) is when it will be, for the countdown, while it is still to come.
+            'provisional' => in_array(self::phase($s), ['over', 'ended'], true) && !self::announced($s),
+            'resultsAt' => !empty($s['results_at']) ? gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['results_at'])) : null,
             'rulesUrl' => 'https://hilads.live/launch-season/rules' . ($s['is_test'] ? '?season=' . $s['id'] : ''),
         ];
     }
@@ -1064,7 +1126,7 @@ final class Contest
     /** The winner, once the admin confirmed them (Winner & export): {username, displayName, photoUrl}, else null. */
     private static function winner(array $s): ?array
     {
-        if (empty($s['winner_user_id']) || empty($s['winner_confirmed_at'])) return null;
+        if (!self::announced($s)) return null;
         $stmt = Database::pdo()->prepare("SELECT username, display_name, profile_thumb_photo_url AS thumb FROM users WHERE id = ? AND deleted_at IS NULL");
         $stmt->execute([$s['winner_user_id']]);
         $u = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -1175,7 +1237,8 @@ final class Contest
             // The trip's destination (Admin › Launch Season › tab, in the reader's language): /join's players slide and share text.
             'destination' => $p['tab']['destination'] ?? null,
             'phase' => $p['phase'], 'startDate' => $p['startDate'], 'endDate' => $p['endDate'], 'finalWeekStart' => $p['finalWeekStart'],
-            'points' => $p['points'], 'headstartTopN' => $s['headstart_top_n'],
+            'points' => $p['points'], 'headstartTopN' => $s['headstart_top_n'], 'headstartPerRank' => $s['headstart_per_rank'],
+            'finalVotesStrict' => $s['final_week_strict_votes'], 'resultsAt' => $p['resultsAt'],
             'goalPlayers' => $s['prize_threshold_players'], 'goalPhotos' => $s['prize_threshold_photos'],
             'finalWeekMinPhotos' => (int) $s['final_week_min_photos'], 'lastJoinDate' => self::lastJoinDate($s), 'today' => DailyClock::currentDate(),
             'counter' => isset($st['counter']) ? ['players' => $st['counter']['players'] ?? null, 'showFrom' => $st['counter']['showFrom'] ?? null,

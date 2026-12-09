@@ -14,6 +14,8 @@ export function PointsHelpSheet({ visible, onClose }: { visible: boolean; onClos
   const rows: [string, string][] = [
     ['proof', `+${p.proof}`],
     ['top', p.top.map(n => `+${n}`).join(' / ')],
+    // The day's places 4 to 10, only once the server pays them.
+    ...(p.top10 ? [['top10', `+${p.top10.points}`] as [string, string]] : []),
     ['week', `+${p.perfectWeek ?? 30}`],
     ['friend', `+${p.friendJoined ?? 10}`],
     ['crew', `+${p.crewBonus ?? 50}`],
@@ -25,7 +27,7 @@ export function PointsHelpSheet({ visible, onClose }: { visible: boolean; onClos
       <SheetScrollView style={styles.list}>
         {rows.map(([key, pts]) => (
           <View key={key} style={styles.row}>
-            <Text style={styles.label}>{t(`points.${key}`, { count: p.crewSize ?? 5 })}</Text>
+            <Text style={styles.label}>{t(`points.${key}`, { count: p.crewSize ?? 5, photos: p.top10?.minPhotos ?? 50 })}</Text>
             <Text style={styles.pts}>{pts}</Text>
           </View>
         ))}

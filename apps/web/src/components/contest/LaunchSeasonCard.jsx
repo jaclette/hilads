@@ -62,7 +62,8 @@ export default function LaunchSeasonCard({ onOpen, account, place = 'top' }) {
     : s.phase === 'season' ? (left ? t('trip.banner.finalIn', { time: left }) : null)
     : left ? t('trip.banner.endsIn', { time: left }) : null
   const race = data.me?.joined ? data.me.race : null
-  const cta = over ? t('trip.banner.overCta')
+  // "See the winner" only once there is one to see (2026-12-09: it showed during the checks too).
+  const cta = over ? t(s.winner ? 'trip.banner.overCta' : 'trip.banner.overResultsCta')
     : !account ? t('trip.banner.grab')
     : race?.rank && race.points > 0 ? t('trip.banner.rankSee', { rank: race.rank })
     : s.phase === 'upcoming' && data.me?.joined ? t('trip.banner.see')

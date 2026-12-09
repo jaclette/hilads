@@ -11,7 +11,8 @@ import { Avatar, Button, Card, Crown } from '@/ui';
 import { api } from '@/api/client';
 import type { Crew } from '@/features/invites/invite';
 import { contestDate, contestGoal, fallbackOf, phaseDay, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
-         type ContestRow, type ContestSeason } from './contest';
+         type ContestPoints, type ContestRow, type ContestSeason } from './contest';
+import { shortLeft, useNow } from './Countdown';
 import { Podium } from './RankingParts';
 import { ordinal } from '@/lib/ordinal';
 import { SouvenirLine } from './SouvenirLine';
@@ -331,6 +332,9 @@ function WinnerCard({ data, ranking }: { data: ContestOverview; ranking: Contest
   const me = data.me?.joined === true ? (data.me as ContestMeJoined) : null;
   const w = s.winner;
   const name = w ? (w.username ? '@' + w.username : w.displayName ?? '') : '';
+  const now = useNow(30_000);
+  const announceAt = s.resultsAt ? Date.parse(s.resultsAt) : NaN;
+  const announceLeft = !w && Number.isFinite(announceAt) && announceAt > now ? announceAt - now : null;
   return (
     <Card style={[styles.card, styles.cardReached, { alignItems: 'center' }]}>
       {w ? (
@@ -347,6 +351,9 @@ function WinnerCard({ data, ranking }: { data: ContestOverview; ranking: Contest
           <Ionicons name="hourglass-outline" size={34} color={styles.cardTitle.color as string} />
           <Text style={[styles.cardTitle, { textAlign: 'center' }]} accessibilityRole="header">{t('trip.over.title')}</Text>
           <Text style={[styles.muted, { textAlign: 'center' }]}>{t('trip.over.text')}</Text>
+          {/* The announcement time (Admin), while it is still to come; past it without a winner: "checking", no countdown. */}
+          {announceLeft !== null && <Text style={[styles.text, { textAlign: 'center', fontWeight: '700' }]}>{t('trip.over.announceIn', { time: shortLeft(announceLeft, t) })}</Text>}
+          {s.provisional === true && <Text style={styles.provisional}>{t('trip.over.provisional')}</Text>}
           {ranking && ranking.rows.length > 0 && <View style={{ alignSelf: 'stretch' }}><Podium rows={ranking.rows.slice(0, 3)} meId={me ? ranking.me?.userId ?? null : null} /></View>}
         </>
       )}
@@ -357,9 +364,16 @@ function WinnerCard({ data, ranking }: { data: ContestOverview; ranking: Contest
 
 // ── Ranking ───────────────────────────────────────────────────────────────────
 
-/** The head start a place in the race would earn at the final week: +N for 1st down to +1 for Nth (Contest::headstartPoints). */
-export const headstartFor = (rank: number | null | undefined, topN: number): number =>
-  rank != null && rank >= 1 && rank <= topN ? topN - rank + 1 : 0;
+/** The head start a place in the race would earn at the final week: (N - rank + 1) x per rank, 0 outside the top N (Contest::headstartPoints). */
+export const headstartFor = (rank: number | null | undefined, topN: number, perRank = 1): number =>
+  rank != null && rank >= 1 && rank <= topN ? (topN - rank + 1) * Math.max(1, perRank) : 0;
+
+/** The season's head start: the top N, the points per rank, the most (#1) and the least (#N). */
+export function headstartOf(s: ContestSeason): { topN: number; per: number; max: number; min: number } {
+  const topN = s.rules.headstartTopN;
+  const per = Math.max(1, s.rules.headstartPerRank ?? 1);
+  return { topN, per, max: topN * per, min: per };
+}
 
 export function TripRanking({ season: s, ranking, meId, passPhotos = 0, onRules }: {
   season: ContestSeason; ranking: ContestRanking | null; meId: string | null;
@@ -372,7 +386,7 @@ export function TripRanking({ season: s, ranking, meId, passPhotos = 0, onRules 
   const { colors } = useTheme();
   const { t, i18n } = useTranslation('me');
   const final = ranking?.phase === 'final';
-  const hs = s.rules.headstartTopN;
+  const { topN: hs, per, max, min } = headstartOf(s);
   const mine = ranking?.me ?? null;
   const rows = ranking?.rows ?? [];
   const meInList = !!mine && rows.some(r => r.userId === mine.userId);
@@ -383,7 +397,7 @@ export function TripRanking({ season: s, ranking, meId, passPhotos = 0, onRules 
   const restRows = race ? rows.slice(hs) : rows.slice(3);
   // Qualified for the final week (the server's finalEligible): a check mark, its legend under the title.
   const hasPass = (r: ContestRow) => passPhotos > 0 && r.finalEligible === true;
-  const bonus = (r: ContestRow) => (final ? r.headstart : race ? headstartFor(r.rank, hs) : 0);
+  const bonus = (r: ContestRow) => (final ? r.headstart : race ? headstartFor(r.rank, hs, per) : 0);
   return (
     <View style={styles.stack}>
       <View style={styles.rowBetween}>
@@ -393,13 +407,15 @@ export function TripRanking({ season: s, ranking, meId, passPhotos = 0, onRules 
             <View style={styles.liveDot} /><Text style={styles.liveText}>{t('trip.ranking.live')}</Text>
           </View>
         )}
+        {/* After the close, until the winner is announced (2026-12-09). */}
+        {s.provisional === true && <Text style={styles.provisional}>{t('trip.over.provisional')}</Text>}
       </View>
       {race && rows.length > 0 && (
         <Pressable style={styles.legend} onPress={onRules} disabled={!onRules} accessibilityRole={onRules ? 'button' : undefined}
                    accessibilityHint={onRules ? t('trip.ranking.legendHint') : undefined} testID="trip-zone-legend">
           <View style={styles.legendLine}>
             <View style={styles.swatch} />
-            <Text style={styles.legendText}>{fewer ? t('trip.ranking.zoneAll', { count: hs }) : t('trip.ranking.zone', { count: hs, first: ordinal(1, i18n.language), last: ordinal(hs, i18n.language) })}</Text>
+            <Text style={styles.legendText}>{fewer ? t('trip.ranking.zoneAll', { count: hs }) : t('trip.ranking.zone', { count: hs, max, min, first: ordinal(1, i18n.language), last: ordinal(hs, i18n.language) })}</Text>
             {onRules && <Ionicons name="chevron-forward" size={IconSize.sm} color={colors.muted} />}
           </View>
           {passPhotos > 0 && (
@@ -451,8 +467,8 @@ export function TripRanking({ season: s, ranking, meId, passPhotos = 0, onRules 
       <View style={styles.note}>
         <Ionicons name="flag-outline" size={IconSize.md} color={colors.primaryOnTint} />
         <Text style={styles.noteText}>
-          {final ? t('trip.ranking.noteFinal', { date: contestDate(s.finalWeekStart, i18n.language), count: hs, end: contestDate(s.endDate, i18n.language) })
-            : t('trip.ranking.noteBefore', { date: contestDate(s.finalWeekStart, i18n.language), count: hs })}
+          {final ? t('trip.ranking.noteFinal', { date: contestDate(s.finalWeekStart, i18n.language), count: hs, max, end: contestDate(s.endDate, i18n.language) })
+            : t('trip.ranking.noteBefore', { date: contestDate(s.finalWeekStart, i18n.language), count: hs, max })}
           {' '}{t('trip.ranking.ties')}
         </Text>
       </View>
@@ -474,8 +490,8 @@ export function raceStatus(s: ContestSeason, ranking: ContestRanking | null, joi
   if (!joined) return { kind: 'out' };
   const me = ranking.me;
   if (!me || !me.rank || me.points <= 0) return { kind: 'zero' };
-  const hs = s.rules.headstartTopN;
-  if (me.rank <= hs) return { kind: 'top', rank: me.rank, headstart: headstartFor(me.rank, hs) };
+  const { topN: hs, per } = headstartOf(s);
+  if (me.rank <= hs) return { kind: 'top', rank: me.rank, headstart: headstartFor(me.rank, hs, per) };
   const last = ranking.rows[hs - 1];
   return { kind: 'chase', rank: me.rank, gap: Math.max(1, (last?.points ?? 0) - me.points) };
 }
@@ -627,8 +643,8 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
   const { colors } = useTheme();
   const { t, i18n } = useTranslation('me');
   const d = (x: string) => contestDate(x, i18n.language);
-  const p = s.points ?? { play: 10, podium: [30, 20, 10] as [number, number, number], week: 30, friend: 10, crew: 50, crewSize: 5, friendsPerMonth: 5 };
-  const hs = s.rules.headstartTopN;
+  const p: ContestPoints = s.points ?? { play: 10, podium: [30, 20, 10], week: 30, friend: 10, crew: 50, crewSize: 5, friendsPerMonth: 5 };
+  const { topN: hs, max, min } = headstartOf(s);
   const goal = contestGoal(counter);
   return (
     <View style={styles.stack}>
@@ -646,6 +662,8 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
                   { emoji: '👑', title: t('trip.rules.podiumLine'), sub: t('trip.rules.podiumSub') },
                 ]}
                 podium={p.podium.map((pts, i) => ({ rank: i + 1, label: t('trip.rules.place', { rank: i + 1 }), value: `+${pts}` }))} />
+      {/* The day's places 4 to 10, only once the server pays them (the day's top 10). */}
+      {!!p.top10 && <Text style={styles.muted}>{t('trip.rules.top10', { points: p.top10.points, photos: p.top10.minPhotos })}</Text>}
       <BonusDivider label={t('trip.rules.plusBonus')} />
       <BonusCard tag={t('trip.rules.bonusTag')} emoji="🎁" title={t('trip.rules.bonusTitle')} sub={t('trip.rules.bonusSub', { count: p.friendsPerMonth })}
                  lines={[
@@ -659,14 +677,17 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
         { emoji: '🔥', text: t('trip.rules.note3') },
         { emoji: '🤝', text: t('trip.rules.friendsNotFinal') },
         { emoji: '⚖️', text: t('trip.rules.tiesVotes') },
+        { emoji: '🚫', text: t('trip.rules.fairPlay') },
       ]} />
 
       <Card style={styles.card}>
         <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.rules.finalTitle')}</Text>
         {(s.finalWeekMinPhotos ?? 0) > 0 && <Text style={[styles.text, { fontWeight: '700' }]}>{t('trip.rules.final0', { photos: s.finalWeekMinPhotos })}</Text>}
         <Text style={styles.text}>{t('trip.rules.final1', { date: d(s.finalWeekStart) })}</Text>
-        {hs > 0 && <Text style={styles.text}>{t('trip.rules.final2', { count: hs })}</Text>}
+        {hs > 0 && <Text style={styles.text}>{t('trip.rules.final2', { count: hs, max, min })}</Text>}
+        {s.rules.finalVotesStrict === true && <Text style={styles.text}>{t('trip.rules.finalVotes')}</Text>}
         <Text style={styles.text}>{t('trip.rules.final3')}</Text>
+        {!!s.resultsAt && <Text style={styles.text}>{t('trip.rules.provisional')}</Text>}
       </Card>
 
       <Card style={styles.card}>
@@ -691,7 +712,7 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
 
       <Card style={styles.card}>
         <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.rules.whoTitle')}</Text>
-        {[t('trip.rules.who1'), t('trip.rules.who2'), t('trip.rules.who3'), t('trip.rules.who4')].map((line, i) => (
+        {[t('trip.rules.who1'), t('trip.rules.who2'), t('trip.rules.who3'), t('trip.rules.who4'), t('trip.rules.who5')].map((line, i) => (
           <View key={i} style={styles.whoRow}>
             <Ionicons name="checkmark" size={IconSize.sm} color={colors.green} />
             <Text style={[styles.text, { flex: 1 }]}>{line}</Text>
@@ -716,6 +737,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   text:       { ...Type.body, color: c.text },
   muted:      { ...Type.caption, color: c.muted },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.sm },
+  provisional:{ ...Type.caption, color: c.muted, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
   testNote:   { flexDirection: 'row', alignItems: 'center', gap: Space.xs, backgroundColor: LS.lantern, borderRadius: Radius.inner, padding: Space.sm },
   testNoteText: { ...Type.caption, color: '#FFFFFF', flex: 1 },
   // Phase timeline.

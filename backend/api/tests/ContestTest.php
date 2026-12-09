@@ -178,6 +178,71 @@ final class ContestTest extends TestCase
         self::assertSame(0, Contest::headstartPoints(1, 0));
     }
 
+    public function testHeadstartPointsPerRank(): void
+    {
+        // 2026-12-09: per rank 1 (the default, every season from before) is unchanged; the real season's 3 = 30 … 3.
+        self::assertSame(10, Contest::headstartPoints(1, 10, 1));
+        self::assertSame(30, Contest::headstartPoints(1, 10, 3));
+        self::assertSame(27, Contest::headstartPoints(2, 10, 3));
+        self::assertSame(3, Contest::headstartPoints(10, 10, 3));
+        self::assertSame(0, Contest::headstartPoints(11, 10, 3));
+        self::assertSame(10, Contest::headstartPoints(1, 10, 0), 'never below 1 per rank');
+    }
+
+    public function testTheHeadStartAddsToTheFinalScoreAtItsStoredValue(): void
+    {
+        $st = Contest::compute(self::SEASON + ['final_week_min_photos' => 0], [self::p('a'), self::p('b')],
+            [self::e('a', '2026-12-22', 'daily_proof', 10), self::e('b', '2026-12-22', 'daily_proof', 10), self::e('b', '2026-12-23', 'daily_top1', 30)],
+            [], ['a' => Contest::headstartPoints(1, 10, 3), 'b' => Contest::headstartPoints(2, 10, 3)]);
+        self::assertSame(40, $st['rows']['a']['finalPoints']);
+        self::assertSame(67, $st['rows']['b']['finalPoints']);
+        self::assertSame(['b', 'a'], $st['final'], 'a 1st place outweighs the 3-point gap between #1 and #2');
+    }
+
+    public function testFinalWeekVotesCountAsBeforeWhenTheRuleIsOff(): void
+    {
+        // Off (the default): every like the qualified-account rule lets through counts, final week or not.
+        self::assertTrue(Contest::finalVoteCounts(self::SEASON, '2026-12-23', time(), null));
+        self::assertSame(['', []], Contest::finalVoterSql(self::SEASON, 'vu', 'dc'));
+    }
+
+    public function testFinalWeekVotesNeedAnOldAccountWithAPhotoBeforeIt(): void
+    {
+        $s = self::SEASON + ['final_week_strict_votes' => true];
+        $drop = DailyClock::dropAt('2026-12-22')->getTimestamp();
+        // Before the final week: unchanged.
+        self::assertTrue(Contest::finalVoteCounts($s, '2026-12-21', $drop + 999, null));
+        // In it: account created before the final week's drop AND an approved photo dated before it.
+        self::assertTrue(Contest::finalVoteCounts($s, '2026-12-23', $drop - 1, '2026-12-05'));
+        self::assertFalse(Contest::finalVoteCounts($s, '2026-12-23', $drop - 1, null), 'no photo');
+        self::assertFalse(Contest::finalVoteCounts($s, '2026-12-23', $drop - 1, '2026-12-22'), 'first photo in the final week');
+        self::assertFalse(Contest::finalVoteCounts($s, '2026-12-23', $drop, '2026-12-05'), 'account created at the drop');
+        [$sql, $args] = Contest::finalVoterSql($s, 'vu', 'dc');
+        self::assertStringContainsString('vu.created_at < ?', $sql);
+        self::assertStringContainsString("vp.moderation_status = 'approved'", $sql);
+        self::assertSame(['2026-12-22', $drop, '2026-12-22'], $args);
+        // The totals query carries the clause and its parameters in the right place.
+        [$q, $params] = Contest::totalsQuery($s, [self::p('a')], '2026-12-24');
+        self::assertStringContainsString($sql, $q);
+        self::assertSame(substr_count($q, '?'), count($params));
+        [$q0, $p0] = Contest::totalsQuery(self::SEASON, [self::p('a')], '2026-12-24');
+        self::assertSame(count($p0) + 3, count($params));
+    }
+
+    public function testTheWinnerIsAnnouncedOnlyAfterTheChecksAndTheAnnouncedTime(): void
+    {
+        $w = ['winner_user_id' => 'u1', 'winner_confirmed_at' => '2026-12-29 10:00:00+00'];
+        // No announcement time (every season from before): as soon as Admin confirms.
+        self::assertTrue(Contest::announced(self::SEASON + $w));
+        self::assertFalse(Contest::announced(self::SEASON + ['winner_user_id' => 'u1', 'winner_confirmed_at' => null]));
+        $at = strtotime('2026-12-30 02:00:00 UTC');
+        $s = ['status' => 'ended', 'results_at' => '2026-12-30 02:00:00+00'] + self::SEASON;
+        self::assertFalse(Contest::announced($s + $w, $at - 1), 'confirmed, but before the announced time');
+        self::assertTrue(Contest::announced($s + $w, $at));
+        self::assertFalse(Contest::announced(['status' => 'running'] + $s + $w, $at + 1), 'not ended: still checking');
+        self::assertFalse(Contest::announced($s + ['winner_user_id' => 'u1', 'winner_confirmed_at' => null], $at + 1), 'not confirmed: still checking');
+    }
+
     public function testPhase(): void
     {
         $s = self::SEASON;

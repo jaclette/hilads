@@ -764,6 +764,12 @@ $router->add('GET', '/internal/run-cron', function () {
         } catch (\Throwable $e) {
             error_log('[cron] contest live push failed: ' . $e->getMessage());
         }
+        // ── Launch Season: the winner announcement, once, to the participants (2026-12-09) ──
+        try {
+            if (class_exists('ContestNotify')) ContestNotify::dispatchResults();
+        } catch (\Throwable $e) {
+            error_log('[cron] contest results push failed: ' . $e->getMessage());
+        }
 
         // ── Scheduled pushes: dispatch any that are now due ───────────────────
         // Atomically claim due rows (status → 'sending') so overlapping cron

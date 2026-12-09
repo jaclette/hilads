@@ -95,6 +95,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fields['prize_threshold_players'] = trim((string) ($_POST['prize_threshold_players'] ?? '')) === '' ? null : $intField('prize_threshold_players', 1);
             // Photos before the final week to play it (2026-12-07): empty = no requirement (the seasons from before).
             $fields['final_week_min_photos'] = trim((string) ($_POST['final_week_min_photos'] ?? '')) === '' ? null : $intField('final_week_min_photos', 1);
+            // 2026-12-09: the head start's points per rank (1 = N for #1 … 1 for #N), the final week's strict voters, and when
+            // the winner is announced (UTC; empty = as soon as the winner is confirmed, as before).
+            $fields['headstart_per_rank'] = $intField('headstart_per_rank', 1);
+            $fields['final_week_strict_votes'] = !empty($_POST['final_week_strict_votes']) ? 'true' : 'false';
+            $ra = trim((string) ($_POST['results_at'] ?? ''));
+            if ($ra !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $ra)) throw new InvalidArgumentException('Winner announced at: a date and time (UTC), or empty.');
+            $fields['results_at'] = $ra === '' ? null : str_replace('T', ' ', $ra) . ':00+00';
             $fields['is_test'] = !empty($_POST['is_test']) ? 'true' : 'false';
             // The season the /join landing shows (2026-12-03): at most one, its name and test markers never shown there.
             $fields['show_on_join'] = !empty($_POST['show_on_join']) ? 'true' : 'false';
@@ -117,6 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $changed = [];
                 foreach ($fields as $k => $v) {
                     $was = is_bool($old[$k]) ? ($old[$k] ? 'true' : 'false') : (string) $old[$k];
+                    if ($k === 'results_at' && $old[$k] !== null && $v !== null && strtotime((string) $old[$k]) === strtotime((string) $v)) continue;
                     if ($was !== (string) $v) $changed[$k] = [$was, $v];
                 }
                 Contest::log($id, 'settings', null, $changed);
@@ -503,8 +511,8 @@ admin_nav('/admin/launch-season');
   $form = static function (?array $s) use ($esc, $pdo): void {
       $v = static fn(string $k, $d = '') => $esc($s[$k] ?? $d);
       // Points are the regular Hilads points (config/scoring.php): no likes cap or referral settings any more.
-      $defaults = ['headstart_top_n' => 10, 'prize_threshold_players' => 500, 'prize_threshold_photos' => 1, 'count_show_from' => 10, 'seats_show_from' => 50, 'final_week_min_photos' => 10];
-      $labels = ['headstart_top_n' => 'Head-start top N', 'prize_threshold_players' => "Players' goal: players needed",
+      $defaults = ['headstart_top_n' => 10, 'headstart_per_rank' => 1, 'prize_threshold_players' => 500, 'prize_threshold_photos' => 1, 'count_show_from' => 10, 'seats_show_from' => 50, 'final_week_min_photos' => 10];
+      $labels = ['headstart_top_n' => 'Head-start top N', 'headstart_per_rank' => 'Head-start points per rank (#1 gets top N × this; 3 = 30 … 3)', 'prize_threshold_players' => "Players' goal: players needed",
                  'prize_threshold_photos' => "Players' goal: photos for a player to count", 'count_show_from' => 'Show the live count from (players, or "I\'m in" before the start)', 'seats_show_from' => 'Show the progress bar from (players)',
                  'final_week_min_photos' => 'Photos before the final week to play it'];
       ?>
@@ -530,10 +538,18 @@ admin_nav('/admin/launch-season');
                   <?php elseif ($win !== null && $win < Contest::JOIN_WINDOW_MIN): ?><br><strong style="color:var(--bad)">Only <?= (int) $win ?> day<?= $win === 1 ? '' : 's' ?> to join and qualify (less than <?= Contest::JOIN_WINDOW_MIN ?>): make the season before the final week longer, or ask for fewer photos.</strong><?php endif; ?>
                 <?php endif; ?></small></label>
             <?php else: ?>
-            <label><?= $esc($l) ?><input type="number" min="0" name="<?= $k ?>" value="<?= $v($k, $defaults[$k]) ?>" required></label>
+            <label><?= $esc($l) ?><input type="number" min="<?= $k === 'headstart_per_rank' ? 1 : 0 ?>" name="<?= $k ?>" value="<?= $v($k, $defaults[$k]) ?>" required></label>
             <?php endif; ?>
           <?php endforeach; ?>
         </div>
+        <?php
+          // The announcement time (UTC). A new season: prefilled 24 h after the close (the drop after its last day), editable.
+          $raVal = '';
+          if (!empty($s['results_at'])) $raVal = gmdate('Y-m-d\TH:i', (int) strtotime((string) $s['results_at']));
+        ?>
+        <p style="margin:12px 0 0"><label>Winner announced at (UTC) <input type="datetime-local" name="results_at" value="<?= $esc($raVal) ?>"></label>
+          <span class="ls-muted">Empty = the winner shows as soon as you confirm them (as before). Set: the ranking at the close shows as provisional with a countdown; at this time the winner shows and the participants get one push, <strong>only if the season is ended and the winner confirmed</strong> (else "We're checking the results", no countdown, no push, until you do). Suggested: 24 h after the close<?php if (!empty($s['end_date'])): ?> = <?= $esc(DailyClock::dropAt((new DateTimeImmutable($s['end_date'] . ' 12:00:00', new DateTimeZone('UTC')))->modify('+2 day')->format('Y-m-d'))->format('Y-m-d H:i')) ?> UTC<?php endif; ?>.</span></p>
+        <p style="margin:8px 0 0"><label><input type="checkbox" name="final_week_strict_votes" value="1"<?= !empty($s['final_week_strict_votes']) ? ' checked' : '' ?>> Final week: a like counts for the contest only from an account created before the final week with an approved photo dated before it (the day's places and the tie-break; the like still shows and counts in the game, and the voter is never told)</label></p>
         <p style="margin:12px 0 0"><label><input type="checkbox" name="is_test" value="1"<?= !empty($s['is_test']) ? ' checked' : '' ?>> Test season: only the testers below see it (and only they get the "season is live" push); never in a real season</label></p>
         <p style="margin:8px 0 0"><label><input type="checkbox" name="show_on_join" value="1"<?= !empty($s['show_on_join']) ? ' checked' : '' ?>> Show on /join: the ad landing page reads this season's photos, itinerary, founder, prize and goal (one season at a time; its name and "test" are never shown there)</label></p>
         <p style="margin:8px 0 0"><label>/join's real challenge example: <input type="date" name="join_showcase_date" value="<?= $esc((string) ($s['join_showcase_date'] ?? '')) ?>"> <span class="muted">a past challenge with photos from 3+ cities; empty = the most recent one that has them</span></label></p>

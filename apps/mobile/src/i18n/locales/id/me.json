@@ -191,7 +191,8 @@
     "week": "Minggu sempurna (7 hari penuh)",
     "friend": "Teman yang kamu undang memposting foto pertamanya",
     "crew": "Krumu lengkap ({{count}} teman)",
-    "season": "Peringkat musim dimulai ulang setiap tanggal 1."
+    "season": "Peringkat musim dimulai ulang setiap tanggal 1.",
+    "top10": "Peringkat 4 sampai 10 dunia hari itu ({{photos}}+ foto)"
   },
   "fieldBackHome": "Kota asal (Kalau di kotamu?)",
   "backHomePlaceholder": "Belum diatur",
@@ -463,11 +464,11 @@
       "down": "turun {{count}}",
       "empty": "Belum ada yang mencetak poin. Main tantangan hari ini dan jadilah yang pertama.",
       "emptyUpcoming": "Balapan dimulai {{date}}.",
-      "noteBefore": "Minggu final mulai {{date}}: poin dimulai dari nol. {{count}} teratas tetap unggul (hingga +{{count}}).",
-      "noteFinal": "Poin dimulai dari nol pada {{date}}. {{count}} teratas sebelumnya tetap unggul (hingga +{{count}}). Peringkat pertama pada {{end}} menang.",
+      "noteBefore": "Minggu final mulai {{date}}: poin dimulai dari nol. {{count}} teratas tetap unggul (hingga +{{max}}).",
+      "noteFinal": "Poin dimulai dari nol pada {{date}}. {{count}} teratas sebelumnya tetap unggul (hingga +{{max}}). Peringkat pertama pada {{end}} menang.",
       "ties": "Seri: vote terbanyak, lalu yang pertama mencapai skor itu, lalu yang paling awal ikut kontes.",
       "ptsNote": "Poin trip dihitung sejak hari kamu bergabung, tanpa bonus minggu sempurna, jadi bisa berbeda dari {{world}}.",
-      "zone": "{{count}} teratas memulai minggu final lebih dulu: +{{count}} untuk peringkat {{first}}, turun sampai +1 untuk peringkat {{last}}.",
+      "zone": "{{count}} teratas memulai minggu final lebih dulu: +{{max}} untuk peringkat {{first}}, turun sampai +{{min}} untuk peringkat {{last}}.",
       "zoneAll": "Semua di {{count}} teratas mulai lebih dulu.",
       "legendHint": "Membuka aturan minggu final",
       "passLegend": "Lolos ke minggu final",
@@ -515,7 +516,7 @@
       "pointsNote": "Poin yang sama seperti di seluruh Hilads, sejak hari kamu ikut, untuk tantangan mulai {{date}}.",
       "finalTitle": "Minggu final",
       "final1": "Pada {{date}}, poin dimulai dari nol.",
-      "final2": "{{count}} pemain teratas yang lolos mulai dengan keunggulan: +{{count}} untuk peringkat pertama, turun hingga +1 untuk peringkat {{count, ordinal}}.",
+      "final2": "{{count}} pemain teratas yang lolos mulai dengan keunggulan: +{{max}} untuk peringkat pertama, turun hingga +{{min}} untuk peringkat {{count, ordinal}}.",
       "final3": "Seri: vote terbanyak, lalu yang pertama mencapai skor itu, lalu yang paling awal ikut kontes.",
       "prizeTitle": "Hadiahnya",
       "goalTitle": "Membuka perjalanan",
@@ -552,7 +553,12 @@
       "how4": "Setiap pemain yang memposting foto dihitung.",
       "final0": "Posting {{photos}} foto untuk ikut minggu final.",
       "friendsNotFinal": "Bonus teman dihitung selama musim, tidak di minggu final.",
-      "tiesVotes": "Poin sama? Pemain dengan vote terbanyak ada di atas."
+      "tiesVotes": "Poin sama? Pemain dengan vote terbanyak ada di atas.",
+      "finalVotes": "Di minggu final, hanya vote dari pemain yang sudah punya akun dan foto yang disetujui sebelum minggu itu dimulai yang dihitung. Jumlah vote yang kamu lihat di aplikasi bisa berbeda dari yang dipakai untuk balapan.",
+      "fairPlay": "Dilarang memakai banyak akun dan bertukar vote secara terorganisir. Hilads bisa membatalkan vote dan mendiskualifikasi pemain.",
+      "provisional": "Peringkat saat penutupan bersifat sementara. Pemenang diumumkan setelah pemeriksaan, pada waktu yang diumumkan.",
+      "who5": "Anggota tim Hilads dan keluarga dekatnya tidak bisa menang.",
+      "top10": "Peringkat 4 sampai 10: masing-masing +{{points}}, pada hari dengan {{photos}}+ foto."
     },
     "over": {
       "title": "Balapan sudah selesai",
@@ -561,7 +567,9 @@
       "winnerTitle": "{{name}} menang!",
       "winnerTrip": "{{name}} memenangkan {{prize}}.",
       "winnerFallback": "Target para pemain tidak tercapai: {{name}} memenangkan {{prize}}.",
-      "yourRank": "Kamu finis di peringkat {{rank, ordinal}}"
+      "yourRank": "Kamu finis di peringkat {{rank, ordinal}}",
+      "provisional": "Peringkat sementara",
+      "announceIn": "Pemenang diumumkan dalam {{time}}"
     },
     "banner": {
       "rank": "Kamu peringkat {{rank, ordinal}} · {{count}} poin",
@@ -579,7 +587,8 @@
       "enter": "Ikut balapan →",
       "rankSee": "Kamu peringkat {{rank, ordinal}} · Lihat balapan →",
       "see": "Lihat balapan →",
-      "overCta": "Lihat pemenangnya →"
+      "overCta": "Lihat pemenangnya →",
+      "overResultsCta": "Lihat hasilnya →"
     },
     "board": {
       "title": "Membuka perjalanan",

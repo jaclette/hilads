@@ -10,7 +10,7 @@ final class ContestNotifyTest extends TestCase
     public static function setUpBeforeClass(): void
     {
         $root = dirname(__DIR__);
-        foreach (['DailyI18n', 'DailyEmail', 'ContestNotify'] as $c) {
+        foreach (['DailyI18n', 'DailyEmail', 'DailyClock', 'DailyProofRepository', 'Scoring', 'Ordinal', 'Contest', 'ContestNotify'] as $c) {
             if (!class_exists($c)) require_once $root . '/src/' . $c . '.php';
         }
     }
@@ -64,5 +64,16 @@ final class ContestNotifyTest extends TestCase
             [, $b] = ContestNotify::text($l, 'X', '2027-03-09');
             $this->assertStringNotContainsString('{{', $b, $l);
         }
+    }
+
+    public function testTheAnnouncementIsInEveryLocaleWithTheSeasonNameAsTitle(): void
+    {
+        foreach (Contest::LOCALES as $l) {
+            [$title, $body] = ContestNotify::resultsText($l, 'Launch Trip');
+            $this->assertSame('Launch Trip', $title);
+            $this->assertNotSame('', trim($body), $l);
+            if ($l !== 'en') $this->assertNotSame(ContestNotify::resultsText('en', 'x')[1], $body, "{$l} is translated");
+        }
+        $this->assertSame('Spring Trip', ContestNotify::resultsText('fr', 'Spring Trip')[0]);
     }
 }

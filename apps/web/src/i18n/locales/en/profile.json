@@ -221,7 +221,8 @@
       "week": "Perfect week (all 7 days)",
       "friend": "A friend you invited posts their first photo",
       "crew": "Your crew is complete ({{count}} friends)",
-      "season": "The season ranking starts over on the 1st of every month."
+      "season": "The season ranking starts over on the 1st of every month.",
+      "top10": "World places 4 to 10 of the day ({{photos}}+ photos)"
     },
     "tabFriends": "Friends",
     "friendRequests": "Friend requests",
@@ -513,11 +514,11 @@
         "down": "down {{count}}",
         "empty": "Nobody has scored yet. Play today's challenge to be first.",
         "emptyUpcoming": "The race starts {{date}}.",
-        "noteBefore": "Final week from {{date}}: points start from zero. The top {{count}} keep a head start (up to +{{count}}).",
-        "noteFinal": "Points started from zero on {{date}}. The top {{count}} before it kept a head start (up to +{{count}}). First place on {{end}} wins.",
+        "noteBefore": "Final week from {{date}}: points start from zero. The top {{count}} keep a head start (up to +{{max}}).",
+        "noteFinal": "Points started from zero on {{date}}. The top {{count}} before it kept a head start (up to +{{max}}). First place on {{end}} wins.",
         "ties": "Ties: most votes, then the first to reach the score, then the earliest to join the contest.",
         "ptsNote": "Trip points count from the day you joined, without the perfect-week bonus, so they can differ from {{world}}.",
-        "zone": "Top {{count}} start the final week ahead: +{{count}} for {{first}}, down to +1 for {{last}}.",
+        "zone": "Top {{count}} start the final week ahead: +{{max}} for {{first}}, down to +{{min}} for {{last}}.",
         "zoneAll": "Everyone in the top {{count}} starts ahead.",
         "legendHint": "Opens the rules of the final week",
         "passLegend": "Qualified for the final week",
@@ -565,7 +566,7 @@
         "pointsNote": "The same points as everywhere in Hilads, from the day you join, on the challenges from {{date}} on.",
         "finalTitle": "Final week",
         "final1": "On {{date}}, points start from zero.",
-        "final2": "The top {{count}} players who qualified start with a head start: +{{count}} for first place, down to +1 for {{count, ordinal}} place.",
+        "final2": "The top {{count}} players who qualified start with a head start: +{{max}} for first place, down to +{{min}} for {{count, ordinal}} place.",
         "final3": "Ties: most votes, then the first to reach the score, then the earliest to join the contest.",
         "prizeTitle": "The prize",
         "goalTitle": "Unlocking the trip",
@@ -602,7 +603,12 @@
         "how4": "Every player who posts a photo counts.",
         "final0": "Post {{photos}} photos to play the final week.",
         "friendsNotFinal": "Friend bonuses count during the season, not in the final week.",
-        "tiesVotes": "Tied on points? The player with the most votes ranks higher."
+        "tiesVotes": "Tied on points? The player with the most votes ranks higher.",
+        "finalVotes": "In the final week, only votes from players who had an account and an approved photo before it started count. The vote count you see in the app can differ from the one used for the race.",
+        "fairPlay": "No multiple accounts and no organised vote exchanges. Hilads can cancel votes and disqualify players.",
+        "provisional": "The ranking at the close is provisional. The winner is announced after checks, at the announced time.",
+        "who5": "Hilads team members and their close family can't win.",
+        "top10": "4th to 10th place: +{{points}} each, on days with {{photos}}+ photos."
       },
       "over": {
         "title": "The race is over",
@@ -611,7 +617,9 @@
         "winnerTitle": "{{name}} wins!",
         "winnerTrip": "{{name}} wins {{prize}}.",
         "winnerFallback": "The players' goal wasn't reached: {{name}} wins {{prize}}.",
-        "yourRank": "You finished {{rank, ordinal}}"
+        "yourRank": "You finished {{rank, ordinal}}",
+        "provisional": "Provisional ranking",
+        "announceIn": "Winner announced in {{time}}"
       },
       "banner": {
         "rank": "You're {{rank, ordinal}} · {{count}} pts",
@@ -629,7 +637,8 @@
         "enter": "Enter the race →",
         "rankSee": "You're {{rank, ordinal}} · See the race →",
         "see": "See the race →",
-        "overCta": "See the winner →"
+        "overCta": "See the winner →",
+        "overResultsCta": "See the results →"
       },
       "board": {
         "title": "Unlocking the trip",

@@ -8,10 +8,45 @@ declare(strict_types=1);
  * arrives, the cron sends ONE push to everyone who tapped it: "The Launch Season is live". A test
  * season only notifies its testers. The only push of the contest layer (ContestIsolationTest keeps
  * every other contest file push-free); it never touches the score. Writes contest_* tables only.
+ * Second exception (2026-12-09, the owner's OK): the winner announcement, ONE push to the season's participants
+ * when the winner is announced (Contest::announced: ended, confirmed, results_at come), never before.
  */
 final class ContestNotify
 {
     public const TYPE = 'contest_live';
+    /** The winner announcement (2026-12-09): one push to the participants, once. */
+    public const RESULTS_TYPE = 'contest_results';
+
+    /** The announcement's body per locale (else English); its title is the season's name. */
+    private const RESULTS_TEXT = [
+        'en' => 'The winner is out. See who wins and where you finished.',
+        'fr' => 'Le gagnant est connu. Découvre qui gagne et ta place finale.',
+        'vi' => 'Đã có người chiến thắng. Xem ai thắng và bạn xếp thứ mấy.',
+        'es' => 'Ya hay ganador. Mira quién gana y en qué puesto quedaste.',
+        'it' => 'C\'è il vincitore. Scopri chi vince e la tua posizione finale.',
+        'pt-br' => 'Já temos um vencedor. Veja quem ganhou e sua posição final.',
+        'pt-pt' => 'Já há um vencedor. Vê quem ganhou e a tua posição final.',
+        'de' => 'Der Gewinner steht fest. Sieh nach, wer gewinnt und auf welchem Platz du gelandet bist.',
+        'nl' => 'De winnaar is bekend. Kijk wie er wint en op welke plek je eindigde.',
+        'zh-hans' => '冠军揭晓！看看谁赢了，还有你的最终排名。',
+        'zh-hant' => '冠軍揭曉！看看誰贏了，還有你的最終排名。',
+        'ja' => '優勝者が決まりました。誰が勝ったか、あなたの最終順位をチェックしよう。',
+        'ko' => '우승자가 나왔어요. 누가 이겼는지, 내 최종 순위를 확인해 보세요.',
+        'fil' => 'May nanalo na. Tingnan kung sino ang nanalo at kung pang-ilan ka.',
+        'th' => 'ประกาศผู้ชนะแล้ว ดูว่าใครชนะและคุณได้อันดับที่เท่าไร',
+        'id' => 'Pemenangnya sudah diumumkan. Lihat siapa yang menang dan peringkatmu.',
+        'hi' => 'विजेता घोषित हो गया है। देखो कौन जीता और तुम्हारी आख़िरी रैंक क्या रही।',
+        'ru' => 'Победитель известен. Посмотри, кто выиграл и на каком ты месте.',
+        'ar' => 'تم إعلان الفائز. شاهد من فاز وما هو ترتيبك النهائي.',
+    ];
+
+    /** The announcement: [title, body]. */
+    public static function resultsText(?string $locale, string $seasonName): array
+    {
+        $l = DailyI18n::normalize($locale);
+        $name = trim($seasonName);
+        return [$name !== '' ? $name : 'Launch Trip', self::RESULTS_TEXT[$l] ?? self::RESULTS_TEXT['en']];
+    }
 
     /** [title, body] per locale (else English). "Launch Trip" is replaced by the season's Name (one campaign name, critique 2026-11-29). */
     private const TEXT = [
@@ -286,7 +321,7 @@ final class ContestNotify
             foreach ($who->fetchAll(\PDO::FETCH_ASSOC) as $r) {
                 [$title, $body] = self::text($r['locale'] ?? null, $s['name'], self::deadline($s));
                 try {
-                    NotificationRepository::createUnchecked($r['user_id'], self::TYPE, $title, $body,
+                    self::bell((string) $r['user_id'], self::TYPE, $title, $body,
                         ['deepLink' => '/contest', 'seasonId' => (int) $s['id']], $r['locale'] ?? null);
                     $sent++;
                 } catch (\Throwable $e) {
@@ -309,6 +344,47 @@ final class ContestNotify
             error_log('[contest-live] season ' . $s['id'] . ': ' . $sent . ' push(es) / email(s)');
         }
         return $sent;
+    }
+
+    /**
+     * The cron, 2026-12-09: the winner announcement. Every season with an announcement time (results_at) whose winner is
+     * announced (Contest::announced: ended, Admin confirmed the winner, results_at has come) and whose push hasn't gone
+     * out sends ONE push to its participants (never the disqualified; claimed atomically, so overlapping ticks can't
+     * double-send). A season without results_at never pushes (as before). Returns the number of pushes sent.
+     */
+    public static function dispatchResults(): int
+    {
+        $pdo  = Database::pdo();
+        $sent = 0;
+        $due  = $pdo->query("SELECT * FROM contest_seasons WHERE status = 'ended' AND results_at IS NOT NULL AND results_at <= now()
+                             AND results_notified_at IS NULL AND winner_user_id IS NOT NULL AND winner_confirmed_at IS NOT NULL");
+        foreach ($due->fetchAll(\PDO::FETCH_ASSOC) as $s) {
+            if (!Contest::announced(Contest::season((int) $s['id']) ?? $s)) continue;
+            $claim = $pdo->prepare("UPDATE contest_seasons SET results_notified_at = now() WHERE id = ? AND results_notified_at IS NULL RETURNING id");
+            $claim->execute([$s['id']]);
+            if (!$claim->fetchColumn()) continue;
+            $who = $pdo->prepare("SELECT cp.user_id, u.locale FROM contest_participants cp JOIN users u ON u.id = cp.user_id
+                                  WHERE cp.season_id = ? AND NOT cp.disqualified AND u.deleted_at IS NULL");
+            $who->execute([$s['id']]);
+            foreach ($who->fetchAll(\PDO::FETCH_ASSOC) as $r) {
+                [$title, $body] = self::resultsText($r['locale'] ?? null, (string) $s['name']);
+                try {
+                    self::bell((string) $r['user_id'], self::RESULTS_TYPE, $title, $body, ['deepLink' => '/contest', 'seasonId' => (int) $s['id']], $r['locale'] ?? null);
+                    $sent++;
+                } catch (\Throwable $e) {
+                    error_log('[contest-results] push failed for user=' . $r['user_id'] . ' err=' . $e->getMessage());
+                }
+            }
+            error_log('[contest-results] season ' . $s['id'] . ': ' . $sent . ' push(es)');
+        }
+        return $sent;
+    }
+
+    /** A bell row + its push (the contest's two notices only: TYPE and RESULTS_TYPE). */
+    private static function bell(string $userId, string $type, string $title, string $body, array $data, ?string $locale): void
+    {
+        if (!in_array($type, [self::TYPE, self::RESULTS_TYPE], true)) throw new InvalidArgumentException('Not a contest notice.');
+        NotificationRepository::createUnchecked($userId, $type, $title, $body, $data, $locale);
     }
 
     /**

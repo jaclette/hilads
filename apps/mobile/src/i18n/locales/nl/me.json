@@ -201,7 +201,8 @@
     "week": "Perfecte week (alle 7 dagen)",
     "friend": "Een vriend die je uitnodigde plaatst zijn eerste foto",
     "crew": "Je crew is compleet ({{count}} vrienden)",
-    "season": "De seizoensranglijst begint op de 1e van elke maand opnieuw."
+    "season": "De seizoensranglijst begint op de 1e van elke maand opnieuw.",
+    "top10": "Plaats 4 tot 10 van de dag wereldwijd (vanaf {{photos}} foto's)"
   },
   "fieldBackHome": "Thuisstad (En bij jou thuis?)",
   "backHomePlaceholder": "Niet ingesteld",
@@ -476,11 +477,11 @@
       "down": "{{count}} omlaag",
       "empty": "Nog niemand heeft gescoord. Speel de challenge van vandaag en wees de eerste.",
       "emptyUpcoming": "De race start op {{date}}.",
-      "noteBefore": "Finaleweek vanaf {{date}}: de punten beginnen weer bij nul. De top {{count}} houdt een voorsprong (tot +{{count}}).",
-      "noteFinal": "De punten begonnen op {{date}} weer bij nul. De top {{count}} daarvoor hield een voorsprong (tot +{{count}}). Wie op {{end}} eerste staat, wint.",
+      "noteBefore": "Finaleweek vanaf {{date}}: de punten beginnen weer bij nul. De top {{count}} houdt een voorsprong (tot +{{max}}).",
+      "noteFinal": "De punten begonnen op {{date}} weer bij nul. De top {{count}} daarvoor hield een voorsprong (tot +{{max}}). Wie op {{end}} eerste staat, wint.",
       "ties": "Gelijkspel: de meeste stemmen, daarna wie de score als eerste haalde, daarna wie als eerste meedeed aan de wedstrijd.",
       "ptsNote": "Trippunten tellen vanaf de dag dat je meedeed, zonder de bonus voor een perfecte week, dus ze kunnen afwijken van {{world}}.",
-      "zone": "De top {{count}} begint de finaleweek met voorsprong: +{{count}} voor de {{first}}, tot +1 voor de {{last}}.",
+      "zone": "De top {{count}} begint de finaleweek met voorsprong: +{{max}} voor de {{first}}, tot +{{min}} voor de {{last}}.",
       "zoneAll": "Iedereen in de top {{count}} begint met voorsprong.",
       "legendHint": "Opent de regels van de finaleweek",
       "passLegend": "Gekwalificeerd voor de finaleweek",
@@ -528,7 +529,7 @@
       "pointsNote": "Dezelfde punten als overal in Hilads, vanaf de dag dat je meedoet, voor de challenges vanaf {{date}}.",
       "finalTitle": "Finaleweek",
       "final1": "Op {{date}} beginnen de punten weer bij nul.",
-      "final2": "De top {{count}} van de gekwalificeerde spelers begint met voorsprong: +{{count}} voor de eerste plaats, aflopend tot +1 voor de {{count, ordinal}} plaats.",
+      "final2": "De top {{count}} van de gekwalificeerde spelers begint met voorsprong: +{{max}} voor de eerste plaats, aflopend tot +{{min}} voor de {{count, ordinal}} plaats.",
       "final3": "Gelijkspel: de meeste stemmen, daarna wie de score als eerste haalde, daarna wie als eerste meedeed aan de wedstrijd.",
       "prizeTitle": "De prijs",
       "goalTitle": "De reis ontgrendelen",
@@ -565,7 +566,12 @@
       "how4": "Elke speler die een foto post, telt mee.",
       "final0": "Post {{photos}} foto's om de finaleweek te spelen.",
       "friendsNotFinal": "Vriendenbonussen tellen tijdens het seizoen, niet in de finaleweek.",
-      "tiesVotes": "Gelijk aantal punten? De speler met de meeste stemmen staat hoger."
+      "tiesVotes": "Gelijk aantal punten? De speler met de meeste stemmen staat hoger.",
+      "finalVotes": "In de finaleweek tellen alleen stemmen van spelers die vóór de start een account en een goedgekeurde foto hadden. Het aantal stemmen in de app kan afwijken van het aantal dat voor de race telt.",
+      "fairPlay": "Geen meerdere accounts en geen georganiseerde stemruil. Hilads kan stemmen schrappen en spelers diskwalificeren.",
+      "provisional": "De ranglijst bij de sluiting is voorlopig. De winnaar wordt na controle bekendgemaakt, op het aangekondigde tijdstip.",
+      "who5": "Leden van het Hilads-team en hun naaste familie kunnen niet winnen.",
+      "top10": "Plaats 4 tot 10: +{{points}} per plaats, op dagen met minstens {{photos}} foto's."
     },
     "over": {
       "title": "De race is voorbij",
@@ -574,7 +580,9 @@
       "winnerTitle": "{{name}} wint!",
       "winnerTrip": "{{name}} wint {{prize}}.",
       "winnerFallback": "Het spelersdoel is niet gehaald: {{name}} wint {{prize}}.",
-      "yourRank": "Je bent {{rank, ordinal}} geworden"
+      "yourRank": "Je bent {{rank, ordinal}} geworden",
+      "provisional": "Voorlopige ranglijst",
+      "announceIn": "Winnaar bekend over {{time}}"
     },
     "banner": {
       "rank": "Je staat {{rank, ordinal}} · {{count}} ptn",
@@ -592,7 +600,8 @@
       "enter": "Doe mee aan de race →",
       "rankSee": "Je bent {{rank, ordinal}} · Bekijk de race →",
       "see": "Bekijk de race →",
-      "overCta": "Bekijk de winnaar →"
+      "overCta": "Bekijk de winnaar →",
+      "overResultsCta": "Bekijk de uitslag →"
     },
     "board": {
       "title": "De reis ontgrendelen",

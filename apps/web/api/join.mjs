@@ -255,6 +255,9 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
     // The points, from the season (the regular Hilads points: config/scoring.php via GET /contest/landing).
     const pt = s.points || {}
     const pod = pt.podium || [30, 20, 10]
+    // The final week's head start (2026-12-09): the top N, the points per rank (absent = 1).
+    const hsN = Number(s.headstartTopN) || 0
+    const hsPer = Math.max(1, Number(s.headstartPerRank) || 1)
     const photosN = (n) => {
       let cat = 'other'
       try { cat = new Intl.PluralRules(locale).select(n) } catch { /* other */ }
@@ -285,11 +288,17 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
       <table>
         <tr><td>${esc(t('ptsPhoto'))}</td><td>+${esc(pt.play ?? 10)}</td></tr>
         <tr><td>${esc(t('ptsTop'))}</td><td>+${esc(pod[0])} / +${esc(pod[1])} / +${esc(pod[2])}</td></tr>
+        ${pt.top10 ? `<tr><td colspan="2">${esc(t('ptsTop10', { points: pt.top10.points, photos: pt.top10.minPhotos }))}</td></tr>` : ''}
         <tr><td>${esc(t('ptsFriend', { count: pt.friendsPerMonth ?? 5 }))}</td><td>+${esc(pt.friend ?? 10)}</td></tr>
         <tr><td>${esc(t('ptsCrew', { count: pt.crewSize ?? 5 }))}</td><td>+${esc(pt.crew ?? 50)}</td></tr>
       </table>
       <p>${esc(t('ptsVotes'))}</p>
       <p>${esc(t('ptsTies'))}</p>
+      ${hsN > 0 ? `<p>${esc(t('ptsHead', { count: hsN, max: hsN * hsPer, min: hsPer }))}</p>` : ''}
+      ${s.finalVotesStrict ? `<p>${esc(t('ptsFinalVotes'))}</p>` : ''}
+      ${s.resultsAt ? `<p>${esc(t('ptsProvisional'))}</p>` : ''}
+      <p>${esc(t('ptsFairPlay'))}</p>
+      <p>${esc(t('ptsStaff'))}</p>
       <p>${esc(t('ptsFriendsSeason'))}</p>
       <p>${esc(t('ptsNot'))}</p>
     </details>
