@@ -1338,9 +1338,9 @@ final class Contest
         if ($s === null) return ['season' => null];
         // The guessing teaser (2026-12-09): while one runs, /join gets no season at all, whichever season has "Show on
         // /join" ticked (an older season would show the destination), until /join's teaser page exists.
-        if (self::phase($s) === 'teaser') return ['season' => null];
+        if (self::phase($s) === 'teaser') return ['season' => null, 'teaser' => self::landingTeaser($s, $locale)];
         $v = self::visibleFor(null);
-        if ($v !== null && self::phase($v) === 'teaser') return ['season' => null];
+        if ($v !== null && self::phase($v) === 'teaser') return ['season' => null, 'teaser' => self::landingTeaser($v, $locale)];
         $p = self::seasonPayload($s, $locale);
         $st = self::standings($s);
         return ['season' => [
@@ -1459,6 +1459,8 @@ final class Contest
             'id' => $s['id'], 'name' => $s['name'], 'isTest' => $s['is_test'], 'phase' => 'teaser',
             'tab' => $tab, 'photos' => [], 'prize' => null, 'fallbackPrize' => null, 'fallbackSet' => false, 'souvenir' => null,
             'startDate' => $s['start_date'], 'endDate' => $s['end_date'], 'finalWeekStart' => $s['final_week_start'],
+            // "How it works" (2026-12-10): the players' goal (the 500-player condition), null = no goal.
+            'goalPlayers' => !empty($s['prize_threshold_players']) ? (int) $s['prize_threshold_players'] : null,
             'finalWeekMinPhotos' => 0, 'lastJoinDate' => null, 'today' => DailyClock::currentDate(),
             'startsAt' => null, 'finalAt' => null, 'endsAt' => null,
             'revealAt' => !empty($s['teaser_reveal_at']) ? gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['teaser_reveal_at'])) : null,
@@ -1466,6 +1468,16 @@ final class Contest
             'rules' => ['headstartTopN' => 0, 'voteCap' => 0, 'referralPoints' => 0, 'referralMinPhotos' => 0, 'referralCap' => 0],
             'winner' => null, 'provisional' => false, 'resultsAt' => null, 'excludedCountries' => [],
             'rulesUrl' => 'https://hilads.live/launch-season/rules',
+        ];
+    }
+
+    /** /join while a teaser runs (2026-12-10): the headline, the players' goal and the start; never a destination or a prize. */
+    private static function landingTeaser(array $s, ?string $locale): array
+    {
+        return [
+            'headline'    => ContestTeaser::payload($s, DailyI18n::normalize($locale), null)['headline'],
+            'goalPlayers' => !empty($s['prize_threshold_players']) ? (int) $s['prize_threshold_players'] : null,
+            'startDate'   => $s['start_date'],
         ];
     }
 

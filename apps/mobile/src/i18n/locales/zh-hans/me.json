@@ -745,7 +745,8 @@
         "post": "发布今日照片",
         "vote": "投票",
         "result": "查看结果",
-        "guess": "猜一猜"
+        "guess": "猜一猜",
+        "inviteShort": "邀请"
       },
       "yourGuess": "你的猜测：{{guess}}",
       "answerIn": "{{time}}后揭晓答案",
@@ -767,7 +768,21 @@
       "consentGuest": "答案揭晓日和开始日各一条通知，仅此而已。",
       "emailNote": "答案揭晓日一封邮件，开始日一封邮件，仅此而已。",
       "emailDone": "已报名。我们会用邮件告诉你答案，再通知开始日。",
-      "inTextSoon": "我们很快会告诉你答案。"
+      "inTextSoon": "我们很快会告诉你答案。",
+      "answerOn": "{{date}} 揭晓答案",
+      "howTitle": "玩法说明",
+      "how1": "{{date}} 起，Hilads 将举办摄影比赛。",
+      "how1Soon": "Hilads 即将举办摄影比赛。",
+      "how2": "每天一张照片，赢取积分。",
+      "how3": "表现最好的玩家赢得这趟旅行。",
+      "how4": "参加人数达到 {{count}} 人即解锁旅行。免费参加，年满 18 岁。",
+      "how4NoGoal": "免费参加，年满 18 岁。",
+      "howFirst": "先猜猜目的地。{{date}} 揭晓答案。",
+      "howFirstSoon": "先猜猜目的地。答案即将揭晓。",
+      "nextTitle": "下一步：点击“{{label}}”",
+      "nextText": "在 {{date}} 收到答案，比赛开始时还会提醒你。",
+      "nextTextSoon": "收到答案，比赛开始时还会提醒你。",
+      "afterTap": "选择后即可看到大家的猜测。"
     }
   },
   "hub": {

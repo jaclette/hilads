@@ -812,7 +812,8 @@
           "post": "Heutiges Foto posten",
           "vote": "Abstimmen",
           "result": "Ergebnis ansehen",
-          "guess": "Tippen"
+          "guess": "Tippen",
+          "inviteShort": "Einladen"
         },
         "yourGuess": "Dein Tipp: {{guess}}",
         "answerIn": "Antwort in {{time}}",
@@ -834,7 +835,21 @@
         "consentGuest": "Eine Benachrichtigung am Tag der Antwort und am Starttag. Sonst nichts.",
         "emailNote": "Eine E-Mail am Tag der Antwort und eine am Starttag. Sonst nichts.",
         "emailDone": "Du bist dabei. Wir schicken dir die Antwort per E-Mail, dann den Starttag.",
-        "inTextSoon": "Wir verraten dir die Antwort sehr bald."
+        "inTextSoon": "Wir verraten dir die Antwort sehr bald.",
+        "answerOn": "Antwort am {{date}}",
+        "howTitle": "So funktioniert's",
+        "how1": "Am {{date}} startet auf Hilads ein Fotowettbewerb.",
+        "how1Soon": "Bald startet auf Hilads ein Fotowettbewerb.",
+        "how2": "Ein Foto pro Tag. Sammle Punkte.",
+        "how3": "Der beste Spieler gewinnt die Reise.",
+        "how4": "Die Reise wird freigeschaltet, wenn {{count}} Spieler mitmachen. Kostenlos, ab 18.",
+        "how4NoGoal": "Kostenlos, ab 18.",
+        "howFirst": "Zuerst: Tipp auf das Reiseziel. Antwort am {{date}}.",
+        "howFirstSoon": "Zuerst: Tipp auf das Reiseziel. Antwort sehr bald.",
+        "nextTitle": "Danach: Tippe auf \"{{label}}\"",
+        "nextText": "Erhalte die Antwort am {{date}} und eine Erinnerung zum Start des Wettbewerbs.",
+        "nextTextSoon": "Erhalte die Antwort und eine Erinnerung zum Start des Wettbewerbs.",
+        "afterTap": "Nach deinem Tipp siehst du, wie alle getippt haben."
       }
     }
   },

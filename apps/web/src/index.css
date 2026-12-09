@@ -12879,19 +12879,39 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tr-winner { align-items: center; text-align: center; }
 .tr-you-finished { color: var(--primary-text); font-size: 17px; }
 .tr-live { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: var(--primary-tint); color: var(--primary-on-tint); font-size: 13px; font-weight: 800; }
-/* The guessing teaser (2026-12-09): the "?" art (never the prize's imagery), the question, the options, the results. */
-.ls-card2-art.is-teaser { background: linear-gradient(160deg, #2B1A12, #5A3420); }
-.tz-mini { position: absolute; top: 14px; right: 14px; display: flex; gap: 4px; }
-.tz-mini i { width: 20px; height: 26px; border-radius: 5px; background: #FFD84A; color: #2B1A12; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 14px; }
-.ls-card2.is-teaser .ls-card2-title { padding-inline-end: 64px; }
-.tz-cards i { width: 26px; height: 34px; border-radius: 6px; background: #FFD84A; color: #2B1A12; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 18px; }
-.tz-mini i:nth-child(1), .tz-cards i:nth-child(1) { transform: rotate(-8deg); } .tz-mini i:nth-child(2), .tz-cards i:nth-child(2) { transform: rotate(4deg); } .tz-mini i:nth-child(3), .tz-cards i:nth-child(3) { transform: rotate(-3deg); }
-.ls-slim-thumb.is-teaser { display: grid; place-items: center; background: linear-gradient(160deg, #2B1A12, #5A3420); }
-.tz-q { width: 24px; height: 30px; border-radius: 5px; background: #FFD84A; color: #2B1A12; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 16px; }
+/* The guessing teaser (2026-12-10): ONE card in two sizes (Today, the Trip page): the triptych band over sunset orange,
+   the action in words. Fixed colors: the same object in light and dark. */
+.tzc { position: relative; overflow: hidden; flex-shrink: 0; color: #fff; background: linear-gradient(135deg, #FF8A3D, #E8532A); box-shadow: 0 6px 14px rgba(120, 60, 0, .22); cursor: pointer; }
+.tzc--lg { display: flex; flex-direction: column; border-radius: 22px; height: 176px; }
+.tzc--lg.is-tall { height: 204px; cursor: default; }
+.tzc-band { display: block; height: 104px; flex: 0 0 auto; }
+.tzc--lg.is-tall .tzc-band { height: 132px; }
+.tzc-band svg, .tzc-thumb svg { display: block; width: 100%; height: 100%; }
+.tzc-tags { position: absolute; top: 9px; left: 10px; display: flex; gap: 6px; }
+.tzc-tag { background: #FFD84A; color: #2B1A12; font-size: 10.5px; font-weight: 900; letter-spacing: .03em; border-radius: 7px; padding: 3px 7px; }
+.tzc-text { flex: 1; display: flex; align-items: center; gap: 10px; padding: 4px 14px 8px; }
+.tzc-words { flex: 1; min-width: 0; }
+.tzc-words b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 17px; line-height: 1.18; font-weight: 900; }
+.tzc-words small, .tzc-sm-texts small { display: block; font-size: 12.5px; font-weight: 700; color: #FFF1E6; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.tzc--sm { display: flex; align-items: center; gap: 10px; height: 64px; border-radius: 18px; padding: 0 8px; }
+.tzc-thumb { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; }
+.tzc-sm-texts { flex: 1; min-width: 0; }
+.tzc-sm-texts b { display: block; font-size: 14px; line-height: 1.25; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tzc-pill { flex: 0 0 auto; max-width: 150px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: #C2410C; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tzc-pill:focus-visible, .tzc:focus-visible { outline: 3px solid #FFD84A; outline-offset: 2px; }
+.tzc-pill.is-pulse { animation: ls-pulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .tzc-pill.is-pulse { animation: none; } }
+.tzc-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .28); }
+.tzc-bar i { display: block; height: 100%; background: #FFD84A; }
+.tz-how { border-radius: 18px; padding: 14px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.tz-how > b { font-size: 16px; color: var(--text); }
+.tz-how ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tz-how li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; color: var(--text); }
+.tz-how li i { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 900; background: #FFD84A; color: #2B1A12; }
+.tz-how p { margin: 4px 0 0; font-size: 14px; font-weight: 800; color: var(--text); }
+.tz-next { border-radius: 18px; padding: 12px 14px; border: 2px dashed var(--line); display: flex; flex-direction: column; gap: 2px; }
+.tz-next b { color: var(--text); } .tz-next span { font-size: 13px; color: var(--muted); }
 .tz-body { display: flex; flex-direction: column; gap: 14px; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 120px; max-width: 560px; margin: 0 auto; }
-.tz-art { position: relative; height: 120px; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #2B1A12, #5A3420); display: flex; align-items: flex-end; padding: 14px; }
-.tz-art b { color: #fff; font-size: 20px; line-height: 1.2; font-weight: 900; max-width: 75%; }
-.tz-cards { position: absolute; top: 12px; right: 14px; display: flex; gap: 6px; }
 .tz-block { display: flex; flex-direction: column; gap: 10px; }
 .tz-kicker { font-size: 14px; font-weight: 900; color: var(--primary-text); }
 .tz-question { margin: 0 0 4px; font-size: 28px; line-height: 1.15; font-weight: 900; letter-spacing: -.3px; color: var(--text); }

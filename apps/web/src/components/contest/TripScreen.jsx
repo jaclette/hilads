@@ -11,6 +11,7 @@ import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
+import TeaserCard from './TeaserCard'
 import { CountdownBoard, campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, useNow, headstartOf, useCountryGate, CountryGateCard, countryName, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, liveCount } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
@@ -644,14 +645,25 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
     track('teaser_in', { guest: false, platform_surface: 'web' })
     notifyContest(s.id, i18n.language).then(setData).catch(() => setJustIn(false))
   }
-  const answerDate = tz.revealAt ? shortDate(tz.revealAt.slice(0, 10), i18n.language) : ''
+  const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', timeZone: 'UTC' })
+  const answerLong = tz.revealAt ? longDate(tz.revealAt.slice(0, 10)) : ''
+  const startLong = s.startDate ? longDate(s.startDate) : ''
+  const soon = tz.comingSoon || !answerLong
   return (
     <div className="full-page full-page--tab tr-page">
       <div className="page-body tz-body" data-testid="teaser-screen">
-        <div className="tz-art" aria-hidden="false"><span className="tz-cards" aria-hidden="true"><i>?</i><i>?</i><i>?</i></span><b>{tz.headline}</b></div>
+        <TeaserCard size="large" tall title={tz.headline} sub={soon ? t('trip.bn.answerSoon') : t('trip.teaser.answerOn', { date: answerLong })} />
         {!guessed ? (
           <section className="tz-block" data-testid="teaser-guess">
-            <span className="tz-kicker">{t('trip.teaser.kicker')}</span>
+            {/* How it works (2026-12-10): what the guess is for; dates and the goal from the season, no destination, no prize. */}
+            <div className="tz-how" data-testid="teaser-how">
+              <b>{t('trip.teaser.howTitle')}</b>
+              <ol>
+                {[startLong ? t('trip.teaser.how1', { date: startLong }) : t('trip.teaser.how1Soon'), t('trip.teaser.how2'), t('trip.teaser.how3'),
+                  s.goalPlayers ? t('trip.teaser.how4', { count: s.goalPlayers }) : t('trip.teaser.how4NoGoal')].map((line, i) => <li key={i}><i>{i + 1}</i><span>{line}</span></li>)}
+              </ol>
+              <p>{soon ? t('trip.teaser.howFirstSoon') : t('trip.teaser.howFirst', { date: answerLong })}</p>
+            </div>
             <h2 className="tz-question">{tz.question}</h2>
             {tz.options.map(o => (
               <button key={o.key} type="button" className={`tz-option${tz.myGuess === o.key ? ' is-mine' : ''}`} disabled={!!busy}
@@ -660,7 +672,12 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
               </button>
             ))}
             <p className="tr-muted">{t('trip.teaser.note')}</p>
-            <p className="tz-answer">{answerLine}</p>
+            {/* Under the options: from 50 guesses the count, else the next step's preview. */}
+            <div className="tz-next" data-testid="teaser-next">
+              {tz.results?.many
+                ? <><b>{t('trip.teaser.total', { count: tz.results.total })}</b><span>{t('trip.teaser.afterTap')}</span></>
+                : <><b>{t('trip.teaser.nextTitle', { label: t('trip.cta.notify') })}</b><span>{soon ? t('trip.teaser.nextTextSoon') : t('trip.teaser.nextText', { date: answerLong })}</span></>}
+            </div>
           </section>
         ) : (
           <section className="tz-block" data-testid="teaser-results">
@@ -684,7 +701,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
               {notified ? (
                 <>
                   <h3>{t('trip.teaser.inTitle')}</h3>
-                  <p>{tz.comingSoon || !answerDate ? t('trip.teaser.inTextSoon') : t('trip.teaser.inText', { date: answerDate })}</p>
+                  <p>{soon ? t('trip.teaser.inTextSoon') : t('trip.teaser.inText', { date: answerLong })}</p>
                   {account && <span className="tz-stamp">{t('trip.teaser.early')}</span>}
                   {account && onInvite && <button type="button" className="today-cta dc-full btn-primary" onClick={onInvite}>
                     <Icon name="person-add-outline" size={18} />{t('trip.cta.invite')}</button>}

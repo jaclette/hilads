@@ -795,7 +795,8 @@
           "post": "Đăng ảnh hôm nay",
           "vote": "Bình chọn",
           "result": "Xem kết quả",
-          "guess": "Đoán"
+          "guess": "Đoán",
+          "inviteShort": "Mời"
         },
         "yourGuess": "Bạn đoán: {{guess}}",
         "answerIn": "Đáp án sau {{time}}",
@@ -817,7 +818,21 @@
         "consentGuest": "Một thông báo vào ngày công bố đáp án và ngày bắt đầu. Không gì khác.",
         "emailNote": "Một email vào ngày công bố đáp án và một email vào ngày bắt đầu. Không gì khác.",
         "emailDone": "Đã đăng ký. Chúng tôi sẽ gửi đáp án qua email, rồi báo ngày bắt đầu.",
-        "inTextSoon": "Chúng tôi sẽ sớm báo đáp án."
+        "inTextSoon": "Chúng tôi sẽ sớm báo đáp án.",
+        "answerOn": "Đáp án vào {{date}}",
+        "howTitle": "Cách chơi",
+        "how1": "Một cuộc thi ảnh bắt đầu trên Hilads vào {{date}}.",
+        "how1Soon": "Một cuộc thi ảnh sắp bắt đầu trên Hilads.",
+        "how2": "Mỗi ngày một ảnh. Tích điểm.",
+        "how3": "Người chơi giỏi nhất thắng chuyến đi.",
+        "how4": "Chuyến đi được mở khi có {{count}} người tham gia. Miễn phí, từ 18 tuổi.",
+        "how4NoGoal": "Miễn phí, từ 18 tuổi.",
+        "howFirst": "Trước tiên, đoán điểm đến. Đáp án vào {{date}}.",
+        "howFirstSoon": "Trước tiên, đoán điểm đến. Sắp có đáp án.",
+        "nextTitle": "Tiếp theo: chạm \"{{label}}\"",
+        "nextText": "Nhận đáp án vào {{date}} và lời nhắc khi cuộc thi bắt đầu.",
+        "nextTextSoon": "Nhận đáp án và lời nhắc khi cuộc thi bắt đầu.",
+        "afterTap": "Xem mọi người đã đoán gì sau khi bạn chọn."
       }
     }
   },

@@ -117,7 +117,7 @@ ICON.personAdd = '<path d="M376 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-
 const icon = (name, size = 20) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true">${ICON[name]}</svg>`
 
 // ── Page ─────────────────────────────────────────────────────────────────────
-export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
+export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser = null }) {
   const T = JOIN_STRINGS[locale] || JOIN_STRINGS.en
   const t = (k, v) => fill(T[k] ?? JOIN_STRINGS.en[k], v)
   const prize = s?.prize || {}
@@ -159,6 +159,14 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   const condition = goal || upcoming ? [live, toGo].filter(Boolean).join('. ').replace(/\.\./g, '.') : null
   // The players' slide title states the goal; its card carries the live count.
   const unlockLine = !goal ? null : reached ? P('liveReached', goal) : t('unlockAt', { goal })
+  // A guessing teaser running (2026-12-10): one line, the headline's promise with its condition and the start; no
+  // destination (the API sends none).
+  const stop = /^(ja|zh)/.test(locale) ? '。' : '.'
+  const teaserLine = !s && teaser?.headline
+    ? `${teaser.headline}${/[.!?。！？]$/.test(teaser.headline) ? '' : stop} ${teaser.goalPlayers
+        ? t('teaserLine', { count: teaser.goalPlayers, date: dateLabel(teaser.startDate, locale).replace(/ /g, '\u00a0') })
+        : t('teaserLineNoGoal', { date: dateLabel(teaser.startDate, locale).replace(/ /g, '\u00a0') })}`
+    : null
   // No season (none, or a guessing teaser running: 2026-12-10): the neutral tagline, never a destination.
   const heroTitle = days && s?.destination ? t('heroTitle', { days: P('daysN', days), destination: s.destination }) : (prize.title || t('tagline'))
   const ios = storeLink('ios', { action: 'join', surface: 'join', medium: utm.medium || 'landing', source: utm.source || 'hilads_web', campaign: utm.campaign || 'launch_season' })
@@ -191,7 +199,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
       <h1>${esc(heroTitle)}</h1>
       ${days ? `<div class="vii"><b>${days}</b><span>${esc(P('daysWord', days))}<small>${esc(t('flights'))}</small></span></div>` : ''}
       <p class="lead">${icon('trophy', 18)}<span>${esc(t('forFirst'))}</span></p>
-      ${condition ? `<p class="cond">${esc(condition)}</p>` : ''}
+      ${condition ? `<p class="cond">${esc(condition)}</p>` : teaserLine ? `<p class="cond">${esc(teaserLine)}</p>` : ''}
       ${gate}
       ${cta('hero')}
       <div class="cue" aria-hidden="true"><span>${esc(t('scroll'))}</span>${icon('chevron', 22)}</div>
@@ -573,7 +581,7 @@ export default async function handler(req, res) {
     qrSvg = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })
   } catch { qrSvg = '' }
   const html = renderJoin({
-    locale, s: land?.season || null, ex, utm,
+    locale, s: land?.season || null, teaser: land?.teaser || null, ex, utm,
     country: String(req.headers?.['x-vercel-ip-country'] || '').toUpperCase(),
     pixelId: process.env.META_PIXEL_ID || null, qrSvg,
   })

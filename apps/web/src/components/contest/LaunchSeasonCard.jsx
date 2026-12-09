@@ -1,3 +1,4 @@
+import TeaserCard from './TeaserCard'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchContest, notifyContest } from '../../api'
@@ -46,7 +47,10 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
   // One Today visit per mount of Today, once the campaign is known (only the card that shows counts it).
   useEffect(() => { if (s?.id && !visit && here) setVisit(countTodayVisit(s.id)) }, [s?.id, here]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!s || !here || !data.banner || !['teaser', 'upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase)) return null
-  const size = visit > 0 ? bannerSize(s, visit, change?.at ?? null, now) : 'full'
+  // The guessing teaser (2026-12-10): the size follows the step, not the visits: large until I've guessed, then small.
+  const raw = gate.gated || !data.banner.ungated ? data.banner : data.banner.ungated
+  const size = raw.tone === 'teaser' ? (raw.state === 'teaserGuess' ? 'full' : 'slim')
+    : visit > 0 ? bannerSize(s, visit, change?.at ?? null, now) : 'full'
 
   // The server's banner (Contest::bannerState), with what this page knows sooner: "I live elsewhere", today's photo posted.
   let b = gate.gated || !data.banner.ungated ? data.banner : data.banner.ungated
@@ -55,7 +59,6 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
   const neutral = b.tone === 'neutral'
   // The guessing teaser: the "?" art, never the prize's photo or drawing (2026-12-09).
   const teaser = b.tone === 'teaser'
-  const teaserArt = <span className="tz-mini" aria-hidden="true"><i>?</i><i>?</i><i>?</i></span>
   const pulse = !neutral && !tapped && read(TAPPED) !== String(s.id)
   const cover = s.photos?.[0]
   const markTapped = () => {
@@ -93,10 +96,20 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
     ? <span className="ls-ticks" aria-hidden="true">{Array.from({ length: text.progress.total }, (_, i) => (
         <i key={i} className={i + 1 < text.progress.day ? 'is-done' : i + 1 === text.progress.day ? 'is-now' : ''} />))}</span>
     : <span className="ls-bar" aria-hidden="true"><i style={{ width: `${Math.round(Math.max(0, Math.min(1, text.progress.fraction)) * 100)}%` }} /></span>
+  // The guessing teaser: its own card (the Trip page header's design), the action always in words.
+  if (teaser) {
+    const words = size === 'slim' && b.action === 'invite' ? t('trip.bn.act.inviteShort') : text.action
+    return (
+      <TeaserCard size={size === 'full' ? 'large' : 'small'} tag={size === 'full' ? s.name : null} test={s.isTest ? t('contest.test') : null}
+                  title={text.title} sub={text.sub} progress={text.progress?.kind === 'bar' ? text.progress.fraction : null}
+                  action={words ? <button type="button" className={`tzc-pill${pulse ? ' is-pulse' : ''}`} onClick={act}>{words}</button> : null}
+                  role="button" tabIndex={0} onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state} />
+    )
+  }
   if (size === 'slim' || neutral) {
     return (
       <div role="button" tabIndex={0} className={`ls-slim${neutral ? ' is-neutral' : ''}`} onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state}>
-        <span className={`ls-slim-thumb${teaser ? ' is-teaser' : ''}`} aria-hidden="true">{neutral ? <Icon name="earth-outline" size={22} /> : teaser ? <i className="tz-q">?</i> : cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
+        <span className="ls-slim-thumb" aria-hidden="true">{neutral ? <Icon name="earth-outline" size={22} /> : cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
         <span className="ls-slim-texts">
           <b className="ls-slim-text">{text.title}</b>
           {!neutral && (text.sub || text.count) && <small className="ls-slim-sub">{text.sub ?? text.count}</small>}
@@ -108,9 +121,9 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
     )
   }
   return (
-    <div role="button" tabIndex={0} className={`ls-card2${teaser ? ' is-teaser' : ''}`} onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state}>
-      <span className={`ls-card2-art${teaser ? ' is-teaser' : ''}`} aria-hidden="true">{teaser ? teaserArt : cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
-      {!teaser && <span className="ls-card2-shade" aria-hidden="true" />}
+    <div role="button" tabIndex={0} className="ls-card2" onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state}>
+      <span className="ls-card2-art" aria-hidden="true">{cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
+      <span className="ls-card2-shade" aria-hidden="true" />
       <span className="ls-card2-top">
         <span className="ls-card2-tags"><span className="ls-card2-tag">{s.name.toUpperCase()}</span>{s.isTest && <span className="ls-test">{t('contest.test')}</span>}</span>
       </span>

@@ -825,7 +825,8 @@
           "post": "Poster la photo du jour",
           "vote": "Voter",
           "result": "Voir le résultat",
-          "guess": "Deviner"
+          "guess": "Deviner",
+          "inviteShort": "Inviter"
         },
         "yourGuess": "Ton pronostic : {{guess}}",
         "answerIn": "Réponse dans {{time}}",
@@ -847,7 +848,21 @@
         "consentGuest": "Une notification le jour de la réponse et le jour du lancement. Rien d'autre.",
         "emailNote": "Un email le jour de la réponse et un le jour du lancement. Rien d'autre.",
         "emailDone": "C'est noté. On t'envoie la réponse par email, puis le jour du lancement.",
-        "inTextSoon": "On te donne la réponse très bientôt."
+        "inTextSoon": "On te donne la réponse très bientôt.",
+        "answerOn": "Réponse le {{date}}",
+        "howTitle": "Comment ça marche",
+        "how1": "Un concours photo démarre sur Hilads le {{date}}.",
+        "how1Soon": "Un concours photo démarre bientôt sur Hilads.",
+        "how2": "Une photo par jour. Gagne des points.",
+        "how3": "Le meilleur joueur gagne le voyage.",
+        "how4": "Le voyage se débloque quand {{count}} joueurs participent. Gratuit, 18 ans et plus.",
+        "how4NoGoal": "Gratuit, 18 ans et plus.",
+        "howFirst": "D'abord, devine la destination. Réponse le {{date}}.",
+        "howFirstSoon": "D'abord, devine la destination. Réponse très bientôt.",
+        "nextTitle": "Ensuite : touche « {{label}} »",
+        "nextText": "Reçois la réponse le {{date}} et un rappel au lancement du concours.",
+        "nextTextSoon": "Reçois la réponse et un rappel au lancement du concours.",
+        "afterTap": "Découvre les pronostics de tous après ton choix."
       }
     }
   },

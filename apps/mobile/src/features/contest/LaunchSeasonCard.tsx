@@ -13,7 +13,7 @@ import { useCountryGate } from './CountryGate';
 import { reloadContestOverview, useContestOverview } from './useContestTab';
 import { LS } from './HalongArt';
 import { PrizeCover } from './PrizePhotos';
-import { TeaserArt } from './TeaserArt';
+import { TeaserCard, TeaserPill } from './TeaserCard';
 import { useNow } from './Countdown';
 import { markBannerTapped, useTripOpens } from './tripOpens';
 import { countTodayVisit, raceSignalsLoaded, useRaceSignals } from './raceSignals';
@@ -31,6 +31,8 @@ import { Ionicons } from '@expo/vector-icons';
 type Size = 'full' | 'slim';
 const FULL_H = 140;
 const SLIM_H = 64;
+// The guessing teaser's large card (the triptych band over the text band).
+const TEASER_FULL_H = 168;
 
 /** Full or slim for this visit: the visit's number, then the key moments (now within H hours). */
 export function bannerSize(s: ContestSeason, visit: number, changeAt: number | null, now: number): Size {
@@ -74,31 +76,36 @@ export function LaunchSeasonCard() {
   const live = !!s && ['teaser', 'upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase);
   // The neutral version (excluded country) is always the slim strip.
   const raw = data?.banner ? (gate.gated || !data.banner.ungated ? data.banner : data.banner.ungated) : null;
-  const size: Size = raw?.tone === 'neutral' ? 'slim' : live && visit > 0 ? bannerSize(s!, visit, change?.at ?? null, now) : 'full';
+  // The guessing teaser (2026-12-10): the size follows the step, not the visits: large until I've guessed, then small.
+  const teaserTone = raw?.tone === 'teaser';
+  const size: Size = raw?.tone === 'neutral' ? 'slim'
+    : teaserTone ? (raw?.state === 'teaserGuess' ? 'full' : 'slim')
+    : live && visit > 0 ? bannerSize(s!, visit, change?.at ?? null, now) : 'full';
+  const fullH = teaserTone ? TEASER_FULL_H : FULL_H;
 
   // The change of size: the slot's height and a fade (none with reduce motion).
   const [still, setStill] = useState(false);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {}); }, []);
-  const height = useRef(new Animated.Value(size === 'full' ? FULL_H : SLIM_H)).current;
+  const height = useRef(new Animated.Value(size === 'full' ? fullH : SLIM_H)).current;
   const fade = useRef(new Animated.Value(1)).current;
   const shown = useRef<Size>(size);
   useEffect(() => {
-    if (shown.current === size) return;
+    const to = size === 'full' ? fullH : SLIM_H;
+    if (shown.current === size) { height.setValue(to); return; }
     shown.current = size;
-    const to = size === 'full' ? FULL_H : SLIM_H;
     if (still) { height.setValue(to); return; }
     fade.setValue(0);
     Animated.parallel([
       Animated.timing(height, { toValue: to, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
       Animated.timing(fade, { toValue: 1, duration: 320, delay: 80, useNativeDriver: false }),
     ]).start();
-  }, [size, still, height, fade]);
+  }, [size, fullH, still, height, fade]);
 
   if (!s || !live || !data?.banner) return null;
 
   // The server's banner, with what this phone knows sooner: "I live elsewhere", "I'm in" tapped, today's photo posted.
   let b: ContestBanner = gate.gated || !data.banner.ungated ? data.banner : data.banner.ungated;
-  if (b.state === 'teaser' && (notify.notified || justIn)) b = { ...b, state: 'teaserIn', title: 'youreIn', action: 'invite' };
+  if ((b.state === 'teaser' || b.state === 'teaserGuessed') && (notify.notified || justIn)) b = { ...b, state: 'teaserIn', title: 'youreIn', action: 'invite', params: {} };
   if (b.action === 'post' && daily.data?.myProof) b = { ...b, action: 'ranking' };
   const text = bannerText(b, s, t, i18n.language, now);
   const neutral = b.tone === 'neutral';
@@ -137,6 +144,24 @@ export function LaunchSeasonCard() {
     </Pressable>
   ) : null;
 
+  // The guessing teaser: its own card (the same design as the Trip screen's header), the action always in words.
+  if (teaser) {
+    const words = size === 'slim' && b.action === 'invite' ? t('trip.bn.act.inviteShort') : text.action;
+    return (
+      <Animated.View style={{ height }} testID="launch-season-slot">
+        <Pressable onPress={open} style={({ pressed }) => [styles.teaserShadow, { flex: 1 }, pressed && { transform: [{ scale: 0.985 }] }]}
+                   testID="launch-season-card" accessibilityRole="button" accessibilityLabel={label}>
+          <Animated.View style={{ flex: 1, opacity: fade }}>
+            <TeaserCard size={size === 'full' ? 'large' : 'small'} height={size === 'full' ? TEASER_FULL_H : SLIM_H} testID={`launch-season-${b.state}`}
+                        tag={size === 'full' ? s.name : null} test={s.isTest ? t('contest.test') : null} title={text.title} sub={text.sub}
+                        progress={text.progress?.kind === 'bar' ? text.progress.fraction : null}
+                        action={words ? <Pulse on={pulse}><TeaserPill label={words} onPress={act} testID="launch-season-action" /></Pulse> : null} />
+          </Animated.View>
+        </Pressable>
+      </Animated.View>
+    );
+  }
+
   return (
     <Animated.View style={{ height }} testID="launch-season-slot">
       <Pressable onPress={open} style={({ pressed }) => [size === 'full' && !neutral ? styles.shadow : styles.slimShadow, neutral && styles.neutralShadow, { flex: 1 }, pressed && { transform: [{ scale: 0.985 }] }]}
@@ -144,19 +169,15 @@ export function LaunchSeasonCard() {
         <Animated.View style={{ flex: 1, opacity: fade }}>
           {size === 'full' && !neutral ? (
             <View style={styles.card} testID={`launch-season-${b.state}`}>
-              {teaser ? <TeaserArt size="card" /> : (
-                <>
-                  <View style={StyleSheet.absoluteFill}><PrizeCover photos={s.photos} width="100%" height="100%" /></View>
-                  <LinearGradient pointerEvents="none" colors={['rgba(15,8,4,0.8)', 'rgba(15,8,4,0.25)']} locations={[0, 0.8]}
-                                  start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
-                </>
-              )}
+              <View style={StyleSheet.absoluteFill}><PrizeCover photos={s.photos} width="100%" height="100%" /></View>
+              <LinearGradient pointerEvents="none" colors={['rgba(15,8,4,0.8)', 'rgba(15,8,4,0.25)']} locations={[0, 0.8]}
+                              start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
               <View style={styles.tagRow}>
                 <Text style={styles.tag} numberOfLines={1}>{s.name.toUpperCase()}</Text>
                 {s.isTest && <Text style={styles.test}>{t('contest.test')}</Text>}
               </View>
               <View>
-                <Text style={[styles.title, teaser && { paddingEnd: 64 }]} numberOfLines={2} maxFontSizeMultiplier={1.25}>{text.title}</Text>
+                <Text style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.25}>{text.title}</Text>
                 {!!text.sub && <Text style={styles.sub} numberOfLines={1} maxFontSizeMultiplier={1.25}>{text.sub}</Text>}
               </View>
               <View style={styles.bottom}>
@@ -170,7 +191,7 @@ export function LaunchSeasonCard() {
               {!neutral && <LinearGradient colors={['#FFE48A', '#FFC93C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />}
               {neutral
                 ? <View style={[styles.slimThumb, styles.neutralIcon]}><Ionicons name="earth-outline" size={22} color="#6E5D4E" /></View>
-                : <View style={styles.slimThumb}>{teaser ? <TeaserArt size="thumb" /> : <PrizeCover photos={s.photos} width={40} height={40} />}</View>}
+                : <View style={styles.slimThumb}><PrizeCover photos={s.photos} width={40} height={40} /></View>}
               <View style={{ flex: 1 }}>
                 {/* The neutral version: its one sentence on two lines, no second line. */}
                 <Text style={styles.slimText} numberOfLines={neutral ? 2 : 1} adjustsFontSizeToFit={!neutral} minimumFontScale={0.85} maxFontSizeMultiplier={1.2}>{text.title}</Text>
@@ -226,6 +247,7 @@ function Progress({ p, dark }: { p: BannerProgress | null; dark?: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  teaserShadow: { borderRadius: 22, backgroundColor: '#E8532A', shadowColor: '#783C00', shadowOpacity: 0.22, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
   slimShadow: { borderRadius: 18, backgroundColor: '#D9A10F', shadowColor: '#783C00', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
   neutralShadow: { backgroundColor: '#D8CFC4', shadowOpacity: 0.08 },
   slim:   { flex: 1, borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 8, paddingRight: 8, overflow: 'hidden' },

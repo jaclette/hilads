@@ -9,11 +9,11 @@ import { useThemedStyles } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/ui';
 import { track } from '@/services/analytics';
-import { contestDate, guessContest, type ContestOverview } from './contest';
+import { guessContest, type ContestOverview } from './contest';
 import { setContestOverview } from './useContestTab';
 import { useTripNotify } from './useTripNotify';
-import { CountdownBoard, shortLeft, useNow } from './Countdown';
-import { TeaserArt } from './TeaserArt';
+import { CountdownBoard } from './Countdown';
+import { TeaserCard } from './TeaserCard';
 
 /**
  * The guessing teaser (2026-12-09), the Trip tab until the reveal: 1. the question and three big options, one tap;
@@ -51,17 +51,31 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     } catch { /* stays tappable */ } finally { setBusy(null); }
   };
   const imIn = () => { if (notify.notified) return; track('teaser_in', { guest: !account }); void notify.notify(); };
-  const now = useNow(30_000);
   const revealAt = tz.revealAt ? Date.parse(tz.revealAt) : NaN;
-  const answerDate = tz.revealAt ? contestDate(tz.revealAt.slice(0, 10), i18n.language) : '';
+  // Dates written out ("February 1"), as the season's own words (2026-12-10).
+  const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const answerDate = tz.revealAt ? longDate(tz.revealAt.slice(0, 10)) : '';
+  const startDate = s.startDate ? longDate(s.startDate) : '';
+  const answerLine = tz.comingSoon || !answerDate ? t('trip.bn.answerSoon') : t('trip.teaser.answerOn', { date: answerDate });
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={[styles.body, { paddingTop: insets.top + Space.md }]} testID="teaser-screen">
-      <View style={styles.art}><TeaserArt /><Text style={styles.headline} numberOfLines={2}>{tz.headline}</Text></View>
+      <TeaserCard size="large" height={196} title={tz.headline} sub={answerLine} />
 
       {!guessed ? (
         <View style={styles.block} testID="teaser-guess">
-          <Text style={styles.kicker}>{t('trip.teaser.kicker')}</Text>
+          {/* How it works (2026-12-10): what the guess is for; dates and the goal from the season, no destination, no prize. */}
+          <View style={styles.how} testID="teaser-how">
+            <Text style={styles.howTitle}>{t('trip.teaser.howTitle')}</Text>
+            {[startDate ? t('trip.teaser.how1', { date: startDate }) : t('trip.teaser.how1Soon'), t('trip.teaser.how2'), t('trip.teaser.how3'),
+              s.goalPlayers ? t('trip.teaser.how4', { count: s.goalPlayers }) : t('trip.teaser.how4NoGoal')].map((line, i) => (
+              <View key={i} style={styles.howRow}>
+                <View style={styles.howNum}><Text style={styles.howNumText}>{i + 1}</Text></View>
+                <Text style={styles.howText}>{line}</Text>
+              </View>
+            ))}
+            <Text style={styles.howFirst}>{tz.comingSoon || !answerDate ? t('trip.teaser.howFirstSoon') : t('trip.teaser.howFirst', { date: answerDate })}</Text>
+          </View>
           <Text style={styles.question} accessibilityRole="header">{tz.question}</Text>
           {tz.options.map(o => (
             <Pressable key={o.key} onPress={() => guess(o.key)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: tz.myGuess === o.key }}
@@ -72,7 +86,13 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
             </Pressable>
           ))}
           <Text style={styles.muted}>{t('trip.teaser.note')}</Text>
-          <Text style={styles.answer}>{tz.comingSoon || !Number.isFinite(revealAt) ? t('trip.bn.answerSoon') : t('trip.bn.answerIn', { time: shortLeft(revealAt - now, t) })}</Text>
+          {/* Under the options: how many guessed (from 50, the guesses count), else the next step's preview. */}
+          <View style={styles.next} testID="teaser-next">
+            {tz.results?.many
+              ? <><Text style={styles.nextTitle}>{t('trip.teaser.total', { count: tz.results.total })}</Text><Text style={styles.nextText}>{t('trip.teaser.afterTap')}</Text></>
+              : <><Text style={styles.nextTitle}>{t('trip.teaser.nextTitle', { label: t('trip.cta.notify') })}</Text>
+                  <Text style={styles.nextText}>{tz.comingSoon || !answerDate ? t('trip.teaser.nextTextSoon') : t('trip.teaser.nextText', { date: answerDate })}</Text></>}
+          </View>
         </View>
       ) : (
         <View style={styles.block} testID="teaser-results">
@@ -125,8 +145,16 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   screen:  { flex: 1, backgroundColor: c.bg },
   body:    { paddingHorizontal: Gutter, paddingBottom: 120, gap: Space.md },
-  art:     { height: 120, borderRadius: Radius.card, overflow: 'hidden', justifyContent: 'flex-end', padding: Space.md },
-  headline:{ ...Type.title, color: '#FFFFFF', maxWidth: '75%' },
+  how:     { gap: 8, padding: Space.md, borderRadius: Radius.card, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line },
+  howTitle:{ ...Type.body, fontWeight: '900', color: c.text },
+  howRow:  { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  howNum:  { width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFD84A', alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  howNumText: { fontSize: 12, fontWeight: '900', color: '#2B1A12' },
+  howText: { ...Type.body, fontSize: 14, lineHeight: 19, color: c.text, flex: 1 },
+  howFirst:{ ...Type.body, fontSize: 14, lineHeight: 19, fontWeight: '800', color: c.text, marginTop: 4 },
+  next:    { borderRadius: Radius.card, borderWidth: 2, borderStyle: 'dashed', borderColor: c.line, padding: Space.md, gap: 2 },
+  nextTitle: { ...Type.body, fontWeight: '800', color: c.text },
+  nextText:  { ...Type.caption, color: c.muted },
   block:   { gap: Space.sm },
   kicker:  { ...Type.label, color: c.primaryText, fontWeight: '900' },
   question:{ fontSize: 28, lineHeight: 33, fontWeight: '900', color: c.text, letterSpacing: -0.3, marginBottom: Space.xs },

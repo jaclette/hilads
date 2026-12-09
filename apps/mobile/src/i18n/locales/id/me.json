@@ -745,7 +745,8 @@
         "post": "Posting foto hari ini",
         "vote": "Vote",
         "result": "Lihat hasil",
-        "guess": "Tebak"
+        "guess": "Tebak",
+        "inviteShort": "Ajak"
       },
       "yourGuess": "Tebakanmu: {{guess}}",
       "answerIn": "Jawaban dalam {{time}}",
@@ -767,7 +768,21 @@
       "consentGuest": "Satu notifikasi di hari jawaban dan hari mulai. Tidak lebih.",
       "emailNote": "Satu email di hari jawaban dan satu di hari mulai. Tidak lebih.",
       "emailDone": "Kamu sudah ikut. Kami kirim jawabannya lewat email, lalu hari mulainya.",
-      "inTextSoon": "Kami segera kasih tahu jawabannya."
+      "inTextSoon": "Kami segera kasih tahu jawabannya.",
+      "answerOn": "Jawaban pada {{date}}",
+      "howTitle": "Cara mainnya",
+      "how1": "Kontes foto dimulai di Hilads pada {{date}}.",
+      "how1Soon": "Kontes foto segera dimulai di Hilads.",
+      "how2": "Satu foto sehari. Kumpulkan poin.",
+      "how3": "Pemain terbaik memenangkan perjalanannya.",
+      "how4": "Perjalanan terbuka saat {{count}} pemain bergabung. Gratis, 18+.",
+      "how4NoGoal": "Gratis, 18+.",
+      "howFirst": "Pertama, tebak tujuannya. Jawaban pada {{date}}.",
+      "howFirstSoon": "Pertama, tebak tujuannya. Jawaban segera keluar.",
+      "nextTitle": "Selanjutnya: ketuk \"{{label}}\"",
+      "nextText": "Dapatkan jawabannya pada {{date}} dan pengingat saat kontes dimulai.",
+      "nextTextSoon": "Dapatkan jawabannya dan pengingat saat kontes dimulai.",
+      "afterTap": "Lihat tebakan semua orang setelah kamu memilih."
     }
   },
   "hub": {

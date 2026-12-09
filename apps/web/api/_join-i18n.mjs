@@ -4,6 +4,8 @@
  */
 export const JOIN_STRINGS = {
  "en": {
+  "teaserLine": "The trip unlocks when {{count}} players join. Starts {{date}}.",
+  "teaserLineNoGoal": "Starts {{date}}.",
   "cta": "Get the free app",
   "scroll": "Scroll",
   "showcaseSub": "Everyone gets the same challenge. Here's how three cities answered a real one.",
@@ -97,6 +99,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "I live elsewhere"
  },
  "fr": {
+  "teaserLine": "Le voyage se débloque quand {{count}} joueurs participent. Lancement le {{date}}.",
+  "teaserLineNoGoal": "Lancement le {{date}}.",
   "cta": "Télécharger l'app gratuite",
   "scroll": "Défiler",
   "showcaseSub": "Tout le monde reçoit le même défi. Voici comment trois villes ont répondu à un vrai défi.",
@@ -190,6 +194,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "J'habite ailleurs"
  },
  "de": {
+  "teaserLine": "Die Reise wird freigeschaltet, wenn {{count}} Spieler mitmachen. Start am {{date}}.",
+  "teaserLineNoGoal": "Start am {{date}}.",
   "cta": "Hol dir die kostenlose App",
   "scroll": "Scrollen",
   "showcaseSub": "Alle bekommen dieselbe Challenge. So haben drei Städte eine echte beantwortet.",
@@ -283,6 +289,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Ich wohne woanders"
  },
  "es": {
+  "teaserLine": "El viaje se desbloquea cuando se unan {{count}} jugadores. Empieza el {{date}}.",
+  "teaserLineNoGoal": "Empieza el {{date}}.",
   "cta": "Descarga la app gratis",
   "scroll": "Desliza",
   "showcaseSub": "Todos reciben el mismo reto. Así respondieron tres ciudades a uno real.",
@@ -376,6 +384,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo en otro lugar"
  },
  "it": {
+  "teaserLine": "Il viaggio si sblocca quando si uniscono {{count}} giocatori. Si parte il {{date}}.",
+  "teaserLineNoGoal": "Si parte il {{date}}.",
   "cta": "Scarica l'app gratis",
   "scroll": "Scorri",
   "showcaseSub": "Tutti ricevono la stessa sfida. Ecco come tre città hanno risposto a una sfida vera.",
@@ -469,6 +479,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo altrove"
  },
  "pt-br": {
+  "teaserLine": "A viagem é liberada quando {{count}} jogadores entrarem. Começa em {{date}}.",
+  "teaserLineNoGoal": "Começa em {{date}}.",
   "cta": "Baixe o app grátis",
   "scroll": "Role",
   "showcaseSub": "Todo mundo recebe o mesmo desafio. Veja como três cidades responderam a um de verdade.",
@@ -562,6 +574,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Moro em outro lugar"
  },
  "pt-pt": {
+  "teaserLine": "A viagem é desbloqueada quando {{count}} jogadores aderirem. Começa a {{date}}.",
+  "teaserLineNoGoal": "Começa a {{date}}.",
   "cta": "Instala a app gratuita",
   "scroll": "Desliza",
   "showcaseSub": "Toda a gente recebe o mesmo desafio. Vê como três cidades responderam a um verdadeiro.",
@@ -655,6 +669,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo noutro sítio"
  },
  "nl": {
+  "teaserLine": "De reis wordt ontgrendeld als {{count}} spelers meedoen. Start op {{date}}.",
+  "teaserLineNoGoal": "Start op {{date}}.",
   "cta": "Download de gratis app",
   "scroll": "Scroll",
   "showcaseSub": "Iedereen krijgt dezelfde challenge. Zo beantwoordden drie steden een echte.",
@@ -748,6 +764,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Ik woon ergens anders"
  },
  "id": {
+  "teaserLine": "Perjalanan terbuka saat {{count}} pemain bergabung. Mulai {{date}}.",
+  "teaserLineNoGoal": "Mulai {{date}}.",
   "cta": "Dapatkan aplikasinya gratis",
   "scroll": "Gulir",
   "showcaseSub": "Semua orang dapat tantangan yang sama. Ini jawaban tiga kota untuk tantangan sungguhan.",
@@ -834,6 +852,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Saya tinggal di tempat lain"
  },
  "fil": {
+  "teaserLine": "Mabubuksan ang biyahe kapag {{count}} player na ang sumali. Magsisimula sa {{date}}.",
+  "teaserLineNoGoal": "Magsisimula sa {{date}}.",
   "cta": "Kunin ang libreng app",
   "scroll": "Mag-scroll",
   "showcaseSub": "Iisa ang challenge ng lahat. Ganito sumagot ang tatlong lungsod sa isang totoong challenge.",
@@ -927,6 +947,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Sa ibang lugar ako nakatira"
  },
  "hi": {
+  "teaserLine": "{{count}} खिलाड़ी जुड़ते ही यात्रा अनलॉक होगी। {{date}} से शुरू।",
+  "teaserLineNoGoal": "{{date}} से शुरू।",
   "cta": "मुफ़्त ऐप पाएँ",
   "scroll": "स्क्रॉल करें",
   "showcaseSub": "सबको एक ही चैलेंज मिलता है। देखिए तीन शहरों ने एक असली चैलेंज का जवाब कैसे दिया।",
@@ -1020,6 +1042,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "मैं कहीं और रहता/रहती हूँ"
  },
  "ja": {
+  "teaserLine": "{{count}} 人が参加すると旅行が解放されます。{{date}} スタート。",
+  "teaserLineNoGoal": "{{date}} スタート。",
   "cta": "無料アプリを入手",
   "scroll": "スクロール",
   "showcaseSub": "みんなに同じチャレンジ。3つの都市が実際のチャレンジにこう答えました。",
@@ -1106,6 +1130,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "別の国に住んでいます"
  },
  "ko": {
+  "teaserLine": "{{count}}명이 참여하면 여행이 열려요. {{date}} 시작.",
+  "teaserLineNoGoal": "{{date}} 시작.",
   "cta": "무료 앱 받기",
   "scroll": "스크롤",
   "showcaseSub": "모두 같은 챌린지를 받아요. 세 도시가 실제 챌린지에 이렇게 답했어요.",
@@ -1192,6 +1218,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "다른 나라에 살아요"
  },
  "ru": {
+  "teaserLine": "Поездка откроется, когда присоединятся {{count}} игроков. Старт {{date}}.",
+  "teaserLineNoGoal": "Старт {{date}}.",
   "cta": "Скачать бесплатное приложение",
   "scroll": "Листай",
   "showcaseSub": "У всех одно и то же задание. Вот как три города ответили на настоящее.",
@@ -1299,6 +1327,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Я живу в другой стране"
  },
  "ar": {
+  "teaserLine": "تُفتح الرحلة عند انضمام {{count}} لاعب. تبدأ في {{date}}.",
+  "teaserLineNoGoal": "تبدأ في {{date}}.",
   "cta": "احصل على التطبيق مجانًا",
   "scroll": "مرّر",
   "showcaseSub": "الجميع يحصل على التحدي نفسه. هكذا أجابت ثلاث مدن على تحدٍّ حقيقي.",
@@ -1420,6 +1450,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "أعيش في مكان آخر"
  },
  "th": {
+  "teaserLine": "ทริปจะปลดล็อกเมื่อมีผู้เล่น {{count}} คน เริ่มวันที่ {{date}}",
+  "teaserLineNoGoal": "เริ่มวันที่ {{date}}",
   "cta": "รับแอปฟรี",
   "scroll": "เลื่อนลง",
   "showcaseSub": "ทุกคนได้ชาเลนจ์เดียวกัน นี่คือคำตอบของสามเมืองในชาเลนจ์จริง",
@@ -1506,6 +1538,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "ฉันอาศัยอยู่ที่อื่น"
  },
  "vi": {
+  "teaserLine": "Chuyến đi được mở khi có {{count}} người tham gia. Bắt đầu {{date}}.",
+  "teaserLineNoGoal": "Bắt đầu {{date}}.",
   "cta": "Tải ứng dụng miễn phí",
   "scroll": "Cuộn xuống",
   "showcaseSub": "Ai cũng nhận cùng một thử thách. Đây là cách ba thành phố trả lời một thử thách thật.",
@@ -1592,6 +1626,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Tôi sống ở nơi khác"
  },
  "zh-hans": {
+  "teaserLine": "参加人数达到 {{count}} 人即解锁旅行。{{date}} 开始。",
+  "teaserLineNoGoal": "{{date}} 开始。",
   "cta": "免费下载应用",
   "scroll": "下滑",
   "showcaseSub": "每个人都拿到同一个挑战。看看三个城市如何回答一个真实的挑战。",
@@ -1678,6 +1714,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "我住在别处"
  },
  "zh-hant": {
+  "teaserLine": "參加人數達到 {{count}} 人即解鎖旅行。{{date}} 開始。",
+  "teaserLineNoGoal": "{{date}} 開始。",
   "cta": "免費下載應用程式",
   "scroll": "往下滑",
   "showcaseSub": "每個人都拿到同一個挑戰。看看三個城市如何回答一個真實的挑戰。",

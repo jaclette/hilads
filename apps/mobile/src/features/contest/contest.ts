@@ -64,6 +64,8 @@ export interface ContestSeason {
   excludedCountries?: string[];
   /** The guessing teaser's reveal (ISO UTC), while the teaser runs (2026-12-09). */
   revealAt?: string | null;
+  /** The players' goal, sent with the teaser for "How it works" (2026-12-10); null = no goal. */
+  goalPlayers?: number | null;
   rulesUrl: string;
 }
 

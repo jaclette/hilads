@@ -812,7 +812,8 @@
           "post": "Post de foto van vandaag",
           "vote": "Stemmen",
           "result": "Bekijk de uitslag",
-          "guess": "Gokken"
+          "guess": "Gokken",
+          "inviteShort": "Uitnodigen"
         },
         "yourGuess": "Jouw gok: {{guess}}",
         "answerIn": "Antwoord over {{time}}",
@@ -834,7 +835,21 @@
         "consentGuest": "Eén melding op de dag van het antwoord en op de startdag. Verder niets.",
         "emailNote": "Eén e-mail op de dag van het antwoord en één op de startdag. Verder niets.",
         "emailDone": "Je doet mee. We mailen je het antwoord en daarna de startdag.",
-        "inTextSoon": "We vertellen je het antwoord heel snel."
+        "inTextSoon": "We vertellen je het antwoord heel snel.",
+        "answerOn": "Antwoord op {{date}}",
+        "howTitle": "Zo werkt het",
+        "how1": "Op {{date}} start er een fotowedstrijd op Hilads.",
+        "how1Soon": "Binnenkort start er een fotowedstrijd op Hilads.",
+        "how2": "Eén foto per dag. Verdien punten.",
+        "how3": "De beste speler wint de reis.",
+        "how4": "De reis wordt ontgrendeld als {{count}} spelers meedoen. Gratis, 18+.",
+        "how4NoGoal": "Gratis, 18+.",
+        "howFirst": "Eerst: raad de bestemming. Antwoord op {{date}}.",
+        "howFirstSoon": "Eerst: raad de bestemming. Antwoord heel snel.",
+        "nextTitle": "Daarna: tik op \"{{label}}\"",
+        "nextText": "Krijg het antwoord op {{date}} en een herinnering als de wedstrijd start.",
+        "nextTextSoon": "Krijg het antwoord en een herinnering als de wedstrijd start.",
+        "afterTap": "Zie hoe iedereen gokte na je keuze."
       }
     }
   },

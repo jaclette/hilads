@@ -825,7 +825,8 @@
           "post": "Publicar a foto de hoje",
           "vote": "Votar",
           "result": "Ver o resultado",
-          "guess": "Adivinhar"
+          "guess": "Adivinhar",
+          "inviteShort": "Convidar"
         },
         "yourGuess": "O teu palpite: {{guess}}",
         "answerIn": "Resposta daqui a {{time}}",
@@ -847,7 +848,21 @@
         "consentGuest": "Uma notificação no dia da resposta e no dia do início. Mais nada.",
         "emailNote": "Um email no dia da resposta e outro no dia do início. Mais nada.",
         "emailDone": "Feito. Vamos enviar-te a resposta por email e depois o dia do início.",
-        "inTextSoon": "Vamos dizer-te a resposta muito em breve."
+        "inTextSoon": "Vamos dizer-te a resposta muito em breve.",
+        "answerOn": "Resposta a {{date}}",
+        "howTitle": "Como funciona",
+        "how1": "Um concurso de fotos começa no Hilads a {{date}}.",
+        "how1Soon": "Um concurso de fotos começa em breve no Hilads.",
+        "how2": "Uma foto por dia. Ganha pontos.",
+        "how3": "O melhor jogador ganha a viagem.",
+        "how4": "A viagem é desbloqueada quando {{count}} jogadores aderirem. Grátis, a partir dos 18 anos.",
+        "how4NoGoal": "Grátis, a partir dos 18 anos.",
+        "howFirst": "Primeiro, adivinha o destino. Resposta a {{date}}.",
+        "howFirstSoon": "Primeiro, adivinha o destino. Resposta muito em breve.",
+        "nextTitle": "A seguir: toca em \"{{label}}\"",
+        "nextText": "Recebe a resposta a {{date}} e um lembrete quando o concurso começar.",
+        "nextTextSoon": "Recebe a resposta e um lembrete quando o concurso começar.",
+        "afterTap": "Vê como todos adivinharam depois de escolheres."
       }
     }
   },

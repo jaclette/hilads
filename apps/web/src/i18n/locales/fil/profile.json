@@ -812,7 +812,8 @@
           "post": "I-post ang photo ngayon",
           "vote": "Bumoto",
           "result": "Tingnan ang resulta",
-          "guess": "Manghula"
+          "guess": "Manghula",
+          "inviteShort": "Mag-imbita"
         },
         "yourGuess": "Hula mo: {{guess}}",
         "answerIn": "Sagot sa loob ng {{time}}",
@@ -834,7 +835,21 @@
         "consentGuest": "Isang notification sa araw ng sagot at sa araw ng simula. Wala nang iba.",
         "emailNote": "Isang email sa araw ng sagot at isa sa araw ng simula. Wala nang iba.",
         "emailDone": "Kasali ka na. Ie-email namin ang sagot, pagkatapos ang araw ng simula.",
-        "inTextSoon": "Sasabihin namin ang sagot sa lalong madaling panahon."
+        "inTextSoon": "Sasabihin namin ang sagot sa lalong madaling panahon.",
+        "answerOn": "Sagot sa {{date}}",
+        "howTitle": "Paano ito gumagana",
+        "how1": "May photo contest na magsisimula sa Hilads sa {{date}}.",
+        "how1Soon": "May photo contest na magsisimula sa Hilads sa lalong madaling panahon.",
+        "how2": "Isang litrato bawat araw. Mag-ipon ng puntos.",
+        "how3": "Ang pinakamahusay na player ang mananalo ng biyahe.",
+        "how4": "Mabubuksan ang biyahe kapag {{count}} player na ang sumali. Libre, 18 pataas.",
+        "how4NoGoal": "Libre, 18 pataas.",
+        "howFirst": "Una, hulaan ang destinasyon. Sagot sa {{date}}.",
+        "howFirstSoon": "Una, hulaan ang destinasyon. Sagot sa lalong madaling panahon.",
+        "nextTitle": "Susunod: i-tap ang \"{{label}}\"",
+        "nextText": "Matanggap ang sagot sa {{date}} at paalala kapag nagsimula ang contest.",
+        "nextTextSoon": "Matanggap ang sagot at paalala kapag nagsimula ang contest.",
+        "afterTap": "Makikita mo ang hula ng lahat pagkatapos mong pumili."
       }
     }
   },

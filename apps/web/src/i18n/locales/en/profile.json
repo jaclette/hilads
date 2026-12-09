@@ -812,7 +812,8 @@
           "post": "Post today's photo",
           "vote": "Vote",
           "result": "See result",
-          "guess": "Guess"
+          "guess": "Guess",
+          "inviteShort": "Invite"
         },
         "yourGuess": "Your guess: {{guess}}",
         "answerIn": "Answer in {{time}}",
@@ -834,7 +835,21 @@
         "consentGuest": "One notification on the answer day and on the start day. Nothing else.",
         "emailNote": "One email on the answer day and one on the start day. Nothing else.",
         "emailDone": "You're in. We'll email you the answer, then the start day.",
-        "inTextSoon": "We'll tell you the answer very soon."
+        "inTextSoon": "We'll tell you the answer very soon.",
+        "answerOn": "Answer on {{date}}",
+        "howTitle": "How it works",
+        "how1": "A photo contest starts on Hilads on {{date}}.",
+        "how1Soon": "A photo contest starts on Hilads soon.",
+        "how2": "One photo a day. Earn points.",
+        "how3": "The best player wins the trip.",
+        "how4": "The trip unlocks when {{count}} players join. Free to play, 18+.",
+        "how4NoGoal": "Free to play, 18+.",
+        "howFirst": "First, guess the destination. Answer on {{date}}.",
+        "howFirstSoon": "First, guess the destination. Answer very soon.",
+        "nextTitle": "Next: tap \"{{label}}\"",
+        "nextText": "Get the answer on {{date}} and a reminder when the contest starts.",
+        "nextTextSoon": "Get the answer and a reminder when the contest starts.",
+        "afterTap": "See how everyone guessed after your tap."
       }
     }
   },
