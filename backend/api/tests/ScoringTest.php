@@ -8,6 +8,7 @@ require_once __DIR__ . '/../src/DailyResults.php';
 require_once __DIR__ . '/../src/Scoring.php';
 require_once __DIR__ . '/../src/DailyClock.php';
 require_once __DIR__ . '/../src/AppConfig.php';
+require_once __DIR__ . '/../src/DailyPoints.php';
 
 /** Scoring v2's pure rules: the config, the World podium, Perfect weeks. */
 final class ScoringTest extends TestCase
@@ -132,4 +133,34 @@ final class ScoringTest extends TestCase
         self::assertSame(1, $d['daysLeft']);
         self::assertFalse($d['pre']);
     }
+
+    public function testTheDaysTop10PaysFrom50Photos(): void
+    {
+        // The owner, 2026-12-09: 30 / 20 / 10, then 5 for places 4 to 10 on a day with 50+ approved photos.
+        $this->assertSame(5, Scoring::points('daily_top10'));
+        $this->assertSame(50, (int) Scoring::switch('top10_min_photos'));
+        $this->assertContains('daily_top10', Scoring::config()['season_kinds']);
+        $this->assertFalse(Scoring::top10Pays(49));
+        $this->assertTrue(Scoring::top10Pays(50));
+        $this->assertSame(['points' => 5, 'minPhotos' => 50], Scoring::top10Info());
+    }
+
+    public function testPaidPlaces(): void
+    {
+        $world = [];
+        for ($i = 1; $i <= 10; $i++) $world[] = ['id' => "p{$i}", 'user_id' => "u{$i}", 'city_id' => null];
+        $kinds = static fn(array $paid): array => array_map(static fn(array $x): string => $x[1], $paid);
+        $top3 = ['daily_top1', 'daily_top2', 'daily_top3'];
+        // A small day: the podium only.
+        $this->assertSame($top3, $kinds(DailyPoints::paidPlaces($world, 49, true)));
+        // A big day: places 4 to 10 too.
+        $big = DailyPoints::paidPlaces($world, 50, true);
+        $this->assertSame([...$top3, ...array_fill(0, 7, 'daily_top10')], $kinds($big));
+        $this->assertSame('p10', $big[9][0]['id']);
+        // Fewer than 10 places with likes: only those.
+        $this->assertCount(5, DailyPoints::paidPlaces(array_slice($world, 0, 5), 80, true));
+        // Before scoring v2: never more than the podium.
+        $this->assertSame($top3, $kinds(DailyPoints::paidPlaces($world, 80, false)));
+    }
 }
+

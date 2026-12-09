@@ -38,7 +38,7 @@ final class DailyPoints
 {
     public const STREAK_CAP = 20;
     /** The only kinds that still earn points (see the class comment). */
-    public const EARNING_KINDS = ['daily_proof', 'daily_vote', 'daily_top1', 'daily_top2', 'daily_top3',
+    public const EARNING_KINDS = ['daily_proof', 'daily_vote', 'daily_top1', 'daily_top2', 'daily_top3', 'daily_top10',
                                   'perfect_week', 'friend_joined', 'crew_bonus'];
 
     /** @var array<string,int>|null */
@@ -174,6 +174,26 @@ final class DailyPoints
      * Close awards for a challenge whose results were just computed ($plan from
      * DailyResults::compute). Idempotent. Returns counts per kind.
      */
+    /**
+     * The day's world places that pay, best first: [row, kind] (pure). 1-3 the podium (v2 switch podium_min_photos: a small
+     * day pays only the first); since 2026-12-09 places 4 to 10 pay daily_top10 on a day with top10_min_photos photos, when
+     * the whole podium pays. $world: DailyResults::plan's world (ranked, with enough likes); $photos: the day's photos.
+     */
+    public static function paidPlaces(array $world, int $photos, bool $v2): array
+    {
+        $paid = array_slice($world, 0, 3);
+        $minPhotos = $v2 ? (int) Scoring::switch('podium_min_photos') : 0;
+        if ($minPhotos > 0 && $photos < $minPhotos) {
+            $paid = array_slice($paid, 0, 1);
+        }
+        if ($v2 && count($paid) === 3 && Scoring::top10Pays($photos)) {
+            $paid = array_merge($paid, array_slice($world, 3, 7));
+        }
+        $out = [];
+        foreach (array_values($paid) as $i => $row) $out[] = [$row, $i < 3 ? 'daily_top' . ($i + 1) : 'daily_top10'];
+        return $out;
+    }
+
     public static function awardClose(string $challengeId, array $plan): array
     {
         $pdo    = Database::pdo();
@@ -215,13 +235,7 @@ final class DailyPoints
         }
 
         // v2 switch podium_min_photos: a day with fewer photos worldwide pays only the first.
-        $world = $plan['world'];
-        $minPhotos = $v2 ? (int) Scoring::switch('podium_min_photos') : 0;
-        if ($minPhotos > 0 && (int) ($plan['photos'] ?? PHP_INT_MAX) < $minPhotos) {
-            $world = array_slice($world, 0, 1);
-        }
-        foreach ($world as $i => $row) {
-            $kind = 'daily_top' . ($i + 1);
+        foreach (self::paidPlaces($plan['world'], (int) ($plan['photos'] ?? PHP_INT_MAX), $v2) as [$row, $kind]) {
             if (self::insert($row['user_id'], $challengeId, $kind, self::rule($kind), $row['city_id'], $row['id'], null)) {
                 $counts['top']++;
             }

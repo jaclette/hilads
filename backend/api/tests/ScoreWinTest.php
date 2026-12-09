@@ -51,4 +51,20 @@ final class ScoreWinTest extends TestCase
     {
         $this->assertNull($this->rank($this->rows(['a' => 50]), 'me', 10));
     }
+
+    public function testTheDaysTop10ChipOnlyForAppsThatKnowIt(): void
+    {
+        $was = $_SERVER['HTTP_X_SCORING'] ?? null;
+        try {
+            $_SERVER['HTTP_X_SCORING'] = '3';
+            $this->assertSame('top10', ScoreWin::sourceOf('daily_top10'));
+            $this->assertSame('top', ScoreWin::sourceOf('daily_top2'));
+            $_SERVER['HTTP_X_SCORING'] = '2';
+            $this->assertSame('other', ScoreWin::sourceOf('daily_top10'), 'an older app has no "Top 10" label');
+            $this->assertSame('week', ScoreWin::sourceOf('perfect_week'));
+        } finally {
+            if ($was === null) unset($_SERVER['HTTP_X_SCORING']); else $_SERVER['HTTP_X_SCORING'] = $was;
+        }
+    }
 }
+

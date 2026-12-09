@@ -17,13 +17,14 @@ return [
         'daily_top1'    => 30,  // 🥇 World podium of the day (most likes, tie → posted first)
         'daily_top2'    => 20,  // 🥈
         'daily_top3'    => 10,  // 🥉
+        'daily_top10'   => 5,   // 4th to 10th of the day worldwide, only on days with top10_min_photos photos (2026-12-09)
         'perfect_week'  => 30,  // 🔥 all the published challenges of a Mon–Sun week
         'friend_joined' => 10,  // 🤝 an invited friend's first approved photo
         'crew_bonus'    => 50,  // 🎉 the crew_size-th friend of a season, once per season
     ],
 
     // The kinds a season ranking adds up (by challenge date). Votes are not in it.
-    'season_kinds' => ['daily_proof', 'daily_top1', 'daily_top2', 'daily_top3', 'perfect_week', 'friend_joined', 'crew_bonus'],
+    'season_kinds' => ['daily_proof', 'daily_top1', 'daily_top2', 'daily_top3', 'daily_top10', 'perfect_week', 'friend_joined', 'crew_bonus'],
 
     // The first real season ('YYYY-MM'); months before it are a "pre-season" (no medals).
     'first_season' => '2026-12',
@@ -47,5 +48,8 @@ return [
     'switches' => [
         'podium_min_photos'  => 0,      // N > 0: a day with fewer than N photos worldwide pays only 🥇
         'vote_requires_play' => false,  // true: only players who posted today's photo can like today's photos
+        // The day's top 10 (2026-12-09, the owner): places 4 to 10 pay daily_top10 only on a day with at least this many
+        // approved photos worldwide (the same rule in the game and the Launch Season). 0 = every day.
+        'top10_min_photos'   => 50,
     ],
 ];

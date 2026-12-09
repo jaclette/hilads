@@ -938,7 +938,8 @@
       "other": "Bonus",
       "week": "Minggu sempurna",
       "friends": "Teman",
-      "crew": "Kru"
+      "crew": "Kru",
+      "top10": "Top 10"
     },
     "medal": {
       "city": "di {{city}}",

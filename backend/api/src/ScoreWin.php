@@ -27,17 +27,28 @@ final class ScoreWin
     /** Kind → source chip. Kinds not listed are "other" (older challenge kinds). */
     private const SOURCES = [
         'daily_proof' => 'photo', 'daily_vote' => 'votes',
-        'daily_top1' => 'top', 'daily_top2' => 'top', 'daily_top3' => 'top',
+        'daily_top1' => 'top', 'daily_top2' => 'top', 'daily_top3' => 'top', 'daily_top10' => 'top10',
         'daily_streak' => 'streak', 'early_proof' => 'early', 'local_pass' => 'stamp',
         // Scoring v2: shown to apps that send X-Scoring: 2, "other" for older ones.
         'perfect_week' => 'week', 'friend_joined' => 'friends', 'crew_bonus' => 'crew',
     ];
     private const V2_SOURCES = ['week', 'friends', 'crew'];
+    /** Sources only apps sending X-Scoring: 3 know (2026-12-09: the day's top 10); "other" for older ones. */
+    private const V3_SOURCES = ['top10'];
 
     /** The app knows the scoring v2 sources and goals (it sends X-Scoring: 2). */
     public static function v2Client(): bool
     {
         return (int) ($_SERVER['HTTP_X_SCORING'] ?? 0) >= 2;
+    }
+
+    /** A score kind's source chip for this app (X-Scoring): a source its version doesn't know is "other". */
+    public static function sourceOf(string $kind): string
+    {
+        $src = self::SOURCES[$kind] ?? 'other';
+        if (in_array($src, self::V2_SOURCES, true) && !self::v2Client()) return 'other';
+        if (in_array($src, self::V3_SOURCES, true) && (int) ($_SERVER['HTTP_X_SCORING'] ?? 0) < 3) return 'other';
+        return $src;
     }
 
     /** A gap this small (points) makes "pass @x" the goal before the streak or a stamp. */
@@ -70,11 +81,10 @@ final class ScoreWin
         // Sources: one chip per source, in a fixed order.
         $sources = [];
         foreach ($events as $e) {
-            $src = self::SOURCES[$e['kind']] ?? 'other';
-            if (in_array($src, self::V2_SOURCES, true) && !self::v2Client()) $src = 'other';
+            $src = self::sourceOf((string) $e['kind']);
             $sources[$src] = ($sources[$src] ?? 0) + (int) $e['points'];
         }
-        $order = ['photo', 'top', 'week', 'friends', 'crew', 'votes', 'streak', 'early', 'stamp', 'other'];
+        $order = ['photo', 'top', 'top10', 'week', 'friends', 'crew', 'votes', 'streak', 'early', 'stamp', 'other'];
         $chips = [];
         foreach ($order as $src) {
             if (($sources[$src] ?? 0) > 0) $chips[] = ['source' => $src, 'points' => $sources[$src]];

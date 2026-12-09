@@ -69,6 +69,8 @@ export default function HowItWorksScreen() {
                       onPress: () => open('/(tabs)/today', 'play'), testID: 'how-it-works-card-0' },
                     { emoji: '👑', title: t('rules.earn.topTitle'), sub: t('rules.earn.topText', { count: pts.minVotesToWin }),
                       onPress: () => open('/ranks?tab=players&period=season', 'top'), testID: 'how-it-works-card-1' },
+                    // The day's places 4 to 10 (2026-12-09), once the server pays them.
+                    ...(pts.top10 ? [{ emoji: '🏅', title: t('points.top10', { ns: 'me', photos: pts.top10.minPhotos }), value: plus(pts.top10.points) }] : []),
                     { emoji: '🔥', title: t('rules.earn.weekTitle'), sub: t('rules.earn.weekText'), value: plus(pts.perfectWeek ?? 30),
                       onPress: () => open('/(tabs)/passport?focus=week', 'week'), testID: 'how-it-works-card-2' },
                     { emoji: '❤️', title: t('rules.earn.likesTitle'), sub: t('rules.earn.likesText') },

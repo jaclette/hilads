@@ -43,15 +43,15 @@ final class DailyResults
 
     /**
      * What to store and award for a closed challenge's approved proofs.
-     * Returns world (top 3, ranked rows), cities (city => ranked rows) and
-     * cityBest (city => row; live cities only).
+     * Returns world (the day's top 10 since 2026-12-09, ranked rows: 1-3 the podium, 4-10 paid on big days),
+     * cities (city => ranked rows) and cityBest (city => row; live cities only).
      */
     public static function plan(array $rows, array $liveCityIds): array
     {
         $ranked = self::rankProofs($rows);
         $world  = array_values(array_slice(
             array_filter($ranked, static fn(array $r): bool => (int) $r['vote_count'] >= self::MIN_VOTES_TO_WIN),
-            0, 3,
+            0, 10,
         ));
 
         $cities = [];
@@ -168,7 +168,7 @@ final class DailyResults
         $stmt = Database::pdo()->prepare("
             SELECT r.proof_id FROM daily_results r
             JOIN daily_proofs p ON p.id = r.proof_id AND p.moderation_status = 'approved'
-            WHERE r.challenge_id = ? AND r.scope = 'world'
+            WHERE r.challenge_id = ? AND r.scope = 'world' AND r.rank <= 3
             ORDER BY r.rank
         ");
         $stmt->execute([$challengeId]);

@@ -35,7 +35,7 @@ final class DailyResultsTest extends TestCase
             self::proof('e', null,     4, 0, '2026-11-02 07:00:00+00'),
         ], ['city_2', 'city_3']);
 
-        // World: only proofs with a vote, at most 3.
+        // World: only proofs with a vote (the day's top 10 since 2026-12-09; the podium is its first 3).
         $this->assertSame(['e', 'a', 'b'], array_column($plan['world'], 'id'));
         // Every proof with a city is ranked in it, even with 0 votes.
         $this->assertSame(['b', 'c'], array_column($plan['cities']['city_2'], 'id'));
@@ -43,6 +43,17 @@ final class DailyResultsTest extends TestCase
         // Best of a city: live (city_1 is not) and at least one vote (city_3's only proof has none).
         $this->assertSame(['city_2'], array_keys($plan['cityBest']));
         $this->assertSame('b', $plan['cityBest']['city_2']['id']);
+    }
+
+    public function testPlanKeepsTheDaysTop10(): void
+    {
+        $rows = [];
+        for ($i = 0; $i < 12; $i++) $rows[] = self::proof("p{$i}", 'city_1', 1, 0, sprintf('2026-11-02 09:%02d:00+00', $i));
+        $plan = DailyResults::plan($rows, []);
+        $this->assertCount(10, $plan['world'], 'the day\'s top 10, ties to who posted first');
+        $this->assertSame('p0', $plan['world'][0]['id']);
+        $this->assertSame('p9', $plan['world'][9]['id']);
+        $this->assertSame(12, $plan['photos']);
     }
 
     public function testWorldTop3IsEmptyWithoutVotes(): void

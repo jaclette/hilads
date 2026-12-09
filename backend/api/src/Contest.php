@@ -18,6 +18,8 @@ declare(strict_types=1);
  * - At the final week the top headstart_top_n are frozen (N points for #1 … 1 for #N), times headstart_per_rank
  *   (2026-12-09; 1 = as before, the real season 3: 30 for #1 … 3 for #10).
  *   Final = points on final-week challenges + head-start.
+ * - The day's top 10 (2026-12-09): places 4 to 10 earn daily_top10 (5) on days with top10_min_photos (50) photos, the same
+ *   rule as the game, counted here with the qualified likes like the podium.
  * - Ties: most likes (votes) received on the phase's photos, then the first to reach the score, then the earliest to join
  *   the contest, then the earliest account (2026-12-07; was the user id).
  * - Friend and crew points count before the final week only (2026-12-07): never in the final week's points, tie-break
@@ -300,6 +302,7 @@ final class Contest
      * older apps.
      */
     public const KIND_GROUPS = ['daily_proof' => 'play', 'daily_top1' => 'podium', 'daily_top2' => 'podium', 'daily_top3' => 'podium',
+                                'daily_top10' => 'podium',
                                 'friend_joined' => 'friends', 'crew_bonus' => 'friends'];
 
     /**
@@ -516,10 +519,14 @@ final class Contest
                    OR (eb.kind = 'friend_joined' AND EXISTS (SELECT 1 FROM users fu WHERE fu.id = eb.subject_user_id AND {$qf}))
                    OR (eb.kind = 'crew_bonus' AND coalesce((SELECT q.n FROM qfriends q WHERE q.user_id = eb.user_id), 0) >= ?)
                 UNION ALL
-                SELECT c.user_id, 'daily_top' || c.rk, (CASE c.rk WHEN 1 THEN ? WHEN 2 THEN ? ELSE ? END)::int,
+                SELECT c.user_id, CASE WHEN c.rk <= 3 THEN 'daily_top' || c.rk ELSE 'daily_top10' END,
+                       (CASE c.rk WHEN 1 THEN ? WHEN 2 THEN ? WHEN 3 THEN ? ELSE ? END)::int,
                        extract(epoch FROM (c.challenge_date + 1)::timestamp)::bigint, c.challenge_date, c.challenge_date < ?::date
                 FROM cand c JOIN p ON p.user_id = c.user_id
-                WHERE c.rk <= 3 AND c.n >= ? AND (c.rk = 1 OR c.photos >= ?) AND c.challenge_date >= p.join_date
+                -- The day's top 10 (2026-12-09): 1-3 as before; 4-10 pay daily_top10 on a day with top10_min_photos photos
+                -- (and only when the whole podium pays, like the game's DailyPoints).
+                WHERE c.rk <= 10 AND c.n >= ? AND c.challenge_date >= p.join_date
+                  AND (c.rk = 1 OR (c.rk <= 3 AND c.photos >= ?) OR (c.rk > 3 AND c.photos >= ? AND ?::int > 0 AND c.photos >= ?))
             ),
             evt AS (SELECT ev.user_id, " . implode(', ', $sums) . " FROM ev GROUP BY ev.user_id),
             ph AS (
@@ -558,8 +565,8 @@ final class Contest
             [$fws], $kinds, [$start, $end, $sid],                                  // eb
             [$start, $end], $strictArgs, [$sid],                                    // qvotes
             [$start, $end, $today, $sid],                                           // cand (closed days only)
-            [$crew, Scoring::points('daily_top1'), Scoring::points('daily_top2'), Scoring::points('daily_top3'), $fws,
-             DailyResults::MIN_VOTES_TO_WIN, $minPhotos],                          // ev
+            [$crew, Scoring::points('daily_top1'), Scoring::points('daily_top2'), Scoring::points('daily_top3'), Scoring::points('daily_top10'), $fws,
+             DailyResults::MIN_VOTES_TO_WIN, $minPhotos, $minPhotos, Scoring::points('daily_top10'), (int) Scoring::switch('top10_min_photos')],   // ev
             $args,                                                                  // evt
             [$fws, $start, $end, $sid],                                             // ph
         )];
@@ -1164,7 +1171,9 @@ final class Contest
         $pt  = static fn(string $k): int => (int) ($cfg['points'][$k] ?? 0);
         return ['play' => $pt('daily_proof'), 'podium' => [$pt('daily_top1'), $pt('daily_top2'), $pt('daily_top3')], 'week' => $pt('perfect_week'),
                 'friend' => $pt('friend_joined'), 'crew' => $pt('crew_bonus'), 'crewSize' => (int) ($cfg['crew_size'] ?? 5),
-                'friendsPerMonth' => (int) ($cfg['invites_per_season'] ?? 5)];
+                'friendsPerMonth' => (int) ($cfg['invites_per_season'] ?? 5),
+                // The day's places 4 to 10 (2026-12-09): {points, minPhotos}, null when they pay nothing.
+                'top10' => Scoring::top10Info()];
     }
 
     public static function seasonPayload(array $s, ?string $locale = null): array

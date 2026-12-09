@@ -5778,4 +5778,14 @@ run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS excluded_countri
 run($pdo, "ALTER TABLE contest_participants ADD COLUMN IF NOT EXISTS eligibility_declared_at TIMESTAMPTZ", 'contest_participants.eligibility_declared_at');
 run($pdo, "ALTER TABLE contest_participants ADD COLUMN IF NOT EXISTS excluded_countries_shown TEXT[]", 'contest_participants.excluded_countries_shown');
 
+// The day's top 10 (2026-12-09, the owner): places 4 to 10 of the day worldwide earn daily_top10 (config/scoring.php: 5 points,
+// only on a day with top10_min_photos approved photos, 50). score_rules is synced from the config above; the kind joins the
+// CHECK. Reversal: DELETE FROM score_events WHERE kind = 'daily_top10'; restore the CHECK without it.
+run($pdo, "ALTER TABLE score_events DROP CONSTRAINT IF EXISTS score_events_kind_check", 'score_events drop kind check (top 10)');
+run($pdo, "
+    ALTER TABLE score_events
+    ADD CONSTRAINT score_events_kind_check
+    CHECK (kind IN ('accepted', 'meetup', 'debrief', 'ghost', 'date_locked', 'meet_bonus', 'challenge_created', 'challenge_first_taken', 'join', 'present', 'present_host', 'present_host_base', 'submission', 'winner', 'photo_host', 'daily_proof', 'daily_streak', 'daily_vote', 'daily_top1', 'daily_top2', 'daily_top3', 'daily_city_best', 'daily_twist', 'local_pass', 'proposal_selected', 'early_proof', 'perfect_week', 'friend_joined', 'crew_bonus', 'daily_top10'))
+", 'score_events kind check + daily_top10');
+
 echo "\nDone.\n";

@@ -422,7 +422,8 @@
       "other": "Bonus",
       "week": "Settimana perfetta",
       "friends": "Amici",
-      "crew": "Crew"
+      "crew": "Crew",
+      "top10": "Top 10"
     },
     "medal": {
       "city": "a {{city}}",

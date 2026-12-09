@@ -938,7 +938,8 @@
       "other": "Thưởng",
       "week": "Tuần hoàn hảo",
       "friends": "Bạn bè",
-      "crew": "Hội"
+      "crew": "Hội",
+      "top10": "Top 10"
     },
     "medal": {
       "city": "ở {{city}}",

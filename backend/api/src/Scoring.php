@@ -59,6 +59,19 @@ final class Scoring
         return is_bool($default) ? (bool) $value : (int) $value;
     }
 
+    /** The day's places 4 to 10 pay on a day with $photos approved photos worldwide (2026-12-09). */
+    public static function top10Pays(int $photos): bool
+    {
+        return self::points('daily_top10') > 0 && $photos >= (int) self::switch('top10_min_photos');
+    }
+
+    /** What the apps show for places 4 to 10: {points, minPhotos}, or null when they pay nothing. */
+    public static function top10Info(): ?array
+    {
+        $pts = self::points('daily_top10');
+        return $pts > 0 ? ['points' => $pts, 'minPhotos' => (int) self::switch('top10_min_photos')] : null;
+    }
+
     /**
      * The World podium of one challenge: the 3 best photos (most likes, then posted first,
      * DailyResults::rankProofs) with at least $minVotes likes. $minPhotos > 0: a day with

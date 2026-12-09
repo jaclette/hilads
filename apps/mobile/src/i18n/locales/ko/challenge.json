@@ -416,7 +416,8 @@
       "other": "보너스",
       "week": "퍼펙트 위크",
       "friends": "친구",
-      "crew": "크루"
+      "crew": "크루",
+      "top10": "톱 10"
     },
     "medal": {
       "city": "{{city}}에서",

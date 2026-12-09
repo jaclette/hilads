@@ -54,7 +54,9 @@ final class DailyStanding
             'leader'   => $i > 0 ? $place($ranked[0]) : null,
             'next'     => $i === 0 ? $place($ranked[1] ?? null) : null,
             'points'   => ['proof' => Scoring::points('daily_proof'), 'top1' => Scoring::points('daily_top1'),
-                           'top2' => Scoring::points('daily_top2'), 'top3' => Scoring::points('daily_top3')],
+                           'top2' => Scoring::points('daily_top2'), 'top3' => Scoring::points('daily_top3'),
+                           // Places 4 to 10 (2026-12-09): {points, minPhotos}, null when they pay nothing.
+                           'top10' => Scoring::top10Info()],
         ];
     }
 }

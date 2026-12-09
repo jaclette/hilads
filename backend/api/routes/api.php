@@ -13325,7 +13325,7 @@ function dailyCommitPlace(array $user, array $fields): array
 // proof / vote / top / minVotesToWin keep their meaning for older apps (vote is 0 once v2 is live).
 $router->add('GET', '/api/v1/daily/points', function () {
     $today = DailyClock::currentDate();
-    $data = Cache::remember('daily_points_v2_' . $today, 300, static function () use ($today): array {
+    $data = Cache::remember('daily_points_v3_' . $today, 300, static function () use ($today): array {
         $cfg = Scoring::config();
         $v2  = Scoring::isV2($today);
         return [
@@ -13339,6 +13339,8 @@ $router->add('GET', '/api/v1/daily/points', function () {
             'crewBonus'        => Scoring::points('crew_bonus'),
             'invitesPerSeason' => (int) $cfg['invites_per_season'],
             'crewSize'         => (int) $cfg['crew_size'],
+            // The day's places 4 to 10 (2026-12-09): {points, minPhotos}, null when they pay nothing.
+            'top10'            => Scoring::top10Info(),
         ];
     }) ?? [];
     // The season is computed per request (daysLeft moves).

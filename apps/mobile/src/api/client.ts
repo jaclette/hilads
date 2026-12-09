@@ -95,8 +95,8 @@ async function requestOnce<T = unknown>(
     'X-Themes-Rev': '4',
     // V4: this build asks the comparison question, so the API requires the answer on new proofs.
     'X-Compare': '1',
-    // Scoring v2: this build shows the Perfect week / friends / crew sources and goals.
-    'X-Scoring': '2',
+    // Scoring v2: this build shows the Perfect week / friends / crew sources and goals; 3: the day's top 10 (2026-12-09).
+    'X-Scoring': '3',
     // Scoring v2: this install, for one credited invite per phone (lib/installId).
     ...(installId() ? { 'X-Install-Id': installId() as string } : {}),
     // Security audit C1: this guest's key (never in a body); the API derives the public id from it.

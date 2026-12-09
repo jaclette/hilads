@@ -1176,8 +1176,8 @@ export async function fetchMyAcceptances() {
  */
 export async function fetchScoreCelebration() {
   try {
-    // X-Scoring: 2 - this web shows the Perfect week / friends / crew sources and goals.
-    const res = await fetch(`${BASE}/me/score-celebration`, { credentials: 'include', headers: { 'X-Scoring': '2' } })
+    // X-Scoring: 2 - this web shows the Perfect week / friends / crew sources and goals; 3 - the day's top 10 (2026-12-09).
+    const res = await fetch(`${BASE}/me/score-celebration`, { credentials: 'include', headers: { 'X-Scoring': '3' } })
     if (!res.ok) return { points: 0 }
     return await res.json().catch(() => ({ points: 0 }))
   } catch {

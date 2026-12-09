@@ -68,7 +68,7 @@ final class ProfileCard
         $stmt->execute([$userId]);
         $total = (int) $stmt->fetchColumn();
         $stmt = $pdo->prepare("
-            SELECT p.id, (SELECT r.rank FROM daily_results r WHERE r.proof_id = p.id AND r.scope = 'world' LIMIT 1) AS podium
+            SELECT p.id, (SELECT r.rank FROM daily_results r WHERE r.proof_id = p.id AND r.scope = 'world' AND r.rank <= 3 LIMIT 1) AS podium
             FROM daily_proofs p
             WHERE p.user_id = ? AND " . self::REAL . "
             ORDER BY p.vote_count DESC, p.created_at ASC, p.id

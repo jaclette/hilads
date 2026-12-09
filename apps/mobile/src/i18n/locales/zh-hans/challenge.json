@@ -416,7 +416,8 @@
       "other": "奖励",
       "week": "完美一周",
       "friends": "朋友",
-      "crew": "小队"
+      "crew": "小队",
+      "top10": "前十"
     },
     "medal": {
       "city": "在{{city}}",
