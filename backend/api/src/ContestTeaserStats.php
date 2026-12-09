@@ -165,7 +165,9 @@ final class ContestTeaserStats
             $first = min(array_keys($days));
             $from = $from !== null && $from < $first ? $from : $first;
             $to = max(max(array_keys($days)), gmdate('Y-m-d'));
-            for ($d = $from; $d <= $to; $d = gmdate('Y-m-d', strtotime($d . ' +1 day'))) $days[$d] ??= $blank;
+            // Stepped in UTC: strtotime() alone reads the server's zone, and east of UTC "+1 day" landed on the same UTC
+            // date again, so this loop never ended (prod's Teaser tab hung on its first guess, 2026-12-09).
+            for ($d = $from; $d <= $to; $d = gmdate('Y-m-d', strtotime($d . ' 12:00:00 UTC') + 86400)) $days[$d] ??= $blank;
             ksort($days);
         }
 

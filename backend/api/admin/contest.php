@@ -1059,7 +1059,7 @@ admin_nav('/admin/launch-season');
       <tr><th rowspan="2">Day</th><th colspan="4" class="n">New guesses</th><th colspan="4" class="n">New I'm in</th><th rowspan="2" style="width:30%">Guesses ▬ / I'm in ▬</th></tr>
       <tr><?php for ($r = 0; $r < 2; $r++): foreach ($segLabel as $l): ?><th class="n"><?= $esc($l) ?></th><?php endforeach; ?><th class="n">All</th><?php endfor; ?></tr></thead><tbody>
       <?php foreach (array_reverse($ts['days'], true) as $d => $v): ?>
-        <tr><td><?= $esc(gmdate('D M j', strtotime($d))) ?></td>
+        <tr><td><?= $esc(gmdate('D M j', strtotime($d . ' 12:00:00 UTC'))) ?></td>
           <?php foreach (['guesses', 'in'] as $w): foreach ($segLabel as $k => $_): ?><td class="n<?= $v[$w][$k] ? '' : ' ls-muted' ?>"><?= $v[$w][$k] ?></td><?php endforeach; ?><td class="n"><b><?= $sum($v[$w]) ?></b></td><?php endforeach; ?>
           <td><?= $bar($v['guesses']) ?><?= $bar($v['in']) ?></td></tr>
       <?php endforeach; ?>
