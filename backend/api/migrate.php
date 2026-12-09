@@ -5768,4 +5768,14 @@ run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS final_week_stric
 run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS results_at TIMESTAMPTZ", 'contest_seasons.results_at');
 run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS results_notified_at TIMESTAMPTZ", 'contest_seasons.results_notified_at');
 
+// Launch Season excluded countries (2026-12-09): residents of these countries (ISO codes, the country declared at join)
+// can't take part: refused at join, out of the ranking, the players' counter and the head start, and an invited friend
+// from one gives the inviter no contest points. Empty (the default) = no exclusion, every season from before unchanged.
+// The join declaration ("18 or older and not living in an excluded country") is stored with its time and the list shown.
+// Reversal: ALTER TABLE contest_seasons DROP COLUMN excluded_countries;
+//           ALTER TABLE contest_participants DROP COLUMN eligibility_declared_at, DROP COLUMN excluded_countries_shown.
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS excluded_countries TEXT[] NOT NULL DEFAULT '{}'", 'contest_seasons.excluded_countries');
+run($pdo, "ALTER TABLE contest_participants ADD COLUMN IF NOT EXISTS eligibility_declared_at TIMESTAMPTZ", 'contest_participants.eligibility_declared_at');
+run($pdo, "ALTER TABLE contest_participants ADD COLUMN IF NOT EXISTS excluded_countries_shown TEXT[]", 'contest_participants.excluded_countries_shown');
+
 echo "\nDone.\n";

@@ -391,7 +391,9 @@
     "tooLate": "現在加入，你已無法在決賽週前發滿 {{photos}} 張照片，因此本賽季無法獲勝。你的照片仍會計入 {{goal}} 名玩家的目標。",
     "tooLateNoGoal": "現在加入，你已無法在決賽週前發滿 {{photos}} 張照片，因此本賽季無法獲勝。你仍可以繼續玩，賺取 Hilads 積分。",
     "votesN_one": "{{count}} 票",
-    "votesN_other": "{{count}} 票"
+    "votesN_other": "{{count}} 票",
+    "eligibility": "我已年滿 18 歲，且不居住在被排除的國家（{{countries}}）。",
+    "countryExcluded": "本活動不對{{country}}的居民開放。"
   },
   "trip": {
     "sections": {
@@ -700,7 +702,13 @@
       "toGo_other": "還差 {{count}} 人解鎖旅行",
       "reached_one": "{{count}} 名玩家：旅行已解鎖！",
       "reached_other": "{{count}} 名玩家：旅行已解鎖！"
-    }
+    },
+    "gate": {
+      "title": "本活動在你所在的國家無法參加",
+      "text": "{{country}}的居民不能參加。每日挑戰、投票和排行榜不受影響。",
+      "elsewhere": "我住在別處"
+    },
+    "countryOut": "本活動已不再對{{country}}的居民開放，因此你已不在活動排名中。你的 Hilads 積分不變。"
   },
   "hub": {
     "edit": "編輯",

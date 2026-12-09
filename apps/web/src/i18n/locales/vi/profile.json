@@ -429,7 +429,9 @@
       "tooLate": "Nếu tham gia bây giờ, bạn không thể đạt {{photos}} ảnh trước tuần cuối nên không thể thắng mùa này. Ảnh của bạn vẫn được tính vào mốc {{goal}} người chơi.",
       "tooLateNoGoal": "Nếu tham gia bây giờ, bạn không thể đạt {{photos}} ảnh trước tuần cuối nên không thể thắng mùa này. Bạn vẫn có thể chơi để kiếm điểm Hilads.",
       "votesN_one": "{{count}} lượt bình chọn",
-      "votesN_other": "{{count}} lượt bình chọn"
+      "votesN_other": "{{count}} lượt bình chọn",
+      "eligibility": "Tôi từ 18 tuổi trở lên và không sống ở quốc gia bị loại trừ ({{countries}}).",
+      "countryExcluded": "Cuộc thi không mở cho người cư trú tại {{country}}."
     },
     "trip": {
       "sections": {
@@ -750,7 +752,13 @@
         "toGo_other": "Còn {{count}} người nữa để mở khóa chuyến đi",
         "reached_one": "{{count}} người chơi: đã mở khóa chuyến đi!",
         "reached_other": "{{count}} người chơi: đã mở khóa chuyến đi!"
-      }
+      },
+      "gate": {
+        "title": "Cuộc thi không khả dụng ở quốc gia của bạn",
+        "text": "Người cư trú tại {{country}} không thể tham gia. Thử thách hằng ngày, bình chọn và bảng xếp hạng không thay đổi.",
+        "elsewhere": "Tôi sống ở nơi khác"
+      },
+      "countryOut": "Cuộc thi không còn mở cho người cư trú tại {{country}}, nên bạn không còn trong bảng xếp hạng của cuộc thi. Điểm Hilads của bạn không thay đổi."
     }
   },
   "friendReq": {

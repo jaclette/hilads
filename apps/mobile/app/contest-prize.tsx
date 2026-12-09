@@ -15,6 +15,7 @@ import { LS } from '@/features/contest/HalongArt';
 import { useContestShare } from '@/features/contest/useContestShare';
 import { SouvenirLine } from '@/features/contest/SouvenirLine';
 import { useTripNotify } from '@/features/contest/useTripNotify';
+import { CountryGateCard, useCountryGate } from '@/features/contest/CountryGate';
 import { HowToWin } from '@/features/contest/HowToWin';
 import { FounderWord, SampleItinerary } from '@/features/contest/PrizeTrip';
 import { track } from '@/services/analytics';
@@ -60,7 +61,10 @@ export default function ContestPrizeScreen() {
   const upcoming = s?.phase === 'upcoming';
   const now = useNow(60_000);
   const { notified, notify } = useTripNotify(data, setData);
-  const cta = upcoming
+  // Excluded countries (2026-12-09): "not available in your country" instead of Join / "I'm in", with "I live elsewhere".
+  const gate = useCountryGate(data);
+  const cta = gate.gated ? null
+    : upcoming
     ? { label: t(notified ? 'trip.cta.notifyOn' : 'trip.cta.notify'), go: notify }
     : !account
     ? { label: t('contest.join', { name }), go: () => router.push('/auth-gate?reason=contest&returnTo=%2Ftrip' as never) }
@@ -169,6 +173,11 @@ export default function ContestPrizeScreen() {
         {s?.isTest && <Text style={styles.test}>{t('contest.test')}</Text>}
       </View>
 
+      {s && gate.gated && gate.country && (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + Space.sm }]}>
+          <CountryGateCard country={gate.country} onElsewhere={gate.liveElsewhere} />
+        </View>
+      )}
       {s && cta && (
         <View style={[styles.footer, { paddingBottom: insets.bottom + Space.sm }]}>
           <Button icon={upcoming ? (notified ? 'checkmark-circle-outline' : 'notifications-outline') : joined ? 'trophy-outline' : 'rocket-outline'}

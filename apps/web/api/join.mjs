@@ -131,6 +131,13 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
   }
   // The prize's length in days: the season's itinerary (one entry a day), else none (2026-12-07: never a made-up 7).
   const days = s?.itinerary?.length >= 2 ? s.itinerary.length : null
+  // Excluded countries (2026-12-09): the visitor's IP country (Vercel) is in the season's list: "not available in your
+  // country" instead of the app buttons, with "I live elsewhere" (the declaration at join, in the app, decides).
+  const gated = !!(s && country && Array.isArray(s.excludedCountries) && s.excludedCountries.includes(country))
+  let gateCountry = country
+  try { gateCountry = new Intl.DisplayNames([locale], { type: 'region' }).of(country) || country } catch { /* the code */ }
+  const gate = gated ? `<div class="gate" id="gate" role="status"><b>${esc(t('gateTitle'))}</b><p>${esc(t('gateText', { country: gateCountry }))}</p>
+        <button type="button" id="gate-elsewhere">${esc(t('gateElsewhere'))}</button></div>` : ''
   // The live count (2026-12-07, the owner's states; the same in the app's Trip tab). Before the start, the "I'm in" count:
   // "Be one of the first to sign up", from countFrom (Admin, default 10) "Already 24 signed up for the start. Join them."
   // During the season, the players counter (players with the required approved photos, never "signed up"): "Be one of the
@@ -184,6 +191,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg }) {
       ${days ? `<div class="vii"><b>${days}</b><span>${esc(P('daysWord', days))}<small>${esc(t('flights'))}</small></span></div>` : ''}
       <p class="lead">${icon('trophy', 18)}<span>${esc(t('forFirst'))}</span></p>
       ${condition ? `<p class="cond">${esc(condition)}</p>` : ''}
+      ${gate}
       ${cta('hero')}
       <div class="cue" aria-hidden="true"><span>${esc(t('scroll'))}</span>${icon('chevron', 22)}</div>
     </div>
@@ -380,6 +388,9 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .hero h1{font-size:44px;line-height:1.02;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .lead{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:17px}.lead .ico{color:#FFD36B;margin-top:2px}
 .cond{font-size:15px;color:rgba(255,255,255,.92)}
+.gated .cta,.gated .cta2,.gated #sticky{display:none!important}
+.gate{margin-top:10px;padding:14px 16px;border-radius:16px;background:rgba(15,8,4,.55);color:#fff;text-align:center}.gate p{margin:6px 0 0;font-size:15px;opacity:.9}
+.gate button{margin-top:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#241A12;font-weight:800;font-size:15px;cursor:pointer}
 .cta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 24px;border-radius:999px;background:var(--cta);color:#fff;font-weight:800;font-size:19px;text-decoration:none;box-shadow:0 6px 16px rgba(226,99,28,.32);margin-top:6px}
 .cta:active{filter:brightness(.94);transform:scale(.98)}
 .cue{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;opacity:.9;transition:opacity .3s}
@@ -471,7 +482,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 @media (min-width:700px){body{display:block}}
 </style>
 </head>
-<body>
+<body${gated ? ' class="gated"' : ''}>
 <div class="bars" id="bars" aria-hidden="true">${sections.map(() => '<i><b></b></i>').join('')}</div>
 <main class="page" id="page">
 ${sections.join('\n')}
@@ -485,6 +496,9 @@ ${sections.join('\n')}
   var secs=[].slice.call(document.querySelectorAll('.slide')),cue=document.querySelector('.cue');
   var ua=navigator.userAgent||'',isIOS=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),isAndroid=/android/i.test(ua);
   if(!isIOS&&!isAndroid)document.documentElement.classList.add('is-desktop');
+  // Excluded countries: "I live elsewhere" brings the app buttons back.
+  var ge=document.getElementById('gate-elsewhere');
+  if(ge)ge.addEventListener('click',function(){document.body.classList.remove('gated');var g=document.getElementById('gate');if(g)g.hidden=true;});
   // The smart link: the store of this phone, else the last section (badges + QR).
   [].forEach.call(document.querySelectorAll('a.cta'),function(a){ if(isIOS)a.href=a.dataset.ios; else if(isAndroid)a.href=a.dataset.android; });
   // PostHog, as on the other public pages.

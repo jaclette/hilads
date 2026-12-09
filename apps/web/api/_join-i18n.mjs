@@ -91,7 +91,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "In the final week, only votes from players who had an account and an approved photo before it started count. The vote count you see in the app can differ from the one used for the race.",
   "ptsFairPlay": "No multiple accounts and no organised vote exchanges. Hilads can cancel votes and disqualify players.",
   "ptsProvisional": "The ranking at the close is provisional. The winner is announced after checks, at the announced time.",
-  "ptsStaff": "Hilads team members and their close family can't win."
+  "ptsStaff": "Hilads team members and their close family can't win.",
+  "gateTitle": "The contest is not available in your country",
+  "gateText": "Residents of {{country}} can't take part. The daily game, votes and rankings don't change.",
+  "gateElsewhere": "I live elsewhere"
  },
  "fr": {
   "cta": "Télécharger l'app gratuite",
@@ -181,7 +184,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "Pendant la semaine finale, seuls comptent les votes des joueurs qui avaient un compte et une photo validée avant son début. Le nombre de votes affiché dans l'app peut différer de celui utilisé pour la course.",
   "ptsFairPlay": "Pas de comptes multiples ni d'échanges de votes organisés. Hilads peut annuler des votes et disqualifier des joueurs.",
   "ptsProvisional": "Le classement à la clôture est provisoire. Le gagnant est annoncé après vérification, à l'heure annoncée.",
-  "ptsStaff": "Les membres de l'équipe Hilads et leurs proches ne peuvent pas gagner."
+  "ptsStaff": "Les membres de l'équipe Hilads et leurs proches ne peuvent pas gagner.",
+  "gateTitle": "Le concours n'est pas disponible dans ton pays",
+  "gateText": "Les résidents de ce pays ({{country}}) ne peuvent pas participer. Le jeu du jour, les votes et les classements ne changent pas.",
+  "gateElsewhere": "J'habite ailleurs"
  },
  "de": {
   "cta": "Hol dir die kostenlose App",
@@ -271,7 +277,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "In der Finalwoche zählen nur Stimmen von Spielern, die vor ihrem Beginn ein Konto und ein freigegebenes Foto hatten. Die Stimmenzahl in der App kann von der für das Rennen gezählten abweichen.",
   "ptsFairPlay": "Keine Mehrfachkonten und kein organisierter Stimmentausch. Hilads kann Stimmen streichen und Spieler disqualifizieren.",
   "ptsProvisional": "Die Rangliste beim Abschluss ist vorläufig. Der Gewinner wird nach der Prüfung zur angekündigten Zeit bekanntgegeben.",
-  "ptsStaff": "Mitglieder des Hilads-Teams und ihre nahen Angehörigen können nicht gewinnen."
+  "ptsStaff": "Mitglieder des Hilads-Teams und ihre nahen Angehörigen können nicht gewinnen.",
+  "gateTitle": "Der Wettbewerb ist in deinem Land nicht verfügbar",
+  "gateText": "Einwohner dieses Landes ({{country}}) können nicht teilnehmen. Das tägliche Spiel, Stimmen und Ranglisten ändern sich nicht.",
+  "gateElsewhere": "Ich wohne woanders"
  },
  "es": {
   "cta": "Descarga la app gratis",
@@ -361,7 +370,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "En la semana final solo cuentan los votos de jugadores que tenían cuenta y una foto aprobada antes de que empezara. El número de votos que ves en la app puede ser distinto del que cuenta para la carrera.",
   "ptsFairPlay": "Nada de cuentas múltiples ni intercambios de votos organizados. Hilads puede anular votos y descalificar a jugadores.",
   "ptsProvisional": "La clasificación al cierre es provisional. El ganador se anuncia tras las comprobaciones, a la hora anunciada.",
-  "ptsStaff": "Los miembros del equipo de Hilads y sus familiares cercanos no pueden ganar."
+  "ptsStaff": "Los miembros del equipo de Hilads y sus familiares cercanos no pueden ganar.",
+  "gateTitle": "El concurso no está disponible en tu país",
+  "gateText": "Los residentes de {{country}} no pueden participar. El juego diario, los votos y las clasificaciones no cambian.",
+  "gateElsewhere": "Vivo en otro lugar"
  },
  "it": {
   "cta": "Scarica l'app gratis",
@@ -451,7 +463,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "Nella settimana finale contano solo i voti dei giocatori che avevano un account e una foto approvata prima del suo inizio. Il numero di voti che vedi nell'app può essere diverso da quello usato per la gara.",
   "ptsFairPlay": "Niente account multipli né scambi di voti organizzati. Hilads può annullare voti e squalificare giocatori.",
   "ptsProvisional": "La classifica alla chiusura è provvisoria. Il vincitore viene annunciato dopo i controlli, all'ora annunciata.",
-  "ptsStaff": "I membri del team Hilads e i loro familiari stretti non possono vincere."
+  "ptsStaff": "I membri del team Hilads e i loro familiari stretti non possono vincere.",
+  "gateTitle": "Il concorso non è disponibile nel tuo paese",
+  "gateText": "I residenti in questo paese ({{country}}) non possono partecipare. Il gioco del giorno, i voti e le classifiche non cambiano.",
+  "gateElsewhere": "Vivo altrove"
  },
  "pt-br": {
   "cta": "Baixe o app grátis",
@@ -541,7 +556,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "Na semana final, só contam os votos de jogadores que tinham conta e uma foto aprovada antes do início. O número de votos que você vê no app pode ser diferente do usado na corrida.",
   "ptsFairPlay": "Nada de contas múltiplas nem troca organizada de votos. A Hilads pode anular votos e desclassificar jogadores.",
   "ptsProvisional": "O ranking no encerramento é provisório. O vencedor é anunciado após as verificações, no horário anunciado.",
-  "ptsStaff": "Membros da equipe Hilads e seus familiares próximos não podem ganhar."
+  "ptsStaff": "Membros da equipe Hilads e seus familiares próximos não podem ganhar.",
+  "gateTitle": "O concurso não está disponível no seu país",
+  "gateText": "Residentes deste país ({{country}}) não podem participar. O jogo diário, os votos e os rankings não mudam.",
+  "gateElsewhere": "Moro em outro lugar"
  },
  "pt-pt": {
   "cta": "Instala a app gratuita",
@@ -631,7 +649,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "Na semana final, só contam os votos de jogadores que tinham conta e uma foto aprovada antes do início. O número de votos que vês na app pode ser diferente do usado na corrida.",
   "ptsFairPlay": "Nada de contas múltiplas nem trocas organizadas de votos. A Hilads pode anular votos e desclassificar jogadores.",
   "ptsProvisional": "A classificação no fecho é provisória. O vencedor é anunciado depois das verificações, à hora anunciada.",
-  "ptsStaff": "Os membros da equipa Hilads e os seus familiares próximos não podem ganhar."
+  "ptsStaff": "Os membros da equipa Hilads e os seus familiares próximos não podem ganhar.",
+  "gateTitle": "O concurso não está disponível no teu país",
+  "gateText": "Os residentes deste país ({{country}}) não podem participar. O jogo diário, os votos e as classificações não mudam.",
+  "gateElsewhere": "Vivo noutro sítio"
  },
  "nl": {
   "cta": "Download de gratis app",
@@ -721,7 +742,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "In de finaleweek tellen alleen stemmen van spelers die vóór de start een account en een goedgekeurde foto hadden. Het aantal stemmen in de app kan afwijken van het aantal dat voor de race telt.",
   "ptsFairPlay": "Geen meerdere accounts en geen georganiseerde stemruil. Hilads kan stemmen schrappen en spelers diskwalificeren.",
   "ptsProvisional": "De ranglijst bij de sluiting is voorlopig. De winnaar wordt na controle bekendgemaakt, op het aangekondigde tijdstip.",
-  "ptsStaff": "Leden van het Hilads-team en hun naaste familie kunnen niet winnen."
+  "ptsStaff": "Leden van het Hilads-team en hun naaste familie kunnen niet winnen.",
+  "gateTitle": "De wedstrijd is niet beschikbaar in jouw land",
+  "gateText": "Inwoners van dit land ({{country}}) kunnen niet meedoen. Het dagelijkse spel, stemmen en ranglijsten veranderen niet.",
+  "gateElsewhere": "Ik woon ergens anders"
  },
  "id": {
   "cta": "Dapatkan aplikasinya gratis",
@@ -804,7 +828,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "Di minggu final, hanya vote dari pemain yang sudah punya akun dan foto yang disetujui sebelum minggu itu dimulai yang dihitung. Jumlah vote yang kamu lihat di aplikasi bisa berbeda dari yang dipakai untuk balapan.",
   "ptsFairPlay": "Dilarang memakai banyak akun dan bertukar vote secara terorganisir. Hilads bisa membatalkan vote dan mendiskualifikasi pemain.",
   "ptsProvisional": "Peringkat saat penutupan bersifat sementara. Pemenang diumumkan setelah pemeriksaan, pada waktu yang diumumkan.",
-  "ptsStaff": "Anggota tim Hilads dan keluarga dekatnya tidak bisa menang."
+  "ptsStaff": "Anggota tim Hilads dan keluarga dekatnya tidak bisa menang.",
+  "gateTitle": "Kontes ini tidak tersedia di negaramu",
+  "gateText": "Penduduk {{country}} tidak bisa ikut. Game harian, vote, dan peringkat tidak berubah.",
+  "gateElsewhere": "Saya tinggal di tempat lain"
  },
  "fil": {
   "cta": "Kunin ang libreng app",
@@ -894,7 +921,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "Sa huling linggo, ang mga boto lang ng mga player na may account at aprubadong photo bago ito nagsimula ang bibilangin. Puwedeng iba ang bilang ng boto na nakikita mo sa app sa ginagamit para sa karera.",
   "ptsFairPlay": "Bawal ang maraming account at ang organisadong palitan ng boto. Puwedeng kanselahin ng Hilads ang mga boto at i-disqualify ang mga player.",
   "ptsProvisional": "Pansamantala ang ranking sa pagsasara. Iaanunsyo ang nanalo pagkatapos ng pagsusuri, sa inanunsyong oras.",
-  "ptsStaff": "Hindi puwedeng manalo ang mga miyembro ng Hilads team at ang malapit nilang pamilya."
+  "ptsStaff": "Hindi puwedeng manalo ang mga miyembro ng Hilads team at ang malapit nilang pamilya.",
+  "gateTitle": "Hindi available ang contest sa bansa mo",
+  "gateText": "Hindi puwedeng sumali ang mga residente ng {{country}}. Hindi nagbabago ang daily game, mga boto at mga ranking.",
+  "gateElsewhere": "Sa ibang lugar ako nakatira"
  },
  "hi": {
   "cta": "मुफ़्त ऐप पाएँ",
@@ -984,7 +1014,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "फ़ाइनल वीक में सिर्फ़ उन खिलाड़ियों के वोट गिने जाते हैं जिनका अकाउंट और एक मंज़ूर फ़ोटो इसके शुरू होने से पहले था। ऐप में दिखने वाले वोट, रेस में गिने गए वोट से अलग हो सकते हैं।",
   "ptsFairPlay": "कई अकाउंट और मिलकर वोटों की अदला-बदली मना है। Hilads वोट रद्द कर सकता है और खिलाड़ियों को बाहर कर सकता है।",
   "ptsProvisional": "बंद होने पर रैंकिंग अस्थायी होती है। विजेता की घोषणा जाँच के बाद, बताए गए समय पर होती है।",
-  "ptsStaff": "Hilads टीम के सदस्य और उनके करीबी परिवार वाले नहीं जीत सकते।"
+  "ptsStaff": "Hilads टीम के सदस्य और उनके करीबी परिवार वाले नहीं जीत सकते।",
+  "gateTitle": "यह कॉन्टेस्ट तुम्हारे देश में उपलब्ध नहीं है",
+  "gateText": "{{country}} के निवासी हिस्सा नहीं ले सकते। डेली गेम, वोट और रैंकिंग नहीं बदलते।",
+  "gateElsewhere": "मैं कहीं और रहता/रहती हूँ"
  },
  "ja": {
   "cta": "無料アプリを入手",
@@ -1067,7 +1100,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "ファイナルウィークでは、開始前にアカウントと承認済みの写真があったプレイヤーの投票だけがカウントされます。アプリに表示される票数は、レースで使われる票数と異なる場合があります。",
   "ptsFairPlay": "複数アカウントや組織的な投票の交換は禁止です。Hilads は投票を取り消し、プレイヤーを失格にできます。",
   "ptsProvisional": "締め切り時点のランキングは暫定です。優勝者は確認のあと、告知した時刻に発表されます。",
-  "ptsStaff": "Hilads チームのメンバーとその近親者は優勝できません。"
+  "ptsStaff": "Hilads チームのメンバーとその近親者は優勝できません。",
+  "gateTitle": "お住まいの国ではコンテストに参加できません",
+  "gateText": "{{country}}在住の方は参加できません。毎日のチャレンジ、投票、ランキングはそのままです。",
+  "gateElsewhere": "別の国に住んでいます"
  },
  "ko": {
   "cta": "무료 앱 받기",
@@ -1150,7 +1186,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "파이널 위크에는 시작 전에 계정과 승인된 사진이 있던 플레이어의 투표만 집계돼요. 앱에 보이는 투표 수는 레이스에 쓰이는 투표 수와 다를 수 있어요.",
   "ptsFairPlay": "여러 계정 사용과 조직적인 투표 교환은 금지예요. Hilads는 투표를 취소하고 플레이어를 실격시킬 수 있어요.",
   "ptsProvisional": "마감 시점의 순위는 잠정 순위예요. 우승자는 확인 후 공지된 시간에 발표돼요.",
-  "ptsStaff": "Hilads 팀원과 그 가까운 가족은 우승할 수 없어요."
+  "ptsStaff": "Hilads 팀원과 그 가까운 가족은 우승할 수 없어요.",
+  "gateTitle": "거주 국가에서는 대회에 참여할 수 없어요",
+  "gateText": "{{country}} 거주자는 참여할 수 없어요. 데일리 게임, 투표, 랭킹은 그대로예요.",
+  "gateElsewhere": "다른 나라에 살아요"
  },
  "ru": {
   "cta": "Скачать бесплатное приложение",
@@ -1254,7 +1293,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "В финальную неделю считаются только голоса игроков, у которых до её начала были аккаунт и одобренное фото. Число голосов в приложении может отличаться от того, что учитывается в гонке.",
   "ptsFairPlay": "Запрещены несколько аккаунтов и организованный обмен голосами. Hilads может отменять голоса и дисквалифицировать игроков.",
   "ptsProvisional": "Рейтинг на момент закрытия предварительный. Победителя объявят после проверки, в объявленное время.",
-  "ptsStaff": "Члены команды Hilads и их близкие родственники не могут выиграть."
+  "ptsStaff": "Члены команды Hilads и их близкие родственники не могут выиграть.",
+  "gateTitle": "Конкурс недоступен в твоей стране",
+  "gateText": "Жители страны {{country}} не могут участвовать. Ежедневная игра, голоса и рейтинги не меняются.",
+  "gateElsewhere": "Я живу в другой стране"
  },
  "ar": {
   "cta": "احصل على التطبيق مجانًا",
@@ -1372,7 +1414,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "في الأسبوع النهائي، تُحتسب فقط أصوات اللاعبين الذين كان لديهم حساب وصورة مقبولة قبل بدايته. قد يختلف عدد الأصوات الظاهر في التطبيق عن العدد المستخدم في السباق.",
   "ptsFairPlay": "ممنوع استخدام حسابات متعددة أو تبادل الأصوات بشكل منظم. يمكن لـ Hilads إلغاء الأصوات واستبعاد اللاعبين.",
   "ptsProvisional": "الترتيب عند الإغلاق مؤقت. يُعلن الفائز بعد التحقق، في الموعد المعلن.",
-  "ptsStaff": "لا يمكن لأعضاء فريق Hilads وأفراد عائلاتهم المقربين الفوز."
+  "ptsStaff": "لا يمكن لأعضاء فريق Hilads وأفراد عائلاتهم المقربين الفوز.",
+  "gateTitle": "المسابقة غير متاحة في بلدك",
+  "gateText": "لا يمكن للمقيمين في {{country}} المشاركة. اللعبة اليومية والأصوات والتصنيفات لا تتغير.",
+  "gateElsewhere": "أعيش في مكان آخر"
  },
  "th": {
   "cta": "รับแอปฟรี",
@@ -1455,7 +1500,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "ในสัปดาห์สุดท้าย จะนับเฉพาะโหวตจากผู้เล่นที่มีบัญชีและรูปที่ผ่านการอนุมัติก่อนสัปดาห์นี้เริ่ม จำนวนโหวตที่เห็นในแอปอาจต่างจากที่ใช้ในการแข่งขัน",
   "ptsFairPlay": "ห้ามใช้หลายบัญชีและห้ามแลกโหวตกันอย่างเป็นระบบ Hilads สามารถยกเลิกโหวตและตัดสิทธิ์ผู้เล่นได้",
   "ptsProvisional": "อันดับตอนปิดการแข่งขันเป็นอันดับชั่วคราว ผู้ชนะจะประกาศหลังการตรวจสอบ ตามเวลาที่แจ้งไว้",
-  "ptsStaff": "ทีมงาน Hilads และครอบครัวใกล้ชิดไม่สามารถเป็นผู้ชนะได้"
+  "ptsStaff": "ทีมงาน Hilads และครอบครัวใกล้ชิดไม่สามารถเป็นผู้ชนะได้",
+  "gateTitle": "การแข่งขันนี้ไม่เปิดในประเทศของคุณ",
+  "gateText": "ผู้ที่อาศัยอยู่ใน{{country}}ไม่สามารถเข้าร่วมได้ เกมรายวัน โหวต และอันดับยังเหมือนเดิม",
+  "gateElsewhere": "ฉันอาศัยอยู่ที่อื่น"
  },
  "vi": {
   "cta": "Tải ứng dụng miễn phí",
@@ -1538,7 +1586,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "Trong tuần cuối, chỉ phiếu của những người chơi đã có tài khoản và một ảnh được duyệt trước khi tuần này bắt đầu mới được tính. Số phiếu hiển thị trong app có thể khác với số dùng cho cuộc đua.",
   "ptsFairPlay": "Không dùng nhiều tài khoản, không đổi phiếu có tổ chức. Hilads có thể hủy phiếu và loại người chơi.",
   "ptsProvisional": "Bảng xếp hạng lúc kết thúc là tạm thời. Người thắng được công bố sau khi kiểm tra, vào giờ đã thông báo.",
-  "ptsStaff": "Thành viên đội ngũ Hilads và người thân trong gia đình họ không thể thắng."
+  "ptsStaff": "Thành viên đội ngũ Hilads và người thân trong gia đình họ không thể thắng.",
+  "gateTitle": "Cuộc thi không khả dụng ở quốc gia của bạn",
+  "gateText": "Người cư trú tại {{country}} không thể tham gia. Thử thách hằng ngày, bình chọn và bảng xếp hạng không thay đổi.",
+  "gateElsewhere": "Tôi sống ở nơi khác"
  },
  "zh-hans": {
   "cta": "免费下载应用",
@@ -1621,7 +1672,10 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "决赛周只计算在它开始前已有账号和一张通过审核照片的玩家的投票。应用里显示的票数可能和比赛使用的票数不同。",
   "ptsFairPlay": "禁止多个账号和有组织的互投。Hilads 可以取消投票并取消玩家资格。",
   "ptsProvisional": "截止时的排名为暂定排名。冠军会在核查后于公布的时间揭晓。",
-  "ptsStaff": "Hilads 团队成员及其近亲不能获奖。"
+  "ptsStaff": "Hilads 团队成员及其近亲不能获奖。",
+  "gateTitle": "本活动在你所在的国家不可参加",
+  "gateText": "{{country}}的居民不能参加。每日挑战、投票和排行榜不受影响。",
+  "gateElsewhere": "我住在别处"
  },
  "zh-hant": {
   "cta": "免費下載應用程式",
@@ -1704,6 +1758,9 @@ export const JOIN_STRINGS = {
   "ptsFinalVotes": "決賽週只計算在它開始前已有帳號和一張通過審核照片的玩家的投票。App 裡顯示的票數可能和比賽使用的票數不同。",
   "ptsFairPlay": "禁止多個帳號和有組織的互投。Hilads 可以取消投票並取消玩家資格。",
   "ptsProvisional": "截止時的排名為暫定排名。冠軍會在核查後於公布的時間揭曉。",
-  "ptsStaff": "Hilads 團隊成員及其近親不能獲獎。"
+  "ptsStaff": "Hilads 團隊成員及其近親不能獲獎。",
+  "gateTitle": "本活動在你所在的國家無法參加",
+  "gateText": "{{country}}的居民不能參加。每日挑戰、投票和排行榜不受影響。",
+  "gateElsewhere": "我住在別處"
  }
 }

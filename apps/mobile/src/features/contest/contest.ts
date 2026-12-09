@@ -60,6 +60,8 @@ export interface ContestSeason {
   /** 2026-12-09: the ranking at the close is provisional until the winner is announced; when that will be (ISO UTC, null = not set). */
   provisional?: boolean;
   resultsAt?: string | null;
+  /** Residents of these countries can't take part (ISO codes, 2026-12-09; empty / absent = none). */
+  excludedCountries?: string[];
   rulesUrl: string;
 }
 
@@ -69,6 +71,8 @@ export interface ContestMeJoined {
   joined: true;
   disqualified: boolean;
   excluded?: boolean;
+  /** Out because the country they declared was added to the excluded countries (2026-12-09). */
+  excludedCountry?: string;
   /** Security audit H3: points count once the account's email is confirmed (absent from older servers). */
   emailVerified?: boolean;
   seasonRank?: number | null;
@@ -127,6 +131,8 @@ export interface ContestOverview {
               recent?: { userId: string; name: string | null; photoUrl: string | null }[] };
   participants?: number;
   me?: ContestMeJoined | ContestMeNotJoined | null;
+  /** Excluded countries (2026-12-09): where this person seems to live is excluded (not joined yet), else null. */
+  countryGate?: { country: string } | null;
 }
 
 export interface ContestRow {
@@ -166,7 +172,8 @@ export function fetchContestRanking(phase: 'season' | 'final'): Promise<ContestR
 }
 
 export function joinContest(seasonId: number, country: string): Promise<ContestOverview & { result: 'joined' | 'already' }> {
-  return api.post('/contest/join', { seasonId, country, ageConfirmed: true, rulesAccepted: true });
+  // eligibilityConfirmed: "18 or older and not living in an excluded country" (the one checkbox, 2026-12-09).
+  return api.post('/contest/join', { seasonId, country, ageConfirmed: true, eligibilityConfirmed: true, rulesAccepted: true });
 }
 
 /**

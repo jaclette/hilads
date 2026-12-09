@@ -12879,6 +12879,10 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tr-winner { align-items: center; text-align: center; }
 .tr-you-finished { color: var(--primary-text); font-size: 17px; }
 .tr-live { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: var(--primary-tint); color: var(--primary-on-tint); font-size: 13px; font-weight: 800; }
+/* Excluded countries: "not available in your country" (2026-12-09). */
+.ls-gate { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--muted); }
+.ls-gate .tr-card-title { color: var(--text); }
+.ls-gate .ls-link { background: none; border: 0; min-height: 44px; cursor: pointer; }
 /* After the close, until the winner is announced (2026-12-09). */
 .tr-provisional { display: inline-block; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .tr-pinned { display: flex; flex-direction: column; gap: 4px; } .tr-pinned small { font-size: 13px; font-weight: 600; color: var(--muted); }

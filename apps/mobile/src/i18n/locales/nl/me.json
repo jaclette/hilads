@@ -404,7 +404,9 @@
     "tooLate": "Als je nu meedoet, haal je de {{photos}} foto's voor de finaleweek niet meer, dus kun je dit seizoen niet winnen. Je foto's tellen wel mee voor de {{goal}} spelers.",
     "tooLateNoGoal": "Als je nu meedoet, haal je de {{photos}} foto's voor de finaleweek niet meer, dus kun je dit seizoen niet winnen. Je kunt nog steeds spelen voor je Hilads-punten.",
     "votesN_one": "{{count}} stem",
-    "votesN_other": "{{count}} stemmen"
+    "votesN_other": "{{count}} stemmen",
+    "eligibility": "Ik ben 18 jaar of ouder en woon niet in een uitgesloten land ({{countries}}).",
+    "countryExcluded": "De wedstrijd staat niet open voor inwoners van dit land ({{country}})."
   },
   "trip": {
     "sections": {
@@ -718,7 +720,13 @@
       "toGo_other": "Nog {{count}} om de reis te ontgrendelen",
       "reached_one": "{{count}} speler: reis ontgrendeld!",
       "reached_other": "{{count}} spelers: reis ontgrendeld!"
-    }
+    },
+    "gate": {
+      "title": "De wedstrijd is niet beschikbaar in jouw land",
+      "text": "Inwoners van dit land ({{country}}) kunnen niet meedoen. Het dagelijkse spel, stemmen en ranglijsten veranderen niet.",
+      "elsewhere": "Ik woon ergens anders"
+    },
+    "countryOut": "De wedstrijd staat niet meer open voor inwoners van jouw land ({{country}}), dus je staat niet meer in de ranglijst. Je Hilads-punten veranderen niet."
   },
   "hub": {
     "edit": "Bewerken",

@@ -35,6 +35,11 @@ declare(strict_types=1);
  *   it. The game's own like counts are unchanged, and a voter is never told. Off = the qualified-account rule alone.
  * - The result (2026-12-09): the ranking at the close is provisional; the winner shows (and ContestNotify pushes the
  *   participants once) when the season is ended, Admin confirmed the winner and results_at (if set) has come.
+ * - Excluded countries (2026-12-09, excluded_countries; empty = none): the country a player DECLARES at join decides (by
+ *   residence, not nationality). Such a player can't join, and one who joined before the country was added is out of the
+ *   ranking, the players' counter and the head start (participants()); a friend from one gives no contest points.
+ *   guessedCountry() (home country, the device's region, the IP's) only shows "not available in your country"; the
+ *   player can say they live elsewhere and the declaration decides. The game, votes and Ranks never change.
  * - Everything is computed on read (cached CACHE_TTL s); only the head-start is stored.
  * - Invalidating a photo for the campaign removes its points and its likes here (the game keeps them).
  * - Test seasons (is_test): only contest_testers see and join them; testers never join a
@@ -150,6 +155,7 @@ final class Contest
         $r['final_week_strict_votes'] = DailyProofRepository::bool($r['final_week_strict_votes'] ?? false);
         $r['results_at'] = ($r['results_at'] ?? null) ?: null;
         $r['results_notified_at'] = ($r['results_notified_at'] ?? null) ?: null;
+        $r['excluded_countries'] = self::parseCountries($r['excluded_countries'] ?? null);
         $r['show_on_join'] = DailyProofRepository::bool($r['show_on_join'] ?? false);
         $prize = json_decode((string) ($r['prize_i18n'] ?? ''), true);
         $r['prize_i18n'] = is_array($prize) && $prize !== [] ? $prize : self::DEFAULT_PRIZE;
@@ -261,17 +267,25 @@ final class Contest
         if (($body['rulesAccepted'] ?? null) !== true) throw new InvalidArgumentException('invalid_rules');
         $country = strtoupper(trim((string) ($body['country'] ?? '')));
         if (!preg_match('/^[A-Z]{2}$/', $country)) throw new InvalidArgumentException('invalid_country');
+        // Excluded countries (2026-12-09): the declared country of residence decides; with a list, the declaration
+        // ("18 or older and not living in an excluded country") is required and stored with the list shown.
+        $excluded = $season['excluded_countries'] ?? [];
+        if (in_array($country, $excluded, true)) throw new InvalidArgumentException('country_excluded');
+        $declared = ($body['eligibilityConfirmed'] ?? null) === true;
+        if ($excluded !== [] && !$declared) throw new InvalidArgumentException('invalid_eligibility');
 
         $pdo  = Database::pdo();
         $stmt = $pdo->prepare("SELECT invited_by_user_id FROM users WHERE id = ?");
         $stmt->execute([$userId]);
         $ref  = $stmt->fetchColumn() ?: null;
         $ins  = $pdo->prepare("
-            INSERT INTO contest_participants (season_id, user_id, age_confirmed, country, rules_accepted_at, rules_version, referred_by, install_id)
-            VALUES (?, ?, true, ?, now(), ?, ?, ?)
+            INSERT INTO contest_participants (season_id, user_id, age_confirmed, country, rules_accepted_at, rules_version, referred_by, install_id,
+                                              eligibility_declared_at, excluded_countries_shown)
+            VALUES (?, ?, true, ?, now(), ?, ?, ?, " . ($declared ? 'now()' : 'NULL') . ", ?::text[])
             ON CONFLICT (season_id, user_id) DO NOTHING
         ");
-        $ins->execute([$season['id'], $userId, $country, self::rulesVersion($season['id']), $ref, Invites::installId()]);
+        $ins->execute([$season['id'], $userId, $country, self::rulesVersion($season['id']), $ref, Invites::installId(),
+                       $declared ? self::pgArray($excluded) : null]);
         self::forget($season['id']);
         return $ins->rowCount() === 1 ? 'joined' : 'already';
     }
@@ -342,6 +356,7 @@ final class Contest
             FROM contest_participants cp JOIN users u ON u.id = cp.user_id
             WHERE cp.season_id = ? AND u.deleted_at IS NULL AND NOT (" . self::excludedSql('u', $test) . ")
             " . ($test ? '' : "AND NOT EXISTS (SELECT 1 FROM contest_testers t WHERE t.user_id = cp.user_id)") . "
+            " . self::countryOkSql($season, 'cp.country') . "
         ");
         $stmt->execute([$season['id']]);
         $participants = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -449,7 +464,8 @@ final class Contest
             $sums[] = "coalesce(max(ev.at) FILTER (WHERE {$cond}), 0) AS {$part}_reached";
         }
         $qv = self::qualifiedSql('vu');
-        $qf = self::qualifiedSql('fu');
+        // An invited friend from an excluded country gives no contest points (2026-12-09).
+        $qf = self::qualifiedSql('fu') . self::countryOkSql($season, self::friendCountrySql($season, 'fu'));
         [$strict, $strictArgs] = self::finalVoterSql($season, 'vu', 'dc');
         $sql = "
             WITH p AS (
@@ -825,6 +841,74 @@ final class Contest
                 [$fws, DailyClock::dropAt($fws)->getTimestamp(), $fws]];
     }
 
+    // ── Excluded countries (2026-12-09) ──────────────────────────────────────
+
+    /** A text[] from Postgres ('{BR,IT}'), an array or a "BR, IT" string → unique upper-case ISO codes (invalid ones dropped). */
+    public static function parseCountries(mixed $v): array
+    {
+        if (is_string($v)) $v = preg_split('/[\s,;{}"]+/', $v, -1, PREG_SPLIT_NO_EMPTY);
+        if (!is_array($v)) return [];
+        $out = [];
+        foreach ($v as $c) {
+            $c = strtoupper(trim((string) $c));
+            if (preg_match('/^[A-Z]{2}$/', $c) && !in_array($c, $out, true)) $out[] = $c;
+        }
+        return $out;
+    }
+
+    /** Postgres array literal of ISO codes (validated, so safe to quote). */
+    public static function pgArray(array $codes): string
+    {
+        return '{' . implode(',', self::parseCountries($codes)) . '}';
+    }
+
+    /** ' AND <expr> NOT IN (...)' for the season's excluded countries, or '' (the codes are validated ISO codes). */
+    public static function countryOkSql(array $season, string $expr): string
+    {
+        $list = self::parseCountries($season['excluded_countries'] ?? []);
+        if ($list === []) return '';
+        return " AND coalesce({$expr}, '') NOT IN ('" . implode("', '", $list) . "')";
+    }
+
+    /** Where an invited friend lives, as best we know: their declared country in this season, else their home country, else their sign-up IP's. */
+    public static function friendCountrySql(array $season, string $u): string
+    {
+        $sid = (int) $season['id'];
+        return "coalesce((SELECT cpf.country FROM contest_participants cpf WHERE cpf.season_id = {$sid} AND cpf.user_id = {$u}.id),
+                         upper({$u}.home_country), (SELECT us.country FROM user_signups us WHERE us.user_id = {$u}.id))";
+    }
+
+    /** The phone's region from its settings (X-Device-Region, the app since 2026-12-09), else null. */
+    public static function deviceRegion(): ?string
+    {
+        $r = strtoupper(trim((string) ($_SERVER['HTTP_X_DEVICE_REGION'] ?? '')));
+        return preg_match('/^[A-Z]{2}$/', $r) ? $r : null;
+    }
+
+    /** Where this person seems to live: home country, else the device's region, else the IP's country (Cloudflare). */
+    public static function guessedCountry(?string $userId): ?string
+    {
+        if ($userId !== null) {
+            $stmt = Database::pdo()->prepare("SELECT home_country FROM users WHERE id = ?");
+            $stmt->execute([$userId]);
+            $home = strtoupper(trim((string) $stmt->fetchColumn()));
+            if (preg_match('/^[A-Z]{2}$/', $home)) return $home;
+        }
+        return self::deviceRegion() ?? (class_exists('Request') ? Request::country() : null);
+    }
+
+    /** The gate: ['country' => 'BR'] when the guessed country is excluded, else null (pure on $guessed). */
+    public static function gateFor(array $season, ?string $guessed): ?array
+    {
+        return $guessed !== null && in_array($guessed, $season['excluded_countries'] ?? [], true) ? ['country' => $guessed] : null;
+    }
+
+    private static function countryGate(array $season, ?string $userId): ?array
+    {
+        if (($season['excluded_countries'] ?? []) === []) return null;
+        return self::gateFor($season, self::guessedCountry($userId));
+    }
+
     // ── The result: provisional, then announced (2026-12-09) ─────────────────
 
     /**
@@ -1118,6 +1202,8 @@ final class Contest
             // The result (2026-12-09): the ranking at the close stays provisional until the winner is announced; resultsAt
             // (ISO UTC, null = none set) is when it will be, for the countdown, while it is still to come.
             'provisional' => in_array(self::phase($s), ['over', 'ended'], true) && !self::announced($s),
+            // Residents of these countries can't take part (ISO codes, 2026-12-09; empty = none).
+            'excludedCountries' => $s['excluded_countries'],
             'resultsAt' => !empty($s['results_at']) ? gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['results_at'])) : null,
             'rulesUrl' => 'https://hilads.live/launch-season/rules' . ($s['is_test'] ? '?season=' . $s['id'] : ''),
         ];
@@ -1238,7 +1324,7 @@ final class Contest
             'destination' => $p['tab']['destination'] ?? null,
             'phase' => $p['phase'], 'startDate' => $p['startDate'], 'endDate' => $p['endDate'], 'finalWeekStart' => $p['finalWeekStart'],
             'points' => $p['points'], 'headstartTopN' => $s['headstart_top_n'], 'headstartPerRank' => $s['headstart_per_rank'],
-            'finalVotesStrict' => $s['final_week_strict_votes'], 'resultsAt' => $p['resultsAt'],
+            'finalVotesStrict' => $s['final_week_strict_votes'], 'resultsAt' => $p['resultsAt'], 'excludedCountries' => $s['excluded_countries'],
             'goalPlayers' => $s['prize_threshold_players'], 'goalPhotos' => $s['prize_threshold_photos'],
             'finalWeekMinPhotos' => (int) $s['final_week_min_photos'], 'lastJoinDate' => self::lastJoinDate($s), 'today' => DailyClock::currentDate(),
             'counter' => isset($st['counter']) ? ['players' => $st['counter']['players'] ?? null, 'showFrom' => $st['counter']['showFrom'] ?? null,
@@ -1287,13 +1373,16 @@ final class Contest
                     // My seat on the boarding pass: my place in the order players joined (the disqualified left out).
                     'seat' => self::seatOf($st['rows'], $userId),
                 ];
-            } elseif (self::participant($season['id'], $userId) !== null) {
+            } elseif (($part0 = self::participant($season['id'], $userId)) !== null) {
                 $me = ['joined' => true, 'disqualified' => false, 'excluded' => true];
+                // Their declared country was added to the list after they joined (2026-12-09): the Trip tab says so in one line.
+                $cc0 = strtoupper((string) ($part0['country'] ?? ''));
+                if (in_array($cc0, $season['excluded_countries'], true)) $me['excludedCountry'] = $cc0;
             } else {
                 $block = self::joinBlock($season, $userId, self::isDevBuild());
                 $stmt  = Database::pdo()->prepare("SELECT home_country FROM users WHERE id = ?");
                 $stmt->execute([$userId]);
-                $cc    = $stmt->fetchColumn() ?: (class_exists('Request') ? Request::country() : null);
+                $cc    = $stmt->fetchColumn() ?: self::deviceRegion() ?: (class_exists('Request') ? Request::country() : null);
                 $last  = self::lastJoinDate($season);
                 $me = ['joined' => false, 'canJoin' => $block === null, 'reason' => $block, 'suggestedCountry' => $cc ? strtoupper((string) $cc) : null,
                        // Joining after the last day to join still counts toward the players' goal, but can't win (the Join screen says so first).
@@ -1314,6 +1403,10 @@ final class Contest
             'counter' => isset($st['counter']) ? $st['counter'] + ['signedUp' => self::signedUp($season)] : null,
             'participants' => $st['totals']['participants'] ?? 0,
             'me'      => $me,
+            // Excluded countries (2026-12-09): where this person seems to live (home country, the device's region, the IP's)
+            // is in the list, and they haven't joined: the apps show "not available in your country" instead of the join
+            // and "I'm in" buttons, with "I live elsewhere" (the declaration at join decides). Null = no gate.
+            'countryGate' => ($me['joined'] ?? false) ? null : self::countryGate($season, $userId),
         ];
     }
 

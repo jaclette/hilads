@@ -417,7 +417,9 @@
     "tooLate": "Se entrares agora, já não consegues chegar às {{photos}} fotos antes da semana final, por isso não podes ganhar esta temporada. As tuas fotos continuam a contar para os {{goal}} jogadores.",
     "tooLateNoGoal": "Se entrares agora, já não consegues chegar às {{photos}} fotos antes da semana final, por isso não podes ganhar esta temporada. Podes continuar a jogar pelos teus pontos do Hilads.",
     "votesN_one": "{{count}} voto",
-    "votesN_other": "{{count}} votos"
+    "votesN_other": "{{count}} votos",
+    "eligibility": "Tenho 18 anos ou mais e não vivo num país excluído ({{countries}}).",
+    "countryExcluded": "O concurso não está aberto a residentes deste país ({{country}})."
   },
   "trip": {
     "sections": {
@@ -732,7 +734,13 @@
       "toGo_other": "Faltam {{count}} para desbloquear a viagem",
       "reached_one": "{{count}} jogador: viagem desbloqueada!",
       "reached_other": "{{count}} jogadores: viagem desbloqueada!"
-    }
+    },
+    "gate": {
+      "title": "O concurso não está disponível no teu país",
+      "text": "Os residentes deste país ({{country}}) não podem participar. O jogo diário, os votos e as classificações não mudam.",
+      "elsewhere": "Vivo noutro sítio"
+    },
+    "countryOut": "O concurso já não está aberto a residentes do teu país ({{country}}), por isso sais da classificação. Os teus pontos Hilads não mudam."
   },
   "hub": {
     "edit": "Editar",

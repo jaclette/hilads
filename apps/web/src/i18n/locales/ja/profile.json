@@ -429,7 +429,9 @@
       "tooLate": "今から参加しても、ファイナルウィークまでに写真{{photos}}枚には届かないため、今シーズンは優勝できません。それでもあなたの写真は{{goal}}人の目標にカウントされます。",
       "tooLateNoGoal": "今から参加しても、ファイナルウィークまでに写真{{photos}}枚には届かないため、今シーズンは優勝できません。Hilads のポイントのためにプレイは続けられます。",
       "votesN_one": "{{count}}票",
-      "votesN_other": "{{count}}票"
+      "votesN_other": "{{count}}票",
+      "eligibility": "18歳以上で、対象外の国（{{countries}}）に住んでいません。",
+      "countryExcluded": "このコンテストは{{country}}在住の方は参加できません。"
     },
     "trip": {
       "sections": {
@@ -750,7 +752,13 @@
         "toGo_other": "旅行の解放まであと{{count}}人",
         "reached_one": "{{count}}人達成：旅行が解放されました！",
         "reached_other": "{{count}}人達成：旅行が解放されました！"
-      }
+      },
+      "gate": {
+        "title": "お住まいの国ではコンテストに参加できません",
+        "text": "{{country}}在住の方は参加できません。毎日のチャレンジ、投票、ランキングはそのままです。",
+        "elsewhere": "別の国に住んでいます"
+      },
+      "countryOut": "{{country}}在住の方が対象外になったため、コンテストのランキングから外れました。Hilads のポイントは変わりません。"
     }
   },
   "friendReq": {

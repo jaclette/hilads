@@ -102,6 +102,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ra = trim((string) ($_POST['results_at'] ?? ''));
             if ($ra !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $ra)) throw new InvalidArgumentException('Winner announced at: a date and time (UTC), or empty.');
             $fields['results_at'] = $ra === '' ? null : str_replace('T', ' ', $ra) . ':00+00';
+            // Excluded countries (2026-12-09): ISO codes, residents can't take part (empty = none).
+            $rawCc = strtoupper(trim((string) ($_POST['excluded_countries'] ?? '')));
+            $ccs = $rawCc === '' ? [] : preg_split('/[\s,;]+/', $rawCc, -1, PREG_SPLIT_NO_EMPTY);
+            foreach ($ccs as $cc) if (!preg_match('/^[A-Z]{2}$/', $cc)) throw new InvalidArgumentException("Excluded countries: \"{$cc}\" isn't a 2-letter ISO code (e.g. BR, IT).");
+            $fields['excluded_countries'] = Contest::pgArray($ccs);
             $fields['is_test'] = !empty($_POST['is_test']) ? 'true' : 'false';
             // The season the /join landing shows (2026-12-03): at most one, its name and test markers never shown there.
             $fields['show_on_join'] = !empty($_POST['show_on_join']) ? 'true' : 'false';
@@ -125,11 +130,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 foreach ($fields as $k => $v) {
                     $was = is_bool($old[$k]) ? ($old[$k] ? 'true' : 'false') : (string) $old[$k];
                     if ($k === 'results_at' && $old[$k] !== null && $v !== null && strtotime((string) $old[$k]) === strtotime((string) $v)) continue;
+                    if ($k === 'excluded_countries') {
+                        if (Contest::parseCountries($old[$k]) === Contest::parseCountries($v)) continue;
+                        $changed[$k] = [implode(',', Contest::parseCountries($old[$k])), implode(',', Contest::parseCountries($v))];
+                        continue;
+                    }
                     if ($was !== (string) $v) $changed[$k] = [$was, $v];
                 }
                 Contest::log($id, 'settings', null, $changed);
                 Contest::forget($id);
                 $msg = 'Season saved' . ($changed ? ' (' . implode(', ', array_keys($changed)) . ')' : ', nothing changed') . '. Standings recomputed.';
+                // The excluded countries changed once the season has started (2026-12-09): say who it moves.
+                if (isset($changed['excluded_countries']) && !in_array(Contest::phase($old), ['draft', 'upcoming'], true)) {
+                    $now = Contest::parseCountries($fields['excluded_countries']);
+                    $hit = 0;
+                    if ($now !== []) {
+                        $st = $pdo->prepare("SELECT count(*) FROM contest_participants WHERE season_id = ? AND country = ANY(?::text[])");
+                        $st->execute([$id, Contest::pgArray($now)]);
+                        $hit = (int) $st->fetchColumn();
+                    }
+                    $msg .= " Warning: the season has already started. Excluded countries are now " . ($now ? implode(', ', $now) : 'none')
+                          . ": {$hit} participant(s) who declared one of them are out of the ranking, the players' counter and the head start (the Trip tab tells them, no push).";
+                }
                 if (!empty($_POST['refreeze']) && ($s = Contest::season($id)) && $s['headstart_frozen_at'] !== null) {
                     $n = Contest::freezeHeadstart($s, true);
                     Contest::log($id, 'refreeze_headstart', null, ['players' => $n]);
@@ -549,6 +571,10 @@ admin_nav('/admin/launch-season');
         ?>
         <p style="margin:12px 0 0"><label>Winner announced at (UTC) <input type="datetime-local" name="results_at" value="<?= $esc($raVal) ?>"></label>
           <span class="ls-muted">Empty = the winner shows as soon as you confirm them (as before). Set: the ranking at the close shows as provisional with a countdown; at this time the winner shows and the participants get one push, <strong>only if the season is ended and the winner confirmed</strong> (else "We're checking the results", no countdown, no push, until you do). Suggested: 24 h after the close<?php if (!empty($s['end_date'])): ?> = <?= $esc(DailyClock::dropAt((new DateTimeImmutable($s['end_date'] . ' 12:00:00', new DateTimeZone('UTC')))->modify('+2 day')->format('Y-m-d'))->format('Y-m-d H:i')) ?> UTC<?php endif; ?>.</span></p>
+        <?php $started = $s && !in_array(Contest::phase($s), ['draft', 'upcoming'], true); ?>
+        <p style="margin:8px 0 0"><label>Excluded countries (ISO codes) <input type="text" name="excluded_countries" value="<?= $esc(implode(', ', $s['excluded_countries'] ?? [])) ?>" placeholder="e.g. BR, IT" style="width:160px"></label>
+          <span class="ls-muted">Residents of these countries can't take part (the country declared at join decides; residence, not nationality). Empty = none. Fix the list before the season starts.</span>
+          <?php if ($started): ?><br><strong style="color:var(--bad)">This season has started: changing the list moves the participants who declared those countries out of (or back into) the ranking, the players' counter and the head start.</strong><?php endif; ?></p>
         <p style="margin:8px 0 0"><label><input type="checkbox" name="final_week_strict_votes" value="1"<?= !empty($s['final_week_strict_votes']) ? ' checked' : '' ?>> Final week: a like counts for the contest only from an account created before the final week with an approved photo dated before it (the day's places and the tie-break; the like still shows and counts in the game, and the voter is never told)</label></p>
         <p style="margin:12px 0 0"><label><input type="checkbox" name="is_test" value="1"<?= !empty($s['is_test']) ? ' checked' : '' ?>> Test season: only the testers below see it (and only they get the "season is live" push); never in a real season</label></p>
         <p style="margin:8px 0 0"><label><input type="checkbox" name="show_on_join" value="1"<?= !empty($s['show_on_join']) ? ' checked' : '' ?>> Show on /join: the ad landing page reads this season's photos, itinerary, founder, prize and goal (one season at a time; its name and "test" are never shown there)</label></p>

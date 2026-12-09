@@ -429,7 +429,9 @@
       "tooLate": "Kalau gabung sekarang, kamu tidak bisa lagi mencapai {{photos}} foto sebelum minggu final, jadi kamu tidak bisa menang musim ini. Fotomu tetap dihitung untuk target {{goal}} pemain.",
       "tooLateNoGoal": "Kalau gabung sekarang, kamu tidak bisa lagi mencapai {{photos}} foto sebelum minggu final, jadi kamu tidak bisa menang musim ini. Kamu tetap bisa main untuk poin Hilads-mu.",
       "votesN_one": "{{count}} vote",
-      "votesN_other": "{{count}} vote"
+      "votesN_other": "{{count}} vote",
+      "eligibility": "Saya berusia 18 tahun atau lebih dan tidak tinggal di negara yang dikecualikan ({{countries}}).",
+      "countryExcluded": "Kontes ini tidak terbuka untuk penduduk {{country}}."
     },
     "trip": {
       "sections": {
@@ -750,7 +752,13 @@
         "toGo_other": "{{count}} lagi untuk membuka perjalanan",
         "reached_one": "{{count}} pemain: perjalanan terbuka!",
         "reached_other": "{{count}} pemain: perjalanan terbuka!"
-      }
+      },
+      "gate": {
+        "title": "Kontes ini tidak tersedia di negaramu",
+        "text": "Penduduk {{country}} tidak bisa ikut. Game harian, vote, dan peringkat tidak berubah.",
+        "elsewhere": "Saya tinggal di tempat lain"
+      },
+      "countryOut": "Kontes ini tidak lagi terbuka untuk penduduk {{country}}, jadi kamu keluar dari peringkatnya. Poin Hilads-mu tidak berubah."
     }
   },
   "friendReq": {

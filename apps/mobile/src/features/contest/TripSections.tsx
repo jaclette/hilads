@@ -22,6 +22,8 @@ import { FinalQualify } from './FinalQualify';
 import { HowToWin } from './HowToWin';
 import type { ShareContent } from '@/features/share/content';
 import { useTripNotify } from './useTripNotify';
+import { CountryGateCard, useCountryGate } from './CountryGate';
+import { countryName } from '@/features/compare/HomeCityPicker';
 import { PlayCard, BonusDivider, BonusCard, PointsNotes } from '@/features/scoring/PointsCards';
 
 /**
@@ -56,6 +58,8 @@ export function TripOverview({ data, ranking, crew, onSection, onCta, onShareBoa
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('me');
   const [sheet, setSheet] = useState(false);
+  // Excluded countries (2026-12-09): "not available in your country" instead of the join / "I'm in" buttons.
+  const gate = useCountryGate(data);
   return (
     <View style={styles.stack}>
       {s.isTest && (
@@ -75,10 +79,11 @@ export function TripOverview({ data, ranking, crew, onSection, onCta, onShareBoa
                          onClose={() => setSheet(false)} />
         </>
       )}
-      {!isOver(s) && data.counter && <TicketBlock data={data} onCta={onCta} onOpen={() => { onCta('ticket'); setSheet(true); }} />}
+      {!isOver(s) && gate.gated && gate.country && <CountryGateCard country={gate.country} onElsewhere={() => { onCta('country_elsewhere'); gate.liveElsewhere(); }} />}
+      {!isOver(s) && !gate.gated && data.counter && <TicketBlock data={data} onCta={onCta} onOpen={() => { onCta('ticket'); setSheet(true); }} />}
       {!isOver(s) && <FinalQualify data={data} />}
       {!isOver(s) && <MyStatus data={data} />}
-      <PrimaryCta data={data} crew={crew} onSection={onSection} onCta={onCta} />
+      {(isOver(s) || !gate.gated) && <PrimaryCta data={data} crew={crew} onSection={onSection} onCta={onCta} />}
     </View>
   );
 }
@@ -203,7 +208,11 @@ function MyStatus({ data }: { data: ContestOverview }) {
   }
   const j = me as ContestMeJoined;
   if (j.disqualified) return <View style={styles.board}><Text style={styles.boardMuted}>{t('contest.dq')}</Text></View>;
-  if (j.excluded) return <View style={styles.board}><Text style={styles.boardMuted}>{t('contest.excluded')}</Text></View>;
+  if (j.excluded) {
+    // The country they declared was excluded after they joined (2026-12-09): one line, no push.
+    return <View style={styles.board}><Text style={styles.boardMuted}>{j.excludedCountry
+      ? t('trip.countryOut', { country: countryName(j.excludedCountry, i18n.language) }) : t('contest.excluded')}</Text></View>;
+  }
   const race = j.race;
   if (race?.part === 'final' && j.finalEligible === false) return null;
   if (!race || race.rank === null || race.points <= 0) {

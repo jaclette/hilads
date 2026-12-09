@@ -21,7 +21,30 @@ const COUNTRIES = ('AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF 
   'OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ ' +
   'UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW').split(' ')
 
-function countryName(code, locale) {
+// ── Excluded countries (2026-12-09) ───────────────────────────────────────────
+// Where this person seems to live is in the season's list (the server's countryGate): "not available in your country"
+// instead of Join / "I'm in". "I live elsewhere" brings them back for this page's life; the declaration at join decides.
+let livesElsewhere = false
+const elsewhereListeners = new Set()
+export function useCountryGate(data) {
+  const [away, setAway] = useState(livesElsewhere)
+  useEffect(() => { elsewhereListeners.add(setAway); return () => { elsewhereListeners.delete(setAway) } }, [])
+  const country = data?.countryGate?.country ?? null
+  return { gated: !!country && !away, country, liveElsewhere: () => { livesElsewhere = true; elsewhereListeners.forEach(l => l(true)) } }
+}
+
+export function CountryGateCard({ country, t, i18n, onElsewhere }) {
+  return (
+    <section className="tr-card ls-gate" data-testid="trip-country-gate">
+      <Icon name="earth-outline" size={28} />
+      <h3 className="tr-card-title">{t('trip.gate.title')}</h3>
+      <p className="tr-muted">{t('trip.gate.text', { country: countryName(country, i18n.language) })}</p>
+      <button type="button" className="ls-link" onClick={onElsewhere}>{t('trip.gate.elsewhere')} <Icon name="chevron-forward" size={14} /></button>
+    </section>
+  )
+}
+
+export function countryName(code, locale) {
   try { return new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code } catch { return code }
 }
 
@@ -340,6 +363,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
   useEffect(() => { track('contest_prize_viewed', {}) }, [])
   const s = data?.season
   const name = campaignName(s, t)
+  const gate = useCountryGate(data)
   if (!s) return <Empty data={data} failed={failed} load={load} onBack={onBack} />
   if (joining) return <JoinForm season={s} suggested={data.me?.suggestedCountry} canStillWin={data.me?.canStillWin} goal={contestGoal(data.counter)} onBack={() => setJoining(false)} onDone={() => { setJoining(false); onOpenHome() }} />
   const me = data.me
@@ -351,7 +375,8 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
   const notify = () => { if (!notified) notifyContest(s.id, i18n.language).then(setData).catch(() => {}) }   // "I'm in"
   const goal = contestGoal(data.counter)
   const condition = prizeCondition(s, data.counter, t)
-  const cta = upcoming
+  const cta = gate.gated ? null
+    : upcoming
     // Without an account: back to the Trip page, whose "Notify me" takes an email.
     ? !account ? { label: t('trip.cta.notify'), go: onBack, icon: 'notifications-outline' }
       : { label: t(notified ? 'trip.cta.notifyOn' : 'trip.cta.notify'), go: notify, icon: notified ? 'checkmark-circle-outline' : 'notifications-outline', done: notified }
@@ -410,6 +435,7 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
           </div>
         </div>
       </div>
+      {gate.gated && gate.country && <div className="inv-footer"><CountryGateCard country={gate.country} t={t} i18n={i18n} onElsewhere={gate.liveElsewhere} /></div>}
       {cta && <div className="inv-footer"><button type="button" className={`today-cta dc-full ${cta.done ? 'btn-secondary' : 'btn-primary'}`} onClick={cta.go} disabled={cta.done}><Icon name={cta.icon || (me?.joined ? 'trophy-outline' : 'rocket-outline')} size={18} />{cta.label}</button>
         {upcoming && account && <p className="ls-cta-line">{t(notified ? 'trip.cta.notifyOnLine' : 'trip.cta.notifyConsent')}</p>}</div>}
     </div>
@@ -663,7 +689,9 @@ export function JoinForm({ season, suggested, canStillWin = true, goal = null, o
       track('contest_joined', { test: season.isTest })
       onDone()
     } catch (e) {
-      setError(e.message === 'closed' ? t('contest.closed') : t('contest.cantJoin'))
+      setError(e.message === 'closed' ? t('contest.closed')
+        : e.message === 'country_excluded' ? t('contest.countryExcluded', { country: countryName(country, i18n.language) })
+        : t('contest.cantJoin'))
     } finally { setBusy(false) }
   }
 
@@ -681,7 +709,9 @@ export function JoinForm({ season, suggested, canStillWin = true, goal = null, o
               <span>{goal !== null ? t('contest.tooLate', { photos: season.finalWeekMinPhotos, goal }) : t('contest.tooLateNoGoal', { photos: season.finalWeekMinPhotos })}</span></p>
           : <p className="ls-join-by"><Icon name="calendar-outline" size={16} /> {t('contest.joinBy', { date: shortDate(season.lastJoinDate, i18n.language) })}</p>)}
         <div className="pp-v2-card ls-form">
-          <label className="ls-check"><input type="checkbox" checked={age} onChange={e => setAge(e.target.checked)} /> {t('contest.age')}</label>
+          {/* With excluded countries (2026-12-09): one declaration, 18+ and not living in one of them (listed). */}
+          <label className="ls-check"><input type="checkbox" checked={age} onChange={e => setAge(e.target.checked)} /> {(season.excludedCountries ?? []).length > 0
+            ? t('contest.eligibility', { countries: season.excludedCountries.map(c => countryName(c, i18n.language)).join(', ') }) : t('contest.age')}</label>
           <label className="ls-field">{t('contest.country')}
             <select value={country} onChange={e => setCountry(e.target.value)}>
               <option value="">{t('contest.countryPick')}</option>

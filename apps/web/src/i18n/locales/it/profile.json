@@ -453,7 +453,9 @@
       "tooLate": "Entrando ora, non puoi più arrivare a {{photos}} foto prima della settimana finale, quindi non puoi vincere questa stagione. Le tue foto contano comunque per i {{goal}} giocatori.",
       "tooLateNoGoal": "Entrando ora, non puoi più arrivare a {{photos}} foto prima della settimana finale, quindi non puoi vincere questa stagione. Puoi comunque giocare per i tuoi punti Hilads.",
       "votesN_one": "{{count}} voto",
-      "votesN_other": "{{count}} voti"
+      "votesN_other": "{{count}} voti",
+      "eligibility": "Ho almeno 18 anni e non vivo in un paese escluso ({{countries}}).",
+      "countryExcluded": "Il concorso non è aperto ai residenti in questo paese ({{country}})."
     },
     "trip": {
       "sections": {
@@ -780,7 +782,13 @@
         "toGo_other": "Ne mancano {{count}} per sbloccare il viaggio",
         "reached_one": "{{count}} giocatore: viaggio sbloccato!",
         "reached_other": "{{count}} giocatori: viaggio sbloccato!"
-      }
+      },
+      "gate": {
+        "title": "Il concorso non è disponibile nel tuo paese",
+        "text": "I residenti in questo paese ({{country}}) non possono partecipare. Il gioco del giorno, i voti e le classifiche non cambiano.",
+        "elsewhere": "Vivo altrove"
+      },
+      "countryOut": "Il concorso non è più aperto ai residenti nel tuo paese ({{country}}), quindi esci dalla sua classifica. I tuoi punti Hilads non cambiano."
     }
   },
   "friendReq": {

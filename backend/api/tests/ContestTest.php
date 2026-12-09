@@ -415,4 +415,38 @@ final class ContestTest extends TestCase
             [$ev('z'), $ev('a'), self::e('a', '2026-12-03', 'daily_top3', 0, 600)], [self::photo('a', '2026-12-02', 4)], []);
         self::assertSame(['a', 'z'], $st['season'], 'votes come before the join time');
     }
+
+    public function testExcludedCountriesAreParsedFromEveryShape(): void
+    {
+        self::assertSame(['BR', 'IT'], Contest::parseCountries('{BR,IT}'));
+        self::assertSame(['BR', 'IT'], Contest::parseCountries(' br, it;BR '));
+        self::assertSame(['BR'], Contest::parseCountries(['br', 'BRA', '', 'x1', 'BR']));
+        self::assertSame([], Contest::parseCountries(null));
+        self::assertSame([], Contest::parseCountries('{}'));
+        self::assertSame('{BR,IT}', Contest::pgArray(['br', 'it']));
+        self::assertSame('{}', Contest::pgArray([]));
+    }
+
+    public function testNoExcludedCountryMeansNoFilter(): void
+    {
+        // The default (every season from before): nothing added to the queries, nobody gated.
+        self::assertSame('', Contest::countryOkSql(self::SEASON, 'cp.country'));
+        self::assertSame('', Contest::countryOkSql(self::SEASON + ['excluded_countries' => []], 'cp.country'));
+        self::assertNull(Contest::gateFor(self::SEASON + ['excluded_countries' => []], 'BR'));
+    }
+
+    public function testExcludedCountriesFilterAndGate(): void
+    {
+        $s = self::SEASON + ['excluded_countries' => ['BR', 'IT']];
+        self::assertSame(" AND coalesce(cp.country, '') NOT IN ('BR', 'IT')", Contest::countryOkSql($s, 'cp.country'));
+        self::assertSame(['country' => 'BR'], Contest::gateFor($s, 'BR'));
+        self::assertNull(Contest::gateFor($s, 'FR'));
+        self::assertNull(Contest::gateFor($s, null), 'no guess, no gate');
+        // A friend from an excluded country: the totals query carries the check for both friend rules (invite + crew).
+        [$q] = Contest::totalsQuery($s, [self::p('a')], '2026-12-24');
+        self::assertSame(2, substr_count($q, "NOT IN ('BR', 'IT')"));
+        [$q0] = Contest::totalsQuery(self::SEASON, [self::p('a')], '2026-12-24');
+        self::assertStringNotContainsString("NOT IN ('BR'", $q0);
+    }
 }
+

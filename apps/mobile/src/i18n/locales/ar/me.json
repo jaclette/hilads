@@ -484,7 +484,9 @@
     "votesN_two": "صوتان",
     "votesN_few": "{{count}} أصوات",
     "votesN_many": "{{count}} صوتًا",
-    "votesN_other": "{{count}} صوت"
+    "votesN_other": "{{count}} صوت",
+    "eligibility": "عمري 18 عامًا أو أكثر ولا أعيش في دولة مستبعدة ({{countries}}).",
+    "countryExcluded": "المسابقة غير متاحة للمقيمين في {{country}}."
   },
   "trip": {
     "sections": {
@@ -862,7 +864,13 @@
       "toGo_other": "بقي {{count}} لفتح الرحلة",
       "reached_one": "{{count}} لاعبًا: تم فتح الرحلة!",
       "reached_other": "{{count}} لاعبًا: تم فتح الرحلة!"
-    }
+    },
+    "gate": {
+      "title": "المسابقة غير متاحة في بلدك",
+      "text": "لا يمكن للمقيمين في {{country}} المشاركة. اللعبة اليومية والأصوات والتصنيفات لا تتغير.",
+      "elsewhere": "أعيش في مكان آخر"
+    },
+    "countryOut": "لم تعد المسابقة متاحة للمقيمين في {{country}}، لذا خرجت من تصنيفها. نقاط Hilads الخاصة بك لا تتغير."
   },
   "hub": {
     "edit": "تعديل",

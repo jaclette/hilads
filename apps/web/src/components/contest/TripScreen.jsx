@@ -11,7 +11,7 @@ import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
-import { campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, useNow, headstartOf, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, liveCount } from './ContestScreen'
+import { campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, useNow, headstartOf, useCountryGate, CountryGateCard, countryName, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, liveCount } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
 import { storeLink } from '../../lib/storeLinks.mjs'
@@ -235,6 +235,8 @@ function ConfirmEmail({ t }) {
 function Overview({ data, ranking, crew, account, cityName, t, i18n, onCta, onSection, onJoin, onSignUp, onOpenToday, onOpenProfile, setData }) {
   const s = data.season
   const [sheet, setSheet] = useState(false)
+  // Excluded countries (2026-12-09): "not available in your country" instead of the join / "I'm in" buttons.
+  const gate = useCountryGate(data)
   return (
     <div className="tr-stack">
       {s.isTest && <p className="tr-test-note" role="alert"><Icon name="warning-outline" size={16} />{t('trip.testNote')}</p>}
@@ -243,12 +245,13 @@ function Overview({ data, ranking, crew, account, cityName, t, i18n, onCta, onSe
       <Timeline s={s} t={t} i18n={i18n} />
       {data.counter && showBoardingRow(s, data.counter) && <BoardingRow s={s} counter={data.counter} t={t} onOpen={() => { onCta('boarding_open'); setSheet(true) }} />}
       {sheet && <BoardingSheet s={s} counter={data.counter} me={data.me} account={account} cityName={cityName} t={t} i18n={i18n} onSignUp={onSignUp} onClose={() => setSheet(false)} />}
-      {!isOver(s) && data.counter && <TicketBlock data={data} account={account} cityName={cityName} t={t} i18n={i18n} onCta={onCta}
+      {!isOver(s) && gate.gated && gate.country && <CountryGateCard country={gate.country} t={t} i18n={i18n} onElsewhere={() => { onCta('country_elsewhere'); gate.liveElsewhere() }} />}
+      {!isOver(s) && !gate.gated && data.counter && <TicketBlock data={data} account={account} cityName={cityName} t={t} i18n={i18n} onCta={onCta}
                                                    onGrab={() => { onCta('grab_seat'); onSignUp() }} onJoin={onJoin} onOpen={() => { onCta('ticket'); setSheet(true) }} />}
       {!isOver(s) && <FinalQualify data={data} t={t} i18n={i18n} />}
       {!isOver(s) && <MyStatus data={data} account={account} t={t} i18n={i18n} onSignUp={() => { onCta('sign_up'); onSignUp() }} />}
-      <PrimaryCta data={data} crew={crew} account={account} t={t} i18n={i18n} onCta={onCta} onSection={onSection} onJoin={onJoin}
-                  onSignUp={onSignUp} onOpenToday={onOpenToday} setData={setData} />
+      {(isOver(s) || !gate.gated) && <PrimaryCta data={data} crew={crew} account={account} t={t} i18n={i18n} onCta={onCta} onSection={onSection} onJoin={onJoin}
+                  onSignUp={onSignUp} onOpenToday={onOpenToday} setData={setData} />}
       {!account && <GetTheApp t={t} onCta={onCta} />}
     </div>
   )
@@ -534,7 +537,8 @@ function MyStatus({ data, account, t, i18n, onSignUp }) {
   if (!me) return board(t('trip.me.joinTitle'), t('trip.me.joinText'))
   if (me.joined === false) return board(t('trip.me.joinTitle'), me.canJoin ? t('trip.me.joinText') : me.reason === 'closed' ? t('trip.me.closed') : t('trip.me.cantJoin'))
   if (me.disqualified) return board(t('contest.dq'))
-  if (me.excluded) return board(t('contest.excluded'))
+  // The country they declared was excluded after they joined (2026-12-09): one line, no push.
+  if (me.excluded) return board(me.excludedCountry ? t('trip.countryOut', { country: countryName(me.excludedCountry, i18n.language) }) : t('contest.excluded'))
   const race = me.race
   // Not qualified for the final week: no final rank (the FinalQualify card says why).
   if (race?.part === 'final' && me.finalEligible === false) return null

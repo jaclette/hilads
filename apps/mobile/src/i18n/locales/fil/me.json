@@ -404,7 +404,9 @@
     "tooLate": "Kung sasali ka ngayon, hindi mo na maaabot ang {{photos}} photo bago ang final week, kaya hindi ka na puwedeng manalo ngayong season. Bilang pa rin ang mga photo mo sa {{goal}} player.",
     "tooLateNoGoal": "Kung sasali ka ngayon, hindi mo na maaabot ang {{photos}} photo bago ang final week, kaya hindi ka na puwedeng manalo ngayong season. Puwede ka pa ring maglaro para sa Hilads points mo.",
     "votesN_one": "{{count}} vote",
-    "votesN_other": "{{count}} votes"
+    "votesN_other": "{{count}} votes",
+    "eligibility": "18 taong gulang pataas ako at hindi ako nakatira sa bansang hindi kasali ({{countries}}).",
+    "countryExcluded": "Hindi bukas ang contest sa mga residente ng {{country}}."
   },
   "trip": {
     "sections": {
@@ -718,7 +720,13 @@
       "toGo_other": "{{count}} na lang para ma-unlock ang trip",
       "reached_one": "{{count}} player: unlocked na ang trip!",
       "reached_other": "{{count}} players: unlocked na ang trip!"
-    }
+    },
+    "gate": {
+      "title": "Hindi available ang contest sa bansa mo",
+      "text": "Hindi puwedeng sumali ang mga residente ng {{country}}. Hindi nagbabago ang daily game, mga boto at mga ranking.",
+      "elsewhere": "Sa ibang lugar ako nakatira"
+    },
+    "countryOut": "Hindi na bukas ang contest sa mga residente ng {{country}}, kaya wala ka na sa ranking nito. Hindi nagbabago ang Hilads points mo."
   },
   "hub": {
     "edit": "I-edit",

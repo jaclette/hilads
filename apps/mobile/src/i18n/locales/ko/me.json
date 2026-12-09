@@ -391,7 +391,9 @@
     "tooLate": "지금 참가하면 파이널 위크 전까지 사진 {{photos}}장을 채울 수 없어서 이번 시즌에는 우승할 수 없어요. 그래도 내 사진은 {{goal}}명 목표에 집계돼요.",
     "tooLateNoGoal": "지금 참가하면 파이널 위크 전까지 사진 {{photos}}장을 채울 수 없어서 이번 시즌에는 우승할 수 없어요. Hilads 점수를 위해 계속 플레이할 수 있어요.",
     "votesN_one": "{{count}}표",
-    "votesN_other": "{{count}}표"
+    "votesN_other": "{{count}}표",
+    "eligibility": "만 18세 이상이며 제외 국가({{countries}})에 거주하지 않습니다.",
+    "countryExcluded": "이 대회는 {{country}} 거주자에게 열려 있지 않아요."
   },
   "trip": {
     "sections": {
@@ -700,7 +702,13 @@
       "toGo_other": "여행이 열리기까지 {{count}}명 남았어요",
       "reached_one": "{{count}}명 달성: 여행이 열렸어요!",
       "reached_other": "{{count}}명 달성: 여행이 열렸어요!"
-    }
+    },
+    "gate": {
+      "title": "거주 국가에서는 대회에 참여할 수 없어요",
+      "text": "{{country}} 거주자는 참여할 수 없어요. 데일리 게임, 투표, 랭킹은 그대로예요.",
+      "elsewhere": "다른 나라에 살아요"
+    },
+    "countryOut": "이 대회가 더 이상 {{country}} 거주자에게 열려 있지 않아 대회 순위에서 빠졌어요. Hilads 포인트는 그대로예요."
   },
   "hub": {
     "edit": "편집",

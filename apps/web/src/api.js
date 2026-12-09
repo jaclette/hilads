@@ -2719,7 +2719,8 @@ export async function notifyContest(seasonId, locale, email = null) {
 export async function joinContest(seasonId, country) {
   const res = await fetch(`${BASE}/contest/join`, {
     method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ seasonId, country, ageConfirmed: true, rulesAccepted: true }),
+    // eligibilityConfirmed: "18 or older and not living in an excluded country" (the one checkbox, 2026-12-09).
+    body: JSON.stringify({ seasonId, country, ageConfirmed: true, eligibilityConfirmed: true, rulesAccepted: true }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(body.code || 'contest_join')

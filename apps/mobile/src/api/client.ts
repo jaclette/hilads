@@ -1,3 +1,4 @@
+import * as Localization from 'expo-localization';
 import { API_URL } from '@/constants';
 import { appHeaders } from '@/lib/appVersion';
 import { installId } from '@/lib/installId';
@@ -100,6 +101,8 @@ async function requestOnce<T = unknown>(
     ...(installId() ? { 'X-Install-Id': installId() as string } : {}),
     // Security audit C1: this guest's key (never in a body); the API derives the public id from it.
     ...guestKeyHeaders(),
+    // Launch Season excluded countries (2026-12-09): the phone's region from its settings, one hint of where it lives.
+    ...deviceRegionHeader(),
     // Launch Season: a dev build can only join a test season (never a real contest).
     ...(__DEV__ ? { 'X-App-Build': 'dev' } : {}),
     ...(extraHeaders as Record<string, string>),
@@ -209,3 +212,13 @@ export const api = {
       ...options,
     }),
 };
+
+/** X-Device-Region: the phone's region (settings), when it has one. */
+function deviceRegionHeader(): Record<string, string> {
+  try {
+    const r = Localization.getLocales()[0]?.regionCode;
+    return r && /^[A-Za-z]{2}$/.test(r) ? { 'X-Device-Region': r.toUpperCase() } : {};
+  } catch {
+    return {};
+  }
+}

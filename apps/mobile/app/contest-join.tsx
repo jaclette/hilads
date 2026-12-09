@@ -49,6 +49,7 @@ export default function ContestJoinScreen() {
 
   const season = data?.season;
   const name = campaignName(season, t);
+  const excluded = season?.excludedCountries ?? [];
   const ready = !!season && age && rules && !!country && !busy;
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/(tabs)/trip' as never));
 
@@ -65,7 +66,9 @@ export default function ContestJoinScreen() {
       router.navigate('/(tabs)/trip' as never);
     } catch (e) {
       const code = (e as { body?: { code?: string } })?.body?.code;
-      setError(code === 'closed' ? t('contest.closed') : t('contest.cantJoin'));
+      setError(code === 'closed' ? t('contest.closed')
+        : code === 'country_excluded' ? t('contest.countryExcluded', { country: countryName(country, i18n.language) })
+        : t('contest.cantJoin'));
     } finally {
       setBusy(false);
     }
@@ -105,7 +108,9 @@ export default function ContestJoinScreen() {
         )}
 
         <Card style={styles.card}>
-          <Check on={age} onPress={() => setAge(v => !v)} label={t('contest.age')} testID="contest-age" />
+          {/* With excluded countries (2026-12-09): one declaration, 18+ and not living in one of them (listed). */}
+          <Check on={age} onPress={() => setAge(v => !v)} testID="contest-age"
+                 label={excluded.length > 0 ? t('contest.eligibility', { countries: excluded.map(c => countryName(c, i18n.language)).join(', ') }) : t('contest.age')} />
           <Text style={styles.label}>{t('contest.country')}</Text>
           <TouchableOpacity style={styles.country} onPress={() => setPicking(true)} accessibilityRole="button" testID="contest-country"
                             accessibilityLabel={`${t('contest.country')}: ${country ? countryName(country, i18n.language) : t('contest.countryPick')}`}>
