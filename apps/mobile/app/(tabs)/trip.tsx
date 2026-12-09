@@ -1,3 +1,4 @@
+import { RevealCard } from '@/features/contest/RevealCard';
 import { TeaserScreen } from '@/features/contest/TeaserScreen';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Pressable, RefreshControl, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
@@ -157,6 +158,7 @@ export default function TripScreen() {
         <View style={{ height: MENU_H }} />
         <GestureDetector gesture={swipe}>
           <Animated.View style={[styles.body, { opacity: fade }]} collapsable={false}>
+            {section === 'overview' && data.reveal && <RevealCard reveal={data.reveal} headline={s.name} startDate={s.startDate} />}
             {section === 'overview' && <TripOverview data={data} ranking={ranking} crew={crew} onSection={next => go(next, 'cta')} onCta={cta}
                                                          onShareBoarding={() => share.open({ boarding: true })} buildShare={() => share.build({ boarding: true })} />}
             {section === 'ranking'  && <TripRanking season={s} ranking={ranking} meId={account?.id ?? null} passPhotos={data.counter?.finalPhotos ?? 0}

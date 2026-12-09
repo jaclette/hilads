@@ -189,7 +189,8 @@
       "toTier_one": "{{count}} pang {{theme}} para maging {{tier}}",
       "toTier_other": "{{count}} pang {{theme}} para maging {{tier}}"
     },
-    "earlyPlayer": "Maagang player · sumali bago ang {{season}}"
+    "earlyPlayer": "Maagang player · sumali bago ang {{season}}",
+    "guessedIt": "Tama ang hula · {{season}}"
   },
   "points": {
     "title": "Paano makakuha ng points",
@@ -764,12 +765,16 @@
         "vote": "Bumoto",
         "result": "Tingnan ang resulta",
         "guess": "Manghula",
-        "inviteShort": "Mag-imbita"
+        "inviteShort": "Mag-imbita",
+        "seeTrip": "Tingnan ang biyahe"
       },
       "yourGuess": "Hula mo: {{guess}}",
       "answerIn": "Sagot sa loob ng {{time}}",
       "answerSoon": "Malapit nang ilabas ang sagot",
-      "newClue": "May bagong clue ngayon"
+      "newClue": "May bagong clue ngayon",
+      "itsAnswer": "{{answer}} ang sagot",
+      "youGuessedIt": "Tama ang hula mo · Simula {{date}}",
+      "startsOn": "Simula {{date}}"
     },
     "teaser": {
       "kicker": "Manghula ka",
@@ -806,7 +811,22 @@
       "newToday": "Bago ngayon",
       "clueN": "Clue {{n}} · {{date}}",
       "cluesFirst": "Malapit na ang unang clue.",
-      "nextClue": "Susunod na clue sa {{date}}"
+      "nextClue": "Susunod na clue sa {{date}}",
+      "shareBtn": "I-share ang hula ko",
+      "shareMine": "Hula ko: {{guess}}",
+      "shareAsk": "Ikaw, ano sa tingin mo? Manghula ka rin.",
+      "shareWon": "Tama ang hula ko! {{answer}}",
+      "shareStarts": "Magsisimula ang contest sa {{date}}.",
+      "shareText": "Hula ko para sa Hilads trip: {{guess}}. Ikaw?",
+      "shareTextWon": "Tama ang hula ko: {{answer}}! Isang Hilads player ang mananalo ng biyahe.",
+      "copied": "Nakopya ang link"
+    },
+    "reveal": {
+      "kicker": "Ang sagot",
+      "right": "Tama ang hula mo!",
+      "wrong": "Ang hula mo ay {{guess}}.",
+      "found": "{{pct}}% ng mga player ang nakahula.",
+      "share": "I-share: tama ang hula ko"
     }
   },
   "hub": {

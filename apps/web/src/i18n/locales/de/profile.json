@@ -209,7 +209,8 @@
         "toTier_one": "Noch {{count}}× {{theme}} bis {{tier}}",
         "toTier_other": "Noch {{count}}× {{theme}} bis {{tier}}"
       },
-      "earlyPlayer": "Früher Spieler · dabei vor {{season}}"
+      "earlyPlayer": "Früher Spieler · dabei vor {{season}}",
+      "guessedIt": "Richtig getippt · {{season}}"
     },
     "points": {
       "title": "So sammelst du Punkte",
@@ -813,12 +814,16 @@
           "vote": "Abstimmen",
           "result": "Ergebnis ansehen",
           "guess": "Tippen",
-          "inviteShort": "Einladen"
+          "inviteShort": "Einladen",
+          "seeTrip": "Zur Reise"
         },
         "yourGuess": "Dein Tipp: {{guess}}",
         "answerIn": "Antwort in {{time}}",
         "answerSoon": "Antwort kommt bald",
-        "newClue": "Neuer Hinweis heute"
+        "newClue": "Neuer Hinweis heute",
+        "itsAnswer": "Es ist {{answer}}",
+        "youGuessedIt": "Richtig getippt · Start am {{date}}",
+        "startsOn": "Start am {{date}}"
       },
       "teaser": {
         "kicker": "Gib deinen Tipp ab",
@@ -855,7 +860,22 @@
         "newToday": "Neu heute",
         "clueN": "Hinweis {{n}} · {{date}}",
         "cluesFirst": "Der erste Hinweis kommt bald.",
-        "nextClue": "Nächster Hinweis am {{date}}"
+        "nextClue": "Nächster Hinweis am {{date}}",
+        "shareBtn": "Meinen Tipp teilen",
+        "shareMine": "Mein Tipp: {{guess}}",
+        "shareAsk": "Und was meinst du? Tipp auch.",
+        "shareWon": "Richtig getippt! {{answer}}",
+        "shareStarts": "Der Wettbewerb startet am {{date}}.",
+        "shareText": "Mein Tipp für die Hilads-Reise: {{guess}}. Und deiner?",
+        "shareTextWon": "Richtig getippt: {{answer}}! Ein Hilads-Spieler gewinnt die Reise.",
+        "copied": "Link kopiert"
+      },
+      "reveal": {
+        "kicker": "Die Antwort",
+        "right": "Richtig getippt!",
+        "wrong": "Du hast auf {{guess}} getippt.",
+        "found": "{{pct}} % der Spieler lagen richtig.",
+        "share": "Teilen: richtig getippt"
       }
     }
   },

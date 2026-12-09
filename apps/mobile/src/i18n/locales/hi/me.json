@@ -189,7 +189,8 @@
       "toTier_one": "{{tier}} बनने के लिए {{count}} और {{theme}}",
       "toTier_other": "{{tier}} बनने के लिए {{count}} और {{theme}}"
     },
-    "earlyPlayer": "शुरुआती खिलाड़ी · {{season}} से पहले जुड़े"
+    "earlyPlayer": "शुरुआती खिलाड़ी · {{season}} से पहले जुड़े",
+    "guessedIt": "सही अंदाज़ा · {{season}}"
   },
   "points": {
     "title": "पॉइंट कैसे कमाएँ",
@@ -764,12 +765,16 @@
         "vote": "वोट करो",
         "result": "नतीजा देखो",
         "guess": "अंदाज़ा लगाओ",
-        "inviteShort": "बुलाओ"
+        "inviteShort": "बुलाओ",
+        "seeTrip": "यात्रा देखो"
       },
       "yourGuess": "तुम्हारा अंदाज़ा: {{guess}}",
       "answerIn": "जवाब {{time}} में",
       "answerSoon": "जवाब जल्द आ रहा है",
-      "newClue": "आज नया संकेत"
+      "newClue": "आज नया संकेत",
+      "itsAnswer": "जवाब है {{answer}}",
+      "youGuessedIt": "तुम्हारा अंदाज़ा सही · {{date}} से शुरू",
+      "startsOn": "{{date}} से शुरू"
     },
     "teaser": {
       "kicker": "अपना अंदाज़ा लगाओ",
@@ -806,7 +811,22 @@
       "newToday": "आज नया",
       "clueN": "संकेत {{n}} · {{date}}",
       "cluesFirst": "पहला संकेत जल्द आएगा।",
-      "nextClue": "अगला संकेत {{date}} को"
+      "nextClue": "अगला संकेत {{date}} को",
+      "shareBtn": "मेरा अंदाज़ा शेयर करो",
+      "shareMine": "मेरा अंदाज़ा: {{guess}}",
+      "shareAsk": "तुम्हें क्या लगता है? तुम भी अंदाज़ा लगाओ।",
+      "shareWon": "मेरा अंदाज़ा सही था! {{answer}}",
+      "shareStarts": "प्रतियोगिता {{date}} से शुरू।",
+      "shareText": "Hilads यात्रा के लिए मेरा अंदाज़ा: {{guess}}। तुम्हारा?",
+      "shareTextWon": "मेरा अंदाज़ा सही था: {{answer}}! एक Hilads खिलाड़ी यात्रा जीतेगा।",
+      "copied": "लिंक कॉपी हो गया"
+    },
+    "reveal": {
+      "kicker": "जवाब",
+      "right": "तुम्हारा अंदाज़ा सही निकला!",
+      "wrong": "तुम्हारा अंदाज़ा था {{guess}}।",
+      "found": "{{pct}}% खिलाड़ियों ने सही अंदाज़ा लगाया।",
+      "share": "शेयर करो: मेरा अंदाज़ा सही था"
     }
   },
   "hub": {

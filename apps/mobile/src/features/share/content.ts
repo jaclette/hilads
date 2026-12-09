@@ -57,6 +57,9 @@ export type ShareContent =
       subtitle: string; when: string; username: string | null; rank: number | null; points: number | null;
       /** The Boarding share (the players' goal as seats on a flight): "186 / 500 seats taken. Grab yours"; null = my rank card. */
       boarding?: { players: number; threshold: number; showCount: boolean; reached?: boolean } | null }
+  /** The guessing teaser (2026-12-10): my guess (before the reveal) or "I guessed it" (after); links to /join. */
+  | { type: 'teaser'; photoUrl: null; theme: null; themeLabel?: null; city: null; text: string; guess: string | null;
+      answer: string | null; right: boolean | null; date: string | null }
   /** A comparison of the Hilads Index (SPEC 10.9): its question, then one line per city ("Saigon · €1.20"); links to its latest day. */
   | { type: 'index'; photoUrl: string | null; theme: ThemeKey | null; themeLabel?: string | null; date: string; text: string; city: null;
       lines: { country: string | null; city: string; value: string }[] };
@@ -112,6 +115,7 @@ export function representShare(challenge: DailyChallenge, city: NonNullable<City
  */
 export function shareUrl(c: ShareContent): string {
   if (c.type === 'contest') return c.link;
+  if (c.type === 'teaser') return `${BASE_URL}${sharePrefix()}/join?utm_source=share&utm_medium=guess&utm_campaign=launch_season`;
   const path = c.type === 'proof' ? `/p/${c.id}` : c.type === 'spot' ? `/s/${c.id}` : c.type === 'index' ? `/d/${c.date}`
     : c.type === 'passport' ? '/' : '/today';
   if (c.type === 'passport' && c.link) return c.link;
@@ -142,6 +146,11 @@ export function shareText(c: ShareContent): string {
     return c.rank
       ? i18n.t('contest.shareRank', { ns: 'me', name, rank: c.rank, prize: c.text })
       : i18n.t('contest.shareJoin', { ns: 'me', name, prize: c.text });
+  }
+  if (c.type === 'teaser') {
+    return c.right && c.answer
+      ? i18n.t('trip.teaser.shareTextWon', { ns: 'me', answer: c.answer })
+      : i18n.t('trip.teaser.shareText', { ns: 'me', guess: c.guess ?? '' });
   }
   if (c.type === 'proof' && c.rankText) {
     // The points reward: "I'm #1 in Saigon today 🏆" before the usual line.

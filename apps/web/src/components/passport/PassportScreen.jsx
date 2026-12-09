@@ -155,7 +155,7 @@ export default function PassportScreen({ inbox = null, account, guestName, guest
       <div className="page-body pp-body pp-body--tabs">
         <IdCard name={account.username ? `@${account.username}` : account.display_name}
                 photo={account.thumbAvatarUrl ?? account.profile_photo_url ?? null} local={account.mode === 'local'}
-                city={cardCity} country={home ? home.country : cityCountry} since={since} early={stats?.earlyPlayer?.season ?? null} copied={copied} onShare={share}
+                city={cardCity} country={home ? home.country : cityCountry} since={since} early={stats?.earlyPlayer?.season ?? null} guessedIt={stats?.guessedIt?.season ?? null} copied={copied} onShare={share}
                 stats={stats ? { photos: stats.photos ?? stats.completed ?? null, likes: stats.likesReceived ?? null, cities: stats.citiesPlayed ?? null } : null}
                 line={mrzLine(account.username, cardCity)} compact={tab === 'progress' || tab === 'mine'} />
         {/* Sticks to the top once the card scrolls away. */}
@@ -204,7 +204,7 @@ export function mrzLine(username, city) {
 }
 
 /** The identity card: dark by design (the ink ground by day; the raised surface with a gold hairline at night). */
-function IdCard({ name, photo, local, city, country, since, early = null, stats, line, copied, onShare, compact = false }) {
+function IdCard({ name, photo, local, city, country, since, early = null, guessedIt = null, stats, line, copied, onShare, compact = false }) {
   const { t } = usePp()
   // Progress and Mine (2026-12-02 critique): a slim strip so the tab starts in view; Stamps keeps the full card.
   if (compact) {
@@ -245,6 +245,8 @@ function IdCard({ name, photo, local, city, country, since, early = null, stats,
       </div>
       {/* "Early player · joined before {season}" (a photo before the first real season; a mark, no points). */}
       {early && <span className="pp-id-early"><Icon name="sparkles" size={14} />{t('passport.earlyPlayer', { season: early })}</span>}
+      {/* "Guessed it · {season}" (2026-12-10): my teaser guess was the answer. */}
+      {guessedIt && <span className="pp-id-early"><Icon name="checkmark-circle" size={14} />{t('passport.guessedIt', { season: guessedIt })}</span>}
       {stats && (
         <div className="pp-id-stats">
           {[['photos', stats.photos], ['likes', stats.likes], ['cities', stats.cities]].filter(([k, n]) => k !== 'likes' || (n ?? 0) > 0).map(([k, n]) => (

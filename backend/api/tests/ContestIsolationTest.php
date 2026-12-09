@@ -52,7 +52,9 @@ final class ContestIsolationTest extends TestCase
         // The same live notice reaches app guests (no account, so no bell row): their device tokens, once.
         self::assertSame(1, substr_count($src, 'MobilePushService::'), 'ContestNotify pushes guests in one place');
         self::assertSame(1, substr_count($src, 'MobilePushService::sendToTokens('), 'ContestNotify pushes guests by token only');
-        self::assertMatchesRegularExpression('/sendToTokens\([^;]*self::TYPE\)/s', $src, 'the guest push is the live notice');
+        // 2026-12-10: the same guest push carries the live notice or the reveal ($type is one of the two, nothing else).
+        self::assertMatchesRegularExpression('/sendToTokens\([^;]*\$type\)/s', $src, 'the guest push is a contest notice');
+        self::assertStringContainsString("\$type = \$reveal === null ? self::TYPE : self::REVEAL_TYPE;", $src);
         $src = str_replace('MobilePushService::sendToTokens(', '', $src);
         foreach (['score_events', 'MonthlyRankService', 'PushService', 'MobilePushService', 'PushBroadcastService',
                   'DailyNotify', 'DailyPushes', 'score_alltime', 'score_month'] as $needle) {
@@ -62,9 +64,11 @@ final class ContestIsolationTest extends TestCase
         self::assertStringContainsString("TYPE = 'contest_live'", $src);
         // 2026-12-09, the owner's second exception: the winner announcement. The one writer only takes the two notices.
         self::assertStringContainsString("RESULTS_TYPE = 'contest_results'", $src);
-        self::assertMatchesRegularExpression('/in_array\(\$type, \[self::TYPE, self::RESULTS_TYPE\], true\)/', $src, 'only the two contest notices');
+        // 2026-12-10, the owner's third exception: the teaser's reveal, to the "I'm in" taps.
+        self::assertStringContainsString("REVEAL_TYPE = 'contest_reveal'", $src);
+        self::assertMatchesRegularExpression('/in_array\(\$type, \[self::TYPE, self::RESULTS_TYPE, self::REVEAL_TYPE\], true\)/', $src, 'only the three contest notices');
         preg_match_all('/self::bell\([^,]+, self::([A-Z_]+),/', $src, $m);
-        self::assertSame(['TYPE', 'RESULTS_TYPE'], array_values(array_unique($m[1])), 'the live notice and the announcement, nothing else');
+        self::assertSame(['TYPE', 'REVEAL_TYPE', 'RESULTS_TYPE'], array_values(array_unique($m[1])), 'the live notice, the reveal and the announcement, nothing else');
     }
 
     public function testTheAnnouncementGoesToTheParticipantsOnceAfterTheWinnerIsAnnounced(): void
@@ -78,6 +82,20 @@ final class ContestIsolationTest extends TestCase
         self::assertStringContainsString('Contest::announced(', $fn, 'never before the winner is announced');
         self::assertStringContainsString('results_notified_at IS NULL RETURNING id', $fn, 'claimed once');
         self::assertStringContainsString('results_at IS NOT NULL', $fn, 'a season without an announcement time never pushes');
+    }
+
+    public function testTheRevealGoesOnceToTheImInTapsAfterTheConfirmedAnswer(): void
+    {
+        $src = self::sources(true)[__DIR__ . '/../src/ContestNotify.php'];
+        preg_match('/function dispatchReveal\(\).*?\n    \}/s', $src, $fn);
+        self::assertNotEmpty($fn);
+        $fn = $fn[0];
+        self::assertStringContainsString('FROM contest_interest ci', $fn, '"I\'m in" taps only');
+        self::assertStringContainsString('teaser_answer_confirmed_at IS NOT NULL AND teaser_reveal_at <= now()', $fn, 'never before the confirmed reveal');
+        self::assertStringContainsString("status = 'running'", $fn, 'a published season only');
+        self::assertStringContainsString('reveal_notified_at IS NULL RETURNING id', $fn, 'claimed once');
+        self::assertStringContainsString('reveal_email_sent_at IS NULL RETURNING 1', $fn, 'one email per row');
+        self::assertStringContainsString('ci.email_ok AND ci.email_unsubscribed_at IS NULL', $fn, 'the email only under the consent, not unsubscribed');
     }
 
     public function testWritesOnlyContestTables(): void

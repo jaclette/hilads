@@ -179,7 +179,8 @@
       "toTier_one": "{{tier}}まであと{{theme}} {{count}}回",
       "toTier_other": "{{tier}}まであと{{theme}} {{count}}回"
     },
-    "earlyPlayer": "アーリープレイヤー · {{season}} 開始前から参加"
+    "earlyPlayer": "アーリープレイヤー · {{season}} 開始前から参加",
+    "guessedIt": "予想的中 · {{season}}"
   },
   "points": {
     "title": "ポイントのもらい方",
@@ -746,12 +747,16 @@
         "vote": "投票する",
         "result": "結果を見る",
         "guess": "予想する",
-        "inviteShort": "招待"
+        "inviteShort": "招待",
+        "seeTrip": "旅行を見る"
       },
       "yourGuess": "あなたの予想：{{guess}}",
       "answerIn": "答えまで {{time}}",
       "answerSoon": "答えはまもなく",
-      "newClue": "今日は新しいヒント"
+      "newClue": "今日は新しいヒント",
+      "itsAnswer": "答えは{{answer}}",
+      "youGuessedIt": "大当たり · {{date}}スタート",
+      "startsOn": "{{date}}スタート"
     },
     "teaser": {
       "kicker": "予想しよう",
@@ -788,7 +793,22 @@
       "newToday": "今日の新着",
       "clueN": "ヒント {{n}} · {{date}}",
       "cluesFirst": "最初のヒントはまもなく。",
-      "nextClue": "次のヒントは {{date}}"
+      "nextClue": "次のヒントは {{date}}",
+      "shareBtn": "予想をシェア",
+      "shareMine": "私の予想：{{guess}}",
+      "shareAsk": "あなたはどう思う？予想してみて。",
+      "shareWon": "当たった！{{answer}}",
+      "shareStarts": "コンテストは{{date}}スタート。",
+      "shareText": "Hilads の旅行の行き先、私の予想は{{guess}}。あなたは？",
+      "shareTextWon": "当たった：{{answer}}！Hilads プレイヤー1人に旅行をプレゼント。",
+      "copied": "リンクをコピーしました"
+    },
+    "reveal": {
+      "kicker": "答え",
+      "right": "大当たり！",
+      "wrong": "あなたの予想は{{guess}}でした。",
+      "found": "{{pct}}% のプレイヤーが正解しました。",
+      "share": "シェア：当たった"
     }
   },
   "hub": {

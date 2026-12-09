@@ -764,6 +764,12 @@ $router->add('GET', '/internal/run-cron', function () {
         } catch (\Throwable $e) {
             error_log('[cron] contest live push failed: ' . $e->getMessage());
         }
+        // ── Launch Season: the teaser's reveal, once, to the "I'm in" taps (2026-12-10) ──
+        try {
+            if (class_exists('ContestNotify')) ContestNotify::dispatchReveal();
+        } catch (\Throwable $e) {
+            error_log('[cron] contest reveal push failed: ' . $e->getMessage());
+        }
         // ── Launch Season: the winner announcement, once, to the participants (2026-12-09) ──
         try {
             if (class_exists('ContestNotify')) ContestNotify::dispatchResults();

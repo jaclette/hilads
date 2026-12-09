@@ -179,7 +179,8 @@
       "toTier_one": "{{tier}}까지 {{theme}} {{count}}번 더",
       "toTier_other": "{{tier}}까지 {{theme}} {{count}}번 더"
     },
-    "earlyPlayer": "얼리 플레이어 · {{season}} 전에 합류"
+    "earlyPlayer": "얼리 플레이어 · {{season}} 전에 합류",
+    "guessedIt": "정답 예측 · {{season}}"
   },
   "points": {
     "title": "포인트 받는 법",
@@ -746,12 +747,16 @@
         "vote": "투표하기",
         "result": "결과 보기",
         "guess": "맞혀 보기",
-        "inviteShort": "초대"
+        "inviteShort": "초대",
+        "seeTrip": "여행 보기"
       },
       "yourGuess": "내 예측: {{guess}}",
       "answerIn": "{{time}} 후 정답 공개",
       "answerSoon": "곧 정답 공개",
-      "newClue": "오늘 새 힌트"
+      "newClue": "오늘 새 힌트",
+      "itsAnswer": "정답은 {{answer}}",
+      "youGuessedIt": "맞혔어요 · {{date}} 시작",
+      "startsOn": "{{date}} 시작"
     },
     "teaser": {
       "kicker": "정답을 예측해 보세요",
@@ -788,7 +793,22 @@
       "newToday": "오늘의 새 힌트",
       "clueN": "힌트 {{n}} · {{date}}",
       "cluesFirst": "첫 힌트가 곧 공개돼요.",
-      "nextClue": "다음 힌트: {{date}}"
+      "nextClue": "다음 힌트: {{date}}",
+      "shareBtn": "내 예측 공유하기",
+      "shareMine": "내 예측: {{guess}}",
+      "shareAsk": "당신의 생각은? 같이 맞혀 봐요.",
+      "shareWon": "맞혔어요! {{answer}}",
+      "shareStarts": "콘테스트는 {{date}}에 시작해요.",
+      "shareText": "Hilads 여행 목적지 내 예측: {{guess}}. 당신은요?",
+      "shareTextWon": "맞혔어요: {{answer}}! Hilads 플레이어 한 명이 여행을 받아요.",
+      "copied": "링크가 복사됐어요"
+    },
+    "reveal": {
+      "kicker": "정답",
+      "right": "맞혔어요!",
+      "wrong": "{{guess}}(으)로 예측했어요.",
+      "found": "플레이어의 {{pct}}%가 맞혔어요.",
+      "share": "공유: 맞혔어요"
     }
   },
   "hub": {

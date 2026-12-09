@@ -209,7 +209,8 @@
         "toTier_one": "Nog {{count}}× {{theme}} tot {{tier}}",
         "toTier_other": "Nog {{count}}× {{theme}} tot {{tier}}"
       },
-      "earlyPlayer": "Vroege speler · erbij vóór {{season}}"
+      "earlyPlayer": "Vroege speler · erbij vóór {{season}}",
+      "guessedIt": "Goed geraden · {{season}}"
     },
     "points": {
       "title": "Zo verdien je punten",
@@ -813,12 +814,16 @@
           "vote": "Stemmen",
           "result": "Bekijk de uitslag",
           "guess": "Gokken",
-          "inviteShort": "Uitnodigen"
+          "inviteShort": "Uitnodigen",
+          "seeTrip": "Bekijk de reis"
         },
         "yourGuess": "Jouw gok: {{guess}}",
         "answerIn": "Antwoord over {{time}}",
         "answerSoon": "Antwoord volgt binnenkort",
-        "newClue": "Nieuwe hint vandaag"
+        "newClue": "Nieuwe hint vandaag",
+        "itsAnswer": "Het is {{answer}}",
+        "youGuessedIt": "Goed geraden · Start op {{date}}",
+        "startsOn": "Start op {{date}}"
       },
       "teaser": {
         "kicker": "Doe je gok",
@@ -855,7 +860,22 @@
         "newToday": "Nieuw vandaag",
         "clueN": "Hint {{n}} · {{date}}",
         "cluesFirst": "De eerste hint komt binnenkort.",
-        "nextClue": "Volgende hint op {{date}}"
+        "nextClue": "Volgende hint op {{date}}",
+        "shareBtn": "Mijn gok delen",
+        "shareMine": "Mijn gok: {{guess}}",
+        "shareAsk": "En jij? Gok ook.",
+        "shareWon": "Goed geraden! {{answer}}",
+        "shareStarts": "De wedstrijd start op {{date}}.",
+        "shareText": "Mijn gok voor de Hilads-reis: {{guess}}. En jij?",
+        "shareTextWon": "Goed geraden: {{answer}}! Eén Hilads-speler wint de reis.",
+        "copied": "Link gekopieerd"
+      },
+      "reveal": {
+        "kicker": "Het antwoord",
+        "right": "Goed geraden!",
+        "wrong": "Je gokte {{guess}}.",
+        "found": "{{pct}}% van de spelers had het goed.",
+        "share": "Delen: goed geraden"
       }
     }
   },

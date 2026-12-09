@@ -179,7 +179,8 @@
       "toTier_one": "Thêm {{count}} {{theme}} để thành {{tier}}",
       "toTier_other": "Thêm {{count}} {{theme}} để thành {{tier}}"
     },
-    "earlyPlayer": "Người chơi sớm · tham gia trước {{season}}"
+    "earlyPlayer": "Người chơi sớm · tham gia trước {{season}}",
+    "guessedIt": "Đoán đúng · {{season}}"
   },
   "points": {
     "title": "Cách kiếm điểm",
@@ -746,12 +747,16 @@
         "vote": "Bình chọn",
         "result": "Xem kết quả",
         "guess": "Đoán",
-        "inviteShort": "Mời"
+        "inviteShort": "Mời",
+        "seeTrip": "Xem chuyến đi"
       },
       "yourGuess": "Bạn đoán: {{guess}}",
       "answerIn": "Đáp án sau {{time}}",
       "answerSoon": "Sắp có đáp án",
-      "newClue": "Có gợi ý mới hôm nay"
+      "newClue": "Có gợi ý mới hôm nay",
+      "itsAnswer": "Đó là {{answer}}",
+      "youGuessedIt": "Bạn đoán đúng · Bắt đầu {{date}}",
+      "startsOn": "Bắt đầu {{date}}"
     },
     "teaser": {
       "kicker": "Đưa ra dự đoán",
@@ -788,7 +793,22 @@
       "newToday": "Mới hôm nay",
       "clueN": "Gợi ý {{n}} · {{date}}",
       "cluesFirst": "Gợi ý đầu tiên sắp có.",
-      "nextClue": "Gợi ý tiếp theo vào {{date}}"
+      "nextClue": "Gợi ý tiếp theo vào {{date}}",
+      "shareBtn": "Chia sẻ dự đoán",
+      "shareMine": "Dự đoán của mình: {{guess}}",
+      "shareAsk": "Bạn nghĩ sao? Đoán thử đi.",
+      "shareWon": "Mình đoán đúng! {{answer}}",
+      "shareStarts": "Cuộc thi bắt đầu {{date}}.",
+      "shareText": "Dự đoán của mình cho chuyến đi Hilads: {{guess}}. Bạn nghĩ sao?",
+      "shareTextWon": "Mình đoán đúng: {{answer}}! Một người chơi Hilads sẽ thắng chuyến đi.",
+      "copied": "Đã sao chép liên kết"
+    },
+    "reveal": {
+      "kicker": "Đáp án",
+      "right": "Bạn đoán đúng rồi!",
+      "wrong": "Bạn đã đoán {{guess}}.",
+      "found": "{{pct}}% người chơi đoán đúng.",
+      "share": "Chia sẻ: mình đoán đúng"
     }
   },
   "hub": {

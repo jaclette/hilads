@@ -8,7 +8,7 @@ import { shortLeft } from './ContestScreen'
 /** The action's icon: the slim strip shows the action as a round icon button (its words as the label), so the status line stays whole. */
 export const ACTION_ICON = {
   notify: 'notifications-outline', invite: 'person-add-outline', join: 'rocket-outline', signup: 'person-add-outline', post: 'camera-outline',
-  ranking: 'podium-outline', vote: 'heart-outline', result: 'trophy-outline', elsewhere: 'earth-outline', guess: 'help-circle-outline',
+  ranking: 'podium-outline', vote: 'heart-outline', result: 'trophy-outline', elsewhere: 'earth-outline', guess: 'help-circle-outline', seeTrip: 'airplane-outline',
 }
 
 const TITLE = { gateTitle: 'trip.gate.title' }
@@ -16,7 +16,7 @@ const SUB = { startsIn: 'trip.banner.starts', finalIn: 'trip.banner.finalIn' }
 const ACTION = {
   notify: 'trip.cta.notify', invite: 'trip.cta.invite', ranking: 'trip.cta.ranking', elsewhere: 'trip.gate.elsewhere',
   join: 'trip.bn.act.join', signup: 'trip.bn.act.signup', post: 'trip.bn.act.post', vote: 'trip.bn.act.vote', result: 'trip.bn.act.result',
-  guess: 'trip.bn.act.guess',
+  guess: 'trip.bn.act.guess', seeTrip: 'trip.bn.act.seeTrip',
 }
 const shortDate = (date, locale) => new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 

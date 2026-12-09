@@ -179,7 +179,8 @@
       "toTier_one": "{{count}} {{theme}} lagi untuk jadi {{tier}}",
       "toTier_other": "{{count}} {{theme}} lagi untuk jadi {{tier}}"
     },
-    "earlyPlayer": "Pemain awal · bergabung sebelum {{season}}"
+    "earlyPlayer": "Pemain awal · bergabung sebelum {{season}}",
+    "guessedIt": "Tebakan benar · {{season}}"
   },
   "points": {
     "title": "Cara dapat poin",
@@ -746,12 +747,16 @@
         "vote": "Vote",
         "result": "Lihat hasil",
         "guess": "Tebak",
-        "inviteShort": "Ajak"
+        "inviteShort": "Ajak",
+        "seeTrip": "Lihat perjalanannya"
       },
       "yourGuess": "Tebakanmu: {{guess}}",
       "answerIn": "Jawaban dalam {{time}}",
       "answerSoon": "Jawaban segera diumumkan",
-      "newClue": "Petunjuk baru hari ini"
+      "newClue": "Petunjuk baru hari ini",
+      "itsAnswer": "Jawabannya {{answer}}",
+      "youGuessedIt": "Tebakanmu benar · Mulai {{date}}",
+      "startsOn": "Mulai {{date}}"
     },
     "teaser": {
       "kicker": "Ayo tebak",
@@ -788,7 +793,22 @@
       "newToday": "Baru hari ini",
       "clueN": "Petunjuk {{n}} · {{date}}",
       "cluesFirst": "Petunjuk pertama segera hadir.",
-      "nextClue": "Petunjuk berikutnya {{date}}"
+      "nextClue": "Petunjuk berikutnya {{date}}",
+      "shareBtn": "Bagikan tebakanku",
+      "shareMine": "Tebakanku: {{guess}}",
+      "shareAsk": "Kalau menurutmu? Ayo tebak juga.",
+      "shareWon": "Tebakanku benar! {{answer}}",
+      "shareStarts": "Kontes dimulai {{date}}.",
+      "shareText": "Tebakanku untuk perjalanan Hilads: {{guess}}. Kalau kamu?",
+      "shareTextWon": "Tebakanku benar: {{answer}}! Satu pemain Hilads memenangkan perjalanannya.",
+      "copied": "Tautan disalin"
+    },
+    "reveal": {
+      "kicker": "Jawabannya",
+      "right": "Tebakanmu benar!",
+      "wrong": "Tebakanmu {{guess}}.",
+      "found": "{{pct}}% pemain menebak dengan benar.",
+      "share": "Bagikan: tebakanku benar"
     }
   },
   "hub": {

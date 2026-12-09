@@ -15,6 +15,7 @@ import { useApp } from '@/context/AppContext';
 import { fetchCrew } from '@/features/invites/invite';
 import { CARD_DP, ShareCard } from './ShareCard';
 import { ContestShareCard } from '@/features/contest/ContestShareCard';
+import { TeaserShareCard } from '@/features/contest/TeaserShareCard';
 import { PROOF_CARD_DP, ProofCard, type ShareFormat, type ShareTemplate, type VersusPhoto } from './ProofCard';
 import { shareText, shareUrl, type ShareContent } from './content';
 import { IMAGE_CHANNELS, directChannels, shareTo, type ShareChannel } from './targets';
@@ -260,7 +261,9 @@ function SharePanel({ content, source, previewHeight = 300, compact = false }, r
   return (
     <View style={styles.wrap}>
       {/* The card at full size, scaled down to the preview: what gets captured. */}
-      {!proof ? scaled([{ k: 'card:story', dp: CARD_DP, node: (ref, onReady) => content.type === 'contest'
+      {!proof ? scaled([{ k: 'card:story', dp: CARD_DP, node: (ref, onReady) => content.type === 'teaser'
+        ? <TeaserShareCard ref={ref} onReady={onReady} data={{ headline: content.text, guess: content.guess, answer: content.answer, right: content.right, date: content.date }} />
+        : content.type === 'contest'
         ? <ContestShareCard ref={ref} onReady={onReady} data={{ prize: content.text, subtitle: content.subtitle, when: content.when, username: content.username,
                                                                  rank: content.rank, points: content.points, isTest: content.isTest, photoUrl: content.photoUrl,
                                                                  boarding: content.boarding ?? null }} />

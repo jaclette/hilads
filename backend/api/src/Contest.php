@@ -1434,13 +1434,27 @@ final class Contest
         $payload = self::seasonPayload($season, $locale);
         $signedUp = self::signedUp($season);
         $gate = ($me['joined'] ?? false) ? null : self::countryGate($season, $userId);
+        $banner = self::banner($season, $st, $me, $userId, $gate !== null, $signedUp, $payload['winner'] ?? null);
+        // The reveal (2026-12-10): for 7 days after the answer, the reveal block and its Today banner (my result, the start).
+        $reveal = null;
+        if (ContestTeaser::revealWindow($season)) {
+            $l = DailyI18n::normalize($locale);
+            $guestId = $userId === null && class_exists('GuestIdentity') ? GuestIdentity::current() : null;
+            $guess = ContestTeaser::myGuess((int) $season['id'], $userId, $guestId, class_exists('Invites') ? Invites::installId() : null);
+            $reveal = ContestTeaser::revealPayload($season, $l, $guess);
+            $a = $reveal['answer'];
+            // The date as YYYY-MM-DD: the apps write it in their language (bannerText).
+            $rb = ContestTeaser::revealBanner(trim(($a['label'] ?? '') . ' ' . ($a['emoji'] ?? '')), $reveal['right'], (string) $season['start_date']);
+            $banner = isset($banner['ungated']) ? $rb + ['ungated' => $rb] : $rb;
+        }
         return [
             'season'  => $payload,
             'counter' => isset($st['counter']) ? $st['counter'] + ['signedUp' => $signedUp] : null,
             'participants' => $st['totals']['participants'] ?? 0,
             'me'      => $me,
             // The Today banner (2026-12-09): one status line, one progress, one action, for this phase and this person.
-            'banner'  => self::banner($season, $st, $me, $userId, $gate !== null, $signedUp, $payload['winner'] ?? null),
+            'banner'  => $banner,
+            'reveal'  => $reveal,
             // Excluded countries (2026-12-09): where this person seems to live (home country, the device's region, the IP's)
             // is in the list, and they haven't joined: the apps show "not available in your country" instead of the join
             // and "I'm in" buttons, with "I live elsewhere" (the declaration at join decides). Null = no gate.

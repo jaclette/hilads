@@ -75,6 +75,61 @@ final class ContestTeaser
         return ['headline' => $txt($t['headline'] ?? null, 'the headline'), 'question' => $txt($t['question'] ?? null, 'the question'), 'options' => $options];
     }
 
+    // ── The reveal (2026-12-10, slice 2) ──────────────────────────────────────
+
+    /** The reveal shows for 7 days after the reveal time (then the season's usual screens). */
+    public const REVEAL_DAYS = 7;
+
+    /** The answer is out and still shown: the teaser was on, the answer confirmed, the time come, within REVEAL_DAYS. */
+    public static function revealWindow(array $s, ?int $now = null): bool
+    {
+        $now ??= time();
+        return !empty($s['teaser_on']) && self::revealed($s, $now) && self::valid($s['teaser'] ?? null)
+            && $now < strtotime((string) $s['teaser_reveal_at']) + self::REVEAL_DAYS * 86400;
+    }
+
+    /** The answer as an option {key, emoji, label} in a locale (only ever called once revealed). */
+    public static function answer(array $s, string $locale): ?array
+    {
+        foreach (self::options($s, $locale) as $o) if ($o['key'] === ($s['teaser_answer'] ?? null)) return $o;
+        return null;
+    }
+
+    /** GET /contest's reveal block: the answer, my guess and whether it was right, the final results. */
+    public static function revealPayload(array $s, string $locale, ?string $myGuess): array
+    {
+        $c = self::counts((int) $s['id']);
+        $answer = self::answer($s, $locale);
+        return [
+            'answer'   => $answer,
+            'options'  => self::options($s, $locale),
+            'myGuess'  => $myGuess,
+            'right'    => $myGuess === null || $answer === null ? null : $myGuess === $answer['key'],
+            'results'  => ['total' => $c['total'], 'many' => $c['total'] >= self::MANY, 'pct' => self::percentages($c['counts'])],
+            'revealAt' => gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['teaser_reveal_at'])),
+        ];
+    }
+
+    /** The Today banner while the reveal shows (pure): "It's Vietnam 🇻🇳", my result or the start, "See the trip". */
+    public static function revealBanner(string $answerText, ?bool $right, string $startText): array
+    {
+        return ['state' => 'revealed', 'title' => 'itsAnswer', 'sub' => $right === true ? 'youGuessedIt' : 'startsOn',
+                'params' => ['answer' => $answerText, 'date' => $startText], 'progress' => null, 'action' => 'seeTrip',
+                'countdown' => null, 'tone' => 'prize'];
+    }
+
+    /** "Guessed it" (the Passport line, like Early player): the season whose revealed answer was my guess, else null. */
+    public static function guessedIt(string $userId): ?array
+    {
+        $st = Database::pdo()->prepare("SELECT s.name FROM contest_guesses g JOIN contest_seasons s ON s.id = g.season_id
+            WHERE g.user_id = ? AND s.teaser_on AND s.teaser_answer IS NOT NULL AND g.option_key = s.teaser_answer
+              AND s.teaser_answer_confirmed_at IS NOT NULL AND s.teaser_reveal_at <= now() AND NOT s.is_test
+            ORDER BY s.teaser_reveal_at DESC LIMIT 1");
+        $st->execute([$userId]);
+        $name = $st->fetchColumn();
+        return $name === false ? null : ['season' => (string) $name];
+    }
+
     // ── Clues (2026-12-10) ─────────────────────────────────────────────────────
 
     /** Admin's clues JSON → [{date, text: {en, …}}] sorted by date, or an InvalidArgumentException. Empty = no clues. */

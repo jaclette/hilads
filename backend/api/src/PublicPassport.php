@@ -68,6 +68,8 @@ final class PublicPassport
                 'photos' => $photos,
                 // "Early player · joined before {season}" (Contest::earlyPlayer: a photo before the first real season; no points).
                 'early'  => class_exists('Contest') ? Contest::earlyPlayer($userId) : null,
+                // "Guessed it · {season}" (2026-12-10).
+                'guessedIt' => class_exists('ContestTeaser') ? ContestTeaser::guessedIt($userId) : null,
             ];
         });
     }

@@ -139,6 +139,8 @@ export interface ContestOverview {
   countryGate?: { country: string } | null;
   /** The guessing teaser while it runs (2026-12-09, ContestTeaser): never the right answer. */
   teaser?: ContestTeaser;
+  /** The teaser's answer, 7 days after the reveal (2026-12-10). */
+  reveal?: ContestReveal | null;
   /** The Today banner (2026-12-09, Contest::bannerState); with a country gate, ungated is the state after "I live elsewhere". */
   banner?: ContestBanner & { ungated?: ContestBanner };
 }
@@ -158,6 +160,16 @@ export interface ContestTeaser {
   newClue?: boolean;
 }
 
+/** The teaser's answer, for 7 days after the reveal (2026-12-10): the answer, my guess (right or not), the final results. */
+export interface ContestReveal {
+  answer: { key: string; emoji: string; label: string } | null;
+  options: { key: string; emoji: string; label: string }[];
+  myGuess: string | null;
+  right: boolean | null;
+  results: { total: number; many: boolean; pct: Record<string, number> | null };
+  revealAt: string;
+}
+
 /** Guess, or change the guess (POST /contest/guess): the overview, now with the results. */
 export function guessContest(seasonId: number, option: string, locale?: string): Promise<ContestOverview & { result: 'new' | 'changed' | 'same' }> {
   return api.post('/contest/guess', { seasonId, option }, { params: locale ? { locale } : undefined });
@@ -171,7 +183,7 @@ export interface ContestBanner {
   params: Record<string, string | number | null>;
   progress: { kind: 'bar'; value: number; max: number } | { kind: 'days'; day: number; total: number }
     | { kind: 'time'; to: 'results' | 'reveal'; from?: string } | { kind: 'count'; count: number } | null;
-  action: 'notify' | 'invite' | 'join' | 'signup' | 'post' | 'ranking' | 'vote' | 'result' | 'elsewhere' | 'guess' | null;
+  action: 'notify' | 'invite' | 'join' | 'signup' | 'post' | 'ranking' | 'vote' | 'result' | 'elsewhere' | 'guess' | 'seeTrip' | null;
   countdown: 'start' | 'final' | 'end' | 'results' | 'reveal' | null;
   tone: 'prize' | 'neutral' | 'teaser';
 }

@@ -199,7 +199,8 @@
       "toTier_one": "Mais {{count}} {{theme}} para chegar a {{tier}}",
       "toTier_other": "Mais {{count}} {{theme}} para chegar a {{tier}}"
     },
-    "earlyPlayer": "Jogador pioneiro · chegou antes do {{season}}"
+    "earlyPlayer": "Jogador pioneiro · chegou antes do {{season}}",
+    "guessedIt": "Acertou · {{season}}"
   },
   "points": {
     "title": "Como ganhar pontos",
@@ -778,12 +779,16 @@
         "vote": "Votar",
         "result": "Ver o resultado",
         "guess": "Adivinhar",
-        "inviteShort": "Convidar"
+        "inviteShort": "Convidar",
+        "seeTrip": "Ver a viagem"
       },
       "yourGuess": "O teu palpite: {{guess}}",
       "answerIn": "Resposta daqui a {{time}}",
       "answerSoon": "Resposta em breve",
-      "newClue": "Nova pista hoje"
+      "newClue": "Nova pista hoje",
+      "itsAnswer": "É {{answer}}",
+      "youGuessedIt": "Acertaste · Começa a {{date}}",
+      "startsOn": "Começa a {{date}}"
     },
     "teaser": {
       "kicker": "Dá o teu palpite",
@@ -820,7 +825,22 @@
       "newToday": "Nova hoje",
       "clueN": "Pista {{n}} · {{date}}",
       "cluesFirst": "A primeira pista chega em breve.",
-      "nextClue": "Próxima pista a {{date}}"
+      "nextClue": "Próxima pista a {{date}}",
+      "shareBtn": "Partilhar o meu palpite",
+      "shareMine": "O meu palpite: {{guess}}",
+      "shareAsk": "E tu, o que achas? Adivinha também.",
+      "shareWon": "Acertei! {{answer}}",
+      "shareStarts": "O concurso começa a {{date}}.",
+      "shareText": "O meu palpite para a viagem Hilads: {{guess}}. E tu?",
+      "shareTextWon": "Acertei: {{answer}}! Um jogador Hilads ganha a viagem.",
+      "copied": "Link copiado"
+    },
+    "reveal": {
+      "kicker": "A resposta",
+      "right": "Acertaste!",
+      "wrong": "Escolheste {{guess}}.",
+      "found": "{{pct}}% dos jogadores acertaram.",
+      "share": "Partilhar: acertei"
     }
   },
   "hub": {

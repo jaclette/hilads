@@ -217,7 +217,8 @@
         "toTier_one": "Encore {{count}} {{theme}} pour devenir {{tier}}",
         "toTier_other": "Encore {{count}} {{theme}} pour devenir {{tier}}"
       },
-      "earlyPlayer": "Joueur de la première heure · arrivé avant {{season}}"
+      "earlyPlayer": "Joueur de la première heure · arrivé avant {{season}}",
+      "guessedIt": "Pronostic gagnant · {{season}}"
     },
     "points": {
       "title": "Comment gagner des points",
@@ -826,12 +827,16 @@
           "vote": "Voter",
           "result": "Voir le résultat",
           "guess": "Deviner",
-          "inviteShort": "Inviter"
+          "inviteShort": "Inviter",
+          "seeTrip": "Voir le voyage"
         },
         "yourGuess": "Ton pronostic : {{guess}}",
         "answerIn": "Réponse dans {{time}}",
         "answerSoon": "Réponse très bientôt",
-        "newClue": "Nouvel indice aujourd'hui"
+        "newClue": "Nouvel indice aujourd'hui",
+        "itsAnswer": "C'est {{answer}}",
+        "youGuessedIt": "Tu avais deviné · Lancement le {{date}}",
+        "startsOn": "Lancement le {{date}}"
       },
       "teaser": {
         "kicker": "Fais ton pronostic",
@@ -868,7 +873,22 @@
         "newToday": "Nouveau",
         "clueN": "Indice {{n}} · {{date}}",
         "cluesFirst": "Le premier indice arrive bientôt.",
-        "nextClue": "Prochain indice le {{date}}"
+        "nextClue": "Prochain indice le {{date}}",
+        "shareBtn": "Partager mon pronostic",
+        "shareMine": "Mon pronostic : {{guess}}",
+        "shareAsk": "Et toi, tu dirais quoi ? Devine aussi.",
+        "shareWon": "J'avais deviné ! {{answer}}",
+        "shareStarts": "Le concours démarre le {{date}}.",
+        "shareText": "Mon pronostic pour le voyage Hilads : {{guess}}. Et toi ?",
+        "shareTextWon": "J'avais deviné : {{answer}} ! Un joueur Hilads gagne le voyage.",
+        "copied": "Lien copié"
+      },
+      "reveal": {
+        "kicker": "La réponse",
+        "right": "Tu avais deviné !",
+        "wrong": "Tu avais choisi {{guess}}.",
+        "found": "{{pct}} % des joueurs ont trouvé.",
+        "share": "Partager : j'avais deviné"
       }
     }
   },

@@ -14,6 +14,8 @@ import { setContestOverview } from './useContestTab';
 import { useTripNotify } from './useTripNotify';
 import { CountdownBoard } from './Countdown';
 import { TeaserCard } from './TeaserCard';
+import { ShareSheet } from '@/features/share/ShareSheet';
+import type { ShareContent } from '@/features/share/content';
 
 /**
  * The guessing teaser (2026-12-09), the Trip tab until the reveal: 1. the question and three big options, one tap;
@@ -31,6 +33,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   const tz = data.teaser!;
   const notify = useTripNotify(data);
   const [changing, setChanging] = useState(false);
+  const [shareContent, setShareContent] = useState<ShareContent | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const guessed = !!tz.myGuess && !changing;
 
@@ -77,6 +80,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   );
 
   return (
+    <>
     <ScrollView style={styles.screen} contentContainerStyle={[styles.body, { paddingTop: insets.top + Space.md }]} testID="teaser-screen">
       <TeaserCard size="large" height={196} title={tz.headline} sub={answerLine} />
 
@@ -156,9 +160,19 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
               </>
             )}
           </View>
+          {/* Share my guess (2026-12-10): the card with my guess and "Where do you think?", the link to /join. */}
+          <Button variant="secondary" icon="share-outline" label={t('trip.teaser.shareBtn')} testID="teaser-share"
+                  onPress={() => {
+                    const mine = tz.options.find(o => o.key === tz.myGuess);
+                    track('teaser_share', { option: tz.myGuess });
+                    setShareContent({ type: 'teaser', photoUrl: null, theme: null, city: null, text: tz.headline,
+                                      guess: mine ? `${mine.emoji} ${mine.label}` : null, answer: null, right: null, date: null });
+                  }} />
         </View>
       )}
     </ScrollView>
+    <ShareSheet content={shareContent} source="teaser" onClose={() => setShareContent(null)} />
+    </>
   );
 }
 

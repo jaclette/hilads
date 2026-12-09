@@ -182,6 +182,7 @@ export default function TripScreen({ account, inbox = null, cityName = null, ini
         </div>
 
         <div className="tr-body" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} key={section}>
+          {section === 'overview' && data.reveal && <Reveal reveal={data.reveal} t={t} />}
           {section === 'overview' && <Overview data={data} ranking={ranking} crew={crew} account={account} cityName={cityName} t={t} i18n={i18n} onCta={cta}
                                                onSection={k => go(k, 'cta')} onJoin={() => { cta('join'); setOverlay('join') }} onSignUp={onSignUp}
                                                onOpenToday={onOpenToday} onOpenProfile={onOpenProfile} setData={setData} />}
@@ -622,6 +623,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const [changing, setChanging] = useState(false)
   const [busy, setBusy] = useState(null)
   const [justIn, setJustIn] = useState(false)
+  const [copied, setCopied] = useState(false)
   const now = useNow(30_000)
   const guessed = !!tz.myGuess && !changing
   const notified = justIn || !!data.me?.notified
@@ -743,10 +745,59 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
                 <NotifyEmail s={s} t={t} i18n={i18n} noteKey="trip.teaser.emailNote" doneKey="trip.teaser.emailDone" onCta={(name, extra) => { if (name === 'notify') track('teaser_in', { guest: true, platform_surface: 'web' }); track('trip_cta', { cta: name, phase: 'teaser', platform_surface: 'web', ...extra }) }} />
               )}
             </div>
+            <button type="button" className="btn-secondary tz-sharebtn" data-testid="teaser-share" onClick={() => {
+              const mine = tz.options.find(o => o.key === tz.myGuess)
+              track('teaser_share', { option: tz.myGuess, platform_surface: 'web' })
+              shareLink({ type: 'teaser', path: '/join?utm_campaign=launch_season', text: t('trip.teaser.shareText', { guess: mine ? `${mine.emoji} ${mine.label}` : '' }), source: 'teaser' })
+                .then(r => { if (r === 'copied') setCopied(true) })
+            }}><Icon name="share-outline" size={18} />{copied ? t('trip.teaser.copied') : t('trip.teaser.shareBtn')}</button>
           </section>
         )}
       </div>
     </div>
+  )
+}
+
+
+/**
+ * The teaser's answer (2026-12-10, the app's RevealCard), on top of the Trip page for 7 days after the reveal: "It's
+ * Vietnam 🇻🇳", my guess right or not, how everyone guessed with the answer marked; a right guess shares "I guessed it!".
+ */
+function Reveal({ reveal, t }) {
+  const [copied, setCopied] = useState(false)
+  const seen = useRef(false)
+  useEffect(() => { if (!seen.current) { seen.current = true; track('teaser_reveal_viewed', { right: reveal.right, platform_surface: 'web' }) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const a = reveal.answer
+  if (!a) return null
+  const answer = `${a.label} ${a.emoji}`
+  const mine = reveal.options.find(o => o.key === reveal.myGuess)
+  const pctRight = reveal.results.pct?.[a.key]
+  return (
+    <section className="tz-reveal" data-testid="teaser-reveal">
+      <span className="tz-kicker">{t('trip.reveal.kicker')}</span>
+      <h2>{t('trip.bn.itsAnswer', { answer })}</h2>
+      {reveal.right === true ? <p className="tz-you is-right">✓ {t('trip.reveal.right')}</p>
+        : mine ? <p className="tz-you">{t('trip.reveal.wrong', { guess: `${mine.emoji} ${mine.label}` })}</p> : null}
+      {pctRight != null && <p className="tr-muted">{t('trip.reveal.found', { pct: pctRight })}</p>}
+      {reveal.options.map(o => {
+        const isMine = o.key === reveal.myGuess, isRight = o.key === a.key
+        const pct = reveal.results.pct?.[o.key]
+        return (
+          <div key={o.key} className={`tz-result${isMine ? ' is-mine' : ''}${isRight ? ' is-right' : ''}`}>
+            {pct != null && <i style={{ width: `${pct}%` }} />}
+            <span>{o.emoji} {o.label}{isRight ? ' ✓' : ''}{isMine ? ` · ${t('trip.teaser.yourGuess')}` : ''}</span>
+            {pct != null && <b>{pct}%</b>}
+          </div>
+        )
+      })}
+      {reveal.right === true && (
+        <button type="button" className="btn-secondary tz-sharebtn" onClick={() => {
+          track('teaser_share', { won: true, platform_surface: 'web' })
+          shareLink({ type: 'teaser', path: '/join?utm_campaign=launch_season', text: t('trip.teaser.shareTextWon', { answer }), source: 'teaser_reveal' })
+            .then(r => { if (r === 'copied') setCopied(true) })
+        }}><Icon name="share-outline" size={18} />{copied ? t('trip.teaser.copied') : t('trip.reveal.share')}</button>
+      )}
+    </section>
   )
 }
 

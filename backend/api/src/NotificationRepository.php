@@ -356,6 +356,8 @@ class NotificationRepository
             'contest_live'                    => $data['deepLink'] ?? '/contest-prize',
             // The winner is announced (ContestNotify, to the participants, 2026-12-09): the Trip tab.
             'contest_results'                 => $data['deepLink'] ?? '/contest',
+            // The teaser's answer is out (ContestNotify, to the "I'm in" taps, 2026-12-10): the Trip tab.
+            'contest_reveal'                  => $data['deepLink'] ?? '/trip',
             // Tap → open the challenge. Push action buttons (Accept / Ignore)
             // close the loop on the invitation directly without the user
             // having to land in the app.

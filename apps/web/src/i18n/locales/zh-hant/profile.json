@@ -201,7 +201,8 @@
         "toTier_one": "再玩 {{count}} 次{{theme}}成為{{tier}}",
         "toTier_other": "再玩 {{count}} 次{{theme}}成為{{tier}}"
       },
-      "earlyPlayer": "早期玩家 · 在 {{season}} 之前加入"
+      "earlyPlayer": "早期玩家 · 在 {{season}} 之前加入",
+      "guessedIt": "猜中了 · {{season}}"
     },
     "points": {
       "title": "如何賺積分",
@@ -796,12 +797,16 @@
           "vote": "投票",
           "result": "查看結果",
           "guess": "猜一猜",
-          "inviteShort": "邀請"
+          "inviteShort": "邀請",
+          "seeTrip": "查看旅行"
         },
         "yourGuess": "你的猜測：{{guess}}",
         "answerIn": "{{time}}後揭曉答案",
         "answerSoon": "答案即將揭曉",
-        "newClue": "今天有新線索"
+        "newClue": "今天有新線索",
+        "itsAnswer": "答案是{{answer}}",
+        "youGuessedIt": "你猜對了 · {{date}} 開始",
+        "startsOn": "{{date}} 開始"
       },
       "teaser": {
         "kicker": "來猜一猜",
@@ -838,7 +843,22 @@
         "newToday": "今日新",
         "clueN": "線索 {{n}} · {{date}}",
         "cluesFirst": "第一條線索即將公布。",
-        "nextClue": "下一條線索：{{date}}"
+        "nextClue": "下一條線索：{{date}}",
+        "shareBtn": "分享我的猜測",
+        "shareMine": "我的猜測：{{guess}}",
+        "shareAsk": "你覺得呢？也來猜猜。",
+        "shareWon": "我猜對了！{{answer}}",
+        "shareStarts": "比賽 {{date}} 開始。",
+        "shareText": "我對 Hilads 旅行的猜測：{{guess}}。你覺得呢？",
+        "shareTextWon": "我猜對了：{{answer}}！一位 Hilads 玩家將贏得這趟旅行。",
+        "copied": "連結已複製"
+      },
+      "reveal": {
+        "kicker": "答案",
+        "right": "你猜對了！",
+        "wrong": "你猜的是{{guess}}。",
+        "found": "{{pct}}% 的玩家猜對了。",
+        "share": "分享：我猜對了"
       }
     }
   },

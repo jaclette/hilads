@@ -50,6 +50,7 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
   // The guessing teaser (2026-12-10): the size follows the step, not the visits: large until I've guessed, then small.
   const raw = gate.gated || !data.banner.ungated ? data.banner : data.banner.ungated
   const size = raw.tone === 'teaser' ? (raw.state === 'teaserGuess' ? 'full' : 'slim')
+    : raw.state === 'revealed' ? 'full'
     : visit > 0 ? bannerSize(s, visit, change?.at ?? null, now) : 'full'
 
   // The server's banner (Contest::bannerState), with what this page knows sooner: "I live elsewhere", today's photo posted.
@@ -71,7 +72,7 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
     markTapped()
     track('trip_banner_action', { action: b.action, state: b.state })
     if (b.action === 'elsewhere') { gate.liveElsewhere(); return }
-    if (b.action === 'guess') { onOpen(); return }
+    if (b.action === 'guess' || b.action === 'seeTrip') { onOpen(); return }
     // "I'm in" (signed in): at once here, then the server's answer ("You're in ✓").
     if (b.action === 'notify' && account) {
       if (busy) return

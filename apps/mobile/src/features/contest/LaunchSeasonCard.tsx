@@ -80,6 +80,8 @@ export function LaunchSeasonCard() {
   const teaserTone = raw?.tone === 'teaser';
   const size: Size = raw?.tone === 'neutral' ? 'slim'
     : teaserTone ? (raw?.state === 'teaserGuess' ? 'full' : 'slim')
+    // The reveal (2026-12-10): the answer on the full card while it shows.
+    : raw?.state === 'revealed' ? 'full'
     : live && visit > 0 ? bannerSize(s!, visit, change?.at ?? null, now) : 'full';
   const fullH = teaserTone ? TEASER_FULL_H : FULL_H;
 
@@ -128,6 +130,7 @@ export function LaunchSeasonCard() {
       case 'result': router.navigate('/(tabs)/trip' as never); return;
       case 'elsewhere': gate.liveElsewhere(); return;
       case 'guess': router.navigate('/(tabs)/trip' as never); return;
+      case 'seeTrip': router.navigate('/(tabs)/trip' as never); return;
     }
   };
   const label = [s.name, text.title, text.sub, text.count, s.isTest ? t('contest.test') : null].filter(Boolean).join('. ');

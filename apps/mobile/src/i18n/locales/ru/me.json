@@ -219,7 +219,8 @@
       "toTier_few": "Ещё {{count}}× {{theme}} до уровня «{{tier}}»",
       "toTier_many": "Ещё {{count}}× {{theme}} до уровня «{{tier}}»"
     },
-    "earlyPlayer": "Ранний игрок · с нами до {{season}}"
+    "earlyPlayer": "Ранний игрок · с нами до {{season}}",
+    "guessedIt": "Угадал · {{season}}"
   },
   "points": {
     "title": "Как заработать очки",
@@ -836,12 +837,16 @@
         "vote": "Голосовать",
         "result": "Смотреть результат",
         "guess": "Угадать",
-        "inviteShort": "Пригласить"
+        "inviteShort": "Пригласить",
+        "seeTrip": "Смотреть поездку"
       },
       "yourGuess": "Твой вариант: {{guess}}",
       "answerIn": "Ответ через {{time}}",
       "answerSoon": "Ответ совсем скоро",
-      "newClue": "Сегодня новая подсказка"
+      "newClue": "Сегодня новая подсказка",
+      "itsAnswer": "Это {{answer}}",
+      "youGuessedIt": "Ты угадал · Старт {{date}}",
+      "startsOn": "Старт {{date}}"
     },
     "teaser": {
       "kicker": "Угадай",
@@ -878,7 +883,22 @@
       "newToday": "Новая сегодня",
       "clueN": "Подсказка {{n}} · {{date}}",
       "cluesFirst": "Первая подсказка скоро.",
-      "nextClue": "Следующая подсказка {{date}}"
+      "nextClue": "Следующая подсказка {{date}}",
+      "shareBtn": "Поделиться догадкой",
+      "shareMine": "Мой вариант: {{guess}}",
+      "shareAsk": "А ты как думаешь? Угадай тоже.",
+      "shareWon": "Я угадал! {{answer}}",
+      "shareStarts": "Конкурс стартует {{date}}.",
+      "shareText": "Мой вариант для поездки Hilads: {{guess}}. А твой?",
+      "shareTextWon": "Я угадал: {{answer}}! Один игрок Hilads выиграет поездку.",
+      "copied": "Ссылка скопирована"
+    },
+    "reveal": {
+      "kicker": "Ответ",
+      "right": "Ты угадал!",
+      "wrong": "Твой вариант: {{guess}}.",
+      "found": "{{pct}}% игроков угадали.",
+      "share": "Поделиться: я угадал"
     }
   },
   "hub": {

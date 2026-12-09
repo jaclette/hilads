@@ -199,7 +199,8 @@
       "toTier_one": "Ancora {{count}} {{theme}} per diventare {{tier}}",
       "toTier_other": "Ancora {{count}} {{theme}} per diventare {{tier}}"
     },
-    "earlyPlayer": "Giocatore della prima ora · arrivato prima di {{season}}"
+    "earlyPlayer": "Giocatore della prima ora · arrivato prima di {{season}}",
+    "guessedIt": "Indovinato · {{season}}"
   },
   "points": {
     "title": "Come guadagnare punti",
@@ -778,12 +779,16 @@
         "vote": "Vota",
         "result": "Vedi il risultato",
         "guess": "Indovina",
-        "inviteShort": "Invita"
+        "inviteShort": "Invita",
+        "seeTrip": "Vedi il viaggio"
       },
       "yourGuess": "Il tuo pronostico: {{guess}}",
       "answerIn": "Risposta tra {{time}}",
       "answerSoon": "Risposta a breve",
-      "newClue": "Nuovo indizio oggi"
+      "newClue": "Nuovo indizio oggi",
+      "itsAnswer": "È {{answer}}",
+      "youGuessedIt": "Hai indovinato · Si parte il {{date}}",
+      "startsOn": "Si parte il {{date}}"
     },
     "teaser": {
       "kicker": "Fai il tuo pronostico",
@@ -820,7 +825,22 @@
       "newToday": "Nuovo oggi",
       "clueN": "Indizio {{n}} · {{date}}",
       "cluesFirst": "Il primo indizio arriva presto.",
-      "nextClue": "Prossimo indizio il {{date}}"
+      "nextClue": "Prossimo indizio il {{date}}",
+      "shareBtn": "Condividi il mio pronostico",
+      "shareMine": "Il mio pronostico: {{guess}}",
+      "shareAsk": "E tu cosa dici? Indovina anche tu.",
+      "shareWon": "Ho indovinato! {{answer}}",
+      "shareStarts": "Il concorso parte il {{date}}.",
+      "shareText": "Il mio pronostico per il viaggio Hilads: {{guess}}. E tu?",
+      "shareTextWon": "Ho indovinato: {{answer}}! Un giocatore Hilads vince il viaggio.",
+      "copied": "Link copiato"
+    },
+    "reveal": {
+      "kicker": "La risposta",
+      "right": "Hai indovinato!",
+      "wrong": "Avevi scelto {{guess}}.",
+      "found": "Il {{pct}}% dei giocatori ha indovinato.",
+      "share": "Condividi: ho indovinato"
     }
   },
   "hub": {

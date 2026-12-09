@@ -189,7 +189,8 @@
       "toTier_one": "{{count}} more {{theme}} to reach {{tier}}",
       "toTier_other": "{{count}} more {{theme}} to reach {{tier}}"
     },
-    "earlyPlayer": "Early player · joined before {{season}}"
+    "earlyPlayer": "Early player · joined before {{season}}",
+    "guessedIt": "Guessed it · {{season}}"
   },
   "points": {
     "title": "How to earn points",
@@ -771,12 +772,16 @@
         "vote": "Vote",
         "result": "See result",
         "guess": "Guess",
-        "inviteShort": "Invite"
+        "inviteShort": "Invite",
+        "seeTrip": "See the trip"
       },
       "yourGuess": "Your guess: {{guess}}",
       "answerIn": "Answer in {{time}}",
       "answerSoon": "Answer coming soon",
-      "newClue": "New clue today"
+      "newClue": "New clue today",
+      "itsAnswer": "It's {{answer}}",
+      "youGuessedIt": "You guessed it · Starts {{date}}",
+      "startsOn": "Starts {{date}}"
     },
     "teaser": {
       "kicker": "Make your guess",
@@ -813,7 +818,22 @@
       "newToday": "New today",
       "clueN": "Clue {{n}} · {{date}}",
       "cluesFirst": "The first clue comes soon.",
-      "nextClue": "Next clue on {{date}}"
+      "nextClue": "Next clue on {{date}}",
+      "shareBtn": "Share my guess",
+      "shareMine": "My guess: {{guess}}",
+      "shareAsk": "Where do you think? Guess too.",
+      "shareWon": "I guessed it! {{answer}}",
+      "shareStarts": "The contest starts {{date}}.",
+      "shareText": "My guess for the Hilads trip: {{guess}}. Where do you think?",
+      "shareTextWon": "I guessed it: {{answer}}! One Hilads player wins the trip.",
+      "copied": "Link copied"
+    },
+    "reveal": {
+      "kicker": "The answer",
+      "right": "You guessed it!",
+      "wrong": "You guessed {{guess}}.",
+      "found": "{{pct}}% of players found it.",
+      "share": "Share: I guessed it"
     }
   },
   "hub": {

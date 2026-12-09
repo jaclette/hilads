@@ -21,9 +21,8 @@ final class ContestTeaserGuessTest extends TestCase
         $u = parse_url(E2E::localDatabaseUrl());
         Database::setInstance(new PDO(sprintf('pgsql:host=%s;port=%d;dbname=%s', $u['host'], $u['port'], ltrim($u['path'], '/')),
             urldecode($u['user']), urldecode($u['pass']), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]));
-        foreach (['Cache', 'DailyClock', 'Scoring', 'DailyResults', 'DailyI18n', 'Invites', 'ContestNotify', 'Contest', 'ContestTeaser'] as $c) {
-            require_once __DIR__ . '/../../src/' . $c . '.php';
-        }
+        // Every class the app loads (index.php does the same): the reveal writes a real notification.
+        foreach (glob(__DIR__ . '/../../src/*.php') as $f) if (!class_exists(basename($f, '.php'), false)) require_once $f;
         $this->cleanup();
         $pdo = Database::pdo();
         $t = time() - 10 * 86400;
@@ -47,7 +46,8 @@ final class ContestTeaserGuessTest extends TestCase
     private function cleanup(): void
     {
         $p = self::P;
-        foreach (["DELETE FROM contest_guesses WHERE season_id IN (SELECT id FROM contest_seasons WHERE name = '{$p}season')",
+        foreach (["DELETE FROM notifications WHERE user_id LIKE '{$p}%'",
+                  "DELETE FROM contest_guesses WHERE season_id IN (SELECT id FROM contest_seasons WHERE name = '{$p}season')",
                   "DELETE FROM contest_interest WHERE season_id IN (SELECT id FROM contest_seasons WHERE name = '{$p}season')",
                   "DELETE FROM contest_seasons WHERE name = '{$p}season'", "DELETE FROM users WHERE id LIKE '{$p}%'"] as $sql) {
             Database::pdo()->exec($sql);
@@ -116,5 +116,43 @@ final class ContestTeaserGuessTest extends TestCase
         $this->assertSame('teaserIn', Contest::overview(self::P . 'u2', 'en')['banner']['state']);
         Database::pdo()->exec("UPDATE contest_seasons SET teaser_answer_confirmed_at = now(), teaser_reveal_at = now() - interval '1 minute' WHERE id = {$s['id']}");
         $this->assertNotSame($s['id'], Contest::visibleFor(null)['id'] ?? null);
+    }
+
+    /** Slice 2: after the confirmed reveal, the published season shows the answer for 7 days, "Guessed it", one notice. */
+    public function testTheRevealAfterTheConfirmedTime(): void
+    {
+        $s = $this->season;
+        ContestTeaser::guess($s, self::P . 'u1', null, null, 'ip-r1', 'a');
+        ContestTeaser::guess($s, self::P . 'u2', null, null, 'ip-r2', 'b');
+        ContestNotify::register($s['id'], self::P . 'u1');
+        ContestNotify::register($s['id'], self::P . 'u2');
+        $pdo = Database::pdo();
+        $pdo->exec("UPDATE contest_seasons SET status = 'running', start_date = current_date + 30, final_week_start = current_date + 50, end_date = current_date + 56,
+                    teaser_answer_confirmed_at = now(), teaser_reveal_at = now() - interval '1 minute' WHERE id = {$s['id']}");
+        Contest::forget($s['id']);
+        $this->assertNull(ContestTeaser::guessedIt(self::P . 'u2'));
+        $this->assertSame(['season' => self::P . 'season'], ContestTeaser::guessedIt(self::P . 'u1'));
+        $ov = Contest::overview(self::P . 'u1', 'en');
+        $this->assertSame('upcoming', $ov['season']['phase']);
+        $this->assertSame('a', $ov['reveal']['answer']['key']);
+        $this->assertTrue($ov['reveal']['right']);
+        $this->assertSame('revealed', $ov['banner']['state']);
+        $this->assertSame('youGuessedIt', $ov['banner']['sub']);
+        $ov2 = Contest::overview(self::P . 'u2', 'en');
+        $this->assertFalse($ov2['reveal']['right']);
+        $this->assertSame('startsOn', $ov2['banner']['sub']);
+        // One notice per "I'm in" tap, once.
+        $sent = ContestNotify::dispatchReveal();
+        $this->assertGreaterThanOrEqual(2, $sent);
+        $this->assertSame(0, ContestNotify::dispatchReveal(), 'claimed once');
+        $n = $pdo->query("SELECT user_id, title, body FROM notifications WHERE user_id LIKE '" . self::P . "%' AND type = 'contest_reveal' ORDER BY user_id")->fetchAll(PDO::FETCH_ASSOC);
+        $this->assertCount(2, $n);
+        $this->assertSame("It's Vietnam 🇻🇳", $n[0]['title']);
+        $this->assertStringStartsWith('You guessed it!', $n[0]['body']);
+        $this->assertStringStartsNotWith('You guessed it!', $n[1]['body']);
+        // 7 days later: the usual screens.
+        $pdo->exec("UPDATE contest_seasons SET teaser_reveal_at = now() - interval '8 days' WHERE id = {$s['id']}");
+        Contest::forget($s['id']);
+        $this->assertNull(Contest::overview(self::P . 'u1', 'en')['reveal']);
     }
 }

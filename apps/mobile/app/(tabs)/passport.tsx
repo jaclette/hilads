@@ -232,6 +232,7 @@ export default function PassportScreen() {
             country={home ? home.country : city?.country ?? null}
             since={since}
             early={stats?.earlyPlayer?.season ?? null}
+            guessedIt={stats?.guessedIt?.season ?? null}
             stats={stats ? { photos: stats.photos ?? stats.completed, likes: stats.likesReceived ?? null, cities: stats.citiesPlayed ?? null }
               : ready ? null : { photos: null, likes: null, cities: null }}
             mrz={{ username: account.username ?? null, city: cardCity }}

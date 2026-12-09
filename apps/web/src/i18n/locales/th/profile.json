@@ -201,7 +201,8 @@
         "toTier_one": "อีก {{theme}} {{count}} ครั้งเพื่อเป็น {{tier}}",
         "toTier_other": "อีก {{theme}} {{count}} ครั้งเพื่อเป็น {{tier}}"
       },
-      "earlyPlayer": "ผู้เล่นรุ่นแรก · เข้าร่วมก่อน {{season}}"
+      "earlyPlayer": "ผู้เล่นรุ่นแรก · เข้าร่วมก่อน {{season}}",
+      "guessedIt": "ทายถูก · {{season}}"
     },
     "points": {
       "title": "วิธีได้คะแนน",
@@ -796,12 +797,16 @@
           "vote": "โหวต",
           "result": "ดูผล",
           "guess": "ทาย",
-          "inviteShort": "ชวน"
+          "inviteShort": "ชวน",
+          "seeTrip": "ดูทริป"
         },
         "yourGuess": "คำทายของคุณ: {{guess}}",
         "answerIn": "เฉลยในอีก {{time}}",
         "answerSoon": "เฉลยเร็วๆ นี้",
-        "newClue": "วันนี้มีคำใบ้ใหม่"
+        "newClue": "วันนี้มีคำใบ้ใหม่",
+        "itsAnswer": "คำตอบคือ{{answer}}",
+        "youGuessedIt": "คุณทายถูก · เริ่ม{{date}}",
+        "startsOn": "เริ่ม{{date}}"
       },
       "teaser": {
         "kicker": "ทายเลย",
@@ -838,7 +843,22 @@
         "newToday": "ใหม่วันนี้",
         "clueN": "คำใบ้ {{n}} · {{date}}",
         "cluesFirst": "คำใบ้แรกจะมาเร็วๆ นี้",
-        "nextClue": "คำใบ้ถัดไปวันที่ {{date}}"
+        "nextClue": "คำใบ้ถัดไปวันที่ {{date}}",
+        "shareBtn": "แชร์คำทายของฉัน",
+        "shareMine": "คำทายของฉัน: {{guess}}",
+        "shareAsk": "คุณคิดว่าที่ไหน? มาทายด้วยกัน",
+        "shareWon": "ฉันทายถูก! {{answer}}",
+        "shareStarts": "การประกวดเริ่ม{{date}}",
+        "shareText": "คำทายของฉันสำหรับทริป Hilads: {{guess}} แล้วคุณล่ะ?",
+        "shareTextWon": "ฉันทายถูก: {{answer}}! ผู้เล่น Hilads หนึ่งคนจะได้ทริปนี้",
+        "copied": "คัดลอกลิงก์แล้ว"
+      },
+      "reveal": {
+        "kicker": "คำตอบ",
+        "right": "คุณทายถูก!",
+        "wrong": "คุณทาย{{guess}}",
+        "found": "ผู้เล่น {{pct}}% ทายถูก",
+        "share": "แชร์: ฉันทายถูก"
       }
     }
   },

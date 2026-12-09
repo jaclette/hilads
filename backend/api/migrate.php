@@ -5793,6 +5793,11 @@ run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS teaser_answer_co
 // The teaser's clues (2026-12-10): [{date: YYYY-MM-DD, text: {en, fr, …}}], each sent to the apps from the daily drop of
 // its date, never before. Reversal: ALTER TABLE contest_seasons DROP COLUMN teaser_clues.
 run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS teaser_clues JSONB NOT NULL DEFAULT '[]'::jsonb", 'contest_seasons.teaser_clues');
+// The reveal notice (2026-12-10): once per season, once per "I'm in" row (accounts' email, guests' push / email).
+// Reversal: DROP COLUMN contest_seasons.reveal_notified_at, contest_interest.reveal_email_sent_at, contest_interest_guest.reveal_notified_at.
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS reveal_notified_at TIMESTAMPTZ", 'contest_seasons.reveal_notified_at');
+run($pdo, "ALTER TABLE contest_interest ADD COLUMN IF NOT EXISTS reveal_email_sent_at TIMESTAMPTZ", 'contest_interest.reveal_email_sent_at');
+run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS reveal_notified_at TIMESTAMPTZ", 'contest_interest_guest.reveal_notified_at');
 run($pdo, "
     CREATE TABLE IF NOT EXISTS contest_guesses (
         id          BIGSERIAL   PRIMARY KEY,

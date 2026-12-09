@@ -354,6 +354,8 @@ final class DailyResults
             'comparedCities'    => self::comparedCities($userId),
             // The Passport card's "Early player · joined before {season}" (Contest::earlyPlayer, no points).
             'earlyPlayer'       => class_exists('Contest') ? Contest::earlyPlayer($userId) : null,
+            // "Guessed it · {season}" (2026-12-10): my guess was the teaser's revealed answer.
+            'guessedIt'         => class_exists('ContestTeaser') ? ContestTeaser::guessedIt($userId) : null,
         ];
     }
 

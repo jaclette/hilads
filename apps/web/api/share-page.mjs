@@ -146,6 +146,7 @@ function passportBody(d, SS) {
       <div class="kicker">${esc(SS.ppKicker)}</div>
       <div class="pp-who">${avatar}<div><h1><bdi dir="ltr">@${esc(u.username)}</bdi></h1>${city ? `<div class="pp-city">${flagImg(d.city.country)}${esc(city)}</div>` : ''}</div></div>`, `
       ${d.early && d.early.season ? `<div class="pp-early"><span aria-hidden="true">✦</span>${esc(fmt(SS.ppEarly || '', { season: d.early.season }))}</div>` : ''}
+      ${d.guessedIt && d.guessedIt.season && SS.ppGuessed ? `<div class="pp-early"><span aria-hidden="true">✓</span>${esc(fmt(SS.ppGuessed, { season: d.guessedIt.season }))}</div>` : ''}
       ${stats ? `<div class="pp-stats">${stats}</div>` : ''}
       ${photos ? `<div class="pp-pols">${photos}</div>` : ''}
       ${stamps ? `<div class="pp-stamps">${stamps}</div>` : ''}`)

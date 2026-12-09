@@ -18,7 +18,7 @@ import { CtaFill, ctaSurface } from '@/ui/CtaFill';
  * "HILADS PASSPORT" and Share, the photo, @username, "Local of <city>", "Since <month year>",
  * photos / likes / cities, then one decorative machine-readable line (hidden from screen readers).
  */
-export function IdentityCard({ name, photo, local, cityName, country, since, early = null, stats, mrz, onShare, compact = false }: {
+export function IdentityCard({ name, photo, local, cityName, country, since, early = null, guessedIt = null, stats, mrz, onShare, compact = false }: {
   name: string;
   photo: string | null;
   local: boolean;
@@ -28,6 +28,8 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
   since: string | null;
   /** "Early player · joined before {season}": the first real season's name, else null (no points, a mark only). */
   early?: string | null;
+  /** "Guessed it · {season}" (2026-12-10): my teaser guess was the answer. */
+  guessedIt?: string | null;
   stats: { photos: number | null; likes: number | null; cities: number | null } | null;
   /** The decorative line's username and city (raw); no line when either can't be written in Latin capitals. */
   mrz: { username: string | null; city: string | null };
@@ -93,6 +95,12 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
         <View style={[styles.early, { backgroundColor: mode === 'dark' ? tint(colors.gold, 0.14) : colors.bg }]} testID="passport-early">
           <Ionicons name="sparkles" size={14} color={mode === 'dark' ? colors.gold : colors.primaryOnTint} />
           <Text style={[styles.earlyText, { color: ink.text }]} numberOfLines={2}>{t('passport.earlyPlayer', { season: early })}</Text>
+        </View>
+      )}
+      {!!guessedIt && (
+        <View style={[styles.early, { backgroundColor: mode === 'dark' ? tint(colors.gold, 0.14) : colors.bg }]} testID="passport-guessed">
+          <Ionicons name="checkmark-circle" size={14} color={mode === 'dark' ? colors.gold : colors.primaryOnTint} />
+          <Text style={[styles.earlyText, { color: ink.text }]} numberOfLines={2}>{t('passport.guessedIt', { season: guessedIt })}</Text>
         </View>
       )}
       {stats && (
