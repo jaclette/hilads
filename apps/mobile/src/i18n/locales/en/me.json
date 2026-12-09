@@ -775,7 +775,8 @@
       },
       "yourGuess": "Your guess: {{guess}}",
       "answerIn": "Answer in {{time}}",
-      "answerSoon": "Answer coming soon"
+      "answerSoon": "Answer coming soon",
+      "newClue": "New clue today"
     },
     "teaser": {
       "kicker": "Make your guess",
@@ -807,7 +808,12 @@
       "nextTitle": "Next: tap \"{{label}}\"",
       "nextText": "Get the answer on {{date}} and a reminder when the contest starts.",
       "nextTextSoon": "Get the answer and a reminder when the contest starts.",
-      "afterTap": "See how everyone guessed after your tap."
+      "afterTap": "See how everyone guessed after your tap.",
+      "cluesTitle": "Clues",
+      "newToday": "New today",
+      "clueN": "Clue {{n}} · {{date}}",
+      "cluesFirst": "The first clue comes soon.",
+      "nextClue": "Next clue on {{date}}"
     }
   },
   "hub": {

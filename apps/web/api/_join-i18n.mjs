@@ -4,6 +4,9 @@
  */
 export const JOIN_STRINGS = {
  "en": {
+  "teaserNote": "Tap to guess on the web, no app needed. Answer on {{date}}.",
+  "teaserNoteSoon": "Tap to guess on the web, no app needed. Answer very soon.",
+  "teaserClues": "Clues so far",
   "teaserLine": "The trip unlocks when {{count}} players join. Starts {{date}}.",
   "teaserLineNoGoal": "Starts {{date}}.",
   "cta": "Get the free app",
@@ -99,6 +102,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "I live elsewhere"
  },
  "fr": {
+  "teaserNote": "Touche pour deviner sur le web, sans app. Réponse le {{date}}.",
+  "teaserNoteSoon": "Touche pour deviner sur le web, sans app. Réponse très bientôt.",
+  "teaserClues": "Les indices jusqu'ici",
   "teaserLine": "Le voyage se débloque quand {{count}} joueurs participent. Lancement le {{date}}.",
   "teaserLineNoGoal": "Lancement le {{date}}.",
   "cta": "Télécharger l'app gratuite",
@@ -194,6 +200,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "J'habite ailleurs"
  },
  "de": {
+  "teaserNote": "Tippe, um im Web zu raten, ohne App. Antwort am {{date}}.",
+  "teaserNoteSoon": "Tippe, um im Web zu raten, ohne App. Antwort sehr bald.",
+  "teaserClues": "Hinweise bisher",
   "teaserLine": "Die Reise wird freigeschaltet, wenn {{count}} Spieler mitmachen. Start am {{date}}.",
   "teaserLineNoGoal": "Start am {{date}}.",
   "cta": "Hol dir die kostenlose App",
@@ -289,6 +298,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Ich wohne woanders"
  },
  "es": {
+  "teaserNote": "Toca para adivinar en la web, sin app. Respuesta el {{date}}.",
+  "teaserNoteSoon": "Toca para adivinar en la web, sin app. Respuesta muy pronto.",
+  "teaserClues": "Pistas hasta ahora",
   "teaserLine": "El viaje se desbloquea cuando se unan {{count}} jugadores. Empieza el {{date}}.",
   "teaserLineNoGoal": "Empieza el {{date}}.",
   "cta": "Descarga la app gratis",
@@ -384,6 +396,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo en otro lugar"
  },
  "it": {
+  "teaserNote": "Tocca per indovinare sul web, senza app. Risposta il {{date}}.",
+  "teaserNoteSoon": "Tocca per indovinare sul web, senza app. Risposta a brevissimo.",
+  "teaserClues": "Gli indizi finora",
   "teaserLine": "Il viaggio si sblocca quando si uniscono {{count}} giocatori. Si parte il {{date}}.",
   "teaserLineNoGoal": "Si parte il {{date}}.",
   "cta": "Scarica l'app gratis",
@@ -479,6 +494,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo altrove"
  },
  "pt-br": {
+  "teaserNote": "Toque para palpitar na web, sem app. Resposta em {{date}}.",
+  "teaserNoteSoon": "Toque para palpitar na web, sem app. Resposta muito em breve.",
+  "teaserClues": "Pistas até agora",
   "teaserLine": "A viagem é liberada quando {{count}} jogadores entrarem. Começa em {{date}}.",
   "teaserLineNoGoal": "Começa em {{date}}.",
   "cta": "Baixe o app grátis",
@@ -574,6 +592,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Moro em outro lugar"
  },
  "pt-pt": {
+  "teaserNote": "Toca para adivinhar na web, sem app. Resposta a {{date}}.",
+  "teaserNoteSoon": "Toca para adivinhar na web, sem app. Resposta muito em breve.",
+  "teaserClues": "Pistas até agora",
   "teaserLine": "A viagem é desbloqueada quando {{count}} jogadores aderirem. Começa a {{date}}.",
   "teaserLineNoGoal": "Começa a {{date}}.",
   "cta": "Instala a app gratuita",
@@ -669,6 +690,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo noutro sítio"
  },
  "nl": {
+  "teaserNote": "Tik om op het web te raden, geen app nodig. Antwoord op {{date}}.",
+  "teaserNoteSoon": "Tik om op het web te raden, geen app nodig. Antwoord heel snel.",
+  "teaserClues": "Hints tot nu toe",
   "teaserLine": "De reis wordt ontgrendeld als {{count}} spelers meedoen. Start op {{date}}.",
   "teaserLineNoGoal": "Start op {{date}}.",
   "cta": "Download de gratis app",
@@ -764,6 +788,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Ik woon ergens anders"
  },
  "id": {
+  "teaserNote": "Ketuk untuk menebak di web, tanpa aplikasi. Jawaban pada {{date}}.",
+  "teaserNoteSoon": "Ketuk untuk menebak di web, tanpa aplikasi. Jawaban segera keluar.",
+  "teaserClues": "Petunjuk sejauh ini",
   "teaserLine": "Perjalanan terbuka saat {{count}} pemain bergabung. Mulai {{date}}.",
   "teaserLineNoGoal": "Mulai {{date}}.",
   "cta": "Dapatkan aplikasinya gratis",
@@ -852,6 +879,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Saya tinggal di tempat lain"
  },
  "fil": {
+  "teaserNote": "I-tap para manghula sa web, walang app. Sagot sa {{date}}.",
+  "teaserNoteSoon": "I-tap para manghula sa web, walang app. Sagot sa lalong madaling panahon.",
+  "teaserClues": "Mga clue sa ngayon",
   "teaserLine": "Mabubuksan ang biyahe kapag {{count}} player na ang sumali. Magsisimula sa {{date}}.",
   "teaserLineNoGoal": "Magsisimula sa {{date}}.",
   "cta": "Kunin ang libreng app",
@@ -947,6 +977,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Sa ibang lugar ako nakatira"
  },
  "hi": {
+  "teaserNote": "वेब पर अंदाज़ा लगाने के लिए टैप करो, ऐप की ज़रूरत नहीं। जवाब {{date}} को।",
+  "teaserNoteSoon": "वेब पर अंदाज़ा लगाने के लिए टैप करो, ऐप की ज़रूरत नहीं। जवाब जल्द ही।",
+  "teaserClues": "अब तक के संकेत",
   "teaserLine": "{{count}} खिलाड़ी जुड़ते ही यात्रा अनलॉक होगी। {{date}} से शुरू।",
   "teaserLineNoGoal": "{{date}} से शुरू।",
   "cta": "मुफ़्त ऐप पाएँ",
@@ -1042,6 +1075,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "मैं कहीं और रहता/रहती हूँ"
  },
  "ja": {
+  "teaserNote": "タップしてWebで予想（アプリ不要）。答えは {{date}}。",
+  "teaserNoteSoon": "タップしてWebで予想（アプリ不要）。答えはまもなく。",
+  "teaserClues": "これまでのヒント",
   "teaserLine": "{{count}} 人が参加すると旅行が解放されます。{{date}} スタート。",
   "teaserLineNoGoal": "{{date}} スタート。",
   "cta": "無料アプリを入手",
@@ -1130,6 +1166,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "別の国に住んでいます"
  },
  "ko": {
+  "teaserNote": "탭해서 웹에서 맞혀 보세요. 앱이 없어도 돼요. {{date}} 정답 공개.",
+  "teaserNoteSoon": "탭해서 웹에서 맞혀 보세요. 앱이 없어도 돼요. 곧 정답 공개.",
+  "teaserClues": "지금까지의 힌트",
   "teaserLine": "{{count}}명이 참여하면 여행이 열려요. {{date}} 시작.",
   "teaserLineNoGoal": "{{date}} 시작.",
   "cta": "무료 앱 받기",
@@ -1218,6 +1257,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "다른 나라에 살아요"
  },
  "ru": {
+  "teaserNote": "Нажми, чтобы угадать в браузере, без приложения. Ответ {{date}}.",
+  "teaserNoteSoon": "Нажми, чтобы угадать в браузере, без приложения. Ответ совсем скоро.",
+  "teaserClues": "Подсказки на сегодня",
   "teaserLine": "Поездка откроется, когда присоединятся {{count}} игроков. Старт {{date}}.",
   "teaserLineNoGoal": "Старт {{date}}.",
   "cta": "Скачать бесплатное приложение",
@@ -1327,6 +1369,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Я живу в другой стране"
  },
  "ar": {
+  "teaserNote": "اضغط لتخمّن على الويب دون تطبيق. الإجابة في {{date}}.",
+  "teaserNoteSoon": "اضغط لتخمّن على الويب دون تطبيق. الإجابة قريبًا جدًا.",
+  "teaserClues": "التلميحات حتى الآن",
   "teaserLine": "تُفتح الرحلة عند انضمام {{count}} لاعب. تبدأ في {{date}}.",
   "teaserLineNoGoal": "تبدأ في {{date}}.",
   "cta": "احصل على التطبيق مجانًا",
@@ -1450,6 +1495,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "أعيش في مكان آخر"
  },
  "th": {
+  "teaserNote": "แตะเพื่อทายบนเว็บ ไม่ต้องใช้แอป เฉลยวันที่ {{date}}",
+  "teaserNoteSoon": "แตะเพื่อทายบนเว็บ ไม่ต้องใช้แอป เฉลยเร็วๆ นี้",
+  "teaserClues": "คำใบ้ที่ออกมาแล้ว",
   "teaserLine": "ทริปจะปลดล็อกเมื่อมีผู้เล่น {{count}} คน เริ่มวันที่ {{date}}",
   "teaserLineNoGoal": "เริ่มวันที่ {{date}}",
   "cta": "รับแอปฟรี",
@@ -1538,6 +1586,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "ฉันอาศัยอยู่ที่อื่น"
  },
  "vi": {
+  "teaserNote": "Chạm để đoán trên web, không cần ứng dụng. Đáp án vào {{date}}.",
+  "teaserNoteSoon": "Chạm để đoán trên web, không cần ứng dụng. Sắp có đáp án.",
+  "teaserClues": "Các gợi ý đến giờ",
   "teaserLine": "Chuyến đi được mở khi có {{count}} người tham gia. Bắt đầu {{date}}.",
   "teaserLineNoGoal": "Bắt đầu {{date}}.",
   "cta": "Tải ứng dụng miễn phí",
@@ -1626,6 +1677,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Tôi sống ở nơi khác"
  },
  "zh-hans": {
+  "teaserNote": "点一下即可在网页上猜，无需下载 App。{{date}} 揭晓答案。",
+  "teaserNoteSoon": "点一下即可在网页上猜，无需下载 App。答案即将揭晓。",
+  "teaserClues": "目前的线索",
   "teaserLine": "参加人数达到 {{count}} 人即解锁旅行。{{date}} 开始。",
   "teaserLineNoGoal": "{{date}} 开始。",
   "cta": "免费下载应用",
@@ -1714,6 +1768,9 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "我住在别处"
  },
  "zh-hant": {
+  "teaserNote": "點一下即可在網頁上猜，無需下載 App。{{date}} 揭曉答案。",
+  "teaserNoteSoon": "點一下即可在網頁上猜，無需下載 App。答案即將揭曉。",
+  "teaserClues": "目前的線索",
   "teaserLine": "參加人數達到 {{count}} 人即解鎖旅行。{{date}} 開始。",
   "teaserLineNoGoal": "{{date}} 開始。",
   "cta": "免費下載應用程式",

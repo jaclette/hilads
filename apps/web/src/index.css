@@ -12909,6 +12909,14 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tz-how li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; color: var(--text); }
 .tz-how li i { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 900; background: #FFD84A; color: #2B1A12; }
 .tz-how p { margin: 4px 0 0; font-size: 14px; font-weight: 800; color: var(--text); }
+.tz-clues { border-radius: 18px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.tz-clues-head { display: flex; justify-content: space-between; align-items: center; }
+.tz-clues-head b { font-size: 16px; color: var(--text); }
+.tz-new { background: #E8532A; color: #fff; font-size: 11px; font-weight: 900; border-radius: 999px; padding: 2px 8px; }
+.tz-clues ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tz-clues li { font-weight: 700; color: var(--text); line-height: 1.35; }
+.tz-clues li small { display: block; font-size: 12px; font-weight: 800; color: var(--muted); }
+.tz-clue-next { margin: 0; font-size: 13px; color: var(--muted); }
 .tz-next { border-radius: 18px; padding: 12px 14px; border: 2px dashed var(--line); display: flex; flex-direction: column; gap: 2px; }
 .tz-next b { color: var(--text); } .tz-next span { font-size: 13px; color: var(--muted); }
 .tz-body { display: flex; flex-direction: column; gap: 14px; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 120px; max-width: 560px; margin: 0 auto; }

@@ -768,7 +768,8 @@
       },
       "yourGuess": "Hula mo: {{guess}}",
       "answerIn": "Sagot sa loob ng {{time}}",
-      "answerSoon": "Malapit nang ilabas ang sagot"
+      "answerSoon": "Malapit nang ilabas ang sagot",
+      "newClue": "May bagong clue ngayon"
     },
     "teaser": {
       "kicker": "Manghula ka",
@@ -800,7 +801,12 @@
       "nextTitle": "Susunod: i-tap ang \"{{label}}\"",
       "nextText": "Matanggap ang sagot sa {{date}} at paalala kapag nagsimula ang contest.",
       "nextTextSoon": "Matanggap ang sagot at paalala kapag nagsimula ang contest.",
-      "afterTap": "Makikita mo ang hula ng lahat pagkatapos mong pumili."
+      "afterTap": "Makikita mo ang hula ng lahat pagkatapos mong pumili.",
+      "cluesTitle": "Mga clue",
+      "newToday": "Bago ngayon",
+      "clueN": "Clue {{n}} · {{date}}",
+      "cluesFirst": "Malapit na ang unang clue.",
+      "nextClue": "Susunod na clue sa {{date}}"
     }
   },
   "hub": {

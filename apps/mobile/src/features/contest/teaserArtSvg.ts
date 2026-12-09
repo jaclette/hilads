@@ -12,7 +12,8 @@ const PANELS = [
 const Q = (x: number, y: number, s: number, r: number) =>
   `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-13" y="-17" width="26" height="34" rx="6" fill="#FFD84A"/><text x="0" y="7.5" text-anchor="middle" font-weight="900" font-size="21" fill="#2B1A12">?</text></g>`;
 
-/** One panel cropped (slice) to the box x,y,w,h: a transform + a clip (no nested <svg>: the app's renderer misplaces them). */
+/** One panel cropped (slice) to the box x,y,w,h: a transform + a clip (no nested <svg>: the app's renderer misplaces them).
+ *  The clip ids carry the size: two triptychs of different sizes on one web page would otherwise share the first one's clips. */
 const panel = (i: number, x: number, w: number, h: number, vy: number, vh: number, id: string): string => {
   const k = Math.max(w / 100, h / vh), tx = x + (w - 100 * k) / 2, ty = (h - vh * k) / 2 - vy * k;
   return `<clipPath id="${id}${i}"><rect x="${x}" y="0" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id}${i})"><g transform="translate(${tx} ${ty}) scale(${k})">${PANELS[i]}</g></g>`;
@@ -21,7 +22,7 @@ const panel = (i: number, x: number, w: number, h: number, vy: number, vh: numbe
 /** The band: W×H (a card's top, the Trip screen's header), the three panels and a "?" on each. */
 export function teaserBand(W: number, H: number): string {
   const w = W / 3, s = Math.min(1.15, Math.max(0.8, H / 100));
-  const panels = PANELS.map((_, i) => panel(i, i * w, w, H, 20, 120, 'tzb')).join('');
+  const panels = PANELS.map((_, i) => panel(i, i * w, w, H, 20, 120, `tzb${Math.round(W)}x${Math.round(H)}_`)).join('');
   const qs = [-6, 4, -3].map((r, i) => Q(w * i + w / 2, H * 0.46, s, r)).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${panels}<path d="M${w} 0V${H}M${2 * w} 0V${H}" stroke="#FFF5EA" stroke-width="3"/>${qs}</svg>`;
 }
@@ -29,6 +30,6 @@ export function teaserBand(W: number, H: number): string {
 /** The thumbnail (the small strip): three slivers, one "?". */
 export function teaserThumb(S: number): string {
   const w = S / 3;
-  const panels = PANELS.map((_, i) => panel(i, i * w, w, S, 30, 100, 'tzt')).join('');
+  const panels = PANELS.map((_, i) => panel(i, i * w, w, S, 30, 100, `tzt${Math.round(S)}_`)).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${panels}<path d="M${w} 0V${S}M${2 * w} 0V${S}" stroke="#FFF5EA" stroke-width="2"/>${Q(S / 2, S / 2, S / 64, -4)}</svg>`;
 }

@@ -817,7 +817,8 @@
         },
         "yourGuess": "Jouw gok: {{guess}}",
         "answerIn": "Antwoord over {{time}}",
-        "answerSoon": "Antwoord volgt binnenkort"
+        "answerSoon": "Antwoord volgt binnenkort",
+        "newClue": "Nieuwe hint vandaag"
       },
       "teaser": {
         "kicker": "Doe je gok",
@@ -849,7 +850,12 @@
         "nextTitle": "Daarna: tik op \"{{label}}\"",
         "nextText": "Krijg het antwoord op {{date}} en een herinnering als de wedstrijd start.",
         "nextTextSoon": "Krijg het antwoord en een herinnering als de wedstrijd start.",
-        "afterTap": "Zie hoe iedereen gokte na je keuze."
+        "afterTap": "Zie hoe iedereen gokte na je keuze.",
+        "cluesTitle": "Hints",
+        "newToday": "Nieuw vandaag",
+        "clueN": "Hint {{n}} · {{date}}",
+        "cluesFirst": "De eerste hint komt binnenkort.",
+        "nextClue": "Volgende hint op {{date}}"
       }
     }
   },

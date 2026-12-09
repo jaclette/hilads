@@ -19,6 +19,7 @@
 import { JOIN_STRINGS } from './_join-i18n.mjs'
 import { API_BASE, sizedPhoto } from './_daily.mjs'
 import { storeLink, getLink, storeClickScript } from '../src/lib/storeLinks.mjs'
+import { teaserBand } from '../src/components/contest/teaserArtSvg.js'
 
 const LOCALES = Object.keys(JOIN_STRINGS)
 const SITE = 'https://hilads.live'
@@ -189,8 +190,32 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     ${p.credit ? `<small class="credit top">${esc([p.caption, p.credit].filter(Boolean).join(' · '))}</small>` : ''}`
   }
   const sections = []
-  // 1. Hero (dark)
-  sections.push(`<section class="slide hero" data-tone="dark" id="s-hero">
+  // 1. Hero. While a guessing teaser runs (2026-12-10): the guess itself: the triptych, the headline, the condition and the
+  // start, "Where to?" and the three options. A tap opens the web guess (/trip?guess=a: placed there, then the results and
+  // "I'm in" by email), no app needed; "Get the free app" under it; the clues out so far. Never the answer.
+  const tz = !s && teaser?.options?.length === 3 ? teaser : null
+  if (tz) {
+    const prefix = locale === 'en' ? '' : `/${locale}`
+    const q = (key) => `${prefix}/trip?guess=${encodeURIComponent(key)}&utm_source=${encodeURIComponent(utm.source || 'join')}&utm_medium=${encodeURIComponent(utm.medium || 'landing')}&utm_campaign=${encodeURIComponent(utm.campaign || 'launch_season')}`
+    const cond = tz.goalPlayers
+      ? t('teaserLine', { count: tz.goalPlayers, date: dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') })
+      : t('teaserLineNoGoal', { date: dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') })
+    const answerDay = tz.revealAt ? dateLabel(tz.revealAt.slice(0, 10), locale).replace(/ /g, '\u00a0') : null
+    sections.push(`<section class="slide hero tzh" data-tone="dark" id="s-hero">
+    <div class="brand"><img src="/logo/icon.svg" alt="" width="34" height="34" /><b>hilads</b></div>
+    <div class="tz-band" aria-hidden="true">${teaserBand(390, 150)}</div>
+    <div class="hero-in">
+      <div class="kicker">${icon('plane', 15)} LAUNCH SEASON</div>
+      <h1>${esc(tz.headline)}</h1>
+      <p class="cond">${esc(cond)}</p>
+      <h2 class="tz-q">${esc(tz.question)}</h2>
+      <div class="tz-opts">${tz.options.map(o => `<a class="tz-opt" data-cta="guess" data-option="${esc(o.key)}" href="${esc(q(o.key))}"><span aria-hidden="true">${esc(o.emoji)}</span>${esc(o.label)}</a>`).join('')}</div>
+      <small class="tz-note">${esc(answerDay ? t('teaserNote', { date: answerDay }) : t('teaserNoteSoon'))}</small>
+      ${cta('hero')}
+      ${tz.clues?.length ? `<div class="tz-clues"><b>${esc(t('teaserClues'))}</b><ol>${tz.clues.map(c => `<li>${esc(c.text)}</li>`).join('')}</ol></div>` : ''}
+    </div>
+  </section>`)
+  } else sections.push(`<section class="slide hero" data-tone="dark" id="s-hero">
     ${hero ? pic(hero.url, 828, 'class="hero-bg" alt="" fetchpriority="high" decoding="async" width="1280" height="960"') : ''}
     <div class="hero-shade"></div>
     <div class="brand"><img src="/logo/icon.svg" alt="" width="34" height="34" /><b>hilads</b></div>
@@ -397,6 +422,16 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .hero h1{font-size:44px;line-height:1.02;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .lead{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:17px}.lead .ico{color:#FFD36B;margin-top:2px}
 .cond{font-size:15px;color:rgba(255,255,255,.92)}
+.tzh{justify-content:flex-start;padding-top:72px}
+.tz-band{position:relative;height:150px;border-radius:22px;overflow:hidden;flex:0 0 auto}.tz-band svg{display:block;width:100%;height:100%}
+.tzh h1{font-size:36px}
+.tz-q{font-size:26px;font-weight:800;margin-top:4px}
+.tz-opts{display:grid;gap:8px}
+.tz-opt{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;background:#fff;color:#241A12;font-weight:800;font-size:18px;text-decoration:none}
+.tz-opt span{font-size:26px}
+.tz-opt:focus-visible{outline:3px solid #FFD36B;outline-offset:2px}
+.tz-note{color:rgba(255,255,255,.78);font-size:13px}
+.tz-clues{border-top:1px solid rgba(255,255,255,.15);padding-top:10px;font-size:14px;color:rgba(255,255,255,.9)}.tz-clues b{display:block;color:#fff;margin-bottom:4px}.tz-clues ol{margin:0;padding-left:20px}
 .gated .cta,.gated .cta2,.gated #sticky{display:none!important}
 .gate{margin-top:10px;padding:14px 16px;border-radius:16px;background:rgba(15,8,4,.55);color:#fff;text-align:center}.gate p{margin:6px 0 0;font-size:15px;opacity:.9}
 .gate button{margin-top:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#241A12;font-weight:800;font-size:15px;cursor:pointer}

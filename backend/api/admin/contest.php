@@ -122,6 +122,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fields['teaser_answer'] = $tAns;
             $fields['teaser_reveal_at'] = $tAt === '' ? null : str_replace('T', ' ', $tAt) . ':00+00';
             $fields['teaser_on_at'] = $tOn ? ($prev['teaser_on_at'] ?? null ?: gmdate('Y-m-d H:i:s') . '+00') : null;
+            // Slice 2 (2026-12-10): the clues; "Answer confirmed" only on a published season (a draft leaves the apps at the reveal).
+            $fields['teaser_clues'] = json_encode(ContestTeaser::parseClues((string) ($_POST['teaser_clues'] ?? '')), JSON_UNESCAPED_UNICODE);
+            if (!empty($_POST['teaser_confirmed']) && ($prev['status'] ?? 'draft') === 'draft') {
+                throw new InvalidArgumentException('Answer confirmed: publish the season first (Publish, below). A draft season would disappear from the apps at the reveal; publishing keeps the teaser until then.');
+            }
             $fields['teaser_answer_confirmed_at'] = !empty($_POST['teaser_confirmed']) ? ($prev['teaser_answer_confirmed_at'] ?? null ?: gmdate('Y-m-d H:i:s') . '+00') : null;
             $fields['is_test'] = !empty($_POST['is_test']) ? 'true' : 'false';
             // The season the /join landing shows (2026-12-03): at most one, its name and test markers never shown there.
@@ -148,6 +153,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($k === 'results_at' && $old[$k] !== null && $v !== null && strtotime((string) $old[$k]) === strtotime((string) $v)) continue;
                     if (in_array($k, ['teaser_reveal_at', 'teaser_on_at', 'teaser_answer_confirmed_at'], true) && $old[$k] !== null && $v !== null
                         && strtotime((string) $old[$k]) === strtotime((string) $v)) continue;
+                    if ($k === 'teaser_clues') {
+                        if (json_encode($old[$k], JSON_UNESCAPED_UNICODE) !== $v) $changed[$k] = [count($old[$k]) . ' clue(s)', count(json_decode($v, true)) . ' clue(s)'];
+                        continue;
+                    }
                     if ($k === 'teaser') {
                         if (json_encode($old[$k], JSON_UNESCAPED_UNICODE) !== $v) $changed[$k] = ['…', '…'];
                         continue;
@@ -612,6 +621,10 @@ admin_nav('/admin/launch-season');
             <?php endforeach; ?></select></label>
             <span class="ls-muted">Never sent to the apps or the web before the reveal.</span></p>
           <p style="margin:4px 0"><label><input type="checkbox" name="teaser_confirmed" value="1"<?= !empty($s['teaser_answer_confirmed_at']) ? ' checked' : '' ?>> Answer confirmed: reveal it at the time above (unticked: past the time the apps say "Answer coming soon" and nothing is revealed)</label></p>
+          <?php $clues = $s['teaser_clues'] ?? []; $today = DailyClock::currentDate(); ?>
+          <p style="margin:8px 0 4px"><label>Clues (JSON list: date YYYY-MM-DD + text in all languages, "en" required). Each one shows from the daily drop of its date, never before; past ones can still be fixed.<br>
+            <textarea name="teaser_clues" rows="6" style="width:100%;font-family:monospace;font-size:12px" placeholder='[{"date": "2026-12-15", "text": {"en": "You&#39;ll want comfortable sandals.", "fr": "…"}}]'><?= $esc($clues ? json_encode($clues, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : '') ?></textarea></label></p>
+          <?php if ($clues): ?><p class="ls-muted" style="margin:0 0 6px"><?php foreach ($clues as $i => $cl): ?><?= $i ? ' · ' : '' ?><?= $esc($cl['date']) ?> <?= $cl['date'] <= $today ? '<b style="color:var(--ok,#17864C)">out</b>' : 'coming' ?><?php endforeach; ?></p><?php endif; ?>
           <?php if ($s && !empty($s['id']) && !empty($s['teaser'])): $c = ContestTeaser::counts((int) $s['id']); ?>
             <p class="ls-muted" style="margin:4px 0">Guesses: <?= (int) $c['total'] ?> counted (<?= (int) $c['raw'] ?> in all; a network counts at most <?= ContestTeaser::IP_CAP ?> times)<?php foreach ($c['counts'] as $k => $n): ?> · <?= $esc($k) ?>: <?= (int) $n ?><?php endforeach; ?></p>
           <?php endif; ?>

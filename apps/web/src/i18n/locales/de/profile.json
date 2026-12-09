@@ -817,7 +817,8 @@
         },
         "yourGuess": "Dein Tipp: {{guess}}",
         "answerIn": "Antwort in {{time}}",
-        "answerSoon": "Antwort kommt bald"
+        "answerSoon": "Antwort kommt bald",
+        "newClue": "Neuer Hinweis heute"
       },
       "teaser": {
         "kicker": "Gib deinen Tipp ab",
@@ -849,7 +850,12 @@
         "nextTitle": "Danach: Tippe auf \"{{label}}\"",
         "nextText": "Erhalte die Antwort am {{date}} und eine Erinnerung zum Start des Wettbewerbs.",
         "nextTextSoon": "Erhalte die Antwort und eine Erinnerung zum Start des Wettbewerbs.",
-        "afterTap": "Nach deinem Tipp siehst du, wie alle getippt haben."
+        "afterTap": "Nach deinem Tipp siehst du, wie alle getippt haben.",
+        "cluesTitle": "Hinweise",
+        "newToday": "Neu heute",
+        "clueN": "Hinweis {{n}} · {{date}}",
+        "cluesFirst": "Der erste Hinweis kommt bald.",
+        "nextClue": "Nächster Hinweis am {{date}}"
       }
     }
   },

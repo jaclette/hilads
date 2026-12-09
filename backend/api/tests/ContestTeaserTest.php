@@ -107,4 +107,32 @@ final class ContestTeaserTest extends TestCase
         self::assertSame(['a' => 31, 'b' => 47, 'c' => 22], $p);
         self::assertSame(100, array_sum(ContestTeaser::percentages(['a' => 7, 'b' => 7, 'c' => 7])));
     }
+
+    /** Clues (2026-12-10): sorted, one per date, out from their date (the daily drop), never the text of one to come. */
+    public function testCluesComeOutOnTheirDayOnly(): void
+    {
+        $clues = ContestTeaser::parseClues('[{"date": "2026-12-22", "text": {"en": "Two wheels rule the streets."}},
+            {"date": "2026-12-15", "text": {"en": "Comfortable sandals.", "fr": "Des sandales confortables."}}]');
+        self::assertSame(['2026-12-15', '2026-12-22'], array_column($clues, 'date'));
+        $s = ['teaser_clues' => $clues];
+        $before = ContestTeaser::cluesPayload($s, 'en', '2026-12-14');
+        self::assertSame([], $before['clues']);
+        self::assertSame('2026-12-15', $before['nextClue']);
+        self::assertFalse($before['newClue']);
+        $day = ContestTeaser::cluesPayload($s, 'fr', '2026-12-15');
+        self::assertSame([['n' => 1, 'date' => '2026-12-15', 'text' => 'Des sandales confortables.']], $day['clues']);
+        self::assertTrue($day['newClue']);
+        self::assertStringNotContainsString('wheels', json_encode($day), 'a clue to come is never sent');
+        $later = ContestTeaser::cluesPayload($s, 'fr', '2026-12-23');
+        self::assertSame('Two wheels rule the streets.', $later['clues'][1]['text'], 'a missing language shows English');
+        self::assertNull($later['nextClue']);
+        self::assertFalse($later['newClue']);
+        self::assertSame('newClue', ContestTeaser::bannerState('H', null, false, false, null, true)['sub']);
+        self::assertSame('answerSoon', ContestTeaser::bannerState('H', null, false, true, null, true)['sub']);
+        foreach (['[{"date": "2026-13-01", "text": {"en": "x"}}]', '[{"date": "2026-12-15", "text": {"fr": "x"}}]',
+                  '[{"date": "2026-12-15", "text": {"en": "a"}}, {"date": "2026-12-15", "text": {"en": "b"}}]', '{"date": "x"}'] as $bad) {
+            try { ContestTeaser::parseClues($bad); self::fail('accepted: ' . $bad); } catch (InvalidArgumentException) { self::assertTrue(true); }
+        }
+        self::assertSame([], ContestTeaser::parseClues(''));
+    }
 }

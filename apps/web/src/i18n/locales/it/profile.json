@@ -830,7 +830,8 @@
         },
         "yourGuess": "Il tuo pronostico: {{guess}}",
         "answerIn": "Risposta tra {{time}}",
-        "answerSoon": "Risposta a breve"
+        "answerSoon": "Risposta a breve",
+        "newClue": "Nuovo indizio oggi"
       },
       "teaser": {
         "kicker": "Fai il tuo pronostico",
@@ -862,7 +863,12 @@
         "nextTitle": "Poi: tocca \"{{label}}\"",
         "nextText": "Ricevi la risposta il {{date}} e un promemoria quando parte il concorso.",
         "nextTextSoon": "Ricevi la risposta e un promemoria quando parte il concorso.",
-        "afterTap": "Scopri i pronostici di tutti dopo la tua scelta."
+        "afterTap": "Scopri i pronostici di tutti dopo la tua scelta.",
+        "cluesTitle": "Indizi",
+        "newToday": "Nuovo oggi",
+        "clueN": "Indizio {{n}} · {{date}}",
+        "cluesFirst": "Il primo indizio arriva presto.",
+        "nextClue": "Prossimo indizio il {{date}}"
       }
     }
   },

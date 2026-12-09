@@ -631,14 +631,29 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   useEffect(() => { if (guessed && !resultsSeen.current) { resultsSeen.current = true; track('teaser_results_viewed', { option: tz.myGuess, platform_surface: 'web' }) } }, [guessed, tz.myGuess])
   const revealAt = tz.revealAt ? Date.parse(tz.revealAt) : NaN
   const answerLine = tz.comingSoon || !Number.isFinite(revealAt) ? t('trip.bn.answerSoon') : t('trip.bn.answerIn', { time: shortLeft(revealAt - now, t) })
-  const guess = (option) => {
+  const guess = (option, source = 'trip') => {
     if (busy) return
     setBusy(option)
     guessContest(s.id, option, i18n.language).then(d => {
       setData(d); setChanging(false)
-      track('teaser_guess', { option, changed: d.result === 'changed', platform_surface: 'web' })
+      track('teaser_guess', { option, changed: d.result === 'changed', source, platform_surface: 'web' })
     }).catch(() => {}).finally(() => setBusy(null))
   }
+  // The guess tapped on /join (2026-12-10): /trip?guess=a places it once, then the address loses the parameter.
+  const fromJoin = useRef(false)
+  useEffect(() => {
+    if (fromJoin.current) return
+    fromJoin.current = true
+    let g = null
+    try { g = new URLSearchParams(window.location.search).get('guess') } catch { /* no URL */ }
+    if (!g || !tz.options.some(o => o.key === g)) return
+    try {
+      const u = new URL(window.location.href)
+      u.searchParams.delete('guess')
+      window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash)
+    } catch { /* the address stays */ }
+    if (tz.myGuess !== g) guess(g, 'join')
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const imIn = () => {
     if (notified || busy) return
     setJustIn(true)
@@ -649,6 +664,17 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const answerLong = tz.revealAt ? longDate(tz.revealAt.slice(0, 10)) : ''
   const startLong = s.startDate ? longDate(s.startDate) : ''
   const soon = tz.comingSoon || !answerLong
+  // The clues (2026-12-10): the ones out, numbered, then the next one's date; nothing before the first.
+  const shortDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const clues = !tz.clues?.length && !tz.nextClue ? null : (
+    <div className="tz-clues" data-testid="teaser-clues">
+      <div className="tz-clues-head"><b>{t('trip.teaser.cluesTitle')}</b>{tz.newClue && <span className="tz-new">{t('trip.teaser.newToday')}</span>}</div>
+      {tz.clues?.length
+        ? <ol>{tz.clues.map(c => <li key={c.n}><small>{t('trip.teaser.clueN', { n: c.n, date: shortDay(c.date) })}</small>{c.text}</li>)}</ol>
+        : <p className="tr-muted">{t('trip.teaser.cluesFirst')}</p>}
+      {tz.nextClue && <p className="tz-clue-next">{t('trip.teaser.nextClue', { date: shortDay(tz.nextClue) })}</p>}
+    </div>
+  )
   return (
     <div className="full-page full-page--tab tr-page">
       <div className="page-body tz-body" data-testid="teaser-screen">
@@ -664,6 +690,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
               </ol>
               <p>{soon ? t('trip.teaser.howFirstSoon') : t('trip.teaser.howFirst', { date: answerLong })}</p>
             </div>
+            {clues}
             <h2 className="tz-question">{tz.question}</h2>
             {tz.options.map(o => (
               <button key={o.key} type="button" className={`tz-option${tz.myGuess === o.key ? ' is-mine' : ''}`} disabled={!!busy}
@@ -696,6 +723,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
             <p className="tr-muted">{tz.results?.many ? t('trip.teaser.total', { count: tz.results.total }) : t('trip.teaser.first')}
               {tz.results && !tz.results.pct ? ` ${t('trip.teaser.pctLater')}` : ''}</p>
             <button type="button" className="ls-link-btn tz-change" onClick={() => setChanging(true)}>{t('trip.teaser.change')}</button>
+            {clues}
             {tz.comingSoon || !Number.isFinite(revealAt) ? <p className="tz-answer">{answerLine}</p> : <CountdownBoard target={{ at: revealAt, label: 'cdAnswer' }} />}
             <div className="tz-in">
               {notified ? (

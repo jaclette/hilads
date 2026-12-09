@@ -800,7 +800,8 @@
         },
         "yourGuess": "你的猜测：{{guess}}",
         "answerIn": "{{time}}后揭晓答案",
-        "answerSoon": "答案即将揭晓"
+        "answerSoon": "答案即将揭晓",
+        "newClue": "今天有新线索"
       },
       "teaser": {
         "kicker": "来猜一猜",
@@ -832,7 +833,12 @@
         "nextTitle": "下一步：点击“{{label}}”",
         "nextText": "在 {{date}} 收到答案，比赛开始时还会提醒你。",
         "nextTextSoon": "收到答案，比赛开始时还会提醒你。",
-        "afterTap": "选择后即可看到大家的猜测。"
+        "afterTap": "选择后即可看到大家的猜测。",
+        "cluesTitle": "线索",
+        "newToday": "今日新",
+        "clueN": "线索 {{n}} · {{date}}",
+        "cluesFirst": "第一条线索即将公布。",
+        "nextClue": "下一条线索：{{date}}"
       }
     }
   },

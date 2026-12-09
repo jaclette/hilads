@@ -750,7 +750,8 @@
       },
       "yourGuess": "내 예측: {{guess}}",
       "answerIn": "{{time}} 후 정답 공개",
-      "answerSoon": "곧 정답 공개"
+      "answerSoon": "곧 정답 공개",
+      "newClue": "오늘 새 힌트"
     },
     "teaser": {
       "kicker": "정답을 예측해 보세요",
@@ -782,7 +783,12 @@
       "nextTitle": "다음: \"{{label}}\" 탭하기",
       "nextText": "{{date}}에 정답과 콘테스트 시작 알림을 받아요.",
       "nextTextSoon": "정답과 콘테스트 시작 알림을 받아요.",
-      "afterTap": "선택하면 다른 사람들의 예측을 볼 수 있어요."
+      "afterTap": "선택하면 다른 사람들의 예측을 볼 수 있어요.",
+      "cluesTitle": "힌트",
+      "newToday": "오늘의 새 힌트",
+      "clueN": "힌트 {{n}} · {{date}}",
+      "cluesFirst": "첫 힌트가 곧 공개돼요.",
+      "nextClue": "다음 힌트: {{date}}"
     }
   },
   "hub": {

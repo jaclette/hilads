@@ -800,7 +800,8 @@
         },
         "yourGuess": "Bạn đoán: {{guess}}",
         "answerIn": "Đáp án sau {{time}}",
-        "answerSoon": "Sắp có đáp án"
+        "answerSoon": "Sắp có đáp án",
+        "newClue": "Có gợi ý mới hôm nay"
       },
       "teaser": {
         "kicker": "Đưa ra dự đoán",
@@ -832,7 +833,12 @@
         "nextTitle": "Tiếp theo: chạm \"{{label}}\"",
         "nextText": "Nhận đáp án vào {{date}} và lời nhắc khi cuộc thi bắt đầu.",
         "nextTextSoon": "Nhận đáp án và lời nhắc khi cuộc thi bắt đầu.",
-        "afterTap": "Xem mọi người đã đoán gì sau khi bạn chọn."
+        "afterTap": "Xem mọi người đã đoán gì sau khi bạn chọn.",
+        "cluesTitle": "Gợi ý",
+        "newToday": "Mới hôm nay",
+        "clueN": "Gợi ý {{n}} · {{date}}",
+        "cluesFirst": "Gợi ý đầu tiên sắp có.",
+        "nextClue": "Gợi ý tiếp theo vào {{date}}"
       }
     }
   },

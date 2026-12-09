@@ -152,6 +152,10 @@ export interface ContestTeaser {
   comingSoon: boolean;
   myGuess: string | null;
   results: { total: number; many: boolean; pct: Record<string, number> | null } | null;
+  /** The clues out (2026-12-10; from the daily drop of their date), the next one's date (never its text), one out today. */
+  clues?: { n: number; date: string; text: string }[];
+  nextClue?: string | null;
+  newClue?: boolean;
 }
 
 /** Guess, or change the guess (POST /contest/guess): the overview, now with the results. */

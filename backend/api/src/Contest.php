@@ -162,6 +162,8 @@ final class Contest
         $r['teaser_on'] = DailyProofRepository::bool($r['teaser_on'] ?? false);
         $tz = json_decode((string) ($r['teaser'] ?? ''), true);
         $r['teaser'] = is_array($tz) ? $tz : null;
+        $cl = json_decode((string) ($r['teaser_clues'] ?? '[]'), true);
+        $r['teaser_clues'] = is_array($cl) ? $cl : [];
         $r['show_on_join'] = DailyProofRepository::bool($r['show_on_join'] ?? false);
         $prize = json_decode((string) ($r['prize_i18n'] ?? ''), true);
         $r['prize_i18n'] = is_array($prize) && $prize !== [] ? $prize : self::DEFAULT_PRIZE;
@@ -1479,7 +1481,12 @@ final class Contest
     private static function landingTeaser(array $s, ?string $locale): array
     {
         return [
-            'headline'    => ContestTeaser::payload($s, DailyI18n::normalize($locale), null)['headline'],
+            'headline'    => ($p = ContestTeaser::payload($s, DailyI18n::normalize($locale), null))['headline'],
+            // The /join guess (2026-12-10): the question and the options (never which one is right), the reveal, the clues out.
+            'question'    => $p['question'],
+            'options'     => $p['options'],
+            'revealAt'    => $p['revealAt'],
+            'clues'       => ContestTeaser::cluesPayload($s, DailyI18n::normalize($locale))['clues'],
             'goalPlayers' => !empty($s['prize_threshold_players']) ? (int) $s['prize_threshold_players'] : null,
             'startDate'   => $s['start_date'],
         ];
@@ -1493,6 +1500,7 @@ final class Contest
         $installId = class_exists('Invites') ? Invites::installId() : null;
         $guess = ContestTeaser::myGuess((int) $s['id'], $userId, $guestId, $installId);
         $teaser = ContestTeaser::payload($s, $l, $guess);
+        $teaser += ContestTeaser::cluesPayload($s, $l);
         $notified = $userId !== null && class_exists('ContestNotify') && ContestNotify::isRegistered($s['id'], $userId);
         $guessText = $guess !== null ? ContestTeaser::optionText($s, $guess, $l) : null;
         $from = !empty($s['teaser_on_at']) ? gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['teaser_on_at'])) : null;
@@ -1502,7 +1510,7 @@ final class Contest
             'counter' => null,
             'participants' => 0,
             'me' => $userId === null ? null : ['joined' => false, 'canJoin' => false, 'reason' => 'not_started', 'notified' => $notified],
-            'banner' => ContestTeaser::bannerState($teaser['headline'], $guessText, $notified, $teaser['comingSoon'], $from),
+            'banner' => ContestTeaser::bannerState($teaser['headline'], $guessText, $notified, $teaser['comingSoon'], $from, $teaser['newClue']),
             'countryGate' => null,
         ];
     }

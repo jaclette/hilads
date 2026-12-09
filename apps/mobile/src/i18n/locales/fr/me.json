@@ -782,7 +782,8 @@
       },
       "yourGuess": "Ton pronostic : {{guess}}",
       "answerIn": "Réponse dans {{time}}",
-      "answerSoon": "Réponse très bientôt"
+      "answerSoon": "Réponse très bientôt",
+      "newClue": "Nouvel indice aujourd'hui"
     },
     "teaser": {
       "kicker": "Fais ton pronostic",
@@ -814,7 +815,12 @@
       "nextTitle": "Ensuite : touche « {{label}} »",
       "nextText": "Reçois la réponse le {{date}} et un rappel au lancement du concours.",
       "nextTextSoon": "Reçois la réponse et un rappel au lancement du concours.",
-      "afterTap": "Découvre les pronostics de tous après ton choix."
+      "afterTap": "Découvre les pronostics de tous après ton choix.",
+      "cluesTitle": "Indices",
+      "newToday": "Nouveau",
+      "clueN": "Indice {{n}} · {{date}}",
+      "cluesFirst": "Le premier indice arrive bientôt.",
+      "nextClue": "Prochain indice le {{date}}"
     }
   },
   "hub": {

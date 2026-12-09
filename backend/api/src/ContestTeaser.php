@@ -75,6 +75,47 @@ final class ContestTeaser
         return ['headline' => $txt($t['headline'] ?? null, 'the headline'), 'question' => $txt($t['question'] ?? null, 'the question'), 'options' => $options];
     }
 
+    // ── Clues (2026-12-10) ─────────────────────────────────────────────────────
+
+    /** Admin's clues JSON → [{date, text: {en, …}}] sorted by date, or an InvalidArgumentException. Empty = no clues. */
+    public static function parseClues(string $json): array
+    {
+        if (trim($json) === '') return [];
+        $c = json_decode($json, true);
+        if (!is_array($c) || !array_is_list($c)) throw new InvalidArgumentException('Clues: a JSON list, e.g. [{"date": "2026-12-15", "text": {"en": "…"}}].');
+        $out = [];
+        foreach ($c as $i => $x) {
+            $d = (string) ($x['date'] ?? '');
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || !checkdate((int) substr($d, 5, 2), (int) substr($d, 8, 2), (int) substr($d, 0, 4))) {
+                throw new InvalidArgumentException('Clue ' . ($i + 1) . ': a date YYYY-MM-DD.');
+            }
+            $t = $x['text'] ?? null;
+            if (!is_array($t) || trim((string) ($t['en'] ?? '')) === '') throw new InvalidArgumentException('Clue ' . ($i + 1) . ': its text needs at least "en".');
+            $text = [];
+            foreach ($t as $l => $v) if (in_array($l, Contest::LOCALES, true) && is_string($v) && trim($v) !== '') $text[$l] = mb_substr(trim($v), 0, 200);
+            $out[] = ['date' => $d, 'text' => $text];
+        }
+        usort($out, static fn(array $a, array $b): int => strcmp($a['date'], $b['date']));
+        $dates = array_column($out, 'date');
+        if (count($dates) !== count(array_unique($dates))) throw new InvalidArgumentException('Clues: one clue per date.');
+        return $out;
+    }
+
+    /**
+     * The clues out (date ≤ the challenge day: they appear at the daily drop), numbered, in a locale; the next clue's
+     * date only (never its text); newClue = one came out today. {clues: [{n, date, text}], nextClue, newClue}.
+     */
+    public static function cluesPayload(array $s, string $locale, ?string $today = null): array
+    {
+        $today ??= DailyClock::currentDate();
+        $out = []; $next = null;
+        foreach (array_values($s['teaser_clues'] ?? []) as $i => $c) {
+            if ($c['date'] <= $today) $out[] = ['n' => $i + 1, 'date' => $c['date'], 'text' => self::tr($c['text'], $locale)];
+            elseif ($next === null) $next = $c['date'];
+        }
+        return ['clues' => $out, 'nextClue' => $next, 'newClue' => $out !== [] && end($out)['date'] === $today];
+    }
+
     /** A text in a locale, else English. */
     private static function tr(array $v, string $l): string
     {
@@ -220,9 +261,10 @@ final class ContestTeaser
      * not guessed → Guess; guessed → I'm in; in → Invite a friend. "Answer in {{time}}" (to the reveal) or "Answer
      * coming soon"; progress: the time from the teaser's start to the reveal.
      */
-    public static function bannerState(string $headline, ?string $guessText, bool $in, bool $comingSoon, ?string $from): array
+    public static function bannerState(string $headline, ?string $guessText, bool $in, bool $comingSoon, ?string $from, bool $newClue = false): array
     {
-        $sub = $comingSoon ? 'answerSoon' : 'answerIn';
+        // A clue out today: "New clue today" (2026-12-10), else the time to the answer.
+        $sub = $comingSoon ? 'answerSoon' : ($newClue ? 'newClue' : 'answerIn');
         $countdown = $comingSoon ? null : 'reveal';
         $progress = $comingSoon || $from === null ? null : ['kind' => 'time', 'to' => 'reveal', 'from' => $from];
         $b = static fn(string $state, string $title, array $params, string $action): array

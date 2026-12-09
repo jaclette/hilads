@@ -830,7 +830,8 @@
         },
         "yourGuess": "Tu apuesta: {{guess}}",
         "answerIn": "Respuesta en {{time}}",
-        "answerSoon": "Respuesta muy pronto"
+        "answerSoon": "Respuesta muy pronto",
+        "newClue": "Nueva pista hoy"
       },
       "teaser": {
         "kicker": "Haz tu apuesta",
@@ -862,7 +863,12 @@
         "nextTitle": "Después: toca \"{{label}}\"",
         "nextText": "Recibe la respuesta el {{date}} y un aviso cuando empiece el concurso.",
         "nextTextSoon": "Recibe la respuesta y un aviso cuando empiece el concurso.",
-        "afterTap": "Mira lo que apostaron los demás después de elegir."
+        "afterTap": "Mira lo que apostaron los demás después de elegir.",
+        "cluesTitle": "Pistas",
+        "newToday": "Nueva hoy",
+        "clueN": "Pista {{n}} · {{date}}",
+        "cluesFirst": "La primera pista llega pronto.",
+        "nextClue": "Próxima pista el {{date}}"
       }
     }
   },

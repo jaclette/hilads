@@ -750,7 +750,8 @@
       },
       "yourGuess": "你的猜測：{{guess}}",
       "answerIn": "{{time}}後揭曉答案",
-      "answerSoon": "答案即將揭曉"
+      "answerSoon": "答案即將揭曉",
+      "newClue": "今天有新線索"
     },
     "teaser": {
       "kicker": "來猜一猜",
@@ -782,7 +783,12 @@
       "nextTitle": "下一步：點擊「{{label}}」",
       "nextText": "在 {{date}} 收到答案，比賽開始時還會提醒你。",
       "nextTextSoon": "收到答案，比賽開始時還會提醒你。",
-      "afterTap": "選擇後即可看到大家的猜測。"
+      "afterTap": "選擇後即可看到大家的猜測。",
+      "cluesTitle": "線索",
+      "newToday": "今日新",
+      "clueN": "線索 {{n}} · {{date}}",
+      "cluesFirst": "第一條線索即將公布。",
+      "nextClue": "下一條線索：{{date}}"
     }
   },
   "hub": {

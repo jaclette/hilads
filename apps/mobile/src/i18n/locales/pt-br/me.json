@@ -782,7 +782,8 @@
       },
       "yourGuess": "Seu palpite: {{guess}}",
       "answerIn": "Resposta em {{time}}",
-      "answerSoon": "Resposta em breve"
+      "answerSoon": "Resposta em breve",
+      "newClue": "Nova pista hoje"
     },
     "teaser": {
       "kicker": "Dê seu palpite",
@@ -814,7 +815,12 @@
       "nextTitle": "Depois: toque em \"{{label}}\"",
       "nextText": "Receba a resposta em {{date}} e um lembrete quando o concurso começar.",
       "nextTextSoon": "Receba a resposta e um lembrete quando o concurso começar.",
-      "afterTap": "Veja como todos palpitaram depois de escolher."
+      "afterTap": "Veja como todos palpitaram depois de escolher.",
+      "cluesTitle": "Pistas",
+      "newToday": "Nova hoje",
+      "clueN": "Pista {{n}} · {{date}}",
+      "cluesFirst": "A primeira pista chega em breve.",
+      "nextClue": "Próxima pista em {{date}}"
     }
   },
   "hub": {

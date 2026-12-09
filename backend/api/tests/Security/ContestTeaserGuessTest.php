@@ -103,11 +103,13 @@ final class ContestTeaserGuessTest extends TestCase
         $this->assertNull(Contest::rules(null, 'en')['season']);
         $this->assertNull(Contest::rules($s['id'], 'en')['season']);
         $this->assertNull(Contest::landing('en')['season']);
-        // /join's line (2026-12-10): the headline, the goal and the start; no option, no destination.
+        // /join (2026-12-10): the headline, the goal and the start, the guess's options; never the answer.
         $lt = Contest::landing('en')['teaser'] ?? null;
         $this->assertSame('One Hilads player wins a 7-day trip', $lt['headline'] ?? null);
         $this->assertSame('2099-02-01', $lt['startDate'] ?? null);
-        $this->assertStringNotContainsString('Vietnam', json_encode(Contest::landing('en')));
+        // Slice 2: /join is the guess, so the three options are there, never which one is right.
+        $this->assertCount(3, $lt['options']);
+        foreach (['teaser_answer', '"answer"', '"correct"', '"right"', 'Win a week'] as $leak) $this->assertStringNotContainsString($leak, json_encode(Contest::landing('en')));
         $this->assertArrayHasKey('goalPlayers', $ov['season']);
         // "I'm in" then: the banner says so; the reveal confirmed in the past hides the draft season again.
         ContestNotify::register($s['id'], self::P . 'u2');

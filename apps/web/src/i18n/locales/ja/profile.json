@@ -800,7 +800,8 @@
         },
         "yourGuess": "あなたの予想：{{guess}}",
         "answerIn": "答えまで {{time}}",
-        "answerSoon": "答えはまもなく"
+        "answerSoon": "答えはまもなく",
+        "newClue": "今日は新しいヒント"
       },
       "teaser": {
         "kicker": "予想しよう",
@@ -832,7 +833,12 @@
         "nextTitle": "次に：「{{label}}」をタップ",
         "nextText": "{{date}} に答えと、コンテスト開始のお知らせが届きます。",
         "nextTextSoon": "答えと、コンテスト開始のお知らせが届きます。",
-        "afterTap": "選ぶと、みんなの予想が見られます。"
+        "afterTap": "選ぶと、みんなの予想が見られます。",
+        "cluesTitle": "ヒント",
+        "newToday": "今日の新着",
+        "clueN": "ヒント {{n}} · {{date}}",
+        "cluesFirst": "最初のヒントはまもなく。",
+        "nextClue": "次のヒントは {{date}}"
       }
     }
   },

@@ -58,6 +58,24 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   const startDate = s.startDate ? longDate(s.startDate) : '';
   const answerLine = tz.comingSoon || !answerDate ? t('trip.bn.answerSoon') : t('trip.teaser.answerOn', { date: answerDate });
 
+  // The clues (2026-12-10): the ones out, numbered, then the next one's date; nothing before the first.
+  const shortDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const Clues = () => !tz.clues?.length && !tz.nextClue ? null : (
+    <View style={styles.clues} testID="teaser-clues">
+      <View style={styles.cluesHead}>
+        <Text style={styles.howTitle}>{t('trip.teaser.cluesTitle')}</Text>
+        {tz.newClue && <Text style={styles.newClue}>{t('trip.teaser.newToday')}</Text>}
+      </View>
+      {tz.clues?.length ? tz.clues.map(c => (
+        <View key={c.n} accessible>
+          <Text style={styles.clueMeta}>{t('trip.teaser.clueN', { n: c.n, date: shortDay(c.date) })}</Text>
+          <Text style={styles.clueText}>{c.text}</Text>
+        </View>
+      )) : <Text style={styles.nextText}>{t('trip.teaser.cluesFirst')}</Text>}
+      {!!tz.nextClue && <Text style={styles.clueNext}>{t('trip.teaser.nextClue', { date: shortDay(tz.nextClue) })}</Text>}
+    </View>
+  );
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={[styles.body, { paddingTop: insets.top + Space.md }]} testID="teaser-screen">
       <TeaserCard size="large" height={196} title={tz.headline} sub={answerLine} />
@@ -76,6 +94,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
             ))}
             <Text style={styles.howFirst}>{tz.comingSoon || !answerDate ? t('trip.teaser.howFirstSoon') : t('trip.teaser.howFirst', { date: answerDate })}</Text>
           </View>
+          <Clues />
           <Text style={styles.question} accessibilityRole="header">{tz.question}</Text>
           {tz.options.map(o => (
             <Pressable key={o.key} onPress={() => guess(o.key)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: tz.myGuess === o.key }}
@@ -116,6 +135,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
           <Pressable onPress={() => setChanging(true)} hitSlop={8} accessibilityRole="button" testID="teaser-change">
             <Text style={styles.link}>{t('trip.teaser.change')}</Text>
           </Pressable>
+          <Clues />
           {tz.comingSoon || !Number.isFinite(revealAt)
             ? <Text style={styles.answer}>{t('trip.bn.answerSoon')}</Text>
             : <CountdownBoard target={{ at: revealAt, label: 'cdAnswer' }} />}
@@ -152,6 +172,12 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   howNumText: { fontSize: 12, fontWeight: '900', color: '#2B1A12' },
   howText: { ...Type.body, fontSize: 14, lineHeight: 19, color: c.text, flex: 1 },
   howFirst:{ ...Type.body, fontSize: 14, lineHeight: 19, fontWeight: '800', color: c.text, marginTop: 4 },
+  clues:   { gap: 8, padding: Space.md, borderRadius: Radius.card, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line },
+  cluesHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  newClue: { fontSize: 11, fontWeight: '900', color: '#FFFFFF', backgroundColor: '#E8532A', borderRadius: 999, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
+  clueMeta:{ ...Type.caption, fontWeight: '800', color: c.muted },
+  clueText:{ ...Type.body, fontWeight: '700', color: c.text },
+  clueNext:{ ...Type.caption, color: c.muted },
   next:    { borderRadius: Radius.card, borderWidth: 2, borderStyle: 'dashed', borderColor: c.line, padding: Space.md, gap: 2 },
   nextTitle: { ...Type.body, fontWeight: '800', color: c.text },
   nextText:  { ...Type.caption, color: c.muted },

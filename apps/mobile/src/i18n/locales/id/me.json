@@ -750,7 +750,8 @@
       },
       "yourGuess": "Tebakanmu: {{guess}}",
       "answerIn": "Jawaban dalam {{time}}",
-      "answerSoon": "Jawaban segera diumumkan"
+      "answerSoon": "Jawaban segera diumumkan",
+      "newClue": "Petunjuk baru hari ini"
     },
     "teaser": {
       "kicker": "Ayo tebak",
@@ -782,7 +783,12 @@
       "nextTitle": "Selanjutnya: ketuk \"{{label}}\"",
       "nextText": "Dapatkan jawabannya pada {{date}} dan pengingat saat kontes dimulai.",
       "nextTextSoon": "Dapatkan jawabannya dan pengingat saat kontes dimulai.",
-      "afterTap": "Lihat tebakan semua orang setelah kamu memilih."
+      "afterTap": "Lihat tebakan semua orang setelah kamu memilih.",
+      "cluesTitle": "Petunjuk",
+      "newToday": "Baru hari ini",
+      "clueN": "Petunjuk {{n}} · {{date}}",
+      "cluesFirst": "Petunjuk pertama segera hadir.",
+      "nextClue": "Petunjuk berikutnya {{date}}"
     }
   },
   "hub": {
