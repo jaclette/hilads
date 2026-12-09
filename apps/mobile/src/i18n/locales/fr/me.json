@@ -836,7 +836,10 @@
       "copied": "Lien copié",
       "line": "Un concours photo commence le {{date}}. Le gagnant remporte le voyage, débloqué dès {{count}} joueurs.",
       "lineNoGoal": "Un concours photo commence le {{date}}. Le gagnant remporte le voyage.",
-      "tag": "Voyage mystère"
+      "tag": "Voyage mystère",
+      "stampStarts": "Début",
+      "imInFor": "J'en suis pour le {{date}}",
+      "inFor": "Tu en es ✓ · Rendez-vous le {{date}}"
     },
     "reveal": {
       "kicker": "La réponse",

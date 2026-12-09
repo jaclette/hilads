@@ -836,7 +836,10 @@
       "copied": "Link copiado",
       "line": "Um concurso de fotos começa em {{date}}. O vencedor ganha a viagem, liberada quando {{count}} jogadores entrarem.",
       "lineNoGoal": "Um concurso de fotos começa em {{date}}. O vencedor ganha a viagem.",
-      "tag": "Viagem misteriosa"
+      "tag": "Viagem misteriosa",
+      "stampStarts": "Começa",
+      "imInFor": "Estou dentro: {{date}}",
+      "inFor": "Você está dentro ✓ · Até {{date}}"
     },
     "reveal": {
       "kicker": "A resposta",

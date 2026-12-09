@@ -884,7 +884,10 @@
         "copied": "Link copiato",
         "line": "Un concorso fotografico parte il {{date}}. Il vincitore si aggiudica il viaggio, sbloccato quando si uniscono {{count}} giocatori.",
         "lineNoGoal": "Un concorso fotografico parte il {{date}}. Il vincitore si aggiudica il viaggio.",
-        "tag": "Viaggio misterioso"
+        "tag": "Viaggio misterioso",
+        "stampStarts": "Inizio",
+        "imInFor": "Ci sono per il {{date}}",
+        "inFor": "Ci sei ✓ · Ci vediamo il {{date}}"
       },
       "reveal": {
         "kicker": "La risposta",

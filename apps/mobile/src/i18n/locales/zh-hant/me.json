@@ -804,7 +804,10 @@
       "copied": "連結已複製",
       "line": "攝影比賽 {{date}} 開始。獲勝者贏得這趟旅行，參加人數達到 {{count}} 人即解鎖。",
       "lineNoGoal": "攝影比賽 {{date}} 開始。獲勝者贏得這趟旅行。",
-      "tag": "神秘之旅"
+      "tag": "神秘之旅",
+      "stampStarts": "開始",
+      "imInFor": "{{date}} 我要參加",
+      "inFor": "你已報名 ✓ · {{date}} 見"
     },
     "reveal": {
       "kicker": "答案",

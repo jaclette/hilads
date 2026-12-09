@@ -102,6 +102,13 @@ final class ContestTeaserGuessTest extends TestCase
         // The public rules (linked from /join) never show the teaser's season, asked for or not.
         $this->assertNull(Contest::rules(null, 'en')['season']);
         $this->assertNull(Contest::rules($s['id'], 'en')['season']);
+        // 2026-12-10: no rules text at all while the teaser runs, whichever season is asked: a neutral notice.
+        foreach ([null, $s['id'], 1, 2] as $asked) {
+            $r = Contest::rules($asked, 'fr');
+            $this->assertTrue($r['teaser'] ?? false);
+            $this->assertStringNotContainsString('Vietnam', $r['body']);
+            $this->assertStringNotContainsString('TBD', $r['body']);
+        }
         $this->assertNull(Contest::landing('en')['season']);
         // /join (2026-12-10): the headline, the goal and the start, the guess's options; never the answer.
         $lt = Contest::landing('en')['teaser'] ?? null;

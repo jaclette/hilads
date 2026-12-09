@@ -871,7 +871,10 @@
         "copied": "Nakopya ang link",
         "line": "Magsisimula ang photo contest sa {{date}}. Ang mananalo ang makakakuha ng biyahe, na mabubuksan kapag {{count}} player na ang sumali.",
         "lineNoGoal": "Magsisimula ang photo contest sa {{date}}. Ang mananalo ang makakakuha ng biyahe.",
-        "tag": "Misteryosong biyahe"
+        "tag": "Misteryosong biyahe",
+        "stampStarts": "Simula",
+        "imInFor": "Kasali ako sa {{date}}",
+        "inFor": "Kasali ka na ✓ · Kita-kits sa {{date}}"
       },
       "reveal": {
         "kicker": "Ang sagot",

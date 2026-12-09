@@ -14,6 +14,7 @@ import { setContestOverview } from './useContestTab';
 import { useTripNotify } from './useTripNotify';
 import { CountdownBoard } from './Countdown';
 import { TeaserCard } from './TeaserCard';
+import { StartStamp } from './StartStamp';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import type { ShareContent } from '@/features/share/content';
 
@@ -78,11 +79,14 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     </View>
   );
 
+  // "Answer on January 1", secondary, next to the question (2026-12-10).
+  const answerLine = tz.comingSoon || !answerDate ? t('trip.bn.answerSoon') : t('trip.teaser.answerOn', { date: answerDate });
+
   return (
-    <>
+    <View style={styles.screen}>
     <ScrollView style={styles.screen} contentContainerStyle={[styles.body, { paddingTop: insets.top + Space.md }]} testID="teaser-screen">
-      {/* Under the headline (2026-12-10): the contest's start, the prize and its condition. */}
-      <TeaserCard size="large" bandHeight={122} title={tz.headline}
+      {/* Under the headline (2026-12-10): the contest's start, the prize and its condition; February 1 as the stamp. */}
+      <TeaserCard size="large" bandHeight={122} title={tz.headline} stamp={s.startDate ? <StartStamp date={s.startDate} /> : null}
                   sub={s.goalPlayers ? t('trip.teaser.line', { date: startDate, count: s.goalPlayers }) : t('trip.teaser.lineNoGoal', { date: startDate })} />
 
       {!guessed ? (
@@ -90,17 +94,20 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
           {/* How it works (2026-12-10): what the guess is for; dates and the goal from the season, no destination, no prize. */}
           <View style={styles.how} testID="teaser-how">
             <Text style={styles.howTitle}>{t('trip.teaser.howTitle')}</Text>
-            {[startDate ? t('trip.teaser.how1', { date: startDate }) : t('trip.teaser.how1Soon'), t('trip.teaser.how2'), t('trip.teaser.how3'),
-              s.goalPlayers ? t('trip.teaser.how4', { count: s.goalPlayers }) : t('trip.teaser.how4NoGoal')].map((line, i) => (
+            {/* Three steps, then the condition as a note (2026-12-10). */}
+            {[startDate ? t('trip.teaser.how1', { date: startDate }) : t('trip.teaser.how1Soon'), t('trip.teaser.how2'), t('trip.teaser.how3')].map((line, i) => (
               <View key={i} style={styles.howRow}>
                 <View style={styles.howNum}><Text style={styles.howNumText}>{i + 1}</Text></View>
                 <Text style={styles.howText}>{line}</Text>
               </View>
             ))}
-            <Text style={styles.howFirst}>{tz.comingSoon || !answerDate ? t('trip.teaser.howFirstSoon') : t('trip.teaser.howFirst', { date: answerDate })}</Text>
+            <Text style={styles.howNote}>{s.goalPlayers ? t('trip.teaser.how4', { count: s.goalPlayers }) : t('trip.teaser.how4NoGoal')}</Text>
           </View>
           {clues}
-          <Text style={styles.question} accessibilityRole="header">{tz.question}</Text>
+          <View>
+            <Text style={styles.question} accessibilityRole="header">{tz.question}</Text>
+            <Text style={styles.answerSub}>{answerLine}</Text>
+          </View>
           {tz.options.map(o => (
             <Pressable key={o.key} onPress={() => guess(o.key)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: tz.myGuess === o.key }}
                        testID={`teaser-option-${o.key}`}
@@ -109,14 +116,9 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
               <Text style={styles.optionLabel}>{o.label}</Text>
             </Pressable>
           ))}
-          <Text style={styles.muted}>{t('trip.teaser.note')}</Text>
-          {/* Under the options: how many guessed (from 50, the guesses count), else the next step's preview. */}
-          <View style={styles.next} testID="teaser-next">
-            {tz.results?.many
-              ? <><Text style={styles.nextTitle}>{t('trip.teaser.total', { count: tz.results.total })}</Text><Text style={styles.nextText}>{t('trip.teaser.afterTap')}</Text></>
-              : <><Text style={styles.nextTitle}>{t('trip.teaser.nextTitle', { label: t('trip.cta.notify') })}</Text>
-                  <Text style={styles.nextText}>{tz.comingSoon || !answerDate ? t('trip.teaser.nextTextSoon') : t('trip.teaser.nextText', { date: answerDate })}</Text></>}
-          </View>
+          <Text style={styles.muted} testID="teaser-next">
+            {t('trip.teaser.note')}{tz.results?.many ? ` ${t('trip.teaser.total', { count: tz.results.total })}` : ''}
+          </Text>
         </View>
       ) : (
         <View style={styles.block} testID="teaser-results">
@@ -145,22 +147,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
             ? <Text style={styles.answer}>{t('trip.bn.answerSoon')}</Text>
             : <CountdownBoard target={{ at: revealAt, label: 'cdAnswer' }} />}
 
-          <View style={styles.inCard} testID={notify.notified ? 'teaser-in-done' : 'teaser-in'}>
-            {notify.notified ? (
-              <>
-                <Text style={styles.inTitle}>{t('trip.teaser.inTitle')}</Text>
-                <Text style={styles.text}>{tz.comingSoon || !answerDate ? t('trip.teaser.inTextSoon') : t('trip.teaser.inText', { date: answerDate })}</Text>
-                {!!account && <View style={styles.stamp}><Text style={styles.stampText}>{t('trip.teaser.early')}</Text></View>}
-                <Button icon="person-add-outline" label={t('trip.cta.invite')} testID="teaser-invite"
-                        onPress={() => router.push((account ? '/invite' : '/auth-gate?reason=contest&returnTo=%2Ftrip') as never)} />
-              </>
-            ) : (
-              <>
-                <Button icon="notifications-outline" label={t('trip.cta.notify')} loading={notify.busy} onPress={imIn} testID="teaser-imin" />
-                <Text style={styles.muted}>{t(account ? 'trip.teaser.consent' : 'trip.teaser.consentGuest')}</Text>
-              </>
-            )}
-          </View>
+          {notify.notified && !!account && <View style={styles.stamp}><Text style={styles.stampText}>{t('trip.teaser.early')}</Text></View>}
           {/* Share my guess (2026-12-10): the card with my guess and "Where do you think?", the link to /join. */}
           <Button variant="secondary" icon="share-outline" label={t('trip.teaser.shareBtn')} testID="teaser-share"
                   onPress={() => {
@@ -172,29 +159,47 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
         </View>
       )}
     </ScrollView>
+    {/* "I'm in for February 1", always there, guess or not (2026-12-10): then "You're in ✓ · See you on February 1" + Invite. */}
+    <View style={styles.bar} testID={notify.notified ? 'teaser-in-done' : 'teaser-in'}>
+      {notify.notified ? (
+        <View style={styles.barRow}>
+          <Text style={styles.barDone} numberOfLines={2}>{t('trip.teaser.inFor', { date: startDate })}</Text>
+          <Button icon="person-add-outline" label={t('trip.bn.act.inviteShort')} testID="teaser-invite" size="sm"
+                  onPress={() => router.push((account ? '/invite' : '/auth-gate?reason=contest&returnTo=%2Ftrip') as never)} />
+        </View>
+      ) : (
+        <>
+          <Button icon="notifications-outline" label={t('trip.teaser.imInFor', { date: startDate })} loading={notify.busy} onPress={imIn} testID="teaser-imin" />
+          <Text style={styles.barNote} numberOfLines={2}>{t(account ? 'trip.teaser.consent' : 'trip.teaser.consentGuest')}</Text>
+        </>
+      )}
+    </View>
     <ShareSheet content={shareContent} source="teaser" onClose={() => setShareContent(null)} />
-    </>
+    </View>
   );
 }
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   screen:  { flex: 1, backgroundColor: c.bg },
   body:    { paddingHorizontal: Gutter, paddingBottom: 120, gap: Space.md },
+  howNote: { ...Type.caption, color: c.muted, marginTop: 2 },
+  answerSub: { ...Type.caption, fontWeight: '700', color: c.muted, marginTop: -4 },
+  bar:     { paddingHorizontal: Gutter, paddingTop: Space.sm, paddingBottom: Space.sm, gap: 4, backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.line },
+  barRow:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  barDone: { ...Type.body, fontWeight: '800', color: c.text, flex: 1 },
+  barNote: { ...Type.caption, fontSize: 11, lineHeight: 14, color: c.muted, textAlign: 'center' },
   how:     { gap: 8, padding: Space.md, borderRadius: Radius.card, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line },
   howTitle:{ ...Type.body, fontWeight: '900', color: c.text },
   howRow:  { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   howNum:  { width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFD84A', alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   howNumText: { fontSize: 12, fontWeight: '900', color: '#2B1A12' },
   howText: { ...Type.body, fontSize: 14, lineHeight: 19, color: c.text, flex: 1 },
-  howFirst:{ ...Type.body, fontSize: 14, lineHeight: 19, fontWeight: '800', color: c.text, marginTop: 4 },
   clues:   { gap: 8, padding: Space.md, borderRadius: Radius.card, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line },
   cluesHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   newClue: { fontSize: 11, fontWeight: '900', color: '#FFFFFF', backgroundColor: '#E8532A', borderRadius: 999, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 2 },
   clueMeta:{ ...Type.caption, fontWeight: '800', color: c.muted },
   clueText:{ ...Type.body, fontWeight: '700', color: c.text },
   clueNext:{ ...Type.caption, color: c.muted },
-  next:    { borderRadius: Radius.card, borderWidth: 2, borderStyle: 'dashed', borderColor: c.line, padding: Space.md, gap: 2 },
-  nextTitle: { ...Type.body, fontWeight: '800', color: c.text },
   nextText:  { ...Type.caption, color: c.muted },
   block:   { gap: Space.sm },
   kicker:  { ...Type.label, color: c.primaryText, fontWeight: '900' },
@@ -212,11 +217,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   resultLabel: { ...Type.body, fontWeight: '800', color: c.text, flex: 1 },
   pct:     { ...Type.body, fontWeight: '900', color: c.text, fontVariant: ['tabular-nums'] },
   muted:   { ...Type.caption, color: c.muted },
-  text:    { ...Type.body, color: c.text },
   link:    { ...Type.label, fontWeight: '800', color: c.primaryText, textDecorationLine: 'underline', paddingVertical: Space.xs },
   answer:  { ...Type.body, fontWeight: '800', color: c.text },
-  inCard:  { gap: Space.sm, marginTop: Space.sm },
-  inTitle: { ...Type.title, color: c.text },
   stamp:   { alignSelf: 'flex-start', borderWidth: 2, borderColor: c.green, borderRadius: Radius.inner, paddingHorizontal: Space.sm, paddingVertical: 4, transform: [{ rotate: '-3deg' }] },
   stampText: { ...Type.caption, fontWeight: '900', color: c.green },
 });

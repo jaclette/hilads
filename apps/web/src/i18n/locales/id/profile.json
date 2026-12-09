@@ -854,7 +854,10 @@
         "copied": "Tautan disalin",
         "line": "Kontes foto dimulai pada {{date}}. Pemenangnya mendapat perjalanan ini, yang terbuka saat {{count}} pemain bergabung.",
         "lineNoGoal": "Kontes foto dimulai pada {{date}}. Pemenangnya mendapat perjalanan ini.",
-        "tag": "Perjalanan misterius"
+        "tag": "Perjalanan misterius",
+        "stampStarts": "Mulai",
+        "imInFor": "Aku ikut {{date}}",
+        "inFor": "Kamu sudah ikut ✓ · Sampai jumpa {{date}}"
       },
       "reveal": {
         "kicker": "Jawabannya",

@@ -871,7 +871,10 @@
         "copied": "Link copied",
         "line": "A photo contest starts on {{date}}. The winner gets the trip, unlocked when {{count}} players join.",
         "lineNoGoal": "A photo contest starts on {{date}}. The winner gets the trip.",
-        "tag": "Mystery trip"
+        "tag": "Mystery trip",
+        "stampStarts": "Starts",
+        "imInFor": "I'm in for {{date}}",
+        "inFor": "You're in ✓ · See you on {{date}}"
       },
       "reveal": {
         "kicker": "The answer",

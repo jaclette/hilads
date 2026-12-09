@@ -854,7 +854,10 @@
         "copied": "Đã sao chép liên kết",
         "line": "Cuộc thi ảnh bắt đầu {{date}}. Người thắng nhận chuyến đi, được mở khi có {{count}} người tham gia.",
         "lineNoGoal": "Cuộc thi ảnh bắt đầu {{date}}. Người thắng nhận chuyến đi.",
-        "tag": "Chuyến đi bí ẩn"
+        "tag": "Chuyến đi bí ẩn",
+        "stampStarts": "Bắt đầu",
+        "imInFor": "Mình tham gia ngày {{date}}",
+        "inFor": "Bạn đã đăng ký ✓ · Hẹn gặp ngày {{date}}"
       },
       "reveal": {
         "kicker": "Đáp án",

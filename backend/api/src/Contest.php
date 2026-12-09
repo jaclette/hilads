@@ -1495,6 +1495,8 @@ final class Contest
     private static function landingTeaser(array $s, ?string $locale): array
     {
         return [
+            // The season's id: /join's "I'm in for February 1" email posts it (2026-12-10).
+            'seasonId'    => (int) $s['id'],
             'headline'    => ($p = ContestTeaser::payload($s, DailyI18n::normalize($locale), null))['headline'],
             // The /join guess (2026-12-10): the question and the options (never which one is right), the reveal, the clues out.
             'question'    => $p['question'],
@@ -1701,9 +1703,40 @@ final class Contest
      * The public rules: the season asked for, else the latest real season (else the latest
      * test one). The locale's text, else English, else the placeholder. {season, locale, body, isFinal, version, updatedAt}.
      */
+    /** The rules page while a guessing teaser runs (2026-12-10): no rules (they would name the prize), this notice. */
+    private const RULES_TEASER = [
+        'en' => ['Official rules', 'The contest\'s official rules will be published here before it starts.'],
+        'fr' => ['Règlement officiel', 'Le règlement officiel du concours sera publié ici avant son lancement.'],
+        'vi' => ['Thể lệ chính thức', 'Thể lệ chính thức của cuộc thi sẽ được đăng tại đây trước khi bắt đầu.'],
+        'es' => ['Bases oficiales', 'Las bases oficiales del concurso se publicarán aquí antes de que empiece.'],
+        'it' => ['Regolamento ufficiale', 'Il regolamento ufficiale del concorso sarà pubblicato qui prima dell\'inizio.'],
+        'pt-br' => ['Regulamento oficial', 'O regulamento oficial do concurso será publicado aqui antes do início.'],
+        'pt-pt' => ['Regulamento oficial', 'O regulamento oficial do concurso será publicado aqui antes do início.'],
+        'de' => ['Offizielle Teilnahmebedingungen', 'Die offiziellen Teilnahmebedingungen des Wettbewerbs werden hier vor dem Start veröffentlicht.'],
+        'nl' => ['Officieel reglement', 'Het officiële reglement van de wedstrijd wordt hier gepubliceerd voordat die begint.'],
+        'zh-hans' => ['官方规则', '比赛的官方规则将在开始前在此公布。'],
+        'zh-hant' => ['官方規則', '比賽的官方規則將在開始前於此公布。'],
+        'ja' => ['公式ルール', 'コンテストの公式ルールは開始前にここで公開します。'],
+        'ko' => ['공식 규칙', '콘테스트 공식 규칙은 시작 전에 이곳에 게시됩니다.'],
+        'fil' => ['Opisyal na patakaran', 'Ilalathala rito ang opisyal na patakaran ng contest bago ito magsimula.'],
+        'th' => ['กติกาอย่างเป็นทางการ', 'กติกาอย่างเป็นทางการของการประกวดจะเผยแพร่ที่นี่ก่อนเริ่ม'],
+        'id' => ['Aturan resmi', 'Aturan resmi kontes akan diterbitkan di sini sebelum dimulai.'],
+        'hi' => ['आधिकारिक नियम', 'प्रतियोगिता के आधिकारिक नियम शुरू होने से पहले यहाँ प्रकाशित किए जाएँगे।'],
+        'ru' => ['Официальные правила', 'Официальные правила конкурса будут опубликованы здесь до его начала.'],
+        'ar' => ['القواعد الرسمية', 'ستُنشر القواعد الرسمية للمسابقة هنا قبل بدايتها.'],
+    ];
+
     public static function rules(?int $seasonId, string $locale): array
     {
         $pdo = Database::pdo();
+        // A guessing teaser running (2026-12-10): no season's rules at all, whichever is asked (the draft names the prize,
+        // and older seasons name their destination): a neutral notice instead.
+        $v = self::visibleFor(null);
+        if ($v !== null && self::phase($v) === 'teaser') {
+            $l = DailyI18n::normalize($locale);
+            [$h, $p] = self::RULES_TEASER[$l] ?? self::RULES_TEASER['en'];
+            return ['season' => null, 'locale' => $l, 'body' => "# {$h}\n\n{$p}", 'isFinal' => false, 'version' => 0, 'updatedAt' => null, 'teaser' => true];
+        }
         $season = $seasonId !== null ? self::season($seasonId) : null;
         if ($season === null) {
             // The season the apps show (2026-12-01: the same choice as Today and Trip), else the latest published one.

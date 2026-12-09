@@ -200,6 +200,21 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   // start, "Where to?" and the three options. A tap opens the web guess (/trip?guess=a: placed there, then the results and
   // "I'm in" by email), no app needed; "Get the free app" under it; the clues out so far. Never the answer.
   const tz = !s && teaser?.options?.length === 3 ? teaser : null
+  // The contest's start as a round postmark (2026-12-10, owner: February 1 is the main date): "STARTS · FEB 1".
+  const tzStamp = (size) => {
+    if (!tz?.startDate) return ''
+    let when = ''
+    try {
+      when = new Date(`${tz.startDate}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+      if (/-01$/.test(tz.startDate)) when = locale.startsWith('fr') ? when.replace(/^1(?=\s)/, '1er') : (locale.startsWith('it') || locale === 'pt-br') ? when.replace(/^1(?=\s)/, '1º') : when
+    } catch { when = tz.startDate }
+    when = when.replace(/\.$/, '').toUpperCase()
+    // A long date ("1ER FÉVR") gets a smaller size so it stays inside the ring.
+    const fit = Math.min(1, 6 / Math.max(6, [...when].length))
+    const base = size === 'xl' ? 25 : 15
+    return `<span class="tz-pm is-${size}" role="img" aria-label="${esc(t('tzStamp'))} · ${esc(when)}"><span><small>${esc(t('tzStamp').toUpperCase())}</small><b style="font-size:${(base * fit).toFixed(1)}px">${esc(when)}</b></span></span>`
+  }
+  const tzStart = tz?.startDate ? dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') : ''
   if (tz) {
     const prefix = locale === 'en' ? '' : `/${locale}`
     const q = (key) => `${prefix}/trip?guess=${encodeURIComponent(key)}&utm_source=${encodeURIComponent(utm.source || 'join')}&utm_medium=${encodeURIComponent(utm.medium || 'landing')}&utm_campaign=${encodeURIComponent(utm.campaign || 'launch_season')}`
@@ -210,7 +225,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     const answerDay = tz.revealAt ? dateLabel(tz.revealAt.slice(0, 10), locale).replace(/ /g, '\u00a0') : null
     sections.push(`<section class="slide hero tzh" data-tone="dark" id="s-hero">
     <div class="brand"><img src="/logo/icon.svg" alt="" width="34" height="34" /><b>hilads</b></div>
-    <div class="tz-band" aria-hidden="true">${['vn', 'jp', 'mx'].map((k, i) => `<span><img src="/teaser/${k}.jpg" alt="" decoding="async" fetchpriority="high" /><i class="r${i}">?</i></span>`).join('')}</div>
+    <div class="tz-bandw">${tzStamp('lg')}<div class="tz-band" aria-hidden="true">${['vn', 'jp', 'mx'].map((k, i) => `<span><img src="/teaser/${k}.jpg" alt="" decoding="async" fetchpriority="high" /><i class="r${i}">?</i></span>`).join('')}</div></div>
     <div class="hero-in">
       <div class="kicker">${icon('plane', 15)} LAUNCH SEASON</div>
       <h1>${esc(tz.headline)}</h1>
@@ -368,7 +383,22 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
 
   // 6. The founder (light) + stores, then the footer (dark)
   const f = s?.founder
-  sections.push(`<section class="slide light last" data-tone="light" id="get">
+  // The last page while a teaser runs (2026-12-10): the start stamp, "I'm in for February 1" with an email (the same
+  // pre-registration as the app and the web), the store badges, one download button, privacy. Nothing about the old prize.
+  if (tz) sections.push(`<section class="slide light last tzlast" data-tone="light" id="get">
+    ${tzStamp('xl')}
+    <form class="tzf" id="tzf" novalidate data-season="${esc(String(tz.seasonId ?? ''))}" data-api="${esc(API_BASE)}" data-locale="${esc(locale)}">
+      <label for="tzf-email">${esc(t('tzEmail'))}</label>
+      <input id="tzf-email" type="email" inputmode="email" autocomplete="email" placeholder="${esc(t('tzEmailPh'))}" required />
+      <button type="submit" class="tzf-go">${esc(t('tzImIn', { date: tzStart }))}</button>
+      <small class="tzf-note" data-bad="${esc(t('tzEmailBad'))}">${esc(t('tzEmailNote'))}</small>
+      <p class="tzf-done" role="status" hidden>${esc(t('tzInFor', { date: tzStart }))}</p>
+    </form>
+    ${badges}
+    ${cta('footer')}
+    <nav class="tz-foot"><a href="/privacy">${esc(t('privacy'))}</a></nav>
+  </section>`)
+  else sections.push(`<section class="slide light last" data-tone="light" id="get">
     ${f ? `<h2>${esc(t('founderTitle'))}</h2>
     ${f.photo ? `<div class="polaroid">${pic(f.photo.url, 640, `alt="${esc(f.name)}" loading="lazy" decoding="async" width="300" height="360"`)}</div>` : ''}
     <p class="quote">${esc(f.message)}</p>
@@ -382,7 +412,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     ${badges}
     <footer class="foot">
       ${cta('footer')}
-      <nav><a href="${esc(s?.rulesUrl || '/launch-season/rules')}">${esc(t('rules'))}</a> · <a href="${esc(s?.rulesUrl || '/launch-season/rules')}">${esc(t('eligibility'))}</a> · <a href="/privacy">${esc(t('privacy'))}</a> · <a data-cta="web" href="/?utm_source=${esc(encodeURIComponent(utm.source || 'join'))}">${esc(t('openWeb'))} ›</a></nav>
+      <nav>${tz ? '' : `<a href="${esc(s?.rulesUrl || '/launch-season/rules')}">${esc(t('rules'))}</a> · <a href="${esc(s?.rulesUrl || '/launch-season/rules')}">${esc(t('eligibility'))}</a> · `}<a href="/privacy">${esc(t('privacy'))}</a> · <a data-cta="web" href="/?utm_source=${esc(encodeURIComponent(utm.source || 'join'))}">${esc(t('openWeb'))} ›</a></nav>
     </footer>
   </section>`)
 
@@ -430,6 +460,23 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .lead{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:17px}.lead .ico{color:#FFD36B;margin-top:2px}
 .cond{font-size:15px;color:rgba(255,255,255,.92)}
 .tzh{justify-content:flex-start;padding-top:72px}
+.tz-bandw{position:relative;flex:0 0 auto}
+.tz-bandw .tz-pm{position:absolute;top:-8px;right:-4px;z-index:2}
+.tz-pm{display:grid;place-items:center;border-radius:50%;border:2.5px solid #C2410C;background:rgba(255,255,255,.96);color:#C2410C;transform:rotate(-12deg);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tz-pm>span{display:grid;place-items:center;align-content:center;text-align:center;border-radius:50%;border:1.2px dashed #C2410C;line-height:1.05;padding:0 4px}
+.tz-pm small{font-size:9px;font-weight:800;letter-spacing:.05em}.tz-pm b{font-size:15px;font-weight:800;white-space:nowrap}
+.tz-pm.is-lg{width:80px;height:80px}.tz-pm.is-lg>span{width:72px;height:72px}
+.tz-pm.is-xl{width:132px;height:132px;margin:0 auto 6px}.tz-pm.is-xl>span{width:120px;height:120px}.tz-pm.is-xl small{font-size:13px}.tz-pm.is-xl b{font-size:25px}
+.slide.last.tzlast{justify-content:center;gap:18px;padding-top:56px;padding-bottom:28px;text-align:center}
+.tzf{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;max-width:420px;margin:0 auto}
+.tzf label{font-weight:800;font-size:15px}
+.tzf input{min-height:52px;border-radius:14px;border:1.5px solid #E2D2C2;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.tzf input:focus-visible{outline:3px solid #E86520;outline-offset:1px}
+.tzf-go{min-height:54px;border:0;border-radius:999px;background:#E86520;color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.tzf-note{color:#6E5D4E;font-size:13px}.tzf-note.is-bad{color:#B42318;font-weight:700}
+.tzf-done{margin:0;padding:14px;border-radius:14px;background:#E7F5EC;color:#17864C;font-weight:800;text-align:center}
+.tzlast .badges{justify-content:center}
+.tz-foot{font-size:14px}.tz-foot a{color:#6E5D4E;text-decoration:underline}
 .tz-band{position:relative;height:150px;border-radius:22px;overflow:hidden;flex:0 0 auto;display:flex;gap:3px;background:#FFF5EA}
 .tz-band span{position:relative;flex:1;overflow:hidden;background:#E9DDD0}.tz-band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tz-band i{position:absolute;bottom:8px;right:8px;width:24px;height:30px;border-radius:6px;background:#FFD84A;color:#2B1A12;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
@@ -580,7 +627,7 @@ ${sections.join('\n')}
       bars[i].style.width=(y>=top+len-1||i<cur?100:i===cur?Math.max(6,f*100):0)+'%'; }
     barBox.className='bars'+(secs[cur]&&secs[cur].dataset.tone==='light'?' light':'');
     if(cue&&y>20)cue.classList.add('gone');
-    var st=document.getElementById('sticky'),ft=document.querySelector('.foot');
+    var st=document.getElementById('sticky'),ft=document.querySelector('.foot, .tzlast');
     if(st){ var ftTop=ft?ft.getBoundingClientRect().top:1e9, on=y>40&&ftTop>window.innerHeight-20; st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); }
     if(!seen[cur]){seen[cur]=1;cap('join_section',{n:cur+1,id:secs[cur].id});fb('ScrollDepth',{section:cur+1});} }
   var raf=0; page.addEventListener('scroll',function(){ if(!raf)raf=requestAnimationFrame(function(){raf=0;onScroll();}); },{passive:true}); onScroll();
@@ -607,6 +654,14 @@ ${sections.join('\n')}
 })();
 </script>
 <script>${storeClickScript(process.env.APPSTORE_PT)}</script>
+${tz ? `<script>(function(){var f=document.getElementById('tzf');if(!f)return;var i=f.querySelector('input'),n=f.querySelector('.tzf-note'),d=f.querySelector('.tzf-done'),b=f.querySelector('button'),note=n.textContent;
+try{if(localStorage.getItem('hilads_trip_notify')===f.dataset.season){i.hidden=true;b.hidden=true;n.hidden=true;f.querySelector('label').hidden=true;d.hidden=false}}catch(e){}
+f.addEventListener('submit',function(e){e.preventDefault();var v=i.value.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v)){n.textContent=n.dataset.bad;n.classList.add('is-bad');i.focus();return}
+b.disabled=true;fetch(f.dataset.api+'/api/v1/contest/notify?locale='+encodeURIComponent(f.dataset.locale),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seasonId:Number(f.dataset.season),email:v})})
+.then(function(r){return r.json().then(function(j){return [r.ok,j]})}).then(function(x){if(!x[0]){b.disabled=false;if(x[1]&&x[1].code==='invalid_email'){n.textContent=n.dataset.bad;n.classList.add('is-bad')}return}
+try{localStorage.setItem('hilads_trip_notify',f.dataset.season)}catch(e){}i.hidden=true;b.hidden=true;n.hidden=true;f.querySelector('label').hidden=true;d.hidden=false;
+try{window.posthog&&window.posthog.capture('teaser_in',{guest:true,surface:'join'})}catch(e){}}).catch(function(){b.disabled=false})});
+i.addEventListener('input',function(){if(n.classList.contains('is-bad')){n.textContent=note;n.classList.remove('is-bad')}})})()</script>` : ''}
 </body>
 </html>`
 }

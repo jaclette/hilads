@@ -4,6 +4,13 @@
  */
 export const JOIN_STRINGS = {
  "en": {
+  "tzStamp": "Starts",
+  "tzImIn": "I'm in for {{date}}",
+  "tzInFor": "You're in ✓ · See you on {{date}}",
+  "tzEmail": "Your email",
+  "tzEmailPh": "you@example.com",
+  "tzEmailBad": "Check the email address.",
+  "tzEmailNote": "One email on the answer day and one on the start day. Nothing else.",
   "teaserLine2": "A photo contest starts on {{date}}. The winner gets the trip, unlocked when {{count}} players join.",
   "teaserLine2NoGoal": "A photo contest starts on {{date}}. The winner gets the trip.",
   "teaserNote": "Tap to guess on the web, no app needed. Answer on {{date}}.",
@@ -104,6 +111,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "I live elsewhere"
  },
  "fr": {
+  "tzStamp": "Début",
+  "tzImIn": "J'en suis pour le {{date}}",
+  "tzInFor": "Tu en es ✓ · Rendez-vous le {{date}}",
+  "tzEmail": "Ton e-mail",
+  "tzEmailPh": "toi@exemple.com",
+  "tzEmailBad": "Vérifie l’adresse e-mail.",
+  "tzEmailNote": "Un email le jour de la réponse et un le jour du lancement. Rien d'autre.",
   "teaserLine2": "Un concours photo commence le {{date}}. Le gagnant remporte le voyage, débloqué dès {{count}} joueurs.",
   "teaserLine2NoGoal": "Un concours photo commence le {{date}}. Le gagnant remporte le voyage.",
   "teaserNote": "Touche pour deviner sur le web, sans app. Réponse le {{date}}.",
@@ -204,6 +218,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "J'habite ailleurs"
  },
  "de": {
+  "tzStamp": "Start",
+  "tzImIn": "Ich bin am {{date}} dabei",
+  "tzInFor": "Du bist dabei ✓ · Bis zum {{date}}",
+  "tzEmail": "Deine E-Mail",
+  "tzEmailPh": "du@beispiel.de",
+  "tzEmailBad": "Prüf die E-Mail-Adresse.",
+  "tzEmailNote": "Eine E-Mail am Tag der Antwort und eine am Starttag. Sonst nichts.",
   "teaserLine2": "Am {{date}} startet ein Fotowettbewerb. Der Gewinner bekommt die Reise, freigeschaltet ab {{count}} Spielern.",
   "teaserLine2NoGoal": "Am {{date}} startet ein Fotowettbewerb. Der Gewinner bekommt die Reise.",
   "teaserNote": "Tippe, um im Web zu raten, ohne App. Antwort am {{date}}.",
@@ -304,6 +325,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Ich wohne woanders"
  },
  "es": {
+  "tzStamp": "Empieza",
+  "tzImIn": "Me apunto para el {{date}}",
+  "tzInFor": "Estás dentro ✓ · Nos vemos el {{date}}",
+  "tzEmail": "Tu email",
+  "tzEmailPh": "tu@ejemplo.com",
+  "tzEmailBad": "Revisa la dirección de email.",
+  "tzEmailNote": "Un email el día de la respuesta y otro el día del inicio. Nada más.",
   "teaserLine2": "Un concurso de fotos empieza el {{date}}. El ganador se lleva el viaje, que se desbloquea cuando se unan {{count}} jugadores.",
   "teaserLine2NoGoal": "Un concurso de fotos empieza el {{date}}. El ganador se lleva el viaje.",
   "teaserNote": "Toca para adivinar en la web, sin app. Respuesta el {{date}}.",
@@ -404,6 +432,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo en otro lugar"
  },
  "it": {
+  "tzStamp": "Inizio",
+  "tzImIn": "Ci sono per il {{date}}",
+  "tzInFor": "Ci sei ✓ · Ci vediamo il {{date}}",
+  "tzEmail": "La tua email",
+  "tzEmailPh": "tu@esempio.com",
+  "tzEmailBad": "Controlla l’indirizzo email.",
+  "tzEmailNote": "Un'email il giorno della risposta e una il giorno dell'inizio. Nient'altro.",
   "teaserLine2": "Un concorso fotografico parte il {{date}}. Il vincitore si aggiudica il viaggio, sbloccato quando si uniscono {{count}} giocatori.",
   "teaserLine2NoGoal": "Un concorso fotografico parte il {{date}}. Il vincitore si aggiudica il viaggio.",
   "teaserNote": "Tocca per indovinare sul web, senza app. Risposta il {{date}}.",
@@ -504,6 +539,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo altrove"
  },
  "pt-br": {
+  "tzStamp": "Começa",
+  "tzImIn": "Estou dentro: {{date}}",
+  "tzInFor": "Você está dentro ✓ · Até {{date}}",
+  "tzEmail": "Seu e-mail",
+  "tzEmailPh": "voce@exemplo.com",
+  "tzEmailBad": "Confira o endereço de e-mail.",
+  "tzEmailNote": "Um email no dia da resposta e outro no dia do início. Nada mais.",
   "teaserLine2": "Um concurso de fotos começa em {{date}}. O vencedor ganha a viagem, liberada quando {{count}} jogadores entrarem.",
   "teaserLine2NoGoal": "Um concurso de fotos começa em {{date}}. O vencedor ganha a viagem.",
   "teaserNote": "Toque para palpitar na web, sem app. Resposta em {{date}}.",
@@ -604,6 +646,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Moro em outro lugar"
  },
  "pt-pt": {
+  "tzStamp": "Começa",
+  "tzImIn": "Estou dentro: {{date}}",
+  "tzInFor": "Estás dentro ✓ · Até {{date}}",
+  "tzEmail": "O teu e-mail",
+  "tzEmailPh": "tu@exemplo.com",
+  "tzEmailBad": "Verifica o endereço de e-mail.",
+  "tzEmailNote": "Um email no dia da resposta e outro no dia do início. Mais nada.",
   "teaserLine2": "Um concurso de fotos começa a {{date}}. O vencedor ganha a viagem, desbloqueada quando {{count}} jogadores aderirem.",
   "teaserLine2NoGoal": "Um concurso de fotos começa a {{date}}. O vencedor ganha a viagem.",
   "teaserNote": "Toca para adivinhar na web, sem app. Resposta a {{date}}.",
@@ -704,6 +753,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo noutro sítio"
  },
  "nl": {
+  "tzStamp": "Start",
+  "tzImIn": "Ik doe mee op {{date}}",
+  "tzInFor": "Je doet mee ✓ · Tot {{date}}",
+  "tzEmail": "Je e-mail",
+  "tzEmailPh": "jij@voorbeeld.nl",
+  "tzEmailBad": "Controleer het e-mailadres.",
+  "tzEmailNote": "Eén e-mail op de dag van het antwoord en één op de startdag. Verder niets.",
   "teaserLine2": "Op {{date}} start een fotowedstrijd. De winnaar krijgt de reis, ontgrendeld zodra {{count}} spelers meedoen.",
   "teaserLine2NoGoal": "Op {{date}} start een fotowedstrijd. De winnaar krijgt de reis.",
   "teaserNote": "Tik om op het web te raden, geen app nodig. Antwoord op {{date}}.",
@@ -804,6 +860,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Ik woon ergens anders"
  },
  "id": {
+  "tzStamp": "Mulai",
+  "tzImIn": "Aku ikut {{date}}",
+  "tzInFor": "Kamu sudah ikut ✓ · Sampai jumpa {{date}}",
+  "tzEmail": "Email-mu",
+  "tzEmailPh": "kamu@contoh.com",
+  "tzEmailBad": "Periksa alamat email.",
+  "tzEmailNote": "Satu email di hari jawaban dan satu di hari mulai. Tidak lebih.",
   "teaserLine2": "Kontes foto dimulai pada {{date}}. Pemenangnya mendapat perjalanan ini, yang terbuka saat {{count}} pemain bergabung.",
   "teaserLine2NoGoal": "Kontes foto dimulai pada {{date}}. Pemenangnya mendapat perjalanan ini.",
   "teaserNote": "Ketuk untuk menebak di web, tanpa aplikasi. Jawaban pada {{date}}.",
@@ -897,6 +960,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Saya tinggal di tempat lain"
  },
  "fil": {
+  "tzStamp": "Simula",
+  "tzImIn": "Kasali ako sa {{date}}",
+  "tzInFor": "Kasali ka na ✓ · Kita-kits sa {{date}}",
+  "tzEmail": "Email mo",
+  "tzEmailPh": "ikaw@halimbawa.com",
+  "tzEmailBad": "Tingnan ulit ang email address.",
+  "tzEmailNote": "Isang email sa araw ng sagot at isa sa araw ng simula. Wala nang iba.",
   "teaserLine2": "Magsisimula ang photo contest sa {{date}}. Ang mananalo ang makakakuha ng biyahe, na mabubuksan kapag {{count}} player na ang sumali.",
   "teaserLine2NoGoal": "Magsisimula ang photo contest sa {{date}}. Ang mananalo ang makakakuha ng biyahe.",
   "teaserNote": "I-tap para manghula sa web, walang app. Sagot sa {{date}}.",
@@ -997,6 +1067,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Sa ibang lugar ako nakatira"
  },
  "hi": {
+  "tzStamp": "शुरू",
+  "tzImIn": "मैं {{date}} को शामिल हूँ",
+  "tzInFor": "तुम शामिल हो ✓ · {{date}} को मिलते हैं",
+  "tzEmail": "आपका ईमेल",
+  "tzEmailPh": "you@example.com",
+  "tzEmailBad": "ईमेल पता जाँचें।",
+  "tzEmailNote": "जवाब वाले दिन एक ईमेल और शुरुआत वाले दिन एक। बस।",
   "teaserLine2": "{{date}} से एक फ़ोटो प्रतियोगिता शुरू होगी। विजेता को यात्रा मिलेगी, जो {{count}} खिलाड़ियों के जुड़ने पर अनलॉक होगी।",
   "teaserLine2NoGoal": "{{date}} से एक फ़ोटो प्रतियोगिता शुरू होगी। विजेता को यात्रा मिलेगी।",
   "teaserNote": "वेब पर अंदाज़ा लगाने के लिए टैप करो, ऐप की ज़रूरत नहीं। जवाब {{date}} को।",
@@ -1097,6 +1174,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "मैं कहीं और रहता/रहती हूँ"
  },
  "ja": {
+  "tzStamp": "スタート",
+  "tzImIn": "{{date}}に参加する",
+  "tzInFor": "参加登録済み ✓ · {{date}}に会いましょう",
+  "tzEmail": "メールアドレス",
+  "tzEmailPh": "you@example.com",
+  "tzEmailBad": "メールアドレスを確認してください。",
+  "tzEmailNote": "答えの日に1通、開始日に1通のメール。それ以外は送りません。",
   "teaserLine2": "フォトコンテストは{{date}}スタート。優勝者に旅行をプレゼント。{{count}}人が参加すると解放されます。",
   "teaserLine2NoGoal": "フォトコンテストは{{date}}スタート。優勝者に旅行をプレゼント。",
   "teaserNote": "タップしてWebで予想（アプリ不要）。答えは {{date}}。",
@@ -1190,6 +1274,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "別の国に住んでいます"
  },
  "ko": {
+  "tzStamp": "시작",
+  "tzImIn": "{{date}}에 참가할래요",
+  "tzInFor": "참가 신청 완료 ✓ · {{date}}에 만나요",
+  "tzEmail": "이메일",
+  "tzEmailPh": "you@example.com",
+  "tzEmailBad": "이메일 주소를 확인하세요.",
+  "tzEmailNote": "정답 공개일에 이메일 한 통, 시작일에 한 통. 그 외에는 없어요.",
   "teaserLine2": "사진 콘테스트가 {{date}}에 시작돼요. 우승자가 여행을 받아요. {{count}}명이 참여하면 열려요.",
   "teaserLine2NoGoal": "사진 콘테스트가 {{date}}에 시작돼요. 우승자가 여행을 받아요.",
   "teaserNote": "탭해서 웹에서 맞혀 보세요. 앱이 없어도 돼요. {{date}} 정답 공개.",
@@ -1283,6 +1374,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "다른 나라에 살아요"
  },
  "ru": {
+  "tzStamp": "Старт",
+  "tzImIn": "Я в деле с {{date}}",
+  "tzInFor": "Ты в деле ✓ · До встречи {{date}}",
+  "tzEmail": "Твой e-mail",
+  "tzEmailPh": "you@example.com",
+  "tzEmailBad": "Проверь адрес e-mail.",
+  "tzEmailNote": "Одно письмо в день ответа и одно в день старта. Больше ничего.",
   "teaserLine2": "Фотоконкурс стартует {{date}}. Победитель получает поездку, она откроется, когда присоединятся {{count}} игроков.",
   "teaserLine2NoGoal": "Фотоконкурс стартует {{date}}. Победитель получает поездку.",
   "teaserNote": "Нажми, чтобы угадать в браузере, без приложения. Ответ {{date}}.",
@@ -1397,6 +1495,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Я живу в другой стране"
  },
  "ar": {
+  "tzStamp": "البداية",
+  "tzImIn": "أنا مشارك في {{date}}",
+  "tzInFor": "أنت مشارك ✓ · نراك في {{date}}",
+  "tzEmail": "بريدك الإلكتروني",
+  "tzEmailPh": "you@example.com",
+  "tzEmailBad": "تحقق من عنوان البريد الإلكتروني.",
+  "tzEmailNote": "بريد واحد يوم الإجابة وآخر يوم البداية. لا شيء آخر.",
   "teaserLine2": "تبدأ مسابقة صور في {{date}}. يربح الفائز الرحلة، وتُفتح عندما ينضم {{count}} لاعب.",
   "teaserLine2NoGoal": "تبدأ مسابقة صور في {{date}}. يربح الفائز الرحلة.",
   "teaserNote": "اضغط لتخمّن على الويب دون تطبيق. الإجابة في {{date}}.",
@@ -1525,6 +1630,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "أعيش في مكان آخر"
  },
  "th": {
+  "tzStamp": "เริ่ม",
+  "tzImIn": "ฉันเข้าร่วม {{date}}",
+  "tzInFor": "ลงชื่อแล้ว ✓ · เจอกัน {{date}}",
+  "tzEmail": "อีเมลของคุณ",
+  "tzEmailPh": "you@example.com",
+  "tzEmailBad": "ตรวจสอบที่อยู่อีเมล",
+  "tzEmailNote": "อีเมลหนึ่งฉบับในวันเฉลยและอีกฉบับในวันเริ่ม ไม่มีอย่างอื่น",
   "teaserLine2": "การประกวดภาพถ่ายเริ่ม {{date}} ผู้ชนะได้ทริปนี้ ซึ่งจะปลดล็อกเมื่อมีผู้เล่น {{count}} คน",
   "teaserLine2NoGoal": "การประกวดภาพถ่ายเริ่ม {{date}} ผู้ชนะได้ทริปนี้",
   "teaserNote": "แตะเพื่อทายบนเว็บ ไม่ต้องใช้แอป เฉลยวันที่ {{date}}",
@@ -1618,6 +1730,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "ฉันอาศัยอยู่ที่อื่น"
  },
  "vi": {
+  "tzStamp": "Bắt đầu",
+  "tzImIn": "Mình tham gia ngày {{date}}",
+  "tzInFor": "Bạn đã đăng ký ✓ · Hẹn gặp ngày {{date}}",
+  "tzEmail": "Email của bạn",
+  "tzEmailPh": "ban@vidu.com",
+  "tzEmailBad": "Kiểm tra lại địa chỉ email.",
+  "tzEmailNote": "Một email vào ngày công bố đáp án và một email vào ngày bắt đầu. Không gì khác.",
   "teaserLine2": "Cuộc thi ảnh bắt đầu {{date}}. Người thắng nhận chuyến đi, được mở khi có {{count}} người tham gia.",
   "teaserLine2NoGoal": "Cuộc thi ảnh bắt đầu {{date}}. Người thắng nhận chuyến đi.",
   "teaserNote": "Chạm để đoán trên web, không cần ứng dụng. Đáp án vào {{date}}.",
@@ -1711,6 +1830,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Tôi sống ở nơi khác"
  },
  "zh-hans": {
+  "tzStamp": "开始",
+  "tzImIn": "{{date}} 我要参加",
+  "tzInFor": "你已报名 ✓ · {{date}} 见",
+  "tzEmail": "你的邮箱",
+  "tzEmailPh": "you@example.com",
+  "tzEmailBad": "请检查邮箱地址。",
+  "tzEmailNote": "答案揭晓日一封邮件，开始日一封邮件，仅此而已。",
   "teaserLine2": "摄影比赛 {{date}} 开始。获胜者赢得这趟旅行，参加人数达到 {{count}} 人即解锁。",
   "teaserLine2NoGoal": "摄影比赛 {{date}} 开始。获胜者赢得这趟旅行。",
   "teaserNote": "点一下即可在网页上猜，无需下载 App。{{date}} 揭晓答案。",
@@ -1804,6 +1930,13 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "我住在别处"
  },
  "zh-hant": {
+  "tzStamp": "開始",
+  "tzImIn": "{{date}} 我要參加",
+  "tzInFor": "你已報名 ✓ · {{date}} 見",
+  "tzEmail": "你的電子郵件",
+  "tzEmailPh": "you@example.com",
+  "tzEmailBad": "請檢查電子郵件地址。",
+  "tzEmailNote": "答案揭曉日一封郵件，開始日一封郵件，僅此而已。",
   "teaserLine2": "攝影比賽 {{date}} 開始。獲勝者贏得這趟旅行，參加人數達到 {{count}} 人即解鎖。",
   "teaserLine2NoGoal": "攝影比賽 {{date}} 開始。獲勝者贏得這趟旅行。",
   "teaserNote": "點一下即可在網頁上猜，無需下載 App。{{date}} 揭曉答案。",

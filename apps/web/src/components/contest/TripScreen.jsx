@@ -12,7 +12,7 @@ import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
-import TeaserCard from './TeaserCard'
+import TeaserCard, { StartStamp } from './TeaserCard'
 import { CountdownBoard, campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, useNow, headstartOf, useCountryGate, CountryGateCard, countryName, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, liveCount } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
@@ -625,6 +625,8 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const [busy, setBusy] = useState(null)
   const [justIn, setJustIn] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [barOpen, setBarOpen] = useState(false)
+  const [guestDone] = useState(() => { try { return !account && localStorage.getItem(NOTIFY_KEY) === String(s.id) } catch { return false } })
   const now = useNow(30_000)
   const guessed = !!tz.myGuess && !changing
   const notified = justIn || !!data.me?.notified
@@ -682,34 +684,33 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
     <div className="full-page full-page--tab tr-page">
       <div className="page-body tz-body" data-testid="teaser-screen">
         {/* Under the headline (2026-12-10): the contest's start, the prize and its condition. */}
-        <TeaserCard size="large" tall title={tz.headline}
+        <TeaserCard size="large" tall title={tz.headline} stamp={s.startDate ? <StartStamp date={s.startDate} t={t} locale={i18n.language} /> : null}
                     sub={s.goalPlayers ? t('trip.teaser.line', { date: startLong, count: s.goalPlayers }) : t('trip.teaser.lineNoGoal', { date: startLong })} />
         {!guessed ? (
           <section className="tz-block" data-testid="teaser-guess">
             {/* How it works (2026-12-10): what the guess is for; dates and the goal from the season, no destination, no prize. */}
             <div className="tz-how" data-testid="teaser-how">
               <b>{t('trip.teaser.howTitle')}</b>
+              {/* Three steps, then the condition as a note (2026-12-10). */}
               <ol>
-                {[startLong ? t('trip.teaser.how1', { date: startLong }) : t('trip.teaser.how1Soon'), t('trip.teaser.how2'), t('trip.teaser.how3'),
-                  s.goalPlayers ? t('trip.teaser.how4', { count: s.goalPlayers }) : t('trip.teaser.how4NoGoal')].map((line, i) => <li key={i}><i>{i + 1}</i><span>{line}</span></li>)}
+                {[startLong ? t('trip.teaser.how1', { date: startLong }) : t('trip.teaser.how1Soon'), t('trip.teaser.how2'), t('trip.teaser.how3')]
+                  .map((line, i) => <li key={i}><i>{i + 1}</i><span>{line}</span></li>)}
               </ol>
-              <p>{soon ? t('trip.teaser.howFirstSoon') : t('trip.teaser.howFirst', { date: answerLong })}</p>
+              <small className="tz-how-note">{s.goalPlayers ? t('trip.teaser.how4', { count: s.goalPlayers }) : t('trip.teaser.how4NoGoal')}</small>
             </div>
             {clues}
-            <h2 className="tz-question">{tz.question}</h2>
+            <div>
+              <h2 className="tz-question">{tz.question}</h2>
+              {/* "Answer on January 1", secondary, next to the question (2026-12-10). */}
+              <p className="tz-answer-sub">{soon ? t('trip.bn.answerSoon') : t('trip.teaser.answerOn', { date: answerLong })}</p>
+            </div>
             {tz.options.map(o => (
               <button key={o.key} type="button" className={`tz-option${tz.myGuess === o.key ? ' is-mine' : ''}`} disabled={!!busy}
                       aria-pressed={tz.myGuess === o.key} onClick={() => guess(o.key)}>
                 <span className="tz-emoji" aria-hidden="true">{o.emoji}</span><span>{o.label}</span>
               </button>
             ))}
-            <p className="tr-muted">{t('trip.teaser.note')}</p>
-            {/* Under the options: from 50 guesses the count, else the next step's preview. */}
-            <div className="tz-next" data-testid="teaser-next">
-              {tz.results?.many
-                ? <><b>{t('trip.teaser.total', { count: tz.results.total })}</b><span>{t('trip.teaser.afterTap')}</span></>
-                : <><b>{t('trip.teaser.nextTitle', { label: t('trip.cta.notify') })}</b><span>{soon ? t('trip.teaser.nextTextSoon') : t('trip.teaser.nextText', { date: answerLong })}</span></>}
-            </div>
+            <p className="tr-muted" data-testid="teaser-next">{t('trip.teaser.note')}{tz.results?.many ? ` ${t('trip.teaser.total', { count: tz.results.total })}` : ''}</p>
           </section>
         ) : (
           <section className="tz-block" data-testid="teaser-results">
@@ -730,24 +731,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
             <button type="button" className="ls-link-btn tz-change" onClick={() => setChanging(true)}>{t('trip.teaser.change')}</button>
             {clues}
             {tz.comingSoon || !Number.isFinite(revealAt) ? <p className="tz-answer">{answerLine}</p> : <CountdownBoard target={{ at: revealAt, label: 'cdAnswer' }} />}
-            <div className="tz-in">
-              {notified ? (
-                <>
-                  <h3>{t('trip.teaser.inTitle')}</h3>
-                  <p>{soon ? t('trip.teaser.inTextSoon') : t('trip.teaser.inText', { date: answerLong })}</p>
-                  {account && <span className="tz-stamp">{t('trip.teaser.early')}</span>}
-                  {account && onInvite && <button type="button" className="today-cta dc-full btn-primary" onClick={onInvite}>
-                    <Icon name="person-add-outline" size={18} />{t('trip.cta.invite')}</button>}
-                </>
-              ) : account ? (
-                <>
-                  <button type="button" className="today-cta dc-full btn-primary" onClick={imIn}><Icon name="notifications-outline" size={18} />{t('trip.cta.notify')}</button>
-                  <p className="tr-muted">{t('trip.teaser.consent')}</p>
-                </>
-              ) : (
-                <NotifyEmail s={s} t={t} i18n={i18n} noteKey="trip.teaser.emailNote" doneKey="trip.teaser.emailDone" onCta={(name, extra) => { if (name === 'notify') track('teaser_in', { guest: true, platform_surface: 'web' }); track('trip_cta', { cta: name, phase: 'teaser', platform_surface: 'web', ...extra }) }} />
-              )}
-            </div>
+            {notified && account && <span className="tz-stamp">{t('trip.teaser.early')}</span>}
             <button type="button" className="btn-secondary tz-sharebtn" data-testid="teaser-share" onClick={() => {
               const mine = tz.options.find(o => o.key === tz.myGuess)
               track('teaser_share', { option: tz.myGuess, platform_surface: 'web' })
@@ -756,6 +740,29 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
             }}><Icon name="share-outline" size={18} />{copied ? t('trip.teaser.copied') : t('trip.teaser.shareBtn')}</button>
           </section>
         )}
+        {/* "I'm in for February 1", always there, guess or not (2026-12-10): then "You're in ✓ · See you on February 1" + Invite.
+            A guest gives an email (one on the answer day, one on the start day). */}
+        <div className="tz-bar" data-testid={notified || guestDone ? 'teaser-in-done' : 'teaser-in'}>
+          {notified || guestDone ? (
+            <div className="tz-bar-row">
+              <b>{t('trip.teaser.inFor', { date: startLong })}</b>
+              {account && onInvite && <button type="button" className="tzc-pill tz-bar-invite" onClick={onInvite}><Icon name="person-add-outline" size={16} />{t('trip.bn.act.inviteShort')}</button>}
+            </div>
+          ) : account ? (
+            <>
+              <button type="button" className="today-cta dc-full btn-primary" onClick={imIn}><Icon name="notifications-outline" size={18} />{t('trip.teaser.imInFor', { date: startLong })}</button>
+              <small>{t('trip.teaser.consent')}</small>
+            </>
+          ) : barOpen ? (
+            <NotifyEmail s={s} t={t} i18n={i18n} noteKey="trip.teaser.emailNote" doneText={t('trip.teaser.inFor', { date: startLong })}
+                         onCta={(name, extra) => { if (name === 'notify') track('teaser_in', { guest: true, platform_surface: 'web' }); track('trip_cta', { cta: name, phase: 'teaser', platform_surface: 'web', ...extra }) }} />
+          ) : (
+            <>
+              <button type="button" className="today-cta dc-full btn-primary" onClick={() => setBarOpen(true)}><Icon name="notifications-outline" size={18} />{t('trip.teaser.imInFor', { date: startLong })}</button>
+              <small>{t('trip.teaser.emailNote')}</small>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -806,10 +813,10 @@ function Reveal({ reveal, t }) {
 
 // The web's "I'm in" without an account: an email, kept for one message when the race starts.
 const NOTIFY_KEY = 'hilads_trip_notify'
-function NotifyEmail({ s, t, i18n, onCta, noteKey = 'trip.notify.emailNote', doneKey = 'trip.notify.emailDone' }) {
+function NotifyEmail({ s, t, i18n, onCta, noteKey = 'trip.notify.emailNote', doneKey = 'trip.notify.emailDone', doneText = null }) {
   const [email, setEmail] = useState('')
   const [state, setState] = useState(() => { try { return localStorage.getItem(NOTIFY_KEY) === String(s.id) ? 'done' : 'idle' } catch { return 'idle' } })
-  if (state === 'done') return <p className="tr-notify-done" role="status"><Icon name="checkmark-circle" size={20} />{t(doneKey)}</p>
+  if (state === 'done') return <p className="tr-notify-done" role="status"><Icon name="checkmark-circle" size={20} />{doneText ?? t(doneKey)}</p>
   const submit = e => {
     e.preventDefault()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setState('invalid'); return }

@@ -871,7 +871,10 @@
         "copied": "Link gekopieerd",
         "line": "Op {{date}} start een fotowedstrijd. De winnaar krijgt de reis, ontgrendeld zodra {{count}} spelers meedoen.",
         "lineNoGoal": "Op {{date}} start een fotowedstrijd. De winnaar krijgt de reis.",
-        "tag": "Mysteriereis"
+        "tag": "Mysteriereis",
+        "stampStarts": "Start",
+        "imInFor": "Ik doe mee op {{date}}",
+        "inFor": "Je doet mee ✓ · Tot {{date}}"
       },
       "reveal": {
         "kicker": "Het antwoord",

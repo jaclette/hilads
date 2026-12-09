@@ -14,6 +14,7 @@ import { reloadContestOverview, useContestOverview } from './useContestTab';
 import { LS } from './HalongArt';
 import { PrizeCover } from './PrizePhotos';
 import { TeaserCard, TeaserPill } from './TeaserCard';
+import { StartStamp } from './StartStamp';
 import { useNow } from './Countdown';
 import { markBannerTapped, useTripOpens } from './tripOpens';
 import { countTodayVisit, raceSignalsLoaded, useRaceSignals } from './raceSignals';
@@ -156,7 +157,7 @@ export function LaunchSeasonCard() {
                    testID="launch-season-card" accessibilityRole="button" accessibilityLabel={label}>
           <Animated.View style={{ flex: 1, opacity: fade }}>
             <TeaserCard size={size === 'full' ? 'large' : 'small'} height={size === 'full' ? TEASER_FULL_H : SLIM_H} testID={`launch-season-${b.state}`}
-                        tag={size === 'full' ? t('trip.teaser.tag') : null} test={s.isTest ? t('contest.test') : null} title={text.title} sub={text.sub}
+                        tag={size === 'full' ? t('trip.teaser.tag') : null} stamp={size === 'full' && s.startDate ? <StartStamp date={s.startDate} size="sm" /> : null} test={s.isTest ? t('contest.test') : null} title={text.title} sub={text.sub}
                         progress={text.progress?.kind === 'bar' ? text.progress.fraction : null}
                         action={words ? <Pulse on={pulse}><TeaserPill label={words} onPress={act} testID="launch-season-action" /></Pulse> : null} />
           </Animated.View>

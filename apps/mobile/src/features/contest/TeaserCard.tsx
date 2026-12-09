@@ -11,9 +11,11 @@ import { TeaserPhotos, TeaserThumb } from './teaserPhotos';
  */
 export const TEASER_ORANGE = ['#FF8A3D', '#E8532A'] as const;
 
-export function TeaserCard({ size, height, bandHeight, tag, test, title, sub, action, progress, testID }: {
+export function TeaserCard({ size, height, bandHeight, tag, test, title, sub, action, progress, stamp, testID }: {
   /** height: a fixed card (Today). bandHeight instead: the photos at that height and the card as tall as its text (the Trip header). */
   size: 'large' | 'small'; height?: number; bandHeight?: number; tag?: string | null; test?: string | null; title: string; sub?: string | null;
+  /** The start-date postmark (StartStamp), on the photos' top-right corner (large only). */
+  stamp?: ReactNode;
   action?: ReactNode; progress?: number | null; testID?: string;
 }) {
   const bandH = size === 'large' ? (bandHeight ?? Math.max(72, (height ?? 168) - 74)) : 0;
@@ -25,6 +27,7 @@ export function TeaserCard({ size, height, bandHeight, tag, test, title, sub, ac
         <>
           <View style={{ height: bandH }}>
             <TeaserPhotos height={bandH} chip={bandH > 110 ? 30 : 24} />
+            {!!stamp && <View style={styles.stampAt} pointerEvents="none">{stamp}</View>}
             {(!!tag || !!test) && (
               <View style={styles.tagRow} pointerEvents="none">
                 {!!tag && <Text style={styles.tag} numberOfLines={1}>{tag.toUpperCase()}</Text>}
@@ -73,6 +76,7 @@ export function TeaserPill({ label, onPress, testID }: { label: string; onPress:
 const styles = StyleSheet.create({
   card:   { borderRadius: 22, overflow: 'hidden' },
   small:  { borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 8, paddingRight: 8 },
+  stampAt:{ position: 'absolute', top: 6, right: 8 },
   tagRow: { position: 'absolute', top: 8, left: 10, flexDirection: 'row', gap: 6 },
   tag:    { backgroundColor: '#FFD84A', color: '#2B1A12', fontSize: 10.5, fontWeight: '900', letterSpacing: 0.3, borderRadius: 7, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 3 },
   test:   { backgroundColor: '#2B1A12', color: '#FFFFFF', fontSize: 10, fontWeight: '900', borderRadius: 6, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 2 },

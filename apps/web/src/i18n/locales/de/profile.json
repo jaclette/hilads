@@ -871,7 +871,10 @@
         "copied": "Link kopiert",
         "line": "Am {{date}} startet ein Fotowettbewerb. Der Gewinner bekommt die Reise, freigeschaltet ab {{count}} Spielern.",
         "lineNoGoal": "Am {{date}} startet ein Fotowettbewerb. Der Gewinner bekommt die Reise.",
-        "tag": "Geheimreise"
+        "tag": "Geheimreise",
+        "stampStarts": "Start",
+        "imInFor": "Ich bin am {{date}} dabei",
+        "inFor": "Du bist dabei ✓ · Bis zum {{date}}"
       },
       "reveal": {
         "kicker": "Die Antwort",

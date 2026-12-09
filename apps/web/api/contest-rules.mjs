@@ -55,7 +55,8 @@ export function renderMarkdown(md) {
 
 function page(r, locale) {
   const title = `${r.season?.name || 'Launch Trip'} — Rules · Hilads`
-  const draft = !r.isFinal
+  // A guessing teaser running (2026-12-10): the API sends a notice, not rules: no draft banner, never indexed.
+  const draft = !r.isFinal && !r.teaser
   const updated = r.updatedAt ? new Date(r.updatedAt).toISOString().slice(0, 10) : null
   return `<!doctype html>
 <html lang="${esc(r.locale || locale)}"${r.locale === 'ar' ? ' dir="rtl"' : ''}>
@@ -64,7 +65,7 @@ function page(r, locale) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(`The official rules of the Hilads ${r.season?.name || 'Launch Trip'}.`)}">
-${draft ? '<meta name="robots" content="noindex">' : ''}
+${draft || r.teaser ? '<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="/favicon.ico">
 <style>
 :root { --bg:#FBF6F0; --surface:#FFFFFF; --line:#EADDD0; --text:#241A12; --muted:#6E5D4E; --link:#C24A38; --draft-bg:#FDE3E1; --draft:#9E1C14; }

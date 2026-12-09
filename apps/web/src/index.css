@@ -12931,8 +12931,21 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tz-clues li { font-weight: 700; color: var(--text); line-height: 1.35; }
 .tz-clues li small { display: block; font-size: 12px; font-weight: 800; color: var(--muted); }
 .tz-clue-next { margin: 0; font-size: 13px; color: var(--muted); }
-.tz-next { border-radius: 18px; padding: 12px 14px; border: 2px dashed var(--line); display: flex; flex-direction: column; gap: 2px; }
-.tz-next b { color: var(--text); } .tz-next span { font-size: 13px; color: var(--muted); }
+.tzc-stamp { position: absolute; top: 6px; right: 8px; }
+.tz-stamp-pm { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #C2410C; background: rgba(255,255,255,.95); color: #C2410C; transform: rotate(-12deg); box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.tz-stamp-pm > span { display: grid; place-items: center; align-content: center; text-align: center; border-radius: 50%; border: 1.2px dashed #C2410C; line-height: 1.05; padding: 0 4px; }
+.tz-stamp-pm small { font-size: 9px; font-weight: 800; letter-spacing: .05em; }
+.tz-stamp-pm b { font-size: 15px; font-weight: 900; white-space: nowrap; }
+.tz-stamp-pm.is-lg { width: 78px; height: 78px; } .tz-stamp-pm.is-lg > span { width: 70px; height: 70px; }
+.tz-stamp-pm.is-sm { width: 52px; height: 52px; } .tz-stamp-pm.is-sm > span { width: 44px; height: 44px; }
+.tz-stamp-pm.is-sm small { font-size: 7px; } .tz-stamp-pm.is-sm b { font-size: 10.5px; }
+.tz-how-note { font-size: 13px; color: var(--muted); }
+.tz-answer-sub { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.tz-bar { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 12px; margin-top: 6px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(40, 20, 5, .12); }
+.tz-bar > small { font-size: 11.5px; color: var(--muted); text-align: center; }
+.tz-bar-row { display: flex; align-items: center; gap: 10px; }
+.tz-bar-row b { flex: 1; color: var(--text); }
+.tz-bar-invite { display: inline-flex; align-items: center; gap: 6px; background: #E86520; color: #fff; }
 .tz-body { display: flex; flex-direction: column; gap: 14px; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 120px; max-width: 560px; margin: 0 auto; }
 .tz-block { display: flex; flex-direction: column; gap: 10px; }
 .tz-kicker { font-size: 14px; font-weight: 900; color: var(--primary-text); }
@@ -12948,8 +12961,6 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tz-result.is-mine { border: 2px solid #E86520; } .tz-result.is-mine > i { background: var(--primary-tint); }
 .tz-change { align-self: flex-start; color: var(--primary-text); text-decoration: underline; min-height: 40px; }
 .tz-answer { margin: 0; font-weight: 800; color: var(--text); }
-.tz-in { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
-.tz-in h3 { margin: 0; font-size: 20px; color: var(--text); } .tz-in p { margin: 0; color: var(--text); }
 .tz-stamp { align-self: flex-start; border: 2px solid var(--green); color: var(--green); border-radius: 10px; padding: 4px 10px; font-size: 13px; font-weight: 900; transform: rotate(-2deg); margin: 2px 0 4px; }
 /* Excluded countries: "not available in your country" (2026-12-09). */
 .ls-gate { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--muted); }

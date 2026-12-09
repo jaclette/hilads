@@ -854,7 +854,10 @@
         "copied": "链接已复制",
         "line": "摄影比赛 {{date}} 开始。获胜者赢得这趟旅行，参加人数达到 {{count}} 人即解锁。",
         "lineNoGoal": "摄影比赛 {{date}} 开始。获胜者赢得这趟旅行。",
-        "tag": "神秘之旅"
+        "tag": "神秘之旅",
+        "stampStarts": "开始",
+        "imInFor": "{{date}} 我要参加",
+        "inFor": "你已报名 ✓ · {{date}} 见"
       },
       "reveal": {
         "kicker": "答案",
