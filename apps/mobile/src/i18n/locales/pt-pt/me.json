@@ -419,7 +419,8 @@
     "votesN_one": "{{count}} voto",
     "votesN_other": "{{count}} votos",
     "eligibility": "Tenho 18 anos ou mais e não vivo num país excluído ({{countries}}).",
-    "countryExcluded": "O concurso não está aberto a residentes deste país ({{country}})."
+    "countryExcluded": "O concurso não está aberto a residentes deste país ({{country}}).",
+    "cdAnswer": "Resposta daqui a"
   },
   "trip": {
     "sections": {
@@ -775,8 +776,30 @@
         "signup": "Criar conta",
         "post": "Publicar a foto de hoje",
         "vote": "Votar",
-        "result": "Ver o resultado"
-      }
+        "result": "Ver o resultado",
+        "guess": "Adivinhar"
+      },
+      "yourGuess": "O teu palpite: {{guess}}",
+      "answerIn": "Resposta daqui a {{time}}",
+      "answerSoon": "Resposta em breve"
+    },
+    "teaser": {
+      "kicker": "Dá o teu palpite",
+      "note": "Um toque. Podes mudar o palpite até à resposta. É só um palpite: não escolhe o prémio.",
+      "resultsTitle": "Como todos adivinharam",
+      "yourGuess": "o teu palpite",
+      "total": "Palpites até agora: {{count}}",
+      "first": "Estás entre os primeiros a adivinhar.",
+      "pctLater": "As percentagens aparecem quando houver palpites suficientes.",
+      "change": "Mudar o meu palpite",
+      "inTitle": "Estás dentro ✓",
+      "inText": "Vamos dizer-te a resposta a {{date}}.",
+      "early": "O teu carimbo Early player está no teu Passaporte.",
+      "consent": "Uma notificação e um email no dia da resposta e no dia do início. Mais nada.",
+      "consentGuest": "Uma notificação no dia da resposta e no dia do início. Mais nada.",
+      "emailNote": "Um email no dia da resposta e outro no dia do início. Mais nada.",
+      "emailDone": "Feito. Vamos enviar-te a resposta por email e depois o dia do início.",
+      "inTextSoon": "Vamos dizer-te a resposta muito em breve."
     }
   },
   "hub": {

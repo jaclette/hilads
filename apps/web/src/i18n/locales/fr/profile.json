@@ -455,7 +455,8 @@
       "votesN_one": "{{count}} vote",
       "votesN_other": "{{count}} votes",
       "eligibility": "J'ai 18 ans ou plus et je n'habite pas dans un pays exclu ({{countries}}).",
-      "countryExcluded": "Le concours n'est pas ouvert aux résidents de ce pays ({{country}})."
+      "countryExcluded": "Le concours n'est pas ouvert aux résidents de ce pays ({{country}}).",
+      "cdAnswer": "Réponse dans"
     },
     "trip": {
       "sections": {
@@ -823,8 +824,30 @@
           "signup": "Créer un compte",
           "post": "Poster la photo du jour",
           "vote": "Voter",
-          "result": "Voir le résultat"
-        }
+          "result": "Voir le résultat",
+          "guess": "Deviner"
+        },
+        "yourGuess": "Ton pronostic : {{guess}}",
+        "answerIn": "Réponse dans {{time}}",
+        "answerSoon": "Réponse très bientôt"
+      },
+      "teaser": {
+        "kicker": "Fais ton pronostic",
+        "note": "Un seul tap. Tu peux changer d'avis jusqu'à la réponse. C'est juste un pronostic : il ne choisit pas le prix.",
+        "resultsTitle": "Ce que les autres ont deviné",
+        "yourGuess": "ton pronostic",
+        "total": "Pronostics jusqu'ici : {{count}}",
+        "first": "Tu fais partie des premiers à deviner.",
+        "pctLater": "Les pourcentages s'affichent quand il y a assez de pronostics.",
+        "change": "Changer mon pronostic",
+        "inTitle": "Tu es inscrit·e ✓",
+        "inText": "On te donne la réponse le {{date}}.",
+        "early": "Ton tampon Early player est dans ton Passeport.",
+        "consent": "Une notification et un email le jour de la réponse et le jour du lancement. Rien d'autre.",
+        "consentGuest": "Une notification le jour de la réponse et le jour du lancement. Rien d'autre.",
+        "emailNote": "Un email le jour de la réponse et un le jour du lancement. Rien d'autre.",
+        "emailDone": "C'est noté. On t'envoie la réponse par email, puis le jour du lancement.",
+        "inTextSoon": "On te donne la réponse très bientôt."
       }
     }
   },

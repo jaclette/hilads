@@ -393,7 +393,8 @@
     "votesN_one": "{{count}} 票",
     "votesN_other": "{{count}} 票",
     "eligibility": "我已年滿 18 歲，且不居住在被排除的國家（{{countries}}）。",
-    "countryExcluded": "本活動不對{{country}}的居民開放。"
+    "countryExcluded": "本活動不對{{country}}的居民開放。",
+    "cdAnswer": "揭曉倒數"
   },
   "trip": {
     "sections": {
@@ -743,8 +744,30 @@
         "signup": "建立帳號",
         "post": "發布今日照片",
         "vote": "投票",
-        "result": "查看結果"
-      }
+        "result": "查看結果",
+        "guess": "猜一猜"
+      },
+      "yourGuess": "你的猜測：{{guess}}",
+      "answerIn": "{{time}}後揭曉答案",
+      "answerSoon": "答案即將揭曉"
+    },
+    "teaser": {
+      "kicker": "來猜一猜",
+      "note": "點一下即可。揭曉前都可以改。這只是猜測：不會決定獎品。",
+      "resultsTitle": "大家都猜了什麼",
+      "yourGuess": "你的猜測",
+      "total": "目前猜測數：{{count}}",
+      "first": "你是最早猜的一批人。",
+      "pctLater": "猜測夠多時會顯示百分比。",
+      "change": "修改我的猜測",
+      "inTitle": "你已報名 ✓",
+      "inText": "我們會在 {{date}} 告訴你答案。",
+      "early": "你的 Early player 印章已放進護照。",
+      "consent": "答案揭曉日和開始日各一則通知和一封郵件，僅此而已。",
+      "consentGuest": "答案揭曉日和開始日各一則通知，僅此而已。",
+      "emailNote": "答案揭曉日一封郵件，開始日一封郵件，僅此而已。",
+      "emailDone": "已報名。我們會用郵件告訴你答案，再通知開始日。",
+      "inTextSoon": "我們很快會告訴你答案。"
     }
   },
   "hub": {

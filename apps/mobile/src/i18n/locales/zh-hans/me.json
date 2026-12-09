@@ -393,7 +393,8 @@
     "votesN_one": "{{count}} 票",
     "votesN_other": "{{count}} 票",
     "eligibility": "我已年满 18 岁，且不居住在被排除的国家（{{countries}}）。",
-    "countryExcluded": "本活动不对{{country}}的居民开放。"
+    "countryExcluded": "本活动不对{{country}}的居民开放。",
+    "cdAnswer": "揭晓倒计时"
   },
   "trip": {
     "sections": {
@@ -743,8 +744,30 @@
         "signup": "创建账号",
         "post": "发布今日照片",
         "vote": "投票",
-        "result": "查看结果"
-      }
+        "result": "查看结果",
+        "guess": "猜一猜"
+      },
+      "yourGuess": "你的猜测：{{guess}}",
+      "answerIn": "{{time}}后揭晓答案",
+      "answerSoon": "答案即将揭晓"
+    },
+    "teaser": {
+      "kicker": "来猜一猜",
+      "note": "点一下即可。揭晓前都可以改。这只是猜测：不会决定奖品。",
+      "resultsTitle": "大家都猜了什么",
+      "yourGuess": "你的猜测",
+      "total": "目前猜测数：{{count}}",
+      "first": "你是最早猜的一批人。",
+      "pctLater": "猜测足够多时会显示百分比。",
+      "change": "修改我的猜测",
+      "inTitle": "你已报名 ✓",
+      "inText": "我们会在 {{date}} 告诉你答案。",
+      "early": "你的 Early player 印章已放进护照。",
+      "consent": "答案揭晓日和开始日各一条通知和一封邮件，仅此而已。",
+      "consentGuest": "答案揭晓日和开始日各一条通知，仅此而已。",
+      "emailNote": "答案揭晓日一封邮件，开始日一封邮件，仅此而已。",
+      "emailDone": "已报名。我们会用邮件告诉你答案，再通知开始日。",
+      "inTextSoon": "我们很快会告诉你答案。"
     }
   },
   "hub": {

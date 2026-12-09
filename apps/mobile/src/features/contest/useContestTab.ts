@@ -97,7 +97,7 @@ export function reloadContestOverview() { load(); }
  * week started, the winner is out (one stamp per campaign and phase, cleared on tap).
  */
 export type ContestTab = { label: string | null; icon: string; isTest: boolean; isNew: boolean; markSeen: () => void } | null;
-const LIVE = new Set(['upcoming', 'season', 'final', 'over', 'ended']);
+const LIVE = new Set(['teaser', 'upcoming', 'season', 'final', 'over', 'ended']);
 
 export function useContestTab(): ContestTab {
   const d = useContestOverview();

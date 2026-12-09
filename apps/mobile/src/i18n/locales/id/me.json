@@ -393,7 +393,8 @@
     "votesN_one": "{{count}} vote",
     "votesN_other": "{{count}} vote",
     "eligibility": "Saya berusia 18 tahun atau lebih dan tidak tinggal di negara yang dikecualikan ({{countries}}).",
-    "countryExcluded": "Kontes ini tidak terbuka untuk penduduk {{country}}."
+    "countryExcluded": "Kontes ini tidak terbuka untuk penduduk {{country}}.",
+    "cdAnswer": "Jawaban dalam"
   },
   "trip": {
     "sections": {
@@ -743,8 +744,30 @@
         "signup": "Buat akun",
         "post": "Posting foto hari ini",
         "vote": "Vote",
-        "result": "Lihat hasil"
-      }
+        "result": "Lihat hasil",
+        "guess": "Tebak"
+      },
+      "yourGuess": "Tebakanmu: {{guess}}",
+      "answerIn": "Jawaban dalam {{time}}",
+      "answerSoon": "Jawaban segera diumumkan"
+    },
+    "teaser": {
+      "kicker": "Ayo tebak",
+      "note": "Sekali tap. Kamu bisa ganti tebakan sampai jawaban keluar. Ini cuma tebakan: tidak menentukan hadiahnya.",
+      "resultsTitle": "Tebakan semua orang",
+      "yourGuess": "tebakanmu",
+      "total": "Tebakan sejauh ini: {{count}}",
+      "first": "Kamu termasuk yang pertama menebak.",
+      "pctLater": "Persentase muncul kalau tebakan sudah cukup banyak.",
+      "change": "Ganti tebakanku",
+      "inTitle": "Kamu sudah ikut ✓",
+      "inText": "Kami kasih tahu jawabannya pada {{date}}.",
+      "early": "Stempel Early player-mu sudah ada di Paspor.",
+      "consent": "Satu notifikasi dan satu email di hari jawaban dan hari mulai. Tidak lebih.",
+      "consentGuest": "Satu notifikasi di hari jawaban dan hari mulai. Tidak lebih.",
+      "emailNote": "Satu email di hari jawaban dan satu di hari mulai. Tidak lebih.",
+      "emailDone": "Kamu sudah ikut. Kami kirim jawabannya lewat email, lalu hari mulainya.",
+      "inTextSoon": "Kami segera kasih tahu jawabannya."
     }
   },
   "hub": {

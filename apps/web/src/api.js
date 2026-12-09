@@ -1,5 +1,6 @@
 import { signupSource, campaignTags } from './lib/utm'
 import { track } from './lib/analytics'
+import { loadGuestKey, saveGuestKey } from './lib/guestKey'
 import i18n from './i18n'
 import { registerCityNames } from './i18n/cityName'
 
@@ -2690,6 +2691,24 @@ export async function fetchContest(locale) {
   const res = await fetch(`${BASE}/contest${locale ? `?locale=${encodeURIComponent(locale)}` : ''}`, { credentials: 'include' })
   if (!res.ok) throw new Error('contest')
   return res.json()
+}
+
+/** The guessing teaser (2026-12-09): guess, or change the guess; the overview with the results. Throws the server's code. */
+export async function guessContest(seasonId, option, locale) {
+  // A visitor who hasn't joined a city yet has no guest identity: made here, kept like the app shell keeps it.
+  if (!loadGuestKey()) {
+    try {
+      const g = await createGuestSession('')
+      if (g?.guestKey) saveGuestKey(g.guestKey)
+      if (g?.guestId) localStorage.setItem('hilads_guest_id', g.guestId)
+    } catch { /* the guess answers no_identity */ }
+  }
+  const res = await fetch(`${BASE}/contest/guess${locale ? `?locale=${encodeURIComponent(locale)}` : ''}`, {
+    method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seasonId, option }),
+  })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(body.code || 'contest_guess')
+  return body
 }
 
 /** The contest's own ranking: phase 'season' (weeks 1…) or 'final'. */

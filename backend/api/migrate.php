@@ -5778,6 +5778,36 @@ run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS excluded_countri
 run($pdo, "ALTER TABLE contest_participants ADD COLUMN IF NOT EXISTS eligibility_declared_at TIMESTAMPTZ", 'contest_participants.eligibility_declared_at');
 run($pdo, "ALTER TABLE contest_participants ADD COLUMN IF NOT EXISTS excluded_countries_shown TEXT[]", 'contest_participants.excluded_countries_shown');
 
+// The guessing teaser (2026-12-09): before the reveal, a season (even a draft) shows a question with three options; the
+// right answer stays on the server until teaser_reveal_at AND teaser_answer_confirmed_at (Admin ticks "answer confirmed").
+// teaser: {"headline": {locale: text}, "question": {...}, "options": [{"key": "a", "emoji": "...", "label": {...}}, x3]}.
+// contest_guesses: one guess per account, else per guest (public id) and per app install; changeable until the reveal.
+// Reversal: DROP TABLE contest_guesses; ALTER TABLE contest_seasons DROP COLUMN teaser_on, DROP COLUMN teaser_on_at,
+//           DROP COLUMN teaser_reveal_at, DROP COLUMN teaser, DROP COLUMN teaser_answer, DROP COLUMN teaser_answer_confirmed_at.
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS teaser_on BOOLEAN NOT NULL DEFAULT false", 'contest_seasons.teaser_on');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS teaser_on_at TIMESTAMPTZ", 'contest_seasons.teaser_on_at');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS teaser_reveal_at TIMESTAMPTZ", 'contest_seasons.teaser_reveal_at');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS teaser JSONB", 'contest_seasons.teaser');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS teaser_answer TEXT", 'contest_seasons.teaser_answer');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS teaser_answer_confirmed_at TIMESTAMPTZ", 'contest_seasons.teaser_answer_confirmed_at');
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS contest_guesses (
+        id          BIGSERIAL   PRIMARY KEY,
+        season_id   INTEGER     NOT NULL REFERENCES contest_seasons(id) ON DELETE CASCADE,
+        user_id     TEXT        REFERENCES users(id) ON DELETE CASCADE,
+        guest_id    TEXT,
+        install_id  TEXT,
+        ip_hash     TEXT,
+        option_key  TEXT        NOT NULL,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+        CHECK (user_id IS NOT NULL OR guest_id IS NOT NULL)
+    )
+", 'contest_guesses');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_contest_guesses_user ON contest_guesses (season_id, user_id) WHERE user_id IS NOT NULL", 'uq_contest_guesses_user');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_contest_guesses_guest ON contest_guesses (season_id, guest_id) WHERE user_id IS NULL", 'uq_contest_guesses_guest');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_contest_guesses_install ON contest_guesses (season_id, install_id) WHERE install_id IS NOT NULL", 'idx_contest_guesses_install');
+
 // The day's top 10 (2026-12-09, the owner): places 4 to 10 of the day worldwide earn daily_top10 (config/scoring.php: 5 points,
 // only on a day with top10_min_photos approved photos, 50). score_rules is synced from the config above; the kind joins the
 // CHECK. Reversal: DELETE FROM score_events WHERE kind = 'daily_top10'; restore the CHECK without it.

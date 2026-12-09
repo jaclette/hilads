@@ -406,7 +406,8 @@
     "votesN_one": "{{count}} vote",
     "votesN_other": "{{count}} votes",
     "eligibility": "I am 18 or older and I do not live in an excluded country ({{countries}}).",
-    "countryExcluded": "The contest isn't open to residents of {{country}}."
+    "countryExcluded": "The contest isn't open to residents of {{country}}.",
+    "cdAnswer": "Answer in"
   },
   "trip": {
     "sections": {
@@ -768,8 +769,30 @@
         "signup": "Create account",
         "post": "Post today's photo",
         "vote": "Vote",
-        "result": "See result"
-      }
+        "result": "See result",
+        "guess": "Guess"
+      },
+      "yourGuess": "Your guess: {{guess}}",
+      "answerIn": "Answer in {{time}}",
+      "answerSoon": "Answer coming soon"
+    },
+    "teaser": {
+      "kicker": "Make your guess",
+      "note": "One tap. You can change your guess until the answer. It's only a guess: it doesn't choose the prize.",
+      "resultsTitle": "How everyone guessed",
+      "yourGuess": "your guess",
+      "total": "Guesses so far: {{count}}",
+      "first": "You're among the first to guess.",
+      "pctLater": "Percentages show once there are enough guesses.",
+      "change": "Change my guess",
+      "inTitle": "You're in ✓",
+      "inText": "We'll tell you the answer on {{date}}.",
+      "early": "Your Early player stamp is in your Passport.",
+      "consent": "One notification and one email on the answer day and on the start day. Nothing else.",
+      "consentGuest": "One notification on the answer day and on the start day. Nothing else.",
+      "emailNote": "One email on the answer day and one on the start day. Nothing else.",
+      "emailDone": "You're in. We'll email you the answer, then the start day.",
+      "inTextSoon": "We'll tell you the answer very soon."
     }
   },
   "hub": {

@@ -12879,6 +12879,36 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tr-winner { align-items: center; text-align: center; }
 .tr-you-finished { color: var(--primary-text); font-size: 17px; }
 .tr-live { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: var(--primary-tint); color: var(--primary-on-tint); font-size: 13px; font-weight: 800; }
+/* The guessing teaser (2026-12-09): the "?" art (never the prize's imagery), the question, the options, the results. */
+.ls-card2-art.is-teaser { background: linear-gradient(160deg, #2B1A12, #5A3420); }
+.tz-mini { position: absolute; top: 14px; right: 14px; display: flex; gap: 4px; }
+.tz-mini i { width: 20px; height: 26px; border-radius: 5px; background: #FFD84A; color: #2B1A12; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 14px; }
+.ls-card2.is-teaser .ls-card2-title { padding-inline-end: 64px; }
+.tz-cards i { width: 26px; height: 34px; border-radius: 6px; background: #FFD84A; color: #2B1A12; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 18px; }
+.tz-mini i:nth-child(1), .tz-cards i:nth-child(1) { transform: rotate(-8deg); } .tz-mini i:nth-child(2), .tz-cards i:nth-child(2) { transform: rotate(4deg); } .tz-mini i:nth-child(3), .tz-cards i:nth-child(3) { transform: rotate(-3deg); }
+.ls-slim-thumb.is-teaser { display: grid; place-items: center; background: linear-gradient(160deg, #2B1A12, #5A3420); }
+.tz-q { width: 24px; height: 30px; border-radius: 5px; background: #FFD84A; color: #2B1A12; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 16px; }
+.tz-body { display: flex; flex-direction: column; gap: 14px; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 120px; max-width: 560px; margin: 0 auto; }
+.tz-art { position: relative; height: 120px; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #2B1A12, #5A3420); display: flex; align-items: flex-end; padding: 14px; }
+.tz-art b { color: #fff; font-size: 20px; line-height: 1.2; font-weight: 900; max-width: 75%; }
+.tz-cards { position: absolute; top: 12px; right: 14px; display: flex; gap: 6px; }
+.tz-block { display: flex; flex-direction: column; gap: 10px; }
+.tz-kicker { font-size: 14px; font-weight: 900; color: var(--primary-text); }
+.tz-question { margin: 0 0 4px; font-size: 28px; line-height: 1.15; font-weight: 900; letter-spacing: -.3px; color: var(--text); }
+.tz-option { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 16px; border-radius: 18px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 19px; font-weight: 800; text-align: start; cursor: pointer; }
+.tz-option.is-mine { border-color: #E86520; background: var(--primary-tint); }
+.tz-option:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.tz-emoji { font-size: 30px; }
+.tz-result { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 800; }
+.tz-result > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--surface2); }
+.tz-result > span, .tz-result > b { position: relative; }
+.tz-result > b { font-variant-numeric: tabular-nums; }
+.tz-result.is-mine { border: 2px solid #E86520; } .tz-result.is-mine > i { background: var(--primary-tint); }
+.tz-change { align-self: flex-start; color: var(--primary-text); text-decoration: underline; min-height: 40px; }
+.tz-answer { margin: 0; font-weight: 800; color: var(--text); }
+.tz-in { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.tz-in h3 { margin: 0; font-size: 20px; color: var(--text); } .tz-in p { margin: 0; color: var(--text); }
+.tz-stamp { align-self: flex-start; border: 2px solid var(--green); color: var(--green); border-radius: 10px; padding: 4px 10px; font-size: 13px; font-weight: 900; transform: rotate(-2deg); margin: 2px 0 4px; }
 /* Excluded countries: "not available in your country" (2026-12-09). */
 .ls-gate { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--muted); }
 .ls-gate .tr-card-title { color: var(--text); }

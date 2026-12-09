@@ -13,6 +13,7 @@ import { useCountryGate } from './CountryGate';
 import { reloadContestOverview, useContestOverview } from './useContestTab';
 import { LS } from './HalongArt';
 import { PrizeCover } from './PrizePhotos';
+import { TeaserArt } from './TeaserArt';
 import { useNow } from './Countdown';
 import { markBannerTapped, useTripOpens } from './tripOpens';
 import { countTodayVisit, raceSignalsLoaded, useRaceSignals } from './raceSignals';
@@ -70,7 +71,7 @@ export function LaunchSeasonCard() {
     counted.current = focusKey;
     setVisit(countTodayVisit(s.id));
   }, [focusKey, s?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const live = !!s && ['upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase);
+  const live = !!s && ['teaser', 'upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase);
   // The neutral version (excluded country) is always the slim strip.
   const raw = data?.banner ? (gate.gated || !data.banner.ungated ? data.banner : data.banner.ungated) : null;
   const size: Size = raw?.tone === 'neutral' ? 'slim' : live && visit > 0 ? bannerSize(s!, visit, change?.at ?? null, now) : 'full';
@@ -101,6 +102,8 @@ export function LaunchSeasonCard() {
   if (b.action === 'post' && daily.data?.myProof) b = { ...b, action: 'ranking' };
   const text = bannerText(b, s, t, i18n.language, now);
   const neutral = b.tone === 'neutral';
+  // The guessing teaser: the "?" art, never the prize's photo or drawing (2026-12-09).
+  const teaser = b.tone === 'teaser';
   const pulse = !tapped && !neutral;
 
   const open = () => { markBannerTapped(s.id); router.navigate('/(tabs)/trip' as never); };
@@ -117,6 +120,7 @@ export function LaunchSeasonCard() {
       case 'ranking': router.navigate('/(tabs)/trip?section=ranking' as never); return;
       case 'result': router.navigate('/(tabs)/trip' as never); return;
       case 'elsewhere': gate.liveElsewhere(); return;
+      case 'guess': router.navigate('/(tabs)/trip' as never); return;
     }
   };
   const label = [s.name, text.title, text.sub, text.count, s.isTest ? t('contest.test') : null].filter(Boolean).join('. ');
@@ -140,15 +144,19 @@ export function LaunchSeasonCard() {
         <Animated.View style={{ flex: 1, opacity: fade }}>
           {size === 'full' && !neutral ? (
             <View style={styles.card} testID={`launch-season-${b.state}`}>
-              <View style={StyleSheet.absoluteFill}><PrizeCover photos={s.photos} width="100%" height="100%" /></View>
-              <LinearGradient pointerEvents="none" colors={['rgba(15,8,4,0.8)', 'rgba(15,8,4,0.25)']} locations={[0, 0.8]}
-                              start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+              {teaser ? <TeaserArt size="card" /> : (
+                <>
+                  <View style={StyleSheet.absoluteFill}><PrizeCover photos={s.photos} width="100%" height="100%" /></View>
+                  <LinearGradient pointerEvents="none" colors={['rgba(15,8,4,0.8)', 'rgba(15,8,4,0.25)']} locations={[0, 0.8]}
+                                  start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+                </>
+              )}
               <View style={styles.tagRow}>
                 <Text style={styles.tag} numberOfLines={1}>{s.name.toUpperCase()}</Text>
                 {s.isTest && <Text style={styles.test}>{t('contest.test')}</Text>}
               </View>
               <View>
-                <Text style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.25}>{text.title}</Text>
+                <Text style={[styles.title, teaser && { paddingEnd: 64 }]} numberOfLines={2} maxFontSizeMultiplier={1.25}>{text.title}</Text>
                 {!!text.sub && <Text style={styles.sub} numberOfLines={1} maxFontSizeMultiplier={1.25}>{text.sub}</Text>}
               </View>
               <View style={styles.bottom}>
@@ -162,7 +170,7 @@ export function LaunchSeasonCard() {
               {!neutral && <LinearGradient colors={['#FFE48A', '#FFC93C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />}
               {neutral
                 ? <View style={[styles.slimThumb, styles.neutralIcon]}><Ionicons name="earth-outline" size={22} color="#6E5D4E" /></View>
-                : <View style={styles.slimThumb}><PrizeCover photos={s.photos} width={40} height={40} /></View>}
+                : <View style={styles.slimThumb}>{teaser ? <TeaserArt size="thumb" /> : <PrizeCover photos={s.photos} width={40} height={40} />}</View>}
               <View style={{ flex: 1 }}>
                 {/* The neutral version: its one sentence on two lines, no second line. */}
                 <Text style={styles.slimText} numberOfLines={neutral ? 2 : 1} adjustsFontSizeToFit={!neutral} minimumFontScale={0.85} maxFontSizeMultiplier={1.2}>{text.title}</Text>

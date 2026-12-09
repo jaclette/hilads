@@ -443,7 +443,8 @@
       "votesN_one": "{{count}} stem",
       "votesN_other": "{{count}} stemmen",
       "eligibility": "Ik ben 18 jaar of ouder en woon niet in een uitgesloten land ({{countries}}).",
-      "countryExcluded": "De wedstrijd staat niet open voor inwoners van dit land ({{country}})."
+      "countryExcluded": "De wedstrijd staat niet open voor inwoners van dit land ({{country}}).",
+      "cdAnswer": "Antwoord over"
     },
     "trip": {
       "sections": {
@@ -810,8 +811,30 @@
           "signup": "Account maken",
           "post": "Post de foto van vandaag",
           "vote": "Stemmen",
-          "result": "Bekijk de uitslag"
-        }
+          "result": "Bekijk de uitslag",
+          "guess": "Gokken"
+        },
+        "yourGuess": "Jouw gok: {{guess}}",
+        "answerIn": "Antwoord over {{time}}",
+        "answerSoon": "Antwoord volgt binnenkort"
+      },
+      "teaser": {
+        "kicker": "Doe je gok",
+        "note": "Eén tik. Je kunt je gok veranderen tot het antwoord. Het is maar een gok: hij kiest de prijs niet.",
+        "resultsTitle": "Hoe iedereen gokte",
+        "yourGuess": "jouw gok",
+        "total": "Gokken tot nu toe: {{count}}",
+        "first": "Je hoort bij de eersten die gokken.",
+        "pctLater": "De percentages verschijnen zodra er genoeg gokken zijn.",
+        "change": "Mijn gok veranderen",
+        "inTitle": "Je doet mee ✓",
+        "inText": "We vertellen je het antwoord op {{date}}.",
+        "early": "Je Early player-stempel staat in je Paspoort.",
+        "consent": "Eén melding en één e-mail op de dag van het antwoord en op de startdag. Verder niets.",
+        "consentGuest": "Eén melding op de dag van het antwoord en op de startdag. Verder niets.",
+        "emailNote": "Eén e-mail op de dag van het antwoord en één op de startdag. Verder niets.",
+        "emailDone": "Je doet mee. We mailen je het antwoord en daarna de startdag.",
+        "inTextSoon": "We vertellen je het antwoord heel snel."
       }
     }
   },

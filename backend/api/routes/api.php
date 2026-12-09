@@ -14321,7 +14321,8 @@ $router->add('POST', '/api/v1/contest/notify', function () {
     $body   = Request::json() ?? [];
     $locale = in_array($_GET['locale'] ?? '', Contest::LOCALES, true) ? (string) $_GET['locale'] : null;
     $season = Contest::visibleFor($user['id'] ?? null);
-    if ($season === null || (int) ($body['seasonId'] ?? 0) !== $season['id'] || Contest::phase($season) !== 'upcoming') {
+    // "I'm in" before the start, and since 2026-12-09 during the guessing teaser too (the same pre-registration).
+    if ($season === null || (int) ($body['seasonId'] ?? 0) !== $season['id'] || !in_array(Contest::phase($season), ['upcoming', 'teaser'], true)) {
         Response::json(['error' => 'Nothing to be notified about', 'code' => 'closed'], 409);
     }
     if ($user !== null) {
@@ -14341,6 +14342,28 @@ $router->add('POST', '/api/v1/contest/notify', function () {
     }
     // preregistered: a new "I'm in" (the apps send contest_preregistered once, with their utm tags and platform).
     Response::json(['ok' => true, 'preregistered' => $new] + Contest::overview($user['id'] ?? null, $locale));
+});
+
+// POST /api/v1/contest/guess {seasonId, option: a|b|c} - the guessing teaser (2026-12-09): guess, or change the guess,
+// until the reveal. An account, else a guest (its public id from X-Guest-Key) and its app install. Returns the overview
+// (with the results, now that I guessed) and result: new | changed | same.
+$router->add('POST', '/api/v1/contest/guess', function () {
+    $user = AuthService::currentUser();
+    enforceRateLimit('contest_guess', 30, 600);
+    $body   = Request::json() ?? [];
+    $locale = in_array($_GET['locale'] ?? '', Contest::LOCALES, true) ? (string) $_GET['locale'] : null;
+    $season = Contest::visibleFor($user['id'] ?? null);
+    if ($season === null || (int) ($body['seasonId'] ?? 0) !== $season['id'] || Contest::phase($season) !== 'teaser') {
+        Response::json(['error' => 'No guess to make', 'code' => 'closed'], 409);
+    }
+    $guestId = $user === null ? GuestIdentity::current() : null;
+    if ($user === null && $guestId === null) Response::json(['error' => 'No identity', 'code' => 'no_identity'], 400);
+    try {
+        $result = ContestTeaser::guess($season, $user['id'] ?? null, $guestId, Invites::installId(), Invites::ipHash(), (string) ($body['option'] ?? ''));
+    } catch (InvalidArgumentException $e) {
+        Response::json(['error' => 'Cannot guess', 'code' => $e->getMessage()], 400);
+    }
+    Response::json(['result' => $result] + Contest::overview($user['id'] ?? null, $locale));
 });
 
 // GET /api/v1/contest/ranking?phase=season|final - the contest's own ranking (top 100 + me).

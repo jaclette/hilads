@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -71,6 +71,10 @@ export default function ContestPrizeScreen() {
     : joined ? { label: t('contest.prizeYoureIn'), go: () => router.navigate('/(tabs)/trip' as never) }
     : me && me.joined === false && me.canJoin ? { label: t('contest.join', { name }), go: () => router.push('/contest-join' as never) }
     : null;
+  // The guessing teaser (2026-12-09): no prize screen (it would show the prize's art); the Trip tab shows the teaser.
+  const teaser = s?.phase === 'teaser';
+  useEffect(() => { if (teaser) router.navigate('/(tabs)/trip' as never); }, [teaser]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (teaser) return null;
 
   return (
     <View style={styles.screen}>

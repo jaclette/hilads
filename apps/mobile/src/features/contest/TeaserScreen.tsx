@@ -1,0 +1,153 @@
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, View, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import * as Haptics from 'expo-haptics';
+import { Space, Gutter, Radius, Type, type ThemeColors } from '@/constants';
+import { useThemedStyles } from '@/context/ThemeContext';
+import { useApp } from '@/context/AppContext';
+import { Button } from '@/ui';
+import { track } from '@/services/analytics';
+import { contestDate, guessContest, type ContestOverview } from './contest';
+import { setContestOverview } from './useContestTab';
+import { useTripNotify } from './useTripNotify';
+import { CountdownBoard, shortLeft, useNow } from './Countdown';
+import { TeaserArt } from './TeaserArt';
+
+/**
+ * The guessing teaser (2026-12-09), the Trip tab until the reveal: 1. the question and three big options, one tap;
+ * 2. how everyone guessed (only once I guessed), the countdown to the answer; 3. "I'm in" (the pre-registration) on the
+ * same screen, then "You're in", the Early player stamp and "Invite a friend". The guess can change until the reveal.
+ * Worded as a guess: it never chooses the prize. The right answer is never on this phone before the reveal.
+ */
+export function TeaserScreen({ data }: { data: ContestOverview }) {
+  const styles = useThemedStyles(makeStyles);
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { t, i18n } = useTranslation('me');
+  const { account } = useApp();
+  const s = data.season!;
+  const tz = data.teaser!;
+  const notify = useTripNotify(data);
+  const [changing, setChanging] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const guessed = !!tz.myGuess && !changing;
+
+  const viewed = useRef(false);
+  useEffect(() => { if (!viewed.current) { viewed.current = true; track('teaser_viewed', { guessed: !!tz.myGuess, test: s.isTest }); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const resultsSeen = useRef(false);
+  useEffect(() => { if (guessed && !resultsSeen.current) { resultsSeen.current = true; track('teaser_results_viewed', { option: tz.myGuess }); } }, [guessed, tz.myGuess]);
+
+  const guess = async (option: string) => {
+    if (busy) return;
+    setBusy(option);
+    try {
+      const res = await guessContest(s.id, option, i18n.language);
+      setContestOverview(res);
+      void Haptics.selectionAsync();
+      track('teaser_guess', { option, changed: res.result === 'changed' });
+      setChanging(false);
+    } catch { /* stays tappable */ } finally { setBusy(null); }
+  };
+  const imIn = () => { if (notify.notified) return; track('teaser_in', { guest: !account }); void notify.notify(); };
+  const now = useNow(30_000);
+  const revealAt = tz.revealAt ? Date.parse(tz.revealAt) : NaN;
+  const answerDate = tz.revealAt ? contestDate(tz.revealAt.slice(0, 10), i18n.language) : '';
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.body, { paddingTop: insets.top + Space.md }]} testID="teaser-screen">
+      <View style={styles.art}><TeaserArt /><Text style={styles.headline} numberOfLines={2}>{tz.headline}</Text></View>
+
+      {!guessed ? (
+        <View style={styles.block} testID="teaser-guess">
+          <Text style={styles.kicker}>{t('trip.teaser.kicker')}</Text>
+          <Text style={styles.question} accessibilityRole="header">{tz.question}</Text>
+          {tz.options.map(o => (
+            <Pressable key={o.key} onPress={() => guess(o.key)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: tz.myGuess === o.key }}
+                       testID={`teaser-option-${o.key}`}
+                       style={({ pressed }) => [styles.option, tz.myGuess === o.key && styles.optionMine, (pressed || busy === o.key) && { opacity: 0.8 }]}>
+              <Text style={styles.emoji}>{o.emoji}</Text>
+              <Text style={styles.optionLabel}>{o.label}</Text>
+            </Pressable>
+          ))}
+          <Text style={styles.muted}>{t('trip.teaser.note')}</Text>
+          <Text style={styles.answer}>{tz.comingSoon || !Number.isFinite(revealAt) ? t('trip.bn.answerSoon') : t('trip.bn.answerIn', { time: shortLeft(revealAt - now, t) })}</Text>
+        </View>
+      ) : (
+        <View style={styles.block} testID="teaser-results">
+          <Text style={styles.kicker}>{t('trip.teaser.resultsTitle')}</Text>
+          {tz.options.map(o => {
+            const mine = tz.myGuess === o.key;
+            const pct = tz.results?.pct?.[o.key];
+            return (
+              <View key={o.key} style={[styles.result, mine && styles.resultMine]}
+                    accessible accessibilityLabel={`${o.label}${mine ? `, ${t('trip.teaser.yourGuess')}` : ''}${pct != null ? `, ${pct}%` : ''}`}>
+                {pct != null && <View style={[styles.fill, mine && styles.fillMine, { width: `${pct}%` }]} />}
+                <Text style={styles.resultLabel} numberOfLines={1}>{o.emoji} {o.label}{mine ? ` · ${t('trip.teaser.yourGuess')}` : ''}</Text>
+                {pct != null && <Text style={styles.pct}>{pct}%</Text>}
+              </View>
+            );
+          })}
+          <Text style={styles.muted}>
+            {tz.results?.many ? t('trip.teaser.total', { count: tz.results.total }) : t('trip.teaser.first')}
+            {tz.results && !tz.results.pct ? ` ${t('trip.teaser.pctLater')}` : ''}
+          </Text>
+          <Pressable onPress={() => setChanging(true)} hitSlop={8} accessibilityRole="button" testID="teaser-change">
+            <Text style={styles.link}>{t('trip.teaser.change')}</Text>
+          </Pressable>
+          {tz.comingSoon || !Number.isFinite(revealAt)
+            ? <Text style={styles.answer}>{t('trip.bn.answerSoon')}</Text>
+            : <CountdownBoard target={{ at: revealAt, label: 'cdAnswer' }} />}
+
+          <View style={styles.inCard} testID={notify.notified ? 'teaser-in-done' : 'teaser-in'}>
+            {notify.notified ? (
+              <>
+                <Text style={styles.inTitle}>{t('trip.teaser.inTitle')}</Text>
+                <Text style={styles.text}>{tz.comingSoon || !answerDate ? t('trip.teaser.inTextSoon') : t('trip.teaser.inText', { date: answerDate })}</Text>
+                {!!account && <View style={styles.stamp}><Text style={styles.stampText}>{t('trip.teaser.early')}</Text></View>}
+                <Button icon="person-add-outline" label={t('trip.cta.invite')} testID="teaser-invite"
+                        onPress={() => router.push((account ? '/invite' : '/auth-gate?reason=contest&returnTo=%2Ftrip') as never)} />
+              </>
+            ) : (
+              <>
+                <Button icon="notifications-outline" label={t('trip.cta.notify')} loading={notify.busy} onPress={imIn} testID="teaser-imin" />
+                <Text style={styles.muted}>{t(account ? 'trip.teaser.consent' : 'trip.teaser.consentGuest')}</Text>
+              </>
+            )}
+          </View>
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
+const makeStyles = (c: ThemeColors) => StyleSheet.create({
+  screen:  { flex: 1, backgroundColor: c.bg },
+  body:    { paddingHorizontal: Gutter, paddingBottom: 120, gap: Space.md },
+  art:     { height: 120, borderRadius: Radius.card, overflow: 'hidden', justifyContent: 'flex-end', padding: Space.md },
+  headline:{ ...Type.title, color: '#FFFFFF', maxWidth: '75%' },
+  block:   { gap: Space.sm },
+  kicker:  { ...Type.label, color: c.primaryText, fontWeight: '900' },
+  question:{ fontSize: 28, lineHeight: 33, fontWeight: '900', color: c.text, letterSpacing: -0.3, marginBottom: Space.xs },
+  option:  { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 64, paddingHorizontal: Space.md, borderRadius: Radius.card,
+             backgroundColor: c.bg2, borderWidth: 2, borderColor: c.line },
+  optionMine: { borderColor: c.cta, backgroundColor: c.primaryTint },
+  emoji:   { fontSize: 30 },
+  optionLabel: { ...Type.title, fontSize: 19, color: c.text, flex: 1 },
+  result:  { minHeight: 54, borderRadius: Radius.control, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line, overflow: 'hidden',
+             flexDirection: 'row', alignItems: 'center', paddingHorizontal: Space.md },
+  resultMine: { borderWidth: 2, borderColor: c.cta },
+  fill:    { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: c.bg3 },
+  fillMine:{ backgroundColor: c.primaryTint },
+  resultLabel: { ...Type.body, fontWeight: '800', color: c.text, flex: 1 },
+  pct:     { ...Type.body, fontWeight: '900', color: c.text, fontVariant: ['tabular-nums'] },
+  muted:   { ...Type.caption, color: c.muted },
+  text:    { ...Type.body, color: c.text },
+  link:    { ...Type.label, fontWeight: '800', color: c.primaryText, textDecorationLine: 'underline', paddingVertical: Space.xs },
+  answer:  { ...Type.body, fontWeight: '800', color: c.text },
+  inCard:  { gap: Space.sm, marginTop: Space.sm },
+  inTitle: { ...Type.title, color: c.text },
+  stamp:   { alignSelf: 'flex-start', borderWidth: 2, borderColor: c.green, borderRadius: Radius.inner, paddingHorizontal: Space.sm, paddingVertical: 4, transform: [{ rotate: '-3deg' }] },
+  stampText: { ...Type.caption, fontWeight: '900', color: c.green },
+});

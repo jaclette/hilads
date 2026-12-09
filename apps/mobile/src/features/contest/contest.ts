@@ -6,7 +6,7 @@ import { api } from '@/api/client';
  * Phases: upcoming (teaser) · season (before the final week) · final · over (results being checked)
  * · ended (the winner, shown a few days, then the tab goes).
  */
-export type ContestPhase = 'upcoming' | 'season' | 'final' | 'over' | 'ended';
+export type ContestPhase = 'teaser' | 'upcoming' | 'season' | 'final' | 'over' | 'ended';
 
 /** The regular points the campaign counts (config/scoring.php), for the Rules section. */
 export interface ContestPoints { play: number; podium: [number, number, number]; week: number; friend: number; crew: number; crewSize: number; friendsPerMonth: number;
@@ -62,6 +62,8 @@ export interface ContestSeason {
   resultsAt?: string | null;
   /** Residents of these countries can't take part (ISO codes, 2026-12-09; empty / absent = none). */
   excludedCountries?: string[];
+  /** The guessing teaser's reveal (ISO UTC), while the teaser runs (2026-12-09). */
+  revealAt?: string | null;
   rulesUrl: string;
 }
 
@@ -133,8 +135,26 @@ export interface ContestOverview {
   me?: ContestMeJoined | ContestMeNotJoined | null;
   /** Excluded countries (2026-12-09): where this person seems to live is excluded (not joined yet), else null. */
   countryGate?: { country: string } | null;
+  /** The guessing teaser while it runs (2026-12-09, ContestTeaser): never the right answer. */
+  teaser?: ContestTeaser;
   /** The Today banner (2026-12-09, Contest::bannerState); with a country gate, ungated is the state after "I live elsewhere". */
   banner?: ContestBanner & { ungated?: ContestBanner };
+}
+
+/** The guessing teaser: the question, three options, my guess, how everyone guessed (once I guessed). */
+export interface ContestTeaser {
+  headline: string;
+  question: string;
+  options: { key: string; emoji: string; label: string }[];
+  revealAt: string | null;
+  comingSoon: boolean;
+  myGuess: string | null;
+  results: { total: number; many: boolean; pct: Record<string, number> | null } | null;
+}
+
+/** Guess, or change the guess (POST /contest/guess): the overview, now with the results. */
+export function guessContest(seasonId: number, option: string, locale?: string): Promise<ContestOverview & { result: 'new' | 'changed' | 'same' }> {
+  return api.post('/contest/guess', { seasonId, option }, { params: locale ? { locale } : undefined });
 }
 
 /** The Today banner: trip.bn.* keys, their values, the progress, the action, the countdown (start | final | end | results). */
@@ -144,10 +164,10 @@ export interface ContestBanner {
   sub: string | null;
   params: Record<string, string | number | null>;
   progress: { kind: 'bar'; value: number; max: number } | { kind: 'days'; day: number; total: number }
-    | { kind: 'time'; to: 'results' } | { kind: 'count'; count: number } | null;
-  action: 'notify' | 'invite' | 'join' | 'signup' | 'post' | 'ranking' | 'vote' | 'result' | 'elsewhere' | null;
-  countdown: 'start' | 'final' | 'end' | 'results' | null;
-  tone: 'prize' | 'neutral';
+    | { kind: 'time'; to: 'results' | 'reveal'; from?: string } | { kind: 'count'; count: number } | null;
+  action: 'notify' | 'invite' | 'join' | 'signup' | 'post' | 'ranking' | 'vote' | 'result' | 'elsewhere' | 'guess' | null;
+  countdown: 'start' | 'final' | 'end' | 'results' | 'reveal' | null;
+  tone: 'prize' | 'neutral' | 'teaser';
 }
 
 export interface ContestRow {

@@ -393,7 +393,8 @@
     "votesN_one": "{{count}}票",
     "votesN_other": "{{count}}票",
     "eligibility": "18歳以上で、対象外の国（{{countries}}）に住んでいません。",
-    "countryExcluded": "このコンテストは{{country}}在住の方は参加できません。"
+    "countryExcluded": "このコンテストは{{country}}在住の方は参加できません。",
+    "cdAnswer": "答えまで"
   },
   "trip": {
     "sections": {
@@ -743,8 +744,30 @@
         "signup": "アカウント作成",
         "post": "今日の写真を投稿",
         "vote": "投票する",
-        "result": "結果を見る"
-      }
+        "result": "結果を見る",
+        "guess": "予想する"
+      },
+      "yourGuess": "あなたの予想：{{guess}}",
+      "answerIn": "答えまで {{time}}",
+      "answerSoon": "答えはまもなく"
+    },
+    "teaser": {
+      "kicker": "予想しよう",
+      "note": "ワンタップで予想。答えが出るまで変更できます。これはただの予想で、賞品を決めるものではありません。",
+      "resultsTitle": "みんなの予想",
+      "yourGuess": "あなたの予想",
+      "total": "これまでの予想数：{{count}}",
+      "first": "あなたは最初に予想した一人です。",
+      "pctLater": "予想が十分に集まるとパーセンテージが表示されます。",
+      "change": "予想を変える",
+      "inTitle": "参加登録済み ✓",
+      "inText": "答えは {{date}} にお知らせします。",
+      "early": "Early player スタンプがパスポートに入りました。",
+      "consent": "答えの日と開始日に、通知とメールを1回ずつ。それ以外は送りません。",
+      "consentGuest": "答えの日と開始日に通知を1回ずつ。それ以外は送りません。",
+      "emailNote": "答えの日に1通、開始日に1通のメール。それ以外は送りません。",
+      "emailDone": "登録しました。答えをメールでお知らせし、その後開始日をお知らせします。",
+      "inTextSoon": "答えはまもなくお知らせします。"
     }
   },
   "hub": {

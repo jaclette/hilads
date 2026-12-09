@@ -1,3 +1,4 @@
+import { TeaserScreen } from '@/features/contest/TeaserScreen';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Pressable, RefreshControl, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -134,6 +135,9 @@ export default function TripScreen() {
       </View>
     );
   }
+
+  // The guessing teaser (2026-12-09): the whole tab until the reveal.
+  if (s.phase === 'teaser' && data.teaser) return <TeaserScreen data={data} />;
 
   const cta = (name: string, extra?: Record<string, unknown>) => track('trip_cta', { cta: name, section, phase: s.phase, ...extra });
   const openPrize = () => { cta('prize'); router.push('/contest-prize' as never); };

@@ -443,7 +443,8 @@
       "votesN_one": "{{count}} vote",
       "votesN_other": "{{count}} votes",
       "eligibility": "18 taong gulang pataas ako at hindi ako nakatira sa bansang hindi kasali ({{countries}}).",
-      "countryExcluded": "Hindi bukas ang contest sa mga residente ng {{country}}."
+      "countryExcluded": "Hindi bukas ang contest sa mga residente ng {{country}}.",
+      "cdAnswer": "Sagot sa loob ng"
     },
     "trip": {
       "sections": {
@@ -810,8 +811,30 @@
           "signup": "Gumawa ng account",
           "post": "I-post ang photo ngayon",
           "vote": "Bumoto",
-          "result": "Tingnan ang resulta"
-        }
+          "result": "Tingnan ang resulta",
+          "guess": "Manghula"
+        },
+        "yourGuess": "Hula mo: {{guess}}",
+        "answerIn": "Sagot sa loob ng {{time}}",
+        "answerSoon": "Malapit nang ilabas ang sagot"
+      },
+      "teaser": {
+        "kicker": "Manghula ka",
+        "note": "Isang tap lang. Puwede mong palitan ang hula hanggang sa sagot. Hula lang ito: hindi nito pinipili ang premyo.",
+        "resultsTitle": "Paano nanghula ang lahat",
+        "yourGuess": "hula mo",
+        "total": "Mga hula sa ngayon: {{count}}",
+        "first": "Isa ka sa mga unang nanghula.",
+        "pctLater": "Lalabas ang porsiyento kapag sapat na ang mga hula.",
+        "change": "Palitan ang hula ko",
+        "inTitle": "Kasali ka na ✓",
+        "inText": "Sasabihin namin ang sagot sa {{date}}.",
+        "early": "Nasa Passport mo na ang Early player stamp mo.",
+        "consent": "Isang notification at isang email sa araw ng sagot at sa araw ng simula. Wala nang iba.",
+        "consentGuest": "Isang notification sa araw ng sagot at sa araw ng simula. Wala nang iba.",
+        "emailNote": "Isang email sa araw ng sagot at isa sa araw ng simula. Wala nang iba.",
+        "emailDone": "Kasali ka na. Ie-email namin ang sagot, pagkatapos ang araw ng simula.",
+        "inTextSoon": "Sasabihin namin ang sagot sa lalong madaling panahon."
       }
     }
   },

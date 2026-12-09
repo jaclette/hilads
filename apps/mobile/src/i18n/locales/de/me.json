@@ -406,7 +406,8 @@
     "votesN_one": "{{count}} Stimme",
     "votesN_other": "{{count}} Stimmen",
     "eligibility": "Ich bin mindestens 18 Jahre alt und wohne in keinem ausgeschlossenen Land ({{countries}}).",
-    "countryExcluded": "Der Wettbewerb ist für Einwohner dieses Landes ({{country}}) nicht offen."
+    "countryExcluded": "Der Wettbewerb ist für Einwohner dieses Landes ({{country}}) nicht offen.",
+    "cdAnswer": "Antwort in"
   },
   "trip": {
     "sections": {
@@ -761,8 +762,30 @@
         "signup": "Konto erstellen",
         "post": "Heutiges Foto posten",
         "vote": "Abstimmen",
-        "result": "Ergebnis ansehen"
-      }
+        "result": "Ergebnis ansehen",
+        "guess": "Tippen"
+      },
+      "yourGuess": "Dein Tipp: {{guess}}",
+      "answerIn": "Antwort in {{time}}",
+      "answerSoon": "Antwort kommt bald"
+    },
+    "teaser": {
+      "kicker": "Gib deinen Tipp ab",
+      "note": "Ein Tipp genügt. Du kannst ihn bis zur Antwort ändern. Es ist nur ein Tipp: Er bestimmt nicht den Preis.",
+      "resultsTitle": "So haben alle getippt",
+      "yourGuess": "dein Tipp",
+      "total": "Tipps bisher: {{count}}",
+      "first": "Du gehörst zu den Ersten, die tippen.",
+      "pctLater": "Die Prozente erscheinen, sobald genug Tipps da sind.",
+      "change": "Meinen Tipp ändern",
+      "inTitle": "Du bist dabei ✓",
+      "inText": "Wir verraten dir die Antwort am {{date}}.",
+      "early": "Dein Early-player-Stempel ist in deinem Pass.",
+      "consent": "Eine Benachrichtigung und eine E-Mail am Tag der Antwort und am Starttag. Sonst nichts.",
+      "consentGuest": "Eine Benachrichtigung am Tag der Antwort und am Starttag. Sonst nichts.",
+      "emailNote": "Eine E-Mail am Tag der Antwort und eine am Starttag. Sonst nichts.",
+      "emailDone": "Du bist dabei. Wir schicken dir die Antwort per E-Mail, dann den Starttag.",
+      "inTextSoon": "Wir verraten dir die Antwort sehr bald."
     }
   },
   "hub": {

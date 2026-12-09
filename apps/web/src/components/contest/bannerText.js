@@ -8,7 +8,7 @@ import { shortLeft } from './ContestScreen'
 /** The action's icon: the slim strip shows the action as a round icon button (its words as the label), so the status line stays whole. */
 export const ACTION_ICON = {
   notify: 'notifications-outline', invite: 'person-add-outline', join: 'rocket-outline', signup: 'person-add-outline', post: 'camera-outline',
-  ranking: 'podium-outline', vote: 'heart-outline', result: 'trophy-outline', elsewhere: 'earth-outline',
+  ranking: 'podium-outline', vote: 'heart-outline', result: 'trophy-outline', elsewhere: 'earth-outline', guess: 'help-circle-outline',
 }
 
 const TITLE = { gateTitle: 'trip.gate.title' }
@@ -16,6 +16,7 @@ const SUB = { startsIn: 'trip.banner.starts', finalIn: 'trip.banner.finalIn' }
 const ACTION = {
   notify: 'trip.cta.notify', invite: 'trip.cta.invite', ranking: 'trip.cta.ranking', elsewhere: 'trip.gate.elsewhere',
   join: 'trip.bn.act.join', signup: 'trip.bn.act.signup', post: 'trip.bn.act.post', vote: 'trip.bn.act.vote', result: 'trip.bn.act.result',
+  guess: 'trip.bn.act.guess',
 }
 const shortDate = (date, locale) => new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 
@@ -23,10 +24,11 @@ export function bannerText(b, s, t, lang, now) {
   const prize = s.prize?.title || s.name
   const at = iso => (iso ? Date.parse(iso) : NaN)
   const target = b.countdown === 'start' ? at(s.startsAt) : b.countdown === 'final' ? at(s.finalAt)
-    : b.countdown === 'end' ? at(s.endsAt) : b.countdown === 'results' ? at(s.resultsAt) : NaN
+    : b.countdown === 'end' ? at(s.endsAt) : b.countdown === 'results' ? at(s.resultsAt) : b.countdown === 'reveal' ? at(s.revealAt) : NaN
   const vars = { ...b.params, prize, time: Number.isFinite(target) ? shortLeft(target - now, t) : '',
                  date: typeof b.params?.date === 'string' ? shortDate(b.params.date, lang) : '' }
-  const title = b.title === 'prize' ? prize : t(TITLE[b.title] ?? `trip.bn.${b.title}`, vars)
+  // 'text': a text the server already wrote in my language (the teaser's headline).
+  const title = b.title === 'prize' ? prize : b.title === 'text' ? String(b.params?.text ?? '') : t(TITLE[b.title] ?? `trip.bn.${b.title}`, vars)
   const sub = b.sub ? t(SUB[b.sub] ?? `trip.bn.${b.sub}`, vars) : null
   const p = b.progress
   let progress = null
@@ -34,7 +36,8 @@ export function bannerText(b, s, t, lang, now) {
   if (p?.kind === 'bar') progress = { kind: 'bar', fraction: p.max > 0 ? p.value / p.max : 0 }
   else if (p?.kind === 'days') progress = { kind: 'days', day: p.day, total: p.total }
   else if (p?.kind === 'time') {
-    const from = at(s.endsAt), to = at(s.resultsAt)
+    // From the close to the announcement; the teaser: from its start to the reveal.
+    const from = p.from ? at(p.from) : at(s.endsAt), to = p.to === 'reveal' ? at(s.revealAt) : at(s.resultsAt)
     if (Number.isFinite(from) && Number.isFinite(to) && to > from) progress = { kind: 'bar', fraction: (now - from) / (to - from) }
   } else if (p?.kind === 'count') count = t('trip.live.signedUp', { count: p.count })
   return { title, sub, count, progress, action: b.action ? t(ACTION[b.action]) : null }

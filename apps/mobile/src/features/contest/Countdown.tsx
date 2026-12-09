@@ -11,7 +11,7 @@ import type { ContestSeason } from './contest';
  * The Launch Season's countdowns: before the start (take-off), then to the final week, then to
  * the end. Targets are the real daily drops from GET /contest (startsAt / finalAt / endsAt).
  */
-export type CountdownTarget = { at: number; label: 'cdStarts' | 'cdFinal' | 'cdEnds' };
+export type CountdownTarget = { at: number; label: 'cdStarts' | 'cdFinal' | 'cdEnds' | 'cdAnswer' };
 
 export function countdownTarget(s: ContestSeason): CountdownTarget | null {
   const at = (iso?: string | null) => (iso ? Date.parse(iso) : NaN);

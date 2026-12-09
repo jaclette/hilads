@@ -365,6 +365,8 @@ export function ContestPrize({ account, onBack, onOpenHome, onSignUp, onOpenRule
   const name = campaignName(s, t)
   const gate = useCountryGate(data)
   if (!s) return <Empty data={data} failed={failed} load={load} onBack={onBack} />
+  // The guessing teaser (2026-12-09): no prize page (it would show the prize's art).
+  if (s.phase === 'teaser') return <Empty data={{ season: null }} failed={false} load={load} onBack={onBack} />
   if (joining) return <JoinForm season={s} suggested={data.me?.suggestedCountry} canStillWin={data.me?.canStillWin} goal={contestGoal(data.counter)} onBack={() => setJoining(false)} onDone={() => { setJoining(false); onOpenHome() }} />
   const me = data.me
   const target = countdownTarget(s)
@@ -460,6 +462,8 @@ export default function ContestScreen({ account, onBack, onOpenProfile, onOpenIn
   useEffect(() => { if (s) fetchContestRanking(final ? 'final' : 'season').then(setRanking).catch(() => {}) }, [s, final])
 
   if (!s) return <Empty data={data} failed={failed} load={load} onBack={onBack} />
+  // The guessing teaser (2026-12-09): no prize page (it would show the prize's art).
+  if (s.phase === 'teaser') return <Empty data={{ season: null }} failed={false} load={load} onBack={onBack} />
   if (joining) return <JoinForm season={s} suggested={data.me?.suggestedCountry} canStillWin={data.me?.canStillWin} goal={contestGoal(data.counter)} onBack={() => setJoining(false)} onDone={() => { setJoining(false); load() }} />
 
   const r = s.rules

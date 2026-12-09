@@ -158,6 +158,10 @@ final class Contest
         $r['results_at'] = ($r['results_at'] ?? null) ?: null;
         $r['results_notified_at'] = ($r['results_notified_at'] ?? null) ?: null;
         $r['excluded_countries'] = self::parseCountries($r['excluded_countries'] ?? null);
+        // The guessing teaser (2026-12-09, ContestTeaser): its texts decoded; the answer stays here, never in a payload.
+        $r['teaser_on'] = DailyProofRepository::bool($r['teaser_on'] ?? false);
+        $tz = json_decode((string) ($r['teaser'] ?? ''), true);
+        $r['teaser'] = is_array($tz) ? $tz : null;
         $r['show_on_join'] = DailyProofRepository::bool($r['show_on_join'] ?? false);
         $prize = json_decode((string) ($r['prize_i18n'] ?? ''), true);
         $r['prize_i18n'] = is_array($prize) && $prize !== [] ? $prize : self::DEFAULT_PRIZE;
@@ -175,6 +179,8 @@ final class Contest
     public static function phase(array $season, ?string $today = null): string
     {
         $today ??= DailyClock::currentDate();
+        // The guessing teaser comes first, even on a draft season (2026-12-09): until the answer is revealed.
+        if (class_exists('ContestTeaser') && ContestTeaser::active($season)) return 'teaser';
         if ($season['status'] === 'draft') return 'draft';
         if ($season['status'] === 'ended') return 'ended';
         if ($season['status'] === 'archived') return 'archived';
@@ -202,7 +208,10 @@ final class Contest
         // other season of its kind is running (2026-12-01: a paused or not-yet-started new season no longer lets the
         // previous winner screen come back). Archived and draft seasons never show. At most one season is returned.
         $live = "((s.status = 'running' AND NOT s.paused) OR (s.status = 'ended' AND s.end_date >= ?::date - " . self::ENDED_VISIBLE_DAYS . "
-                  AND NOT EXISTS (SELECT 1 FROM contest_seasons o WHERE o.id <> s.id AND o.is_test = s.is_test AND o.status = 'running')))";
+                  AND NOT EXISTS (SELECT 1 FROM contest_seasons o WHERE o.id <> s.id AND o.is_test = s.is_test AND o.status = 'running'))
+                  -- The guessing teaser (2026-12-09): a draft season shows while its teaser runs (not revealed yet).
+                  OR (s.teaser_on AND s.status = 'draft' AND NOT s.paused
+                      AND NOT (s.teaser_answer_confirmed_at IS NOT NULL AND s.teaser_reveal_at IS NOT NULL AND s.teaser_reveal_at <= now())))";
         $today = DailyClock::currentDate();
         if ($userId !== null) {
             $stmt = $pdo->prepare("
@@ -1178,6 +1187,7 @@ final class Contest
 
     public static function seasonPayload(array $s, ?string $locale = null): array
     {
+        if (self::phase($s) === 'teaser') return self::teaserSeasonPayload($s, $locale);
         return [
             'prize' => self::prize($s, $locale),
             'fallbackPrize' => self::fallbackPrize($s, $locale),
@@ -1283,14 +1293,16 @@ final class Contest
     {
         try {
             $pdo = Database::pdo();
-            $s = $pdo->query("SELECT name, start_date FROM contest_seasons
-                              WHERE NOT is_test AND ((status = 'running' AND NOT paused) OR status = 'ended')
+            // 2026-12-09: also a draft season whose guessing teaser is on, and "I'm in" tapped for it earns the stamp too.
+            $s = $pdo->query("SELECT id, name, start_date FROM contest_seasons
+                              WHERE NOT is_test AND ((status = 'running' AND NOT paused) OR status = 'ended' OR (status = 'draft' AND teaser_on))
                               ORDER BY start_date, id LIMIT 1")->fetch(PDO::FETCH_ASSOC);
             if (!$s) return null;
             $st = $pdo->prepare("SELECT EXISTS (SELECT 1 FROM daily_proofs p JOIN daily_challenges dc ON dc.id = p.challenge_id
                                  WHERE p.user_id = ? AND p.moderation_status = 'approved' AND NOT p.is_seed AND NOT p.is_demo
-                                   AND NOT coalesce(p.is_suggestion, false) AND dc.challenge_date < ?::date)");
-            $st->execute([$userId, $s['start_date']]);
+                                   AND NOT coalesce(p.is_suggestion, false) AND dc.challenge_date < ?::date)
+                                 OR EXISTS (SELECT 1 FROM contest_interest ci WHERE ci.season_id = ? AND ci.user_id = ?)");
+            $st->execute([$userId, $s['start_date'], $s['id'], $userId]);
             return DailyProofRepository::bool($st->fetchColumn()) ? ['season' => self::publicName($s)] : null;
         } catch (\Throwable $e) {
             error_log('[contest] earlyPlayer: ' . $e->getMessage());
@@ -1324,6 +1336,11 @@ final class Contest
     {
         $s = self::joinSeason();
         if ($s === null) return ['season' => null];
+        // The guessing teaser (2026-12-09): while one runs, /join gets no season at all, whichever season has "Show on
+        // /join" ticked (an older season would show the destination), until /join's teaser page exists.
+        if (self::phase($s) === 'teaser') return ['season' => null];
+        $v = self::visibleFor(null);
+        if ($v !== null && self::phase($v) === 'teaser') return ['season' => null];
         $p = self::seasonPayload($s, $locale);
         $st = self::standings($s);
         return ['season' => [
@@ -1350,6 +1367,7 @@ final class Contest
     {
         $season = self::visibleFor($userId);
         if ($season === null) return ['season' => null];
+        if (self::phase($season) === 'teaser') return self::teaserOverview($season, $userId, $locale);
         $st    = self::standings($season);
         $phase = self::phase($season);
         $part  = self::racePart($phase);
@@ -1421,6 +1439,55 @@ final class Contest
             // is in the list, and they haven't joined: the apps show "not available in your country" instead of the join
             // and "I'm in" buttons, with "I live elsewhere" (the declaration at join decides). Null = no gate.
             'countryGate' => $gate,
+        ];
+    }
+
+    // ── The guessing teaser (2026-12-09) ─────────────────────────────────────
+
+    /**
+     * The season while its teaser runs, from an allowlist: what the Trip tab and the banner need, nothing of the prize
+     * (no title, photo, itinerary, founder, souvenir, destination, rules, winner) and never the answer.
+     */
+    public static function teaserSeasonPayload(array $s, ?string $locale = null): array
+    {
+        $tab = self::tab($s, $locale);
+        // "Trip" and the plane, whatever Admin set (a label or the season's name could name the destination); no prize button.
+        unset($tab['destination'], $tab['prizeCta']);
+        $tab['label'] = self::DEFAULT_TAB['label'][$locale ?? 'en'] ?? self::DEFAULT_TAB['label']['en'];
+        $tab['icon']  = self::DEFAULT_TAB['icon'];
+        return [
+            'id' => $s['id'], 'name' => $s['name'], 'isTest' => $s['is_test'], 'phase' => 'teaser',
+            'tab' => $tab, 'photos' => [], 'prize' => null, 'fallbackPrize' => null, 'fallbackSet' => false, 'souvenir' => null,
+            'startDate' => $s['start_date'], 'endDate' => $s['end_date'], 'finalWeekStart' => $s['final_week_start'],
+            'finalWeekMinPhotos' => 0, 'lastJoinDate' => null, 'today' => DailyClock::currentDate(),
+            'startsAt' => null, 'finalAt' => null, 'endsAt' => null,
+            'revealAt' => !empty($s['teaser_reveal_at']) ? gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['teaser_reveal_at'])) : null,
+            'points' => self::pointsTable(),
+            'rules' => ['headstartTopN' => 0, 'voteCap' => 0, 'referralPoints' => 0, 'referralMinPhotos' => 0, 'referralCap' => 0],
+            'winner' => null, 'provisional' => false, 'resultsAt' => null, 'excludedCountries' => [],
+            'rulesUrl' => 'https://hilads.live/launch-season/rules',
+        ];
+    }
+
+    /** GET /contest while the teaser runs: the season (allowlist), the teaser (my guess, results once guessed), me, the banner. */
+    private static function teaserOverview(array $s, ?string $userId, ?string $locale): array
+    {
+        $l = DailyI18n::normalize($locale);
+        $guestId = $userId === null && class_exists('GuestIdentity') ? GuestIdentity::current() : null;
+        $installId = class_exists('Invites') ? Invites::installId() : null;
+        $guess = ContestTeaser::myGuess((int) $s['id'], $userId, $guestId, $installId);
+        $teaser = ContestTeaser::payload($s, $l, $guess);
+        $notified = $userId !== null && class_exists('ContestNotify') && ContestNotify::isRegistered($s['id'], $userId);
+        $guessText = $guess !== null ? ContestTeaser::optionText($s, $guess, $l) : null;
+        $from = !empty($s['teaser_on_at']) ? gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['teaser_on_at'])) : null;
+        return [
+            'season' => self::teaserSeasonPayload($s, $locale),
+            'teaser' => $teaser,
+            'counter' => null,
+            'participants' => 0,
+            'me' => $userId === null ? null : ['joined' => false, 'canJoin' => false, 'reason' => 'not_started', 'notified' => $notified],
+            'banner' => ContestTeaser::bannerState($teaser['headline'], $guessText, $notified, $teaser['comingSoon'], $from),
+            'countryGate' => null,
         ];
     }
 
@@ -1571,7 +1638,7 @@ final class Contest
     public static function ranking(?string $userId, string $part, int $limit = 100): ?array
     {
         $season = self::visibleFor($userId);
-        if ($season === null) return null;
+        if ($season === null || self::phase($season) === 'teaser') return null;
         $st    = self::standings($season);
         $part  = $part === 'final' ? 'final' : 'season';
         $order = $st[$part] ?? [];
@@ -1608,6 +1675,8 @@ final class Contest
                 $season = $r ? self::normalizeSeason($r) : null;
             }
         }
+        // The guessing teaser (2026-12-09): its season's rules name the prize; never public before the reveal.
+        if ($season !== null && self::phase($season) === 'teaser') $season = null;
         if ($season === null) {
             return ['season' => null, 'locale' => 'en', 'body' => self::fillRules(self::placeholderRules(null), null), 'isFinal' => false, 'version' => 0, 'updatedAt' => null];
         }

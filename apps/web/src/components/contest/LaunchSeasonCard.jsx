@@ -45,7 +45,7 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
   const here = !!s && ((s.phase === 'over' || s.phase === 'ended') ? place === 'below' : place === 'top')
   // One Today visit per mount of Today, once the campaign is known (only the card that shows counts it).
   useEffect(() => { if (s?.id && !visit && here) setVisit(countTodayVisit(s.id)) }, [s?.id, here]) // eslint-disable-line react-hooks/exhaustive-deps
-  if (!s || !here || !data.banner || !['upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase)) return null
+  if (!s || !here || !data.banner || !['teaser', 'upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase)) return null
   const size = visit > 0 ? bannerSize(s, visit, change?.at ?? null, now) : 'full'
 
   // The server's banner (Contest::bannerState), with what this page knows sooner: "I live elsewhere", today's photo posted.
@@ -53,6 +53,9 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
   if (b.action === 'post' && posted) b = { ...b, action: 'ranking' }
   const text = bannerText(b, s, t, i18n.language, now)
   const neutral = b.tone === 'neutral'
+  // The guessing teaser: the "?" art, never the prize's photo or drawing (2026-12-09).
+  const teaser = b.tone === 'teaser'
+  const teaserArt = <span className="tz-mini" aria-hidden="true"><i>?</i><i>?</i><i>?</i></span>
   const pulse = !neutral && !tapped && read(TAPPED) !== String(s.id)
   const cover = s.photos?.[0]
   const markTapped = () => {
@@ -65,6 +68,7 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
     markTapped()
     track('trip_banner_action', { action: b.action, state: b.state })
     if (b.action === 'elsewhere') { gate.liveElsewhere(); return }
+    if (b.action === 'guess') { onOpen(); return }
     // "I'm in" (signed in): at once here, then the server's answer ("You're in ✓").
     if (b.action === 'notify' && account) {
       if (busy) return
@@ -92,7 +96,7 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
   if (size === 'slim' || neutral) {
     return (
       <div role="button" tabIndex={0} className={`ls-slim${neutral ? ' is-neutral' : ''}`} onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state}>
-        <span className="ls-slim-thumb" aria-hidden="true">{neutral ? <Icon name="earth-outline" size={22} /> : cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
+        <span className={`ls-slim-thumb${teaser ? ' is-teaser' : ''}`} aria-hidden="true">{neutral ? <Icon name="earth-outline" size={22} /> : teaser ? <i className="tz-q">?</i> : cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
         <span className="ls-slim-texts">
           <b className="ls-slim-text">{text.title}</b>
           {!neutral && (text.sub || text.count) && <small className="ls-slim-sub">{text.sub ?? text.count}</small>}
@@ -104,9 +108,9 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
     )
   }
   return (
-    <div role="button" tabIndex={0} className="ls-card2" onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state}>
-      <span className="ls-card2-art" aria-hidden="true">{cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
-      <span className="ls-card2-shade" aria-hidden="true" />
+    <div role="button" tabIndex={0} className={`ls-card2${teaser ? ' is-teaser' : ''}`} onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state}>
+      <span className={`ls-card2-art${teaser ? ' is-teaser' : ''}`} aria-hidden="true">{teaser ? teaserArt : cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
+      {!teaser && <span className="ls-card2-shade" aria-hidden="true" />}
       <span className="ls-card2-top">
         <span className="ls-card2-tags"><span className="ls-card2-tag">{s.name.toUpperCase()}</span>{s.isTest && <span className="ls-test">{t('contest.test')}</span>}</span>
       </span>

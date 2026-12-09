@@ -393,7 +393,8 @@
     "votesN_one": "{{count}} lượt bình chọn",
     "votesN_other": "{{count}} lượt bình chọn",
     "eligibility": "Tôi từ 18 tuổi trở lên và không sống ở quốc gia bị loại trừ ({{countries}}).",
-    "countryExcluded": "Cuộc thi không mở cho người cư trú tại {{country}}."
+    "countryExcluded": "Cuộc thi không mở cho người cư trú tại {{country}}.",
+    "cdAnswer": "Đáp án sau"
   },
   "trip": {
     "sections": {
@@ -743,8 +744,30 @@
         "signup": "Tạo tài khoản",
         "post": "Đăng ảnh hôm nay",
         "vote": "Bình chọn",
-        "result": "Xem kết quả"
-      }
+        "result": "Xem kết quả",
+        "guess": "Đoán"
+      },
+      "yourGuess": "Bạn đoán: {{guess}}",
+      "answerIn": "Đáp án sau {{time}}",
+      "answerSoon": "Sắp có đáp án"
+    },
+    "teaser": {
+      "kicker": "Đưa ra dự đoán",
+      "note": "Chạm một lần. Bạn có thể đổi dự đoán đến khi có đáp án. Đây chỉ là dự đoán: nó không quyết định giải thưởng.",
+      "resultsTitle": "Mọi người đã đoán thế nào",
+      "yourGuess": "dự đoán của bạn",
+      "total": "Số lượt đoán: {{count}}",
+      "first": "Bạn nằm trong số những người đoán đầu tiên.",
+      "pctLater": "Tỷ lệ phần trăm sẽ hiện khi có đủ lượt đoán.",
+      "change": "Đổi dự đoán",
+      "inTitle": "Bạn đã đăng ký ✓",
+      "inText": "Chúng tôi sẽ báo đáp án vào {{date}}.",
+      "early": "Tem Early player đã có trong Hộ chiếu của bạn.",
+      "consent": "Một thông báo và một email vào ngày công bố đáp án và ngày bắt đầu. Không gì khác.",
+      "consentGuest": "Một thông báo vào ngày công bố đáp án và ngày bắt đầu. Không gì khác.",
+      "emailNote": "Một email vào ngày công bố đáp án và một email vào ngày bắt đầu. Không gì khác.",
+      "emailDone": "Đã đăng ký. Chúng tôi sẽ gửi đáp án qua email, rồi báo ngày bắt đầu.",
+      "inTextSoon": "Chúng tôi sẽ sớm báo đáp án."
     }
   },
   "hub": {

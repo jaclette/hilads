@@ -180,6 +180,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/ContestSeasons.php';
     require_once __DIR__ . '/../src/ContestTrip.php';
     require_once __DIR__ . '/../src/ContestNotify.php';
+    require_once __DIR__ . '/../src/ContestTeaser.php';
     require_once __DIR__ . '/../src/Retention.php';
     require_once __DIR__ . '/../src/AccountPurge.php';
     require_once __DIR__ . '/../src/PrivacyRetention.php';
@@ -395,6 +396,7 @@ require_once __DIR__ . '/../src/ContestPhotos.php';
 require_once __DIR__ . '/../src/ContestSeasons.php';
 require_once __DIR__ . '/../src/ContestTrip.php';
 require_once __DIR__ . '/../src/ContestNotify.php';
+require_once __DIR__ . '/../src/ContestTeaser.php';
 require_once __DIR__ . '/../src/Retention.php';
 require_once __DIR__ . '/../src/AccountPurge.php';
 require_once __DIR__ . '/../src/PrivacyRetention.php';

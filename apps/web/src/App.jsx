@@ -4340,6 +4340,7 @@ export default function App() {
     else if (action === 'signup') { setObAuthInitialTab('signup'); setObShowAuth(true) }
     else if (action === 'vote') openRanks({ tab: 'photos', period: 'today', scope: 'world' })
     else if (action === 'ranking') goToTripTab('ranking')
+    else if (action === 'guess') goToTripTab('overview')
     else goToTripTab('overview')
   }
 
@@ -6513,6 +6514,7 @@ export default function App() {
         {showTrip && !showMap && !showProfileDrawer && (
           <TripScreen account={account} inbox={renderInboxButtons()} cityName={city || null} initialSection={tripSection} onOpenToday={goToTodayTab}
             onSignUp={() => setGateAuth({ tab: 'signup', action: 'passport' })}
+            onOpenInvite={() => { goToMeTab(); setPassportSub('invite') }}
             onOpenProfile={(uid, name) => openProfile(uid, name)} />
         )}
         {showLeaderboard && !showMap && !showProfileDrawer && (

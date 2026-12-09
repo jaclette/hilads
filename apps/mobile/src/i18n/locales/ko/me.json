@@ -393,7 +393,8 @@
     "votesN_one": "{{count}}표",
     "votesN_other": "{{count}}표",
     "eligibility": "만 18세 이상이며 제외 국가({{countries}})에 거주하지 않습니다.",
-    "countryExcluded": "이 대회는 {{country}} 거주자에게 열려 있지 않아요."
+    "countryExcluded": "이 대회는 {{country}} 거주자에게 열려 있지 않아요.",
+    "cdAnswer": "정답 공개까지"
   },
   "trip": {
     "sections": {
@@ -743,8 +744,30 @@
         "signup": "계정 만들기",
         "post": "오늘의 사진 올리기",
         "vote": "투표하기",
-        "result": "결과 보기"
-      }
+        "result": "결과 보기",
+        "guess": "맞혀 보기"
+      },
+      "yourGuess": "내 예측: {{guess}}",
+      "answerIn": "{{time}} 후 정답 공개",
+      "answerSoon": "곧 정답 공개"
+    },
+    "teaser": {
+      "kicker": "정답을 예측해 보세요",
+      "note": "한 번만 탭하세요. 정답 공개 전까지 바꿀 수 있어요. 예측일 뿐, 상품을 정하지 않아요.",
+      "resultsTitle": "다른 사람들의 예측",
+      "yourGuess": "내 예측",
+      "total": "지금까지 예측: {{count}}",
+      "first": "가장 먼저 예측한 사람 중 한 명이에요.",
+      "pctLater": "예측이 충분히 모이면 비율이 보여요.",
+      "change": "예측 바꾸기",
+      "inTitle": "참가 신청 완료 ✓",
+      "inText": "{{date}}에 정답을 알려 드릴게요.",
+      "early": "Early player 스탬프가 여권에 들어갔어요.",
+      "consent": "정답 공개일과 시작일에 알림과 이메일을 한 번씩 보내요. 그 외에는 없어요.",
+      "consentGuest": "정답 공개일과 시작일에 알림을 한 번씩 보내요. 그 외에는 없어요.",
+      "emailNote": "정답 공개일에 이메일 한 통, 시작일에 한 통. 그 외에는 없어요.",
+      "emailDone": "신청 완료. 정답을 이메일로 보내 드리고, 이어서 시작일을 알려 드릴게요.",
+      "inTextSoon": "곧 정답을 알려 드릴게요."
     }
   },
   "hub": {

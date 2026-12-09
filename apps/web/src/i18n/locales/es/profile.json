@@ -455,7 +455,8 @@
       "votesN_one": "{{count}} voto",
       "votesN_other": "{{count}} votos",
       "eligibility": "Tengo 18 años o más y no vivo en un país excluido ({{countries}}).",
-      "countryExcluded": "El concurso no está abierto a residentes de {{country}}."
+      "countryExcluded": "El concurso no está abierto a residentes de {{country}}.",
+      "cdAnswer": "Respuesta en"
     },
     "trip": {
       "sections": {
@@ -823,8 +824,30 @@
           "signup": "Crear cuenta",
           "post": "Publicar la foto de hoy",
           "vote": "Votar",
-          "result": "Ver el resultado"
-        }
+          "result": "Ver el resultado",
+          "guess": "Adivinar"
+        },
+        "yourGuess": "Tu apuesta: {{guess}}",
+        "answerIn": "Respuesta en {{time}}",
+        "answerSoon": "Respuesta muy pronto"
+      },
+      "teaser": {
+        "kicker": "Haz tu apuesta",
+        "note": "Un toque. Puedes cambiar tu apuesta hasta la respuesta. Es solo una apuesta: no elige el premio.",
+        "resultsTitle": "Lo que han apostado los demás",
+        "yourGuess": "tu apuesta",
+        "total": "Apuestas hasta ahora: {{count}}",
+        "first": "Estás entre los primeros en apostar.",
+        "pctLater": "Los porcentajes aparecen cuando hay suficientes apuestas.",
+        "change": "Cambiar mi apuesta",
+        "inTitle": "Estás dentro ✓",
+        "inText": "Te daremos la respuesta el {{date}}.",
+        "early": "Tu sello Early player está en tu Pasaporte.",
+        "consent": "Una notificación y un email el día de la respuesta y el día del inicio. Nada más.",
+        "consentGuest": "Una notificación el día de la respuesta y el día del inicio. Nada más.",
+        "emailNote": "Un email el día de la respuesta y otro el día del inicio. Nada más.",
+        "emailDone": "Listo. Te enviaremos la respuesta por email y luego el día del inicio.",
+        "inTextSoon": "Te daremos la respuesta muy pronto."
       }
     }
   },

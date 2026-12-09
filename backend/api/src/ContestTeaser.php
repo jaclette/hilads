@@ -1,0 +1,235 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * The guessing teaser (2026-12-09, the owner's slice 1): before the reveal, the season (even a draft for everything
+ * else) shows one question with three options ("One Hilads player wins a 7-day trip. Where to?"). Anyone guesses,
+ * sees how everyone guessed, and taps "I'm in" (ContestNotify, the pre-registration).
+ *
+ * NO LEAKS: the right answer (teaser_answer) never leaves the server before the reveal: not in a payload, not in a
+ * banner, not in a result. The reveal = Admin ticked "answer confirmed" AND teaser_reveal_at has come; past the time
+ * without the confirmation, the apps say "Answer coming soon" and nothing is revealed. While the teaser runs, the season
+ * payload is built from an allowlist (Contest::teaserSeasonPayload): no prize, photo, itinerary, founder, souvenir or
+ * destination.
+ *
+ * One guess per account; a guest (no account) per public guest id (GuestIdentity, the key it can't forge) and per app
+ * install; changeable until the reveal. The percentages count each network (IP hash) at most IP_CAP times and show from
+ * MIN_FOR_PCT guesses. Guessing wins nothing (no points).
+ */
+final class ContestTeaser
+{
+    public const OPTION_KEYS = ['a', 'b', 'c'];
+    public const IP_CAP = 5;
+    public const MIN_FOR_PCT = 20;
+    public const MANY = 50;   // from this many guesses the count is said; below, "You're among the first to guess"
+
+    /** The teaser runs: switched on and not revealed yet. */
+    public static function active(array $s, ?int $now = null): bool
+    {
+        return !empty($s['teaser_on']) && !self::revealed($s, $now) && self::valid($s['teaser'] ?? null);
+    }
+
+    /** Revealed: the answer was confirmed in Admin and the reveal time has come. */
+    public static function revealed(array $s, ?int $now = null): bool
+    {
+        return !empty($s['teaser_answer_confirmed_at']) && !empty($s['teaser_reveal_at'])
+            && ($now ?? time()) >= strtotime((string) $s['teaser_reveal_at']);
+    }
+
+    /** Past the reveal time, not confirmed: "Answer coming soon", no countdown. */
+    public static function comingSoon(array $s, ?int $now = null): bool
+    {
+        return self::active($s, $now) && (empty($s['teaser_reveal_at']) || ($now ?? time()) >= strtotime((string) $s['teaser_reveal_at']));
+    }
+
+    /** The texts are complete: a headline and a question in English, three options with an emoji and an English label. */
+    public static function valid(mixed $t): bool
+    {
+        if (!is_array($t) || !is_array($t['options'] ?? null) || count($t['options']) !== 3) return false;
+        if (trim((string) ($t['headline']['en'] ?? '')) === '' || trim((string) ($t['question']['en'] ?? '')) === '') return false;
+        foreach ($t['options'] as $i => $o) {
+            if (!is_array($o) || ($o['key'] ?? null) !== self::OPTION_KEYS[$i] || trim((string) ($o['label']['en'] ?? '')) === '') return false;
+        }
+        return true;
+    }
+
+    /** Admin's JSON (all languages) → the stored teaser, or an InvalidArgumentException naming what's wrong. */
+    public static function parse(string $json): array
+    {
+        $t = json_decode($json, true);
+        if (!is_array($t)) throw new InvalidArgumentException('Teaser texts: not valid JSON.');
+        $txt = static function (mixed $v, string $what): array {
+            if (!is_array($v) || trim((string) ($v['en'] ?? '')) === '') throw new InvalidArgumentException("Teaser texts: {$what} needs at least \"en\".");
+            $out = [];
+            foreach ($v as $l => $s) if (in_array($l, Contest::LOCALES, true) && is_string($s) && trim($s) !== '') $out[$l] = mb_substr(trim($s), 0, 200);
+            return $out;
+        };
+        $opts = $t['options'] ?? null;
+        if (!is_array($opts) || count($opts) !== 3) throw new InvalidArgumentException('Teaser texts: exactly three options.');
+        $options = [];
+        foreach (array_values($opts) as $i => $o) {
+            $options[] = ['key' => self::OPTION_KEYS[$i], 'emoji' => mb_substr(trim((string) ($o['emoji'] ?? '')), 0, 16),
+                          'label' => $txt($o['label'] ?? null, 'option ' . ($i + 1))];
+        }
+        return ['headline' => $txt($t['headline'] ?? null, 'the headline'), 'question' => $txt($t['question'] ?? null, 'the question'), 'options' => $options];
+    }
+
+    /** A text in a locale, else English. */
+    private static function tr(array $v, string $l): string
+    {
+        return (string) ($v[$l] ?? $v['en'] ?? '');
+    }
+
+    /** The options in a locale: [{key, emoji, label}], never which one is right. */
+    public static function options(array $s, string $locale): array
+    {
+        return array_map(static fn(array $o): array => ['key' => $o['key'], 'emoji' => $o['emoji'], 'label' => self::tr($o['label'], $locale)],
+                         $s['teaser']['options'] ?? []);
+    }
+
+    /** "🇯🇵 Japan" for an option key. */
+    public static function optionText(array $s, string $key, string $locale): ?string
+    {
+        foreach (self::options($s, $locale) as $o) if ($o['key'] === $key) return trim($o['emoji'] . ' ' . $o['label']);
+        return null;
+    }
+
+    // ── Guesses ────────────────────────────────────────────────────────────────
+
+    /** My guess (an option key), by account or, for a guest, by public guest id or this app install. */
+    public static function myGuess(int $seasonId, ?string $userId, ?string $guestId, ?string $installId): ?string
+    {
+        $pdo = Database::pdo();
+        if ($userId !== null) {
+            $st = $pdo->prepare("SELECT option_key FROM contest_guesses WHERE season_id = ? AND user_id = ?");
+            $st->execute([$seasonId, $userId]);
+        } elseif ($guestId !== null || $installId !== null) {
+            $st = $pdo->prepare("SELECT option_key FROM contest_guesses WHERE season_id = ? AND user_id IS NULL
+                                 AND (guest_id = ? OR (install_id IS NOT NULL AND install_id = ?)) ORDER BY updated_at DESC LIMIT 1");
+            $st->execute([$seasonId, $guestId ?? '', $installId ?? '']);
+        } else {
+            return null;
+        }
+        $k = $st->fetchColumn();
+        return is_string($k) ? $k : null;
+    }
+
+    /**
+     * Guess (or change the guess) while the teaser runs. One per account; a guest: one per public guest id and per app
+     * install (a second guest id on the same install changes that install's guess). Returns 'new' | 'changed' | 'same'.
+     */
+    public static function guess(array $s, ?string $userId, ?string $guestId, ?string $installId, ?string $ipHash, string $option): string
+    {
+        if (!self::active($s)) throw new InvalidArgumentException('closed');
+        if (!in_array($option, self::OPTION_KEYS, true)) throw new InvalidArgumentException('invalid_option');
+        if ($userId === null && $guestId === null) throw new InvalidArgumentException('no_identity');
+        $pdo = Database::pdo();
+        $before = self::myGuess((int) $s['id'], $userId, $guestId, $installId);
+        if ($before === $option) return 'same';
+        if ($userId !== null) {
+            $pdo->prepare("INSERT INTO contest_guesses (season_id, user_id, install_id, ip_hash, option_key) VALUES (?, ?, ?, ?, ?)
+                           ON CONFLICT (season_id, user_id) WHERE user_id IS NOT NULL
+                           DO UPDATE SET option_key = EXCLUDED.option_key, updated_at = now()")
+                ->execute([$s['id'], $userId, $installId, $ipHash, $option]);
+        } else {
+            // The install's earlier guest guess first (one per install), then this guest id's.
+            $up = $pdo->prepare("UPDATE contest_guesses SET option_key = ?, updated_at = now() WHERE season_id = ? AND user_id IS NULL
+                                 AND (guest_id = ? OR (install_id IS NOT NULL AND install_id = ?))");
+            $up->execute([$option, $s['id'], $guestId, $installId ?? '']);
+            if ($up->rowCount() === 0) {
+                $pdo->prepare("INSERT INTO contest_guesses (season_id, guest_id, install_id, ip_hash, option_key) VALUES (?, ?, ?, ?, ?)
+                               ON CONFLICT (season_id, guest_id) WHERE user_id IS NULL DO UPDATE SET option_key = EXCLUDED.option_key, updated_at = now()")
+                    ->execute([$s['id'], $guestId, $installId, $ipHash, $option]);
+            }
+        }
+        Cache::forget(self::resultsKey((int) $s['id']));
+        return $before === null ? 'new' : 'changed';
+    }
+
+    private static function resultsKey(int $seasonId): string
+    {
+        return "contest_teaser_results_v1_{$seasonId}";
+    }
+
+    /**
+     * How everyone guessed: {total, raw, counts: {a, b, c}}. A network (IP hash) counts at most IP_CAP times (the
+     * latest guesses); raw is every guess (Admin). Cached 30 s, forgotten on a guess.
+     */
+    public static function counts(int $seasonId): array
+    {
+        return Cache::remember(self::resultsKey($seasonId), 30, static function () use ($seasonId): array {
+            $st = Database::pdo()->prepare("
+                SELECT option_key, count(*) FILTER (WHERE rn <= ?) AS counted, count(*) AS raw FROM (
+                    SELECT option_key, CASE WHEN ip_hash IS NULL THEN 1
+                                            ELSE row_number() OVER (PARTITION BY ip_hash ORDER BY updated_at DESC) END AS rn
+                    FROM contest_guesses WHERE season_id = ?
+                ) g GROUP BY option_key
+            ");
+            $st->execute([self::IP_CAP, $seasonId]);
+            $counts = array_fill_keys(self::OPTION_KEYS, 0);
+            $raw = 0;
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                if (isset($counts[$r['option_key']])) $counts[$r['option_key']] = (int) $r['counted'];
+                $raw += (int) $r['raw'];
+            }
+            return ['total' => array_sum($counts), 'raw' => $raw, 'counts' => $counts];
+        }) ?? ['total' => 0, 'raw' => 0, 'counts' => array_fill_keys(self::OPTION_KEYS, 0)];
+    }
+
+    /** Whole percentages that add up to 100 (largest remainders), or null under MIN_FOR_PCT guesses (pure). */
+    public static function percentages(array $counts): ?array
+    {
+        $total = array_sum($counts);
+        if ($total < self::MIN_FOR_PCT) return null;
+        $floor = []; $rest = [];
+        foreach ($counts as $k => $n) { $x = $n * 100 / $total; $floor[$k] = (int) floor($x); $rest[$k] = $x - floor($x); }
+        arsort($rest);
+        $left = 100 - array_sum($floor);
+        foreach (array_keys($rest) as $k) { if ($left-- <= 0) break; $floor[$k]++; }
+        return $floor;
+    }
+
+    // ── What the apps get ──────────────────────────────────────────────────────
+
+    /**
+     * The teaser block of GET /contest: {headline, question, options, revealAt, comingSoon, myGuess, results}. results
+     * only once I guessed: {total, many, pct: {a, b, c} | null}. Never the answer.
+     */
+    public static function payload(array $s, string $locale, ?string $myGuess): array
+    {
+        $l = DailyI18n::normalize($locale);
+        $results = null;
+        if ($myGuess !== null) {
+            $c = self::counts((int) $s['id']);
+            $results = ['total' => $c['total'], 'many' => $c['total'] >= self::MANY, 'pct' => self::percentages($c['counts'])];
+        }
+        return [
+            'headline' => self::tr($s['teaser']['headline'], $l),
+            'question' => self::tr($s['teaser']['question'], $l),
+            'options'  => self::options($s, $l),
+            'revealAt' => !empty($s['teaser_reveal_at']) ? gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['teaser_reveal_at'])) : null,
+            'comingSoon' => self::comingSoon($s),
+            'myGuess'  => $myGuess,
+            'results'  => $results,
+        ];
+    }
+
+    /**
+     * The Today banner while the teaser runs (pure; ContestTeaserTest), the same shape as Contest::bannerState:
+     * not guessed → Guess; guessed → I'm in; in → Invite a friend. "Answer in {{time}}" (to the reveal) or "Answer
+     * coming soon"; progress: the time from the teaser's start to the reveal.
+     */
+    public static function bannerState(string $headline, ?string $guessText, bool $in, bool $comingSoon, ?string $from): array
+    {
+        $sub = $comingSoon ? 'answerSoon' : 'answerIn';
+        $countdown = $comingSoon ? null : 'reveal';
+        $progress = $comingSoon || $from === null ? null : ['kind' => 'time', 'to' => 'reveal', 'from' => $from];
+        $b = static fn(string $state, string $title, array $params, string $action): array
+            => ['state' => $state, 'title' => $title, 'sub' => $sub, 'params' => $params, 'progress' => $progress,
+                'action' => $action, 'countdown' => $countdown, 'tone' => 'teaser'];
+        if ($guessText === null) return $b('teaserGuess', 'text', ['text' => $headline], 'guess');
+        if (!$in) return $b('teaserGuessed', 'yourGuess', ['guess' => $guessText], 'notify');
+        return $b('teaserIn', 'youreIn', [], 'invite');
+    }
+}
