@@ -5826,4 +5826,20 @@ run($pdo, "
     CHECK (kind IN ('accepted', 'meetup', 'debrief', 'ghost', 'date_locked', 'meet_bonus', 'challenge_created', 'challenge_first_taken', 'join', 'present', 'present_host', 'present_host_base', 'submission', 'winner', 'photo_host', 'daily_proof', 'daily_streak', 'daily_vote', 'daily_top1', 'daily_top2', 'daily_top3', 'daily_city_best', 'daily_twist', 'local_pass', 'proposal_selected', 'early_proof', 'perfect_week', 'friend_joined', 'crew_bonus', 'daily_top10'))
 ", 'score_events kind check + daily_top10');
 
+// The teaser's Admin stats (2026-12-10, the owner): where each guess and "I'm in" came from, recorded from now on (older rows
+// stay NULL): country (CF-IPCountry), platform (X-Platform: ios | android | web), the campaign tags a web visitor arrived
+// with (utm_*), and, for a web visitor's email, the browser's guest id (links it to that browser's web guess).
+// Reversal: ALTER TABLE contest_guesses DROP COLUMN country, DROP COLUMN platform;
+//           ALTER TABLE contest_interest DROP COLUMN country, DROP COLUMN platform, DROP COLUMN utm;
+//           ALTER TABLE contest_interest_guest DROP COLUMN country, DROP COLUMN platform, DROP COLUMN utm, DROP COLUMN web_guest_id.
+run($pdo, "ALTER TABLE contest_guesses ADD COLUMN IF NOT EXISTS country CHAR(2)", 'contest_guesses.country');
+run($pdo, "ALTER TABLE contest_guesses ADD COLUMN IF NOT EXISTS platform TEXT", 'contest_guesses.platform');
+run($pdo, "ALTER TABLE contest_interest ADD COLUMN IF NOT EXISTS country CHAR(2)", 'contest_interest.country');
+run($pdo, "ALTER TABLE contest_interest ADD COLUMN IF NOT EXISTS platform TEXT", 'contest_interest.platform');
+run($pdo, "ALTER TABLE contest_interest ADD COLUMN IF NOT EXISTS utm JSONB", 'contest_interest.utm');
+run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS country CHAR(2)", 'contest_interest_guest.country');
+run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS platform TEXT", 'contest_interest_guest.platform');
+run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS utm JSONB", 'contest_interest_guest.utm');
+run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS web_guest_id TEXT", 'contest_interest_guest.web_guest_id');
+
 echo "\nDone.\n";

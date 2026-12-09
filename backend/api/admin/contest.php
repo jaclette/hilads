@@ -12,7 +12,7 @@ admin_require_login();
 
 $pdo  = Database::pdo();
 $esc  = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES);
-$tabs = ['seasons' => 'Seasons', 'dashboard' => 'Overview', 'participants' => 'Participants',
+$tabs = ['seasons' => 'Seasons', 'dashboard' => 'Overview', 'teaser' => 'Teaser', 'participants' => 'Participants',
          'signals' => 'Fair play signals', 'winner' => 'Winner & export', 'rules' => 'Rules', 'log' => 'History'];
 $tab  = isset($tabs[$_GET['tab'] ?? '']) ? (string) $_GET['tab'] : 'dashboard';
 $seasons = Contest::seasons();
@@ -473,9 +473,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $badge = static function (?array $s) use ($esc): string {
     if ($s === null) return '';
     $phase = Contest::phase($s);
-    $label = ['draft' => 'Draft', 'upcoming' => 'Running · not started', 'season' => 'Running', 'final' => 'Final week',
+    $label = ['draft' => 'Draft', 'teaser' => 'Draft · teaser on', 'upcoming' => 'Running · not started', 'season' => 'Running', 'final' => 'Final week',
               'over' => 'Over · not ended', 'ended' => 'Ended', 'archived' => 'Archived'][$phase];
-    $cls = ['draft' => 'b-mute', 'upcoming' => 'b-info', 'season' => 'b-ok', 'final' => 'b-brand', 'over' => 'b-warn', 'ended' => 'b-mute', 'archived' => 'b-mute'][$phase];
+    $cls = ['draft' => 'b-mute', 'teaser' => 'b-info', 'upcoming' => 'b-info', 'season' => 'b-ok', 'final' => 'b-brand', 'over' => 'b-warn', 'ended' => 'b-mute', 'archived' => 'b-mute'][$phase];
     return '<span class="badge ' . $cls . '">' . $esc($s['paused'] ? $label . ' · paused' : $label) . '</span>'
          . ($s['is_test'] ? ' <span class="badge b-violet">TEST</span>' : '')
          . (!empty($s['show_on_join']) ? ' <span class="badge b-info">On /join</span>' : '');
@@ -626,7 +626,7 @@ admin_nav('/admin/launch-season');
             <textarea name="teaser_clues" rows="6" style="width:100%;font-family:monospace;font-size:12px" placeholder='[{"date": "2026-12-15", "text": {"en": "You&#39;ll want comfortable sandals.", "fr": "…"}}]'><?= $esc($clues ? json_encode($clues, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) : '') ?></textarea></label></p>
           <?php if ($clues): ?><p class="ls-muted" style="margin:0 0 6px"><?php foreach ($clues as $i => $cl): ?><?= $i ? ' · ' : '' ?><?= $esc($cl['date']) ?> <?= $cl['date'] <= $today ? '<b style="color:var(--ok,#17864C)">out</b>' : 'coming' ?><?php endforeach; ?></p><?php endif; ?>
           <?php if ($s && !empty($s['id']) && !empty($s['teaser'])): $c = ContestTeaser::counts((int) $s['id']); ?>
-            <p class="ls-muted" style="margin:4px 0">Guesses: <?= (int) $c['total'] ?> counted (<?= (int) $c['raw'] ?> in all; a network counts at most <?= ContestTeaser::IP_CAP ?> times)<?php foreach ($c['counts'] as $k => $n): ?> · <?= $esc($k) ?>: <?= (int) $n ?><?php endforeach; ?></p>
+            <p class="ls-muted" style="margin:4px 0">Guesses: <?= (int) $c['total'] ?> counted (<?= (int) $c['raw'] ?> in all; a network counts at most <?= ContestTeaser::IP_CAP ?> times)<?php foreach ($c['counts'] as $k => $n): ?> · <?= $esc($k) ?>: <?= (int) $n ?><?php endforeach; ?> · <a href="<?= $esc($url('teaser')) ?>">Teaser stats ›</a></p>
           <?php endif; ?>
         </fieldset>
         <?php $started = $s && !in_array(Contest::phase($s), ['draft', 'upcoming', 'teaser'], true); ?>
@@ -987,6 +987,97 @@ admin_nav('/admin/launch-season');
     <div><h2 style="font-size:15px;color:var(--text)">Season ranking (before <?= $esc($season['final_week_start']) ?>)</h2><?php $table($st['season'], 'season'); ?></div>
     <div><h2 style="font-size:15px;color:var(--text)">Final-week ranking <?= $season['headstart_frozen_at'] ? '' : '<span class="ls-muted">(head-start not taken yet)</span>' ?></h2><?php $table($st['final'], 'final'); ?></div>
   </div>
+
+<?php elseif ($tab === 'teaser'): ?>
+  <?php if (empty($season['teaser'])): ?>
+    <?= ui_empty('No guessing teaser on this season.') ?>
+  <?php else:
+    // The guessing teaser's stats (2026-12-10, the owner): internal and test accounts apart, never in the totals.
+    $ts = ContestTeaserStats::build($season);
+    $t = $ts['totals'];
+    $opt = [];
+    foreach (ContestTeaser::OPTION_KEYS as $i => $k) $opt[$k] = trim(($season['teaser']['options'][$i]['emoji'] ?? '') . ' ' . ($season['teaser']['options'][$i]['label']['en'] ?? strtoupper($k)));
+    $segLabel = ['account_app' => 'Accounts · app', 'account_web' => 'Accounts · web', 'guest_app' => 'Guests · app', 'guest_web' => 'Guests · web'];
+    $sum = static fn(array $a): int => array_sum($a);
+    $rawAll = 0; $cntAll = 0;
+    foreach ($t['raw'] as $k => $v) { $rawAll += $sum($v); $cntAll += $sum($t['counted'][$k]); }
+    $real = array_values(array_filter($ts['people'], static fn($p) => $p['internal'] === null));
+    $intern = array_values(array_filter($ts['people'], static fn($p) => $p['internal'] !== null));
+  ?>
+  <style>
+    .tzs td.n, .tzs th.n { text-align:right; font-variant-numeric:tabular-nums }
+    .tzs-day { display:flex; align-items:center; gap:10px; padding:3px 0; font-size:12px }
+    .tzs-day > span:first-child { width:84px; color:var(--muted); flex-shrink:0 }
+    .tzs-bars { flex:1; display:flex; flex-direction:column; gap:2px }
+    .tzs-bars i { display:block; height:7px; border-radius:3px; min-width:1px }
+    .tzs-day > span:last-child { width:110px; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums }
+  </style>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-value"><?= $cntAll ?></div><div class="stat-label">Guesses counted (<?= $rawAll ?> in all; a network counts at most <?= ContestTeaser::IP_CAP ?> times)</div></div>
+    <div class="stat-card"><div class="stat-value"><?= $sum($t['in']) ?></div><div class="stat-label">I'm in</div></div>
+    <div class="stat-card"><div class="stat-value"><?= $sum($t['both']) ?></div><div class="stat-label">In and guessed</div></div>
+    <div class="stat-card"><div class="stat-value"><?= $t['internalGuesses'] ?> · <?= $t['internalIn'] ?></div><div class="stat-label">Internal / test: guesses · I'm in (not counted)</div></div>
+  </div>
+  <p class="ls-muted" style="margin:6px 0 14px">Since <?= $esc(substr((string) ($season['teaser_on_at'] ?? ''), 0, 16)) ?: 'the teaser went on' ?> UTC. Internal = admins, the review account, fake and demo accounts, testers, the usernames in ANALYTICS_INTERNAL_USERNAMES, and the guests and devices tied to them. Country, app or web and campaign are recorded from 2026-12-10; before that, app or web is inferred (an app install = app) and an account's country and campaign come from its sign-up.</p>
+
+  <h3 style="margin:18px 0 8px">Totals</h3>
+  <div class="table-wrapper"><table class="tzs"><thead><tr><th></th><?php foreach ($segLabel as $l): ?><th class="n"><?= $esc($l) ?></th><?php endforeach; ?><th class="n">All</th></tr></thead><tbody>
+    <?php foreach ($opt as $k => $label): ?>
+      <tr><td><?= $esc($label) ?><?= ($season['teaser_answer'] ?? null) === $k ? ' <span class="ls-muted">(answer)</span>' : '' ?></td>
+        <?php foreach ($segLabel as $sg => $_): ?><td class="n"><?= $t['counted'][$k][$sg] ?><?= $t['raw'][$k][$sg] !== $t['counted'][$k][$sg] ? ' <span class="ls-muted">/ ' . $t['raw'][$k][$sg] . '</span>' : '' ?></td><?php endforeach; ?>
+        <td class="n"><b><?= $sum($t['counted'][$k]) ?></b><?= $sum($t['raw'][$k]) !== $sum($t['counted'][$k]) ? ' <span class="ls-muted">/ ' . $sum($t['raw'][$k]) . '</span>' : '' ?></td></tr>
+    <?php endforeach; ?>
+    <tr><td>I'm in</td><?php foreach ($segLabel as $sg => $_): ?><td class="n"><?= $t['in'][$sg] ?></td><?php endforeach; ?><td class="n"><b><?= $sum($t['in']) ?></b></td></tr>
+    <tr><td>I'm in and guessed</td><?php foreach ($segLabel as $sg => $_): ?><td class="n"><?= $t['both'][$sg] ?></td><?php endforeach; ?><td class="n"><b><?= $sum($t['both']) ?></b></td></tr>
+  </tbody></table></div>
+  <p class="ls-muted" style="margin:4px 0 0">Guesses: counted, then "/ in all" when a network went over the cap. A web visitor's email links to that browser's guess only from 2026-12-10.</p>
+
+  <h3 style="margin:22px 0 8px">Day by day</h3>
+  <?php if ($ts['days'] === []): ?><?= ui_empty('Nothing yet.') ?><?php else:
+    $maxD = max(1, ...array_map(static fn($d) => max($d['guesses'], $d['in']), array_values($ts['days']))); ?>
+    <p class="ls-muted" style="margin:0 0 6px"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent,#E86520)"></span> new guesses · <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ok,#17864C)"></span> new I'm in (UTC days, internal accounts left out)</p>
+    <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 16px">
+      <?php foreach (array_reverse($ts['days'], true) as $d => $v): ?>
+        <div class="tzs-day"><span><?= $esc(gmdate('D M j', strtotime($d))) ?></span>
+          <span class="tzs-bars"><i style="width:<?= round($v['guesses'] / $maxD * 100, 1) ?>%;background:var(--accent,#E86520)"></i><i style="width:<?= round($v['in'] / $maxD * 100, 1) ?>%;background:var(--ok,#17864C)"></i></span>
+          <span><?= $v['guesses'] ?> guesses · <?= $v['in'] ?> in</span></div>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+
+  <?php
+    $peopleTable = static function (array $rows, bool $showInternal) use ($esc, $opt): void { ?>
+      <div class="table-wrapper"><table class="tzs"><thead><tr><th>Who</th><th>Country</th><th>Date (UTC)</th><th>Guess</th><th>Channel</th><th>App / web</th><th>Source</th><?= $showInternal ? '<th>Why apart</th>' : '' ?></tr></thead><tbody>
+      <?php foreach ($rows as $p): ?>
+        <tr><td><?php if ($p['kind'] === 'account'): ?><?= $esc($p['name']) ?><?= $p['email'] ? '<br><span class="ls-muted">' . $esc($p['email']) . '</span>' : '' ?>
+            <?php elseif ($p['kind'] === 'web_email'): ?><?= $esc($p['email']) ?> <span class="ls-muted">(web, no account)</span>
+            <?php else: ?><span class="ls-muted">Guest device</span><?php endif; ?></td>
+          <td><?= $esc($p['country'] ?? '-') ?></td><td class="ls-muted"><?= $esc(substr($p['at'], 0, 16)) ?></td>
+          <td><?= $p['guess'] !== null ? $esc($opt[$p['guess']] ?? $p['guess']) : '<span class="ls-muted">-</span>' ?></td>
+          <td><?= $esc(['push' => 'Push', 'email' => 'Email', 'both' => 'Push + email'][$p['channel']]) ?></td>
+          <td><?= $esc($p['side'] === 'web' ? 'Web' : 'App') ?></td>
+          <td class="ls-muted"><?= $esc($p['utm'] ?? '') ?></td>
+          <?= $showInternal ? '<td class="ls-muted">' . $esc($p['internal']) . '</td>' : '' ?></tr>
+      <?php endforeach; ?>
+      <?php if ($rows === []): ?><tr><td colspan="<?= $showInternal ? 8 : 7 ?>" class="no-results">Nobody yet.</td></tr><?php endif; ?>
+      </tbody></table></div>
+  <?php };
+    $per = 100;
+    $pg = max(1, (int) ($_GET['p'] ?? 1));
+  ?>
+  <h3 style="margin:22px 0 8px">Who is in (<?= count($real) ?>)</h3>
+  <form method="post" action="/admin/launch-season/export?season=<?= $sid ?>&amp;what=teaser_in" class="ls-inline" style="margin:0 0 8px">
+    <?= csrf_input() ?><input type="password" name="password" placeholder="Admin password" required autocomplete="current-password" style="background:var(--surface);border:1px solid var(--line);color:var(--text);padding:4px 6px;border-radius:4px">
+    <button class="btn btn-danger btn-sm">⬇ I'm in CSV (personal data)</button>
+    <span class="ls-muted">Names, emails, country, guess, channel, source; internal accounts in a column. Asks the admin password again; every download is logged.</span>
+  </form>
+  <?php $peopleTable(array_slice($real, ($pg - 1) * $per, $per), false); ?>
+  <?= ui_pager($pg, $per, count($real), static fn(int $n) => $url('teaser', ['p' => $n])) ?>
+  <?php if ($intern !== []): ?>
+    <h3 style="margin:22px 0 8px">Internal and test accounts (<?= count($intern) ?>, not counted)</h3>
+    <?php $peopleTable($intern, true); ?>
+  <?php endif; ?>
+  <?php endif; ?>
 
 <?php elseif ($tab === 'participants'): ?>
   <?php

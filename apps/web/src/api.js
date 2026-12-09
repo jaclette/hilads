@@ -2704,7 +2704,7 @@ export async function guessContest(seasonId, option, locale) {
     } catch { /* the guess answers no_identity */ }
   }
   const res = await fetch(`${BASE}/contest/guess${locale ? `?locale=${encodeURIComponent(locale)}` : ''}`, {
-    method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seasonId, option }),
+    method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'X-Platform': 'web' }, body: JSON.stringify({ seasonId, option }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(body.code || 'contest_guess')
@@ -2723,8 +2723,9 @@ export async function fetchContestRanking(phase) {
 // that one email (ContestNotify). A new pre-registration sends contest_preregistered with the visit's utm tags.
 export async function notifyContest(seasonId, locale, email = null) {
   const res = await fetch(`${BASE}/contest/notify${locale ? `?locale=${encodeURIComponent(locale)}` : ''}`, {
-    method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(email ? { seasonId, email } : { seasonId, emailOk: true }),
+    // X-Platform + the campaign tags this visitor arrived with: Admin's stats (2026-12-10).
+    method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'X-Platform': 'web' },
+    body: JSON.stringify(email ? { seasonId, email, utm: campaignTags() } : { seasonId, emailOk: true, utm: campaignTags() }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(body.code || 'contest_notify')

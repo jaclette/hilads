@@ -55,6 +55,31 @@ if ($what === 'ranking') {
          'final_reached_utc', 'season_reached_utc', 'user_id'], $rows);
 }
 
+// The guessing teaser's "I'm in" list (2026-12-10): POST + the admin password again, like the participants, every
+// download logged. Internal and test accounts are in the file, marked in the internal column.
+if ($what === 'teaser_in') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') admin_die('Use the form in the Teaser tab.');
+    csrf_verify();
+    $pass = (string) (getenv('ADMIN_PASSWORD') ?: '');
+    if ($pass === '' || !hash_equals($pass, (string) ($_POST['password'] ?? ''))) {
+        Contest::log($season['id'], 'export_teaser_in_refused');
+        flash_set('error', 'Wrong password: personal data not exported.');
+        admin_redirect('/admin/launch-season?tab=teaser&season=' . $season['id']);
+    }
+    if (empty($season['teaser'])) admin_die('No guessing teaser on this season.');
+    Contest::log($season['id'], 'export_teaser_in', null, ['ip' => Request::ip() !== '' ? substr(hash('sha256', Request::ip()), 0, 12) : null]);
+    $opt = [];
+    foreach (ContestTeaser::OPTION_KEYS as $i => $k) $opt[$k] = (string) ($season['teaser']['options'][$i]['label']['en'] ?? $k);
+    $rows = [];
+    foreach (ContestTeaserStats::build($season)['people'] as $p) {
+        $rows[] = [['account' => 'account', 'web_email' => 'web email', 'app_guest' => 'guest device'][$p['kind']],
+                   $p['kind'] === 'app_guest' ? 'Guest device' : ($p['name'] ?? ''), $p['email'] ?? '', $p['country'] ?? '',
+                   substr($p['at'], 0, 19), $p['guess'] !== null ? ($opt[$p['guess']] ?? $p['guess']) : '', $p['channel'], $p['side'],
+                   $p['utm'] ?? '', $p['internal'] ?? '', $p['userId'] ?? ''];
+    }
+    $csv("{$slug}-teaser-in.csv", ['type', 'name', 'email', 'country', 'date_utc', 'guess', 'channel', 'app_or_web', 'source', 'internal', 'user_id'], $rows);
+}
+
 if ($what === 'participants') {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') admin_die('Use the form in Winner & export.');
     csrf_verify();

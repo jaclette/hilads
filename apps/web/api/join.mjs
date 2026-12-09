@@ -214,7 +214,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   const markedHtml = (v) => esc(String(v ?? '')).split('*').map((p, i) => (i % 2 === 1 ? `<mark class="tz-mark">${p}</mark>` : p)).join('')
   // "I'm in for February 1" with an email (the app's and the web's pre-registration): /join's first page (secondary,
   // opened in place) and its last page.
-  const tzForm = (id, hidden) => `<form class="tzf${hidden ? ' is-folded' : ''}" id="${id}" novalidate${hidden ? ' hidden' : ''} data-season="${esc(String(tz.seasonId ?? ''))}" data-api="${esc(API_BASE)}" data-locale="${esc(locale)}">
+  const tzForm = (id, hidden) => `<form class="tzf${hidden ? ' is-folded' : ''}" id="${id}" novalidate${hidden ? ' hidden' : ''} data-season="${esc(String(tz.seasonId ?? ''))}" data-api="${esc(API_BASE)}" data-locale="${esc(locale)}" data-utm="${esc(JSON.stringify(Object.fromEntries(['source', 'medium', 'campaign'].filter(k => utm[k]).map(k => ['utm_' + k, String(utm[k]).slice(0, 100)]))))}">
       <label for="${id}-email">${esc(t('tzEmail'))}</label>
       <input id="${id}-email" type="email" inputmode="email" autocomplete="email" placeholder="${esc(t('tzEmailPh'))}" required />
       <button type="submit" class="tzf-go">${esc(t('tzImIn', { date: tzStart }))}</button>
@@ -686,7 +686,9 @@ var open=document.querySelector('.tz-in2');if(open)open.addEventListener('click'
 try{if(forms.length&&localStorage.getItem(KEY)===forms[0].dataset.season)allDone()}catch(e){}
 forms.forEach(function(f){var i=f.querySelector('input'),n=f.querySelector('.tzf-note'),b=f.querySelector('button'),note=n.textContent;
 f.addEventListener('submit',function(e){e.preventDefault();var v=i.value.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v)){n.textContent=n.dataset.bad;n.classList.add('is-bad');i.focus();return}
-b.disabled=true;fetch(f.dataset.api+'/api/v1/contest/notify?locale='+encodeURIComponent(f.dataset.locale),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seasonId:Number(f.dataset.season),email:v})})
+b.disabled=true;var hd={'Content-Type':'application/json','X-Platform':'web'};try{var gk=localStorage.getItem('hilads_guest_key');if(gk&&/^gk1_[a-f0-9]{64}$/.test(gk))hd['X-Guest-Key']=gk}catch(e){}
+var um={};try{um=JSON.parse(f.dataset.utm||'{}')}catch(e){}
+fetch(f.dataset.api+'/api/v1/contest/notify?locale='+encodeURIComponent(f.dataset.locale),{method:'POST',headers:hd,body:JSON.stringify({seasonId:Number(f.dataset.season),email:v,utm:um})})
 .then(function(r){return r.json().then(function(j){return [r.ok,j]})}).then(function(x){if(!x[0]){b.disabled=false;if(x[1]&&x[1].code==='invalid_email'){n.textContent=n.dataset.bad;n.classList.add('is-bad')}return}
 try{localStorage.setItem(KEY,f.dataset.season)}catch(e){}allDone();
 try{window.posthog&&window.posthog.capture('teaser_in',{guest:true,surface:'join',form:f.id})}catch(e){}}).catch(function(){b.disabled=false})});

@@ -136,11 +136,11 @@ final class ContestNotify
      * never used for anything else. An older app's tap (no line shown) gets the push only.
      * Returns true when this tap is new (the apps' contest_preregistered event).
      */
-    public static function register(int $seasonId, string $userId, bool $emailOk = false): bool
+    public static function register(int $seasonId, string $userId, bool $emailOk = false, array $origin = []): bool
     {
         $pdo = Database::pdo();
-        $ins = $pdo->prepare("INSERT INTO contest_interest (season_id, user_id, email_ok) VALUES (?, ?, ?) ON CONFLICT DO NOTHING");
-        $ins->execute([$seasonId, $userId, $emailOk ? 'true' : 'false']);
+        $ins = $pdo->prepare("INSERT INTO contest_interest (season_id, user_id, email_ok, country, platform, utm) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING");
+        $ins->execute([$seasonId, $userId, $emailOk ? 'true' : 'false', $origin['country'] ?? null, $origin['platform'] ?? null, $origin['utm'] ?? null]);
         if ($ins->rowCount() === 1) return true;
         if ($emailOk) {
             $pdo->prepare("UPDATE contest_interest SET email_ok = true WHERE season_id = ? AND user_id = ? AND NOT email_ok AND email_sent_at IS NULL AND email_unsubscribed_at IS NULL")
@@ -157,21 +157,39 @@ final class ContestNotify
     }
 
     /** "Notify me" from an app guest (no account): its device's push token is found by guest_id at the start. */
-    public static function registerGuest(int $seasonId, string $guestId, ?string $locale): bool
+    public static function registerGuest(int $seasonId, string $guestId, ?string $locale, array $origin = []): bool
     {
-        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, guest_id, locale) VALUES (?, ?, ?)
+        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, guest_id, locale, country, platform, utm) VALUES (?, ?, ?, ?, ?, ?)
                                   ON CONFLICT (season_id, guest_id) WHERE guest_id IS NOT NULL DO NOTHING");
-        $st->execute([$seasonId, $guestId, $locale]);
+        $st->execute([$seasonId, $guestId, $locale, $origin['country'] ?? null, $origin['platform'] ?? null, $origin['utm'] ?? null]);
         return $st->rowCount() === 1;
     }
 
     /** "Notify me" from the web: the email, sent once with Resend when the race starts. */
-    public static function registerEmail(int $seasonId, string $email, ?string $locale): bool
+    public static function registerEmail(int $seasonId, string $email, ?string $locale, array $origin = []): bool
     {
-        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, email, locale) VALUES (?, ?, ?)
+        // web_guest_id: this browser's guest id, which links the email to the browser's web guess (Admin, 2026-12-10).
+        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, email, locale, country, platform, utm, web_guest_id) VALUES (?, ?, ?, ?, ?, ?, ?)
                                   ON CONFLICT (season_id, lower(email)) WHERE email IS NOT NULL DO NOTHING");
-        $st->execute([$seasonId, mb_strtolower(trim($email)), $locale]);
+        $st->execute([$seasonId, mb_strtolower(trim($email)), $locale, $origin['country'] ?? null, $origin['platform'] ?? 'web', $origin['utm'] ?? null, $origin['guestId'] ?? null]);
         return $st->rowCount() === 1;
+    }
+
+    /**
+     * Where an "I'm in" or a guess comes from (Admin's stats, 2026-12-10): {country (CF-IPCountry), platform (X-Platform,
+     * null when unknown), utm (the campaign tags a web visitor sent: utm_source / medium / campaign / content / term, as
+     * JSON, or null)}. Never an IP.
+     */
+    public static function origin(array $body = []): array
+    {
+        $p = Request::platform();
+        $utm = [];
+        foreach (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as $k) {
+            $v = $body['utm'][$k] ?? null;
+            if (is_string($v) && ($v = trim($v)) !== '') $utm[$k] = mb_substr(preg_replace('/[\x00-\x1F\x7F]/u', '', $v), 0, 100);
+        }
+        return ['country' => Request::country(), 'platform' => $p === 'unknown' ? null : $p,
+                'utm' => $utm ? json_encode($utm, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null];
     }
 
     /** A plausible email (one @, a dot in the domain, no spaces, at most 254 chars). */

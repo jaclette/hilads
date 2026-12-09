@@ -14331,17 +14331,19 @@ $router->add('POST', '/api/v1/contest/notify', function () {
     if ($season === null || (int) ($body['seasonId'] ?? 0) !== $season['id'] || !in_array(Contest::phase($season), ['upcoming', 'teaser'], true)) {
         Response::json(['error' => 'Nothing to be notified about', 'code' => 'closed'], 409);
     }
+    // Where it came from (Admin's stats, 2026-12-10): country, platform, a web visitor's campaign tags.
+    $origin = ContestNotify::origin($body);
     if ($user !== null) {
         // emailOk: the tap was made under "We'll send you a notification and one email on start day" (the consent).
-        $new = ContestNotify::register($season['id'], $user['id'], ($body['emailOk'] ?? null) === true);
+        $new = ContestNotify::register($season['id'], $user['id'], ($body['emailOk'] ?? null) === true, $origin);
     } else {
         $guestId = trim((string) ($body['guestId'] ?? ''));
         $email   = trim((string) ($body['email'] ?? ''));
         if ($email !== '') {
             if (!ContestNotify::validEmail($email)) Response::json(['error' => 'Invalid email', 'code' => 'invalid_email'], 400);
-            $new = ContestNotify::registerEmail($season['id'], $email, $locale);
+            $new = ContestNotify::registerEmail($season['id'], $email, $locale, $origin + ['guestId' => GuestIdentity::current()]);
         } elseif (preg_match('/^[A-Za-z0-9_-]{8,64}$/', $guestId)) {
-            $new = ContestNotify::registerGuest($season['id'], $guestId, $locale);
+            $new = ContestNotify::registerGuest($season['id'], $guestId, $locale, $origin);
         } else {
             Response::json(['error' => 'Sign in, or send a guestId or an email', 'code' => 'invalid'], 400);
         }
@@ -14365,7 +14367,9 @@ $router->add('POST', '/api/v1/contest/guess', function () {
     $guestId = $user === null ? GuestIdentity::current() : null;
     if ($user === null && $guestId === null) Response::json(['error' => 'No identity', 'code' => 'no_identity'], 400);
     try {
-        $result = ContestTeaser::guess($season, $user['id'] ?? null, $guestId, Invites::installId(), Invites::ipHash(), (string) ($body['option'] ?? ''));
+        $o = ContestNotify::origin();
+        $result = ContestTeaser::guess($season, $user['id'] ?? null, $guestId, Invites::installId(), Invites::ipHash(), (string) ($body['option'] ?? ''),
+                                       $o['country'], $o['platform']);
     } catch (InvalidArgumentException $e) {
         Response::json(['error' => 'Cannot guess', 'code' => $e->getMessage()], 400);
     }
