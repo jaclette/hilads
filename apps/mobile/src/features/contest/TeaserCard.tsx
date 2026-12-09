@@ -11,13 +11,15 @@ import { TeaserPhotos, TeaserThumb } from './teaserPhotos';
  */
 export const TEASER_ORANGE = ['#FF8A3D', '#E8532A'] as const;
 
-export function TeaserCard({ size, height, tag, test, title, sub, action, progress, testID }: {
-  size: 'large' | 'small'; height: number; tag?: string | null; test?: string | null; title: string; sub?: string | null;
+export function TeaserCard({ size, height, bandHeight, tag, test, title, sub, action, progress, testID }: {
+  /** height: a fixed card (Today). bandHeight instead: the photos at that height and the card as tall as its text (the Trip header). */
+  size: 'large' | 'small'; height?: number; bandHeight?: number; tag?: string | null; test?: string | null; title: string; sub?: string | null;
   action?: ReactNode; progress?: number | null; testID?: string;
 }) {
-  const bandH = size === 'large' ? Math.max(72, height - 74) : 0;
+  const bandH = size === 'large' ? (bandHeight ?? Math.max(72, (height ?? 168) - 74)) : 0;
+  const auto = size === 'large' && bandHeight !== undefined;
   return (
-    <View style={[styles.card, size === 'small' ? styles.small : null, { height }]} testID={testID}>
+    <View style={[styles.card, size === 'small' ? styles.small : null, auto ? null : { height }]} testID={testID}>
       <LinearGradient colors={TEASER_ORANGE} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       {size === 'large' ? (
         <>
@@ -30,10 +32,10 @@ export function TeaserCard({ size, height, tag, test, title, sub, action, progre
               </View>
             )}
           </View>
-          <View style={styles.text}>
+          <View style={[styles.text, auto && styles.textAuto]}>
             <View style={{ flex: 1 }}>
               <Text style={styles.title} numberOfLines={2} maxFontSizeMultiplier={1.25}>{title}</Text>
-              {!!sub && <Text style={styles.sub} numberOfLines={1} maxFontSizeMultiplier={1.25}>{sub}</Text>}
+              {!!sub && <Text style={styles.sub} numberOfLines={auto ? 4 : 1} maxFontSizeMultiplier={1.25}>{sub}</Text>}
             </View>
             {action}
           </View>
@@ -75,6 +77,7 @@ const styles = StyleSheet.create({
   tag:    { backgroundColor: '#FFD84A', color: '#2B1A12', fontSize: 10.5, fontWeight: '900', letterSpacing: 0.3, borderRadius: 7, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 3 },
   test:   { backgroundColor: '#2B1A12', color: '#FFFFFF', fontSize: 10, fontWeight: '900', borderRadius: 6, overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 2 },
   text:   { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingBottom: 6 },
+  textAuto: { flex: 0, paddingTop: 10, paddingBottom: 14 },
   title:  { fontSize: 17, lineHeight: 20, fontWeight: '900', color: '#FFFFFF' },
   sub:    { fontSize: 12.5, lineHeight: 16, fontWeight: '700', color: '#FFF1E6', marginTop: 2, fontVariant: ['tabular-nums'] },
   thumb:  { width: 48, height: 48, borderRadius: 12, overflow: 'hidden' },

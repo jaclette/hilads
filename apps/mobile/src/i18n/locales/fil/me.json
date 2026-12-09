@@ -819,7 +819,10 @@
       "shareStarts": "Magsisimula ang contest sa {{date}}.",
       "shareText": "Hula ko para sa Hilads trip: {{guess}}. Ikaw?",
       "shareTextWon": "Tama ang hula ko: {{answer}}! Isang Hilads player ang mananalo ng biyahe.",
-      "copied": "Nakopya ang link"
+      "copied": "Nakopya ang link",
+      "line": "Magsisimula ang photo contest sa {{date}}. Ang mananalo ang makakakuha ng biyahe, na mabubuksan kapag {{count}} player na ang sumali.",
+      "lineNoGoal": "Magsisimula ang photo contest sa {{date}}. Ang mananalo ang makakakuha ng biyahe.",
+      "tag": "Misteryosong biyahe"
     },
     "reveal": {
       "kicker": "Ang sagot",

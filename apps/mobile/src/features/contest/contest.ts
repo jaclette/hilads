@@ -315,6 +315,19 @@ export function daysLeft(endDate: string): number {
 
 /** A challenge date (YYYY-MM-DD) as a short day in the app's language. */
 export function contestDate(date: string, locale: string): string {
+  return dayMonth(date, locale, 'short');
+}
+
+/**
+ * "1 February" in the reader's language (YYYY-MM-DD, UTC), with the first of the month as an ordinal where the language
+ * writes it so (2026-12-10): French "1er février", Italian "1º febbraio", Brazilian Portuguese "1º de fevereiro".
+ */
+export function dayMonth(date: string, locale: string, month: 'long' | 'short' = 'long'): string {
   const d = new Date(`${date}T12:00:00Z`);
-  return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const s = d.toLocaleDateString(locale, { day: 'numeric', month, timeZone: 'UTC' });
+  if (d.getUTCDate() !== 1) return s;
+  const l = locale.toLowerCase();
+  if (l.startsWith('fr')) return s.replace(/^1(?=\s)/, '1er');
+  if (l.startsWith('it') || l === 'pt-br' || l === 'pt') return s.replace(/^1(?=\s)/, '1º');
+  return s;
 }

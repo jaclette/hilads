@@ -9,7 +9,7 @@ import { useThemedStyles } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/ui';
 import { track } from '@/services/analytics';
-import { guessContest, type ContestOverview } from './contest';
+import { dayMonth, guessContest, type ContestOverview } from './contest';
 import { setContestOverview } from './useContestTab';
 import { useTripNotify } from './useTripNotify';
 import { CountdownBoard } from './Countdown';
@@ -56,14 +56,13 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   const imIn = () => { if (notify.notified) return; track('teaser_in', { guest: !account }); void notify.notify(); };
   const revealAt = tz.revealAt ? Date.parse(tz.revealAt) : NaN;
   // Dates written out ("February 1"), as the season's own words (2026-12-10).
-  const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const longDate = (d: string) => dayMonth(d, i18n.language, 'long');
   const answerDate = tz.revealAt ? longDate(tz.revealAt.slice(0, 10)) : '';
   const startDate = s.startDate ? longDate(s.startDate) : '';
-  const answerLine = tz.comingSoon || !answerDate ? t('trip.bn.answerSoon') : t('trip.teaser.answerOn', { date: answerDate });
 
   // The clues (2026-12-10): the ones out, numbered, then the next one's date; nothing before the first.
-  const shortDay = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const Clues = () => !tz.clues?.length && !tz.nextClue ? null : (
+  const shortDay = (d: string) => dayMonth(d, i18n.language, 'short');
+  const clues = !tz.clues?.length && !tz.nextClue ? null : (
     <View style={styles.clues} testID="teaser-clues">
       <View style={styles.cluesHead}>
         <Text style={styles.howTitle}>{t('trip.teaser.cluesTitle')}</Text>
@@ -82,7 +81,9 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   return (
     <>
     <ScrollView style={styles.screen} contentContainerStyle={[styles.body, { paddingTop: insets.top + Space.md }]} testID="teaser-screen">
-      <TeaserCard size="large" height={196} title={tz.headline} sub={answerLine} />
+      {/* Under the headline (2026-12-10): the contest's start, the prize and its condition. */}
+      <TeaserCard size="large" bandHeight={122} title={tz.headline}
+                  sub={s.goalPlayers ? t('trip.teaser.line', { date: startDate, count: s.goalPlayers }) : t('trip.teaser.lineNoGoal', { date: startDate })} />
 
       {!guessed ? (
         <View style={styles.block} testID="teaser-guess">
@@ -98,7 +99,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
             ))}
             <Text style={styles.howFirst}>{tz.comingSoon || !answerDate ? t('trip.teaser.howFirstSoon') : t('trip.teaser.howFirst', { date: answerDate })}</Text>
           </View>
-          <Clues />
+          {clues}
           <Text style={styles.question} accessibilityRole="header">{tz.question}</Text>
           {tz.options.map(o => (
             <Pressable key={o.key} onPress={() => guess(o.key)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: tz.myGuess === o.key }}
@@ -139,7 +140,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
           <Pressable onPress={() => setChanging(true)} hitSlop={8} accessibilityRole="button" testID="teaser-change">
             <Text style={styles.link}>{t('trip.teaser.change')}</Text>
           </Pressable>
-          <Clues />
+          {clues}
           {tz.comingSoon || !Number.isFinite(revealAt)
             ? <Text style={styles.answer}>{t('trip.bn.answerSoon')}</Text>
             : <CountdownBoard target={{ at: revealAt, label: 'cdAnswer' }} />}

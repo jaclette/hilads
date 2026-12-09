@@ -1,3 +1,4 @@
+import { dayMonth } from './bannerText'
 import i18next from 'i18next'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -26,7 +27,7 @@ import { storeLink } from '../../lib/storeLinks.mjs'
 const SECTIONS = ['overview', 'ranking', 'friends', 'rules']
 const SLIM = 52
 const useT = () => useTranslation('profile', { keyPrefix: 'pp' })
-const shortDate = (date, locale) => new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+const shortDate = (date, locale) => dayMonth(date, locale, 'short')
 const shift = (date, days) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10) }
 const isOver = s => s.phase === 'over' || s.phase === 'ended'
 // The boarding row only while boarding still means something (critique 2026-11-29): never after the end, nor in
@@ -662,12 +663,12 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
     track('teaser_in', { guest: false, platform_surface: 'web' })
     notifyContest(s.id, i18n.language).then(setData).catch(() => setJustIn(false))
   }
-  const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', timeZone: 'UTC' })
+  const longDate = (d) => dayMonth(d, i18n.language, 'long')
   const answerLong = tz.revealAt ? longDate(tz.revealAt.slice(0, 10)) : ''
   const startLong = s.startDate ? longDate(s.startDate) : ''
   const soon = tz.comingSoon || !answerLong
   // The clues (2026-12-10): the ones out, numbered, then the next one's date; nothing before the first.
-  const shortDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const shortDay = (d) => dayMonth(d, i18n.language, 'short')
   const clues = !tz.clues?.length && !tz.nextClue ? null : (
     <div className="tz-clues" data-testid="teaser-clues">
       <div className="tz-clues-head"><b>{t('trip.teaser.cluesTitle')}</b>{tz.newClue && <span className="tz-new">{t('trip.teaser.newToday')}</span>}</div>
@@ -680,7 +681,9 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   return (
     <div className="full-page full-page--tab tr-page">
       <div className="page-body tz-body" data-testid="teaser-screen">
-        <TeaserCard size="large" tall title={tz.headline} sub={soon ? t('trip.bn.answerSoon') : t('trip.teaser.answerOn', { date: answerLong })} />
+        {/* Under the headline (2026-12-10): the contest's start, the prize and its condition. */}
+        <TeaserCard size="large" tall title={tz.headline}
+                    sub={s.goalPlayers ? t('trip.teaser.line', { date: startLong, count: s.goalPlayers }) : t('trip.teaser.lineNoGoal', { date: startLong })} />
         {!guessed ? (
           <section className="tz-block" data-testid="teaser-guess">
             {/* How it works (2026-12-10): what the guess is for; dates and the goal from the season, no destination, no prize. */}

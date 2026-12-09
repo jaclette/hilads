@@ -12883,7 +12883,8 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
    the action in words. Fixed colors: the same object in light and dark. */
 .tzc { position: relative; overflow: hidden; flex-shrink: 0; color: #fff; background: linear-gradient(135deg, #FF8A3D, #E8532A); box-shadow: 0 6px 14px rgba(120, 60, 0, .22); cursor: pointer; }
 .tzc--lg { display: flex; flex-direction: column; border-radius: 22px; height: 176px; }
-.tzc--lg.is-tall { height: 204px; cursor: default; }
+.tzc--lg.is-tall { height: auto; cursor: default; }
+.tzc--lg.is-tall .tzc-text { padding: 10px 14px 14px; }
 .tzc-band { display: block; height: 104px; flex: 0 0 auto; }
 .tzc--lg.is-tall .tzc-band { height: 132px; }
 .tzp { display: flex; gap: 3px; background: #FFF5EA; }

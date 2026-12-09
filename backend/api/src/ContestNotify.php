@@ -318,6 +318,10 @@ final class ContestNotify
         $d = (int) gmdate('j', $t);
         $m = (int) gmdate('n', $t);
         $name = static fn(string $k): string => self::MONTHS[$k][$m - 1];
+        // The first of the month as an ordinal where the language writes it so (2026-12-10): "1er février", "1º febbraio".
+        if ($d === 1 && $l === 'fr') return '1er ' . $name('fr');
+        if ($d === 1 && $l === 'it') return '1º ' . $name('it');
+        if ($d === 1 && $l === 'pt-br') return '1º de ' . $name('pt');
         return match ($l) {
             'zh-hans', 'zh-hant', 'ja' => "{$m}月{$d}日",
             'ko'                       => "{$m}월 {$d}일",

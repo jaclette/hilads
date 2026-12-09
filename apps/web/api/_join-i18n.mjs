@@ -4,6 +4,8 @@
  */
 export const JOIN_STRINGS = {
  "en": {
+  "teaserLine2": "A photo contest starts on {{date}}. The winner gets the trip, unlocked when {{count}} players join.",
+  "teaserLine2NoGoal": "A photo contest starts on {{date}}. The winner gets the trip.",
   "teaserNote": "Tap to guess on the web, no app needed. Answer on {{date}}.",
   "teaserNoteSoon": "Tap to guess on the web, no app needed. Answer very soon.",
   "teaserClues": "Clues so far",
@@ -102,6 +104,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "I live elsewhere"
  },
  "fr": {
+  "teaserLine2": "Un concours photo commence le {{date}}. Le gagnant remporte le voyage, débloqué dès {{count}} joueurs.",
+  "teaserLine2NoGoal": "Un concours photo commence le {{date}}. Le gagnant remporte le voyage.",
   "teaserNote": "Touche pour deviner sur le web, sans app. Réponse le {{date}}.",
   "teaserNoteSoon": "Touche pour deviner sur le web, sans app. Réponse très bientôt.",
   "teaserClues": "Les indices jusqu'ici",
@@ -200,6 +204,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "J'habite ailleurs"
  },
  "de": {
+  "teaserLine2": "Am {{date}} startet ein Fotowettbewerb. Der Gewinner bekommt die Reise, freigeschaltet ab {{count}} Spielern.",
+  "teaserLine2NoGoal": "Am {{date}} startet ein Fotowettbewerb. Der Gewinner bekommt die Reise.",
   "teaserNote": "Tippe, um im Web zu raten, ohne App. Antwort am {{date}}.",
   "teaserNoteSoon": "Tippe, um im Web zu raten, ohne App. Antwort sehr bald.",
   "teaserClues": "Hinweise bisher",
@@ -298,6 +304,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Ich wohne woanders"
  },
  "es": {
+  "teaserLine2": "Un concurso de fotos empieza el {{date}}. El ganador se lleva el viaje, que se desbloquea cuando se unan {{count}} jugadores.",
+  "teaserLine2NoGoal": "Un concurso de fotos empieza el {{date}}. El ganador se lleva el viaje.",
   "teaserNote": "Toca para adivinar en la web, sin app. Respuesta el {{date}}.",
   "teaserNoteSoon": "Toca para adivinar en la web, sin app. Respuesta muy pronto.",
   "teaserClues": "Pistas hasta ahora",
@@ -396,6 +404,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo en otro lugar"
  },
  "it": {
+  "teaserLine2": "Un concorso fotografico parte il {{date}}. Il vincitore si aggiudica il viaggio, sbloccato quando si uniscono {{count}} giocatori.",
+  "teaserLine2NoGoal": "Un concorso fotografico parte il {{date}}. Il vincitore si aggiudica il viaggio.",
   "teaserNote": "Tocca per indovinare sul web, senza app. Risposta il {{date}}.",
   "teaserNoteSoon": "Tocca per indovinare sul web, senza app. Risposta a brevissimo.",
   "teaserClues": "Gli indizi finora",
@@ -494,6 +504,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo altrove"
  },
  "pt-br": {
+  "teaserLine2": "Um concurso de fotos começa em {{date}}. O vencedor ganha a viagem, liberada quando {{count}} jogadores entrarem.",
+  "teaserLine2NoGoal": "Um concurso de fotos começa em {{date}}. O vencedor ganha a viagem.",
   "teaserNote": "Toque para palpitar na web, sem app. Resposta em {{date}}.",
   "teaserNoteSoon": "Toque para palpitar na web, sem app. Resposta muito em breve.",
   "teaserClues": "Pistas até agora",
@@ -592,6 +604,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Moro em outro lugar"
  },
  "pt-pt": {
+  "teaserLine2": "Um concurso de fotos começa a {{date}}. O vencedor ganha a viagem, desbloqueada quando {{count}} jogadores aderirem.",
+  "teaserLine2NoGoal": "Um concurso de fotos começa a {{date}}. O vencedor ganha a viagem.",
   "teaserNote": "Toca para adivinhar na web, sem app. Resposta a {{date}}.",
   "teaserNoteSoon": "Toca para adivinhar na web, sem app. Resposta muito em breve.",
   "teaserClues": "Pistas até agora",
@@ -690,6 +704,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo noutro sítio"
  },
  "nl": {
+  "teaserLine2": "Op {{date}} start een fotowedstrijd. De winnaar krijgt de reis, ontgrendeld zodra {{count}} spelers meedoen.",
+  "teaserLine2NoGoal": "Op {{date}} start een fotowedstrijd. De winnaar krijgt de reis.",
   "teaserNote": "Tik om op het web te raden, geen app nodig. Antwoord op {{date}}.",
   "teaserNoteSoon": "Tik om op het web te raden, geen app nodig. Antwoord heel snel.",
   "teaserClues": "Hints tot nu toe",
@@ -788,6 +804,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Ik woon ergens anders"
  },
  "id": {
+  "teaserLine2": "Kontes foto dimulai pada {{date}}. Pemenangnya mendapat perjalanan ini, yang terbuka saat {{count}} pemain bergabung.",
+  "teaserLine2NoGoal": "Kontes foto dimulai pada {{date}}. Pemenangnya mendapat perjalanan ini.",
   "teaserNote": "Ketuk untuk menebak di web, tanpa aplikasi. Jawaban pada {{date}}.",
   "teaserNoteSoon": "Ketuk untuk menebak di web, tanpa aplikasi. Jawaban segera keluar.",
   "teaserClues": "Petunjuk sejauh ini",
@@ -879,6 +897,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Saya tinggal di tempat lain"
  },
  "fil": {
+  "teaserLine2": "Magsisimula ang photo contest sa {{date}}. Ang mananalo ang makakakuha ng biyahe, na mabubuksan kapag {{count}} player na ang sumali.",
+  "teaserLine2NoGoal": "Magsisimula ang photo contest sa {{date}}. Ang mananalo ang makakakuha ng biyahe.",
   "teaserNote": "I-tap para manghula sa web, walang app. Sagot sa {{date}}.",
   "teaserNoteSoon": "I-tap para manghula sa web, walang app. Sagot sa lalong madaling panahon.",
   "teaserClues": "Mga clue sa ngayon",
@@ -977,6 +997,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Sa ibang lugar ako nakatira"
  },
  "hi": {
+  "teaserLine2": "{{date}} से एक फ़ोटो प्रतियोगिता शुरू होगी। विजेता को यात्रा मिलेगी, जो {{count}} खिलाड़ियों के जुड़ने पर अनलॉक होगी।",
+  "teaserLine2NoGoal": "{{date}} से एक फ़ोटो प्रतियोगिता शुरू होगी। विजेता को यात्रा मिलेगी।",
   "teaserNote": "वेब पर अंदाज़ा लगाने के लिए टैप करो, ऐप की ज़रूरत नहीं। जवाब {{date}} को।",
   "teaserNoteSoon": "वेब पर अंदाज़ा लगाने के लिए टैप करो, ऐप की ज़रूरत नहीं। जवाब जल्द ही।",
   "teaserClues": "अब तक के संकेत",
@@ -1075,6 +1097,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "मैं कहीं और रहता/रहती हूँ"
  },
  "ja": {
+  "teaserLine2": "フォトコンテストは{{date}}スタート。優勝者に旅行をプレゼント。{{count}}人が参加すると解放されます。",
+  "teaserLine2NoGoal": "フォトコンテストは{{date}}スタート。優勝者に旅行をプレゼント。",
   "teaserNote": "タップしてWebで予想（アプリ不要）。答えは {{date}}。",
   "teaserNoteSoon": "タップしてWebで予想（アプリ不要）。答えはまもなく。",
   "teaserClues": "これまでのヒント",
@@ -1166,6 +1190,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "別の国に住んでいます"
  },
  "ko": {
+  "teaserLine2": "사진 콘테스트가 {{date}}에 시작돼요. 우승자가 여행을 받아요. {{count}}명이 참여하면 열려요.",
+  "teaserLine2NoGoal": "사진 콘테스트가 {{date}}에 시작돼요. 우승자가 여행을 받아요.",
   "teaserNote": "탭해서 웹에서 맞혀 보세요. 앱이 없어도 돼요. {{date}} 정답 공개.",
   "teaserNoteSoon": "탭해서 웹에서 맞혀 보세요. 앱이 없어도 돼요. 곧 정답 공개.",
   "teaserClues": "지금까지의 힌트",
@@ -1257,6 +1283,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "다른 나라에 살아요"
  },
  "ru": {
+  "teaserLine2": "Фотоконкурс стартует {{date}}. Победитель получает поездку, она откроется, когда присоединятся {{count}} игроков.",
+  "teaserLine2NoGoal": "Фотоконкурс стартует {{date}}. Победитель получает поездку.",
   "teaserNote": "Нажми, чтобы угадать в браузере, без приложения. Ответ {{date}}.",
   "teaserNoteSoon": "Нажми, чтобы угадать в браузере, без приложения. Ответ совсем скоро.",
   "teaserClues": "Подсказки на сегодня",
@@ -1369,6 +1397,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Я живу в другой стране"
  },
  "ar": {
+  "teaserLine2": "تبدأ مسابقة صور في {{date}}. يربح الفائز الرحلة، وتُفتح عندما ينضم {{count}} لاعب.",
+  "teaserLine2NoGoal": "تبدأ مسابقة صور في {{date}}. يربح الفائز الرحلة.",
   "teaserNote": "اضغط لتخمّن على الويب دون تطبيق. الإجابة في {{date}}.",
   "teaserNoteSoon": "اضغط لتخمّن على الويب دون تطبيق. الإجابة قريبًا جدًا.",
   "teaserClues": "التلميحات حتى الآن",
@@ -1495,6 +1525,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "أعيش في مكان آخر"
  },
  "th": {
+  "teaserLine2": "การประกวดภาพถ่ายเริ่ม {{date}} ผู้ชนะได้ทริปนี้ ซึ่งจะปลดล็อกเมื่อมีผู้เล่น {{count}} คน",
+  "teaserLine2NoGoal": "การประกวดภาพถ่ายเริ่ม {{date}} ผู้ชนะได้ทริปนี้",
   "teaserNote": "แตะเพื่อทายบนเว็บ ไม่ต้องใช้แอป เฉลยวันที่ {{date}}",
   "teaserNoteSoon": "แตะเพื่อทายบนเว็บ ไม่ต้องใช้แอป เฉลยเร็วๆ นี้",
   "teaserClues": "คำใบ้ที่ออกมาแล้ว",
@@ -1586,6 +1618,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "ฉันอาศัยอยู่ที่อื่น"
  },
  "vi": {
+  "teaserLine2": "Cuộc thi ảnh bắt đầu {{date}}. Người thắng nhận chuyến đi, được mở khi có {{count}} người tham gia.",
+  "teaserLine2NoGoal": "Cuộc thi ảnh bắt đầu {{date}}. Người thắng nhận chuyến đi.",
   "teaserNote": "Chạm để đoán trên web, không cần ứng dụng. Đáp án vào {{date}}.",
   "teaserNoteSoon": "Chạm để đoán trên web, không cần ứng dụng. Sắp có đáp án.",
   "teaserClues": "Các gợi ý đến giờ",
@@ -1677,6 +1711,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Tôi sống ở nơi khác"
  },
  "zh-hans": {
+  "teaserLine2": "摄影比赛 {{date}} 开始。获胜者赢得这趟旅行，参加人数达到 {{count}} 人即解锁。",
+  "teaserLine2NoGoal": "摄影比赛 {{date}} 开始。获胜者赢得这趟旅行。",
   "teaserNote": "点一下即可在网页上猜，无需下载 App。{{date}} 揭晓答案。",
   "teaserNoteSoon": "点一下即可在网页上猜，无需下载 App。答案即将揭晓。",
   "teaserClues": "目前的线索",
@@ -1768,6 +1804,8 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "我住在别处"
  },
  "zh-hant": {
+  "teaserLine2": "攝影比賽 {{date}} 開始。獲勝者贏得這趟旅行，參加人數達到 {{count}} 人即解鎖。",
+  "teaserLine2NoGoal": "攝影比賽 {{date}} 開始。獲勝者贏得這趟旅行。",
   "teaserNote": "點一下即可在網頁上猜，無需下載 App。{{date}} 揭曉答案。",
   "teaserNoteSoon": "點一下即可在網頁上猜，無需下載 App。答案即將揭曉。",
   "teaserClues": "目前的線索",

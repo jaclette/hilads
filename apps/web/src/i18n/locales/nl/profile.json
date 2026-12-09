@@ -868,7 +868,10 @@
         "shareStarts": "De wedstrijd start op {{date}}.",
         "shareText": "Mijn gok voor de Hilads-reis: {{guess}}. En jij?",
         "shareTextWon": "Goed geraden: {{answer}}! Eén Hilads-speler wint de reis.",
-        "copied": "Link gekopieerd"
+        "copied": "Link gekopieerd",
+        "line": "Op {{date}} start een fotowedstrijd. De winnaar krijgt de reis, ontgrendeld zodra {{count}} spelers meedoen.",
+        "lineNoGoal": "Op {{date}} start een fotowedstrijd. De winnaar krijgt de reis.",
+        "tag": "Mysteriereis"
       },
       "reveal": {
         "kicker": "Het antwoord",

@@ -18,7 +18,20 @@ const ACTION = {
   join: 'trip.bn.act.join', signup: 'trip.bn.act.signup', post: 'trip.bn.act.post', vote: 'trip.bn.act.vote', result: 'trip.bn.act.result',
   guess: 'trip.bn.act.guess', seeTrip: 'trip.bn.act.seeTrip',
 }
-const shortDate = (date, locale) => new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+/**
+ * "1 February" in the reader's language (YYYY-MM-DD, UTC), with the first of the month as an ordinal where the language
+ * writes it so (2026-12-10): French "1er février", Italian "1º febbraio", Brazilian Portuguese "1º de fevereiro".
+ */
+export function dayMonth(date, locale, month = 'long') {
+  const d = new Date(`${date}T12:00:00Z`)
+  const s = d.toLocaleDateString(locale, { day: 'numeric', month, timeZone: 'UTC' })
+  if (d.getUTCDate() !== 1) return s
+  const l = String(locale).toLowerCase()
+  if (l.startsWith('fr')) return s.replace(/^1(?=\s)/, '1er')
+  if (l.startsWith('it') || l === 'pt-br' || l === 'pt') return s.replace(/^1(?=\s)/, '1º')
+  return s
+}
+const shortDate = (date, locale) => dayMonth(date, locale, 'short')
 
 export function bannerText(b, s, t, lang, now) {
   const prize = s.prize?.title || s.name

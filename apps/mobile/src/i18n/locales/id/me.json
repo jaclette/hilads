@@ -801,7 +801,10 @@
       "shareStarts": "Kontes dimulai {{date}}.",
       "shareText": "Tebakanku untuk perjalanan Hilads: {{guess}}. Kalau kamu?",
       "shareTextWon": "Tebakanku benar: {{answer}}! Satu pemain Hilads memenangkan perjalanannya.",
-      "copied": "Tautan disalin"
+      "copied": "Tautan disalin",
+      "line": "Kontes foto dimulai pada {{date}}. Pemenangnya mendapat perjalanan ini, yang terbuka saat {{count}} pemain bergabung.",
+      "lineNoGoal": "Kontes foto dimulai pada {{date}}. Pemenangnya mendapat perjalanan ini.",
+      "tag": "Perjalanan misterius"
     },
     "reveal": {
       "kicker": "Jawabannya",

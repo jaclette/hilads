@@ -868,7 +868,10 @@
         "shareStarts": "The contest starts {{date}}.",
         "shareText": "My guess for the Hilads trip: {{guess}}. Where do you think?",
         "shareTextWon": "I guessed it: {{answer}}! One Hilads player wins the trip.",
-        "copied": "Link copied"
+        "copied": "Link copied",
+        "line": "A photo contest starts on {{date}}. The winner gets the trip, unlocked when {{count}} players join.",
+        "lineNoGoal": "A photo contest starts on {{date}}. The winner gets the trip.",
+        "tag": "Mystery trip"
       },
       "reveal": {
         "kicker": "The answer",

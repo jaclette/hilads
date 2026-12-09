@@ -851,7 +851,10 @@
         "shareStarts": "コンテストは{{date}}スタート。",
         "shareText": "Hilads の旅行の行き先、私の予想は{{guess}}。あなたは？",
         "shareTextWon": "当たった：{{answer}}！Hilads プレイヤー1人に旅行をプレゼント。",
-        "copied": "リンクをコピーしました"
+        "copied": "リンクをコピーしました",
+        "line": "フォトコンテストは{{date}}スタート。優勝者に旅行をプレゼント。{{count}}人が参加すると解放されます。",
+        "lineNoGoal": "フォトコンテストは{{date}}スタート。優勝者に旅行をプレゼント。",
+        "tag": "ミステリー旅行"
       },
       "reveal": {
         "kicker": "答え",

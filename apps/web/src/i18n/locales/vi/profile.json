@@ -851,7 +851,10 @@
         "shareStarts": "Cuộc thi bắt đầu {{date}}.",
         "shareText": "Dự đoán của mình cho chuyến đi Hilads: {{guess}}. Bạn nghĩ sao?",
         "shareTextWon": "Mình đoán đúng: {{answer}}! Một người chơi Hilads sẽ thắng chuyến đi.",
-        "copied": "Đã sao chép liên kết"
+        "copied": "Đã sao chép liên kết",
+        "line": "Cuộc thi ảnh bắt đầu {{date}}. Người thắng nhận chuyến đi, được mở khi có {{count}} người tham gia.",
+        "lineNoGoal": "Cuộc thi ảnh bắt đầu {{date}}. Người thắng nhận chuyến đi.",
+        "tag": "Chuyến đi bí ẩn"
       },
       "reveal": {
         "kicker": "Đáp án",

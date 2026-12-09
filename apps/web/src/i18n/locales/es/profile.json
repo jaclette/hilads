@@ -881,7 +881,10 @@
         "shareStarts": "El concurso empieza el {{date}}.",
         "shareText": "Mi apuesta para el viaje de Hilads: {{guess}}. ¿Y tú?",
         "shareTextWon": "Acerté: ¡{{answer}}! Un jugador de Hilads gana el viaje.",
-        "copied": "Enlace copiado"
+        "copied": "Enlace copiado",
+        "line": "Un concurso de fotos empieza el {{date}}. El ganador se lleva el viaje, que se desbloquea cuando se unan {{count}} jugadores.",
+        "lineNoGoal": "Un concurso de fotos empieza el {{date}}. El ganador se lleva el viaje.",
+        "tag": "Viaje misterioso"
       },
       "reveal": {
         "kicker": "La respuesta",

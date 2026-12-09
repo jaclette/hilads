@@ -7,7 +7,7 @@ import { Button } from '@/ui';
 import { track } from '@/services/analytics';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import type { ShareContent } from '@/features/share/content';
-import type { ContestReveal } from './contest';
+import { dayMonth, type ContestReveal } from './contest';
 
 /**
  * The teaser's answer (2026-12-10, slice 2), on top of the Trip tab for 7 days after the reveal (the season's photos
@@ -25,7 +25,7 @@ export function RevealCard({ reveal, headline, startDate }: { reveal: ContestRev
   const answer = `${a.label} ${a.emoji}`;
   const mine = reveal.options.find(o => o.key === reveal.myGuess);
   const pctRight = reveal.results.pct?.[a.key];
-  const start = new Date(`${startDate}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const start = dayMonth(startDate, i18n.language, 'long');
   return (
     <View style={styles.card} testID="teaser-reveal">
       <Text style={styles.kicker}>{t('trip.reveal.kicker')}</Text>

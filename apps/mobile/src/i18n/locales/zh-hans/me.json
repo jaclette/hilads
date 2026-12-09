@@ -801,7 +801,10 @@
       "shareStarts": "比赛 {{date}} 开始。",
       "shareText": "我对 Hilads 旅行的猜测：{{guess}}。你觉得呢？",
       "shareTextWon": "我猜对了：{{answer}}！一位 Hilads 玩家将赢得这趟旅行。",
-      "copied": "链接已复制"
+      "copied": "链接已复制",
+      "line": "摄影比赛 {{date}} 开始。获胜者赢得这趟旅行，参加人数达到 {{count}} 人即解锁。",
+      "lineNoGoal": "摄影比赛 {{date}} 开始。获胜者赢得这趟旅行。",
+      "tag": "神秘之旅"
     },
     "reveal": {
       "kicker": "答案",

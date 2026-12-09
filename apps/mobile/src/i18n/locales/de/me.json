@@ -819,7 +819,10 @@
       "shareStarts": "Der Wettbewerb startet am {{date}}.",
       "shareText": "Mein Tipp für die Hilads-Reise: {{guess}}. Und deiner?",
       "shareTextWon": "Richtig getippt: {{answer}}! Ein Hilads-Spieler gewinnt die Reise.",
-      "copied": "Link kopiert"
+      "copied": "Link kopiert",
+      "line": "Am {{date}} startet ein Fotowettbewerb. Der Gewinner bekommt die Reise, freigeschaltet ab {{count}} Spielern.",
+      "lineNoGoal": "Am {{date}} startet ein Fotowettbewerb. Der Gewinner bekommt die Reise.",
+      "tag": "Geheimreise"
     },
     "reveal": {
       "kicker": "Die Antwort",

@@ -851,7 +851,10 @@
         "shareStarts": "콘테스트는 {{date}}에 시작해요.",
         "shareText": "Hilads 여행 목적지 내 예측: {{guess}}. 당신은요?",
         "shareTextWon": "맞혔어요: {{answer}}! Hilads 플레이어 한 명이 여행을 받아요.",
-        "copied": "링크가 복사됐어요"
+        "copied": "링크가 복사됐어요",
+        "line": "사진 콘테스트가 {{date}}에 시작돼요. 우승자가 여행을 받아요. {{count}}명이 참여하면 열려요.",
+        "lineNoGoal": "사진 콘테스트가 {{date}}에 시작돼요. 우승자가 여행을 받아요.",
+        "tag": "미스터리 여행"
       },
       "reveal": {
         "kicker": "정답",

@@ -156,7 +156,7 @@ export function LaunchSeasonCard() {
                    testID="launch-season-card" accessibilityRole="button" accessibilityLabel={label}>
           <Animated.View style={{ flex: 1, opacity: fade }}>
             <TeaserCard size={size === 'full' ? 'large' : 'small'} height={size === 'full' ? TEASER_FULL_H : SLIM_H} testID={`launch-season-${b.state}`}
-                        tag={size === 'full' ? s.name : null} test={s.isTest ? t('contest.test') : null} title={text.title} sub={text.sub}
+                        tag={size === 'full' ? t('trip.teaser.tag') : null} test={s.isTest ? t('contest.test') : null} title={text.title} sub={text.sub}
                         progress={text.progress?.kind === 'bar' ? text.progress.fraction : null}
                         action={words ? <Pulse on={pulse}><TeaserPill label={words} onPress={act} testID="launch-season-action" /></Pulse> : null} />
           </Animated.View>

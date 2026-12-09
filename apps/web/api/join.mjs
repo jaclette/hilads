@@ -93,7 +93,14 @@ const dayLabel = (d, locale) => {
   try { return new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) } catch { return d }
 }
 const dateLabel = (d, locale) => {
-  try { return new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }) } catch { return d }
+  // The first of the month as an ordinal where the language writes it so (2026-12-10): "1er février", "1º febbraio".
+  try {
+    const s = new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' })
+    if (!/-01$/.test(d)) return s
+    if (locale.startsWith('fr')) return s.replace(/^1(?=\s)/, '1er')
+    if (locale.startsWith('it') || locale === 'pt-br') return s.replace(/^1(?=\s)/, '1º')
+    return s
+  } catch { return d }
 }
 // Vercel's image optimizer (vercel.json "images"): WebP at the width shown, q 70. If it can't serve a photo, the
 // image falls back to the original (onerror). Widths must be listed in vercel.json images.sizes.
@@ -164,8 +171,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   const stop = /^(ja|zh)/.test(locale) ? '。' : '.'
   const teaserLine = !s && teaser?.headline
     ? `${teaser.headline}${/[.!?。！？]$/.test(teaser.headline) ? '' : stop} ${teaser.goalPlayers
-        ? t('teaserLine', { count: teaser.goalPlayers, date: dateLabel(teaser.startDate, locale).replace(/ /g, '\u00a0') })
-        : t('teaserLineNoGoal', { date: dateLabel(teaser.startDate, locale).replace(/ /g, '\u00a0') })}`
+        ? t('teaserLine2', { count: teaser.goalPlayers, date: dateLabel(teaser.startDate, locale).replace(/ /g, '\u00a0') })
+        : t('teaserLine2NoGoal', { date: dateLabel(teaser.startDate, locale).replace(/ /g, '\u00a0') })}`
     : null
   // No season (none, or a guessing teaser running: 2026-12-10): the neutral tagline, never a destination.
   const heroTitle = days && s?.destination ? t('heroTitle', { days: P('daysN', days), destination: s.destination }) : (prize.title || t('tagline'))
@@ -196,9 +203,10 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   if (tz) {
     const prefix = locale === 'en' ? '' : `/${locale}`
     const q = (key) => `${prefix}/trip?guess=${encodeURIComponent(key)}&utm_source=${encodeURIComponent(utm.source || 'join')}&utm_medium=${encodeURIComponent(utm.medium || 'landing')}&utm_campaign=${encodeURIComponent(utm.campaign || 'launch_season')}`
+    // Under the headline (2026-12-10): the contest's start, the prize and its condition.
     const cond = tz.goalPlayers
-      ? t('teaserLine', { count: tz.goalPlayers, date: dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') })
-      : t('teaserLineNoGoal', { date: dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') })
+      ? t('teaserLine2', { count: tz.goalPlayers, date: dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') })
+      : t('teaserLine2NoGoal', { date: dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') })
     const answerDay = tz.revealAt ? dateLabel(tz.revealAt.slice(0, 10), locale).replace(/ /g, '\u00a0') : null
     sections.push(`<section class="slide hero tzh" data-tone="dark" id="s-hero">
     <div class="brand"><img src="/logo/icon.svg" alt="" width="34" height="34" /><b>hilads</b></div>

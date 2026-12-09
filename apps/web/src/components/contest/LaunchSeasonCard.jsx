@@ -101,7 +101,7 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
   if (teaser) {
     const words = size === 'slim' && b.action === 'invite' ? t('trip.bn.act.inviteShort') : text.action
     return (
-      <TeaserCard size={size === 'full' ? 'large' : 'small'} tag={size === 'full' ? s.name : null} test={s.isTest ? t('contest.test') : null}
+      <TeaserCard size={size === 'full' ? 'large' : 'small'} tag={size === 'full' ? t('trip.teaser.tag') : null} test={s.isTest ? t('contest.test') : null}
                   title={text.title} sub={text.sub} progress={text.progress?.kind === 'bar' ? text.progress.fraction : null}
                   action={words ? <button type="button" className={`tzc-pill${pulse ? ' is-pulse' : ''}`} onClick={act}>{words}</button> : null}
                   role="button" tabIndex={0} onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state} />

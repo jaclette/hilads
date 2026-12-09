@@ -1,3 +1,4 @@
+import { dayMonth } from './bannerText'
 import { createPortal } from 'react-dom'
 import i18next from 'i18next'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -48,7 +49,7 @@ export function countryName(code, locale) {
   try { return new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code } catch { return code }
 }
 
-const shortDate = (date, locale) => new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+const shortDate = (date, locale) => dayMonth(date, locale, 'short')
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 /** The countdown of a season's phase: start (take-off), final week, end. */

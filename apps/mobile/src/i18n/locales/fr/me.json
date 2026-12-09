@@ -833,7 +833,10 @@
       "shareStarts": "Le concours démarre le {{date}}.",
       "shareText": "Mon pronostic pour le voyage Hilads : {{guess}}. Et toi ?",
       "shareTextWon": "J'avais deviné : {{answer}} ! Un joueur Hilads gagne le voyage.",
-      "copied": "Lien copié"
+      "copied": "Lien copié",
+      "line": "Un concours photo commence le {{date}}. Le gagnant remporte le voyage, débloqué dès {{count}} joueurs.",
+      "lineNoGoal": "Un concours photo commence le {{date}}. Le gagnant remporte le voyage.",
+      "tag": "Voyage mystère"
     },
     "reveal": {
       "kicker": "La réponse",
