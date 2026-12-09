@@ -13,6 +13,8 @@ import { track } from '../../lib/analytics'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
 import TeaserCard, { StartStamp } from './TeaserCard'
+import { longDateYear } from '../../../api/_stamp-date.mjs'
+import { Confetti } from '../ranks/parts'
 import { CountdownBoard, campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, useNow, headstartOf, useCountryGate, CountryGateCard, countryName, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, liveCount } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
@@ -626,6 +628,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const [justIn, setJustIn] = useState(false)
   const [copied, setCopied] = useState(false)
   const [barOpen, setBarOpen] = useState(false)
+  const [burst, setBurst] = useState(0)
   const [guestDone] = useState(() => { try { return !account && localStorage.getItem(NOTIFY_KEY) === String(s.id) } catch { return false } })
   const now = useNow(30_000)
   const guessed = !!tz.myGuess && !changing
@@ -641,6 +644,8 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
     setBusy(option)
     guessContest(s.id, option, i18n.language).then(d => {
       setData(d); setChanging(false)
+      // A guess made: a confetti burst (none with reduce motion), not when changing an earlier one.
+      if (d.result === 'new') setBurst(n => n + 1)
       track('teaser_guess', { option, changed: d.result === 'changed', source, platform_surface: 'web' })
     }).catch(() => {}).finally(() => setBusy(null))
   }
@@ -668,6 +673,8 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const longDate = (d) => dayMonth(d, i18n.language, 'long')
   const answerLong = tz.revealAt ? longDate(tz.revealAt.slice(0, 10)) : ''
   const startLong = s.startDate ? longDate(s.startDate) : ''
+  // The first mention of the start date carries its year (2026-12-10).
+  const startYear = s.startDate ? longDateYear(s.startDate, i18n.language) : ''
   const soon = tz.comingSoon || !answerLong
   // The clues (2026-12-10): the ones out, numbered, then the next one's date; nothing before the first.
   const shortDay = (d) => dayMonth(d, i18n.language, 'short')
@@ -684,8 +691,10 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
     <div className="full-page full-page--tab tr-page">
       <div className="page-body tz-body" data-testid="teaser-screen">
         {/* Under the headline (2026-12-10): the contest's start, the prize and its condition. */}
-        <TeaserCard size="large" tall title={tz.headline} stamp={s.startDate ? <StartStamp date={s.startDate} t={t} locale={i18n.language} /> : null}
-                    sub={s.goalPlayers ? t('trip.teaser.line', { date: startLong, count: s.goalPlayers }) : t('trip.teaser.lineNoGoal', { date: startLong })} />
+        <TeaserCard size="large" tall title={tz.headline} marked={tz.headlineMarked} flags={tz.options.map(o => o.emoji)}
+                    stamp={s.startDate ? <StartStamp date={s.startDate} t={t} locale={i18n.language} /> : null}
+                    sub={s.goalPlayers ? t('trip.teaser.line', { date: startYear, count: s.goalPlayers }) : t('trip.teaser.lineNoGoal', { date: startYear })} />
+        {burst > 0 && <span className="tz-confetti" key={burst}><Confetti run /></span>}
         {!guessed ? (
           <section className="tz-block" data-testid="teaser-guess">
             {/* How it works (2026-12-10): what the guess is for; dates and the goal from the season, no destination, no prize. */}

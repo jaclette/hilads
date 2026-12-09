@@ -103,7 +103,8 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
     return (
       <TeaserCard size={size === 'full' ? 'large' : 'small'} tag={size === 'full' ? t('trip.teaser.tag') : null}
                   stamp={size === 'full' && s.startDate ? <StartStamp date={s.startDate} size="sm" t={t} locale={i18n.language} /> : null} test={s.isTest ? t('contest.test') : null}
-                  title={text.title} sub={text.sub} progress={text.progress?.kind === 'bar' ? text.progress.fraction : null}
+                  title={text.title} marked={b.title === 'text' && typeof b.params?.marked === 'string' ? b.params.marked : null} chip={text.sub}
+                  flags={data.teaser?.options?.map(o => o.emoji) ?? null} progress={text.progress?.kind === 'bar' ? text.progress.fraction : null}
                   action={words ? <button type="button" className={`tzc-pill${pulse ? ' is-pulse' : ''}`} onClick={act}>{words}</button> : null}
                   role="button" tabIndex={0} onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state} />
     )

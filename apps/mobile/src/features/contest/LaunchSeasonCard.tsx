@@ -31,9 +31,9 @@ import { Ionicons } from '@expo/vector-icons';
  */
 type Size = 'full' | 'slim';
 const FULL_H = 140;
-const SLIM_H = 64;
+const SLIM_H = 68;
 // The guessing teaser's large card (the triptych band over the text band).
-const TEASER_FULL_H = 168;
+const TEASER_FULL_H = 244;
 
 /** Full or slim for this visit: the visit's number, then the key moments (now within H hours). */
 export function bannerSize(s: ContestSeason, visit: number, changeAt: number | null, now: number): Size {
@@ -151,13 +151,16 @@ export function LaunchSeasonCard() {
   // The guessing teaser: its own card (the same design as the Trip screen's header), the action always in words.
   if (teaser) {
     const words = size === 'slim' && b.action === 'invite' ? t('trip.bn.act.inviteShort') : text.action;
+    // The headline with its "*word*" marks (2026-12-10), when the server sent them.
+    const marked = b.title === 'text' && typeof b.params?.marked === 'string' ? b.params.marked : null;
     return (
       <Animated.View style={{ height }} testID="launch-season-slot">
         <Pressable onPress={open} style={({ pressed }) => [styles.teaserShadow, { flex: 1 }, pressed && { transform: [{ scale: 0.985 }] }]}
                    testID="launch-season-card" accessibilityRole="button" accessibilityLabel={label}>
           <Animated.View style={{ flex: 1, opacity: fade }}>
             <TeaserCard size={size === 'full' ? 'large' : 'small'} height={size === 'full' ? TEASER_FULL_H : SLIM_H} testID={`launch-season-${b.state}`}
-                        tag={size === 'full' ? t('trip.teaser.tag') : null} stamp={size === 'full' && s.startDate ? <StartStamp date={s.startDate} size="sm" /> : null} test={s.isTest ? t('contest.test') : null} title={text.title} sub={text.sub}
+                        tag={size === 'full' ? t('trip.teaser.tag') : null} stamp={size === 'full' && s.startDate ? <StartStamp date={s.startDate} size="sm" /> : null} test={s.isTest ? t('contest.test') : null}
+                        title={text.title} marked={marked} chip={text.sub} flags={data.teaser?.options?.map(o => o.emoji) ?? null}
                         progress={text.progress?.kind === 'bar' ? text.progress.fraction : null}
                         action={words ? <Pulse on={pulse}><TeaserPill label={words} onPress={act} testID="launch-season-action" /></Pulse> : null} />
           </Animated.View>

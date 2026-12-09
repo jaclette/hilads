@@ -148,6 +148,8 @@ export interface ContestOverview {
 /** The guessing teaser: the question, three options, my guess, how everyone guessed (once I guessed). */
 export interface ContestTeaser {
   headline: string;
+  /** The headline with its key word marked "*word*" (2026-12-10), for the cards that draw the marker. */
+  headlineMarked?: string;
   question: string;
   options: { key: string; emoji: string; label: string }[];
   revealAt: string | null;

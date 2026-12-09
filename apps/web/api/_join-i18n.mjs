@@ -5,6 +5,7 @@
 export const JOIN_STRINGS = {
  "en": {
   "tzStamp": "Starts",
+  "tzTag": "Mystery trip",
   "tzImIn": "I'm in for {{date}}",
   "tzInFor": "You're in ✓ · See you on {{date}}",
   "tzEmail": "Your email",
@@ -112,6 +113,7 @@ export const JOIN_STRINGS = {
  },
  "fr": {
   "tzStamp": "Début",
+  "tzTag": "Voyage mystère",
   "tzImIn": "J'en suis pour le {{date}}",
   "tzInFor": "Tu en es ✓ · Rendez-vous le {{date}}",
   "tzEmail": "Ton e-mail",
@@ -219,6 +221,7 @@ export const JOIN_STRINGS = {
  },
  "de": {
   "tzStamp": "Start",
+  "tzTag": "Geheimreise",
   "tzImIn": "Ich bin am {{date}} dabei",
   "tzInFor": "Du bist dabei ✓ · Bis zum {{date}}",
   "tzEmail": "Deine E-Mail",
@@ -326,6 +329,7 @@ export const JOIN_STRINGS = {
  },
  "es": {
   "tzStamp": "Empieza",
+  "tzTag": "Viaje misterioso",
   "tzImIn": "Me apunto para el {{date}}",
   "tzInFor": "Estás dentro ✓ · Nos vemos el {{date}}",
   "tzEmail": "Tu email",
@@ -433,6 +437,7 @@ export const JOIN_STRINGS = {
  },
  "it": {
   "tzStamp": "Inizio",
+  "tzTag": "Viaggio misterioso",
   "tzImIn": "Ci sono per il {{date}}",
   "tzInFor": "Ci sei ✓ · Ci vediamo il {{date}}",
   "tzEmail": "La tua email",
@@ -540,6 +545,7 @@ export const JOIN_STRINGS = {
  },
  "pt-br": {
   "tzStamp": "Começa",
+  "tzTag": "Viagem misteriosa",
   "tzImIn": "Estou dentro: {{date}}",
   "tzInFor": "Você está dentro ✓ · Até {{date}}",
   "tzEmail": "Seu e-mail",
@@ -647,6 +653,7 @@ export const JOIN_STRINGS = {
  },
  "pt-pt": {
   "tzStamp": "Começa",
+  "tzTag": "Viagem misteriosa",
   "tzImIn": "Estou dentro: {{date}}",
   "tzInFor": "Estás dentro ✓ · Até {{date}}",
   "tzEmail": "O teu e-mail",
@@ -754,6 +761,7 @@ export const JOIN_STRINGS = {
  },
  "nl": {
   "tzStamp": "Start",
+  "tzTag": "Mysteriereis",
   "tzImIn": "Ik doe mee op {{date}}",
   "tzInFor": "Je doet mee ✓ · Tot {{date}}",
   "tzEmail": "Je e-mail",
@@ -861,6 +869,7 @@ export const JOIN_STRINGS = {
  },
  "id": {
   "tzStamp": "Mulai",
+  "tzTag": "Perjalanan misterius",
   "tzImIn": "Aku ikut {{date}}",
   "tzInFor": "Kamu sudah ikut ✓ · Sampai jumpa {{date}}",
   "tzEmail": "Email-mu",
@@ -961,6 +970,7 @@ export const JOIN_STRINGS = {
  },
  "fil": {
   "tzStamp": "Simula",
+  "tzTag": "Misteryosong biyahe",
   "tzImIn": "Kasali ako sa {{date}}",
   "tzInFor": "Kasali ka na ✓ · Kita-kits sa {{date}}",
   "tzEmail": "Email mo",
@@ -1068,6 +1078,7 @@ export const JOIN_STRINGS = {
  },
  "hi": {
   "tzStamp": "शुरू",
+  "tzTag": "रहस्यमयी यात्रा",
   "tzImIn": "मैं {{date}} को शामिल हूँ",
   "tzInFor": "तुम शामिल हो ✓ · {{date}} को मिलते हैं",
   "tzEmail": "आपका ईमेल",
@@ -1175,6 +1186,7 @@ export const JOIN_STRINGS = {
  },
  "ja": {
   "tzStamp": "スタート",
+  "tzTag": "ミステリー旅行",
   "tzImIn": "{{date}}に参加する",
   "tzInFor": "参加登録済み ✓ · {{date}}に会いましょう",
   "tzEmail": "メールアドレス",
@@ -1275,6 +1287,7 @@ export const JOIN_STRINGS = {
  },
  "ko": {
   "tzStamp": "시작",
+  "tzTag": "미스터리 여행",
   "tzImIn": "{{date}}에 참가할래요",
   "tzInFor": "참가 신청 완료 ✓ · {{date}}에 만나요",
   "tzEmail": "이메일",
@@ -1375,6 +1388,7 @@ export const JOIN_STRINGS = {
  },
  "ru": {
   "tzStamp": "Старт",
+  "tzTag": "Таинственная поездка",
   "tzImIn": "Я в деле с {{date}}",
   "tzInFor": "Ты в деле ✓ · До встречи {{date}}",
   "tzEmail": "Твой e-mail",
@@ -1496,6 +1510,7 @@ export const JOIN_STRINGS = {
  },
  "ar": {
   "tzStamp": "البداية",
+  "tzTag": "رحلة غامضة",
   "tzImIn": "أنا مشارك في {{date}}",
   "tzInFor": "أنت مشارك ✓ · نراك في {{date}}",
   "tzEmail": "بريدك الإلكتروني",
@@ -1631,6 +1646,7 @@ export const JOIN_STRINGS = {
  },
  "th": {
   "tzStamp": "เริ่ม",
+  "tzTag": "ทริปปริศนา",
   "tzImIn": "ฉันเข้าร่วม {{date}}",
   "tzInFor": "ลงชื่อแล้ว ✓ · เจอกัน {{date}}",
   "tzEmail": "อีเมลของคุณ",
@@ -1731,6 +1747,7 @@ export const JOIN_STRINGS = {
  },
  "vi": {
   "tzStamp": "Bắt đầu",
+  "tzTag": "Chuyến đi bí ẩn",
   "tzImIn": "Mình tham gia ngày {{date}}",
   "tzInFor": "Bạn đã đăng ký ✓ · Hẹn gặp ngày {{date}}",
   "tzEmail": "Email của bạn",
@@ -1831,6 +1848,7 @@ export const JOIN_STRINGS = {
  },
  "zh-hans": {
   "tzStamp": "开始",
+  "tzTag": "神秘之旅",
   "tzImIn": "{{date}} 我要参加",
   "tzInFor": "你已报名 ✓ · {{date}} 见",
   "tzEmail": "你的邮箱",
@@ -1931,6 +1949,7 @@ export const JOIN_STRINGS = {
  },
  "zh-hant": {
   "tzStamp": "開始",
+  "tzTag": "神秘之旅",
   "tzImIn": "{{date}} 我要參加",
   "tzInFor": "你已報名 ✓ · {{date}} 見",
   "tzEmail": "你的電子郵件",

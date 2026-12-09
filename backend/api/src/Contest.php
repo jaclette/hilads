@@ -1498,6 +1498,7 @@ final class Contest
             // The season's id: /join's "I'm in for February 1" email posts it (2026-12-10).
             'seasonId'    => (int) $s['id'],
             'headline'    => ($p = ContestTeaser::payload($s, DailyI18n::normalize($locale), null))['headline'],
+            'headlineMarked' => $p['headlineMarked'],
             // The /join guess (2026-12-10): the question and the options (never which one is right), the reveal, the clues out.
             'question'    => $p['question'],
             'options'     => $p['options'],
@@ -1526,7 +1527,7 @@ final class Contest
             'counter' => null,
             'participants' => 0,
             'me' => $userId === null ? null : ['joined' => false, 'canJoin' => false, 'reason' => 'not_started', 'notified' => $notified],
-            'banner' => ContestTeaser::bannerState($teaser['headline'], $guessText, $notified, $teaser['comingSoon'], $from, $teaser['newClue']),
+            'banner' => ContestTeaser::bannerState($teaser['headline'], $guessText, $notified, $teaser['comingSoon'], $from, $teaser['newClue'], $teaser['headlineMarked']),
             'countryGate' => null,
         ];
     }

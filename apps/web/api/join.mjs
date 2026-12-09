@@ -17,6 +17,7 @@
  */
 
 import { JOIN_STRINGS } from './_join-i18n.mjs'
+import { stampDate, longDateYear } from './_stamp-date.mjs'
 import { API_BASE, sizedPhoto } from './_daily.mjs'
 import { storeLink, getLink, storeClickScript } from '../src/lib/storeLinks.mjs'
 
@@ -201,39 +202,51 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   // "I'm in" by email), no app needed; "Get the free app" under it; the clues out so far. Never the answer.
   const tz = !s && teaser?.options?.length === 3 ? teaser : null
   // The contest's start as a round postmark (2026-12-10, owner: February 1 is the main date): "STARTS · FEB 1".
+  // Three lines since 2026-12-10 (owner): "STARTS / FEB 1 / 2027", the standard short month (_stamp-date.mjs); each line
+  // is shrunk by the page's script until it fits inside the inner ring, in every language.
   const tzStamp = (size) => {
     if (!tz?.startDate) return ''
-    let when = ''
-    try {
-      when = new Date(`${tz.startDate}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
-      if (/-01$/.test(tz.startDate)) when = locale.startsWith('fr') ? when.replace(/^1(?=\s)/, '1er') : (locale.startsWith('it') || locale === 'pt-br') ? when.replace(/^1(?=\s)/, '1º') : when
-    } catch { when = tz.startDate }
-    when = when.replace(/\.$/, '').toUpperCase()
-    // A long date ("1ER FÉVR") gets a smaller size so it stays inside the ring.
-    const fit = Math.min(1, 6 / Math.max(6, [...when].length))
-    const base = size === 'xl' ? 25 : 15
-    return `<span class="tz-pm is-${size}" role="img" aria-label="${esc(t('tzStamp'))} · ${esc(when)}"><span><small>${esc(t('tzStamp').toUpperCase())}</small><b style="font-size:${(base * fit).toFixed(1)}px">${esc(when)}</b></span></span>`
+    const { day, year } = stampDate(tz.startDate, locale)
+    const word = t('tzStamp').toLocaleUpperCase(locale)
+    return `<span class="tz-pm is-${size}" role="img" aria-label="${esc(word)} ${esc(day)} ${esc(year)}"><span><i>${esc(word)}</i><i class="d">${esc(day)}</i><i>${esc(year)}</i></span></span>`
   }
+  // The headline's key word ("*word*" in Admin's texts) under the yellow marker.
+  const markedHtml = (v) => esc(String(v ?? '')).split('*').map((p, i) => (i % 2 === 1 ? `<mark class="tz-mark">${p}</mark>` : p)).join('')
+  // "I'm in for February 1" with an email (the app's and the web's pre-registration): /join's first page (secondary,
+  // opened in place) and its last page.
+  const tzForm = (id, hidden) => `<form class="tzf${hidden ? ' is-folded' : ''}" id="${id}" novalidate${hidden ? ' hidden' : ''} data-season="${esc(String(tz.seasonId ?? ''))}" data-api="${esc(API_BASE)}" data-locale="${esc(locale)}">
+      <label for="${id}-email">${esc(t('tzEmail'))}</label>
+      <input id="${id}-email" type="email" inputmode="email" autocomplete="email" placeholder="${esc(t('tzEmailPh'))}" required />
+      <button type="submit" class="tzf-go">${esc(t('tzImIn', { date: tzStart }))}</button>
+      <small class="tzf-note" data-bad="${esc(t('tzEmailBad'))}">${esc(t('tzEmailNote'))}</small>
+      <p class="tzf-done" role="status" hidden>${esc(t('tzInFor', { date: tzStart }))}</p>
+    </form>`
   const tzStart = tz?.startDate ? dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') : ''
   if (tz) {
     const prefix = locale === 'en' ? '' : `/${locale}`
     const q = (key) => `${prefix}/trip?guess=${encodeURIComponent(key)}&utm_source=${encodeURIComponent(utm.source || 'join')}&utm_medium=${encodeURIComponent(utm.medium || 'landing')}&utm_campaign=${encodeURIComponent(utm.campaign || 'launch_season')}`
     // Under the headline (2026-12-10): the contest's start, the prize and its condition.
-    const cond = tz.goalPlayers
-      ? t('teaserLine2', { count: tz.goalPlayers, date: dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') })
-      : t('teaserLine2NoGoal', { date: dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') })
+    // The first mention of the start date carries its year (2026-12-10).
+    const startYear = longDateYear(tz.startDate, locale).replace(/ /g, '\u00a0')
+    const cond = tz.goalPlayers ? t('teaserLine2', { count: tz.goalPlayers, date: startYear }) : t('teaserLine2NoGoal', { date: startYear })
     const answerDay = tz.revealAt ? dateLabel(tz.revealAt.slice(0, 10), locale).replace(/ /g, '\u00a0') : null
     sections.push(`<section class="slide hero tzh" data-tone="dark" id="s-hero">
     <div class="brand"><img src="/logo/icon.svg" alt="" width="34" height="34" /><b>hilads</b></div>
-    <div class="tz-bandw">${tzStamp('lg')}<div class="tz-band" aria-hidden="true">${['vn', 'jp', 'mx'].map((k, i) => `<span><img src="/teaser/${k}.jpg" alt="" decoding="async" fetchpriority="high" /><i class="r${i}">?</i></span>`).join('')}</div></div>
+    <div class="tz-stage">
+      <svg class="tz-path" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M 4 30 C 30 4, 62 40, 96 10" fill="none" stroke="#FFB27A" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+      <span class="tz-cards" aria-hidden="true">${[0, 2, 1].map(i => `<span class="c${i}"><img src="/teaser/${['vn', 'jp', 'mx'][i]}.jpg" alt="" decoding="async" fetchpriority="high" /><i>?</i></span>`).join('')}</span>
+      ${tzStamp('lg')}
+    </div>
     <div class="hero-in">
-      <div class="kicker">${icon('plane', 15)} LAUNCH SEASON</div>
-      <h1>${esc(tz.headline)}</h1>
+      <div class="kicker">${icon('plane', 15)} ${esc(t('tzTag').toLocaleUpperCase(locale))}</div>
+      <h1>${markedHtml(tz.headlineMarked || tz.headline)}</h1>
       <p class="cond">${esc(cond)}</p>
       <h2 class="tz-q">${esc(tz.question)}</h2>
       <div class="tz-opts">${tz.options.map(o => `<a class="tz-opt" data-cta="guess" data-option="${esc(o.key)}" href="${esc(q(o.key))}"><span aria-hidden="true">${esc(o.emoji)}</span>${esc(o.label)}</a>`).join('')}</div>
       <small class="tz-note">${esc(answerDay ? t('teaserNote', { date: answerDay }) : t('teaserNoteSoon'))}</small>
       ${cta('hero')}
+      <button type="button" class="tz-in2" aria-expanded="false" aria-controls="tzf1">${esc(t('tzImIn', { date: tzStart }))}</button>
+      ${tzForm('tzf1', true)}
       ${tz.clues?.length ? `<div class="tz-clues"><b>${esc(t('teaserClues'))}</b><ol>${tz.clues.map(c => `<li>${esc(c.text)}</li>`).join('')}</ol></div>` : ''}
     </div>
   </section>`)
@@ -387,13 +400,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   // pre-registration as the app and the web), the store badges, one download button, privacy. Nothing about the old prize.
   if (tz) sections.push(`<section class="slide light last tzlast" data-tone="light" id="get">
     ${tzStamp('xl')}
-    <form class="tzf" id="tzf" novalidate data-season="${esc(String(tz.seasonId ?? ''))}" data-api="${esc(API_BASE)}" data-locale="${esc(locale)}">
-      <label for="tzf-email">${esc(t('tzEmail'))}</label>
-      <input id="tzf-email" type="email" inputmode="email" autocomplete="email" placeholder="${esc(t('tzEmailPh'))}" required />
-      <button type="submit" class="tzf-go">${esc(t('tzImIn', { date: tzStart }))}</button>
-      <small class="tzf-note" data-bad="${esc(t('tzEmailBad'))}">${esc(t('tzEmailNote'))}</small>
-      <p class="tzf-done" role="status" hidden>${esc(t('tzInFor', { date: tzStart }))}</p>
-    </form>
+    ${tzForm('tzf', false)}
     ${badges}
     ${cta('footer')}
     <nav class="tz-foot"><a href="/privacy">${esc(t('privacy'))}</a></nav>
@@ -460,13 +467,29 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .lead{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:17px}.lead .ico{color:#FFD36B;margin-top:2px}
 .cond{font-size:15px;color:rgba(255,255,255,.92)}
 .tzh{justify-content:flex-start;padding-top:72px}
-.tz-bandw{position:relative;flex:0 0 auto}
-.tz-bandw .tz-pm{position:absolute;top:-8px;right:-4px;z-index:2}
+/* The teaser's first page (2026-12-10, owner: direction A): three tilted postcards with "?" stickers, a dotted plane
+   path to the start stamp (inside the stage, never cut by an edge), the headline's key word under a yellow marker. */
+.tz-stage{position:relative;height:190px;flex:0 0 auto}
+.tz-cards{position:absolute;left:0;top:14px;bottom:4px;width:min(64%,300px)}
+.tz-cards>span{position:absolute;top:0;bottom:0;width:40%;padding:5px 5px 14px;background:#fff;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.35);transform-origin:50% 90%;animation:tzw .9s cubic-bezier(.3,1.5,.5,1) both}
+.tz-cards img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px;background:#E9DDD0}
+.tz-cards .c0{left:0;top:8px;--r:-9deg;transform:rotate(-9deg)}.tz-cards .c1{left:30%;--r:5deg;transform:rotate(5deg);z-index:2;animation-delay:.08s}.tz-cards .c2{left:60%;top:12px;--r:-3deg;transform:rotate(-3deg);animation-delay:.16s}
+.tz-cards i{position:absolute;right:-6px;bottom:2px;width:27px;height:33px;border-radius:7px;background:#FFD84A;color:#2B1A12;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:20px;box-shadow:0 1px 3px rgba(0,0,0,.3);transform:rotate(-5deg)}
+@keyframes tzw{0%{opacity:0;transform:rotate(calc(var(--r) + 8deg)) translateY(14px) scale(.9)}60%{opacity:1;transform:rotate(calc(var(--r) - 3deg)) translateY(-2px)}80%{transform:rotate(calc(var(--r) + 1.5deg))}100%{transform:rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.tz-cards>span{animation:none}}
+.tz-path{position:absolute;left:calc(min(64%,300px) - 10px);width:calc(100% - min(64%,300px) + 10px - 90px);top:34px;height:56px;overflow:visible}
+.tz-stage .tz-pm{position:absolute;top:6px;right:6px;z-index:3}
 .tz-pm{display:grid;place-items:center;border-radius:50%;border:2.5px solid #C2410C;background:rgba(255,255,255,.96);color:#C2410C;transform:rotate(-12deg);box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.tz-pm>span{display:grid;place-items:center;align-content:center;text-align:center;border-radius:50%;border:1.2px dashed #C2410C;line-height:1.05;padding:0 4px}
-.tz-pm small{font-size:9px;font-weight:800;letter-spacing:.05em}.tz-pm b{font-size:15px;font-weight:800;white-space:nowrap}
-.tz-pm.is-lg{width:80px;height:80px}.tz-pm.is-lg>span{width:72px;height:72px}
-.tz-pm.is-xl{width:132px;height:132px;margin:0 auto 6px}.tz-pm.is-xl>span{width:120px;height:120px}.tz-pm.is-xl small{font-size:13px}.tz-pm.is-xl b{font-size:25px}
+.tz-pm>span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:50%;border:1.2px dashed #C2410C;overflow:hidden}
+.tz-pm i{display:block;font-style:normal;white-space:nowrap;overflow:hidden;line-height:1.22;font-weight:800;letter-spacing:.03em;width:68%;font-size:10px}
+.tz-pm i.d{width:86%;font-size:17px;font-weight:900}
+.tz-pm.is-lg{width:86px;height:86px}.tz-pm.is-lg>span{width:77px;height:77px}
+.tz-pm.is-xl{width:132px;height:132px;margin:0 auto 6px}.tz-pm.is-xl>span{width:120px;height:120px}.tz-pm.is-xl i{font-size:15px}.tz-pm.is-xl i.d{font-size:27px}
+.tz-mark{background:linear-gradient(100deg,transparent 1%,#FFD84A 3%,#FFD84A 97%,transparent 99%) 0 60%/100% 82% no-repeat;color:#0E2F33;padding:0 4px;margin:0 -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tz-in2{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:999px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.tz-in2:focus-visible{outline:3px solid #FFD36B;outline-offset:2px}
+.tzf[hidden],.tz-in2[hidden]{display:none}
+.tzh .tzf{max-width:none}.tzh .tzf label{color:#fff}.tzh .tzf-note{color:#D8E6E3}.tzh .tzf-note.is-bad{color:#FFB4A8}
 .slide.last.tzlast{justify-content:center;gap:18px;padding-top:56px;padding-bottom:28px;text-align:center}
 .tzf{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;max-width:420px;margin:0 auto}
 .tzf label{font-weight:800;font-size:15px}
@@ -477,10 +500,6 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tzf-done{margin:0;padding:14px;border-radius:14px;background:#E7F5EC;color:#17864C;font-weight:800;text-align:center}
 .tzlast .badges{justify-content:center}
 .tz-foot{font-size:14px}.tz-foot a{color:#6E5D4E;text-decoration:underline}
-.tz-band{position:relative;height:150px;border-radius:22px;overflow:hidden;flex:0 0 auto;display:flex;gap:3px;background:#FFF5EA}
-.tz-band span{position:relative;flex:1;overflow:hidden;background:#E9DDD0}.tz-band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tz-band i{position:absolute;bottom:8px;right:8px;width:24px;height:30px;border-radius:6px;background:#FFD84A;color:#2B1A12;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.tz-band i.r0{transform:rotate(-6deg)}.tz-band i.r1{transform:rotate(4deg)}.tz-band i.r2{transform:rotate(-3deg)}
 .tzh h1{font-size:36px}
 .tz-q{font-size:26px;font-weight:800;margin-top:4px}
 .tz-opts{display:grid;gap:8px}
@@ -628,7 +647,9 @@ ${sections.join('\n')}
     barBox.className='bars'+(secs[cur]&&secs[cur].dataset.tone==='light'?' light':'');
     if(cue&&y>20)cue.classList.add('gone');
     var st=document.getElementById('sticky'),ft=document.querySelector('.foot, .tzlast');
-    if(st){ var ftTop=ft?ft.getBoundingClientRect().top:1e9, on=y>40&&ftTop>window.innerHeight-20; st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); }
+    // Hidden too while the first page's open "I'm in" form is on screen (2026-12-10): never over the email field.
+    var f1=document.getElementById('tzf1'),r1=f1&&!f1.hidden?f1.getBoundingClientRect():null,f1On=!!r1&&r1.bottom>0&&r1.top<window.innerHeight;
+    if(st){ var ftTop=ft?ft.getBoundingClientRect().top:1e9, on=y>40&&ftTop>window.innerHeight-20&&!f1On; st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); }
     if(!seen[cur]){seen[cur]=1;cap('join_section',{n:cur+1,id:secs[cur].id});fb('ScrollDepth',{section:cur+1});} }
   var raf=0; page.addEventListener('scroll',function(){ if(!raf)raf=requestAnimationFrame(function(){raf=0;onScroll();}); },{passive:true}); onScroll();
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-cta]'); if(!a)return;
@@ -654,14 +675,22 @@ ${sections.join('\n')}
 })();
 </script>
 <script>${storeClickScript(process.env.APPSTORE_PT)}</script>
-${tz ? `<script>(function(){var f=document.getElementById('tzf');if(!f)return;var i=f.querySelector('input'),n=f.querySelector('.tzf-note'),d=f.querySelector('.tzf-done'),b=f.querySelector('button'),note=n.textContent;
-try{if(localStorage.getItem('hilads_trip_notify')===f.dataset.season){i.hidden=true;b.hidden=true;n.hidden=true;f.querySelector('label').hidden=true;d.hidden=false}}catch(e){}
+${tz ? `<script>(function(){
+/* The stamps: each line shrinks until it fits inside the inner ring (every language, every width). */
+document.querySelectorAll('.tz-pm i').forEach(function(l){var b=parseFloat(getComputedStyle(l).fontSize),z=b;for(var k=0;k<14&&l.scrollWidth>l.clientWidth+.5&&z>b*.4;k++){z*=.92;l.style.fontSize=z.toFixed(2)+'px'}});
+/* "I'm in" with an email: the first page's (opened in place by its button) and the last page's. */
+var KEY='hilads_trip_notify',forms=[].slice.call(document.querySelectorAll('form.tzf'));
+function done(f){var i=f.querySelector('input'),b=f.querySelector('button'),n=f.querySelector('.tzf-note');i.hidden=true;b.hidden=true;n.hidden=true;f.querySelector('label').hidden=true;f.querySelector('.tzf-done').hidden=false}
+function allDone(){forms.forEach(function(f){done(f);f.hidden=false});var o=document.querySelector('.tz-in2');if(o)o.hidden=true}
+var open=document.querySelector('.tz-in2');if(open)open.addEventListener('click',function(){var f=document.getElementById(open.getAttribute('aria-controls'));if(!f)return;f.hidden=false;open.hidden=true;open.setAttribute('aria-expanded','true');f.querySelector('input').focus();var pg=document.getElementById('page');if(pg)pg.dispatchEvent(new Event('scroll'));try{window.posthog&&window.posthog.capture('teaser_in_open',{surface:'join'})}catch(e){}});
+try{if(forms.length&&localStorage.getItem(KEY)===forms[0].dataset.season)allDone()}catch(e){}
+forms.forEach(function(f){var i=f.querySelector('input'),n=f.querySelector('.tzf-note'),b=f.querySelector('button'),note=n.textContent;
 f.addEventListener('submit',function(e){e.preventDefault();var v=i.value.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v)){n.textContent=n.dataset.bad;n.classList.add('is-bad');i.focus();return}
 b.disabled=true;fetch(f.dataset.api+'/api/v1/contest/notify?locale='+encodeURIComponent(f.dataset.locale),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seasonId:Number(f.dataset.season),email:v})})
 .then(function(r){return r.json().then(function(j){return [r.ok,j]})}).then(function(x){if(!x[0]){b.disabled=false;if(x[1]&&x[1].code==='invalid_email'){n.textContent=n.dataset.bad;n.classList.add('is-bad')}return}
-try{localStorage.setItem('hilads_trip_notify',f.dataset.season)}catch(e){}i.hidden=true;b.hidden=true;n.hidden=true;f.querySelector('label').hidden=true;d.hidden=false;
-try{window.posthog&&window.posthog.capture('teaser_in',{guest:true,surface:'join'})}catch(e){}}).catch(function(){b.disabled=false})});
-i.addEventListener('input',function(){if(n.classList.contains('is-bad')){n.textContent=note;n.classList.remove('is-bad')}})})()</script>` : ''}
+try{localStorage.setItem(KEY,f.dataset.season)}catch(e){}allDone();
+try{window.posthog&&window.posthog.capture('teaser_in',{guest:true,surface:'join',form:f.id})}catch(e){}}).catch(function(){b.disabled=false})});
+i.addEventListener('input',function(){if(n.classList.contains('is-bad')){n.textContent=note;n.classList.remove('is-bad')}})})})()</script>` : ''}
 </body>
 </html>`
 }

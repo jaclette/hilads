@@ -172,6 +172,12 @@ final class ContestTeaser
     }
 
     /** A text in a locale, else English. */
+    /** A text without its "*word*" marks. */
+    public static function plain(string $v): string
+    {
+        return trim((string) preg_replace('/\s{2,}/u', ' ', str_replace('*', '', $v)));
+    }
+
     private static function tr(array $v, string $l): string
     {
         return (string) ($v[$l] ?? $v['en'] ?? '');
@@ -301,8 +307,11 @@ final class ContestTeaser
             $results = ['total' => $c['total'], 'many' => $c['total'] >= self::MANY, 'pct' => self::percentages($c['counts'])];
         }
         return [
-            'headline' => self::tr($s['teaser']['headline'], $l),
-            'question' => self::tr($s['teaser']['question'], $l),
+            // The headline's key word marked "*word*" in Admin's texts (2026-12-10, owner): the new cards draw it under a
+            // yellow marker (headlineMarked); everything else (old apps, share text, push, page titles) gets it plain.
+            'headline' => self::plain(self::tr($s['teaser']['headline'], $l)),
+            'headlineMarked' => self::tr($s['teaser']['headline'], $l),
+            'question' => self::plain(self::tr($s['teaser']['question'], $l)),
             'options'  => self::options($s, $l),
             'revealAt' => !empty($s['teaser_reveal_at']) ? gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['teaser_reveal_at'])) : null,
             'comingSoon' => self::comingSoon($s),
@@ -316,7 +325,7 @@ final class ContestTeaser
      * not guessed → Guess; guessed → I'm in; in → Invite a friend. "Answer in {{time}}" (to the reveal) or "Answer
      * coming soon"; progress: the time from the teaser's start to the reveal.
      */
-    public static function bannerState(string $headline, ?string $guessText, bool $in, bool $comingSoon, ?string $from, bool $newClue = false): array
+    public static function bannerState(string $headline, ?string $guessText, bool $in, bool $comingSoon, ?string $from, bool $newClue = false, ?string $marked = null): array
     {
         // A clue out today: "New clue today" (2026-12-10), else the time to the answer.
         $sub = $comingSoon ? 'answerSoon' : ($newClue ? 'newClue' : 'answerIn');
@@ -325,7 +334,8 @@ final class ContestTeaser
         $b = static fn(string $state, string $title, array $params, string $action): array
             => ['state' => $state, 'title' => $title, 'sub' => $sub, 'params' => $params, 'progress' => $progress,
                 'action' => $action, 'countdown' => $countdown, 'tone' => 'teaser'];
-        if ($guessText === null) return $b('teaserGuess', 'text', ['text' => $headline], 'guess');
+        // text: plain (old apps); marked: with its "*word*" marks, for the cards that draw them.
+        if ($guessText === null) return $b('teaserGuess', 'text', ['text' => self::plain($headline), 'marked' => $marked ?? $headline], 'guess');
         if (!$in) return $b('teaserGuessed', 'yourGuess', ['guess' => $guessText], 'notify');
         return $b('teaserIn', 'youreIn', [], 'invite');
     }

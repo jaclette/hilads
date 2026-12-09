@@ -70,6 +70,14 @@ final class ContestTeaserTest extends TestCase
         self::assertNull($p['results'], 'no results before guessing');
         $json = json_encode([$p, ContestTeaser::bannerState($p['headline'], null, false, false, null)]);
         foreach (['"answer"', 'teaser_answer', '"correct"', '"isRight"', 'Win a week'] as $leak) self::assertStringNotContainsString($leak, $json);
+        // The key word marked "*word*" in Admin (2026-12-10): plain in headline and the banner's text, kept in the marked ones.
+        $m = self::season();
+        $m['teaser']['headline']['en'] = 'Win 7 days in a *mystery* destination';
+        $mp = ContestTeaser::payload($m, 'en', null);
+        self::assertSame('Win 7 days in a mystery destination', $mp['headline']);
+        self::assertSame('Win 7 days in a *mystery* destination', $mp['headlineMarked']);
+        $mb = ContestTeaser::bannerState($mp['headline'], null, false, false, null, false, $mp['headlineMarked']);
+        self::assertSame(['text' => 'Win 7 days in a mystery destination', 'marked' => 'Win 7 days in a *mystery* destination'], $mb['params']);
         // The season itself: an allowlist, no prize, photo, itinerary, destination, founder or souvenir.
         $sp = Contest::teaserSeasonPayload($s + ['tab' => ['destination' => ['en' => 'Vietnam'], 'label' => ['en' => 'Vietnam'], 'icon' => 'boat', 'prize_cta' => ['en' => 'See Vietnam']]], 'en');
         $this->assertSame('Trip', $sp['tab']['label']);

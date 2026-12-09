@@ -12881,37 +12881,60 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tr-live { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: var(--primary-tint); color: var(--primary-on-tint); font-size: 13px; font-weight: 800; }
 /* The guessing teaser (2026-12-10): ONE card in two sizes (Today, the Trip page): the triptych band over sunset orange,
    the action in words. Fixed colors: the same object in light and dark. */
-.tzc { position: relative; overflow: hidden; flex-shrink: 0; color: #fff; background: linear-gradient(135deg, #FF8A3D, #E8532A); box-shadow: 0 6px 14px rgba(120, 60, 0, .22); cursor: pointer; }
-.tzc--lg { display: flex; flex-direction: column; border-radius: 22px; height: 176px; }
-.tzc--lg.is-tall { height: auto; cursor: default; }
-.tzc--lg.is-tall .tzc-text { padding: 10px 14px 14px; }
-.tzc-band { display: block; height: 104px; flex: 0 0 auto; }
-.tzc--lg.is-tall .tzc-band { height: 132px; }
-.tzp { display: flex; gap: 3px; background: #FFF5EA; }
-.tzp-panel { position: relative; flex: 1; overflow: hidden; background: #E9DDD0; }
-.tzp-panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tzp-q { position: absolute; bottom: 8px; right: 8px; width: 22px; height: 28px; border-radius: 6px; background: #FFD84A; color: #2B1A12; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 17px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
-.tzp-q.r0 { transform: rotate(-6deg); } .tzp-q.r1 { transform: rotate(4deg); } .tzp-q.r2 { transform: rotate(-3deg); }
-.tzc--lg.is-tall .tzp-q { width: 26px; height: 32px; font-size: 19px; }
-.tzp--thumb { position: absolute; inset: 0; gap: 2px; }
-.tzc-thumb { position: relative; }
-.tzp-q--mid { top: 50%; bottom: auto; left: 50%; right: auto; width: 20px; height: 24px; font-size: 14px; transform: translate(-50%, -50%) rotate(-4deg); }
-.tzc-tags { position: absolute; top: 9px; left: 10px; display: flex; gap: 6px; }
-.tzc-tag { background: #FFD84A; color: #2B1A12; font-size: 10.5px; font-weight: 900; letter-spacing: .03em; border-radius: 7px; padding: 3px 7px; }
-.tzc-text { flex: 1; display: flex; align-items: center; gap: 10px; padding: 4px 14px 8px; }
-.tzc-words { flex: 1; min-width: 0; }
-.tzc-words b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 17px; line-height: 1.18; font-weight: 900; }
-.tzc-words small, .tzc-sm-texts small { display: block; font-size: 12.5px; font-weight: 700; color: #FFF1E6; font-variant-numeric: tabular-nums; margin-top: 2px; }
-.tzc--sm { display: flex; align-items: center; gap: 10px; height: 64px; border-radius: 18px; padding: 0 8px; }
-.tzc-thumb { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; }
-.tzc-sm-texts { flex: 1; min-width: 0; }
-.tzc-sm-texts b { display: block; font-size: 14px; line-height: 1.25; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tzc-pill { flex: 0 0 auto; max-width: 150px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: #C2410C; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tzc-pill:focus-visible, .tzc:focus-visible { outline: 3px solid #FFD84A; outline-offset: 2px; }
+/* The guessing teaser's card (2026-12-10, owner: direction A): a peach paper card, three tilted postcards with "?"
+   stickers, a dotted plane path to the start stamp, the headline's key word under a yellow marker. Fixed colors. */
+.tzc { position: relative; overflow: hidden; flex-shrink: 0; color: #2B1A12; background: linear-gradient(135deg, #FFF3E6, #FFD7BC); box-shadow: 0 6px 16px rgba(120, 60, 0, .18); cursor: pointer; }
+.tzc--lg { display: flex; flex-direction: column; border-radius: 22px; min-height: 244px; }
+.tzc--lg.is-tall { cursor: default; }
+.tzc-stage { position: relative; display: block; height: 132px; flex: 0 0 auto; }
+.tzc--lg.is-tall .tzc-stage { height: 176px; }
+.tzc-stage .tzpc { position: absolute; left: 12px; top: 12px; bottom: 2px; width: min(66%, 320px); }
+.tzc--lg.has-tag .tzc-stage .tzpc { top: 24px; }
+.tzc--lg.is-tall .tzc-stage .tzpc { width: min(74%, 320px); }
+.tzc-path { position: absolute; left: calc(min(66%, 320px) - 2px); width: calc(100% - min(66%, 320px) + 2px - 84px); top: 26px; height: 46px; overflow: visible; }
+.tzc--lg.is-tall .tzc-path { left: calc(min(74%, 320px) - 2px); width: calc(100% - min(74%, 320px) + 2px - 102px); }
+.tzc-plane { position: absolute; right: 80px; top: 54px; color: #C2410C; transform: rotate(-35deg); }
+.tzc--lg.is-tall .tzc-plane { right: 98px; top: 58px; }
+.tzpc { display: block; position: relative; }
+.tzpc-card { position: absolute; width: 40%; top: 0; bottom: 0; padding: 4px 4px 12px; background: #fff; border-radius: 4px; box-shadow: 0 4px 12px rgba(42, 20, 6, .28); transform-origin: 50% 90%; animation: tz-wob .9s cubic-bezier(.3, 1.5, .5, 1) both; }
+.tzpc-card img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; background: #E9DDD0; }
+.tzpc-card.c0 { left: 0; top: 6px; --r: -9deg; transform: rotate(-9deg); }
+.tzpc-card.c1 { left: 30%; --r: 5deg; transform: rotate(5deg); z-index: 2; animation-delay: .08s; }
+.tzpc-card.c2 { left: 60%; top: 10px; --r: -3deg; transform: rotate(-3deg); animation-delay: .16s; }
+@keyframes tz-wob { 0% { opacity: 0; transform: rotate(calc(var(--r) + 8deg)) translateY(14px) scale(.9); } 60% { opacity: 1; transform: rotate(calc(var(--r) - 3deg)) translateY(-2px); } 80% { transform: rotate(calc(var(--r) + 1.5deg)); } 100% { transform: rotate(var(--r)); } }
+.tzpc-q { position: absolute; right: -6px; bottom: 2px; width: 25px; height: 30px; border: 0; padding: 0; border-radius: 7px; background: #FFD84A; color: #2B1A12; display: grid; place-items: center; font: inherit; font-style: normal; font-weight: 900; font-size: 19px; box-shadow: 0 1px 3px rgba(0,0,0,.3); transform: rotate(-5deg); transition: transform .35s; transform-style: preserve-3d; }
+button.tzpc-q { cursor: pointer; }
+.tzpc-q span, .tzpc-q b { grid-area: 1 / 1; backface-visibility: hidden; }
+.tzpc-q b { transform: rotateY(180deg); font-size: 16px; font-weight: 400; }
+.tzpc-q.is-open { transform: rotate(-5deg) rotateY(180deg); }
+.tzpc-q:focus-visible { outline: 3px solid #E8532A; outline-offset: 2px; }
+.tzc--lg.is-tall .tzpc-q { width: 28px; height: 34px; font-size: 21px; }
+.tzpc--mini { width: 56px; height: 50px; }
+.tzpc--mini .tzpc-card { padding: 2px 2px 5px; animation: none; }
+.tzc-stamp { position: absolute; top: 10px; right: 10px; z-index: 3; }
+.tzc-tags { position: absolute; top: 10px; left: 12px; display: flex; gap: 6px; z-index: 3; }
+.tzc-tag { background: #2B1A12; color: #FFD84A; font-size: 10.5px; font-weight: 900; letter-spacing: .06em; border-radius: 7px; padding: 3px 7px; }
+.tzc-text { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 4px 14px 14px; }
+.tzc--lg.is-tall .tzc-text { padding: 6px 14px 16px; }
+.tzc-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 18px; line-height: 1.25; font-weight: 900; }
+.tzc--lg.is-tall .tzc-title { -webkit-line-clamp: 3; font-size: 22px; }
+.tz-mark { background: linear-gradient(100deg, transparent 1%, #FFD84A 3%, #FFD84A 97%, transparent 99%) 0 62% / 100% 70% no-repeat; color: #2B1A12; padding: 0 3px; margin: 0 -1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.tzc-sub { font-size: 13px; line-height: 1.4; font-weight: 700; color: #6B3A1E; }
+.tzc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tzc-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; background: #fff; color: #2B1A12; border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tzc--sm { display: flex; align-items: center; gap: 10px; height: 68px; border-radius: 18px; padding: 0 8px; }
+.tzc-mini { flex: 0 0 58px; width: 58px; height: 52px; position: relative; }
+.tzc-sm-texts { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.tzc-sm-texts b { display: block; max-width: 100%; font-size: 14px; line-height: 1.25; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tzc-sm-texts .tzc-chip { padding: 2px 8px; font-size: 11.5px; max-width: 100%; }
+.tzc-pill { flex: 0 0 auto; max-width: 150px; min-height: 42px; padding: 0 18px; border: 0; border-bottom: 3px solid #B33A16; border-radius: 999px; background: #E8532A; color: #fff; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tzc-pill:active { border-bottom-width: 1px; transform: translateY(2px); }
+.tzc-pill:focus-visible, .tzc:focus-visible { outline: 3px solid #E8532A; outline-offset: 2px; }
 .tzc-pill.is-pulse { animation: ls-pulse 2.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .tzc-pill.is-pulse { animation: none; } }
-.tzc-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .28); }
-.tzc-bar i { display: block; height: 100%; background: #FFD84A; }
+@media (prefers-reduced-motion: reduce) { .tzc-pill.is-pulse, .tzpc-card { animation: none; } .tzpc-q { transition: none; } }
+.tzc-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(43, 26, 18, .10); }
+.tzc-bar i { display: block; height: 100%; background: #E8532A; }
+.tz-confetti { position: fixed; inset: 0; z-index: 60; }
 .tz-how { border-radius: 18px; padding: 14px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
 .tz-how > b { font-size: 16px; color: var(--text); }
 .tz-how ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -12931,14 +12954,15 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .tz-clues li { font-weight: 700; color: var(--text); line-height: 1.35; }
 .tz-clues li small { display: block; font-size: 12px; font-weight: 800; color: var(--muted); }
 .tz-clue-next { margin: 0; font-size: 13px; color: var(--muted); }
-.tzc-stamp { position: absolute; top: 6px; right: 8px; }
-.tz-stamp-pm { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #C2410C; background: rgba(255,255,255,.95); color: #C2410C; transform: rotate(-12deg); box-shadow: 0 2px 6px rgba(0,0,0,.2); }
-.tz-stamp-pm > span { display: grid; place-items: center; align-content: center; text-align: center; border-radius: 50%; border: 1.2px dashed #C2410C; line-height: 1.05; padding: 0 4px; }
-.tz-stamp-pm small { font-size: 9px; font-weight: 800; letter-spacing: .05em; }
-.tz-stamp-pm b { font-size: 15px; font-weight: 900; white-space: nowrap; }
-.tz-stamp-pm.is-lg { width: 78px; height: 78px; } .tz-stamp-pm.is-lg > span { width: 70px; height: 70px; }
-.tz-stamp-pm.is-sm { width: 52px; height: 52px; } .tz-stamp-pm.is-sm > span { width: 44px; height: 44px; }
-.tz-stamp-pm.is-sm small { font-size: 7px; } .tz-stamp-pm.is-sm b { font-size: 10.5px; }
+.tz-stamp-pm { display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #C2410C; background: rgba(255,255,255,.96); color: #C2410C; transform: rotate(-12deg); box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.tz-stamp-pm > span { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 50%; border: 1.2px dashed #C2410C; overflow: hidden; }
+/* Three lines, each as wide as the inner ring's chord at its height; StartStamp shrinks a line that doesn't fit. */
+.tz-stamp-pm i { display: block; font-style: normal; white-space: nowrap; overflow: hidden; line-height: 1.22; font-weight: 800; letter-spacing: .03em; }
+.tz-stamp-pm i:nth-child(1), .tz-stamp-pm i:nth-child(3) { width: 68%; font-size: 10px; }
+.tz-stamp-pm i.d { width: 86%; font-size: 17px; font-weight: 900; }
+.tz-stamp-pm.is-lg { width: 84px; height: 84px; } .tz-stamp-pm.is-lg > span { width: 75px; height: 75px; }
+.tz-stamp-pm.is-sm { width: 64px; height: 64px; } .tz-stamp-pm.is-sm > span { width: 55px; height: 55px; }
+.tz-stamp-pm.is-sm i:nth-child(1), .tz-stamp-pm.is-sm i:nth-child(3) { font-size: 7.5px; } .tz-stamp-pm.is-sm i.d { font-size: 12.5px; }
 .tz-how-note { font-size: 13px; color: var(--muted); }
 .tz-answer-sub { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
 .tz-bar { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 12px; margin-top: 6px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(40, 20, 5, .12); }

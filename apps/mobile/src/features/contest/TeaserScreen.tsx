@@ -15,6 +15,8 @@ import { useTripNotify } from './useTripNotify';
 import { CountdownBoard } from './Countdown';
 import { TeaserCard } from './TeaserCard';
 import { StartStamp } from './StartStamp';
+import { longDateYear } from './stampDate';
+import { Confetti } from '@/ui/joy';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import type { ShareContent } from '@/features/share/content';
 
@@ -36,6 +38,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   const [changing, setChanging] = useState(false);
   const [shareContent, setShareContent] = useState<ShareContent | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [burst, setBurst] = useState(0);
   const guessed = !!tz.myGuess && !changing;
 
   const viewed = useRef(false);
@@ -50,6 +53,8 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
       const res = await guessContest(s.id, option, i18n.language);
       setContestOverview(res);
       void Haptics.selectionAsync();
+      // A guess made: a confetti burst (none with reduce motion), not when changing an earlier one.
+      if (res.result === 'new') setBurst(b => b + 1);
       track('teaser_guess', { option, changed: res.result === 'changed' });
       setChanging(false);
     } catch { /* stays tappable */ } finally { setBusy(null); }
@@ -60,6 +65,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   const longDate = (d: string) => dayMonth(d, i18n.language, 'long');
   const answerDate = tz.revealAt ? longDate(tz.revealAt.slice(0, 10)) : '';
   const startDate = s.startDate ? longDate(s.startDate) : '';
+  const startYear = s.startDate ? longDateYear(s.startDate, i18n.language) : '';
 
   // The clues (2026-12-10): the ones out, numbered, then the next one's date; nothing before the first.
   const shortDay = (d: string) => dayMonth(d, i18n.language, 'short');
@@ -86,8 +92,10 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     <View style={styles.screen}>
     <ScrollView style={styles.screen} contentContainerStyle={[styles.body, { paddingTop: insets.top + Space.md }]} testID="teaser-screen">
       {/* Under the headline (2026-12-10): the contest's start, the prize and its condition; February 1 as the stamp. */}
-      <TeaserCard size="large" bandHeight={122} title={tz.headline} stamp={s.startDate ? <StartStamp date={s.startDate} /> : null}
-                  sub={s.goalPlayers ? t('trip.teaser.line', { date: startDate, count: s.goalPlayers }) : t('trip.teaser.lineNoGoal', { date: startDate })} />
+      {/* The first mention of the start date carries its year (2026-12-10). */}
+      <TeaserCard size="large" bandHeight={176} title={tz.headline} marked={tz.headlineMarked} flags={tz.options.map(o => o.emoji)}
+                  stamp={s.startDate ? <StartStamp date={s.startDate} /> : null}
+                  sub={s.goalPlayers ? t('trip.teaser.line', { date: startYear, count: s.goalPlayers }) : t('trip.teaser.lineNoGoal', { date: startYear })} />
 
       {!guessed ? (
         <View style={styles.block} testID="teaser-guess">
@@ -174,6 +182,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
         </>
       )}
     </View>
+    {burst > 0 && <Confetti key={burst} run />}
     <ShareSheet content={shareContent} source="teaser" onClose={() => setShareContent(null)} />
     </View>
   );
