@@ -561,7 +561,7 @@ admin_nav('/admin/launch-season');
     <button class="btn <?= $emailRule ? 'btn-secondary' : 'btn-primary' ?>" onclick="return confirm('<?= $emailRule ? 'Stop requiring a confirmed email? Every participant will count.' : 'Require a confirmed email again? Unconfirmed accounts stop counting until they confirm.' ?>')"><?= $emailRule ? 'Turn off' : 'Turn on' ?></button>
   </form>
   <?php
-  $form = static function (?array $s) use ($esc, $pdo): void {
+  $form = static function (?array $s) use ($esc, $pdo, $url): void {
       $v = static fn(string $k, $d = '') => $esc($s[$k] ?? $d);
       // Points are the regular Hilads points (config/scoring.php): no likes cap or referral settings any more.
       $defaults = ['headstart_top_n' => 10, 'headstart_per_rank' => 1, 'prize_threshold_players' => 500, 'prize_threshold_photos' => 1, 'count_show_from' => 10, 'seats_show_from' => 50, 'final_week_min_photos' => 10];
