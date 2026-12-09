@@ -72,12 +72,17 @@ if ($what === 'teaser_in') {
     foreach (ContestTeaser::OPTION_KEYS as $i => $k) $opt[$k] = (string) ($season['teaser']['options'][$i]['label']['en'] ?? $k);
     $rows = [];
     foreach (ContestTeaserStats::build($season)['people'] as $p) {
-        $rows[] = [['account' => 'account', 'web_email' => 'web email', 'app_guest' => 'guest device'][$p['kind']],
-                   $p['kind'] === 'app_guest' ? 'Guest device' : ($p['name'] ?? ''), $p['email'] ?? '', $p['country'] ?? '',
-                   substr($p['at'], 0, 19), $p['guess'] !== null ? ($opt[$p['guess']] ?? $p['guess']) : '', $p['channel'], $p['side'],
+        // Real people first, then internal and test ones (the "internal" column says why).
+        $rows[] = [$p['internal'] !== null ? 1 : 0, ['account' => 'account', 'web_email' => 'web email', 'app_guest' => 'app guest'][$p['kind']],
+                   $p['kind'] === 'app_guest' ? 'push only' : ($p['email'] ?? ''), $p['kind'] === 'account' ? ($p['name'] ?? '') : '',
+                   $p['country'] ?? '', substr($p['at'], 0, 19), $p['side'], $p['utmContent'] ?? '',
+                   $p['guess'] !== null ? ($opt[$p['guess']] ?? $p['guess']) : '',
+                   $p['emailConfirmed'] === null ? '' : ($p['emailConfirmed'] ? 'yes' : 'no'), $p['channel'],
                    $p['utm'] ?? '', $p['internal'] ?? '', $p['userId'] ?? ''];
     }
-    $csv("{$slug}-teaser-in.csv", ['type', 'name', 'email', 'country', 'date_utc', 'guess', 'channel', 'app_or_web', 'source', 'internal', 'user_id'], $rows);
+    usort($rows, static fn(array $a, array $b): int => $a[0] <=> $b[0]);
+    $rows = array_map(static fn(array $r): array => array_slice($r, 1), $rows);
+    $csv("{$slug}-teaser-in.csv", ['type', 'email', 'name', 'country', 'date_utc', 'source', 'utm_content', 'guess', 'email_confirmed', 'channel', 'campaign', 'internal', 'user_id'], $rows);
 }
 
 if ($what === 'participants') {

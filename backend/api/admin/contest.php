@@ -997,7 +997,8 @@ admin_nav('/admin/launch-season');
     $t = $ts['totals'];
     $opt = [];
     foreach (ContestTeaser::OPTION_KEYS as $i => $k) $opt[$k] = trim(($season['teaser']['options'][$i]['emoji'] ?? '') . ' ' . ($season['teaser']['options'][$i]['label']['en'] ?? strtoupper($k)));
-    $segLabel = ['account_app' => 'Accounts · app', 'account_web' => 'Accounts · web', 'guest_app' => 'Guests · app', 'guest_web' => 'Guests · web'];
+    $segLabel = ['app' => 'App', 'join' => '/join', 'web' => 'Web home'];
+    $srcColor = ['app' => '#E86520', 'join' => '#2E6FD8', 'web' => '#17864C'];
     $sum = static fn(array $a): int => array_sum($a);
     $rawAll = 0; $cntAll = 0;
     foreach ($t['raw'] as $k => $v) { $rawAll += $sum($v); $cntAll += $sum($t['counted'][$k]); }
@@ -1011,14 +1012,17 @@ admin_nav('/admin/launch-season');
     .tzs-bars { flex:1; display:flex; flex-direction:column; gap:2px }
     .tzs-bars i { display:block; height:7px; border-radius:3px; min-width:1px }
     .tzs-day > span:last-child { width:110px; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums }
+    .tzs-bar { display:flex; height:7px; margin:2px 0; border-radius:3px; overflow:hidden }
+    .tzs-bar i { display:block; height:100% }
+    .tzs-bar + .tzs-bar { opacity:.55 }
   </style>
   <div class="stats-row">
     <div class="stat-card"><div class="stat-value"><?= $cntAll ?></div><div class="stat-label">Guesses counted (<?= $rawAll ?> in all; a network counts at most <?= ContestTeaser::IP_CAP ?> times)</div></div>
-    <div class="stat-card"><div class="stat-value"><?= $sum($t['in']) ?></div><div class="stat-label">I'm in</div></div>
+    <div class="stat-card"><div class="stat-value"><?= $sum($t['in']) ?></div><div class="stat-label">I'm in (<?= $t['accounts'] ?> accounts · <?= $t['guests'] ?> guests)</div></div>
     <div class="stat-card"><div class="stat-value"><?= $sum($t['both']) ?></div><div class="stat-label">In and guessed</div></div>
     <div class="stat-card"><div class="stat-value"><?= $t['internalGuesses'] ?> · <?= $t['internalIn'] ?></div><div class="stat-label">Internal / test: guesses · I'm in (not counted)</div></div>
   </div>
-  <p class="ls-muted" style="margin:6px 0 14px">Since <?= $esc(substr((string) ($season['teaser_on_at'] ?? ''), 0, 16)) ?: 'the teaser went on' ?> UTC. Internal = admins, the review account, fake and demo accounts, testers, the usernames in ANALYTICS_INTERNAL_USERNAMES, and the guests and devices tied to them. Country, app or web and campaign are recorded from 2026-12-10; before that, app or web is inferred (an app install = app) and an account's country and campaign come from its sign-up.</p>
+  <p class="ls-muted" style="margin:6px 0 14px">Since <?= $esc(substr((string) ($season['teaser_on_at'] ?? ''), 0, 16)) ?: 'the teaser went on' ?> UTC. Internal = admins, the review account, fake and demo accounts, testers, the usernames in ANALYTICS_INTERNAL_USERNAMES, and the guests and devices tied to them. Source: <b>App</b> = the iOS or Android app; <b>/join</b> = on hilads.live/join, or on the web visit a /join button opened (its guess links); <b>Web home</b> = hilads.live itself (Today, Trip). Recorded from 2026-12-09; older rows: app when an app install or platform says so, else Web home (/join was not told apart). Country and campaign from 2026-12-10; before that an account's come from its sign-up.</p>
 
   <h3 style="margin:18px 0 8px">Totals</h3>
   <div class="table-wrapper"><table class="tzs"><thead><tr><th></th><?php foreach ($segLabel as $l): ?><th class="n"><?= $esc($l) ?></th><?php endforeach; ?><th class="n">All</th></tr></thead><tbody>
@@ -1032,35 +1036,54 @@ admin_nav('/admin/launch-season');
   </tbody></table></div>
   <p class="ls-muted" style="margin:4px 0 0">Guesses: counted, then "/ in all" when a network went over the cap. A web visitor's email links to that browser's guess only from 2026-12-10.</p>
 
+  <h3 style="margin:22px 0 8px">By utm_content</h3>
+  <?php if ($ts['content'] === []): ?><?= ui_empty('Nothing yet.') ?><?php else: ?>
+    <div class="table-wrapper"><table class="tzs"><thead><tr><th>utm_content</th><th class="n">Guesses counted</th><th class="n">I'm in</th></tr></thead><tbody>
+    <?php foreach ($ts['content'] as $c => $v): ?>
+      <tr><td><?= $c === '' ? '<span class="ls-muted">Not known (no utm_content, or the app)</span>' : '<code>' . $esc((string) $c) . '</code>' ?></td><td class="n"><?= $v['guesses'] ?></td><td class="n"><?= $v['in'] ?></td></tr>
+    <?php endforeach; ?>
+    </tbody></table></div>
+    <p class="ls-muted" style="margin:4px 0 0">The utm_content of the link the visitor arrived with (this visit, else the first one this browser kept, 90 days). Guesses keep it from 2026-12-09; the app has none.</p>
+  <?php endif; ?>
+
   <h3 style="margin:22px 0 8px">Day by day</h3>
   <?php if ($ts['days'] === []): ?><?= ui_empty('Nothing yet.') ?><?php else:
-    $maxD = max(1, ...array_map(static fn($d) => max($d['guesses'], $d['in']), array_values($ts['days']))); ?>
-    <p class="ls-muted" style="margin:0 0 6px"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent,#E86520)"></span> new guesses · <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ok,#17864C)"></span> new I'm in (UTC days, internal accounts left out)</p>
-    <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 16px">
+    $maxD = max(1, ...array_map(static fn($d) => max($sum($d['guesses']), $sum($d['in'])), array_values($ts['days'])));
+    $bar = static function (array $v) use ($maxD, $srcColor): string {
+        $h = '';
+        foreach ($srcColor as $k => $col) if ($v[$k] > 0) $h .= '<i style="width:' . round($v[$k] / $maxD * 100, 1) . '%;background:' . $col . '"></i>';
+        return '<span class="tzs-bar">' . $h . '</span>';
+    }; ?>
+    <p class="ls-muted" style="margin:0 0 6px"><?php foreach ($segLabel as $k => $l): ?><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:<?= $srcColor[$k] ?>;margin:0 4px 0 10px;vertical-align:-1px"></span><?= $esc($l) ?><?php endforeach; ?> · UTC days, newest first, internal accounts left out</p>
+    <div class="table-wrapper"><table class="tzs"><thead>
+      <tr><th rowspan="2">Day</th><th colspan="4" class="n">New guesses</th><th colspan="4" class="n">New I'm in</th><th rowspan="2" style="width:30%">Guesses ▬ / I'm in ▬</th></tr>
+      <tr><?php for ($r = 0; $r < 2; $r++): foreach ($segLabel as $l): ?><th class="n"><?= $esc($l) ?></th><?php endforeach; ?><th class="n">All</th><?php endfor; ?></tr></thead><tbody>
       <?php foreach (array_reverse($ts['days'], true) as $d => $v): ?>
-        <div class="tzs-day"><span><?= $esc(gmdate('D M j', strtotime($d))) ?></span>
-          <span class="tzs-bars"><i style="width:<?= round($v['guesses'] / $maxD * 100, 1) ?>%;background:var(--accent,#E86520)"></i><i style="width:<?= round($v['in'] / $maxD * 100, 1) ?>%;background:var(--ok,#17864C)"></i></span>
-          <span><?= $v['guesses'] ?> guesses · <?= $v['in'] ?> in</span></div>
+        <tr><td><?= $esc(gmdate('D M j', strtotime($d))) ?></td>
+          <?php foreach (['guesses', 'in'] as $w): foreach ($segLabel as $k => $_): ?><td class="n<?= $v[$w][$k] ? '' : ' ls-muted' ?>"><?= $v[$w][$k] ?></td><?php endforeach; ?><td class="n"><b><?= $sum($v[$w]) ?></b></td><?php endforeach; ?>
+          <td><?= $bar($v['guesses']) ?><?= $bar($v['in']) ?></td></tr>
       <?php endforeach; ?>
-    </div>
+    </tbody></table></div>
   <?php endif; ?>
 
   <?php
     $peopleTable = static function (array $rows, bool $showInternal) use ($esc, $opt): void { ?>
-      <div class="table-wrapper"><table class="tzs"><thead><tr><th>Who</th><th>Country</th><th>Date (UTC)</th><th>Guess</th><th>Channel</th><th>App / web</th><th>Source</th><?= $showInternal ? '<th>Why apart</th>' : '' ?></tr></thead><tbody>
+      <div class="table-wrapper"><table class="tzs"><thead><tr><th>Email</th><th>Country</th><th>Date (UTC)</th><th>Source</th><th>utm_content</th><th>Guess</th><th>Email confirmed</th><th>Gets</th><?= $showInternal ? '<th>Why apart</th>' : '' ?></tr></thead><tbody>
       <?php foreach ($rows as $p): ?>
-        <tr><td><?php if ($p['kind'] === 'account'): ?><?= $esc($p['name']) ?><?= $p['email'] ? '<br><span class="ls-muted">' . $esc($p['email']) . '</span>' : '' ?>
-            <?php elseif ($p['kind'] === 'web_email'): ?><?= $esc($p['email']) ?> <span class="ls-muted">(web, no account)</span>
-            <?php else: ?><span class="ls-muted">Guest device</span><?php endif; ?></td>
+        <tr><td><?php if ($p['kind'] === 'account'): ?><?= $p['email'] ? $esc($p['email']) : '<span class="ls-muted">No email</span>' ?><br><span class="ls-muted"><?= $esc($p['name']) ?></span>
+            <?php elseif ($p['kind'] === 'web_email'): ?><?= $esc($p['email']) ?><br><span class="ls-muted">web, no account</span>
+            <?php else: ?><span class="ls-muted">Push only</span><br><span class="ls-muted">app guest, no account</span><?php endif; ?></td>
           <td><?= $esc($p['country'] ?? '-') ?></td><td class="ls-muted"><?= $esc(substr($p['at'], 0, 16)) ?></td>
+          <td><?= $esc(['app' => 'App', 'join' => '/join', 'web' => 'Web home'][$p['side']] ?? $p['side']) ?></td>
+          <td><?= $p['utmContent'] !== null ? '<code>' . $esc($p['utmContent']) . '</code>' : '<span class="ls-muted">-</span>' ?></td>
           <td><?= $p['guess'] !== null ? $esc($opt[$p['guess']] ?? $p['guess']) : '<span class="ls-muted">-</span>' ?></td>
+          <td><?= $p['emailConfirmed'] === null ? '<span class="ls-muted">-</span>' : ($p['emailConfirmed'] ? 'Yes' : '<span class="ls-muted">No</span>') ?></td>
           <td><?= $esc(['push' => 'Push', 'email' => 'Email', 'both' => 'Push + email'][$p['channel']]) ?></td>
-          <td><?= $esc($p['side'] === 'web' ? 'Web' : 'App') ?></td>
-          <td class="ls-muted"><?= $esc($p['utm'] ?? '') ?></td>
           <?= $showInternal ? '<td class="ls-muted">' . $esc($p['internal']) . '</td>' : '' ?></tr>
       <?php endforeach; ?>
-      <?php if ($rows === []): ?><tr><td colspan="<?= $showInternal ? 8 : 7 ?>" class="no-results">Nobody yet.</td></tr><?php endif; ?>
+      <?php if ($rows === []): ?><tr><td colspan="<?= $showInternal ? 9 : 8 ?>" class="no-results">Nobody yet.</td></tr><?php endif; ?>
       </tbody></table></div>
+      <p class="ls-muted" style="margin:4px 0 0">Email confirmed: an account's address, confirmed by its sign-up link. A web visitor's address (no account) has no confirmation step: No. Gets: what the start day sends (an account's email only when confirmed and the tap was made under the email line).</p>
   <?php };
     $per = 100;
     $pg = max(1, (int) ($_GET['p'] ?? 1));
@@ -1069,7 +1092,7 @@ admin_nav('/admin/launch-season');
   <form method="post" action="/admin/launch-season/export?season=<?= $sid ?>&amp;what=teaser_in" class="ls-inline" style="margin:0 0 8px">
     <?= csrf_input() ?><input type="password" name="password" placeholder="Admin password" required autocomplete="current-password" style="background:var(--surface);border:1px solid var(--line);color:var(--text);padding:4px 6px;border-radius:4px">
     <button class="btn btn-danger btn-sm">⬇ I'm in CSV (personal data)</button>
-    <span class="ls-muted">Names, emails, country, guess, channel, source; internal accounts in a column. Asks the admin password again; every download is logged.</span>
+    <span class="ls-muted">Email (or push only), name, country, date, source (app, /join, web home), utm_content, guess, email confirmed, channel, campaign; internal accounts in a column. Asks the admin password again; every download is logged.</span>
   </form>
   <?php $peopleTable(array_slice($real, ($pg - 1) * $per, $per), false); ?>
   <?= ui_pager($pg, $per, count($real), static fn(int $n) => $url('teaser', ['p' => $n])) ?>

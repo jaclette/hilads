@@ -214,7 +214,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   const markedHtml = (v) => esc(String(v ?? '')).split('*').map((p, i) => (i % 2 === 1 ? `<mark class="tz-mark">${p}</mark>` : p)).join('')
   // "I'm in for February 1" with an email (the app's and the web's pre-registration): /join's first page (secondary,
   // opened in place) and its last page.
-  const tzForm = (id, hidden) => `<form class="tzf${hidden ? ' is-folded' : ''}" id="${id}" novalidate${hidden ? ' hidden' : ''} data-season="${esc(String(tz.seasonId ?? ''))}" data-api="${esc(API_BASE)}" data-locale="${esc(locale)}" data-utm="${esc(JSON.stringify(Object.fromEntries(['source', 'medium', 'campaign'].filter(k => utm[k]).map(k => ['utm_' + k, String(utm[k]).slice(0, 100)]))))}">
+  const tzForm = (id, hidden) => `<form class="tzf${hidden ? ' is-folded' : ''}" id="${id}" novalidate${hidden ? ' hidden' : ''} data-season="${esc(String(tz.seasonId ?? ''))}" data-api="${esc(API_BASE)}" data-locale="${esc(locale)}" data-utm="${esc(JSON.stringify(Object.fromEntries(['source', 'medium', 'campaign', 'content'].filter(k => utm[k]).map(k => ['utm_' + k, String(utm[k]).slice(0, 100)]))))}">
       <label for="${id}-email">${esc(t('tzEmail'))}</label>
       <input id="${id}-email" type="email" inputmode="email" autocomplete="email" placeholder="${esc(t('tzEmailPh'))}" required />
       <button type="submit" class="tzf-go">${esc(t('tzImIn', { date: tzStart }))}</button>
@@ -224,7 +224,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   const tzStart = tz?.startDate ? dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') : ''
   if (tz) {
     const prefix = locale === 'en' ? '' : `/${locale}`
-    const q = (key) => `${prefix}/trip?guess=${encodeURIComponent(key)}&utm_source=${encodeURIComponent(utm.source || 'join')}&utm_medium=${encodeURIComponent(utm.medium || 'landing')}&utm_campaign=${encodeURIComponent(utm.campaign || 'launch_season')}`
+    // src=join: the web visit this opens counts its guess and "I'm in" for /join (Admin's teaser stats, 2026-12-09).
+    const q = (key) => `${prefix}/trip?guess=${encodeURIComponent(key)}&src=join&utm_source=${encodeURIComponent(utm.source || 'join')}&utm_medium=${encodeURIComponent(utm.medium || 'landing')}&utm_campaign=${encodeURIComponent(utm.campaign || 'launch_season')}${utm.content ? `&utm_content=${encodeURIComponent(utm.content)}` : ''}`
     // Under the headline (2026-12-10): the contest's start, the prize and its condition.
     // The first mention of the start date carries its year (2026-12-10).
     const startYear = longDateYear(tz.startDate, locale).replace(/ /g, '\u00a0')
@@ -688,10 +689,10 @@ forms.forEach(function(f){var i=f.querySelector('input'),n=f.querySelector('.tzf
 f.addEventListener('submit',function(e){e.preventDefault();var v=i.value.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v)){n.textContent=n.dataset.bad;n.classList.add('is-bad');i.focus();return}
 b.disabled=true;var hd={'Content-Type':'application/json','X-Platform':'web'};try{var gk=localStorage.getItem('hilads_guest_key');if(gk&&/^gk1_[a-f0-9]{64}$/.test(gk))hd['X-Guest-Key']=gk}catch(e){}
 var um={};try{um=JSON.parse(f.dataset.utm||'{}')}catch(e){}
-fetch(f.dataset.api+'/api/v1/contest/notify?locale='+encodeURIComponent(f.dataset.locale),{method:'POST',headers:hd,body:JSON.stringify({seasonId:Number(f.dataset.season),email:v,utm:um})})
+fetch(f.dataset.api+'/api/v1/contest/notify?locale='+encodeURIComponent(f.dataset.locale),{method:'POST',headers:hd,body:JSON.stringify({seasonId:Number(f.dataset.season),email:v,utm:um,surface:'join'})})
 .then(function(r){return r.json().then(function(j){return [r.ok,j]})}).then(function(x){if(!x[0]){b.disabled=false;if(x[1]&&x[1].code==='invalid_email'){n.textContent=n.dataset.bad;n.classList.add('is-bad')}return}
 try{localStorage.setItem(KEY,f.dataset.season)}catch(e){}allDone();
-try{window.posthog&&window.posthog.capture('teaser_in',{guest:true,surface:'join',form:f.id})}catch(e){}}).catch(function(){b.disabled=false})});
+try{window.posthog&&window.posthog.capture('teaser_in',{guest:true,surface:'join',form:f.id,utm_content:um.utm_content||undefined})}catch(e){}}).catch(function(){b.disabled=false})});
 i.addEventListener('input',function(){if(n.classList.contains('is-bad')){n.textContent=note;n.classList.remove('is-bad')}})})})()</script>` : ''}
 </body>
 </html>`
@@ -702,7 +703,7 @@ export default async function handler(req, res) {
   const land = await getJson(`${API_BASE}/api/v1/contest/landing?locale=${locale}`)
   const ex = await showcase(locale, land?.season?.showcaseDate || null).catch(() => null)
   const q = req.query || {}
-  const utm = { source: q.utm_source || null, medium: q.utm_medium || null, campaign: q.utm_campaign || null }
+  const utm = { source: q.utm_source || null, medium: q.utm_medium || null, campaign: q.utm_campaign || null, content: q.utm_content || null }
   let qrSvg = ''
   try {
     const { default: qrcode } = await import('qrcode-generator')

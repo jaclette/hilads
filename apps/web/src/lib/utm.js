@@ -42,12 +42,17 @@ export function signupSource() {
   } catch { return {} }
 }
 
-/** utm_source / utm_medium / utm_campaign of this visit (else the first kept): for events and the person. */
+/** utm_source / medium / campaign / content of this visit (else the first kept): for events and the person. */
 export function campaignTags() {
   const a = visitorAttribution()
   const out = {}
-  for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) if (a[k]) out[k] = a[k]
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) if (a[k]) out[k] = a[k]
   return out
+}
+
+/** Where this web visit acts, for the teaser's stats (2026-12-09): 'join' when a /join button opened it (src=join), else 'web'. */
+export function webSurface() {
+  try { return sessionStorage.getItem('hilads_surface') === 'join' ? 'join' : 'web' } catch { return 'web' }
 }
 
 export function captureUtm() {
@@ -64,6 +69,8 @@ export function captureUtm() {
       try { sessionStorage.setItem('hilads_utm', JSON.stringify(out)) } catch { /* private mode */ }
       try { if (!firstTouch()) localStorage.setItem(FIRST_KEY, JSON.stringify({ ...out, at: Date.now() })) } catch { /* private mode */ }
     }
+    // Opened by a /join button (src=join): this visit's guess and "I'm in" count for /join (Admin's teaser stats).
+    try { if (p.get('src') === 'join') sessionStorage.setItem('hilads_surface', 'join') } catch { /* private mode */ }
     // A share link that brought this visitor (a photo, a challenge, a city): its path, for the sign-up.
     try {
       if (/^\/(p|s|d|challenge|c)\//.test(window.location.pathname) || p.get('from')) {

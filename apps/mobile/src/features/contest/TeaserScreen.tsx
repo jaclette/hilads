@@ -55,11 +55,11 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
       void Haptics.selectionAsync();
       // A guess made: a confetti burst (none with reduce motion), not when changing an earlier one.
       if (res.result === 'new') setBurst(b => b + 1);
-      track('teaser_guess', { option, changed: res.result === 'changed' });
+      track('teaser_guess', { option, changed: res.result === 'changed', surface: 'app' });
       setChanging(false);
     } catch { /* stays tappable */ } finally { setBusy(null); }
   };
-  const imIn = () => { if (notify.notified) return; track('teaser_in', { guest: !account }); void notify.notify(); };
+  const imIn = () => { if (notify.notified) return; track('teaser_in', { guest: !account, surface: 'app' }); void notify.notify(); };
   const revealAt = tz.revealAt ? Date.parse(tz.revealAt) : NaN;
   // Dates written out ("February 1"), as the season's own words (2026-12-10).
   const longDate = (d: string) => dayMonth(d, i18n.language, 'long');

@@ -222,7 +222,7 @@ final class ContestTeaser
      * install (a second guest id on the same install changes that install's guess). Returns 'new' | 'changed' | 'same'.
      */
     public static function guess(array $s, ?string $userId, ?string $guestId, ?string $installId, ?string $ipHash, string $option,
-                                 ?string $country = null, ?string $platform = null): string
+                                 ?string $country = null, ?string $platform = null, ?string $surface = null, ?string $utm = null): string
     {
         if (!self::active($s)) throw new InvalidArgumentException('closed');
         if (!in_array($option, self::OPTION_KEYS, true)) throw new InvalidArgumentException('invalid_option');
@@ -232,20 +232,21 @@ final class ContestTeaser
         if ($before === $option) return 'same';
         if ($userId !== null) {
             // country / platform (Admin's stats, 2026-12-10): where the guess was made, kept from its first time.
-            $pdo->prepare("INSERT INTO contest_guesses (season_id, user_id, install_id, ip_hash, option_key, country, platform) VALUES (?, ?, ?, ?, ?, ?, ?)
+            $pdo->prepare("INSERT INTO contest_guesses (season_id, user_id, install_id, ip_hash, option_key, country, platform, surface, utm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                            ON CONFLICT (season_id, user_id) WHERE user_id IS NOT NULL
                            DO UPDATE SET option_key = EXCLUDED.option_key, updated_at = now(),
-                                         country = coalesce(contest_guesses.country, EXCLUDED.country), platform = coalesce(contest_guesses.platform, EXCLUDED.platform)")
-                ->execute([$s['id'], $userId, $installId, $ipHash, $option, $country, $platform]);
+                                         country = coalesce(contest_guesses.country, EXCLUDED.country), platform = coalesce(contest_guesses.platform, EXCLUDED.platform),
+                                         surface = coalesce(contest_guesses.surface, EXCLUDED.surface), utm = coalesce(contest_guesses.utm, EXCLUDED.utm)")
+                ->execute([$s['id'], $userId, $installId, $ipHash, $option, $country, $platform, $surface, $utm]);
         } else {
             // The install's earlier guest guess first (one per install), then this guest id's.
             $up = $pdo->prepare("UPDATE contest_guesses SET option_key = ?, updated_at = now() WHERE season_id = ? AND user_id IS NULL
                                  AND (guest_id = ? OR (install_id IS NOT NULL AND install_id = ?))");
             $up->execute([$option, $s['id'], $guestId, $installId ?? '']);
             if ($up->rowCount() === 0) {
-                $pdo->prepare("INSERT INTO contest_guesses (season_id, guest_id, install_id, ip_hash, option_key, country, platform) VALUES (?, ?, ?, ?, ?, ?, ?)
+                $pdo->prepare("INSERT INTO contest_guesses (season_id, guest_id, install_id, ip_hash, option_key, country, platform, surface, utm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                                ON CONFLICT (season_id, guest_id) WHERE user_id IS NULL DO UPDATE SET option_key = EXCLUDED.option_key, updated_at = now()")
-                    ->execute([$s['id'], $guestId, $installId, $ipHash, $option, $country, $platform]);
+                    ->execute([$s['id'], $guestId, $installId, $ipHash, $option, $country, $platform, $surface, $utm]);
             }
         }
         Cache::forget(self::resultsKey((int) $s['id']));

@@ -5842,4 +5842,14 @@ run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS platform 
 run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS utm JSONB", 'contest_interest_guest.utm');
 run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS web_guest_id TEXT", 'contest_interest_guest.web_guest_id');
 
+// Teaser stats by source (2026-12-09, the owner): where each guess and "I'm in" happened: app | join (/join, or the web
+// visit a /join button opened) | web (hilads.live). Guesses also keep the campaign tags (utm_*, utm_content included).
+// Older rows stay NULL (Admin infers app or web from the platform).
+// Reversal: ALTER TABLE contest_guesses DROP COLUMN surface, DROP COLUMN utm; ALTER TABLE contest_interest DROP COLUMN surface;
+//           ALTER TABLE contest_interest_guest DROP COLUMN surface.
+run($pdo, "ALTER TABLE contest_guesses ADD COLUMN IF NOT EXISTS surface TEXT", 'contest_guesses.surface');
+run($pdo, "ALTER TABLE contest_guesses ADD COLUMN IF NOT EXISTS utm JSONB", 'contest_guesses.utm');
+run($pdo, "ALTER TABLE contest_interest ADD COLUMN IF NOT EXISTS surface TEXT", 'contest_interest.surface');
+run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS surface TEXT", 'contest_interest_guest.surface');
+
 echo "\nDone.\n";

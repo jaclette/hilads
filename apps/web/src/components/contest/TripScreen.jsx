@@ -10,6 +10,7 @@ import { mediumUrl } from '../../lib/imageThumb'
 import { authSendVerifyEmail, fetchContest, fetchContestRanking, fetchCrew, guessContest, notifyContest } from '../../api'
 import { shareLink } from '../../lib/shareLink'
 import { track } from '../../lib/analytics'
+import { campaignTags, webSurface } from '../../lib/utm'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
 import TeaserCard, { StartStamp } from './TeaserCard'
@@ -646,7 +647,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
       setData(d); setChanging(false)
       // A guess made: a confetti burst (none with reduce motion), not when changing an earlier one.
       if (d.result === 'new') setBurst(n => n + 1)
-      track('teaser_guess', { option, changed: d.result === 'changed', source, platform_surface: 'web' })
+      track('teaser_guess', { option, changed: d.result === 'changed', source, surface: webSurface(), platform_surface: 'web', ...campaignTags() })
     }).catch(() => {}).finally(() => setBusy(null))
   }
   // The guess tapped on /join (2026-12-10): /trip?guess=a places it once, then the address loses the parameter.
@@ -667,7 +668,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const imIn = () => {
     if (notified || busy) return
     setJustIn(true)
-    track('teaser_in', { guest: false, platform_surface: 'web' })
+    track('teaser_in', { guest: false, surface: webSurface(), platform_surface: 'web', ...campaignTags() })
     notifyContest(s.id, i18n.language).then(setData).catch(() => setJustIn(false))
   }
   const longDate = (d) => dayMonth(d, i18n.language, 'long')
@@ -764,7 +765,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
             </>
           ) : barOpen ? (
             <NotifyEmail s={s} t={t} i18n={i18n} noteKey="trip.teaser.emailNote" doneText={t('trip.teaser.inFor', { date: startLong })}
-                         onCta={(name, extra) => { if (name === 'notify') track('teaser_in', { guest: true, platform_surface: 'web' }); track('trip_cta', { cta: name, phase: 'teaser', platform_surface: 'web', ...extra }) }} />
+                         onCta={(name, extra) => { if (name === 'notify') track('teaser_in', { guest: true, surface: webSurface(), platform_surface: 'web', ...campaignTags() }); track('trip_cta', { cta: name, phase: 'teaser', platform_surface: 'web', ...extra }) }} />
           ) : (
             <>
               <button type="button" className="today-cta dc-full btn-primary" onClick={() => setBarOpen(true)}><Icon name="notifications-outline" size={18} />{t('trip.teaser.imInFor', { date: startLong })}</button>

@@ -139,8 +139,8 @@ final class ContestNotify
     public static function register(int $seasonId, string $userId, bool $emailOk = false, array $origin = []): bool
     {
         $pdo = Database::pdo();
-        $ins = $pdo->prepare("INSERT INTO contest_interest (season_id, user_id, email_ok, country, platform, utm) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING");
-        $ins->execute([$seasonId, $userId, $emailOk ? 'true' : 'false', $origin['country'] ?? null, $origin['platform'] ?? null, $origin['utm'] ?? null]);
+        $ins = $pdo->prepare("INSERT INTO contest_interest (season_id, user_id, email_ok, country, platform, utm, surface) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING");
+        $ins->execute([$seasonId, $userId, $emailOk ? 'true' : 'false', $origin['country'] ?? null, $origin['platform'] ?? null, $origin['utm'] ?? null, $origin['surface'] ?? null]);
         if ($ins->rowCount() === 1) return true;
         if ($emailOk) {
             $pdo->prepare("UPDATE contest_interest SET email_ok = true WHERE season_id = ? AND user_id = ? AND NOT email_ok AND email_sent_at IS NULL AND email_unsubscribed_at IS NULL")
@@ -159,9 +159,9 @@ final class ContestNotify
     /** "Notify me" from an app guest (no account): its device's push token is found by guest_id at the start. */
     public static function registerGuest(int $seasonId, string $guestId, ?string $locale, array $origin = []): bool
     {
-        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, guest_id, locale, country, platform, utm) VALUES (?, ?, ?, ?, ?, ?)
+        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, guest_id, locale, country, platform, utm, surface) VALUES (?, ?, ?, ?, ?, ?, ?)
                                   ON CONFLICT (season_id, guest_id) WHERE guest_id IS NOT NULL DO NOTHING");
-        $st->execute([$seasonId, $guestId, $locale, $origin['country'] ?? null, $origin['platform'] ?? null, $origin['utm'] ?? null]);
+        $st->execute([$seasonId, $guestId, $locale, $origin['country'] ?? null, $origin['platform'] ?? null, $origin['utm'] ?? null, $origin['surface'] ?? null]);
         return $st->rowCount() === 1;
     }
 
@@ -169,9 +169,9 @@ final class ContestNotify
     public static function registerEmail(int $seasonId, string $email, ?string $locale, array $origin = []): bool
     {
         // web_guest_id: this browser's guest id, which links the email to the browser's web guess (Admin, 2026-12-10).
-        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, email, locale, country, platform, utm, web_guest_id) VALUES (?, ?, ?, ?, ?, ?, ?)
+        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, email, locale, country, platform, utm, web_guest_id, surface) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                                   ON CONFLICT (season_id, lower(email)) WHERE email IS NOT NULL DO NOTHING");
-        $st->execute([$seasonId, mb_strtolower(trim($email)), $locale, $origin['country'] ?? null, $origin['platform'] ?? 'web', $origin['utm'] ?? null, $origin['guestId'] ?? null]);
+        $st->execute([$seasonId, mb_strtolower(trim($email)), $locale, $origin['country'] ?? null, $origin['platform'] ?? 'web', $origin['utm'] ?? null, $origin['guestId'] ?? null, $origin['surface'] ?? 'web']);
         return $st->rowCount() === 1;
     }
 
@@ -188,7 +188,10 @@ final class ContestNotify
             $v = $body['utm'][$k] ?? null;
             if (is_string($v) && ($v = trim($v)) !== '') $utm[$k] = mb_substr(preg_replace('/[\x00-\x1F\x7F]/u', '', $v), 0, 100);
         }
-        return ['country' => Request::country(), 'platform' => $p === 'unknown' ? null : $p,
+        // Where it happened (2026-12-09): the app from its platform; on the web the page says join (/join, or the visit a
+        // /join button opened) or web (hilads.live); anything else = web.
+        $surface = match ($p) { 'ios', 'android' => 'app', 'web' => ($body['surface'] ?? null) === 'join' ? 'join' : 'web', default => null };
+        return ['country' => Request::country(), 'platform' => $p === 'unknown' ? null : $p, 'surface' => $surface,
                 'utm' => $utm ? json_encode($utm, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null];
     }
 
