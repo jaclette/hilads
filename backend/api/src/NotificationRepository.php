@@ -1101,7 +1101,10 @@ class NotificationRepository
         // V6: friends anywhere hear that a friend landed (not the whole world:
         // "New arrival in Omaha" for a Saigon player was noise). Members of the
         // city get the city push below instead.
-        if ($arriverUserId !== null && $cityName) {
+        // Only a real move (2026-12-10): reopening the app at home ('saved') or browsing a city ('picked')
+        // told friends "X just landed in <their own city>" every day, and a browsed Kolkata became
+        // "bigfatbison just landed in Kolkata" for a Berlin player.
+        if ($arriverUserId !== null && $cityName && self::isRealMove($arriverUserId, $channelId, $how)) {
             self::notifyWorldArrival($arriverUserId, $arriverNickname, $cityName, $cityChannelId);
         }
 
@@ -1115,6 +1118,56 @@ class NotificationRepository
             $arriverNickname . ' just landed',
             ['channelId' => $cityChannelId, 'arriverName' => $arriverNickname, 'cityName' => $cityName ?? 'your city'],
         );
+    }
+
+    /** How recent a GPS change of the account's city must be to count as this arrival. */
+    private const REAL_MOVE_WINDOW_SECONDS = 900;
+
+    /** Reads what the rule needs (the account's city row, the city's and the request's country) and applies it. */
+    private static function isRealMove(string $userId, int $channelId, ?string $how): bool
+    {
+        if ($how !== 'gps') return false; // the cheap no first: no query for reopens and picks
+        try {
+            $stmt = Database::pdo()->prepare("
+                SELECT current_city_id, pending_city_id,
+                       EXTRACT(EPOCH FROM current_city_set_at)::bigint AS set_at
+                FROM users WHERE id = ?
+            ");
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        } catch (\Throwable $e) {
+            error_log('[arrival] real-move check failed: ' . $e->getMessage());
+            return false;
+        }
+        if (!$row) return false;
+        $cityCc = CityRepository::findById($channelId)['country'] ?? null;
+        return self::realMoveRule($how, Request::country(), is_string($cityCc) ? $cityCc : null, 'city_' . $channelId, $row, time());
+    }
+
+    /**
+     * A friend "landed" only when GPS put them in a new city (2026-12-10):
+     * - the join comes from a GPS fix ($how 'gps'): never a reopen ('saved'), a browsed city ('picked'),
+     *   a link or an IP guess;
+     * - the request's IP country is the city's, when both are known (a VPN, a rotating proxy);
+     * - and GPS just changed the account's here-city to this one (/location/resolve replaced a guess,
+     *   current_city_set_at within the window), or GPS saw them here while their city is still
+     *   elsewhere (pending_city_id: the "Switch?" sheet accepted, the app joins before POST /me/city).
+     *
+     * @param array{current_city_id: ?string, pending_city_id: ?string, set_at: int|string|null} $user
+     */
+    public static function realMoveRule(?string $how, ?string $ipCountry, ?string $cityCountry, string $cityChannelId, array $user, int $now): bool
+    {
+        if ($how !== 'gps') return false;
+        if ($ipCountry !== null && $ipCountry !== '' && $cityCountry !== null && $cityCountry !== ''
+            && strtoupper($ipCountry) !== strtoupper($cityCountry)) {
+            return false;
+        }
+        $current = $user['current_city_id'] ?? null;
+        $setAt   = isset($user['set_at']) ? (int) $user['set_at'] : null;
+        if ($current === $cityChannelId) {
+            return $setAt !== null && $setAt >= $now - self::REAL_MOVE_WINDOW_SECONDS;
+        }
+        return ($user['pending_city_id'] ?? null) === $cityChannelId;
     }
 
     /**
