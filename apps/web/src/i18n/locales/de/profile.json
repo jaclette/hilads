@@ -775,7 +775,44 @@
         "text": "Einwohner dieses Landes ({{country}}) können nicht teilnehmen. Das tägliche Spiel, Stimmen und Ranglisten ändern sich nicht.",
         "elsewhere": "Ich wohne woanders"
       },
-      "countryOut": "Der Wettbewerb ist für Einwohner deines Landes ({{country}}) nicht mehr offen, du bist daher aus seiner Rangliste raus. Deine Hilads-Punkte ändern sich nicht."
+      "countryOut": "Der Wettbewerb ist für Einwohner deines Landes ({{country}}) nicht mehr offen, du bist daher aus seiner Rangliste raus. Deine Hilads-Punkte ändern sich nicht.",
+      "bn": {
+        "youreIn": "Du bist dabei ✓",
+        "helpUnlock": "Hilf, die Reise freizuschalten",
+        "photosFor": "{{photos}} von {{min}} Fotos für die Finalwoche",
+        "qualified": "Qualifiziert ✓",
+        "qualClosed": "Die Qualifikation ist vorbei",
+        "finalRank": "Finalwoche · Platz {{rank}}",
+        "finalUnranked": "Finalwoche · Noch nicht platziert",
+        "finalOn": "Die Finalwoche läuft",
+        "provisional": "Vorläufige Rangliste",
+        "winner": "Gewinner: {{name}}",
+        "excludedLater": "In deinem Land nicht mehr offen",
+        "joinBy": "Mach bis {{date}} mit",
+        "createAccount": "Erstell dein Konto, um mitzumachen",
+        "players": "{{players}} von {{goal}} Spielern",
+        "stillPlay": "Du kannst weiter spielen und abstimmen",
+        "rank": "Platz {{rank}}",
+        "unranked": "Noch nicht platziert",
+        "rankFinalIn": "Platz {{rank}} · Finalwoche in {{time}}",
+        "behind": "{{gap}} Pkt. hinter Platz {{above}} · noch {{time}}",
+        "level": "Gleichauf mit Platz {{above}} · noch {{time}}",
+        "leading": "{{gap}} Pkt. Vorsprung · noch {{time}}",
+        "left": "Noch {{time}}",
+        "finalVote": "Stimm für deine Lieblingsfotos ab",
+        "announceIn": "Gewinner in {{time}}",
+        "announceSoon": "Gewinner bald bekannt",
+        "finished": "Du bist {{rank, ordinal}} geworden",
+        "gateSub": "Das tägliche Spiel ändert sich nicht",
+        "excludedLaterSub": "Deine Hilads-Punkte ändern sich nicht",
+        "act": {
+          "join": "Mitmachen",
+          "signup": "Konto erstellen",
+          "post": "Heutiges Foto posten",
+          "vote": "Abstimmen",
+          "result": "Ergebnis ansehen"
+        }
+      }
     }
   },
   "friendReq": {

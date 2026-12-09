@@ -708,7 +708,44 @@
       "text": "{{country}}的居民不能参加。每日挑战、投票和排行榜不受影响。",
       "elsewhere": "我住在别处"
     },
-    "countryOut": "本活动已不再对{{country}}的居民开放，因此你已不在活动排名中。你的 Hilads 积分不变。"
+    "countryOut": "本活动已不再对{{country}}的居民开放，因此你已不在活动排名中。你的 Hilads 积分不变。",
+    "bn": {
+      "youreIn": "你已报名 ✓",
+      "helpUnlock": "一起解锁旅行",
+      "photosFor": "决赛周照片 {{photos}}/{{min}}",
+      "qualified": "已获资格 ✓",
+      "qualClosed": "资格赛已结束",
+      "finalRank": "决赛周 · 第 {{rank}} 名",
+      "finalUnranked": "决赛周 · 暂无排名",
+      "finalOn": "决赛周进行中",
+      "provisional": "暂定排名",
+      "winner": "冠军：{{name}}",
+      "excludedLater": "你的国家已不再开放",
+      "joinBy": "{{date}} 前加入",
+      "createAccount": "创建账号即可参加",
+      "players": "玩家 {{players}}/{{goal}}",
+      "stillPlay": "你仍可参与挑战和投票",
+      "rank": "第 {{rank}} 名",
+      "unranked": "暂无排名",
+      "rankFinalIn": "第 {{rank}} 名 · 距决赛周 {{time}}",
+      "behind": "落后第 {{above}} 名 {{gap}} 分 · 剩 {{time}}",
+      "level": "与第 {{above}} 名同分 · 剩 {{time}}",
+      "leading": "领先 {{gap}} 分 · 剩 {{time}}",
+      "left": "剩 {{time}}",
+      "finalVote": "为你喜欢的照片投票",
+      "announceIn": "{{time}}后公布冠军",
+      "announceSoon": "即将公布冠军",
+      "finished": "你最终排名{{rank, ordinal}}",
+      "gateSub": "每日挑战不受影响",
+      "excludedLaterSub": "你的 Hilads 积分不变",
+      "act": {
+        "join": "加入",
+        "signup": "创建账号",
+        "post": "发布今日照片",
+        "vote": "投票",
+        "result": "查看结果"
+      }
+    }
   },
   "hub": {
     "edit": "编辑",

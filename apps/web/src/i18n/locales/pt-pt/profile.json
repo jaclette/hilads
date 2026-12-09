@@ -788,7 +788,44 @@
         "text": "Os residentes deste país ({{country}}) não podem participar. O jogo diário, os votos e as classificações não mudam.",
         "elsewhere": "Vivo noutro sítio"
       },
-      "countryOut": "O concurso já não está aberto a residentes do teu país ({{country}}), por isso sais da classificação. Os teus pontos Hilads não mudam."
+      "countryOut": "O concurso já não está aberto a residentes do teu país ({{country}}), por isso sais da classificação. Os teus pontos Hilads não mudam.",
+      "bn": {
+        "youreIn": "Estás dentro ✓",
+        "helpUnlock": "Ajuda a desbloquear a viagem",
+        "photosFor": "{{photos}} de {{min}} fotos para a semana final",
+        "qualified": "Qualificado ✓",
+        "qualClosed": "A qualificação está fechada",
+        "finalRank": "Semana final · {{rank}}.º lugar",
+        "finalUnranked": "Semana final · Ainda sem posição",
+        "finalOn": "A semana final começou",
+        "provisional": "Classificação provisória",
+        "winner": "Vencedor: {{name}}",
+        "excludedLater": "Já não está aberto no teu país",
+        "joinBy": "Entra até {{date}}",
+        "createAccount": "Cria a tua conta para participar",
+        "players": "{{players}} de {{goal}} jogadores",
+        "stillPlay": "Ainda podes jogar e votar",
+        "rank": "{{rank}}.º lugar",
+        "unranked": "Ainda sem posição",
+        "rankFinalIn": "{{rank}}.º lugar · Semana final daqui a {{time}}",
+        "behind": "{{gap}} pts atrás do {{above}}.º · faltam {{time}}",
+        "level": "Empatado com o {{above}}.º · faltam {{time}}",
+        "leading": "{{gap}} pts de vantagem · faltam {{time}}",
+        "left": "Faltam {{time}}",
+        "finalVote": "Vota nas tuas fotos favoritas",
+        "announceIn": "Vencedor anunciado daqui a {{time}}",
+        "announceSoon": "Vencedor anunciado em breve",
+        "finished": "Terminaste em {{rank, ordinal}}",
+        "gateSub": "O jogo diário não muda",
+        "excludedLaterSub": "Os teus pontos Hilads não mudam",
+        "act": {
+          "join": "Participar",
+          "signup": "Criar conta",
+          "post": "Publicar a foto de hoje",
+          "vote": "Votar",
+          "result": "Ver o resultado"
+        }
+      }
     }
   },
   "friendReq": {

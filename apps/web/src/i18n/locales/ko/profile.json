@@ -758,7 +758,44 @@
         "text": "{{country}} 거주자는 참여할 수 없어요. 데일리 게임, 투표, 랭킹은 그대로예요.",
         "elsewhere": "다른 나라에 살아요"
       },
-      "countryOut": "이 대회가 더 이상 {{country}} 거주자에게 열려 있지 않아 대회 순위에서 빠졌어요. Hilads 포인트는 그대로예요."
+      "countryOut": "이 대회가 더 이상 {{country}} 거주자에게 열려 있지 않아 대회 순위에서 빠졌어요. Hilads 포인트는 그대로예요.",
+      "bn": {
+        "youreIn": "참가 신청 완료 ✓",
+        "helpUnlock": "함께 여행을 열어요",
+        "photosFor": "파이널 위크까지 사진 {{photos}}/{{min}}",
+        "qualified": "자격 획득 ✓",
+        "qualClosed": "자격 기간이 끝났어요",
+        "finalRank": "파이널 위크 · {{rank}}위",
+        "finalUnranked": "파이널 위크 · 아직 순위 없음",
+        "finalOn": "파이널 위크 진행 중",
+        "provisional": "잠정 순위",
+        "winner": "우승: {{name}}",
+        "excludedLater": "거주 국가에서 더 이상 참여할 수 없어요",
+        "joinBy": "{{date}}까지 참가",
+        "createAccount": "계정을 만들고 참가하세요",
+        "players": "플레이어 {{players}}/{{goal}}",
+        "stillPlay": "계속 플레이하고 투표할 수 있어요",
+        "rank": "{{rank}}위",
+        "unranked": "아직 순위 없음",
+        "rankFinalIn": "{{rank}}위 · 파이널 위크까지 {{time}}",
+        "behind": "{{above}}위와 {{gap}}점 차 · {{time}} 남음",
+        "level": "{{above}}위와 동점 · {{time}} 남음",
+        "leading": "{{gap}}점 앞서는 중 · {{time}} 남음",
+        "left": "{{time}} 남음",
+        "finalVote": "마음에 드는 사진에 투표하세요",
+        "announceIn": "{{time}} 후 우승자 발표",
+        "announceSoon": "곧 우승자 발표",
+        "finished": "최종 {{rank, ordinal}}",
+        "gateSub": "데일리 게임은 그대로예요",
+        "excludedLaterSub": "Hilads 포인트는 그대로예요",
+        "act": {
+          "join": "참가하기",
+          "signup": "계정 만들기",
+          "post": "오늘의 사진 올리기",
+          "vote": "투표하기",
+          "result": "결과 보기"
+        }
+      }
     }
   },
   "friendReq": {

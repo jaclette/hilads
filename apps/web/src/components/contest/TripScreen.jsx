@@ -45,7 +45,8 @@ export default function TripScreen({ account, inbox = null, cityName = null, ini
   const [crew, setCrew] = useState(null)
   const [section, setSection] = useState(SECTIONS.includes(initialSection) ? initialSection : 'overview')
   const [collapsed, setCollapsed] = useState(false)
-  const [overlay, setOverlay] = useState(null)   // 'prize' | 'join'
+  // 'prize' | 'join'; the Today banner's Join opens the join form straight away (initialSection 'join', 2026-12-09).
+  const [overlay, setOverlay] = useState(initialSection === 'join' && account ? 'join' : null)
   const scroller = useRef(null)
   const hero = useRef(null)
 
@@ -66,7 +67,7 @@ export default function TripScreen({ account, inbox = null, cityName = null, ini
     ackRankTab()   // opened: the tab's "rank changed" dot is seen
     track('trip_viewed', { section, phase: s.phase, test: !!s.isTest, platform_surface: 'web' })
   }, [s?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (SECTIONS.includes(initialSection)) setSection(initialSection) }, [initialSection])
+  useEffect(() => { if (SECTIONS.includes(initialSection)) setSection(initialSection); else if (initialSection === 'join' && account) setOverlay('join') }, [initialSection]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const onScroll = () => {
     const el = scroller.current

@@ -758,7 +758,44 @@
         "text": "Penduduk {{country}} tidak bisa ikut. Game harian, vote, dan peringkat tidak berubah.",
         "elsewhere": "Saya tinggal di tempat lain"
       },
-      "countryOut": "Kontes ini tidak lagi terbuka untuk penduduk {{country}}, jadi kamu keluar dari peringkatnya. Poin Hilads-mu tidak berubah."
+      "countryOut": "Kontes ini tidak lagi terbuka untuk penduduk {{country}}, jadi kamu keluar dari peringkatnya. Poin Hilads-mu tidak berubah.",
+      "bn": {
+        "youreIn": "Kamu sudah ikut ✓",
+        "helpUnlock": "Bantu buka hadiah trip",
+        "photosFor": "{{photos}} dari {{min}} foto untuk minggu final",
+        "qualified": "Lolos ✓",
+        "qualClosed": "Kualifikasi sudah ditutup",
+        "finalRank": "Minggu final · Peringkat {{rank}}",
+        "finalUnranked": "Minggu final · Belum ada peringkat",
+        "finalOn": "Minggu final sedang berlangsung",
+        "provisional": "Peringkat sementara",
+        "winner": "Pemenang: {{name}}",
+        "excludedLater": "Tidak lagi dibuka di negaramu",
+        "joinBy": "Ikut sebelum {{date}}",
+        "createAccount": "Buat akun untuk ikut",
+        "players": "{{players}} dari {{goal}} pemain",
+        "stillPlay": "Kamu masih bisa main dan vote",
+        "rank": "Peringkat {{rank}}",
+        "unranked": "Belum ada peringkat",
+        "rankFinalIn": "Peringkat {{rank}} · Minggu final dalam {{time}}",
+        "behind": "{{gap}} poin di belakang #{{above}} · sisa {{time}}",
+        "level": "Sama dengan #{{above}} · sisa {{time}}",
+        "leading": "Unggul {{gap}} poin · sisa {{time}}",
+        "left": "Sisa {{time}}",
+        "finalVote": "Vote foto favoritmu",
+        "announceIn": "Pemenang diumumkan dalam {{time}}",
+        "announceSoon": "Pemenang segera diumumkan",
+        "finished": "Kamu finis di peringkat {{rank, ordinal}}",
+        "gateSub": "Game harian tidak berubah",
+        "excludedLaterSub": "Poin Hilads-mu tidak berubah",
+        "act": {
+          "join": "Ikut",
+          "signup": "Buat akun",
+          "post": "Posting foto hari ini",
+          "vote": "Vote",
+          "result": "Lihat hasil"
+        }
+      }
     }
   },
   "friendReq": {

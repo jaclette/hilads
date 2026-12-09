@@ -740,7 +740,44 @@
       "text": "Residentes deste país ({{country}}) não podem participar. O jogo diário, os votos e os rankings não mudam.",
       "elsewhere": "Moro em outro lugar"
     },
-    "countryOut": "O concurso não está mais aberto a residentes do seu país ({{country}}), então você sai do ranking dele. Seus pontos Hilads não mudam."
+    "countryOut": "O concurso não está mais aberto a residentes do seu país ({{country}}), então você sai do ranking dele. Seus pontos Hilads não mudam.",
+    "bn": {
+      "youreIn": "Você está dentro ✓",
+      "helpUnlock": "Ajude a desbloquear a viagem",
+      "photosFor": "{{photos}} de {{min}} fotos para a semana final",
+      "qualified": "Classificado ✓",
+      "qualClosed": "A classificação está encerrada",
+      "finalRank": "Semana final · {{rank}}º lugar",
+      "finalUnranked": "Semana final · Ainda sem posição",
+      "finalOn": "A semana final começou",
+      "provisional": "Ranking provisório",
+      "winner": "Vencedor: {{name}}",
+      "excludedLater": "Não está mais aberto no seu país",
+      "joinBy": "Entre até {{date}}",
+      "createAccount": "Crie sua conta para participar",
+      "players": "{{players}} de {{goal}} jogadores",
+      "stillPlay": "Você ainda pode jogar e votar",
+      "rank": "{{rank}}º lugar",
+      "unranked": "Ainda sem posição",
+      "rankFinalIn": "{{rank}}º lugar · Semana final em {{time}}",
+      "behind": "{{gap}} pts atrás do {{above}}º · faltam {{time}}",
+      "level": "Empatado com o {{above}}º · faltam {{time}}",
+      "leading": "{{gap}} pts à frente · faltam {{time}}",
+      "left": "Faltam {{time}}",
+      "finalVote": "Vote nas suas fotos favoritas",
+      "announceIn": "Vencedor anunciado em {{time}}",
+      "announceSoon": "Vencedor anunciado em breve",
+      "finished": "Você terminou em {{rank, ordinal}}",
+      "gateSub": "O jogo diário não muda",
+      "excludedLaterSub": "Seus pontos Hilads não mudam",
+      "act": {
+        "join": "Participar",
+        "signup": "Criar conta",
+        "post": "Postar a foto de hoje",
+        "vote": "Votar",
+        "result": "Ver o resultado"
+      }
+    }
   },
   "hub": {
     "edit": "Editar",

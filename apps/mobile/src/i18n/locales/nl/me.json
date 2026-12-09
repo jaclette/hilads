@@ -726,7 +726,44 @@
       "text": "Inwoners van dit land ({{country}}) kunnen niet meedoen. Het dagelijkse spel, stemmen en ranglijsten veranderen niet.",
       "elsewhere": "Ik woon ergens anders"
     },
-    "countryOut": "De wedstrijd staat niet meer open voor inwoners van jouw land ({{country}}), dus je staat niet meer in de ranglijst. Je Hilads-punten veranderen niet."
+    "countryOut": "De wedstrijd staat niet meer open voor inwoners van jouw land ({{country}}), dus je staat niet meer in de ranglijst. Je Hilads-punten veranderen niet.",
+    "bn": {
+      "youreIn": "Je doet mee ✓",
+      "helpUnlock": "Help de reis te ontgrendelen",
+      "photosFor": "{{photos}} van {{min}} foto's voor de finaleweek",
+      "qualified": "Gekwalificeerd ✓",
+      "qualClosed": "De kwalificatie is gesloten",
+      "finalRank": "Finaleweek · Plek {{rank}}",
+      "finalUnranked": "Finaleweek · Nog niet geplaatst",
+      "finalOn": "De finaleweek is bezig",
+      "provisional": "Voorlopige ranglijst",
+      "winner": "Winnaar: {{name}}",
+      "excludedLater": "Niet meer open in jouw land",
+      "joinBy": "Doe mee vóór {{date}}",
+      "createAccount": "Maak een account om mee te doen",
+      "players": "{{players}} van {{goal}} spelers",
+      "stillPlay": "Je kunt nog spelen en stemmen",
+      "rank": "Plek {{rank}}",
+      "unranked": "Nog niet geplaatst",
+      "rankFinalIn": "Plek {{rank}} · Finaleweek over {{time}}",
+      "behind": "{{gap}} ptn achter plek {{above}} · nog {{time}}",
+      "level": "Gelijk met plek {{above}} · nog {{time}}",
+      "leading": "{{gap}} ptn voorsprong · nog {{time}}",
+      "left": "Nog {{time}}",
+      "finalVote": "Stem op je favoriete foto's",
+      "announceIn": "Winnaar bekend over {{time}}",
+      "announceSoon": "Winnaar binnenkort bekend",
+      "finished": "Je eindigde {{rank, ordinal}}",
+      "gateSub": "Het dagelijkse spel verandert niet",
+      "excludedLaterSub": "Je Hilads-punten veranderen niet",
+      "act": {
+        "join": "Meedoen",
+        "signup": "Account maken",
+        "post": "Post de foto van vandaag",
+        "vote": "Stemmen",
+        "result": "Bekijk de uitslag"
+      }
+    }
   },
   "hub": {
     "edit": "Bewerken",

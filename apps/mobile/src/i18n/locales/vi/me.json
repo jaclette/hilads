@@ -708,7 +708,44 @@
       "text": "Người cư trú tại {{country}} không thể tham gia. Thử thách hằng ngày, bình chọn và bảng xếp hạng không thay đổi.",
       "elsewhere": "Tôi sống ở nơi khác"
     },
-    "countryOut": "Cuộc thi không còn mở cho người cư trú tại {{country}}, nên bạn không còn trong bảng xếp hạng của cuộc thi. Điểm Hilads của bạn không thay đổi."
+    "countryOut": "Cuộc thi không còn mở cho người cư trú tại {{country}}, nên bạn không còn trong bảng xếp hạng của cuộc thi. Điểm Hilads của bạn không thay đổi.",
+    "bn": {
+      "youreIn": "Bạn đã đăng ký ✓",
+      "helpUnlock": "Cùng mở khóa chuyến đi",
+      "photosFor": "{{photos}}/{{min}} ảnh cho tuần cuối",
+      "qualified": "Đã đủ điều kiện ✓",
+      "qualClosed": "Đã hết hạn đủ điều kiện",
+      "finalRank": "Tuần cuối · Hạng {{rank}}",
+      "finalUnranked": "Tuần cuối · Chưa có hạng",
+      "finalOn": "Tuần cuối đang diễn ra",
+      "provisional": "Bảng xếp hạng tạm thời",
+      "winner": "Người thắng: {{name}}",
+      "excludedLater": "Không còn mở ở quốc gia của bạn",
+      "joinBy": "Tham gia trước {{date}}",
+      "createAccount": "Tạo tài khoản để tham gia",
+      "players": "{{players}}/{{goal}} người chơi",
+      "stillPlay": "Bạn vẫn có thể chơi và bình chọn",
+      "rank": "Hạng {{rank}}",
+      "unranked": "Chưa có hạng",
+      "rankFinalIn": "Hạng {{rank}} · Tuần cuối sau {{time}}",
+      "behind": "Kém hạng {{above}} {{gap}} điểm · còn {{time}}",
+      "level": "Bằng điểm hạng {{above}} · còn {{time}}",
+      "leading": "Dẫn trước {{gap}} điểm · còn {{time}}",
+      "left": "Còn {{time}}",
+      "finalVote": "Bình chọn ảnh bạn thích",
+      "announceIn": "Công bố người thắng sau {{time}}",
+      "announceSoon": "Sắp công bố người thắng",
+      "finished": "Bạn về {{rank, ordinal}}",
+      "gateSub": "Thử thách hằng ngày không thay đổi",
+      "excludedLaterSub": "Điểm Hilads của bạn không thay đổi",
+      "act": {
+        "join": "Tham gia",
+        "signup": "Tạo tài khoản",
+        "post": "Đăng ảnh hôm nay",
+        "vote": "Bình chọn",
+        "result": "Xem kết quả"
+      }
+    }
   },
   "hub": {
     "edit": "Sửa",

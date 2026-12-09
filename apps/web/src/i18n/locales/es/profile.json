@@ -788,7 +788,44 @@
         "text": "Los residentes de {{country}} no pueden participar. El juego diario, los votos y las clasificaciones no cambian.",
         "elsewhere": "Vivo en otro lugar"
       },
-      "countryOut": "El concurso ya no está abierto a residentes de {{country}}, así que sales de su clasificación. Tus puntos de Hilads no cambian."
+      "countryOut": "El concurso ya no está abierto a residentes de {{country}}, así que sales de su clasificación. Tus puntos de Hilads no cambian.",
+      "bn": {
+        "youreIn": "Estás dentro ✓",
+        "helpUnlock": "Ayuda a desbloquear el viaje",
+        "photosFor": "{{photos}} de {{min}} fotos para la semana final",
+        "qualified": "Clasificado ✓",
+        "qualClosed": "La clasificación está cerrada",
+        "finalRank": "Semana final · Puesto {{rank}}",
+        "finalUnranked": "Semana final · Aún sin puesto",
+        "finalOn": "La semana final está en marcha",
+        "provisional": "Clasificación provisional",
+        "winner": "Ganador: {{name}}",
+        "excludedLater": "Ya no está abierto en tu país",
+        "joinBy": "Únete antes del {{date}}",
+        "createAccount": "Crea tu cuenta para participar",
+        "players": "{{players}} de {{goal}} jugadores",
+        "stillPlay": "Aún puedes jugar y votar",
+        "rank": "Puesto {{rank}}",
+        "unranked": "Aún sin puesto",
+        "rankFinalIn": "Puesto {{rank}} · Semana final en {{time}}",
+        "behind": "A {{gap}} pts del {{above}}.º · quedan {{time}}",
+        "level": "Empatado con el {{above}}.º · quedan {{time}}",
+        "leading": "{{gap}} pts de ventaja · quedan {{time}}",
+        "left": "Quedan {{time}}",
+        "finalVote": "Vota tus fotos favoritas",
+        "announceIn": "Ganador anunciado en {{time}}",
+        "announceSoon": "Ganador anunciado pronto",
+        "finished": "Terminaste {{rank, ordinal}}",
+        "gateSub": "El juego diario no cambia",
+        "excludedLaterSub": "Tus puntos de Hilads no cambian",
+        "act": {
+          "join": "Unirme",
+          "signup": "Crear cuenta",
+          "post": "Publicar la foto de hoy",
+          "vote": "Votar",
+          "result": "Ver el resultado"
+        }
+      }
     }
   },
   "friendReq": {

@@ -1407,16 +1407,151 @@ final class Contest
             // The rule switched off: nothing to confirm (the app hides its "Confirm your email" card).
             $me['emailVerified'] = !AppConfig::contestEmailRequired() || filter_var($v->fetchColumn(), FILTER_VALIDATE_BOOL);
         }
+        $payload = self::seasonPayload($season, $locale);
+        $signedUp = self::signedUp($season);
+        $gate = ($me['joined'] ?? false) ? null : self::countryGate($season, $userId);
         return [
-            'season'  => self::seasonPayload($season, $locale),
-            'counter' => isset($st['counter']) ? $st['counter'] + ['signedUp' => self::signedUp($season)] : null,
+            'season'  => $payload,
+            'counter' => isset($st['counter']) ? $st['counter'] + ['signedUp' => $signedUp] : null,
             'participants' => $st['totals']['participants'] ?? 0,
             'me'      => $me,
+            // The Today banner (2026-12-09): one status line, one progress, one action, for this phase and this person.
+            'banner'  => self::banner($season, $st, $me, $userId, $gate !== null, $signedUp, $payload['winner'] ?? null),
             // Excluded countries (2026-12-09): where this person seems to live (home country, the device's region, the IP's)
             // is in the list, and they haven't joined: the apps show "not available in your country" instead of the join
             // and "I'm in" buttons, with "I live elsewhere" (the declaration at join decides). Null = no gate.
-            'countryGate' => ($me['joined'] ?? false) ? null : self::countryGate($season, $userId),
+            'countryGate' => $gate,
         ];
+    }
+
+    // ── The Today banner (2026-12-09) ─────────────────────────────────────────
+
+    /** Collect what the banner needs, then bannerState() decides. Gated: also the state without the gate ("I live elsewhere"). */
+    private static function banner(array $season, array $st, ?array $me, ?string $userId, bool $gated, ?int $signedUp, ?array $winner): array
+    {
+        $today = DailyClock::currentDate();
+        $phase = self::phase($season, $today);
+        $part  = self::racePart($phase);
+        $in = [
+            'phase' => $phase, 'guest' => $userId === null, 'gated' => false,
+            'joined' => ($me['joined'] ?? false) === true, 'notified' => !empty($me['notified']),
+            'disqualified' => !empty($me['disqualified']), 'excludedLater' => !empty($me['excludedCountry']),
+            'out' => !empty($me['excluded']) && empty($me['excludedCountry']),
+            'canStillWin' => ($me['canStillWin'] ?? true) !== false,
+            'goal' => $st['counter']['goal'] ?? null, 'players' => (int) ($st['counter']['players'] ?? 0),
+            'reached' => !empty($st['counter']['reached']), 'signedUp' => $signedUp,
+            'final' => $me['final'] ?? null, 'finalEligible' => ($me['finalEligible'] ?? false) === true,
+            'rank' => $me['race']['rank'] ?? null, 'points' => (int) ($me['race']['points'] ?? 0), 'gap' => $me['race']['gap'] ?? null,
+            'lead' => null, 'postedToday' => false, 'joinBy' => self::lastJoinDate($season),
+            'winner' => $winner === null ? null : ($winner['username'] ? '@' . $winner['username'] : ($winner['displayName'] ?? '')),
+            'myFinalRank' => $me['finalRank'] ?? null, 'resultsAt' => $season['results_at'] ?? null,
+            'seasonDay' => self::dayIndex((string) $season['start_date'], $today), 'seasonDays' => self::dayIndex((string) $season['start_date'], (string) $season['final_week_start']) - 1,
+            'finalDay' => self::dayIndex((string) $season['final_week_start'], $today), 'finalDays' => self::dayIndex((string) $season['final_week_start'], (string) $season['end_date']),
+        ];
+        if ($in['joined'] && $userId !== null && in_array($phase, ['season', 'final'], true)) $in['postedToday'] = self::postedToday($userId);
+        // #1: by how many points I lead #2.
+        if ($in['rank'] === 1 && $userId !== null) {
+            $order = $st[$part] ?? [];
+            $second = isset($order[1]) ? $st['rows'][$order[1]] ?? null : null;
+            $mine = $st['rows'][$userId] ?? null;
+            $key = $part === 'final' ? 'finalPoints' : 'seasonPoints';
+            if ($second !== null && $mine !== null) $in['lead'] = max(0, (int) $mine[$key] - (int) $second[$key]);
+        }
+        $out = self::bannerState($in);
+        if ($gated) {
+            $gate = self::bannerState(['gated' => true] + $in);
+            $gate['ungated'] = $out;
+            return $gate;
+        }
+        return $out;
+    }
+
+    /** Days from $from to $date, $from being day 1 (Y-m-d). */
+    private static function dayIndex(string $from, string $date): int
+    {
+        return (int) ((strtotime($date . ' 12:00:00 UTC') - strtotime($from . ' 12:00:00 UTC')) / 86400) + 1;
+    }
+
+    /**
+     * The banner (pure; ContestTest): {state, title, sub, params, progress, action, countdown, tone}. title / sub are keys of
+     * the apps' trip.bn.* strings (sub may be null), params their values (the apps add {{prize}} and {{time}}, the countdown
+     * to countdown: start | final | end | results). progress: {kind: bar, value, max} | {kind: days, day, total} |
+     * {kind: time, to: results} | {kind: count, count} | null. action: notify | invite | join | signup | post | ranking |
+     * vote | result | elsewhere | null. tone: prize | neutral. The owner's table of 2026-12-09.
+     */
+    public static function bannerState(array $in): array
+    {
+        $b = static fn(string $state, string $title, ?string $sub, array $params, ?array $progress, ?string $action, ?string $countdown = null, string $tone = 'prize'): array
+            => compact('state', 'title', 'sub', 'params', 'progress', 'action', 'countdown', 'tone');
+        $phase = $in['phase'];
+        $goal = $in['goal'];
+        $open = $goal !== null && !$in['reached'];   // the players' counter shows until the prize is unlocked
+        $players = $open ? ['kind' => 'bar', 'value' => min($in['players'], $goal), 'max' => $goal] : null;
+        $pp = ['players' => $in['players'], 'goal' => $goal];
+        $play = $in['postedToday'] ? 'ranking' : 'post';   // any joined player in the season or the final week
+
+        // The neutral cases first: the country (guessed) isn't eligible, or it was excluded after joining.
+        if ($in['gated']) return $b('gate', 'gateTitle', 'gateSub', [], null, 'elsewhere', null, 'neutral');
+        if ($in['excludedLater']) return $b('excludedLater', 'excludedLater', 'excludedLaterSub', [], null, null, null, 'neutral');
+
+        if (in_array($phase, ['over', 'ended'], true)) {
+            if ($in['winner'] !== null) {
+                return $b('winner', 'winner', $in['myFinalRank'] ? 'finished' : null, ['name' => $in['winner'], 'rank' => $in['myFinalRank']],
+                          ['kind' => 'bar', 'value' => 1, 'max' => 1], 'result');
+            }
+            $future = $in['resultsAt'] !== null && strtotime((string) $in['resultsAt']) > time();
+            return $future
+                ? $b('provisional', 'provisional', 'announceIn', [], ['kind' => 'time', 'to' => 'results'], 'ranking', 'results')
+                : $b('provisionalSoon', 'provisional', 'announceSoon', [], null, 'ranking');
+        }
+        if ($phase === 'upcoming') {
+            $count = $in['signedUp'] !== null && $in['signedUp'] > 50 ? ['kind' => 'count', 'count' => $in['signedUp']] : null;
+            // The count invites others ("... Join them."): only for those who haven't tapped "I'm in" yet.
+            return $in['notified']
+                ? $b('teaserIn', 'youreIn', 'startsIn', [], null, 'invite', 'start')
+                : $b('teaser', 'prize', 'startsIn', [], $count, 'notify', 'start');
+        }
+        if ($in['disqualified'] || $in['out']) return $b('plain', 'prize', null, [], null, 'ranking');
+        if ($in['guest']) {
+            return $phase === 'final'
+                ? $b('finalWatch', 'finalOn', 'finalVote', [], ['kind' => 'days', 'day' => $in['finalDay'], 'total' => $in['finalDays']], 'vote')
+                : $b('guest', 'prize', 'createAccount', [], $players, 'signup');
+        }
+
+        if ($phase === 'season') {
+            if (!$in['joined']) {
+                if ($in['canStillWin']) return $b('join', 'prize', 'joinBy', ['date' => $in['joinBy']], $players, 'join');
+                return $open
+                    ? $b('helpUnlock', 'helpUnlock', 'players', $pp, $players, 'join')
+                    : $b('lateOpen', 'prize', 'stillPlay', [], null, 'ranking');
+            }
+            $seasonBar = ['kind' => 'days', 'day' => max(1, min($in['seasonDay'], $in['seasonDays'])), 'total' => max(1, $in['seasonDays'])];
+            $state = $in['final']['state'] ?? 'none';
+            if (in_array($state, ['ok', 'none'], true)) {
+                return $in['rank']
+                    ? $b('qualified', 'qualified', 'rankFinalIn', ['rank' => $in['rank']], $seasonBar, $play, 'final')
+                    : $b('qualified', 'qualified', 'finalIn', [], $seasonBar, $play, 'final');
+            }
+            if (in_array($state, ['impossible', 'out'], true)) return $b('closedQual', 'qualClosed', 'stillPlay', [], $seasonBar, $play);
+            $f = $in['final'];
+            $sub = $open ? 'players' : ($in['rank'] ? 'rank' : 'unranked');
+            return $b('qualifying', 'photosFor', $sub, ['photos' => (int) $f['photos'], 'min' => (int) $f['min'], 'rank' => $in['rank']] + $pp,
+                      ['kind' => 'bar', 'value' => (int) $f['photos'], 'max' => max(1, (int) $f['min'])], $play);
+        }
+
+        // The final week.
+        $days = ['kind' => 'days', 'day' => max(1, min($in['finalDay'], $in['finalDays'])), 'total' => max(1, $in['finalDays'])];
+        if (!$in['joined'] || !$in['finalEligible']) return $b('finalWatch', 'finalOn', 'finalVote', [], $days, 'vote');
+        if (!$in['rank'] || $in['points'] <= 0) return $b('finalUnranked', 'finalUnranked', 'left', [], $days, $play, 'end');
+        if ($in['rank'] === 1) {
+            return ($in['lead'] ?? 0) > 0
+                ? $b('finalLead', 'finalRank', 'leading', ['rank' => 1, 'gap' => $in['lead'], 'count' => $in['lead']], $days, $play, 'end')
+                : $b('finalLead', 'finalRank', 'left', ['rank' => 1], $days, $play, 'end');
+        }
+        $gap = (int) ($in['gap'] ?? 0);
+        return $gap > 0
+            ? $b('finalRank', 'finalRank', 'behind', ['rank' => $in['rank'], 'gap' => $gap, 'count' => $gap, 'above' => $in['rank'] - 1], $days, $play, 'end')
+            : $b('finalRank', 'finalRank', 'level', ['rank' => $in['rank'], 'above' => $in['rank'] - 1], $days, $play, 'end');
     }
 
     /** A player's seat: 1 + the players in the race who joined before them (ties by id), null when out of it. */

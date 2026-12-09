@@ -775,7 +775,44 @@
         "text": "Hindi puwedeng sumali ang mga residente ng {{country}}. Hindi nagbabago ang daily game, mga boto at mga ranking.",
         "elsewhere": "Sa ibang lugar ako nakatira"
       },
-      "countryOut": "Hindi na bukas ang contest sa mga residente ng {{country}}, kaya wala ka na sa ranking nito. Hindi nagbabago ang Hilads points mo."
+      "countryOut": "Hindi na bukas ang contest sa mga residente ng {{country}}, kaya wala ka na sa ranking nito. Hindi nagbabago ang Hilads points mo.",
+      "bn": {
+        "youreIn": "Kasali ka na ✓",
+        "helpUnlock": "Tumulong i-unlock ang trip",
+        "photosFor": "{{photos}} sa {{min}} photo para sa final week",
+        "qualified": "Qualified ✓",
+        "qualClosed": "Sarado na ang qualification",
+        "finalRank": "Final week · Ika-{{rank}}",
+        "finalUnranked": "Final week · Wala pang ranggo",
+        "finalOn": "Nagsimula na ang final week",
+        "provisional": "Pansamantalang ranking",
+        "winner": "Nanalo: {{name}}",
+        "excludedLater": "Hindi na bukas sa bansa mo",
+        "joinBy": "Sumali bago ang {{date}}",
+        "createAccount": "Gumawa ng account para sumali",
+        "players": "{{players}} sa {{goal}} player",
+        "stillPlay": "Puwede ka pang maglaro at bumoto",
+        "rank": "Ika-{{rank}}",
+        "unranked": "Wala pang ranggo",
+        "rankFinalIn": "Ika-{{rank}} · Final week sa loob ng {{time}}",
+        "behind": "{{gap}} pts sa likod ng ika-{{above}} · {{time}} na lang",
+        "level": "Tabla sa ika-{{above}} · {{time}} na lang",
+        "leading": "Lamang ng {{gap}} pts · {{time}} na lang",
+        "left": "{{time}} na lang",
+        "finalVote": "Bumoto sa paborito mong photo",
+        "announceIn": "Iaanunsyo ang nanalo sa loob ng {{time}}",
+        "announceSoon": "Iaanunsyo ang nanalo sa lalong madaling panahon",
+        "finished": "Nagtapos ka sa {{rank, ordinal}}",
+        "gateSub": "Hindi nagbabago ang daily game",
+        "excludedLaterSub": "Hindi nagbabago ang Hilads points mo",
+        "act": {
+          "join": "Sumali",
+          "signup": "Gumawa ng account",
+          "post": "I-post ang photo ngayon",
+          "vote": "Bumoto",
+          "result": "Tingnan ang resulta"
+        }
+      }
     }
   },
   "friendReq": {

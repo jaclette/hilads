@@ -733,7 +733,44 @@
       "text": "Residents of {{country}} can't take part. The daily game, votes and rankings don't change.",
       "elsewhere": "I live elsewhere"
     },
-    "countryOut": "The contest is no longer open to residents of {{country}}, so you're out of its ranking. Your Hilads points don't change."
+    "countryOut": "The contest is no longer open to residents of {{country}}, so you're out of its ranking. Your Hilads points don't change.",
+    "bn": {
+      "youreIn": "You're in ✓",
+      "helpUnlock": "Help unlock the trip",
+      "photosFor": "{{photos}} of {{min}} photos for the final week",
+      "qualified": "Qualified ✓",
+      "qualClosed": "Qualification is closed",
+      "finalRank": "Final week · Rank {{rank}}",
+      "finalUnranked": "Final week · Not ranked yet",
+      "finalOn": "Final week is on",
+      "provisional": "Provisional ranking",
+      "winner": "Winner: {{name}}",
+      "excludedLater": "No longer open in your country",
+      "joinBy": "Join by {{date}}",
+      "createAccount": "Create your account to join",
+      "players": "{{players}} of {{goal}} players",
+      "stillPlay": "You can still play and vote",
+      "rank": "Rank {{rank}}",
+      "unranked": "Not ranked yet",
+      "rankFinalIn": "Rank {{rank}} · Final week in {{time}}",
+      "behind": "{{gap}} pts behind #{{above}} · {{time}} left",
+      "level": "Level with #{{above}} · {{time}} left",
+      "leading": "Leading by {{gap}} pts · {{time}} left",
+      "left": "{{time}} left",
+      "finalVote": "Vote for your favourite photos",
+      "announceIn": "Winner announced in {{time}}",
+      "announceSoon": "Winner announced soon",
+      "finished": "You finished {{rank, ordinal}}",
+      "gateSub": "The daily game doesn't change",
+      "excludedLaterSub": "Your Hilads points don't change",
+      "act": {
+        "join": "Join",
+        "signup": "Create account",
+        "post": "Post today's photo",
+        "vote": "Vote",
+        "result": "See result"
+      }
+    }
   },
   "hub": {
     "edit": "Edit",

@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fetchContest } from '../../api'
+import { fetchContest, notifyContest } from '../../api'
 import HalongArt from './HalongArt'
-import AvatarWithFlag from '../AvatarWithFlag'
 import { mediumUrl } from '../../lib/imageThumb'
-import { contestGoal, countdownTarget, shortLeft, useNow } from './ContestScreen'
+import { useCountryGate, useNow } from './ContestScreen'
+import { ACTION_ICON, bannerText } from './bannerText'
+import { track } from '../../lib/analytics'
 import Icon from '../Icon'
 import { bannerSize, countTodayVisit, noteRank, useRaceSignals } from './raceSignals'
 
 /**
- * The campaign on Today (the app's LaunchSeasonCard), always in the same slot under the challenge card,
- * in two sizes: the full postcard (docs/mockups/hilads_campaign_banner_mockup.html, variant A) for the
- * first N Today visits of the campaign and for H hours at each key moment (race start, final week, the
- * last H hours, my rank changed; N and H from Admin › Launch Season › Prize), else the slim strip (56 px,
- * the same yellow: the prize thumbnail, one line, a chevron). The change of size animates (CSS, none with
- * reduced motion). The whole banner opens the Trip tab. Fixed colors in every theme.
+ * The campaign on Today (the app's LaunchSeasonCard), always in the same slot, in two sizes: the full postcard for the
+ * first N Today visits and for H hours at each key moment (N and H from Admin), else the slim strip. Since 2026-12-09 both
+ * always say three things: one status line, one progress along the bottom edge (a bar or one tick per day) and one
+ * action that does it at once. The state comes from the server (GET /contest banner, Contest::bannerState: the same as
+ * the app). Tapping elsewhere opens the Trip tab. Fixed colors in every theme; the excluded-country version is neutral.
  */
 const TAPPED = 'hilads_trip_banner_tapped'  // seasonId
 const read = k => { try { return localStorage.getItem(k) } catch { return null } }
@@ -29,85 +29,96 @@ function loadContest(locale) {
   return promise
 }
 
-function boarding(counter) {
-  if (!counter) return { showCount: false }
-  const goal = contestGoal(counter)
-  const reached = goal === null || (counter.reached ?? counter.players >= goal)
-  return { showCount: counter.players > 0 && (counter.players >= (counter.showFrom ?? 0) || (goal !== null && reached)) }
-}
-
 // place: 'top' (under Today's hero, while the campaign runs) or 'below' (under the world's photos, once it
 // is over: "See the winner", until the server stops sending it). Owner decision, critique 2026-11-29.
-export default function LaunchSeasonCard({ onOpen, account, place = 'top' }) {
+export default function LaunchSeasonCard({ onOpen, onAction, account, posted = false, place = 'top' }) {
   const { t, i18n } = useTranslation('profile', { keyPrefix: 'pp' })
   const [data, setData] = useState(null)
   const [tapped, setTapped] = useState(false)
   const [visit, setVisit] = useState(0)
+  const [busy, setBusy] = useState(false)
   useEffect(() => { loadContest(i18n.language).then(d => { setData(d); noteRank(d) }).catch(() => {}) }, [i18n.language])
-  const now = useNow(60000)
+  const now = useNow(30000)
+  const gate = useCountryGate(data)
   const s = data?.season
   const { change } = useRaceSignals(s?.id ?? null)
   const here = !!s && ((s.phase === 'over' || s.phase === 'ended') ? place === 'below' : place === 'top')
   // One Today visit per mount of Today, once the campaign is known (only the card that shows counts it).
   useEffect(() => { if (s?.id && !visit && here) setVisit(countTodayVisit(s.id)) }, [s?.id, here]) // eslint-disable-line react-hooks/exhaustive-deps
-  if (!s || !here || !['upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase)) return null
+  if (!s || !here || !data.banner || !['upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase)) return null
   const size = visit > 0 ? bannerSize(s, visit, change?.at ?? null, now) : 'full'
 
-  const prize = s.prize?.title || s.name
-  const target = countdownTarget(s)
-  const left = target ? shortLeft(target.at - now, t) : null
-  const over = s.phase === 'over' || s.phase === 'ended'
-  const when = over ? t('trip.chip.over')
-    : s.phase === 'upcoming' ? (left ? t('trip.banner.starts', { time: left }) : null)
-    : s.phase === 'season' ? (left ? t('trip.banner.finalIn', { time: left }) : null)
-    : left ? t('trip.banner.endsIn', { time: left }) : null
-  const race = data.me?.joined ? data.me.race : null
-  // "See the winner" only once there is one to see (2026-12-09: it showed during the checks too).
-  const cta = over ? t(s.winner ? 'trip.banner.overCta' : 'trip.banner.overResultsCta')
-    : !account ? t('trip.banner.grab')
-    : race?.rank && race.points > 0 ? t('trip.banner.rankSee', { rank: race.rank })
-    : s.phase === 'upcoming' && data.me?.joined ? t('trip.banner.see')
-    : t('trip.banner.enter')
-  const board = boarding(data.counter)
-  const faces = board.showCount ? (data.counter?.recent ?? []).slice(0, 3) : []
-  const pulse = !tapped && read(TAPPED) !== String(s.id)
+  // The server's banner (Contest::bannerState), with what this page knows sooner: "I live elsewhere", today's photo posted.
+  let b = gate.gated || !data.banner.ungated ? data.banner : data.banner.ungated
+  if (b.action === 'post' && posted) b = { ...b, action: 'ranking' }
+  const text = bannerText(b, s, t, i18n.language, now)
+  const neutral = b.tone === 'neutral'
+  const pulse = !neutral && !tapped && read(TAPPED) !== String(s.id)
   const cover = s.photos?.[0]
-  const open = () => {
+  const markTapped = () => {
     try { localStorage.setItem(TAPPED, String(s.id)) } catch { /* storage off */ }
     setTapped(true)
-    onOpen()
   }
-  const ranked = !!race?.rank && race.points > 0
-  const slimLine = ranked ? `${t('trip.me.rank', { rank: race.rank })}${when ? ` · ${when}` : ''}`
-    : `${prize} · ${data.me?.joined && s.phase === 'upcoming' && when ? when : cta.replace(/\s*[→←]\s*$/u, '')}`
-  const label = size === 'slim' ? [s.name, slimLine, s.isTest ? t('contest.test') : null].filter(Boolean).join('. ')
-    : [s.name, prize, when, board.showCount ? t('trip.banner.onBoard', { count: data.counter.players }) : null, cta, s.isTest ? t('contest.test') : null]
-      .filter(Boolean).join('. ')
-  if (size === 'slim') {
+  const open = () => { markTapped(); onOpen() }
+  const act = (e) => {
+    e.stopPropagation()
+    markTapped()
+    track('trip_banner_action', { action: b.action, state: b.state })
+    if (b.action === 'elsewhere') { gate.liveElsewhere(); return }
+    // "I'm in" (signed in): at once here, then the server's answer ("You're in ✓").
+    if (b.action === 'notify' && account) {
+      if (busy) return
+      setBusy(true)
+      setData(d => ({ ...d, banner: { ...d.banner, state: 'teaserIn', title: 'youreIn', action: 'invite' } }))
+      notifyContest(s.id, i18n.language).then(d => { cache = null; setData(d) }).catch(() => {}).finally(() => setBusy(false))
+      return
+    }
+    onAction?.(b.action)
+  }
+  const label = [s.name, text.title, text.sub, text.count, s.isTest ? t('contest.test') : null].filter(Boolean).join('. ')
+  const onKey = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } }
+  // The full postcard: the action in words; the slim strip: a round icon button (its words as the label), so the
+  // status line stays whole; the neutral version: a text link.
+  const iconOnly = size === 'slim' && !neutral
+  const button = text.action ? (
+    iconOnly
+      ? <button type="button" className="ls-act is-icon" onClick={act} aria-label={text.action} title={text.action}><Icon name={ACTION_ICON[b.action] ?? 'chevron-forward'} size={20} /></button>
+      : <button type="button" className={`ls-act${neutral ? ' is-link' : ''}${pulse && size === 'full' ? ' is-pulse' : ''}`} onClick={act}>{text.action}</button>
+  ) : null
+  const progress = neutral || !text.progress ? null : text.progress.kind === 'days'
+    ? <span className="ls-ticks" aria-hidden="true">{Array.from({ length: text.progress.total }, (_, i) => (
+        <i key={i} className={i + 1 < text.progress.day ? 'is-done' : i + 1 === text.progress.day ? 'is-now' : ''} />))}</span>
+    : <span className="ls-bar" aria-hidden="true"><i style={{ width: `${Math.round(Math.max(0, Math.min(1, text.progress.fraction)) * 100)}%` }} /></span>
+  if (size === 'slim' || neutral) {
     return (
-      <button type="button" className="ls-slim" onClick={open} aria-label={label}>
-        <span className="ls-slim-thumb" aria-hidden="true">{cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
-        <b className="ls-slim-text">{slimLine}</b>
+      <div role="button" tabIndex={0} className={`ls-slim${neutral ? ' is-neutral' : ''}`} onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state}>
+        <span className="ls-slim-thumb" aria-hidden="true">{neutral ? <Icon name="earth-outline" size={22} /> : cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
+        <span className="ls-slim-texts">
+          <b className="ls-slim-text">{text.title}</b>
+          {!neutral && (text.sub || text.count) && <small className="ls-slim-sub">{text.sub ?? text.count}</small>}
+        </span>
         {s.isTest && <span className="ls-test">{t('contest.test')}</span>}
-        <Icon name="chevron-forward" size={18} />
-      </button>
+        {button ?? <Icon name="chevron-forward" size={18} />}
+        {progress}
+      </div>
     )
   }
   return (
-    <button type="button" className="ls-card2" onClick={open} aria-label={label}>
+    <div role="button" tabIndex={0} className="ls-card2" onClick={open} onKeyDown={onKey} aria-label={label} data-state={b.state}>
       <span className="ls-card2-art" aria-hidden="true">{cover ? <img src={mediumUrl(cover.url) ?? cover.url} alt="" /> : <HalongArt />}</span>
       <span className="ls-card2-shade" aria-hidden="true" />
       <span className="ls-card2-top">
         <span className="ls-card2-tags"><span className="ls-card2-tag">{s.name.toUpperCase()}</span>{s.isTest && <span className="ls-test">{t('contest.test')}</span>}</span>
-        {when && <span className="ls-card2-when">⏳ {when}</span>}
       </span>
-      <b className="ls-card2-title">{prize}</b>
+      <span className="ls-card2-mid">
+        <b className="ls-card2-title">{text.title}</b>
+        {text.sub && <span className="ls-card2-sub">{text.sub}</span>}
+      </span>
       <span className="ls-card2-bottom">
-        {faces.length > 0 && <span className="ls-card2-faces" aria-hidden="true">{faces.map(f => (
-          <span key={f.userId}><AvatarWithFlag userId={f.userId} displayName={f.name} photoUrl={f.photoUrl} size={18} /></span>))}</span>}
-        {board.showCount && <span className="ls-card2-board">{t('trip.banner.onBoard', { count: data.counter.players })}</span>}
-        <span className={`ls-card2-cta${pulse ? ' is-pulse' : ''}`}>{cta}</span>
+        <span className="ls-card2-board">{text.count ?? ''}</span>
+        {button}
       </span>
-    </button>
+      {progress}
+    </div>
   )
 }

@@ -4332,6 +4332,17 @@ export default function App() {
     if (passportSub === 'contest' || passportSub === 'contest-ranking') goToTripTab(passportSub === 'contest-ranking' ? 'ranking' : 'overview')
   }, [passportSub]) // eslint-disable-line react-hooks/exhaustive-deps
   // The campaign's Trip tab, on a section (overview / ranking / friends / rules).
+  // The Today banner's action (2026-12-09; "I'm in", "I live elsewhere" and "Post today's photo" are handled on Today).
+  function bannerAction(action) {
+    if (action === 'notify') goToTripTab('overview')   // a guest: the Trip page's "Notify me" takes an email
+    else if (action === 'invite') { goToMeTab(); setPassportSub('invite') }
+    else if (action === 'join') goToTripTab('join')
+    else if (action === 'signup') { setObAuthInitialTab('signup'); setObShowAuth(true) }
+    else if (action === 'vote') openRanks({ tab: 'photos', period: 'today', scope: 'world' })
+    else if (action === 'ranking') goToTripTab('ranking')
+    else goToTripTab('overview')
+  }
+
   function goToTripTab(section = 'overview') {
     setShowCityPicker(false)
     setShowEventDrawer(false)
@@ -6508,7 +6519,7 @@ export default function App() {
           <RanksScreen header={renderAppHeader()} initial={ranksParams} />
         )}
         {showToday && !showMap && !showProfileDrawer && !showLeaderboard && (
-          <TodayScreen key={todayKey} header={renderAppHeader()} onOpenContest={() => goToTripTab()} />
+          <TodayScreen key={todayKey} header={renderAppHeader()} onOpenContest={() => goToTripTab()} onBannerAction={bannerAction} />
         )}
       </>
 

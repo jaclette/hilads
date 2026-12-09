@@ -708,7 +708,44 @@
       "text": "{{country}}在住の方は参加できません。毎日のチャレンジ、投票、ランキングはそのままです。",
       "elsewhere": "別の国に住んでいます"
     },
-    "countryOut": "{{country}}在住の方が対象外になったため、コンテストのランキングから外れました。Hilads のポイントは変わりません。"
+    "countryOut": "{{country}}在住の方が対象外になったため、コンテストのランキングから外れました。Hilads のポイントは変わりません。",
+    "bn": {
+      "youreIn": "参加登録済み ✓",
+      "helpUnlock": "みんなで旅行を解放しよう",
+      "photosFor": "ファイナルウィークまで写真 {{photos}}/{{min}}",
+      "qualified": "参加資格あり ✓",
+      "qualClosed": "予選は締め切りました",
+      "finalRank": "ファイナルウィーク · {{rank}}位",
+      "finalUnranked": "ファイナルウィーク · まだ順位なし",
+      "finalOn": "ファイナルウィーク開催中",
+      "provisional": "暫定ランキング",
+      "winner": "優勝：{{name}}",
+      "excludedLater": "お住まいの国では参加できなくなりました",
+      "joinBy": "{{date}}までに参加",
+      "createAccount": "アカウントを作成して参加",
+      "players": "プレイヤー {{players}}/{{goal}}",
+      "stillPlay": "プレイと投票はこれからもできます",
+      "rank": "{{rank}}位",
+      "unranked": "まだ順位なし",
+      "rankFinalIn": "{{rank}}位 · ファイナルウィークまで {{time}}",
+      "behind": "{{above}}位まで {{gap}} pt · 残り {{time}}",
+      "level": "{{above}}位と同点 · 残り {{time}}",
+      "leading": "{{gap}} pt リード · 残り {{time}}",
+      "left": "残り {{time}}",
+      "finalVote": "好きな写真に投票しよう",
+      "announceIn": "優勝者発表まで {{time}}",
+      "announceSoon": "優勝者はまもなく発表",
+      "finished": "最終順位は{{rank, ordinal}}",
+      "gateSub": "毎日のチャレンジは変わりません",
+      "excludedLaterSub": "Hilads のポイントは変わりません",
+      "act": {
+        "join": "参加する",
+        "signup": "アカウント作成",
+        "post": "今日の写真を投稿",
+        "vote": "投票する",
+        "result": "結果を見る"
+      }
+    }
   },
   "hub": {
     "edit": "編集",

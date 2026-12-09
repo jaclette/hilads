@@ -448,5 +448,104 @@ final class ContestTest extends TestCase
         [$q0] = Contest::totalsQuery(self::SEASON, [self::p('a')], '2026-12-24');
         self::assertStringNotContainsString("NOT IN ('BR'", $q0);
     }
+
+    /** A banner input: a signed-in player in the season, nothing else (bannerState's keys). */
+    private static function bin(array $over = []): array
+    {
+        return $over + ['phase' => 'season', 'guest' => false, 'gated' => false, 'joined' => false, 'notified' => false,
+            'disqualified' => false, 'excludedLater' => false, 'out' => false, 'canStillWin' => true, 'goal' => 500, 'players' => 312,
+            'reached' => false, 'signedUp' => null, 'final' => null, 'finalEligible' => false, 'rank' => null, 'points' => 0, 'gap' => null,
+            'lead' => null, 'postedToday' => false, 'joinBy' => '2026-12-21', 'winner' => null, 'myFinalRank' => null, 'resultsAt' => null,
+            'seasonDay' => 18, 'seasonDays' => 22, 'finalDay' => 4, 'finalDays' => 7];
+    }
+
+    /** [state, title, sub, action] of a banner. */
+    private static function bsum(array $b): array
+    {
+        return [$b['state'], $b['title'], $b['sub'], $b['action']];
+    }
+
+    public function testBannerBeforeTheStart(): void
+    {
+        $up = ['phase' => 'upcoming'];
+        self::assertSame(['teaser', 'prize', 'startsIn', 'notify'], self::bsum(Contest::bannerState(self::bin($up))));
+        self::assertSame(['teaserIn', 'youreIn', 'startsIn', 'invite'], self::bsum(Contest::bannerState(self::bin($up + ['notified' => true]))));
+        self::assertSame('start', Contest::bannerState(self::bin($up))['countdown']);
+        // The "I'm in" count only above 50; never a bar toward the goal before the start.
+        self::assertNull(Contest::bannerState(self::bin($up + ['signedUp' => 50]))['progress']);
+        self::assertSame(['kind' => 'count', 'count' => 51], Contest::bannerState(self::bin($up + ['signedUp' => 51]))['progress']);
+        self::assertNull(Contest::bannerState(self::bin($up + ['signedUp' => 51, 'notified' => true]))['progress'], 'not "Join them" once in');
+        // A guest before the start can tap "I'm in" too.
+        self::assertSame('notify', Contest::bannerState(self::bin($up + ['guest' => true]))['action']);
+    }
+
+    public function testBannerSeasonNotJoined(): void
+    {
+        $b = Contest::bannerState(self::bin());
+        self::assertSame(['join', 'prize', 'joinBy', 'join'], self::bsum($b));
+        self::assertSame(['kind' => 'bar', 'value' => 312, 'max' => 500], $b['progress']);
+        self::assertSame(['guest', 'prize', 'createAccount', 'signup'], self::bsum(Contest::bannerState(self::bin(['guest' => true]))));
+        // After the join-by date: help unlock the trip, then once unlocked, play and vote.
+        self::assertSame(['helpUnlock', 'helpUnlock', 'players', 'join'], self::bsum(Contest::bannerState(self::bin(['canStillWin' => false]))));
+        self::assertSame(['lateOpen', 'prize', 'stillPlay', 'ranking'], self::bsum(Contest::bannerState(self::bin(['canStillWin' => false, 'reached' => true]))));
+    }
+
+    public function testBannerSeasonJoined(): void
+    {
+        $j = ['joined' => true, 'final' => ['state' => 'open', 'photos' => 4, 'min' => 10]];
+        $b = Contest::bannerState(self::bin($j));
+        self::assertSame(['qualifying', 'photosFor', 'players', 'post'], self::bsum($b));
+        self::assertSame(['kind' => 'bar', 'value' => 4, 'max' => 10], $b['progress']);
+        // Posted today → See ranking. Prize unlocked → the rank replaces the counter.
+        self::assertSame('ranking', Contest::bannerState(self::bin($j + ['postedToday' => true]))['action']);
+        self::assertSame('rank', Contest::bannerState(self::bin($j + ['reached' => true, 'rank' => 37]))['sub']);
+        self::assertSame('unranked', Contest::bannerState(self::bin($j + ['reached' => true]))['sub']);
+        // Qualified; too late to qualify.
+        $q = Contest::bannerState(self::bin(['joined' => true, 'final' => ['state' => 'ok', 'photos' => 10, 'min' => 10], 'rank' => 12]));
+        self::assertSame(['qualified', 'qualified', 'rankFinalIn', 'post'], self::bsum($q));
+        self::assertSame(['kind' => 'days', 'day' => 18, 'total' => 22], $q['progress']);
+        self::assertSame('final', $q['countdown']);
+        self::assertSame(['closedQual', 'qualClosed', 'stillPlay', 'post'],
+            self::bsum(Contest::bannerState(self::bin(['joined' => true, 'final' => ['state' => 'impossible', 'photos' => 1, 'min' => 10]]))));
+        // Disqualified: a plain banner, no mention.
+        self::assertSame(['plain', 'prize', null, 'ranking'], self::bsum(Contest::bannerState(self::bin($j + ['disqualified' => true]))));
+    }
+
+    public function testBannerFinalWeek(): void
+    {
+        $f = ['phase' => 'final', 'joined' => true, 'finalEligible' => true, 'points' => 40];
+        $b = Contest::bannerState(self::bin($f + ['rank' => 4, 'gap' => 12]));
+        self::assertSame(['finalRank', 'finalRank', 'behind', 'post'], self::bsum($b));
+        self::assertSame(['rank' => 4, 'gap' => 12, 'count' => 12, 'above' => 3], $b['params']);
+        self::assertSame(['kind' => 'days', 'day' => 4, 'total' => 7], $b['progress']);
+        self::assertSame('level', Contest::bannerState(self::bin($f + ['rank' => 4, 'gap' => 0]))['sub']);
+        self::assertSame(['finalLead', 'finalRank', 'leading', 'ranking'], self::bsum(Contest::bannerState(self::bin($f + ['rank' => 1, 'lead' => 8, 'postedToday' => true]))));
+        self::assertSame(['finalUnranked', 'finalUnranked', 'left', 'post'], self::bsum(Contest::bannerState(self::bin($f + ['points' => 0]))));
+        self::assertSame(['finalWatch', 'finalOn', 'finalVote', 'vote'], self::bsum(Contest::bannerState(self::bin(['phase' => 'final', 'joined' => true]))));
+        self::assertSame('vote', Contest::bannerState(self::bin(['phase' => 'final', 'guest' => true]))['action']);
+    }
+
+    public function testBannerAfterTheClose(): void
+    {
+        $o = ['phase' => 'over'];
+        self::assertSame(['provisionalSoon', 'provisional', 'announceSoon', 'ranking'], self::bsum(Contest::bannerState(self::bin($o))));
+        $b = Contest::bannerState(self::bin($o + ['resultsAt' => gmdate('Y-m-d H:i:s', time() + 3600) . '+00']));
+        self::assertSame(['provisional', 'provisional', 'announceIn', 'ranking'], self::bsum($b));
+        self::assertSame('results', $b['countdown']);
+        self::assertSame('provisionalSoon', Contest::bannerState(self::bin($o + ['resultsAt' => '2020-01-01 00:00:00+00']))['state'], 'past the time: soon');
+        $w = Contest::bannerState(self::bin(['phase' => 'ended', 'winner' => '@lina', 'myFinalRank' => 12]));
+        self::assertSame(['winner', 'winner', 'finished', 'result'], self::bsum($w));
+        self::assertNull(Contest::bannerState(self::bin(['phase' => 'ended', 'winner' => '@lina']))['sub'], 'no rank, no "You finished"');
+    }
+
+    public function testBannerCountryCases(): void
+    {
+        $g = Contest::bannerState(self::bin(['gated' => true]));
+        self::assertSame(['gate', 'gateTitle', 'gateSub', 'elsewhere'], self::bsum($g));
+        self::assertSame('neutral', $g['tone']);
+        self::assertNull($g['progress']);
+        $x = Contest::bannerState(self::bin(['joined' => true, 'excludedLater' => true, 'phase' => 'final']));
+        self::assertSame(['excludedLater', 'excludedLater', 'excludedLaterSub', null], self::bsum($x));
+    }
 }
 

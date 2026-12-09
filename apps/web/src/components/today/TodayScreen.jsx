@@ -57,14 +57,20 @@ export function preloadTodayHero(data) {
   document.head.appendChild(link)
 }
 
-export default function TodayScreen({ header, onOpenContest }) {
+export default function TodayScreen({ header, onOpenContest, onBannerAction }) {
   const { i18n } = useDc()
   // A seasonal event's live look (Halloween...) re-colors the whole tab.
   const seasonalAttr = useSeasonalAttr()
-  const { cityId, here, hereVersion, account } = useDaily()
+  const { cityId, here, hereVersion, account, openDaily, startWebPlay } = useDaily()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const hereKey = here ? `${here.cityId}:${here.gps}` : ''
+  // The campaign banner's action (2026-12-09): "Post today's photo" opens today's challenge (a guest plays on the web);
+  // the rest goes up to the app (Trip, invite, sign-up, World photos).
+  const bannerAct = (a) => {
+    if (a === 'post') { if (!account && startWebPlay) startWebPlay('trip_banner'); else openDaily('challenge', { date: 'today', source: 'trip_banner' }); return }
+    onBannerAction?.(a)
+  }
 
   useEffect(() => {
     let alive = true
@@ -101,13 +107,13 @@ export default function TodayScreen({ header, onOpenContest }) {
         <ResultsCard account={account} />
         <Ticket data={data} countries={countries} loading={loading} />
         {/* The campaign, while one runs: always here, the full postcard or the slim strip. */}
-        <LaunchSeasonCard onOpen={onOpenContest} account={account} />
+        <LaunchSeasonCard onOpen={onOpenContest} account={account} onAction={bannerAct} posted={!!data?.myProof} />
         {/* A seasonal event's countdown (teaser days). */}
         <SeasonalTeaser />
         {/* Around the world today: one card per city (the mosaic), "See all"; yesterday's best on an empty day. */}
         <TodayCountries today={data} data={countries} />
         {/* An ended campaign's winner, below the world's photos. */}
-        <LaunchSeasonCard onOpen={onOpenContest} account={account} place="below" />
+        <LaunchSeasonCard onOpen={onOpenContest} account={account} onAction={bannerAct} posted={!!data?.myProof} place="below" />
         {/* A quiet footer, set apart: the city's chat (Hi, a screen of the city) and your week
             (the streak, tomorrow's theme, the week strip, every past challenge). The hero and the
             world's photos above stay the screen's two beats. */}

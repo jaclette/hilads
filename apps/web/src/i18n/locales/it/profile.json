@@ -788,7 +788,44 @@
         "text": "I residenti in questo paese ({{country}}) non possono partecipare. Il gioco del giorno, i voti e le classifiche non cambiano.",
         "elsewhere": "Vivo altrove"
       },
-      "countryOut": "Il concorso non è più aperto ai residenti nel tuo paese ({{country}}), quindi esci dalla sua classifica. I tuoi punti Hilads non cambiano."
+      "countryOut": "Il concorso non è più aperto ai residenti nel tuo paese ({{country}}), quindi esci dalla sua classifica. I tuoi punti Hilads non cambiano.",
+      "bn": {
+        "youreIn": "Ci sei ✓",
+        "helpUnlock": "Aiuta a sbloccare il viaggio",
+        "photosFor": "{{photos}} foto su {{min}} per la settimana finale",
+        "qualified": "Qualificato ✓",
+        "qualClosed": "Le qualificazioni sono chiuse",
+        "finalRank": "Settimana finale · Posto {{rank}}",
+        "finalUnranked": "Settimana finale · Non ancora in classifica",
+        "finalOn": "La settimana finale è iniziata",
+        "provisional": "Classifica provvisoria",
+        "winner": "Vincitore: {{name}}",
+        "excludedLater": "Non più aperto nel tuo paese",
+        "joinBy": "Partecipa entro il {{date}}",
+        "createAccount": "Crea il tuo account per partecipare",
+        "players": "{{players}} giocatori su {{goal}}",
+        "stillPlay": "Puoi ancora giocare e votare",
+        "rank": "Posto {{rank}}",
+        "unranked": "Non ancora in classifica",
+        "rankFinalIn": "Posto {{rank}} · Settimana finale tra {{time}}",
+        "behind": "{{gap}} pt dietro il {{above}}° · mancano {{time}}",
+        "level": "Pari con il {{above}}° · mancano {{time}}",
+        "leading": "{{gap}} pt di vantaggio · mancano {{time}}",
+        "left": "Mancano {{time}}",
+        "finalVote": "Vota le tue foto preferite",
+        "announceIn": "Vincitore annunciato tra {{time}}",
+        "announceSoon": "Vincitore annunciato a breve",
+        "finished": "Hai chiuso {{rank, ordinal}}",
+        "gateSub": "Il gioco del giorno non cambia",
+        "excludedLaterSub": "I tuoi punti Hilads non cambiano",
+        "act": {
+          "join": "Partecipa",
+          "signup": "Crea un account",
+          "post": "Pubblica la foto di oggi",
+          "vote": "Vota",
+          "result": "Vedi il risultato"
+        }
+      }
     }
   },
   "friendReq": {

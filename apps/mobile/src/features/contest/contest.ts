@@ -133,6 +133,21 @@ export interface ContestOverview {
   me?: ContestMeJoined | ContestMeNotJoined | null;
   /** Excluded countries (2026-12-09): where this person seems to live is excluded (not joined yet), else null. */
   countryGate?: { country: string } | null;
+  /** The Today banner (2026-12-09, Contest::bannerState); with a country gate, ungated is the state after "I live elsewhere". */
+  banner?: ContestBanner & { ungated?: ContestBanner };
+}
+
+/** The Today banner: trip.bn.* keys, their values, the progress, the action, the countdown (start | final | end | results). */
+export interface ContestBanner {
+  state: string;
+  title: string;
+  sub: string | null;
+  params: Record<string, string | number | null>;
+  progress: { kind: 'bar'; value: number; max: number } | { kind: 'days'; day: number; total: number }
+    | { kind: 'time'; to: 'results' } | { kind: 'count'; count: number } | null;
+  action: 'notify' | 'invite' | 'join' | 'signup' | 'post' | 'ranking' | 'vote' | 'result' | 'elsewhere' | null;
+  countdown: 'start' | 'final' | 'end' | 'results' | null;
+  tone: 'prize' | 'neutral';
 }
 
 export interface ContestRow {
