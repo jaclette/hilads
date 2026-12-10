@@ -347,7 +347,10 @@ final class ContestTeaser
         $results = null;
         if ($myGuess !== null) {
             $c = self::counts((int) $s['id']);
-            $results = ['total' => $c['total'], 'many' => $c['total'] >= self::MANY, 'pct' => self::percentages($c['counts'])];
+            // unlockAt / left (2026-12-10, the owner): below the threshold the apps draw three empty bars and
+            // "Results unlock at 20 guesses · 15 to go" (counted guesses, as the percentages count them).
+            $results = ['total' => $c['total'], 'many' => $c['total'] >= self::MANY, 'pct' => self::percentages($c['counts']),
+                        'unlockAt' => self::MIN_FOR_PCT, 'left' => max(0, self::MIN_FOR_PCT - $c['total'])];
         }
         return [
             // The headline's key word marked "*word*" in Admin's texts (2026-12-10, owner): the new cards draw it under a

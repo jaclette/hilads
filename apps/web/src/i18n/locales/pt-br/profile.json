@@ -846,6 +846,7 @@
         "total": "Palpites até agora: {{count}}",
         "first": "Você está entre os primeiros a palpitar.",
         "pctLater": "As porcentagens aparecem quando houver palpites suficientes.",
+        "unlockAt": "Resultados a partir de {{n}} palpites · faltam {{left}}",
         "change": "Mudar meu palpite",
         "inTitle": "Você está dentro ✓",
         "inText": "Vamos te contar a resposta em {{date}}.",

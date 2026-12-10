@@ -762,22 +762,25 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
                 <div key={o.key} className={`tz-result${mine ? ' is-mine' : ''}`}>
                   {pct != null && <i style={{ width: `${pct}%` }} />}
                   <span>{o.emoji} {o.label}{mine ? ` · ${t('trip.teaser.yourGuess')}` : ''}</span>
-                  {pct != null && <b>{pct}%</b>}
+                  {pct != null ? <b>{pct}%</b> : <b className="tz-pct-none" aria-hidden="true">–</b>}
                 </div>
               )
             })}
-            <p className="tr-muted">{!tz.results ? '\u00a0' : tz.results.many ? t('trip.teaser.total', { count: tz.results.total }) : t('trip.teaser.first')}
-              {tz.results && !tz.results.pct ? ` ${t('trip.teaser.pctLater')}` : ''}</p>
-            <button type="button" className="ls-link-btn tz-change" onClick={() => setChanging(true)}>{t('trip.teaser.change')}</button>
-            {clues}
-            {tz.comingSoon || !Number.isFinite(revealAt) ? <p className="tz-answer">{answerLine}</p> : <CountdownBoard target={{ at: revealAt, label: 'cdAnswer' }} />}
-            {notified && account && <span className="tz-stamp">{t('trip.teaser.early')}</span>}
+            {/* Below the threshold (2026-12-10): three empty bars and "Results unlock at 20 guesses · 15 to go". */}
+            <p className="tr-muted" data-testid="teaser-unlock">{!tz.results ? '\u00a0'
+              : !tz.results.pct ? t('trip.teaser.unlockAt', { n: tz.results.unlockAt ?? 20, left: tz.results.left ?? Math.max(0, (tz.results.unlockAt ?? 20) - tz.results.total) })
+              : tz.results.many ? t('trip.teaser.total', { count: tz.results.total }) : '\u00a0'}</p>
+            {/* Share my guess right under the results (2026-12-10): it shows without scrolling. */}
             <button type="button" className="btn-secondary tz-sharebtn" data-testid="teaser-share" onClick={() => {
               const mine = tz.options.find(o => o.key === myKey)
               track('teaser_share', { option: myKey, platform_surface: 'web' })
               shareLink({ type: 'teaser', path: '/join?utm_campaign=launch_season', text: t('trip.teaser.shareText', { guess: mine ? `${mine.emoji} ${mine.label}` : '' }), source: 'teaser' })
                 .then(r => { if (r === 'copied') setCopied(true) })
             }}><Icon name="share-outline" size={18} />{copied ? t('trip.teaser.copied') : t('trip.teaser.shareBtn')}</button>
+            <button type="button" className="ls-link-btn tz-change" onClick={() => setChanging(true)}>{t('trip.teaser.change')}</button>
+            {clues}
+            {tz.comingSoon || !Number.isFinite(revealAt) ? <p className="tz-answer">{answerLine}</p> : <CountdownBoard target={{ at: revealAt, label: 'cdAnswer' }} />}
+            {notified && account && <span className="tz-stamp">{t('trip.teaser.early')}</span>}
           </section>
         )}
         {/* "I'm in for February 1", always there, guess or not (2026-12-10): then "You're in ✓ · See you on February 1" + Invite.

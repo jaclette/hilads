@@ -833,6 +833,7 @@
         "total": "Tipps bisher: {{count}}",
         "first": "Du gehörst zu den Ersten, die tippen.",
         "pctLater": "Die Prozente erscheinen, sobald genug Tipps da sind.",
+        "unlockAt": "Ergebnisse ab {{n}} Tipps · noch {{left}}",
         "change": "Meinen Tipp ändern",
         "inTitle": "Du bist dabei ✓",
         "inText": "Wir verraten dir die Antwort am {{date}}.",

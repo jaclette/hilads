@@ -846,6 +846,7 @@
         "total": "Pronostics jusqu'ici : {{count}}",
         "first": "Tu fais partie des premiers à deviner.",
         "pctLater": "Les pourcentages s'affichent quand il y a assez de pronostics.",
+        "unlockAt": "Résultats à {{n}} pronostics · encore {{left}}",
         "change": "Changer mon pronostic",
         "inTitle": "Tu es inscrit·e ✓",
         "inText": "On te donne la réponse le {{date}}.",

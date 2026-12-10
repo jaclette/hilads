@@ -846,6 +846,7 @@
         "total": "Apuestas hasta ahora: {{count}}",
         "first": "Estás entre los primeros en apostar.",
         "pctLater": "Los porcentajes aparecen cuando hay suficientes apuestas.",
+        "unlockAt": "Resultados a partir de {{n}} apuestas · faltan {{left}}",
         "change": "Cambiar mi apuesta",
         "inTitle": "Estás dentro ✓",
         "inText": "Te daremos la respuesta el {{date}}.",

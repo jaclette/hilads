@@ -12988,6 +12988,7 @@ button.tzpc-q { cursor: pointer; }
 .tz-result > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--surface2); }
 .tz-result > span, .tz-result > b { position: relative; }
 .tz-result > b { font-variant-numeric: tabular-nums; }
+.tz-result > b.tz-pct-none { color: var(--muted); }
 .tz-result.is-mine { border: 2px solid #E86520; } .tz-result.is-mine > i { background: var(--primary-tint); }
 .tz-change { align-self: flex-start; color: var(--primary-text); text-decoration: underline; min-height: 40px; }
 .tz-answer { margin: 0; font-weight: 800; color: var(--text); }

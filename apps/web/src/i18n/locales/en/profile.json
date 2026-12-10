@@ -833,6 +833,7 @@
         "total": "Guesses so far: {{count}}",
         "first": "You're among the first to guess.",
         "pctLater": "Percentages show once there are enough guesses.",
+        "unlockAt": "Results unlock at {{n}} guesses · {{left}} to go",
         "change": "Change my guess",
         "inTitle": "You're in ✓",
         "inText": "We'll tell you the answer on {{date}}.",

@@ -784,6 +784,7 @@
       "total": "Mga hula sa ngayon: {{count}}",
       "first": "Isa ka sa mga unang nanghula.",
       "pctLater": "Lalabas ang porsiyento kapag sapat na ang mga hula.",
+      "unlockAt": "Lalabas ang resulta sa {{n}} hula · {{left}} pa",
       "change": "Palitan ang hula ko",
       "inTitle": "Kasali ka na ✓",
       "inText": "Sasabihin namin ang sagot sa {{date}}.",

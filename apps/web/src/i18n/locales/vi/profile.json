@@ -816,6 +816,7 @@
         "total": "Số lượt đoán: {{count}}",
         "first": "Bạn nằm trong số những người đoán đầu tiên.",
         "pctLater": "Tỷ lệ phần trăm sẽ hiện khi có đủ lượt đoán.",
+        "unlockAt": "Kết quả mở khi đủ {{n}} lượt đoán · còn {{left}}",
         "change": "Đổi dự đoán",
         "inTitle": "Bạn đã đăng ký ✓",
         "inText": "Chúng tôi sẽ báo đáp án vào {{date}}.",

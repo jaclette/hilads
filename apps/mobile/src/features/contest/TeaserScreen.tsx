@@ -141,14 +141,26 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
                     accessible accessibilityLabel={`${o.label}${mine ? `, ${t('trip.teaser.yourGuess')}` : ''}${pct != null ? `, ${pct}%` : ''}`}>
                 {pct != null && <View style={[styles.fill, mine && styles.fillMine, { width: `${pct}%` }]} />}
                 <Text style={styles.resultLabel} numberOfLines={1}>{o.emoji} {o.label}{mine ? ` · ${t('trip.teaser.yourGuess')}` : ''}</Text>
-                {pct != null && <Text style={styles.pct}>{pct}%</Text>}
+                {pct != null ? <Text style={styles.pct}>{pct}%</Text> : <Text style={styles.pctNone} accessibilityElementsHidden>–</Text>}
               </View>
             );
           })}
-          <Text style={styles.muted}>
-            {tz.results?.many ? t('trip.teaser.total', { count: tz.results.total }) : t('trip.teaser.first')}
-            {tz.results && !tz.results.pct ? ` ${t('trip.teaser.pctLater')}` : ''}
-          </Text>
+          {/* Below the threshold (2026-12-10): three empty bars and "Results unlock at 20 guesses · 15 to go"; then the
+              percentages, and the count from MANY guesses. 20 = the server's MIN_FOR_PCT when an older server doesn't say. */}
+          {tz.results && !tz.results.pct ? (
+            <Text style={styles.muted} testID="teaser-unlock">
+              {t('trip.teaser.unlockAt', { n: tz.results.unlockAt ?? 20, left: tz.results.left ?? Math.max(0, (tz.results.unlockAt ?? 20) - tz.results.total) })}
+            </Text>
+          ) : tz.results?.many ? <Text style={styles.muted}>{t('trip.teaser.total', { count: tz.results.total })}</Text> : null}
+          {/* Share my guess (2026-12-10): the card with my guess and "Where do you think?", the link to /join. Right under the
+              results, so it shows without scrolling (on a short phone it sat under the "I'm in" block). */}
+          <Button variant="secondary" icon="share-outline" label={t('trip.teaser.shareBtn')} testID="teaser-share"
+                  onPress={() => {
+                    const mine = tz.options.find(o => o.key === tz.myGuess);
+                    track('teaser_share', { option: tz.myGuess });
+                    setShareContent({ type: 'teaser', photoUrl: null, theme: null, city: null, text: tz.headline,
+                                      guess: mine ? `${mine.emoji} ${mine.label}` : null, answer: null, right: null, date: null });
+                  }} />
           <Pressable onPress={() => setChanging(true)} hitSlop={8} accessibilityRole="button" testID="teaser-change">
             <Text style={styles.link}>{t('trip.teaser.change')}</Text>
           </Pressable>
@@ -158,14 +170,6 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
             : <CountdownBoard target={{ at: revealAt, label: 'cdAnswer' }} />}
 
           {notify.notified && !!account && <View style={styles.stamp}><Text style={styles.stampText}>{t('trip.teaser.early')}</Text></View>}
-          {/* Share my guess (2026-12-10): the card with my guess and "Where do you think?", the link to /join. */}
-          <Button variant="secondary" icon="share-outline" label={t('trip.teaser.shareBtn')} testID="teaser-share"
-                  onPress={() => {
-                    const mine = tz.options.find(o => o.key === tz.myGuess);
-                    track('teaser_share', { option: tz.myGuess });
-                    setShareContent({ type: 'teaser', photoUrl: null, theme: null, city: null, text: tz.headline,
-                                      guess: mine ? `${mine.emoji} ${mine.label}` : null, answer: null, right: null, date: null });
-                  }} />
         </View>
       )}
     </ScrollView>
@@ -227,6 +231,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   fillMine:{ backgroundColor: c.primaryTint },
   resultLabel: { ...Type.body, fontWeight: '800', color: c.text, flex: 1 },
   pct:     { ...Type.body, fontWeight: '900', color: c.text, fontVariant: ['tabular-nums'] },
+  pctNone: { ...Type.body, fontWeight: '900', color: c.muted },
   muted:   { ...Type.caption, color: c.muted },
   link:    { ...Type.label, fontWeight: '800', color: c.primaryText, textDecorationLine: 'underline', paddingVertical: Space.xs },
   answer:  { ...Type.body, fontWeight: '800', color: c.text },

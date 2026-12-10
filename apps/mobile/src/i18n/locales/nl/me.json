@@ -784,6 +784,7 @@
       "total": "Gokken tot nu toe: {{count}}",
       "first": "Je hoort bij de eersten die gokken.",
       "pctLater": "De percentages verschijnen zodra er genoeg gokken zijn.",
+      "unlockAt": "Resultaten vanaf {{n}} gokken · nog {{left}} te gaan",
       "change": "Mijn gok veranderen",
       "inTitle": "Je doet mee ✓",
       "inText": "We vertellen je het antwoord op {{date}}.",

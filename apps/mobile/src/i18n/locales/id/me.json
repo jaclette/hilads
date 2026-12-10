@@ -766,6 +766,7 @@
       "total": "Tebakan sejauh ini: {{count}}",
       "first": "Kamu termasuk yang pertama menebak.",
       "pctLater": "Persentase muncul kalau tebakan sudah cukup banyak.",
+      "unlockAt": "Hasil terbuka di {{n}} tebakan · kurang {{left}} lagi",
       "change": "Ganti tebakanku",
       "inTitle": "Kamu sudah ikut ✓",
       "inText": "Kami kasih tahu jawabannya pada {{date}}.",

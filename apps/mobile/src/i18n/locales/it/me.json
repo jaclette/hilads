@@ -798,6 +798,7 @@
       "total": "Pronostici finora: {{count}}",
       "first": "Sei tra i primi a indovinare.",
       "pctLater": "Le percentuali compaiono quando ci sono abbastanza pronostici.",
+      "unlockAt": "Risultati a {{n}} pronostici · ne mancano {{left}}",
       "change": "Cambia il mio pronostico",
       "inTitle": "Ci sei ✓",
       "inText": "Ti diremo la risposta il {{date}}.",

@@ -156,7 +156,8 @@ export interface ContestTeaser {
   revealAt: string | null;
   comingSoon: boolean;
   myGuess: string | null;
-  results: { total: number; many: boolean; pct: Record<string, number> | null } | null;
+  /** unlockAt / left (2026-12-10): the guesses the percentages need, and how many are still missing (older servers: absent). */
+  results: { total: number; many: boolean; pct: Record<string, number> | null; unlockAt?: number; left?: number } | null;
   /** The clues out (2026-12-10; from the daily drop of their date), the next one's date (never its text), one out today. */
   clues?: { n: number; date: string; text: string }[];
   nextClue?: string | null;
