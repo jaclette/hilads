@@ -1084,6 +1084,21 @@ admin_nav('/admin/launch-season');
     </tbody>
   </table></div>
 
+  <?php
+    // What the apps and /trip show right now (ContestTeaser::counts): every guess, the team's included, network cap.
+    $pub = ContestTeaser::counts((int) $season['id']);
+    $pubPct = ContestTeaser::percentages($pub['counts']);
+  ?>
+  <div class="card" style="padding:12px 14px;margin:0 0 12px">
+    <b>What players see now</b> <span class="ls-muted">(app, web Trip page; your team's guesses included)</span>:
+    <?php if ($pubPct === null): ?>
+      empty bars, "Results unlock at <?= ContestTeaser::MIN_FOR_PCT ?> guesses · <?= max(0, ContestTeaser::MIN_FOR_PCT - $pub['total']) ?> to go"
+    <?php else: ?>
+      <?= $esc(implode(' · ', array_map(static fn($k) => ($opt[$k] ?? $k) . ' ' . $pubPct[$k] . '%', ContestTeaser::OPTION_KEYS))) ?>
+    <?php endif; ?>
+    <span class="ls-muted">from <?= (int) $pub['total'] ?> guess<?= $pub['total'] === 1 ? '' : 'es' ?> (<?= implode(' / ', array_map(static fn($k) => (int) $pub['counts'][$k], ContestTeaser::OPTION_KEYS)) ?>).
+      The cards below count real people only: <?= $cntAll ?> counted, <?= $t['internalGuesses'] ?> internal / test apart.</span>
+  </div>
   <div class="stats-row">
     <div class="stat-card"><div class="stat-value"><?= $cntAll ?></div><div class="stat-label">Guesses counted (<?= $rawAll ?> in all; a network counts at most <?= ContestTeaser::IP_CAP ?> times)</div></div>
     <div class="stat-card"><div class="stat-value"><?= $sum($t['in']) ?></div><div class="stat-label">I'm in (<?= $t['accounts'] ?> accounts · <?= $t['guests'] ?> guests)</div></div>

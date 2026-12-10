@@ -15,13 +15,13 @@ declare(strict_types=1);
  *
  * One guess per account; a guest (no account) per public guest id (GuestIdentity, the key it can't forge) and per app
  * install; changeable until the reveal. The percentages count each network (IP hash) at most IP_CAP times and show from
- * MIN_FOR_PCT counted guesses (10 since 2026-12-10, the owner). Guessing wins nothing (no points).
+ * MIN_FOR_PCT guesses (1 since 2026-12-10, the owner: from the first guess, the team's guesses included). Guessing wins nothing (no points).
  */
 final class ContestTeaser
 {
     public const OPTION_KEYS = ['a', 'b', 'c'];
     public const IP_CAP = 5;
-    public const MIN_FOR_PCT = 10;  // counted guesses (internal out, network cap): 20 → 1 → 10 on 2026-12-10 (the owner)
+    public const MIN_FOR_PCT = 1;   // 20 → 1 → 10 → 1 on 2026-12-10 (the owner: percentages from the first guess)
     public const MANY = 50;   // from this many guesses the count is said; below, "You're among the first to guess"
 
     /** The teaser runs: switched on and not revealed yet. */
@@ -298,9 +298,9 @@ final class ContestTeaser
     }
 
     /**
-     * How everyone guessed, as the players see it: {total, raw, counts: {a, b, c}}. Exactly Admin's counted guesses
-     * (ContestTeaserStats): internal and test people out (2026-12-10, the owner: their guesses showed in the public
-     * percentages), then a network (IP hash) counts at most IP_CAP times. raw = every real guess. Cached 30 s,
+     * How everyone guessed, as the players see it: {total, raw, counts: {a, b, c}}. Every guess counts, the team's
+     * included (2026-12-10, the owner: "it's ok to include the internal accounts"); a network (IP hash) counts at most
+     * IP_CAP times. Admin › Teaser shows these numbers ("What players see") beside its real-people totals. Cached 30 s,
      * forgotten on a guess.
      */
     public static function counts(int $seasonId): array
@@ -308,8 +308,7 @@ final class ContestTeaser
         return Cache::remember(self::resultsKey($seasonId), 30, static function () use ($seasonId): array {
             $st = Database::pdo()->prepare("SELECT user_id, guest_id, install_id, ip_hash, option_key, updated_at FROM contest_guesses WHERE season_id = ?");
             $st->execute([$seasonId]);
-            [$internal, $guestOf, $installOf] = ContestTeaserStats::internalSets();
-            return self::tally(self::markCounted($st->fetchAll(PDO::FETCH_ASSOC), ContestTeaserStats::internalGuess($internal, $guestOf, $installOf)));
+            return self::tally(self::markCounted($st->fetchAll(PDO::FETCH_ASSOC), static fn(array $g): bool => false));
         }) ?? ['total' => 0, 'raw' => 0, 'counts' => array_fill_keys(self::OPTION_KEYS, 0)];
     }
 
@@ -371,7 +370,7 @@ final class ContestTeaser
         if ($myGuess !== null) {
             $c = self::counts((int) $s['id']);
             // unlockAt / left (2026-12-10, the owner): below the threshold the apps draw three empty bars and
-            // "Results unlock at 10 guesses · 7 to go" (the counted total: internal and test people out, the network cap applied).
+            // "Results unlock at N guesses · M to go" (the guesses players see, the network cap applied).
             $results = ['total' => $c['total'], 'many' => $c['total'] >= self::MANY, 'pct' => self::percentages($c['counts']),
                         'unlockAt' => self::MIN_FOR_PCT, 'left' => max(0, self::MIN_FOR_PCT - $c['total'])];
         }
