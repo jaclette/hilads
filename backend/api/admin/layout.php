@@ -158,6 +158,8 @@ function admin_badges(): array
             'proposals' => $n(fn () => class_exists('DailyProposals') ? DailyProposals::pendingCount() : 0),
             'photos'    => $n(fn () => class_exists('PhotoWatch') ? PhotoWatch::unseenCount() : 0),
             'cities'    => $n(fn () => CityAdmin::newAutoCount()),
+            // Teaser guesses, "I'm in" and emails since the Teaser tab was last opened (TeaserAlerts).
+            'teaser'    => $n(fn () => class_exists('TeaserAlerts') ? TeaserAlerts::unseenCount() : 0),
             // Open reports of every kind on the Reports page: players, chat messages (text), photo comments.
             'reports'   => $n(fn () => Database::pdo()->query("SELECT count(*) FROM user_reports WHERE status = 'open'")->fetchColumn())
                          + $n(fn () => Database::pdo()->query("SELECT count(DISTINCT r.message_id) FROM message_reports r JOIN messages m ON m.id = r.message_id AND m.type = 'text' WHERE r.status = 'open'")->fetchColumn())
@@ -284,7 +286,7 @@ function admin_menu(): array
         ]],
         ['game', 'Game', [
             ['/admin/scoring', 'Scoring', 'scales', '#^/admin/scoring#', null],
-            ['/admin/launch-season', 'Seasons', 'trophy', '#^/admin/launch-season#', null],
+            ['/admin/launch-season', 'Seasons', 'trophy', '#^/admin/launch-season#', 'teaser'],
             ['/admin/scoring#fair-play', 'Fair play', 'shield', '#^$#', null],
             ['/admin/game-settings', 'Settings', 'cog', '#^/admin/game-settings#', null],
         ]],
@@ -335,7 +337,7 @@ function admin_nav(string $current = ''): void
             if (!$info) $groupCount += $n;
             $count = $n > 0 ? '<span class="count' . ($badgeKey === 'cities' ? ' quiet' : '') . ($info ? ' info' : '') . '" aria-hidden="' . ($info ? 'true' : 'false') . '">'
                    . ($n > 99 ? '99+' : ($info ? '+' . $n : $n)) . '</span>' : '';
-            $to = $badgeKey === 'cities' && $n > 0 ? '/admin/cities?view=auto' : $href;
+            $to = $badgeKey === 'cities' && $n > 0 ? '/admin/cities?view=auto' : ($badgeKey === 'teaser' && $n > 0 ? '/admin/launch-season?tab=teaser' : $href);
             $a11y = $info && $n > 0 ? ' aria-label="' . $e($text . ', ' . ($n > 99 ? '99+ new sign-ups' : $n . ' new sign-up' . ($n === 1 ? '' : 's'))) . '"' : '';
             $html .= '<a href="' . $e($to) . '"' . ($isCurrent ? ' aria-current="page"' : '') . ' title="' . $e($text) . '"' . $a11y . '>'
                    . admin_icon($icon) . '<span class="lbl">' . $e($text) . '</span>' . $count . '</a>';

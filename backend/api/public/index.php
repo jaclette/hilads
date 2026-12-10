@@ -182,6 +182,8 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/ContestNotify.php';
     require_once __DIR__ . '/../src/ContestTeaser.php';
     require_once __DIR__ . '/../src/ContestTeaserStats.php';
+    require_once __DIR__ . '/../src/CountryNames.php';
+    require_once __DIR__ . '/../src/TeaserAlerts.php';
     require_once __DIR__ . '/../src/PromoSeed.php';
     require_once __DIR__ . '/../src/PromoPlanner.php';
     require_once __DIR__ . '/../src/Retention.php';
@@ -401,6 +403,8 @@ require_once __DIR__ . '/../src/ContestTrip.php';
 require_once __DIR__ . '/../src/ContestNotify.php';
 require_once __DIR__ . '/../src/ContestTeaser.php';
 require_once __DIR__ . '/../src/ContestTeaserStats.php';
+require_once __DIR__ . '/../src/CountryNames.php';
+require_once __DIR__ . '/../src/TeaserAlerts.php';
 require_once __DIR__ . '/../src/PromoSeed.php';
 require_once __DIR__ . '/../src/PromoPlanner.php';
 require_once __DIR__ . '/../src/Retention.php';

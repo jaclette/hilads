@@ -5929,4 +5929,56 @@ $byJoin = $pdo->exec("
 ");
 echo "  OK  cities created by: {$byUser} from an account's city, {$byJoin} from the first arrival\n";
 
+// Teaser alerts (2026-12-10, the owner): every guess (new or changed), "I'm in" and email left on the teaser, without
+// internal or test people (TeaserAlerts). The Teaser tab's feed, the badge on Seasons, the owner's pushes and digest.
+// Filled once from the guesses and "I'm in" so far (a changed guess shows as its latest choice), marked as seen.
+// Reversal: DROP TABLE teaser_events; DELETE FROM app_settings WHERE key LIKE 'teaser_alerts_%' OR key = 'teaser_seen_at'.
+run($pdo, "CREATE TABLE IF NOT EXISTS teaser_events (
+    id          BIGSERIAL PRIMARY KEY,
+    season_id   INT NOT NULL,
+    kind        TEXT NOT NULL CHECK (kind IN ('guess', 'change', 'in', 'email')),
+    option_key  TEXT,
+    user_id     TEXT,
+    guest_id    TEXT,
+    country     TEXT,
+    surface     TEXT,
+    utm_source  TEXT,
+    utm_content TEXT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+)", 'teaser_events');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_teaser_events_season ON teaser_events (season_id, created_at DESC)", 'idx_teaser_events_season');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_teaser_events_created ON teaser_events (created_at)", 'idx_teaser_events_created');
+if (!$pdo->query("SELECT 1 FROM teaser_events LIMIT 1")->fetchColumn()) {
+    $names = array_values(array_filter(array_map(static fn($n) => strtolower(trim($n)), explode(',', (string) (getenv('ANALYTICS_INTERNAL_USERNAMES') ?: '')))));
+    $nameSql = $names ? implode(',', array_map(static fn($n) => $pdo->quote($n), $names)) : "''";
+    $internal = "(SELECT id FROM users WHERE is_review OR is_admin OR is_fake OR is_demo OR id IN (SELECT user_id FROM contest_testers) OR lower(username) IN ({$nameSql}))";
+    $intGuest = "(SELECT guest_id FROM user_guest_links WHERE guest_id IS NOT NULL AND user_id IN {$internal} UNION SELECT guest_id FROM users WHERE guest_id IS NOT NULL AND id IN {$internal})";
+    $live = "SELECT id FROM contest_seasons WHERE NOT is_test";
+    $n = $pdo->exec("
+        INSERT INTO teaser_events (season_id, kind, option_key, user_id, guest_id, country, surface, utm_source, utm_content, created_at)
+        SELECT g.season_id, 'guess', g.option_key, g.user_id, g.guest_id, g.country, g.surface,
+               (g.utm::jsonb)->>'utm_source', (g.utm::jsonb)->>'utm_content', g.created_at
+        FROM contest_guesses g
+        WHERE g.season_id IN ({$live})
+          AND (g.user_id IS NULL OR g.user_id NOT IN {$internal})
+          AND (g.guest_id IS NULL OR g.guest_id NOT IN {$intGuest})
+          AND (g.install_id IS NULL OR g.install_id NOT IN (SELECT install_id FROM user_devices WHERE install_id IS NOT NULL AND user_id IN {$internal}))
+        UNION ALL
+        SELECT i.season_id, 'in', NULL, i.user_id, NULL, i.country, i.surface,
+               (i.utm::jsonb)->>'utm_source', (i.utm::jsonb)->>'utm_content', i.created_at
+        FROM contest_interest i
+        WHERE i.season_id IN ({$live}) AND i.user_id NOT IN {$internal}
+        UNION ALL
+        SELECT i.season_id, CASE WHEN i.email IS NOT NULL THEN 'email' ELSE 'in' END, NULL, NULL, coalesce(i.guest_id, i.web_guest_id),
+               i.country, i.surface, (i.utm::jsonb)->>'utm_source', (i.utm::jsonb)->>'utm_content', i.created_at
+        FROM contest_interest_guest i
+        WHERE i.season_id IN ({$live})
+          AND coalesce(i.guest_id, i.web_guest_id, '') NOT IN {$intGuest}
+          AND (i.email IS NULL OR lower(i.email) NOT IN (SELECT lower(email) FROM users WHERE email IS NOT NULL AND id IN {$internal}))
+    ");
+    $pdo->exec("INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES ('teaser_seen_at', now()::text, now(), 'migrate')
+                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()");
+    echo "  OK  teaser_events filled: {$n} event(s) so far, marked as seen\n";
+}
+
 echo "\nDone.\n";

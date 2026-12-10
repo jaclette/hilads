@@ -770,6 +770,12 @@ $router->add('GET', '/internal/run-cron', function () {
         } catch (\Throwable $e) {
             error_log('[cron] contest reveal push failed: ' . $e->getMessage());
         }
+        // ── Teaser alerts: the owner's daily digest, once a day from the chosen hour (2026-12-10) ──
+        try {
+            if (class_exists('TeaserAlerts')) TeaserAlerts::tick();
+        } catch (\Throwable $e) {
+            error_log('[cron] teaser digest failed: ' . $e->getMessage());
+        }
         // ── Launch Season: the winner announcement, once, to the participants (2026-12-09) ──
         try {
             if (class_exists('ContestNotify')) ContestNotify::dispatchResults();
@@ -14348,8 +14354,21 @@ $router->add('POST', '/api/v1/contest/notify', function () {
             Response::json(['error' => 'Sign in, or send a guestId or an email', 'code' => 'invalid'], 400);
         }
     }
+    // The owner hears about it (TeaserAlerts: never internal or test people), pushed after the answer went out.
+    if ($new && class_exists('TeaserAlerts')) {
+        $isEmail = $user === null && trim((string) ($body['email'] ?? '')) !== '';
+        TeaserAlerts::record($season, $isEmail ? 'email' : 'in', $user['id'] ?? null,
+            $user !== null ? null : ($isEmail ? GuestIdentity::current() : trim((string) ($body['guestId'] ?? ''))),
+            null, $origin, $isEmail ? trim((string) $body['email']) : null, Invites::installId());
+    }
     // preregistered: a new "I'm in" (the apps send contest_preregistered once, with their utm tags and platform).
-    Response::json(['ok' => true, 'preregistered' => $new] + Contest::overview($user['id'] ?? null, $locale));
+    $out = ['ok' => true, 'preregistered' => $new] + Contest::overview($user['id'] ?? null, $locale);
+    if (class_exists('TeaserAlerts') && TeaserAlerts::hasPending()) {
+        Response::jsonAndContinue($out);
+        TeaserAlerts::flush();
+        exit;
+    }
+    Response::json($out);
 });
 
 // POST /api/v1/contest/guess {seasonId, option: a|b|c} - the guessing teaser (2026-12-09): guess, or change the guess,
@@ -14366,13 +14385,25 @@ $router->add('POST', '/api/v1/contest/guess', function () {
     }
     $guestId = $user === null ? GuestIdentity::current() : null;
     if ($user === null && $guestId === null) Response::json(['error' => 'No identity', 'code' => 'no_identity'], 400);
+    $origin = ContestNotify::origin($body);
     try {
         $result = ContestTeaser::guess($season, $user['id'] ?? null, $guestId, Invites::installId(), Invites::ipHash(), (string) ($body['option'] ?? ''),
-                                       ContestNotify::origin($body) + ['lang' => $locale]);
+                                       $origin + ['lang' => $locale]);
     } catch (InvalidArgumentException $e) {
         Response::json(['error' => 'Cannot guess', 'code' => $e->getMessage()], 400);
     }
-    Response::json(['result' => $result] + Contest::overview($user['id'] ?? null, $locale));
+    // The owner hears about it (TeaserAlerts: never internal or test people), pushed after the answer went out.
+    if ($result !== 'same' && class_exists('TeaserAlerts')) {
+        TeaserAlerts::record($season, $result === 'new' ? 'guess' : 'change', $user['id'] ?? null, $guestId,
+            (string) $body['option'], $origin, null, Invites::installId());
+    }
+    $out = ['result' => $result] + Contest::overview($user['id'] ?? null, $locale);
+    if (class_exists('TeaserAlerts') && TeaserAlerts::hasPending()) {
+        Response::jsonAndContinue($out);
+        TeaserAlerts::flush();
+        exit;
+    }
+    Response::json($out);
 });
 
 // GET /api/v1/contest/ranking?phase=season|final - the contest's own ranking (top 100 + me).

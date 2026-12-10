@@ -69,7 +69,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $do   = (string) ($_POST['do'] ?? '');
     $back = $url($tab, array_filter(['user' => $_POST['user'] ?? null, 'q' => $_POST['q'] ?? null]));
     try {
-        if ($do === 'email_rule') {
+        if ($do === 'teaser_alerts') {
+            // How the owner hears about the teaser (TeaserAlerts): every event, a daily digest at an hour, or off.
+            $me = class_exists('AdminAuth') ? AdminAuth::user() : null;
+            TeaserAlerts::save((string) ($_POST['mode'] ?? ''), (int) ($_POST['hour'] ?? 21), $me !== null ? (string) ($me['email'] ?? 'admin') : 'admin');
+            flash_set('success', 'Teaser alerts: ' . TeaserAlerts::MODES[TeaserAlerts::mode()] . (TeaserAlerts::mode() === 'digest' ? ' at ' . sprintf('%02d:00', TeaserAlerts::digestHour()) . ' Saigon' : '') . '.');
+            $back = $url('teaser');
+        } elseif ($do === 'email_rule') {
             // Contests need a confirmed email (security audit H3), on or off at any time (2026-12-03).
             $on = !empty($_POST['on']);
             $me = class_exists('AdminAuth') ? AdminAuth::user() : null;
@@ -482,6 +488,13 @@ $badge = static function (?array $s) use ($esc): string {
 };
 $who = static fn(array $r): string => $esc($r['username'] ? '@' . $r['username'] : ($r['displayName'] ?? $r['userId']));
 
+// Opening the Teaser tab clears the count on "Seasons" (before the menu is drawn); its feed highlights what came since.
+$teaserSeenAt = '';
+if ($tab === 'teaser' && class_exists('TeaserAlerts')) {
+    $me0 = class_exists('AdminAuth') ? AdminAuth::user() : null;
+    try { $teaserSeenAt = TeaserAlerts::markSeen($me0 !== null ? (string) ($me0['email'] ?? 'admin') : 'admin'); } catch (\Throwable) {}
+    admin_badges_changed();
+}
 admin_head('Launch Season');
 admin_nav('/admin/launch-season');
 ?>
@@ -1016,6 +1029,61 @@ admin_nav('/admin/launch-season');
     .tzs-bar i { display:block; height:100% }
     .tzs-bar + .tzs-bar { opacity:.55 }
   </style>
+  <?php
+    // Activity (2026-12-10, the owner): every guess, "I'm in" and email, newest first; new since the last visit highlighted.
+    $seenTs = $teaserSeenAt !== '' ? (int) strtotime($teaserSeenAt) : 0;
+    $feed = TeaserAlerts::feed((int) $season['id'], 100);
+    $mode = TeaserAlerts::mode();
+    $hour = TeaserAlerts::digestHour();
+    $auto = TeaserAlerts::autoDigestDate();
+    $digest = TeaserAlerts::digest(time() + 1, $season);
+    $sgn = static fn(int $ts): string => (new DateTimeImmutable('@' . $ts))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('M j, H:i');
+    $kindLabel = static function (array $kinds): string {
+        $g = array_values(array_intersect($kinds, ['guess', 'change']));
+        $i = array_values(array_intersect($kinds, ['in', 'email']));
+        if ($g && $i) return ($i[0] === 'email' ? 'Email' : 'In') . ' + ' . ($g[0] === 'change' ? 'changed guess' : 'guessed');
+        return TeaserAlerts::KINDS[$kinds[0]] ?? $kinds[0];
+    };
+  ?>
+  <style>
+    .tza tr.new td { background: var(--brand-soft) }
+    .tza tr.new td:first-child { box-shadow: inset 3px 0 0 var(--brand) }
+    .tza td { white-space: nowrap }
+  </style>
+  <h3 style="margin:4px 0 8px">Activity <span class="ls-muted" style="font-weight:400;font-size:13px">· newest first, Saigon time<?= $seenTs ? ' · highlighted: new since your last visit (' . $esc($sgn($seenTs)) . ')' : '' ?></span></h3>
+  <form method="post" class="ls-inline" style="margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <?= csrf_input() ?><input type="hidden" name="do" value="teaser_alerts">
+    <span>Alerts to your phone:</span>
+    <?php foreach (TeaserAlerts::MODES as $k => $l): ?>
+      <label><input type="radio" name="mode" value="<?= $esc($k) ?>"<?= $mode === $k ? ' checked' : '' ?>> <?= $esc($l) ?></label>
+    <?php endforeach; ?>
+    <label>digest at <select name="hour"><?php for ($h = 0; $h < 24; $h++): ?><option value="<?= $h ?>"<?= $h === $hour ? ' selected' : '' ?>><?= sprintf('%02d:00', $h) ?></option><?php endfor; ?></select> Saigon</label>
+    <button type="submit" class="btn btn-sm">Save</button>
+  </form>
+  <p class="ls-muted" style="margin:0 0 6px">Every event: one push per guess, "I'm in" or email, to your account only. Past <?= TeaserAlerts::AUTO_DIGEST_AFTER ?> events in a day (Saigon) the pushes stop until midnight and that day goes into a digest at <?= sprintf('%02d:00', $hour) ?>. Internal and test people never trigger anything.</p>
+  <?php if ($auto !== null && $auto === TeaserAlerts::today()): ?>
+    <p class="flash" style="margin:0 0 8px;background:var(--warn-soft);color:var(--text)">More than <?= TeaserAlerts::AUTO_DIGEST_AFTER ?> events today: switched to the daily digest (<?= sprintf('%02d:00', $hour) ?> Saigon) for the rest of the day. Every event again tomorrow.</p>
+  <?php endif; ?>
+  <p style="margin:0 0 10px"><b>Last 24 h</b> <span class="ls-muted">(against the 24 h before; what the digest says)</span>: <?= $esc(TeaserAlerts::digestText($digest)) ?></p>
+  <div class="table-wrapper" style="max-height:440px;overflow:auto;margin-bottom:18px"><table class="tza">
+    <thead><tr><th>When</th><th>Event</th><th>Guess</th><th>Who</th><th>Country</th><th>Source</th><th>utm_source</th><th>utm_content</th></tr></thead>
+    <tbody>
+    <?php if (!$feed): ?><tr><td colspan="8" class="no-results">Nothing yet.</td></tr><?php endif; ?>
+    <?php foreach ($feed as $e): $isNew = $seenTs > 0 && (int) $e['at'] > $seenTs; ?>
+      <tr class="<?= $isNew ? 'new' : '' ?>">
+        <td><?= $esc($sgn((int) $e['at'])) ?><?= $isNew ? ' <span class="badge b-brand">new</span>' : '' ?></td>
+        <td><?= $esc($kindLabel($e['kinds'])) ?></td>
+        <td><?= $e['option_key'] !== null ? $esc($opt[$e['option_key']] ?? $e['option_key']) : '<span class="ls-muted">—</span>' ?></td>
+        <td><?php if ($e['user_id'] !== null): ?><a href="/admin/users/<?= $esc(urlencode((string) $e['user_id'])) ?>/edit"><?= $esc($e['username'] ? '@' . $e['username'] : ($e['display_name'] ?: 'Account')) ?></a><?php else: ?><span title="<?= $esc((string) $e['guest_id']) ?>">Guest</span><?php endif; ?></td>
+        <td><?= $e['country'] !== null ? $esc(TeaserAlerts::countryName((string) $e['country'])) : '—' ?></td>
+        <td><?= $esc(TeaserAlerts::SOURCES[$e['surface'] ?? ''] ?? '—') ?></td>
+        <td><?= $esc($e['utm_source'] ?? '—') ?></td>
+        <td><?= $esc($e['utm_content'] ?? '—') ?></td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table></div>
+
   <div class="stats-row">
     <div class="stat-card"><div class="stat-value"><?= $cntAll ?></div><div class="stat-label">Guesses counted (<?= $rawAll ?> in all; a network counts at most <?= ContestTeaser::IP_CAP ?> times)</div></div>
     <div class="stat-card"><div class="stat-value"><?= $sum($t['in']) ?></div><div class="stat-label">I'm in (<?= $t['accounts'] ?> accounts · <?= $t['guests'] ?> guests)</div></div>
