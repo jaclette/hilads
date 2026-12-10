@@ -1,6 +1,6 @@
 import { dayMonth } from './bannerText'
 import i18next from 'i18next'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
 import Icon from '../Icon'
@@ -630,6 +630,27 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const [copied, setCopied] = useState(false)
   const [barOpen, setBarOpen] = useState(false)
   const [burst, setBurst] = useState(0)
+  // The burst is gone once it has fallen (2026-12-10): nothing left on the page.
+  useEffect(() => { if (!burst) return undefined; const id = setTimeout(() => setBurst(0), 1800); return () => clearTimeout(id) }, [burst])
+  // The "I'm in" bar is fixed above the tab bar; the page keeps its height (+ the tab bar's) free under the last line.
+  const pageRef = useRef(null)
+  const barRef = useRef(null)
+  useLayoutEffect(() => {
+    const page = pageRef.current
+    const bar = barRef.current
+    if (!page || !bar) return undefined
+    const measure = () => {
+      const under = document.elementFromPoint(window.innerWidth / 2, window.innerHeight - 2)?.closest?.('.bottom-nav')
+      const nav = under ? Math.max(0, window.innerHeight - under.getBoundingClientRect().top) : 0
+      page.style.setProperty('--tz-nav-h', `${Math.round(nav)}px`)
+      page.style.setProperty('--tz-bar-h', `${Math.ceil(bar.getBoundingClientRect().height)}px`)
+    }
+    measure()
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
+    ro?.observe(bar)
+    window.addEventListener('resize', measure)
+    return () => { ro?.disconnect(); window.removeEventListener('resize', measure) }
+  }, [])
   const [guestDone] = useState(() => { try { return !account && localStorage.getItem(NOTIFY_KEY) === String(s.id) } catch { return false } })
   const now = useNow(30_000)
   const guessed = !!tz.myGuess && !changing
@@ -689,7 +710,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
     </div>
   )
   return (
-    <div className="full-page full-page--tab tr-page">
+    <div className="full-page full-page--tab tr-page" ref={pageRef}>
       <div className="page-body tz-body" data-testid="teaser-screen">
         {/* Under the headline (2026-12-10): the contest's start, the prize and its condition. */}
         <TeaserCard size="large" tall title={tz.headline} marked={tz.headlineMarked} flags={tz.options.map(o => o.emoji)}
@@ -752,7 +773,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
         )}
         {/* "I'm in for February 1", always there, guess or not (2026-12-10): then "You're in ✓ · See you on February 1" + Invite.
             A guest gives an email (one on the answer day, one on the start day). */}
-        <div className="tz-bar" data-testid={notified || guestDone ? 'teaser-in-done' : 'teaser-in'}>
+        <div className="tz-bar" ref={barRef} data-testid={notified || guestDone ? 'teaser-in-done' : 'teaser-in'}>
           {notified || guestDone ? (
             <div className="tz-bar-row">
               <b>{t('trip.teaser.inFor', { date: startLong })}</b>

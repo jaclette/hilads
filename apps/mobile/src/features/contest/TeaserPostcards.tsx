@@ -53,13 +53,14 @@ function Card({ i, src, left, top, w, h, mini, flag, onLoad }: {
   return (
     <Animated.View style={[styles.card, { left, top, width: w, height: h, padding: pad, paddingBottom: mini ? 5 : 12, zIndex: i === 1 ? 2 : 1 }, st]}>
       <Image source={src} style={styles.photo} contentFit="cover" transition={0} onLoad={onLoad} onError={onLoad} />
-      {!mini && <Sticker size={Math.max(22, Math.min(30, w * 0.26))} tilt={[-6, 4, -3][i]} flag={flag} />}
+      {/* The first card's sticker on its left corner: the middle card covers the first one's right edge (2026-12-10). */}
+      {!mini && <Sticker size={Math.max(22, Math.min(30, w * 0.26))} tilt={[6, 4, -3][i]} flag={flag} left={i === 0} />}
     </Animated.View>
   );
 }
 
 /** The "?" sticker; with a flag, a tap flips it (a quick squeeze on X, none with reduce motion). */
-function Sticker({ size, tilt, flag }: { size: number; tilt: number; flag: string | null }) {
+function Sticker({ size, tilt, flag, left = false }: { size: number; tilt: number; flag: string | null; left?: boolean }) {
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
   const sx = useSharedValue(1);
@@ -75,7 +76,7 @@ function Sticker({ size, tilt, flag }: { size: number; tilt: number; flag: strin
       <Text style={[styles.q, { fontSize: open ? size * 0.55 : size * 0.64, lineHeight: size * 0.82 }]} allowFontScaling={false}>{open ? flag : '?'}</Text>
     </Animated.View>
   );
-  const at = { position: 'absolute' as const, right: -size * 0.22, bottom: 2 };
+  const at = { position: 'absolute' as const, bottom: 2, ...(left ? { left: -size * 0.22 } : { right: -size * 0.22 }) };
   return flag
     ? <Pressable onPress={flip} hitSlop={8} style={at} accessibilityRole="button" accessibilityLabel={open ? flag : '?'}>{body}</Pressable>
     : <View style={at} pointerEvents="none">{body}</View>;

@@ -39,6 +39,8 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   const [shareContent, setShareContent] = useState<ShareContent | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [burst, setBurst] = useState(0);
+  // The burst is gone once it has fallen (2026-12-10): the layer is removed, nothing stays on the page.
+  useEffect(() => { if (!burst) return undefined; const id = setTimeout(() => setBurst(0), 2000); return () => clearTimeout(id); }, [burst]);
   const guessed = !!tz.myGuess && !changing;
 
   const viewed = useRef(false);

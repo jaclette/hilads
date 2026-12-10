@@ -12100,7 +12100,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .r6-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .r6-burst { position: fixed; inset: 0; z-index: 1200; pointer-events: none; }
 .r6-confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: r6-fall 1.2s ease-out both; }
-@keyframes r6-fall { to { transform: translate(var(--drift), 420px) rotate(360deg); opacity: 0.1 } }
+@keyframes r6-fall { to { transform: translate(var(--drift), 420px) rotate(360deg); opacity: 0 } }
 .r6-results { display: flex; align-items: center; gap: var(--sp-8); padding: var(--sp-12) var(--sp-8) var(--sp-12) var(--sp-16); border-radius: 18px; background: var(--primary-tint);
   border: 1.5px solid var(--primary); animation: n6-drop 0.45s ease; }
 .r6-results-body { flex: 1; min-width: 0; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: var(--text);
@@ -12908,6 +12908,9 @@ button.tzpc-q { cursor: pointer; }
 .tzpc-q b { transform: rotateY(180deg); font-size: 16px; font-weight: 400; }
 .tzpc-q.is-open { transform: rotate(-5deg) rotateY(180deg); }
 .tzpc-q:focus-visible { outline: 3px solid #E8532A; outline-offset: 2px; }
+/* The first card's sticker on its left corner: the middle card covers the first one's right edge (2026-12-10). */
+.tzpc-card.c0 .tzpc-q { right: auto; left: -6px; transform: rotate(5deg); }
+.tzpc-card.c0 .tzpc-q.is-open { transform: rotate(5deg) rotateY(180deg); }
 .tzc--lg.is-tall .tzpc-q { width: 28px; height: 34px; font-size: 21px; }
 .tzpc--mini { width: 56px; height: 50px; }
 .tzpc--mini .tzpc-card { padding: 2px 2px 5px; animation: none; }
@@ -12965,12 +12968,15 @@ button.tzpc-q { cursor: pointer; }
 .tz-stamp-pm.is-sm i:nth-child(1), .tz-stamp-pm.is-sm i:nth-child(3) { font-size: 7.5px; } .tz-stamp-pm.is-sm i.d { font-size: 12.5px; }
 .tz-how-note { font-size: 13px; color: var(--muted); }
 .tz-answer-sub { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
-.tz-bar { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 12px; margin-top: 6px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(40, 20, 5, .12); }
+/* Fixed above the tab bar (or the home indicator); the page keeps room for it under its last line: TripScreen measures
+   the bar and the tab bar into --tz-bar-h / --tz-nav-h (2026-12-10). */
+.tz-bar { position: fixed; left: 50%; transform: translateX(-50%); width: min(528px, calc(100% - 2 * max(16px, env(safe-area-inset-left, 0px)))); box-sizing: border-box;
+  bottom: calc(max(var(--tz-nav-h, 0px), env(safe-area-inset-bottom, 0px)) + 10px); z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(40, 20, 5, .12); }
 .tz-bar > small { font-size: 11.5px; color: var(--muted); text-align: center; }
 .tz-bar-row { display: flex; align-items: center; gap: 10px; }
 .tz-bar-row b { flex: 1; color: var(--text); }
 .tz-bar-invite { display: inline-flex; align-items: center; gap: 6px; background: #E86520; color: #fff; }
-.tz-body { display: flex; flex-direction: column; gap: 14px; padding: 16px max(16px, env(safe-area-inset-left, 0px)) 120px; max-width: 560px; margin: 0 auto; }
+.tz-body { display: flex; flex-direction: column; gap: 14px; padding: 16px max(16px, env(safe-area-inset-left, 0px)) calc(var(--tz-bar-h, 140px) + max(var(--tz-nav-h, 0px), env(safe-area-inset-bottom, 0px)) + 24px); max-width: 560px; margin: 0 auto; }
 .tz-block { display: flex; flex-direction: column; gap: 10px; }
 .tz-kicker { font-size: 14px; font-weight: 900; color: var(--primary-text); }
 .tz-question { margin: 0 0 4px; font-size: 28px; line-height: 1.15; font-weight: 900; letter-spacing: -.3px; color: var(--text); }

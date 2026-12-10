@@ -475,6 +475,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-cards>span{position:absolute;top:0;bottom:0;width:40%;padding:5px 5px 14px;background:#fff;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.35);transform-origin:50% 90%;animation:tzw .9s cubic-bezier(.3,1.5,.5,1) both}
 .tz-cards img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px;background:#E9DDD0}
 .tz-cards .c0{left:0;top:8px;--r:-9deg;transform:rotate(-9deg)}.tz-cards .c1{left:30%;--r:5deg;transform:rotate(5deg);z-index:2;animation-delay:.08s}.tz-cards .c2{left:60%;top:12px;--r:-3deg;transform:rotate(-3deg);animation-delay:.16s}
+.tz-cards .c0 i{right:auto;left:-6px;transform:rotate(5deg)}
 .tz-cards i{position:absolute;right:-6px;bottom:2px;width:27px;height:33px;border-radius:7px;background:#FFD84A;color:#2B1A12;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:20px;box-shadow:0 1px 3px rgba(0,0,0,.3);transform:rotate(-5deg)}
 @keyframes tzw{0%{opacity:0;transform:rotate(calc(var(--r) + 8deg)) translateY(14px) scale(.9)}60%{opacity:1;transform:rotate(calc(var(--r) - 3deg)) translateY(-2px)}80%{transform:rotate(calc(var(--r) + 1.5deg))}100%{transform:rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){.tz-cards>span{animation:none}}
