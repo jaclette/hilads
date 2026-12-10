@@ -11,6 +11,7 @@ require_once __DIR__ . '/../src/Scoring.php';
 require_once __DIR__ . '/../src/Ordinal.php';
 require_once __DIR__ . '/../src/Contest.php';
 require_once __DIR__ . '/../src/ContestTeaser.php';
+require_once __DIR__ . '/../src/ContestTeaserStats.php';
 
 /** The guessing teaser (2026-12-09): when it runs, the reveal, the banner, the percentages, and that the answer never leaks. */
 final class ContestTeaserTest extends TestCase
@@ -105,17 +106,97 @@ final class ContestTeaserTest extends TestCase
         self::assertSame(['answerSoon', null, null], [$soon['sub'], $soon['countdown'], $soon['progress']]);
     }
 
-    public function testPercentagesFromTheFirstGuessAddingUpTo100(): void
+    public function testPercentagesFromTenCountedGuessesAddingUpTo100(): void
     {
+        self::assertSame(10, ContestTeaser::MIN_FOR_PCT);
         self::assertNull(ContestTeaser::percentages(['a' => 0, 'b' => 0, 'c' => 0]));
-        self::assertSame(['a' => 100, 'b' => 0, 'c' => 0], ContestTeaser::percentages(['a' => 1, 'b' => 0, 'c' => 0]));
-        self::assertSame(100, array_sum(ContestTeaser::percentages(['a' => 2, 'b' => 1, 'c' => 2])));
+        self::assertNull(ContestTeaser::percentages(['a' => 1, 'b' => 1, 'c' => 1]));   // 3 counted: locked, 7 to go
+        self::assertNull(ContestTeaser::percentages(['a' => 4, 'b' => 3, 'c' => 2]));
+        self::assertSame(100, array_sum(ContestTeaser::percentages(['a' => 4, 'b' => 3, 'c' => 3])));
         $even = ContestTeaser::percentages(['a' => 10, 'b' => 10, 'c' => 10]);
         self::assertSame(100, array_sum($even));
         foreach ($even as $v) self::assertContains($v, [33, 34]);
         $p = ContestTeaser::percentages(['a' => 31, 'b' => 47, 'c' => 22]);
         self::assertSame(['a' => 31, 'b' => 47, 'c' => 22], $p);
         self::assertSame(100, array_sum(ContestTeaser::percentages(['a' => 7, 'b' => 7, 'c' => 7])));
+    }
+
+    /** A guess row as contest_guesses has it. */
+    private static function g(string $opt, ?string $user = null, ?string $guest = null, ?string $ip = null, string $at = '2026-12-10 10:00:00', string $surface = 'app'): array
+    {
+        return ['user_id' => $user, 'guest_id' => $user === null ? ($guest ?? 'g-' . bin2hex(random_bytes(4))) : null, 'install_id' => null,
+                'ip_hash' => $ip, 'option_key' => $opt, 'updated_at' => $at, 'surface' => $surface, 'platform' => null];
+    }
+
+    /**
+     * The public percentages and Admin's counted totals come from the same rows: for any mix of real, internal and
+     * capped guesses, Admin's counted per option (all sources) equals the public counts, and so do the percentages.
+     */
+    public function testPublicResultsEqualAdminCountedTotals(): void
+    {
+        $internal = ['u-admin' => 'internal', 'u-tester' => 'internal'];
+        $isInternal = ContestTeaserStats::internalGuess($internal, ['g-linked' => true], ['inst-int' => true]);
+        mt_srand(7);
+        for ($round = 0; $round < 50; $round++) {
+            $rows = [];
+            $n = mt_rand(0, 40);
+            for ($i = 0; $i < $n; $i++) {
+                $opt = ContestTeaser::OPTION_KEYS[mt_rand(0, 2)];
+                $ip = mt_rand(0, 3) === 0 ? null : 'net' . mt_rand(1, 4);
+                $at = sprintf('2026-12-10 %02d:%02d:00', mt_rand(0, 23), mt_rand(0, 59));
+                $rows[] = match (mt_rand(0, 5)) {
+                    0 => self::g($opt, 'u-admin', null, $ip, $at),
+                    1 => self::g($opt, null, 'g-linked', $ip, $at, 'web'),
+                    2 => ['install_id' => 'inst-int'] + self::g($opt, null, null, $ip, $at),
+                    3 => self::g($opt, 'u-real' . $i, null, $ip, $at, 'join'),
+                    default => self::g($opt, null, null, $ip, $at, 'web'),
+                };
+            }
+            $marked = ContestTeaser::markCounted($rows, $isInternal);
+            $public = ContestTeaser::tally($marked);
+            $admin = ContestTeaserStats::guessTotals($marked);
+            foreach (ContestTeaser::OPTION_KEYS as $k) {
+                self::assertSame($public['counts'][$k], array_sum($admin['counted'][$k]), "round {$round}, option {$k}");
+            }
+            $adminCounts = array_map('array_sum', $admin['counted']);
+            self::assertSame(ContestTeaser::percentages($adminCounts), ContestTeaser::percentages($public['counts']));
+            self::assertSame($public['raw'], array_sum(array_map('array_sum', $admin['raw'])));
+        }
+    }
+
+    /** Prod on 2026-12-10: 3 real guesses (one each) + 3 internal ones. The players see 3 counted, locked, 7 to go. */
+    public function testInternalGuessesNeverReachThePublicResults(): void
+    {
+        $isInternal = ContestTeaserStats::internalGuess(['u-jac' => 'internal', 'u-bison' => 'internal', 'u-clem' => 'internal'], [], []);
+        $rows = [self::g('a'), self::g('b'), self::g('c', null, null, 'net1'),
+                 self::g('a', 'u-bison'), self::g('c', 'u-jac', null, 'net1'), self::g('a', 'u-clem')];
+        $t = ContestTeaser::tally(ContestTeaser::markCounted($rows, $isInternal));
+        self::assertSame(['a' => 1, 'b' => 1, 'c' => 1], $t['counts']);
+        self::assertSame(3, $t['total']);
+        self::assertNull(ContestTeaser::percentages($t['counts']));
+    }
+
+    /**
+     * The answer can't be read off the internal guesses: the team knows it, so their guesses lean to it. Any number of
+     * internal guesses on the answer leaves the public counts (and percentages) exactly as without them, and internal
+     * guesses never take a network's slot from a real one.
+     */
+    public function testTheAnswerCannotBeInferredFromInternalGuesses(): void
+    {
+        $team = [];
+        for ($i = 0; $i < 30; $i++) $team['u-team' . $i] = 'internal';
+        $isInternal = ContestTeaserStats::internalGuess($team, [], []);
+        $real = [];
+        foreach (['a', 'b', 'c', 'b', 'c', 'a', 'b', 'c', 'a', 'b', 'c'] as $i => $opt) $real[] = self::g($opt, null, null, $i < 6 ? 'office' : null, sprintf('2026-12-10 09:%02d:00', $i));
+        $base = ContestTeaser::tally(ContestTeaser::markCounted($real, $isInternal));
+        foreach (ContestTeaser::OPTION_KEYS as $answer) {
+            $withTeam = $real;
+            // The team guesses the answer, latest, from the same office network as real players.
+            for ($i = 0; $i < 30; $i++) $withTeam[] = self::g($answer, 'u-team' . $i, null, 'office', '2026-12-10 23:00:00');
+            $t = ContestTeaser::tally(ContestTeaser::markCounted($withTeam, $isInternal));
+            self::assertSame($base['counts'], $t['counts'], "answer {$answer} leaked");
+            self::assertSame(ContestTeaser::percentages($base['counts']), ContestTeaser::percentages($t['counts']));
+        }
     }
 
     /** Clues (2026-12-10): sorted, one per date, out from their date (the daily drop), never the text of one to come. */

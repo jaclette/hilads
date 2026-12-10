@@ -15,13 +15,13 @@ declare(strict_types=1);
  *
  * One guess per account; a guest (no account) per public guest id (GuestIdentity, the key it can't forge) and per app
  * install; changeable until the reveal. The percentages count each network (IP hash) at most IP_CAP times and show from
- * MIN_FOR_PCT guesses (1 since 2026-12-10, the owner: no lock, from the first guess). Guessing wins nothing (no points).
+ * MIN_FOR_PCT counted guesses (10 since 2026-12-10, the owner). Guessing wins nothing (no points).
  */
 final class ContestTeaser
 {
     public const OPTION_KEYS = ['a', 'b', 'c'];
     public const IP_CAP = 5;
-    public const MIN_FOR_PCT = 1;   // was 20 ("Results unlock at 20 guesses"); the owner removed the lock on 2026-12-10
+    public const MIN_FOR_PCT = 10;  // counted guesses (internal out, network cap): 20 → 1 → 10 on 2026-12-10 (the owner)
     public const MANY = 50;   // from this many guesses the count is said; below, "You're among the first to guess"
 
     /** The teaser runs: switched on and not revealed yet. */
@@ -298,28 +298,51 @@ final class ContestTeaser
     }
 
     /**
-     * How everyone guessed: {total, raw, counts: {a, b, c}}. A network (IP hash) counts at most IP_CAP times (the
-     * latest guesses); raw is every guess (Admin). Cached 30 s, forgotten on a guess.
+     * How everyone guessed, as the players see it: {total, raw, counts: {a, b, c}}. Exactly Admin's counted guesses
+     * (ContestTeaserStats): internal and test people out (2026-12-10, the owner: their guesses showed in the public
+     * percentages), then a network (IP hash) counts at most IP_CAP times. raw = every real guess. Cached 30 s,
+     * forgotten on a guess.
      */
     public static function counts(int $seasonId): array
     {
         return Cache::remember(self::resultsKey($seasonId), 30, static function () use ($seasonId): array {
-            $st = Database::pdo()->prepare("
-                SELECT option_key, count(*) FILTER (WHERE rn <= ?) AS counted, count(*) AS raw FROM (
-                    SELECT option_key, CASE WHEN ip_hash IS NULL THEN 1
-                                            ELSE row_number() OVER (PARTITION BY ip_hash ORDER BY updated_at DESC) END AS rn
-                    FROM contest_guesses WHERE season_id = ?
-                ) g GROUP BY option_key
-            ");
-            $st->execute([self::IP_CAP, $seasonId]);
-            $counts = array_fill_keys(self::OPTION_KEYS, 0);
-            $raw = 0;
-            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
-                if (isset($counts[$r['option_key']])) $counts[$r['option_key']] = (int) $r['counted'];
-                $raw += (int) $r['raw'];
-            }
-            return ['total' => array_sum($counts), 'raw' => $raw, 'counts' => $counts];
+            $st = Database::pdo()->prepare("SELECT user_id, guest_id, install_id, ip_hash, option_key, updated_at FROM contest_guesses WHERE season_id = ?");
+            $st->execute([$seasonId]);
+            [$internal, $guestOf, $installOf] = ContestTeaserStats::internalSets();
+            return self::tally(self::markCounted($st->fetchAll(PDO::FETCH_ASSOC), ContestTeaserStats::internalGuess($internal, $guestOf, $installOf)));
         }) ?? ['total' => 0, 'raw' => 0, 'counts' => array_fill_keys(self::OPTION_KEYS, 0)];
+    }
+
+    /**
+     * Each guess row + internal (bool) + counted (bool): internal rows never count, and of the others a network counts
+     * its IP_CAP latest guesses (updated_at); no network known = counted. Pure: Admin's totals and the public results.
+     */
+    public static function markCounted(array $rows, \Closure $isInternal): array
+    {
+        $byNet = [];
+        foreach ($rows as $i => $r) {
+            $rows[$i]['internal'] = $isInternal($r);
+            $rows[$i]['counted'] = !$rows[$i]['internal'] && $r['ip_hash'] === null;
+            if (!$rows[$i]['internal'] && $r['ip_hash'] !== null) $byNet[(string) $r['ip_hash']][] = $i;
+        }
+        foreach ($byNet as $idx) {
+            usort($idx, static fn($a, $b) => strcmp((string) $rows[$b]['updated_at'], (string) $rows[$a]['updated_at']));
+            foreach (array_slice($idx, 0, self::IP_CAP) as $i) $rows[$i]['counted'] = true;
+        }
+        return $rows;
+    }
+
+    /** {total, raw, counts} of rows from markCounted(): raw = the real (not internal) guesses. Pure. */
+    public static function tally(array $rows): array
+    {
+        $counts = array_fill_keys(self::OPTION_KEYS, 0);
+        $raw = 0;
+        foreach ($rows as $r) {
+            if ($r['internal'] || !isset($counts[$r['option_key']])) continue;
+            $raw++;
+            if ($r['counted']) $counts[$r['option_key']]++;
+        }
+        return ['total' => array_sum($counts), 'raw' => $raw, 'counts' => $counts];
     }
 
     /** Whole percentages that add up to 100 (largest remainders), or null under MIN_FOR_PCT guesses (pure). */
@@ -348,7 +371,7 @@ final class ContestTeaser
         if ($myGuess !== null) {
             $c = self::counts((int) $s['id']);
             // unlockAt / left (2026-12-10, the owner): below the threshold the apps draw three empty bars and
-            // "Results unlock at 20 guesses · 15 to go" (counted guesses, as the percentages count them).
+            // "Results unlock at 10 guesses · 7 to go" (the counted total: internal and test people out, the network cap applied).
             $results = ['total' => $c['total'], 'many' => $c['total'] >= self::MANY, 'pct' => self::percentages($c['counts']),
                         'unlockAt' => self::MIN_FOR_PCT, 'left' => max(0, self::MIN_FOR_PCT - $c['total'])];
         }

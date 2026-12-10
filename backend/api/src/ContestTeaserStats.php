@@ -20,32 +20,13 @@ final class ContestTeaserStats
     {
         $sid = (int) $season['id'];
         $pdo = Database::pdo();
-        $internal = AnalyticsService::internalIds();
-        $internalIds = array_keys($internal);
+        [$internal, $guestOf, $installOf, $emailOf] = self::internalSets();
 
-        // Guests and app installs tied to an internal account (they're the same people on another identity).
-        $guestOf = [];
-        $installOf = [];
-        $emailOf = [];
-        if ($internalIds) {
-            $ph = implode(',', array_fill(0, count($internalIds), '?'));
-            $st = $pdo->prepare("SELECT guest_id FROM user_guest_links WHERE user_id IN ($ph)");
-            $st->execute($internalIds);
-            foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $g) $guestOf[(string) $g] = true;
-            $st = $pdo->prepare("SELECT install_id FROM user_devices WHERE install_id IS NOT NULL AND user_id IN ($ph)");
-            $st->execute($internalIds);
-            foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $i) $installOf[(string) $i] = true;
-            // Their addresses: a web "I'm in" typed with one of them is internal too.
-            $st = $pdo->prepare("SELECT lower(email) FROM users WHERE email IS NOT NULL AND id IN ($ph)");
-            $st->execute($internalIds);
-            foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $e) $emailOf[(string) $e] = true;
-        }
-
-        // Guesses, each with its rank inside its network (the public results count a network at most IP_CAP times).
+        // Guesses, each marked internal and counted (ContestTeaser::markCounted: internal out first, then a network
+        // counts at most IP_CAP times). The public percentages count exactly these (ContestTeaser::counts).
         $st = $pdo->prepare("
-            SELECT g.user_id, g.guest_id, g.install_id, g.option_key, g.created_at, g.country, g.platform, g.surface, g.utm,
-                   g.ip_hash, g.city, g.device, g.os, g.lang, g.referrer,
-                   CASE WHEN g.ip_hash IS NULL THEN 1 ELSE row_number() OVER (PARTITION BY g.ip_hash ORDER BY g.updated_at DESC) END AS rn
+            SELECT g.user_id, g.guest_id, g.install_id, g.option_key, g.created_at, g.updated_at, g.country, g.platform, g.surface, g.utm,
+                   g.ip_hash, g.city, g.device, g.os, g.lang, g.referrer
             FROM contest_guesses g WHERE g.season_id = ?
         ");
         $st->execute([$sid]);
@@ -73,28 +54,20 @@ final class ContestTeaserStats
             if ($g['user_id'] !== null) $guessBy['u'][(string) $g['user_id']] = $g;
             elseif ($g['guest_id'] !== null) $guessBy['g'][(string) $g['guest_id']] = $g;
         }
-        $isInternalGuess = static fn(array $g): bool => $g['user_id'] !== null ? isset($internal[(string) $g['user_id']])
-            : (isset($guestOf[(string) $g['guest_id']]) || ($g['install_id'] !== null && isset($installOf[(string) $g['install_id']])));
+        $isInternalGuess = self::internalGuess($internal, $guestOf, $installOf);
+        $guesses = ContestTeaser::markCounted($guesses, $isInternalGuess);
 
         // ── Totals ──────────────────────────────────────────────────────────────
         $segs = self::SOURCES;
         $zero = array_fill_keys($segs, 0);
-        $t = ['raw' => array_fill_keys(ContestTeaser::OPTION_KEYS, $zero), 'counted' => array_fill_keys(ContestTeaser::OPTION_KEYS, $zero),
-              'in' => $zero, 'both' => $zero, 'internalGuesses' => 0, 'internalIn' => 0, 'accounts' => 0, 'guests' => 0];
+        $t = self::guessTotals($guesses) + ['in' => $zero, 'both' => $zero, 'internalIn' => 0, 'accounts' => 0, 'guests' => 0];
         $content = [];   // utm_content → {guesses (counted), in}
         $byContent = static function (?string $json, string $what) use (&$content): void {
             $c = self::utmContent($json) ?? '';
             $content[$c] ??= ['guesses' => 0, 'in' => 0];
             $content[$c][$what]++;
         };
-        foreach ($guesses as $g) {
-            if ($isInternalGuess($g)) { $t['internalGuesses']++; continue; }
-            $seg = self::source($g['surface'], $g['platform'], $g['install_id'] !== null);
-            $k = (string) $g['option_key'];
-            if (!isset($t['raw'][$k])) continue;
-            $t['raw'][$k][$seg]++;
-            if ((int) $g['rn'] <= ContestTeaser::IP_CAP) { $t['counted'][$k][$seg]++; $byContent($g['utm'], 'guesses'); }
-        }
+        foreach ($guesses as $g) if (!$g['internal'] && $g['counted']) $byContent($g['utm'], 'guesses');
 
         // ── The people who are in (one row each) ────────────────────────────────
         $people = [];
@@ -234,6 +207,63 @@ final class ContestTeaserStats
         $rows = array_values($rows);
         usort($rows, static fn(array $a, array $b): int => strcmp((string) $b['firstSeen'], (string) $a['firstSeen']));
         return $rows;
+    }
+
+    /**
+     * Admin's guess totals from rows marked by ContestTeaser::markCounted: raw and counted per option and source, and
+     * the internal guesses apart. Pure; the public results are ContestTeaser::tally of the same rows (one test keeps
+     * them equal).
+     */
+    public static function guessTotals(array $marked): array
+    {
+        $zero = array_fill_keys(self::SOURCES, 0);
+        $t = ['raw' => array_fill_keys(ContestTeaser::OPTION_KEYS, $zero), 'counted' => array_fill_keys(ContestTeaser::OPTION_KEYS, $zero), 'internalGuesses' => 0];
+        foreach ($marked as $g) {
+            if ($g['internal']) { $t['internalGuesses']++; continue; }
+            $k = (string) $g['option_key'];
+            if (!isset($t['raw'][$k])) continue;
+            $seg = self::source($g['surface'] ?? null, $g['platform'] ?? null, ($g['install_id'] ?? null) !== null);
+            $t['raw'][$k][$seg]++;
+            if ($g['counted']) $t['counted'][$k][$seg]++;
+        }
+        return $t;
+    }
+
+    /**
+     * Who is internal (AnalyticsService::internalIds: admins, review, fake, demo, testers, ANALYTICS_INTERNAL_USERNAMES)
+     * and the guests, app installs and addresses tied to them: [internal ids, guest ids, install ids, emails] as sets.
+     */
+    public static function internalSets(): array
+    {
+        $internal = AnalyticsService::internalIds();
+        $ids = array_keys($internal);
+        $guestOf = $installOf = $emailOf = [];
+        if ($ids) {
+            $pdo = Database::pdo();
+            $ph = implode(',', array_fill(0, count($ids), '?'));
+            $st = $pdo->prepare("SELECT guest_id FROM user_guest_links WHERE user_id IN ($ph)");
+            $st->execute($ids);
+            foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $g) $guestOf[(string) $g] = true;
+            // The account's own guest id (stamped at sign-up), the same person.
+            $st = $pdo->prepare("SELECT guest_id FROM users WHERE guest_id IS NOT NULL AND id IN ($ph)");
+            $st->execute($ids);
+            foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $g) $guestOf[(string) $g] = true;
+            $st = $pdo->prepare("SELECT install_id FROM user_devices WHERE install_id IS NOT NULL AND user_id IN ($ph)");
+            $st->execute($ids);
+            foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $i) $installOf[(string) $i] = true;
+            // Their addresses: a web "I'm in" typed with one of them is internal too.
+            $st = $pdo->prepare("SELECT lower(email) FROM users WHERE email IS NOT NULL AND id IN ($ph)");
+            $st->execute($ids);
+            foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $e) $emailOf[(string) $e] = true;
+        }
+        return [$internal, $guestOf, $installOf, $emailOf];
+    }
+
+    /** A guess row (user_id, guest_id, install_id) → internal? Pure, from internalSets(). */
+    public static function internalGuess(array $internal, array $guestOf, array $installOf): \Closure
+    {
+        return static fn(array $g): bool => $g['user_id'] !== null ? isset($internal[(string) $g['user_id']])
+            : (isset($guestOf[(string) $g['guest_id']]) || ($g['install_id'] !== null && isset($installOf[(string) $g['install_id']])));
     }
 
     /** Where a guess or "I'm in" happened: app | join (/join, or the web visit a /join button opened) | web (hilads.live). */
