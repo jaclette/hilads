@@ -156,9 +156,12 @@ final class CityAdmin
                    ci.geoname_id, ci.auto_created, ci.short_name, ci.short_name_i18n::text AS short_name_i18n,
                    array_to_json(ci.aliases)::text AS aliases, ci.merged_into, ci.force_live,
                    ci.proof_geotag_tolerance_km,
+                   ci.created_by_user_id, ci.created_by_guest_id, ci.created_via, ci.created_platform,
+                   cu.username AS created_by_username, cu.display_name AS created_by_name,
                    (SELECT count(*) FROM users u WHERE u.current_city_id = ch.id AND u.deleted_at IS NULL) AS members,
                    (SELECT count(*) FROM daily_proofs p WHERE p.city_id = ch.id) AS photos
             FROM channels ch JOIN cities ci ON ci.channel_id = ch.id
+            LEFT JOIN users cu ON cu.id = ci.created_by_user_id
             {$where}
             ORDER BY {$order}
             LIMIT {$limit}

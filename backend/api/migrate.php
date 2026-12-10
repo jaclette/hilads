@@ -5900,4 +5900,33 @@ run($pdo, "ALTER TABLE promo_posts ADD COLUMN IF NOT EXISTS source_id INT REFERE
 [$reworded, $fr] = PromoPlanner::seedV2($pdo);
 echo "  OK  promo_posts wording: {$reworded} post(s) reworded, {$fr} French cop(ies) added\n";
 
+// Cities: who created an automatic city (2026-12-10): the account (else the guest), how (gps: a GPS fix with no city
+// nearby; pick: the app's city search) and the platform, shown in Admin › Cities. Older ones are filled once from
+// what they left: an account whose pending or current city it became within 2 minutes, else the first arrival in its first 2 minutes.
+// Reversal: ALTER TABLE cities DROP COLUMN created_by_user_id, DROP COLUMN created_by_guest_id,
+//   DROP COLUMN created_via, DROP COLUMN created_platform.
+run($pdo, "ALTER TABLE cities ADD COLUMN IF NOT EXISTS created_by_user_id TEXT", 'cities.created_by_user_id');
+run($pdo, "ALTER TABLE cities ADD COLUMN IF NOT EXISTS created_by_guest_id TEXT", 'cities.created_by_guest_id');
+run($pdo, "ALTER TABLE cities ADD COLUMN IF NOT EXISTS created_via TEXT", 'cities.created_via');
+run($pdo, "ALTER TABLE cities ADD COLUMN IF NOT EXISTS created_platform TEXT", 'cities.created_platform');
+$byUser = $pdo->exec("
+    UPDATE cities ci SET created_by_user_id = u.id, created_via = 'gps', created_platform = u.last_seen_platform
+    FROM channels ch, users u
+    WHERE ch.id = ci.channel_id AND ci.auto_created AND ci.created_via IS NULL
+      AND ((u.pending_city_id = ci.channel_id AND u.pending_city_first_seen_at BETWEEN ch.created_at AND ch.created_at + interval '2 minutes')
+        OR (u.current_city_id = ci.channel_id AND u.current_city_set_at BETWEEN ch.created_at AND ch.created_at + interval '2 minutes'))
+");
+$byJoin = $pdo->exec("
+    UPDATE cities ci SET created_by_user_id = j.user_id, created_by_guest_id = j.guest_id, created_platform = j.platform,
+           created_via = CASE j.how WHEN 'gps' THEN 'gps' WHEN 'picked' THEN 'pick' ELSE coalesce(j.how, 'unknown') END
+    FROM (
+        SELECT DISTINCT ON (m.channel_id) m.channel_id, m.user_id, m.guest_id, m.platform, m.payload->>'how' AS how
+        FROM messages m JOIN channels ch ON ch.id = m.channel_id
+        WHERE m.type = 'system' AND m.event = 'join' AND m.created_at BETWEEN ch.created_at - interval '1 minute' AND ch.created_at + interval '2 minutes'
+        ORDER BY m.channel_id, m.created_at
+    ) j
+    WHERE j.channel_id = ci.channel_id AND ci.auto_created AND ci.created_via IS NULL
+");
+echo "  OK  cities created by: {$byUser} from an account's city, {$byJoin} from the first arrival\n";
+
 echo "\nDone.\n";

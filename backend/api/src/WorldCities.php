@@ -26,7 +26,7 @@ final class WorldCities
             $loaded = $pdo->query("SELECT 1 FROM geo_cities LIMIT 1")->fetchColumn();
             return $loaded ? null : CityRepository::nearest($lat, $lng, $country);
         }
-        return self::ensure((int) $geo['geoname_id']);
+        return self::ensure((int) $geo['geoname_id'], 'gps');
     }
 
     /**
@@ -42,15 +42,17 @@ final class WorldCities
         $at = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$at) return null;
         $geo = CityPlacement::place($pdo, (float) $at['lat'], (float) $at['lng']);
-        return self::ensure((int) ($geo['geoname_id'] ?? $geonameId));
+        return self::ensure((int) ($geo['geoname_id'] ?? $geonameId), 'pick');
     }
 
     /**
      * The Hilads city of a GeoNames city, created when it does not exist yet:
      * id city_<geoname_id>, or city_<1e9 + geoname_id> when that id is one of
      * our seed numbers (GeoNames 285 vs city_285 Alicante). Named in English.
+     * $via: how it came (gps, pick), kept with the account or guest of the
+     * request as its creator (Admin › Cities).
      */
-    public static function ensure(int $geonameId): ?array
+    public static function ensure(int $geonameId, ?string $via = null): ?array
     {
         $existing = CityRepository::findByGeonameId($geonameId) ?? self::findInDb($geonameId);
         if ($existing !== null) return $existing;
@@ -77,10 +79,12 @@ final class WorldCities
                 ON CONFLICT (id) DO NOTHING
             ")->execute(["city_{$id}", $name]);
             $pdo->prepare("
-                INSERT INTO cities (channel_id, country, lat, lng, timezone, geoname_id, auto_created)
-                VALUES (?, ?, ?, ?, ?, ?, true)
+                INSERT INTO cities (channel_id, country, lat, lng, timezone, geoname_id, auto_created,
+                                    created_by_user_id, created_by_guest_id, created_via, created_platform)
+                VALUES (?, ?, ?, ?, ?, ?, true, ?, ?, ?, ?)
                 ON CONFLICT DO NOTHING
-            ")->execute(["city_{$id}", $geo['country'], $geo['lat'], $geo['lng'], $geo['timezone'], $geonameId]);
+            ")->execute(["city_{$id}", $geo['country'], $geo['lat'], $geo['lng'], $geo['timezone'], $geonameId,
+                         ...self::creator($via)]);
             $pdo->commit();
         } catch (\Throwable $e) {
             $pdo->rollBack();
@@ -93,6 +97,16 @@ final class WorldCities
             AnalyticsService::defer('city_created', "city_{$id}", ['geoname_id' => $geonameId, 'country' => $geo['country']]);
         }
         return $city;
+    }
+
+    /** [user id, guest id, via, platform] of the request creating a city; nulls from the CLI. */
+    private static function creator(?string $via): array
+    {
+        if (PHP_SAPI === 'cli') return [null, null, $via, null];
+        $user     = class_exists('AuthService') ? (AuthService::currentUser()['id'] ?? null) : null;
+        $guest    = class_exists('GuestIdentity') ? GuestIdentity::current() : null;
+        $platform = class_exists('Request') ? Request::platform() : null;
+        return [$user, $guest, $via, $platform !== 'unknown' ? $platform : null];
     }
 
     private static function findInDb(int $geonameId): ?array

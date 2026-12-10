@@ -43,6 +43,7 @@ final class GuestIdentity
         'daily_proof_reports'   => ['reporter_guest_id'],
         'photo_comment_reports' => ['reporter_guest_id'],
         'message_reports'       => ['reporter_guest_id'],
+        'cities'                => ['created_by_guest_id'],
     ];
 
     /** The request's guest, once resolved: [publicId|null, source 'header'|'legacy'|null]. */

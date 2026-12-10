@@ -29,6 +29,24 @@ try {
 }
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES);
 
+/** Who created an automatic city and how: the account (link), else "a guest"; GPS or the city search; the platform. */
+function city_created_by(array $c, callable $h): string
+{
+    if (!$c['auto_created']) return '<span style="color:var(--faint)">—</span>';
+    if ($c['created_by_user_id']) {
+        $name = $c['created_by_username'] ? '@' . $c['created_by_username'] : ($c['created_by_name'] ?: 'an account');
+        $who  = '<a href="/admin/users/' . $h(urlencode((string) $c['created_by_user_id'])) . '/edit">' . $h($name) . '</a>';
+    } elseif ($c['created_by_guest_id']) {
+        $who = '<span title="' . $h($c['created_by_guest_id']) . '">a guest</span>';
+    } else {
+        return '<span style="color:var(--faint)" title="Created before 2026-12-10 with nothing to tell who">unknown</span>';
+    }
+    $via  = ['gps' => 'GPS', 'pick' => 'city search'][$c['created_via'] ?? ''] ?? null;
+    $plat = ['ios' => 'iOS', 'android' => 'Android', 'web' => 'Web'][$c['created_platform'] ?? ''] ?? null;
+    $note = implode(' · ', array_filter([$via, $plat]));
+    return $who . ($note !== '' ? '<div style="color:var(--muted);font-size:12px">' . $h($note) . '</div>' : '');
+}
+
 admin_head('Cities');
 admin_nav('/admin/cities');
 ?>
@@ -52,7 +70,7 @@ admin_nav('/admin/cities');
     <div class="table-wrapper">
         <table class="data" data-sortable>
             <thead><tr>
-                <th data-sort>City</th><th>Short name, other names</th><th data-sort>Country</th><th data-sort="num">Members</th><th data-sort="num">Photos</th><th>World city base</th><th data-sort>Created</th><th></th>
+                <th data-sort>City</th><th>Short name, other names</th><th data-sort>Country</th><th data-sort="num">Members</th><th data-sort="num">Photos</th><th>World city base</th><th data-sort>Created</th><th>Created by</th><th></th>
             </tr></thead>
             <tbody>
             <?php foreach ($rows as $c): ?>
@@ -70,10 +88,11 @@ admin_nav('/admin/cities');
                     <td class="td-mono"><?= $c['geoname_id'] ?? '<span class="badge b-warn">not matched</span>' ?></td>
                     <td class="td-mono"><?= $h(substr((string) $c['created_at'], 0, 16)) ?><?= $c['auto_created'] ? ' <span class="badge b-violet">automatic</span>' : '' ?>
                         <?php if ($view === 'auto' && ($seenAt === '' || strtotime((string) $c['created_at']) > strtotime($seenAt))): ?><span class="badge b-brand">new</span><?php endif; ?></td>
+                    <td><?= city_created_by($c, $h) ?></td>
                     <td><a class="btn btn-sm" href="/admin/cities/<?= $h($c['id']) ?>">Open</a></td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$rows && !$err): ?><tr><td colspan="8"><?= ui_empty('No city here', $view === 'auto' ? 'No city was created automatically recently.' : 'Nothing matches this search.') ?></td></tr><?php endif; ?>
+            <?php if (!$rows && !$err): ?><tr><td colspan="9"><?= ui_empty('No city here', $view === 'auto' ? 'No city was created automatically recently.' : 'Nothing matches this search.') ?></td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>
