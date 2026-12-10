@@ -5892,5 +5892,12 @@ require_once __DIR__ . '/src/PromoSeed.php';
 require_once __DIR__ . '/src/PromoPlanner.php';
 $seeded = PromoPlanner::seed($pdo);
 echo "  OK  promo_posts seed: {$seeded} post(s)\n";
+// Promo planner languages (2026-12-10): each post's language (its link goes to /{lang}/join) and, for a translation,
+// the post it translates. Then the wording pass and the French copies of the seed (PromoPlanner::seedV2).
+// Reversal: ALTER TABLE promo_posts DROP COLUMN lang, DROP COLUMN source_id; DELETE FROM promo_posts WHERE short_id LIKE '%-fr'.
+run($pdo, "ALTER TABLE promo_posts ADD COLUMN IF NOT EXISTS lang TEXT NOT NULL DEFAULT 'en'", 'promo_posts.lang');
+run($pdo, "ALTER TABLE promo_posts ADD COLUMN IF NOT EXISTS source_id INT REFERENCES promo_posts(id) ON DELETE SET NULL", 'promo_posts.source_id');
+[$reworded, $fr] = PromoPlanner::seedV2($pdo);
+echo "  OK  promo_posts wording: {$reworded} post(s) reworded, {$fr} French cop(ies) added\n";
 
 echo "\nDone.\n";

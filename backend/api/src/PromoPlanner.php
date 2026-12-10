@@ -29,14 +29,18 @@ final class PromoPlanner
 
     // ── Posts ──────────────────────────────────────────────────────────────────
 
+    /** A post with its source's text and id when it is a translation (source_body, source_short). */
+    private const SELECT = "SELECT p.*, src.body AS source_body, src.short_id AS source_short
+                            FROM promo_posts p LEFT JOIN promo_posts src ON src.id = p.source_id";
+
     public static function all(): array
     {
-        return Database::pdo()->query("SELECT * FROM promo_posts ORDER BY planned_at NULLS LAST, short_id")->fetchAll(PDO::FETCH_ASSOC);
+        return Database::pdo()->query(self::SELECT . " ORDER BY p.planned_at NULLS LAST, p.short_id")->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public static function find(int $id): ?array
     {
-        $st = Database::pdo()->prepare("SELECT * FROM promo_posts WHERE id = ?");
+        $st = Database::pdo()->prepare(self::SELECT . " WHERE p.id = ?");
         $st->execute([$id]);
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -50,6 +54,8 @@ final class PromoPlanner
             if (!isset(self::CHANNELS[$value])) throw new InvalidArgumentException('Unknown channel.');
         } elseif ($field === 'status') {
             if (!in_array($value, self::STATUSES, true)) throw new InvalidArgumentException('Unknown status.');
+        } elseif ($field === 'lang') {
+            if (!in_array($value, Contest::LOCALES, true)) throw new InvalidArgumentException('Unknown language.');
         } elseif ($field === 'planned_at') {
             $value = $value === '' ? null : self::fromLocal($value);
         } elseif ($field === 'post_url') {
@@ -80,6 +86,27 @@ final class PromoPlanner
                                         VALUES (?, ?, ?, ?, 'idea', ?, ?, ?, ?) RETURNING id");
         $st->execute([self::nextShortId($p['channel']), $p['channel'], $p['angle'], $p['planned_at'], $p['body'], $p['reply'], $p['notes'], $p['asset']]);
         return (int) $st->fetchColumn();
+    }
+
+    /**
+     * Translate (2026-12-10, the owner): a linked copy in another language, to rewrite there (the server has no
+     * translation service, so it starts with the source's text and a warning until it changes). Its short id is the
+     * source's plus the language (t1-fr): its own utm_content, its link on /{lang}/join. A copy of a copy links to the
+     * first post. An idea, same channel, angle and time.
+     */
+    public static function translate(int $id, string $lang): int
+    {
+        $p = self::find($id) ?? throw new InvalidArgumentException('No such post.');
+        if (!in_array($lang, Contest::LOCALES, true)) throw new InvalidArgumentException('Unknown language.');
+        $src = $p['source_id'] ? (self::find((int) $p['source_id']) ?? $p) : $p;
+        if ($lang === ($src['lang'] ?? 'en')) throw new InvalidArgumentException('That is the post’s own language.');
+        $short = $src['short_id'] . '-' . $lang;
+        $st = Database::pdo()->prepare("INSERT INTO promo_posts (short_id, channel, angle, planned_at, status, body, reply, notes, asset, lang, source_id)
+                                        VALUES (?, ?, ?, ?, 'idea', ?, ?, ?, ?, ?, ?) ON CONFLICT (short_id) DO NOTHING RETURNING id");
+        $st->execute([$short, $src['channel'], $src['angle'], $src['planned_at'], $src['body'], $src['reply'], $src['notes'], $src['asset'], $lang, $src['id']]);
+        $new = $st->fetchColumn();
+        if ($new === false) throw new InvalidArgumentException(strtoupper($short) . ' already exists.');
+        return (int) $new;
     }
 
     public static function markPosted(int $id): void
@@ -120,9 +147,12 @@ final class PromoPlanner
 
     // ── Link and variables ─────────────────────────────────────────────────────
 
+    /** /join, or /{lang}/join for a post in another language (the landing in that language), with the post's UTM. */
     public static function link(array $p): string
     {
-        return self::LINK . '?' . http_build_query(['utm_source' => $p['channel'], 'utm_campaign' => self::CAMPAIGN, 'utm_content' => $p['short_id']]);
+        $lang = (string) ($p['lang'] ?? 'en');
+        $base = $lang === 'en' || !in_array($lang, Contest::LOCALES, true) ? self::LINK : str_replace('/join', '/' . $lang . '/join', self::LINK);
+        return $base . '?' . http_build_query(['utm_source' => $p['channel'], 'utm_campaign' => self::CAMPAIGN, 'utm_content' => $p['short_id']]);
     }
 
     /** The teaser season the campaign is about: the latest real (not test) season with a teaser. */
@@ -140,10 +170,15 @@ final class PromoPlanner
     {
         if ($s === null) return ['guesses' => null, 'leader' => null, 'start_date' => null, 'goal' => null, 'revealAt' => null];
         $c = ContestTeaser::counts((int) $s['id']);
+        $leaders = [];
+        foreach (Contest::LOCALES as $l) $leaders[$l] = self::leader($c['counts'], ContestTeaser::options($s, $l));
+        $start = $s['start_date'] ? new DateTimeImmutable((string) $s['start_date']) : null;
         return [
             'guesses' => (string) $c['total'],
-            'leader' => self::leader($c['counts'], ContestTeaser::options($s, 'en')),
-            'start_date' => $s['start_date'] ? (new DateTimeImmutable((string) $s['start_date']))->format('F j') : null,
+            'leader' => $leaders['en'],
+            'leader_i18n' => $leaders,
+            'start_date' => $start?->format('F j'),
+            'start_date_i18n' => $start ? ['fr' => self::frDate($start)] : [],
             'goal' => !empty($s['prize_threshold_players']) ? (string) (int) $s['prize_threshold_players'] : null,
             'revealAt' => !empty($s['teaser_reveal_at']) ? (string) $s['teaser_reveal_at'] : null,
         ];
@@ -159,6 +194,14 @@ final class PromoPlanner
         $key = array_key_first($top);
         foreach ($options as $o) if ($o['key'] === $key) return $o['label'];
         return null;
+    }
+
+    /** "1er février" (no intl extension on the server). */
+    public static function frDate(DateTimeImmutable $d): string
+    {
+        $months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+        $day = (int) $d->format('j');
+        return ($day === 1 ? '1er' : (string) $day) . ' ' . $months[(int) $d->format('n') - 1];
     }
 
     /** Days from a Saigon day to the reveal's Saigon day (pure); null without a reveal. */
@@ -177,6 +220,12 @@ final class PromoPlanner
     public static function fill(string $text, array $p, array $vars, string $today): array
     {
         $values = $vars + ['link' => self::link($p), 'days_left' => null];
+        // A post in another language: the leading option's label and the start date in it (English when not known).
+        $lang = (string) ($p['lang'] ?? 'en');
+        if ($lang !== 'en') {
+            if (array_key_exists($lang, $vars['leader_i18n'] ?? [])) $values['leader'] = $vars['leader_i18n'][$lang];
+            if (isset($vars['start_date_i18n'][$lang])) $values['start_date'] = $vars['start_date_i18n'][$lang];
+        }
         $day = self::local($p['planned_at'] ?? null, 'Y-m-d') ?? $today;
         $d = self::daysLeft($vars['revealAt'] ?? null, $day);
         $values['days_left'] = $d === null ? null : (string) $d;
@@ -199,11 +248,32 @@ final class PromoPlanner
     {
         $out = [];
         foreach (preg_split('/(?<=[.!?…])\s+|\n+/u', $text) as $sentence) {
-            if (!preg_match('/vi[eệ]t\s*nam/iu', $sentence)) continue;
-            if (preg_match('/japan/i', $sentence) && preg_match('/mexico/i', $sentence)) continue;
+            if (!preg_match('/vi[eêệ]t\s*nam/iu', $sentence)) continue;
+            // Japan / Mexico in English and the Latin-script languages the planner is written in (fr, es, it, pt, de, nl…).
+            if (preg_match('/jap[aãoó]n|giappone/iu', $sentence) && preg_match('/m[eéè]xi(co|que|ko)|messico/iu', $sentence)) continue;
             $out[] = trim($sentence);
         }
         return $out;
+    }
+
+    /**
+     * Wording the campaign never uses (2026-12-10, the owner), with what to say instead: the trip is a prize offered by
+     * Hilads, never paid by me; never a "7-day trip". English and French. Pattern => warning.
+     */
+    public const WORDING = [
+        '/\bpaid\s+(for\s+)?by\s+me\b|\bI[’\']?m\s+paying\b|\bI\s+am\s+paying\b|\bpaying\s+for\b|\bpay\s+for\s+(a|the|one|your|their)\b|\bje\s+(le\s+|la\s+|vous\s+|te\s+)?paie\b|\bpay[ée]e?s?\s+par\s+moi\b|à\s+mes\s+frais|\bI[’\']?m\s+(offering|giving\s+(away|one|a|the|you))\b|\bI[’\']?m\s+sending\s+(one|someone|a|you)\b|\bj[’\']offre\b/iu'
+            => 'Says you pay for the trip: it’s a prize offered by Hilads (“offered by Hilads”, “the prize”, “a week away”).',
+        '/\b(7|seven)[-‑\s]day\s+trip|voyage\s+de\s+(7|sept)\s+jours/iu'
+            => '“7-day trip”: say “7 days” or “a week”.',
+    ];
+    public const THREADS_MAX = 500;
+
+    /** The wording warnings for a text (pure). */
+    public static function wording(string $text): array
+    {
+        $w = [];
+        foreach (self::WORDING as $re => $say) if (preg_match($re, $text)) $w[] = $say;
+        return $w;
     }
 
     /** What to check on a post before posting it (pure but for the inputs). */
@@ -219,6 +289,16 @@ final class PromoPlanner
             foreach (self::vietnamAlone($filled) as $s) {
                 $w[] = 'Vietnam named on its own before the reveal: “' . mb_substr($s, 0, 90) . '”';
             }
+        }
+        foreach (self::wording((string) ($p['body'] ?? '') . "\n" . (string) ($p['reply'] ?? '')) as $x) $w[] = $x;
+        if (($p['channel'] ?? '') === 'threads') {
+            foreach (['body' => 'The text', 'reply' => 'The reply'] as $f => $label) {
+                $n = mb_strlen(self::fill((string) ($p[$f] ?? ''), $p, $vars, self::today($now))['text']);
+                if ($n > self::THREADS_MAX) $w[] = "{$label} has {$n} characters: Threads takes " . self::THREADS_MAX . ' at most.';
+            }
+        }
+        if (($p['lang'] ?? 'en') !== 'en' && isset($p['source_body']) && trim((string) $p['body']) === trim((string) $p['source_body'])) {
+            $w[] = 'Still the text of ' . strtoupper((string) ($p['source_short'] ?? 'the source')) . ': translate it.';
         }
         foreach (['body', 'reply'] as $f) {
             foreach (self::fill((string) ($p[$f] ?? ''), $p, $vars, self::today($now))['missing'] as $m) {
@@ -326,5 +406,32 @@ final class PromoPlanner
             $n++;
         }
         return $n;
+    }
+
+    /**
+     * The 2026-12-10 pass (migrate.php, every run, idempotent): the seed posts still as seeded get the new wording
+     * (PromoSeed::REWORDED; a text changed by hand is kept), and each seed post gets its French copy (PromoSeed::FR,
+     * "t1-fr", same channel, angle, time and status, linked to the English one) unless it exists. Returns [reworded, added].
+     */
+    public static function seedV2(PDO $pdo): array
+    {
+        $new = array_column(PromoSeed::POSTS, 5, 0);
+        $reworded = 0;
+        $upd = $pdo->prepare("UPDATE promo_posts SET body = ?, updated_at = now() WHERE short_id = ? AND body = ?");
+        foreach (PromoSeed::REWORDED as $short => $olds) {
+            foreach ($olds as $old) { $upd->execute([$new[$short], $short, $old]); $reworded += $upd->rowCount(); }
+        }
+        $added = 0;
+        $src = $pdo->prepare("SELECT * FROM promo_posts WHERE short_id = ? AND lang = 'en'");
+        $ins = $pdo->prepare("INSERT INTO promo_posts (short_id, channel, angle, planned_at, status, body, reply, notes, asset, lang, source_id)
+                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'fr', ?) ON CONFLICT (short_id) DO NOTHING");
+        foreach (PromoSeed::FR as $short => [$body, $reply]) {
+            $src->execute([$short]);
+            $p = $src->fetch(PDO::FETCH_ASSOC);
+            if (!$p) continue;
+            $ins->execute([$short . '-fr', $p['channel'], $p['angle'], $p['planned_at'], $p['status'] === 'posted' ? 'ready' : $p['status'], $body, $reply, $p['notes'], $p['asset'], $p['id']]);
+            $added += $ins->rowCount();
+        }
+        return [$reworded, $added];
     }
 }

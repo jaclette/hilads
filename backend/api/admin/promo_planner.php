@@ -23,6 +23,8 @@ $view = static function (array $p) use ($vars, $clueDates, $now, $today): array 
         'warnings' => PromoPlanner::warnings($p, $vars, $clueDates, $now),
         'when'     => PromoPlanner::local($p['planned_at'], 'D M j, H:i') ?? 'Not planned',
         'posted'   => $p['posted_at'] ? 'Posted ' . PromoPlanner::local($p['posted_at'], 'M j, H:i') : '',
+        'chars'    => mb_strlen(PromoPlanner::fill((string) $p['body'], $p, $vars, $today)['text']),
+        'max'      => $p['channel'] === 'threads' ? PromoPlanner::THREADS_MAX : 0,
     ];
 };
 
@@ -52,6 +54,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($do === 'duplicate') {
             $new = PromoPlanner::find(PromoPlanner::duplicate($id));
             flash_set('success', 'Copied as ' . $new['short_id'] . ' (an idea, its own link).');
+            admin_redirect('/admin/promo?view=list#p-' . $new['short_id']);
+        } elseif ($do === 'translate') {
+            $new = PromoPlanner::find(PromoPlanner::translate($id, (string) ($_POST['lang'] ?? '')));
+            flash_set('success', 'Copied as ' . strtoupper($new['short_id']) . ' (an idea, its own link on /' . $new['lang'] . '/join): rewrite its text in that language.');
             admin_redirect('/admin/promo?view=list#p-' . $new['short_id']);
         } elseif ($do === 'posted') {
             PromoPlanner::markPosted($id);
@@ -95,9 +101,12 @@ $editor = static function (array $p, bool $withAnchor) use ($e, $view, $res, $re
         <input data-field="angle" value="<?= $e($p['angle']) ?>" placeholder="angle" aria-label="Angle" size="12">
         <input type="datetime-local" data-field="planned_at" value="<?= $e($local) ?>" aria-label="Planned (Saigon)">
         <select data-field="status" aria-label="Status"><?= $opt(array_combine(PromoPlanner::STATUSES, PromoPlanner::STATUSES), (string) $p['status'], false) ?></select>
+        <select data-field="lang" aria-label="Language"><?= $opt(array_combine(Contest::LOCALES, Contest::LOCALES), (string) ($p['lang'] ?? 'en'), false) ?></select>
+        <?php if (!empty($p['source_short'])): ?><span class="muted">translates <?= $e(strtoupper($p['source_short'])) ?></span><?php endif; ?>
         <span class="pp-saved muted" aria-live="polite"></span>
       </div>
-      <label class="pp-lab">Text <button type="button" class="btn btn-sm" data-copy="text">Copy text</button></label>
+      <label class="pp-lab">Text <button type="button" class="btn btn-sm" data-copy="text">Copy text</button>
+        <span class="pp-count<?= $v['max'] && $v['chars'] > $v['max'] ? ' is-over' : '' ?>" data-out="chars" data-max="<?= $v['max'] ?>"><?= $v['chars'] ?> characters<?= $v['max'] ? ' / ' . $v['max'] : '' ?></span></label>
       <textarea data-field="body" rows="4"><?= $e($p['body']) ?></textarea>
       <pre class="pp-out" data-out="text"><?= $e($v['text']) ?></pre>
       <label class="pp-lab">Reply (for the link) <button type="button" class="btn btn-sm" data-copy="reply"<?= $v['reply'] === '' ? ' hidden' : '' ?>>Copy reply</button></label>
@@ -115,6 +124,11 @@ $editor = static function (array $p, bool $withAnchor) use ($e, $view, $res, $re
         <span class="muted"><?= $e($resLine($res($p))) ?></span>
         <span class="muted"><?= $e($v['posted']) ?></span>
         <span style="flex:1"></span>
+        <?php if (empty($p['source_id'])): ?>
+        <form method="post" class="pp-row"><?= csrf_input() ?><input type="hidden" name="do" value="translate"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
+          <select name="lang" aria-label="Translate into"><?php foreach (Contest::LOCALES as $l) if ($l !== ($p['lang'] ?? 'en')) echo '<option' . ($l === 'fr' ? ' selected' : '') . '>' . $e($l) . '</option>'; ?></select>
+          <button class="btn btn-sm btn-ghost">Translate</button></form>
+        <?php endif; ?>
         <form method="post"><?= csrf_input() ?><input type="hidden" name="do" value="duplicate"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>"><button class="btn btn-sm btn-ghost">Duplicate</button></form>
         <?php if ($p['status'] !== 'posted'): ?>
         <form method="post"><?= csrf_input() ?><input type="hidden" name="do" value="posted"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="back" value="<?= $e($self) ?>"><button class="btn btn-sm">Mark as posted</button></form>
@@ -145,6 +159,7 @@ admin_nav('/admin/promo');
 .pp-link{display:block;padding:6px 10px;border-radius:8px;background:var(--bg-soft,rgba(127,127,127,.1));word-break:break-all}
 .pp-warn{margin:0;padding:0;list-style:none}.pp-warn li{color:#b45309;font-size:13px;font-weight:600}.pp-warn li::before{content:'⚠ '}
 .pp-foot form{margin:0}
+.pp-count{margin-left:auto;font-weight:600;font-size:12px;color:var(--muted,#6b7280)}.pp-count.is-over{color:#b91c1c}
 .pp-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .pp-day{min-height:120px;padding:8px;border-radius:10px;background:var(--bg-soft,rgba(127,127,127,.08))}
 .pp-day.is-today{outline:2px solid var(--accent,#e86520)}
@@ -166,13 +181,13 @@ admin_nav('/admin/promo');
         <span>Season <b><?= $e($s['name']) ?></b></span>
         <span>Reveal <b><?= $e($revealLocal ?? 'not set') ?></b><?= $daysLeft !== null ? ' · ' . $daysLeft . ' days left' : '' ?></span>
         <span><b><?= $e($vars['guesses']) ?></b> guesses</span>
-        <span>Leader <b><?= $e($vars['leader'] ?? '— (a tie or no guess)') ?></b></span>
+        <span>Leader <b><?= $e($vars['leader'] ?? '— (a tie or no guess)') ?></b><?= ContestTeaser::MIN_FOR_PCT > 1 ? ' · percentages from ' . ContestTeaser::MIN_FOR_PCT . ' guesses' : '' ?></span>
         <span>Start <b><?= $e($vars['start_date'] ?? '–') ?></b></span>
         <span>Goal <b><?= $e($vars['goal'] ?? '–') ?></b> players</span>
         <span>Clues <b><?= $clueDates ? $e(implode(', ', $clueDates)) : 'none set' ?></b></span>
       <?php endif; ?>
     </div>
-    <p class="hint" style="margin:8px 0 0">Variables: <?= $e(implode(' ', array_map(fn ($v) => '{{' . $v . '}}', PromoPlanner::VARIABLES))) ?>. {{days_left}} counts from the post’s day.<?= $results['visitsError'] ? ' ' . $e($results['visitsError']) : '' ?></p>
+    <p class="hint" style="margin:8px 0 0">Variables: <?= $e(implode(' ', array_map(fn ($v) => '{{' . $v . '}}', PromoPlanner::VARIABLES))) ?>. {{days_left}} counts from the post’s day.<?= $results['visitsError'] ? ' ' . $e($results['visitsError']) . ' Guesses and “I’m in” per post below come from our database.' : '' ?></p>
   </div>
 
   <section class="card card-pad pp-today" style="margin-bottom:16px">
@@ -204,7 +219,7 @@ admin_nav('/admin/promo');
             <a class="pp-mini" href="#p-<?= $e($p['short_id']) ?>" data-open="p-<?= $e($p['short_id']) ?>">
               <i class="pp-dot" style="background:<?= $statusDot[$p['status']] ?? '#999' ?>"></i>
               <b><?= $e(PromoPlanner::local($p['planned_at'], 'H:i')) ?> <?= $e(strtoupper($p['short_id'])) ?></b>
-              <span class="pp-chip"><?= $e(PromoPlanner::CHANNELS[$p['channel']] ?? $p['channel']) ?></span>
+              <span class="pp-chip"><?= $e(PromoPlanner::CHANNELS[$p['channel']] ?? $p['channel']) ?></span><?= ($p['lang'] ?? 'en') !== 'en' ? ' <span class="pp-chip">' . $e(strtoupper($p['lang'])) . '</span>' : '' ?>
               <?= $e($p['angle']) ?><?= $w ? ' <span title="' . $e(implode(' · ', $w)) . '">⚠</span>' : '' ?>
             </a>
           <?php endforeach; ?>
@@ -250,6 +265,22 @@ admin_nav('/admin/promo');
       <?php endforeach; ?>
     </tbody></table></div>
   </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="card-head"><h2>Per post</h2><span class="hint">Guesses and “I’m in” (accounts and emails) from our database, by the link’s utm_content; visits from PostHog when configured.</span></div>
+    <div class="table-wrapper"><table class="data"><thead><tr><th>Post</th><th>Lang</th><th>Channel</th><th>Status</th><th>When</th><th>Visits</th><th>Guesses</th><th>I'm in</th></tr></thead><tbody>
+      <?php $known = [];
+      foreach ($posts as $p): $known[strtolower($p['short_id'])] = true; $r = $res($p); ?>
+        <tr><td><a href="/admin/promo?view=list#p-<?= $e($p['short_id']) ?>"><?= $e(strtoupper($p['short_id'])) ?></a></td><td><?= $e($p['lang'] ?? 'en') ?></td>
+          <td><?= $e(PromoPlanner::CHANNELS[$p['channel']] ?? $p['channel']) ?></td><td><?= $e($p['status']) ?></td><td><?= $e($view($p)['when']) ?></td>
+          <td><?= $r['visits'] === null ? '–' : (int) $r['visits'] ?></td><td><?= (int) $r['guesses'] ?></td><td><?= (int) $r['in'] ?></td></tr>
+      <?php endforeach;
+      foreach ($results['posts'] as $c => $r): if (isset($known[$c])) continue; ?>
+        <tr><td><?= $e($c) ?> <span class="muted">(not a planner post)</span></td><td></td><td></td><td></td><td></td>
+          <td><?= $r['visits'] === null ? '–' : (int) $r['visits'] ?></td><td><?= (int) $r['guesses'] ?></td><td><?= (int) $r['in'] ?></td></tr>
+      <?php endforeach; ?>
+    </tbody></table></div>
+  </section>
 </div>
 <script>
 (function () {
@@ -260,9 +291,16 @@ admin_nav('/admin/promo');
     var r = card.querySelector('[data-out="reply"]'); r.textContent = d.reply; r.hidden = !d.reply;
     card.querySelector('[data-copy="reply"]').hidden = !d.reply;
     card.querySelector('[data-out="link"]').textContent = d.link;
+    count(card, d.chars);
     var ul = card.querySelector('[data-out="warnings"]'); ul.innerHTML = '';
     d.warnings.forEach(function (w) { var li = document.createElement('li'); li.textContent = w; ul.appendChild(li); });
   }
+  function count(card, n) {
+    var c = card.querySelector('[data-out="chars"]'), max = +c.dataset.max;
+    c.textContent = n + ' characters' + (max ? ' / ' + max : ''); c.classList.toggle('is-over', !!max && n > max);
+  }
+  // While typing: the raw text's length ({{link}} and the other variables count once filled, on save).
+  document.addEventListener('input', function (ev) { if (ev.target.matches('.pp-post [data-field="body"]')) count(post(ev.target), ev.target.value.length); });
   function save(el) {
     var card = post(el), say = card.querySelector('.pp-saved'), fd = new FormData();
     fd.append('csrf_token', csrf); fd.append('do', 'field'); fd.append('id', card.dataset.id);

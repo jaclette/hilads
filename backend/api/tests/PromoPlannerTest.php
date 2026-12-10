@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__ . '/../src/Contest.php';
 require_once __DIR__ . '/../src/ContestTeaser.php';
 require_once __DIR__ . '/../src/PromoSeed.php';
 require_once __DIR__ . '/../src/PromoPlanner.php';
@@ -71,5 +72,75 @@ final class PromoPlannerTest extends TestCase
         $ids = array_column(PromoSeed::POSTS, 0);
         $this->assertSame(count($ids), count(array_unique($ids)));
         $this->assertSame('2026-12-10 12:00:00+00:00', PromoPlanner::fromLocal('2026-12-10T19:00'));
+    }
+
+    // ── 2026-12-10 adjustments: wording, languages, Threads length ─────────────
+
+    public function testWordingCatchesPaidByMeAndSevenDayTrip(): void
+    {
+        foreach (["I'm sending one person on a trip, all paid by me.", "Instead of ads, I'm paying for one player's trip.",
+                  "the best player wins a trip that I am paying for", 'Why would I pay for a stranger’s holiday?',
+                  'Un voyage payé par moi.', 'Je paie le voyage.'] as $t) {
+            $this->assertCount(1, PromoPlanner::wording($t), $t);
+        }
+        foreach (['A 7-day trip for the best player.', 'a seven day trip', 'Un voyage de 7 jours.'] as $t) {
+            $this->assertSame(['“7-day trip”: say “7 days” or “a week”.'], PromoPlanner::wording($t), $t);
+        }
+        $this->assertSame([], PromoPlanner::wording('Hilads is offering one player a week away: 7 days in a mystery destination.'));
+    }
+
+    public function testNoSeedTextBreaksTheWordingOrTheVietnamRule(): void
+    {
+        foreach (PromoSeed::POSTS as $p) $this->assertSame([], PromoPlanner::wording($p[5] . "\n" . ($p[6] ?? '')), $p[0]);
+        foreach (PromoSeed::FR as $id => [$body, $reply]) {
+            $this->assertSame([], PromoPlanner::wording($body . "\n" . $reply), $id . '-fr');
+            $this->assertSame([], PromoPlanner::vietnamAlone($body), $id . '-fr');
+        }
+        // Every reworded post had an old text that the rule catches (so the pass replaces what it should).
+        foreach (PromoSeed::REWORDED as $id => $olds) foreach ($olds as $old) $this->assertNotSame([], PromoPlanner::wording($old), $id);
+    }
+
+    public function testFrenchVietnamAloneAndTheListOfThree(): void
+    {
+        $this->assertSame([], PromoPlanner::vietnamAlone('Vietnam, Japon ou Mexique. Ton pronostic ?'));
+        $this->assertSame(['Direction le Viêt Nam !'], PromoPlanner::vietnamAlone('Direction le Viêt Nam ! À bientôt.'));
+    }
+
+    public function testATranslatedPostLinksToItsLanguageAndFillsItsLeader(): void
+    {
+        $p = ['short_id' => 't7-fr', 'channel' => 'threads', 'lang' => 'fr', 'planned_at' => null];
+        $this->assertSame('https://hilads.live/fr/join?utm_source=threads&utm_campaign=dec_mystery&utm_content=t7-fr', PromoPlanner::link($p));
+        $vars = ['guesses' => '9', 'leader' => 'Mexico', 'leader_i18n' => ['en' => 'Mexico', 'fr' => 'Mexique'],
+                 'start_date' => 'February 1', 'start_date_i18n' => ['fr' => '1er février'], 'goal' => '500', 'revealAt' => null];
+        $this->assertSame('Mexique, 1er février', PromoPlanner::fill('{{leader}}, {{start_date}}', $p, $vars, '2026-12-10')['text']);
+        $this->assertSame('Mexico, February 1', PromoPlanner::fill('{{leader}}, {{start_date}}', ['lang' => 'en'] + $p, $vars, '2026-12-10')['text']);
+        $this->assertSame('1er février', PromoPlanner::frDate(new DateTimeImmutable('2027-02-01')));
+        $this->assertSame('14 décembre', PromoPlanner::frDate(new DateTimeImmutable('2026-12-14')));
+    }
+
+    public function testThreadsOver500AndAnUntranslatedCopyWarn(): void
+    {
+        $base = ['short_id' => 't9', 'channel' => 'threads', 'lang' => 'en', 'planned_at' => null, 'status' => 'idea', 'angle' => 'x', 'reply' => null];
+        $vars = ['revealAt' => null];
+        $long = PromoPlanner::warnings($base + ['body' => str_repeat('a', 501)], $vars, [], 1_800_000_000);
+        $this->assertContains('The text has 501 characters: Threads takes 500 at most.', $long);
+        $this->assertSame([], PromoPlanner::warnings($base + ['body' => str_repeat('a', 500)], $vars, [], 1_800_000_000));
+        $fb = ['channel' => 'facebook_group'] + $base + ['body' => str_repeat('a', 900)];
+        $this->assertSame([], PromoPlanner::warnings($fb, $vars, [], 1_800_000_000));
+        $copy = ['lang' => 'fr', 'short_id' => 't9-fr', 'source_short' => 't9', 'source_body' => 'Hello'] + $base + ['body' => 'Hello'];
+        $this->assertContains('Still the text of T9: translate it.', PromoPlanner::warnings($copy, $vars, [], 1_800_000_000));
+    }
+
+    public function testEveryThreadsSeedPostFitsIn500(): void
+    {
+        $vars = ['guesses' => '99999', 'leader' => 'Vietnam', 'leader_i18n' => ['fr' => 'Vietnam'], 'start_date' => 'February 1', 'goal' => '500', 'revealAt' => '2027-01-01 14:00:00+00'];
+        foreach (PromoSeed::POSTS as $p) {
+            if ($p[1] !== 'threads') continue;
+            foreach (['en' => [$p[5], $p[6]], 'fr' => PromoSeed::FR[$p[0]]] as $lang => [$body, $reply]) {
+                $post = ['short_id' => $p[0] . ($lang === 'en' ? '' : '-fr'), 'channel' => 'threads', 'lang' => $lang, 'planned_at' => null];
+                $this->assertLessThanOrEqual(500, mb_strlen(PromoPlanner::fill($body, $post, $vars, '2026-12-10')['text']), $post['short_id']);
+                $this->assertLessThanOrEqual(500, mb_strlen(PromoPlanner::fill((string) $reply, $post, $vars, '2026-12-10')['text']), $post['short_id'] . ' reply');
+            }
+        }
     }
 }
