@@ -272,6 +272,9 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/daily/events') {
     require __DIR__ . '/daily_events.php';
 
+} elseif ($uri === '/admin/promo') {
+    require __DIR__ . '/promo_planner.php';
+
 } elseif ($uri === '/admin/daily/promo') {
     require __DIR__ . '/daily_promo.php';
 

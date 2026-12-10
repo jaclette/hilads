@@ -5866,4 +5866,28 @@ foreach (['city', 'device', 'os', 'referrer', 'ip_hash'] as $c) {
     run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS {$c} TEXT", "contest_interest_guest.{$c}");
 }
 
+// Admin › Growth › Promo planner (2026-12-10, the owner): the teaser campaign's posts, written and posted by hand. short_id
+// is the post's link utm_content (utm_source = channel, utm_campaign = dec_mystery). The owner's first posts are loaded
+// once, into an empty table (PromoSeed). Reversal: DROP TABLE promo_posts.
+run($pdo, "CREATE TABLE IF NOT EXISTS promo_posts (
+    id          SERIAL PRIMARY KEY,
+    short_id    TEXT NOT NULL UNIQUE,
+    channel     TEXT NOT NULL,
+    angle       TEXT,
+    planned_at  TIMESTAMPTZ,
+    status      TEXT NOT NULL DEFAULT 'idea' CHECK (status IN ('idea', 'ready', 'posted', 'skipped')),
+    body        TEXT NOT NULL DEFAULT '',
+    reply       TEXT,
+    notes       TEXT,
+    asset       TEXT,
+    post_url    TEXT,
+    posted_at   TIMESTAMPTZ,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+)", 'promo_posts');
+require_once __DIR__ . '/src/PromoSeed.php';
+require_once __DIR__ . '/src/PromoPlanner.php';
+$seeded = PromoPlanner::seed($pdo);
+echo "  OK  promo_posts seed: {$seeded} post(s)\n";
+
 echo "\nDone.\n";

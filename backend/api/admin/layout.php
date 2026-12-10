@@ -293,7 +293,8 @@ function admin_menu(): array
             ['/admin/push', 'Push', 'bell', '#^/admin/push#', null],
             ['/admin/email', 'Email', 'mail', '#^/admin/email#', null],
             ['/admin/worlds', 'Worlds studio', 'film', '#^/admin/worlds#', null],
-            ['/admin/daily/promo', 'Promo', 'clapper', '#^/admin/daily/promo#', null],
+            ['/admin/promo', 'Promo planner', 'calendar', '#^/admin/promo#', null],
+            ['/admin/daily/promo', 'Daily promo video', 'clapper', '#^/admin/daily/promo#', null],
         ]],
         ['system', 'System', [
             ['/admin/app-versions', 'App versions & switches', 'phone', '#^/admin/app-versions#', null],
