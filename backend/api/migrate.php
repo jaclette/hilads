@@ -53,6 +53,9 @@ try {
     $pdo = new PDO($dsn, $user, $pass, [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        // As src/Database.php: the pooler (transaction mode) may run each statement on another connection, where a
+        // server-side prepared statement doesn't exist ("prepared statement pdo_stmt_… does not exist", 2026-12-10).
+        PDO::ATTR_EMULATE_PREPARES   => true,
     ]);
 } catch (PDOException $e) {
     fwrite(STDERR, "ERROR: DB connection failed: " . $e->getMessage() . "\n");
