@@ -5852,4 +5852,18 @@ run($pdo, "ALTER TABLE contest_guesses ADD COLUMN IF NOT EXISTS utm JSONB", 'con
 run($pdo, "ALTER TABLE contest_interest ADD COLUMN IF NOT EXISTS surface TEXT", 'contest_interest.surface');
 run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS surface TEXT", 'contest_interest_guest.surface');
 
+// The teaser's guest list in Admin (2026-12-10, the owner): more about each guest who guessed or tapped "I'm in", recorded
+// from now on (older rows stay NULL): the approximate city (CF-IPCity), the device type and OS (read from the browser's
+// User-Agent, or sent by the app; the User-Agent itself is never stored), the language, the referring site's host only
+// (e.g. reddit.com), and on "I'm in" guests the network's keyed hash (ip_hash, as on guesses: Admin's "same network as
+// N other guests"). The raw IP address is never stored.
+// Reversal: ALTER TABLE contest_guesses DROP COLUMN city, DROP COLUMN device, DROP COLUMN os, DROP COLUMN lang, DROP COLUMN referrer;
+//           ALTER TABLE contest_interest_guest DROP COLUMN city, DROP COLUMN device, DROP COLUMN os, DROP COLUMN referrer, DROP COLUMN ip_hash.
+foreach (['city', 'device', 'os', 'lang', 'referrer'] as $c) {
+    run($pdo, "ALTER TABLE contest_guesses ADD COLUMN IF NOT EXISTS {$c} TEXT", "contest_guesses.{$c}");
+}
+foreach (['city', 'device', 'os', 'referrer', 'ip_hash'] as $c) {
+    run($pdo, "ALTER TABLE contest_interest_guest ADD COLUMN IF NOT EXISTS {$c} TEXT", "contest_interest_guest.{$c}");
+}
+
 echo "\nDone.\n";

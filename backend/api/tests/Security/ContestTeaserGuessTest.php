@@ -54,6 +54,39 @@ final class ContestTeaserGuessTest extends TestCase
         }
     }
 
+    /** A guest's guess goes with the account made from that guest (2026-12-10): never asked again, one row, counted once. */
+    public function testAccountTakesOverItsGuestGuess(): void
+    {
+        $s = $this->season;
+        $pdo = Database::pdo();
+        $guest = 'guest-carry-' . bin2hex(random_bytes(4));
+        $this->assertSame('new', ContestTeaser::guess($s, null, $guest, null, 'ip-carry', 'b', ['surface' => 'join', 'city' => 'Saigon']));
+        $pdo->prepare("UPDATE users SET guest_id = ? WHERE id = ?")->execute([$guest, self::P . 'u1']);
+        $this->assertSame('b', ContestTeaser::myGuess((int) $s['id'], self::P . 'u1', null, null));
+        $rows = $pdo->query("SELECT user_id, guest_id, option_key, surface, city FROM contest_guesses WHERE season_id = {$s['id']}")->fetchAll(PDO::FETCH_ASSOC);
+        $this->assertCount(1, $rows);
+        $this->assertSame(self::P . 'u1', $rows[0]['user_id']);
+        $this->assertSame(['join', 'Saigon'], [$rows[0]['surface'], $rows[0]['city']]);
+        // Changing it later updates that row: still one.
+        $this->assertSame('changed', ContestTeaser::guess($s, self::P . 'u1', null, null, 'ip-carry', 'c'));
+        $this->assertSame(1, (int) $pdo->query("SELECT count(*) FROM contest_guesses WHERE season_id = {$s['id']}")->fetchColumn());
+        // Another account (no guest of its own) takes nothing.
+        $this->assertNull(ContestTeaser::myGuess((int) $s['id'], self::P . 'u2', null, null));
+    }
+
+    /** A guess keeps where it was made, from its first time (2026-12-10): device, OS, language, referrer, campaign. */
+    public function testGuessKeepsItsOrigin(): void
+    {
+        $s = $this->season;
+        $o = ['country' => 'FR', 'platform' => 'web', 'surface' => 'join', 'utm' => '{"utm_source":"reddit"}', 'city' => 'Lyon',
+              'device' => 'phone', 'os' => 'iOS 18.2', 'lang' => 'fr', 'referrer' => 'reddit.com'];
+        ContestTeaser::guess($s, null, 'guest-origin-1', null, 'ip-o', 'a', $o);
+        ContestTeaser::guess($s, null, 'guest-origin-1', null, 'ip-o', 'b', ['city' => 'Paris', 'referrer' => 'x.com']);
+        $r = Database::pdo()->query("SELECT option_key, country, city, device, os, lang, referrer, utm->>'utm_source' AS src FROM contest_guesses WHERE season_id = {$s['id']}")->fetch(PDO::FETCH_ASSOC);
+        $this->assertSame(['b', 'FR', 'Lyon', 'phone', 'iOS 18.2', 'fr', 'reddit.com', 'reddit'],
+                          [$r['option_key'], $r['country'], $r['city'], $r['device'], $r['os'], $r['lang'], $r['referrer'], $r['src']]);
+    }
+
     public function testOneGuessPerAccountChangeable(): void
     {
         $s = $this->season;

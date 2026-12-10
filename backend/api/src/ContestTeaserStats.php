@@ -44,6 +44,7 @@ final class ContestTeaserStats
         // Guesses, each with its rank inside its network (the public results count a network at most IP_CAP times).
         $st = $pdo->prepare("
             SELECT g.user_id, g.guest_id, g.install_id, g.option_key, g.created_at, g.country, g.platform, g.surface, g.utm,
+                   g.ip_hash, g.city, g.device, g.os, g.lang, g.referrer,
                    CASE WHEN g.ip_hash IS NULL THEN 1 ELSE row_number() OVER (PARTITION BY g.ip_hash ORDER BY g.updated_at DESC) END AS rn
             FROM contest_guesses g WHERE g.season_id = ?
         ");
@@ -62,7 +63,8 @@ final class ContestTeaserStats
         $st->execute([$sid]);
         $accountsIn = $st->fetchAll(PDO::FETCH_ASSOC);
 
-        $st = $pdo->prepare("SELECT guest_id, email, created_at, country, platform, utm, web_guest_id, surface FROM contest_interest_guest WHERE season_id = ?");
+        $st = $pdo->prepare("SELECT guest_id, email, created_at, country, platform, utm, web_guest_id, surface, locale, city, device, os, referrer, ip_hash
+                             FROM contest_interest_guest WHERE season_id = ?");
         $st->execute([$sid]);
         $guestsIn = $st->fetchAll(PDO::FETCH_ASSOC);
 
@@ -174,7 +176,64 @@ final class ContestTeaserStats
         // utm_content, most first; "" = none known, last.
         uksort($content, static fn($a, $b) => ($a === '') <=> ($b === '') ?: ($content[$b]['guesses'] + $content[$b]['in']) <=> ($content[$a]['guesses'] + $content[$a]['in']) ?: strcmp((string) $a, (string) $b));
 
-        return ['totals' => $t, 'people' => $people, 'days' => $days, 'segments' => $segs, 'content' => $content];
+        return ['totals' => $t, 'people' => $people, 'days' => $days, 'segments' => $segs, 'content' => $content,
+                'guests' => self::guests($guesses, $guestsIn, $isInternalGuess, $guestOf, $emailOf)];
+    }
+
+    /**
+     * The guests (no account) who guessed or tapped "I'm in" (2026-12-10, the owner), one row each: a web visitor's guess
+     * and email joined by the browser's guest id, an app guest's by its guest id. Country (CF-IPCountry), approximate city
+     * (CF-IPCity), platform, device and OS, language, first seen, source page, referring site, campaign, guess, I'm in, and
+     * how many other guests share the network (the keyed IP hash; the address itself is never stored nor shown).
+     * Internal ones apart (internal set). Newest first.
+     */
+    private static function guests(array $guesses, array $guestsIn, \Closure $isInternalGuess, array $guestOf, array $emailOf): array
+    {
+        $rows = [];
+        $blank = ['email' => null, 'internal' => null, 'country' => null, 'city' => null, 'platform' => null, 'device' => null, 'os' => null,
+                  'lang' => null, 'firstSeen' => null, 'source' => null, 'referrer' => null, 'utm' => null, 'utmContent' => null,
+                  'guess' => null, 'in' => false, 'ipHash' => null];
+        $fill = static function (array &$r, array $v): void {
+            foreach ($v as $k => $x) if ($x !== null && $x !== '' && ($r[$k] ?? null) === null) $r[$k] = $x;
+        };
+        $first = static fn(?string $a, string $b): string => $a === null || $b < $a ? $b : $a;
+        foreach ($guesses as $g) {
+            if ($g['user_id'] !== null || $g['guest_id'] === null) continue;
+            $k = 'g:' . $g['guest_id'];
+            $rows[$k] ??= $blank;
+            $app = $g['install_id'] !== null || in_array($g['platform'], ['ios', 'android'], true);
+            $fill($rows[$k], ['internal' => $isInternalGuess($g) ? 'internal device or browser' : null, 'country' => $g['country'], 'city' => $g['city'],
+                              'platform' => $app ? 'app' : 'web', 'device' => $g['device'], 'os' => $g['os'], 'lang' => $g['lang'],
+                              'source' => self::source($g['surface'], $g['platform'], $g['install_id'] !== null), 'referrer' => $g['referrer'],
+                              'utm' => self::utm($g['utm']), 'utmContent' => self::utmContent($g['utm']), 'guess' => $g['option_key'], 'ipHash' => $g['ip_hash']]);
+            $rows[$k]['firstSeen'] = $first($rows[$k]['firstSeen'], (string) $g['created_at']);
+        }
+        foreach ($guestsIn as $r) {
+            $web = $r['email'] !== null;
+            $k = $web ? ($r['web_guest_id'] !== null ? 'g:' . $r['web_guest_id'] : 'e:' . mb_strtolower((string) $r['email'])) : 'g:' . $r['guest_id'];
+            $rows[$k] ??= $blank;
+            $int = !$web ? (isset($guestOf[(string) $r['guest_id']]) ? 'internal device' : null)
+                : (isset($emailOf[mb_strtolower((string) $r['email'])]) ? 'internal address' : ($r['web_guest_id'] !== null && isset($guestOf[(string) $r['web_guest_id']]) ? 'internal browser' : null));
+            // The "I'm in" row's own details win over the guess's for the email and the language.
+            if ($web) $rows[$k]['email'] = (string) $r['email'];
+            $rows[$k]['in'] = true;
+            $fill($rows[$k], ['internal' => $int, 'country' => $r['country'], 'city' => $r['city'], 'platform' => $web ? 'web' : 'app',
+                              'device' => $r['device'], 'os' => $r['os'], 'lang' => $r['locale'],
+                              'source' => self::source($r['surface'], $r['platform'] ?? ($web ? 'web' : null), !$web), 'referrer' => $r['referrer'],
+                              'utm' => self::utm($r['utm']), 'utmContent' => self::utmContent($r['utm']), 'ipHash' => $r['ip_hash']]);
+            $rows[$k]['firstSeen'] = $first($rows[$k]['firstSeen'], (string) $r['created_at']);
+        }
+        // Same network: the other guests whose guess or "I'm in" came from the same keyed IP hash.
+        $net = [];
+        foreach ($rows as $r) if ($r['ipHash'] !== null) $net[$r['ipHash']] = ($net[$r['ipHash']] ?? 0) + 1;
+        foreach ($rows as &$r) {
+            $r['sameNetwork'] = $r['ipHash'] !== null ? $net[$r['ipHash']] - 1 : 0;
+            unset($r['ipHash']);
+        }
+        unset($r);
+        $rows = array_values($rows);
+        usort($rows, static fn(array $a, array $b): int => strcmp((string) $b['firstSeen'], (string) $a['firstSeen']));
+        return $rows;
     }
 
     /** Where a guess or "I'm in" happened: app | join (/join, or the web visit a /join button opened) | web (hilads.live). */

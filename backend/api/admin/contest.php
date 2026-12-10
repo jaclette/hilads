@@ -1100,6 +1100,34 @@ admin_nav('/admin/launch-season');
     <h3 style="margin:22px 0 8px">Internal and test accounts (<?= count($intern) ?>, not counted)</h3>
     <?php $peopleTable($intern, true); ?>
   <?php endif; ?>
+
+  <?php
+    // The guests (no account) who guessed or tapped "I'm in" (2026-12-10, the owner): one row each, internal ones left out.
+    $gAll = $ts['guests'];
+    $gReal = array_values(array_filter($gAll, static fn($g) => $g['internal'] === null));
+    $gp = max(1, (int) ($_GET['gp'] ?? 1));
+    $langName = static fn(?string $l): string => $l === null ? '-' : (class_exists('Locale') ? (Locale::getDisplayName($l, 'en') ?: $l) : $l);
+  ?>
+  <h3 style="margin:22px 0 8px">Guests: guessed or "I'm in" without an account (<?= count($gReal) ?>)</h3>
+  <p class="ls-muted" style="margin:0 0 8px">One row per guest: a web visitor's guess and email joined by the browser, an app guest's by its device. Country and approximate city from the network (Cloudflare), device and OS from the browser (or the app), the referring site's name only. Recorded from 2026-12-10 (empty before). <b>Same network</b>: how many other guests guessed or tapped "I'm in" from the same network (a keyed hash of the IP; the address itself is never stored), to spot duplicates. <?= count($gAll) - count($gReal) ?> internal or test guests left out.</p>
+  <div class="table-wrapper"><table class="tzs"><thead><tr><th>Guest</th><th>Country</th><th>City (approx.)</th><th>Platform</th><th>Device · OS</th><th>Language</th><th>First seen (UTC)</th><th>Page</th><th>Referrer</th><th>Campaign</th><th>Guess</th><th>I'm in</th><th class="n">Same network</th></tr></thead><tbody>
+  <?php foreach (array_slice($gReal, ($gp - 1) * $per, $per) as $g): ?>
+    <tr><td><?= $g['email'] !== null ? $esc($g['email']) : '<span class="ls-muted">' . ($g['platform'] === 'app' ? 'App guest' : 'Web guest') . '</span>' ?></td>
+      <td><?= $esc($g['country'] ?? '-') ?></td><td><?= $esc($g['city'] ?? '-') ?></td>
+      <td><?= $g['platform'] === 'app' ? 'App' : ($g['platform'] === 'web' ? 'Web' : '-') ?></td>
+      <td><?= $esc(trim(($g['device'] !== null ? ucfirst($g['device']) : '') . ($g['os'] !== null ? ' · ' . $g['os'] : ''), ' ·') ?: '-') ?></td>
+      <td><?= $esc($langName($g['lang'])) ?></td>
+      <td class="ls-muted"><?= $esc(substr((string) $g['firstSeen'], 0, 16)) ?></td>
+      <td><?= $esc(['app' => 'App', 'join' => '/join', 'web' => 'Web home'][$g['source']] ?? '-') ?></td>
+      <td><?= $g['referrer'] !== null ? $esc($g['referrer']) : '<span class="ls-muted">-</span>' ?></td>
+      <td><?= $g['utm'] !== null ? '<code>' . $esc($g['utm']) . '</code>' : '<span class="ls-muted">-</span>' ?></td>
+      <td><?= $g['guess'] !== null ? $esc($opt[$g['guess']] ?? $g['guess']) : '<span class="ls-muted">-</span>' ?></td>
+      <td><?= $g['in'] ? 'Yes' : '<span class="ls-muted">No</span>' ?></td>
+      <td class="n"><?= $g['sameNetwork'] > 0 ? '<b>' . $g['sameNetwork'] . '</b>' : '<span class="ls-muted">0</span>' ?></td></tr>
+  <?php endforeach; ?>
+  <?php if ($gReal === []): ?><tr><td colspan="13" class="no-results">Nobody yet.</td></tr><?php endif; ?>
+  </tbody></table></div>
+  <?= ui_pager($gp, $per, count($gReal), static fn(int $n) => $url('teaser', ['gp' => $n])) ?>
   <?php endif; ?>
 
 <?php elseif ($tab === 'participants'): ?>

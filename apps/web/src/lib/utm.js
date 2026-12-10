@@ -46,8 +46,21 @@ export function signupSource() {
 export function campaignTags() {
   const a = visitorAttribution()
   const out = {}
-  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) if (a[k]) out[k] = a[k]
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) if (a[k]) out[k] = a[k]
   return out
+}
+
+/** The site that sent this visitor (its host only, e.g. reddit.com), this browser session; '' when none (2026-12-10). */
+export function visitReferrer() {
+  try { return sessionStorage.getItem('hilads_referrer') || '' } catch { return '' }
+}
+
+/** A referrer's host, or '' for none or hilads itself (and local development). */
+function externalHost(v) {
+  try {
+    const h = (v.includes('://') ? new URL(v).host : v).toLowerCase().replace(/^www\./, '')
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h) && !/(^|\.)hilads\.live$/.test(h) ? h : ''
+  } catch { return '' }
 }
 
 /** Where this web visit acts, for the teaser's stats (2026-12-09): 'join' when a /join button opened it (src=join), else 'web'. */
@@ -69,6 +82,14 @@ export function captureUtm() {
       try { sessionStorage.setItem('hilads_utm', JSON.stringify(out)) } catch { /* private mode */ }
       try { if (!firstTouch()) localStorage.setItem(FIRST_KEY, JSON.stringify({ ...out, at: Date.now() })) } catch { /* private mode */ }
     }
+    // The site that sent this visitor (2026-12-10): the first one this session; /join hands over its own referrer
+    // (referrer=reddit.com on its guess links), since the browser's would say hilads.live/join.
+    try {
+      if (!sessionStorage.getItem('hilads_referrer')) {
+        const h = externalHost(p.get('referrer') || document.referrer || '')
+        if (h) sessionStorage.setItem('hilads_referrer', h)
+      }
+    } catch { /* private mode */ }
     // Opened by a /join button (src=join): this visit's guess and "I'm in" count for /join (Admin's teaser stats).
     try { if (p.get('src') === 'join') sessionStorage.setItem('hilads_surface', 'join') } catch { /* private mode */ }
     // A share link that brought this visitor (a photo, a challenge, a city): its path, for the sign-up.

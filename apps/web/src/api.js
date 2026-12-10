@@ -1,4 +1,4 @@
-import { signupSource, campaignTags, webSurface } from './lib/utm'
+import { signupSource, campaignTags, webSurface, visitReferrer } from './lib/utm'
 import { track } from './lib/analytics'
 import { loadGuestKey, saveGuestKey } from './lib/guestKey'
 import i18n from './i18n'
@@ -2706,7 +2706,7 @@ export async function guessContest(seasonId, option, locale) {
   const res = await fetch(`${BASE}/contest/guess${locale ? `?locale=${encodeURIComponent(locale)}` : ''}`, {
     method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'X-Platform': 'web' },
     // The source and campaign (Admin's teaser stats, 2026-12-09).
-    body: JSON.stringify({ seasonId, option, surface: webSurface(), utm: campaignTags() }),
+    body: JSON.stringify({ seasonId, option, surface: webSurface(), utm: campaignTags(), referrer: visitReferrer() || undefined }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(body.code || 'contest_guess')
@@ -2727,7 +2727,7 @@ export async function notifyContest(seasonId, locale, email = null) {
   const res = await fetch(`${BASE}/contest/notify${locale ? `?locale=${encodeURIComponent(locale)}` : ''}`, {
     // X-Platform + the campaign tags this visitor arrived with: Admin's stats (2026-12-10).
     method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'X-Platform': 'web' },
-    body: JSON.stringify(email ? { seasonId, email, utm: campaignTags(), surface: webSurface() } : { seasonId, emailOk: true, utm: campaignTags(), surface: webSurface() }),
+    body: JSON.stringify(email ? { seasonId, email, utm: campaignTags(), surface: webSurface(), referrer: visitReferrer() || undefined } : { seasonId, emailOk: true, utm: campaignTags(), surface: webSurface() }),
   })
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(body.code || 'contest_notify')

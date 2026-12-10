@@ -653,12 +653,21 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   }, [])
   const [guestDone] = useState(() => { try { return !account && localStorage.getItem(NOTIFY_KEY) === String(s.id) } catch { return false } })
   const now = useNow(30_000)
-  const guessed = !!tz.myGuess && !changing
+  // The guess tapped on /join (/trip?guess=a, 2026-12-10): shown as mine at once, the results block instead of the question,
+  // while it is saved; the percentages come with the answer (they are only sent once guessed).
+  const [joinGuess, setJoinGuess] = useState(() => {
+    try {
+      const g = new URLSearchParams(window.location.search).get('guess')
+      return g && g !== tz.myGuess && tz.options.some(o => o.key === g) ? g : null
+    } catch { return null }
+  })
+  const myKey = joinGuess ?? tz.myGuess
+  const guessed = !!myKey && !changing
   const notified = justIn || !!data.me?.notified
   const seen = useRef(false)
   useEffect(() => { if (!seen.current) { seen.current = true; track('teaser_viewed', { guessed: !!tz.myGuess, test: s.isTest, platform_surface: 'web' }) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const resultsSeen = useRef(false)
-  useEffect(() => { if (guessed && !resultsSeen.current) { resultsSeen.current = true; track('teaser_results_viewed', { option: tz.myGuess, platform_surface: 'web' }) } }, [guessed, tz.myGuess])
+  useEffect(() => { if (guessed && !resultsSeen.current) { resultsSeen.current = true; track('teaser_results_viewed', { option: myKey, platform_surface: 'web' }) } }, [guessed, myKey])
   const revealAt = tz.revealAt ? Date.parse(tz.revealAt) : NaN
   const answerLine = tz.comingSoon || !Number.isFinite(revealAt) ? t('trip.bn.answerSoon') : t('trip.bn.answerIn', { time: shortLeft(revealAt - now, t) })
   const guess = (option, source = 'trip') => {
@@ -669,7 +678,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
       // A guess made: a confetti burst (none with reduce motion), not when changing an earlier one.
       if (d.result === 'new') setBurst(n => n + 1)
       track('teaser_guess', { option, changed: d.result === 'changed', source, surface: webSurface(), platform_surface: 'web', ...campaignTags() })
-    }).catch(() => {}).finally(() => setBusy(null))
+    }).catch(() => {}).finally(() => { setBusy(null); setJoinGuess(null) })
   }
   // The guess tapped on /join (2026-12-10): /trip?guess=a places it once, then the address loses the parameter.
   const fromJoin = useRef(false)
@@ -747,7 +756,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
           <section className="tz-block" data-testid="teaser-results">
             <span className="tz-kicker">{t('trip.teaser.resultsTitle')}</span>
             {tz.options.map(o => {
-              const mine = tz.myGuess === o.key
+              const mine = myKey === o.key
               const pct = tz.results?.pct?.[o.key]
               return (
                 <div key={o.key} className={`tz-result${mine ? ' is-mine' : ''}`}>
@@ -757,15 +766,15 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
                 </div>
               )
             })}
-            <p className="tr-muted">{tz.results?.many ? t('trip.teaser.total', { count: tz.results.total }) : t('trip.teaser.first')}
+            <p className="tr-muted">{!tz.results ? '\u00a0' : tz.results.many ? t('trip.teaser.total', { count: tz.results.total }) : t('trip.teaser.first')}
               {tz.results && !tz.results.pct ? ` ${t('trip.teaser.pctLater')}` : ''}</p>
             <button type="button" className="ls-link-btn tz-change" onClick={() => setChanging(true)}>{t('trip.teaser.change')}</button>
             {clues}
             {tz.comingSoon || !Number.isFinite(revealAt) ? <p className="tz-answer">{answerLine}</p> : <CountdownBoard target={{ at: revealAt, label: 'cdAnswer' }} />}
             {notified && account && <span className="tz-stamp">{t('trip.teaser.early')}</span>}
             <button type="button" className="btn-secondary tz-sharebtn" data-testid="teaser-share" onClick={() => {
-              const mine = tz.options.find(o => o.key === tz.myGuess)
-              track('teaser_share', { option: tz.myGuess, platform_surface: 'web' })
+              const mine = tz.options.find(o => o.key === myKey)
+              track('teaser_share', { option: myKey, platform_surface: 'web' })
               shareLink({ type: 'teaser', path: '/join?utm_campaign=launch_season', text: t('trip.teaser.shareText', { guess: mine ? `${mine.emoji} ${mine.label}` : '' }), source: 'teaser' })
                 .then(r => { if (r === 'copied') setCopied(true) })
             }}><Icon name="share-outline" size={18} />{copied ? t('trip.teaser.copied') : t('trip.teaser.shareBtn')}</button>

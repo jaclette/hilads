@@ -214,7 +214,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   const markedHtml = (v) => esc(String(v ?? '')).split('*').map((p, i) => (i % 2 === 1 ? `<mark class="tz-mark">${p}</mark>` : p)).join('')
   // "I'm in for February 1" with an email (the app's and the web's pre-registration): /join's first page (secondary,
   // opened in place) and its last page.
-  const tzForm = (id, hidden) => `<form class="tzf${hidden ? ' is-folded' : ''}" id="${id}" novalidate${hidden ? ' hidden' : ''} data-season="${esc(String(tz.seasonId ?? ''))}" data-api="${esc(API_BASE)}" data-locale="${esc(locale)}" data-utm="${esc(JSON.stringify(Object.fromEntries(['source', 'medium', 'campaign', 'content'].filter(k => utm[k]).map(k => ['utm_' + k, String(utm[k]).slice(0, 100)]))))}">
+  const tzForm = (id, hidden) => `<form class="tzf${hidden ? ' is-folded' : ''}" id="${id}" novalidate${hidden ? ' hidden' : ''} data-season="${esc(String(tz.seasonId ?? ''))}" data-api="${esc(API_BASE)}" data-locale="${esc(locale)}" data-utm="${esc(JSON.stringify(Object.fromEntries(['source', 'medium', 'campaign', 'content', 'term'].filter(k => utm[k]).map(k => ['utm_' + k, String(utm[k]).slice(0, 100)]))))}" data-referrer="${esc(utm.referrer || '')}">
       <label for="${id}-email">${esc(t('tzEmail'))}</label>
       <input id="${id}-email" type="email" inputmode="email" autocomplete="email" placeholder="${esc(t('tzEmailPh'))}" required />
       <button type="submit" class="tzf-go">${esc(t('tzImIn', { date: tzStart }))}</button>
@@ -225,7 +225,12 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   if (tz) {
     const prefix = locale === 'en' ? '' : `/${locale}`
     // src=join: the web visit this opens counts its guess and "I'm in" for /join (Admin's teaser stats, 2026-12-09).
-    const q = (key) => `${prefix}/trip?guess=${encodeURIComponent(key)}&src=join&utm_source=${encodeURIComponent(utm.source || 'join')}&utm_medium=${encodeURIComponent(utm.medium || 'landing')}&utm_campaign=${encodeURIComponent(utm.campaign || 'launch_season')}${utm.content ? `&utm_content=${encodeURIComponent(utm.content)}` : ''}`
+    // The visitor's own campaign goes on as it came (2026-12-10, the owner): the ad's utm_* and click ids, never a made-up
+    // source; "join" is the page (src=join), not the source. referrer: the site that sent the visitor to /join (its host).
+    const q = (key) => `${prefix}/trip?` + new URLSearchParams([['guess', key], ['src', 'join'],
+      ...['source', 'medium', 'campaign', 'content', 'term'].filter(k => utm[k]).map(k => [`utm_${k}`, String(utm[k]).slice(0, 100)]),
+      ...['fbclid', 'gclid', 'ttclid'].filter(k => utm[k]).map(k => [k, String(utm[k]).slice(0, 200)]),
+      ...(utm.referrer ? [['referrer', utm.referrer]] : [])]).toString()
     // Under the headline (2026-12-10): the contest's start, the prize and its condition.
     // The first mention of the start date carries its year (2026-12-10).
     const startYear = longDateYear(tz.startDate, locale).replace(/ /g, '\u00a0')
@@ -245,7 +250,6 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       <h2 class="tz-q">${esc(tz.question)}</h2>
       <div class="tz-opts">${tz.options.map(o => `<a class="tz-opt" data-cta="guess" data-option="${esc(o.key)}" href="${esc(q(o.key))}"><span aria-hidden="true">${esc(o.emoji)}</span>${esc(o.label)}</a>`).join('')}</div>
       <small class="tz-note">${esc(answerDay ? t('teaserNote', { date: answerDay }) : t('teaserNoteSoon'))}</small>
-      ${cta('hero')}
       <button type="button" class="tz-in2" aria-expanded="false" aria-controls="tzf1">${esc(t('tzImIn', { date: tzStart }))}</button>
       ${tzForm('tzf1', true)}
       ${tz.clues?.length ? `<div class="tz-clues"><b>${esc(t('teaserClues'))}</b><ol>${tz.clues.map(c => `<li>${esc(c.text)}</li>`).join('')}</ol></div>` : ''}
@@ -450,7 +454,9 @@ ${hero ? `<link rel="preload" as="image" href="${esc(opt(hero.url, 828))}" fetch
 body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;color:var(--ink);background:#E9DFD4;-webkit-font-smoothing:antialiased}
 .ico{display:inline-block;vertical-align:-3px;flex:none}
 .page{position:relative;max-width:480px;height:100svh;margin:0 auto;overflow-y:auto;scroll-snap-type:y proximity;background:var(--ground);overscroll-behavior:contain}
-.bars{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:flex;gap:4px;padding:10px 14px 0;z-index:20;pointer-events:none}
+.bars{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:flex;gap:4px;padding:10px 14px 16px;z-index:20;pointer-events:none;
+  background:linear-gradient(180deg,var(--night) 0,var(--night) 17px,rgba(14,47,51,0) 100%)}
+.bars.light{background:linear-gradient(180deg,var(--ground) 0,var(--ground) 17px,rgba(251,245,238,0) 100%)}
 .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden;transition:background .2s}
 .bars i b{display:block;height:100%;width:0;background:#fff}
 .bars.light i{background:rgba(194,74,56,.18)}.bars.light i b{background:var(--terra)}
@@ -560,7 +566,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .foot nav{text-align:center;font-size:13px;color:#FFD36B;line-height:2}.foot nav a{color:#FFD36B;font-weight:700;text-decoration:none;padding:6px 2px}
 /* Photo sections (the short ones): the photo full bleed, a dark shade under the text, titles and short lines in
    white; numbers, stats and photos on a white card. Bottom room for the sticky CTA. */
-.slide{padding-bottom:104px}.slide.hero{padding-bottom:22px}.slide.last{padding-bottom:28px}
+.slide,.slide.hero{padding-bottom:calc(var(--st-h,96px) + 16px)}.slide.last{padding-bottom:28px}
 .photo{color:#fff;justify-content:flex-end;background:var(--night)}
 .photo .bg{position:absolute;inset:0;overflow:hidden;background:var(--night)}
 .photo .bg img{width:100%;height:100%;object-fit:cover;display:block}
@@ -596,6 +602,8 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .sticky{position:fixed;left:50%;bottom:0;transform:translate(-50%,120%);width:min(480px,100%);padding:10px 16px calc(12px + env(safe-area-inset-bottom));z-index:15;
   transition:transform .25s ease;pointer-events:none}
 .sticky.on{transform:translate(-50%,0);pointer-events:auto}.sticky .cta{margin:0}
+.sticky{padding-top:22px;background:linear-gradient(180deg,rgba(14,47,51,0) 0,var(--night) 20px)}
+.sticky.light{background:linear-gradient(180deg,rgba(251,245,238,0) 0,var(--ground) 20px)}
 @media (prefers-reduced-motion:reduce){.sticky{transition:none}}
 .consent{position:fixed;left:50%;top:22px;transform:translateX(-50%);width:min(456px,calc(100% - 24px));background:#fff;color:var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 10px 22px rgba(90,52,24,.25);z-index:30;display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.35}
 .consent[hidden]{display:none}.consent p{flex:1}.consent div{display:flex;gap:6px;flex:none}
@@ -614,6 +622,9 @@ ${sections.join('\n')}
 <script>window.__JOIN=${JSON.stringify(boot).replace(/</g, '\\u003c')};</script>
 <script>
 (function(){
+  (function(){var st=document.getElementById('sticky'),pg=document.getElementById('page');if(!st||!pg)return;
+    var set=function(){pg.style.setProperty('--st-h',st.offsetHeight+'px')};set();
+    if(window.ResizeObserver)new ResizeObserver(set).observe(st);else window.addEventListener('resize',set)})();
   var B=window.__JOIN||{},page=document.getElementById('page'),bars=[].slice.call(document.querySelectorAll('#bars i b')),barBox=document.getElementById('bars');
   var secs=[].slice.call(document.querySelectorAll('.slide')),cue=document.querySelector('.cue');
   var ua=navigator.userAgent||'',isIOS=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),isAndroid=/android/i.test(ua);
@@ -651,11 +662,12 @@ ${sections.join('\n')}
     var st=document.getElementById('sticky'),ft=document.querySelector('.foot, .tzlast');
     // Hidden too while the first page's open "I'm in" form is on screen (2026-12-10): never over the email field.
     var f1=document.getElementById('tzf1'),r1=f1&&!f1.hidden?f1.getBoundingClientRect():null,f1On=!!r1&&r1.bottom>0&&r1.top<window.innerHeight;
+    if(st)st.classList.toggle('light',!!(secs[cur]&&secs[cur].dataset.tone==='light'));
     if(st){ var ftTop=ft?ft.getBoundingClientRect().top:1e9, on=y>40&&ftTop>window.innerHeight-20&&!f1On; st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); }
     if(!seen[cur]){seen[cur]=1;cap('join_section',{n:cur+1,id:secs[cur].id});fb('ScrollDepth',{section:cur+1});} }
   var raf=0; page.addEventListener('scroll',function(){ if(!raf)raf=requestAnimationFrame(function(){raf=0;onScroll();}); },{passive:true}); onScroll();
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-cta]'); if(!a)return;
-    var what=a.dataset.cta,plat=isIOS?'ios':isAndroid?'android':'desktop'; cap('join_cta',{target:what,where:a.dataset.where||null,platform:plat});
+    var what=a.dataset.cta,plat=isIOS?'ios':isAndroid?'android':'desktop'; cap('join_cta',{target:what,where:a.dataset.where||null,platform:plat,option:a.dataset.option||undefined});
     if(what!=='web')fb('GetApp',{target:what,platform:plat});
     if(what==='get_app'&&!isIOS&&!isAndroid){ e.preventDefault(); (document.querySelector('.desk')||document.getElementById('get')).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
     else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href; setTimeout(function(){location.href=u;},160); } });
@@ -690,7 +702,7 @@ forms.forEach(function(f){var i=f.querySelector('input'),n=f.querySelector('.tzf
 f.addEventListener('submit',function(e){e.preventDefault();var v=i.value.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v)){n.textContent=n.dataset.bad;n.classList.add('is-bad');i.focus();return}
 b.disabled=true;var hd={'Content-Type':'application/json','X-Platform':'web'};try{var gk=localStorage.getItem('hilads_guest_key');if(gk&&/^gk1_[a-f0-9]{64}$/.test(gk))hd['X-Guest-Key']=gk}catch(e){}
 var um={};try{um=JSON.parse(f.dataset.utm||'{}')}catch(e){}
-fetch(f.dataset.api+'/api/v1/contest/notify?locale='+encodeURIComponent(f.dataset.locale),{method:'POST',headers:hd,body:JSON.stringify({seasonId:Number(f.dataset.season),email:v,utm:um,surface:'join'})})
+fetch(f.dataset.api+'/api/v1/contest/notify?locale='+encodeURIComponent(f.dataset.locale),{method:'POST',headers:hd,body:JSON.stringify({seasonId:Number(f.dataset.season),email:v,utm:um,surface:'join',referrer:f.dataset.referrer||undefined})})
 .then(function(r){return r.json().then(function(j){return [r.ok,j]})}).then(function(x){if(!x[0]){b.disabled=false;if(x[1]&&x[1].code==='invalid_email'){n.textContent=n.dataset.bad;n.classList.add('is-bad')}return}
 try{localStorage.setItem(KEY,f.dataset.season)}catch(e){}allDone();
 try{window.posthog&&window.posthog.capture('teaser_in',{guest:true,surface:'join',form:f.id,utm_content:um.utm_content||undefined})}catch(e){}}).catch(function(){b.disabled=false})});
@@ -699,12 +711,22 @@ i.addEventListener('input',function(){if(n.classList.contains('is-bad')){n.textC
 </html>`
 }
 
+/** The site that sent the visitor (the Referer's host, e.g. reddit.com); null for none or hilads itself. */
+export function referrerHost(v) {
+  try {
+    const h = new URL(String(v || '')).host.toLowerCase().replace(/^www\./, '')
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h) && !/(^|\.)hilads\.live$/.test(h) ? h : null
+  } catch { return null }
+}
+
 export default async function handler(req, res) {
   const locale = pickLocale(req)
   const land = await getJson(`${API_BASE}/api/v1/contest/landing?locale=${locale}`)
   const ex = await showcase(locale, land?.season?.showcaseDate || null).catch(() => null)
   const q = req.query || {}
-  const utm = { source: q.utm_source || null, medium: q.utm_medium || null, campaign: q.utm_campaign || null, content: q.utm_content || null }
+  const one = (v) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null)
+  const utm = { source: one(q.utm_source), medium: one(q.utm_medium), campaign: one(q.utm_campaign), content: one(q.utm_content), term: one(q.utm_term),
+                fbclid: one(q.fbclid), gclid: one(q.gclid), ttclid: one(q.ttclid), referrer: referrerHost(req.headers?.referer) }
   let qrSvg = ''
   try {
     const { default: qrcode } = await import('qrcode-generator')

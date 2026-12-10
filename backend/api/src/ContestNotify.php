@@ -159,9 +159,11 @@ final class ContestNotify
     /** "Notify me" from an app guest (no account): its device's push token is found by guest_id at the start. */
     public static function registerGuest(int $seasonId, string $guestId, ?string $locale, array $origin = []): bool
     {
-        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, guest_id, locale, country, platform, utm, surface) VALUES (?, ?, ?, ?, ?, ?, ?)
+        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, guest_id, locale, country, platform, utm, surface, city, device, os, referrer, ip_hash)
+                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                                   ON CONFLICT (season_id, guest_id) WHERE guest_id IS NOT NULL DO NOTHING");
-        $st->execute([$seasonId, $guestId, $locale, $origin['country'] ?? null, $origin['platform'] ?? null, $origin['utm'] ?? null, $origin['surface'] ?? null]);
+        $st->execute([$seasonId, $guestId, $locale, $origin['country'] ?? null, $origin['platform'] ?? null, $origin['utm'] ?? null, $origin['surface'] ?? null,
+                      ...self::details($origin)]);
         return $st->rowCount() === 1;
     }
 
@@ -169,9 +171,11 @@ final class ContestNotify
     public static function registerEmail(int $seasonId, string $email, ?string $locale, array $origin = []): bool
     {
         // web_guest_id: this browser's guest id, which links the email to the browser's web guess (Admin, 2026-12-10).
-        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, email, locale, country, platform, utm, web_guest_id, surface) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        $st = Database::pdo()->prepare("INSERT INTO contest_interest_guest (season_id, email, locale, country, platform, utm, web_guest_id, surface, city, device, os, referrer, ip_hash)
+                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                                   ON CONFLICT (season_id, lower(email)) WHERE email IS NOT NULL DO NOTHING");
-        $st->execute([$seasonId, mb_strtolower(trim($email)), $locale, $origin['country'] ?? null, $origin['platform'] ?? 'web', $origin['utm'] ?? null, $origin['guestId'] ?? null, $origin['surface'] ?? 'web']);
+        $st->execute([$seasonId, mb_strtolower(trim($email)), $locale, $origin['country'] ?? null, $origin['platform'] ?? 'web', $origin['utm'] ?? null, $origin['guestId'] ?? null, $origin['surface'] ?? 'web',
+                      ...self::details($origin)]);
         return $st->rowCount() === 1;
     }
 
@@ -191,8 +195,52 @@ final class ContestNotify
         // Where it happened (2026-12-09): the app from its platform; on the web the page says join (/join, or the visit a
         // /join button opened) or web (hilads.live); anything else = web.
         $surface = match ($p) { 'ios', 'android' => 'app', 'web' => ($body['surface'] ?? null) === 'join' ? 'join' : 'web', default => null };
+        [$device, $os] = self::device($p, $body['device'] ?? null, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
         return ['country' => Request::country(), 'platform' => $p === 'unknown' ? null : $p, 'surface' => $surface,
-                'utm' => $utm ? json_encode($utm, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null];
+                'utm' => $utm ? json_encode($utm, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
+                // The guest list in Admin (2026-12-10): approximate city (CF-IPCity), device type + OS, the referring site.
+                'city' => Request::city(), 'device' => $device, 'os' => $os, 'referrer' => self::referrerHost($body['referrer'] ?? null),
+                'ipHash' => class_exists('Invites') ? Invites::ipHash() : null];
+    }
+
+    /** [city, device, os, referrer, ip_hash] of an origin, for contest_interest_guest. */
+    private static function details(array $o): array
+    {
+        return [$o['city'] ?? null, $o['device'] ?? null, $o['os'] ?? null, $o['referrer'] ?? null, $o['ipHash'] ?? null];
+    }
+
+    /**
+     * [device type, OS] (2026-12-10): phone | tablet | desktop, and "iOS 18.2" / "Android 14" / "macOS" / "Windows"... From
+     * the app's {type, os} on ios / android (os: iOS's version, Android's API level), else from the browser's User-Agent,
+     * which is never stored. [null, null] when unknown. Pure.
+     */
+    public static function device(string $platform, mixed $app, string $ua): array
+    {
+        if ($platform === 'ios' || $platform === 'android') {
+            $type = is_array($app) && in_array($app['type'] ?? null, ['phone', 'tablet'], true) ? $app['type'] : null;
+            $v = is_array($app) && is_scalar($app['os'] ?? null) && preg_match('/^\d{1,3}(\.\d{1,3}){0,2}$/', (string) $app['os']) ? (string) $app['os'] : null;
+            $os = $platform === 'ios' ? 'iOS' . ($v !== null ? " {$v}" : '') : 'Android' . ($v !== null ? " (API {$v})" : '');
+            return [$type, $os];
+        }
+        if ($ua === '') return [null, null];
+        if (preg_match('/iPad.*? OS (\d+)[_.](\d+)/', $ua, $m)) return ['tablet', "iOS {$m[1]}.{$m[2]}"];
+        if (preg_match('/iPhone.*? OS (\d+)[_.](\d+)/', $ua, $m)) return ['phone', "iOS {$m[1]}.{$m[2]}"];
+        if (preg_match('/Android (\d+(?:\.\d+)?)/', $ua, $m)) return [str_contains($ua, 'Mobile') ? 'phone' : 'tablet', "Android {$m[1]}"];
+        if (str_contains($ua, 'Windows NT')) return ['desktop', 'Windows'];
+        if (str_contains($ua, 'CrOS')) return ['desktop', 'ChromeOS'];
+        if (str_contains($ua, 'Mac OS X')) return ['desktop', 'macOS'];
+        if (str_contains($ua, 'Linux')) return ['desktop', 'Linux'];
+        return [null, null];
+    }
+
+    /** The referring site's host only ("reddit.com"), never a path or query; null for none or hilads itself. Pure. */
+    public static function referrerHost(mixed $v): ?string
+    {
+        if (!is_string($v) || ($v = trim($v)) === '') return null;
+        $host = str_contains($v, '://') ? (string) parse_url($v, PHP_URL_HOST) : $v;
+        $host = strtolower(preg_replace('/^www\./i', '', $host));
+        if (!preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)+$/', $host) || strlen($host) > 100) return null;
+        return preg_match('/(^|\.)hilads\.live$/', $host) ? null : $host;
     }
 
     /** A plausible email (one @, a dot in the domain, no spaces, at most 254 chars). */

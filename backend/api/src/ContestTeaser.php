@@ -206,6 +206,8 @@ final class ContestTeaser
         if ($userId !== null) {
             $st = $pdo->prepare("SELECT option_key FROM contest_guesses WHERE season_id = ? AND user_id = ?");
             $st->execute([$seasonId, $userId]);
+            $k = $st->fetchColumn();
+            return is_string($k) ? $k : self::claimGuestGuess($seasonId, $userId, $installId);
         } elseif ($guestId !== null || $installId !== null) {
             $st = $pdo->prepare("SELECT option_key FROM contest_guesses WHERE season_id = ? AND user_id IS NULL
                                  AND (guest_id = ? OR (install_id IS NOT NULL AND install_id = ?)) ORDER BY updated_at DESC LIMIT 1");
@@ -217,13 +219,49 @@ final class ContestTeaser
         return is_string($k) ? $k : null;
     }
 
+    /** The origin columns a guess keeps (contest_guesses), in this order. */
+    private const ORIGIN = ['country', 'platform', 'surface', 'utm', 'city', 'device', 'os', 'lang', 'referrer'];
+
+    /**
+     * An account with no guess takes over its guest guess (2026-12-10, the owner): the guess made before signing up or
+     * signing in, on the web or in the app: the guest the account was created from (users.guest_id), this request's guest,
+     * or this app install's. The row becomes the account's (one guess, counted once, never asked again). Null when none.
+     */
+    public static function claimGuestGuess(int $seasonId, string $userId, ?string $installId): ?string
+    {
+        $pdo = Database::pdo();
+        $current = class_exists('GuestIdentity') ? GuestIdentity::current() : null;
+        $st = $pdo->prepare("SELECT g.id, g.option_key FROM contest_guesses g
+                             WHERE g.season_id = ? AND g.user_id IS NULL
+                               AND (g.guest_id = (SELECT guest_id FROM users WHERE id = ?) OR g.guest_id = ? OR (g.install_id IS NOT NULL AND g.install_id = ?))
+                             ORDER BY g.updated_at DESC LIMIT 1");
+        $st->execute([$seasonId, $userId, $current ?? '', $installId ?? '']);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$row) return null;
+        try {
+            $pdo->prepare("UPDATE contest_guesses SET user_id = ? WHERE id = ? AND user_id IS NULL")->execute([$userId, $row['id']]);
+        } catch (PDOException $e) {
+            // The account guessed meanwhile (a second request): its own guess stands.
+            if ($e->getCode() !== '23505') throw $e;
+            $st = $pdo->prepare("SELECT option_key FROM contest_guesses WHERE season_id = ? AND user_id = ?");
+            $st->execute([$seasonId, $userId]);
+            $k = $st->fetchColumn();
+            return is_string($k) ? $k : null;
+        }
+        Cache::forget(self::resultsKey($seasonId));
+        return (string) $row['option_key'];
+    }
+
     /**
      * Guess (or change the guess) while the teaser runs. One per account; a guest: one per public guest id and per app
      * install (a second guest id on the same install changes that install's guess). Returns 'new' | 'changed' | 'same'.
      */
     public static function guess(array $s, ?string $userId, ?string $guestId, ?string $installId, ?string $ipHash, string $option,
-                                 ?string $country = null, ?string $platform = null, ?string $surface = null, ?string $utm = null): string
+                                 array $origin = []): string
     {
+        // Where it was made (ContestNotify::origin: country, platform, surface, utm, city, device, os, referrer; + lang),
+        // kept from the guess's first time.
+        $o = array_map(static fn($k) => isset($origin[$k]) && is_string($origin[$k]) ? $origin[$k] : null, array_combine(self::ORIGIN, self::ORIGIN));
         if (!self::active($s)) throw new InvalidArgumentException('closed');
         if (!in_array($option, self::OPTION_KEYS, true)) throw new InvalidArgumentException('invalid_option');
         if ($userId === null && $guestId === null) throw new InvalidArgumentException('no_identity');
@@ -232,21 +270,22 @@ final class ContestTeaser
         if ($before === $option) return 'same';
         if ($userId !== null) {
             // country / platform (Admin's stats, 2026-12-10): where the guess was made, kept from its first time.
-            $pdo->prepare("INSERT INTO contest_guesses (season_id, user_id, install_id, ip_hash, option_key, country, platform, surface, utm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            $keep = implode(', ', array_map(static fn($c) => "{$c} = coalesce(contest_guesses.{$c}, EXCLUDED.{$c})", self::ORIGIN));
+            $pdo->prepare("INSERT INTO contest_guesses (season_id, user_id, install_id, ip_hash, option_key, " . implode(', ', self::ORIGIN) . ")
+                           VALUES (?, ?, ?, ?, ?" . str_repeat(', ?', count(self::ORIGIN)) . ")
                            ON CONFLICT (season_id, user_id) WHERE user_id IS NOT NULL
-                           DO UPDATE SET option_key = EXCLUDED.option_key, updated_at = now(),
-                                         country = coalesce(contest_guesses.country, EXCLUDED.country), platform = coalesce(contest_guesses.platform, EXCLUDED.platform),
-                                         surface = coalesce(contest_guesses.surface, EXCLUDED.surface), utm = coalesce(contest_guesses.utm, EXCLUDED.utm)")
-                ->execute([$s['id'], $userId, $installId, $ipHash, $option, $country, $platform, $surface, $utm]);
+                           DO UPDATE SET option_key = EXCLUDED.option_key, updated_at = now(), {$keep}")
+                ->execute([$s['id'], $userId, $installId, $ipHash, $option, ...array_values($o)]);
         } else {
             // The install's earlier guest guess first (one per install), then this guest id's.
             $up = $pdo->prepare("UPDATE contest_guesses SET option_key = ?, updated_at = now() WHERE season_id = ? AND user_id IS NULL
                                  AND (guest_id = ? OR (install_id IS NOT NULL AND install_id = ?))");
             $up->execute([$option, $s['id'], $guestId, $installId ?? '']);
             if ($up->rowCount() === 0) {
-                $pdo->prepare("INSERT INTO contest_guesses (season_id, guest_id, install_id, ip_hash, option_key, country, platform, surface, utm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                $pdo->prepare("INSERT INTO contest_guesses (season_id, guest_id, install_id, ip_hash, option_key, " . implode(', ', self::ORIGIN) . ")
+                               VALUES (?, ?, ?, ?, ?" . str_repeat(', ?', count(self::ORIGIN)) . ")
                                ON CONFLICT (season_id, guest_id) WHERE user_id IS NULL DO UPDATE SET option_key = EXCLUDED.option_key, updated_at = now()")
-                    ->execute([$s['id'], $guestId, $installId, $ipHash, $option, $country, $platform, $surface, $utm]);
+                    ->execute([$s['id'], $guestId, $installId, $ipHash, $option, ...array_values($o)]);
             }
         }
         Cache::forget(self::resultsKey((int) $s['id']));

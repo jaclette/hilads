@@ -14367,9 +14367,8 @@ $router->add('POST', '/api/v1/contest/guess', function () {
     $guestId = $user === null ? GuestIdentity::current() : null;
     if ($user === null && $guestId === null) Response::json(['error' => 'No identity', 'code' => 'no_identity'], 400);
     try {
-        $o = ContestNotify::origin($body);
         $result = ContestTeaser::guess($season, $user['id'] ?? null, $guestId, Invites::installId(), Invites::ipHash(), (string) ($body['option'] ?? ''),
-                                       $o['country'], $o['platform'], $o['surface'], $o['utm']);
+                                       ContestNotify::origin($body) + ['lang' => $locale]);
     } catch (InvalidArgumentException $e) {
         Response::json(['error' => 'Cannot guess', 'code' => $e->getMessage()], 400);
     }

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { api } from '@/api/client';
 
 /**
@@ -172,9 +173,15 @@ export interface ContestReveal {
   revealAt: string;
 }
 
+/** The device for Admin's teaser guest list (2026-12-10): iPhone or iPad (Android doesn't tell, so no type), and the OS
+ *  version (iOS: 18.2; Android: its API level). */
+function deviceInfo(): { type?: 'phone' | 'tablet'; os: string } {
+  return { ...(Platform.OS === 'ios' ? { type: Platform.isPad ? 'tablet' as const : 'phone' as const } : {}), os: String(Platform.Version) };
+}
+
 /** Guess, or change the guess (POST /contest/guess): the overview, now with the results. */
 export function guessContest(seasonId: number, option: string, locale?: string): Promise<ContestOverview & { result: 'new' | 'changed' | 'same' }> {
-  return api.post('/contest/guess', { seasonId, option }, { params: locale ? { locale } : undefined });
+  return api.post('/contest/guess', { seasonId, option, device: deviceInfo() }, { params: locale ? { locale } : undefined });
 }
 
 /** The Today banner: trip.bn.* keys, their values, the progress, the action, the countdown (start | final | end | results). */
@@ -236,7 +243,7 @@ export function joinContest(seasonId: number, country: string): Promise<ContestO
  * user one email (emailOk: the tap was made under the consent line). preregistered: this tap is new.
  */
 export function notifyContest(seasonId: number, locale?: string, guestId?: string | null): Promise<ContestOverview & { ok: true; preregistered?: boolean }> {
-  return api.post('/contest/notify', guestId ? { seasonId, guestId } : { seasonId, emailOk: true }, { params: locale ? { locale } : undefined });
+  return api.post('/contest/notify', guestId ? { seasonId, guestId, device: deviceInfo() } : { seasonId, emailOk: true }, { params: locale ? { locale } : undefined });
 }
 
 /** The fallback prize, only when Admin has set one: never the placeholder "a prize to be announced" promised as
