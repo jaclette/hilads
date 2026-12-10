@@ -166,7 +166,7 @@ admin_nav('/admin/promo');
         <span>Season <b><?= $e($s['name']) ?></b></span>
         <span>Reveal <b><?= $e($revealLocal ?? 'not set') ?></b><?= $daysLeft !== null ? ' · ' . $daysLeft . ' days left' : '' ?></span>
         <span><b><?= $e($vars['guesses']) ?></b> guesses</span>
-        <span>Leader <b><?= $e($vars['leader'] ?? '— (from ' . ContestTeaser::MIN_FOR_PCT . ' guesses)') ?></b></span>
+        <span>Leader <b><?= $e($vars['leader'] ?? '— (a tie or no guess)') ?></b></span>
         <span>Start <b><?= $e($vars['start_date'] ?? '–') ?></b></span>
         <span>Goal <b><?= $e($vars['goal'] ?? '–') ?></b> players</span>
         <span>Clues <b><?= $clueDates ? $e(implode(', ', $clueDates)) : 'none set' ?></b></span>

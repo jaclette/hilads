@@ -15,13 +15,13 @@ declare(strict_types=1);
  *
  * One guess per account; a guest (no account) per public guest id (GuestIdentity, the key it can't forge) and per app
  * install; changeable until the reveal. The percentages count each network (IP hash) at most IP_CAP times and show from
- * MIN_FOR_PCT guesses. Guessing wins nothing (no points).
+ * MIN_FOR_PCT guesses (1 since 2026-12-10, the owner: no lock, from the first guess). Guessing wins nothing (no points).
  */
 final class ContestTeaser
 {
     public const OPTION_KEYS = ['a', 'b', 'c'];
     public const IP_CAP = 5;
-    public const MIN_FOR_PCT = 20;
+    public const MIN_FOR_PCT = 1;   // was 20 ("Results unlock at 20 guesses"); the owner removed the lock on 2026-12-10
     public const MANY = 50;   // from this many guesses the count is said; below, "You're among the first to guess"
 
     /** The teaser runs: switched on and not revealed yet. */

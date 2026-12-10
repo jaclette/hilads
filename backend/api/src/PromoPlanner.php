@@ -223,7 +223,7 @@ final class PromoPlanner
         foreach (['body', 'reply'] as $f) {
             foreach (self::fill((string) ($p[$f] ?? ''), $p, $vars, self::today($now))['missing'] as $m) {
                 $w[] = $m === 'leader'
-                    ? '{{leader}} has no value yet: it shows from ' . ContestTeaser::MIN_FOR_PCT . ' guesses, and not on a tie.'
+                    ? '{{leader}} has no value: no guess yet, or a tie.'
                     : '{{' . $m . '}} has no value' . (in_array($m, self::VARIABLES, true) ? ' yet.' : ': not a known variable.');
             }
         }

@@ -105,9 +105,11 @@ final class ContestTeaserTest extends TestCase
         self::assertSame(['answerSoon', null, null], [$soon['sub'], $soon['countdown'], $soon['progress']]);
     }
 
-    public function testPercentagesFrom20GuessesAddingUpTo100(): void
+    public function testPercentagesFromTheFirstGuessAddingUpTo100(): void
     {
-        self::assertNull(ContestTeaser::percentages(['a' => 10, 'b' => 5, 'c' => 4]));
+        self::assertNull(ContestTeaser::percentages(['a' => 0, 'b' => 0, 'c' => 0]));
+        self::assertSame(['a' => 100, 'b' => 0, 'c' => 0], ContestTeaser::percentages(['a' => 1, 'b' => 0, 'c' => 0]));
+        self::assertSame(100, array_sum(ContestTeaser::percentages(['a' => 2, 'b' => 1, 'c' => 2])));
         $even = ContestTeaser::percentages(['a' => 10, 'b' => 10, 'c' => 10]);
         self::assertSame(100, array_sum($even));
         foreach ($even as $v) self::assertContains($v, [33, 34]);

@@ -39,9 +39,10 @@ final class PromoPlannerTest extends TestCase
         $this->assertSame([], PromoPlanner::warnings(['planned_at' => '2027-01-02 12:00:00+00'] + $p, $vars, [], strtotime('2026-12-10 00:00:00 UTC')));
     }
 
-    public function testLeaderOnlyFromTheThresholdAndNeverOnATie(): void
+    public function testLeaderNeverOnATieNorWithoutGuesses(): void
     {
-        $this->assertNull(PromoPlanner::leader(['a' => 3, 'b' => 1, 'c' => 1], self::OPTS));
+        $this->assertSame('Vietnam', PromoPlanner::leader(['a' => 3, 'b' => 1, 'c' => 1], self::OPTS));
+        $this->assertNull(PromoPlanner::leader(['a' => 0, 'b' => 0, 'c' => 0], self::OPTS));
         $this->assertSame('Japan', PromoPlanner::leader(['a' => 5, 'b' => 12, 'c' => 4], self::OPTS));
         $this->assertNull(PromoPlanner::leader(['a' => 10, 'b' => 10, 'c' => 4], self::OPTS));
     }
