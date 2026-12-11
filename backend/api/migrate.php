@@ -5986,4 +5986,7 @@ $pdo->exec("INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES
             ON CONFLICT (key) DO NOTHING");
 echo "  OK  arrivals_seen_at\n";
 
+// ── 2026-12-11: editing a photo comment keeps its first text for moderators ──
+run($pdo, "ALTER TABLE photo_comments ADD COLUMN IF NOT EXISTS original_body TEXT", 'photo_comments.original_body');
+
 echo "\nDone.\n";

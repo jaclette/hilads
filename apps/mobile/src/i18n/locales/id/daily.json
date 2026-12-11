@@ -807,7 +807,8 @@
       "moderation_blocked": "Komentar ini nggak bisa diposting. Yang ramah ya!",
       "rate_limited": "Pelan-pelan! Coba lagi semenit lagi.",
       "invalid_body": "Komentar maksimal 300 karakter.",
-      "generic": "Ada yang salah. Coba lagi."
+      "generic": "Ada yang salah. Coba lagi.",
+      "gone": "Komentar ini sudah tidak bisa diedit."
     },
     "report": {
       "action": "Laporkan",
@@ -821,7 +822,12 @@
       "already": "Kamu sudah melaporkan komentar ini."
     },
     "sent": "Terkirim",
-    "send": "Kirim"
+    "send": "Kirim",
+    "edit": "Edit",
+    "edited": "diedit",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "editLabel": "Edit komentarmu"
   },
   "dual": {
     "toggle": "Dual",

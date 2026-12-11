@@ -780,7 +780,8 @@
         "moderation_blocked": "Deze reactie kunnen we niet plaatsen. Hou het vriendelijk!",
         "rate_limited": "Rustig aan! Probeer het over een minuut opnieuw.",
         "invalid_body": "Een reactie mag maximaal 300 tekens zijn.",
-        "generic": "Er ging iets mis. Probeer het opnieuw."
+        "generic": "Er ging iets mis. Probeer het opnieuw.",
+        "gone": "Deze reactie kan niet meer worden bewerkt."
       },
       "report": {
         "action": "Melden",
@@ -794,7 +795,12 @@
         "already": "Je hebt deze reactie al gemeld."
       },
       "sent": "Verstuurd",
-      "send": "Versturen"
+      "send": "Versturen",
+      "edit": "Bewerken",
+      "edited": "bewerkt",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "editLabel": "Bewerk je reactie"
     },
     "dual": {
       "swapHint": "Tik op de kleine foto om te wisselen 👆",

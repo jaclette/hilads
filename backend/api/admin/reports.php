@@ -207,7 +207,7 @@ echo flash_html();
         <?php foreach ($comments as $c): ?>
             <tr>
                 <td class="thumb-cell"><a href="<?= ui_e($c['photo_url']) ?>" target="_blank" rel="noopener"><img class="thumb" src="<?= ui_e(R2Uploader::thumbProxy($c['photo_url'])) ?>" alt="" loading="lazy"></a></td>
-                <td style="max-width:420px">“<?= ui_e($c['body']) ?>”<div class="hint" title="<?= ui_e(ui_when($c['created_at'])) ?>"><?= ui_e(ui_ago($c['created_at'])) ?></div></td>
+                <td style="max-width:420px">“<?= ui_e($c['body']) ?>”<?php if (!empty($c['original_body']) && $c['original_body'] !== $c['body']): ?><div class="hint">Edited <?= ui_e(ui_ago($c['edited_at'])) ?>. First text: “<?= ui_e($c['original_body']) ?>”</div><?php endif ?><div class="hint" title="<?= ui_e(ui_when($c['created_at'])) ?>"><?= ui_e(ui_ago($c['created_at'])) ?></div></td>
                 <td><div class="who"><b><?= ui_e($c['display_name']) ?></b><span>@<?= ui_e($c['username']) ?></span></div></td>
                 <td><span class="badge b-bad dot"><?= (int) $c['report_count'] ?></span><?= admin_report_split((int) $c['report_count'], (int) ($c['account_count'] ?? 0)) ?><div class="reasons"><?= ui_e(str_replace(['_', ','], [' ', ', '], (string) $c['reasons'])) ?></div></td>
                 <td><?= $c['hidden_at'] ? '<span class="badge b-bad dot">Hidden by reports</span>' : '<span class="badge b-brand dot">Visible</span>' ?></td>

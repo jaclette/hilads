@@ -227,6 +227,11 @@ export async function deletePhotoComment(commentId: number): Promise<{ commentCo
   return api.delete(`/daily/comments/${commentId}`);
 }
 
+/** Edit my comment: same checks as a new one (422 moderation_blocked / invalid_body, 429, 404 when hidden or gone). */
+export async function editPhotoComment(commentId: number, body: string): Promise<{ comment: PhotoComment }> {
+  return api.patch(`/daily/comments/${commentId}`, { body });
+}
+
 export async function likePhotoComment(commentId: number, on: boolean): Promise<{ likeCount: number; myLike: boolean }> {
   return on ? api.post(`/daily/comments/${commentId}/like`, {}) : api.delete(`/daily/comments/${commentId}/like`);
 }

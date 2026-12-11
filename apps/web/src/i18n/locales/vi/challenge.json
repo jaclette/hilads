@@ -752,7 +752,8 @@
         "moderation_blocked": "Bình luận này không đăng được. Nói chuyện dễ thương thôi nha!",
         "rate_limited": "Từ từ thôi! Thử lại sau một phút nhé.",
         "invalid_body": "Bình luận tối đa 300 ký tự.",
-        "generic": "Có lỗi rồi. Thử lại nhé."
+        "generic": "Có lỗi rồi. Thử lại nhé.",
+        "gone": "Bình luận này không thể sửa nữa."
       },
       "report": {
         "action": "Báo cáo",
@@ -766,7 +767,12 @@
         "already": "Bạn đã báo cáo bình luận này rồi."
       },
       "sent": "Đã gửi",
-      "send": "Gửi"
+      "send": "Gửi",
+      "edit": "Sửa",
+      "edited": "đã sửa",
+      "save": "Lưu",
+      "cancel": "Hủy",
+      "editLabel": "Sửa bình luận của bạn"
     },
     "dual": {
       "swapHint": "Chạm ảnh nhỏ để đổi 👆",

@@ -11,7 +11,7 @@ import { themeColor } from '../joy/Joy'
 import { themeName } from '../map/spotsShared'
 import { useDaily, useDc } from './dailyShared'
 import {
-  discardFailed, loadOlder, removeComment, reportComment, sendComment, toggleCommentLike, useCommentSummary, useCommentThread,
+  discardFailed, editComment, loadOlder, removeComment, reportComment, sendComment, toggleCommentLike, useCommentSummary, useCommentThread,
 } from './comments'
 
 // The comments of a Daily photo (the app's PhotoCommentsSheet): one sheet for
@@ -84,6 +84,7 @@ function Sheet({ initial, onClose }) {
   const [mention, setMention] = useState(null)    // {query, at}
   const [suggestions, setSuggestions] = useState([])
   const [notice, setNotice] = useState(null)
+  const [editing, setEditing] = useState(null)   // {id, text}: my comment edited in place (2026-12-11)
   const [flash, setFlash] = useState(initial.focusCommentId ?? null)
   const inputRef = useRef(null)
   const listRef = useRef(null)
@@ -170,6 +171,24 @@ function Sheet({ initial, onClose }) {
     const r = await reportComment(c.id, reason)
     setNotice(r === 'already' ? t('comments.report.already') : r === 'ok' ? t('comments.report.thanks') : t('comments.errors.generic'))
   }
+  const startEdit = (c) => {
+    setMenu(null)
+    setEmoji(false)
+    setEditing({ id: c.id, text: c.body })
+  }
+  const saveEdit = async () => {
+    if (!editing) return
+    const was = items.find(i => i.id === editing.id)
+    const clean = editing.text.trim()
+    if (!was || !clean || clean === was.body) { setEditing(null); return }
+    setEditing(null)
+    const err = await editComment(target.proofId, editing.id, clean)
+    if (err !== null) {
+      // Back into the field with the new text, so nothing typed is lost (unless the comment is gone).
+      if (err !== 'gone') setEditing({ id: editing.id, text: clean })
+      setNotice(t(`comments.errors.${['moderation_blocked', 'invalid_body', 'rate_limited', 'gone'].includes(err) ? err : 'generic'}`))
+    }
+  }
   const remove = async (c) => {
     setMenu(null)
     if (!(await removeComment(target.proofId, c.id))) setNotice(t('comments.errors.generic'))
@@ -221,7 +240,10 @@ function Sheet({ initial, onClose }) {
                   <Row key={c.tempId ?? c.id} c={c} first={c.id === firstId} flash={c.id === flash}
                        onProfile={goProfile} onMenu={() => setMenu({ comment: c, reporting: false })}
                        onLike={() => { if (!gate()) toggleCommentLike(target.proofId, c.id) }}
-                       onRetry={() => send(c.body, c)} onDiscard={() => discardFailed(target.proofId, c.tempId)} />
+                       onRetry={() => send(c.body, c)} onDiscard={() => discardFailed(target.proofId, c.tempId)}
+                       edit={editing?.id === c.id ? editing.text : null}
+                       onEditText={(v) => setEditing(e => (e ? { ...e, text: v.slice(0, COMMENT_MAX) } : e))}
+                       onSave={saveEdit} onCancel={() => setEditing(null)} />
                 ))}
               </>
             )}
@@ -229,7 +251,7 @@ function Sheet({ initial, onClose }) {
 
         {notice && <p className="pc-notice" role="status">{notice}</p>}
 
-        {text.length === 0 && !replyTo && (
+        {!editing && text.length === 0 && !replyTo && (
           <div className="pc-chips">
             {quickKeys(target.theme).map(k => (
               <button key={k} type="button" className="pc-chip" style={{ borderColor: accent.fill }} onClick={() => send(t(`comments.quick.${k}`))}
@@ -251,7 +273,8 @@ function Sheet({ initial, onClose }) {
           </div>
         )}
 
-        <div className="pc-composer">
+        {/* One field at a time: the composer steps aside while a comment is edited in place. */}
+        {!editing && <div className="pc-composer">
           {mention && suggestions.length > 0 && (
             <div className="mention-dropdown">
               {suggestions.map(s => (
@@ -284,7 +307,7 @@ function Sheet({ initial, onClose }) {
           <button type="button" className="pc-send" disabled={!text.trim()} onClick={() => send(text)} aria-label={t('comments.comment')}>
             <Icon name="paper-plane-outline" size={18} />
           </button>
-        </div>
+        </div>}
 
         {menu && (
           <div className="pc-menu-wrap">
@@ -303,6 +326,9 @@ function Sheet({ initial, onClose }) {
                     <button type="button" className="pc-menu-row" onClick={() => { navigator.clipboard?.writeText(menu.comment.body); setMenu(null) }}><Icon name="copy-outline" size={18} />{t('comments.copy')}</button>
                     {!menu.comment.isMine && !menu.comment.pending && (
                       <button type="button" className="pc-menu-row" onClick={() => setMenu({ ...menu, reporting: true })}><Icon name="flag-outline" size={18} />{t('comments.report.action')}</button>
+                    )}
+                    {menu.comment.isMine && !menu.comment.pending && (
+                      <button type="button" className="pc-menu-row" onClick={() => startEdit(menu.comment)}><Icon name="create-outline" size={18} />{t('comments.edit')}</button>
                     )}
                     {menu.comment.canDelete && !menu.comment.pending && (
                       <button type="button" className="pc-menu-row pc-menu-row--danger" onClick={() => remove(menu.comment)}><Icon name="trash-outline" size={18} />{t('comments.delete')}</button>
@@ -347,7 +373,7 @@ function segments(c) {
   return out
 }
 
-function Row({ c, first, flash, onProfile, onMenu, onLike, onRetry, onDiscard }) {
+function Row({ c, first, flash, onProfile, onMenu, onLike, onRetry, onDiscard, edit = null, onEditText, onSave, onCancel }) {
   const { t, i18n } = useDc()
   const name = c.user.username ? `@${c.user.username}` : c.user.displayName ?? ''
   const flag = countryToFlag(c.user.city?.country)
@@ -370,18 +396,32 @@ function Row({ c, first, flash, onProfile, onMenu, onLike, onRetry, onDiscard })
           {c.isAuthor && <span className="pc-pill">{t('comments.author')}</span>}
           {first && <span className="pc-pill pc-pill--first">{t('comments.first')}</span>}
           <span className="pc-time">{c.pending === 'sending' ? t('comments.sending') : ago(c.createdAt, i18n.language)}</span>
-          {!c.pending && (
+          {c.editedAt && !c.pending && <span className="pc-time">· {t('comments.edited')}</span>}
+          {!c.pending && edit === null && (
             <button type="button" className="pc-more" onClick={onMenu} aria-label={t('comments.actionsHint')}><Icon name="ellipsis-horizontal" size={16} /></button>
           )}
         </div>
         {c.replyTo && (
           <div className="pc-quote"><strong>@{c.replyTo.username}</strong><span>{c.replyTo.body}</span></div>
         )}
-        <p className="pc-body">
-          {segments(c).map((s, i) => (s.user
-            ? <button key={i} type="button" className="pc-mention" onClick={() => onProfile(s.user)}>{s.text}</button>
-            : <span key={i}>{s.text}</span>))}
-        </p>
+        {edit !== null ? (
+          <div className="pc-edit">
+            <textarea className="pc-edit-input" value={edit} maxLength={COMMENT_MAX} rows={2} aria-label={t('comments.editLabel')}
+                      ref={(el) => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.focus(); el.setSelectionRange(el.value.length, el.value.length) } }}
+                      onChange={(e) => onEditText(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSave() } }} />
+            <div className="pc-edit-actions">
+              <button type="button" className="pc-edit-cancel" onClick={onCancel}>{t('comments.cancel')}</button>
+              <button type="button" className="pc-edit-save" onClick={onSave} disabled={!edit.trim() || edit.trim() === c.body}>{t('comments.save')}</button>
+            </div>
+          </div>
+        ) : (
+          <p className="pc-body">
+            {segments(c).map((s, i) => (s.user
+              ? <button key={i} type="button" className="pc-mention" onClick={() => onProfile(s.user)}>{s.text}</button>
+              : <span key={i}>{s.text}</span>))}
+          </p>
+        )}
         {c.pending === 'failed' && (
           <p className="pc-failed">
             <button type="button" onClick={onRetry}>{t('comments.failed')}</button>
@@ -389,7 +429,7 @@ function Row({ c, first, flash, onProfile, onMenu, onLike, onRetry, onDiscard })
           </p>
         )}
       </div>
-      {!c.pending && (
+      {!c.pending && edit === null && (
         <button type="button" className={`pc-heart${c.myLike ? ' pc-heart--on' : ''}${pop ? ' pc-heart--pop' : ''}`} onClick={like}
                 aria-label={t('comments.like')} aria-pressed={c.myLike}>
           <Icon name={c.myLike ? 'heart' : 'heart-outline'} size={16} />

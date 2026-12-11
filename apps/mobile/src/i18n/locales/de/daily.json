@@ -850,7 +850,8 @@
       "moderation_blocked": "Dieser Kommentar kann nicht gepostet werden. Bleib freundlich!",
       "rate_limited": "Langsam! Versuch's in einer Minute noch mal.",
       "invalid_body": "Ein Kommentar hat höchstens 300 Zeichen.",
-      "generic": "Etwas ist schiefgelaufen. Versuch es nochmal."
+      "generic": "Etwas ist schiefgelaufen. Versuch es nochmal.",
+      "gone": "Dieser Kommentar kann nicht mehr bearbeitet werden."
     },
     "report": {
       "action": "Melden",
@@ -864,7 +865,12 @@
       "already": "Du hast diesen Kommentar schon gemeldet."
     },
     "sent": "Gesendet",
-    "send": "Senden"
+    "send": "Senden",
+    "edit": "Bearbeiten",
+    "edited": "bearbeitet",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "editLabel": "Bearbeite deinen Kommentar"
   },
   "dual": {
     "toggle": "Dual",

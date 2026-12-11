@@ -30,7 +30,7 @@ import { Avatar, Sheet, SheetFlatList, SheetTitle } from '@/ui';
 import { Confetti, ThemeChipJoy, themeColor } from '@/ui/joy';
 import type { DailyProof, PhotoComment } from '@/types';
 import {
-  discardFailed, loadOlder, reportComment, removeComment, sendComment, toggleCommentLike, useCommentThread,
+  discardFailed, editComment, loadOlder, reportComment, removeComment, sendComment, toggleCommentLike, useCommentThread,
   type CommentItem,
 } from './comments';
 import { themeName } from './themes';
@@ -159,6 +159,8 @@ function PhotoCommentsSheet({ target: initial, onClose, onLeave }: { target: Com
   const [confetti, setConfetti] = useState(false);
   const [flash, setFlash] = useState<number | null>(initial.focusCommentId ?? null);
   const [notice, setNotice] = useState<string | null>(null);
+  // Editing my comment in place (2026-12-11): its id and the text so far.
+  const [editing, setEditing] = useState<{ id: number; text: string } | null>(null);
   const inputRef = useRef<TextInputInstance>(null);
   const listRef = useRef<FlatList<CommentItem>>(null);
   const cursor = useRef(0);
@@ -257,6 +259,29 @@ function PhotoCommentsSheet({ target: initial, onClose, onLeave }: { target: Com
     setNotice(res === 'already' ? t('comments.report.already') : res === 'ok' ? t('comments.report.thanks') : t('comments.errors.generic'));
   };
 
+  const onEdit = (c: CommentItem) => {
+    setMenu(null);
+    setShowEmoji(false);
+    setEditing({ id: c.id, text: c.body });
+    const index = items.findIndex(i => i.id === c.id);
+    if (index >= 0) setTimeout(() => listRef.current?.scrollToIndex({ index, viewPosition: 0.3, animated: true }), 300);
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    const was = items.find(i => i.id === editing.id);
+    const clean = editing.text.trim();
+    if (!was || !clean || clean === was.body) { setEditing(null); return; }
+    setEditing(null);
+    Keyboard.dismiss();
+    const err = await editComment(target.proofId, editing.id, clean);
+    if (err !== null) {
+      // Back into the field with the new text, so nothing typed is lost (unless the comment is gone).
+      if (err !== 'gone') setEditing({ id: editing.id, text: clean });
+      setNotice(t(`comments.errors.${['moderation_blocked', 'invalid_body', 'rate_limited', 'gone'].includes(err) ? err : 'generic'}`));
+    }
+  };
+
   const onDelete = async (c: CommentItem) => {
     setMenu(null);
     if (!(await removeComment(target.proofId, c.id))) setNotice(t('comments.errors.generic'));
@@ -330,6 +355,10 @@ function PhotoCommentsSheet({ target: initial, onClose, onLeave }: { target: Com
                 onLike={() => { if (!needAccount()) toggleCommentLike(target.proofId, item.id); }}
                 onRetry={() => send(item.body, item)}
                 onDiscard={() => item.tempId && discardFailed(target.proofId, item.tempId)}
+                edit={editing?.id === item.id ? editing.text : null}
+                onEditText={v => setEditing(e => (e ? { ...e, text: v.slice(0, COMMENT_MAX) } : e))}
+                onSave={saveEdit}
+                onCancel={() => { setEditing(null); Keyboard.dismiss(); }}
               />
             )}
           />
@@ -340,7 +369,7 @@ function PhotoCommentsSheet({ target: initial, onClose, onLeave }: { target: Com
       {!!notice && <Text style={styles.notice} accessibilityLiveRegion="polite">{notice}</Text>}
 
       {/* ── Quick reactions while the composer is empty ── */}
-      {text.length === 0 && !replyTo && keyboard === 0 && (
+      {!editing && text.length === 0 && !replyTo && keyboard === 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always"
                     contentContainerStyle={styles.chips} style={styles.chipsRow}>
           {quickKeys(target.theme).map(k => (
@@ -373,8 +402,8 @@ function PhotoCommentsSheet({ target: initial, onClose, onLeave }: { target: Com
         </View>
       )}
 
-      {/* ── Composer, like the chat's ── */}
-      <View style={styles.composer}>
+      {/* ── Composer, like the chat's (hidden while a comment is edited in place: one field at a time) ── */}
+      {!editing && <View style={styles.composer}>
         <TouchableOpacity
           style={[styles.iconBtn, showEmoji && styles.iconBtnOn]}
           onPress={() => { if (needAccount()) return; Keyboard.dismiss(); setShowEmoji(v => !v); }}
@@ -403,11 +432,14 @@ function PhotoCommentsSheet({ target: initial, onClose, onLeave }: { target: Com
           )}
         </View>
         <SendButton disabled={!text.trim()} onPress={() => send(text)} label={t('composer.send', { ns: 'chat' })} />
-      </View>
+      </View>}
 
       {/* ── Long press: reply, copy, report, delete ── */}
       {menu && (
-        <Pressable style={styles.menuScrim} onPress={() => setMenu(null)} accessibilityRole="button" accessibilityLabel={t('comments.close')}>
+        // The scrim beside the menu, not around it: a pressable around the rows made them one "Close"
+        // element for VoiceOver (and Maestro), so Reply / Copy / Edit / Delete could not be reached.
+        <View style={styles.menuScrim}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenu(null)} accessibilityRole="button" accessibilityLabel={t('comments.close')} />
           <Animated.View entering={reduced ? undefined : FadeInDown.duration(180)} style={[styles.menu, { paddingBottom: insets.bottom + 12 }]}>
             <Text style={styles.menuQuote} numberOfLines={2}>{menu.comment.body}</Text>
             {menu.reporting ? (
@@ -421,13 +453,16 @@ function PhotoCommentsSheet({ target: initial, onClose, onLeave }: { target: Com
                 {!menu.comment.isMine && !menu.comment.pending && (
                   <MenuRow icon="flag-outline" label={t('comments.report.action')} onPress={() => setMenu({ ...menu, reporting: true })} />
                 )}
+                {menu.comment.isMine && !menu.comment.pending && (
+                  <MenuRow icon="create-outline" label={t('comments.edit')} onPress={() => onEdit(menu.comment)} />
+                )}
                 {menu.comment.canDelete && !menu.comment.pending && (
                   <MenuRow icon="trash-outline" label={t('comments.delete')} danger onPress={() => onDelete(menu.comment)} />
                 )}
               </>
             )}
           </Animated.View>
-        </Pressable>
+        </View>
       )}
     </Sheet>
   );
@@ -444,10 +479,12 @@ export function quickKeys(theme: string | null | undefined): string[] {
 
 // ── A comment, like a chat message ─────────────────────────────────────────
 
-function CommentRow({ c, first, flash, live, onProfile, onLongPress, onLike, onRetry, onDiscard }: {
+function CommentRow({ c, first, flash, live, onProfile, onLongPress, onLike, onRetry, onDiscard, edit, onEditText, onSave, onCancel }: {
   c: CommentItem; first: boolean; flash: boolean; live: boolean;
   onProfile: (userId: string) => void; onLongPress: () => void; onLike: () => void;
   onRetry: () => void; onDiscard: () => void;
+  /** The text being edited (my comment, in place), or null. */
+  edit: string | null; onEditText: (v: string) => void; onSave: () => void; onCancel: () => void;
 }) {
   const { t } = useTranslation('daily');
   const styles = useThemedStyles(makeStyles);
@@ -475,6 +512,7 @@ function CommentRow({ c, first, flash, live, onProfile, onLongPress, onLike, onR
             {c.isAuthor && <View style={styles.authorPill}><Text style={styles.authorText}>{t('comments.author')}</Text></View>}
             {first && <View style={styles.firstPill}><Text style={styles.firstText}>{t('comments.first')}</Text></View>}
             <Text style={styles.time}>{c.pending === 'sending' ? t('comments.sending') : ago(c.createdAt)}</Text>
+            {!!c.editedAt && !c.pending && <Text style={styles.time}>{`· ${t('comments.edited')}`}</Text>}
           </View>
           {c.replyTo && (
             <View style={styles.quote}>
@@ -482,11 +520,35 @@ function CommentRow({ c, first, flash, live, onProfile, onLongPress, onLike, onR
               <Text style={styles.quoteBody} numberOfLines={1}>{c.replyTo.body}</Text>
             </View>
           )}
-          <Text style={styles.body}>
-            {segments(c).map((s, i) => (s.userId
-              ? <Text key={i} style={styles.mention} onPress={() => onProfile(s.userId!)} accessibilityRole="link">{s.text}</Text>
-              : <Text key={i}>{s.text}</Text>))}
-          </Text>
+          {edit !== null ? (
+            <View style={styles.editBox}>
+              <TextInput
+                style={styles.editInput}
+                value={edit}
+                onChangeText={onEditText}
+                multiline
+                autoFocus
+                maxLength={COMMENT_MAX}
+                accessibilityLabel={t('comments.editLabel')}
+                placeholderTextColor={colors.mutedDim}
+              />
+              <View style={styles.editActions}>
+                <TouchableOpacity style={styles.editBtn} onPress={onCancel} accessibilityRole="button">
+                  <Text style={styles.editCancel}>{t('comments.cancel')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.editBtn, styles.editSave, (!edit.trim() || edit.trim() === c.body) && styles.dim]}
+                                  onPress={onSave} disabled={!edit.trim() || edit.trim() === c.body} accessibilityRole="button">
+                  <Text style={styles.editSaveText}>{t('comments.save')}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : (
+            <Text style={styles.body}>
+              {segments(c).map((s, i) => (s.userId
+                ? <Text key={i} style={styles.mention} onPress={() => onProfile(s.userId!)} accessibilityRole="link">{s.text}</Text>
+                : <Text key={i}>{s.text}</Text>))}
+            </Text>
+          )}
           {c.pending === 'failed' && (
             <View style={styles.failedRow}>
               <Text style={styles.failed} onPress={onRetry} accessibilityRole="button">{t('comments.failed')}</Text>
@@ -494,7 +556,7 @@ function CommentRow({ c, first, flash, live, onProfile, onLongPress, onLike, onR
             </View>
           )}
         </View>
-        {!c.pending && <HeartButton count={c.likeCount} on={c.myLike} onPress={onLike} color={colors.red} muted={colors.muted} />}
+        {!c.pending && edit === null && <HeartButton count={c.likeCount} on={c.myLike} onPress={onLike} color={colors.red} muted={colors.muted} />}
       </Pressable>
     </Animated.View>
   );
@@ -567,7 +629,7 @@ function MenuRow({ icon, label, onPress, danger = false }: { icon: keyof typeof 
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   return (
-    <TouchableOpacity style={styles.menuRow} onPress={onPress} accessibilityRole="button">
+    <TouchableOpacity style={styles.menuRow} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
       <Ionicons name={icon} size={20} color={danger ? colors.red : colors.text} />
       <Text style={[styles.menuText, danger && { color: colors.red }]}>{label}</Text>
     </TouchableOpacity>
@@ -639,6 +701,14 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   quoteBody:   { fontSize: FontSizes.xs, fontWeight: '400', color: c.muted },
   body:        { fontSize: FontSizes.sm, fontWeight: '400', color: c.text, lineHeight: 20, marginTop: Space.xxs },
   mention:     { fontWeight: '700', color: c.primaryText },
+  editBox:     { marginTop: Space.xs, gap: Space.sm },
+  editInput:   { minHeight: 44, maxHeight: 140, backgroundColor: c.bg, borderRadius: Radius.md, borderWidth: 1.5, borderColor: c.primary,
+                 paddingHorizontal: Space.md, paddingTop: Space.sm, paddingBottom: Space.sm, color: c.text, fontSize: FontSizes.body, fontWeight: '400', lineHeight: 20 },
+  editActions: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: Space.sm },
+  editBtn:     { minHeight: 44, paddingHorizontal: Space.lg, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center' },
+  editCancel:  { fontSize: FontSizes.sm, fontWeight: '700', color: c.muted },
+  editSave:    { backgroundColor: c.primaryTint },
+  editSaveText: { fontSize: FontSizes.sm, fontWeight: '800', color: c.primaryOnTint },
   failedRow:   { flexDirection: 'row', gap: Space.lg, marginTop: Space.xs },
   failed:      { fontSize: FontSizes.xs, fontWeight: '700', color: c.red },
   discard:     { fontSize: FontSizes.xs, fontWeight: '400', color: c.muted },

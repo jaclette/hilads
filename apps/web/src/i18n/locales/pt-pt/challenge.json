@@ -803,7 +803,8 @@
         "moderation_blocked": "Este comentário não pode ser publicado. Sê simpático!",
         "rate_limited": "Calma aí! Tenta outra vez daqui a um minuto.",
         "invalid_body": "Um comentário tem no máximo 300 caracteres.",
-        "generic": "Algo correu mal. Tenta outra vez."
+        "generic": "Algo correu mal. Tenta outra vez.",
+        "gone": "Este comentário já não pode ser editado."
       },
       "report": {
         "action": "Denunciar",
@@ -817,7 +818,12 @@
         "already": "Já denunciaste este comentário."
       },
       "sent": "Enviado",
-      "send": "Enviar"
+      "send": "Enviar",
+      "edit": "Editar",
+      "edited": "editado",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "editLabel": "Edita o teu comentário"
     },
     "dual": {
       "swapHint": "Toca na foto pequena para trocar 👆",

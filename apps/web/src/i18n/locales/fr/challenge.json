@@ -803,7 +803,8 @@
         "moderation_blocked": "Ce commentaire ne peut pas être publié. Reste sympa !",
         "rate_limited": "Doucement ! Réessaie dans une minute.",
         "invalid_body": "300 caractères max pour un commentaire.",
-        "generic": "Ça n'a pas marché. Réessaie."
+        "generic": "Ça n'a pas marché. Réessaie.",
+        "gone": "Ce commentaire ne peut plus être modifié."
       },
       "report": {
         "action": "Signaler",
@@ -817,7 +818,12 @@
         "already": "Tu as déjà signalé ce commentaire."
       },
       "sent": "Envoyé",
-      "send": "Envoyer"
+      "send": "Envoyer",
+      "edit": "Modifier",
+      "edited": "modifié",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "editLabel": "Modifie ton commentaire"
     },
     "dual": {
       "swapHint": "Touche la petite photo pour inverser 👆",

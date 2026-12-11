@@ -2560,6 +2560,8 @@ export function postPhotoComment(proofId, body, replyToId) {
   return daily('POST', `/daily/proofs/${proofId}/comments`, { body: { body, replyToId: replyToId ?? undefined } })
 }
 export function deletePhotoComment(id) { return daily('DELETE', `/daily/comments/${id}`) }
+/** Edit my comment: same checks as a new one (422 moderation_blocked / invalid_body, 429, 404 when hidden or gone). */
+export function editPhotoComment(id, body) { return daily('PATCH', `/daily/comments/${id}`, { body: { body } }) }
 export function likePhotoComment(id, on) { return daily(on ? 'POST' : 'DELETE', `/daily/comments/${id}/like`, on ? { body: {} } : {}) }
 /** 409 = already reported. */
 export function reportPhotoComment(id, reasonCode) { return daily('POST', `/daily/comments/${id}/report`, { body: { reasonCode } }) }

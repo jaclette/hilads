@@ -850,7 +850,8 @@
       "moderation_blocked": "Hindi mai-post ang comment na 'to. Bait-bait lang!",
       "rate_limited": "Dahan-dahan lang! Subukan ulit after isang minuto.",
       "invalid_body": "Hanggang 300 characters lang ang comment.",
-      "generic": "May nangyaring mali. Subukan ulit."
+      "generic": "May nangyaring mali. Subukan ulit.",
+      "gone": "Hindi na mae-edit ang comment na ito."
     },
     "report": {
       "action": "I-report",
@@ -864,7 +865,12 @@
       "already": "Na-report mo na ang comment na 'to."
     },
     "sent": "Naipadala",
-    "send": "Ipadala"
+    "send": "Ipadala",
+    "edit": "I-edit",
+    "edited": "na-edit",
+    "save": "I-save",
+    "cancel": "Kanselahin",
+    "editLabel": "I-edit ang comment mo"
   },
   "dual": {
     "toggle": "Dual",

@@ -74,6 +74,56 @@ final class PhotoCommentNotify
     }
 
     /**
+     * After my comment was edited (2026-12-11): only the people the new text mentions for the first
+     * time hear about it, once per comment (a mention notification for this comment already sent
+     * to them, even if later removed and added back, is not sent again). Nobody else: an edit is
+     * not a new comment, so no author / reply / earlier-commenter rows and no push for typo fixes.
+     */
+    public static function onEdit(array $photo, array $comment, array $writer, array $newlyMentioned): void
+    {
+        try {
+            if ($newlyMentioned === [] || DailyProofRepository::bool($photo['is_demo'] ?? false)) {
+                return;
+            }
+            $blocked = BlockRepository::getBidirectional($writer['id'], null)['user_ids'] ?? [];
+            $seen    = Database::pdo()->prepare("
+                SELECT 1 FROM notifications WHERE user_id = ? AND type = ? AND (data->>'commentId')::bigint = ? LIMIT 1
+            ");
+            $text = mb_substr(preg_replace('/\s+/u', ' ', (string) $comment['body']) ?? '', 0, 140);
+            foreach ($newlyMentioned as $uid) {
+                $uid = (string) $uid;
+                if ($uid === $writer['id'] || in_array($uid, $blocked, true)) {
+                    continue;
+                }
+                $seen->execute([$uid, self::TYPE_MENTION, (int) $comment['id']]);
+                if ($seen->fetchColumn() !== false) {
+                    continue;
+                }
+                $data = [
+                    'proofId'    => $photo['id'],
+                    'date'       => (string) $photo['challenge_date'],
+                    'commentId'  => (int) $comment['id'],
+                    'kind'       => 'mention',
+                    'actorId'    => $writer['id'],
+                    'actorIds'   => [$writer['id']],
+                    'actorName'  => self::name($writer),
+                    'actorPhoto' => R2Uploader::thumbProxy($writer['profile_photo_url'] ?? null),
+                    'photoThumb' => R2Uploader::thumbProxy($photo['photo_url'] ?? null),
+                    'ownerName'  => self::name($photo),
+                    'selfPhoto'  => $photo['user_id'] === $writer['id'],
+                ];
+                $locale = self::locale($uid);
+                $notif  = NotificationRepository::createUnchecked($uid, self::TYPE_MENTION, self::title('mention', $locale, $data, 0), $text, $data, $locale, true);
+                if ($notif !== [] && function_exists('broadcastUserEventToWs')) {
+                    broadcastUserEventToWs($uid, 'newNotification', $notif);
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('[comments] edit notification failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * user id → why they hear about it ('mention', 'reply', 'author', 'previous'),
      * the strongest reason kept. The writer is never in it.
      */

@@ -14128,6 +14128,40 @@ $router->add('GET', '/api/v1/daily/proofs/{id}/mention-suggestions', function (a
     Response::json(['suggestions' => PhotoComments::mentionSuggestions($proof, $q, $user['id'], dailyBlocks($user)['user_ids'] ?? [])]);
 });
 
+// PATCH /api/v1/daily/comments/{id} {body} - edit my comment (2026-12-11). The writer is the
+// signed-in account (never a client id); the text goes through the same checks as POST: the same
+// rate limit bucket, 300 characters, moderation. The photo must still be visible to me. A hidden
+// (reported) or deleted comment is 404: an edit never brings it back. Only newly mentioned people
+// are told. Answers {comment}.
+$router->add('PATCH', '/api/v1/daily/comments/{id}', function (array $params) {
+    $user = AuthService::requireAuth('comment');
+    if (!DbRateLimiter::allow('photo_comment|' . $user['id'], PhotoComments::RATE_LIMIT, 60)) {
+        Response::json(['error' => 'Too many comments - slow down.', 'code' => 'rate_limited'], 429);
+    }
+    $current = photoCommentTarget($params['id'], $user);
+    $proof   = photoCommentsTarget((string) $current['photo_id'], $user);
+    $body    = Request::json() ?? [];
+    try {
+        [$row, $mentioned] = PhotoComments::edit((int) $current['id'], $user, is_string($body['body'] ?? null) ? $body['body'] : '');
+    } catch (InvalidArgumentException $e) {
+        $code = $e->getMessage();
+        if ($code === 'not_found' || $code === 'forbidden') {
+            Response::json(['error' => $code === 'forbidden' ? 'Not your comment' : 'Comment not found', 'code' => $code], $code === 'forbidden' ? 403 : 404);
+        }
+        $errors = [
+            'invalid_body'       => 'A comment is 1 to ' . PhotoComments::MAX_LENGTH . ' characters.',
+            'moderation_blocked' => 'This comment was blocked by moderation.',
+        ];
+        Response::json(['error' => $errors[$code] ?? 'Invalid comment', 'code' => $code], 422);
+    }
+    if ($row['edited_at'] !== $current['edited_at'] || $row['body'] !== $current['body']) {
+        apiLog('daily', 'comment_edit', ['proof' => $proof['id'], 'user' => $user['id'], 'comment' => (int) $row['id']]);
+        photoCommentBroadcast($proof['id'], ['kind' => 'edited', 'comment' => PhotoComments::format($row, null)]);
+        PhotoCommentNotify::onEdit($proof, $row, $user, $mentioned);
+    }
+    Response::json(['comment' => PhotoComments::format($row, $user['id'])]);
+});
+
 // DELETE /api/v1/daily/comments/{id} - delete my comment, or any comment on my photo.
 $router->add('DELETE', '/api/v1/daily/comments/{id}', function (array $params) {
     $user = AuthService::requireAuth();

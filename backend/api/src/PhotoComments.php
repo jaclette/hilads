@@ -116,13 +116,7 @@ final class PhotoComments
      */
     public static function create(array $photo, array $user, string $body, ?int $replyToId): array
     {
-        $body = self::clean($body);
-        if ($body === '' || mb_strlen($body) > self::MAX_LENGTH) {
-            throw new InvalidArgumentException('invalid_body');
-        }
-        if (ModerationService::check($body) !== null) {
-            throw new InvalidArgumentException('moderation_blocked');
-        }
+        $body = self::checkedBody($body);
         $pdo = Database::pdo();
         if ($replyToId !== null) {
             $stmt = $pdo->prepare("SELECT 1 FROM photo_comments WHERE id = ? AND photo_id = ? AND deleted_at IS NULL AND hidden_at IS NULL");
@@ -150,6 +144,77 @@ final class PhotoComments
             throw $e;
         }
         return self::find($id, $user['id']);
+    }
+
+    /**
+     * The checks every comment text goes through, written or edited: cleaned, 1 to MAX_LENGTH
+     * characters, past moderation. Returns the clean text; throws invalid_body / moderation_blocked.
+     */
+    public static function checkedBody(string $body): string
+    {
+        $body = self::clean($body);
+        if ($body === '' || mb_strlen($body) > self::MAX_LENGTH) {
+            throw new InvalidArgumentException('invalid_body');
+        }
+        if (ModerationService::check($body) !== null) {
+            throw new InvalidArgumentException('moderation_blocked');
+        }
+        return $body;
+    }
+
+    /**
+     * Edit my comment (2026-12-11): its writer only, never the photo's author; the new text through
+     * the same checks as a new comment (checkedBody). The comment keeps its id, place and created_at;
+     * edited_at is set, and original_body keeps the first text for moderators (reports are read
+     * against what was reported). A hidden or deleted comment is not found: an edit never brings
+     * one back. Mentions are parsed again: removed ones dropped, new ones added.
+     * Returns [row, newly mentioned user ids] (unchanged text: no edit, no new mentions).
+     * Throws InvalidArgumentException not_found / forbidden / invalid_body / moderation_blocked.
+     */
+    public static function edit(int $id, array $user, string $body): array
+    {
+        $row = self::find($id, $user['id']);
+        if ($row === null) {
+            throw new InvalidArgumentException('not_found');
+        }
+        if ($row['user_id'] !== $user['id']) {
+            throw new InvalidArgumentException('forbidden');
+        }
+        $body = self::checkedBody($body);
+        if ($body === $row['body']) {
+            return [$row, []];
+        }
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare("
+                UPDATE photo_comments SET original_body = COALESCE(original_body, body), body = ?, edited_at = now()
+                WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND hidden_at IS NULL
+            ");
+            $stmt->execute([$body, $id, $user['id']]);
+            if ($stmt->rowCount() === 0) {
+                throw new InvalidArgumentException('not_found');
+            }
+            $before = $pdo->prepare("SELECT mentioned_user_id FROM photo_comment_mentions WHERE comment_id = ?");
+            $before->execute([$id]);
+            $old = $before->fetchAll(PDO::FETCH_COLUMN);
+            $now = self::resolveHandles(self::parseHandles($body), $user['id']);
+            $gone = array_values(array_diff($old, $now));
+            $added = array_values(array_diff($now, $old));
+            if ($gone !== []) {
+                $pdo->prepare("DELETE FROM photo_comment_mentions WHERE comment_id = ? AND mentioned_user_id = ANY (string_to_array(?, ','))")
+                    ->execute([$id, implode(',', $gone)]);
+            }
+            $ins = $pdo->prepare("INSERT INTO photo_comment_mentions (comment_id, mentioned_user_id) VALUES (?, ?) ON CONFLICT DO NOTHING");
+            foreach ($added as $uid) {
+                $ins->execute([$id, $uid]);
+            }
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        return [self::find($id, $user['id']), $added];
     }
 
     /**
@@ -247,7 +312,7 @@ final class PhotoComments
     public static function reportedQueue(int $limit = 50): array
     {
         $stmt = Database::pdo()->prepare("
-            SELECT c.id, c.photo_id, c.body, c.created_at, c.hidden_at, u.username, u.display_name, p.photo_url,
+            SELECT c.id, c.photo_id, c.body, c.original_body, c.edited_at, c.created_at, c.hidden_at, u.username, u.display_name, p.photo_url,
                    count(r.id) AS report_count, string_agg(DISTINCT r.reason_code, ',') AS reasons,
                    count(DISTINCT r.reporter_user_id) FILTER (WHERE ru.id IS NOT NULL AND " . Reports::realAccountSql('ru') . ") AS account_count,
                    json_agg(json_build_object('userId', r.reporter_user_id, 'username', ru.username, 'name', ru.display_name,

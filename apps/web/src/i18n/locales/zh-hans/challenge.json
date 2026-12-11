@@ -752,7 +752,8 @@
         "moderation_blocked": "这条评论发不了，友善一点哦！",
         "rate_limited": "慢点！过一分钟再试。",
         "invalid_body": "评论最多 300 个字符。",
-        "generic": "出了点问题，再试一次吧。"
+        "generic": "出了点问题，再试一次吧。",
+        "gone": "这条评论已无法编辑。"
       },
       "report": {
         "action": "举报",
@@ -766,7 +767,12 @@
         "already": "你已经举报过这条评论了。"
       },
       "sent": "已发送",
-      "send": "发送"
+      "send": "发送",
+      "edit": "编辑",
+      "edited": "已编辑",
+      "save": "保存",
+      "cancel": "取消",
+      "editLabel": "编辑你的评论"
     },
     "dual": {
       "swapHint": "点小图切换 👆",

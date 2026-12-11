@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { deletePhotoComment, fetchDailyProofStates, fetchPhotoComments, likePhotoComment, postPhotoComment, reportPhotoComment } from '../../api'
+import { deletePhotoComment, editPhotoComment, fetchDailyProofStates, fetchPhotoComments, likePhotoComment, postPhotoComment, reportPhotoComment } from '../../api'
 
 // Comments on Daily photos (the app's features/daily/comments.ts): one store
 // for every place a photo shows (chat card, stories, viewers, the sheet).
@@ -84,6 +84,9 @@ function onEvent(e) {
       threads.set(e.proofId, { ...t, items: t.items.filter(i => i.id !== e.commentId) })
     } else if (e.kind === 'liked' && typeof e.likeCount === 'number') {
       threads.set(e.proofId, { ...t, items: t.items.map(i => (i.id === e.commentId ? { ...i, likeCount: e.likeCount } : i)) })
+    } else if (e.kind === 'edited' && e.comment) {
+      // Same place in the thread: only the text, its mentions and the edited mark change.
+      threads.set(e.proofId, { ...t, items: t.items.map(i => (i.id === e.comment.id ? editedFrom(i, e.comment) : i)) })
     }
   }
   emit()
@@ -169,6 +172,38 @@ export async function loadOlder(proofId) {
     threads.set(proofId, { ...(threads.get(proofId) ?? t), loading: false })
   }
   emit()
+}
+
+/** A comment with another version's text (an edit): the viewer's own flags and likes kept. */
+function editedFrom(c, next) {
+  return { ...c, body: next.body, mentions: next.mentions, editedAt: next.editedAt }
+}
+
+/**
+ * Edit my comment (optimistic, in place). Resolves null when saved, else the error code
+ * ('moderation_blocked', 'invalid_body', 'rate_limited', 'gone', 'generic'); the old text comes back on an error.
+ */
+export async function editComment(proofId, id, body) {
+  const t = threads.get(proofId)
+  const before = t?.items.find(i => i.id === id)
+  if (!t || !before) return 'generic'
+  const set = (c) => {
+    const now = threads.get(proofId) ?? t
+    threads.set(proofId, { ...now, items: now.items.map(i => (i.id === id ? editedFrom(i, c) : i)) })
+    const l = latest.get(proofId)
+    if (l) latest.set(proofId, l.map(i => (i.id === id ? editedFrom(i, c) : i)))
+    emit()
+  }
+  set({ ...before, body, editedAt: before.editedAt ?? Math.floor(Date.now() / 1000) })
+  try {
+    const res = await editPhotoComment(id, body)
+    set(res.comment)
+    return null
+  } catch (err) {
+    set(before)
+    const code = err.code || 'generic'
+    return code === 'not_found' || code === 'forbidden' || err.status === 404 || err.status === 403 ? 'gone' : code
+  }
 }
 
 /** Post a comment (optimistic). Resolves null when saved, else the error code. */

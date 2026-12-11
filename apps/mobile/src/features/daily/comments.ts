@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import {
-  dailyErrorCode, deletePhotoComment, fetchPhotoComments, likePhotoComment, postPhotoComment,
+  dailyErrorCode, deletePhotoComment, editPhotoComment, fetchPhotoComments, likePhotoComment, postPhotoComment,
   reportPhotoComment, type PhotoCommentReportReason,
 } from '@/api/daily';
 import { socket } from '@/lib/socket';
@@ -73,7 +73,7 @@ onProofStates(seedComments);
 
 interface ProofCommentEvent {
   proofId:         string;
-  kind:            'created' | 'deleted' | 'liked';
+  kind:            'created' | 'deleted' | 'liked' | 'edited';
   comment?:        PhotoComment;
   commentId?:      number;
   likeCount?:      number;
@@ -103,7 +103,14 @@ socket.on('proofComment', (raw) => {
       t.items = t.items.filter(i => i.id !== e.commentId);
     } else if (e.kind === 'liked' && typeof e.likeCount === 'number') {
       t.items = t.items.map(i => (i.id === e.commentId ? { ...i, likeCount: e.likeCount! } : i));
+    } else if (e.kind === 'edited' && e.comment) {
+      // Same place in the thread: only the text, its mentions and the edited mark change.
+      t.items = t.items.map(i => (i.id === e.comment!.id ? editedFrom(i, e.comment!) : i));
     }
+  }
+  if (e.kind === 'edited' && e.comment && !e.latestComments) {
+    const l = latest.get(e.proofId);
+    if (l) latest.set(e.proofId, l.map(i => (i.id === e.comment!.id ? editedFrom(i, e.comment!) : i)));
   }
   if (e.kind === 'liked') {
     const l = latest.get(e.proofId);
@@ -256,6 +263,39 @@ export async function removeComment(proofId: string, id: number): Promise<boolea
     if (now && before) threads.set(proofId, { ...now, items: before });
     emit();
     return false;
+  }
+}
+
+/** A comment with another version's text (an edit): the viewer's own flags and likes kept. */
+function editedFrom<T extends PhotoComment>(c: T, next: PhotoComment): T {
+  return { ...c, body: next.body, mentions: next.mentions, editedAt: next.editedAt };
+}
+
+/**
+ * Edit my comment (optimistic: the new text shows at once, in place). Returns null when saved,
+ * else the API error code ('moderation_blocked', 'invalid_body', 'rate_limited', 'gone', 'generic');
+ * on an error the old text comes back.
+ */
+export async function editComment(proofId: string, id: number, body: string): Promise<string | null> {
+  const t = threads.get(proofId);
+  const before = t?.items.find(i => i.id === id);
+  if (!t || !before) return 'generic';
+  const set = (c: PhotoComment) => {
+    const now = threads.get(proofId) ?? t;
+    threads.set(proofId, { ...now, items: now.items.map(i => (i.id === id ? editedFrom(i, c) : i)) });
+    const l = latest.get(proofId);
+    if (l) latest.set(proofId, l.map(i => (i.id === id ? editedFrom(i, c) : i)));
+    emit();
+  };
+  set({ ...before, body, editedAt: before.editedAt ?? Math.floor(Date.now() / 1000) });
+  try {
+    const res = await editPhotoComment(id, body);
+    set(res.comment);
+    return null;
+  } catch (err) {
+    set(before);
+    const code = dailyErrorCode(err) ?? 'generic';
+    return code === 'not_found' || code === 'forbidden' ? 'gone' : code;
   }
 }
 

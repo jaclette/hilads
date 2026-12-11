@@ -63,4 +63,16 @@ final class PhotoCommentsTest extends TestCase
         $c = PhotoComments::format(self::row(['reply_to_comment_id' => '5', 'reply_user_id' => 'u2', 'reply_gone' => 't']), null);
         $this->assertNull($c['replyTo']);
     }
+
+    /** Written or edited, a comment's text goes through the same checks (2026-12-11). */
+    public function testEditedTextGetsTheSameChecks(): void
+    {
+        $this->assertSame('Nice light', PhotoComments::checkedBody("  Nice light \n\n\n"));
+        foreach (['   ', str_repeat('a', PhotoComments::MAX_LENGTH + 1)] as $bad) {
+            try { PhotoComments::checkedBody($bad); $this->fail('accepted: ' . $bad); }
+            catch (InvalidArgumentException $e) { $this->assertSame('invalid_body', $e->getMessage()); }
+        }
+        try { PhotoComments::checkedBody('follow my onlyfans'); $this->fail('moderation skipped'); }
+        catch (InvalidArgumentException $e) { $this->assertSame('moderation_blocked', $e->getMessage()); }
+    }
 }

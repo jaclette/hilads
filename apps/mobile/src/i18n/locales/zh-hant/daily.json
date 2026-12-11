@@ -807,7 +807,8 @@
       "moderation_blocked": "這則留言無法發布。友善一點喔！",
       "rate_limited": "慢慢來！一分鐘後再試。",
       "invalid_body": "留言最多 300 個字元。",
-      "generic": "出了點問題，再試一次。"
+      "generic": "出了點問題，再試一次。",
+      "gone": "這則留言已無法編輯。"
     },
     "report": {
       "action": "檢舉",
@@ -821,7 +822,12 @@
       "already": "你已經檢舉過這則留言。"
     },
     "sent": "已傳送",
-    "send": "傳送"
+    "send": "傳送",
+    "edit": "編輯",
+    "edited": "已編輯",
+    "save": "儲存",
+    "cancel": "取消",
+    "editLabel": "編輯你的留言"
   },
   "dual": {
     "toggle": "雙拍",

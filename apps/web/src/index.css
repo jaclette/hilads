@@ -13934,3 +13934,14 @@ div.tr-status { cursor: default; }
 .photo-time--inline { position: static; align-self: flex-start; }
 .photo-time--right { left: auto; right: 6px; }
 .photo-time--above-dots { bottom: 30px; }
+
+/* Editing my photo comment in place (2026-12-11): the text pre-filled, Save / Cancel in whole words. */
+.pc-edit { display: flex; flex-direction: column; gap: var(--sp-8); margin-top: var(--sp-4); }
+.pc-edit-input { width: 100%; box-sizing: border-box; min-height: 44px; max-height: 140px; resize: vertical; font: inherit; font-size: var(--fs-sm); line-height: 20px;
+  color: var(--text); background: var(--bg); border: 1.5px solid var(--primary); border-radius: 12px; padding: var(--sp-8) var(--sp-12); }
+.pc-edit-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.pc-edit-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--sp-8); }
+.pc-edit-actions button { min-height: 44px; padding: 0 var(--sp-16); border-radius: 999px; border: 0; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.pc-edit-cancel { background: transparent; color: var(--muted); }
+.pc-edit-save { background: var(--primary-tint); color: var(--primary-on-tint); }
+.pc-edit-save:disabled { opacity: .4; cursor: default; }
