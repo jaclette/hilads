@@ -3492,6 +3492,20 @@ run($pdo, "
     )
 ", 'daily_promo_assets');
 
+// Teaser videos (2026-12-11): tools/promo (npm run teaser) uploads its renders, shown in Admin › Growth ›
+// Teaser videos. One row per file or text of a teaser (a rerun replaces it). Reversal: DROP TABLE teaser_assets.
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS teaser_assets (
+        name        TEXT        NOT NULL,
+        item        TEXT        NOT NULL,
+        url         TEXT,
+        content     TEXT,
+        bytes       BIGINT,
+        rendered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (name, item)
+    )
+", 'teaser_assets');
+
 // Comments on Daily Challenge photos (2026-10-29, docs/photo-comments-audit.md).
 // One flat thread per photo: reply_to_comment_id only quotes. Soft delete
 // (deleted_at) by the commenter or the photo's author; hidden_at when reports

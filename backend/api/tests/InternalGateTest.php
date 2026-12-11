@@ -41,6 +41,7 @@ final class InternalGateTest extends TestCase
         $this->assertSame([404, 'Not found'], InternalGate::decide('/internal/run-cron', [], [], '', ''));
         $this->assertFalse(InternalGate::concerns('/internal/promo/2026-11-30'));
         $this->assertFalse(InternalGate::concerns('/internal/worlds/2026-11-30.2'));
+        $this->assertFalse(InternalGate::concerns('/internal/teaser/teaser-2026-12-11/assets'));
         $this->assertTrue(InternalGate::concerns('/internal/run-migrations'));
     }
 }

@@ -355,6 +355,7 @@ function admin_menu(): array
             ['/admin/worlds', 'Worlds studio', 'film', '#^/admin/worlds#', null],
             ['/admin/promo', 'Promo planner', 'calendar', '#^/admin/promo#', null],
             ['/admin/daily/promo', 'Daily promo video', 'clapper', '#^/admin/daily/promo#', null],
+            ['/admin/teasers', 'Teaser videos', 'film', '#^/admin/teasers#', null],
         ]],
         ['system', 'System', [
             ['/admin/app-versions', 'App versions & switches', 'phone', '#^/admin/app-versions#', null],

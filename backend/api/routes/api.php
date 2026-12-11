@@ -15254,6 +15254,53 @@ $router->add('POST', '/internal/promo/{date}/assets', function (array $params) {
     }
 });
 
+// ── Teaser videos (tools/promo: npm run teaser) ─────────────────────────────────
+// Same token as the Daily promo. The renders are shown in Admin › Growth › Teaser videos.
+/** The promo token and a valid teaser name. */
+function teaserGuard(string $name): void
+{
+    $expected = getenv('PROMO_TOKEN') ?: null;
+    if ($expected === null) {
+        Response::json(['error' => 'Not found'], 404);
+    }
+    if (!hash_equals($expected, (string) ($_SERVER['HTTP_X_PROMO_TOKEN'] ?? ''))) {
+        Response::json(['error' => 'Forbidden'], 403);
+    }
+    if (!Teasers::validName($name)) {
+        Response::json(['error' => 'Bad name: lowercase letters, digits and hyphens, 3 to 60'], 400);
+    }
+}
+
+// POST /internal/teaser/{name}/uploads {files: [{name, contentType}]} → {files: [{name, putUrl, url}]}
+$router->add('POST', '/internal/teaser/{name}/uploads', function (array $params) {
+    teaserGuard($params['name']);
+    $files = Request::json()['files'] ?? null;
+    if (!is_array($files) || $files === [] || count($files) > 30) {
+        Response::json(['error' => 'files: 1 to 30 entries'], 422);
+    }
+    try {
+        $out = array_map(fn($f) => ['name' => (string) ($f['name'] ?? '')]
+            + Teasers::uploadUrl($params['name'], (string) ($f['name'] ?? 'file'), (string) ($f['contentType'] ?? '')), $files);
+    } catch (InvalidArgumentException $e) {
+        Response::json(['error' => $e->getMessage()], 422);
+    }
+    Response::json(['files' => $out]);
+});
+
+// POST /internal/teaser/{name}/assets {items: [{item, url?, content?, bytes?}]}: the render, each item replacing the earlier one.
+$router->add('POST', '/internal/teaser/{name}/assets', function (array $params) {
+    teaserGuard($params['name']);
+    $items = Request::json()['items'] ?? null;
+    if (!is_array($items) || $items === [] || count($items) > 30) {
+        Response::json(['error' => 'items: 1 to 30 entries'], 422);
+    }
+    try {
+        Response::json(['saved' => Teasers::save($params['name'], $items)]);
+    } catch (InvalidArgumentException $e) {
+        Response::json(['error' => $e->getMessage()], 422);
+    }
+});
+
 // ── Different Worlds video (tools/promo: npm run worlds) ───────────────────────
 // Same token as the Daily promo. The video is rendered on a Mac from the day's
 // latest package and shown on its topic page (Admin › Worlds).

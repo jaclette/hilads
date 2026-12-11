@@ -6,10 +6,13 @@
 //
 //   --only 0          render only the first order
 //   --frames 1,6,12   also save these seconds of each video as PNGs (checking the layout)
+//   --no-upload       keep the files on the Mac (by default they go to Admin › Growth › Teaser videos)
 //
 // Each order gives <name>-<order>-silent.mp4, and <name>-<order>-music.mp4 when the config has a track
 // ({"track": {"file": "path/to/track.mp3", "start": 12.5, "volume": 1, "title", "author", "page", "license"}}).
-// Output: 1080 × 1920, 30 fps, H.264, under 20 MB, into the config's `out` folder with a README listing every clip.
+// Output: 1080 × 1920, 30 fps, H.264, under 20 MB, into the config's `out` folder with a README listing every clip,
+// then uploaded with the captions, the README and the folder's contact-sheet.jpg (if any) to the back office.
+// Needs .env: API_URL, PROMO_TOKEN (the Daily promo's). Without them the files stay on the Mac.
 import { createWriteStream } from 'node:fs';
 import { cp, mkdir, readFile, rm, stat, writeFile, access } from 'node:fs/promises';
 import { pipeline } from 'node:stream/promises';
@@ -40,6 +43,39 @@ if (!configPath) {
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 const only = opt('--only');
 const frames = (opt('--frames') ?? '').split(',').filter(Boolean).map(Number);
+const upload = !args.includes('--no-upload');
+const api = (process.env.API_URL ?? 'https://api.hilads.live').replace(/\/$/, '');
+const token = process.env.PROMO_TOKEN;
+
+async function apiCall(route, body) {
+  const res = await fetch(`${api}${route}`, {
+    method: 'POST', headers: { 'X-Promo-Token': token, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`${route}: ${res.status} ${json.error ?? ''}`);
+  return json;
+}
+
+/** The videos, the contact sheet, the captions and the README to Admin › Growth › Teaser videos (each replaces the earlier one). */
+async function sendToAdmin(config, made, readmeText, out) {
+  const files = made.map((m) => ({ file: m.file, contentType: 'video/mp4', bytes: m.bytes }));
+  const sheet = path.join(out, 'contact-sheet.jpg');
+  if (await exists(sheet)) files.push({ file: sheet, contentType: 'image/jpeg', bytes: (await stat(sheet)).size });
+  console.log(`Uploading ${files.length} files…`);
+  const { files: urls } = await apiCall(`/internal/teaser/${config.name}/uploads`, {
+    files: files.map((f) => ({ name: path.basename(f.file), contentType: f.contentType })),
+  });
+  const items = [];
+  for (const [i, f] of files.entries()) {
+    const res = await fetch(urls[i].putUrl, { method: 'PUT', headers: { 'Content-Type': f.contentType }, body: await readFile(f.file) });
+    if (!res.ok) throw new Error(`upload ${path.basename(f.file)}: ${res.status} ${await res.text()}`);
+    items.push({ item: path.basename(f.file), url: urls[i].url, bytes: f.bytes });
+  }
+  items.push({ item: 'readme', content: readmeText });
+  if (config.captions && Object.keys(config.captions).length) items.push({ item: 'captions', content: JSON.stringify(config.captions) });
+  await apiCall(`/internal/teaser/${config.name}/assets`, { items });
+  console.log(`Done: ${api}/admin/teasers`);
+}
 
 const exists = (p) => access(p).then(() => true, () => false);
 
@@ -143,13 +179,17 @@ async function main() {
     }
   }
 
-  await writeFile(path.join(out, 'README.md'), readme(config, made));
+  const readmeText = readme(config, made);
+  await writeFile(path.join(out, 'README.md'), readmeText);
   if (config.captions && Object.keys(config.captions).length) {
     await writeFile(path.join(out, 'captions.txt'), Object.entries(config.captions).map(([p, t]) => `${p}\n${'-'.repeat(p.length)}\n${t}\n`).join('\n'));
   }
   await rm(work, { recursive: true, force: true });
   await rm(serveUrl, { recursive: true, force: true }).catch(() => {});
   for (const m of made) console.log(`  ${path.relative(repo, m.file)}  ${(m.bytes / 1048576).toFixed(1)} MB`);
+  if (!upload) console.log('--no-upload: nothing sent to the back office');
+  else if (!token) console.log('No PROMO_TOKEN in tools/promo/.env: nothing sent to the back office');
+  else await sendToAdmin(config, made, readmeText, out);
 }
 
 function readme(config, made) {
