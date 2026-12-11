@@ -9,6 +9,7 @@
     "reddit:capture": "node reddit-capture.mjs",
     "stories": "node stories.mjs",
     "studio": "remotion studio src/index.jsx",
+    "teaser": "node teaser.mjs",
     "test": "node --test captions.test.mjs",
     "worlds": "node --env-file-if-exists=.env worlds.mjs"
   },

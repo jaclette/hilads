@@ -1,0 +1,179 @@
+// Teaser videos (Reels / TikTok / Shorts) from one config file: npm run teaser -- teaser/2026-12-11.json
+//
+// The config (teaser/*.json) holds everything that changes between versions: the text lines (*word* = yellow
+// highlight), the clips per country and shot type, the country orders (one video per order), the beat (bpm) and
+// the music track. Edit the text and run again for a new version.
+//
+//   --only 0          render only the first order
+//   --frames 1,6,12   also save these seconds of each video as PNGs (checking the layout)
+//
+// Each order gives <name>-<order>-silent.mp4, and <name>-<order>-music.mp4 when the config has a track
+// ({"track": {"file": "path/to/track.mp3", "start": 12.5, "volume": 1, "title", "author", "page", "license"}}).
+// Output: 1080 × 1920, 30 fps, H.264, under 20 MB, into the config's `out` folder with a README listing every clip.
+import { createWriteStream } from 'node:fs';
+import { cp, mkdir, readFile, rm, stat, writeFile, access } from 'node:fs/promises';
+import { pipeline } from 'node:stream/promises';
+import { Readable } from 'node:stream';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { bundle } from '@remotion/bundler';
+import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
+import { timeline, screenTime } from './src/teaser/timing.js';
+
+const run = promisify(execFile);
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, '../..');
+const cache = path.join(here, '.cache/teaser');
+const FPS = 30, W = 1080, H = 1920;
+const MAX_BYTES = 20 * 1024 * 1024;
+const WINDOW = 4.5;   // seconds kept of each clip from its `start` (the longest use is 3.5 s, side by side)
+
+const args = process.argv.slice(2);
+const configPath = args.find((a) => a.endsWith('.json'));
+if (!configPath) {
+  console.error('usage: npm run teaser -- teaser/<name>.json [--only 0] [--frames 1,6,12]');
+  process.exit(1);
+}
+const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
+const only = opt('--only');
+const frames = (opt('--frames') ?? '').split(',').filter(Boolean).map(Number);
+
+const exists = (p) => access(p).then(() => true, () => false);
+
+/** A Pixabay clip file, downloaded once (Pixabay asks not to hotlink: we keep our copy). */
+async function source(clip) {
+  const file = path.join(cache, 'src', `${clip.id}.mp4`);
+  if (await exists(file)) return file;
+  if (!/^https:\/\/cdn\.pixabay\.com\/video\/\S+\.mp4$/.test(clip.url)) throw new Error(`clip ${clip.id}: not a Pixabay file URL`);
+  await mkdir(path.dirname(file), { recursive: true });
+  const res = await fetch(clip.url, { headers: { 'User-Agent': 'HiladsTeaser/1.0' } });
+  if (!res.ok) throw new Error(`clip ${clip.id}: HTTP ${res.status}`);
+  await pipeline(Readable.fromWeb(res.body), createWriteStream(`${file}.part`));
+  await cp(`${file}.part`, file);
+  await rm(`${file}.part`);
+  return file;
+}
+
+/** The clip cut to its window and cropped to 9:16 at 1080 × 1920 (focus: 0 left … 1 right of a landscape clip). */
+async function prepare(clip) {
+  const start = clip.start ?? 0, focus = clip.focus ?? 0.5;
+  const file = path.join(cache, 'prep', `${clip.id}-${start}-${focus}.mp4`);
+  if (await exists(file)) return file;
+  const src = await source(clip);
+  await mkdir(path.dirname(file), { recursive: true });
+  const { stdout } = await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', src]);
+  const [w, h] = stdout.trim().split(',').map(Number);
+  const vf = w / h > W / H
+    ? `crop=trunc(ih*9/16/2)*2:ih:trunc((iw-ih*9/16)*${focus}/2)*2:0,scale=${W}:${H}:flags=lanczos`
+    : `scale=${W}:-2:flags=lanczos,crop=${W}:${H}`;
+  const cropW = w / h > W / H ? Math.round(h * 9 / 16) : w;
+  if (cropW < W) console.warn(`  clip ${clip.id}: ${cropW} px wide after the crop (under ${W})`);
+  await run('ffmpeg', ['-v', 'error', '-y', '-ss', String(start), '-t', String(WINDOW), '-i', src, '-vf', `${vf},fps=${FPS}`, '-an',
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', file]);
+  return file;
+}
+
+const short = { vietnam: 'vn', japan: 'jp', mexico: 'mx' };
+const orderName = (order) => order.map((c) => short[c] ?? c.slice(0, 2)).join('-');
+
+async function main() {
+  const config = JSON.parse(await readFile(path.resolve(configPath), 'utf8'));
+  const out = path.resolve(repo, config.out);
+  await mkdir(out, { recursive: true });
+
+  const work = path.join(os.tmpdir(), `teaser-${process.pid}`);
+  const pub = path.join(work, 'public');
+  await mkdir(path.join(pub, 'clips'), { recursive: true });
+  await mkdir(path.join(pub, 'fonts'), { recursive: true });
+  await cp(path.join(here, 'fonts/Lexend-Variable.ttf'), path.join(pub, 'fonts/Lexend-Variable.ttf'));
+  await cp(path.join(repo, 'apps/web/public/logo/icon.svg'), path.join(pub, 'logo.svg'));
+
+  console.log('Clips…');
+  const clips = {};
+  for (const [country, slots] of Object.entries(config.clips)) {
+    clips[country] = {};
+    for (const [slot, clip] of Object.entries(slots)) {
+      const file = await prepare(clip);
+      const name = `clips/${clip.id}-${clip.start ?? 0}-${clip.focus ?? 0.5}.mp4`;
+      await cp(file, path.join(pub, name));
+      clips[country][slot] = { src: name, focus: 0.5, panelFocus: clip.panelFocus ?? 0.5 };
+      process.stdout.write('.');
+    }
+  }
+  console.log();
+
+  let track = null;
+  if (config.track?.file) {
+    const ext = path.extname(config.track.file);
+    await cp(path.resolve(repo, config.track.file), path.join(pub, `track${ext}`));
+    track = { src: `track${ext}`, start: config.track.start ?? 0, volume: config.track.volume ?? 1 };
+  }
+
+  console.log('Bundling…');
+  const serveUrl = await bundle({ entryPoint: path.join(here, 'src/teaser/index.jsx'), publicDir: pub });
+  const total = Math.round(config.scenes[config.scenes.length - 1].to * FPS);
+  const orders = only !== null ? [config.orders[Number(only)]] : config.orders;
+  const made = [];
+
+  for (const order of orders) {
+    const scenes = timeline(config, order, FPS);
+    const st = screenTime(scenes);
+    const base = path.join(out, `${config.name}-${orderName(order)}`);
+    const kinds = track ? [['silent', null], ['music', track]] : [['silent', null]];
+    for (const [kind, tr] of kinds) {
+      const inputProps = { scenes, clips, track: tr, total };
+      const composition = await selectComposition({ serveUrl, id: 'Teaser', inputProps });
+      const file = `${base}-${kind}.mp4`;
+      console.log(`Rendering ${path.basename(file)} (on screen: ${Object.entries(st).map(([c, n]) => `${c} ${(n / FPS).toFixed(2)} s`).join(', ')})…`);
+      // CRF first, then a fixed bitrate if a busy cut goes over 20 MB.
+      for (const enc of [{ crf: 20 }, { videoBitrate: '7M' }]) {
+        await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: file, inputProps, muted: !tr, pixelFormat: 'yuv420p',
+          ...(tr ? { audioCodec: 'aac', audioBitrate: '192k' } : {}), ...enc, x264Preset: 'slow' });
+        if ((await stat(file)).size <= MAX_BYTES) break;
+        console.log(`  ${((await stat(file)).size / 1048576).toFixed(1)} MB, again at 7 Mb/s`);
+      }
+      made.push({ file, order, kind, bytes: (await stat(file)).size });
+    }
+    for (const sec of frames) {
+      await renderStill({ composition: await selectComposition({ serveUrl, id: 'Teaser', inputProps: { scenes, clips, track: null, total } }),
+        serveUrl, output: `${base}-frame-${sec}s.png`, inputProps: { scenes, clips, track: null, total }, frame: Math.min(total - 1, Math.round(sec * FPS)) });
+    }
+  }
+
+  await writeFile(path.join(out, 'README.md'), readme(config, made));
+  if (config.captions && Object.keys(config.captions).length) {
+    await writeFile(path.join(out, 'captions.txt'), Object.entries(config.captions).map(([p, t]) => `${p}\n${'-'.repeat(p.length)}\n${t}\n`).join('\n'));
+  }
+  await rm(work, { recursive: true, force: true });
+  await rm(serveUrl, { recursive: true, force: true }).catch(() => {});
+  for (const m of made) console.log(`  ${path.relative(repo, m.file)}  ${(m.bytes / 1048576).toFixed(1)} MB`);
+}
+
+function readme(config, made) {
+  const slots = { icon: 'Icon over water', landscape: 'Green landscape + heritage', heritage: 'Heritage at golden hour', street: 'Street / path', city: 'City from above', food: 'Food, close-up' };
+  const L = [`# ${config.name}`, '', 'Short vertical teaser (Reels, TikTok, Shorts): 1080 × 1920, 30 fps, H.264, under 20 MB, no watermark.',
+    `Made with \`npm run teaser -- ${path.relative(path.join(repo, 'tools/promo'), path.resolve(configPath))}\` in tools/promo (Remotion, src/teaser/).`,
+    'Everything that changes between versions is in that config file: edit the text and run it again.', '', '## Videos', ''];
+  for (const m of made) L.push(`- \`${path.basename(m.file)}\`: order ${m.order.map((c) => config.countries[c]).join(', ')}, ${m.kind === 'silent' ? 'no sound' : 'with the track'}, ${(m.bytes / 1048576).toFixed(1)} MB`);
+  L.push('', 'Each country is on screen exactly as long as the others (7.5 s), and the three orders change which country goes with which line. Cuts are on the beat of the config\'s bpm.', '', '## Text', '');
+  for (const s of config.scenes) L.push(`- ${s.from}–${s.to} s: ${s.lines.join(' / ').replaceAll('*', '')}${s.stamp ? ` + stamp "${s.stamp}", "${s.small}"` : ''}`);
+  L.push('', '## Clips', '', `All clips: ${config.clipLicense.name} (${config.clipLicense.url}). ${config.clipLicense.note} Checked: no AI-generated tag, no close-up faces, no readable brand signs.`, '',
+    '| Country | Shot | Pixabay page | Author | Source | Used from |', '|---|---|---|---|---|---|');
+  for (const [c, s] of Object.entries(config.clips)) for (const [slot, x] of Object.entries(s)) {
+    L.push(`| ${config.countries[c]} | ${slots[slot] ?? slot} | ${x.page} | ${x.author} | ${x.source} | ${x.start} s |`);
+  }
+  L.push('', '## Music', '');
+  if (config.track?.file) L.push(`${config.track.title ?? path.basename(config.track.file)}${config.track.author ? ` by ${config.track.author}` : ''}: ${config.track.page ?? ''} (${config.track.license ?? 'licence not recorded'}), from ${config.track.start ?? 0} s.`);
+  else L.push('No track yet: only the silent versions. Add `"track": {"file": "…", "start": 0, "title": "…", "author": "…", "page": "…", "license": "…"}` to the config and set `bpm` to the track\'s tempo, then run again for the versions with music.');
+  L.push('', '## Font', '', 'Lexend (SIL Open Font License 1.1, tools/promo/fonts/Lexend-OFL.txt).', '');
+  if (config.captions && Object.keys(config.captions).length) L.push('## Captions', '', 'In captions.txt.', '');
+  return L.join('\n');
+}
+
+main().catch((e) => {
+  console.error(e.message ?? e);
+  process.exit(1);
+});

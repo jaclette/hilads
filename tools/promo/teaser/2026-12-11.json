@@ -1,0 +1,289 @@
+{
+  "name": "teaser-2026-12-11",
+  "out": "docs/videos/teaser/2026-12-11",
+  "bpm": 120,
+  "track": null,
+  "countries": {
+    "vietnam": "Vietnam",
+    "japan": "Japan",
+    "mexico": "Mexico"
+  },
+  "orders": [
+    [
+      "vietnam",
+      "japan",
+      "mexico"
+    ],
+    [
+      "japan",
+      "mexico",
+      "vietnam"
+    ],
+    [
+      "mexico",
+      "vietnam",
+      "japan"
+    ]
+  ],
+  "scenes": [
+    {
+      "from": 0,
+      "to": 2.5,
+      "kind": "montage",
+      "slot": "icon",
+      "lines": [
+        "Your photos could win you *7 days* here."
+      ]
+    },
+    {
+      "from": 2.5,
+      "to": 5,
+      "kind": "montage",
+      "slot": "street",
+      "rotate": 1,
+      "lines": [
+        "Love taking *photos*?"
+      ]
+    },
+    {
+      "from": 5,
+      "to": 7.5,
+      "kind": "montage",
+      "slot": "landscape",
+      "rotate": 2,
+      "lines": [
+        "Love *travelling*?"
+      ]
+    },
+    {
+      "from": 7.5,
+      "to": 11,
+      "kind": "montage",
+      "slot": "food",
+      "split": "city",
+      "lines": [
+        "*One photo* a day.",
+        "The best player wins *a week away*."
+      ]
+    },
+    {
+      "from": 11,
+      "to": 14.5,
+      "kind": "sideBySide",
+      "slot": "heritage",
+      "lines": [
+        "But *where*?",
+        "Vietnam, Japan or Mexico."
+      ]
+    },
+    {
+      "from": 14.5,
+      "to": 18,
+      "kind": "brand",
+      "lines": [
+        "*Comment* your guess.",
+        "Link in bio to play."
+      ],
+      "stamp": "Starts Feb 1 2027",
+      "small": "Free · 18+"
+    }
+  ],
+  "clipLicense": {
+    "name": "Pixabay Content License",
+    "url": "https://pixabay.com/service/license-summary/",
+    "note": "Free for commercial use, no attribution required, modification allowed. Not allowed: standalone resale, recognisable brands used commercially, misleading use, use in a trademark."
+  },
+  "clips": {
+    "vietnam": {
+      "icon": {
+        "id": 183315,
+        "page": "https://pixabay.com/videos/id-183315/",
+        "url": "https://cdn.pixabay.com/video/2023/10/03/183315-870892242_large.mp4",
+        "author": "Anewlifetraveling",
+        "source": "3840x2160",
+        "seconds": 38,
+        "start": 11.4,
+        "focus": 0.5
+      },
+      "landscape": {
+        "id": 172498,
+        "page": "https://pixabay.com/videos/id-172498/",
+        "url": "https://cdn.pixabay.com/video/2023/07/20/172498-847505263_large.mp4",
+        "author": "Quankawa",
+        "source": "3840x2160",
+        "seconds": 9,
+        "start": 2.7,
+        "focus": 0.5
+      },
+      "heritage": {
+        "id": 151765,
+        "page": "https://pixabay.com/videos/id-151765/",
+        "url": "https://cdn.pixabay.com/video/2023/02/22/151765-801443719_large.mp4",
+        "author": "Quankawa",
+        "source": "4096x2160",
+        "seconds": 24,
+        "start": 7.2,
+        "focus": 0.5
+      },
+      "street": {
+        "id": 169549,
+        "page": "https://pixabay.com/videos/id-169549/",
+        "url": "https://cdn.pixabay.com/video/2023/07/01/169549-841551975_large.mp4",
+        "author": "uncleHygia",
+        "source": "2160x3840",
+        "seconds": 7,
+        "start": 2.1,
+        "focus": 0.5
+      },
+      "city": {
+        "id": 220452,
+        "page": "https://pixabay.com/videos/id-220452/",
+        "url": "https://cdn.pixabay.com/video/2024/07/10/220452_large.mp4",
+        "author": "ductammedia",
+        "source": "3840x2160",
+        "seconds": 15,
+        "start": 4.5,
+        "focus": 0.5
+      },
+      "food": {
+        "id": 158280,
+        "page": "https://pixabay.com/videos/id-158280/",
+        "url": "https://cdn.pixabay.com/video/2023/04/10/158280-816372998_large.mp4",
+        "author": "u_wrsf1p3625",
+        "source": "1080x1920",
+        "seconds": 7,
+        "start": 2.1,
+        "focus": 0.5
+      }
+    },
+    "japan": {
+      "icon": {
+        "id": 254093,
+        "page": "https://pixabay.com/videos/id-254093/",
+        "url": "https://cdn.pixabay.com/video/2025/01/22/254093_large.mp4",
+        "author": "Kanenori",
+        "source": "3840x2160",
+        "seconds": 13,
+        "start": 3.9,
+        "focus": 0.5
+      },
+      "landscape": {
+        "id": 136017,
+        "page": "https://pixabay.com/videos/id-136017/",
+        "url": "https://cdn.pixabay.com/video/2022/10/22/136017-764371210_large.mp4",
+        "author": "kinchan_kinchan",
+        "source": "1080x1920",
+        "seconds": 10,
+        "start": 3.0,
+        "focus": 0.5
+      },
+      "heritage": {
+        "id": 182475,
+        "page": "https://pixabay.com/videos/id-182475/",
+        "url": "https://cdn.pixabay.com/video/2023/09/26/182475-868496329_large.mp4",
+        "author": "Kanenori",
+        "source": "2160x3840",
+        "seconds": 17,
+        "start": 5.1,
+        "focus": 0.5
+      },
+      "street": {
+        "id": 53789,
+        "page": "https://pixabay.com/videos/id-53789/",
+        "url": "https://cdn.pixabay.com/video/2020/10/30/53789-475905118_large.mp4",
+        "author": "Close-UpStock",
+        "source": "3840x2160",
+        "seconds": 22,
+        "start": 6.6,
+        "focus": 0.5
+      },
+      "city": {
+        "id": 243075,
+        "page": "https://pixabay.com/videos/id-243075/",
+        "url": "https://cdn.pixabay.com/video/2024/11/24/243075_large.mp4",
+        "author": "Natures_Embrace",
+        "source": "3840x2160",
+        "seconds": 25,
+        "start": 7.5,
+        "focus": 0.5
+      },
+      "food": {
+        "id": 108371,
+        "page": "https://pixabay.com/videos/id-108371/",
+        "url": "https://cdn.pixabay.com/video/2022/02/20/108371-680178223_large.mp4",
+        "author": "RoyBuri",
+        "source": "3840x2160",
+        "seconds": 11,
+        "start": 3.3,
+        "focus": 0.5
+      }
+    },
+    "mexico": {
+      "icon": {
+        "id": 181373,
+        "page": "https://pixabay.com/videos/id-181373/",
+        "url": "https://cdn.pixabay.com/video/2023/09/20/181373-866506937_large.mp4",
+        "author": "jpgfotografia",
+        "source": "4096x2160",
+        "seconds": 33,
+        "start": 9.9,
+        "focus": 0.5
+      },
+      "landscape": {
+        "id": 144043,
+        "page": "https://pixabay.com/videos/id-144043/",
+        "url": "https://cdn.pixabay.com/video/2022/12/23/144043-784169657_large.mp4",
+        "author": "antonlukin",
+        "source": "3840x2160",
+        "seconds": 21,
+        "start": 6.3,
+        "focus": 0.5
+      },
+      "heritage": {
+        "id": 85841,
+        "page": "https://pixabay.com/videos/id-85841/",
+        "url": "https://cdn.pixabay.com/video/2021/08/21/85841-591840731_large.mp4",
+        "author": "Ezequiel_Octaviano",
+        "source": "3736x2160",
+        "seconds": 12,
+        "start": 3.6,
+        "focus": 0.5
+      },
+      "street": {
+        "id": 226507,
+        "page": "https://pixabay.com/videos/id-226507/",
+        "url": "https://cdn.pixabay.com/video/2024/08/15/226507_large.mp4",
+        "author": "CDanyLT",
+        "source": "2160x3840",
+        "seconds": 11,
+        "start": 3.3,
+        "focus": 0.5
+      },
+      "city": {
+        "id": 148317,
+        "page": "https://pixabay.com/videos/id-148317/",
+        "url": "https://cdn.pixabay.com/video/2023/01/28/148317-793718152_large.mp4",
+        "author": "antonlukin",
+        "source": "3840x2160",
+        "seconds": 25,
+        "start": 7.5,
+        "focus": 0.5
+      },
+      "food": {
+        "id": 12684,
+        "page": "https://pixabay.com/videos/id-12684/",
+        "url": "https://cdn.pixabay.com/video/2017/10/30/12684-241236781_large.mp4",
+        "author": "patlannet",
+        "source": "3840x2160",
+        "seconds": 16,
+        "start": 4.8,
+        "focus": 0.5
+      }
+    }
+  },
+  "captions": {
+    "Instagram Reels": "Vietnam, Japan or Mexico? 📸✈️\n\nPost one photo a day on Hilads. The best player wins a week away in one of these three countries. Which one? That's the mystery.\n\nComment your guess 👇 Link in bio to play.\n\n#travel #travelphotography #photochallenge\n\nContest starts February 1, 2027. Free, 18+. The trip unlocks at 500 players.",
+    "TikTok": "Your photos could win you 7 days here. But where: Vietnam, Japan or Mexico? 👀 Comment your guess, link in bio to play.\n\n#travel #photochallenge #travelcontest\n\nContest starts February 1, 2027. Free, 18+. The trip unlocks at 500 players.",
+    "YouTube Shorts": "Title: Your photos could win you a week away. But where?\n\nOne photo a day on Hilads, and the best player wins 7 days in Vietnam, Japan or Mexico. Comment your guess, and play from the link in our channel.\n\n#Shorts #travel #photochallenge\n\nContest starts February 1, 2027. Free, 18+. The trip unlocks at 500 players."
+  }
+}
