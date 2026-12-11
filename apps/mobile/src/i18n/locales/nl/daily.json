@@ -677,7 +677,10 @@
     "hereIn": "Hier in {{city}}"
   },
   "worlds": {
-    "tagline": "Zelfde challenge. Andere werelden."
+    "tagline": "Zelfde challenge. Andere werelden.",
+    "eyebrow": "Zelfde challenge · andere werelden",
+    "yesterday": "Challenge van gisteren · {{theme}}",
+    "see": "Bekijk"
   },
   "index": {
     "share": "Delen",

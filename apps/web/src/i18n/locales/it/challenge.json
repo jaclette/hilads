@@ -639,7 +639,13 @@
       "homeIn": "A casa, a {{city}}"
     },
     "worlds": {
-      "tagline": "Stessa sfida. Mondi diversi."
+      "tagline": "Stessa sfida. Mondi diversi.",
+      "eyebrow": "Stessa sfida · mondi diversi",
+      "yesterday": "La sfida di ieri · {{theme}}",
+      "see": "Vedi",
+      "cities_one": "{{count}} città ha giocato",
+      "cities_many": "{{count}} città hanno giocato",
+      "cities_other": "{{count}} città hanno giocato"
     },
     "index": {
       "share": "Condividi",

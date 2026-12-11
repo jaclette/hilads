@@ -677,7 +677,10 @@
     "hereIn": "Here in {{city}}"
   },
   "worlds": {
-    "tagline": "Same challenge. Different worlds."
+    "tagline": "Same challenge. Different worlds.",
+    "eyebrow": "Same challenge · different worlds",
+    "yesterday": "Yesterday's challenge · {{theme}}",
+    "see": "See"
   },
   "index": {
     "share": "Share",

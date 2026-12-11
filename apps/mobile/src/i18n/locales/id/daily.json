@@ -647,7 +647,10 @@
     "hereIn": "Di sini, {{city}}"
   },
   "worlds": {
-    "tagline": "Tantangan sama. Dunia berbeda."
+    "tagline": "Tantangan sama. Dunia berbeda.",
+    "eyebrow": "Tantangan sama · dunia berbeda",
+    "yesterday": "Tantangan kemarin · {{theme}}",
+    "see": "Lihat"
   },
   "index": {
     "share": "Bagikan",

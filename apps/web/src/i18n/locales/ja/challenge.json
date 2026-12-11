@@ -610,7 +610,11 @@
       "homeIn": "地元：{{city}}"
     },
     "worlds": {
-      "tagline": "同じチャレンジ、違う世界。"
+      "tagline": "同じチャレンジ、違う世界。",
+      "eyebrow": "同じチャレンジ · 違う世界",
+      "yesterday": "昨日のチャレンジ · {{theme}}",
+      "see": "見る",
+      "cities_other": "{{count}}の街が参加"
     },
     "index": {
       "share": "シェア",

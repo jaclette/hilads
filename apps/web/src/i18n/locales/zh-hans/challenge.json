@@ -610,7 +610,11 @@
       "homeIn": "家乡：{{city}}"
     },
     "worlds": {
-      "tagline": "同一个挑战，不同的世界。"
+      "tagline": "同一个挑战，不同的世界。",
+      "eyebrow": "同一个挑战 · 不同的世界",
+      "yesterday": "昨天的挑战 · {{theme}}",
+      "see": "查看",
+      "cities_other": "{{count}} 座城市出战"
     },
     "index": {
       "share": "分享",

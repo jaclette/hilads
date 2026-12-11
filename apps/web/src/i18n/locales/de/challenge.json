@@ -626,7 +626,12 @@
       "homeIn": "Zu Hause in {{city}}"
     },
     "worlds": {
-      "tagline": "Dieselbe Challenge. Andere Welten."
+      "tagline": "Dieselbe Challenge. Andere Welten.",
+      "eyebrow": "Dieselbe Challenge · andere Welten",
+      "yesterday": "Challenge von gestern · {{theme}}",
+      "see": "Ansehen",
+      "cities_one": "{{count}} Stadt hat gespielt",
+      "cities_other": "{{count}} Städte haben gespielt"
     },
     "index": {
       "share": "Teilen",

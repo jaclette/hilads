@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { Space, Radius, FontSizes, Type, IconSize, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
@@ -23,13 +24,12 @@ import { useSeasonalLive } from '@/features/event/seasonal';
 import { rememberTour, useLastTour } from '@/features/tour/store';
 import { openPhotoFeed } from '@/features/daily/openFeed';
 import { track } from '@/services/analytics';
-import { Avatar, AvatarSize, DualPhoto, Photo, SectionTitle, Tappable } from '@/ui';
+import { Avatar, AvatarSize, DualPhoto, Photo, SectionTitle, Tappable, ThemeIcon } from '@/ui';
 import { selfieOf } from '@/features/daily/selfie';
 import { prefetchProof } from '@/lib/prefetch';
 import { FlagSticker, themeColor, tint } from '@/ui/joy';
-import { ThemeTag } from '@/features/archive/ThemeBits';
 import { themeName } from '@/features/daily/themes';
-import type { DailyChallenge, DailyCityGroup, DailyProof, DailyToday, DailyTodayCountries } from '@/types';
+import type { DailyChallenge, DailyCityGroup, DailyProof, DailyToday, DailyTodayCountries, DailyTour } from '@/types';
 import { todayCities } from './useTodayCountries';
 
 const MAX_SEGMENTS = 8;   // a pile's dots, at most
@@ -96,7 +96,9 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
   openRef.current = (g, photo) => openCity(g, photo);
   // Yesterday's cards only with yesterday's challenge above them: photos without their question read as noise.
   const before = tour?.challenge ?? null;
-  const yesterday = before ? (tour?.slides ?? []).slice().sort((a, b) => (a.podium ?? 99) - (b.podium ?? 99)).slice(0, 3) : [];
+  // One card per city (a city on the podium twice showed twice), as on the web.
+  const yesterday = before ? (tour?.slides ?? []).slice().sort((a, b) => (a.podium ?? 99) - (b.podium ?? 99))
+    .filter((x, k, all) => all.findIndex(y => y.city.id === x.city.id) === k).slice(0, 3) : [];
   const beforeTheme = themeColor(before?.special ? 'special' : before?.theme?.key);
   const openYesterday = () => {
     if (!before) return;
@@ -109,9 +111,12 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
       {(cities.length > 0 || canPlay) && (
         <View style={styles.block}>
           {/* The screen's second beat after the hero: a section title, not a card's. */}
-          <SectionTitle title={cities.length > 0 ? t(copy?.played ?? 'stories.played', { count: cities.length }) : t('worlds.tagline')}
-                        action={cities.length > 0 ? { label: t('today.seeAll'), onPress: () => router.push('/daily/countries?source=today_mosaic' as never) } : undefined} />
-          {cities.length === 0 && yesterday.length > 0 && before && <YesterdayHeader challenge={before} onPress={openYesterday} />}
+          {/* Nobody played yet and yesterday had photos: yesterday's challenge as a card in its theme color (option B,
+              2026-12-11), its eyebrow standing for the section title. No yesterday: the tagline and the invite. */}
+          {cities.length === 0 && yesterday.length > 0 && before
+            ? <YesterdayCard challenge={before} slides={tour?.slides ?? []} onPress={openYesterday} />
+            : <SectionTitle title={cities.length > 0 ? t(copy?.played ?? 'stories.played', { count: cities.length }) : t('worlds.tagline')}
+                            action={cities.length > 0 ? { label: t('today.seeAll'), onPress: () => router.push('/daily/countries?source=today_mosaic' as never) } : undefined} />}
           <View style={styles.grid}>
             {cities.length > 0
               ? cards.map(g => <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={openTile} mineId={mineId} />)
@@ -131,29 +136,60 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
 }
 
 /**
- * Yesterday's challenge above yesterday's cards (2026-12-06): "Yesterday", the theme tag, the question in full
- * (it wraps, never cut). A tap opens yesterday's comparison, as "See the world's answers" does.
+ * Yesterday's challenge as a card (option B, docs/mockups/hilads_yesterday_block_mockup.html, 2026-12-11): a small
+ * eyebrow, then a card filled with yesterday's theme color (the Month calendar's and the stamps' colors, so it changes
+ * every day), white text: the theme icon in a translucent chip and "Yesterday's challenge · <Theme>", the question in
+ * full (it wraps, never cut), then the cities that played (their best photos, stacked) with their real count and a
+ * white "See" pill. Every theme fill gives white text 5.6:1 or more (Taste is the lightest), the gradient only darkens.
+ * The whole card opens yesterday's comparison.
  */
-function YesterdayHeader({ challenge, onPress }: { challenge: DailyChallenge; onPress: () => void }) {
+function YesterdayCard({ challenge, slides, onPress }: { challenge: DailyChallenge; slides: DailyTour['slides']; onPress: () => void }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('daily');
   const key = challenge.special ? 'special' : challenge.theme?.key;
-  const label = themeName(challenge.theme?.key, { special: challenge.special });
-  const when = t('time.yesterday', { ns: 'common' });
+  const c = themeColor(key);
+  // The dot stays with the word before it (never alone on a line).
+  const label = t('worlds.yesterday', { theme: themeName(challenge.theme?.key, { special: challenge.special }) }).replace(' · ', '\u00A0· ');
+  // One face per city, its best photo (the tour lists each city's photos best first).
+  const faces = slides.filter((s, i, all) => all.findIndex(x => x.city.id === s.city.id) === i);
+  const played = t('recap.cities', { count: faces.length });
   return (
-    <Tappable style={styles.yHead} onPress={onPress} accessibilityRole="button" testID="today-yesterday"
-              accessibilityLabel={[when, label, challenge.text].join(', ')} accessibilityHint={t('all.seeWorld')}>
-      <View style={styles.yText}>
-        <View style={styles.yKicker}>
-          <Text style={styles.yWhen} maxFontSizeMultiplier={1.6}>{when}</Text>
-          <ThemeTag theme={key} special={challenge.special?.icon} label={label} small />
-        </View>
-        <Text style={styles.yQuestion}>{challenge.text}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={IconSize.md} color={colors.muted} />
-    </Tappable>
+    <View style={styles.yWrap}>
+      <Text style={styles.yEyebrow}>{t('worlds.eyebrow')}</Text>
+      <Tappable onPress={onPress} accessibilityRole="button" testID="today-yesterday"
+                accessibilityLabel={[label, challenge.text, played].join('. ')} accessibilityHint={t('all.seeWorld')}>
+        <LinearGradient colors={[c.fill, shade(c.fill, 0.8)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.yCard}>
+          <View style={styles.yMark} pointerEvents="none">
+            <ThemeIcon theme={key} special={challenge.special?.icon} size={132} color={colors.white} />
+          </View>
+          <View style={styles.yTop}>
+            <View style={styles.yIcon}><ThemeIcon theme={key} special={challenge.special?.icon} size={17} color={colors.white} /></View>
+            <Text style={styles.yLabel} maxFontSizeMultiplier={1.6}>{label}</Text>
+          </View>
+          <Text style={styles.yQuestion}>{challenge.text}</Text>
+          <View style={styles.yFoot}>
+            <View style={styles.yFaces}>
+              {faces.slice(0, 3).map((s, i) => (
+                <View key={s.city.id} style={[styles.yFace, i > 0 && styles.yFaceNext, { backgroundColor: shade(c.fill, 0.7) }]}>
+                  <Photo thumb={s.proof.thumbUrl} full={s.proof.photoUrl} hash={s.proof.thumbHash} style={StyleSheet.absoluteFill} contentFit="cover" />
+                </View>
+              ))}
+            </View>
+            <Text style={styles.yPlayed} maxFontSizeMultiplier={1.4}>{played}</Text>
+            <View style={styles.yPill}><Text style={[styles.yPillText, { color: c.fill }]} maxFontSizeMultiplier={1.4}>{t('worlds.see')}</Text></View>
+          </View>
+        </LinearGradient>
+      </Tappable>
+    </View>
   );
+}
+
+/** A hex color darkened toward black (`f` = how much of it stays). */
+function shade(hex: string, f: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => Math.round(v * f).toString(16).padStart(2, '0');
+  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
 }
 
 // The pile's back poses (x, y, degrees): the next photo, then the one after; deeper ones are hidden.
@@ -541,11 +577,22 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   votesText: { ...Type.caption, color: c.muted },
   commentsText: { marginRight: Space.sm },
   invite:    { ...Type.body, color: c.muted },
-  // Yesterday's challenge: a 44 pt+ tap target, the chevron saying it opens.
-  yHead:     { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 44, paddingVertical: Space.xs },
-  yText:     { flex: 1, gap: Space.xs },
-  yKicker:   { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Space.sm },
-  yWhen:     { ...Type.caption, fontWeight: '800', color: c.muted, textTransform: 'uppercase', letterSpacing: 0.4 },
-  yQuestion: { ...Type.label, color: c.text },
+  // Yesterday's challenge card (option B): the theme fill, white text.
+  yWrap:     { gap: Space.sm },
+  yEyebrow:  { ...Type.caption, fontWeight: '800', color: c.muted, textTransform: 'uppercase', letterSpacing: 0.4 },
+  yCard:     { borderRadius: Radius.hero, padding: Space.lg, gap: Space.md, overflow: 'hidden' },
+  yMark:     { position: 'absolute', right: -26, top: -24, opacity: 0.12 },
+  yTop:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  yIcon:     { width: 30, height: 30, borderRadius: 9, backgroundColor: tint(c.white, 0.22), alignItems: 'center', justifyContent: 'center' },
+  yLabel:    { ...Type.caption, fontSize: 13, fontWeight: '800', color: c.white, flexShrink: 1 },
+  yQuestion: { ...Type.title, fontSize: 21, lineHeight: 27, color: c.white },
+  // Large text: the pill drops to its own line rather than squeezing the count into broken words.
+  yFoot:     { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Space.sm },
+  yFaces:    { flexDirection: 'row' },
+  yFace:     { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: c.white, overflow: 'hidden' },
+  yFaceNext: { marginLeft: -8 },
+  yPlayed:   { ...Type.caption, fontSize: 14, fontWeight: '700', color: c.white, flexGrow: 1, flexShrink: 1, minWidth: 110 },
+  yPill:     { minHeight: 36, justifyContent: 'center', paddingHorizontal: Space.md, borderRadius: Radius.control, backgroundColor: c.white },
+  yPillText: { ...Type.label, fontSize: 15 },
   hint:      { ...Type.caption, color: c.muted, textAlign: 'center' },
 });

@@ -706,7 +706,10 @@
     "hereIn": "Aquí en {{city}}"
   },
   "worlds": {
-    "tagline": "Mismo reto. Mundos distintos."
+    "tagline": "Mismo reto. Mundos distintos.",
+    "eyebrow": "Mismo reto · mundos distintos",
+    "yesterday": "El reto de ayer · {{theme}}",
+    "see": "Ver"
   },
   "index": {
     "share": "Compartir",

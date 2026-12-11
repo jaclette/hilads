@@ -639,7 +639,13 @@
       "homeIn": "Chez moi à {{city}}"
     },
     "worlds": {
-      "tagline": "Même défi. Des mondes différents."
+      "tagline": "Même défi. Des mondes différents.",
+      "eyebrow": "Même défi · des mondes différents",
+      "yesterday": "Le défi d'hier · {{theme}}",
+      "see": "Voir",
+      "cities_one": "{{count}} ville a joué",
+      "cities_many": "{{count}} de villes ont joué",
+      "cities_other": "{{count}} villes ont joué"
     },
     "index": {
       "share": "Partager",

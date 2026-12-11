@@ -11514,13 +11514,24 @@ body.dc-photos-open .app-promo-banner, body.dch-open .app-promo-banner { display
 .tc { display: flex; flex-direction: column; gap: var(--sp-16); }
 .tc-block { display: flex; flex-direction: column; gap: var(--sp-8); }
 /* The screen's second beat after the hero: a section title (20), not a card's. */
-/* Yesterday's challenge above yesterday's cards (2026-12-06): a whole-row button, the question wraps. */
-.tc-yesterday { display: flex; align-items: center; gap: var(--sp-8); width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--muted); text-align: left; cursor: pointer; font: inherit; }
-.tc-yesterday:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
-.tc-yesterday-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.tc-yesterday-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); }
-.tc-yesterday-when { font-size: 12px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted); }
-.tc-yesterday-q { font-size: 15px; line-height: 1.35; font-weight: 700; color: var(--text); overflow-wrap: break-word; hyphens: none; }
+/* Yesterday's challenge as a card in its theme color (option B, 2026-12-11): white text (5.6:1+ on every theme fill). */
+.tc-ywrap { display: flex; flex-direction: column; gap: var(--sp-8); }
+.tc-yeyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted); }
+.tc-ycard { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: var(--sp-12); width: 100%; box-sizing: border-box; padding: clamp(14px, 6vw, 24px);
+  border: 0; border-radius: var(--r-hero); background: linear-gradient(135deg, var(--fill), color-mix(in srgb, var(--fill) 80%, #000)); color: #fff; text-align: left; cursor: pointer; font: inherit; }
+.tc-ycard:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.tc-ymark { position: absolute; right: -26px; top: -24px; opacity: 0.12; line-height: 0; pointer-events: none; }
+.tc-ytop { position: relative; display: flex; align-items: center; gap: var(--sp-8); }
+.tc-yicon { flex: none; width: 30px; height: 30px; border-radius: 9px; background: rgba(255, 255, 255, 0.22); display: grid; place-items: center; }
+.tc-ylabel { min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.3; }
+/* Whole words only: the question shrinks on narrow screens (200% zoom) rather than splitting a word. */
+.tc-yq { position: relative; font-size: clamp(16px, 5.4vw, 21px); line-height: 1.3; font-weight: 800; letter-spacing: -0.2px; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.tc-yfoot { position: relative; display: flex; align-items: center; gap: var(--sp-8); }
+.tc-yfaces { display: flex; flex: none; }
+.tc-yface { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; box-sizing: border-box; background: color-mix(in srgb, var(--fill) 70%, #000); }
+.tc-yface + .tc-yface { margin-left: -8px; }
+.tc-yplayed { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.tc-ypill { flex: none; min-height: 36px; display: inline-flex; align-items: center; padding: 0 var(--sp-16); border-radius: 999px; background: #fff; color: var(--fill); font-size: 15px; font-weight: 800; }
 .tc-title { margin: 0; font-size: var(--fs-lg); line-height: 1.25; font-weight: 800; letter-spacing: -0.3px; color: var(--text); }
 /* Today's quiet footer: Hi and the week, set apart from the hero and the world's photos. */
 .today-footer { display: flex; flex-direction: column; gap: var(--sp-12); margin-top: var(--sp-16); }
@@ -12678,7 +12689,7 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .ls-giftline { margin: 0; display: flex; gap: var(--sp-8); align-items: center; padding: var(--sp-8) var(--sp-12); border-radius: var(--r-card); background: var(--primary-tint); color: var(--primary-on-tint); font-size: var(--fs-sm); }
 .ls-giftline svg { color: var(--primary-text); flex-shrink: 0; }
 .ls-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-8); }
-.ls-links--center { justify-content: center; gap: var(--sp-24, 24px); }
+.ls-links--center { justify-content: center; gap: var(--sp-24); }
 .ls-link-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; cursor: pointer; }
 .ls-prize-row { display: flex; align-items: center; gap: var(--sp-12); width: 100%; min-height: 84px; padding: 0 var(--sp-12) 0 0; border-radius: var(--r-card); overflow: hidden;
   border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
@@ -13638,7 +13649,7 @@ div.tr-status { cursor: default; }
 .pp-tabs .chat-scope { margin: 0; }
 .pp-tabs .chat-scope-btn { min-height: 44px; }
 .pp-panel, .pp-tab { display: flex; flex-direction: column; gap: var(--sp-12); }
-.pp-empty-card { display: flex; flex-direction: column; align-items: center; gap: var(--sp-8); padding: var(--sp-24, 24px); text-align: center; border: 1.5px dashed var(--ticket-line, var(--line)); border-radius: var(--r-hero, 24px); }
+.pp-empty-card { display: flex; flex-direction: column; align-items: center; gap: var(--sp-8); padding: var(--sp-24); text-align: center; border: 1.5px dashed var(--ticket-line, var(--line)); border-radius: var(--r-hero, 24px); }
 .pp-empty-disc { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--surface2); color: var(--primary-text); }
 .pp-empty-title { margin: 0; font-size: 19px; font-weight: 800; color: var(--text); }
 .pp-empty-card .dc-muted { margin: 0 0 var(--sp-8); }
@@ -13711,10 +13722,10 @@ div.tr-status { cursor: default; }
 .set-switch:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .set-switch, .set-switch::after { transition: none; } }
 .set-unblock { min-height: 40px; padding: 0 14px; }
-.set-empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-8); padding: var(--sp-24, 24px); text-align: center; color: var(--muted); }
+.set-empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-8); padding: var(--sp-24); text-align: center; color: var(--muted); }
 .set-empty b { color: var(--text); }
 .set-account { display: flex; flex-direction: column; gap: var(--sp-16); min-height: 100%; }
-.set-danger { margin-top: auto; display: flex; flex-direction: column; gap: var(--sp-8); padding-top: var(--sp-24, 24px); }
+.set-danger { margin-top: auto; display: flex; flex-direction: column; gap: var(--sp-8); padding-top: var(--sp-24); }
 .set-danger .dc-muted { margin: 0; }
 .set-delete { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-8); min-height: 48px; border: 1.5px solid var(--red, #c0392b); border-radius: 14px; background: none; color: var(--red, #c0392b); font: inherit; font-weight: 800; cursor: pointer; }
 .set-toast { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 950; margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 700; text-align: center; }

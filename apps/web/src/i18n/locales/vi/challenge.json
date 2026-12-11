@@ -610,7 +610,11 @@
       "homeIn": "Ở quê nhà {{city}}"
     },
     "worlds": {
-      "tagline": "Cùng một thử thách. Những thế giới khác nhau."
+      "tagline": "Cùng một thử thách. Những thế giới khác nhau.",
+      "eyebrow": "Cùng thử thách · khác thế giới",
+      "yesterday": "Thử thách hôm qua · {{theme}}",
+      "see": "Xem",
+      "cities_other": "{{count}} thành phố đã chơi"
     },
     "index": {
       "share": "Chia sẻ",

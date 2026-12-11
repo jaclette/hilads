@@ -626,7 +626,12 @@
       "homeIn": "Sa inyo, {{city}}"
     },
     "worlds": {
-      "tagline": "Iisang challenge. Iba-ibang mundo."
+      "tagline": "Iisang challenge. Iba-ibang mundo.",
+      "eyebrow": "Iisang challenge · iba-ibang mundo",
+      "yesterday": "Challenge kahapon · {{theme}}",
+      "see": "Tingnan",
+      "cities_one": "{{count}} city ang naglaro",
+      "cities_other": "{{count}} cities ang naglaro"
     },
     "index": {
       "share": "I-share",

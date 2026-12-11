@@ -706,7 +706,10 @@
     "hereIn": "Ici à {{city}}"
   },
   "worlds": {
-    "tagline": "Même défi. Des mondes différents."
+    "tagline": "Même défi. Des mondes différents.",
+    "eyebrow": "Même défi · des mondes différents",
+    "yesterday": "Le défi d'hier · {{theme}}",
+    "see": "Voir"
   },
   "index": {
     "share": "Partager",

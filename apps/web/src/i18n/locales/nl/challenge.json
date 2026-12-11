@@ -626,7 +626,12 @@
       "homeIn": "Thuis in {{city}}"
     },
     "worlds": {
-      "tagline": "Zelfde challenge. Andere werelden."
+      "tagline": "Zelfde challenge. Andere werelden.",
+      "eyebrow": "Zelfde challenge · andere werelden",
+      "yesterday": "Challenge van gisteren · {{theme}}",
+      "see": "Bekijk",
+      "cities_one": "{{count}} stad speelde mee",
+      "cities_other": "{{count}} steden speelden mee"
     },
     "index": {
       "share": "Delen",

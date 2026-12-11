@@ -626,7 +626,12 @@
       "homeIn": "Back home in {{city}}"
     },
     "worlds": {
-      "tagline": "Same challenge. Different worlds."
+      "tagline": "Same challenge. Different worlds.",
+      "eyebrow": "Same challenge · different worlds",
+      "yesterday": "Yesterday's challenge · {{theme}}",
+      "see": "See",
+      "cities_one": "{{count}} city played",
+      "cities_other": "{{count}} cities played"
     },
     "index": {
       "share": "Share",

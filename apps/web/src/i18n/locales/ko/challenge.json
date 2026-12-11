@@ -610,7 +610,11 @@
       "homeIn": "고향: {{city}}"
     },
     "worlds": {
-      "tagline": "같은 챌린지, 다른 세상."
+      "tagline": "같은 챌린지, 다른 세상.",
+      "eyebrow": "같은 챌린지 · 다른 세상",
+      "yesterday": "어제의 챌린지 · {{theme}}",
+      "see": "보기",
+      "cities_other": "{{count}}개 도시가 참여"
     },
     "index": {
       "share": "공유",

@@ -690,7 +690,16 @@
       "homeIn": "في الوطن، {{city}}"
     },
     "worlds": {
-      "tagline": "التحدّي نفسه. عوالم مختلفة."
+      "tagline": "التحدّي نفسه. عوالم مختلفة.",
+      "eyebrow": "التحدّي نفسه · عوالم مختلفة",
+      "yesterday": "تحدّي الأمس · {{theme}}",
+      "see": "شاهد",
+      "cities_zero": "لم تلعب أي مدينة",
+      "cities_one": "لعبت مدينة واحدة",
+      "cities_two": "لعبت مدينتان",
+      "cities_few": "لعبت {{count}} مدن",
+      "cities_many": "لعبت {{count}} مدينة",
+      "cities_other": "لعبت {{count}} مدينة"
     },
     "index": {
       "share": "مشاركة",

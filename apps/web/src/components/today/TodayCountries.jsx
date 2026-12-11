@@ -90,28 +90,44 @@ function loadTour(cityId, locale, day) {
  * Players' photos only (never a Hilads pick).
  */
 /**
- * Yesterday's challenge above yesterday's cards (2026-12-06): "Yesterday", the theme tag, the question in full
- * (it wraps, never cut). A click opens yesterday's comparison, as "See the world's answers" does.
+ * Yesterday's challenge as a card (option B, docs/mockups/hilads_yesterday_block_mockup.html, 2026-12-11): a small
+ * eyebrow, then a card filled with yesterday's theme color (the Month calendar's and the stamps' colors), white text:
+ * the theme icon in a translucent chip and "Yesterday's challenge · <Theme>", the question in full (it wraps), the
+ * cities that played (their best photos, stacked) with their real count and a white "See" pill. Every theme fill gives
+ * white text 5.6:1 or more; the gradient only darkens. The whole card opens yesterday's comparison.
  */
-function YesterdayHeader({ challenge, t, i18n, onOpen }) {
+function YesterdayCard({ challenge, slides, t, onOpen }) {
   const key = challenge.special ? 'special' : challenge.theme?.key
   const c = themeColor(key)
-  const label = themeName(challenge.theme?.key, { special: challenge.special })
-  const when = i18n.t('time.yesterday', { ns: 'common' })
+  // The dot stays with the word before it (never alone on a line).
+  const label = t('worlds.yesterday', { theme: themeName(challenge.theme?.key, { special: challenge.special }) }).replace(' · ', '\u00A0· ')
+  // One face per city, its best photo (the tour lists each city's photos best first).
+  const faces = slides.filter((s, i, all) => all.findIndex(x => x.city.id === s.city.id) === i)
+  const played = t('worlds.cities', { count: faces.length })
+  const icon = themeIcon(challenge.theme?.key, challenge.special)
   return (
-    <button type="button" className="tc-yesterday" onClick={onOpen} title={t('all.seeWorld')}
-            aria-label={`${when}, ${label}, ${challenge.text}. ${t('all.seeWorld')}`}>
-      <span className="tc-yesterday-text">
-        <span className="tc-yesterday-kicker">
-          <span className="tc-yesterday-when">{when}</span>
-          <span className="ac-tag ac-tag--small" style={{ '--tint': c.tint, '--tone': c.tone }}>
-            <Icon name={themeIcon(challenge.theme?.key, challenge.special)} size={13} />{label}
-          </span>
+    <div className="tc-ywrap">
+      <span className="tc-yeyebrow">{t('worlds.eyebrow')}</span>
+      <button type="button" className="tc-ycard" onClick={onOpen} style={{ '--fill': c.fill }}
+              aria-label={`${label}. ${challenge.text}. ${played}. ${t('all.seeWorld')}`}>
+        <span className="tc-ymark" aria-hidden="true"><Icon name={icon} size={132} /></span>
+        <span className="tc-ytop">
+          <span className="tc-yicon" aria-hidden="true"><Icon name={icon} size={17} /></span>
+          <span className="tc-ylabel">{label}</span>
         </span>
-        <span className="tc-yesterday-q">{challenge.text}</span>
-      </span>
-      <Icon name="chevron-forward" size={18} />
-    </button>
+        <span className="tc-yq">{challenge.text}</span>
+        <span className="tc-yfoot">
+          <span className="tc-yfaces" aria-hidden="true">
+            {faces.slice(0, 3).map(s => (
+              <img key={s.city.id} className="tc-yface" alt="" loading="lazy" src={thumbUrl(s.proof.thumbUrl || s.proof.photoUrl)}
+                   onError={thumbFallback(s.proof.photoUrl)} />
+            ))}
+          </span>
+          <span className="tc-yplayed">{played}</span>
+          <span className="tc-ypill">{t('worlds.see')}</span>
+        </span>
+      </button>
+    </div>
   )
 }
 
@@ -167,15 +183,18 @@ export default function TodayCountries({ today, data }) {
     <div className="tc">
       {(cities.length > 0 || canPlay) && (
         <div className="tc-block">
-          <div className="today-card-head">
-            <span className="tc-title">{cities.length > 0 ? t(copy?.played ?? 'stories.played', { count: cities.length }) : t('worlds.tagline')}</span>
-            {cities.length > 0 && <button type="button" className="dc-link" onClick={() => openDaily('countries', { source: 'today_mosaic' })}>{t('today.seeAll')}</button>}
-          </div>
-          {cities.length === 0 && yesterday.length > 0 && before && (
-            <YesterdayHeader challenge={before} t={t} i18n={i18n} onOpen={() => {
+          {/* Nobody played yet and yesterday had photos: yesterday's challenge as a card in its theme color (option B,
+              2026-12-11), its eyebrow standing for the section title. No yesterday: the tagline and the invite. */}
+          {cities.length === 0 && yesterday.length > 0 && before ? (
+            <YesterdayCard challenge={before} slides={slides} t={t} onOpen={() => {
               track('today_yesterday_opened', { date: before.date, platform_surface: 'web' })
               openDaily('challenge', { date: before.date, source: 'today_yesterday' })
             }} />
+          ) : (
+            <div className="today-card-head">
+              <span className="tc-title">{cities.length > 0 ? t(copy?.played ?? 'stories.played', { count: cities.length }) : t('worlds.tagline')}</span>
+              {cities.length > 0 && <button type="button" className="dc-link" onClick={() => openDaily('countries', { source: 'today_mosaic' })}>{t('today.seeAll')}</button>}
+            </div>
           )}
           <div className="tc-grid">
             {cities.length > 0
