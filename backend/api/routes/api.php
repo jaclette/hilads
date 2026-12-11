@@ -7219,6 +7219,32 @@ $router->add('POST', '/api/v1/conversations/direct', function () {
     ]);
 });
 
+/**
+ * The checks an edited chat text goes through (2026-12-11), the same as sending one: not empty, at most
+ * 1000 characters (as every send path), not banned, a rate limit (edits have their own: 30 per 5 minutes
+ * per network and author), and for public channels the moderation check that sending runs. Refuses with
+ * the send paths' codes (moderation_blocked, banned, rate_limited); returns when the text may be saved.
+ */
+function chatEditGate(string $content, ?string $guestId, bool $moderate, string $where): void
+{
+    if ($content === '')              Response::json(['error' => 'Content required'], 422);
+    // Measured as its send path does: channel sends count bytes (strlen), DM sends characters (mb_strlen).
+    if (($moderate ? strlen($content) : mb_strlen($content)) > 1000) {
+        Response::json(['error' => 'content must not exceed 1000 characters'], 422);
+    }
+    $author = AuthService::currentUser()['id'] ?? $guestId ?? '';
+    if (!RateLimiter::allow('message_edit|' . Request::ip() . '|' . $author, 30, 300)) {
+        Response::json(['error' => 'Too many edits - slow down.', 'code' => 'rate_limited'], 429);
+    }
+    if (BanRepository::isBanned($guestId, Request::ip())) {
+        Response::json(['error' => 'You can no longer post here.', 'code' => 'banned'], 403);
+    }
+    if ($moderate && ($hit = ModerationService::check($content)) !== null) {
+        error_log("[moderation] message edit blocked {$where} reason={$hit['reason']} hit={$hit['hit']}");
+        Response::json(['error' => 'Your message was flagged by moderation - please rephrase.', 'code' => 'moderation_blocked'], 422);
+    }
+}
+
 // ── Edit + delete (channel messages - city/event/topic share `messages`) ─────
 
 // PATCH /api/v1/messages/{messageId}  body: { content, guestId? }
@@ -7233,8 +7259,6 @@ $router->add('PATCH', '/api/v1/messages/{messageId}', function (array $params) {
     $body = Request::json();
     if ($body === null) Response::json(['error' => 'Invalid body'], 400);
     $content = trim((string) ($body['content'] ?? ''));
-    if ($content === '')              Response::json(['error' => 'Content required'], 422);
-    if (mb_strlen($content) > 4000)   Response::json(['error' => 'Content too long'], 422);
 
     $viewer  = AuthService::currentUser();
     $userId  = $viewer['id'] ?? null;
@@ -7244,6 +7268,9 @@ $router->add('PATCH', '/api/v1/messages/{messageId}', function (array $params) {
     if (!$row)                                Response::json(['error' => 'Not found or not owned'], 404);
     if (($row['type'] ?? 'text') !== 'text')  Response::json(['error' => 'Only text messages can be edited'], 422);
     if (!empty($row['deleted_at']))           Response::json(['error' => 'Cannot edit a deleted message'], 410);
+    // The new text passes what a new message must (2026-12-11): an edit never turns a clean message into one
+    // that posting would refuse. Public channels, any of them (city, World, event, topic, challenge).
+    chatEditGate($content, $guestId ?? GuestIdentity::current(), true, 'channel ' . $row['channel_id']);
 
     $editedAt = MessageRepository::edit($messageId, $content);
 
@@ -7297,19 +7324,26 @@ $router->add('DELETE', '/api/v1/messages/{messageId}', function (array $params) 
 $router->add('PATCH', '/api/v1/dm-messages/{messageId}', function (array $params) {
     $user      = AuthService::requireAuth();
     $messageId = strtolower(trim((string) ($params['messageId'] ?? '')));
-    if (!preg_match('/^[a-f0-9]{16}$/', $messageId)) {
+    if (!preg_match('/^[a-f0-9]{32}$/', $messageId)) {  // DM ids are 32 hex (ConversationRepository): {16} refused every DM edit/delete until 2026-12-11
         Response::json(['error' => 'Invalid messageId'], 400);
     }
     $body = Request::json();
     if ($body === null) Response::json(['error' => 'Invalid body'], 400);
     $content = trim((string) ($body['content'] ?? ''));
-    if ($content === '')              Response::json(['error' => 'Content required'], 422);
-    if (mb_strlen($content) > 4000)   Response::json(['error' => 'Content too long'], 422);
 
     $row = ConversationRepository::findOwnedMessage($messageId, $user['id']);
     if (!$row)                                Response::json(['error' => 'Not found or not owned'], 404);
     if (($row['type'] ?? 'text') !== 'text')  Response::json(['error' => 'Only text messages can be edited'], 422);
     if (!empty($row['deleted_at']))           Response::json(['error' => 'Cannot edit a deleted message'], 410);
+    // What sending a DM checks (2026-12-11): 1000 characters, bans, a block in either direction. A DM is
+    // not run through moderation when sent, so not when edited either.
+    chatEditGate($content, GuestIdentity::current(), false, 'dm ' . $row['conversation_id']);
+    $other = Database::pdo()->prepare("SELECT user_id FROM conversation_participants WHERE conversation_id = ? AND user_id != ? LIMIT 1");
+    $other->execute([$row['conversation_id'], $user['id']]);
+    $otherId = $other->fetchColumn() ?: null;
+    if ($otherId !== null && BlockRepository::isBlockedBetween($user['id'], null, (string) $otherId, null)) {
+        Response::json(['error' => 'This conversation is no longer available'], 403);
+    }
 
     $editedAt = ConversationRepository::editMessage($messageId, $content);
     broadcastDmMessageEditedToWs($row['conversation_id'], $messageId, $content, $editedAt);
@@ -7325,7 +7359,7 @@ $router->add('PATCH', '/api/v1/dm-messages/{messageId}', function (array $params
 $router->add('DELETE', '/api/v1/dm-messages/{messageId}', function (array $params) {
     $user      = AuthService::requireAuth();
     $messageId = strtolower(trim((string) ($params['messageId'] ?? '')));
-    if (!preg_match('/^[a-f0-9]{16}$/', $messageId)) {
+    if (!preg_match('/^[a-f0-9]{32}$/', $messageId)) {  // DM ids are 32 hex (ConversationRepository): {16} refused every DM edit/delete until 2026-12-11
         Response::json(['error' => 'Invalid messageId'], 400);
     }
 
