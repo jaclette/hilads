@@ -16,7 +16,7 @@ import { track } from '@/services/analytics';
 import { localizeCityName } from '@/i18n/cityName';
 import { canAccessProfile } from '@/lib/profileAccess';
 import { goBack } from '@/lib/nav';
-import { Avatar, DualPhoto, IconButton } from '@/ui';
+import { Avatar, DualPhoto, IconButton, PhotoTime } from '@/ui';
 import { usePhotoZoom } from '@/ui/usePhotoZoom';
 import { selfieOf } from '@/features/daily/selfie';
 import { prefetchProof } from '@/lib/prefetch';
@@ -346,6 +346,8 @@ function Bottom({ proof, insetBottom, onProfile, onVoters, onShare }: {
   return (
     <View style={[styles.bottom, { paddingBottom: insetBottom + 18 }]} pointerEvents="box-none">
       <View style={styles.info} pointerEvents="box-none">
+        {/* Posted at, on the city's clock: above the author (the photo's bottom-left is under this block). */}
+        <PhotoTime time={proof.localTime} style={styles.timeInline} />
         <TouchableOpacity style={styles.who} onPress={onProfile} accessibilityRole="button" hitSlop={6}>
           <Avatar uri={proof.user.photoUrl} name={name} size={38} ring />
           <Text style={styles.name} numberOfLines={1}>{proof.user.username ? `@${proof.user.username}` : name}</Text>
@@ -405,6 +407,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   cityMeta:    { fontSize: FontSizes.xs, fontWeight: '700', color: c.onCaramelMuted },
   bottom:      { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'flex-end', gap: Space.md, paddingHorizontal: Space.lg },
   info:        { flex: 1, gap: Space.sm },
+  timeInline:  { position: 'relative', left: 0, bottom: 0, alignSelf: 'flex-start' },
   who:         { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   name:        { flexShrink: 1, fontSize: FontSizes.md, fontWeight: '800', color: c.white },
   caption:     { fontSize: FontSizes.md, fontWeight: '500', color: c.white },

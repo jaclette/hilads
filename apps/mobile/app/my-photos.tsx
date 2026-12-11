@@ -7,7 +7,7 @@ import { Spacing, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { fetchMyDailyPhotos } from '@/api/daily';
-import { EmptyState, DualPhoto, Photo, ScreenHeader } from '@/ui';
+import { EmptyState, DualPhoto, Photo, PhotoTime, ScreenHeader } from '@/ui';
 import { selfieOf } from '@/features/daily/selfie';
 import type { DailyProof } from '@/types';
 
@@ -49,6 +49,7 @@ export default function MyPhotosScreen() {
               {item.selfieUrl
                 ? <DualPhoto main={{ uri: item.thumbUrl ?? item.photoUrl, hash: item.thumbHash }} selfie={selfieOf(item)} style={[styles.photo, { width: size, height: size }]} inset="small" interactive={false} />
                 : <Photo thumb={item.thumbUrl} full={item.photoUrl} hash={item.thumbHash} style={[styles.photo, { width: size, height: size }]} contentFit="cover" />}
+              <PhotoTime time={item.localTime} small />
             </TouchableOpacity>
           )}
         />

@@ -17,7 +17,7 @@ import { track } from '@/services/analytics';
 import { localizeCityName, shortCityName } from '@/i18n/cityName';
 import { canAccessProfile } from '@/lib/profileAccess';
 import { goBack } from '@/lib/nav';
-import { Avatar, Button, DualPhoto, IconButton, ModeLabel } from '@/ui';
+import { Avatar, Button, DualPhoto, IconButton, ModeLabel, PhotoTime } from '@/ui';
 import { usePhotoZoom } from '@/ui/usePhotoZoom';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { selfieOf } from '@/features/daily/selfie';
@@ -395,6 +395,8 @@ function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare,
 
       <View style={[styles.bottom, { paddingBottom: insetBottom + 18 }, zoom.zooming && styles.hidden]} pointerEvents={zoom.zooming ? 'none' : 'box-none'}>
         <View style={styles.info} pointerEvents="box-none">
+          {/* Posted at, on the city's clock: above the author (the photo's bottom-left is under this block). */}
+          <PhotoTime time={proof.localTime} style={styles.timeInline} />
           <TouchableOpacity style={styles.who} onPress={() => onProfile(proof.user.id)} accessibilityRole="button" hitSlop={6}>
             <Avatar uri={proof.user.photoUrl} name={name} size={40} ring />
             <View style={styles.flex}>
@@ -509,6 +511,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   burst:       { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
   bottom:      { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'flex-end', gap: Space.md, paddingHorizontal: Space.lg },
   info:        { flex: 1, gap: Space.sm },
+  timeInline:  { position: 'relative', left: 0, bottom: 0, alignSelf: 'flex-start' },
   who:         { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   nameRow:     { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   name:        { flexShrink: 1, fontSize: FontSizes.lg, fontWeight: '800', color: c.white },

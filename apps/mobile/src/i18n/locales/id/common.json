@@ -346,5 +346,8 @@
     "everyNDays_other": "Setiap {{count}} hari",
     "moreNew": "+{{count}} baru",
     "moreNewA11y": "{{count}} pemain baru lainnya. Buka Orang"
+  },
+  "photoTime": {
+    "a11y": "Diposting pukul {{time}} waktu setempat"
   }
 }

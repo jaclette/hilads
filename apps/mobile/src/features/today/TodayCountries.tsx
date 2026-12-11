@@ -24,7 +24,7 @@ import { useSeasonalLive } from '@/features/event/seasonal';
 import { rememberTour, useLastTour } from '@/features/tour/store';
 import { openPhotoFeed } from '@/features/daily/openFeed';
 import { track } from '@/services/analytics';
-import { Avatar, AvatarSize, DualPhoto, Photo, SectionTitle, Tappable, ThemeIcon } from '@/ui';
+import { Avatar, AvatarSize, DualPhoto, Photo, PhotoTime, SectionTitle, Tappable, ThemeIcon } from '@/ui';
 import { selfieOf } from '@/features/daily/selfie';
 import { prefetchProof } from '@/lib/prefetch';
 import { FlagSticker, themeColor, tint } from '@/ui/joy';
@@ -419,6 +419,8 @@ const PileLayer = memo(function PileLayer({ proof, index, n, front, motion, pile
                 {!!badge && <View style={styles.badge} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Text style={styles.badgeText}>{badge}</Text></View>}
               </View>
             )}
+            {/* Posted at, on the city's clock (bottom-left; above the pile's dots when they show). */}
+            <PhotoTime time={proof.localTime} small style={dots > 1 ? styles.timeAboveDots : undefined} />
             {/* Which photo of the pile is on top. */}
             {dots > 1 && (
               <View style={styles.dots}>
@@ -549,6 +551,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
                borderRadius: 8, backgroundColor: c.photoPill },
   dot:       { width: 5, height: 5, borderRadius: 3, backgroundColor: c.photoControl },
   dotOn:     { backgroundColor: c.white },
+  timeAboveDots: { bottom: 30 },
   card:      { borderRadius: Radius.card, overflow: 'hidden', backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line },
   cardFill:  { flex: 1 },
   photo:     { width: '100%', aspectRatio: 1, backgroundColor: c.bg3 },

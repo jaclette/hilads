@@ -9,7 +9,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Space, Radius, Type, Gutter, IconSize, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
-import { Avatar, Button, Crown, EmptyState, Photo } from '@/ui';
+import { Avatar, Button, Crown, EmptyState, Photo, PhotoTime } from '@/ui';
 import { FlagSticker, themeColor } from '@/ui/joy';
 import { RankMedal } from '@/features/daily/RankMedal';
 import { StampStrip } from '@/features/passport/StampStrip';
@@ -288,6 +288,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
                            style={{ width: tile, height: tile }}>
                   <Photo thumb={p.proof.thumbUrl} full={p.proof.photoUrl} hash={p.proof.thumbHash ?? null} style={styles.tile} />
                   {!!p.podium && p.podium <= 3 && <View style={styles.tileMedal}><RankMedal rank={p.podium} podium size={22} /></View>}
+                  <PhotoTime time={p.proof.localTime} small style={styles.tileTime} />
                   <View style={styles.tileLikes}><Ionicons name="heart" size={11} color="#FFFFFF" /><Text style={styles.tileLikesText}>{p.proof.voteCount}</Text></View>
                 </Pressable>
               ))}
@@ -438,10 +439,12 @@ function DuelRow({ duel }: { duel: Duel }) {
       <View style={styles.duel}>
       <View style={styles.duelPhoto}>
         <Photo thumb={duel.mine.thumbUrl} full={duel.mine.photoUrl} hash={duel.mine.thumbHash ?? null} style={styles.tile} />
+        <PhotoTime time={duel.mine.localTime} small style={styles.tileTime} />
         {duel.winner === 'me' && <View style={styles.duelCrown}><Crown size={20} /></View>}
       </View>
       <View style={styles.duelPhoto}>
         <Photo thumb={duel.theirs.thumbUrl} full={duel.theirs.photoUrl} hash={duel.theirs.thumbHash ?? null} style={styles.tile} />
+        <PhotoTime time={duel.theirs.localTime} small style={styles.tileTime} />
         {duel.winner === 'them' && <View style={styles.duelCrown}><Crown size={20} /></View>}
       </View>
       </View>
@@ -494,6 +497,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   grid:        { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
   tile:        { width: '100%', height: '100%', borderRadius: Radius.inner, backgroundColor: c.bg3 },
   tileMedal:   { position: 'absolute', top: 4, left: 4 },
+  tileTime:    { left: 4, bottom: 4 },
   tileLikes:   { position: 'absolute', right: 4, bottom: 4, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 8, paddingHorizontal: 5 },
   tileLikesText: { fontSize: 11, lineHeight: 16, fontWeight: '900', color: '#fff' },
   emptyCard:   { backgroundColor: c.bg2, borderRadius: Radius.card, padding: Space.lg, alignItems: 'center', gap: Space.xs },

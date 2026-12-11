@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Radius, Space, Spacing, Type, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
-import { CityFlag, Photo } from '@/ui';
+import { CityFlag, Photo, PhotoTime } from '@/ui';
 import { shortCityName } from '@/i18n/cityName';
 import { answerText } from '@/features/compare/format';
 import type { DailyCityGroup, DailyProof } from '@/types';
@@ -87,6 +87,7 @@ export function WorldPhotos({ cities, total, withAnswer, onOpen, onSeeAll, onPla
               {c.photo?.photoUrl ? (
                 <View>
                   <Photo thumb={c.photo.thumbUrl} full={c.photo.photoUrl} hash={c.photo.thumbHash} style={styles.photo} contentFit="cover" />
+                  <PhotoTime time={c.photo.localTime} small />
                   {c.mine && <View style={styles.you}><Text style={styles.youText} maxFontSizeMultiplier={1.4}>{t('worldSays.you')}</Text></View>}
                 </View>
               ) : null}

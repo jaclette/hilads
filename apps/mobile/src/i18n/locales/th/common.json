@@ -346,5 +346,8 @@
     "everyNDays_other": "ทุก {{count}} วัน",
     "moreNew": "+{{count}} คนใหม่",
     "moreNewA11y": "ผู้เล่นใหม่อีก {{count}} คน เปิดหน้าผู้คน"
+  },
+  "photoTime": {
+    "a11y": "โพสต์เวลา {{time}} ตามเวลาท้องถิ่น"
   }
 }

@@ -7,7 +7,7 @@ import { Radius, Space, Spacing, Type, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { fetchMyDailyPhotos, fetchUserDaily } from '@/api/daily';
-import { Photo, ScreenHeader } from '@/ui';
+import { Photo, PhotoTime, ScreenHeader } from '@/ui';
 import { themeName } from '@/features/daily/themes';
 import { shortCityName } from '@/i18n/cityName';
 import { themeColor } from '@/ui/joy';
@@ -83,6 +83,7 @@ export default function PassportStampScreen() {
                   <TouchableOpacity key={p.id} onPress={() => router.push(`/daily/${p.date}?proof=${p.id}` as never)} accessibilityRole="button"
                                     accessibilityLabel={[p.date, p.caption].filter(Boolean).join(', ')}>
                     <Photo thumb={p.thumbUrl} full={p.photoUrl} hash={p.thumbHash} style={[styles.photo, { width: size, height: size }]} contentFit="cover" />
+                    <PhotoTime time={p.localTime} small />
                   </TouchableOpacity>
                 ))}
               </View>

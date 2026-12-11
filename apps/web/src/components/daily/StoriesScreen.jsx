@@ -19,6 +19,7 @@ import { DualPhoto, selfieOf } from './DualPhoto'
 import { mediumUrl } from '../../lib/imageThumb'
 import { thumbFallback } from '../../lib/thumbFallback'
 import { placeholderStyle } from '../../lib/thumbhash'
+import PhotoTime from './PhotoTime'
 
 /** How long a photo stays before the next one (no auto-advance with reduced motion). */
 const PHOTO_MS = 5000
@@ -275,6 +276,8 @@ function Bottom({ proof, onProfile, onReport }) {
   return (
     <div className="dc-photos-bottom">
       <div className="dc-photos-info">
+        {/* Posted at, on the city's clock: above the author (the photo's bottom-left is under this block). */}
+        <PhotoTime time={proof.localTime} inline />
         <button type="button" className="dc-photos-who" onClick={onProfile}>
           <AvatarWithFlag userId={proof.user.id} displayName={name} photoUrl={proof.user.photoUrl} size={38} />
           <span className="dc-photos-name">{proof.user.username ? `@${proof.user.username}` : name}{proof.user.localPass && <LocalPassBadge onDark />}</span>

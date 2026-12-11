@@ -18,6 +18,7 @@ import { THEME_KEYS, themeName } from './map/spotsShared'
 import { themeIcon } from '../lib/icons'
 import { useBackLayer } from '../lib/backLayers'
 import { track } from '../lib/analytics'
+import PhotoTime from './daily/PhotoTime'
 
 /**
  * A player's profile, the "mini Passport" (as the app's features/profile/PlayerProfile,
@@ -241,6 +242,7 @@ function PhotoGrid({ items, onOpen, tp }) {
                 aria-label={[p.podium ? tp('podiumA11y', { rank: p.podium }) : null, String(p.proof.voteCount)].filter(Boolean).join(', ')}>
           <img src={p.proof.thumbUrl ?? p.proof.photoUrl} alt="" loading="lazy" />
           {p.podium && p.podium <= 3 && <span className="pp2-tile-medal"><RankMedal rank={p.podium} podium size={22} /></span>}
+          <PhotoTime time={p.proof.localTime} small />
           <em><Icon name="heart" size={11} />{p.proof.voteCount}</em>
         </button>
       ))}
@@ -257,8 +259,8 @@ function DuelRow({ duel, onOpen }) {
     <button type="button" className="pp2-duel" onClick={onOpen} aria-label={themeName(duel.theme)}>
       {/* The theme and the likes on their own line: whole words at any text size (as the app). */}
       <span className="pp2-duel-head"><b style={{ color: tc.light }}>{themeName(duel.theme)}</b><small>{duel.mine.voteCount} – {duel.theirs.voteCount}</small></span>
-      <span className="pp2-duel-ph"><img src={duel.mine.thumbUrl ?? duel.mine.photoUrl} alt="" loading="lazy" />{duel.winner === 'me' && <i><Crown /></i>}</span>
-      <span className="pp2-duel-ph"><img src={duel.theirs.thumbUrl ?? duel.theirs.photoUrl} alt="" loading="lazy" />{duel.winner === 'them' && <i><Crown /></i>}</span>
+      <span className="pp2-duel-ph"><img src={duel.mine.thumbUrl ?? duel.mine.photoUrl} alt="" loading="lazy" /><PhotoTime time={duel.mine.localTime} small />{duel.winner === 'me' && <i><Crown /></i>}</span>
+      <span className="pp2-duel-ph"><img src={duel.theirs.thumbUrl ?? duel.theirs.photoUrl} alt="" loading="lazy" /><PhotoTime time={duel.theirs.localTime} small />{duel.winner === 'them' && <i><Crown /></i>}</span>
     </button>
   )
 }

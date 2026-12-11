@@ -330,5 +330,8 @@
     "everyNDays_other": "Alle {{count}} Tage",
     "moreNew": "+{{count}} neue",
     "moreNewA11y": "{{count}} weitere neue Spieler. Öffnet Leute"
+  },
+  "photoTime": {
+    "a11y": "Gepostet um {{time}} Ortszeit"
   }
 }

@@ -348,5 +348,8 @@
     "everyNDays_other": "Every {{count}} days",
     "moreNew": "+{{count}} new",
     "moreNewA11y": "{{count}} more new players. Opens People"
+  },
+  "photoTime": {
+    "a11y": "Posted at {{time}} local time"
   }
 }

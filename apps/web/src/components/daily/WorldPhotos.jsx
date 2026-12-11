@@ -6,6 +6,7 @@ import { placeholderStyle } from '../../lib/thumbhash'
 import { CityFlag } from '../CityName'
 import Icon from '../Icon'
 import { answerText } from './compareShared'
+import PhotoTime from './PhotoTime'
 
 const SHOWN = 6
 
@@ -44,6 +45,7 @@ export default function WorldPhotos({ cities, total, withAnswer, onOpen, onSeeAl
               {c.photo?.photoUrl && (
                 <span className="wp-photo">
                   <img src={thumbUrl(c.photo.thumbUrl || c.photo.photoUrl)} style={placeholderStyle(c.photo.thumbHash)} onError={thumbFallback(c.photo.photoUrl)} alt="" loading="lazy" />
+                  <PhotoTime time={c.photo.localTime} small />
                   {c.mine && <span className="wp-you">{t('worldSays.you')}</span>}
                 </span>
               )}

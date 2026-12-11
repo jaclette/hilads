@@ -5,6 +5,7 @@ import { track } from '../../lib/analytics'
 import { thumbFallback } from '../../lib/thumbFallback'
 import AvatarWithFlag from '../AvatarWithFlag'
 import Icon from '../Icon'
+import PhotoTime from '../daily/PhotoTime'
 import { FlagSticker, themeColor } from '../joy/Joy'
 import { answerText } from '../daily/compareShared'
 import { rememberCountries } from '../daily/countryOrder'
@@ -350,6 +351,8 @@ function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = nul
               {badge && <span className="seasonal-badge seasonal-badge--inline" aria-hidden="true">{badge}</span>}
             </span>
           )}
+          {/* Posted at, on the city's clock (bottom-left; above the pile's dots when they show). */}
+          <PhotoTime time={p.localTime} small className={swipeable ? 'photo-time--above-dots' : ''} />
           {/* Which photo of the pile is on top. */}
           {swipeable && (
             <span className="tc-dots" aria-hidden="true">

@@ -330,5 +330,8 @@
     "everyNDays_other": "每 {{count}} 天",
     "moreNew": "+{{count}} 位新人",
     "moreNewA11y": "還有 {{count}} 位新玩家。打開「人」"
+  },
+  "photoTime": {
+    "a11y": "當地時間 {{time}} 發布"
   }
 }

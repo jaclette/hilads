@@ -914,6 +914,8 @@ export interface DailyProof {
   approvedAt:       number | null;
   editedAt:         number | null;
   createdAt:        number | null;
+  /** The post time on the photo city's clock (hour and minute only); null/absent without a known timezone. */
+  localTime?:       { hour: number; minute: number } | null;
 }
 
 /** The Today hero's photo: the day's most voted answer (SPEC 9.3). */

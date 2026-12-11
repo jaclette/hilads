@@ -348,5 +348,8 @@
     "everyNDays_other": "हर {{count}} दिन",
     "moreNew": "+{{count}} नए",
     "moreNewA11y": "{{count}} और नए खिलाड़ी। लोग खोलता है"
+  },
+  "photoTime": {
+    "a11y": "स्थानीय समय {{time}} पर पोस्ट की गई"
   }
 }

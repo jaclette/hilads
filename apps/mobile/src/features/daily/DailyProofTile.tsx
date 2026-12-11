@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Space, Border, FontSizes, Radius, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
-import { Avatar, CityName, DualPhoto, Photo , Chip, ModeLabel } from '@/ui';
+import { Avatar, CityName, DualPhoto, Photo, PhotoTime, Chip, ModeLabel } from '@/ui';
 import { selfieOf } from '@/features/daily/selfie';
 import { prefetchProof } from '@/lib/prefetch';
 import { DailyVoteButton } from './DailyVoteButton';
@@ -35,10 +35,13 @@ export function DailyProofTile({ proof, onPress, compact = false, top = false }:
   return (
     <TouchableOpacity style={styles.tile} onPress={onPress} onPressIn={() => prefetchProof(proof)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={[name, proof.city?.name ?? null, proof.caption || null, t('a11y.likes', { count: proof.voteCount }),
                         proof.worldRank !== null && proof.worldRank <= 3 ? t('a11y.rank', { rank: proof.worldRank }) : null].filter(Boolean).join(', ')}>
-      {proof.selfieUrl
-        ? <DualPhoto main={{ uri: proof.thumbUrl ?? proof.photoUrl, hash: proof.thumbHash }} selfie={selfieOf(proof)} style={styles.photo} inset="small" interactive={false} />
-        : <Photo thumb={proof.thumbUrl} full={proof.photoUrl} hash={proof.thumbHash} style={styles.photo} contentFit="cover" transition={150} />}
-      {proof.worldRank !== null && proof.worldRank <= 3 && <RankMedal rank={proof.worldRank} style={styles.medal} />}
+      <View>
+        {proof.selfieUrl
+          ? <DualPhoto main={{ uri: proof.thumbUrl ?? proof.photoUrl, hash: proof.thumbHash }} selfie={selfieOf(proof)} style={styles.photo} inset="small" interactive={false} />
+          : <Photo thumb={proof.thumbUrl} full={proof.photoUrl} hash={proof.thumbHash} style={styles.photo} contentFit="cover" transition={150} />}
+        {proof.worldRank !== null && proof.worldRank <= 3 && <RankMedal rank={proof.worldRank} style={styles.medal} />}
+        <PhotoTime time={proof.localTime} small />
+      </View>
       <View style={styles.meta}>
         <View style={styles.nameRow}>
           <Text style={styles.name} numberOfLines={1}>{name}</Text>
@@ -90,6 +93,8 @@ function CompactTile({ proof, onPress, top }: { proof: DailyProof; onPress: () =
           ? <DualPhoto main={{ uri: proof.thumbUrl ?? proof.photoUrl, hash: proof.thumbHash }} selfie={selfieOf(proof)} style={styles.photo} inset="small" interactive={false} />
           : <Photo thumb={proof.thumbUrl} full={proof.photoUrl} hash={proof.thumbHash} style={styles.photo} contentFit="cover" transition={150} />}
         {proof.worldRank !== null && proof.worldRank <= 3 && <RankMedal rank={proof.worldRank} style={styles.medal} />}
+        {/* "Top photo" holds the bottom-left corner: the time moves right. */}
+        <PhotoTime time={proof.localTime} small style={top ? styles.timeRight : undefined} />
         {top && (
           <View style={styles.top}>
             <Text style={styles.topText} numberOfLines={1}>{`👑 ${t('countries.topPhoto')}`}</Text>
@@ -150,6 +155,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   cfoot:   { marginTop: 'auto', paddingTop: Space.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: Space.md },
   comments: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   commentsText: { fontSize: FontSizes.xs, fontWeight: '700', color: c.muted },
+  timeRight: { left: 'auto', right: 6 },
   top:     { position: 'absolute', left: 8, bottom: 8, maxWidth: '90%', paddingHorizontal: Space.sm, paddingVertical: Space.xs, borderRadius: 12, backgroundColor: c.photoPill },
   topText: { fontSize: FontSizes.xs, fontWeight: '800', color: c.white },
   hint:    { padding: Space.sm, borderRadius: 10, backgroundColor: c.text },

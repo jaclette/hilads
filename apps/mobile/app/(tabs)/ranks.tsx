@@ -10,7 +10,7 @@ import { useApp } from '@/context/AppContext';
 import { AppHeader } from '@/features/shell/AppHeader';
 import { SeasonalScope } from '@/features/event/SeasonalArt';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, Button, Segmented, Tappable, ThemeIcon } from '@/ui';
+import { Avatar, Button, Segmented, Tappable, ThemeIcon, PhotoTime } from '@/ui';
 import { Photo } from '@/ui/Photo';
 import { RankMedal } from '@/features/daily/RankMedal';
 import { ScopeToggle } from '@/ui/ScopeToggle';
@@ -281,6 +281,8 @@ function TodayEmpty({ data, open }: { data: PhotosRanks; open: (proofs: DailyPro
                        accessibilityLabel={[p.user.username ? '@' + p.user.username : p.user.displayName, p.city?.name ? shortCityName(p.city.name) : null].filter(Boolean).join(', ')}>
               <Photo thumb={p.thumbUrl} full={p.photoUrl} hash={p.thumbHash} style={StyleSheet.absoluteFill} contentFit="cover" />
               {!!p.city && <View style={styles.gridFlag}><FlagSticker country={p.city.country} size={16} /></View>}
+              {/* The flag holds the bottom-left corner: the time sits bottom-right. */}
+              <PhotoTime time={p.localTime} small style={styles.gridTime} />
             </Pressable>
           ))}
         </View>
@@ -744,6 +746,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   grid:         { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   gridCell:     { borderRadius: 14, overflow: 'hidden', backgroundColor: c.bg3 },
   gridFlag:     { position: 'absolute', left: 6, bottom: 6 },
+  gridTime:     { left: 'auto', right: 6 },
   yRow:         { flexDirection: 'row', gap: Space.md, justifyContent: 'center' },
   yCell:        { alignItems: 'center', gap: 4, width: 96 },
   yPhoto:       { width: 88, height: 110, borderRadius: 16, borderWidth: 3 },

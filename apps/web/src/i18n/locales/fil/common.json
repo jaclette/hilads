@@ -330,5 +330,8 @@
     "everyNDays_other": "Tuwing {{count}} araw",
     "moreNew": "+{{count}} bago",
     "moreNewA11y": "{{count}} pang bagong player. Binubuksan ang Mga tao"
+  },
+  "photoTime": {
+    "a11y": "Na-post nang {{time}} sa lokal na oras"
   }
 }

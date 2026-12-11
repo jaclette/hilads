@@ -4,7 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Space, Radius, Gutter, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
-import { EmptyState, Photo, Screen, ScreenHeader } from '@/ui';
+import { EmptyState, Photo, PhotoTime, Screen, ScreenHeader } from '@/ui';
 import { RankMedal } from '@/features/daily/RankMedal';
 import { openPhotoFeed } from '@/features/daily/openFeed';
 import { fetchUserPhotos, type ProfilePhoto } from '@/api/profile';
@@ -42,6 +42,7 @@ export default function UserPhotosScreen() {
                                onPress={() => openPhotoFeed(items.map(p => p.proof), item.proof.id, 'profile_all')}>
                       <Photo thumb={item.proof.thumbUrl} full={item.proof.photoUrl} hash={item.proof.thumbHash ?? null} style={styles.tile} />
                       {!!item.podium && item.podium <= 3 && <View style={styles.medal}><RankMedal rank={item.podium} podium size={22} /></View>}
+                      <PhotoTime time={item.proof.localTime} small style={styles.time} />
                       <View style={styles.likes}><Text style={styles.likesText}>❤️ {item.proof.voteCount}</Text></View>
                     </Pressable>
                   )} />
@@ -56,6 +57,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   row:       { gap: Space.sm },
   tile:      { width: '100%', height: '100%', borderRadius: Radius.inner, backgroundColor: c.bg3 },
   medal:     { position: 'absolute', top: 4, left: 4 },
+  time:      { left: 4, bottom: 4 },
   likes:     { position: 'absolute', right: 4, bottom: 4, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 8, paddingHorizontal: 5 },
   likesText: { fontSize: 11, lineHeight: 16, fontWeight: '900', color: '#fff' },
 });

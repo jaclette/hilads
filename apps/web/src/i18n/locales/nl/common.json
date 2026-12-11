@@ -330,5 +330,8 @@
     "everyNDays_other": "Elke {{count}} dagen",
     "moreNew": "+{{count}} nieuw",
     "moreNewA11y": "Nog {{count}} nieuwe spelers. Opent Mensen"
+  },
+  "photoTime": {
+    "a11y": "Geplaatst om {{time}} lokale tijd"
   }
 }

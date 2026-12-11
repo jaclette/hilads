@@ -13923,3 +13923,14 @@ div.tr-status { cursor: default; }
   background: var(--surface); color: var(--text); margin: 0; }
 .ls-too-late svg { flex: none; color: var(--warning); margin-top: 2px; }
 .tr-row-votes { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+
+/* The post time on the photo city's clock (2026-12-11): bottom-left of the photo (selfie top-left, count top-right). */
+.photo-time { position: absolute; left: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 11px;
+  background: rgba(0, 0, 0, 0.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: #fff; font-size: 12px; line-height: 15px; font-weight: 800;
+  white-space: nowrap; pointer-events: none; }
+.photo-time svg { color: #FFD86A; flex: none; }
+.photo-time--night svg { color: #CFE0FF; }
+.photo-time--small { left: 6px; bottom: 6px; padding: 2px 6px; gap: 3px; font-size: 11px; line-height: 14px; }
+.photo-time--inline { position: static; align-self: flex-start; }
+.photo-time--right { left: auto; right: 6px; }
+.photo-time--above-dots { bottom: 30px; }

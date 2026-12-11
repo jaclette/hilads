@@ -22,6 +22,7 @@ import { DualPhoto, selfieOf } from './DualPhoto'
 import { mediumUrl } from '../../lib/imageThumb'
 import { thumbFallback } from '../../lib/thumbFallback'
 import { placeholderStyle } from '../../lib/thumbhash'
+import PhotoTime from './PhotoTime'
 
 const LIMIT = 60
 /** Two taps closer than this are a double tap (a vote). */
@@ -273,6 +274,8 @@ function Slide({ proof, hint, onProfile, onVoters, onReport }) {
       <div className="dc-photos-shade" aria-hidden="true" />
       <div className="dc-photos-bottom">
         <div className="dc-photos-info">
+          {/* Posted at, on the city's clock: above the author (the photo's bottom-left is under this block). */}
+          <PhotoTime time={proof.localTime} inline />
           <button type="button" className="dc-photos-who" onClick={() => onProfile(proof.user)}>
             <AvatarWithFlag userId={proof.user.id} displayName={name} photoUrl={proof.user.photoUrl} size={40} />
             <span className="dc-photos-who-body">

@@ -350,5 +350,8 @@
     "everyNDays_other": "De {{count}} em {{count}} dias",
     "moreNew": "+{{count}} novos",
     "moreNewA11y": "Mais {{count}} jogadores novos. Abre Pessoas"
+  },
+  "photoTime": {
+    "a11y": "Publicada às {{time}}, hora local"
   }
 }

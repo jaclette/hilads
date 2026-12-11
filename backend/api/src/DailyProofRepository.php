@@ -48,7 +48,7 @@ final class DailyProofRepository
                dc.challenge_date, dc.theme AS challenge_theme, dc.compare_type, dc.compare_unit_i18n,
                dc.text_i18n AS challenge_text_i18n, dc.compare_question_i18n, dc.special_id AS challenge_special_id,
                u.username, u.display_name, u.profile_photo_url,
-               ch.name AS city_name, cc.country AS city_country,
+               ch.name AS city_name, cc.country AS city_country, cc.timezone AS city_timezone,
                wr.rank AS world_rank, cr.rank AS city_rank,
                (lp.user_id IS NOT NULL) AS author_local_pass,
                pl.name AS spot_name, pl.status AS spot_status
@@ -747,6 +747,39 @@ final class DailyProofRepository
         }) ?: null;
     }
 
+    /**
+     * A post time on its city's clock: {hour, minute} (0-23, 0-59), never
+     * seconds or a date. Null without a time or a valid IANA timezone, so a
+     * photo never shows a wrong time. Pure.
+     */
+    public static function localTime(?string $createdAt, ?string $timezone): ?array
+    {
+        if ($createdAt === null || $createdAt === '' || $timezone === null || $timezone === '') {
+            return null;
+        }
+        try {
+            $at = (new DateTimeImmutable($createdAt))->setTimezone(new DateTimeZone($timezone));
+        } catch (\Throwable $e) {
+            return null;
+        }
+        return ['hour' => (int) $at->format('G'), 'minute' => (int) $at->format('i')];
+    }
+
+    /** A city's IANA timezone (for rows built outside SELECT), once per city per request. */
+    private static function cityTimezone(?string $cityId): ?string
+    {
+        static $memo = [];
+        if ($cityId === null || $cityId === '') {
+            return null;
+        }
+        if (!array_key_exists($cityId, $memo)) {
+            $stmt = Database::pdo()->prepare('SELECT timezone FROM cities WHERE channel_id = ?');
+            $stmt->execute([$cityId]);
+            $memo[$cityId] = ($tz = $stmt->fetchColumn()) !== false && $tz !== null && $tz !== '' ? (string) $tz : null;
+        }
+        return $memo[$cityId];
+    }
+
     public static function format(array $row, ?string $viewerId = null): array
     {
         $isMine = $viewerId !== null && $viewerId === $row['user_id'];
@@ -808,6 +841,8 @@ final class DailyProofRepository
             'approvedAt'       => self::ts($row['approved_at']),
             'editedAt'         => self::ts($row['edited_at']),
             'createdAt'        => self::ts($row['created_at']),
+            // The post time on the city's clock (the chip on the photo): hour and minute only, null without a timezone.
+            'localTime'        => self::bool($row['is_suggestion'] ?? false) ? null : self::localTime($row['created_at'] ?? null, $row['city_timezone'] ?? self::cityTimezone($row['city_id'] ?? null)),
             // A Hilads suggestion (the official account's answer): its badge and photo credit instead of a person.
             'suggestion'       => self::bool($row['is_suggestion'] ?? false),
             'credit'           => self::bool($row['is_suggestion'] ?? false) ? ($row['photo_credit'] ?? null) : null,

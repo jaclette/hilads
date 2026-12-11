@@ -346,5 +346,8 @@
     "everyNDays_other": "Mỗi {{count}} ngày",
     "moreNew": "+{{count}} mới",
     "moreNewA11y": "Thêm {{count}} người chơi mới. Mở Mọi người"
+  },
+  "photoTime": {
+    "a11y": "Đăng lúc {{time}} giờ địa phương"
   }
 }

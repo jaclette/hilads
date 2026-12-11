@@ -396,5 +396,8 @@
     "everyNDays_many": "كل {{count}} أيام",
     "moreNew": "+{{count}} جديد",
     "moreNewA11y": "لاعبون جدد آخرون: {{count}}. يفتح الناس"
+  },
+  "photoTime": {
+    "a11y": "نُشرت الساعة {{time}} بالتوقيت المحلي"
   }
 }

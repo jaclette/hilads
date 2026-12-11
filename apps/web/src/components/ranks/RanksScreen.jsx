@@ -15,6 +15,7 @@ import { themeIcon } from '../../lib/icons'
 import { Confetti, FitText, MEDAL, Movement, Podium, RaceBar, RankRow, YouBar } from './parts'
 import { IndexCarousel } from '../daily/Comparisons'
 import RivalsBlock from './RivalsBlock'
+import PhotoTime from '../daily/PhotoTime'
 
 // Scoring v2: players are ranked for this season (the default, it starts over every month) and all time.
 const PERIODS = { photos: ['today', 'yesterday', 'week', 'alltime'], players: ['season', 'alltime'], cities: ['today', 'week', 'alltime'] }
@@ -267,6 +268,8 @@ function TodayEmpty({ data, open }) {
             <button key={p.id} type="button" onClick={() => open(unliked, p)} aria-label={[handle(p.user), p.city?.name ? shortCityName(p.city.name) : null].filter(Boolean).join(', ')}>
               <RankImg proof={p} className="r6-grid-photo" flag={22} />
               {p.city && <span className="r6-grid-flag"><FlagSticker country={p.city.country} size={16} /></span>}
+              {/* The flag holds the bottom-left corner: the time sits bottom-right. */}
+              <PhotoTime time={p.localTime} small className="photo-time--right" />
             </button>
           ))}
         </div>
