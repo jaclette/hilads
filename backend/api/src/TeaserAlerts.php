@@ -19,7 +19,7 @@ declare(strict_types=1);
  */
 final class TeaserAlerts
 {
-    public const MODES = ['every' => 'Every event', 'digest' => 'Daily digest', 'off' => 'Off'];
+    public const MODES = AdminSeen::MODES;
     public const AUTO_DIGEST_AFTER = 20;
     public const KINDS = ['guess' => 'Guess', 'change' => 'Changed guess', 'in' => 'I\'m in', 'email' => 'Email left'];
     public const SOURCES = ['app' => 'app', 'join' => '/join', 'web' => 'web home'];
@@ -32,35 +32,29 @@ final class TeaserAlerts
 
     public static function mode(): string
     {
-        $m = AppConfig::settings()['teaser_alerts_mode'] ?? 'every';
-        return isset(self::MODES[$m]) ? $m : 'every';
+        return AdminSeen::mode('teaser', 'every');
     }
 
     /** The digest's hour, Saigon (0-23). */
     public static function digestHour(): int
     {
-        $h = (int) (AppConfig::settings()['teaser_alerts_hour'] ?? 21);
-        return $h >= 0 && $h <= 23 ? $h : 21;
+        return AdminSeen::digestHour('teaser');
     }
 
     public static function save(string $mode, int $hour, string $by): void
     {
-        if (!isset(self::MODES[$mode])) throw new InvalidArgumentException('Unknown alert mode.');
-        if ($hour < 0 || $hour > 23) throw new InvalidArgumentException('The digest hour: 0 to 23.');
-        AppConfig::saveSetting('teaser_alerts_mode', $mode, $by);
-        AppConfig::saveSetting('teaser_alerts_hour', (string) $hour, $by);
+        AdminSeen::saveAlerts('teaser', $mode, $hour, $by);
     }
 
     /** The Saigon date the pushes switched to the digest (past AUTO_DIGEST_AFTER events), or null. */
     public static function autoDigestDate(): ?string
     {
-        $d = AppConfig::settings()['teaser_alerts_auto_digest'] ?? '';
-        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) ? $d : null;
+        return AdminSeen::autoDigestDate('teaser');
     }
 
     public static function today(?int $now = null): string
     {
-        return (new DateTimeImmutable('@' . ($now ?? time())))->setTimezone(new DateTimeZone(self::TZ))->format('Y-m-d');
+        return AdminSeen::today($now);
     }
 
     // ── Recording ────────────────────────────────────────────────────────────
@@ -113,18 +107,9 @@ final class TeaserAlerts
     private static function queuePush(array $season, array $row): void
     {
         if (self::mode() !== 'every') return;
-        $today = self::today();
-        if (self::autoDigestDate() === $today) return;   // switched for the rest of the day
-        $n = self::countSince(self::dayStart($today));
-        if ($n > self::AUTO_DIGEST_AFTER) {
-            // Once a day: the switch, said in one push and in Admin.
-            if (PushOnce::claim("teaser_auto_digest:{$today}", ['owner']) !== []) {
-                AppConfig::saveSetting('teaser_alerts_auto_digest', $today, 'auto');
-                self::$pending[] = ['[Admin] Teaser · busy day', 'More than ' . self::AUTO_DIGEST_AFTER . ' events today: switched to the daily digest until tomorrow.'];
-            }
-            return;
-        }
-        self::$pending[] = ['[Admin] Teaser', self::eventText($season, $row)];
+        $push = AdminSeen::everyOrSwitch('teaser', 'Teaser', self::countSince(self::dayStart(self::today())), self::AUTO_DIGEST_AFTER,
+                                         ['[Admin] Teaser', self::eventText($season, $row)]);
+        if ($push !== null) self::$pending[] = $push;
     }
 
     /** "New guess: Japan · India · /join", "New I'm in · guest · app". */
@@ -163,22 +148,9 @@ final class TeaserAlerts
         return self::$pending !== [];
     }
 
-    /** To the owner's devices only (the photo alerts' account and Android channel); opens the Teaser tab. */
     private static function pushOwner(string $title, string $body): void
     {
-        $ownerId = trim((string) getenv('ADMIN_TEST_USER_ID'));
-        if ($ownerId === '') return;
-        $st = Database::pdo()->prepare('SELECT token, platform, admin_channel FROM mobile_push_tokens WHERE user_id = ?');
-        $st->execute([$ownerId]);
-        $own = $plain = [];
-        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $t) {
-            if ($t['platform'] === 'android' && $t['admin_channel'] === PhotoWatch::ADMIN_CHANNEL) $own[] = $t['token']; else $plain[] = $t['token'];
-        }
-        $base = rtrim(getenv('API_PUBLIC_URL') ?: 'https://api.hilads.live', '/');
-        // type admin_photo: the apps open adminUrl in the browser for it (no app update needed).
-        $data = ['adminUrl' => $base . '/admin/launch-season?tab=teaser'];
-        MobilePushService::sendToTokens($own, $title, $body, $data, 'admin_photo', 'default', PhotoWatch::ADMIN_CHANNEL);
-        MobilePushService::sendToTokens($plain, $title, $body, $data, 'admin_photo');
+        AdminSeen::pushOwner($title, $body, AdminSeen::PAGES['teaser'][1]);
     }
 
     // ── The digest ───────────────────────────────────────────────────────────
@@ -189,20 +161,9 @@ final class TeaserAlerts
      */
     public static function tick(?int $now = null): bool
     {
-        $now ??= time();
-        $mode = self::mode();
-        if ($mode === 'off') return false;
-        $today = self::today($now);
-        $at = self::dayStart($today) + self::digestHour() * 3600;
-        if ($now < $at) return false;
-        if ($mode === 'every') {
-            $auto = self::autoDigestDate();
-            if ($auto === null || self::dayStart($auto) < $at - 2 * 86400) return false;
-        }
-        $d = self::digest($at);
-        if ($d['events'] === 0) return false;
-        if (PushOnce::claim("teaser_digest:{$today}", ['owner']) === []) return false;
-        self::pushOwner('[Admin] Teaser · last 24 h', self::digestText($d));
+        $at = AdminSeen::digestDue('teaser', 'every', $now ?? time(), static fn(int $at): bool => self::digest($at)['events'] > 0);
+        if ($at === null) return false;
+        self::pushOwner('[Admin] Teaser · last 24 h', self::digestText(self::digest($at)));
         return true;
     }
 
@@ -270,11 +231,16 @@ final class TeaserAlerts
 
     // ── Admin reads ──────────────────────────────────────────────────────────
 
-    /** Events since the Teaser tab was last opened (the badge on "Seasons"). */
+    /** Events since the Teaser tab was last opened (the badge on "Seasons", AdminSeen). */
     public static function unseenCount(): int
     {
-        $seen = AppConfig::settings()['teaser_seen_at'] ?? '';
-        $st = Database::pdo()->prepare("SELECT count(*) FROM teaser_events WHERE created_at > coalesce(nullif(?, '')::timestamptz, '-infinity')");
+        return AdminSeen::count('teaser');
+    }
+
+    /** AdminSeen's counter: events newer than the seen-at text. */
+    public static function countSinceSeen(string $seen): int
+    {
+        $st = Database::pdo()->prepare("SELECT count(*) FROM teaser_events WHERE created_at > ?::timestamptz");
         $st->execute([$seen]);
         return (int) $st->fetchColumn();
     }
@@ -282,13 +248,7 @@ final class TeaserAlerts
     /** The Teaser tab opens: returns when it was last opened (timestamptz text, '' the first time), then marks now. */
     public static function markSeen(string $by): string
     {
-        $prev = AppConfig::settings()['teaser_seen_at'] ?? '';
-        Database::pdo()->prepare("
-            INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES ('teaser_seen_at', now()::text, now(), ?)
-            ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by
-        ")->execute([$by]);
-        AppConfig::forgetSettings();
-        return $prev;
+        return AdminSeen::markSeen('teaser', $by);
     }
 
     /**

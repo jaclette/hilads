@@ -7,6 +7,7 @@ use PHPUnit\Framework\TestCase;
 require_once __DIR__ . '/../src/Contest.php';
 require_once __DIR__ . '/../src/ContestTeaser.php';
 require_once __DIR__ . '/../src/CountryNames.php';
+require_once __DIR__ . '/../src/AdminSeen.php';
 require_once __DIR__ . '/../src/TeaserAlerts.php';
 
 /** The owner's teaser alerts (2026-12-10): push texts, the feed's pairs, the digest line. Pure. */

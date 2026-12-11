@@ -195,6 +195,10 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/scoring') {
     require __DIR__ . '/scoring.php';
 
+} elseif ($uri === '/admin/badges') {
+    admin_require_login();
+    admin_badges_json();
+
 } elseif ($uri === '/admin/arrivals/recent') {
     require __DIR__ . '/arrivals_recent.php';
 

@@ -47,6 +47,27 @@ $isoFlag = static function (?string $cc): string {
     return mb_chr(127397 + ord($cc[0])) . mb_chr(127397 + ord($cc[1]));
 };
 
+// Alerts to the owner's phone for arrivals (ArrivalAlerts): off, every arrival, or a daily digest at an hour.
+$me = AdminAuth::user();
+$by = (string) ($me['email'] ?? 'admin');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verify();
+    try {
+        AdminSeen::saveAlerts('arrivals', (string) ($_POST['mode'] ?? ''), (int) ($_POST['hour'] ?? 21), $by);
+        $m = ArrivalAlerts::mode();
+        flash_set('success', 'Arrival alerts: ' . AdminSeen::MODES[$m] . ($m === 'digest' ? ' at ' . sprintf('%02d:00', AdminSeen::digestHour('arrivals')) . ' Saigon' : '') . '.');
+    } catch (\Throwable $e) {
+        flash_set('error', $e->getMessage());
+    }
+    header('Location: /admin/arrivals');
+    exit;
+}
+
+// Opening the page resets the "Arrivals" badge (AdminSeen); the rows newer than the last visit are highlighted.
+$arrivalsSeenPrev = $channel === '' ? AdminSeen::markSeen('arrivals', $by) : AdminSeen::seenAt('arrivals');
+$arrivalsSeenTs = AdminSeen::epoch($arrivalsSeenPrev);
+$arrivalsNew = $channel === '' && $arrivalsSeenPrev !== '' ? ArrivalAlerts::countSinceSeen($arrivalsSeenPrev) : 0;
+
 admin_head('Arrivals');
 admin_nav('/admin/arrivals');
 ?>
@@ -326,7 +347,39 @@ admin_nav('/admin/arrivals');
             GROUP BY c.id, c.name, ci.country ORDER BY n DESC LIMIT 200
         ");
         $cityOptions->execute([':ds' => $ds, ':de' => $de]);
-        echo recent_arrivals_section($pdo, recent_arrivals_filters($_GET, $ds, $de), $from, $to, 'recent', $cityOptions->fetchAll(PDO::FETCH_ASSOC));
+        $aMode = ArrivalAlerts::mode();
+        $aHour = AdminSeen::digestHour('arrivals');
+        $aAuto = AdminSeen::autoDigestDate('arrivals');
+        $sgn = static fn(int $ts): string => (new DateTimeImmutable('@' . $ts))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('M j, H:i');
+        ?>
+        <?= flash_html() ?>
+        <div class="card" style="padding:12px 14px;margin:0 0 12px">
+            <p style="margin:0 0 8px">
+                <?php if ($arrivalsSeenTs > 0): ?>
+                    <b><?= $arrivalsNew ?> new arrival<?= $arrivalsNew === 1 ? '' : 's' ?></b> since your last visit (<?= ui_e($sgn($arrivalsSeenTs)) ?> Saigon)<?= $arrivalsNew > 0 ? ', highlighted below' : '' ?>.
+                <?php else: ?>
+                    From now on, the arrivals since your last visit are counted on "Arrivals" in the menu and highlighted here.
+                <?php endif; ?>
+                <span style="color:var(--faint);font-size:12px">Internal and test people, and arrivals marked "not counted", never count.</span>
+            </p>
+            <form method="POST" action="/admin/arrivals" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0">
+                <?= csrf_input() ?>
+                <span>Alerts to your phone:</span>
+                <?php foreach (['off' => 'Off', 'every' => 'Every arrival', 'digest' => 'Daily digest'] as $k => $l): ?>
+                    <label><input type="radio" name="mode" value="<?= $k ?>"<?= $aMode === $k ? ' checked' : '' ?>> <?= $l ?></label>
+                <?php endforeach; ?>
+                <label>digest at <select name="hour"><?php for ($h = 0; $h < 24; $h++): ?><option value="<?= $h ?>"<?= $h === $aHour ? ' selected' : '' ?>><?= sprintf('%02d:00', $h) ?></option><?php endfor; ?></select> Saigon</label>
+                <button type="submit" class="btn btn-sm">Save</button>
+            </form>
+            <p style="margin:6px 0 0;color:var(--faint);font-size:12px">Every arrival: one push each, to your account only. Past <?= ArrivalAlerts::AUTO_DIGEST_AFTER ?> in a day (Saigon) the pushes stop until midnight and that day goes into a digest at <?= sprintf('%02d:00', $aHour) ?>.</p>
+            <?php if ($aAuto !== null && $aAuto === AdminSeen::today()): ?>
+                <p class="flash" style="margin:8px 0 0;background:var(--warn-soft);color:var(--text)">More than <?= ArrivalAlerts::AUTO_DIGEST_AFTER ?> arrivals today: switched to the daily digest (<?= sprintf('%02d:00', $aHour) ?> Saigon) for the rest of the day. Every arrival again tomorrow.</p>
+            <?php endif; ?>
+        </div>
+        <?php
+        $raFilters = recent_arrivals_filters($_GET, $ds, $de);
+        $raFilters['seen'] = $arrivalsSeenTs;
+        echo recent_arrivals_section($pdo, $raFilters, $from, $to, 'recent', $cityOptions->fetchAll(PDO::FETCH_ASSOC));
 
     elseif ($view === 'sources'):
         // Where people came from, and on what.

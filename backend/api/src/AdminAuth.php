@@ -53,6 +53,7 @@ final class AdminAuth
         ['#^/admin/(login|logout)#',                      'public'],
         ['#^/admin/assets/#',                             'public'],
         ['#^/admin/account#',                             'self'],
+        ['#^/admin/badges$#',                             'self'],   // the sidebar counts (every signed-in admin)
         ['#^/admin/search#',                              'any'],
         ['#^/admin/?$#',                                  'any'],
         ['#^/admin/(danger|scores|ranks|thumbs)#',        'danger'],

@@ -158,8 +158,9 @@ function admin_badges(): array
             'proposals' => $n(fn () => class_exists('DailyProposals') ? DailyProposals::pendingCount() : 0),
             'photos'    => $n(fn () => class_exists('PhotoWatch') ? PhotoWatch::unseenCount() : 0),
             'cities'    => $n(fn () => CityAdmin::newAutoCount()),
-            // Teaser guesses, "I'm in" and emails since the Teaser tab was last opened (TeaserAlerts).
+            // "New since last opened" (AdminSeen): teaser guesses, "I'm in" and emails; arrivals. Internal people never.
             'teaser'    => $n(fn () => class_exists('TeaserAlerts') ? TeaserAlerts::unseenCount() : 0),
+            'arrivals'  => $n(fn () => class_exists('ArrivalAlerts') ? ArrivalAlerts::unseenCount() : 0),
             // Open reports of every kind on the Reports page: players, chat messages (text), photo comments.
             'reports'   => $n(fn () => Database::pdo()->query("SELECT count(*) FROM user_reports WHERE status = 'open'")->fetchColumn())
                          + $n(fn () => Database::pdo()->query("SELECT count(DISTINCT r.message_id) FROM message_reports r JOIN messages m ON m.id = r.message_id AND m.type = 'text' WHERE r.status = 'open'")->fetchColumn())
@@ -212,6 +213,63 @@ function admin_mark_users_seen(): ?int
     } catch (\Throwable) {
         return null;
     }
+}
+
+/** GET /admin/badges: the sidebar counts as JSON, for the refresh every minute (no page reload). */
+function admin_badges_json(): void
+{
+    $out = admin_badges() + ['signups' => admin_new_signups()];
+    $links = [];
+    foreach ($out as $k => $n) if ((int) $n > 0 && isset(AdminSeen::PAGES[$k])) $links[$k] = AdminSeen::PAGES[$k][1];
+    $links['cities'] = '/admin/cities?view=auto';
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['counts' => array_map('intval', $out), 'links' => $links]);
+}
+
+/**
+ * Every minute while the tab is visible: the sidebar counts and the group totals from GET /admin/badges, in place.
+ * Same look as the server render (count / quiet / info "+N", 99+, the link to the badge's page when there are new).
+ */
+function admin_badges_refresh_script(): string
+{
+    return <<<'HTML'
+<script>
+(() => {
+  const fmt = (n, info) => n > 99 ? '99+' : (info ? '+' + n : String(n));
+  const apply = ({ counts, links }) => {
+    document.querySelectorAll('.sidebar details.navgroup').forEach((g) => {
+      let total = 0;
+      g.querySelectorAll('a[data-badge]').forEach((a) => {
+        const k = a.dataset.badge, n = Number(counts[k] || 0), info = k === 'signups';
+        if (!info) total += n;
+        let c = a.querySelector('.count');
+        if (n > 0) {
+          if (!c) { c = document.createElement('span'); c.className = 'count' + (k === 'cities' ? ' quiet' : '') + (info ? ' info' : ''); c.setAttribute('aria-hidden', info ? 'true' : 'false'); a.appendChild(c); }
+          c.textContent = fmt(n, info);
+        } else if (c) c.remove();
+        a.setAttribute('href', n > 0 && links[k] ? links[k] : a.dataset.href);
+      });
+      const s = g.querySelector('summary');
+      let gc = s.querySelector('.gcount');
+      if (total > 0) { if (!gc) { gc = document.createElement('span'); gc.className = 'gcount'; s.appendChild(gc); } gc.textContent = fmt(total, false); }
+      else if (gc) gc.remove();
+    });
+  };
+  let last = Date.now();
+  const refresh = async () => {
+    if (document.visibilityState !== 'visible') return;
+    last = Date.now();
+    try {
+      const r = await fetch('/admin/badges', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      if (r.ok) apply(await r.json());
+    } catch { /* next minute */ }
+  };
+  setInterval(refresh, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - last > 60000) refresh(); });
+})();
+</script>
+HTML;
 }
 
 /** Drop the cached counts after an action that changes them (photo seen, report handled…). */
@@ -291,7 +349,7 @@ function admin_menu(): array
             ['/admin/game-settings', 'Settings', 'cog', '#^/admin/game-settings#', null],
         ]],
         ['growth', 'Growth', [
-            ['/admin/arrivals', 'Arrivals', 'door', '#^/admin/arrivals#', null],
+            ['/admin/arrivals', 'Arrivals', 'door', '#^/admin/arrivals#', 'arrivals'],
             ['/admin/push', 'Push', 'bell', '#^/admin/push#', null],
             ['/admin/email', 'Email', 'mail', '#^/admin/email#', null],
             ['/admin/worlds', 'Worlds studio', 'film', '#^/admin/worlds#', null],
@@ -337,9 +395,11 @@ function admin_nav(string $current = ''): void
             if (!$info) $groupCount += $n;
             $count = $n > 0 ? '<span class="count' . ($badgeKey === 'cities' ? ' quiet' : '') . ($info ? ' info' : '') . '" aria-hidden="' . ($info ? 'true' : 'false') . '">'
                    . ($n > 99 ? '99+' : ($info ? '+' . $n : $n)) . '</span>' : '';
-            $to = $badgeKey === 'cities' && $n > 0 ? '/admin/cities?view=auto' : ($badgeKey === 'teaser' && $n > 0 ? '/admin/launch-season?tab=teaser' : $href);
+            $to = $badgeKey === 'cities' && $n > 0 ? '/admin/cities?view=auto'
+                : ($n > 0 && $badgeKey !== null && isset(AdminSeen::PAGES[$badgeKey]) ? AdminSeen::PAGES[$badgeKey][1] : $href);
             $a11y = $info && $n > 0 ? ' aria-label="' . $e($text . ', ' . ($n > 99 ? '99+ new sign-ups' : $n . ' new sign-up' . ($n === 1 ? '' : 's'))) . '"' : '';
-            $html .= '<a href="' . $e($to) . '"' . ($isCurrent ? ' aria-current="page"' : '') . ' title="' . $e($text) . '"' . $a11y . '>'
+            $html .= '<a href="' . $e($to) . '"' . ($isCurrent ? ' aria-current="page"' : '') . ' title="' . $e($text) . '"' . $a11y
+                   . ($badgeKey ? ' data-badge="' . $e($badgeKey) . '" data-href="' . $e($href) . '"' : '') . '>'
                    . admin_icon($icon) . '<span class="lbl">' . $e($text) . '</span>' . $count . '</a>';
         }
         if ($html === '') continue;
@@ -349,6 +409,7 @@ function admin_nav(string $current = ''): void
            . '</summary><nav class="nav">' . $html . '</nav></details>';
     }
     echo '</aside><div class="main">';
+    echo admin_badges_refresh_script();
 
     $u = AdminAuth::user();
     $initials = mb_strtoupper(mb_substr((string) $u['name'], 0, 1));

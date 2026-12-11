@@ -34,6 +34,8 @@ function recent_arrivals_filters(array $q, string $ds, string $de): array
         'src'      => in_array($src, ['all', 'reddit', 'organic', 'app'], true) ? $src : 'all',
         'type'     => in_array($type, ['all', 'guest', 'account'], true) ? $type : 'all',
         'internal' => ($q['ra_internal'] ?? '') === '1',
+        // Rows newer than this (epoch) are new since the last visit, highlighted (AdminSeen); 0 = none.
+        'seen'     => max(0, (int) ($q['seen'] ?? 0)),
         'before'   => $cur($q['before'] ?? null),
         'after'    => $cur($q['after'] ?? null),
     ];
@@ -158,7 +160,11 @@ function recent_arrivals_ago(int $ts): string
     };
 }
 
-function recent_arrivals_rows_html(array $rows): string
+/**
+ * $newAfter (epoch): rows newer are highlighted as new since the last visit, flagged ones never ("not counted"); -1
+ * highlights every row (the refresh: they arrived while the page was open). Internal rows are never highlighted.
+ */
+function recent_arrivals_rows_html(array $rows, int $newAfter = 0, bool $internalShown = false): string
 {
     if (!$rows) return '';
     $yes = '<span class="badge b-ok">yes</span>';
@@ -178,7 +184,8 @@ function recent_arrivals_rows_html(array $rows): string
              : (in_array($r['platform'], ['ios', 'android'], true) ? 'app'
              : ($r['acc_id'] || (int) $r['ts'] >= RECENT_ARRIVALS_UTM_SINCE ? 'direct' : null));
         ?>
-        <tr data-cursor="<?= ui_e($r['at_text'] . '|' . $r['id']) ?>">
+        <?php $isNew = !$internalShown && $newAfter !== 0 && ($r['flag'] ?? null) === null && ($newAfter < 0 || (int) $r['ts'] > $newAfter); ?>
+        <tr data-cursor="<?= ui_e($r['at_text'] . '|' . $r['id']) ?>"<?= $isNew ? ' class="ra-new"' : '' ?>>
             <td style="white-space:nowrap"><?= recent_arrivals_time((int) $r['ts']) ?></td>
             <td>
                 <div style="display:flex;align-items:center;gap:8px">
@@ -231,7 +238,7 @@ function recent_arrivals_json(PDO $pdo, array $f): void
     [$rows, $next] = recent_arrivals_fetch($pdo, $f);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    echo json_encode(['html' => recent_arrivals_rows_html($rows), 'count' => count($rows), 'next' => $next]);
+    echo json_encode(['html' => recent_arrivals_rows_html($rows, $f['after'] ? -1 : $f['seen'], $f['internal']), 'count' => count($rows), 'next' => $next]);
 }
 
 /** The section under the chart: filters, the table, Load more, and the 60 s refresh. */
@@ -243,6 +250,10 @@ function recent_arrivals_section(PDO $pdo, array $f, string $from, string $to, s
     $state = array_filter(['ra_city' => $f['city'], 'ra_src' => $f['src'] !== 'all' ? $f['src'] : '', 'ra_type' => $f['type'] !== 'all' ? $f['type'] : '', 'ra_internal' => $f['internal'] ? '1' : '']);
     $sel = 'background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px';
     ob_start(); ?>
+    <style>
+        #recent tr.ra-new td { background: var(--brand-soft) }
+        #recent tr.ra-new td:first-child { box-shadow: inset 3px 0 0 var(--brand) }
+    </style>
     <section id="recent">
         <form method="GET" action="/admin/arrivals#recent" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
             <input type="hidden" name="from" value="<?= ui_e($from) ?>"><input type="hidden" name="to" value="<?= ui_e($to) ?>"><input type="hidden" name="view" value="<?= ui_e($view) ?>">
@@ -279,7 +290,7 @@ function recent_arrivals_section(PDO $pdo, array $f, string $from, string $to, s
                     <th style="width:100px">Platform</th><th style="width:170px">Source</th><th style="width:70px;text-align:center">Played</th>
                     <th style="width:70px;text-align:center">Photo</th><th style="width:140px">Actions</th>
                 </tr></thead>
-                <tbody id="ra-body"><?= $rows ? recent_arrivals_rows_html($rows) : '<tr class="ra-empty"><td colspan="9" class="no-results">No arrivals in this range.</td></tr>' ?></tbody>
+                <tbody id="ra-body"><?= $rows ? recent_arrivals_rows_html($rows, $f['seen'], $f['internal']) : '<tr class="ra-empty"><td colspan="9" class="no-results">No arrivals in this range.</td></tr>' ?></tbody>
             </table>
         </div>
         <div style="text-align:center;margin:14px 0">
@@ -288,7 +299,7 @@ function recent_arrivals_section(PDO $pdo, array $f, string $from, string $to, s
     </section>
     <script>
     (() => {
-        const params = <?= json_encode(array_merge(['from' => $from, 'to' => $to], $state), JSON_UNESCAPED_SLASHES) ?>;
+        const params = <?= json_encode(array_merge(['from' => $from, 'to' => $to, 'seen' => (string) $f['seen']], $state), JSON_UNESCAPED_SLASHES) ?>;
         const body = document.getElementById('ra-body');
         const more = document.getElementById('ra-more');
         const updated = document.getElementById('ra-updated');

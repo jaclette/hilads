@@ -1066,6 +1066,10 @@ class NotificationRepository
                 }
             }
             $joinMsg = MessageRepository::addJoinEvent($channelId, $arriverGuestId, $arriverNickname, $arriverUserId, $country, Request::ip(), Request::platform(), $how, $flag);
+            // The owner's push for a new arrival (Admin › Arrivals, off by default; internal and flagged never).
+            if (class_exists('ArrivalAlerts')) {
+                ArrivalAlerts::record($arriverUserId, $arriverGuestId, $arriverNickname, $cityName ?? (CityRepository::findById($channelId)['name'] ?? null), Request::platform(), $flag);
+            }
             // Arrival avatar for the live row, same as the fetched ones carry -
             // without it a real-time arrival showed a letter avatar in the
             // arrivals sheet until the feed was refetched.

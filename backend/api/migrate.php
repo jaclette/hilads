@@ -5981,4 +5981,9 @@ if (!$pdo->query("SELECT 1 FROM teaser_events LIMIT 1")->fetchColumn()) {
     echo "  OK  teaser_events filled: {$n} event(s) so far, marked as seen\n";
 }
 
+// ── 2026-12-10: Arrivals badge (AdminSeen): new arrivals count from the deploy, not from the beginning ──
+$pdo->exec("INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES ('arrivals_seen_at', now()::text, now(), 'migrate')
+            ON CONFLICT (key) DO NOTHING");
+echo "  OK  arrivals_seen_at\n";
+
 echo "\nDone.\n";

@@ -776,6 +776,12 @@ $router->add('GET', '/internal/run-cron', function () {
         } catch (\Throwable $e) {
             error_log('[cron] teaser digest failed: ' . $e->getMessage());
         }
+        // ── Arrival alerts: the owner's daily digest when chosen (Admin › Arrivals, off by default) ──
+        try {
+            if (class_exists('ArrivalAlerts')) ArrivalAlerts::tick();
+        } catch (\Throwable $e) {
+            error_log('[cron] arrivals digest failed: ' . $e->getMessage());
+        }
         // ── Launch Season: the winner announcement, once, to the participants (2026-12-09) ──
         try {
             if (class_exists('ContestNotify')) ContestNotify::dispatchResults();
