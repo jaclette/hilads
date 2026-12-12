@@ -879,6 +879,13 @@
       "done": "Te apuntaste ✓ · Te diremos la respuesta el {{date}}",
       "today": "Ver el reto de hoy",
       "close": "Cerrar"
+    },
+    "confirmEmail": {
+      "title": "Confirma tu correo para que cuente",
+      "text": "Tus puntos cuentan en el concurso cuando confirmes tu correo. Abre el enlace que te enviamos.",
+      "send": "Envíame el enlace",
+      "sent": "Enlace enviado: revisa tu bandeja de entrada (y el spam).",
+      "error": "No se pudo enviar. Inténtalo de nuevo en un momento."
     }
   },
   "hub": {

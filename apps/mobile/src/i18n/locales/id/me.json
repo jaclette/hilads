@@ -847,6 +847,13 @@
       "done": "Kamu ikut ✓ · Kami kasih tahu jawabannya pada {{date}}",
       "today": "Lihat tantangan hari ini",
       "close": "Tutup"
+    },
+    "confirmEmail": {
+      "title": "Konfirmasi emailmu agar dihitung",
+      "text": "Poinmu dihitung dalam kontes setelah emailmu dikonfirmasi. Buka tautan yang kami kirim.",
+      "send": "Kirimi aku tautannya",
+      "sent": "Tautan terkirim: cek kotak masuk (dan spam).",
+      "error": "Gagal mengirim. Coba lagi sebentar lagi."
     }
   },
   "hub": {

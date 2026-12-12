@@ -883,6 +883,13 @@
         "wrong": "Bạn đã đoán {{guess}}.",
         "found": "{{pct}}% người chơi đoán đúng.",
         "share": "Chia sẻ: mình đoán đúng"
+      },
+      "confirmEmail": {
+        "title": "Xác nhận email để được tính điểm",
+        "text": "Điểm của bạn được tính trong cuộc thi khi email đã được xác nhận. Mở đường link chúng tôi đã gửi.",
+        "send": "Gửi link cho tôi",
+        "sent": "Đã gửi link: kiểm tra hộp thư đến (và thư rác).",
+        "error": "Không gửi được. Thử lại sau giây lát."
       }
     }
   },

@@ -865,6 +865,13 @@
       "done": "Kasali ka na ✓ · Sasabihin namin ang sagot sa {{date}}",
       "today": "Tingnan ang challenge ngayon",
       "close": "Isara"
+    },
+    "confirmEmail": {
+      "title": "Kumpirmahin ang email mo para mabilang",
+      "text": "Mabibilang ang points mo sa contest kapag nakumpirma na ang email mo. Buksan ang link na pinadala namin.",
+      "send": "Ipadala sa akin ang link",
+      "sent": "Naipadala ang link: tingnan ang inbox mo (at spam).",
+      "error": "Hindi naipadala. Subukan ulit mamaya."
     }
   },
   "hub": {

@@ -1,0 +1,314 @@
+{
+  "name": "teaser-2026-12-12",
+  "out": "docs/videos/teaser/2026-12-12",
+  "bpm": 120,
+  "track": {
+    "file": "tools/promo/.cache/teaser/music/611603.mp3",
+    "start": 16.01,
+    "volume": 1,
+    "bpm": 120,
+    "title": "Dance Upbeat Pop",
+    "author": "Kulakovka",
+    "page": "https://pixabay.com/music/dance-dance-upbeat-pop-611603/",
+    "license": "Pixabay Content License (https://pixabay.com/service/license-summary/): free for commercial use including ads, no attribution required",
+    "download": "https://cdn.pixabay.com/download/audio/2026/09/28/audio_ab051cb923.mp3",
+    "note": "Not registered with Content ID on Pixabay (checked 2026-12-12; most upbeat tracks there are, and those get claimed on TikTok and YouTube). The track starts on its drop; cuts land on its beat."
+  },
+  "countries": {
+    "vietnam": "Vietnam",
+    "japan": "Japan",
+    "mexico": "Mexico"
+  },
+  "versions": [
+    {
+      "lang": "en",
+      "order": [
+        "vietnam",
+        "japan",
+        "mexico"
+      ]
+    },
+    {
+      "lang": "es",
+      "order": [
+        "mexico",
+        "vietnam",
+        "japan"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "from": 0,
+      "to": 3.5,
+      "kind": "montage",
+      "slot": "culture",
+      "note": "the trip: one short shot per country",
+      "lines": {
+        "en": [
+          "Win 7 days in a *mystery* destination."
+        ],
+        "es": [
+          "Gana 7 días en un destino *misterioso*."
+        ]
+      }
+    },
+    {
+      "from": 3.5,
+      "to": 7.5,
+      "kind": "montage",
+      "slot": "icon",
+      "rotate": 1,
+      "stickers": true,
+      "note": "one shot per country, a ? on each",
+      "lines": {
+        "en": [
+          "Vietnam, Japan or Mexico?"
+        ],
+        "es": [
+          "¿Vietnam, Japón o México?"
+        ]
+      }
+    },
+    {
+      "from": 7.5,
+      "to": 11.5,
+      "kind": "shots",
+      "use": [
+        "photo"
+      ],
+      "note": "someone taking a photo with a phone",
+      "lines": {
+        "en": [
+          "It's a photo game.\nOne photo a day."
+        ],
+        "es": [
+          "Es un juego de fotos.\nUna foto al día."
+        ]
+      }
+    },
+    {
+      "from": 11.5,
+      "to": 15.5,
+      "kind": "shots",
+      "use": [
+        "plane",
+        "road"
+      ],
+      "note": "travel: plane window, then the road",
+      "lines": {
+        "en": [
+          "The best player wins the trip."
+        ],
+        "es": [
+          "El mejor jugador gana el viaje."
+        ]
+      }
+    },
+    {
+      "from": 15.5,
+      "to": 19,
+      "kind": "sideBySide",
+      "slot": "panel",
+      "note": "the three countries side by side, ? stickers",
+      "lines": {
+        "en": [
+          "Guess where."
+        ],
+        "es": [
+          "Adivina dónde."
+        ]
+      }
+    },
+    {
+      "from": 19,
+      "to": 22,
+      "kind": "brand",
+      "note": "brand card, stamp and the small line",
+      "lines": {
+        "en": [
+          "Guess and play: link below"
+        ],
+        "es": [
+          "Adivina y juega: enlace abajo"
+        ]
+      },
+      "stamp": {
+        "en": "Starts Feb 1 2027",
+        "es": "Empieza 1 feb 2027"
+      },
+      "small": {
+        "en": "Starts Feb 1, 2027 · Free · 18+\nUnlocks at 500 players",
+        "es": "Empieza el 1 de febrero de 2027\nGratis · +18\nSe desbloquea con 500 jugadores"
+      }
+    }
+  ],
+  "clipLicense": {
+    "name": "Pixabay Content License",
+    "url": "https://pixabay.com/service/license-summary/",
+    "note": "Free for commercial use including advertising, no attribution required, modification allowed. Not allowed: standalone resale, recognisable brands used commercially, misleading use, use in a trademark."
+  },
+  "pexelsLicense": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "note": "Free for commercial use including advertising, no attribution required, modification allowed. Not allowed: selling unaltered copies, implying endorsement by people or brands shown, showing identifiable people in a bad light, redistributing as stock."
+  },
+  "clips": {
+    "vietnam": {
+      "culture": {
+        "id": 59303,
+        "page": "https://pixabay.com/videos/id-59303/",
+        "url": "https://cdn.pixabay.com/video/2020/12/15/59303-492700405_large.mp4",
+        "author": "trilemedia",
+        "source": "4096x2160",
+        "seconds": 10,
+        "start": 2.0,
+        "focus": 0.45,
+        "label": "Basket boats in the coconut forest, Hoi An (aerial)"
+      },
+      "icon": {
+        "id": 221990,
+        "page": "https://pixabay.com/videos/id-221990/",
+        "url": "https://cdn.pixabay.com/video/2024/07/19/221990_large.mp4",
+        "author": "1990media",
+        "source": "3840x2160",
+        "seconds": 11,
+        "start": 2.0,
+        "focus": 0.5,
+        "label": "Ha Long Bay, boats between the karsts"
+      },
+      "panel": {
+        "id": 178426,
+        "page": "https://pixabay.com/videos/id-178426/",
+        "url": "https://cdn.pixabay.com/video/2023/08/30/178426-859483725_large.mp4",
+        "author": "chuduyen215",
+        "source": "3840x2160",
+        "seconds": 20,
+        "start": 8.0,
+        "focus": 0.45,
+        "label": "Rice terraces (aerial)"
+      }
+    },
+    "japan": {
+      "culture": {
+        "id": 334650,
+        "page": "https://pixabay.com/videos/id-334650/",
+        "url": "https://cdn.pixabay.com/video/2026/02/15/334650_large.mp4",
+        "author": "stephnino",
+        "source": "3840x2160",
+        "seconds": 10,
+        "start": 4.5,
+        "focus": 0.5,
+        "label": "Kiyomizu-dera in autumn, Kyoto"
+      },
+      "icon": {
+        "id": 214939,
+        "page": "https://pixabay.com/videos/id-214939/",
+        "url": "https://cdn.pixabay.com/video/2024/06/02/214939_large.mp4",
+        "author": "kanenori",
+        "source": "3840x2160",
+        "seconds": 13,
+        "start": 3.0,
+        "focus": 0.47,
+        "label": "Mount Fuji over the clouds"
+      },
+      "panel": {
+        "id": 298643,
+        "page": "https://pixabay.com/videos/id-298643/",
+        "url": "https://cdn.pixabay.com/video/2025/08/20/298643_large.mp4",
+        "author": "kanenori",
+        "source": "2160x3840",
+        "seconds": 21,
+        "start": 13.0,
+        "focus": 0.5,
+        "label": "Yasaka pagoda at sunset, Kyoto"
+      }
+    },
+    "mexico": {
+      "culture": {
+        "id": "pexels-33112851",
+        "site": "pexels",
+        "page": "https://www.pexels.com/video/aerial-view-of-guanajuato-s-colorful-streets-33112851/",
+        "url": "https://videos.pexels.com/video-files/33112851/14114188_3840_2160_30fps.mp4",
+        "author": "Juan TM",
+        "source": "3840x2160",
+        "seconds": 8,
+        "start": 2.0,
+        "focus": 0.38,
+        "label": "Guanajuato basilica and colourful streets (aerial)"
+      },
+      "icon": {
+        "id": "pexels-30514510",
+        "site": "pexels",
+        "page": "https://www.pexels.com/video/chichen-itza-pyramid-under-blue-skies-30514510/",
+        "url": "https://videos.pexels.com/video-files/30514510/13073508_2160_3840_30fps.mp4",
+        "author": "Jesus Alfonso",
+        "source": "2160x3840",
+        "seconds": 5,
+        "start": 0.3,
+        "focus": 0.5,
+        "label": "Chichén Itzá under a blue sky"
+      },
+      "panel": {
+        "id": "pexels-26956614",
+        "site": "pexels",
+        "page": "https://www.pexels.com/video/the-water-is-blue-and-surrounded-by-trees-26956614/",
+        "url": "https://videos.pexels.com/video-files/26956614/12036637_3840_2160_30fps.mp4",
+        "author": "Florian Delée",
+        "source": "3840x2160",
+        "seconds": 14,
+        "start": 4.0,
+        "focus": 0.5,
+        "label": "Cenote with a waterfall, Yucatán"
+      }
+    }
+  },
+  "extras": {
+    "photo": {
+      "id": "pexels-26626394",
+      "site": "pexels",
+      "page": "https://www.pexels.com/video/a-person-holding-a-cell-phone-with-a-sunset-in-the-background-26626394/",
+      "url": "https://videos.pexels.com/video-files/26626394/11978853_2160_3840_60fps.mp4",
+      "author": "Ahmed",
+      "source": "2160x3840",
+      "seconds": 8,
+      "start": 0.2,
+      "focus": 0.5,
+      "label": "Taking a photo with a phone, from behind, sunset over water"
+    },
+    "plane": {
+      "id": "pexels-35546312",
+      "site": "pexels",
+      "page": "https://www.pexels.com/video/aerial-view-of-airplane-wing-mid-flight-35546312/",
+      "url": "https://videos.pexels.com/video-files/35546312/15059495_2160_3840_30fps.mp4",
+      "author": "Aman Uttam",
+      "source": "2160x3840",
+      "seconds": 11,
+      "start": 1.0,
+      "focus": 0.5,
+      "label": "Plane window, wing over the clouds (cropped to leave out a stencil)",
+      "crop": {
+        "x": 0.33,
+        "y": 0.04,
+        "w": 0.67
+      }
+    },
+    "road": {
+      "id": "pexels-28346937",
+      "site": "pexels",
+      "page": "https://www.pexels.com/video/a-view-from-inside-a-car-looking-at-the-road-28346937/",
+      "url": "https://videos.pexels.com/video-files/28346937/12364110_2160_3840_30fps.mp4",
+      "author": "fabian Phot",
+      "source": "2160x3840",
+      "seconds": 22,
+      "start": 10.0,
+      "focus": 0.5,
+      "label": "The road ahead, mountains and a lake"
+    }
+  },
+  "notes": [
+    "Spanish checked for Mexico: tú imperative (Gana, Adivina, juega) as Mexican ads use, 'enlace' (understood everywhere; 'link' is also common in Mexico), date written 'el 1 de febrero de 2027', '+18' as Mexican age ratings are written.",
+    "Country order: English Vietnam, Japan, Mexico; Spanish Mexico, Vietnam, Japan. The '?' card turns the order by one so every country gets the same number of beats on screen.",
+    "The plane window clip is cropped to its upper right to leave out a 'do not walk' stencil on the wing; no airline marking is visible."
+  ]
+}

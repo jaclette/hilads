@@ -913,6 +913,13 @@
         "wrong": "Apostaste por {{guess}}.",
         "found": "El {{pct}} % de los jugadores acertó.",
         "share": "Compartir: acerté"
+      },
+      "confirmEmail": {
+        "title": "Confirma tu correo para que cuente",
+        "text": "Tus puntos cuentan en el concurso cuando confirmes tu correo. Abre el enlace que te enviamos.",
+        "send": "Envíame el enlace",
+        "sent": "Enlace enviado: revisa tu bandeja de entrada (y el spam).",
+        "error": "No se pudo enviar. Inténtalo de nuevo en un momento."
       }
     }
   },

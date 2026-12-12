@@ -64,6 +64,20 @@ function Panels({ items, clips, length, stickers = null, from = 0 }) {
   );
 }
 
+/** A "?" sticker that pops in at frame `at` (relative to its sequence) and wobbles; x is its centre. */
+function Sticker({ at, x, y, size = 150, tilt = 0, i = 0 }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (f < at) return null;
+  const p = spring({ frame: f - at, fps, config: { damping: 9, stiffness: 160, mass: 0.6 } });
+  const wobble = Math.sin((f - at) / 6 + i) * 4;
+  return (
+    <div style={{ position: 'absolute', left: x - size / 2, top: y, width: size, height: size, borderRadius: size / 2,
+      backgroundColor: YELLOW, color: '#1d1a16', fontFamily: FONT, fontWeight: 800, fontSize: size * 0.69, lineHeight: `${size}px`, textAlign: 'center',
+      boxShadow: '0 10px 30px rgba(0,0,0,0.35)', transform: `scale(${p}) rotate(${tilt + wobble}deg)` }}>?</div>
+  );
+}
+
 /** One line of text, centred in the safe area: in with a quick rise, out with a short fade unless it ends the video. */
 function Line({ text, length, last, size = 88 }) {
   const f = useCurrentFrame();
@@ -74,7 +88,7 @@ function Line({ text, length, last, size = 88 }) {
   return (
     <div style={{ position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: TEXT_Y, transform: `translateY(-50%) translateY(${(1 - p) * 26}px) scale(${0.94 + 0.06 * p})`,
       opacity: Math.min(p * 1.4, 1) * out, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: size, lineHeight: 1.14, letterSpacing: -0.5,
-      color: '#fff', textShadow: SHADOW, textWrap: 'balance' }}>
+      color: '#fff', textShadow: SHADOW, textWrap: 'balance', whiteSpace: 'pre-line' }}>
       {parts.map((pt, i) => <span key={i} style={pt.hi ? { color: YELLOW } : null}>{pt.text}</span>)}
     </div>
   );
@@ -100,15 +114,15 @@ function Brand({ scene }) {
         <div style={{ marginTop: 14, fontFamily: FONT, fontWeight: 800, fontSize: 54, color: '#fff', letterSpacing: 0.5, textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>Hilads</div>
       </div>
       {f >= stampIn && (
-        <div style={{ position: 'absolute', left: CX - 330, top: 1090, width: 660, textAlign: 'center', transform: `rotate(-6deg) scale(${1.5 - 0.5 * s})`, opacity: Math.min(1, s * 1.6) }}>
+        <div style={{ position: 'absolute', left: SAFE.left, top: 1090, width: SAFE.right - SAFE.left, textAlign: 'center', transform: `rotate(-6deg) scale(${1.5 - 0.5 * s})`, opacity: Math.min(1, s * 1.6) }}>
           <div style={{ display: 'inline-block', padding: '20px 38px', border: `7px solid ${YELLOW}`, borderRadius: 22, outline: `3px solid ${YELLOW}`, outlineOffset: 8,
-            color: YELLOW, fontFamily: FONT, fontWeight: 800, fontSize: 54, letterSpacing: 2, whiteSpace: 'nowrap', textTransform: 'uppercase', textShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>
+            color: YELLOW, fontFamily: FONT, fontWeight: 800, fontSize: String(scene.stamp).length > 16 ? 46 : 54, letterSpacing: 2, whiteSpace: 'nowrap', textTransform: 'uppercase', textShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>
             {scene.stamp}
           </div>
         </div>
       )}
-      <div style={{ position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: 1330, textAlign: 'center', opacity: small,
-        fontFamily: FONT, fontWeight: 700, fontSize: 56, color: '#fff', letterSpacing: 1, textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>{scene.small}</div>
+      <div style={{ position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: 1320, textAlign: 'center', opacity: small,
+        fontFamily: FONT, fontWeight: 700, fontSize: scene.small && scene.small.length > 24 ? 40 : 56, lineHeight: 1.3, textWrap: 'balance', whiteSpace: 'pre-line', color: '#fff', letterSpacing: scene.small && scene.small.length > 24 ? 0.3 : 1, textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>{scene.small}</div>
     </AbsoluteFill>
   );
 }
@@ -119,11 +133,12 @@ export function TeaserVideo({ scenes, clips, track = null, total }) {
     <AbsoluteFill style={{ backgroundColor: '#111' }}>
       {scenes.map((s, k) => (
         <Sequence key={k} from={s.from} durationInFrames={s.to - s.from} name={`${s.kind} ${s.slot ?? ''}`}>
-          {s.kind === 'montage' && s.shots.map((shot, i) => (
+          {(s.kind === 'montage' || s.kind === 'shots') && s.shots.map((shot, i) => (
             <Sequence key={i} from={shot.from - s.from} durationInFrames={shot.to - shot.from}>
               {shot.split
                 ? <Panels items={shot.countries.map((country) => ({ country, slot: shot.slot }))} clips={clips} length={shot.to - shot.from} />
                 : <Clip src={clips[shot.country][shot.slot].src} focus={clips[shot.country][shot.slot].focus} length={shot.to - shot.from} />}
+              {shot.sticker != null && <Sticker at={shot.sticker - shot.from} x={CX} y={1160} size={190} tilt={i % 2 ? 8 : -8} i={i} />}
             </Sequence>
           ))}
           {s.kind === 'sideBySide' && <Panels items={s.panels} clips={clips} length={s.to - s.from} stickers={s.stickers} from={s.from} />}

@@ -865,6 +865,13 @@
       "done": "Je doet mee ✓ · We vertellen je het antwoord op {{date}}",
       "today": "Bekijk de challenge van vandaag",
       "close": "Sluiten"
+    },
+    "confirmEmail": {
+      "title": "Bevestig je e-mail om mee te tellen",
+      "text": "Je punten tellen mee in de wedstrijd zodra je e-mail is bevestigd. Open de link die we je stuurden.",
+      "send": "Stuur me de link",
+      "sent": "Link verstuurd: kijk in je inbox (en je spam).",
+      "error": "Versturen lukte niet. Probeer het zo opnieuw."
     }
   },
   "hub": {

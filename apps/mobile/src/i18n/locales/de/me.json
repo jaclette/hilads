@@ -865,6 +865,13 @@
       "done": "Du bist dabei ✓ · Wir sagen dir die Antwort am {{date}}",
       "today": "Heutige Challenge ansehen",
       "close": "Schließen"
+    },
+    "confirmEmail": {
+      "title": "Bestätige deine E-Mail, damit du zählst",
+      "text": "Deine Punkte zählen im Wettbewerb, sobald deine E-Mail bestätigt ist. Öffne den Link, den wir dir geschickt haben.",
+      "send": "Schick mir den Link",
+      "sent": "Link gesendet: Schau in dein Postfach (und in den Spam).",
+      "error": "Senden hat nicht geklappt. Versuch es gleich noch mal."
     }
   },
   "hub": {

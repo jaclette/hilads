@@ -879,6 +879,13 @@
       "done": "C'est noté ✓ · On te donne la réponse le {{date}}",
       "today": "Voir le défi du jour",
       "close": "Fermer"
+    },
+    "confirmEmail": {
+      "title": "Confirme ton e-mail pour compter",
+      "text": "Tes points comptent dans le concours une fois ton e-mail confirmé. Ouvre le lien qu'on t'a envoyé.",
+      "send": "Renvoie-moi le lien",
+      "sent": "Lien envoyé : regarde ta boîte de réception (et les spams).",
+      "error": "Envoi impossible. Réessaie dans un instant."
     }
   },
   "hub": {

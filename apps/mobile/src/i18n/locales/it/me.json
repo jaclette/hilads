@@ -879,6 +879,13 @@
       "done": "Ci sei ✓ · Ti diremo la risposta il {{date}}",
       "today": "Vedi la sfida di oggi",
       "close": "Chiudi"
+    },
+    "confirmEmail": {
+      "title": "Conferma la tua email per contare",
+      "text": "I tuoi punti contano nel concorso quando la tua email è confermata. Apri il link che ti abbiamo inviato.",
+      "send": "Mandami il link",
+      "sent": "Link inviato: controlla la posta (e lo spam).",
+      "error": "Invio non riuscito. Riprova tra un attimo."
     }
   },
   "hub": {
