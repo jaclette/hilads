@@ -122,6 +122,7 @@ const ICON = {
 }
 ICON.lock = '<path d="M336 208v-95a80 80 0 00-160 0v95" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><rect x="96" y="208" width="320" height="272" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/>'
 ICON.personAdd = '<path d="M376 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-4-55 35-96 88-96s92 42 88 96z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M288 304c-87 0-175.3 48-191.64 138.6-2 10.92 4.21 21.4 15.65 21.4H464c11.44 0 17.62-10.48 15.65-21.4C463.3 352 375 304 288 304z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M88 176v112M144 232H32"/>'
+ICON.globe = '<circle cx="256" cy="256" r="192" fill="none" stroke="currentColor" stroke-width="32"/><path d="M64 256h384M256 64c-56 56-80 120-80 192s24 136 80 192c56-56 80-120 80-192s-24-136-80-192z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"/>'
 const icon = (name, size = 20) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true">${ICON[name]}</svg>`
 
 // ── Page ─────────────────────────────────────────────────────────────────────
@@ -212,16 +213,6 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   }
   // The headline's key word ("*word*" in Admin's texts) under the yellow marker.
   const markedHtml = (v) => esc(String(v ?? '')).split('*').map((p, i) => (i % 2 === 1 ? `<mark class="tz-mark">${p}</mark>` : p)).join('')
-  // "I'm in for February 1" with an email (the app's and the web's pre-registration): /join's first page (secondary,
-  // opened in place) and its last page.
-  const tzForm = (id, hidden) => `<form class="tzf${hidden ? ' is-folded' : ''}" id="${id}" novalidate${hidden ? ' hidden' : ''} data-season="${esc(String(tz.seasonId ?? ''))}" data-api="${esc(API_BASE)}" data-locale="${esc(locale)}" data-utm="${esc(JSON.stringify(Object.fromEntries(['source', 'medium', 'campaign', 'content', 'term'].filter(k => utm[k]).map(k => ['utm_' + k, String(utm[k]).slice(0, 100)]))))}" data-referrer="${esc(utm.referrer || '')}">
-      <label for="${id}-email">${esc(t('tzEmail'))}</label>
-      <input id="${id}-email" type="email" inputmode="email" autocomplete="email" placeholder="${esc(t('tzEmailPh'))}" required />
-      <button type="submit" class="tzf-go">${esc(t('tzImIn', { date: tzStart }))}</button>
-      <small class="tzf-note" data-bad="${esc(t('tzEmailBad'))}" data-fail="${esc(t('tzEmailFailed'))}">${esc(t('tzEmailNote'))}</small>
-      <p class="tzf-done" role="status" hidden>${esc(t('tzInFor', { date: tzStart }))}</p>
-    </form>`
-  const tzStart = tz?.startDate ? dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') : ''
   if (tz) {
     const prefix = locale === 'en' ? '' : `/${locale}`
     // src=join: the web visit this opens counts its guess and "I'm in" for /join (Admin's teaser stats, 2026-12-09).
@@ -248,18 +239,6 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       <h2 class="tz-q">${esc(tz.question)}</h2>
       <div class="tz-opts">${tz.options.map(o => `<a class="tz-opt" data-cta="guess" data-option="${esc(o.key)}" href="${esc(q(o.key))}"><span aria-hidden="true">${esc(o.emoji)}</span>${esc(o.label)}</a>`).join('')}</div>
       <small class="tz-note">${esc(answerDay ? t('teaserNote', { date: answerDay }) : t('teaserNoteSoon'))}</small>
-      <div class="tz-below">
-        <div class="tz-brand"><img src="/logo/icon.svg" alt="" width="26" height="26" /><b>hilads</b><span class="kicker">${icon('plane', 15)} ${esc(t('tzTag').toLocaleUpperCase(locale))}</span></div>
-        <p class="cond">${esc(cond)}</p>
-      </div>
-      <button type="button" class="tz-in2" aria-expanded="false" aria-controls="tzf1">${esc(t('tzImIn', { date: tzStart }))}</button>
-      ${tzForm('tzf1', true)}
-      ${(() => {
-        // The clues are app-only (2026-12-12, owner): when the next one comes, in the app; never a clue's text.
-        const out = tz.clues?.length ?? 0
-        const line = tz.nextClue ? t(out ? 'tzClueNext' : 'tzClueFirst', { date: dateLabel(tz.nextClue, locale) }) : out ? t('tzClueAll') : ''
-        return line ? `<p class="tz-clues">${esc(line)}</p>` : ''
-      })()}
     </div>
   </section>`)
   } else sections.push(`<section class="slide hero" data-tone="dark" id="s-hero">
@@ -280,7 +259,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   </section>`)
 
   // 2. A real challenge (light), only when one qualifies
-  if (ex) {
+  if (ex && !tz) {
     const q = ex.challenge.question || ex.challenge.text
     sections.push(`<section class="slide photo" data-tone="dark" id="s-example">
     ${bg(0)}
@@ -410,13 +389,49 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   const f = s?.founder
   // The last page while a teaser runs (2026-12-10): the start stamp, "I'm in for February 1" with an email (the same
   // pre-registration as the app and the web), the store badges, one download button, privacy. Nothing about the old prize.
-  if (tz) sections.push(`<section class="slide light last tzlast" data-tone="light" id="get">
-    ${tzStamp('xl')}
-    ${tzForm('tzf', false)}
-    ${badges}
-    ${cta('footer')}
-    <nav class="tz-foot"><a href="/privacy">${esc(t('privacy'))}</a></nav>
+  // "Get the app" (2026-12-12, owner: /join is two beats, guess then get the app): the boarding pass, the prize, three
+  // lines, the store button (this phone's store, the visit's attribution), this phone's badge (both and a QR code on a
+  // computer), Free · 18+ · the goal, the clue line, privacy. No email on /join.
+  if (tz) {
+    const up = (k) => t(k).toLocaleUpperCase(locale)
+    const boardDay = tz.startDate ? longDateYear(tz.startDate, locale) : ''
+    const out = tz.clues?.length ?? 0
+    const clue = tz.nextClue ? t(out ? 'tzClueNext' : 'tzClueFirst', { date: dateLabel(tz.nextClue, locale) }) : out ? t('tzClueAll') : ''
+    sections.push(`<section class="slide tzget" data-tone="dark" id="get">
+    <div class="bp">
+      <div class="bp-top">
+        <small class="bp-label">${icon('plane', 14)} ${esc(up('bpLabel'))}</small>
+        <div class="bp-route">
+          <div class="bp-end"><small>${esc(up('bpFrom'))}</small><b>${esc(t('bpYourCity'))}</b></div>
+          <div class="bp-line" aria-hidden="true"><i></i>${icon('plane', 20)}<i></i></div>
+          <div class="bp-end bp-to"><small>${esc(up('bpTo'))}</small><span class="bp-q" role="img" aria-label="?"><i>?</i><i>?</i><i>?</i></span></div>
+        </div>
+        <div class="bp-pics" aria-hidden="true">${['vn', 'jp', 'mx'].map(k => `<img src="/teaser/${k}.jpg" alt="" loading="lazy" decoding="async" />`).join('')}</div>
+      </div>
+      <div class="bp-tear" aria-hidden="true"></div>
+      <div class="bp-bot">
+        <div><small>${esc(up('bpBoarding'))}</small><b>${esc(boardDay)}</b></div>
+        <div class="r"><small>${esc(up('bpPassenger'))}</small><b>${esc(t('bpYou'))}</b></div>
+      </div>
+    </div>
+    <h2 class="get-h">${esc(t('getH'))}</h2>
+    <p class="get-sub">${esc(t('getSub'))}</p>
+    <ul class="get-l">
+      <li>${icon('camera', 20)}<span>${esc(t('getL1'))}</span></li>
+      <li>${icon('globe', 20)}<span>${esc(t('getL2'))}</span></li>
+      <li>${icon('trophy', 20)}<span>${esc(t('getL3'))}</span></li>
+    </ul>
+    ${cta('second')}
+    <div class="badges get-badges">
+      <a class="badge" data-cta="appstore" data-where="second" href="${esc(ios)}" rel="noopener"><img src="${appleBadge}" alt="Download on the App Store" height="44" width="132" loading="lazy" /></a>
+      <a class="badge" data-cta="playstore" data-where="second" href="${esc(android)}" rel="noopener"><img src="${playBadge}" alt="Get it on Google Play" height="44" loading="lazy" /></a>
+    </div>
+    ${qrSvg ? `<div class="desk"><p>${esc(t('desktopScan'))}</p><div class="qr">${qrSvg}</div></div>` : ''}
+    <small class="get-small">${esc(tz.goalPlayers ? t('getSmall', { goal: tz.goalPlayers }) : t('getSmallNoGoal'))}</small>
+    ${clue ? `<p class="get-clue">${icon('info', 16)}<span>${esc(clue)}</span></p>` : ''}
+    <nav class="get-foot"><a href="/privacy">${esc(t('privacy'))}</a></nav>
   </section>`)
+  }
   else sections.push(`<section class="slide light last" data-tone="light" id="get">
     ${f ? `<h2>${esc(t('founderTitle'))}</h2>
     ${f.photo ? `<div class="polaroid">${pic(f.photo.url, 640, `alt="${esc(f.name)}" loading="lazy" decoding="async" width="300" height="360"`)}</div>` : ''}
@@ -481,7 +496,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .hero h1{font-size:44px;line-height:1.02;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .lead{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:17px}.lead .ico{color:#FFD36B;margin-top:2px}
 .cond{font-size:15px;color:rgba(255,255,255,.92)}
-.tzh{justify-content:flex-start;padding-top:28px}
+.tzh{justify-content:flex-start;padding-top:28px;min-height:0;padding-bottom:18px}
 /* The teaser's first page (2026-12-10, owner: direction A): three tilted postcards with "?" stickers, a dotted plane
    path to the start stamp (inside the stage, never cut by an edge), the headline's key word under a yellow marker. */
 .tz-strip{position:relative;flex:0 0 auto;height:clamp(88px,15svh,128px);margin-right:58px}
@@ -503,19 +518,33 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-pm.is-lg{width:86px;height:86px}.tz-pm.is-lg>span{width:77px;height:77px}
 .tz-pm.is-xl{width:132px;height:132px;margin:0 auto 6px}.tz-pm.is-xl>span{width:120px;height:120px}.tz-pm.is-xl i{font-size:15px}.tz-pm.is-xl i.d{font-size:27px}
 .tz-mark{background:linear-gradient(100deg,transparent 1%,#FFD84A 3%,#FFD84A 97%,transparent 99%) 0 60%/100% 82% no-repeat;color:#0E2F33;padding:0 4px;margin:0 -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.tz-in2{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:999px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
-.tz-in2:focus-visible{outline:3px solid #FFD36B;outline-offset:2px}
-.tzf[hidden],.tz-in2[hidden]{display:none}
-.tzh .tzf{max-width:none}.tzh .tzf label{color:#fff}.tzh .tzf-note{color:#D8E6E3}.tzh .tzf-note.is-bad{color:#FFB4A8}
-.slide.last.tzlast{justify-content:center;gap:18px;padding-top:56px;padding-bottom:28px;text-align:center}
-.tzf{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;max-width:420px;margin:0 auto}
-.tzf label{font-weight:800;font-size:15px}
-.tzf input{min-height:52px;border-radius:14px;border:1.5px solid #E2D2C2;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
-.tzf input:focus-visible{outline:3px solid #E86520;outline-offset:1px}
-.tzf-go{min-height:54px;border:0;border-radius:999px;background:#E86520;color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
-.tzf-note{color:#6E5D4E;font-size:13px}.tzf-note.is-bad{color:#B42318;font-weight:700}
-.tzf-done{margin:0;padding:14px;border-radius:14px;background:#E7F5EC;color:#17864C;font-weight:800;text-align:center}
-.tzlast .badges{justify-content:center}
+.tzget{background:var(--night);color:#fff;justify-content:flex-start;gap:14px;padding-top:20px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.bp{position:relative;background:#FFD84A;color:#2B1A12;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.bp-top{padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.bp-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.12em}
+.bp-route{display:flex;align-items:flex-end;gap:10px}
+.bp-end{display:flex;flex-direction:column;gap:2px;min-width:0}.bp-end small,.bp-bot small{font-size:10.5px;font-weight:800;letter-spacing:.1em;opacity:.7}
+.bp-end b{font-size:19px;font-weight:800;line-height:1.15}
+.bp-to{align-items:flex-end;text-align:right}
+.bp-line{flex:1;display:flex;align-items:center;gap:6px;padding-bottom:8px;min-width:40px}.bp-line i{flex:1;border-top:2px dashed rgba(43,26,18,.45)}
+.bp-q{display:flex;gap:4px}.bp-q i{width:26px;height:30px;border-radius:6px;background:#2B1A12;color:#FFD84A;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:17px}
+.bp-pics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bp-pics img{display:block;width:100%;height:64px;object-fit:cover;border-radius:8px;background:#E9C93F}
+.bp-tear{position:relative;height:0;border-top:2px dashed rgba(43,26,18,.4);margin:0 16px}
+.bp-tear::before,.bp-tear::after{content:'';position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--night)}
+.bp-tear::before{left:-28px}.bp-tear::after{right:-28px}
+.bp-bot{display:flex;justify-content:space-between;gap:12px;padding:12px 16px 14px}.bp-bot div{display:flex;flex-direction:column;gap:2px}.bp-bot .r{text-align:right}
+.bp-bot b{font-size:16px;font-weight:800}
+.get-h{font-size:27px;line-height:1.12;margin-top:6px}
+.get-sub{color:rgba(255,255,255,.85);font-size:16px;font-weight:600}
+.get-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.get-l li{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}.get-l .ico{color:#FFD84A}
+.tzget .cta{margin-top:4px}
+.get-badges{padding:0}.get-badges .badge img{height:44px}
+.is-ios .get-badges [data-cta=playstore],.is-android .get-badges [data-cta=appstore]{display:none}
+.tzget .desk p{color:rgba(255,255,255,.8)}
+.get-small{color:rgba(255,255,255,.7);font-size:13px;text-align:center}
+.get-clue{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:rgba(255,255,255,.85)}
+.get-foot{text-align:center;font-size:13px}.get-foot a{color:rgba(255,255,255,.7);text-decoration:underline}
 .tz-foot{font-size:14px}.tz-foot a{color:#6E5D4E;text-decoration:underline}
 .tzh h1.tz-h{font-size:34px;line-height:1.08;margin-top:6px}
 .tz-q{font-size:26px;font-weight:800;margin-top:4px}
@@ -637,7 +666,7 @@ ${sections.join('\n')}
   var B=window.__JOIN||{},page=document.getElementById('page'),bars=[].slice.call(document.querySelectorAll('#bars i b')),barBox=document.getElementById('bars');
   var secs=[].slice.call(document.querySelectorAll('.slide')),cue=document.querySelector('.cue');
   var ua=navigator.userAgent||'',isIOS=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),isAndroid=/android/i.test(ua);
-  if(!isIOS&&!isAndroid)document.documentElement.classList.add('is-desktop');
+  document.documentElement.classList.add(isIOS?'is-ios':isAndroid?'is-android':'is-desktop');
   // Excluded countries: "I live elsewhere" brings the app buttons back.
   var ge=document.getElementById('gate-elsewhere');
   if(ge)ge.addEventListener('click',function(){document.body.classList.remove('gated');var g=document.getElementById('gate');if(g)g.hidden=true;});
@@ -670,12 +699,13 @@ ${sections.join('\n')}
       bars[i].style.width=(y>=top+len-1||i<cur?100:i===cur?Math.max(6,f*100):0)+'%'; }
     barBox.className='bars'+(secs[cur]&&secs[cur].dataset.tone==='light'?' light':'');
     if(cue&&y>20)cue.classList.add('gone');
-    var st=document.getElementById('sticky'),ft=document.querySelector('.foot, .tzlast');
-    // Hidden too while the first page's open "I'm in" form is on screen (2026-12-10): never over the email field.
-    var f1=document.getElementById('tzf1'),r1=f1&&!f1.hidden?f1.getBoundingClientRect():null,f1On=!!r1&&r1.bottom>0&&r1.top<window.innerHeight;
+    var st=document.getElementById('sticky'),ft=document.querySelector('.foot, .tzget');
     if(st)st.classList.toggle('light',!!(secs[cur]&&secs[cur].dataset.tone==='light'));
-    if(st){ var ftTop=ft?ft.getBoundingClientRect().top:1e9, on=y>40&&ftTop>window.innerHeight-20&&!f1On; st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); }
+    if(st){ var ftTop=ft?ft.getBoundingClientRect().top:1e9, on=y>40&&ftTop>window.innerHeight-20; st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); }
     if(!seen[cur]){seen[cur]=1;cap('join_section',{n:cur+1,id:secs[cur].id});fb('ScrollDepth',{section:cur+1});} }
+  // "Get the app" seen (2026-12-12): once, when half of its card is on screen.
+  (function(){var g=document.getElementById('get'),bp=g&&g.querySelector('.bp');if(!bp||!window.IntersectionObserver)return;
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.disconnect();cap('getapp_seen',{place:'join',platform:isIOS?'ios':isAndroid?'android':'desktop'});}});},{threshold:.5});io.observe(bp);})();
   var raf=0; page.addEventListener('scroll',function(){ if(!raf)raf=requestAnimationFrame(function(){raf=0;onScroll();}); },{passive:true}); onScroll();
   // Leaving the page (2026-12-12): time on it, how deep it went, touches (touches with no scroll = a scroll that doesn't
   // work in this browser), whether an option was tapped. Once, by beacon, as the tab hides or the page goes.
@@ -694,6 +724,9 @@ ${sections.join('\n')}
   }catch(e){} },2500);
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-cta]'); if(!a)return;
     var what=a.dataset.cta,plat=isIOS?'ios':isAndroid?'android':'desktop'; cap('join_cta',{target:what,where:a.dataset.where||null,platform:plat,option:a.dataset.option||undefined});
+    // The store tap per place (2026-12-12, Admin's funnel): the first page (the bar pinned while it scrolls) or the "Get
+    // the app" page, by button or badge. A computer's button only scrolls to the QR code: not a store tap.
+    if((what==='get_app'&&(isIOS||isAndroid))||what==='appstore'||what==='playstore')cap('getapp_store',{place:a.dataset.where==='second'?'join_second':'join_first',via:what==='get_app'?'button':'badge',platform:plat,store:what==='appstore'?'ios':what==='playstore'?'android':plat});
     if(what!=='web')fb('GetApp',{target:what,platform:plat});
     if(what==='get_app'&&!isIOS&&!isAndroid){ e.preventDefault(); (document.querySelector('.desk')||document.getElementById('get')).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
     else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href; setTimeout(function(){location.href=u;},160); } });
@@ -721,22 +754,7 @@ function fitH(){document.querySelectorAll('.tz-h').forEach(function(h){h.style.f
 fitH();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitH);addEventListener('resize',fitH);
 /* The stamps: each line shrinks until it fits inside the inner ring (every language, every width). */
 document.querySelectorAll('.tz-pm i').forEach(function(l){var b=parseFloat(getComputedStyle(l).fontSize),z=b;for(var k=0;k<14&&l.scrollWidth>l.clientWidth+.5&&z>b*.4;k++){z*=.92;l.style.fontSize=z.toFixed(2)+'px'}});
-/* "I'm in" with an email: the first page's (opened in place by its button) and the last page's. */
-var KEY='hilads_trip_notify',forms=[].slice.call(document.querySelectorAll('form.tzf'));
-function done(f){var i=f.querySelector('input'),b=f.querySelector('button'),n=f.querySelector('.tzf-note');i.hidden=true;b.hidden=true;n.hidden=true;f.querySelector('label').hidden=true;f.querySelector('.tzf-done').hidden=false}
-function allDone(){forms.forEach(function(f){done(f);f.hidden=false});var o=document.querySelector('.tz-in2');if(o)o.hidden=true}
-var open=document.querySelector('.tz-in2');if(open)open.addEventListener('click',function(){var f=document.getElementById(open.getAttribute('aria-controls'));if(!f)return;f.hidden=false;open.hidden=true;open.setAttribute('aria-expanded','true');f.querySelector('input').focus();var pg=document.getElementById('page');if(pg)pg.dispatchEvent(new Event('scroll'));try{window.posthog&&window.posthog.capture('teaser_in_open',{surface:'join'})}catch(e){}});
-try{if(forms.length&&localStorage.getItem(KEY)===forms[0].dataset.season)allDone()}catch(e){}
-forms.forEach(function(f){var i=f.querySelector('input'),n=f.querySelector('.tzf-note'),b=f.querySelector('button'),note=n.textContent;
-f.addEventListener('submit',function(e){e.preventDefault();var v=i.value.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v)){n.textContent=n.dataset.bad;n.classList.add('is-bad');i.focus();return}
-b.disabled=true;var hd={'Content-Type':'application/json','X-Platform':'web'};try{var gk=localStorage.getItem('hilads_guest_key');if(gk&&/^gk1_[a-f0-9]{64}$/.test(gk))hd['X-Guest-Key']=gk}catch(e){}
-var um={};try{um=JSON.parse(f.dataset.utm||'{}')}catch(e){}
-fetch(f.dataset.api+'/api/v1/contest/notify?locale='+encodeURIComponent(f.dataset.locale),{method:'POST',headers:hd,body:JSON.stringify({seasonId:Number(f.dataset.season),email:v,utm:um,surface:'join',referrer:f.dataset.referrer||undefined})})
-.then(function(r){return r.json().catch(function(){return {}}).then(function(j){return [r.ok,j]})}).then(function(x){if(!x[0]){b.disabled=false;var bad=x[1]&&x[1].code==='invalid_email';n.textContent=bad?n.dataset.bad:n.dataset.fail;n.classList.add('is-bad');try{window.posthog&&window.posthog.capture('teaser_email_error',{surface:'join',form:f.id,reason:bad?'invalid':'server'})}catch(e){}return}
-try{localStorage.setItem(KEY,f.dataset.season)}catch(e){}allDone();
-try{window.posthog&&window.posthog.capture('teaser_in',{guest:true,confirmed:true,surface:'join',form:f.id,utm_content:um.utm_content||undefined})}catch(e){}}).catch(function(){b.disabled=false;n.textContent=n.dataset.fail;n.classList.add('is-bad');try{window.posthog&&window.posthog.capture('teaser_email_error',{surface:'join',form:f.id,reason:'network'})}catch(e){}})});
-var foc=false;i.addEventListener('focus',function(){if(foc)return;foc=true;try{window.posthog&&window.posthog.capture('teaser_email_focus',{surface:'join',form:f.id})}catch(e){}});
-i.addEventListener('input',function(){if(n.classList.contains('is-bad')){n.textContent=note;n.classList.remove('is-bad')}})})})()</script>` : ''}
+})()</script>` : ''}
 </body>
 </html>`
 }

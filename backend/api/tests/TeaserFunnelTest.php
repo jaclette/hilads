@@ -10,7 +10,7 @@ final class TeaserFunnelTest extends TestCase
 {
     private function web(string $k, int $viewed, int $store = 0): array
     {
-        return TeaserFunnel::row([$k, $viewed, 1, 1, 0, 0, 0, $store, 12.0, 0]);
+        return TeaserFunnel::row([$k, $viewed, 1, 1, 0, 0, 0, $store, 0, 0, 0, 0, 12.0, 0]);
     }
 
     public function testAppCountsGoOnTheRowWithTheSameKeyAndAppOnlyKeysAreAdded(): void
@@ -56,7 +56,7 @@ final class TeaserFunnelTest extends TestCase
 
     public function testAMissingMedianStaysNull(): void
     {
-        $this->assertNull(TeaserFunnel::row(['x', 1, 0, 0, 0, 0, 0, 0, null, 0])['median_s']);
+        $this->assertNull(TeaserFunnel::row(['x', 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, null, 0])['median_s']);
     }
 
     public function testTheDayIsCheckedBeforeAnyQuery(): void

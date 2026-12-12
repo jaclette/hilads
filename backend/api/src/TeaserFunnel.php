@@ -16,7 +16,11 @@ final class TeaserFunnel
 {
     public const DIMS = ['source' => 'Source (utm_source)', 'country' => 'Country', 'browser' => 'Browser'];
     public const STEPS = ['viewed' => 'Viewed', 'guessed' => 'Guessed', 'results' => 'Results seen', 'in_tap' => '"I\'m in" tapped',
-                          'email_focus' => 'Email focused', 'email_ok' => 'Email confirmed', 'store' => 'Store tapped'];
+                          'email_focus' => 'Email focused', 'email_ok' => 'Email confirmed', 'store' => 'Store tapped',
+                          // "Get the app" (2026-12-12, owner): the section seen (/join's boarding pass or Trip's), and the
+                          // store tapped from each place: /join's first page, its "Get the app" page, the web Trip page.
+                          'app_seen' => 'Get the app seen', 'store_join1' => 'Store · /join page 1',
+                          'store_join2' => 'Store · /join page 2', 'store_trip' => 'Store · Trip'];
     /** App-side steps (2026-12-12, owner: the campaign number = cost per account created in the app). Installs and
      *  accounts without a campaign source (iOS, or no campaign link) sit under NO_SOURCE in the source table. */
     public const APP_STEPS = ['installs' => 'Installs', 'accounts' => 'Accounts created'];
@@ -77,7 +81,7 @@ final class TeaserFunnel
             'browser' => "multiIf(coalesce(iab, '') NOT IN ('', 'none'), concat(coalesce(iab, ''), ' app'), ua ILIKE '%Instagram%', 'instagram app', ua ILIKE '%FBAN%' OR ua ILIKE '%FBAV%' OR ua ILIKE '%FB_IAB%', 'facebook app', ua ILIKE '%musical_ly%' OR ua ILIKE '%Bytedance%', 'tiktok app', ua ILIKE '%Reddit%', 'reddit app', concat(coalesce(os, '?'), ' browser'))",
             default => "coalesce(nullIf(src, ''), '(none)')",
         };
-        $events = "'join_page_view','teaser_viewed','join_cta','teaser_guess','teaser_results_viewed','teaser_in_open','teaser_email_focus','teaser_in','trip_notify','trip_cta','web_store_clicked','join_leave','trip_leave','join_error'";
+        $events = "'join_page_view','teaser_viewed','join_cta','teaser_guess','teaser_results_viewed','teaser_in_open','teaser_email_focus','teaser_in','trip_notify','trip_cta','web_store_clicked','join_leave','trip_leave','join_error','getapp_seen','getapp_store'";
         return "
             WITH internal AS (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"')),
             pp AS (
@@ -94,6 +98,10 @@ final class TeaserFunnel
                 max(event = 'teaser_email_focus') AS email_focus,
                 max(event IN ('teaser_in', 'trip_notify')) AS email_ok,
                 max((event = 'join_cta' AND properties.target IN ('ios', 'android', 'get_app', 'appstore', 'playstore')) OR (event = 'trip_cta' AND properties.cta = 'store') OR event = 'web_store_clicked') AS store,
+                max(event = 'getapp_seen') AS app_seen,
+                max(event = 'getapp_store' AND properties.place = 'join_first') AS store_join1,
+                max(event = 'getapp_store' AND properties.place = 'join_second') AS store_join2,
+                max(event = 'getapp_store' AND properties.place = 'trip') AS store_trip,
                 maxIf(toFloat(properties.seconds), event IN ('join_leave', 'trip_leave')) AS secs,
                 countIf(event = 'join_error') AS errors
               FROM events
@@ -103,8 +111,9 @@ final class TeaserFunnel
               GROUP BY person_id
             )
             SELECT {$key} AS k, sum(viewed), sum(guessed), sum(results), sum(in_tap), sum(email_focus), sum(email_ok), sum(store),
+                   sum(app_seen), sum(store_join1), sum(store_join2), sum(store_trip),
                    quantileIf(0.5)(secs, guessed AND secs > 0), sum(errors)
-            FROM pp WHERE viewed OR guessed OR email_ok OR store
+            FROM pp WHERE viewed OR guessed OR email_ok OR store OR app_seen
             GROUP BY k ORDER BY sum(viewed) DESC LIMIT 40";
     }
 
@@ -114,7 +123,7 @@ final class TeaserFunnel
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) return ['error' => 'Bad day'];
         if (!AdminDashboard::posthogConfigured()) return ['error' => 'PostHog is not configured (POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID).'];
         $today = $day === gmdate('Y-m-d');
-        $cacheKey = 'teaser_funnel_v3_' . $day;
+        $cacheKey = 'teaser_funnel_v4_' . $day;
         $hit = Cache::get($cacheKey);
         if ($hit !== null) return $hit;
         $out = ['day' => $day, 'dims' => []];
@@ -205,7 +214,7 @@ final class TeaserFunnel
                 ->execute([$day, $src, $cents, self::CURRENCY, $by]);
             $n++;
         }
-        Cache::forget('teaser_funnel_v3_' . $day);
+        Cache::forget('teaser_funnel_v4_' . $day);
         return $n;
     }
 

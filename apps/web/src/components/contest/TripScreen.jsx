@@ -853,11 +853,27 @@ function LockInApp({ t, i18n, guess, season, start }) {
   const store = storeForAgent(navigator.userAgent || '')
   const href = (st) => withAttribution(storeLink(st, { action: 'teaser', surface: webSurface(), medium: 'trip', campaign: 'launch_season', guess, season }), visitorAttribution(), import.meta.env.VITE_APPSTORE_PT)
   const os = /android/i.test(navigator.userAgent || '') ? 'android' : /iphone|ipad|ipod/i.test(navigator.userAgent || '') ? 'ios' : 'desktop'
-  const tap = (st, via) => () => track('trip_cta', { cta: 'store', store: st, via, device_os: os, phase: 'teaser', platform_surface: 'web', ...funnelTags() })
+  const tap = (st, via) => () => {
+    track('trip_cta', { cta: 'store', store: st, via, device_os: os, phase: 'teaser', platform_surface: 'web', ...funnelTags() })
+    // The store tap per place (2026-12-12, Admin's funnel: /join's first page, its "Get the app" page, Trip).
+    track('getapp_store', { place: 'trip', via, store: st, platform: os, platform_surface: 'web', ...funnelTags() })
+  }
   const lang = i18n.language || 'en'
-  const order = store === 'android' ? ['android', 'ios'] : ['ios', 'android']
+  // This phone's badge only; both on a computer (2026-12-12, owner).
+  const order = store ? [store] : ['ios', 'android']
+  // "Get the app" seen: once, when half of it is on screen.
+  const box = useRef(null)
+  useEffect(() => {
+    const el = box.current
+    if (!el || !window.IntersectionObserver) return
+    const io = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting)) { io.disconnect(); track('getapp_seen', { place: 'trip', platform: os, platform_surface: 'web', ...funnelTags() }) }
+    }, { threshold: 0.5 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [os])
   return (
-    <div className="tz-app" data-testid="teaser-app">
+    <div className="tz-app" data-testid="teaser-app" ref={box}>
       <p className="tz-app-line">{t('trip.teaser.wonInApp')}</p>
       {store && <a className="today-cta dc-full btn-primary tz-lock" href={href(store)} target="_blank" rel="noopener" onClick={tap(store, 'button')}>
         <Icon name="download-outline" size={18} />{t(store === 'android' && ANDROID_CARRY_LIVE ? 'trip.teaser.lockApp' : 'trip.teaser.freeApp')}</a>}
