@@ -27,7 +27,7 @@ const clean = (v) => (v == null ? '' : String(v).toLowerCase().replace(/[^a-z0-9
  * `source` and `campaign` come from an outside link's UTM (a story's link
  * sticker: /get?utm_source=instagram&utm_medium=story&utm_campaign=halloween).
  */
-export function storeLink(store, { action = 'play', city = null, cityId = null, surface = null, medium = 'app_modal', source = 'hilads_web', campaign = null, ref = null } = {}) {
+export function storeLink(store, { action = 'play', city = null, cityId = null, surface = null, medium = 'app_modal', source = 'hilads_web', campaign = null, ref = null, guess = null, season = null } = {}) {
   const params = {
     utm_source: clean(source),
     utm_medium: clean(medium),
@@ -38,6 +38,9 @@ export function storeLink(store, { action = 'play', city = null, cityId = null, 
     ...(cityId ? { hilads_city: clean(cityId) } : {}),
     // An invite code: the app reads ref= from Play's Install Referrer (captureInstallReferrer).
     ...(ref && /^[A-Za-z0-9]{5,12}$/.test(ref) ? { ref: String(ref).toUpperCase() } : {}),
+    // The teaser guess made on the web (2026-12-12): Android places it in the app after the install (carriedGuess.ts).
+    ...(guess && /^[a-z]$/.test(guess) ? { hilads_guess: guess } : {}),
+    ...(season && /^\d{1,6}$/.test(String(season)) ? { hilads_season: String(season) } : {}),
   }
   const query = new URLSearchParams(params).toString()
   if (store === 'android') return `${PLAY_STORE_URL}&referrer=${encodeURIComponent(query)}`

@@ -18,87 +18,55 @@ final class TeaserFunnel
     public const STEPS = ['viewed' => 'Viewed', 'guessed' => 'Guessed', 'results' => 'Results seen', 'in_tap' => '"I\'m in" tapped',
                           'email_focus' => 'Email focused', 'email_ok' => 'Email confirmed', 'store' => 'Store tapped'];
     /** App-side steps (2026-12-12, owner: the campaign number = cost per account created in the app). Installs and
-     *  accounts carry no campaign source yet: until the web guess carries into the app they count per country only, and
-     *  sit under "(app, no source yet)" in the source table. */
+     *  accounts without a campaign source (iOS, or no campaign link) sit under NO_SOURCE in the source table. */
     public const APP_STEPS = ['installs' => 'Installs', 'accounts' => 'Accounts created'];
-    public const NO_SOURCE = '(app, no source yet)';
+    public const NO_SOURCE = '(app, no source)';
 
-    /** Installs and app accounts per country for one day. Pure. */
-    public static function appHogql(string $day): string
-    {
-        return "
-            SELECT coalesce(nullIf(properties.\$geoip_country_code, ''), '?') AS k,
-                   uniqIf(person_id, event = 'Application Installed') AS installs,
-                   uniqIf(person_id, event IN ('auth_signup', 'guest_signup_completed')) AS accounts
-            FROM events
-            WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY
-              AND event IN ('Application Installed', 'auth_signup', 'guest_signup_completed')
-              AND properties.\$lib = 'posthog-react-native'
-              AND person_id NOT IN (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"'))
-            GROUP BY k ORDER BY installs DESC LIMIT 60";
-    }
-
-    /** Puts the app counts on the rows: per country by key, everything on one no-source row for the other tables. Pure. */
-    public static function withApp(array $rows, array $app, string $dim): array
-    {
-        $zero = array_fill_keys(array_keys(self::APP_STEPS), 0);
-        foreach ($rows as &$r) $r += $zero;
-        unset($r);
-        if ($dim === 'country') {
-            $at = [];
-            foreach ($rows as $i => $r) $at[$r['k']] = $i;
-            foreach ($app as $a) {
-                if (!isset($at[$a['k']])) {
-                    $rows[] = ['k' => $a['k']] + array_fill_keys(array_keys(self::STEPS), 0) + ['median_s' => null, 'errors' => 0] + $zero;
-                    $at[$a['k']] = count($rows) - 1;
-                }
-                foreach (array_keys(self::APP_STEPS) as $s) $rows[$at[$a['k']]][$s] = (int) $a[$s];
-            }
-            return $rows;
-        }
-        $sum = $zero;
-        foreach ($app as $a) foreach (array_keys(self::APP_STEPS) as $s) $sum[$s] += (int) $a[$s];
-        if (array_sum($sum) > 0) $rows[] = ['k' => self::NO_SOURCE] + array_fill_keys(array_keys(self::STEPS), 0) + ['median_s' => null, 'errors' => 0] + $sum;
-        return $rows;
-    }
-
-    /** The HogQL for one day and one dimension. Pure: $day is YYYY-MM-DD (checked by the caller). */
-    public static function hogql(string $day, string $dim): string
+    /**
+     * Installs and accounts created in the app for one day, per country, source or browser. Pure.
+     * Installs: PostHog's "Application Installed" (the app). Accounts: the server's user_registered from the app
+     * (signup_platform ios | android: password, email code, later Google / Apple / Facebook). Country: the person's
+     * first app event that day. Source: the sign-up's (from Play's install referrer) or the install's, when it names a
+     * campaign; else NO_SOURCE (iOS, or an install with no campaign link).
+     */
+    public static function appHogql(string $day, string $dim): string
     {
         $key = match ($dim) {
             'country' => "coalesce(nullIf(cc, ''), '?')",
-            'browser' => "multiIf(coalesce(iab, '') NOT IN ('', 'none'), concat(coalesce(iab, ''), ' app'), ua ILIKE '%Instagram%', 'instagram app', ua ILIKE '%FBAN%' OR ua ILIKE '%FBAV%' OR ua ILIKE '%FB_IAB%', 'facebook app', ua ILIKE '%musical_ly%' OR ua ILIKE '%Bytedance%', 'tiktok app', ua ILIKE '%Reddit%', 'reddit app', concat(coalesce(os, '?'), ' browser'))",
-            default => "coalesce(nullIf(src, ''), '(none)')",
+            'browser' => "'(app)'",
+            default => "coalesce(nullIf(s1, ''), nullIf(s2, ''), '" . self::NO_SOURCE . "')",
         };
-        $events = "'join_page_view','teaser_viewed','join_cta','teaser_guess','teaser_results_viewed','teaser_in_open','teaser_email_focus','teaser_in','trip_notify','trip_cta','web_store_clicked','join_leave','trip_leave','join_error'";
         return "
-            WITH internal AS (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"')),
-            pp AS (
+            SELECT {$key} AS k, sum(inst) AS installs, sum(acc) AS accounts FROM (
               SELECT person_id,
-                argMinIf(properties.utm_source, timestamp, properties.utm_source != '') AS src,
-                argMin(properties.\$geoip_country_code, timestamp) AS cc,
-                argMinIf(properties.iab, timestamp, properties.iab != '') AS iab,
-                argMin(properties.\$raw_user_agent, timestamp) AS ua,
-                argMin(properties.\$os, timestamp) AS os,
-                max(event IN ('join_page_view', 'teaser_viewed')) AS viewed,
-                max((event = 'join_cta' AND properties.target = 'guess') OR event = 'teaser_guess') AS guessed,
-                max(event = 'teaser_results_viewed') AS results,
-                max(event = 'teaser_in_open') AS in_tap,
-                max(event = 'teaser_email_focus') AS email_focus,
-                max(event IN ('teaser_in', 'trip_notify')) AS email_ok,
-                max((event = 'join_cta' AND properties.target IN ('ios', 'android', 'get_app', 'appstore', 'playstore')) OR (event = 'trip_cta' AND properties.cta = 'store') OR event = 'web_store_clicked') AS store,
-                maxIf(toFloat(properties.seconds), event IN ('join_leave', 'trip_leave')) AS secs,
-                countIf(event = 'join_error') AS errors
+                argMinIf(properties.\$geoip_country_code, timestamp, properties.\$lib = 'posthog-react-native') AS cc,
+                argMaxIf(properties.signup_source, timestamp, event = 'user_registered' AND coalesce(properties.signup_source, '') NOT IN ('', 'none', 'google-play')) AS s1,
+                argMaxIf(properties.utm_source, timestamp, event = 'install_attributed' AND coalesce(properties.utm_source, '') NOT IN ('', 'google-play', '(not set)')) AS s2,
+                max(event = 'Application Installed' AND properties.\$lib = 'posthog-react-native') AS inst,
+                max(event = 'user_registered' AND properties.signup_platform IN ('ios', 'android')) AS acc
               FROM events
               WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY
-                AND event IN ({$events})
-                AND person_id NOT IN (SELECT id FROM internal)
+                AND event IN ('Application Installed', 'Application Opened', 'install_attributed', 'user_registered')
+                AND person_id NOT IN (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"'))
               GROUP BY person_id
-            )
-            SELECT {$key} AS k, sum(viewed), sum(guessed), sum(results), sum(in_tap), sum(email_focus), sum(email_ok), sum(store),
-                   quantileIf(0.5)(secs, guessed AND secs > 0), sum(errors)
-            FROM pp WHERE viewed OR guessed OR email_ok OR store
-            GROUP BY k ORDER BY sum(viewed) DESC LIMIT 40";
+            ) WHERE inst OR acc
+            GROUP BY k ORDER BY installs DESC LIMIT 60";
+    }
+
+    /** Puts the app counts on the rows with the same key; app-only keys get their own row. Pure. */
+    public static function withApp(array $rows, array $app): array
+    {
+        $zero = array_fill_keys(array_keys(self::APP_STEPS), 0);
+        $at = [];
+        foreach ($rows as $i => $r) { $rows[$i] += $zero; $at[$r['k']] = $i; }
+        foreach ($app as $a) {
+            if (!isset($at[$a['k']])) {
+                $rows[] = ['k' => $a['k']] + array_fill_keys(array_keys(self::STEPS), 0) + ['median_s' => null, 'errors' => 0] + $zero;
+                $at[$a['k']] = count($rows) - 1;
+            }
+            foreach (array_keys(self::APP_STEPS) as $st) $rows[$at[$a['k']]][$st] += (int) $a[$st];
+        }
+        return $rows;
     }
 
     /** One day's tables: ['day', 'dims' => dim => [rows: {k, steps…, median_s, errors}], 'total' => row] or ['error' => …]. */
@@ -107,7 +75,7 @@ final class TeaserFunnel
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) return ['error' => 'Bad day'];
         if (!AdminDashboard::posthogConfigured()) return ['error' => 'PostHog is not configured (POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID).'];
         $today = $day === gmdate('Y-m-d');
-        $cacheKey = 'teaser_funnel_v2_' . $day;
+        $cacheKey = 'teaser_funnel_v3_' . $day;
         $hit = Cache::get($cacheKey);
         if ($hit !== null) return $hit;
         $out = ['day' => $day, 'dims' => []];
@@ -116,10 +84,11 @@ final class TeaserFunnel
             if (isset($res['error'])) return $res;
             $out['dims'][$dim] = array_map(static fn(array $r): array => self::row($r), $res['rows']);
         }
-        $app = self::query(self::appHogql($day), 'admin teaser funnel app');
-        if (isset($app['error'])) return $app;
-        $appRows = array_map(static fn(array $r): array => ['k' => (string) $r[0], 'installs' => (int) $r[1], 'accounts' => (int) $r[2]], $app['rows']);
-        foreach ($out['dims'] as $dim => $rows) $out['dims'][$dim] = self::withApp($rows, $appRows, $dim);
+        foreach ($out['dims'] as $dim => $rows) {
+            $app = self::query(self::appHogql($day, $dim), 'admin teaser funnel app ' . $dim);
+            if (isset($app['error'])) return $app;
+            $out['dims'][$dim] = self::withApp($rows, array_map(static fn(array $r): array => ['k' => (string) $r[0], 'installs' => (int) $r[1], 'accounts' => (int) $r[2]], $app['rows']));
+        }
         $out['total'] = self::total($out['dims']['source']);
         // A closed day keeps for 6 hours (late events), today for 10 minutes.
         Cache::set($cacheKey, $out, $today ? 600 : 21600);
@@ -146,6 +115,70 @@ final class TeaserFunnel
             $t['errors'] += $r['errors'];
         }
         return $t;
+    }
+
+    // ── Spend (2026-12-12, owner: cost per guess, per install, per account created next to the funnel) ──
+
+    public const CURRENCY = 'USD';
+
+    /** The day's spend per source, in cents: ['ig' => 12000, …]. */
+    public static function spend(string $day): array
+    {
+        $st = Database::pdo()->prepare("SELECT source, amount_cents FROM teaser_spend WHERE day = ?::date ORDER BY source");
+        $st->execute([$day]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[(string) $r['source']] = (int) $r['amount_cents'];
+        return $out;
+    }
+
+    /** A source as typed → the utm_source it stands for ("IG " → "ig"), else null. Pure. */
+    public static function cleanSource(string $source): ?string
+    {
+        $s = strtolower(trim($source));
+        return preg_match('/^[a-z0-9][a-z0-9._-]{0,39}$/', $s) ? $s : null;
+    }
+
+    /** "12.50", "12,5", "" → cents (null = leave empty, remove). Pure. */
+    public static function parseAmount(string $amount): ?int
+    {
+        $a = str_replace([',', ' ', '$'], ['.', '', ''], trim($amount));
+        if ($a === '') return null;
+        if (!preg_match('/^\d{1,7}(\.\d{1,2})?$/', $a)) throw new \InvalidArgumentException("Not an amount: {$amount}");
+        return (int) round(((float) $a) * 100);
+    }
+
+    /** Saves the day's spend: each source's amount, an empty amount removes it. Returns the number of rows kept. */
+    public static function saveSpend(string $day, array $sources, array $amounts, string $by): int
+    {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) throw new \InvalidArgumentException('Bad day');
+        $pdo = Database::pdo();
+        $n = 0;
+        foreach ($sources as $i => $raw) {
+            $src = self::cleanSource((string) $raw);
+            if ($src === null) continue;
+            $cents = self::parseAmount((string) ($amounts[$i] ?? ''));
+            if ($cents === null) {
+                $pdo->prepare("DELETE FROM teaser_spend WHERE day = ?::date AND source = ?")->execute([$day, $src]);
+                continue;
+            }
+            $pdo->prepare("INSERT INTO teaser_spend (day, source, amount_cents, currency, updated_by) VALUES (?::date, ?, ?, ?, ?)
+                           ON CONFLICT (day, source) DO UPDATE SET amount_cents = EXCLUDED.amount_cents, updated_by = EXCLUDED.updated_by, updated_at = now()")
+                ->execute([$day, $src, $cents, self::CURRENCY, $by]);
+            $n++;
+        }
+        Cache::forget('teaser_funnel_v3_' . $day);
+        return $n;
+    }
+
+    /** Cost per unit, in cents, or null without spend or units. Pure. */
+    public static function per(?int $cents, int $units): ?int
+    {
+        return $cents === null || $cents <= 0 || $units <= 0 ? null : (int) round($cents / $units);
+    }
+
+    public static function money(?int $cents): string
+    {
+        return $cents === null ? '–' : '$' . number_format($cents / 100, 2);
     }
 
     private static function query(string $hogql, string $name): array

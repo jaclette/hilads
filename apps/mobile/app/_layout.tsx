@@ -3,12 +3,13 @@ import '@/i18n';       // init i18next (sync, device-locale default) before any 
 import { useNotifCountsSync } from '@/features/notifications/counts';
 import { useHiCountsSync } from '@/features/hi/counts';
 import * as Sentry from '@sentry/react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Linking, LogBox } from 'react-native';
 import { acceptEula, updateProfile } from '@/api/auth';
 import { EulaPromptModal } from '@/features/auth/EulaPromptModal';
 import { AccountWelcome } from '@/features/onboarding/AccountWelcome';
 import { captureInstallReferrer } from '@/features/invites/invite';
+import { openTripForCarried } from '@/features/contest/carriedGuess';
 import { ScoreCelebrationLaunchGate } from '@/features/challenge/ScoreCelebrationLaunchGate';
 import { ChallengeResultLaunchGate } from '@/features/challenge/ChallengeResultLaunchGate';
 import { SeasonResultGate } from '@/features/scoring/SeasonResultGate';
@@ -150,6 +151,14 @@ function RootLayoutInner() {
     clearRedirect();
     router.replace(redirect as never);
   }, [booting, stackMounted, redirect]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A teaser guess made on the web before an Android install (2026-12-12): once the app is in a city, Trip opens,
+  // places the guess and offers the sign-up sheet (features/contest/carriedGuess). Once per install.
+  const carriedChecked = useRef(false);
+  useEffect(() => {
+    if (booting || !stackMounted || !joined || redirect || carriedChecked.current) return;
+    carriedChecked.current = true;
+    void openTripForCarried().then(go => { if (go) router.push('/(tabs)/trip' as never); });
+  }, [booting, stackMounted, joined, redirect]);
   useAppLifecycle();          // foreground/background WS resilience
   usePresenceHeartbeat();     // keep presence alive
   usePresence();              // sync online users list to AppContext

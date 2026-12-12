@@ -110,3 +110,29 @@ export async function authForgotPassword(email: string): Promise<void> {
   await api.post('/auth/forgot-password', { email });
 }
 
+
+/**
+ * "Your account in 10 seconds" (2026-12-12): a 6-digit code by email signs in the email's account or creates one.
+ * Errors are ApiError; body.code says which (invalid_email, too_soon + retryIn, rate_limited, send_failed,
+ * wrong_code, code_expired, too_many_tries, account_deleted).
+ */
+export function sendEmailCode(email: string): Promise<{ ok: true; resendIn: number }> {
+  return api.post('/auth/code/send', { email, locale: i18n.language });
+}
+
+export async function verifyEmailCode(email: string, code: string, nickname: string | null, inviteCode: string | null,
+                                      source: Record<string, unknown> = {}): Promise<{ user: User; created: boolean }> {
+  const res = await api.post<{ user: User; token?: string; created: boolean }>('/auth/code/verify', {
+    email,
+    code,
+    // The sheet says "By continuing you accept the Terms and the Privacy Policy" (Apple G1.2).
+    eula_accepted: true,
+    nickname,
+    locale: i18n.language,
+    ...(inviteCode ? { invite_code: inviteCode } : {}),
+    source: { store_referrer: await installReferrer(), ...source },
+  });
+  if (res.token) setAuthToken(res.token);
+  await persistToken();
+  return res;
+}

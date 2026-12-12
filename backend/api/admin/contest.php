@@ -69,7 +69,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $do   = (string) ($_POST['do'] ?? '');
     $back = $url($tab, array_filter(['user' => $_POST['user'] ?? null, 'q' => $_POST['q'] ?? null]));
     try {
-        if ($do === 'teaser_alerts') {
+        if ($do === 'teaser_spend') {
+            // Ad spend per source for one day (2026-12-12): the funnel's cost per guess, install and account.
+            $me = class_exists('AdminAuth') ? AdminAuth::user() : null;
+            $day = (string) ($_POST['day'] ?? '');
+            $n = TeaserFunnel::saveSpend($day, (array) ($_POST['src'] ?? []), (array) ($_POST['amt'] ?? []), $me !== null ? (string) ($me['email'] ?? 'admin') : 'admin');
+            flash_set('success', "Spend saved for {$day}: {$n} source(s).");
+            $back = $url('teaser', ['day' => $day]);
+        } elseif ($do === 'teaser_alerts') {
             // How the owner hears about the teaser (TeaserAlerts): every event, a daily digest at an hour, or off.
             $me = class_exists('AdminAuth') ? AdminAuth::user() : null;
             TeaserAlerts::save((string) ($_POST['mode'] ?? ''), (int) ($_POST['hour'] ?? 21), $me !== null ? (string) ($me['email'] ?? 'admin') : 'admin');

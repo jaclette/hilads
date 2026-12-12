@@ -6003,4 +6003,34 @@ echo "  OK  arrivals_seen_at\n";
 // ── 2026-12-11: editing a photo comment keeps its first text for moderators ──
 run($pdo, "ALTER TABLE photo_comments ADD COLUMN IF NOT EXISTS original_body TEXT", 'photo_comments.original_body');
 
+// ── 2026-12-12: sign in or up with a 6-digit code by email (EmailCode) ──
+// Reversal: DROP TABLE auth_codes.
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS auth_codes (
+        id          BIGSERIAL   PRIMARY KEY,
+        email       TEXT        NOT NULL,
+        code_hash   TEXT        NOT NULL,
+        salt        TEXT        NOT NULL,
+        attempts    INT         NOT NULL DEFAULT 0,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+        expires_at  TIMESTAMPTZ NOT NULL,
+        used_at     TIMESTAMPTZ
+    )
+", 'auth_codes');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_auth_codes_email ON auth_codes (email, created_at DESC)", 'idx_auth_codes_email');
+
+// ── 2026-12-12: teaser ad spend per day and source (Admin › Launch Season › Teaser, TeaserFunnel) ──
+// Reversal: DROP TABLE teaser_spend.
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS teaser_spend (
+        day          DATE        NOT NULL,
+        source       TEXT        NOT NULL,
+        amount_cents INT         NOT NULL CHECK (amount_cents >= 0),
+        currency     TEXT        NOT NULL DEFAULT 'USD',
+        updated_by   TEXT,
+        updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (day, source)
+    )
+", 'teaser_spend');
+
 echo "\nDone.\n";

@@ -13,26 +13,45 @@ final class TeaserFunnelTest extends TestCase
         return TeaserFunnel::row([$k, $viewed, 1, 1, 0, 0, 0, $store, 12.0, 0]);
     }
 
-    public function testCountryRowsGetTheirInstallsAndAccountsAndAppOnlyCountriesAreAdded(): void
+    public function testAppCountsGoOnTheRowWithTheSameKeyAndAppOnlyKeysAreAdded(): void
     {
-        $rows = TeaserFunnel::withApp([$this->web('IN', 10, 2)], [['k' => 'IN', 'installs' => 3, 'accounts' => 1], ['k' => 'VN', 'installs' => 0, 'accounts' => 2]], 'country');
+        $rows = TeaserFunnel::withApp([$this->web('IN', 10, 2), $this->web('ig', 40, 2)],
+            [['k' => 'IN', 'installs' => 3, 'accounts' => 1], ['k' => TeaserFunnel::NO_SOURCE, 'installs' => 4, 'accounts' => 2]]);
         $this->assertSame([3, 1], [$rows[0]['installs'], $rows[0]['accounts']]);
-        $this->assertSame(['VN', 0, 0, 2], [$rows[1]['k'], $rows[1]['viewed'], $rows[1]['installs'], $rows[1]['accounts']]);
-    }
-
-    public function testOtherTablesPutTheAppCountsOnOneRowWithNoSource(): void
-    {
-        $rows = TeaserFunnel::withApp([$this->web('reddit', 200), $this->web('ig', 40, 2)], [['k' => 'IN', 'installs' => 3, 'accounts' => 1], ['k' => 'VN', 'installs' => 1, 'accounts' => 2]], 'source');
-        $this->assertCount(3, $rows);
-        $this->assertSame([TeaserFunnel::NO_SOURCE, 4, 3], [$rows[2]['k'], $rows[2]['installs'], $rows[2]['accounts']]);
-        $this->assertSame(0, $rows[0]['installs']);
+        $this->assertSame([0, 0], [$rows[1]['installs'], $rows[1]['accounts']]);
+        $this->assertSame([TeaserFunnel::NO_SOURCE, 0, 4, 2], [$rows[2]['k'], $rows[2]['viewed'], $rows[2]['installs'], $rows[2]['accounts']]);
         $t = TeaserFunnel::total($rows);
-        $this->assertSame([240, 2, 4, 3], [$t['viewed'], $t['store'], $t['installs'], $t['accounts']]);
+        $this->assertSame([50, 4, 7, 3], [$t['viewed'], $t['store'], $t['installs'], $t['accounts']]);
     }
 
     public function testNoAppActivityAddsNoRow(): void
     {
-        $this->assertCount(1, TeaserFunnel::withApp([$this->web('fb', 5)], [], 'browser'));
+        $this->assertCount(1, TeaserFunnel::withApp([$this->web('fb', 5)], []));
+    }
+
+    public function testSpendIsTypedLooselyAndStoredInCents(): void
+    {
+        $this->assertSame(1250, TeaserFunnel::parseAmount('12.50'));
+        $this->assertSame(1250, TeaserFunnel::parseAmount('12,5'));
+        $this->assertSame(4000, TeaserFunnel::parseAmount('$40'));
+        $this->assertNull(TeaserFunnel::parseAmount(' '));
+        $this->expectException(InvalidArgumentException::class);
+        TeaserFunnel::parseAmount('12.5.1');
+    }
+
+    public function testSourcesAreTheirUtmSource(): void
+    {
+        $this->assertSame('ig', TeaserFunnel::cleanSource(' IG '));
+        $this->assertNull(TeaserFunnel::cleanSource('(none)'));
+        $this->assertNull(TeaserFunnel::cleanSource(''));
+    }
+
+    public function testCostPerUnitNeedsSpendAndUnits(): void
+    {
+        $this->assertSame(250, TeaserFunnel::per(1000, 4));
+        $this->assertNull(TeaserFunnel::per(1000, 0));
+        $this->assertNull(TeaserFunnel::per(null, 4));
+        $this->assertSame('$2.50', TeaserFunnel::money(250));
     }
 
     public function testAMissingMedianStaysNull(): void

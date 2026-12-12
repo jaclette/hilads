@@ -18,6 +18,8 @@ import { StartStamp } from './StartStamp';
 import { longDateYear } from './stampDate';
 import { Confetti } from '@/ui/joy';
 import { ShareSheet } from '@/features/share/ShareSheet';
+import { AccountSheet } from './AccountSheet';
+import { takeCarriedGuess } from './carriedGuess';
 import type { ShareContent } from '@/features/share/content';
 
 /**
@@ -26,6 +28,10 @@ import type { ShareContent } from '@/features/share/content';
  * same screen, then "You're in", the Early player stamp and "Invite a friend". The guess can change until the reveal.
  * Worded as a guess: it never chooses the prize. The right answer is never on this phone before the reveal.
  */
+// Signing up swaps the guest's screen for the account's (a remount): what the sheet just did is kept here, per season.
+let signedUpSeason: number | null = null;
+let pendingInSeason: number | null = null;
+
 export function TeaserScreen({ data }: { data: ContestOverview }) {
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
@@ -39,6 +45,11 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   const [shareContent, setShareContent] = useState<ShareContent | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [burst, setBurst] = useState(0);
+  // "Your account in 10 seconds" (2026-12-12): a guest's "I'm in" opens the sign-up sheet; once the account exists it
+  // registers as the account's "I'm in", and the bar says "You're in ✓ · We'll tell you the answer on …".
+  const [sheet, setSheet] = useState(false);
+  const [, rerender] = useState(0);
+  const signedUp = signedUpSeason === s.id;
   // The burst is gone once it has fallen (2026-12-10): the layer is removed, nothing stays on the page.
   useEffect(() => { if (!burst) return undefined; const id = setTimeout(() => setBurst(0), 2000); return () => clearTimeout(id); }, [burst]);
   const guessed = !!tz.myGuess && !changing;
@@ -62,6 +73,25 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     } catch { /* stays tappable */ } finally { setBusy(null); }
   };
   const imIn = () => { if (notify.notified) return; track('teaser_in', { guest: !account, surface: 'app' }); void notify.notify(); };
+  const openSheet = () => { track('teaser_in_open', { guest: true, surface: 'app' }); setSheet(true); };
+  // The account's own "I'm in", once the new session is in place (account set on the next render).
+  useEffect(() => {
+    if (pendingInSeason !== s.id || !account) return;
+    pendingInSeason = null;
+    if (!notify.notified) { track('teaser_in', { guest: false, surface: 'app', via: 'signup_sheet' }); void notify.notify(); }
+  }, [account, notify, s.id]);
+  // Android: a guess made on the web before the install (Play's install referrer) is placed here, then the sheet
+  // opens for a guest (2026-12-12). Once per install; never over a guess already made.
+  useEffect(() => {
+    let live = true;
+    void takeCarriedGuess(s.id, tz.options.map(o => o.key)).then(async carried => {
+      if (!live || !carried) return;
+      track('teaser_carried', { option: carried, had_guess: !!tz.myGuess, guest: !account });
+      if (!tz.myGuess) await guess(carried);
+      if (live && !account && !notify.notified) setSheet(true);
+    });
+    return () => { live = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const revealAt = tz.revealAt ? Date.parse(tz.revealAt) : NaN;
   // Dates written out ("February 1"), as the season's own words (2026-12-10).
   const longDate = (d: string) => dayMonth(d, i18n.language, 'long');
@@ -175,22 +205,35 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     </ScrollView>
     {/* "I'm in for February 1", always there, guess or not (2026-12-10): then "You're in ✓ · See you on February 1" + Invite. */}
     <View style={styles.bar} testID={notify.notified ? 'teaser-in-done' : 'teaser-in'}>
-      {notify.notified ? (
+      {notify.notified || signedUp ? (
+        signedUp && answerDate ? (
+        <View style={styles.barRow}>
+          <Text style={styles.barDone} numberOfLines={2} testID="teaser-signed-up">{t('trip.account.done', { date: answerDate })}</Text>
+          <Button variant="secondary" label={t('trip.account.today')} size="sm" testID="teaser-see-today"
+                  onPress={() => { track('signup_done_today', { source: 'teaser' }); router.push('/(tabs)/today' as never); }} />
+        </View>
+        ) : (
         <View style={styles.barRow}>
           <Text style={styles.barDone} numberOfLines={2}>{t('trip.teaser.inFor', { date: startDate })}</Text>
           <Button icon="person-add-outline" label={t('trip.bn.act.inviteShort')} testID="teaser-invite" size="sm"
                   onPress={() => router.push((account ? '/invite' : '/auth-gate?reason=contest&returnTo=%2Ftrip') as never)} />
         </View>
+        )
       ) : (
         <>
-          <Button icon="notifications-outline" label={t('trip.teaser.imInFor', { date: startDate })} loading={notify.busy} onPress={imIn} testID="teaser-imin" />
+          {account
+            ? <Button icon="notifications-outline" label={t('trip.teaser.imInFor', { date: startDate })} loading={notify.busy} onPress={imIn} testID="teaser-imin" />
+            : <Button icon="person-add-outline" label={t('trip.account.cta')} loading={notify.busy} onPress={openSheet} testID="teaser-imin" />}
           {/* The answer first (2026-12-12, owner: "We'll tell you the answer on January 1"); the consent line for accounts. */}
-          <Text style={styles.barNote} numberOfLines={3}>{account || !answerDate ? t(account ? 'trip.teaser.consent' : 'trip.teaser.consentGuest') : t('trip.teaser.tellAnswer', { date: answerDate })}</Text>
+          <Text style={styles.barNote} numberOfLines={3}>{account || !answerDate ? t(account ? 'trip.teaser.consent' : 'trip.teaser.consentGuest') : t('trip.account.ctaLine', { date: answerDate })}</Text>
         </>
       )}
     </View>
     {burst > 0 && <Confetti key={burst} run />}
     <ShareSheet content={shareContent} source="teaser" onClose={() => setShareContent(null)} />
+    <AccountSheet visible={sheet} source="teaser" answerDate={answerDate} onClose={() => setSheet(false)}
+                  onNotNow={() => { setSheet(false); imIn(); }}
+                  onDone={() => { setSheet(false); pendingInSeason = s.id; signedUpSeason = s.id; rerender(n => n + 1); setBurst(b => b + 1); }} />
     </View>
   );
 }

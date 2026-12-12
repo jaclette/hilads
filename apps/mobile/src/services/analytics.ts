@@ -126,7 +126,7 @@ export type AnalyticsEvent =
   | 'invite_viewed' | 'invite_opened'
   | 'contest_viewed' | 'contest_joined' | 'contest_prize_viewed' | 'contest_ranking_viewed'
   // The campaign's Trip tab (2026-11-26): { section, phase, test } / { section, via: tap|swipe|cta, phase } / { cta, section, phase }
-  | 'trip_viewed' | 'trip_section_viewed' | 'trip_cta' | 'trip_notify' | 'trip_banner_action' | 'teaser_viewed' | 'teaser_guess' | 'teaser_results_viewed' | 'teaser_in' | 'teaser_share' | 'teaser_reveal_viewed' | 'contest_preregistered' | 'join_share_clicked' | 'join_share_completed' | 'ranks_scope'
+  | 'trip_viewed' | 'trip_section_viewed' | 'trip_cta' | 'trip_notify' | 'trip_banner_action' | 'teaser_viewed' | 'teaser_guess' | 'teaser_results_viewed' | 'teaser_in' | 'teaser_in_open' | 'teaser_carried' | 'signup_sheet_shown' | 'signup_method_chosen' | 'signup_email_submitted' | 'signup_code_sent' | 'signup_code_entered' | 'signup_account_created' | 'signup_failed' | 'signup_not_now' | 'signup_done_today' | 'teaser_share' | 'teaser_reveal_viewed' | 'contest_preregistered' | 'join_share_clicked' | 'join_share_completed' | 'ranks_scope'
   // The post's success screen (2026-11-26): the map link, See how the world played, the points chip { points, milestone }.
   | 'proof_sent_map' | 'proof_sent_world' | 'proof_sent_points'
   | 'away_card_opened'

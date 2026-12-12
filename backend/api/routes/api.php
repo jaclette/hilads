@@ -1462,6 +1462,84 @@ $router->add('POST', '/api/v1/auth/email-signup', function () {
     Response::json(['user' => AuthService::ownFields($user), 'token' => $user['_token']], 201);
 });
 
+// POST /api/v1/auth/code/send {email, locale} - "Your account in 10 seconds" (2026-12-12, owner): a 6-digit code by
+// email, to sign in or sign up (EmailCode). Same answer whether the email has an account or not.
+$router->add('POST', '/api/v1/auth/code/send', function () {
+    enforceRateLimit('auth_code_send', 10, 600);
+    $body = Request::json();
+    if ($body === null) Response::json(['error' => 'Invalid JSON body'], 400);
+    $email = EmailCode::normalizeEmail((string) ($body['email'] ?? ''));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 254) {
+        Response::json(['error' => 'Invalid email address', 'code' => 'invalid_email'], 422);
+    }
+    if (!DbRateLimiter::allow('auth_code_email|' . $email, 6, 3600)) {
+        Response::json(['error' => 'Too many codes for this email. Try again in an hour.', 'code' => 'rate_limited'], 429);
+    }
+    $issued = EmailCode::issue($email);
+    if (isset($issued['error'])) {
+        Response::json(['error' => 'Wait a few seconds before asking for a new code.', 'code' => 'too_soon', 'retryIn' => $issued['retryIn']], 429);
+    }
+    $locale = DailyI18n::normalize(is_string($body['locale'] ?? null) ? $body['locale'] : 'en');
+    if (!EmailCode::send($email, $issued['code'], $locale)) {
+        Response::json(['error' => "The email didn't go out. Try again.", 'code' => 'send_failed'], 502);
+    }
+    Response::json(['ok' => true, 'resendIn' => 30]);
+});
+
+// POST /api/v1/auth/code/verify {email, code, eula_accepted, nickname?, locale?, invite_code?, source…} - the code signs
+// in the email's account, or creates one (no password, email confirmed, name from the guest's nickname, username
+// generated and editable). The guest's history, guess and app "I'm in" go with it. {user, token, created}.
+$router->add('POST', '/api/v1/auth/code/verify', function () {
+    enforceRateLimit('auth_code_verify', 20, 600);
+    $body = Request::json();
+    if ($body === null) Response::json(['error' => 'Invalid JSON body'], 400);
+    $email = EmailCode::normalizeEmail((string) ($body['email'] ?? ''));
+    $code  = EmailCode::cleanCode((string) ($body['code'] ?? ''));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) Response::json(['error' => 'Invalid email address', 'code' => 'invalid_email'], 422);
+    if ($code === null) Response::json(['error' => 'The code has 6 digits.', 'code' => 'wrong_code'], 422);
+    $ok = EmailCode::check($email, $code);
+    if ($ok !== true) {
+        $msg = ['expired' => 'This code has expired. Ask for a new one.', 'too_many' => 'Too many tries. Ask for a new code.', 'wrong' => "That code isn't right."][$ok];
+        Response::json(['error' => $msg, 'code' => $ok === 'wrong' ? 'wrong_code' : ($ok === 'expired' ? 'code_expired' : 'too_many_tries')], 422);
+    }
+    $guestId = GuestIdentity::current();
+    $user = UserRepository::findByEmail($email);
+    if ($user !== null && !empty($user['deleted_at'])) {
+        Response::json(['error' => 'This email belonged to a deleted account. Use another email.', 'code' => 'account_deleted'], 409);
+    }
+    $created = false;
+    if ($user === null) {
+        // Apple G1.2: the sheet says "By continuing you accept the Terms and the Privacy Policy".
+        if (($body['eula_accepted'] ?? null) !== true) Response::json(['error' => 'EULA acceptance required'], 422);
+        $nickname = is_string($body['nickname'] ?? null) && mb_strlen(trim($body['nickname'])) <= 20 ? $body['nickname'] : null;
+        try {
+            $user = AuthService::emailOnlySignup($email, $guestId, $nickname);
+            $created = true;
+        } catch (\Throwable $e) {
+            // Created by a parallel request a moment ago: sign that account in.
+            $user = UserRepository::findByEmail($email);
+            if ($user === null) throw $e;
+        }
+    }
+    if (!$created) $user['_token'] = AuthService::createDbSession($user['id']);
+    // The code proves the address.
+    Database::pdo()->prepare("UPDATE users SET email_verified_at = now() WHERE id = ? AND email_verified_at IS NULL")->execute([$user['id']]);
+    $user = (UserRepository::findById($user['id']) ?? $user) + ['_token' => $user['_token']];
+    Invites::recordDevice($user['id']);
+    GuestLinks::link($user['id'], $guestId, $created ? 'signup' : 'login');
+    if ($created) {
+        Invites::attribute($user['id'], isset($body['invite_code']) && is_string($body['invite_code']) ? $body['invite_code'] : null);
+        UserSignups::record($user, $body, $guestId);
+    }
+    UserSignups::touch($user['id']);
+    try { EmailCode::moveGuestInterest($user['id'], $guestId); } catch (\Throwable $e) { error_log('[auth-code] guest interest not moved: ' . $e->getMessage()); }
+    AnalyticsService::capture($created ? 'user_registered' : 'user_authenticated', $user['id'], [
+        'guest_id' => $guestId, 'user_id' => $user['id'], 'is_guest' => false, 'method' => 'email_code',
+    ] + ($created ? UserSignups::analyticsSource($body) : []));
+    if ($created) AnalyticsService::mergeGuest($user['id'], $guestId);
+    Response::json(['user' => AuthService::ownFields($user), 'token' => $user['_token'], 'created' => $created], $created ? 201 : 200);
+});
+
 // GET|POST /api/v1/email/unsubscribe?t= - the daily challenge email's one-click unsubscribe (link and
 // List-Unsubscribe-Post). Answers a small page; the token is the account's random daily_email_token.
 $unsubscribeEmail = function () {

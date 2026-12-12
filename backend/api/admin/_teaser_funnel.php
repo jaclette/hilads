@@ -1,23 +1,50 @@
 <?php
-// Admin › Launch Season › Teaser: the daily funnel (2026-12-12, owner). Included by contest.php ($url, $esc in scope).
+// Admin › Launch Season › Teaser: the daily funnel and its costs (2026-12-12, owner). Included by contest.php
+// ($url, $esc in scope).
 ?>
   <?php
-    // The teaser funnel per UTC day (2026-12-12, owner): yesterday by default, the last 7 days and today so far.
+    // One UTC day: yesterday by default, the 6 days before and today so far.
     $days = array_map(fn ($i) => gmdate('Y-m-d', strtotime("-{$i} day")), range(0, 7));
     $day = in_array($_GET['day'] ?? '', $days, true) ? (string) $_GET['day'] : $days[1];
     $fn = TeaserFunnel::day($day);
     $pct = fn (int $n, int $base) => $base > 0 ? ' <span class="ls-muted">' . round(100 * $n / $base) . '%</span>' : '';
+    try { $spend = TeaserFunnel::spend($day); $spendErr = null; } catch (\Throwable $e) { $spend = []; $spendErr = 'Spend not available (run php migrate.php): ' . $e->getMessage(); }
   ?>
   <h3 style="margin:0 0 6px">Funnel</h3>
-  <p class="ls-muted" style="margin:0 0 10px">The number to judge a campaign on: accounts created in the app. Installs and accounts have no campaign source until the web guess carries into the app: they count per country, and under "<?= $esc(TeaserFunnel::NO_SOURCE) ?>" in the other tables. /join and the web Trip page, people per step, one UTC day, from PostHog (internal and test accounts out). Steps are counted per person, each in its own column, not as a strict sequence: someone can tap the store without guessing. Percentages are of "Viewed". "Median s" = median seconds on the page of those who guessed (from 2026-12-12). Errors = /join error reports (join_error).</p>
+  <p class="ls-muted" style="margin:0 0 10px">The number to judge a campaign on: <b>cost per account created in the app</b>. /join and the web Trip page, then the app; people per step, one UTC day, from PostHog (internal and test accounts out). Steps are counted per person, each in its own column, not as a strict sequence. Installs and accounts carry a source only when Play's install referrer names one (Android, from a campaign link); the rest sit under "<?= $esc(TeaserFunnel::NO_SOURCE) ?>". Percentages are of "Viewed". "Median s": median seconds on the page of those who guessed. Errors: /join error reports.</p>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
     <?php foreach ($days as $i => $d): ?>
       <a class="btn btn-sm <?= $d === $day ? 'btn-primary' : 'btn-secondary' ?>" href="<?= $esc($url('teaser', ['day' => $d])) ?>"><?= $esc($i === 0 ? 'Today so far' : ($i === 1 ? 'Yesterday' : date('D j M', strtotime($d)))) ?></a>
     <?php endforeach; ?>
   </div>
+  <?php if ($spendErr !== null): ?><div class="flash flash-error"><?= $esc($spendErr) ?></div><?php endif; ?>
   <?php if (isset($fn['error'])): ?>
     <div class="flash flash-error"><?= $esc($fn['error']) ?></div>
   <?php else: ?>
+    <?php
+      // Costs per source: the funnel's sources plus any source with spend but no visitors that day.
+      $bySrc = [];
+      foreach ($fn['dims']['source'] as $r) $bySrc[$r['k']] = $r;
+      foreach ($spend as $src => $_) if (!isset($bySrc[$src])) $bySrc[$src] = ['k' => $src, 'guessed' => 0, 'store' => 0, 'installs' => 0, 'accounts' => 0];
+      $tot = ['spend' => array_sum($spend), 'guessed' => 0, 'store' => 0, 'installs' => 0, 'accounts' => 0];
+      foreach ($bySrc as $r) foreach (['guessed', 'store', 'installs', 'accounts'] as $k) $tot[$k] += (int) ($r[$k] ?? 0);
+    ?>
+    <h3 style="margin:18px 0 8px">Costs by source (<?= $esc(TeaserFunnel::CURRENCY) ?>)</h3>
+    <div class="table-wrapper"><table>
+      <thead><tr><th>Source</th><th style="text-align:right">Spend</th><th style="text-align:right">Guesses</th><th style="text-align:right">Store taps</th><th style="text-align:right">Installs</th><th style="text-align:right">Accounts</th><th style="text-align:right">Per guess</th><th style="text-align:right">Per install</th><th style="text-align:right">Per account</th></tr></thead>
+      <tbody>
+      <?php foreach (array_merge(array_values($bySrc), [['k' => 'All'] + $tot]) as $i => $r): $all = $i === count($bySrc); $c = $all ? $tot['spend'] : ($spend[$r['k']] ?? null); ?>
+        <tr<?= $all ? ' style="font-weight:800;border-top:2px solid var(--line)"' : '' ?>><td><?= $esc($r['k']) ?></td>
+          <td style="text-align:right"><?= $esc($c ? TeaserFunnel::money($c) : '–') ?></td>
+          <td style="text-align:right"><?= (int) $r['guessed'] ?></td><td style="text-align:right"><?= (int) $r['store'] ?></td>
+          <td style="text-align:right"><?= (int) $r['installs'] ?></td><td style="text-align:right"><?= (int) $r['accounts'] ?></td>
+          <td style="text-align:right"><?= $esc(TeaserFunnel::money(TeaserFunnel::per($c, (int) $r['guessed']))) ?></td>
+          <td style="text-align:right"><?= $esc(TeaserFunnel::money(TeaserFunnel::per($c, (int) $r['installs']))) ?></td>
+          <td style="text-align:right;font-weight:800"><?= $esc(TeaserFunnel::money(TeaserFunnel::per($c, (int) $r['accounts']))) ?></td></tr>
+      <?php endforeach; ?>
+      </tbody></table></div>
+    <p class="ls-muted" style="margin:6px 0 0">The "All" costs divide all spend by all guesses, installs and accounts, sourced or not: until most installs carry a source, that is the number to read.</p>
+
     <?php foreach (TeaserFunnel::DIMS as $dim => $dimLabel): $rows = $fn['dims'][$dim]; ?>
       <h3 style="margin:18px 0 8px"><?= $esc($dimLabel) ?></h3>
       <div class="table-wrapper"><table>
@@ -31,5 +58,24 @@
         </tbody></table></div>
     <?php endforeach; ?>
   <?php endif; ?>
+
+  <h3 style="margin:22px 0 6px">Spend on <?= $esc($day) ?></h3>
+  <p class="ls-muted" style="margin:0 0 8px">One line per campaign source, the utm_source of its links (ig, fb, reddit, tiktok…), in <?= $esc(TeaserFunnel::CURRENCY) ?>. Clear an amount to remove it.</p>
+  <form method="post" style="display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:6px 10px;align-items:center">
+    <?= csrf_input() ?><input type="hidden" name="do" value="teaser_spend"><input type="hidden" name="day" value="<?= $esc($day) ?>">
+    <?php
+      $srcs = array_keys($spend);
+      foreach (isset($fn['dims']['source']) ? $fn['dims']['source'] : [] as $r) {
+          $k = (string) $r['k'];
+          if ($k !== TeaserFunnel::NO_SOURCE && $k !== '(none)' && TeaserFunnel::cleanSource($k) !== null && !in_array($k, $srcs, true)) $srcs[] = $k;
+      }
+      $srcs = array_merge($srcs, ['', '']);
+    ?>
+    <?php foreach ($srcs as $src): ?>
+      <input type="text" name="src[]" value="<?= $esc($src) ?>" placeholder="source (e.g. ig)" aria-label="Source" autocapitalize="none">
+      <input type="text" name="amt[]" value="<?= isset($spend[$src]) ? $esc(number_format($spend[$src] / 100, 2, '.', '')) : '' ?>" placeholder="0.00" inputmode="decimal" aria-label="Amount for <?= $esc($src !== '' ? $src : 'a new source') ?>">
+    <?php endforeach; ?>
+    <div style="grid-column:1/-1"><button type="submit" class="btn btn-primary btn-sm">Save spend</button></div>
+  </form>
 
   <hr style="margin:24px 0;border:0;border-top:1px solid var(--line)">

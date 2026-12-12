@@ -796,7 +796,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
               : !tz.results.pct ? t('trip.teaser.unlockAt', { n: tz.results.unlockAt ?? 20, left: tz.results.left ?? Math.max(0, (tz.results.unlockAt ?? 20) - tz.results.total) })
               : tz.results.many ? t('trip.teaser.total', { count: tz.results.total }) : '\u00a0'}</p>
             {/* The app first, then the answer by email, both right under the bars, never in a pinned bar (2026-12-12, owner). */}
-            <LockInApp t={t} />
+            <LockInApp t={t} guess={myKey} season={s.id} />
             {notified || guestDone
               ? <p className="tr-notify-done" role="status"><Icon name="checkmark-circle" size={20} />{t('trip.teaser.inFor', { date: startLong })}</p>
               : <AnswerByEmail s={s} t={t} i18n={i18n} account={account} date={answerLong} onDone={() => setJustIn(true)} />}
@@ -847,9 +847,9 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
  * on a computer, and the training line under it. "Get the app and play" until the web guess carries into the app after
  * install (phase 2 E); then trip.teaser.lockApp ("Lock in your guess in the app").
  */
-function LockInApp({ t }) {
+function LockInApp({ t, guess, season }) {
   const store = storeForAgent(navigator.userAgent || '')
-  const href = (st) => withAttribution(storeLink(st, { action: 'teaser', surface: webSurface(), medium: 'trip', campaign: 'launch_season' }), visitorAttribution(), import.meta.env.VITE_APPSTORE_PT)
+  const href = (st) => withAttribution(storeLink(st, { action: 'teaser', surface: webSurface(), medium: 'trip', campaign: 'launch_season', guess, season }), visitorAttribution(), import.meta.env.VITE_APPSTORE_PT)
   const os = /android/i.test(navigator.userAgent || '') ? 'android' : /iphone|ipad|ipod/i.test(navigator.userAgent || '') ? 'ios' : 'desktop'
   const tap = (st) => () => track('trip_cta', { cta: 'store', store: st, device_os: os, phase: 'teaser', platform_surface: 'web', ...funnelTags() })
   const label = t('trip.teaser.appPlay')
