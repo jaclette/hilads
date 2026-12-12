@@ -496,7 +496,8 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .hero h1{font-size:44px;line-height:1.02;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .lead{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:17px}.lead .ico{color:#FFD36B;margin-top:2px}
 .cond{font-size:15px;color:rgba(255,255,255,.92)}
-.tzh{justify-content:flex-start;padding-top:28px;min-height:0;padding-bottom:18px}
+.tzh{justify-content:flex-start;padding-top:28px;min-height:0;padding-bottom:16px}
+.doc{background:var(--night)}.doc .page{height:auto;min-height:100svh;overflow:visible;scroll-snap-type:none;overscroll-behavior:auto;background:var(--night)}.doc .slide{scroll-snap-align:none}
 /* The teaser's first page (2026-12-10, owner: direction A): three tilted postcards with "?" stickers, a dotted plane
    path to the start stamp (inside the stage, never cut by an edge), the headline's key word under a yellow marker. */
 .tz-strip{position:relative;flex:0 0 auto;height:clamp(88px,15svh,128px);margin-right:58px}
@@ -518,7 +519,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-pm.is-lg{width:86px;height:86px}.tz-pm.is-lg>span{width:77px;height:77px}
 .tz-pm.is-xl{width:132px;height:132px;margin:0 auto 6px}.tz-pm.is-xl>span{width:120px;height:120px}.tz-pm.is-xl i{font-size:15px}.tz-pm.is-xl i.d{font-size:27px}
 .tz-mark{background:linear-gradient(100deg,transparent 1%,#FFD84A 3%,#FFD84A 97%,transparent 99%) 0 60%/100% 82% no-repeat;color:#0E2F33;padding:0 4px;margin:0 -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.tzget{background:var(--night);color:#fff;justify-content:flex-start;gap:14px;padding-top:20px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.tzget{background:var(--night);color:#fff;justify-content:flex-start;gap:14px;padding-top:8px;min-height:0;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .bp{position:relative;background:#FFD84A;color:#2B1A12;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .bp-top{padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px}
 .bp-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.12em}
@@ -605,6 +606,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 /* Photo sections (the short ones): the photo full bleed, a dark shade under the text, titles and short lines in
    white; numbers, stats and photos on a white card. Bottom room for the sticky CTA. */
 .slide,.slide.hero{padding-bottom:calc(var(--st-h,96px) + 16px)}.slide.last{padding-bottom:28px}
+.doc .slide.hero.tzh{padding-bottom:16px}.doc .slide.tzget{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .photo{color:#fff;justify-content:flex-end;background:var(--night)}
 .photo .bg{position:absolute;inset:0;overflow:hidden;background:var(--night)}
 .photo .bg img{width:100%;height:100%;object-fit:cover;display:block}
@@ -650,12 +652,12 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 @media (min-width:700px){body{display:block}}
 </style>
 </head>
-<body${gated ? ' class="gated"' : ''}>
-<div class="bars" id="bars" aria-hidden="true">${sections.map(() => '<i><b></b></i>').join('')}</div>
+<body${gated || tz ? ` class="${[gated ? 'gated' : '', tz ? 'doc' : ''].filter(Boolean).join(' ')}"` : ''}>
+${tz ? '' : `<div class="bars" id="bars" aria-hidden="true">${sections.map(() => '<i><b></b></i>').join('')}</div>`}
 <main class="page" id="page">
 ${sections.join('\n')}
 </main>
-<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}</div>
+${tz ? '' : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}</div>`}
 <div class="consent" id="consent" role="dialog" aria-live="polite" hidden><p>${esc(t('consentText'))} <a href="/privacy">${esc(t('privacy'))}</a></p><div><button type="button" id="c-no">${esc(t('consentDecline'))}</button><button type="button" class="ok" id="c-ok">${esc(t('consentAccept'))}</button></div></div>
 <script>window.__JOIN=${JSON.stringify(boot).replace(/</g, '\\u003c')};</script>
 <script>
@@ -663,7 +665,9 @@ ${sections.join('\n')}
   (function(){var st=document.getElementById('sticky'),pg=document.getElementById('page');if(!st||!pg)return;
     var set=function(){pg.style.setProperty('--st-h',st.offsetHeight+'px')};set();
     if(window.ResizeObserver)new ResizeObserver(set).observe(st);else window.addEventListener('resize',set)})();
-  var B=window.__JOIN||{},page=document.getElementById('page'),bars=[].slice.call(document.querySelectorAll('#bars i b')),barBox=document.getElementById('bars');
+  // While a teaser runs (2026-12-12, owner) /join is one page that scrolls with the document (no inner scroller: the
+  // suspect for the Reddit app's browser), no story bars, no pinned bar.
+  var B=window.__JOIN||{},page=document.getElementById('page'),doc=document.body.classList.contains('doc'),sc=doc?(document.scrollingElement||document.documentElement):page,scEv=doc?window:page,bars=[].slice.call(document.querySelectorAll('#bars i b')),barBox=document.getElementById('bars');
   var secs=[].slice.call(document.querySelectorAll('.slide')),cue=document.querySelector('.cue');
   var ua=navigator.userAgent||'',isIOS=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),isAndroid=/android/i.test(ua);
   document.documentElement.classList.add(isIOS?'is-ios':isAndroid?'is-android':'is-desktop');
@@ -693,11 +697,11 @@ ${sections.join('\n')}
     document.getElementById('c-no').onclick=function(){try{localStorage.setItem(KEY,'no');}catch(e){} box.hidden=true;}; } }
   // Story bars: the real scroll position; white over the dark hero, terracotta over the cream sections.
   var seen={};
-  function onScroll(){ var y=page.scrollTop,h=page.clientHeight,cur=0;
+  function onScroll(){ var y=sc.scrollTop,h=doc?window.innerHeight:page.clientHeight,cur=0;
     for(var i=0;i<secs.length;i++){ var top=secs[i].offsetTop,len=Math.max(1,secs[i].offsetHeight-(i===secs.length-1?h:0));
       var f=Math.max(0,Math.min(1,(y-top+ (i===secs.length-1?0:h*0.5))/len)); if(y+h*0.5>=top)cur=i;
-      bars[i].style.width=(y>=top+len-1||i<cur?100:i===cur?Math.max(6,f*100):0)+'%'; }
-    barBox.className='bars'+(secs[cur]&&secs[cur].dataset.tone==='light'?' light':'');
+      if(bars[i])bars[i].style.width=(y>=top+len-1||i<cur?100:i===cur?Math.max(6,f*100):0)+'%'; }
+    if(barBox)barBox.className='bars'+(secs[cur]&&secs[cur].dataset.tone==='light'?' light':'');
     if(cue&&y>20)cue.classList.add('gone');
     var st=document.getElementById('sticky'),ft=document.querySelector('.foot, .tzget');
     if(st)st.classList.toggle('light',!!(secs[cur]&&secs[cur].dataset.tone==='light'));
@@ -706,11 +710,11 @@ ${sections.join('\n')}
   // "Get the app" seen (2026-12-12): once, when half of its card is on screen.
   (function(){var g=document.getElementById('get'),bp=g&&g.querySelector('.bp');if(!bp||!window.IntersectionObserver)return;
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.disconnect();cap('getapp_seen',{place:'join',platform:isIOS?'ios':isAndroid?'android':'desktop'});}});},{threshold:.5});io.observe(bp);})();
-  var raf=0; page.addEventListener('scroll',function(){ if(!raf)raf=requestAnimationFrame(function(){raf=0;onScroll();}); },{passive:true}); onScroll();
+  var raf=0; scEv.addEventListener('scroll',function(){ if(!raf)raf=requestAnimationFrame(function(){raf=0;onScroll();}); },{passive:true}); onScroll();
   // Leaving the page (2026-12-12): time on it, how deep it went, touches (touches with no scroll = a scroll that doesn't
   // work in this browser), whether an option was tapped. Once, by beacon, as the tab hides or the page goes.
   var t0=Date.now(),maxPct=0,touches=0,tapped=false,left=false;
-  page.addEventListener('scroll',function(){var h=page.scrollHeight-page.clientHeight;if(h>0)maxPct=Math.max(maxPct,Math.round(100*page.scrollTop/h));},{passive:true});
+  scEv.addEventListener('scroll',function(){var h=sc.scrollHeight-(doc?window.innerHeight:page.clientHeight);if(h>0)maxPct=Math.max(maxPct,Math.round(100*sc.scrollTop/h));},{passive:true});
   page.addEventListener('touchstart',function(){touches++;},{passive:true});
   document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-cta=guess]'))tapped=true;});
   function leave(){ if(left)return; left=true; var deep=0; for(var k in seen)deep=Math.max(deep,+k+1);
@@ -719,7 +723,7 @@ ${sections.join('\n')}
   window.addEventListener('pagehide',leave);
   // A first screen that didn't draw (2026-12-12): the options missing, flat or unstyled, or a page that can't scroll.
   setTimeout(function(){ try{ var o=document.querySelectorAll('.tz-opt'),last=o[o.length-1],r=last&&last.getBoundingClientRect(),bg=last&&getComputedStyle(last).backgroundColor;
-    var why=!document.getElementById('s-hero')?null:!o.length?'no_options':r.height<30?'flat_options':bg!=='rgb(255, 255, 255)'?'unstyled':page.scrollHeight<=page.clientHeight+10?'no_scroll':null;
+    var why=!document.getElementById('s-hero')?null:!o.length?'no_options':r.height<30?'flat_options':bg!=='rgb(255, 255, 255)'?'unstyled':sc.scrollHeight<=(doc?window.innerHeight:page.clientHeight)+10?'no_scroll':null;
     if(why&&window.__joinErr)window.__joinErr('render',why,{options:o.length,opt_h:r?Math.round(r.height):null,opt_bottom:r?Math.round(r.bottom):null,bg:bg||null,fonts:document.fonts?document.fonts.status:null});
   }catch(e){} },2500);
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-cta]'); if(!a)return;

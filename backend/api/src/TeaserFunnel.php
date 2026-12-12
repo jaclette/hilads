@@ -18,9 +18,8 @@ final class TeaserFunnel
     public const STEPS = ['viewed' => 'Viewed', 'guessed' => 'Guessed', 'results' => 'Results seen', 'in_tap' => '"I\'m in" tapped',
                           'email_focus' => 'Email focused', 'email_ok' => 'Email confirmed', 'store' => 'Store tapped',
                           // "Get the app" (2026-12-12, owner): the section seen (/join's boarding pass or Trip's), and the
-                          // store tapped from each place: /join's first page, its "Get the app" page, the web Trip page.
-                          'app_seen' => 'Get the app seen', 'store_join1' => 'Store · /join page 1',
-                          'store_join2' => 'Store · /join page 2', 'store_trip' => 'Store · Trip'];
+                          // store tapped from each place: /join (one page since 2026-12-12) and the web Trip page.
+                          'app_seen' => 'Get the app seen', 'store_join' => 'Store · /join', 'store_trip' => 'Store · Trip'];
     /** App-side steps (2026-12-12, owner: the campaign number = cost per account created in the app). Installs and
      *  accounts without a campaign source (iOS, or no campaign link) sit under NO_SOURCE in the source table. */
     public const APP_STEPS = ['installs' => 'Installs', 'accounts' => 'Accounts created'];
@@ -99,8 +98,7 @@ final class TeaserFunnel
                 max(event IN ('teaser_in', 'trip_notify')) AS email_ok,
                 max((event = 'join_cta' AND properties.target IN ('ios', 'android', 'get_app', 'appstore', 'playstore')) OR (event = 'trip_cta' AND properties.cta = 'store') OR event = 'web_store_clicked') AS store,
                 max(event = 'getapp_seen') AS app_seen,
-                max(event = 'getapp_store' AND properties.place = 'join_first') AS store_join1,
-                max(event = 'getapp_store' AND properties.place = 'join_second') AS store_join2,
+                max(event = 'getapp_store' AND properties.place IN ('join_first', 'join_second')) AS store_join,
                 max(event = 'getapp_store' AND properties.place = 'trip') AS store_trip,
                 maxIf(toFloat(properties.seconds), event IN ('join_leave', 'trip_leave')) AS secs,
                 countIf(event = 'join_error') AS errors
@@ -111,7 +109,7 @@ final class TeaserFunnel
               GROUP BY person_id
             )
             SELECT {$key} AS k, sum(viewed), sum(guessed), sum(results), sum(in_tap), sum(email_focus), sum(email_ok), sum(store),
-                   sum(app_seen), sum(store_join1), sum(store_join2), sum(store_trip),
+                   sum(app_seen), sum(store_join), sum(store_trip),
                    quantileIf(0.5)(secs, guessed AND secs > 0), sum(errors)
             FROM pp WHERE viewed OR guessed OR email_ok OR store OR app_seen
             GROUP BY k ORDER BY sum(viewed) DESC LIMIT 40";
@@ -123,7 +121,7 @@ final class TeaserFunnel
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) return ['error' => 'Bad day'];
         if (!AdminDashboard::posthogConfigured()) return ['error' => 'PostHog is not configured (POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID).'];
         $today = $day === gmdate('Y-m-d');
-        $cacheKey = 'teaser_funnel_v4_' . $day;
+        $cacheKey = 'teaser_funnel_v5_' . $day;
         $hit = Cache::get($cacheKey);
         if ($hit !== null) return $hit;
         $out = ['day' => $day, 'dims' => []];
@@ -214,7 +212,7 @@ final class TeaserFunnel
                 ->execute([$day, $src, $cents, self::CURRENCY, $by]);
             $n++;
         }
-        Cache::forget('teaser_funnel_v4_' . $day);
+        Cache::forget('teaser_funnel_v5_' . $day);
         return $n;
     }
 
