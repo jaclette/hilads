@@ -398,7 +398,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     const out = tz.clues?.length ?? 0
     const clue = tz.nextClue ? t(out ? 'tzClueNext' : 'tzClueFirst', { date: dateLabel(tz.nextClue, locale) }) : out ? t('tzClueAll') : ''
     sections.push(`<section class="slide tzget" data-tone="dark" id="get">
-    <div class="bp">
+    <div class="bp"><div class="bp-in">
       <div class="bp-top">
         <small class="bp-label">${icon('plane', 14)} ${esc(up('bpLabel'))}</small>
         <div class="bp-route">
@@ -406,14 +406,13 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
           <div class="bp-line" aria-hidden="true"><i></i>${icon('plane', 20)}<i></i></div>
           <div class="bp-end bp-to"><small>${esc(up('bpTo'))}</small><span class="bp-q" role="img" aria-label="?"><i>?</i><i>?</i><i>?</i></span></div>
         </div>
-        <div class="bp-pics" aria-hidden="true">${['vn', 'jp', 'mx'].map(k => `<img src="/teaser/${k}.jpg" alt="" loading="lazy" decoding="async" />`).join('')}</div>
       </div>
       <div class="bp-tear" aria-hidden="true"></div>
       <div class="bp-bot">
         <div><small>${esc(up('bpBoarding'))}</small><b>${esc(boardDay)}</b></div>
         <div class="r"><small>${esc(up('bpPassenger'))}</small><b>${esc(t('bpYou'))}</b></div>
       </div>
-    </div>
+    </div></div>
     <h2 class="get-h">${esc(t('getH'))}</h2>
     <p class="get-sub">${esc(t('getSub'))}</p>
     <ul class="get-l">
@@ -520,19 +519,20 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-pm.is-xl{width:132px;height:132px;margin:0 auto 6px}.tz-pm.is-xl>span{width:120px;height:120px}.tz-pm.is-xl i{font-size:15px}.tz-pm.is-xl i.d{font-size:27px}
 .tz-mark{background:linear-gradient(100deg,transparent 1%,#FFD84A 3%,#FFD84A 97%,transparent 99%) 0 60%/100% 82% no-repeat;color:#0E2F33;padding:0 4px;margin:0 -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .tzget{background:var(--night);color:#fff;justify-content:flex-start;gap:14px;padding-top:8px;min-height:0;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-.bp{position:relative;background:#FFD84A;color:#2B1A12;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
-.bp-top{padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px}
-.bp-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.12em}
+.bp{position:relative;padding:6px;border-radius:24px;box-shadow:0 12px 28px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);
+  background:repeating-linear-gradient(135deg,#C2410C 0 12px,#FFF8F1 12px 24px,#1F4E79 24px 36px,#FFF8F1 36px 48px)}
+.bp-in{position:relative;background:#FFF8F1;color:#2B1A12;border-radius:20px}
+.bp-top{padding:14px 16px 14px;display:flex;flex-direction:column;gap:12px}
+.bp-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#1F4E79}
 .bp-route{display:flex;align-items:flex-end;gap:10px}
-.bp-end{display:flex;flex-direction:column;gap:2px;min-width:0}.bp-end small,.bp-bot small{font-size:10.5px;font-weight:800;letter-spacing:.1em;opacity:.7}
+.bp-end{display:flex;flex-direction:column;gap:2px;min-width:0}.bp-end small,.bp-bot small{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#1F4E79}
 .bp-end b{font-size:19px;font-weight:800;line-height:1.15}
 .bp-to{align-items:flex-end;text-align:right}
-.bp-line{flex:1;display:flex;align-items:center;gap:6px;padding-bottom:8px;min-width:40px}.bp-line i{flex:1;border-top:2px dashed rgba(43,26,18,.45)}
-.bp-q{display:flex;gap:4px}.bp-q i{width:26px;height:30px;border-radius:6px;background:#2B1A12;color:#FFD84A;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:17px}
-.bp-pics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bp-pics img{display:block;width:100%;height:64px;object-fit:cover;border-radius:8px;background:#E9C93F}
-.bp-tear{position:relative;height:0;border-top:2px dashed rgba(43,26,18,.4);margin:0 16px}
+.bp-line{flex:1;display:flex;align-items:center;gap:6px;padding-bottom:8px;min-width:40px;color:#1F4E79}.bp-line i{flex:1;border-top:2px dashed #C9B8A8}
+.bp-q{display:flex;gap:4px}.bp-q i{width:26px;height:30px;border-radius:6px;background:#C2410C;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:17px}
+.bp-tear{position:relative;height:0;border-top:2px dashed #C9B8A8;margin:0 16px}
 .bp-tear::before,.bp-tear::after{content:'';position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--night)}
-.bp-tear::before{left:-28px}.bp-tear::after{right:-28px}
+.bp-tear::before{left:-33px}.bp-tear::after{right:-33px}
 .bp-bot{display:flex;justify-content:space-between;gap:12px;padding:12px 16px 14px}.bp-bot div{display:flex;flex-direction:column;gap:2px}.bp-bot .r{text-align:right}
 .bp-bot b{font-size:16px;font-weight:800}
 .get-h{font-size:27px;line-height:1.12;margin-top:6px}
