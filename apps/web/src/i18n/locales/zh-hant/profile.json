@@ -866,7 +866,15 @@
         "emailOrNote": "我們會用電子郵件告訴你答案，比賽開始時再寄一次。就這樣。",
         "emailSend": "寄給我",
         "emailFailed": "沒有寄送成功。請檢查連線後再試一次。",
-        "inFor": "你已報名 ✓ · {{date}} 見"
+        "inFor": "你已報名 ✓ · {{date}} 見",
+        "wonInApp": "這趟旅行要在 App 裡贏。",
+        "freeApp": "下載免費 App",
+        "appSub": "{{date}}起每天一張照片。最佳玩家贏得 7 天旅行。",
+        "appSubSoon": "每天一張照片。最佳玩家贏得 7 天旅行。",
+        "emailLink": "暫時不用 App？透過電子郵件收到答案",
+        "clueAppFirst": "第一條線索：{{date}}，在 App 裡。",
+        "clueAppNext": "下一條線索：{{date}}，在 App 裡。",
+        "clueAppAll": "線索都在 App 裡。"
       },
       "reveal": {
         "kicker": "答案",

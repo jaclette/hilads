@@ -866,7 +866,15 @@
         "emailOrNote": "Kami akan mengirim jawabannya lewat email, dan sekali lagi saat kontes dimulai. Itu saja.",
         "emailSend": "Kirim ke saya",
         "emailFailed": "Gagal terkirim. Cek koneksimu lalu coba lagi.",
-        "inFor": "Kamu sudah ikut ✓ · Sampai jumpa {{date}}"
+        "inFor": "Kamu sudah ikut ✓ · Sampai jumpa {{date}}",
+        "wonInApp": "Trip ini dimenangkan di aplikasi.",
+        "freeApp": "Unduh aplikasinya gratis",
+        "appSub": "Satu foto sehari mulai {{date}}. Pemain terbaik dapat liburan 7 hari.",
+        "appSubSoon": "Satu foto sehari. Pemain terbaik dapat liburan 7 hari.",
+        "emailLink": "Belum pakai aplikasi? Dapatkan jawabannya lewat email",
+        "clueAppFirst": "Petunjuk pertama {{date}}, di aplikasi.",
+        "clueAppNext": "Petunjuk berikutnya {{date}}, di aplikasi.",
+        "clueAppAll": "Petunjuknya ada di aplikasi."
       },
       "reveal": {
         "kicker": "Jawabannya",

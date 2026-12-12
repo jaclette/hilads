@@ -171,6 +171,18 @@ final class ContestTeaser
         return ['clues' => $out, 'nextClue' => $next, 'newClue' => $out !== [] && end($out)['date'] === $today];
     }
 
+    /**
+     * The clues are app-only (owner, 2026-12-12): anything but the app (the web, /join, a crawler) gets each clue's
+     * number and date, never its text. The app sends X-Platform ios/android.
+     */
+    public static function cluesFor(array $payload, ?string $platform = null): array
+    {
+        $platform ??= class_exists('Request') ? Request::platform() : 'unknown';
+        if (in_array($platform, ['ios', 'android'], true)) return $payload;
+        $payload['clues'] = array_map(static fn(array $c): array => ['n' => $c['n'], 'date' => $c['date']], $payload['clues']);
+        return $payload;
+    }
+
     /** A text in a locale, else English. */
     /** A text without its "*word*" marks. */
     public static function plain(string $v): string

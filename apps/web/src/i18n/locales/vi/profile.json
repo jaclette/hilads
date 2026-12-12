@@ -866,7 +866,15 @@
         "emailOrNote": "Chúng tôi sẽ gửi đáp án qua email, và một lần nữa khi cuộc thi bắt đầu. Không gì khác.",
         "emailSend": "Gửi cho tôi",
         "emailFailed": "Chưa gửi được. Kiểm tra kết nối rồi thử lại nhé.",
-        "inFor": "Bạn đã đăng ký ✓ · Hẹn gặp ngày {{date}}"
+        "inFor": "Bạn đã đăng ký ✓ · Hẹn gặp ngày {{date}}",
+        "wonInApp": "Chuyến đi này chỉ giành được trong app.",
+        "freeApp": "Tải app miễn phí",
+        "appSub": "Mỗi ngày một ảnh từ {{date}}. Người chơi giỏi nhất được đi 7 ngày.",
+        "appSubSoon": "Mỗi ngày một ảnh. Người chơi giỏi nhất được đi 7 ngày.",
+        "emailLink": "Chưa có app? Nhận đáp án qua email",
+        "clueAppFirst": "Gợi ý đầu tiên vào {{date}}, trong app.",
+        "clueAppNext": "Gợi ý tiếp theo vào {{date}}, trong app.",
+        "clueAppAll": "Các gợi ý có trong app."
       },
       "reveal": {
         "kicker": "Đáp án",

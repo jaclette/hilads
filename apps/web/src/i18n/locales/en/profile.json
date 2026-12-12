@@ -883,7 +883,15 @@
         "emailOrNote": "We'll email you the answer, and once more when the contest starts. Nothing else.",
         "emailSend": "Email me",
         "emailFailed": "That didn't go through. Check your connection and try again.",
-        "inFor": "You're in ✓ · See you on {{date}}"
+        "inFor": "You're in ✓ · See you on {{date}}",
+        "wonInApp": "This trip is won in the app.",
+        "freeApp": "Get the free app",
+        "appSub": "One photo a day from {{date}}. The best player gets 7 days away.",
+        "appSubSoon": "One photo a day. The best player gets 7 days away.",
+        "emailLink": "No app right now? Get the answer by email",
+        "clueAppFirst": "First clue on {{date}}, in the app.",
+        "clueAppNext": "Next clue on {{date}}, in the app.",
+        "clueAppAll": "The clues are in the app."
       },
       "reveal": {
         "kicker": "The answer",

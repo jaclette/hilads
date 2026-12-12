@@ -202,6 +202,14 @@ final class ContestTeaserTest extends TestCase
         self::assertSame('Two wheels rule the streets.', $later['clues'][1]['text'], 'a missing language shows English');
         self::assertNull($later['nextClue']);
         self::assertFalse($later['newClue']);
+        // App-only (2026-12-12): the web gets the number and the date, never a text; the app gets them all.
+        foreach (['web', 'unknown'] as $p) {
+            $web = ContestTeaser::cluesFor($later, $p);
+            self::assertSame([['n' => 1, 'date' => '2026-12-15'], ['n' => 2, 'date' => '2026-12-22']], $web['clues']);
+            self::assertStringNotContainsString('sandales', json_encode($web));
+        }
+        self::assertSame($later, ContestTeaser::cluesFor($later, 'ios'));
+        self::assertSame($later, ContestTeaser::cluesFor($later, 'android'));
         self::assertSame('newClue', ContestTeaser::bannerState('H', null, false, false, null, true)['sub']);
         self::assertSame('answerSoon', ContestTeaser::bannerState('H', null, false, true, null, true)['sub']);
         foreach (['[{"date": "2026-13-01", "text": {"en": "x"}}]', '[{"date": "2026-12-15", "text": {"fr": "x"}}]',

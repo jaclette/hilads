@@ -896,7 +896,15 @@
         "emailOrNote": "On t'envoie la réponse par email, puis une fois quand le concours commence. Rien d'autre.",
         "emailSend": "M'envoyer",
         "emailFailed": "Ça n'est pas passé. Vérifie ta connexion et réessaie.",
-        "inFor": "Tu en es ✓ · Rendez-vous le {{date}}"
+        "inFor": "Tu en es ✓ · Rendez-vous le {{date}}",
+        "wonInApp": "Ce voyage se gagne dans l'app.",
+        "freeApp": "Télécharger l'app gratuite",
+        "appSub": "Une photo par jour à partir du {{date}}. Le meilleur joueur s'envole pour 7 jours.",
+        "appSubSoon": "Une photo par jour. Le meilleur joueur s'envole pour 7 jours.",
+        "emailLink": "Pas d'app pour l'instant ? Reçois la réponse par email",
+        "clueAppFirst": "Premier indice le {{date}}, dans l'app.",
+        "clueAppNext": "Prochain indice le {{date}}, dans l'app.",
+        "clueAppAll": "Les indices sont dans l'app."
       },
       "reveal": {
         "kicker": "La réponse",

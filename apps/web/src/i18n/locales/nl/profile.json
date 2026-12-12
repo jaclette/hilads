@@ -883,7 +883,15 @@
         "emailOrNote": "We mailen je het antwoord, en nog één keer als de wedstrijd begint. Verder niets.",
         "emailSend": "Mail me",
         "emailFailed": "Dat ging niet goed. Controleer je verbinding en probeer het opnieuw.",
-        "inFor": "Je doet mee ✓ · Tot {{date}}"
+        "inFor": "Je doet mee ✓ · Tot {{date}}",
+        "wonInApp": "Deze reis win je in de app.",
+        "freeApp": "Download de gratis app",
+        "appSub": "Eén foto per dag vanaf {{date}}. De beste speler gaat 7 dagen weg.",
+        "appSubSoon": "Eén foto per dag. De beste speler gaat 7 dagen weg.",
+        "emailLink": "Nu geen app? Krijg het antwoord per e-mail",
+        "clueAppFirst": "Eerste hint op {{date}}, in de app.",
+        "clueAppNext": "Volgende hint op {{date}}, in de app.",
+        "clueAppAll": "De hints staan in de app."
       },
       "reveal": {
         "kicker": "Het antwoord",

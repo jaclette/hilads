@@ -729,15 +729,12 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const soon = tz.comingSoon || !answerLong
   // The clues (2026-12-10): the ones out, numbered, then the next one's date; nothing before the first.
   const shortDay = (d) => dayMonth(d, i18n.language, 'short')
-  const clues = !tz.clues?.length && !tz.nextClue ? null : (
-    <div className="tz-clues" data-testid="teaser-clues">
-      <div className="tz-clues-head"><b>{t('trip.teaser.cluesTitle')}</b>{tz.newClue && <span className="tz-new">{t('trip.teaser.newToday')}</span>}</div>
-      {tz.clues?.length
-        ? <ol>{tz.clues.map(c => <li key={c.n}><small>{t('trip.teaser.clueN', { n: c.n, date: shortDay(c.date) })}</small>{c.text}</li>)}</ol>
-        : <p className="tr-muted">{t('trip.teaser.cluesFirst')}</p>}
-      {tz.nextClue && <p className="tz-clue-next">{t('trip.teaser.nextClue', { date: shortDay(tz.nextClue) })}</p>}
-    </div>
-  )
+  // The clues are app-only (2026-12-12, owner): the web says when the next one comes, in the app, never a clue's text
+  // (the API doesn't send it to the web).
+  const out = tz.clues?.length ?? 0
+  const clueText = tz.nextClue ? t(out ? 'trip.teaser.clueAppNext' : 'trip.teaser.clueAppFirst', { date: shortDay(tz.nextClue) })
+    : out ? t('trip.teaser.clueAppAll', { count: out }) : null
+  const clues = clueText ? <p className="tz-clue-app" data-testid="teaser-clues"><Icon name="search-outline" size={16} />{clueText}</p> : null
   return (
     <div className="full-page full-page--tab tr-page" ref={pageRef}>
       <div className={`page-body tz-body${guessed ? ' is-guessed' : ''}`} data-testid="teaser-screen">
@@ -796,7 +793,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
               : !tz.results.pct ? t('trip.teaser.unlockAt', { n: tz.results.unlockAt ?? 20, left: tz.results.left ?? Math.max(0, (tz.results.unlockAt ?? 20) - tz.results.total) })
               : tz.results.many ? t('trip.teaser.total', { count: tz.results.total }) : '\u00a0'}</p>
             {/* The app first, then the answer by email, both right under the bars, never in a pinned bar (2026-12-12, owner). */}
-            <LockInApp t={t} guess={myKey} season={s.id} />
+            <LockInApp t={t} i18n={i18n} guess={myKey} season={s.id} start={startLong} />
             {notified || guestDone
               ? <p className="tr-notify-done" role="status"><Icon name="checkmark-circle" size={20} />{t('trip.teaser.inFor', { date: startLong })}</p>
               : <AnswerByEmail s={s} t={t} i18n={i18n} account={account} date={answerLong} onDone={() => setJustIn(true)} />}
@@ -842,24 +839,38 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   )
 }
 
+/** Apple has its own App Store badge in these locales (public/badges/app-store); the others show the English one. */
+const APPLE_BADGES = ['en', 'fr', 'vi', 'es', 'it', 'pt-br', 'pt-pt', 'de', 'nl', 'zh-hans', 'zh-hant', 'ja', 'ko', 'th', 'id', 'ru']
+/** Android: "Lock in your guess in the app" once a store build places the web guess on its first launch (2.2.3+). */
+const ANDROID_CARRY_LIVE = false
+
 /**
- * The app as the main path after a guess (2026-12-12, owner): this phone's store with the visit's attribution, both stores
- * on a computer, and the training line under it. "Get the app and play" until the web guess carries into the app after
- * install (phase 2 E); then trip.teaser.lockApp ("Lock in your guess in the app").
+ * The app as the obvious next step after a guess (2026-12-12, owner): "This trip is won in the app.", "Get the free app"
+ * to this phone's store with the visit's attribution and the guess, "One photo a day from February 1...", then the
+ * official badges, this phone's store first (both on a computer, where the badges are the buttons).
  */
-function LockInApp({ t, guess, season }) {
+function LockInApp({ t, i18n, guess, season, start }) {
   const store = storeForAgent(navigator.userAgent || '')
   const href = (st) => withAttribution(storeLink(st, { action: 'teaser', surface: webSurface(), medium: 'trip', campaign: 'launch_season', guess, season }), visitorAttribution(), import.meta.env.VITE_APPSTORE_PT)
   const os = /android/i.test(navigator.userAgent || '') ? 'android' : /iphone|ipad|ipod/i.test(navigator.userAgent || '') ? 'ios' : 'desktop'
-  const tap = (st) => () => track('trip_cta', { cta: 'store', store: st, device_os: os, phase: 'teaser', platform_surface: 'web', ...funnelTags() })
-  const label = t('trip.teaser.appPlay')
-  const line = <small className="tz-lock-line">{t('trip.teaser.keepLine')}</small>
-  if (store) return <div className="tz-lock-wrap"><a className="today-cta dc-full btn-primary tz-lock" href={href(store)} target="_blank" rel="noopener" onClick={tap(store)}><Icon name="download-outline" size={18} />{label}</a>{line}</div>
+  const tap = (st, via) => () => track('trip_cta', { cta: 'store', store: st, via, device_os: os, phase: 'teaser', platform_surface: 'web', ...funnelTags() })
+  const lang = i18n.language || 'en'
+  const order = store === 'android' ? ['android', 'ios'] : ['ios', 'android']
   return (
-    <div className="tz-lock-desk">
-      <b>{label}</b>
-      <span>{['ios', 'android'].map(st => <a key={st} className="tzc-pill" href={href(st)} target="_blank" rel="noopener" onClick={tap(st)}><Icon name="download-outline" size={16} />{st === 'ios' ? 'App Store' : 'Google Play'}</a>)}</span>
-      {line}
+    <div className="tz-app" data-testid="teaser-app">
+      <p className="tz-app-line">{t('trip.teaser.wonInApp')}</p>
+      {store && <a className="today-cta dc-full btn-primary tz-lock" href={href(store)} target="_blank" rel="noopener" onClick={tap(store, 'button')}>
+        <Icon name="download-outline" size={18} />{t(store === 'android' && ANDROID_CARRY_LIVE ? 'trip.teaser.lockApp' : 'trip.teaser.freeApp')}</a>}
+      <small className="tz-lock-line">{start ? t('trip.teaser.appSub', { date: start }) : t('trip.teaser.appSubSoon')}</small>
+      <div className="tz-badges">
+        {order.map(st => (
+          <a key={st} className="tz-badge" href={href(st)} target="_blank" rel="noopener" onClick={tap(st, 'badge')}>
+            {st === 'ios'
+              ? <img src={`/badges/app-store/${APPLE_BADGES.includes(lang) ? lang : 'en'}.svg`} alt="App Store" height="40" />
+              : <img src={`/badges/google-play/${lang}.png`} alt="Google Play" height="40" />}
+          </a>
+        ))}
+      </div>
     </div>
   )
 }
@@ -868,6 +879,10 @@ function LockInApp({ t, guess, season }) {
 function AnswerByEmail({ s, t, i18n, account, date, onDone }) {
   const [email, setEmail] = useState('')
   const [state, setState] = useState('idle')
+  // A quiet fallback under the badges (2026-12-12, owner): a link that opens the field, focused.
+  const [open, setOpen] = useState(false)
+  const inputRef = useRef(null)
+  useEffect(() => { if (open) inputRef.current?.focus() }, [open])
   const label = t('trip.teaser.emailOr', { date })
   const focused = useRef(false)
   const onFocus = () => { if (!focused.current) { focused.current = true; track('teaser_email_focus', { guest: !account, platform_surface: 'web', ...funnelTags() }) } }
@@ -886,6 +901,10 @@ function AnswerByEmail({ s, t, i18n, account, date, onDone }) {
   }
   const note = state === 'invalid' ? t('trip.notify.emailInvalid') : state === 'failed' ? t('trip.teaser.emailFailed') : t('trip.teaser.emailOrNote')
   const noteEl = <small className={state === 'invalid' || state === 'failed' ? 'tr-notify-err' : 'tr-muted'} role={state === 'failed' ? 'alert' : undefined}>{note}</small>
+  if (!open) {
+    return <button type="button" className="ls-link-btn tz-email-link" data-testid="teaser-email-link"
+                   onClick={() => { setOpen(true); track('teaser_email_open', { guest: !account, platform_surface: 'web', ...funnelTags() }) }}>{t('trip.teaser.emailLink')}</button>
+  }
   if (account) {
     return (
       <div className="tz-email">
@@ -898,7 +917,7 @@ function AnswerByEmail({ s, t, i18n, account, date, onDone }) {
     <form className="tz-email" noValidate onSubmit={e => { e.preventDefault(); const v = email.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { setState('invalid'); return } send(v) }}>
       <label htmlFor="tz-email-in">{label}</label>
       <div className="tr-notify-row">
-        <input id="tz-email-in" type="email" inputMode="email" autoComplete="email" enterKeyHint="send" placeholder={t('trip.notify.emailPlaceholder')}
+        <input id="tz-email-in" ref={inputRef} type="email" inputMode="email" autoComplete="email" enterKeyHint="send" placeholder={t('trip.notify.emailPlaceholder')}
                value={email} onFocus={onFocus} onChange={e => { setEmail(e.target.value); if (state !== 'busy') setState('idle') }} aria-invalid={state === 'invalid'} />
         <button type="submit" className="tr-cta is-secondary" disabled={state === 'busy'}>{t('trip.teaser.emailSend')}</button>
       </div>

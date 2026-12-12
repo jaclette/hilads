@@ -883,7 +883,15 @@
         "emailOrNote": "I-e-email namin sa iyo ang sagot, at isa pa kapag nagsimula na ang contest. Wala nang iba.",
         "emailSend": "I-email ako",
         "emailFailed": "Hindi ito naipadala. Tingnan ang koneksyon mo at subukan ulit.",
-        "inFor": "Kasali ka na ✓ · Kita-kits sa {{date}}"
+        "inFor": "Kasali ka na ✓ · Kita-kits sa {{date}}",
+        "wonInApp": "Sa app napapanalunan ang trip na ito.",
+        "freeApp": "Kunin ang libreng app",
+        "appSub": "Isang litrato kada araw simula {{date}}. Ang pinakamahusay na player ang mananalo ng 7 araw na biyahe.",
+        "appSubSoon": "Isang litrato kada araw. Ang pinakamahusay na player ang mananalo ng 7 araw na biyahe.",
+        "emailLink": "Wala pang app? Kunin ang sagot sa email",
+        "clueAppFirst": "Unang clue sa {{date}}, sa app.",
+        "clueAppNext": "Susunod na clue sa {{date}}, sa app.",
+        "clueAppAll": "Nasa app ang mga clue."
       },
       "reveal": {
         "kicker": "Ang sagot",

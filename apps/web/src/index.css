@@ -13960,3 +13960,17 @@ div.tr-status { cursor: default; }
 .pc-edit-cancel { background: transparent; color: var(--muted); }
 .pc-edit-save { background: var(--primary-tint); color: var(--primary-on-tint); }
 .pc-edit-save:disabled { opacity: .4; cursor: default; }
+
+/* Trip after a guess (2026-12-12, owner): the app as the next step, the official badges, the email as a quiet link. */
+.tz-app { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+.tz-app-line { margin: 0; font-size: 15px; font-weight: 900; color: var(--text); text-align: center; }
+.tz-app .today-cta.tz-lock { margin-top: 0; }
+.tz-badges { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+.tz-badge { display: inline-flex; line-height: 0; border-radius: 8px; }
+.tz-badge img { height: 40px; width: auto; display: block; }
+.tz-email-link { align-self: center; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-align: center; }
+.tz-clue-app { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+.tz-body.is-guessed .tz-result { min-height: 40px; }
+/* 360x560 (2026-12-12): headline, bars, the app block, the badges and the email link above the fold, tab bar included. */
+.tz-body.is-guessed .tz-ghead { font-size: 22px; line-height: 1.18; }
+.tz-body.is-guessed .tz-block { gap: 8px; }

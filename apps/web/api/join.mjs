@@ -254,7 +254,12 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       </div>
       <button type="button" class="tz-in2" aria-expanded="false" aria-controls="tzf1">${esc(t('tzImIn', { date: tzStart }))}</button>
       ${tzForm('tzf1', true)}
-      ${tz.clues?.length ? `<div class="tz-clues"><b>${esc(t('teaserClues'))}</b><ol>${tz.clues.map(c => `<li>${esc(c.text)}</li>`).join('')}</ol></div>` : ''}
+      ${(() => {
+        // The clues are app-only (2026-12-12, owner): when the next one comes, in the app; never a clue's text.
+        const out = tz.clues?.length ?? 0
+        const line = tz.nextClue ? t(out ? 'tzClueNext' : 'tzClueFirst', { date: dateLabel(tz.nextClue, locale) }) : out ? t('tzClueAll') : ''
+        return line ? `<p class="tz-clues">${esc(line)}</p>` : ''
+      })()}
     </div>
   </section>`)
   } else sections.push(`<section class="slide hero" data-tone="dark" id="s-hero">

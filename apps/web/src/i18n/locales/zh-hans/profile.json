@@ -866,7 +866,15 @@
         "emailOrNote": "我们会通过邮件告诉你答案，比赛开始时再发一次。仅此而已。",
         "emailSend": "发给我",
         "emailFailed": "没有发送成功。请检查网络后重试。",
-        "inFor": "你已报名 ✓ · {{date}} 见"
+        "inFor": "你已报名 ✓ · {{date}} 见",
+        "wonInApp": "这趟旅行要在应用里赢。",
+        "freeApp": "下载免费应用",
+        "appSub": "{{date}}起每天一张照片。最佳玩家赢得 7 天旅行。",
+        "appSubSoon": "每天一张照片。最佳玩家赢得 7 天旅行。",
+        "emailLink": "暂时不用应用？通过邮件收到答案",
+        "clueAppFirst": "第一条线索：{{date}}，在应用里。",
+        "clueAppNext": "下一条线索：{{date}}，在应用里。",
+        "clueAppAll": "线索都在应用里。"
       },
       "reveal": {
         "kicker": "答案",

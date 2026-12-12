@@ -1503,7 +1503,9 @@ final class Contest
             'question'    => $p['question'],
             'options'     => $p['options'],
             'revealAt'    => $p['revealAt'],
-            'clues'       => ContestTeaser::cluesPayload($s, DailyI18n::normalize($locale))['clues'],
+            // The clues are app-only (2026-12-12): /join gets how many are out and the next date, never a text.
+            ...(static fn(array $c): array => ['clues' => $c['clues'], 'nextClue' => $c['nextClue']])(
+                ContestTeaser::cluesFor(ContestTeaser::cluesPayload($s, DailyI18n::normalize($locale)), 'web')),
             'goalPlayers' => !empty($s['prize_threshold_players']) ? (int) $s['prize_threshold_players'] : null,
             'startDate'   => $s['start_date'],
         ];
@@ -1517,7 +1519,7 @@ final class Contest
         $installId = class_exists('Invites') ? Invites::installId() : null;
         $guess = ContestTeaser::myGuess((int) $s['id'], $userId, $guestId, $installId);
         $teaser = ContestTeaser::payload($s, $l, $guess);
-        $teaser += ContestTeaser::cluesPayload($s, $l);
+        $teaser += ContestTeaser::cluesFor(ContestTeaser::cluesPayload($s, $l));
         $notified = $userId !== null && class_exists('ContestNotify') && ContestNotify::isRegistered($s['id'], $userId);
         $guessText = $guess !== null ? ContestTeaser::optionText($s, $guess, $l) : null;
         $from = !empty($s['teaser_on_at']) ? gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['teaser_on_at'])) : null;

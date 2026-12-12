@@ -896,7 +896,15 @@
         "emailOrNote": "Vamos te mandar a resposta por email, e mais uma vez quando o concurso começar. Só isso.",
         "emailSend": "Me avise",
         "emailFailed": "Não deu certo. Confira sua conexão e tente de novo.",
-        "inFor": "Você está dentro ✓ · Até {{date}}"
+        "inFor": "Você está dentro ✓ · Até {{date}}",
+        "wonInApp": "Essa viagem se ganha no app.",
+        "freeApp": "Baixe o app grátis",
+        "appSub": "Uma foto por dia a partir de {{date}}. O melhor jogador ganha 7 dias de viagem.",
+        "appSubSoon": "Uma foto por dia. O melhor jogador ganha 7 dias de viagem.",
+        "emailLink": "Sem o app agora? Receba a resposta por email",
+        "clueAppFirst": "Primeira pista em {{date}}, no app.",
+        "clueAppNext": "Próxima pista em {{date}}, no app.",
+        "clueAppAll": "As pistas estão no app."
       },
       "reveal": {
         "kicker": "A resposta",
