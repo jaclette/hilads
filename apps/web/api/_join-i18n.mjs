@@ -4,6 +4,7 @@
  */
 export const JOIN_STRINGS = {
  "en": {
+  "tzTapAnswer": "Tap your answer",
   "tzStamp": "Starts",
   "tzTag": "Mystery trip",
   "tzImIn": "I'm in for {{date}}",
@@ -15,8 +16,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "One email on the answer day and one on the start day. Nothing else.",
   "teaserLine2": "A photo contest starts on {{date}}. The winner gets the trip, unlocked when {{count}} players join.",
   "teaserLine2NoGoal": "A photo contest starts on {{date}}. The winner gets the trip.",
-  "teaserNote": "Tap to guess on the web, no app needed. Answer on {{date}}.",
-  "teaserNoteSoon": "Tap to guess on the web, no app needed. Answer very soon.",
+  "teaserNote": "On the web, no app needed. Answer on {{date}}.",
+  "teaserNoteSoon": "On the web, no app needed. Answer very soon.",
   "teaserClues": "Clues so far",
   "tzClueFirst": "First clue on {{date}}, in the app.",
   "tzClueNext": "Next clue on {{date}}, in the app.",
@@ -130,6 +131,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "I live elsewhere"
  },
  "fr": {
+  "tzTapAnswer": "Touche ta réponse",
   "tzStamp": "Début",
   "tzTag": "Voyage mystère",
   "tzImIn": "J'en suis pour le {{date}}",
@@ -141,8 +143,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Un email le jour de la réponse et un le jour du lancement. Rien d'autre.",
   "teaserLine2": "Un concours photo commence le {{date}}. Le gagnant remporte le voyage, débloqué dès {{count}} joueurs.",
   "teaserLine2NoGoal": "Un concours photo commence le {{date}}. Le gagnant remporte le voyage.",
-  "teaserNote": "Touche pour deviner sur le web, sans app. Réponse le {{date}}.",
-  "teaserNoteSoon": "Touche pour deviner sur le web, sans app. Réponse très bientôt.",
+  "teaserNote": "Sur le web, sans app. Réponse le {{date}}.",
+  "teaserNoteSoon": "Sur le web, sans app. Réponse très bientôt.",
   "teaserClues": "Les indices jusqu'ici",
   "tzClueFirst": "Premier indice le {{date}}, dans l'app.",
   "tzClueNext": "Prochain indice le {{date}}, dans l'app.",
@@ -256,6 +258,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "J'habite ailleurs"
  },
  "de": {
+  "tzTapAnswer": "Tippe auf deine Antwort",
   "tzStamp": "Start",
   "tzTag": "Geheimreise",
   "tzImIn": "Ich bin am {{date}} dabei",
@@ -267,8 +270,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Eine E-Mail am Tag der Antwort und eine am Starttag. Sonst nichts.",
   "teaserLine2": "Am {{date}} startet ein Fotowettbewerb. Der Gewinner bekommt die Reise, freigeschaltet ab {{count}} Spielern.",
   "teaserLine2NoGoal": "Am {{date}} startet ein Fotowettbewerb. Der Gewinner bekommt die Reise.",
-  "teaserNote": "Tippe, um im Web zu raten, ohne App. Antwort am {{date}}.",
-  "teaserNoteSoon": "Tippe, um im Web zu raten, ohne App. Antwort sehr bald.",
+  "teaserNote": "Im Web, ohne App. Antwort am {{date}}.",
+  "teaserNoteSoon": "Im Web, ohne App. Antwort sehr bald.",
   "teaserClues": "Hinweise bisher",
   "tzClueFirst": "Erster Hinweis am {{date}}, in der App.",
   "tzClueNext": "Nächster Hinweis am {{date}}, in der App.",
@@ -382,6 +385,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Ich wohne woanders"
  },
  "es": {
+  "tzTapAnswer": "Toca tu respuesta",
   "tzStamp": "Empieza",
   "tzTag": "Viaje misterioso",
   "tzImIn": "Me apunto para el {{date}}",
@@ -393,8 +397,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Un email el día de la respuesta y otro el día del inicio. Nada más.",
   "teaserLine2": "Un concurso de fotos empieza el {{date}}. El ganador se lleva el viaje, que se desbloquea cuando se unan {{count}} jugadores.",
   "teaserLine2NoGoal": "Un concurso de fotos empieza el {{date}}. El ganador se lleva el viaje.",
-  "teaserNote": "Toca para adivinar en la web, sin app. Respuesta el {{date}}.",
-  "teaserNoteSoon": "Toca para adivinar en la web, sin app. Respuesta muy pronto.",
+  "teaserNote": "En la web, sin app. Respuesta el {{date}}.",
+  "teaserNoteSoon": "En la web, sin app. Respuesta muy pronto.",
   "teaserClues": "Pistas hasta ahora",
   "tzClueFirst": "Primera pista el {{date}}, en la app.",
   "tzClueNext": "Próxima pista el {{date}}, en la app.",
@@ -508,6 +512,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo en otro lugar"
  },
  "it": {
+  "tzTapAnswer": "Tocca la tua risposta",
   "tzStamp": "Inizio",
   "tzTag": "Viaggio misterioso",
   "tzImIn": "Ci sono per il {{date}}",
@@ -519,8 +524,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Un'email il giorno della risposta e una il giorno dell'inizio. Nient'altro.",
   "teaserLine2": "Un concorso fotografico parte il {{date}}. Il vincitore si aggiudica il viaggio, sbloccato quando si uniscono {{count}} giocatori.",
   "teaserLine2NoGoal": "Un concorso fotografico parte il {{date}}. Il vincitore si aggiudica il viaggio.",
-  "teaserNote": "Tocca per indovinare sul web, senza app. Risposta il {{date}}.",
-  "teaserNoteSoon": "Tocca per indovinare sul web, senza app. Risposta a brevissimo.",
+  "teaserNote": "Sul web, senza app. Risposta il {{date}}.",
+  "teaserNoteSoon": "Sul web, senza app. Risposta a breve.",
   "teaserClues": "Gli indizi finora",
   "tzClueFirst": "Primo indizio il {{date}}, nell'app.",
   "tzClueNext": "Prossimo indizio il {{date}}, nell'app.",
@@ -634,6 +639,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo altrove"
  },
  "pt-br": {
+  "tzTapAnswer": "Toque na sua resposta",
   "tzStamp": "Começa",
   "tzTag": "Viagem misteriosa",
   "tzImIn": "Estou dentro: {{date}}",
@@ -645,8 +651,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Um email no dia da resposta e outro no dia do início. Nada mais.",
   "teaserLine2": "Um concurso de fotos começa em {{date}}. O vencedor ganha a viagem, liberada quando {{count}} jogadores entrarem.",
   "teaserLine2NoGoal": "Um concurso de fotos começa em {{date}}. O vencedor ganha a viagem.",
-  "teaserNote": "Toque para palpitar na web, sem app. Resposta em {{date}}.",
-  "teaserNoteSoon": "Toque para palpitar na web, sem app. Resposta muito em breve.",
+  "teaserNote": "Na web, sem app. Resposta em {{date}}.",
+  "teaserNoteSoon": "Na web, sem app. Resposta muito em breve.",
   "teaserClues": "Pistas até agora",
   "tzClueFirst": "Primeira pista em {{date}}, no app.",
   "tzClueNext": "Próxima pista em {{date}}, no app.",
@@ -760,6 +766,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Moro em outro lugar"
  },
  "pt-pt": {
+  "tzTapAnswer": "Toca na tua resposta",
   "tzStamp": "Começa",
   "tzTag": "Viagem misteriosa",
   "tzImIn": "Estou dentro: {{date}}",
@@ -771,8 +778,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Um email no dia da resposta e outro no dia do início. Mais nada.",
   "teaserLine2": "Um concurso de fotos começa a {{date}}. O vencedor ganha a viagem, desbloqueada quando {{count}} jogadores aderirem.",
   "teaserLine2NoGoal": "Um concurso de fotos começa a {{date}}. O vencedor ganha a viagem.",
-  "teaserNote": "Toca para adivinhar na web, sem app. Resposta a {{date}}.",
-  "teaserNoteSoon": "Toca para adivinhar na web, sem app. Resposta muito em breve.",
+  "teaserNote": "Na web, sem app. Resposta a {{date}}.",
+  "teaserNoteSoon": "Na web, sem app. Resposta muito em breve.",
   "teaserClues": "Pistas até agora",
   "tzClueFirst": "Primeira pista a {{date}}, na app.",
   "tzClueNext": "Próxima pista a {{date}}, na app.",
@@ -886,6 +893,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Vivo noutro sítio"
  },
  "nl": {
+  "tzTapAnswer": "Tik op je antwoord",
   "tzStamp": "Start",
   "tzTag": "Mysteriereis",
   "tzImIn": "Ik doe mee op {{date}}",
@@ -897,8 +905,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Eén e-mail op de dag van het antwoord en één op de startdag. Verder niets.",
   "teaserLine2": "Op {{date}} start een fotowedstrijd. De winnaar krijgt de reis, ontgrendeld zodra {{count}} spelers meedoen.",
   "teaserLine2NoGoal": "Op {{date}} start een fotowedstrijd. De winnaar krijgt de reis.",
-  "teaserNote": "Tik om op het web te raden, geen app nodig. Antwoord op {{date}}.",
-  "teaserNoteSoon": "Tik om op het web te raden, geen app nodig. Antwoord heel snel.",
+  "teaserNote": "Op het web, geen app nodig. Antwoord op {{date}}.",
+  "teaserNoteSoon": "Op het web, geen app nodig. Antwoord heel binnenkort.",
   "teaserClues": "Hints tot nu toe",
   "tzClueFirst": "Eerste hint op {{date}}, in de app.",
   "tzClueNext": "Volgende hint op {{date}}, in de app.",
@@ -1012,6 +1020,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Ik woon ergens anders"
  },
  "id": {
+  "tzTapAnswer": "Ketuk jawabanmu",
   "tzStamp": "Mulai",
   "tzTag": "Perjalanan misterius",
   "tzImIn": "Aku ikut {{date}}",
@@ -1023,8 +1032,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Satu email di hari jawaban dan satu di hari mulai. Tidak lebih.",
   "teaserLine2": "Kontes foto dimulai pada {{date}}. Pemenangnya mendapat perjalanan ini, yang terbuka saat {{count}} pemain bergabung.",
   "teaserLine2NoGoal": "Kontes foto dimulai pada {{date}}. Pemenangnya mendapat perjalanan ini.",
-  "teaserNote": "Ketuk untuk menebak di web, tanpa aplikasi. Jawaban pada {{date}}.",
-  "teaserNoteSoon": "Ketuk untuk menebak di web, tanpa aplikasi. Jawaban segera keluar.",
+  "teaserNote": "Di web, tanpa aplikasi. Jawaban pada {{date}}.",
+  "teaserNoteSoon": "Di web, tanpa aplikasi. Jawaban segera.",
   "teaserClues": "Petunjuk sejauh ini",
   "tzClueFirst": "Petunjuk pertama {{date}}, di aplikasi.",
   "tzClueNext": "Petunjuk berikutnya {{date}}, di aplikasi.",
@@ -1131,6 +1140,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Saya tinggal di tempat lain"
  },
  "fil": {
+  "tzTapAnswer": "I-tap ang sagot mo",
   "tzStamp": "Simula",
   "tzTag": "Misteryosong biyahe",
   "tzImIn": "Kasali ako sa {{date}}",
@@ -1142,8 +1152,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Isang email sa araw ng sagot at isa sa araw ng simula. Wala nang iba.",
   "teaserLine2": "Magsisimula ang photo contest sa {{date}}. Ang mananalo ang makakakuha ng biyahe, na mabubuksan kapag {{count}} player na ang sumali.",
   "teaserLine2NoGoal": "Magsisimula ang photo contest sa {{date}}. Ang mananalo ang makakakuha ng biyahe.",
-  "teaserNote": "I-tap para manghula sa web, walang app. Sagot sa {{date}}.",
-  "teaserNoteSoon": "I-tap para manghula sa web, walang app. Sagot sa lalong madaling panahon.",
+  "teaserNote": "Sa web, walang app. Sagot sa {{date}}.",
+  "teaserNoteSoon": "Sa web, walang app. Sagot sa lalong madaling panahon.",
   "teaserClues": "Mga clue sa ngayon",
   "tzClueFirst": "Unang clue sa {{date}}, sa app.",
   "tzClueNext": "Susunod na clue sa {{date}}, sa app.",
@@ -1257,6 +1267,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Sa ibang lugar ako nakatira"
  },
  "hi": {
+  "tzTapAnswer": "अपना जवाब टैप करो",
   "tzStamp": "शुरू",
   "tzTag": "रहस्यमयी यात्रा",
   "tzImIn": "मैं {{date}} को शामिल हूँ",
@@ -1268,8 +1279,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "जवाब वाले दिन एक ईमेल और शुरुआत वाले दिन एक। बस।",
   "teaserLine2": "{{date}} से एक फ़ोटो प्रतियोगिता शुरू होगी। विजेता को यात्रा मिलेगी, जो {{count}} खिलाड़ियों के जुड़ने पर अनलॉक होगी।",
   "teaserLine2NoGoal": "{{date}} से एक फ़ोटो प्रतियोगिता शुरू होगी। विजेता को यात्रा मिलेगी।",
-  "teaserNote": "वेब पर अंदाज़ा लगाने के लिए टैप करो, ऐप की ज़रूरत नहीं। जवाब {{date}} को।",
-  "teaserNoteSoon": "वेब पर अंदाज़ा लगाने के लिए टैप करो, ऐप की ज़रूरत नहीं। जवाब जल्द ही।",
+  "teaserNote": "वेब पर, ऐप की ज़रूरत नहीं। जवाब {{date}} को।",
+  "teaserNoteSoon": "वेब पर, ऐप की ज़रूरत नहीं। जवाब बहुत जल्द।",
   "teaserClues": "अब तक के संकेत",
   "tzClueFirst": "पहला संकेत {{date}} को, ऐप में।",
   "tzClueNext": "अगला संकेत {{date}} को, ऐप में।",
@@ -1383,6 +1394,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "मैं कहीं और रहता/रहती हूँ"
  },
  "ja": {
+  "tzTapAnswer": "答えをタップしてね",
   "tzStamp": "スタート",
   "tzTag": "ミステリー旅行",
   "tzImIn": "{{date}}に参加する",
@@ -1394,8 +1406,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "答えの日に1通、開始日に1通のメール。それ以外は送りません。",
   "teaserLine2": "フォトコンテストは{{date}}スタート。優勝者に旅行をプレゼント。{{count}}人が参加すると解放されます。",
   "teaserLine2NoGoal": "フォトコンテストは{{date}}スタート。優勝者に旅行をプレゼント。",
-  "teaserNote": "タップしてWebで予想（アプリ不要）。答えは {{date}}。",
-  "teaserNoteSoon": "タップしてWebで予想（アプリ不要）。答えはまもなく。",
+  "teaserNote": "Webで参加（アプリ不要）。答えは {{date}}。",
+  "teaserNoteSoon": "Webで参加（アプリ不要）。答えはもうすぐ。",
   "teaserClues": "これまでのヒント",
   "tzClueFirst": "最初のヒントは{{date}}、アプリで。",
   "tzClueNext": "次のヒントは{{date}}、アプリで。",
@@ -1502,6 +1514,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "別の国に住んでいます"
  },
  "ko": {
+  "tzTapAnswer": "답을 탭하세요",
   "tzStamp": "시작",
   "tzTag": "미스터리 여행",
   "tzImIn": "{{date}}에 참가할래요",
@@ -1513,8 +1526,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "정답 공개일에 이메일 한 통, 시작일에 한 통. 그 외에는 없어요.",
   "teaserLine2": "사진 콘테스트가 {{date}}에 시작돼요. 우승자가 여행을 받아요. {{count}}명이 참여하면 열려요.",
   "teaserLine2NoGoal": "사진 콘테스트가 {{date}}에 시작돼요. 우승자가 여행을 받아요.",
-  "teaserNote": "탭해서 웹에서 맞혀 보세요. 앱이 없어도 돼요. {{date}} 정답 공개.",
-  "teaserNoteSoon": "탭해서 웹에서 맞혀 보세요. 앱이 없어도 돼요. 곧 정답 공개.",
+  "teaserNote": "웹에서, 앱 없이. {{date}} 정답 공개.",
+  "teaserNoteSoon": "웹에서, 앱 없이. 곧 정답 공개.",
   "teaserClues": "지금까지의 힌트",
   "tzClueFirst": "첫 번째 힌트: {{date}}, 앱에서.",
   "tzClueNext": "다음 힌트: {{date}}, 앱에서.",
@@ -1621,6 +1634,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "다른 나라에 살아요"
  },
  "ru": {
+  "tzTapAnswer": "Нажми на свой ответ",
   "tzStamp": "Старт",
   "tzTag": "Таинственная поездка",
   "tzImIn": "Я в деле с {{date}}",
@@ -1632,8 +1646,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Одно письмо в день ответа и одно в день старта. Больше ничего.",
   "teaserLine2": "Фотоконкурс стартует {{date}}. Победитель получает поездку, она откроется, когда присоединятся {{count}} игроков.",
   "teaserLine2NoGoal": "Фотоконкурс стартует {{date}}. Победитель получает поездку.",
-  "teaserNote": "Нажми, чтобы угадать в браузере, без приложения. Ответ {{date}}.",
-  "teaserNoteSoon": "Нажми, чтобы угадать в браузере, без приложения. Ответ совсем скоро.",
+  "teaserNote": "В браузере, без приложения. Ответ {{date}}.",
+  "teaserNoteSoon": "В браузере, без приложения. Ответ совсем скоро.",
   "teaserClues": "Подсказки на сегодня",
   "tzClueFirst": "Первая подсказка {{date}}, в приложении.",
   "tzClueNext": "Следующая подсказка {{date}}, в приложении.",
@@ -1761,6 +1775,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Я живу в другой стране"
  },
  "ar": {
+  "tzTapAnswer": "اضغط على إجابتك",
   "tzStamp": "البداية",
   "tzTag": "رحلة غامضة",
   "tzImIn": "أنا مشارك في {{date}}",
@@ -1772,8 +1787,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "بريد واحد يوم الإجابة وآخر يوم البداية. لا شيء آخر.",
   "teaserLine2": "تبدأ مسابقة صور في {{date}}. يربح الفائز الرحلة، وتُفتح عندما ينضم {{count}} لاعب.",
   "teaserLine2NoGoal": "تبدأ مسابقة صور في {{date}}. يربح الفائز الرحلة.",
-  "teaserNote": "اضغط لتخمّن على الويب دون تطبيق. الإجابة في {{date}}.",
-  "teaserNoteSoon": "اضغط لتخمّن على الويب دون تطبيق. الإجابة قريبًا جدًا.",
+  "teaserNote": "على الويب، دون تطبيق. الإجابة في {{date}}.",
+  "teaserNoteSoon": "على الويب، دون تطبيق. الإجابة قريبًا جدًا.",
   "teaserClues": "التلميحات حتى الآن",
   "tzClueFirst": "أول تلميح في {{date}}، داخل التطبيق.",
   "tzClueNext": "التلميح التالي في {{date}}، داخل التطبيق.",
@@ -1915,6 +1930,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "أعيش في مكان آخر"
  },
  "th": {
+  "tzTapAnswer": "แตะคำตอบของคุณ",
   "tzStamp": "เริ่ม",
   "tzTag": "ทริปปริศนา",
   "tzImIn": "ฉันเข้าร่วม {{date}}",
@@ -1926,8 +1942,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "อีเมลหนึ่งฉบับในวันเฉลยและอีกฉบับในวันเริ่ม ไม่มีอย่างอื่น",
   "teaserLine2": "การประกวดภาพถ่ายเริ่ม {{date}} ผู้ชนะได้ทริปนี้ ซึ่งจะปลดล็อกเมื่อมีผู้เล่น {{count}} คน",
   "teaserLine2NoGoal": "การประกวดภาพถ่ายเริ่ม {{date}} ผู้ชนะได้ทริปนี้",
-  "teaserNote": "แตะเพื่อทายบนเว็บ ไม่ต้องใช้แอป เฉลยวันที่ {{date}}",
-  "teaserNoteSoon": "แตะเพื่อทายบนเว็บ ไม่ต้องใช้แอป เฉลยเร็วๆ นี้",
+  "teaserNote": "บนเว็บ ไม่ต้องใช้แอป เฉลยวันที่ {{date}}",
+  "teaserNoteSoon": "บนเว็บ ไม่ต้องใช้แอป เฉลยเร็วๆ นี้",
   "teaserClues": "คำใบ้ที่ออกมาแล้ว",
   "tzClueFirst": "คำใบ้แรกวันที่ {{date}} ในแอป",
   "tzClueNext": "คำใบ้ถัดไปวันที่ {{date}} ในแอป",
@@ -2034,6 +2050,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "ฉันอาศัยอยู่ที่อื่น"
  },
  "vi": {
+  "tzTapAnswer": "Chạm vào câu trả lời của bạn",
   "tzStamp": "Bắt đầu",
   "tzTag": "Chuyến đi bí ẩn",
   "tzImIn": "Mình tham gia ngày {{date}}",
@@ -2045,8 +2062,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "Một email vào ngày công bố đáp án và một email vào ngày bắt đầu. Không gì khác.",
   "teaserLine2": "Cuộc thi ảnh bắt đầu {{date}}. Người thắng nhận chuyến đi, được mở khi có {{count}} người tham gia.",
   "teaserLine2NoGoal": "Cuộc thi ảnh bắt đầu {{date}}. Người thắng nhận chuyến đi.",
-  "teaserNote": "Chạm để đoán trên web, không cần ứng dụng. Đáp án vào {{date}}.",
-  "teaserNoteSoon": "Chạm để đoán trên web, không cần ứng dụng. Sắp có đáp án.",
+  "teaserNote": "Trên web, không cần ứng dụng. Đáp án vào {{date}}.",
+  "teaserNoteSoon": "Trên web, không cần ứng dụng. Đáp án sắp có.",
   "teaserClues": "Các gợi ý đến giờ",
   "tzClueFirst": "Gợi ý đầu tiên vào {{date}}, trong app.",
   "tzClueNext": "Gợi ý tiếp theo vào {{date}}, trong app.",
@@ -2153,6 +2170,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "Tôi sống ở nơi khác"
  },
  "zh-hans": {
+  "tzTapAnswer": "点选你的答案",
   "tzStamp": "开始",
   "tzTag": "神秘之旅",
   "tzImIn": "{{date}} 我要参加",
@@ -2164,8 +2182,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "答案揭晓日一封邮件，开始日一封邮件，仅此而已。",
   "teaserLine2": "摄影比赛 {{date}} 开始。获胜者赢得这趟旅行，参加人数达到 {{count}} 人即解锁。",
   "teaserLine2NoGoal": "摄影比赛 {{date}} 开始。获胜者赢得这趟旅行。",
-  "teaserNote": "点一下即可在网页上猜，无需下载 App。{{date}} 揭晓答案。",
-  "teaserNoteSoon": "点一下即可在网页上猜，无需下载 App。答案即将揭晓。",
+  "teaserNote": "在网页上玩，无需下载 App。{{date}} 揭晓答案。",
+  "teaserNoteSoon": "在网页上玩，无需下载 App。答案即将揭晓。",
   "teaserClues": "目前的线索",
   "tzClueFirst": "第一条线索：{{date}}，在应用里。",
   "tzClueNext": "下一条线索：{{date}}，在应用里。",
@@ -2272,6 +2290,7 @@ export const JOIN_STRINGS = {
   "gateElsewhere": "我住在别处"
  },
  "zh-hant": {
+  "tzTapAnswer": "點選你的答案",
   "tzStamp": "開始",
   "tzTag": "神秘之旅",
   "tzImIn": "{{date}} 我要參加",
@@ -2283,8 +2302,8 @@ export const JOIN_STRINGS = {
   "tzEmailNote": "答案揭曉日一封郵件，開始日一封郵件，僅此而已。",
   "teaserLine2": "攝影比賽 {{date}} 開始。獲勝者贏得這趟旅行，參加人數達到 {{count}} 人即解鎖。",
   "teaserLine2NoGoal": "攝影比賽 {{date}} 開始。獲勝者贏得這趟旅行。",
-  "teaserNote": "點一下即可在網頁上猜，無需下載 App。{{date}} 揭曉答案。",
-  "teaserNoteSoon": "點一下即可在網頁上猜，無需下載 App。答案即將揭曉。",
+  "teaserNote": "在網頁上玩，無需下載 App。{{date}} 揭曉答案。",
+  "teaserNoteSoon": "在網頁上玩，無需下載 App。答案即將揭曉。",
   "teaserClues": "目前的線索",
   "tzClueFirst": "第一條線索：{{date}}，在 App 裡。",
   "tzClueNext": "下一條線索：{{date}}，在 App 裡。",

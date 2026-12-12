@@ -778,6 +778,7 @@
       "emailDone": "신청 완료. 정답을 이메일로 보내 드리고, 이어서 시작일을 알려 드릴게요.",
       "inTextSoon": "곧 정답을 알려 드릴게요.",
       "answerOn": "{{date}} 정답 공개",
+      "tapAnswer": "답을 탭하세요",
       "howTitle": "참여 방법",
       "how1": "{{date}}부터 Hilads에서 사진 콘테스트가 시작돼요.",
       "how1Soon": "곧 Hilads에서 사진 콘테스트가 시작돼요.",

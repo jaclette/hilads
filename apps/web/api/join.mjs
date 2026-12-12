@@ -237,7 +237,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     <div class="hero-in">
       <h1 class="tz-h">${markedHtml(tz.headlineMarked || tz.headline)}</h1>
       <h2 class="tz-q">${esc(tz.question)}</h2>
-      <div class="tz-opts">${tz.options.map(o => `<a class="tz-opt" data-cta="guess" data-option="${esc(o.key)}" href="${esc(q(o.key))}"><span aria-hidden="true">${esc(o.emoji)}</span>${esc(o.label)}</a>`).join('')}</div>
+      <p class="tz-tap">${esc(t('tzTapAnswer'))}</p>
+      <div class="tz-opts">${tz.options.map(o => `<a class="tz-opt" data-cta="guess" data-option="${esc(o.key)}" href="${esc(q(o.key))}"><span class="e" aria-hidden="true">${esc(o.emoji)}</span><span class="l">${esc(o.label)}</span><span class="go" aria-hidden="true">${icon('arrow', 18)}<i class="spin"></i></span></a>`).join('')}</div>
       <small class="tz-note">${esc(answerDay ? t('teaserNote', { date: answerDay }) : t('teaserNoteSoon'))}</small>
     </div>
   </section>`)
@@ -549,10 +550,23 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-foot{font-size:14px}.tz-foot a{color:#6E5D4E;text-decoration:underline}
 .tzh h1.tz-h{font-size:34px;line-height:1.08;margin-top:6px}
 .tz-q{font-size:26px;font-weight:800;margin-top:4px}
-.tz-opts{display:grid;gap:8px}
-.tz-opt{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;background:#fff;color:#241A12;font-weight:800;font-size:18px;text-decoration:none}
-.tz-opt span{font-size:26px}
+.tz-tap{margin:-6px 0 0;font-size:16px;font-weight:700;color:#FFD84A}
+.tz-opts{display:grid;gap:10px}
+/* The options read as buttons (2026-12-12, owner): a soft shadow and a darker bottom edge, an orange arrow in a circle,
+   a lift one after the other on load, pressed in and orange on tap, a spinner after half a second. */
+.tz-opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 10px 0 16px;border-radius:16px;background:#fff;color:#241A12;font-weight:800;font-size:18px;text-decoration:none;
+  box-shadow:0 3px 0 #CDBBA9,0 6px 14px rgba(0,0,0,.28);transition:transform .1s ease,box-shadow .1s ease,background-color .1s ease,color .1s ease;-webkit-tap-highlight-color:transparent;animation:tzlift .3s ease-out both}
+.tz-opt:nth-child(1){animation-delay:.45s}.tz-opt:nth-child(2){animation-delay:.6s}.tz-opt:nth-child(3){animation-delay:.75s}
+@keyframes tzlift{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.tz-opt .e{font-size:26px}.tz-opt .l{flex:1;min-width:0}
+.tz-opt .go{position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:#FFE6D8;color:#E86520;display:grid;place-items:center}
+.tz-opt .spin{display:none;position:absolute;inset:7px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:tzspin .7s linear infinite}
+@keyframes tzspin{to{transform:rotate(360deg)}}
+.tz-opt:active,.tz-opt.is-on{transform:translateY(3px);box-shadow:0 0 0 #CDBBA9,0 2px 6px rgba(0,0,0,.25);background:#E86520;color:#fff;animation:none}
+.tz-opt:active .go,.tz-opt.is-on .go{background:rgba(255,255,255,.22);color:#fff}
+.tz-opt.is-wait .go .ico{visibility:hidden}.tz-opt.is-wait .spin{display:block}
 .tz-opt:focus-visible{outline:3px solid #FFD36B;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.tz-opt{animation:none;transition:none}.tz-opt .spin{animation-duration:1.6s}}
 .tz-note{color:rgba(255,255,255,.78);font-size:13px}
 .tz-clues{border-top:1px solid rgba(255,255,255,.15);padding-top:10px;font-size:14px;color:rgba(255,255,255,.9)}.tz-clues b{display:block;color:#fff;margin-bottom:4px}.tz-clues ol{margin:0;padding-left:20px}
 .gated .cta,.gated .cta2,.gated #sticky{display:none!important}
@@ -723,7 +737,7 @@ ${tz ? '' : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}
   window.addEventListener('pagehide',leave);
   // A first screen that didn't draw (2026-12-12): the options missing, flat or unstyled, or a page that can't scroll.
   setTimeout(function(){ try{ var o=document.querySelectorAll('.tz-opt'),last=o[o.length-1],r=last&&last.getBoundingClientRect(),bg=last&&getComputedStyle(last).backgroundColor;
-    var why=!document.getElementById('s-hero')?null:!o.length?'no_options':r.height<30?'flat_options':bg!=='rgb(255, 255, 255)'?'unstyled':sc.scrollHeight<=(doc?window.innerHeight:page.clientHeight)+10?'no_scroll':null;
+    var why=!document.getElementById('s-hero')?null:!o.length?'no_options':r.height<30?'flat_options':(bg!=='rgb(255, 255, 255)'&&!document.querySelector('.tz-opt.is-on'))?'unstyled':sc.scrollHeight<=(doc?window.innerHeight:page.clientHeight)+10?'no_scroll':null;
     if(why&&window.__joinErr)window.__joinErr('render',why,{options:o.length,opt_h:r?Math.round(r.height):null,opt_bottom:r?Math.round(r.bottom):null,bg:bg||null,fonts:document.fonts?document.fonts.status:null});
   }catch(e){} },2500);
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-cta]'); if(!a)return;
@@ -733,7 +747,12 @@ ${tz ? '' : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}
     if((what==='get_app'&&(isIOS||isAndroid))||what==='appstore'||what==='playstore')cap('getapp_store',{place:a.dataset.where==='second'?'join_second':'join_first',via:what==='get_app'?'button':'badge',platform:plat,store:what==='appstore'?'ios':what==='playstore'?'android':plat});
     if(what!=='web')fb('GetApp',{target:what,platform:plat});
     if(what==='get_app'&&!isIOS&&!isAndroid){ e.preventDefault(); (document.querySelector('.desk')||document.getElementById('get')).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
-    else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href; setTimeout(function(){location.href=u;},160); } });
+    else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href;
+      // A tapped option stays pressed and orange until the next page; a spinner in its arrow after half a second.
+      if(what==='guess'){ a.classList.add('is-on'); setTimeout(function(){a.classList.add('is-wait');},500); }
+      setTimeout(function(){location.href=u;},160); } });
+  // Back to this page from the browser's history: the options are tappable again.
+  window.addEventListener('pageshow',function(){[].forEach.call(document.querySelectorAll('.tz-opt'),function(o){o.classList.remove('is-on','is-wait');});});
   // "Invite your friends": a signed-in player (the site's session, same site) shares their invite link (friend points),
   // a visitor this page's link. The phone's share sheet, else the link copied ("Link copied").
   var S=B.share,sb=document.getElementById('share-btn');

@@ -827,6 +827,7 @@
         "emailDone": "已报名。我们会用邮件告诉你答案，再通知开始日。",
         "inTextSoon": "我们很快会告诉你答案。",
         "answerOn": "{{date}} 揭晓答案",
+        "tapAnswer": "点选你的答案",
         "howTitle": "玩法说明",
         "how1": "{{date}} 起，Hilads 将举办摄影比赛。",
         "how1Soon": "Hilads 即将举办摄影比赛。",

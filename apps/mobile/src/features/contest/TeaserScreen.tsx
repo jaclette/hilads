@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View, StyleSheet } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import { Space, Gutter, Radius, Type, type ThemeColors } from '@/constants';
-import { useThemedStyles } from '@/context/ThemeContext';
+import { useTheme, useThemedStyles } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/ui';
 import { track } from '@/services/analytics';
@@ -148,13 +150,10 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
             <Text style={styles.question} accessibilityRole="header">{tz.question}</Text>
             <Text style={styles.answerSub}>{answerLine}</Text>
           </View>
-          {tz.options.map(o => (
-            <Pressable key={o.key} onPress={() => guess(o.key)} disabled={!!busy} accessibilityRole="button" accessibilityState={{ selected: tz.myGuess === o.key }}
-                       testID={`teaser-option-${o.key}`}
-                       style={({ pressed }) => [styles.option, tz.myGuess === o.key && styles.optionMine, (pressed || busy === o.key) && { opacity: 0.8 }]}>
-              <Text style={styles.emoji}>{o.emoji}</Text>
-              <Text style={styles.optionLabel}>{o.label}</Text>
-            </Pressable>
+          <Text style={styles.tap}>{t('trip.teaser.tapAnswer')}</Text>
+          {tz.options.map((o, i) => (
+            <TeaserOption key={o.key} index={i} emoji={o.emoji} label={o.label} testID={`teaser-option-${o.key}`}
+                          mine={tz.myGuess === o.key} busy={busy === o.key} disabled={!!busy} onPress={() => guess(o.key)} styles={styles} />
           ))}
           <Text style={styles.muted} testID="teaser-next">
             {t('trip.teaser.note')}{tz.results?.many ? ` ${t('trip.teaser.total', { count: tz.results.total })}` : ''}
@@ -238,6 +237,51 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   );
 }
 
+/**
+ * One option that reads as a button (2026-12-12, owner): the flag and the name on the left, an orange arrow in a
+ * circle on the right, a darker bottom edge and a soft shadow; a lift one after the other on load (none with reduce
+ * motion); pressed in and orange with white text once tapped; a spinner in the arrow's place after half a second.
+ */
+function TeaserOption({ index, emoji, label, mine, busy, disabled, onPress, testID, styles }: {
+  index: number; emoji: string; label: string; mine: boolean; busy: boolean; disabled: boolean; onPress: () => void; testID: string;
+  styles: ReturnType<typeof makeStyles>;
+}) {
+  const { colors } = useTheme();
+  const reduced = useReducedMotion();
+  const lift = useSharedValue(0);
+  useEffect(() => {
+    if (reduced) return;
+    lift.value = withDelay(350 + index * 150, withSequence(withTiming(-5, { duration: 150 }), withTiming(0, { duration: 150 })));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const liftStyle = useAnimatedStyle(() => ({ transform: [{ translateY: lift.value }] }));
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const id = setTimeout(() => setSlow(true), 500);
+    return () => { clearTimeout(id); setSlow(false); };
+  }, [busy]);
+  return (
+    <Animated.View style={liftStyle}>
+      <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ selected: mine, busy }} testID={testID}
+                 style={({ pressed }) => [styles.option, mine && styles.optionMine, (pressed || busy) && styles.optionOn]}>
+        {({ pressed }) => {
+          const on = pressed || busy;
+          return (
+            <>
+              <Text style={styles.emoji}>{emoji}</Text>
+              <Text style={[styles.optionLabel, on && styles.optionLabelOn]}>{label}</Text>
+              <View style={[styles.go, on && styles.goOn]}>
+                {busy && slow ? <ActivityIndicator size="small" color={colors.onPrimary} />
+                  : <Ionicons name="arrow-forward" size={18} color={on ? colors.onPrimary : colors.ctaTop} />}
+              </View>
+            </>
+          );
+        }}
+      </Pressable>
+    </Animated.View>
+  );
+}
+
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   screen:  { flex: 1, backgroundColor: c.bg },
   body:    { paddingHorizontal: Gutter, paddingBottom: 120, gap: Space.md },
@@ -263,9 +307,15 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   block:   { gap: Space.sm },
   kicker:  { ...Type.label, color: c.primaryText, fontWeight: '900' },
   question:{ fontSize: 28, lineHeight: 33, fontWeight: '900', color: c.text, letterSpacing: -0.3, marginBottom: Space.xs },
-  option:  { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 64, paddingHorizontal: Space.md, borderRadius: Radius.card,
-             backgroundColor: c.bg2, borderWidth: 2, borderColor: c.line },
+  option:  { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 60, paddingLeft: Space.md, paddingRight: Space.sm, borderRadius: Radius.card,
+             backgroundColor: c.bg2, borderWidth: 2, borderBottomWidth: 5, borderColor: c.line,
+             shadowColor: c.shadow, shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   optionMine: { borderColor: c.cta, backgroundColor: c.primaryTint },
+  optionOn:   { backgroundColor: c.ctaTop, borderColor: c.ctaTop, borderBottomWidth: 2, transform: [{ translateY: 3 }], shadowOpacity: 0.06, elevation: 1 },
+  optionLabelOn: { color: c.onPrimary },
+  go:      { width: 32, height: 32, borderRadius: 16, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' },
+  goOn:    { backgroundColor: 'rgba(255,255,255,0.22)' },
+  tap:     { ...Type.body, fontWeight: '800', color: c.primaryText, marginTop: -Space.xs },
   emoji:   { fontSize: 30 },
   optionLabel: { ...Type.title, fontSize: 19, color: c.text, flex: 1 },
   result:  { minHeight: 54, borderRadius: Radius.control, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line, overflow: 'hidden',

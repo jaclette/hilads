@@ -844,6 +844,7 @@
         "emailDone": "Du bist dabei. Wir schicken dir die Antwort per E-Mail, dann den Starttag.",
         "inTextSoon": "Wir verraten dir die Antwort sehr bald.",
         "answerOn": "Antwort am {{date}}",
+        "tapAnswer": "Tippe auf deine Antwort",
         "howTitle": "So funktioniert's",
         "how1": "Am {{date}} startet auf Hilads ein Fotowettbewerb.",
         "how1Soon": "Bald startet auf Hilads ein Fotowettbewerb.",

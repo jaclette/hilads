@@ -810,6 +810,7 @@
       "emailDone": "C'est noté. On t'envoie la réponse par email, puis le jour du lancement.",
       "inTextSoon": "On te donne la réponse très bientôt.",
       "answerOn": "Réponse le {{date}}",
+      "tapAnswer": "Touche ta réponse",
       "howTitle": "Comment ça marche",
       "how1": "Un concours photo démarre sur Hilads le {{date}}.",
       "how1Soon": "Un concours photo démarre bientôt sur Hilads.",

@@ -13007,6 +13007,21 @@ button.tzpc-q { cursor: pointer; }
 .tz-kicker { font-size: 14px; font-weight: 900; color: var(--primary-text); }
 .tz-question { margin: 0 0 4px; font-size: 28px; line-height: 1.15; font-weight: 900; letter-spacing: -.3px; color: var(--text); }
 .tz-option { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 16px; border-radius: 18px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 19px; font-weight: 800; text-align: start; cursor: pointer; }
+/* The options read as buttons (2026-12-12, owner): a darker bottom edge and a soft shadow, an orange arrow in a circle,
+   a lift one after the other on load, pressed in and orange once tapped, a spinner after half a second. */
+.tz-option { min-height: 58px; padding: 0 12px 0 16px; box-shadow: 0 3px 0 var(--line), 0 6px 14px rgba(90, 52, 24, .12); transition: transform .1s ease, box-shadow .1s ease, background-color .1s ease, color .1s ease; animation: tz-lift .3s ease-out both; -webkit-tap-highlight-color: transparent; }
+.tz-option:nth-of-type(1) { animation-delay: .35s; } .tz-option:nth-of-type(2) { animation-delay: .5s; } .tz-option:nth-of-type(3) { animation-delay: .65s; }
+@keyframes tz-lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.tz-olabel { flex: 1; min-width: 0; }
+.tz-go { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--primary-tint); color: #E86520; display: grid; place-items: center; }
+.tz-spin { display: none; position: absolute; inset: 7px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: tz-spin .7s linear infinite; }
+@keyframes tz-spin { to { transform: rotate(360deg); } }
+.tz-option:not(:disabled):active, .tz-option.is-on { transform: translateY(3px); box-shadow: 0 0 0 var(--line), 0 2px 6px rgba(90, 52, 24, .12); background: #E86520; border-color: #E86520; color: #fff; animation: none; }
+.tz-option:not(:disabled):active .tz-go, .tz-option.is-on .tz-go { background: rgba(255, 255, 255, .22); color: #fff; }
+.tz-option.is-on:disabled { opacity: 1; }
+.tz-option.is-wait .tz-go .ion, .tz-option.is-wait .tz-go svg { visibility: hidden; } .tz-option.is-wait .tz-spin { display: block; }
+.tz-tap { margin: -4px 0 2px; font-size: 16px; font-weight: 800; color: var(--primary-text); }
+@media (prefers-reduced-motion: reduce) { .tz-option { animation: none; transition: none; } .tz-spin { animation-duration: 1.6s; } }
 .tz-option.is-mine { border-color: #E86520; background: var(--primary-tint); }
 .tz-option:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .tz-emoji { font-size: 30px; }

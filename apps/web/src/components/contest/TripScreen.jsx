@@ -627,6 +627,9 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const tz = data.teaser
   const [changing, setChanging] = useState(false)
   const [busy, setBusy] = useState(null)
+  // A guess taking more than half a second: a spinner in the tapped option's arrow (2026-12-12, owner).
+  const [slow, setSlow] = useState(false)
+  useEffect(() => { if (!busy) { setSlow(false); return undefined } const id = setTimeout(() => setSlow(true), 500); return () => clearTimeout(id) }, [busy])
   const [justIn, setJustIn] = useState(false)
   const [copied, setCopied] = useState(false)
   const [barOpen, setBarOpen] = useState(false)
@@ -766,10 +769,14 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
               {/* "Answer on January 1", secondary, next to the question (2026-12-10). */}
               <p className="tz-answer-sub">{soon ? t('trip.bn.answerSoon') : t('trip.teaser.answerOn', { date: answerLong })}</p>
             </div>
+            <p className="tz-tap">{t('trip.teaser.tapAnswer')}</p>
+            {/* Buttons that read as buttons (2026-12-12, owner): an arrow, a darker bottom edge, a lift on load, orange
+                and pressed in once tapped, a spinner in the arrow after half a second. */}
             {tz.options.map(o => (
-              <button key={o.key} type="button" className={`tz-option${tz.myGuess === o.key ? ' is-mine' : ''}`} disabled={!!busy}
-                      aria-pressed={tz.myGuess === o.key} onClick={() => guess(o.key)}>
-                <span className="tz-emoji" aria-hidden="true">{o.emoji}</span><span>{o.label}</span>
+              <button key={o.key} type="button" className={`tz-option${tz.myGuess === o.key ? ' is-mine' : ''}${busy === o.key ? ' is-on' : ''}${busy === o.key && slow ? ' is-wait' : ''}`}
+                      disabled={!!busy} aria-pressed={tz.myGuess === o.key} aria-busy={busy === o.key} onClick={() => guess(o.key)}>
+                <span className="tz-emoji" aria-hidden="true">{o.emoji}</span><span className="tz-olabel">{o.label}</span>
+                <span className="tz-go" aria-hidden="true"><Icon name="arrow-forward" size={17} /><i className="tz-spin" /></span>
               </button>
             ))}
             <p className="tr-muted" data-testid="teaser-next">{t('trip.teaser.note')}{tz.results?.many ? ` ${t('trip.teaser.total', { count: tz.results.total })}` : ''}</p>
