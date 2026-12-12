@@ -44,6 +44,7 @@ const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1
 const only = opt('--only');
 const frames = (opt('--frames') ?? '').split(',').filter(Boolean).map(Number);
 const upload = !args.includes('--no-upload');
+const uploadOnly = args.includes('--upload-only');   // send the files already in the out folder, no rendering
 const api = (process.env.API_URL ?? 'https://api.hilads.live').replace(/\/$/, '');
 const token = process.env.PROMO_TOKEN;
 
@@ -130,6 +131,26 @@ async function main() {
   await mkdir(path.join(pub, 'fonts'), { recursive: true });
   await cp(path.join(here, 'fonts/Lexend-Variable.ttf'), path.join(pub, 'fonts/Lexend-Variable.ttf'));
   await cp(path.join(repo, 'apps/web/public/logo/icon.svg'), path.join(pub, 'logo.svg'));
+
+  if (uploadOnly) {
+    const all = config.versions ?? config.orders.map((order) => ({ order, lang: 'en' }));
+    const made = [];
+    for (const { order, lang } of all) for (const kind of config.track?.file ? ['silent', 'music'] : ['silent']) {
+      const file = `${path.join(out, `${config.name}-${config.versions ? `${lang}-` : ''}${orderName(order)}`)}-${kind}.mp4`;
+      made.push({ file, order, kind, lang, bytes: (await stat(file)).size });
+    }
+    if (!token) throw new Error('No PROMO_TOKEN in tools/promo/.env');
+    if (config.captions && Object.keys(config.captions).length) {
+      await writeFile(path.join(out, 'captions.txt'), Object.entries(config.captions).map(([p, t]) => `${p}\n${'-'.repeat(p.length)}\n${t}\n`).join('\n'));
+    }
+    let readmeText = await readFile(path.join(out, 'README.md'), 'utf8');
+    if (config.captions && !readmeText.includes('## Captions')) {
+      readmeText = readmeText.replace('\n## Notes', '## Captions\n\nIn captions.txt.\n\n## Notes');
+      await writeFile(path.join(out, 'README.md'), readmeText);
+    }
+    await sendToAdmin(config, made, readmeText, out);
+    return;
+  }
 
   console.log('Clips…');
   const clips = {};
