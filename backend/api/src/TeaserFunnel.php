@@ -69,6 +69,45 @@ final class TeaserFunnel
         return $rows;
     }
 
+    /** The HogQL for one day and one dimension. Pure: $day is YYYY-MM-DD (checked by the caller). */
+    public static function hogql(string $day, string $dim): string
+    {
+        $key = match ($dim) {
+            'country' => "coalesce(nullIf(cc, ''), '?')",
+            'browser' => "multiIf(coalesce(iab, '') NOT IN ('', 'none'), concat(coalesce(iab, ''), ' app'), ua ILIKE '%Instagram%', 'instagram app', ua ILIKE '%FBAN%' OR ua ILIKE '%FBAV%' OR ua ILIKE '%FB_IAB%', 'facebook app', ua ILIKE '%musical_ly%' OR ua ILIKE '%Bytedance%', 'tiktok app', ua ILIKE '%Reddit%', 'reddit app', concat(coalesce(os, '?'), ' browser'))",
+            default => "coalesce(nullIf(src, ''), '(none)')",
+        };
+        $events = "'join_page_view','teaser_viewed','join_cta','teaser_guess','teaser_results_viewed','teaser_in_open','teaser_email_focus','teaser_in','trip_notify','trip_cta','web_store_clicked','join_leave','trip_leave','join_error'";
+        return "
+            WITH internal AS (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"')),
+            pp AS (
+              SELECT person_id,
+                argMinIf(properties.utm_source, timestamp, properties.utm_source != '') AS src,
+                argMin(properties.\$geoip_country_code, timestamp) AS cc,
+                argMinIf(properties.iab, timestamp, properties.iab != '') AS iab,
+                argMin(properties.\$raw_user_agent, timestamp) AS ua,
+                argMin(properties.\$os, timestamp) AS os,
+                max(event IN ('join_page_view', 'teaser_viewed')) AS viewed,
+                max((event = 'join_cta' AND properties.target = 'guess') OR event = 'teaser_guess') AS guessed,
+                max(event = 'teaser_results_viewed') AS results,
+                max(event = 'teaser_in_open') AS in_tap,
+                max(event = 'teaser_email_focus') AS email_focus,
+                max(event IN ('teaser_in', 'trip_notify')) AS email_ok,
+                max((event = 'join_cta' AND properties.target IN ('ios', 'android', 'get_app', 'appstore', 'playstore')) OR (event = 'trip_cta' AND properties.cta = 'store') OR event = 'web_store_clicked') AS store,
+                maxIf(toFloat(properties.seconds), event IN ('join_leave', 'trip_leave')) AS secs,
+                countIf(event = 'join_error') AS errors
+              FROM events
+              WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY
+                AND event IN ({$events})
+                AND person_id NOT IN (SELECT id FROM internal)
+              GROUP BY person_id
+            )
+            SELECT {$key} AS k, sum(viewed), sum(guessed), sum(results), sum(in_tap), sum(email_focus), sum(email_ok), sum(store),
+                   quantileIf(0.5)(secs, guessed AND secs > 0), sum(errors)
+            FROM pp WHERE viewed OR guessed OR email_ok OR store
+            GROUP BY k ORDER BY sum(viewed) DESC LIMIT 40";
+    }
+
     /** One day's tables: ['day', 'dims' => dim => [rows: {k, steps…, median_s, errors}], 'total' => row] or ['error' => …]. */
     public static function day(string $day): array
     {
