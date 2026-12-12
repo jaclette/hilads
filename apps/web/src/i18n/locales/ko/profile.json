@@ -858,6 +858,14 @@
         "tag": "미스터리 여행",
         "stampStarts": "시작",
         "imInFor": "{{date}}에 참가할래요",
+        "guessedTitle": "내 예상: {{option}}. 맞았을까요?",
+        "lockApp": "앱에서 예상 확정하기",
+        "appPlay": "앱 받고 플레이하기",
+        "keepLine": "앱에서 무료 계정을 만들어 내 예상을 저장하고 정답을 받아 보세요.",
+        "emailOr": "또는 {{date}}에 이메일로 정답 받기",
+        "emailOrNote": "정답을 이메일로 보내 드리고, 대회가 시작될 때 한 번 더 보내 드려요. 그 외에는 없어요.",
+        "emailSend": "보내 주세요",
+        "emailFailed": "전송하지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
         "inFor": "참가 신청 완료 ✓ · {{date}}에 만나요"
       },
       "reveal": {

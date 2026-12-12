@@ -791,6 +791,7 @@
       "early": "Je Early player-stempel staat in je Paspoort.",
       "consent": "Eén melding en één e-mail op de dag van het antwoord en op de startdag. Verder niets.",
       "consentGuest": "Eén melding op de dag van het antwoord en op de startdag. Verder niets.",
+      "tellAnswer": "We vertellen je het antwoord op {{date}}, en nog één keer als de wedstrijd begint. Verder niets.",
       "emailNote": "Eén e-mail op de dag van het antwoord en één op de startdag. Verder niets.",
       "emailDone": "Je doet mee. We mailen je het antwoord en daarna de startdag.",
       "inTextSoon": "We vertellen je het antwoord heel snel.",

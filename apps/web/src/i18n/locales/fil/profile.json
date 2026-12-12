@@ -875,6 +875,14 @@
         "tag": "Misteryosong biyahe",
         "stampStarts": "Simula",
         "imInFor": "Kasali ako sa {{date}}",
+        "guessedTitle": "Hula mo: {{option}}. Tama ka kaya?",
+        "lockApp": "I-lock ang hula mo sa app",
+        "appPlay": "I-download ang app at maglaro",
+        "keepLine": "Gumawa ng libreng account sa app para maitabi ang hula mo at makuha ang sagot.",
+        "emailOr": "O kunin ang sagot sa email sa {{date}}",
+        "emailOrNote": "I-e-email namin sa iyo ang sagot, at isa pa kapag nagsimula na ang contest. Wala nang iba.",
+        "emailSend": "I-email ako",
+        "emailFailed": "Hindi ito naipadala. Tingnan ang koneksyon mo at subukan ulit.",
         "inFor": "Kasali ka na ✓ · Kita-kits sa {{date}}"
       },
       "reveal": {

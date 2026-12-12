@@ -888,6 +888,14 @@
         "tag": "Viaje misterioso",
         "stampStarts": "Empieza",
         "imInFor": "Me apunto para el {{date}}",
+        "guessedTitle": "Tu apuesta: {{option}}. ¿Aciertas?",
+        "lockApp": "Confirma tu apuesta en la app",
+        "appPlay": "Descarga la app y juega",
+        "keepLine": "Crea tu cuenta gratis en la app para guardar tu apuesta y recibir la respuesta.",
+        "emailOr": "O recibe la respuesta por email el {{date}}",
+        "emailOrNote": "Te enviaremos la respuesta por email y otra vez cuando empiece el concurso. Nada más.",
+        "emailSend": "Enviármela",
+        "emailFailed": "No se ha podido enviar. Revisa tu conexión e inténtalo de nuevo.",
         "inFor": "Estás dentro ✓ · Nos vemos el {{date}}"
       },
       "reveal": {

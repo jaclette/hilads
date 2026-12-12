@@ -218,7 +218,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       <label for="${id}-email">${esc(t('tzEmail'))}</label>
       <input id="${id}-email" type="email" inputmode="email" autocomplete="email" placeholder="${esc(t('tzEmailPh'))}" required />
       <button type="submit" class="tzf-go">${esc(t('tzImIn', { date: tzStart }))}</button>
-      <small class="tzf-note" data-bad="${esc(t('tzEmailBad'))}">${esc(t('tzEmailNote'))}</small>
+      <small class="tzf-note" data-bad="${esc(t('tzEmailBad'))}" data-fail="${esc(t('tzEmailFailed'))}">${esc(t('tzEmailNote'))}</small>
       <p class="tzf-done" role="status" hidden>${esc(t('tzInFor', { date: tzStart }))}</p>
     </form>`
   const tzStart = tz?.startDate ? dateLabel(tz.startDate, locale).replace(/ /g, '\u00a0') : ''
@@ -236,20 +236,22 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     const startYear = longDateYear(tz.startDate, locale).replace(/ /g, '\u00a0')
     const cond = tz.goalPlayers ? t('teaserLine2', { count: tz.goalPlayers, date: startYear }) : t('teaserLine2NoGoal', { date: startYear })
     const answerDay = tz.revealAt ? dateLabel(tz.revealAt.slice(0, 10), locale).replace(/ /g, '\u00a0') : null
+    // Above the fold in an in-app browser (2026-12-12, owner): at 360x560 the visitor sees the photo strip with the stamp,
+    // a two-line headline, "Guess where" and the three options; nothing else. The rest is under the options.
     sections.push(`<section class="slide hero tzh" data-tone="dark" id="s-hero">
-    <div class="brand"><img src="/logo/icon.svg" alt="" width="34" height="34" /><b>hilads</b></div>
-    <div class="tz-stage">
-      <svg class="tz-path" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M 4 30 C 30 4, 62 40, 96 10" fill="none" stroke="#FFB27A" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
-      <span class="tz-cards" aria-hidden="true">${[0, 2, 1].map(i => `<span class="c${i}"><img src="/teaser/${['vn', 'jp', 'mx'][i]}.jpg" alt="" decoding="async" fetchpriority="high" /><i>?</i></span>`).join('')}</span>
-      ${tzStamp('lg')}
+    <div class="tz-strip">
+      <span class="tz-cards" aria-hidden="true">${[0, 1, 2].map(i => `<span><img src="/teaser/${['vn', 'jp', 'mx'][i]}.jpg" alt="" decoding="async" fetchpriority="high" /><i>?</i></span>`).join('')}</span>
+      ${tzStamp('md')}
     </div>
     <div class="hero-in">
-      <div class="kicker">${icon('plane', 15)} ${esc(t('tzTag').toLocaleUpperCase(locale))}</div>
-      <h1>${markedHtml(tz.headlineMarked || tz.headline)}</h1>
-      <p class="cond">${esc(cond)}</p>
+      <h1 class="tz-h">${markedHtml(tz.headlineMarked || tz.headline)}</h1>
       <h2 class="tz-q">${esc(tz.question)}</h2>
       <div class="tz-opts">${tz.options.map(o => `<a class="tz-opt" data-cta="guess" data-option="${esc(o.key)}" href="${esc(q(o.key))}"><span aria-hidden="true">${esc(o.emoji)}</span>${esc(o.label)}</a>`).join('')}</div>
       <small class="tz-note">${esc(answerDay ? t('teaserNote', { date: answerDay }) : t('teaserNoteSoon'))}</small>
+      <div class="tz-below">
+        <div class="tz-brand"><img src="/logo/icon.svg" alt="" width="26" height="26" /><b>hilads</b><span class="kicker">${icon('plane', 15)} ${esc(t('tzTag').toLocaleUpperCase(locale))}</span></div>
+        <p class="cond">${esc(cond)}</p>
+      </div>
       <button type="button" class="tz-in2" aria-expanded="false" aria-controls="tzf1">${esc(t('tzImIn', { date: tzStart }))}</button>
       ${tzForm('tzf1', true)}
       ${tz.clues?.length ? `<div class="tz-clues"><b>${esc(t('teaserClues'))}</b><ol>${tz.clues.map(c => `<li>${esc(c.text)}</li>`).join('')}</ol></div>` : ''}
@@ -433,6 +435,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
 <html lang="${esc(locale)}"${locale === 'ar' ? ' dir="rtl"' : ''}>
 <head>
 <meta charset="utf-8" />
+<script>${JOIN_ERROR_SCRIPT}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex" />
 <meta name="theme-color" content="#0E2F33" />
@@ -473,20 +476,21 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .hero h1{font-size:44px;line-height:1.02;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .lead{display:flex;gap:8px;align-items:flex-start;font-weight:800;font-size:17px}.lead .ico{color:#FFD36B;margin-top:2px}
 .cond{font-size:15px;color:rgba(255,255,255,.92)}
-.tzh{justify-content:flex-start;padding-top:72px}
+.tzh{justify-content:flex-start;padding-top:28px}
 /* The teaser's first page (2026-12-10, owner: direction A): three tilted postcards with "?" stickers, a dotted plane
    path to the start stamp (inside the stage, never cut by an edge), the headline's key word under a yellow marker. */
-.tz-stage{position:relative;height:190px;flex:0 0 auto}
-.tz-cards{position:absolute;left:0;top:14px;bottom:4px;width:min(64%,300px)}
-.tz-cards>span{position:absolute;top:0;bottom:0;width:40%;padding:5px 5px 14px;background:#fff;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.35);transform-origin:50% 90%;animation:tzw .9s cubic-bezier(.3,1.5,.5,1) both}
+.tz-strip{position:relative;flex:0 0 auto;height:clamp(88px,15svh,128px);margin-right:58px}
+.tz-strip .tz-pm{position:absolute;right:-64px;top:50%;margin-top:-38px;z-index:3}
+.tz-pm.is-md{width:76px;height:76px}.tz-pm.is-md>span{width:68px;height:68px}.tz-pm.is-md i{font-size:9px}.tz-pm.is-md i.d{font-size:15px}
+.tz-below{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
+.tz-brand{display:flex;align-items:center;gap:8px;font-size:17px}.tz-brand .kicker{margin-left:auto;font-size:11.5px}
+.tz-cards{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tz-cards>span{position:relative;padding:4px;background:#fff;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:tzw .6s cubic-bezier(.3,1.4,.5,1) both}
 .tz-cards img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px;background:#E9DDD0}
-.tz-cards .c0{left:0;top:8px;--r:-9deg;transform:rotate(-9deg)}.tz-cards .c1{left:30%;--r:5deg;transform:rotate(5deg);z-index:2;animation-delay:.08s}.tz-cards .c2{left:60%;top:12px;--r:-3deg;transform:rotate(-3deg);animation-delay:.16s}
-.tz-cards .c0 i{right:auto;left:-6px;transform:rotate(5deg)}
-.tz-cards i{position:absolute;right:-6px;bottom:2px;width:27px;height:33px;border-radius:7px;background:#FFD84A;color:#2B1A12;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:20px;box-shadow:0 1px 3px rgba(0,0,0,.3);transform:rotate(-5deg)}
-@keyframes tzw{0%{opacity:0;transform:rotate(calc(var(--r) + 8deg)) translateY(14px) scale(.9)}60%{opacity:1;transform:rotate(calc(var(--r) - 3deg)) translateY(-2px)}80%{transform:rotate(calc(var(--r) + 1.5deg))}100%{transform:rotate(var(--r))}}
+.tz-cards>span:nth-child(2){animation-delay:.08s}.tz-cards>span:nth-child(3){animation-delay:.16s}
+.tz-cards i{position:absolute;right:-5px;bottom:-5px;width:24px;height:28px;border-radius:7px;background:#FFD84A;color:#2B1A12;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:17px;box-shadow:0 1px 3px rgba(0,0,0,.3);transform:rotate(-5deg)}
+@keyframes tzw{0%{opacity:0;transform:translateY(10px) scale(.94)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.tz-cards>span{animation:none}}
-.tz-path{position:absolute;left:calc(min(64%,300px) - 10px);width:calc(100% - min(64%,300px) + 10px - 90px);top:34px;height:56px;overflow:visible}
-.tz-stage .tz-pm{position:absolute;top:6px;right:6px;z-index:3}
 .tz-pm{display:grid;place-items:center;border-radius:50%;border:2.5px solid #C2410C;background:rgba(255,255,255,.96);color:#C2410C;transform:rotate(-12deg);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .tz-pm>span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:50%;border:1.2px dashed #C2410C;overflow:hidden}
 .tz-pm i{display:block;font-style:normal;white-space:nowrap;overflow:hidden;line-height:1.22;font-weight:800;letter-spacing:.03em;width:68%;font-size:10px}
@@ -508,7 +512,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tzf-done{margin:0;padding:14px;border-radius:14px;background:#E7F5EC;color:#17864C;font-weight:800;text-align:center}
 .tzlast .badges{justify-content:center}
 .tz-foot{font-size:14px}.tz-foot a{color:#6E5D4E;text-decoration:underline}
-.tzh h1{font-size:36px}
+.tzh h1.tz-h{font-size:34px;line-height:1.08;margin-top:6px}
 .tz-q{font-size:26px;font-weight:800;margin-top:4px}
 .tz-opts{display:grid;gap:8px}
 .tz-opt{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:16px;background:#fff;color:#241A12;font-weight:800;font-size:18px;text-decoration:none}
@@ -638,8 +642,10 @@ ${sections.join('\n')}
   !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister getFeatureFlag isFeatureEnabled reloadFeatureFlags identify setPersonProperties reset get_distinct_id opt_in_capturing opt_out_capturing set_config".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
   posthog.init('phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM',{api_host:'https://hi.hilads.live',ui_host:'https://eu.posthog.com',autocapture:false,capture_pageleave:false,disable_session_recording:true,disable_toolbar:true,opt_out_capturing_by_default:/^(localhost|127\.)/.test(location.hostname)});
   var sp=new URLSearchParams(location.search),sup={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'].forEach(function(k){var v=sp.get(k);if(v)sup[k]=v;});
-  try{if(Object.keys(sup).length)posthog.register(sup);}catch(e){}
-  function cap(ev,p){try{posthog.capture(ev,p);}catch(e){}}
+  // Every event carries the campaign, the in-app browser and the page (2026-12-12, the funnel table in Admin).
+  sup.iab=window.__iab||'none';sup.surface='join';
+  try{posthog.register(sup);}catch(e){}
+  function cap(ev,p,o){try{posthog.capture(ev,p,o);}catch(e){}}
   cap('join_page_view',{locale:B.locale,platform:isIOS?'ios':isAndroid?'android':'desktop'});
   // Meta Pixel: only with an ID; consent first where the law asks for it.
   var fbOn=false;
@@ -666,6 +672,21 @@ ${sections.join('\n')}
     if(st){ var ftTop=ft?ft.getBoundingClientRect().top:1e9, on=y>40&&ftTop>window.innerHeight-20&&!f1On; st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); }
     if(!seen[cur]){seen[cur]=1;cap('join_section',{n:cur+1,id:secs[cur].id});fb('ScrollDepth',{section:cur+1});} }
   var raf=0; page.addEventListener('scroll',function(){ if(!raf)raf=requestAnimationFrame(function(){raf=0;onScroll();}); },{passive:true}); onScroll();
+  // Leaving the page (2026-12-12): time on it, how deep it went, touches (touches with no scroll = a scroll that doesn't
+  // work in this browser), whether an option was tapped. Once, by beacon, as the tab hides or the page goes.
+  var t0=Date.now(),maxPct=0,touches=0,tapped=false,left=false;
+  page.addEventListener('scroll',function(){var h=page.scrollHeight-page.clientHeight;if(h>0)maxPct=Math.max(maxPct,Math.round(100*page.scrollTop/h));},{passive:true});
+  page.addEventListener('touchstart',function(){touches++;},{passive:true});
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-cta=guess]'))tapped=true;});
+  function leave(){ if(left)return; left=true; var deep=0; for(var k in seen)deep=Math.max(deep,+k+1);
+    cap('join_leave',{seconds:Math.round((Date.now()-t0)/1000),max_section:deep,max_scroll_pct:maxPct,touches:touches,guessed:tapped},{transport:'sendBeacon'}); }
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')leave();});
+  window.addEventListener('pagehide',leave);
+  // A first screen that didn't draw (2026-12-12): the options missing, flat or unstyled, or a page that can't scroll.
+  setTimeout(function(){ try{ var o=document.querySelectorAll('.tz-opt'),last=o[o.length-1],r=last&&last.getBoundingClientRect(),bg=last&&getComputedStyle(last).backgroundColor;
+    var why=!document.getElementById('s-hero')?null:!o.length?'no_options':r.height<30?'flat_options':bg!=='rgb(255, 255, 255)'?'unstyled':page.scrollHeight<=page.clientHeight+10?'no_scroll':null;
+    if(why&&window.__joinErr)window.__joinErr('render',why,{options:o.length,opt_h:r?Math.round(r.height):null,opt_bottom:r?Math.round(r.bottom):null,bg:bg||null,fonts:document.fonts?document.fonts.status:null});
+  }catch(e){} },2500);
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-cta]'); if(!a)return;
     var what=a.dataset.cta,plat=isIOS?'ios':isAndroid?'android':'desktop'; cap('join_cta',{target:what,where:a.dataset.where||null,platform:plat,option:a.dataset.option||undefined});
     if(what!=='web')fb('GetApp',{target:what,platform:plat});
@@ -690,6 +711,9 @@ ${sections.join('\n')}
 </script>
 <script>${storeClickScript(process.env.APPSTORE_PT)}</script>
 ${tz ? `<script>(function(){
+/* The headline in two lines at most (2026-12-12): its size shrinks until it does, every language, every width. */
+function fitH(){document.querySelectorAll('.tz-h').forEach(function(h){h.style.fontSize='';var z=parseFloat(getComputedStyle(h).fontSize),lh=parseFloat(getComputedStyle(h).lineHeight)/z;for(var k=0;k<18&&h.getBoundingClientRect().height>2*lh*z+2&&z>20;k++){z-=1;h.style.fontSize=z+'px'}})}
+fitH();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitH);addEventListener('resize',fitH);
 /* The stamps: each line shrinks until it fits inside the inner ring (every language, every width). */
 document.querySelectorAll('.tz-pm i').forEach(function(l){var b=parseFloat(getComputedStyle(l).fontSize),z=b;for(var k=0;k<14&&l.scrollWidth>l.clientWidth+.5&&z>b*.4;k++){z*=.92;l.style.fontSize=z.toFixed(2)+'px'}});
 /* "I'm in" with an email: the first page's (opened in place by its button) and the last page's. */
@@ -703,13 +727,32 @@ f.addEventListener('submit',function(e){e.preventDefault();var v=i.value.trim();
 b.disabled=true;var hd={'Content-Type':'application/json','X-Platform':'web'};try{var gk=localStorage.getItem('hilads_guest_key');if(gk&&/^gk1_[a-f0-9]{64}$/.test(gk))hd['X-Guest-Key']=gk}catch(e){}
 var um={};try{um=JSON.parse(f.dataset.utm||'{}')}catch(e){}
 fetch(f.dataset.api+'/api/v1/contest/notify?locale='+encodeURIComponent(f.dataset.locale),{method:'POST',headers:hd,body:JSON.stringify({seasonId:Number(f.dataset.season),email:v,utm:um,surface:'join',referrer:f.dataset.referrer||undefined})})
-.then(function(r){return r.json().then(function(j){return [r.ok,j]})}).then(function(x){if(!x[0]){b.disabled=false;if(x[1]&&x[1].code==='invalid_email'){n.textContent=n.dataset.bad;n.classList.add('is-bad')}return}
+.then(function(r){return r.json().catch(function(){return {}}).then(function(j){return [r.ok,j]})}).then(function(x){if(!x[0]){b.disabled=false;var bad=x[1]&&x[1].code==='invalid_email';n.textContent=bad?n.dataset.bad:n.dataset.fail;n.classList.add('is-bad');try{window.posthog&&window.posthog.capture('teaser_email_error',{surface:'join',form:f.id,reason:bad?'invalid':'server'})}catch(e){}return}
 try{localStorage.setItem(KEY,f.dataset.season)}catch(e){}allDone();
-try{window.posthog&&window.posthog.capture('teaser_in',{guest:true,surface:'join',form:f.id,utm_content:um.utm_content||undefined})}catch(e){}}).catch(function(){b.disabled=false})});
+try{window.posthog&&window.posthog.capture('teaser_in',{guest:true,confirmed:true,surface:'join',form:f.id,utm_content:um.utm_content||undefined})}catch(e){}}).catch(function(){b.disabled=false;n.textContent=n.dataset.fail;n.classList.add('is-bad');try{window.posthog&&window.posthog.capture('teaser_email_error',{surface:'join',form:f.id,reason:'network'})}catch(e){}})});
+var foc=false;i.addEventListener('focus',function(){if(foc)return;foc=true;try{window.posthog&&window.posthog.capture('teaser_email_focus',{surface:'join',form:f.id})}catch(e){}});
 i.addEventListener('input',function(){if(n.classList.contains('is-bad')){n.textContent=note;n.classList.remove('is-bad')}})})})()</script>` : ''}
 </body>
 </html>`
 }
+
+/**
+ * /join's error report (2026-12-12, owner: a rendering failure in an in-app browser must be logged): first thing in
+ * <head>, before any other script, so it runs even when the page's own scripts fail. Script errors, failed own files
+ * (pictures, fonts), unhandled promise errors and the page's render check (window.__joinErr) go straight to PostHog's
+ * capture endpoint by beacon as join_error, no SDK needed; at most 5 a page; never on localhost. Also sets window.__iab,
+ * the in-app browser (instagram | facebook | tiktok | reddit | snapchat | line | none) every /join event carries.
+ */
+const JOIN_ERROR_SCRIPT = `(function(){var ua=navigator.userAgent||'';
+window.__iab=/Instagram/i.test(ua)?'instagram':/FBAN|FBAV|FB_IAB|FBIOS/.test(ua)?'facebook':/musical_ly|BytedanceWebview|TikTok/i.test(ua)?'tiktok':/Reddit/i.test(ua)?'reddit':/Snapchat/i.test(ua)?'snapchat':/ Line\\//.test(ua)?'line':'none';
+if(/^(localhost|127\\.)/.test(location.hostname))return;var n=0,id='join_err_'+Math.random().toString(36).slice(2);
+function rep(kind,msg,extra){if(n++>4)return;try{var p={kind:kind,message:String(msg||'').slice(0,300),path:location.pathname,iab:window.__iab,$raw_user_agent:ua,vw:innerWidth,vh:innerHeight,$current_url:location.origin+location.pathname,surface:'join'};
+var sp=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){var v=sp.get(k);if(v)p[k]=v.slice(0,100)});for(var k in extra)p[k]=extra[k];
+var d=(window.posthog&&posthog.get_distinct_id&&posthog.get_distinct_id())||id,b=JSON.stringify({api_key:'phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM',event:'join_error',distinct_id:d,properties:p});
+if(navigator.sendBeacon)navigator.sendBeacon('https://hi.hilads.live/i/v0/e/',new Blob([b],{type:'text/plain'}));else fetch('https://hi.hilads.live/i/v0/e/',{method:'POST',body:b,keepalive:true});}catch(e){}}
+window.__joinErr=rep;
+addEventListener('error',function(e){var t=e.target;if(t&&t!==window){var u=t.src||t.href||'';if(u.indexOf(location.origin)===0)rep('resource',u.replace(location.origin,''),{tag:t.tagName});return}rep('script',e.message,{line:e.lineno,col:e.colno,file:(e.filename||'').replace(location.origin,'')})},true);
+addEventListener('unhandledrejection',function(e){var r=e.reason;rep('promise',r&&(r.message||r))});})()`
 
 /** The site that sent the visitor (the Referer's host, e.g. reddit.com); null for none or hilads itself. */
 export function referrerHost(v) {

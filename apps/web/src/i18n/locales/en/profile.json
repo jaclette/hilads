@@ -875,6 +875,14 @@
         "tag": "Mystery trip",
         "stampStarts": "Starts",
         "imInFor": "I'm in for {{date}}",
+        "guessedTitle": "You guessed {{option}}. Are you right?",
+        "lockApp": "Lock in your guess in the app",
+        "appPlay": "Get the app and play",
+        "keepLine": "Create your free account in the app to keep your guess and get the answer.",
+        "emailOr": "Or get the answer by email on {{date}}",
+        "emailOrNote": "We'll email you the answer, and once more when the contest starts. Nothing else.",
+        "emailSend": "Email me",
+        "emailFailed": "That didn't go through. Check your connection and try again.",
         "inFor": "You're in ✓ · See you on {{date}}"
       },
       "reveal": {

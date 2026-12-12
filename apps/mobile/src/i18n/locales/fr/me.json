@@ -805,6 +805,7 @@
       "early": "Ton tampon Early player est dans ton Passeport.",
       "consent": "Une notification et un email le jour de la réponse et le jour du lancement. Rien d'autre.",
       "consentGuest": "Une notification le jour de la réponse et le jour du lancement. Rien d'autre.",
+      "tellAnswer": "On te donne la réponse le {{date}}, puis une fois quand le concours commence. Rien d'autre.",
       "emailNote": "Un email le jour de la réponse et un le jour du lancement. Rien d'autre.",
       "emailDone": "C'est noté. On t'envoie la réponse par email, puis le jour du lancement.",
       "inTextSoon": "On te donne la réponse très bientôt.",

@@ -791,6 +791,7 @@
       "early": "Dein Early-player-Stempel ist in deinem Pass.",
       "consent": "Eine Benachrichtigung und eine E-Mail am Tag der Antwort und am Starttag. Sonst nichts.",
       "consentGuest": "Eine Benachrichtigung am Tag der Antwort und am Starttag. Sonst nichts.",
+      "tellAnswer": "Wir sagen dir die Antwort am {{date}} und noch einmal, wenn der Wettbewerb startet. Sonst nichts.",
       "emailNote": "Eine E-Mail am Tag der Antwort und eine am Starttag. Sonst nichts.",
       "emailDone": "Du bist dabei. Wir schicken dir die Antwort per E-Mail, dann den Starttag.",
       "inTextSoon": "Wir verraten dir die Antwort sehr bald.",

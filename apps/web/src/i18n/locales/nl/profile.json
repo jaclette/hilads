@@ -875,6 +875,14 @@
         "tag": "Mysteriereis",
         "stampStarts": "Start",
         "imInFor": "Ik doe mee op {{date}}",
+        "guessedTitle": "Jouw gok: {{option}}. Heb je gelijk?",
+        "lockApp": "Leg je gok vast in de app",
+        "appPlay": "Download de app en speel mee",
+        "keepLine": "Maak in de app je gratis account om je gok te bewaren en het antwoord te krijgen.",
+        "emailOr": "Of krijg het antwoord op {{date}} per e-mail",
+        "emailOrNote": "We mailen je het antwoord, en nog één keer als de wedstrijd begint. Verder niets.",
+        "emailSend": "Mail me",
+        "emailFailed": "Dat ging niet goed. Controleer je verbinding en probeer het opnieuw.",
         "inFor": "Je doet mee ✓ · Tot {{date}}"
       },
       "reveal": {

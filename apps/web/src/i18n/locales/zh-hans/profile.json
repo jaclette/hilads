@@ -858,6 +858,14 @@
         "tag": "神秘之旅",
         "stampStarts": "开始",
         "imInFor": "{{date}} 我要参加",
+        "guessedTitle": "你猜的是{{option}}。猜对了吗？",
+        "lockApp": "在应用里锁定你的竞猜",
+        "appPlay": "下载应用来玩",
+        "keepLine": "在应用里创建免费账号，保存你的竞猜并收到答案。",
+        "emailOr": "或在{{date}}通过邮件收到答案",
+        "emailOrNote": "我们会通过邮件告诉你答案，比赛开始时再发一次。仅此而已。",
+        "emailSend": "发给我",
+        "emailFailed": "没有发送成功。请检查网络后重试。",
         "inFor": "你已报名 ✓ · {{date}} 见"
       },
       "reveal": {

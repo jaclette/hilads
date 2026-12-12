@@ -875,6 +875,14 @@
         "tag": "Geheimreise",
         "stampStarts": "Start",
         "imInFor": "Ich bin am {{date}} dabei",
+        "guessedTitle": "Dein Tipp: {{option}}. Liegst du richtig?",
+        "lockApp": "Sichere deinen Tipp in der App",
+        "appPlay": "Hol dir die App und spiel mit",
+        "keepLine": "Erstell in der App dein kostenloses Konto, um deinen Tipp zu behalten und die Antwort zu bekommen.",
+        "emailOr": "Oder bekomm die Antwort am {{date}} per E-Mail",
+        "emailOrNote": "Wir schicken dir die Antwort per E-Mail und noch einmal, wenn der Wettbewerb startet. Sonst nichts.",
+        "emailSend": "Schick sie mir",
+        "emailFailed": "Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch mal.",
         "inFor": "Du bist dabei ✓ · Bis zum {{date}}"
       },
       "reveal": {

@@ -858,6 +858,14 @@
         "tag": "Perjalanan misterius",
         "stampStarts": "Mulai",
         "imInFor": "Aku ikut {{date}}",
+        "guessedTitle": "Tebakanmu: {{option}}. Benar nggak?",
+        "lockApp": "Kunci tebakanmu di aplikasi",
+        "appPlay": "Unduh aplikasinya dan main",
+        "keepLine": "Buat akun gratis di aplikasi untuk menyimpan tebakanmu dan mendapatkan jawabannya.",
+        "emailOr": "Atau dapatkan jawabannya lewat email pada {{date}}",
+        "emailOrNote": "Kami akan mengirim jawabannya lewat email, dan sekali lagi saat kontes dimulai. Itu saja.",
+        "emailSend": "Kirim ke saya",
+        "emailFailed": "Gagal terkirim. Cek koneksimu lalu coba lagi.",
         "inFor": "Kamu sudah ikut ✓ · Sampai jumpa {{date}}"
       },
       "reveal": {

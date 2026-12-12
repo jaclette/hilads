@@ -888,6 +888,14 @@
         "tag": "Viagem misteriosa",
         "stampStarts": "Começa",
         "imInFor": "Estou dentro: {{date}}",
+        "guessedTitle": "Seu palpite: {{option}}. Será que acertou?",
+        "lockApp": "Confirme seu palpite no app",
+        "appPlay": "Baixe o app e jogue",
+        "keepLine": "Crie sua conta grátis no app para guardar seu palpite e receber a resposta.",
+        "emailOr": "Ou receba a resposta por email em {{date}}",
+        "emailOrNote": "Vamos te mandar a resposta por email, e mais uma vez quando o concurso começar. Só isso.",
+        "emailSend": "Me avise",
+        "emailFailed": "Não deu certo. Confira sua conexão e tente de novo.",
         "inFor": "Você está dentro ✓ · Até {{date}}"
       },
       "reveal": {

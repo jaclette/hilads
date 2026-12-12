@@ -1002,6 +1002,7 @@ admin_nav('/admin/launch-season');
   </div>
 
 <?php elseif ($tab === 'teaser'): ?>
+  <?php require __DIR__ . '/_teaser_funnel.php'; ?>
   <?php if (empty($season['teaser'])): ?>
     <?= ui_empty('No guessing teaser on this season.') ?>
   <?php else:

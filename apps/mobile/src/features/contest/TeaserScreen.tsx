@@ -184,7 +184,8 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
       ) : (
         <>
           <Button icon="notifications-outline" label={t('trip.teaser.imInFor', { date: startDate })} loading={notify.busy} onPress={imIn} testID="teaser-imin" />
-          <Text style={styles.barNote} numberOfLines={2}>{t(account ? 'trip.teaser.consent' : 'trip.teaser.consentGuest')}</Text>
+          {/* The answer first (2026-12-12, owner: "We'll tell you the answer on January 1"); the consent line for accounts. */}
+          <Text style={styles.barNote} numberOfLines={3}>{account || !answerDate ? t(account ? 'trip.teaser.consent' : 'trip.teaser.consentGuest') : t('trip.teaser.tellAnswer', { date: answerDate })}</Text>
         </>
       )}
     </View>

@@ -791,6 +791,7 @@
       "early": "Nasa Passport mo na ang Early player stamp mo.",
       "consent": "Isang notification at isang email sa araw ng sagot at sa araw ng simula. Wala nang iba.",
       "consentGuest": "Isang notification sa araw ng sagot at sa araw ng simula. Wala nang iba.",
+      "tellAnswer": "Sasabihin namin sa iyo ang sagot sa {{date}}, at isa pa kapag nagsimula na ang contest. Wala nang iba.",
       "emailNote": "Isang email sa araw ng sagot at isa sa araw ng simula. Wala nang iba.",
       "emailDone": "Kasali ka na. Ie-email namin ang sagot, pagkatapos ang araw ng simula.",
       "inTextSoon": "Sasabihin namin ang sagot sa lalong madaling panahon.",

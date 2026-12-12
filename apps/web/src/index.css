@@ -12989,6 +12989,21 @@ button.tzpc-q { cursor: pointer; }
 .tz-bar-invite { display: inline-flex; align-items: center; gap: 6px; background: #E86520; color: #fff; }
 .tz-body { display: flex; flex-direction: column; gap: 14px; padding: 16px max(16px, env(safe-area-inset-left, 0px)) calc(var(--tz-bar-h, 140px) + max(var(--tz-nav-h, 0px), env(safe-area-inset-bottom, 0px)) + 24px); max-width: 560px; margin: 0 auto; }
 .tz-block { display: flex; flex-direction: column; gap: 10px; }
+/* After a guess (2026-12-12): no pinned bar, so no room kept for it; the guess as the headline; app, then email, inline. */
+.tz-body.is-guessed { padding-bottom: calc(max(var(--tz-nav-h, 0px), env(safe-area-inset-bottom, 0px)) + 24px); }
+.tz-ghead { font-size: 26px; line-height: 1.15; font-weight: 900; color: var(--text); margin: 4px 0 0; }
+.tz-body.is-guessed .tz-result { min-height: 46px; }
+.tz-block .today-cta.tz-lock { margin-top: 4px; font-size: 17px; line-height: 1.2; padding: 0 18px; text-align: center; }
+.tz-email .tr-notify-row { min-width: 0; }
+.tz-email .tr-notify-row input { width: 0; }
+.tz-email .tr-cta.tr-cta { width: auto; flex: 0 0 auto; padding: 0 18px; font-size: 16px; min-height: 48px; }
+.tz-lock-wrap { display: flex; flex-direction: column; gap: 6px; }
+.tz-lock-line { font-size: 13.5px; line-height: 1.35; color: var(--muted); text-align: center; }
+.tz-lock-desk { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: var(--primary-tint); }
+.tz-lock-desk > span { display: flex; gap: 8px; flex-wrap: wrap; }
+.tz-email { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.tz-email > label { font-weight: 800; font-size: 15px; color: var(--text); }
+.tz-email-one { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
 .tz-kicker { font-size: 14px; font-weight: 900; color: var(--primary-text); }
 .tz-question { margin: 0 0 4px; font-size: 28px; line-height: 1.15; font-weight: 900; letter-spacing: -.3px; color: var(--text); }
 .tz-option { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 16px; border-radius: 18px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 19px; font-weight: 800; text-align: start; cursor: pointer; }

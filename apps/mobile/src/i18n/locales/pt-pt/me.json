@@ -805,6 +805,7 @@
       "early": "O teu carimbo Early player está no teu Passaporte.",
       "consent": "Uma notificação e um email no dia da resposta e no dia do início. Mais nada.",
       "consentGuest": "Uma notificação no dia da resposta e no dia do início. Mais nada.",
+      "tellAnswer": "Damos-te a resposta a {{date}}, e mais uma vez quando o concurso começar. Mais nada.",
       "emailNote": "Um email no dia da resposta e outro no dia do início. Mais nada.",
       "emailDone": "Feito. Vamos enviar-te a resposta por email e depois o dia do início.",
       "inTextSoon": "Vamos dizer-te a resposta muito em breve.",

@@ -773,6 +773,7 @@
       "early": "Stempel Early player-mu sudah ada di Paspor.",
       "consent": "Satu notifikasi dan satu email di hari jawaban dan hari mulai. Tidak lebih.",
       "consentGuest": "Satu notifikasi di hari jawaban dan hari mulai. Tidak lebih.",
+      "tellAnswer": "Kami akan memberi tahu jawabannya pada {{date}}, dan sekali lagi saat kontes dimulai. Itu saja.",
       "emailNote": "Satu email di hari jawaban dan satu di hari mulai. Tidak lebih.",
       "emailDone": "Kamu sudah ikut. Kami kirim jawabannya lewat email, lalu hari mulainya.",
       "inTextSoon": "Kami segera kasih tahu jawabannya.",

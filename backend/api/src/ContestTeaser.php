@@ -21,7 +21,7 @@ final class ContestTeaser
 {
     public const OPTION_KEYS = ['a', 'b', 'c'];
     public const IP_CAP = 5;
-    public const MIN_FOR_PCT = 1;   // 20 → 1 → 10 → 1 on 2026-12-10 (the owner: percentages from the first guess)
+    public const MIN_FOR_PCT = 10;  // 20 → 1 → 10 → 1 on 2026-12-10; 10 since 2026-12-12 (the owner: empty bars until 10 counted guesses)
     public const MANY = 50;   // from this many guesses the count is said; below, "You're among the first to guess"
 
     /** The teaser runs: switched on and not revealed yet. */
@@ -298,9 +298,9 @@ final class ContestTeaser
     }
 
     /**
-     * How everyone guessed, as the players see it: {total, raw, counts: {a, b, c}}. Every guess counts, the team's
-     * included (2026-12-10, the owner: "it's ok to include the internal accounts"); a network (IP hash) counts at most
-     * IP_CAP times. Admin › Teaser shows these numbers ("What players see") beside its real-people totals. Cached 30 s,
+     * How everyone guessed, as the players see it: {total, raw, counts: {a, b, c}}. Internal guesses never count (since
+     * 2026-12-12, the owner: the public numbers are the counted totals; they were included from 2026-12-10), the same
+     * rule as Admin's totals (ContestTeaserStats::internalGuess); a network (IP hash) counts at most IP_CAP times. Admin › Teaser shows these numbers ("What players see") beside its real-people totals. Cached 30 s,
      * forgotten on a guess.
      */
     public static function counts(int $seasonId): array
@@ -308,7 +308,8 @@ final class ContestTeaser
         return Cache::remember(self::resultsKey($seasonId), 30, static function () use ($seasonId): array {
             $st = Database::pdo()->prepare("SELECT user_id, guest_id, install_id, ip_hash, option_key, updated_at FROM contest_guesses WHERE season_id = ?");
             $st->execute([$seasonId]);
-            return self::tally(self::markCounted($st->fetchAll(PDO::FETCH_ASSOC), static fn(array $g): bool => false));
+            [$internal, $guestOf, $installOf] = ContestTeaserStats::internalSets();
+            return self::tally(self::markCounted($st->fetchAll(PDO::FETCH_ASSOC), ContestTeaserStats::internalGuess($internal, $guestOf, $installOf)));
         }) ?? ['total' => 0, 'raw' => 0, 'counts' => array_fill_keys(self::OPTION_KEYS, 0)];
     }
 

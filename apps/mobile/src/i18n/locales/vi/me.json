@@ -773,6 +773,7 @@
       "early": "Tem Early player đã có trong Hộ chiếu của bạn.",
       "consent": "Một thông báo và một email vào ngày công bố đáp án và ngày bắt đầu. Không gì khác.",
       "consentGuest": "Một thông báo vào ngày công bố đáp án và ngày bắt đầu. Không gì khác.",
+      "tellAnswer": "Chúng tôi sẽ báo đáp án cho bạn vào {{date}}, và một lần nữa khi cuộc thi bắt đầu. Không gì khác.",
       "emailNote": "Một email vào ngày công bố đáp án và một email vào ngày bắt đầu. Không gì khác.",
       "emailDone": "Đã đăng ký. Chúng tôi sẽ gửi đáp án qua email, rồi báo ngày bắt đầu.",
       "inTextSoon": "Chúng tôi sẽ sớm báo đáp án.",

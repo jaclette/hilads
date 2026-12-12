@@ -798,6 +798,7 @@
       "early": "Your Early player stamp is in your Passport.",
       "consent": "One notification and one email on the answer day and on the start day. Nothing else.",
       "consentGuest": "One notification on the answer day and on the start day. Nothing else.",
+      "tellAnswer": "We'll tell you the answer on {{date}}, and once more when the contest starts. Nothing else.",
       "emailNote": "One email on the answer day and one on the start day. Nothing else.",
       "emailDone": "You're in. We'll email you the answer, then the start day.",
       "inTextSoon": "We'll tell you the answer very soon.",

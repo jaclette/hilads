@@ -106,12 +106,13 @@ final class ContestTeaserTest extends TestCase
         self::assertSame(['answerSoon', null, null], [$soon['sub'], $soon['countdown'], $soon['progress']]);
     }
 
-    public function testPercentagesFromTheFirstGuessAddingUpTo100(): void
+    public function testPercentagesFromTenCountedGuessesAddingUpTo100(): void
     {
-        self::assertSame(1, ContestTeaser::MIN_FOR_PCT);
+        self::assertSame(10, ContestTeaser::MIN_FOR_PCT);
         self::assertNull(ContestTeaser::percentages(['a' => 0, 'b' => 0, 'c' => 0]));
-        self::assertSame(['a' => 100, 'b' => 0, 'c' => 0], ContestTeaser::percentages(['a' => 1, 'b' => 0, 'c' => 0]));
-        self::assertSame(100, array_sum(ContestTeaser::percentages(['a' => 2, 'b' => 1, 'c' => 2])));
+        self::assertNull(ContestTeaser::percentages(['a' => 5, 'b' => 2, 'c' => 2]));
+        self::assertSame(['a' => 100, 'b' => 0, 'c' => 0], ContestTeaser::percentages(['a' => 10, 'b' => 0, 'c' => 0]));
+        self::assertSame(100, array_sum(ContestTeaser::percentages(['a' => 4, 'b' => 3, 'c' => 4])));
         $even = ContestTeaser::percentages(['a' => 10, 'b' => 10, 'c' => 10]);
         self::assertSame(100, array_sum($even));
         foreach ($even as $v) self::assertContains($v, [33, 34]);
@@ -164,19 +165,21 @@ final class ContestTeaserTest extends TestCase
     }
 
     /**
-     * Prod on 2026-12-10: 3 real guesses (one each) + 3 by the team. Players see all 6 (Vietnam 50, Japan 17, Mexico 33:
-     * the owner keeps the team's guesses in); Admin's cards count the 3 real ones and the 3 internal apart.
+     * Since 2026-12-12 (owner) players see the counted totals, the team's guesses out, as Admin counts them: prod on
+     * 2026-12-10 had 3 real guesses + 3 by the team, so players get 3 and empty bars (under 10 counted).
      */
-    public function testPlayersSeeEveryGuessAdminSplitsTheTeamOut(): void
+    public function testPlayersSeeTheCountedTotalsWithoutTheTeam(): void
     {
         $team = ['u-jac' => 'internal', 'u-bison' => 'internal', 'u-clem' => 'internal'];
         $rows = [self::g('a'), self::g('b'), self::g('c', null, null, 'net1'),
                  self::g('a', 'u-bison'), self::g('c', 'u-jac', null, 'net1'), self::g('a', 'u-clem')];
-        $players = ContestTeaser::tally(ContestTeaser::markCounted($rows, static fn(array $g): bool => false));
-        self::assertSame(['a' => 3, 'b' => 1, 'c' => 2], $players['counts']);
-        self::assertSame(['a' => 50, 'b' => 17, 'c' => 33], ContestTeaser::percentages($players['counts']));
-        $admin = ContestTeaserStats::guessTotals(ContestTeaser::markCounted($rows, ContestTeaserStats::internalGuess($team, [], [])));
-        self::assertSame(['a' => 1, 'b' => 1, 'c' => 1], array_map('array_sum', $admin['counted']));
+        $isInternal = ContestTeaserStats::internalGuess($team, [], []);
+        $players = ContestTeaser::tally(ContestTeaser::markCounted($rows, $isInternal));
+        self::assertSame(['a' => 1, 'b' => 1, 'c' => 1], $players['counts']);
+        self::assertSame(3, $players['total']);
+        self::assertNull(ContestTeaser::percentages($players['counts']));
+        $admin = ContestTeaserStats::guessTotals(ContestTeaser::markCounted($rows, $isInternal));
+        self::assertSame($players['counts'], array_map('array_sum', $admin['counted']));
         self::assertSame(3, $admin['internalGuesses']);
     }
 

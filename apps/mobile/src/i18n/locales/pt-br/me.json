@@ -805,6 +805,7 @@
       "early": "Seu selo Early player está no seu Passaporte.",
       "consent": "Uma notificação e um email no dia da resposta e no dia do início. Nada mais.",
       "consentGuest": "Uma notificação no dia da resposta e no dia do início. Nada mais.",
+      "tellAnswer": "Vamos te contar a resposta em {{date}}, e mais uma vez quando o concurso começar. Só isso.",
       "emailNote": "Um email no dia da resposta e outro no dia do início. Nada mais.",
       "emailDone": "Pronto. Vamos te mandar a resposta por email e depois o dia do início.",
       "inTextSoon": "Vamos te contar a resposta muito em breve.",

@@ -9,8 +9,8 @@ import HalongArt from './HalongArt'
 import { mediumUrl } from '../../lib/imageThumb'
 import { authSendVerifyEmail, fetchContest, fetchContestRanking, fetchCrew, guessContest, notifyContest } from '../../api'
 import { shareLink } from '../../lib/shareLink'
-import { track } from '../../lib/analytics'
-import { campaignTags, webSurface } from '../../lib/utm'
+import { track, trackBeacon } from '../../lib/analytics'
+import { funnelTags, webSurface } from '../../lib/utm'
 import { getLastToday, RankMedal } from '../daily/dailyShared'
 import { ordinal } from '../../lib/ordinal'
 import TeaserCard, { StartStamp } from './TeaserCard'
@@ -19,7 +19,8 @@ import { Confetti } from '../ranks/parts'
 import { CountdownBoard, campaignName, contestGoal, fallbackOf, prizeCondition, countdownTarget, shortLeft, useLiveNow, useNow, headstartOf, useCountryGate, CountryGateCard, countryName, SouvenirLine, Podium, JoinForm, ContestPrize, HowToWin, liveCount } from './ContestScreen'
 import { pendingInvite } from '../../lib/invite'
 import { ackRankTab } from './raceSignals'
-import { storeLink } from '../../lib/storeLinks.mjs'
+import { storeForAgent, storeLink, withAttribution } from '../../lib/storeLinks.mjs'
+import { visitorAttribution } from '../../lib/utm'
 
 /**
  * The campaign's destination, the "Trip" tab (the app's app/(tabs)/trip.tsx, same sections and
@@ -665,9 +666,26 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const guessed = !!myKey && !changing
   const notified = justIn || !!data.me?.notified
   const seen = useRef(false)
-  useEffect(() => { if (!seen.current) { seen.current = true; track('teaser_viewed', { guessed: !!tz.myGuess, test: s.isTest, platform_surface: 'web' }) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!seen.current) { seen.current = true; track('teaser_viewed', { guessed: !!tz.myGuess, test: s.isTest, platform_surface: 'web', ...funnelTags() }) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const resultsSeen = useRef(false)
-  useEffect(() => { if (guessed && !resultsSeen.current) { resultsSeen.current = true; track('teaser_results_viewed', { option: myKey, platform_surface: 'web' }) } }, [guessed, myKey])
+  useEffect(() => { if (guessed && !resultsSeen.current) { resultsSeen.current = true; track('teaser_results_viewed', { option: myKey, unlocked: !!tz.results?.pct, platform_surface: 'web', ...funnelTags() }) } }, [guessed, myKey])
+  // Leaving the teaser page (2026-12-12): time on it and whether a guess was made, once, by beacon (tab hidden, page
+  // gone, or another tab of the app opened).
+  const guessedRef = useRef(guessed)
+  guessedRef.current = guessed
+  useEffect(() => {
+    const t0 = Date.now()
+    let left = false
+    const leave = () => {
+      if (left) return
+      left = true
+      trackBeacon('trip_leave', { seconds: Math.round((Date.now() - t0) / 1000), guessed: guessedRef.current, platform_surface: 'web', ...funnelTags() })
+    }
+    const onHide = () => { if (document.visibilityState === 'hidden') leave() }
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('pagehide', leave)
+    return () => { document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', leave); leave() }
+  }, [])
   const revealAt = tz.revealAt ? Date.parse(tz.revealAt) : NaN
   const answerLine = tz.comingSoon || !Number.isFinite(revealAt) ? t('trip.bn.answerSoon') : t('trip.bn.answerIn', { time: shortLeft(revealAt - now, t) })
   const guess = (option, source = 'trip') => {
@@ -677,7 +695,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
       setData(d); setChanging(false)
       // A guess made: a confetti burst (none with reduce motion), not when changing an earlier one.
       if (d.result === 'new') setBurst(n => n + 1)
-      track('teaser_guess', { option, changed: d.result === 'changed', source, surface: webSurface(), platform_surface: 'web', ...campaignTags() })
+      track('teaser_guess', { option, changed: d.result === 'changed', source, platform_surface: 'web', ...funnelTags() })
     }).catch(() => {}).finally(() => { setBusy(null); setJoinGuess(null) })
   }
   // The guess tapped on /join (2026-12-10): /trip?guess=a places it once, then the address loses the parameter.
@@ -698,8 +716,10 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   const imIn = () => {
     if (notified || busy) return
     setJustIn(true)
-    track('teaser_in', { guest: false, surface: webSurface(), platform_surface: 'web', ...campaignTags() })
-    notifyContest(s.id, i18n.language).then(setData).catch(() => setJustIn(false))
+    track('teaser_in_open', { guest: false, platform_surface: 'web', ...funnelTags() })
+    // teaser_in once the server has it (2026-12-12), not on the tap.
+    notifyContest(s.id, i18n.language).then(d => { setData(d); track('teaser_in', { guest: false, confirmed: true, platform_surface: 'web', ...funnelTags() }) })
+      .catch(() => { setJustIn(false); track('teaser_email_error', { reason: 'network', guest: false, platform_surface: 'web', ...funnelTags() }) })
   }
   const longDate = (d) => dayMonth(d, i18n.language, 'long')
   const answerLong = tz.revealAt ? longDate(tz.revealAt.slice(0, 10)) : ''
@@ -720,11 +740,16 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
   )
   return (
     <div className="full-page full-page--tab tr-page" ref={pageRef}>
-      <div className="page-body tz-body" data-testid="teaser-screen">
+      <div className={`page-body tz-body${guessed ? ' is-guessed' : ''}`} data-testid="teaser-screen">
         {/* Under the headline (2026-12-10): the contest's start, the prize and its condition. */}
-        <TeaserCard size="large" tall title={tz.headline} marked={tz.headlineMarked} flags={tz.options.map(o => o.emoji)}
+        {/* After a guess (2026-12-12, owner): the postcards collapse into the guess itself, so the bars and the app button show. */}
+        {guessed ? (
+          <h1 className="tz-ghead" data-testid="teaser-guessed-head">
+            {(() => { const o = tz.options.find(x => x.key === myKey); return t('trip.teaser.guessedTitle', { option: o ? `${o.emoji}\u00a0${o.label}` : '' }) })()}
+          </h1>
+        ) : <TeaserCard size="large" tall title={tz.headline} marked={tz.headlineMarked} flags={tz.options.map(o => o.emoji)}
                     stamp={s.startDate ? <StartStamp date={s.startDate} t={t} locale={i18n.language} /> : null}
-                    sub={s.goalPlayers ? t('trip.teaser.line', { date: startYear, count: s.goalPlayers }) : t('trip.teaser.lineNoGoal', { date: startYear })} />
+                    sub={s.goalPlayers ? t('trip.teaser.line', { date: startYear, count: s.goalPlayers }) : t('trip.teaser.lineNoGoal', { date: startYear })} />}
         {burst > 0 && <span className="tz-confetti" key={burst}><Confetti run /></span>}
         {!guessed ? (
           <section className="tz-block" data-testid="teaser-guess">
@@ -770,7 +795,12 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
             <p className="tr-muted" data-testid="teaser-unlock">{!tz.results ? '\u00a0'
               : !tz.results.pct ? t('trip.teaser.unlockAt', { n: tz.results.unlockAt ?? 20, left: tz.results.left ?? Math.max(0, (tz.results.unlockAt ?? 20) - tz.results.total) })
               : tz.results.many ? t('trip.teaser.total', { count: tz.results.total }) : '\u00a0'}</p>
-            {/* Share my guess right under the results (2026-12-10): it shows without scrolling. */}
+            {/* The app first, then the answer by email, both right under the bars, never in a pinned bar (2026-12-12, owner). */}
+            <LockInApp t={t} />
+            {notified || guestDone
+              ? <p className="tr-notify-done" role="status"><Icon name="checkmark-circle" size={20} />{t('trip.teaser.inFor', { date: startLong })}</p>
+              : <AnswerByEmail s={s} t={t} i18n={i18n} account={account} date={answerLong} onDone={() => setJustIn(true)} />}
+            {/* Share my guess under the results (2026-12-10). */}
             <button type="button" className="btn-secondary tz-sharebtn" data-testid="teaser-share" onClick={() => {
               const mine = tz.options.find(o => o.key === myKey)
               track('teaser_share', { option: myKey, platform_surface: 'web' })
@@ -785,7 +815,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
         )}
         {/* "I'm in for February 1", always there, guess or not (2026-12-10): then "You're in ✓ · See you on February 1" + Invite.
             A guest gives an email (one on the answer day, one on the start day). */}
-        <div className="tz-bar" ref={barRef} data-testid={notified || guestDone ? 'teaser-in-done' : 'teaser-in'}>
+        {!guessed && <div className="tz-bar" ref={barRef} data-testid={notified || guestDone ? 'teaser-in-done' : 'teaser-in'}>
           {notified || guestDone ? (
             <div className="tz-bar-row">
               <b>{t('trip.teaser.inFor', { date: startLong })}</b>
@@ -798,16 +828,82 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
             </>
           ) : barOpen ? (
             <NotifyEmail s={s} t={t} i18n={i18n} noteKey="trip.teaser.emailNote" doneText={t('trip.teaser.inFor', { date: startLong })}
-                         onCta={(name, extra) => { if (name === 'notify') track('teaser_in', { guest: true, surface: webSurface(), platform_surface: 'web', ...campaignTags() }); track('trip_cta', { cta: name, phase: 'teaser', platform_surface: 'web', ...extra }) }} />
+                         onDone={() => track('teaser_in', { guest: true, confirmed: true, platform_surface: 'web', ...funnelTags() })}
+                         onCta={(name, extra) => { track('trip_cta', { cta: name, phase: 'teaser', platform_surface: 'web', ...extra }) }} />
           ) : (
             <>
-              <button type="button" className="today-cta dc-full btn-primary" onClick={() => setBarOpen(true)}><Icon name="notifications-outline" size={18} />{t('trip.teaser.imInFor', { date: startLong })}</button>
+              <button type="button" className="today-cta dc-full btn-primary" onClick={() => { setBarOpen(true); track('teaser_in_open', { guest: true, platform_surface: 'web', ...funnelTags() }) }}><Icon name="notifications-outline" size={18} />{t('trip.teaser.imInFor', { date: startLong })}</button>
               <small>{t('trip.teaser.emailNote')}</small>
             </>
           )}
-        </div>
+        </div>}
       </div>
     </div>
+  )
+}
+
+/**
+ * The app as the main path after a guess (2026-12-12, owner): this phone's store with the visit's attribution, both stores
+ * on a computer, and the training line under it. "Get the app and play" until the web guess carries into the app after
+ * install (phase 2 E); then trip.teaser.lockApp ("Lock in your guess in the app").
+ */
+function LockInApp({ t }) {
+  const store = storeForAgent(navigator.userAgent || '')
+  const href = (st) => withAttribution(storeLink(st, { action: 'teaser', surface: webSurface(), medium: 'trip', campaign: 'launch_season' }), visitorAttribution(), import.meta.env.VITE_APPSTORE_PT)
+  const os = /android/i.test(navigator.userAgent || '') ? 'android' : /iphone|ipad|ipod/i.test(navigator.userAgent || '') ? 'ios' : 'desktop'
+  const tap = (st) => () => track('trip_cta', { cta: 'store', store: st, device_os: os, phase: 'teaser', platform_surface: 'web', ...funnelTags() })
+  const label = t('trip.teaser.appPlay')
+  const line = <small className="tz-lock-line">{t('trip.teaser.keepLine')}</small>
+  if (store) return <div className="tz-lock-wrap"><a className="today-cta dc-full btn-primary tz-lock" href={href(store)} target="_blank" rel="noopener" onClick={tap(store)}><Icon name="download-outline" size={18} />{label}</a>{line}</div>
+  return (
+    <div className="tz-lock-desk">
+      <b>{label}</b>
+      <span>{['ios', 'android'].map(st => <a key={st} className="tzc-pill" href={href(st)} target="_blank" rel="noopener" onClick={tap(st)}><Icon name="download-outline" size={16} />{st === 'ios' ? 'App Store' : 'Google Play'}</a>)}</span>
+      {line}
+    </div>
+  )
+}
+
+/** "Or get the answer by email on January 1" (2026-12-12): the field shown at once; an error says so and keeps the text. */
+function AnswerByEmail({ s, t, i18n, account, date, onDone }) {
+  const [email, setEmail] = useState('')
+  const [state, setState] = useState('idle')
+  const label = t('trip.teaser.emailOr', { date })
+  const focused = useRef(false)
+  const onFocus = () => { if (!focused.current) { focused.current = true; track('teaser_email_focus', { guest: !account, platform_surface: 'web', ...funnelTags() }) } }
+  const send = (value) => {
+    setState('busy')
+    if (account) track('teaser_in_open', { guest: false, platform_surface: 'web', ...funnelTags() })
+    notifyContest(s.id, i18n.language, value).then(() => {
+      if (value) try { localStorage.setItem(NOTIFY_KEY, String(s.id)) } catch { /* storage off */ }
+      track('teaser_in', { guest: !account, confirmed: true, after_guess: true, platform_surface: 'web', ...funnelTags() })
+      onDone()
+    }).catch(err => {
+      const invalid = err?.message === 'invalid_email'
+      track('teaser_email_error', { reason: invalid ? 'invalid' : 'network_or_server', guest: !account, platform_surface: 'web', ...funnelTags() })
+      setState(invalid ? 'invalid' : 'failed')
+    })
+  }
+  const note = state === 'invalid' ? t('trip.notify.emailInvalid') : state === 'failed' ? t('trip.teaser.emailFailed') : t('trip.teaser.emailOrNote')
+  const noteEl = <small className={state === 'invalid' || state === 'failed' ? 'tr-notify-err' : 'tr-muted'} role={state === 'failed' ? 'alert' : undefined}>{note}</small>
+  if (account) {
+    return (
+      <div className="tz-email">
+        <button type="button" className="btn-secondary tz-email-one" disabled={state === 'busy'} onClick={() => send()}><Icon name="mail-outline" size={18} />{label}</button>
+        {noteEl}
+      </div>
+    )
+  }
+  return (
+    <form className="tz-email" noValidate onSubmit={e => { e.preventDefault(); const v = email.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { setState('invalid'); return } send(v) }}>
+      <label htmlFor="tz-email-in">{label}</label>
+      <div className="tr-notify-row">
+        <input id="tz-email-in" type="email" inputMode="email" autoComplete="email" enterKeyHint="send" placeholder={t('trip.notify.emailPlaceholder')}
+               value={email} onFocus={onFocus} onChange={e => { setEmail(e.target.value); if (state !== 'busy') setState('idle') }} aria-invalid={state === 'invalid'} />
+        <button type="submit" className="tr-cta is-secondary" disabled={state === 'busy'}>{t('trip.teaser.emailSend')}</button>
+      </div>
+      {noteEl}
+    </form>
   )
 }
 
@@ -856,7 +952,8 @@ function Reveal({ reveal, t }) {
 
 // The web's "I'm in" without an account: an email, kept for one message when the race starts.
 const NOTIFY_KEY = 'hilads_trip_notify'
-function NotifyEmail({ s, t, i18n, onCta, noteKey = 'trip.notify.emailNote', doneKey = 'trip.notify.emailDone', doneText = null }) {
+function NotifyEmail({ s, t, i18n, onCta, onDone, noteKey = 'trip.notify.emailNote', doneKey = 'trip.notify.emailDone', doneText = null }) {
+  const focused = useRef(false)
   const [email, setEmail] = useState('')
   const [state, setState] = useState(() => { try { return localStorage.getItem(NOTIFY_KEY) === String(s.id) ? 'done' : 'idle' } catch { return 'idle' } })
   if (state === 'done') return <p className="tr-notify-done" role="status"><Icon name="checkmark-circle" size={20} />{doneText ?? t(doneKey)}</p>
@@ -867,19 +964,24 @@ function NotifyEmail({ s, t, i18n, onCta, noteKey = 'trip.notify.emailNote', don
     notifyContest(s.id, i18n.language, email.trim()).then(() => {
       try { localStorage.setItem(NOTIFY_KEY, String(s.id)) } catch { /* storage off */ }
       track('trip_notify', { guest: true, channel: 'email', platform_surface: 'web' })
+      onDone?.()
       setState('done')
-    }).catch(err => setState(err?.message === 'invalid_email' ? 'invalid' : 'idle'))
+    }).catch(err => {
+      track('teaser_email_error', { reason: err?.message === 'invalid_email' ? 'invalid' : 'network_or_server', guest: true, platform_surface: 'web', ...funnelTags() })
+      setState(err?.message === 'invalid_email' ? 'invalid' : 'failed')
+    })
   }
   return (
     <form className="tr-notify" onSubmit={submit} noValidate>
       <label htmlFor="tr-notify-email">{t('trip.notify.email')}</label>
       <div className="tr-notify-row">
         <input id="tr-notify-email" type="email" inputMode="email" autoComplete="email" placeholder={t('trip.notify.emailPlaceholder')}
-               aria-label={t('trip.notify.email')} value={email} onChange={e => { setEmail(e.target.value); if (state === 'invalid') setState('idle') }}
+               aria-label={t('trip.notify.email')} value={email}
+               onFocus={() => { if (!focused.current) { focused.current = true; track('teaser_email_focus', { guest: true, platform_surface: 'web', ...funnelTags() }) } }} onChange={e => { setEmail(e.target.value); if (state === 'invalid' || state === 'failed') setState('idle') }}
                aria-invalid={state === 'invalid'} />
         <button type="submit" className="tr-cta" disabled={state === 'busy'}><Icon name="notifications-outline" size={18} />{t('trip.notify.emailSend')}</button>
       </div>
-      <small className={state === 'invalid' ? 'tr-notify-err' : 'tr-muted'}>{state === 'invalid' ? t('trip.notify.emailInvalid') : t(noteKey)}</small>
+      <small className={state === 'invalid' || state === 'failed' ? 'tr-notify-err' : 'tr-muted'} role={state === 'failed' ? 'alert' : undefined}>{state === 'invalid' ? t('trip.notify.emailInvalid') : state === 'failed' ? t('trip.teaser.emailFailed') : t(noteKey)}</small>
     </form>
   )
 }

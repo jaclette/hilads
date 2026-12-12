@@ -888,6 +888,14 @@
         "tag": "Voyage mystère",
         "stampStarts": "Début",
         "imInFor": "J'en suis pour le {{date}}",
+        "guessedTitle": "Ton pronostic : {{option}}. Tu as vu juste ?",
+        "lockApp": "Valide ton pronostic dans l'app",
+        "appPlay": "Télécharge l'app et joue",
+        "keepLine": "Crée ton compte gratuit dans l'app pour garder ton pronostic et recevoir la réponse.",
+        "emailOr": "Ou reçois la réponse par email le {{date}}",
+        "emailOrNote": "On t'envoie la réponse par email, puis une fois quand le concours commence. Rien d'autre.",
+        "emailSend": "M'envoyer",
+        "emailFailed": "Ça n'est pas passé. Vérifie ta connexion et réessaie.",
         "inFor": "Tu en es ✓ · Rendez-vous le {{date}}"
       },
       "reveal": {

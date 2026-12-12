@@ -805,6 +805,7 @@
       "early": "Il tuo timbro Early player è nel tuo Passaporto.",
       "consent": "Una notifica e un'email il giorno della risposta e il giorno dell'inizio. Nient'altro.",
       "consentGuest": "Una notifica il giorno della risposta e il giorno dell'inizio. Nient'altro.",
+      "tellAnswer": "Ti diremo la risposta il {{date}}, e un'altra volta quando inizia il concorso. Nient'altro.",
       "emailNote": "Un'email il giorno della risposta e una il giorno dell'inizio. Nient'altro.",
       "emailDone": "Fatto. Ti invieremo la risposta per email, poi il giorno dell'inizio.",
       "inTextSoon": "Ti diremo la risposta a brevissimo.",

@@ -26,6 +26,12 @@ export function trackDeferred(event, props = {}) {
   _ric(() => withPosthog(ph => ph.capture(event, { platform: PLATFORM, ...snapshot, ...props })))
 }
 
+/** A capture sent by beacon, for the moment the page goes away (leave events). */
+export function trackBeacon(event, props = {}) {
+  const payload = { platform: PLATFORM, ..._ctx, ...props }
+  withPosthog(ph => ph.capture(event, payload, { transport: 'sendBeacon' }))
+}
+
 /** setOnce: person properties set only if absent (the first campaign stays the person's). */
 export function identifyUser(id, props = {}, setOnce = undefined) {
   withPosthog(ph => ph.identify(id, props, setOnce))

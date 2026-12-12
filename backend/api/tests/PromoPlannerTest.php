@@ -42,7 +42,9 @@ final class PromoPlannerTest extends TestCase
 
     public function testLeaderNeverOnATieNorWithoutGuesses(): void
     {
-        $this->assertSame('Vietnam', PromoPlanner::leader(['a' => 3, 'b' => 1, 'c' => 1], self::OPTS));
+        $this->assertSame('Vietnam', PromoPlanner::leader(['a' => 6, 'b' => 2, 'c' => 2], self::OPTS));
+        // Under ContestTeaser::MIN_FOR_PCT counted guesses (10 since 2026-12-12) no leader, as the app shows no percentages.
+        $this->assertNull(PromoPlanner::leader(['a' => 3, 'b' => 1, 'c' => 1], self::OPTS));
         $this->assertNull(PromoPlanner::leader(['a' => 0, 'b' => 0, 'c' => 0], self::OPTS));
         $this->assertSame('Japan', PromoPlanner::leader(['a' => 5, 'b' => 12, 'c' => 4], self::OPTS));
         $this->assertNull(PromoPlanner::leader(['a' => 10, 'b' => 10, 'c' => 4], self::OPTS));

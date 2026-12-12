@@ -64,6 +64,17 @@ function externalHost(v) {
 }
 
 /** Where this web visit acts, for the teaser's stats (2026-12-09): 'join' when a /join button opened it (src=join), else 'web'. */
+/** The in-app browser this page runs in (2026-12-12): instagram | facebook | tiktok | reddit | snapchat | line | none. */
+export function inAppBrowser(ua = (typeof navigator !== 'undefined' ? navigator.userAgent || '' : '')) {
+  return /Instagram/i.test(ua) ? 'instagram' : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? 'facebook' : /musical_ly|BytedanceWebview|TikTok/i.test(ua) ? 'tiktok'
+    : /Reddit/i.test(ua) ? 'reddit' : /Snapchat/i.test(ua) ? 'snapchat' : / Line\//.test(ua) ? 'line' : 'none'
+}
+
+/** What every teaser funnel event carries (2026-12-12, Admin's daily funnel): the campaign, the in-app browser, the page. */
+export function funnelTags() {
+  return { ...campaignTags(), iab: inAppBrowser(), surface: webSurface() }
+}
+
 export function webSurface() {
   try { return sessionStorage.getItem('hilads_surface') === 'join' ? 'join' : 'web' } catch { return 'web' }
 }

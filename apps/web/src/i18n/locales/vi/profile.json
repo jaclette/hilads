@@ -858,6 +858,14 @@
         "tag": "Chuyến đi bí ẩn",
         "stampStarts": "Bắt đầu",
         "imInFor": "Mình tham gia ngày {{date}}",
+        "guessedTitle": "Bạn đoán {{option}}. Bạn có đúng không?",
+        "lockApp": "Chốt dự đoán của bạn trong app",
+        "appPlay": "Tải app và chơi",
+        "keepLine": "Tạo tài khoản miễn phí trong app để giữ dự đoán của bạn và nhận đáp án.",
+        "emailOr": "Hoặc nhận đáp án qua email vào {{date}}",
+        "emailOrNote": "Chúng tôi sẽ gửi đáp án qua email, và một lần nữa khi cuộc thi bắt đầu. Không gì khác.",
+        "emailSend": "Gửi cho tôi",
+        "emailFailed": "Chưa gửi được. Kiểm tra kết nối rồi thử lại nhé.",
         "inFor": "Bạn đã đăng ký ✓ · Hẹn gặp ngày {{date}}"
       },
       "reveal": {
