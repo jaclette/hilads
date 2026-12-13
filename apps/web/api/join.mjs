@@ -776,6 +776,14 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-mail-row button{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid #fff;background:none;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 .tz-mail-form small{font-size:13px;color:rgba(255,255,255,.75)}.tz-mail-form small.err{color:#FFB4A0}
 .tz-mail-done{display:flex;gap:8px;align-items:center;font-weight:800}.tz-mail-done[hidden]{display:none}
+/* After the guess (2026-12-13, owner): the store button pinned at the bottom, on a bar in the page's colour, hidden while
+   the page's own button is on screen; the page keeps room for it. */
+.tz-pin{display:none;position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--night);box-shadow:0 -6px 18px rgba(0,0,0,.3);z-index:15}
+.tz-pin .cta{margin:0}.tz-post .tz-pin{display:block}.tz-post .tz-pin.off,.gated .tz-pin{display:none}
+body.doc.tz-post{padding-bottom:var(--pin-h,86px)}
+/* Short screens after the guess: a smaller result, thinner bars, and the pitch before the boarding pass. */
+@media (max-height:739px){.tz-ghead{font-size:22px}.tz-row{min-height:34px}#tz-rows{gap:8px}
+  .tzget .get-h,.tzget .get-sub,.tzget .get-l{order:-1}.tzget .get-h{margin-top:0}}
 </style>
 </head>
 <body${gated || tz ? ` class="${[gated ? 'gated' : '', tz ? 'doc tz-pre' : ''].filter(Boolean).join(' ')}"` : ''}>
@@ -783,7 +791,7 @@ ${tz ? '' : `<div class="bars" id="bars" aria-hidden="true">${sections.map(() =>
 <main class="page" id="page">
 ${sections.join('\n')}
 </main>
-${tz ? '' : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}</div>`}
+${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky')}</div>` : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}</div>`}
 <div class="consent" id="consent" role="dialog" aria-live="polite" hidden><p>${esc(t('consentText'))} <a href="/privacy">${esc(t('privacy'))}</a></p><div><button type="button" id="c-no">${esc(t('consentDecline'))}</button><button type="button" class="ok" id="c-ok">${esc(t('consentAccept'))}</button></div></div>
 <script>window.__JOIN=${JSON.stringify(boot).replace(/</g, '\\u003c')};</script>
 <script>
@@ -835,6 +843,13 @@ ${tz ? '' : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}
     if(st)st.classList.toggle('light',!!(secs[cur]&&secs[cur].dataset.tone==='light'));
     if(st){ var ftTop=ft?ft.getBoundingClientRect().top:1e9, on=y>40&&ftTop>window.innerHeight-20; st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); }
     if(!seen[cur]){seen[cur]=1;cap('join_section',{n:cur+1,id:secs[cur].id});fb('ScrollDepth',{section:cur+1});} }
+  // The pinned store button after the guess (2026-12-13): hidden while the page's own button is on screen.
+  (function(){var pin=document.getElementById('tz-pin'),own=document.querySelector('#get .cta');if(!pin)return;
+    var set=function(){document.body.style.setProperty('--pin-h',(pin.offsetHeight||86)+'px')};
+    if(window.ResizeObserver)new ResizeObserver(set).observe(pin);else addEventListener('resize',set);
+    var vis=function(){var on=document.body.classList.contains('tz-post')&&!pin.classList.contains('off');pin.setAttribute('aria-hidden',on?'false':'true');set();};
+    if(own&&window.IntersectionObserver)new IntersectionObserver(function(es){es.forEach(function(e){pin.classList.toggle('off',e.isIntersecting);vis();});}).observe(own);
+    if(window.MutationObserver)new MutationObserver(vis).observe(document.body,{attributes:true,attributeFilter:['class']});vis();})();
   // "Get the app" seen (2026-12-12): once, when half of its card is on screen.
   (function(){var g=document.getElementById('get'),bp=g&&g.querySelector('.bp');if(!bp||!window.IntersectionObserver)return;
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.disconnect();cap('getapp_seen',{place:'join',platform:isIOS?'ios':isAndroid?'android':'desktop'});}});},{threshold:.5});io.observe(bp);})();
@@ -859,7 +874,7 @@ ${tz ? '' : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}
     var what=a.dataset.cta,plat=isIOS?'ios':isAndroid?'android':'desktop'; cap('join_cta',{target:what,where:a.dataset.where||null,platform:plat,option:a.dataset.option||undefined});
     // The store tap per place (2026-12-12, Admin's funnel): the first page (the bar pinned while it scrolls) or the "Get
     // the app" page, by button or badge. A computer's button only scrolls to the QR code: not a store tap.
-    if((what==='get_app'&&(isIOS||isAndroid))||what==='appstore'||what==='playstore')cap('getapp_store',{place:a.dataset.where==='second'?'join_second':'join_first',position:a.dataset.where==='header'?'header':undefined,via:what==='get_app'?(a.dataset.where==='header'?'link':'button'):'badge',platform:plat,store:what==='appstore'?'ios':what==='playstore'?'android':plat});
+    if((what==='get_app'&&(isIOS||isAndroid))||what==='appstore'||what==='playstore')cap('getapp_store',{place:a.dataset.where==='second'?'join_second':'join_first',position:a.dataset.where==='header'?'header':a.dataset.where==='sticky'&&document.getElementById('tz-pin')?'sticky':undefined,via:what==='get_app'?(a.dataset.where==='header'?'link':'button'):'badge',platform:plat,store:what==='appstore'?'ios':what==='playstore'?'android':plat});
     if(what!=='web')fb('GetApp',{target:what,platform:plat});
     if(what==='get_app'&&!isIOS&&!isAndroid){ e.preventDefault(); document.body.classList.add('tz-desk-get'); (document.querySelector('.desk')||document.getElementById('get')).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
     else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href;
