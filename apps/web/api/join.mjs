@@ -215,6 +215,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       ...['source', 'medium', 'campaign', 'content', 'term'].filter(k => utm[k]).map(k => [`utm_${k}`, String(utm[k]).slice(0, 100)]),
       ...['fbclid', 'gclid', 'ttclid'].filter(k => utm[k]).map(k => [k, String(utm[k]).slice(0, 200)]),
       ...(utm.referrer ? [['referrer', utm.referrer]] : [])]).toString()
+    // Photo cards since the same day (owner, layout photo_cards_v2): the cards share all the screen's height, a stripe on top.
     // One screen before the guess (2026-12-13, owner, layout one_screen_v1: 657 of 1,065 visitors scrolled to "Get the
     // app", 47 guessed): the wordmark and "Get the app", the pill, the headline, "Tap the country you think it is", three
     // raised keys and when the answer comes; nothing below until a guess. The guess is placed here (the same API as the
@@ -230,20 +231,21 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     const pill = [t('tzTag'), tz.startDate ? `${t('tzStamp')} ${pillDate}` : ''].filter(Boolean).join(' · ').toLocaleUpperCase(locale)
     const answerYear = tz.revealAt ? longDateYear(tz.revealAt.slice(0, 10), locale).replace(/ /g, ' ') : null
     sections.push(`<section class="slide hero tzh tz1" data-tone="dark" id="s-hero">
+    <div class="tz-stripe" aria-hidden="true"></div>
     <header class="tz-top">
       <span class="tz-word" data-dead="brand"><img src="/logo/icon.svg" alt="" width="26" height="26" /><b>hilads</b></span>
-      <a class="tz-getapp" data-cta="get_app" data-where="header" href="#get" data-ios="${esc(ios)}" data-android="${esc(android)}">${esc(t('tzGetApp'))}</a>
+      <a class="tz-getapp" data-cta="get_app" data-where="header" href="#get" data-ios="${esc(ios)}" data-android="${esc(android)}">${icon('download', 16)}<span>${esc(t('tzGetApp'))}</span></a>
     </header>
     <span class="tz-pill" data-dead="pill">${esc(pill)}</span>
     <h1 class="tz-h" data-dead="headline">${markedHtml(tz.headlineMarked || tz.headline)}</h1>
     <p class="tz-tap" data-dead="instruction">${icon('arrowDown', 18)}<span>${esc(t('tzTapCountry'))}</span></p>
     <div class="tz-keys" role="group" aria-label="${esc(tz.question)}">${tz.options.map(o => {
       const cc = ccOf(o.emoji)
-      const thumb = PICS.includes(cc) ? `<img src="/teaser/${cc}.jpg" alt="" width="92" height="68" decoding="async" fetchpriority="high" />` : `<i>${esc(o.emoji)}</i>`
-      return `<button type="button" class="tz-key" data-cta="guess" data-option="${esc(o.key)}" data-href="${esc(q(o.key))}" aria-pressed="false">
-        <span class="tz-thumb" aria-hidden="true">${thumb}</span>
-        <span class="tz-kl"><b>${esc(o.label)}</b><small>${esc(t('tzTapToGuess'))}</small></span>
-        <span class="tz-ring" aria-hidden="true">${icon('check', 16)}</span></button>`
+      const photo = PICS.includes(cc) ? `<img src="/teaser/${cc}.jpg" alt="" width="600" height="600" decoding="async" fetchpriority="high" />` : `<i>${esc(o.emoji)}</i>`
+      // Photo cards (2026-12-13, owner, photo_cards_v2): the country's own photo over a row with its name as a question.
+      return `<button type="button" class="tz-key" data-cta="guess" data-option="${esc(o.key)}" data-href="${esc(q(o.key))}" aria-pressed="false" aria-label="${esc(o.label)}">
+        <span class="tz-photo" aria-hidden="true">${photo}</span>
+        <span class="tz-krow"><b>${esc(t('tzAsk', { country: o.label }))}</b><span class="tz-ring" aria-hidden="true">${icon('check', 15)}</span></span></button>`
     }).join('')}</div>
     <small class="tz-note" data-dead="note">${esc(answerYear ? t('tzRevealed', { date: answerYear }) : t('teaserNoteSoon'))}</small>
   </section>
@@ -474,7 +476,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
 
   // The guess on /join (2026-12-13): what the page's script needs to place it and show the results (never the answer).
   const tzBoot = tz ? {
-    seasonId: tz.seasonId, api: API_BASE, layout: 'one_screen_v1', options: tz.options.map(o => ({ key: o.key, emoji: o.emoji, label: o.label })),
+    seasonId: tz.seasonId, api: API_BASE, layout: 'photo_cards_v2', options: tz.options.map(o => ({ key: o.key, emoji: o.emoji, label: o.label })),
     s: { guessed: T.trGuessed ?? JOIN_STRINGS.en.trGuessed, yourGuess: t('trYourGuess'), unlockAt: T.trUnlockAt ?? JOIN_STRINGS.en.trUnlockAt,
          total: T.trTotal ?? JOIN_STRINGS.en.trTotal, invalid: t('trEmailInvalid'), failed: t('trEmailFailed'), note: t('trEmailOrNote') },
   } : null
@@ -695,29 +697,43 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 /* /join's first screen while a teaser runs (2026-12-13, owner, layout one_screen_v1): one screen, the only action a
    destination. Raised keys (cream, a hard dark edge), pressed down on touch, the ring filled once chosen; one hint lift
    1.5 s after load if nothing was touched (never under reduced motion). Nothing below before a guess. */
-.doc .slide.hero.tz1{min-height:100vh;min-height:100svh;justify-content:flex-start;gap:0;padding:8px 20px calc(14px + env(safe-area-inset-bottom))}
-.tz-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.doc .slide.hero.tz1{min-height:100vh;min-height:100svh;justify-content:flex-start;gap:0;padding:0 20px calc(14px + env(safe-area-inset-bottom))}
+/* Photo cards (2026-12-13, owner, photo_cards_v2): before a guess the first screen is exactly one screen high and the
+   three cards share all the height between the instruction and the last line (a third each, 14 px apart, 96 px at least). */
+.doc.tz-pre .slide.hero.tz1{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.tz-stripe{flex:none;height:8px;margin:0 -20px 4px;background:repeating-linear-gradient(135deg,#C2410C 0 12px,#FFF8F1 12px 24px,#1F4E79 24px 36px,#FFF8F1 36px 48px)}
+.tz-top{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .tz-word{display:flex;align-items:center;gap:8px;font-size:19px}
-.tz-getapp{display:inline-flex;align-items:center;min-height:44px;padding:0 2px 0 12px;color:#fff;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-.tz-pill{align-self:flex-start;margin-top:10px;background:#FFD84A;color:#2B1A12;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800;letter-spacing:.08em;line-height:1.3}
-.tz1 h1.tz-h{font-size:28px;line-height:1.14;margin-top:12px;font-weight:800}
-.tz1 .tz-tap{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:16px;font-weight:800;color:#FFD84A}
-.tz-keys{display:flex;flex-direction:column;gap:14px;margin-top:14px}
-.tz-key{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;width:100%;display:flex;align-items:center;gap:14px;min-height:88px;padding:10px 14px 10px 10px;border-radius:18px;background:#FFF8F1;color:#2B1A12;text-align:start;cursor:pointer;
+.tz-getapp{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid #FFD84A;border-radius:999px;color:#FFD84A;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.tz-getapp:active{background:rgba(255,216,74,.15)}
+.tz-pill{flex:none;align-self:flex-start;margin-top:10px;background:#FFD84A;color:#2B1A12;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800;letter-spacing:.08em;line-height:1.3}
+.tz1 h1.tz-h{flex:none;font-size:28px;line-height:1.14;margin-top:12px;font-weight:800}
+.tz1 .tz-tap{flex:none;display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:16px;font-weight:800;color:#FFD84A}
+.tz-keys{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(96px,1fr));gap:14px;margin-top:14px;padding-bottom:5px}
+.tz-key{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;width:100%;min-height:0;display:flex;flex-direction:column;padding:6px;border-radius:20px;background:#FFF8F1;color:#2B1A12;text-align:start;cursor:pointer;
   box-shadow:0 5px 0 #0A1F1E;transition:transform .08s ease,box-shadow .08s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.tz-thumb{flex:none;width:92px;height:68px;border-radius:12px;overflow:hidden;background:#E9DDD0;display:grid;place-items:center}
-.tz-thumb img{width:100%;height:100%;object-fit:cover;display:block}.tz-thumb i{font-style:normal;font-size:34px}
-.tz-kl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tz-kl b{font-size:22px;font-weight:800;line-height:1.15}.tz-kl small{font-size:12px;font-weight:600;color:#6E5D4E}
-.tz-ring{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid #C2410C;display:grid;place-items:center;color:transparent}
+.tz-photo{flex:1 1 auto;min-height:0;border-radius:15px;overflow:hidden;background:#E9DDD0;display:grid;place-items:center}
+.tz-photo img{width:100%;height:100%;object-fit:cover;display:block}.tz-photo i{font-style:normal;font-size:34px}
+.tz-krow{flex:none;height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 8px}
+.tz-krow b{font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tz-ring{flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid #C2410C;display:grid;place-items:center;color:transparent}
 .tz-key:active,.tz-key.is-down{transform:translateY(4px);box-shadow:0 1px 0 #0A1F1E}
 .tz-key.is-chosen .tz-ring{background:#C2410C;color:#fff}
 .tz-key:focus-visible{outline:3px solid #FFD84A;outline-offset:3px}
 .tz-keys.hint .tz-key{animation:tzhint .5s ease-out both}.tz-keys.hint .tz-key:nth-child(2){animation-delay:.2s}.tz-keys.hint .tz-key:nth-child(3){animation-delay:.4s}
 @keyframes tzhint{0%,100%{transform:none}45%{transform:translateY(-6px)}}
-.tz1 .tz-note{margin-top:auto;padding-top:14px;text-align:center;font-size:13px;color:rgba(255,255,255,.78)}
+.tz1 .tz-note{flex:none;margin-top:auto;padding-top:12px;text-align:center;font-size:13px;color:rgba(255,255,255,.78)}
 @media (prefers-reduced-motion:reduce){.tz-key{transition:none}.tz-keys.hint .tz-key{animation:none}}
-/* A short screen: the thumbnails shrink first, then the headline, then the keys' height; three keys always show. */
-.fit1 .tz-thumb{width:72px;height:54px}.fit2 .tz1 h1.tz-h{font-size:24px}.fit3 .tz-key{min-height:72px}.fit3 .tz-keys{gap:10px;margin-top:10px}
+/* A short screen: the headline shrinks first (24, then 21 px with tighter spacing), then the gaps; never the cards. */
+.fit1 .tz1 h1.tz-h{font-size:24px}.fit2 .tz1 h1.tz-h{font-size:21px;margin-top:8px}.fit2 .tz-pill{margin-top:6px}.fit2 .tz1 .tz-tap{margin-top:8px}
+.fit3 .tz-keys{gap:10px;margin-top:10px}.fit3 .tz1 .tz-note{padding-top:8px}
+/* After the guess the cards collapse to compact rows (about 64 px: a small photo, the name, the ring). */
+.doc.tz-post .slide.hero.tz1{min-height:0}
+.tz-post .tz-keys{display:flex;flex-direction:column;gap:10px;padding-bottom:0}
+.tz-post .tz-key{flex-direction:row;align-items:center;gap:12px;height:64px;padding:6px 8px 6px 6px;border-radius:16px}
+.tz-post .tz-photo{flex:none;width:72px;height:52px;border-radius:11px}
+.tz-post .tz-krow{flex:1;height:auto;min-width:0;padding:0}
+.tz-post .tz-krow b{font-size:19px}
 /* Before a guess nothing is below the first screen. */
 .tz-pre .tz-after,.tz-pre #get{display:none}.tz-pre.tz-desk-get #get{display:flex}
 .tz-after{background:var(--night);color:#fff;padding:22px 20px 6px;display:flex;flex-direction:column;gap:14px}
@@ -851,11 +867,12 @@ ${tz ? '' : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}
 ${tz ? `<script>(function(){
 /* The headline in two lines at most (2026-12-12): its size shrinks until it does, every language, every width. */
 function fitH(){document.querySelectorAll('.tz-h').forEach(function(h){h.style.fontSize='';var z=parseFloat(getComputedStyle(h).fontSize),lh=parseFloat(getComputedStyle(h).lineHeight)/z;for(var k=0;k<18&&h.getBoundingClientRect().height>2*lh*z+2&&z>20;k++){z-=1;h.style.fontSize=z+'px'}})}
-/* One screen before the guess (2026-12-13, owner): if the first screen is taller than the viewport, the thumbnails shrink,
-   then the headline, then the keys' height, until it fits; three keys always show. */
+/* One screen before the guess (2026-12-13, owner): when the cards would go under 96 px, the headline shrinks, then the
+   spacing tightens; the cards never shrink below 96 px. */
 var root=document.documentElement,body=document.body,hero=document.getElementById('s-hero');
 function fit(){ if(!hero)return; root.classList.remove('fit1','fit2','fit3'); fitH(); if(!body.classList.contains('tz-pre'))return;
-  ['fit1','fit2','fit3'].forEach(function(c){ if(hero.offsetHeight>window.innerHeight+1){ root.classList.add(c); fitH(); } }); }
+  var ks=document.querySelector('.tz-keys'),over=function(){return hero.scrollHeight>hero.clientHeight+1||(ks&&ks.scrollHeight>ks.clientHeight+1)};
+  ['fit1','fit2','fit3'].forEach(function(c){ if(over()){ root.classList.add(c); fitH(); } }); }
 fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('resize',fit);
 /* The guess on /join (2026-12-13, owner): placed here with the web Trip page's API (the guest made first if this browser
    has none, kept like the web app keeps it), then the result, how everyone guessed, the boarding pass, the app and the

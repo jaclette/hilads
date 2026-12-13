@@ -145,7 +145,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "That didn't go through. Check your connection and try again.",
   "trInFor": "You're in ✓ · See you on {{date}}",
   "trEmailInvalid": "Check the email address.",
-  "trEmailPh": "you@example.com"
+  "trEmailPh": "you@example.com",
+  "tzAsk": "{{country}}?"
  },
  "fr": {
   "tzTapAnswer": "Touche ta réponse",
@@ -289,7 +290,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "Ça n'est pas passé. Vérifie ta connexion et réessaie.",
   "trInFor": "Tu en es ✓ · Rendez-vous le {{date}}",
   "trEmailInvalid": "Vérifie l’adresse e-mail.",
-  "trEmailPh": "toi@exemple.com"
+  "trEmailPh": "toi@exemple.com",
+  "tzAsk": "{{country}} ?"
  },
  "de": {
   "tzTapAnswer": "Tippe auf deine Antwort",
@@ -433,7 +435,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch mal.",
   "trInFor": "Du bist dabei ✓ · Bis zum {{date}}",
   "trEmailInvalid": "Prüf die E-Mail-Adresse.",
-  "trEmailPh": "du@beispiel.de"
+  "trEmailPh": "du@beispiel.de",
+  "tzAsk": "{{country}}?"
  },
  "es": {
   "tzTapAnswer": "Toca tu respuesta",
@@ -577,7 +580,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "No se ha podido enviar. Revisa tu conexión e inténtalo de nuevo.",
   "trInFor": "Estás dentro ✓ · Nos vemos el {{date}}",
   "trEmailInvalid": "Revisa la dirección de email.",
-  "trEmailPh": "tu@ejemplo.com"
+  "trEmailPh": "tu@ejemplo.com",
+  "tzAsk": "¿{{country}}?"
  },
  "it": {
   "tzTapAnswer": "Tocca la tua risposta",
@@ -721,7 +725,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "Non è andato a buon fine. Controlla la connessione e riprova.",
   "trInFor": "Ci sei ✓ · Ci vediamo il {{date}}",
   "trEmailInvalid": "Controlla l’indirizzo email.",
-  "trEmailPh": "tu@esempio.com"
+  "trEmailPh": "tu@esempio.com",
+  "tzAsk": "{{country}}?"
  },
  "pt-br": {
   "tzTapAnswer": "Toque na sua resposta",
@@ -865,7 +870,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "Não deu certo. Confira sua conexão e tente de novo.",
   "trInFor": "Você está dentro ✓ · Até {{date}}",
   "trEmailInvalid": "Confira o endereço de e-mail.",
-  "trEmailPh": "voce@exemplo.com"
+  "trEmailPh": "voce@exemplo.com",
+  "tzAsk": "{{country}}?"
  },
  "pt-pt": {
   "tzTapAnswer": "Toca na tua resposta",
@@ -1009,7 +1015,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "Não foi possível enviar. Verifica a ligação e tenta outra vez.",
   "trInFor": "Estás dentro ✓ · Até {{date}}",
   "trEmailInvalid": "Verifica o endereço de e-mail.",
-  "trEmailPh": "tu@exemplo.com"
+  "trEmailPh": "tu@exemplo.com",
+  "tzAsk": "{{country}}?"
  },
  "nl": {
   "tzTapAnswer": "Tik op je antwoord",
@@ -1153,7 +1160,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "Dat ging niet goed. Controleer je verbinding en probeer het opnieuw.",
   "trInFor": "Je doet mee ✓ · Tot {{date}}",
   "trEmailInvalid": "Controleer het e-mailadres.",
-  "trEmailPh": "jij@voorbeeld.nl"
+  "trEmailPh": "jij@voorbeeld.nl",
+  "tzAsk": "{{country}}?"
  },
  "id": {
   "tzTapAnswer": "Ketuk jawabanmu",
@@ -1290,7 +1298,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "Gagal terkirim. Cek koneksimu lalu coba lagi.",
   "trInFor": "Kamu sudah ikut ✓ · Sampai jumpa {{date}}",
   "trEmailInvalid": "Periksa alamat email.",
-  "trEmailPh": "kamu@contoh.com"
+  "trEmailPh": "kamu@contoh.com",
+  "tzAsk": "{{country}}?"
  },
  "fil": {
   "tzTapAnswer": "I-tap ang sagot mo",
@@ -1434,7 +1443,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "Hindi ito naipadala. Tingnan ang koneksyon mo at subukan ulit.",
   "trInFor": "Kasali ka na ✓ · Kita-kits sa {{date}}",
   "trEmailInvalid": "Tingnan ulit ang email address.",
-  "trEmailPh": "ikaw@halimbawa.com"
+  "trEmailPh": "ikaw@halimbawa.com",
+  "tzAsk": "{{country}}?"
  },
  "hi": {
   "tzTapAnswer": "अपना जवाब टैप करो",
@@ -1578,7 +1588,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "भेजा नहीं जा सका। अपना कनेक्शन देखो और फिर से कोशिश करो।",
   "trInFor": "तुम शामिल हो ✓ · {{date}} को मिलते हैं",
   "trEmailInvalid": "ईमेल पता जाँचें।",
-  "trEmailPh": "you@example.com"
+  "trEmailPh": "you@example.com",
+  "tzAsk": "{{country}}?"
  },
  "ja": {
   "tzTapAnswer": "答えをタップしてね",
@@ -1715,7 +1726,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "送信できませんでした。接続を確認して、もう一度お試しください。",
   "trInFor": "参加登録済み ✓ · {{date}}に会いましょう",
   "trEmailInvalid": "メールアドレスを確認してください。",
-  "trEmailPh": "you@example.com"
+  "trEmailPh": "you@example.com",
+  "tzAsk": "{{country}}？"
  },
  "ko": {
   "tzTapAnswer": "답을 탭하세요",
@@ -1852,7 +1864,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "전송하지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
   "trInFor": "참가 신청 완료 ✓ · {{date}}에 만나요",
   "trEmailInvalid": "이메일 주소를 확인하세요.",
-  "trEmailPh": "you@example.com"
+  "trEmailPh": "you@example.com",
+  "tzAsk": "{{country}}?"
  },
  "ru": {
   "tzTapAnswer": "Нажми на свой ответ",
@@ -2010,7 +2023,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "Не получилось отправить. Проверь подключение и попробуй ещё раз.",
   "trInFor": "Ты в деле ✓ · До встречи {{date}}",
   "trEmailInvalid": "Проверь адрес e-mail.",
-  "trEmailPh": "you@example.com"
+  "trEmailPh": "you@example.com",
+  "tzAsk": "{{country}}?"
  },
  "ar": {
   "tzTapAnswer": "اضغط على إجابتك",
@@ -2182,7 +2196,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "لم يتم الإرسال. تحقّق من اتصالك وحاول مرة أخرى.",
   "trInFor": "أنت مشارك ✓ · نراك في {{date}}",
   "trEmailInvalid": "تحقق من عنوان البريد الإلكتروني.",
-  "trEmailPh": "you@example.com"
+  "trEmailPh": "you@example.com",
+  "tzAsk": "{{country}}؟"
  },
  "th": {
   "tzTapAnswer": "แตะคำตอบของคุณ",
@@ -2319,7 +2334,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "ส่งไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง",
   "trInFor": "ลงชื่อแล้ว ✓ · เจอกัน {{date}}",
   "trEmailInvalid": "ตรวจสอบที่อยู่อีเมล",
-  "trEmailPh": "you@example.com"
+  "trEmailPh": "you@example.com",
+  "tzAsk": "{{country}}?"
  },
  "vi": {
   "tzTapAnswer": "Chạm vào câu trả lời của bạn",
@@ -2456,7 +2472,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "Chưa gửi được. Kiểm tra kết nối rồi thử lại nhé.",
   "trInFor": "Bạn đã đăng ký ✓ · Hẹn gặp ngày {{date}}",
   "trEmailInvalid": "Kiểm tra lại địa chỉ email.",
-  "trEmailPh": "ban@vidu.com"
+  "trEmailPh": "ban@vidu.com",
+  "tzAsk": "{{country}}?"
  },
  "zh-hans": {
   "tzTapAnswer": "点选你的答案",
@@ -2593,7 +2610,8 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "没有发送成功。请检查网络后重试。",
   "trInFor": "你已报名 ✓ · {{date}} 见",
   "trEmailInvalid": "请检查邮箱地址。",
-  "trEmailPh": "you@example.com"
+  "trEmailPh": "you@example.com",
+  "tzAsk": "{{country}}？"
  },
  "zh-hant": {
   "tzTapAnswer": "點選你的答案",
@@ -2730,6 +2748,7 @@ export const JOIN_STRINGS = {
   "trEmailFailed": "沒有寄送成功。請檢查連線後再試一次。",
   "trInFor": "你已報名 ✓ · {{date}} 見",
   "trEmailInvalid": "請檢查電子郵件地址。",
-  "trEmailPh": "you@example.com"
+  "trEmailPh": "you@example.com",
+  "tzAsk": "{{country}}？"
  }
 }
