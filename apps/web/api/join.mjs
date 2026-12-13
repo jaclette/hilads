@@ -225,7 +225,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     // The option's picture is its own country's (/teaser/<cc>.jpg from its flag), never one country's for all.
     const ccOf = (emoji) => [...String(emoji || '')].map(c => c.codePointAt(0) - 0x1F1E6).filter(n => n >= 0 && n < 26).map(n => String.fromCharCode(97 + n)).join('')
     const PICS = ['vn', 'jp', 'mx']
-    const FOCUS = { vn: '50% 55%', jp: '62% 62%', mx: '50% 58%' }
+    const FOCUS = { vn: '50% 50%', jp: '62% 62%', mx: '50% 45%' }
     const pillDate = (() => {
       // pt-PT's short date is numeric (1/02/2027): the stamp's month word there; the Gregorian year everywhere (th).
       if (locale === 'pt-pt') { const { day, year } = stampDate(tz.startDate, locale); return `${day} ${year}` }

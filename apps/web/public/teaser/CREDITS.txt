@@ -9,11 +9,13 @@ mx.jpg  Colourful houses in Mazatlán, México (2021) by Dennis Sylvester Hurd, 
 Square crops, 600 px. The same files are in apps/mobile/assets/teaser/.
 
 /join cards (2026-12-13), in join/: WebP 600 and 1200 px plus a 1200 px JPEG fallback, cropped 2.2:1.
-Pexels licence (https://www.pexels.com/license/): free for commercial use, no permission or attribution required.
-vn  Rice terraces with stilt houses, Northern Vietnam, by Quang Nguyen Vinh (Pexels)
-    https://www.pexels.com/photo/aerial-view-of-vietnamese-croplands-and-houses-6874925/
+Pexels licence (https://www.pexels.com/license/) and Unsplash licence (https://unsplash.com/license):
+free for commercial use, no permission or attribution required.
+vn  Colourful lanterns in Hội An, by G Y (Pexels)
+    https://www.pexels.com/photo/colorful-lanterns-in-h-i-an-vietnam-35427724/
 jp  Mount Fuji and the Chureito Pagoda, by Guohua Song (Pexels)
     https://www.pexels.com/photo/majestic-view-of-mount-fuji-and-pagoda-37438018/
-mx  Guanajuato from above, by Javier Gallegos (Pexels)
-    https://www.pexels.com/photo/panoramic-view-of-city-in-desert-12303119/
+mx  El Castillo, Chichén Itzá, by Christina Abken (Unsplash)
+    https://unsplash.com/photos/JELUPXqdKDw
+    (Mexico's monuments law may ask INAH's permission for commercial images of archaeological sites; owner's choice, 2026-12-13)
 The square vn/jp/mx.jpg above stay on the web Trip page, the home banner and in the app.
