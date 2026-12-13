@@ -26,6 +26,14 @@ final class TeaserFunnel
     public const NO_SOURCE = '(app, no source)';
 
     /**
+     * join_error reports that are Meta's in-app browser on Android, not the page (2026-12-13, owner): its injected
+     * iabjs:// scripts, its bridge closing as the visitor leaves ("Java object is gone"), and "Script error." with no
+     * file and no line. Left out of the Errors column, past days too; /join no longer sends them.
+     */
+    public const ERROR_NOISE = "toString(properties.file) LIKE 'iabjs:%' OR toString(properties.message) LIKE '%Java object is gone%'"
+        . " OR (toString(properties.message) IN ('Script error.', 'Script error') AND coalesce(toString(properties.file), '') = '' AND coalesce(toString(properties.line), '0') IN ('', '0'))";
+
+    /**
      * Installs and accounts created in the app for one day, per country, source or browser. Pure.
      * Installs: PostHog's "Application Installed" (the app). Accounts: the server's user_registered from the app
      * (signup_platform ios | android: password, email code, later Google / Apple / Facebook). Country: the person's
@@ -101,7 +109,7 @@ final class TeaserFunnel
                 max(event = 'getapp_store' AND properties.place IN ('join_first', 'join_second')) AS store_join,
                 max(event = 'getapp_store' AND properties.place = 'trip') AS store_trip,
                 maxIf(toFloat(properties.seconds), event IN ('join_leave', 'trip_leave')) AS secs,
-                countIf(event = 'join_error') AS errors
+                countIf(event = 'join_error' AND NOT (" . self::ERROR_NOISE . ")) AS errors
               FROM events
               WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY
                 AND event IN ({$events})

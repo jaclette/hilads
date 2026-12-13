@@ -788,6 +788,8 @@ document.querySelectorAll('.tz-pm i').forEach(function(l){var b=parseFloat(getCo
  * (pictures, fonts), unhandled promise errors and the page's render check (window.__joinErr) go straight to PostHog's
  * capture endpoint by beacon as join_error, no SDK needed; at most 5 a page; never on localhost. Also sets window.__iab,
  * the in-app browser (instagram | facebook | tiktok | reddit | snapchat | line | none) every /join event carries.
+ * Not reported (2026-12-13, owner): Meta's in-app browser noise on Android: errors from its injected iabjs:// scripts,
+ * "Java object is gone" (its bridge closing as the visitor leaves) and "Script error." with no file and no line.
  */
 const JOIN_ERROR_SCRIPT = `(function(){var ua=navigator.userAgent||'';
 window.__iab=/Instagram/i.test(ua)?'instagram':/FBAN|FBAV|FB_IAB|FBIOS/.test(ua)?'facebook':/musical_ly|BytedanceWebview|TikTok/i.test(ua)?'tiktok':/Reddit/i.test(ua)?'reddit':/Snapchat/i.test(ua)?'snapchat':/ Line\\//.test(ua)?'line':'none';
@@ -797,8 +799,9 @@ var sp=new URLSearchParams(location.search);['utm_source','utm_medium','utm_camp
 var d=(window.posthog&&posthog.get_distinct_id&&posthog.get_distinct_id())||id,b=JSON.stringify({api_key:'phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM',event:'join_error',distinct_id:d,properties:p});
 if(navigator.sendBeacon)navigator.sendBeacon('https://hi.hilads.live/i/v0/e/',new Blob([b],{type:'text/plain'}));else fetch('https://hi.hilads.live/i/v0/e/',{method:'POST',body:b,keepalive:true});}catch(e){}}
 window.__joinErr=rep;
-addEventListener('error',function(e){var t=e.target;if(t&&t!==window){var u=t.src||t.href||'';if(u.indexOf(location.origin)===0)rep('resource',u.replace(location.origin,''),{tag:t.tagName});return}rep('script',e.message,{line:e.lineno,col:e.colno,file:(e.filename||'').replace(location.origin,'')})},true);
-addEventListener('unhandledrejection',function(e){var r=e.reason;rep('promise',r&&(r.message||r))});})()`
+function noise(msg,file,line){msg=String(msg||'');return /^iabjs:/.test(file||'')||/Java object is gone/.test(msg)||(/^Script error\\.?$/.test(msg)&&!file&&!line)}
+addEventListener('error',function(e){var t=e.target;if(t&&t!==window){var u=t.src||t.href||'';if(u.indexOf(location.origin)===0)rep('resource',u.replace(location.origin,''),{tag:t.tagName});return}if(noise(e.message,e.filename,e.lineno))return;rep('script',e.message,{line:e.lineno,col:e.colno,file:(e.filename||'').replace(location.origin,'')})},true);
+addEventListener('unhandledrejection',function(e){var r=e.reason,m=r&&(r.message||r);if(noise(m,'',1))return;rep('promise',m)});})()`
 
 /** The site that sent the visitor (the Referer's host, e.g. reddit.com); null for none or hilads itself. */
 export function referrerHost(v) {
