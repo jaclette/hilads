@@ -1331,7 +1331,7 @@ export const JOIN_STRINGS = {
   "getSub": "Sa Hilads app napapanalunan ang trip.",
   "getL1": "Isang litrato bawat araw",
   "getL2": "Boboto ang buong mundo",
-  "getL3": "7 araw na aalis ang pinakamahusay na player",
+  "getL3": "7 araw na biyahe sa pinakamahusay",
   "getSmall": "Libre · 18+ · Bubukas ang trip sa {{goal}} na player.",
   "getSmallNoGoal": "Libre · 18+",
   "teaserLine": "Mabubuksan ang biyahe kapag {{count}} player na ang sumali. Magsisimula sa {{date}}.",

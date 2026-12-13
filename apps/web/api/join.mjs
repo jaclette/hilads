@@ -444,7 +444,6 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       <li>${icon('globe', 20)}<span>${esc(t('getL2'))}</span></li>
       <li>${icon('trophy', 20)}<span>${esc(t('getL3'))}</span></li>
     </ul>
-    ${cta('second')}
     <div class="badges get-badges">
       <a class="badge" data-cta="appstore" data-where="second" href="${esc(ios)}" rel="noopener"><img src="${appleBadge}" alt="Download on the App Store" height="44" width="132" loading="lazy" /></a>
       <a class="badge" data-cta="playstore" data-where="second" href="${esc(android)}" rel="noopener"><img src="${playBadge}" alt="Get it on Google Play" height="44" loading="lazy" /></a>
@@ -779,11 +778,16 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 /* After the guess (2026-12-13, owner): the store button pinned at the bottom, on a bar in the page's colour, hidden while
    the page's own button is on screen; the page keeps room for it. */
 .tz-pin{display:none;position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--night);box-shadow:0 -6px 18px rgba(0,0,0,.3);z-index:15}
-.tz-pin .cta{margin:0}.tz-post .tz-pin{display:block}.tz-post .tz-pin.off,.gated .tz-pin{display:none}
-body.doc.tz-post{padding-bottom:var(--pin-h,86px)}
+.tz-pin .cta{margin:0}.tz-post .tz-pin{display:block}.gated .tz-pin{display:none}
+body.doc.tz-post{padding-bottom:calc(var(--pin-h,86px) + 12px)}
+/* Under the pitch only the badge, the email fallback, the small print and the privacy link (2026-12-13). */
+.tz-post .tzget .get-clue{display:none}
+/* Each benefit on one line: 15 px on narrow screens. */
+.get-l li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:400px){.get-l li{font-size:15px}}
 /* Short screens after the guess: a smaller result, thinner bars, and the pitch before the boarding pass. */
 @media (max-height:739px){.tz-ghead{font-size:22px}.tz-row{min-height:34px}#tz-rows{gap:8px}
-  .tzget .get-h,.tzget .get-sub,.tzget .get-l{order:-1}.tzget .get-h{margin-top:0}}
+  .tzget .get-h,.tzget .get-sub,.tzget .get-l{order:-1}.tzget .get-h{margin-top:0}.tz-post .tzget .bp{display:none}}
 </style>
 </head>
 <body${gated || tz ? ` class="${[gated ? 'gated' : '', tz ? 'doc tz-pre' : ''].filter(Boolean).join(' ')}"` : ''}>
@@ -843,16 +847,15 @@ ${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky')}</div
     if(st)st.classList.toggle('light',!!(secs[cur]&&secs[cur].dataset.tone==='light'));
     if(st){ var ftTop=ft?ft.getBoundingClientRect().top:1e9, on=y>40&&ftTop>window.innerHeight-20; st.classList.toggle('on',on); st.setAttribute('aria-hidden',on?'false':'true'); }
     if(!seen[cur]){seen[cur]=1;cap('join_section',{n:cur+1,id:secs[cur].id});fb('ScrollDepth',{section:cur+1});} }
-  // The pinned store button after the guess (2026-12-13): hidden while the page's own button is on screen.
-  (function(){var pin=document.getElementById('tz-pin'),own=document.querySelector('#get .cta');if(!pin)return;
+  // The pinned store button after the guess (2026-12-13): always on once the result shows; the page keeps room for it.
+  (function(){var pin=document.getElementById('tz-pin');if(!pin)return;
     var set=function(){document.body.style.setProperty('--pin-h',(pin.offsetHeight||86)+'px')};
     if(window.ResizeObserver)new ResizeObserver(set).observe(pin);else addEventListener('resize',set);
-    var vis=function(){var on=document.body.classList.contains('tz-post')&&!pin.classList.contains('off');pin.setAttribute('aria-hidden',on?'false':'true');set();};
-    if(own&&window.IntersectionObserver)new IntersectionObserver(function(es){es.forEach(function(e){pin.classList.toggle('off',e.isIntersecting);vis();});}).observe(own);
+    var vis=function(){pin.setAttribute('aria-hidden',document.body.classList.contains('tz-post')?'false':'true');set();};
     if(window.MutationObserver)new MutationObserver(vis).observe(document.body,{attributes:true,attributeFilter:['class']});vis();})();
   // "Get the app" seen (2026-12-12): once, when half of its card is on screen.
   (function(){var g=document.getElementById('get'),bp=g&&g.querySelector('.bp');if(!bp||!window.IntersectionObserver)return;
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.disconnect();cap('getapp_seen',{place:'join',platform:isIOS?'ios':isAndroid?'android':'desktop'});}});},{threshold:.5});io.observe(bp);})();
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.disconnect();cap('getapp_seen',{place:'join',platform:isIOS?'ios':isAndroid?'android':'desktop'});}});},{threshold:.5});io.observe(bp);var gl=g.querySelector('.get-l');if(gl&&document.getElementById('tz-pin'))io.observe(gl);})();
   var raf=0; scEv.addEventListener('scroll',function(){ if(!raf)raf=requestAnimationFrame(function(){raf=0;onScroll();}); },{passive:true}); onScroll();
   // Leaving the page (2026-12-12): time on it, how deep it went, touches (touches with no scroll = a scroll that doesn't
   // work in this browser), whether an option was tapped. Once, by beacon, as the tab hides or the page goes.
