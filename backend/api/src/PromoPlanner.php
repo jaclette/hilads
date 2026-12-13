@@ -372,15 +372,8 @@ final class PromoPlanner
                   WHERE event = 'join_page_view' AND properties.utm_campaign = '" . self::CAMPAIGN . "' AND timestamp >= toDateTime('2026-12-01')
                   GROUP BY 1, 2";
         try {
-            $host = rtrim((string) (getenv('POSTHOG_API_HOST') ?: 'https://us.posthog.com'), '/');
-            $ch = curl_init($host . '/api/projects/' . rawurlencode((string) getenv('POSTHOG_PROJECT_ID')) . '/query/');
-            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12,
-                CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . getenv('POSTHOG_PERSONAL_API_KEY'), 'Content-Type: application/json'],
-                CURLOPT_POSTFIELDS => json_encode(['query' => ['kind' => 'HogQLQuery', 'query' => $hogql], 'name' => 'admin promo planner visits'])]);
-            $raw = (string) curl_exec($ch);
-            $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            $json = json_decode($raw, true);
-            if ($code !== 200 || !is_array($json['results'] ?? null)) throw new RuntimeException("PostHog answered {$code}");
+            [$code, $json] = AdminDashboard::posthogQuery($hogql, 'admin promo planner visits', 12);
+            if ($code !== 200 || !is_array($json['results'] ?? null)) throw new RuntimeException("PostHog answered {$code} (" . AdminDashboard::posthogDiagnostic() . ')');
             $out = ['rows' => $json['results']];
             Cache::set('promo_visits', $out, 600);
             return $out;

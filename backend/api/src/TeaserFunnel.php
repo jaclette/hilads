@@ -229,20 +229,10 @@ final class TeaserFunnel
 
     private static function query(string $hogql, string $name): array
     {
-        $host = rtrim((string) (getenv('POSTHOG_API_HOST') ?: 'https://us.posthog.com'), '/');
-        $ch = curl_init($host . '/api/projects/' . rawurlencode((string) getenv('POSTHOG_PROJECT_ID')) . '/query/');
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
-            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . getenv('POSTHOG_PERSONAL_API_KEY'), 'Content-Type: application/json'],
-            CURLOPT_POSTFIELDS => json_encode(['query' => ['kind' => 'HogQLQuery', 'query' => $hogql], 'name' => $name]),
-        ]);
-        $raw = curl_exec($ch);
-        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        $json = is_string($raw) ? json_decode($raw, true) : null;
+        [$code, $json, $raw] = AdminDashboard::posthogQuery($hogql, $name);
         if ($code !== 200 || !is_array($json['results'] ?? null)) {
-            error_log('[teaser-funnel] posthog ' . $code . ' ' . mb_substr((string) $raw, 0, 200));
-            return ['error' => 'PostHog answered ' . $code . ': ' . mb_substr((string) ($json['detail'] ?? $raw), 0, 160)];
+            error_log('[teaser-funnel] posthog ' . $code . ' ' . mb_substr($raw, 0, 200));
+            return ['error' => 'PostHog answered ' . $code . ': ' . mb_substr((string) ($json['detail'] ?? $raw), 0, 160) . ' (' . AdminDashboard::posthogDiagnostic() . ')'];
         }
         return ['rows' => $json['results']];
     }

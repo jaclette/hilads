@@ -372,14 +372,69 @@ final class AdminDashboard
 
     public static function posthogConfigured(): bool
     {
-        return (getenv('POSTHOG_PERSONAL_API_KEY') ?: '') !== '' && (getenv('POSTHOG_PROJECT_ID') ?: '') !== '';
+        return self::posthogKey() !== '' && self::posthogProjectId() !== '';
+    }
+
+    /** An env value without surrounding spaces, newlines or quotes (pasted values often carry them). */
+    private static function cleanEnv(string $name): string
+    {
+        return trim(trim((string) (getenv($name) ?: '')), "\"'` \t\r\n");
+    }
+
+    /** The personal API key (Query: Read) for PostHog's query API. */
+    public static function posthogKey(): string
+    {
+        return self::cleanEnv('POSTHOG_PERSONAL_API_KEY');
+    }
+
+    public static function posthogProjectId(): string
+    {
+        return self::cleanEnv('POSTHOG_PROJECT_ID');
+    }
+
+    /**
+     * PostHog app host for the query API. POSTHOG_API_HOST, else POSTHOG_HOST (an ingestion host
+     * like https://eu.i.posthog.com becomes https://eu.posthog.com), else https://eu.posthog.com.
+     * The project lives on the EU cloud: us.posthog.com / app.posthog.com reject its keys, so they
+     * fall back to the EU host.
+     */
+    public static function posthogApiHost(): string
+    {
+        $h = self::cleanEnv('POSTHOG_API_HOST') ?: self::cleanEnv('POSTHOG_HOST');
+        $h = rtrim(preg_replace('#^(https?://[a-z]+)\.i\.posthog\.com#i', '$1.posthog.com', $h), '/');
+        if ($h === '' || preg_match('#^https?://(us|us\.i|app)\.posthog\.com$#i', $h)) return 'https://eu.posthog.com';
+        return $h;
+    }
+
+    /** POST a HogQL query; returns [code, json|null, raw]. */
+    public static function posthogQuery(string $hogql, string $name, int $timeout = 20): array
+    {
+        $ch = curl_init(self::posthogApiHost() . '/api/projects/' . rawurlencode(self::posthogProjectId()) . '/query/');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $timeout,
+            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . self::posthogKey(), 'Content-Type: application/json'],
+            CURLOPT_POSTFIELDS => json_encode(['query' => ['kind' => 'HogQLQuery', 'query' => $hogql], 'name' => $name]),
+        ]);
+        $raw = (string) curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $json = json_decode($raw, true);
+        return [$code, is_array($json) ? $json : null, $raw];
+    }
+
+    /** What the running service reads, safe to show: host, project, key prefix (4 chars) and length. */
+    public static function posthogDiagnostic(): string
+    {
+        $k = self::posthogKey();
+        return 'host ' . self::posthogApiHost() . ', project ' . self::posthogProjectId()
+            . ', key ' . ($k === '' ? 'missing' : substr($k, 0, 4) . '… (' . strlen($k) . ' chars)');
     }
 
     /**
      * D1 / D7 retention from PostHog: people first seen on a day who came back (any event) the next
      * day / 7 days later, averaged over the same cohort days as cameBack(). Needs a personal API key
      * with only the "Query: Read" scope (POSTHOG_PERSONAL_API_KEY), POSTHOG_PROJECT_ID and
-     * POSTHOG_API_HOST (the app host, https://us.posthog.com or https://eu.posthog.com).
+     * POSTHOG_API_HOST (see posthogApiHost(), EU by default).
      * Null when not configured; ['error' => …] when PostHog didn't answer.
      */
     public static function retention(): ?array
@@ -400,13 +455,11 @@ final class AdminDashboard
                   AND person.created_at >= now() - INTERVAL 16 DAY
             )";
         try {
-            $host = rtrim((string) (getenv('POSTHOG_API_HOST') ?: 'https://us.posthog.com'), '/');
-            $res = self::http('POST', $host . '/api/projects/' . rawurlencode((string) getenv('POSTHOG_PROJECT_ID')) . '/query/',
-                ['Authorization: Bearer ' . getenv('POSTHOG_PERSONAL_API_KEY'), 'Content-Type: application/json'],
-                json_encode(['query' => ['kind' => 'HogQLQuery', 'query' => $hogql], 'name' => 'admin dashboard retention']), 12);
-            if ($res['code'] !== 200 || !isset($res['json']['results'][0])) {
-                throw new \RuntimeException('PostHog answered ' . $res['code'] . ' ' . mb_substr((string) ($res['json']['detail'] ?? $res['raw']), 0, 160));
+            [$code, $json, $raw] = self::posthogQuery($hogql, 'admin dashboard retention', 12);
+            if ($code !== 200 || !isset($json['results'][0])) {
+                throw new \RuntimeException('PostHog answered ' . $code . ' ' . mb_substr((string) ($json['detail'] ?? $raw), 0, 160) . ' (' . self::posthogDiagnostic() . ')');
             }
+            $res = ['json' => $json];
             [$d1Base, $d1Back, $d7Base, $d7Back] = array_map('intval', $res['json']['results'][0]);
             $pct = fn (int $back, int $base): ?int => $base > 0 ? (int) round(100 * $back / $base) : null;
             $out = ['source' => 'posthog', 'd1' => $pct($d1Back, $d1Base), 'd1Base' => $d1Base, 'd7' => $pct($d7Back, $d7Base), 'd7Base' => $d7Base];
