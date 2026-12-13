@@ -123,6 +123,8 @@ const ICON = {
 ICON.lock = '<path d="M336 208v-95a80 80 0 00-160 0v95" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><rect x="96" y="208" width="320" height="272" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/>'
 ICON.personAdd = '<path d="M376 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-4-55 35-96 88-96s92 42 88 96z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M288 304c-87 0-175.3 48-191.64 138.6-2 10.92 4.21 21.4 15.65 21.4H464c11.44 0 17.62-10.48 15.65-21.4C463.3 352 375 304 288 304z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M88 176v112M144 232H32"/>'
 ICON.globe = '<circle cx="256" cy="256" r="192" fill="none" stroke="currentColor" stroke-width="32"/><path d="M64 256h384M256 64c-56 56-80 120-80 192s24 136 80 192c56-56 80-120 80-192s-24-136-80-192z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"/>'
+ICON.arrowDown = '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="48" d="M112 268l144 144 144-144M256 392V100"/>'
+ICON.check = '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="56" d="M416 128L192 384l-96-96"/>'
 const icon = (name, size = 20) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true">${ICON[name]}</svg>`
 
 // ── Page ─────────────────────────────────────────────────────────────────────
@@ -202,15 +204,6 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   // start, "Where to?" and the three options. A tap opens the web guess (/trip?guess=a: placed there, then the results and
   // "I'm in" by email), no app needed; "Get the free app" under it; the clues out so far. Never the answer.
   const tz = !s && teaser?.options?.length === 3 ? teaser : null
-  // The contest's start as a round postmark (2026-12-10, owner: February 1 is the main date): "STARTS · FEB 1".
-  // Three lines since 2026-12-10 (owner): "STARTS / FEB 1 / 2027", the standard short month (_stamp-date.mjs); each line
-  // is shrunk by the page's script until it fits inside the inner ring, in every language.
-  const tzStamp = (size) => {
-    if (!tz?.startDate) return ''
-    const { day, year } = stampDate(tz.startDate, locale)
-    const word = t('tzStamp').toLocaleUpperCase(locale)
-    return `<span class="tz-pm is-${size}" role="img" aria-label="${esc(word)} ${esc(day)} ${esc(year)}"><span><i>${esc(word)}</i><i class="d">${esc(day)}</i><i>${esc(year)}</i></span></span>`
-  }
   // The headline's key word ("*word*" in Admin's texts) under the yellow marker.
   const markedHtml = (v) => esc(String(v ?? '')).split('*').map((p, i) => (i % 2 === 1 ? `<mark class="tz-mark">${p}</mark>` : p)).join('')
   if (tz) {
@@ -222,24 +215,44 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       ...['source', 'medium', 'campaign', 'content', 'term'].filter(k => utm[k]).map(k => [`utm_${k}`, String(utm[k]).slice(0, 100)]),
       ...['fbclid', 'gclid', 'ttclid'].filter(k => utm[k]).map(k => [k, String(utm[k]).slice(0, 200)]),
       ...(utm.referrer ? [['referrer', utm.referrer]] : [])]).toString()
-    // Under the headline (2026-12-10): the contest's start, the prize and its condition.
-    // The first mention of the start date carries its year (2026-12-10).
-    const startYear = longDateYear(tz.startDate, locale).replace(/ /g, '\u00a0')
-    const cond = tz.goalPlayers ? t('teaserLine2', { count: tz.goalPlayers, date: startYear }) : t('teaserLine2NoGoal', { date: startYear })
-    const answerDay = tz.revealAt ? dateLabel(tz.revealAt.slice(0, 10), locale).replace(/ /g, '\u00a0') : null
-    // Above the fold in an in-app browser (2026-12-12, owner): at 360x560 the visitor sees the photo strip with the stamp,
-    // a two-line headline, "Guess where" and the three options; nothing else. The rest is under the options.
-    sections.push(`<section class="slide hero tzh" data-tone="dark" id="s-hero">
-    <div class="tz-strip">
-      <span class="tz-cards" aria-hidden="true">${[0, 1, 2].map(i => `<span><img src="/teaser/${['vn', 'jp', 'mx'][i]}.jpg" alt="" decoding="async" fetchpriority="high" /><i>?</i></span>`).join('')}</span>
-      ${tzStamp('md')}
-    </div>
-    <div class="hero-in">
-      <h1 class="tz-h">${markedHtml(tz.headlineMarked || tz.headline)}</h1>
-      <h2 class="tz-q">${esc(tz.question)}</h2>
-      <p class="tz-tap">${esc(t('tzTapAnswer'))}</p>
-      <div class="tz-opts">${tz.options.map(o => `<a class="tz-opt" data-cta="guess" data-option="${esc(o.key)}" href="${esc(q(o.key))}"><span class="e" aria-hidden="true">${esc(o.emoji)}</span><span class="l">${esc(o.label)}</span><span class="go" aria-hidden="true">${icon('arrow', 18)}<i class="spin"></i></span></a>`).join('')}</div>
-      <small class="tz-note">${esc(answerDay ? t('teaserNote', { date: answerDay }) : t('teaserNoteSoon'))}</small>
+    // One screen before the guess (2026-12-13, owner, layout one_screen_v1: 657 of 1,065 visitors scrolled to "Get the
+    // app", 47 guessed): the wordmark and "Get the app", the pill, the headline, "Tap the country you think it is", three
+    // raised keys and when the answer comes; nothing below until a guess. The guess is placed here (the same API as the
+    // web Trip page); then the result, how everyone guessed, the boarding pass, the app and the email open under the keys.
+    // The option's picture is its own country's (/teaser/<cc>.jpg from its flag), never one country's for all.
+    const ccOf = (emoji) => [...String(emoji || '')].map(c => c.codePointAt(0) - 0x1F1E6).filter(n => n >= 0 && n < 26).map(n => String.fromCharCode(97 + n)).join('')
+    const PICS = ['vn', 'jp', 'mx']
+    const pillDate = (() => {
+      // pt-PT's short date is numeric (1/02/2027): the stamp's month word there; the Gregorian year everywhere (th).
+      if (locale === 'pt-pt') { const { day, year } = stampDate(tz.startDate, locale); return `${day} ${year}` }
+      try { return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC', calendar: 'gregory' }).format(new Date(`${tz.startDate}T12:00:00Z`)) } catch { return tz.startDate }
+    })()
+    const pill = [t('tzTag'), tz.startDate ? `${t('tzStamp')} ${pillDate}` : ''].filter(Boolean).join(' · ').toLocaleUpperCase(locale)
+    const answerYear = tz.revealAt ? longDateYear(tz.revealAt.slice(0, 10), locale).replace(/ /g, ' ') : null
+    sections.push(`<section class="slide hero tzh tz1" data-tone="dark" id="s-hero">
+    <header class="tz-top">
+      <span class="tz-word" data-dead="brand"><img src="/logo/icon.svg" alt="" width="26" height="26" /><b>hilads</b></span>
+      <a class="tz-getapp" data-cta="get_app" data-where="header" href="#get" data-ios="${esc(ios)}" data-android="${esc(android)}">${esc(t('tzGetApp'))}</a>
+    </header>
+    <span class="tz-pill" data-dead="pill">${esc(pill)}</span>
+    <h1 class="tz-h" data-dead="headline">${markedHtml(tz.headlineMarked || tz.headline)}</h1>
+    <p class="tz-tap" data-dead="instruction">${icon('arrowDown', 18)}<span>${esc(t('tzTapCountry'))}</span></p>
+    <div class="tz-keys" role="group" aria-label="${esc(tz.question)}">${tz.options.map(o => {
+      const cc = ccOf(o.emoji)
+      const thumb = PICS.includes(cc) ? `<img src="/teaser/${cc}.jpg" alt="" width="92" height="68" decoding="async" fetchpriority="high" />` : `<i>${esc(o.emoji)}</i>`
+      return `<button type="button" class="tz-key" data-cta="guess" data-option="${esc(o.key)}" data-href="${esc(q(o.key))}" aria-pressed="false">
+        <span class="tz-thumb" aria-hidden="true">${thumb}</span>
+        <span class="tz-kl"><b>${esc(o.label)}</b><small>${esc(t('tzTapToGuess'))}</small></span>
+        <span class="tz-ring" aria-hidden="true">${icon('check', 16)}</span></button>`
+    }).join('')}</div>
+    <small class="tz-note" data-dead="note">${esc(answerYear ? t('tzRevealed', { date: answerYear }) : t('teaserNoteSoon'))}</small>
+  </section>
+  <section class="tz-after" id="tz-after" aria-live="polite">
+    <h2 class="tz-ghead" id="tz-ghead" tabindex="-1"></h2>
+    <div class="tz-res">
+      <span class="tz-kick">${esc(t('trResults'))}</span>
+      <div id="tz-rows"></div>
+      <small class="tz-unlock" id="tz-unlock"></small>
     </div>
   </section>`)
   } else sections.push(`<section class="slide hero" data-tone="dark" id="s-hero">
@@ -427,6 +440,15 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       <a class="badge" data-cta="playstore" data-where="second" href="${esc(android)}" rel="noopener"><img src="${playBadge}" alt="Get it on Google Play" height="44" loading="lazy" /></a>
     </div>
     ${qrSvg ? `<div class="desk"><p>${esc(t('desktopScan'))}</p><div class="qr">${qrSvg}</div></div>` : ''}
+    <div class="tz-mail" id="tz-mail">
+      <button type="button" class="tz-mail-link" id="tz-mail-link">${esc(t('trEmailLink'))}</button>
+      <form class="tz-mail-form" id="tz-mail-form" novalidate hidden>
+        <label for="tz-mail-in">${esc(tz.revealAt ? t('trEmailOr', { date: dateLabel(tz.revealAt.slice(0, 10), locale) }) : t('trEmailLink'))}</label>
+        <div class="tz-mail-row"><input id="tz-mail-in" type="email" inputmode="email" autocomplete="email" enterkeyhint="send" placeholder="${esc(t('trEmailPh'))}" /><button type="submit">${esc(t('trEmailSend'))}</button></div>
+        <small id="tz-mail-note">${esc(t('trEmailOrNote'))}</small>
+      </form>
+      <p class="tz-mail-done" id="tz-mail-done" role="status" hidden>${icon('check', 18)}<span>${esc(t('trInFor', { date: tz.startDate ? dateLabel(tz.startDate, locale) : '' }))}</span></p>
+    </div>
     <small class="get-small">${esc(tz.goalPlayers ? t('getSmall', { goal: tz.goalPlayers }) : t('getSmallNoGoal'))}</small>
     ${clue ? `<p class="get-clue">${icon('info', 16)}<span>${esc(clue)}</span></p>` : ''}
     <nav class="get-foot"><a href="/privacy">${esc(t('privacy'))}</a></nav>
@@ -450,7 +472,13 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     </footer>
   </section>`)
 
-  const boot = { pixel: pixelId || null, consent: !!(pixelId && CONSENT_COUNTRIES.has(country)), locale, sections: sections.length, share }
+  // The guess on /join (2026-12-13): what the page's script needs to place it and show the results (never the answer).
+  const tzBoot = tz ? {
+    seasonId: tz.seasonId, api: API_BASE, layout: 'one_screen_v1', options: tz.options.map(o => ({ key: o.key, emoji: o.emoji, label: o.label })),
+    s: { guessed: T.trGuessed ?? JOIN_STRINGS.en.trGuessed, yourGuess: t('trYourGuess'), unlockAt: T.trUnlockAt ?? JOIN_STRINGS.en.trUnlockAt,
+         total: T.trTotal ?? JOIN_STRINGS.en.trTotal, invalid: t('trEmailInvalid'), failed: t('trEmailFailed'), note: t('trEmailOrNote') },
+  } : null
+  const boot = { pixel: pixelId || null, consent: !!(pixelId && CONSENT_COUNTRIES.has(country)), locale, sections: sections.length, share, tz: tzBoot }
   return `<!doctype html>
 <html lang="${esc(locale)}"${locale === 'ar' ? ' dir="rtl"' : ''}>
 <head>
@@ -664,9 +692,55 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .consent button{min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--peach);background:#fff;color:var(--terra);font:inherit;font-weight:800}
 .consent button.ok{background:var(--cta);border-color:var(--cta);color:#fff}
 @media (min-width:700px){body{display:block}}
+/* /join's first screen while a teaser runs (2026-12-13, owner, layout one_screen_v1): one screen, the only action a
+   destination. Raised keys (cream, a hard dark edge), pressed down on touch, the ring filled once chosen; one hint lift
+   1.5 s after load if nothing was touched (never under reduced motion). Nothing below before a guess. */
+.doc .slide.hero.tz1{min-height:100vh;min-height:100svh;justify-content:flex-start;gap:0;padding:8px 20px calc(14px + env(safe-area-inset-bottom))}
+.tz-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.tz-word{display:flex;align-items:center;gap:8px;font-size:19px}
+.tz-getapp{display:inline-flex;align-items:center;min-height:44px;padding:0 2px 0 12px;color:#fff;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.tz-pill{align-self:flex-start;margin-top:10px;background:#FFD84A;color:#2B1A12;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800;letter-spacing:.08em;line-height:1.3}
+.tz1 h1.tz-h{font-size:28px;line-height:1.14;margin-top:12px;font-weight:800}
+.tz1 .tz-tap{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:16px;font-weight:800;color:#FFD84A}
+.tz-keys{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.tz-key{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;width:100%;display:flex;align-items:center;gap:14px;min-height:88px;padding:10px 14px 10px 10px;border-radius:18px;background:#FFF8F1;color:#2B1A12;text-align:start;cursor:pointer;
+  box-shadow:0 5px 0 #0A1F1E;transition:transform .08s ease,box-shadow .08s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tz-thumb{flex:none;width:92px;height:68px;border-radius:12px;overflow:hidden;background:#E9DDD0;display:grid;place-items:center}
+.tz-thumb img{width:100%;height:100%;object-fit:cover;display:block}.tz-thumb i{font-style:normal;font-size:34px}
+.tz-kl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.tz-kl b{font-size:22px;font-weight:800;line-height:1.15}.tz-kl small{font-size:12px;font-weight:600;color:#6E5D4E}
+.tz-ring{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid #C2410C;display:grid;place-items:center;color:transparent}
+.tz-key:active,.tz-key.is-down{transform:translateY(4px);box-shadow:0 1px 0 #0A1F1E}
+.tz-key.is-chosen .tz-ring{background:#C2410C;color:#fff}
+.tz-key:focus-visible{outline:3px solid #FFD84A;outline-offset:3px}
+.tz-keys.hint .tz-key{animation:tzhint .5s ease-out both}.tz-keys.hint .tz-key:nth-child(2){animation-delay:.2s}.tz-keys.hint .tz-key:nth-child(3){animation-delay:.4s}
+@keyframes tzhint{0%,100%{transform:none}45%{transform:translateY(-6px)}}
+.tz1 .tz-note{margin-top:auto;padding-top:14px;text-align:center;font-size:13px;color:rgba(255,255,255,.78)}
+@media (prefers-reduced-motion:reduce){.tz-key{transition:none}.tz-keys.hint .tz-key{animation:none}}
+/* A short screen: the thumbnails shrink first, then the headline, then the keys' height; three keys always show. */
+.fit1 .tz-thumb{width:72px;height:54px}.fit2 .tz1 h1.tz-h{font-size:24px}.fit3 .tz-key{min-height:72px}.fit3 .tz-keys{gap:10px;margin-top:10px}
+/* Before a guess nothing is below the first screen. */
+.tz-pre .tz-after,.tz-pre #get{display:none}.tz-pre.tz-desk-get #get{display:flex}
+.tz-after{background:var(--night);color:#fff;padding:22px 20px 6px;display:flex;flex-direction:column;gap:14px}
+.tz-ghead{font-size:24px;line-height:1.2;font-weight:800;scroll-margin-top:16px;outline:none}
+.tz-res{display:flex;flex-direction:column;gap:8px}
+.tz-kick{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#FFD84A}
+#tz-rows{display:flex;flex-direction:column;gap:8px}
+.tz-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.1);overflow:hidden;font-weight:700}
+.tz-row i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,216,74,.28)}
+.tz-row.is-mine{box-shadow:inset 0 0 0 2px #FFD84A}
+.tz-row span,.tz-row b{position:relative}
+.tz-unlock{color:rgba(255,255,255,.75);font-size:13px}.tz-unlock:empty{display:none}
+.tz-mail{display:flex;flex-direction:column;gap:8px;align-items:center}
+.tz-mail-link{appearance:none;border:0;background:none;color:rgba(255,255,255,.85);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;min-height:44px;cursor:pointer}.tz-mail-link[hidden]{display:none}
+.tz-mail-form{width:100%;display:flex;flex-direction:column;gap:6px}.tz-mail-form[hidden]{display:none}
+.tz-mail-form label{font-weight:800;font-size:15px}
+.tz-mail-row{display:flex;gap:8px}.tz-mail-row input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:0;padding:0 12px;font:inherit;font-size:16px}
+.tz-mail-row button{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid #fff;background:none;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.tz-mail-form small{font-size:13px;color:rgba(255,255,255,.75)}.tz-mail-form small.err{color:#FFB4A0}
+.tz-mail-done{display:flex;gap:8px;align-items:center;font-weight:800}.tz-mail-done[hidden]{display:none}
 </style>
 </head>
-<body${gated || tz ? ` class="${[gated ? 'gated' : '', tz ? 'doc' : ''].filter(Boolean).join(' ')}"` : ''}>
+<body${gated || tz ? ` class="${[gated ? 'gated' : '', tz ? 'doc tz-pre' : ''].filter(Boolean).join(' ')}"` : ''}>
 ${tz ? '' : `<div class="bars" id="bars" aria-hidden="true">${sections.map(() => '<i><b></b></i>').join('')}</div>`}
 <main class="page" id="page">
 ${sections.join('\n')}
@@ -689,13 +763,15 @@ ${tz ? '' : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}
   var ge=document.getElementById('gate-elsewhere');
   if(ge)ge.addEventListener('click',function(){document.body.classList.remove('gated');var g=document.getElementById('gate');if(g)g.hidden=true;});
   // The smart link: the store of this phone, else the last section (badges + QR).
-  [].forEach.call(document.querySelectorAll('a.cta'),function(a){ if(isIOS)a.href=a.dataset.ios; else if(isAndroid)a.href=a.dataset.android; });
+  [].forEach.call(document.querySelectorAll('a.cta, a.tz-getapp'),function(a){ if(isIOS)a.href=a.dataset.ios; else if(isAndroid)a.href=a.dataset.android; });
   // PostHog, as on the other public pages.
   !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister getFeatureFlag isFeatureEnabled reloadFeatureFlags identify setPersonProperties reset get_distinct_id opt_in_capturing opt_out_capturing set_config".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
   posthog.init('phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM',{api_host:'https://hi.hilads.live',ui_host:'https://eu.posthog.com',autocapture:false,capture_pageleave:false,disable_session_recording:true,disable_toolbar:true,opt_out_capturing_by_default:/^(localhost|127\.)/.test(location.hostname)});
   var sp=new URLSearchParams(location.search),sup={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'].forEach(function(k){var v=sp.get(k);if(v)sup[k]=v;});
   // Every event carries the campaign, the in-app browser and the page (2026-12-12, the funnel table in Admin).
   sup.iab=window.__iab||'none';sup.surface='join';
+  // The one-screen first page (2026-12-13): every event says so, to compare with before.
+  if(B.tz)sup.layout=B.tz.layout;
   try{posthog.register(sup);}catch(e){}
   function cap(ev,p,o){try{posthog.capture(ev,p,o);}catch(e){}}
   cap('join_page_view',{locale:B.locale,platform:isIOS?'ios':isAndroid?'android':'desktop'});
@@ -736,17 +812,18 @@ ${tz ? '' : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')leave();});
   window.addEventListener('pagehide',leave);
   // A first screen that didn't draw (2026-12-12): the options missing, flat or unstyled, or a page that can't scroll.
-  setTimeout(function(){ try{ var o=document.querySelectorAll('.tz-opt'),last=o[o.length-1],r=last&&last.getBoundingClientRect(),bg=last&&getComputedStyle(last).backgroundColor;
-    var why=!document.getElementById('s-hero')?null:!o.length?'no_options':r.height<30?'flat_options':(bg!=='rgb(255, 255, 255)'&&!document.querySelector('.tz-opt.is-on'))?'unstyled':sc.scrollHeight<=(doc?window.innerHeight:page.clientHeight)+10?'no_scroll':null;
+  // One screen before the guess (2026-12-13): a page that can't scroll is expected there; a key below the screen isn't.
+  setTimeout(function(){ try{ var pre=document.body.classList.contains('tz-pre'),o=document.querySelectorAll('.tz-key'),last=o[o.length-1],r=last&&last.getBoundingClientRect(),bg=last&&getComputedStyle(last).backgroundColor;
+    var why=!document.getElementById('s-hero')?null:!o.length?'no_options':r.height<30?'flat_options':bg!=='rgb(255, 248, 241)'?'unstyled':pre&&r.bottom>window.innerHeight+2&&!sc.scrollTop?'below_fold':null;
     if(why&&window.__joinErr)window.__joinErr('render',why,{options:o.length,opt_h:r?Math.round(r.height):null,opt_bottom:r?Math.round(r.bottom):null,bg:bg||null,fonts:document.fonts?document.fonts.status:null});
   }catch(e){} },2500);
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-cta]'); if(!a)return;
     var what=a.dataset.cta,plat=isIOS?'ios':isAndroid?'android':'desktop'; cap('join_cta',{target:what,where:a.dataset.where||null,platform:plat,option:a.dataset.option||undefined});
     // The store tap per place (2026-12-12, Admin's funnel): the first page (the bar pinned while it scrolls) or the "Get
     // the app" page, by button or badge. A computer's button only scrolls to the QR code: not a store tap.
-    if((what==='get_app'&&(isIOS||isAndroid))||what==='appstore'||what==='playstore')cap('getapp_store',{place:a.dataset.where==='second'?'join_second':'join_first',via:what==='get_app'?'button':'badge',platform:plat,store:what==='appstore'?'ios':what==='playstore'?'android':plat});
+    if((what==='get_app'&&(isIOS||isAndroid))||what==='appstore'||what==='playstore')cap('getapp_store',{place:a.dataset.where==='second'?'join_second':'join_first',position:a.dataset.where==='header'?'header':undefined,via:what==='get_app'?(a.dataset.where==='header'?'link':'button'):'badge',platform:plat,store:what==='appstore'?'ios':what==='playstore'?'android':plat});
     if(what!=='web')fb('GetApp',{target:what,platform:plat});
-    if(what==='get_app'&&!isIOS&&!isAndroid){ e.preventDefault(); (document.querySelector('.desk')||document.getElementById('get')).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
+    if(what==='get_app'&&!isIOS&&!isAndroid){ e.preventDefault(); document.body.classList.add('tz-desk-get'); (document.querySelector('.desk')||document.getElementById('get')).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
     else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href;
       // A tapped option stays pressed and orange until the next page; a spinner in its arrow after half a second.
       if(what==='guess'){ a.classList.add('is-on'); setTimeout(function(){a.classList.add('is-wait');},500); }
@@ -774,9 +851,80 @@ ${tz ? '' : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}
 ${tz ? `<script>(function(){
 /* The headline in two lines at most (2026-12-12): its size shrinks until it does, every language, every width. */
 function fitH(){document.querySelectorAll('.tz-h').forEach(function(h){h.style.fontSize='';var z=parseFloat(getComputedStyle(h).fontSize),lh=parseFloat(getComputedStyle(h).lineHeight)/z;for(var k=0;k<18&&h.getBoundingClientRect().height>2*lh*z+2&&z>20;k++){z-=1;h.style.fontSize=z+'px'}})}
-fitH();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitH);addEventListener('resize',fitH);
-/* The stamps: each line shrinks until it fits inside the inner ring (every language, every width). */
-document.querySelectorAll('.tz-pm i').forEach(function(l){var b=parseFloat(getComputedStyle(l).fontSize),z=b;for(var k=0;k<14&&l.scrollWidth>l.clientWidth+.5&&z>b*.4;k++){z*=.92;l.style.fontSize=z.toFixed(2)+'px'}});
+/* One screen before the guess (2026-12-13, owner): if the first screen is taller than the viewport, the thumbnails shrink,
+   then the headline, then the keys' height, until it fits; three keys always show. */
+var root=document.documentElement,body=document.body,hero=document.getElementById('s-hero');
+function fit(){ if(!hero)return; root.classList.remove('fit1','fit2','fit3'); fitH(); if(!body.classList.contains('tz-pre'))return;
+  ['fit1','fit2','fit3'].forEach(function(c){ if(hero.offsetHeight>window.innerHeight+1){ root.classList.add(c); fitH(); } }); }
+fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('resize',fit);
+/* The guess on /join (2026-12-13, owner): placed here with the web Trip page's API (the guest made first if this browser
+   has none, kept like the web app keeps it), then the result, how everyone guessed, the boarding pass, the app and the
+   email fallback open under the keys and the page scrolls to the result. A guess that can't be placed here opens the
+   web Trip page, which places it (as before). A visitor who has guessed already lands in that state. Never the answer. */
+var B=window.__JOIN||{},Z=B.tz;if(!Z)return;
+function cap(ev,p,o){try{posthog.capture(ev,p,o);}catch(e){}}
+var keys=[].slice.call(document.querySelectorAll('.tz-key')),box=document.querySelector('.tz-keys'),busy=false,mine=null,touched=false,dead=0;
+var KRE=/^gk1_[a-f0-9]{64}$/;
+function gk(){try{var k=localStorage.getItem('hilads_guest_key');return k&&KRE.test(k)?k:null}catch(e){return null}}
+function fillS(str,v){return String(str||'').replace(/[{][{] *([a-zA-Z_]+)[^}]*[}][}]/g,function(_,k){return v[k]!=null?v[k]:''})}
+var sp=new URLSearchParams(location.search),utm={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){var v=sp.get(k);if(v)utm[k]=v.slice(0,100)});
+var ref='';try{var rh=document.referrer?new URL(document.referrer).host.replace(/^www[.]/,''):'';if(rh&&!/(^|[.])hilads[.]live$/.test(rh))ref=rh}catch(e){}
+function api(path,data){var h={'Content-Type':'application/json','X-Platform':'web'},k=gk();if(k)h['X-Guest-Key']=k;
+  return fetch(Z.api+'/api/v1'+path,{method:data?'POST':'GET',credentials:'include',headers:h,body:data?JSON.stringify(data):undefined})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.code||('http_'+r.status));return j})})}
+function ident(){ if(gk())return Promise.resolve();
+  return fetch(Z.api+'/api/v1/guest/session',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:'',source:Object.keys(utm).length?{utm:utm}:{}})})
+    .then(function(r){return r.ok?r.json():null}).then(function(g){try{if(g&&g.guestKey)localStorage.setItem('hilads_guest_key',g.guestKey);if(g&&g.guestId)localStorage.setItem('hilads_guest_id',g.guestId)}catch(e){}}).catch(function(){}) }
+function opt(k){for(var i=0;i<Z.options.length;i++)if(Z.options[i].key===k)return Z.options[i];return null}
+function escH(v){var d=document.createElement('div');d.textContent=v;return d.innerHTML}
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function show(tz,how){ mine=tz.myGuess||mine;
+  keys.forEach(function(b){var on=b.dataset.option===mine;b.classList.toggle('is-chosen',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  var o=opt(mine),h=document.getElementById('tz-ghead');h.textContent=fillS(Z.s.guessed,{option:o?o.emoji+' '+o.label:''});
+  var res=tz.results||null,pct=res&&res.pct,rows='';
+  Z.options.forEach(function(x){var p=pct&&pct[x.key]!=null?pct[x.key]:null,m=x.key===mine;
+    rows+='<div class="tz-row'+(m?' is-mine':'')+'">'+(p!=null?'<i style="width:'+Number(p)+'%"></i>':'')+'<span>'+escH(x.emoji+' '+x.label+(m?' · '+Z.s.yourGuess:''))+'</span><b>'+(p!=null?Number(p)+'%':'–')+'</b></div>'});
+  document.getElementById('tz-rows').innerHTML=rows;
+  document.getElementById('tz-unlock').textContent=!res?'':!pct?fillS(Z.s.unlockAt,{n:res.unlockAt||20,left:res.left!=null?res.left:Math.max(0,(res.unlockAt||20)-(res.total||0))}):res.many?fillS(Z.s.total,{count:res.total}):'';
+  var first=body.classList.contains('tz-pre');body.classList.remove('tz-pre');body.classList.add('tz-post');root.classList.remove('fit1','fit2','fit3');fitH();
+  if(how==='tap')requestAnimationFrame(function(){h.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});try{h.focus({preventScroll:true})}catch(e){}});
+  if(first)cap('teaser_results_viewed',{option:mine,unlocked:!!pct,platform_surface:'join'}); }
+function guess(b){ if(busy)return; var k=b.dataset.option;busy=true;b.setAttribute('aria-busy','true');
+  keys.forEach(function(x){x.classList.toggle('is-chosen',x===b)});
+  ident().then(function(){return api('/contest/guess?locale='+encodeURIComponent(B.locale||'en'),{seasonId:Z.seasonId,option:k,surface:'join',utm:utm,referrer:ref||undefined})})
+    .then(function(d){busy=false;b.removeAttribute('aria-busy');if(!d||!d.teaser)throw new Error('no_teaser');mine=d.teaser.myGuess||k;
+      cap('teaser_guess',{option:k,changed:d.result==='changed',source:'join',platform_surface:'join'});show(d.teaser,'tap')})
+    .catch(function(err){busy=false;b.removeAttribute('aria-busy');cap('join_guess_error',{reason:String(err&&err.message||err).slice(0,60),option:k});location.href=b.dataset.href}); }
+/* The hint (2026-12-13): 1.5 s after load, if nothing was touched, the keys lift 6 px one after the other, once; never
+   under reduced motion; the first touch cancels it. */
+var ht=reduce?0:setTimeout(function(){ht=0;if(!touched&&box&&body.classList.contains('tz-pre'))box.classList.add('hint')},1500);
+function stop(){touched=true;if(ht){clearTimeout(ht);ht=0}if(box)box.classList.remove('hint')}
+['touchstart','pointerdown','keydown','wheel'].forEach(function(ev){addEventListener(ev,stop,{passive:true,once:true})});
+if(box)box.addEventListener('animationend',function(e){if(e.target===keys[keys.length-1])box.classList.remove('hint')});
+keys.forEach(function(b){b.addEventListener('click',function(){stop();guess(b)})});
+/* Dead taps (2026-12-13): before a guess, a tap on no button or link, with what was touched; 3 a visit at most. */
+document.addEventListener('click',function(e){ if(!body.classList.contains('tz-pre')||dead>=3)return; var t=e.target;
+  if(!t||!t.closest||t.closest('a,button,input,label,select,textarea,summary,#consent'))return;
+  var el=t.closest('[data-dead]');dead++;cap('join_dead_tap',{element:el?el.dataset.dead:'background'}); },true);
+/* Guessed already (this browser's guest or account): straight to the results. */
+if(gk())api('/contest?locale='+encodeURIComponent(B.locale||'en')).then(function(d){
+  if(!busy&&d&&d.teaser&&d.teaser.myGuess&&d.season&&Number(d.season.id)===Number(Z.seasonId))show(d.teaser,'load')}).catch(function(){});
+/* The answer by email, a quiet fallback under the app (the web Trip page's): a link opens the field. */
+var ml=document.getElementById('tz-mail-link'),mf=document.getElementById('tz-mail-form'),mi=document.getElementById('tz-mail-in'),mn=document.getElementById('tz-mail-note'),md=document.getElementById('tz-mail-done'),mfoc=false,msend=false;
+if(ml&&mf&&mi&&mn&&md){
+  try{if(localStorage.getItem('hilads_trip_notify')===String(Z.seasonId)){ml.hidden=true;md.hidden=false}}catch(e){}
+  ml.addEventListener('click',function(){ml.hidden=true;mf.hidden=false;mi.focus();cap('teaser_email_open',{guest:true,platform_surface:'join'})});
+  mi.addEventListener('focus',function(){if(!mfoc){mfoc=true;cap('teaser_email_focus',{guest:true,platform_surface:'join'})}});
+  mi.addEventListener('input',function(){mn.className='';mn.textContent=Z.s.note});
+  mf.addEventListener('submit',function(e){ e.preventDefault(); if(msend)return; var v=mi.value.trim();
+    if(!/^[^ @]+@[^ @]+[.][^ @]+$/.test(v)){mn.className='err';mn.textContent=Z.s.invalid;return}
+    msend=true;
+    api('/contest/notify?locale='+encodeURIComponent(B.locale||'en'),{seasonId:Z.seasonId,email:v,utm:utm,surface:'join',referrer:ref||undefined}).then(function(d){
+      try{localStorage.setItem('hilads_trip_notify',String(Z.seasonId))}catch(e){}
+      if(d&&d.preregistered)cap('contest_preregistered',{season_id:Z.seasonId,guest:true});
+      cap('teaser_in',{guest:true,confirmed:true,after_guess:true,platform_surface:'join'});mf.hidden=true;md.hidden=false;
+    }).catch(function(err){var bad=err&&err.message==='invalid_email';cap('teaser_email_error',{reason:bad?'invalid':'network_or_server',guest:true,platform_surface:'join'});mn.className='err';mn.textContent=bad?Z.s.invalid:Z.s.failed})
+      .then(function(){msend=false}); }); }
 })()</script>` : ''}
 </body>
 </html>`

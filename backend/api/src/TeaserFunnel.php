@@ -10,7 +10,8 @@ declare(strict_types=1);
  * Steps (people): viewed (join_page_view | teaser_viewed) → guessed (join_cta guess | teaser_guess) → results seen →
  * "I'm in" tapped (teaser_in_open) → email field focused → email confirmed by the server (teaser_in, trip_notify) → store
  * tapped (join_cta app buttons | trip_cta store | web_store_clicked). Plus the median seconds on the page of those who
- * guessed (join_leave / trip_leave, from 2026-12-12) and /join's error reports (join_error).
+ * guessed (join_leave / trip_leave, from 2026-12-12), /join's error reports (join_error) and its dead taps
+ * (join_dead_tap, 2026-12-13: a tap before the guess on no button or link, at most 3 a visit).
  */
 final class TeaserFunnel
 {
@@ -72,7 +73,7 @@ final class TeaserFunnel
         foreach ($rows as $i => $r) { $rows[$i] += $zero; $at[$r['k']] = $i; }
         foreach ($app as $a) {
             if (!isset($at[$a['k']])) {
-                $rows[] = ['k' => $a['k']] + array_fill_keys(array_keys(self::STEPS), 0) + ['median_s' => null, 'errors' => 0] + $zero;
+                $rows[] = ['k' => $a['k']] + array_fill_keys(array_keys(self::STEPS), 0) + ['median_s' => null, 'errors' => 0, 'dead' => 0] + $zero;
                 $at[$a['k']] = count($rows) - 1;
             }
             foreach (array_keys(self::APP_STEPS) as $st) $rows[$at[$a['k']]][$st] += (int) $a[$st];
@@ -88,7 +89,7 @@ final class TeaserFunnel
             'browser' => "multiIf(coalesce(iab, '') NOT IN ('', 'none'), concat(coalesce(iab, ''), ' app'), ua ILIKE '%Instagram%', 'instagram app', ua ILIKE '%FBAN%' OR ua ILIKE '%FBAV%' OR ua ILIKE '%FB_IAB%', 'facebook app', ua ILIKE '%musical_ly%' OR ua ILIKE '%Bytedance%', 'tiktok app', ua ILIKE '%Reddit%', 'reddit app', concat(coalesce(os, '?'), ' browser'))",
             default => "coalesce(nullIf(src, ''), '(none)')",
         };
-        $events = "'join_page_view','teaser_viewed','join_cta','teaser_guess','teaser_results_viewed','teaser_in_open','teaser_email_focus','teaser_in','trip_notify','trip_cta','web_store_clicked','join_leave','trip_leave','join_error','getapp_seen','getapp_store'";
+        $events = "'join_page_view','teaser_viewed','join_cta','teaser_guess','teaser_results_viewed','teaser_in_open','teaser_email_focus','teaser_in','trip_notify','trip_cta','web_store_clicked','join_leave','trip_leave','join_error','getapp_seen','getapp_store','join_dead_tap'";
         return "
             WITH internal AS (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"')),
             pp AS (
@@ -109,7 +110,8 @@ final class TeaserFunnel
                 max(event = 'getapp_store' AND properties.place IN ('join_first', 'join_second')) AS store_join,
                 max(event = 'getapp_store' AND properties.place = 'trip') AS store_trip,
                 maxIf(toFloat(properties.seconds), event IN ('join_leave', 'trip_leave')) AS secs,
-                countIf(event = 'join_error' AND NOT (" . self::ERROR_NOISE . ")) AS errors
+                countIf(event = 'join_error' AND NOT (" . self::ERROR_NOISE . ")) AS errors,
+                countIf(event = 'join_dead_tap') AS dead
               FROM events
               WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY
                 AND event IN ({$events})
@@ -118,7 +120,7 @@ final class TeaserFunnel
             )
             SELECT {$key} AS k, sum(viewed), sum(guessed), sum(results), sum(in_tap), sum(email_focus), sum(email_ok), sum(store),
                    sum(app_seen), sum(store_join), sum(store_trip),
-                   quantileIf(0.5)(secs, guessed AND secs > 0), sum(errors)
+                   quantileIf(0.5)(secs, guessed AND secs > 0), sum(errors), sum(dead)
             FROM pp WHERE viewed OR guessed OR email_ok OR store OR app_seen
             GROUP BY k ORDER BY sum(viewed) DESC LIMIT 40";
     }
@@ -129,7 +131,7 @@ final class TeaserFunnel
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) return ['error' => 'Bad day'];
         if (!AdminDashboard::posthogConfigured()) return ['error' => 'PostHog is not configured (POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID).'];
         $today = $day === gmdate('Y-m-d');
-        $cacheKey = 'teaser_funnel_v5_' . $day;
+        $cacheKey = 'teaser_funnel_v6_' . $day;
         $hit = Cache::get($cacheKey);
         if ($hit !== null) return $hit;
         $out = ['day' => $day, 'dims' => []];
@@ -157,16 +159,18 @@ final class TeaserFunnel
         foreach (array_keys(self::STEPS) as $s) $o[$s] = (int) $r[$i++];
         $o['median_s'] = $r[$i] === null || is_nan((float) $r[$i]) ? null : (int) round((float) $r[$i]);
         $o['errors'] = (int) $r[$i + 1];
+        $o['dead'] = (int) ($r[$i + 2] ?? 0);
         return $o;
     }
 
     /** The day's total from one dimension's rows (every person is in exactly one row). Pure. */
     public static function total(array $rows): array
     {
-        $t = ['k' => 'All'] + array_fill_keys(array_keys(self::STEPS), 0) + ['median_s' => null, 'errors' => 0] + array_fill_keys(array_keys(self::APP_STEPS), 0);
+        $t = ['k' => 'All'] + array_fill_keys(array_keys(self::STEPS), 0) + ['median_s' => null, 'errors' => 0, 'dead' => 0] + array_fill_keys(array_keys(self::APP_STEPS), 0);
         foreach ($rows as $r) {
             foreach (array_keys(self::STEPS + self::APP_STEPS) as $s) $t[$s] += $r[$s] ?? 0;
             $t['errors'] += $r['errors'];
+            $t['dead'] += $r['dead'] ?? 0;
         }
         return $t;
     }
@@ -220,7 +224,7 @@ final class TeaserFunnel
                 ->execute([$day, $src, $cents, self::CURRENCY, $by]);
             $n++;
         }
-        Cache::forget('teaser_funnel_v5_' . $day);
+        Cache::forget('teaser_funnel_v6_' . $day);
         return $n;
     }
 
