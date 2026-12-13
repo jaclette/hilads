@@ -225,7 +225,9 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     // The option's picture is its own country's (/teaser/<cc>.jpg from its flag), never one country's for all.
     const ccOf = (emoji) => [...String(emoji || '')].map(c => c.codePointAt(0) - 0x1F1E6).filter(n => n >= 0 && n < 26).map(n => String.fromCharCode(97 + n)).join('')
     const PICS = ['vn', 'jp', 'mx']
-    const FOCUS = { vn: '50% 50%', jp: '62% 62%', mx: '50% 45%' }
+    // Focus per photo and per card layout (2026-12-13): stacked (wide, short photo, down to 3.8:1) and side by side
+    // (photo on the left, about 1:1 to 1.8:1). Fuji's summit and the pagoda's roofs, the pyramid's top and most of its steps.
+    const FOCUS = { vn: ['50% 50%', '50% 50%'], jp: ['62% 62%', '64% 50%'], mx: ['50% 55%', '50% 50%'] }
     const pillDate = (() => {
       // pt-PT's short date is numeric (1/02/2027): the stamp's month word there; the Gregorian year everywhere (th).
       if (locale === 'pt-pt') { const { day, year } = stampDate(tz.startDate, locale); return `${day} ${year}` }
@@ -247,7 +249,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       // The cards' photos (2026-12-13, owner): one postcard per country (/teaser/join/, credits in /teaser/CREDITS.txt),
       // WebP 600 and 1200 by srcset, a JPEG for a browser without WebP; each with its own focus so the subject stays in
       // frame from the 2.2:1 card of a tall phone to the 3.5:1 card of a small one.
-      const photo = PICS.includes(cc) ? `<picture><source type="image/webp" srcset="/teaser/join/${cc}-600.webp 600w, /teaser/join/${cc}-1200.webp 1200w" sizes="${CARD_SIZES}" /><img src="/teaser/join/${cc}-1200.jpg" alt="" width="1200" height="545" style="object-position:${FOCUS[cc]}" decoding="async" fetchpriority="high" /></picture>` : `<i>${esc(o.emoji)}</i>`
+      const photo = PICS.includes(cc) ? `<picture><source type="image/webp" srcset="/teaser/join/${cc}-600.webp 600w, /teaser/join/${cc}-1200.webp 1200w" sizes="${CARD_SIZES}" /><img src="/teaser/join/${cc}-1200.jpg" alt="" width="1200" height="545" style="--ps:${FOCUS[cc][0]};--pr:${FOCUS[cc][1]}" decoding="async" fetchpriority="high" /></picture>` : `<i>${esc(o.emoji)}</i>`
       // Photo cards (2026-12-13, owner, photo_cards_v2): the country's own photo over a row with its name as a question.
       return `<button type="button" class="tz-key" data-cta="guess" data-option="${esc(o.key)}" data-href="${esc(q(o.key))}" aria-pressed="false" aria-label="${esc(o.label)}">
         <span class="tz-photo" aria-hidden="true">${photo}</span>
@@ -718,11 +720,11 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-pill{flex:none;align-self:flex-start;margin-top:10px;background:#FFD84A;color:#2B1A12;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800;letter-spacing:.08em;line-height:1.3}
 .tz1 h1.tz-h{flex:none;font-size:28px;line-height:1.14;margin-top:12px;font-weight:800}
 .tz1 .tz-tap{flex:none;display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:16px;font-weight:800;color:#FFD84A}
-.tz-keys{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(96px,1fr));gap:14px;margin-top:14px;padding-bottom:5px}
+.tz-keys{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(84px,1fr));gap:14px;margin-top:14px;padding-bottom:5px}
 .tz-key{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;width:100%;min-height:0;display:flex;flex-direction:column;padding:6px;border-radius:20px;background:#FFF8F1;color:#2B1A12;text-align:start;cursor:pointer;
   box-shadow:0 5px 0 #0A1F1E;transition:transform .08s ease,box-shadow .08s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .tz-photo{flex:1 1 auto;min-height:0;border-radius:15px;overflow:hidden;background:#E9DDD0;display:grid;place-items:center}
-.tz-photo picture{display:contents}.tz-photo img{width:100%;height:100%;object-fit:cover;display:block}.tz-photo i{font-style:normal;font-size:34px}
+.tz-photo picture{display:contents}.tz-photo img{width:100%;height:100%;object-fit:cover;object-position:var(--ps,50% 50%);display:block}.tz-photo i{font-style:normal;font-size:34px}
 .tz-krow{flex:none;height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 8px}
 .tz-krow b{font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tz-ring{flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid #C2410C;display:grid;place-items:center;color:transparent}
@@ -736,6 +738,17 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 /* A short screen: the headline shrinks first (24, then 21 px with tighter spacing), then the gaps; never the cards. */
 .fit1 .tz1 h1.tz-h{font-size:24px}.fit2 .tz1 h1.tz-h{font-size:21px;margin-top:8px}.fit2 .tz-pill{margin-top:6px}.fit2 .tz1 .tz-tap{margin-top:8px}
 .fit3 .tz-keys{gap:10px;margin-top:10px}.fit3 .tz1 .tz-note{padding-top:8px}
+/* Under 620 px high (2026-12-13): a 24 px headline and tighter gaps from the start; the pill goes (fitp) only when the
+   cards would fall under 84 px. */
+@media (max-height:619px){.tz1 h1.tz-h{font-size:24px;margin-top:8px}.tz-pill{margin-top:6px}.tz1 .tz-tap{margin-top:8px}.tz-keys{gap:10px;margin-top:10px}.tz1 .tz-note{padding-top:8px}.tz-stripe{margin-bottom:2px}}
+.fitp .tz-pill{display:none}
+/* Cards under 170 px high (measured, tzrow): side by side, the photo on the left (45%, full inner height, radius 12),
+   the name and the ring on the right. 170 px and more: stacked, photo on top. */
+.tzrow .tz-key{flex-direction:row;align-items:stretch;gap:10px}
+.tzrow .tz-photo{flex:none;width:45%;height:auto;border-radius:12px}
+.tzrow .tz-photo img{object-position:var(--pr,50% 50%)}
+.tzrow .tz-krow{flex:1 1 auto;height:auto;min-width:0;padding:0 6px 0 2px}
+.tzrow .tz-krow b{font-size:20px}
 /* After the guess the cards collapse to compact rows (about 64 px: a small photo, the name, the ring). */
 .doc.tz-post .slide.hero.tz1{min-height:0}
 .tz-post .tz-keys{display:flex;flex-direction:column;gap:10px;padding-bottom:0}
@@ -879,9 +892,10 @@ function fitH(){document.querySelectorAll('.tz-h').forEach(function(h){h.style.f
 /* One screen before the guess (2026-12-13, owner): when the cards would go under 96 px, the headline shrinks, then the
    spacing tightens; the cards never shrink below 96 px. */
 var root=document.documentElement,body=document.body,hero=document.getElementById('s-hero');
-function fit(){ if(!hero)return; root.classList.remove('fit1','fit2','fit3'); fitH(); if(!body.classList.contains('tz-pre'))return;
-  var ks=document.querySelector('.tz-keys'),over=function(){return hero.scrollHeight>hero.clientHeight+1||(ks&&ks.scrollHeight>ks.clientHeight+1)};
-  ['fit1','fit2','fit3'].forEach(function(c){ if(over()){ root.classList.add(c); fitH(); } }); }
+function fit(){ if(!hero)return; root.classList.remove('fit1','fit2','fit3','fitp','tzrow'); fitH(); if(!body.classList.contains('tz-pre'))return;
+  var ks=document.querySelector('.tz-keys'),k0=document.querySelector('.tz-key'),over=function(){return hero.scrollHeight>hero.clientHeight+1||(ks&&ks.scrollHeight>ks.clientHeight+1)||(k0&&k0.getBoundingClientRect().height<86)};
+  ['fit1','fit2','fit3','fitp'].forEach(function(c){ if(over()){ root.classList.add(c); fitH(); } });
+  var k=document.querySelector('.tz-key');if(k)root.classList.toggle('tzrow',k.getBoundingClientRect().height<170); }
 fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('resize',fit);
 /* The guess on /join (2026-12-13, owner): placed here with the web Trip page's API (the guest made first if this browser
    has none, kept like the web app keeps it), then the result, how everyone guessed, the boarding pass, the app and the
@@ -912,7 +926,7 @@ function show(tz,how){ mine=tz.myGuess||mine;
     rows+='<div class="tz-row'+(m?' is-mine':'')+'">'+(p!=null?'<i style="width:'+Number(p)+'%"></i>':'')+'<span>'+escH(x.emoji+' '+x.label+(m?' · '+Z.s.yourGuess:''))+'</span><b>'+(p!=null?Number(p)+'%':'–')+'</b></div>'});
   document.getElementById('tz-rows').innerHTML=rows;
   document.getElementById('tz-unlock').textContent=!res?'':!pct?fillS(Z.s.unlockAt,{n:res.unlockAt||20,left:res.left!=null?res.left:Math.max(0,(res.unlockAt||20)-(res.total||0))}):res.many?fillS(Z.s.total,{count:res.total}):'';
-  var first=body.classList.contains('tz-pre');body.classList.remove('tz-pre');body.classList.add('tz-post');root.classList.remove('fit1','fit2','fit3');fitH();
+  var first=body.classList.contains('tz-pre');body.classList.remove('tz-pre');body.classList.add('tz-post');root.classList.remove('fit1','fit2','fit3','fitp','tzrow');fitH();
   if(how==='tap')requestAnimationFrame(function(){h.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});try{h.focus({preventScroll:true})}catch(e){}});
   if(first)cap('teaser_results_viewed',{option:mine,unlocked:!!pct,platform_surface:'join'}); }
 function guess(b){ if(busy)return; var k=b.dataset.option;busy=true;b.setAttribute('aria-busy','true');
