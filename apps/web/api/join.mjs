@@ -105,6 +105,8 @@ const dateLabel = (d, locale) => {
 }
 // Vercel's image optimizer (vercel.json "images"): WebP at the width shown, q 70. If it can't serve a photo, the
 // image falls back to the original (onerror). Widths must be listed in vercel.json images.sizes.
+// The /join cards' photos (2026-12-13): the card is the page's width less 40 px of margins and 12 px of padding.
+const CARD_SIZES = '(min-width: 480px) 428px, calc(100vw - 52px)'
 const opt = (url, w) => `/_vercel/image?url=${encodeURIComponent(url)}&w=${w}&q=70`
 const pic = (url, w, attrs) => `<img src="${esc(opt(url, w))}" data-orig="${esc(url)}" onerror="this.onerror=null;this.src=this.dataset.orig" ${attrs} />`
 const flag = (cc) => cc && /^[A-Za-z]{2}$/.test(cc) ? `<img class="flag" src="/flags/${cc.toLowerCase()}.svg" alt="" width="18" height="13" />` : ''
@@ -223,6 +225,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     // The option's picture is its own country's (/teaser/<cc>.jpg from its flag), never one country's for all.
     const ccOf = (emoji) => [...String(emoji || '')].map(c => c.codePointAt(0) - 0x1F1E6).filter(n => n >= 0 && n < 26).map(n => String.fromCharCode(97 + n)).join('')
     const PICS = ['vn', 'jp', 'mx']
+    const FOCUS = { vn: '50% 55%', jp: '62% 62%', mx: '50% 58%' }
     const pillDate = (() => {
       // pt-PT's short date is numeric (1/02/2027): the stamp's month word there; the Gregorian year everywhere (th).
       if (locale === 'pt-pt') { const { day, year } = stampDate(tz.startDate, locale); return `${day} ${year}` }
@@ -241,7 +244,10 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     <p class="tz-tap" data-dead="instruction">${icon('arrowDown', 18)}<span>${esc(t('tzTapCountry'))}</span></p>
     <div class="tz-keys" role="group" aria-label="${esc(tz.question)}">${tz.options.map(o => {
       const cc = ccOf(o.emoji)
-      const photo = PICS.includes(cc) ? `<img src="/teaser/${cc}.jpg" alt="" width="600" height="600" decoding="async" fetchpriority="high" />` : `<i>${esc(o.emoji)}</i>`
+      // The cards' photos (2026-12-13, owner): one postcard per country (/teaser/join/, credits in /teaser/CREDITS.txt),
+      // WebP 600 and 1200 by srcset, a JPEG for a browser without WebP; each with its own focus so the subject stays in
+      // frame from the 2.2:1 card of a tall phone to the 3.5:1 card of a small one.
+      const photo = PICS.includes(cc) ? `<picture><source type="image/webp" srcset="/teaser/join/${cc}-600.webp 600w, /teaser/join/${cc}-1200.webp 1200w" sizes="${CARD_SIZES}" /><img src="/teaser/join/${cc}-1200.jpg" alt="" width="1200" height="545" style="object-position:${FOCUS[cc]}" decoding="async" fetchpriority="high" /></picture>` : `<i>${esc(o.emoji)}</i>`
       // Photo cards (2026-12-13, owner, photo_cards_v2): the country's own photo over a row with its name as a question.
       return `<button type="button" class="tz-key" data-cta="guess" data-option="${esc(o.key)}" data-href="${esc(q(o.key))}" aria-pressed="false" aria-label="${esc(o.label)}">
         <span class="tz-photo" aria-hidden="true">${photo}</span>
@@ -480,6 +486,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     s: { guessed: T.trGuessed ?? JOIN_STRINGS.en.trGuessed, yourGuess: t('trYourGuess'), unlockAt: T.trUnlockAt ?? JOIN_STRINGS.en.trUnlockAt,
          total: T.trTotal ?? JOIN_STRINGS.en.trTotal, invalid: t('trEmailInvalid'), failed: t('trEmailFailed'), note: t('trEmailOrNote') },
   } : null
+  // The first card's photo is preloaded (2026-12-13).
+  const firstCard = tz ? (() => { const cc = [...String(tz.options[0]?.emoji || '')].map(c => c.codePointAt(0) - 0x1F1E6).filter(n => n >= 0 && n < 26).map(n => String.fromCharCode(97 + n)).join(''); return ['vn', 'jp', 'mx'].includes(cc) ? cc : null })() : null
   const boot = { pixel: pixelId || null, consent: !!(pixelId && CONSENT_COUNTRIES.has(country)), locale, sections: sections.length, share, tz: tzBoot }
   return `<!doctype html>
 <html lang="${esc(locale)}"${locale === 'ar' ? ' dir="rtl"' : ''}>
@@ -499,6 +507,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/logo/icon.svg" />
 ${hero ? `<link rel="preload" as="image" href="${esc(opt(hero.url, 828))}" fetchpriority="high" />` : ''}
+${firstCard ? `<link rel="preload" as="image" type="image/webp" imagesrcset="/teaser/join/${firstCard}-600.webp 600w, /teaser/join/${firstCard}-1200.webp 1200w" imagesizes="${CARD_SIZES}" fetchpriority="high" />` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'" />
 <style>
@@ -713,7 +722,7 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-key{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;width:100%;min-height:0;display:flex;flex-direction:column;padding:6px;border-radius:20px;background:#FFF8F1;color:#2B1A12;text-align:start;cursor:pointer;
   box-shadow:0 5px 0 #0A1F1E;transition:transform .08s ease,box-shadow .08s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .tz-photo{flex:1 1 auto;min-height:0;border-radius:15px;overflow:hidden;background:#E9DDD0;display:grid;place-items:center}
-.tz-photo img{width:100%;height:100%;object-fit:cover;display:block}.tz-photo i{font-style:normal;font-size:34px}
+.tz-photo picture{display:contents}.tz-photo img{width:100%;height:100%;object-fit:cover;display:block}.tz-photo i{font-style:normal;font-size:34px}
 .tz-krow{flex:none;height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 8px}
 .tz-krow b{font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tz-ring{flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid #C2410C;display:grid;place-items:center;color:transparent}
