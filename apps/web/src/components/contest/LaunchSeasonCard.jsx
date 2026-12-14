@@ -47,6 +47,8 @@ export default function LaunchSeasonCard({ onOpen, onAction, account, posted = f
   // One Today visit per mount of Today, once the campaign is known (only the card that shows counts it).
   useEffect(() => { if (s?.id && !visit && here) setVisit(countTodayVisit(s.id)) }, [s?.id, here]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!s || !here || !data.banner || !['teaser', 'upcoming', 'season', 'final', 'over', 'ended'].includes(s.phase)) return null
+  // The teaser's entrances hidden in Admin (2026-12-14): the server sends no banner then; this guards a cached answer.
+  if (s.phase === 'teaser' && s.tab?.entrances === false) return null
   // The guessing teaser (2026-12-10): the size follows the step, not the visits: large until I've guessed, then small.
   const raw = gate.gated || !data.banner.ungated ? data.banner : data.banner.ungated
   const size = raw.tone === 'teaser' ? (raw.state === 'teaserGuess' ? 'full' : 'slim')

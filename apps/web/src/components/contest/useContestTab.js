@@ -33,6 +33,8 @@ export function useContestTab() {
   const s = data?.season
   const signals = useRaceSignals(s?.id ?? null)
   if (!s || !LIVE.has(s.phase)) return null
+  // The teaser's entrances hidden in Admin (2026-12-14): no tab; /trip itself still opens (ads, shares, pushes).
+  if (s.phase === 'teaser' && s.tab?.entrances === false) return null
   const stamp = `${s.id}:${s.phase}${s.winner ? ':w' : ''}`
   return {
     label: s.tab?.label || null,
