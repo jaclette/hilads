@@ -2,8 +2,8 @@
 // the candidate countries, then the brand card. Everything it shows comes from the config (teaser/*.json) through
 // teaser.mjs: the lines, the clips, the order of the countries, the beat. 1080 × 1920, 30 fps.
 //
-// Safe area: nothing in the bottom 20 % (y > 1536) nor the right 15 % (x > 918), where the platforms put their
-// buttons and captions. Text is centred in it.
+// Safe area (2026-12-15, TikTok and Instagram): nothing in the top 220 px nor the bottom 420 px (y > 1500), nor the
+// right 15 % (x > 918), where the platforms put their buttons and captions. Text is centred in it.
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { loadFont } from '../fonts.jsx';
 import { highlightParts } from './timing.js';
@@ -12,7 +12,7 @@ const FONT = 'Lexend';
 loadFont({ family: FONT, url: staticFile('fonts/Lexend-Variable.ttf'), weight: '100 900' });
 
 export const W = 1080, H = 1920;
-export const SAFE = { left: 72, right: 918, top: 200, bottom: 1536 };
+export const SAFE = { left: 72, right: 918, top: 220, bottom: 1500 };
 const CX = (SAFE.left + SAFE.right) / 2;
 const TEXT_Y = 840;            // the centre of the text cards
 const YELLOW = '#FFD84A';
@@ -79,10 +79,11 @@ function Sticker({ at, x, y, size = 150, tilt = 0, i = 0 }) {
 }
 
 /** One line of text, centred in the safe area: in with a quick rise, out with a short fade unless it ends the video. */
-function Line({ text, length, last, size = 88 }) {
+function Line({ text, length, last, size = 88, instant = false }) {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const p = spring({ frame: f, fps, config: { damping: 16, stiffness: 190, mass: 0.7 } });
+  // instant: the video's first line is there from frame 0 (the cover frame shows the headline).
+  const p = instant ? 1 : spring({ frame: f, fps, config: { damping: 16, stiffness: 190, mass: 0.7 } });
   const out = last ? 1 : interpolate(f, [length - 4, length], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const parts = highlightParts(text);
   return (
@@ -127,6 +128,38 @@ function Brand({ scene }) {
   );
 }
 
+/** The last card (2026-12-15): the logo, then the two lines (the second two beats later), both held to the end. */
+function Bonus({ scene }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const logo = spring({ frame: f, fps, config: { damping: 12, stiffness: 150 } });
+  const [first, second] = scene.lines;
+  const line = (l, top, size, weight) => {
+    if (!l) return null;
+    const at = l.from - scene.from;
+    if (f < at) return null;
+    const p = spring({ frame: f - at, fps, config: { damping: 15, stiffness: 190, mass: 0.7 } });
+    return (
+      <div style={{ position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top, transform: `translateY(${(1 - p) * 24}px) scale(${0.94 + 0.06 * p})`,
+        opacity: Math.min(p * 1.4, 1), textAlign: 'center', fontFamily: FONT, fontWeight: weight, fontSize: size, lineHeight: 1.16, letterSpacing: -0.5,
+        color: '#fff', textShadow: '0 2px 12px rgba(0,0,0,0.22)', textWrap: 'balance' }}>
+        {highlightParts(l.text).map((pt, i) => <span key={i} style={pt.hi ? { color: YELLOW } : null}>{pt.text}</span>)}
+      </div>
+    );
+  };
+  return (
+    <AbsoluteFill style={{ background: BRAND_BG }}>
+      <AbsoluteFill style={{ background: 'radial-gradient(circle at 46% 38%, rgba(255,255,255,0.14), rgba(255,255,255,0) 55%)' }} />
+      <div style={{ position: 'absolute', left: CX - 200, top: 330, width: 400, textAlign: 'center', transform: `scale(${logo})` }}>
+        <Img src={staticFile('logo.svg')} style={{ width: 130, height: 130, borderRadius: 32, border: '4px solid rgba(255,255,255,0.85)', boxShadow: '0 12px 34px rgba(0,0,0,0.28)' }} />
+        <div style={{ marginTop: 12, fontFamily: FONT, fontWeight: 800, fontSize: 48, color: '#fff', letterSpacing: 0.5, textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>Hilads</div>
+      </div>
+      {line(first, 720, 92, 800)}
+      {line(second, 1010, 68, 700)}
+    </AbsoluteFill>
+  );
+}
+
 /** props: {scenes (timing.js timeline), clips: {country: {slot: {src, focus}}}, track: {src, start, volume} | null, total} */
 export function TeaserVideo({ scenes, clips, track = null, total }) {
   return (
@@ -143,10 +176,11 @@ export function TeaserVideo({ scenes, clips, track = null, total }) {
           ))}
           {s.kind === 'sideBySide' && <Panels items={s.panels} clips={clips} length={s.to - s.from} stickers={s.stickers} from={s.from} />}
           {s.kind === 'brand' && <Brand scene={s} />}
-          {s.kind !== 'brand' && <Veil />}
-          {s.lines.map((l, i) => (
+          {s.kind === 'bonus' && <Bonus scene={s} />}
+          {s.kind !== 'brand' && s.kind !== 'bonus' && <Veil />}
+          {s.kind !== 'bonus' && s.lines.map((l, i) => (
             <Sequence key={`l${i}`} from={l.from - s.from} durationInFrames={l.to - l.from}>
-              <Line text={l.text} length={l.to - l.from} last={k === scenes.length - 1 && i === s.lines.length - 1} size={s.kind === 'brand' ? 84 : 88} />
+              <Line text={l.text} length={l.to - l.from} last={k === scenes.length - 1 && i === s.lines.length - 1} size={s.kind === 'brand' ? 84 : 88} instant={k === 0 && i === 0} />
             </Sequence>
           ))}
         </Sequence>

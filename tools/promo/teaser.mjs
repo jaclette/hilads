@@ -136,7 +136,7 @@ async function main() {
     const all = config.versions ?? config.orders.map((order) => ({ order, lang: 'en' }));
     const made = [];
     for (const { order, lang } of all) for (const kind of config.track?.file ? ['silent', 'music'] : ['silent']) {
-      const file = `${path.join(out, `${config.name}-${config.versions ? `${lang}-` : ''}${orderName(order)}`)}-${kind}.mp4`;
+      const file = config.file ? path.join(out, config.file.replace('{lang}', lang)) : `${path.join(out, `${config.name}-${config.versions ? `${lang}-` : ''}${orderName(order)}`)}-${kind}.mp4`;
       made.push({ file, order, kind, lang, bytes: (await stat(file)).size });
     }
     if (!token) throw new Error('No PROMO_TOKEN in tools/promo/.env');
@@ -192,12 +192,14 @@ async function main() {
     for (const [kind, tr] of kinds) {
       const inputProps = { scenes, clips, track: tr, total };
       const composition = await selectComposition({ serveUrl, id: 'Teaser', inputProps });
-      const file = `${base}-${kind}.mp4`;
+      // config.file (2026-12-15): one silent file per language, e.g. "teaser3_{lang}.mp4".
+      const file = config.file ? path.join(out, config.file.replace('{lang}', lang)) : `${base}-${kind}.mp4`;
       console.log(`Rendering ${path.basename(file)} (on screen: ${Object.entries(st).map(([c, n]) => `${c} ${(n / FPS).toFixed(2)} s`).join(', ')})…`);
       // CRF first, then a fixed bitrate if a busy cut goes over 20 MB.
       for (const enc of [{ crf: 20 }, { videoBitrate: '7M' }]) {
-        await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: file, inputProps, muted: !tr, pixelFormat: 'yuv420p',
-          ...(tr ? { audioCodec: 'aac', audioBitrate: '192k' } : {}), ...enc, x264Preset: 'slow' });
+        await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: file, inputProps, muted: !tr && !config.silentAudio, pixelFormat: 'yuv420p',
+          // silentAudio: a silent AAC track all the same, which every platform accepts (some refuse a file without audio).
+          ...(tr || config.silentAudio ? { audioCodec: 'aac', audioBitrate: '128k', enforceAudioTrack: !tr } : {}), ...enc, x264Preset: 'slow' });
         if ((await stat(file)).size <= MAX_BYTES) break;
         console.log(`  ${((await stat(file)).size / 1048576).toFixed(1)} MB, again at 7 Mb/s`);
       }
@@ -228,7 +230,7 @@ function readme(config, made) {
   const L = [`# ${config.name}`, '', `Short vertical teaser (Reels, TikTok, Shorts): 1080 × 1920, 30 fps, H.264, under ${MAX_BYTES / 1048576} MB, no watermark.`,
     `Made with \`npm run teaser -- ${path.relative(path.join(repo, 'tools/promo'), path.resolve(configPath))}\` in tools/promo (Remotion, src/teaser/).`,
     'Everything that changes between versions is in that config file: edit the text and run it again.', '', '## Videos', ''];
-  for (const m of made) L.push(`- \`${path.basename(m.file)}\`: ${m.lang.toUpperCase()}, order ${m.order.map((c) => config.countries[c]).join(', ')}, ${m.kind === 'silent' ? 'no sound' : 'with the track'}, ${(m.bytes / 1048576).toFixed(1)} MB`);
+  for (const m of made) L.push(`- \`${path.basename(m.file)}\`: ${m.lang.toUpperCase()}, order ${m.order.map((c) => config.countries[c]).join(', ')}, ${m.kind === 'silent' ? (config.silentAudio ? 'silent audio track' : 'no sound') : 'with the track'}, ${(m.bytes / 1048576).toFixed(1)} MB`);
   const st = screenTime(timeline(config, made[0]?.order ?? Object.keys(config.countries), FPS, langs[0]));
   L.push('', `Each country is on screen exactly as long as the others (${(Object.values(st)[0] / FPS).toFixed(1)} s, side by side counted for each), with shots of the same kind for every country in each card. Cuts are on the beat (${config.bpm} bpm).`, '', '## Cards', '');
   for (const s of config.scenes) {
@@ -238,7 +240,7 @@ function readme(config, made) {
   const licence = (x) => (x.site === 'pexels' ? config.pexelsLicense : config.clipLicense);
   L.push('', '## Clips', '');
   for (const lic of [config.clipLicense, config.pexelsLicense].filter(Boolean)) L.push(`- ${lic.name} (${lic.url}): ${lic.note}`);
-  L.push('', 'Checked on every clip: no AI-generated tag, no close-up faces, no readable logos or brand signs. None of the clips of earlier teasers is reused.', '',
+  L.push('', `Checked on every clip: no AI-generated tag, no close-up faces, no readable logos or brand signs.${config.clipsReused ? ` ${config.clipsReused}` : ' None of the clips of earlier teasers is reused.'}`, '',
     '| Country | Shot | Page | Author | Licence | Source | Used from |', '|---|---|---|---|---|---|---|');
   const rows = [...Object.entries(config.clips).map(([c, s]) => [config.countries[c], s]), ...(config.extras ? [['(no country)', config.extras]] : [])];
   for (const [name, slots] of rows) for (const [slot, x] of Object.entries(slots)) {
@@ -246,7 +248,7 @@ function readme(config, made) {
   }
   L.push('', '## Music', '');
   if (config.track?.file) L.push(`"${config.track.title}" by ${config.track.author}: ${config.track.page}. ${config.track.license}. ${config.track.bpm ? `${config.track.bpm} bpm, ` : ''}used from ${config.track.start ?? 0} s, faded out over the last second. ${config.track.note ?? ''}`);
-  else L.push('No track: only the silent versions.');
+  else L.push(config.silentAudio ? 'No music and no voice: a silent audio track (AAC) so every platform accepts the file.' : 'No track: only the silent versions.');
   L.push('', '## Font', '', 'Lexend (SIL Open Font License 1.1, tools/promo/fonts/Lexend-OFL.txt).', '');
   if (config.captions && Object.keys(config.captions).length) L.push('## Captions', '', 'In captions.txt.', '');
   if (config.notes?.length) L.push('## Notes', '', ...config.notes.map((n) => `- ${n}`), '');

@@ -52,9 +52,13 @@ export function timeline(config, order, fps = 30, lang = 'en') {
     if (s.kind === 'montage') {
       const beats = Math.round((to - from) / beat);
       const splitBeats = s.split ? 1 : 0;
-      const counts = share(beats - splitBeats, order.length);
+      // `lead` (2026-12-15): the scene opens on its first beat with the three side by side (that slot), so the
+      // video's first frame, its cover, points to no country.
+      const leadBeats = s.lead ? 1 : 0;
+      const counts = share(beats - splitBeats - leadBeats, order.length);
       const turned = rotate(order, s.rotate ?? 0);
       let at = from;
+      const lead = s.lead ? [{ split: true, slot: s.lead, countries: order, from, to: (at = Math.round(from + beat)) }] : [];
       scene.shots = turned.map((country, i) => {
         const start = at;
         at = Math.round(start + counts[i] * beat);
@@ -62,6 +66,7 @@ export function timeline(config, order, fps = 30, lang = 'en') {
       });
       if (s.split) scene.shots.push({ split: true, slot: s.split, countries: order, from: at, to });
       else scene.shots[scene.shots.length - 1].to = to;
+      scene.shots.unshift(...lead);
       // A "?" on each country's shot (2026-12-12), a beat after it comes in.
       if (s.stickers) scene.shots.forEach((shot) => { if (!shot.split) shot.sticker = Math.round(shot.from + Math.min(beat, (shot.to - shot.from) / 3)); });
     } else if (s.kind === 'shots') {
@@ -79,6 +84,9 @@ export function timeline(config, order, fps = 30, lang = 'en') {
       scene.stickers = order.map((_, i) => Math.round(from + (i + 1) * beat));
     } else if (s.kind === 'brand') {
       scene.stampAt = Math.round(from + 2 * beat);
+    } else if (s.kind === 'bonus') {
+      // The last card (2026-12-15): the first line from the start, the second joins it two beats later; both stay.
+      scene.lines = scene.lines.map((l, i) => ({ ...l, from: i ? Math.round(from + 2 * beat) : from, to }));
     }
     return scene;
   });

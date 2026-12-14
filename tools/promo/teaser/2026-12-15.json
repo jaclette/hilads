@@ -1,0 +1,329 @@
+{
+  "name": "teaser-2026-12-15",
+  "out": "docs/videos/teaser/2026-12-15",
+  "bpm": 120,
+  "countries": {
+    "vietnam": "Vietnam",
+    "japan": "Japan",
+    "mexico": "Mexico"
+  },
+  "versions": [
+    {
+      "lang": "en",
+      "order": [
+        "vietnam",
+        "japan",
+        "mexico"
+      ]
+    },
+    {
+      "lang": "es",
+      "order": [
+        "mexico",
+        "vietnam",
+        "japan"
+      ]
+    },
+    {
+      "lang": "id",
+      "order": [
+        "japan",
+        "mexico",
+        "vietnam"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "from": 0,
+      "to": 3.5,
+      "kind": "montage",
+      "slot": "culture",
+      "note": "the trip: the three side by side on the first beat (the cover frame), then one shot per country",
+      "lines": {
+        "en": [
+          "Win 7 days in a *mystery* destination."
+        ],
+        "es": [
+          "Gana 7 días en un destino *misterioso*."
+        ],
+        "id": [
+          "Menangin 7 hari di destinasi *misterius*."
+        ]
+      },
+      "lead": "culture"
+    },
+    {
+      "from": 3.5,
+      "to": 8.0,
+      "kind": "montage",
+      "slot": "icon",
+      "rotate": 1,
+      "stickers": true,
+      "note": "one shot per country, a ? on each",
+      "lines": {
+        "en": [
+          "Vietnam, Japan or Mexico?"
+        ],
+        "es": [
+          "¿Vietnam, Japón o México?"
+        ],
+        "id": [
+          "Vietnam, Jepang, atau Meksiko?"
+        ]
+      }
+    },
+    {
+      "from": 8.0,
+      "to": 11.5,
+      "kind": "shots",
+      "use": [
+        "photo"
+      ],
+      "note": "someone taking a photo with a phone",
+      "lines": {
+        "en": [
+          "It's a photo game.\nOne photo a day."
+        ],
+        "es": [
+          "Es un juego de fotos.\nUna foto al día."
+        ],
+        "id": [
+          "Ini game foto.\nSatu foto sehari."
+        ]
+      }
+    },
+    {
+      "from": 11.5,
+      "to": 15.5,
+      "kind": "shots",
+      "use": [
+        "plane",
+        "road"
+      ],
+      "note": "travel: plane window, then the road",
+      "lines": {
+        "en": [
+          "The best player wins the trip."
+        ],
+        "es": [
+          "El mejor jugador gana el viaje."
+        ],
+        "id": [
+          "Pemain terbaik menangin tripnya."
+        ]
+      }
+    },
+    {
+      "from": 15.5,
+      "to": 19,
+      "kind": "sideBySide",
+      "slot": "panel",
+      "note": "the three countries side by side, ? stickers",
+      "lines": {
+        "en": [
+          "Guess where."
+        ],
+        "es": [
+          "Adivina dónde."
+        ],
+        "id": [
+          "Tebak ke mana?"
+        ]
+      }
+    },
+    {
+      "from": 19,
+      "to": 22,
+      "kind": "bonus",
+      "note": "last card: the logo, the deadline, then the bonus",
+      "lines": {
+        "en": [
+          "Guess before January 1.",
+          "Start the contest with a *10-point bonus*."
+        ],
+        "es": [
+          "Adivina antes del 1 de enero.",
+          "Empieza el concurso con *10 puntos extra*."
+        ],
+        "id": [
+          "Tebak sebelum 1 Januari.",
+          "Mulai kontes dengan *bonus 10 poin*."
+        ]
+      }
+    }
+  ],
+  "clipLicense": {
+    "name": "Pixabay Content License",
+    "url": "https://pixabay.com/service/license-summary/",
+    "note": "Free for commercial use including advertising, no attribution required, modification allowed. Not allowed: standalone resale, recognisable brands used commercially, misleading use, use in a trademark."
+  },
+  "pexelsLicense": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "note": "Free for commercial use including advertising, no attribution required, modification allowed. Not allowed: selling unaltered copies, implying endorsement by people or brands shown, showing identifiable people in a bad light, redistributing as stock."
+  },
+  "clips": {
+    "vietnam": {
+      "culture": {
+        "id": 59303,
+        "page": "https://pixabay.com/videos/id-59303/",
+        "url": "https://cdn.pixabay.com/video/2020/12/15/59303-492700405_large.mp4",
+        "author": "trilemedia",
+        "source": "4096x2160",
+        "seconds": 10,
+        "start": 2.0,
+        "focus": 0.45,
+        "label": "Basket boats in the coconut forest, Hoi An (aerial)"
+      },
+      "icon": {
+        "id": 221990,
+        "page": "https://pixabay.com/videos/id-221990/",
+        "url": "https://cdn.pixabay.com/video/2024/07/19/221990_large.mp4",
+        "author": "1990media",
+        "source": "3840x2160",
+        "seconds": 11,
+        "start": 2.0,
+        "focus": 0.5,
+        "label": "Ha Long Bay, boats between the karsts"
+      },
+      "panel": {
+        "id": 178426,
+        "page": "https://pixabay.com/videos/id-178426/",
+        "url": "https://cdn.pixabay.com/video/2023/08/30/178426-859483725_large.mp4",
+        "author": "chuduyen215",
+        "source": "3840x2160",
+        "seconds": 20,
+        "start": 8.0,
+        "focus": 0.45,
+        "label": "Rice terraces (aerial)"
+      }
+    },
+    "japan": {
+      "culture": {
+        "id": 334650,
+        "page": "https://pixabay.com/videos/id-334650/",
+        "url": "https://cdn.pixabay.com/video/2026/02/15/334650_large.mp4",
+        "author": "stephnino",
+        "source": "3840x2160",
+        "seconds": 10,
+        "start": 4.5,
+        "focus": 0.5,
+        "label": "Kiyomizu-dera in autumn, Kyoto"
+      },
+      "icon": {
+        "id": 214939,
+        "page": "https://pixabay.com/videos/id-214939/",
+        "url": "https://cdn.pixabay.com/video/2024/06/02/214939_large.mp4",
+        "author": "kanenori",
+        "source": "3840x2160",
+        "seconds": 13,
+        "start": 3.0,
+        "focus": 0.47,
+        "label": "Mount Fuji over the clouds"
+      },
+      "panel": {
+        "id": 298643,
+        "page": "https://pixabay.com/videos/id-298643/",
+        "url": "https://cdn.pixabay.com/video/2025/08/20/298643_large.mp4",
+        "author": "kanenori",
+        "source": "2160x3840",
+        "seconds": 21,
+        "start": 13.0,
+        "focus": 0.5,
+        "label": "Yasaka pagoda at sunset, Kyoto"
+      }
+    },
+    "mexico": {
+      "culture": {
+        "id": "pexels-33112851",
+        "site": "pexels",
+        "page": "https://www.pexels.com/video/aerial-view-of-guanajuato-s-colorful-streets-33112851/",
+        "url": "https://videos.pexels.com/video-files/33112851/14114188_3840_2160_30fps.mp4",
+        "author": "Juan TM",
+        "source": "3840x2160",
+        "seconds": 8,
+        "start": 2.0,
+        "focus": 0.38,
+        "label": "Guanajuato basilica and colourful streets (aerial)"
+      },
+      "icon": {
+        "id": "pexels-30514510",
+        "site": "pexels",
+        "page": "https://www.pexels.com/video/chichen-itza-pyramid-under-blue-skies-30514510/",
+        "url": "https://videos.pexels.com/video-files/30514510/13073508_2160_3840_30fps.mp4",
+        "author": "Jesus Alfonso",
+        "source": "2160x3840",
+        "seconds": 5,
+        "start": 0.3,
+        "focus": 0.5,
+        "label": "Chichén Itzá under a blue sky"
+      },
+      "panel": {
+        "id": "pexels-26956614",
+        "site": "pexels",
+        "page": "https://www.pexels.com/video/the-water-is-blue-and-surrounded-by-trees-26956614/",
+        "url": "https://videos.pexels.com/video-files/26956614/12036637_3840_2160_30fps.mp4",
+        "author": "Florian Delée",
+        "source": "3840x2160",
+        "seconds": 14,
+        "start": 4.0,
+        "focus": 0.5,
+        "label": "Cenote with a waterfall, Yucatán"
+      }
+    }
+  },
+  "extras": {
+    "photo": {
+      "id": "pexels-26626394",
+      "site": "pexels",
+      "page": "https://www.pexels.com/video/a-person-holding-a-cell-phone-with-a-sunset-in-the-background-26626394/",
+      "url": "https://videos.pexels.com/video-files/26626394/11978853_2160_3840_60fps.mp4",
+      "author": "Ahmed",
+      "source": "2160x3840",
+      "seconds": 8,
+      "start": 0.2,
+      "focus": 0.5,
+      "label": "Taking a photo with a phone, from behind, sunset over water"
+    },
+    "plane": {
+      "id": "pexels-35546312",
+      "site": "pexels",
+      "page": "https://www.pexels.com/video/aerial-view-of-airplane-wing-mid-flight-35546312/",
+      "url": "https://videos.pexels.com/video-files/35546312/15059495_2160_3840_30fps.mp4",
+      "author": "Aman Uttam",
+      "source": "2160x3840",
+      "seconds": 11,
+      "start": 1.0,
+      "focus": 0.5,
+      "label": "Plane window, wing over the clouds (cropped to leave out a stencil)",
+      "crop": {
+        "x": 0.33,
+        "y": 0.04,
+        "w": 0.67
+      }
+    },
+    "road": {
+      "id": "pexels-28346937",
+      "site": "pexels",
+      "page": "https://www.pexels.com/video/a-view-from-inside-a-car-looking-at-the-road-28346937/",
+      "url": "https://videos.pexels.com/video-files/28346937/12364110_2160_3840_30fps.mp4",
+      "author": "fabian Phot",
+      "source": "2160x3840",
+      "seconds": 22,
+      "start": 10.0,
+      "focus": 0.5,
+      "label": "The road ahead, mountains and a lake"
+    }
+  },
+  "notes": [
+    "Starts from teaser-2026-12-12 (video 2): same clips, cards and beat. Changes: three languages, the last card is the early guess bonus, silent with a silent audio track, the first beat shows the three countries side by side so the first frame (the cover) points to no country, and the '?' card is half a second longer (the photo card half a second shorter) so the three countries keep exactly equal screen time.",
+    "Spanish: neutral Latin American, tú. The last card uses /join's own words: 'Adivina antes del…' and '10 puntos extra' (/join says 'puntos extra', not 'bonus').",
+    "Indonesian: casual (menangin, game, trip), the last card word for word as /join ('Tebak sebelum … mulai kontes dengan bonus 10 poin').",
+    "Country order: English Vietnam, Japan, Mexico; Spanish Mexico, Vietnam, Japan; Indonesian Japan, Mexico, Vietnam.",
+    "The plane window clip is cropped to its upper right to leave out a 'do not walk' stencil on the wing; no airline marking is visible."
+  ],
+  "silentAudio": true,
+  "file": "teaser3_{lang}.mp4",
+  "clipsReused": "Same clips as teaser-2026-12-12 (video 2), on purpose: this is a new version of that edit."
+}
