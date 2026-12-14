@@ -1766,6 +1766,51 @@ final class Contest
         'ar' => ['القواعد الرسمية', 'ستُنشر القواعد الرسمية للمسابقة هنا قبل بدايتها.'],
     ];
 
+    /** The teaser rules' early guess bonus clause (2026-12-14), while Admin has the bonus on; {points}, {deadline}. */
+    private const RULES_TEASER_BONUS = [
+        'en' => ['Early guess bonus', 'A Hilads account with a guess recorded for the "guess the destination" game before {deadline} starts the contest with {points} points. The bonus is the same whatever was guessed: a right or wrong guess changes no points, no ranking and no prize. A guess made without an account counts only once an account holds it before that time. One bonus per person: one per account and one per device. Hilads team and test accounts don\'t get it. It counts only for a participant who joins the contest and is eligible under the official rules, and it is removed in case of fraud.'],
+        'fr' => ['Bonus de pronostic anticipé', 'Un compte Hilads qui a un pronostic enregistré au jeu « devine la destination » avant le {deadline} commence le concours avec {points} points. Le bonus est le même quel que soit le pronostic : un pronostic juste ou faux ne change ni les points, ni le classement, ni le prix. Un pronostic fait sans compte compte seulement si un compte le détient avant cette date. Un bonus par personne : un par compte et un par appareil. Les comptes de l\'équipe Hilads et de test n\'en reçoivent pas. Il compte seulement pour un participant qui rejoint le concours et remplit les conditions du règlement officiel, et il est retiré en cas de fraude.'],
+        'vi' => ['Thưởng đoán sớm', 'Tài khoản Hilads có dự đoán được ghi nhận cho trò chơi "đoán điểm đến" trước {deadline} sẽ bắt đầu cuộc thi với {points} điểm. Thưởng như nhau dù bạn đoán gì: đoán đúng hay sai không thay đổi điểm, thứ hạng hay giải thưởng. Dự đoán không có tài khoản chỉ được tính khi một tài khoản giữ dự đoán đó trước thời điểm này. Mỗi người một lần thưởng: một cho mỗi tài khoản và một cho mỗi thiết bị. Tài khoản của đội Hilads và tài khoản thử nghiệm không được nhận. Thưởng chỉ tính cho người tham gia cuộc thi và đủ điều kiện theo thể lệ chính thức, và bị hủy nếu gian lận.'],
+        'es' => ['Bonus por apuesta anticipada', 'Una cuenta de Hilads con una apuesta registrada en el juego «adivina el destino» antes del {deadline} empieza el concurso con {points} puntos. El bonus es el mismo sea cual sea la apuesta: acertar o fallar no cambia los puntos, la clasificación ni el premio. Una apuesta hecha sin cuenta solo cuenta si una cuenta la tiene antes de esa fecha. Un bonus por persona: uno por cuenta y uno por dispositivo. Las cuentas del equipo de Hilads y de prueba no lo reciben. Solo cuenta para un participante que se une al concurso y cumple las bases oficiales, y se retira en caso de fraude.'],
+        'it' => ['Bonus per la scelta anticipata', 'Un account Hilads con una scelta registrata nel gioco «indovina la destinazione» prima del {deadline} inizia il concorso con {points} punti. Il bonus è lo stesso qualunque sia la scelta: indovinare o sbagliare non cambia punti, classifica né premio. Una scelta fatta senza account conta solo se un account la detiene prima di quel momento. Un bonus a persona: uno per account e uno per dispositivo. Gli account del team Hilads e di prova non lo ricevono. Conta solo per un partecipante che si iscrive al concorso e ne ha i requisiti secondo il regolamento ufficiale, e viene tolto in caso di frode.'],
+        'pt-br' => ['Bônus de palpite antecipado', 'Uma conta Hilads com um palpite registrado no jogo "adivinhe o destino" antes de {deadline} começa o concurso com {points} pontos. O bônus é o mesmo seja qual for o palpite: acertar ou errar não muda pontos, ranking nem prêmio. Um palpite feito sem conta só conta se uma conta o tiver antes desse momento. Um bônus por pessoa: um por conta e um por aparelho. Contas da equipe Hilads e de teste não recebem. Ele só conta para um participante que entra no concurso e cumpre o regulamento oficial, e é retirado em caso de fraude.'],
+        'pt-pt' => ['Bónus de palpite antecipado', 'Uma conta Hilads com um palpite registado no jogo «adivinha o destino» antes de {deadline} começa o concurso com {points} pontos. O bónus é o mesmo seja qual for o palpite: acertar ou errar não muda pontos, classificação nem prémio. Um palpite feito sem conta só conta se uma conta o tiver antes desse momento. Um bónus por pessoa: um por conta e um por dispositivo. Contas da equipa Hilads e de teste não o recebem. Só conta para um participante que entra no concurso e cumpre o regulamento oficial, e é retirado em caso de fraude.'],
+        'de' => ['Bonus für frühe Tipps', 'Ein Hilads-Konto mit einem Tipp im Spiel „Errate das Reiseziel“, der vor dem {deadline} gespeichert wurde, startet mit {points} Punkten in den Wettbewerb. Der Bonus ist gleich, egal was getippt wurde: Ein richtiger oder falscher Tipp ändert weder Punkte noch Rangliste noch Preis. Ein Tipp ohne Konto zählt nur, wenn ein Konto ihn vor diesem Zeitpunkt hält. Ein Bonus pro Person: einer pro Konto und einer pro Gerät. Konten des Hilads-Teams und Testkonten erhalten ihn nicht. Er zählt nur für Teilnehmende, die dem Wettbewerb beitreten und nach den offiziellen Teilnahmebedingungen teilnahmeberechtigt sind, und wird bei Betrug entfernt.'],
+        'nl' => ['Bonus voor een vroege gok', 'Een Hilads-account met een gok voor het spel "raad de bestemming", vastgelegd vóór {deadline}, begint de wedstrijd met {points} punten. De bonus is gelijk, wat er ook gegokt is: een goede of foute gok verandert geen punten, ranglijst of prijs. Een gok zonder account telt alleen als een account hem vóór dat moment heeft. Eén bonus per persoon: één per account en één per toestel. Accounts van het Hilads-team en testaccounts krijgen hem niet. Hij telt alleen voor een deelnemer die meedoet aan de wedstrijd en volgens het officiële reglement mag deelnemen, en wordt bij fraude ingetrokken.'],
+        'zh-hans' => ['提前竞猜奖励', '在{deadline}前为“猜目的地”游戏记录了竞猜的 Hilads 账户，开赛即有 {points} 分。无论猜哪里，奖励都一样：猜对或猜错都不会改变积分、排名或奖品。没有账户时做出的竞猜，只有在此时间前由某个账户持有才算。每人仅一次奖励：每个账户一次、每台设备一次。Hilads 团队账户和测试账户不享有。奖励仅适用于加入比赛并符合官方规则参赛条件的参赛者，如有作弊将被取消。'],
+        'zh-hant' => ['提前猜測獎勵', '在{deadline}前為「猜目的地」遊戲記錄了猜測的 Hilads 帳戶，開賽即有 {points} 分。無論猜哪裡，獎勵都一樣：猜對或猜錯都不會改變積分、排名或獎品。沒有帳戶時做出的猜測，只有在此時間前由某個帳戶持有才算。每人僅一次獎勵：每個帳戶一次、每台裝置一次。Hilads 團隊帳戶和測試帳戶不適用。獎勵僅適用於加入比賽並符合官方規則參賽資格的參賽者，如有作弊將被取消。'],
+        'ja' => ['早期予想ボーナス', '{deadline}までに「行き先を当てよう」ゲームの予想が記録されたHiladsアカウントは、{points}ポイントでコンテストを始めます。ボーナスはどこを予想しても同じです。予想が当たっても外れても、ポイント、ランキング、賞品は変わりません。アカウントなしの予想は、この時点までにアカウントに保存された場合にのみ有効です。ボーナスは1人1回：1アカウントにつき1回、1端末につき1回。Hiladsチームのアカウントとテスト用アカウントは対象外です。コンテストに参加し、公式ルールの参加資格を満たす参加者にのみ適用され、不正があった場合は取り消されます。'],
+        'ko' => ['조기 예상 보너스', '{deadline} 전에 "목적지 맞히기" 게임의 예상이 기록된 Hilads 계정은 {points}점으로 대회를 시작합니다. 보너스는 무엇을 예상했든 같습니다. 예상이 맞든 틀리든 점수, 순위, 상품은 바뀌지 않습니다. 계정 없이 한 예상은 이 시점 전에 계정에 저장된 경우에만 인정됩니다. 1인당 1회: 계정당 1회, 기기당 1회. Hilads 팀 계정과 테스트 계정은 받을 수 없습니다. 대회에 참가하고 공식 규칙의 참가 자격을 갖춘 참가자에게만 적용되며, 부정행위가 있으면 취소됩니다.'],
+        'fil' => ['Bonus sa maagang hula', 'Ang Hilads account na may hulang naitala sa larong "hulaan ang destinasyon" bago ang {deadline} ay magsisimula sa contest nang may {points} points. Pareho ang bonus kahit ano ang hula: tama man o mali ang hula, walang nagbabago sa points, ranking o premyo. Ang hulang ginawa nang walang account ay bibilangin lang kung may account na may hawak nito bago ang oras na iyon. Isang bonus bawat tao: isa bawat account at isa bawat device. Hindi ito makukuha ng mga account ng Hilads team at ng mga test account. Bibilangin lang ito para sa kalahok na sumali sa contest at kwalipikado ayon sa opisyal na patakaran, at aalisin ito kapag may pandaraya.'],
+        'th' => ['โบนัสทายล่วงหน้า', 'บัญชี Hilads ที่มีคำทายบันทึกไว้ในเกม "ทายจุดหมาย" ก่อน {deadline} จะเริ่มการประกวดด้วย {points} คะแนน โบนัสเท่ากันไม่ว่าจะทายอะไร การทายถูกหรือผิดไม่เปลี่ยนคะแนน อันดับ หรือรางวัล คำทายที่ทำโดยไม่มีบัญชีจะนับเฉพาะเมื่อมีบัญชีถือคำทายนั้นไว้ก่อนเวลาดังกล่าว หนึ่งโบนัสต่อคน: หนึ่งครั้งต่อบัญชีและหนึ่งครั้งต่ออุปกรณ์ บัญชีของทีม Hilads และบัญชีทดสอบไม่ได้รับ โบนัสนับเฉพาะผู้เข้าร่วมที่เข้าร่วมการประกวดและมีสิทธิ์ตามกติกาอย่างเป็นทางการ และจะถูกยกเลิกหากมีการโกง'],
+        'id' => ['Bonus tebakan awal', 'Akun Hilads yang memiliki tebakan tercatat untuk permainan "tebak destinasinya" sebelum {deadline} memulai kontes dengan {points} poin. Bonusnya sama apa pun tebakannya: tebakan benar atau salah tidak mengubah poin, peringkat, maupun hadiah. Tebakan tanpa akun hanya dihitung jika sebuah akun memegangnya sebelum waktu tersebut. Satu bonus per orang: satu per akun dan satu per perangkat. Akun tim Hilads dan akun uji tidak mendapatkannya. Bonus hanya berlaku bagi peserta yang bergabung dengan kontes dan memenuhi syarat menurut aturan resmi, dan dibatalkan jika ada kecurangan.'],
+        'hi' => ['जल्दी अंदाज़ा बोनस', 'जिस Hilads अकाउंट में "मंज़िल का अंदाज़ा लगाओ" गेम का अंदाज़ा {deadline} से पहले दर्ज है, वह {points} पॉइंट्स के साथ प्रतियोगिता शुरू करता है। अंदाज़ा कुछ भी हो, बोनस एक जैसा है: सही या गलत अंदाज़े से पॉइंट्स, रैंकिंग या इनाम नहीं बदलते। बिना अकाउंट के लगाया गया अंदाज़ा तभी गिना जाता है जब उस समय से पहले कोई अकाउंट उसे रखता हो। हर व्यक्ति को एक बोनस: हर अकाउंट पर एक और हर डिवाइस पर एक। Hilads टीम और टेस्ट अकाउंट्स को यह नहीं मिलता। यह सिर्फ़ उस प्रतिभागी के लिए गिना जाता है जो प्रतियोगिता में शामिल होता है और आधिकारिक नियमों के अनुसार योग्य है, और धोखाधड़ी होने पर हटा दिया जाता है।'],
+        'ru' => ['Бонус за ранний выбор', 'Аккаунт Hilads, в котором до {deadline} записан вариант в игре «Угадай направление», начинает конкурс с {points} очками. Бонус одинаковый при любом выборе: верный или неверный вариант не меняет ни очков, ни рейтинга, ни приза. Вариант, выбранный без аккаунта, засчитывается, только если до этого момента он закреплён за аккаунтом. Один бонус на человека: один на аккаунт и один на устройство. Аккаунты команды Hilads и тестовые аккаунты его не получают. Он засчитывается только участнику, который присоединился к конкурсу и соответствует условиям официальных правил, и отменяется в случае мошенничества.'],
+        'ar' => ['مكافأة التوقع المبكر', 'حساب Hilads الذي سُجّل له توقع في لعبة «خمّن الوجهة» قبل {deadline} يبدأ المسابقة بـ {points} نقاط. المكافأة نفسها مهما كان التوقع: التوقع الصحيح أو الخاطئ لا يغيّر النقاط ولا الترتيب ولا الجائزة. التوقع الذي يتم بلا حساب لا يُحتسب إلا إذا كان مسجلًا في حساب قبل هذا الموعد. مكافأة واحدة لكل شخص: واحدة لكل حساب وواحدة لكل جهاز. لا تحصل عليها حسابات فريق Hilads وحسابات الاختبار. لا تُحتسب إلا للمشارك الذي ينضم إلى المسابقة ويستوفي شروط القواعد الرسمية، وتُلغى في حال الاحتيال.'],
+    ];
+    /** The teaser rules' store statement (2026-12-14, App Review guideline 5.3). */
+    private const RULES_TEASER_STORES = [
+        'en' => ['Apple and Google', 'Apple Inc. and Google LLC are not sponsors of this contest and are not involved in it in any way.'],
+        'fr' => ['Apple et Google', 'Apple Inc. et Google LLC ne sont pas sponsors de ce concours et n\'y sont associés d\'aucune manière.'],
+        'vi' => ['Apple và Google', 'Apple Inc. và Google LLC không phải là nhà tài trợ của cuộc thi này và không liên quan đến cuộc thi dưới bất kỳ hình thức nào.'],
+        'es' => ['Apple y Google', 'Apple Inc. y Google LLC no patrocinan este concurso y no participan en él de ninguna manera.'],
+        'it' => ['Apple e Google', 'Apple Inc. e Google LLC non sono sponsor di questo concorso e non sono coinvolte in alcun modo.'],
+        'pt-br' => ['Apple e Google', 'A Apple Inc. e a Google LLC não patrocinam este concurso e não estão envolvidas nele de nenhuma forma.'],
+        'pt-pt' => ['Apple e Google', 'A Apple Inc. e a Google LLC não patrocinam este concurso e não estão envolvidas nele de forma alguma.'],
+        'de' => ['Apple und Google', 'Apple Inc. und Google LLC sind keine Sponsoren dieses Wettbewerbs und in keiner Weise daran beteiligt.'],
+        'nl' => ['Apple en Google', 'Apple Inc. en Google LLC zijn geen sponsors van deze wedstrijd en zijn er op geen enkele manier bij betrokken.'],
+        'zh-hans' => ['Apple 与 Google', 'Apple Inc. 和 Google LLC 不是本比赛的赞助方，也不以任何方式参与本比赛。'],
+        'zh-hant' => ['Apple 與 Google', 'Apple Inc. 和 Google LLC 並非本比賽的贊助者，也未以任何方式參與本比賽。'],
+        'ja' => ['AppleとGoogle', 'Apple Inc.およびGoogle LLCは本コンテストのスポンサーではなく、いかなる形でも関与していません。'],
+        'ko' => ['Apple 및 Google', 'Apple Inc.와 Google LLC는 이 대회의 후원사가 아니며 어떤 방식으로도 관여하지 않습니다.'],
+        'fil' => ['Apple at Google', 'Ang Apple Inc. at Google LLC ay hindi sponsor ng contest na ito at walang anumang kinalaman dito.'],
+        'th' => ['Apple และ Google', 'Apple Inc. และ Google LLC ไม่ใช่ผู้สนับสนุนการประกวดนี้ และไม่มีส่วนเกี่ยวข้องใด ๆ ทั้งสิ้น'],
+        'id' => ['Apple dan Google', 'Apple Inc. dan Google LLC bukan sponsor kontes ini dan tidak terlibat dengan cara apa pun.'],
+        'hi' => ['Apple और Google', 'Apple Inc. और Google LLC इस प्रतियोगिता के प्रायोजक नहीं हैं और किसी भी तरह से इससे जुड़े नहीं हैं।'],
+        'ru' => ['Apple и Google', 'Apple Inc. и Google LLC не являются спонсорами этого конкурса и никак в нём не участвуют.'],
+        'ar' => ['Apple وGoogle', 'شركتا Apple Inc. وGoogle LLC ليستا راعيتين لهذه المسابقة ولا علاقة لهما بها بأي شكل.'],
+    ];
+
     public static function rules(?int $seasonId, string $locale): array
     {
         $pdo = Database::pdo();
@@ -1775,7 +1820,16 @@ final class Contest
         if ($v !== null && self::phase($v) === 'teaser') {
             $l = DailyI18n::normalize($locale);
             [$h, $p] = self::RULES_TEASER[$l] ?? self::RULES_TEASER['en'];
-            return ['season' => null, 'locale' => $l, 'body' => "# {$h}\n\n{$p}", 'isFinal' => false, 'version' => 0, 'updatedAt' => null, 'teaser' => true];
+            $body = "# {$h}\n\n{$p}";
+            // The early guess bonus's clause while it's on, then the store statement (2026-12-14, App Review 5.3).
+            if (class_exists('ContestBonus') && ContestBonus::on($v) && ($bd = ContestBonus::deadline($v)) !== null) {
+                [$bh, $bp] = self::RULES_TEASER_BONUS[$l] ?? self::RULES_TEASER_BONUS['en'];
+                $when = ($l === 'en' ? gmdate('j F Y, H:i', $bd) : gmdate('Y-m-d H:i', $bd)) . ' UTC';
+                $body .= "\n\n## {$bh}\n\n" . strtr($bp, ['{points}' => (string) ContestBonus::points($v), '{deadline}' => $when]);
+            }
+            [$sh, $sp] = self::RULES_TEASER_STORES[$l] ?? self::RULES_TEASER_STORES['en'];
+            $body .= "\n\n## {$sh}\n\n{$sp}";
+            return ['season' => null, 'locale' => $l, 'body' => $body, 'isFinal' => false, 'version' => 0, 'updatedAt' => null, 'teaser' => true];
         }
         $season = $seasonId !== null ? self::season($seasonId) : null;
         if ($season === null) {
@@ -1823,6 +1877,8 @@ final class Contest
 
 ## 1. Organiser
 The {{season}} (the "Contest") is organised by [TBD: organiser's legal name, legal form, registered address and company number] ("Hilads", "we"), the publisher of the Hilads app and website.
+
+Apple Inc. and Google LLC are not sponsors of the Contest and are not involved in it in any way.
 
 ## 2. Dates
 The Contest runs from {{start}} to {{end}} ({{weeks}} weeks): a first part of {{season_weeks}} weeks, then a final week from {{final_start}} to {{end}}. Days follow the Hilads daily challenge: each day starts at the daily drop.

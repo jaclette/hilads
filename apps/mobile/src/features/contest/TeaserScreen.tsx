@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -209,6 +209,14 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
           {notify.notified && !!account && <View style={styles.stamp}><Text style={styles.stampText}>{t('trip.teaser.early')}</Text></View>}
         </View>
       )}
+      {/* The rules, reachable during the teaser (2026-12-14, App Review 5.3): the notice, the bonus clause, the store statement. */}
+      {!!s.rulesUrl && (
+        <Pressable hitSlop={8} accessibilityRole="link" testID="teaser-rules" style={styles.rulesLink}
+                   onPress={() => { track('teaser_rules_open', { surface: 'app' });
+                     Linking.openURL(i18n.language && i18n.language !== 'en' ? s.rulesUrl.replace('hilads.live/', `hilads.live/${i18n.language.toLowerCase()}/`) : s.rulesUrl).catch(() => {}); }}>
+          <Text style={styles.link}>{t('trip.rules.full')}</Text>
+        </Pressable>
+      )}
     </ScrollView>
     {/* "I'm in for February 1", always there, guess or not (2026-12-10): then "You're in ✓ · See you on February 1" + Invite. */}
     <View style={styles.bar} testID={notify.notified ? 'teaser-in-done' : 'teaser-in'}>
@@ -337,6 +345,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pctNone: { ...Type.body, fontWeight: '900', color: c.muted },
   muted:   { ...Type.caption, color: c.muted },
   bonusLine: { ...Type.caption, fontWeight: '800', color: c.primary, marginTop: Space.xs },
+  rulesLink: { alignSelf: 'center', marginTop: Space.md },
   link:    { ...Type.label, fontWeight: '800', color: c.primaryText, textDecorationLine: 'underline', paddingVertical: Space.xs },
   answer:  { ...Type.body, fontWeight: '800', color: c.text },
   stamp:   { alignSelf: 'flex-start', borderWidth: 2, borderColor: c.green, borderRadius: Radius.inner, paddingHorizontal: Space.sm, paddingVertical: 4, transform: [{ rotate: '-3deg' }] },
