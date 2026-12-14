@@ -6056,4 +6056,9 @@ run($pdo, "
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_contest_bonuses_install ON contest_bonuses (season_id, install_id) WHERE install_id IS NOT NULL", 'idx_contest_bonuses_install');
 run($pdo, "ALTER TABLE contest_bonuses ENABLE ROW LEVEL SECURITY", 'contest_bonuses rls');
 
+// Teaser entrances (2026-12-14, owner): "Show in app (Today banner and Trip tab)", on by default; off hides only the
+// banner and the tab while the teaser runs (/trip, /join, guesses, bonus and stats keep running).
+// Reversal: ALTER TABLE contest_seasons DROP COLUMN teaser_show;
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS teaser_show BOOLEAN NOT NULL DEFAULT true", 'contest_seasons.teaser_show');
+
 echo "\nDone.\n";

@@ -134,7 +134,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fields['teaser'] = $tTexts === null ? null : json_encode($tTexts, JSON_UNESCAPED_UNICODE);
             $fields['teaser_answer'] = $tAns;
             $fields['teaser_reveal_at'] = $tAt === '' ? null : str_replace('T', ' ', $tAt) . ':00+00';
-            $fields['teaser_on_at'] = $tOn ? ($prev['teaser_on_at'] ?? null ?: gmdate('Y-m-d H:i:s') . '+00') : null;
+            // The first-on date is kept for good (2026-12-14): turning the teaser off no longer erases it (stats and funnel count from it).
+            $fields['teaser_on_at'] = ($prev['teaser_on_at'] ?? null) ?: ($tOn ? gmdate('Y-m-d H:i:s') . '+00' : null);
+            // "Show in app" (2026-12-14): the Today banner and the Trip tab; on by default, only matters while the teaser is on.
+            $fields['teaser_show'] = !empty($_POST['teaser_show']) ? 'true' : 'false';
             // Slice 2 (2026-12-10): the clues; "Answer confirmed" only on a published season (a draft leaves the apps at the reveal).
             $fields['teaser_clues'] = json_encode(ContestTeaser::parseClues((string) ($_POST['teaser_clues'] ?? '')), JSON_UNESCAPED_UNICODE);
             if (!empty($_POST['teaser_confirmed']) && ($prev['status'] ?? 'draft') === 'draft') {
@@ -605,7 +608,7 @@ admin_nav('/admin/launch-season');
                  'prize_threshold_photos' => "Players' goal: photos for a player to count", 'count_show_from' => 'Show the live count from (players, or "I\'m in" before the start)', 'seats_show_from' => 'Show the progress bar from (players)',
                  'final_week_min_photos' => 'Photos before the final week to play it'];
       ?>
-      <form method="post" class="form-card" style="max-width:none">
+      <form method="post" class="form-card" style="max-width:none" onsubmit="return lsTeaserConfirm(this)">
         <?= csrf_input() ?><input type="hidden" name="do" value="save_season"><input type="hidden" name="id" value="<?= (int) ($s['id'] ?? 0) ?>">
         <div class="ls-grid">
           <label>Name<input type="text" name="name" value="<?= $v('name', 'Launch Trip') ?>" required></label>
@@ -646,7 +649,9 @@ admin_nav('/admin/launch-season');
         ?>
         <fieldset style="margin:14px 0 0;border:1px solid var(--line);border-radius:8px;padding:10px 12px">
           <legend><strong>Guessing teaser</strong> <span class="ls-muted">(before the reveal: works even while the season is a draft)</span></legend>
-          <p style="margin:4px 0"><label><input type="checkbox" name="teaser_on" value="1"<?= !empty($s['teaser_on']) ? ' checked' : '' ?>> Teaser on: the Trip tab, the Today banner and the guess show (a draft season shows only its teaser)</label></p>
+          <p style="margin:4px 0"><label><input type="checkbox" name="teaser_on" value="1" data-was="<?= !empty($s['teaser_on']) ? '1' : '0' ?>"<?= !empty($s['teaser_on']) ? ' checked' : '' ?>> Teaser on: the Trip tab, the Today banner and the guess show (a draft season shows only its teaser)</label></p>
+          <p style="margin:4px 0 4px 22px"><label><input type="checkbox" name="teaser_show" value="1" data-was="<?= ($s['teaser_show'] ?? true) ? '1' : '0' ?>"<?= ($s['teaser_show'] ?? true) ? ' checked' : '' ?>> Show in app (Today banner and Trip tab)</label>
+            <span class="ls-muted">Off: only those two entrances are hidden, in the app and on the website (about a minute). /trip links, /join and its guess, new guesses, the bonus, stats and the rules page keep running. Only matters while "Teaser on" is ticked.</span></p>
           <p style="margin:4px 0"><label>Reveal at (UTC) <input type="datetime-local" name="teaser_reveal_at" value="<?= $esc($tzAt) ?>"></label></p>
           <p style="margin:4px 0"><label>Texts, all languages (JSON: headline, question, three options with emoji and label; "en" required, a missing language shows English)<br>
             <textarea name="teaser" rows="10" style="width:100%;font-family:monospace;font-size:12px" placeholder='{"headline": {"en": "One Hilads player wins a 7-day trip"}, "question": {"en": "Where to?"}, "options": [{"emoji": "🇻🇳", "label": {"en": "Vietnam"}}, {"emoji": "🇯🇵", "label": {"en": "Japan"}}, {"emoji": "🇲🇽", "label": {"en": "Mexico"}}]}'><?= $esc($tzJson) ?></textarea></label></p>
@@ -700,6 +705,17 @@ admin_nav('/admin/launch-season');
         <p class="ls-muted">Dates are challenge dates (the daily drop). Settings apply live: the standings are recomputed at once.</p>
         <div class="form-actions"><button class="btn btn-primary"><?= $s ? 'Save season' : 'Create season (draft)' ?></button></div>
       </form>
+      <script>
+      // Turning the teaser or its entrances off asks first (2026-12-14, owner).
+      function lsTeaserConfirm(f) {
+        var on = f.querySelector('[name=teaser_on]'), show = f.querySelector('[name=teaser_show]');
+        if (on && on.dataset.was === '1' && !on.checked
+            && !confirm('Turn the teaser off? The Today banner, the Trip tab, /join\'s three cards and new guesses all stop. Guesses, the bonus and stats are kept.')) return false;
+        if (show && show.dataset.was === '1' && !show.checked && (!on || on.checked)
+            && !confirm('Hide the Today banner and the Trip tab? Everything else keeps running.')) return false;
+        return true;
+      }
+      </script>
       <?php if ($s): $others = $pdo->query("SELECT id, name, is_test FROM contest_seasons WHERE id <> " . (int) $s['id'] . " ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC); ?>
         <?php if ($others): ?>
           <form method="post" class="ls-inline" style="margin:8px 0;flex-wrap:wrap" onsubmit="return confirm('Replace this season\'s photos, sample itinerary, founder word, prize text and souvenir prizes with the chosen season\'s? Participants, testers, rules and scores stay.')">

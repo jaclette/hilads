@@ -160,6 +160,8 @@ final class Contest
         $r['excluded_countries'] = self::parseCountries($r['excluded_countries'] ?? null);
         // The guessing teaser (2026-12-09, ContestTeaser): its texts decoded; the answer stays here, never in a payload.
         $r['teaser_on'] = DailyProofRepository::bool($r['teaser_on'] ?? false);
+        // Before the column exists (deploy before migrate): shown.
+        $r['teaser_show'] = DailyProofRepository::bool($r['teaser_show'] ?? true);
         $tz = json_decode((string) ($r['teaser'] ?? ''), true);
         $r['teaser'] = is_array($tz) ? $tz : null;
         $cl = json_decode((string) ($r['teaser_clues'] ?? '[]'), true);
@@ -1506,6 +1508,8 @@ final class Contest
         unset($tab['destination'], $tab['prizeCta']);
         $tab['label'] = self::DEFAULT_TAB['label'][$locale ?? 'en'] ?? self::DEFAULT_TAB['label']['en'];
         $tab['icon']  = self::DEFAULT_TAB['icon'];
+        // The entrances (2026-12-14, Admin "Show in app"): false hides the Trip tab and the Today banner, never /trip itself.
+        $tab['entrances'] = !empty($s['teaser_show']);
         return [
             'id' => $s['id'], 'name' => $s['name'], 'isTest' => $s['is_test'], 'phase' => 'teaser',
             'tab' => $tab, 'photos' => [], 'prize' => null, 'fallbackPrize' => null, 'fallbackSet' => false, 'souvenir' => null,
@@ -1565,7 +1569,9 @@ final class Contest
             'counter' => null,
             'participants' => 0,
             'me' => $userId === null ? null : ['joined' => false, 'canJoin' => false, 'reason' => 'not_started', 'notified' => $notified],
-            'banner' => ContestTeaser::bannerState($teaser['headline'], $guessText, $notified, $teaser['comingSoon'], $from, $teaser['newClue'], $teaser['headlineMarked']),
+            // "Show in app" off (2026-12-14): no banner, so every app and web version drops it at once.
+            'banner' => empty($s['teaser_show']) ? null
+                : ContestTeaser::bannerState($teaser['headline'], $guessText, $notified, $teaser['comingSoon'], $from, $teaser['newClue'], $teaser['headlineMarked']),
             'countryGate' => null,
             'guessBonus' => class_exists('ContestBonus') ? ContestBonus::payload($s, $userId) : null,
         ];
@@ -1811,37 +1817,59 @@ final class Contest
         'ar' => ['Apple وGoogle', 'شركتا Apple Inc. وGoogle LLC ليستا راعيتين لهذه المسابقة ولا علاقة لهما بها بأي شكل.'],
     ];
 
+    /**
+     * The rules while a teaser's answer is still secret (2026-12-10; 2026-12-14 whatever "Teaser on" says): the notice, the
+     * early guess bonus's clause while it's on, the store statement. Never a season's stored rules (they name the prize).
+     */
+    private static function teaserRules(array $v, string $locale): array
+    {
+        $l = DailyI18n::normalize($locale);
+        [$h, $p] = self::RULES_TEASER[$l] ?? self::RULES_TEASER['en'];
+        $body = "# {$h}\n\n{$p}";
+        // The early guess bonus's clause while it's on, then the store statement (2026-12-14, App Review 5.3).
+        if (class_exists('ContestBonus') && ContestBonus::on($v) && ($bd = ContestBonus::deadline($v)) !== null) {
+            [$bh, $bp] = self::RULES_TEASER_BONUS[$l] ?? self::RULES_TEASER_BONUS['en'];
+            $when = ($l === 'en' ? gmdate('j F Y, H:i', $bd) : gmdate('Y-m-d H:i', $bd)) . ' UTC';
+            $body .= "\n\n## {$bh}\n\n" . strtr($bp, ['{points}' => (string) ContestBonus::points($v), '{deadline}' => $when]);
+        }
+        [$sh, $sp] = self::RULES_TEASER_STORES[$l] ?? self::RULES_TEASER_STORES['en'];
+        $body .= "\n\n## {$sh}\n\n{$sp}";
+        return ['season' => null, 'locale' => $l, 'body' => $body, 'isFinal' => false, 'version' => 0, 'updatedAt' => null, 'teaser' => true];
+    }
+
+    /** A season whose teaser answer isn't out yet (texts set, not revealed), teaser on or off: its rules stay private. */
+    private static function teaserSecret(array $s): bool
+    {
+        return class_exists('ContestTeaser') && ContestTeaser::valid($s['teaser'] ?? null) && !ContestTeaser::revealed($s);
+    }
+
     public static function rules(?int $seasonId, string $locale): array
     {
         $pdo = Database::pdo();
         // A guessing teaser running (2026-12-10): no season's rules at all, whichever is asked (the draft names the prize,
         // and older seasons name their destination): a neutral notice instead.
         $v = self::visibleFor(null);
-        if ($v !== null && self::phase($v) === 'teaser') {
-            $l = DailyI18n::normalize($locale);
-            [$h, $p] = self::RULES_TEASER[$l] ?? self::RULES_TEASER['en'];
-            $body = "# {$h}\n\n{$p}";
-            // The early guess bonus's clause while it's on, then the store statement (2026-12-14, App Review 5.3).
-            if (class_exists('ContestBonus') && ContestBonus::on($v) && ($bd = ContestBonus::deadline($v)) !== null) {
-                [$bh, $bp] = self::RULES_TEASER_BONUS[$l] ?? self::RULES_TEASER_BONUS['en'];
-                $when = ($l === 'en' ? gmdate('j F Y, H:i', $bd) : gmdate('Y-m-d H:i', $bd)) . ' UTC';
-                $body .= "\n\n## {$bh}\n\n" . strtr($bp, ['{points}' => (string) ContestBonus::points($v), '{deadline}' => $when]);
-            }
-            [$sh, $sp] = self::RULES_TEASER_STORES[$l] ?? self::RULES_TEASER_STORES['en'];
-            $body .= "\n\n## {$sh}\n\n{$sp}";
-            return ['season' => null, 'locale' => $l, 'body' => $body, 'isFinal' => false, 'version' => 0, 'updatedAt' => null, 'teaser' => true];
-        }
+        if ($v !== null && self::phase($v) === 'teaser') return self::teaserRules($v, $locale);
         $season = $seasonId !== null ? self::season($seasonId) : null;
         if ($season === null) {
             // The season the apps show (2026-12-01: the same choice as Today and Trip), else the latest published one.
             $season = self::visibleFor(null);
             if ($season === null) {
+                // 2026-12-14: no season shows, but a real season's teaser answer is still secret ("Teaser on" off): the notice,
+                // never an older season's rules (they can name the same destination).
+                $q = $pdo->query("SELECT * FROM contest_seasons WHERE NOT is_test AND teaser IS NOT NULL AND status <> 'archived' ORDER BY id DESC");
+                foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                    $ns = self::normalizeSeason($row);
+                    if (self::teaserSecret($ns)) return self::teaserRules($ns, $locale);
+                }
                 $r = $pdo->query("SELECT * FROM contest_seasons ORDER BY is_test, (status IN ('draft', 'archived')), id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
                 $season = $r ? self::normalizeSeason($r) : null;
             }
         }
         // The guessing teaser (2026-12-09): its season's rules name the prize; never public before the reveal.
         if ($season !== null && self::phase($season) === 'teaser') $season = null;
+        // 2026-12-14: a season with a teaser still secret, even with "Teaser on" off or asked by ?season=: the notice only.
+        if ($season !== null && self::teaserSecret($season)) return self::teaserRules($season, $locale);
         if ($season === null) {
             return ['season' => null, 'locale' => 'en', 'body' => self::fillRules(self::placeholderRules(null), null), 'isFinal' => false, 'version' => 0, 'updatedAt' => null];
         }
