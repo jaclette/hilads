@@ -141,6 +141,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new InvalidArgumentException('Answer confirmed: publish the season first (Publish, below). A draft season would disappear from the apps at the reveal; publishing keeps the teaser until then.');
             }
             $fields['teaser_answer_confirmed_at'] = !empty($_POST['teaser_confirmed']) ? ($prev['teaser_answer_confirmed_at'] ?? null ?: gmdate('Y-m-d H:i:s') . '+00') : null;
+            // The early guess bonus (2026-12-14, ContestBonus): on/off, points, deadline (UTC; empty = the reveal time).
+            $bAt = trim((string) ($_POST['guess_bonus_deadline'] ?? ''));
+            if ($bAt !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $bAt)) throw new InvalidArgumentException('Early guess bonus deadline: a date and time (UTC), or empty.');
+            $bPts = (int) ($_POST['guess_bonus_points'] ?? ContestBonus::DEFAULT_POINTS);
+            if ($bPts < 0 || $bPts > 1000) throw new InvalidArgumentException('Early guess bonus: points between 0 and 1000.');
+            $fields['guess_bonus_on'] = !empty($_POST['guess_bonus_on']) ? 'true' : 'false';
+            $fields['guess_bonus_points'] = $bPts;
+            $fields['guess_bonus_deadline'] = $bAt === '' ? null : str_replace('T', ' ', $bAt) . ':00+00';
+            if ($fields['guess_bonus_on'] === 'true' && $bAt === '' && $tAt === '') throw new InvalidArgumentException('Early guess bonus on: it needs a deadline or the teaser\'s reveal time.');
             $fields['is_test'] = !empty($_POST['is_test']) ? 'true' : 'false';
             // The season the /join landing shows (2026-12-03): at most one, its name and test markers never shown there.
             $fields['show_on_join'] = !empty($_POST['show_on_join']) ? 'true' : 'false';
@@ -164,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 foreach ($fields as $k => $v) {
                     $was = is_bool($old[$k]) ? ($old[$k] ? 'true' : 'false') : (string) $old[$k];
                     if ($k === 'results_at' && $old[$k] !== null && $v !== null && strtotime((string) $old[$k]) === strtotime((string) $v)) continue;
-                    if (in_array($k, ['teaser_reveal_at', 'teaser_on_at', 'teaser_answer_confirmed_at'], true) && $old[$k] !== null && $v !== null
+                    if (in_array($k, ['teaser_reveal_at', 'teaser_on_at', 'teaser_answer_confirmed_at', 'guess_bonus_deadline'], true) && $old[$k] !== null && $v !== null
                         && strtotime((string) $old[$k]) === strtotime((string) $v)) continue;
                     if ($k === 'teaser_clues') {
                         if (json_encode($old[$k], JSON_UNESCAPED_UNICODE) !== $v) $changed[$k] = [count($old[$k]) . ' clue(s)', count(json_decode($v, true)) . ' clue(s)'];
@@ -184,6 +193,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Contest::log($id, 'settings', null, $changed);
                 Contest::forget($id);
                 $msg = 'Season saved' . ($changed ? ' (' . implode(', ', array_keys($changed)) . ')' : ', nothing changed') . '. Standings recomputed.';
+                // The early guess bonus switched on (or re-saved on): every account that already guessed gets it now.
+                if ($fields['guess_bonus_on'] === 'true' && ($sb = Contest::season($id)) && ContestBonus::open($sb)) {
+                    $res = ContestBonus::grantAll($sb);
+                    $msg .= ' Early guess bonus: ' . (int) ($res['granted'] ?? 0) . ' granted now to accounts that had already guessed'
+                          . (($res['same_device'] ?? 0) ? ', ' . (int) $res['same_device'] . ' refused (a device that already had one)' : '')
+                          . (($res['internal'] ?? 0) + ($res['excluded'] ?? 0) ? ', ' . (($res['internal'] ?? 0) + ($res['excluded'] ?? 0)) . ' internal or test accounts left out' : '') . '.';
+                }
                 // The excluded countries changed once the season has started (2026-12-09): say who it moves.
                 if (isset($changed['excluded_countries']) && !in_array(Contest::phase($old), ['draft', 'upcoming'], true)) {
                     $now = Contest::parseCountries($fields['excluded_countries']);
@@ -649,6 +665,17 @@ admin_nav('/admin/launch-season');
             <p class="ls-muted" style="margin:4px 0">Guesses: <?= (int) $c['total'] ?> counted (<?= (int) $c['raw'] ?> in all; a network counts at most <?= ContestTeaser::IP_CAP ?> times)<?php foreach ($c['counts'] as $k => $n): ?> · <?= $esc($k) ?>: <?= (int) $n ?><?php endforeach; ?> · <a href="<?= $esc($url('teaser')) ?>">Teaser stats ›</a></p>
           <?php endif; ?>
         </fieldset>
+        <?php $gbAt = !empty($s['guess_bonus_deadline']) ? gmdate('Y-m-d\TH:i', (int) strtotime((string) $s['guess_bonus_deadline'])) : ''; ?>
+        <fieldset style="margin:14px 0 0;border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+          <legend><strong>Early guess bonus</strong></legend>
+          <p style="margin:4px 0"><label><input type="checkbox" name="guess_bonus_on" value="1"<?= !empty($s['guess_bonus_on']) ? ' checked' : '' ?>> Bonus on: an account with a guess before the deadline starts the contest with the points below. Off: nothing shows anywhere (app, /join) and nothing is granted. Switching it on grants it at once to the accounts that already guessed.</label></p>
+          <p style="margin:4px 0"><label>Points <input type="number" name="guess_bonus_points" min="0" max="1000" value="<?= (int) ($s['guess_bonus_points'] ?? ContestBonus::DEFAULT_POINTS) ?>" style="width:80px"></label>
+            <label style="margin-left:12px">Deadline (UTC) <input type="datetime-local" name="guess_bonus_deadline" value="<?= $esc($gbAt) ?>"></label>
+            <span class="ls-muted">Empty = the teaser's reveal time. Same bonus whatever was guessed; one per account and per device; internal and test accounts never; ranked only after a first approved photo.</span></p>
+          <?php if ($s && !empty($s['id'])): $nb = (int) $pdo->query("SELECT count(*) FROM contest_bonuses WHERE season_id = " . (int) $s['id'])->fetchColumn(); ?>
+            <p class="ls-muted" style="margin:4px 0">Granted so far: <?= $nb ?> · <a href="<?= $esc($url('teaser')) ?>#bonuses">List ›</a></p>
+          <?php endif; ?>
+        </fieldset>
         <?php $started = $s && !in_array(Contest::phase($s), ['draft', 'upcoming', 'teaser'], true); ?>
         <p style="margin:8px 0 0"><label>Excluded countries (ISO codes) <input type="text" name="excluded_countries" value="<?= $esc(implode(', ', $s['excluded_countries'] ?? [])) ?>" placeholder="e.g. BR, IT" style="width:160px"></label>
           <span class="ls-muted">Residents of these countries can't take part (the country declared at join decides; residence, not nationality). Empty = none. Fix the list before the season starts.</span>
@@ -1024,6 +1051,9 @@ admin_nav('/admin/launch-season');
     $rawAll = 0; $cntAll = 0;
     foreach ($t['raw'] as $k => $v) { $rawAll += $sum($v); $cntAll += $sum($t['counted'][$k]); }
     $real = array_values(array_filter($ts['people'], static fn($p) => $p['internal'] === null));
+    // The early guess bonus (2026-12-14): who has it.
+    try { $bonusRows = ContestBonus::adminRows($sid); } catch (\Throwable) { $bonusRows = []; }
+    $bonusOf = array_column($bonusRows, 'points', 'user_id');
     $intern = array_values(array_filter($ts['people'], static fn($p) => $p['internal'] !== null));
   ?>
   <style>
@@ -1158,8 +1188,8 @@ admin_nav('/admin/launch-season');
   <?php endif; ?>
 
   <?php
-    $peopleTable = static function (array $rows, bool $showInternal) use ($esc, $opt): void { ?>
-      <div class="table-wrapper"><table class="tzs"><thead><tr><th>Email</th><th>Country</th><th>Date (UTC)</th><th>Source</th><th>utm_content</th><th>Guess</th><th>Email confirmed</th><th>Gets</th><?= $showInternal ? '<th>Why apart</th>' : '' ?></tr></thead><tbody>
+    $peopleTable = static function (array $rows, bool $showInternal) use ($esc, $opt, $bonusOf): void { ?>
+      <div class="table-wrapper"><table class="tzs"><thead><tr><th>Email</th><th>Country</th><th>Date (UTC)</th><th>Source</th><th>utm_content</th><th>Guess</th><th>Email confirmed</th><th>Gets</th><th>Bonus</th><?= $showInternal ? '<th>Why apart</th>' : '' ?></tr></thead><tbody>
       <?php foreach ($rows as $p): ?>
         <tr><td><?php if ($p['kind'] === 'account'): ?><?= $p['email'] ? $esc($p['email']) : '<span class="ls-muted">No email</span>' ?><br><span class="ls-muted"><?= $esc($p['name']) ?></span>
             <?php elseif ($p['kind'] === 'web_email'): ?><?= $esc($p['email']) ?><br><span class="ls-muted">web, no account</span>
@@ -1170,15 +1200,28 @@ admin_nav('/admin/launch-season');
           <td><?= $p['guess'] !== null ? $esc($opt[$p['guess']] ?? $p['guess']) : '<span class="ls-muted">-</span>' ?></td>
           <td><?= $p['emailConfirmed'] === null ? '<span class="ls-muted">-</span>' : ($p['emailConfirmed'] ? 'Yes' : '<span class="ls-muted">No</span>') ?></td>
           <td><?= $esc(['push' => 'Push', 'email' => 'Email', 'both' => 'Push + email'][$p['channel']]) ?></td>
+          <td><?= $p['userId'] !== null && isset($bonusOf[$p['userId']]) ? '+' . (int) $bonusOf[$p['userId']] : '<span class="ls-muted">-</span>' ?></td>
           <?= $showInternal ? '<td class="ls-muted">' . $esc($p['internal']) . '</td>' : '' ?></tr>
       <?php endforeach; ?>
-      <?php if ($rows === []): ?><tr><td colspan="<?= $showInternal ? 9 : 8 ?>" class="no-results">Nobody yet.</td></tr><?php endif; ?>
+      <?php if ($rows === []): ?><tr><td colspan="<?= $showInternal ? 10 : 9 ?>" class="no-results">Nobody yet.</td></tr><?php endif; ?>
       </tbody></table></div>
       <p class="ls-muted" style="margin:4px 0 0">Email confirmed: an account's address, confirmed by its sign-up link. A web visitor's address (no account) has no confirmation step: No. Gets: what the start day sends (an account's email only when confirmed and the tap was made under the email line).</p>
   <?php };
     $per = 100;
     $pg = max(1, (int) ($_GET['p'] ?? 1));
   ?>
+  <h3 id="bonuses" style="margin:22px 0 8px">Early guess bonuses (<?= count($bonusRows) ?>)</h3>
+  <p class="ls-muted" style="margin:0 0 6px">Accounts with a guess before the deadline (any account; never internal or test accounts; one per device). Same network: how many other bonuses came from the same network (keyed IP hash; the address is never stored). Source: where the guess was made (existing = granted when the bonus was switched on).</p>
+  <div class="table-wrapper"><table class="tzs"><thead><tr><th>Account</th><th>Country</th><th>Granted (UTC)</th><th>Points</th><th>Source</th><th>utm_content</th><th>Same network</th></tr></thead><tbody>
+  <?php foreach (array_slice($bonusRows, 0, 300) as $b): ?>
+    <tr><td><?= $esc(trim(($b['display_name'] ?: '') . ($b['username'] ? ' (@' . $b['username'] . ')' : '')) ?: 'Account') ?></td>
+      <td><?= $esc($b['country'] ?? '-') ?></td><td class="ls-muted"><?= $esc(substr((string) $b['granted_at'], 0, 16)) ?></td>
+      <td class="n">+<?= (int) $b['points'] ?></td><td><?= $esc(['join' => '/join', 'web' => 'Web', 'app' => 'App', 'existing' => 'Existing'][$b['source']] ?? (string) $b['source']) ?></td>
+      <td><?= $b['utm_content'] !== null ? '<code>' . $esc($b['utm_content']) . '</code>' : '<span class="ls-muted">-</span>' ?></td>
+      <td class="n"><?= (int) $b['same_network'] > 0 ? '<b>' . (int) $b['same_network'] . '</b>' : '<span class="ls-muted">0</span>' ?></td></tr>
+  <?php endforeach; ?>
+  <?php if ($bonusRows === []): ?><tr><td colspan="7" class="no-results">None yet.</td></tr><?php endif; ?>
+  </tbody></table></div>
   <h3 style="margin:22px 0 8px">Who is in (<?= count($real) ?>)</h3>
   <form method="post" action="/admin/launch-season/export?season=<?= $sid ?>&amp;what=teaser_in" class="ls-inline" style="margin:0 0 8px">
     <?= csrf_input() ?><input type="password" name="password" placeholder="Admin password" required autocomplete="current-password" style="background:var(--surface);border:1px solid var(--line);color:var(--text);padding:4px 6px;border-radius:4px">

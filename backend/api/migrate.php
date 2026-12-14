@@ -6033,4 +6033,27 @@ run($pdo, "
     )
 ", 'teaser_spend');
 
+// ── 2026-12-14: early guess bonus (ContestBonus): points for an account with a guess before the deadline ──
+// Reversal: DROP TABLE contest_bonuses; ALTER TABLE contest_seasons DROP COLUMN guess_bonus_on, guess_bonus_points, guess_bonus_deadline.
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS guess_bonus_on BOOLEAN NOT NULL DEFAULT false", 'contest_seasons.guess_bonus_on');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS guess_bonus_points INT NOT NULL DEFAULT 10", 'contest_seasons.guess_bonus_points');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS guess_bonus_deadline TIMESTAMPTZ", 'contest_seasons.guess_bonus_deadline');
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS contest_bonuses (
+        id          BIGSERIAL   PRIMARY KEY,
+        season_id   INT         NOT NULL REFERENCES contest_seasons(id) ON DELETE CASCADE,
+        user_id     TEXT        NOT NULL,
+        type        TEXT        NOT NULL,
+        points      INT         NOT NULL CHECK (points >= 0),
+        granted_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+        source      TEXT,
+        utm_content TEXT,
+        install_id  TEXT,
+        ip_hash     TEXT,
+        UNIQUE (season_id, user_id, type)
+    )
+", 'contest_bonuses');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_contest_bonuses_install ON contest_bonuses (season_id, install_id) WHERE install_id IS NOT NULL", 'idx_contest_bonuses_install');
+run($pdo, "ALTER TABLE contest_bonuses ENABLE ROW LEVEL SECURITY", 'contest_bonuses rls');
+
 echo "\nDone.\n";

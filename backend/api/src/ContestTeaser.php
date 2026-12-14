@@ -261,6 +261,8 @@ final class ContestTeaser
             return is_string($k) ? $k : null;
         }
         Cache::forget(self::resultsKey($seasonId));
+        // The early guess bonus (2026-12-14): the guess is now an account's.
+        if (class_exists('ContestBonus') && ($season = Contest::season($seasonId)) !== null) ContestBonus::grant($season, $userId);
         return (string) $row['option_key'];
     }
 
@@ -288,6 +290,8 @@ final class ContestTeaser
                            ON CONFLICT (season_id, user_id) WHERE user_id IS NOT NULL
                            DO UPDATE SET option_key = EXCLUDED.option_key, updated_at = now(), {$keep}")
                 ->execute([$s['id'], $userId, $installId, $ipHash, $option, ...array_values($o)]);
+            // The early guess bonus (2026-12-14): an account with a guess.
+            if ($before === null && class_exists('ContestBonus')) ContestBonus::grant($s, $userId);
         } else {
             // The install's earlier guest guess first (one per install), then this guest id's.
             $up = $pdo->prepare("UPDATE contest_guesses SET option_key = ?, updated_at = now() WHERE season_id = ? AND user_id IS NULL

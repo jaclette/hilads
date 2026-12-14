@@ -23,7 +23,7 @@ final class TeaserFunnel
                           'app_seen' => 'Get the app seen', 'store_join' => 'Store · /join', 'store_trip' => 'Store · Trip'];
     /** App-side steps (2026-12-12, owner: the campaign number = cost per account created in the app). Installs and
      *  accounts without a campaign source (iOS, or no campaign link) sit under NO_SOURCE in the source table. */
-    public const APP_STEPS = ['installs' => 'Installs', 'accounts' => 'Accounts created'];
+    public const APP_STEPS = ['installs' => 'Installs', 'second' => 'Second launch', 'accounts' => 'Accounts created', 'bonuses' => 'Bonuses granted'];
     public const NO_SOURCE = '(app, no source)';
 
     /**
@@ -43,26 +43,60 @@ final class TeaserFunnel
      */
     public static function appHogql(string $day, string $dim): string
     {
+        // Second launch (2026-12-14): cold starts (PostHog's 'Application Opened' fires only at launch) from the install
+        // on, up to now; 2+ = the install reached a second launch, the first that runs the latest update on a 2.2.2 build.
         $key = match ($dim) {
             'country' => "coalesce(nullIf(cc, ''), '?')",
             'browser' => "'(app)'",
             default => "coalesce(nullIf(s1, ''), nullIf(s2, ''), '" . self::NO_SOURCE . "')",
         };
         return "
-            SELECT {$key} AS k, sum(inst) AS installs, sum(acc) AS accounts FROM (
+            SELECT {$key} AS k, sum(inst) AS installs, sum(inst AND opens >= 2) AS second, sum(acc) AS accounts FROM (
               SELECT person_id,
                 argMinIf(properties.\$geoip_country_code, timestamp, properties.\$lib = 'posthog-react-native') AS cc,
                 argMaxIf(properties.signup_source, timestamp, event = 'user_registered' AND coalesce(properties.signup_source, '') NOT IN ('', 'none', 'google-play')) AS s1,
                 argMaxIf(properties.utm_source, timestamp, event = 'install_attributed' AND coalesce(properties.utm_source, '') NOT IN ('', 'google-play', '(not set)')) AS s2,
-                max(event = 'Application Installed' AND properties.\$lib = 'posthog-react-native') AS inst,
-                max(event = 'user_registered' AND properties.signup_platform IN ('ios', 'android')) AS acc
+                max(event = 'Application Installed' AND properties.\$lib = 'posthog-react-native' AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY) AS inst,
+                max(event = 'user_registered' AND properties.signup_platform IN ('ios', 'android') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY) AS acc,
+                countIf(event = 'Application Opened' AND properties.\$lib = 'posthog-react-native') AS opens
               FROM events
-              WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY
+              WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < now() + INTERVAL 1 HOUR
+                AND (event = 'Application Opened' OR timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY)
                 AND event IN ('Application Installed', 'Application Opened', 'install_attributed', 'user_registered')
                 AND person_id NOT IN (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"'))
               GROUP BY person_id
             ) WHERE inst OR acc
             GROUP BY k ORDER BY installs DESC LIMIT 60";
+    }
+
+    /**
+     * Early guess bonuses granted that day (2026-12-14), from the database (contest_bonuses: internal and test accounts
+     * never get one), keyed like the app rows: the guess's utm_source, its country, '(app)' for the browser table.
+     */
+    public static function bonusRows(string $day, string $dim): array
+    {
+        try {
+            $st = Database::pdo()->prepare("
+                SELECT g.utm->>'utm_source' AS src, g.country AS cc, count(*) AS n
+                FROM contest_bonuses b LEFT JOIN contest_guesses g ON g.season_id = b.season_id AND g.user_id = b.user_id
+                WHERE b.granted_at >= ?::date AND b.granted_at < ?::date + 1
+                GROUP BY 1, 2");
+            $st->execute([$day, $day]);
+            $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        } catch (\Throwable) {
+            return [];   // before the migration
+        }
+        $out = [];
+        foreach ($rows as $r) {
+            $k = match ($dim) {
+                'country' => trim((string) ($r['cc'] ?? '')) ?: '?',
+                'browser' => '(app)',
+                default => trim((string) ($r['src'] ?? '')) ?: self::NO_SOURCE,
+            };
+            $out[$k] ??= ['k' => $k, 'installs' => 0, 'second' => 0, 'accounts' => 0, 'bonuses' => 0];
+            $out[$k]['bonuses'] += (int) $r['n'];
+        }
+        return array_values($out);
     }
 
     /** Puts the app counts on the rows with the same key; app-only keys get their own row. Pure. */
@@ -131,7 +165,7 @@ final class TeaserFunnel
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) return ['error' => 'Bad day'];
         if (!AdminDashboard::posthogConfigured()) return ['error' => 'PostHog is not configured (POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID).'];
         $today = $day === gmdate('Y-m-d');
-        $cacheKey = 'teaser_funnel_v6_' . $day;
+        $cacheKey = 'teaser_funnel_v7_' . $day;
         $hit = Cache::get($cacheKey);
         if ($hit !== null) return $hit;
         $out = ['day' => $day, 'dims' => []];
@@ -143,7 +177,8 @@ final class TeaserFunnel
         foreach ($out['dims'] as $dim => $rows) {
             $app = self::query(self::appHogql($day, $dim), 'admin teaser funnel app ' . $dim);
             if (isset($app['error'])) return $app;
-            $out['dims'][$dim] = self::withApp($rows, array_map(static fn(array $r): array => ['k' => (string) $r[0], 'installs' => (int) $r[1], 'accounts' => (int) $r[2]], $app['rows']));
+            $out['dims'][$dim] = self::withApp($rows, array_map(static fn(array $r): array => ['k' => (string) $r[0], 'installs' => (int) $r[1], 'second' => (int) $r[2], 'accounts' => (int) $r[3], 'bonuses' => 0], $app['rows']));
+            $out['dims'][$dim] = self::withApp($out['dims'][$dim], self::bonusRows($day, $dim));
         }
         $out['total'] = self::total($out['dims']['source']);
         // A closed day keeps for 6 hours (late events), today for 10 minutes.

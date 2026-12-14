@@ -165,6 +165,10 @@ final class Contest
         $cl = json_decode((string) ($r['teaser_clues'] ?? '[]'), true);
         $r['teaser_clues'] = is_array($cl) ? $cl : [];
         $r['show_on_join'] = DailyProofRepository::bool($r['show_on_join'] ?? false);
+        // The early guess bonus (2026-12-14, ContestBonus; absent before the migration = off).
+        $r['guess_bonus_on'] = DailyProofRepository::bool($r['guess_bonus_on'] ?? false);
+        $r['guess_bonus_points'] = (int) ($r['guess_bonus_points'] ?? 10);
+        $r['guess_bonus_deadline'] = ($r['guess_bonus_deadline'] ?? null) ?: null;
         $prize = json_decode((string) ($r['prize_i18n'] ?? ''), true);
         $r['prize_i18n'] = is_array($prize) && $prize !== [] ? $prize : self::DEFAULT_PRIZE;
         $fb = json_decode((string) ($r['fallback_prize_i18n'] ?? ''), true);
@@ -422,6 +426,16 @@ final class Contest
             }
         }
 
+        // The early guess bonus (2026-12-14): season points from day one, for the participants who count.
+        $bonus = class_exists('ContestBonus') ? ContestBonus::forSeason((int) $season['id']) : [];
+        foreach ($counting as $p) {
+            $id = (string) $p['user_id'];
+            if (isset($bonus[$id]) && !self::bonusInvalidated((int) $season['id'], $id)) {
+                $totals[$id] ??= self::emptyTotals();
+                $totals[$id]['bonus'] = $bonus[$id];
+            }
+        }
+
         $stmt = $pdo->prepare("SELECT user_id, points FROM contest_headstart WHERE season_id = ?");
         $stmt->execute([$season['id']]);
         $headstart = array_map('intval', $stmt->fetchAll(PDO::FETCH_KEY_PAIR));
@@ -590,7 +604,7 @@ final class Contest
     {
         return ['photos' => 0, 'seasonPhotos' => 0, 'days' => 0, 'seasonLikes' => 0, 'finalLikes' => 0, 'allLikes' => 0,
                 'seasonBy' => self::ZERO_BY, 'finalBy' => self::ZERO_BY, 'seasonPoints' => 0, 'finalPoints' => 0,
-                'prevSeasonPoints' => 0, 'prevFinalPoints' => 0, 'seasonReached' => 0, 'finalReached' => 0];
+                'prevSeasonPoints' => 0, 'prevFinalPoints' => 0, 'seasonReached' => 0, 'finalReached' => 0, 'bonus' => 0];
     }
 
     /**
@@ -667,6 +681,7 @@ final class Contest
                 'prevSeasonPoints' => $t['prevSeasonPoints'], 'prevFinalPoints' => $t['prevFinalPoints'],
                 'seasonReached' => $t['seasonReached'], 'finalReached' => $t['finalReached'],
                 'headstart' => (int) ($headstart[$id] ?? 0),
+                'bonus' => (int) ($t['bonus'] ?? 0),
                 'days' => $t['days'],
             ];
         }
@@ -677,6 +692,9 @@ final class Contest
         foreach ($rows as &$r) {
             $r['finalPoints']     += $r['headstart'];
             $r['prevFinalPoints'] += $r['headstart'];
+            // The early guess bonus (2026-12-14): in the season points from day one; never in the "first to reach" time.
+            $r['seasonPoints']     += $r['bonus'];
+            $r['prevSeasonPoints'] += $r['bonus'];
             if (!$r['disqualified'] && $r['photos'] >= $threshold) $qualified++;
             // The final week: final_week_min_photos approved photos before it (0 = everyone in the race).
             $r['finalEligible'] = !$r['disqualified'] && self::meetsFinalMin($r['seasonPhotos'], $finalMin);
@@ -686,7 +704,9 @@ final class Contest
         // Only players with points are ranked. Ties: most likes on the phase's photos, then the first to the score.
         $order = static function (string $points, string $likes, string $reached) use ($rows): array {
             // The final week ranks only the players qualified for it.
+            // A player with the early guess bonus is ranked only after their first approved photo (owner, 2026-12-14).
             $ids = array_keys(array_filter($rows, static fn(array $r): bool => !$r['disqualified'] && $r[$points] > 0
+                && ($r['bonus'] === 0 || $r['photos'] > 0)
                 && ($points === 'seasonPoints' || $points === 'prevSeasonPoints' || $r['finalEligible'])));
             usort($ids, static function ($x, $y) use ($rows, $points, $likes, $reached): int {
                 $a = $rows[$x]; $b = $rows[$y];
@@ -731,6 +751,14 @@ final class Contest
                           'recent' => $recent],
             'totals'  => ['participants' => count($rows), 'photos' => array_sum(array_column($rows, 'photos'))],
         ];
+    }
+
+    /** Admin revoked this account's early guess bonus (contest_invalidations kind 'bonus', target = the user id). */
+    private static function bonusInvalidated(int $seasonId, string $userId): bool
+    {
+        $st = Database::pdo()->prepare("SELECT 1 FROM contest_invalidations WHERE season_id = ? AND kind = 'bonus' AND target_id = ? AND undone_at IS NULL");
+        $st->execute([$seasonId, $userId]);
+        return $st->fetchColumn() !== false;
     }
 
     /** A row's contest join time (unix), for the ties; unknown last. */
@@ -1271,6 +1299,7 @@ final class Contest
             'by' => $final ? $r['finalBy'] : $r['seasonBy'],
             'likes' => $likes, 'votes' => $likes, 'referral' => 0,
             'headstart' => $final ? $r['headstart'] : 0,
+            'bonus' => $final ? 0 : (int) ($r['bonus'] ?? 0),
             'days' => $r['days'], 'photos' => $r['photos'], 'finalEligible' => $r['finalEligible'] ?? true,
         ];
     }
@@ -1459,6 +1488,8 @@ final class Contest
             // is in the list, and they haven't joined: the apps show "not available in your country" instead of the join
             // and "I'm in" buttons, with "I live elsewhere" (the declaration at join decides). Null = no gate.
             'countryGate' => $gate,
+            // The early guess bonus (2026-12-14): null while Admin has it off (the apps show nothing).
+            'guessBonus' => class_exists('ContestBonus') ? ContestBonus::payload($season, $userId) : null,
         ];
     }
 
@@ -1508,6 +1539,9 @@ final class Contest
                 ContestTeaser::cluesFor(ContestTeaser::cluesPayload($s, DailyI18n::normalize($locale)), 'web')),
             'goalPlayers' => !empty($s['prize_threshold_players']) ? (int) $s['prize_threshold_players'] : null,
             'startDate'   => $s['start_date'],
+            // The early guess bonus (2026-12-14): null while off or past its deadline, so /join promises nothing then.
+            'guessBonus'  => class_exists('ContestBonus') && ContestBonus::open($s)
+                ? ['points' => ContestBonus::points($s), 'deadline' => gmdate('Y-m-d\TH:i:s\Z', (int) ContestBonus::deadline($s))] : null,
         ];
     }
 
@@ -1518,6 +1552,8 @@ final class Contest
         $guestId = $userId === null && class_exists('GuestIdentity') ? GuestIdentity::current() : null;
         $installId = class_exists('Invites') ? Invites::installId() : null;
         $guess = ContestTeaser::myGuess((int) $s['id'], $userId, $guestId, $installId);
+        // An account that guessed (here, on the web, or before the bonus was on) gets its early guess bonus now.
+        if ($userId !== null && $guess !== null && class_exists('ContestBonus')) ContestBonus::ensure($s, $userId);
         $teaser = ContestTeaser::payload($s, $l, $guess);
         $teaser += ContestTeaser::cluesFor(ContestTeaser::cluesPayload($s, $l));
         $notified = $userId !== null && class_exists('ContestNotify') && ContestNotify::isRegistered($s['id'], $userId);
@@ -1531,6 +1567,7 @@ final class Contest
             'me' => $userId === null ? null : ['joined' => false, 'canJoin' => false, 'reason' => 'not_started', 'notified' => $notified],
             'banner' => ContestTeaser::bannerState($teaser['headline'], $guessText, $notified, $teaser['comingSoon'], $from, $teaser['newClue'], $teaser['headlineMarked']),
             'countryGate' => null,
+            'guessBonus' => class_exists('ContestBonus') ? ContestBonus::payload($s, $userId) : null,
         ];
     }
 
@@ -1777,7 +1814,7 @@ final class Contest
      */
     public const RULES_TOKENS = ['season', 'start', 'final_start', 'end', 'weeks', 'season_weeks', 'play', 'top1', 'top2', 'top3', 'week',
                                  'friend', 'crew', 'crew_size', 'friends_month', 'hs_top', 'hs_top_place', 'players', 'photos', 'fallback', 'souvenir_to',
-                                 'final_photos', 'last_join'];
+                                 'final_photos', 'last_join', 'bonus', 'bonus_deadline'];
 
     public static function placeholderRules(?array $s = null): string
     {
@@ -1807,6 +1844,7 @@ The Contest uses the regular Hilads points, the same ones as in the app's rankin
 - **Friends:** +{{friend}} points when a friend who signed up with your invite link has their first photo approved, for up to {{friends_month}} friends a calendar month, and +{{crew}} more points (crew bonus) for your {{crew_size}}th friend of the month. A friend who already had an account, or who uses the same phone as you, doesn't count. **Friend bonuses count during the season, not in the final week.**
 - **Votes:** votes don't give points on their own: they decide the day's top 3, and they break ties (section 5).
 - **Not counted in the Contest:** the perfect-week bonus (it counts only in the permanent Hilads ranking).
+- **Early guess bonus:** a Hilads account that has a guess recorded for the "guess the destination" game before {{bonus_deadline}} starts the Contest with +{{bonus}} points, whether the guess was made on the website before installing the app, in the app, or by an existing account. The bonus is the same whatever country was guessed: whether the guess is right or wrong has no effect on points, on the rankings or on the prize. One bonus per person (one per account and one per device); Hilads team and test accounts don't get it. It counts from the first day of the Contest, but a participant appears in the ranking only once they have an approved photo, and it doesn't count as the time a score was reached for ties.
 
 Points earned before you join, or on challenges dated outside the Contest, don't count. Photos and points removed by moderation are removed from the Contest too.
 
@@ -1885,6 +1923,10 @@ MD;
             'final_photos' => (string) (int) ($s['final_week_min_photos'] ?? 0),
             'last_join' => $date(self::lastJoinDate($s)),
             'souvenir_to' => (string) max(2, min(50, (int) ((is_array($sv) ? $sv['to'] ?? null : null) ?? 10))),
+            // The early guess bonus (2026-12-14).
+            'bonus' => (string) (int) ($s['guess_bonus_points'] ?? 10),
+            'bonus_deadline' => ($bd = class_exists('ContestBonus') && isset($s['id']) ? ContestBonus::deadline($s) : null) !== null
+                ? ($locale === 'en' ? gmdate('j F Y, H:i', $bd) : gmdate('Y-m-d H:i', $bd)) . ' UTC' : '…',
         ];
         return preg_replace_callback('/\{\{(\w+)\}\}/', static fn(array $m): string => $vals[$m[1]] ?? $m[0], $body) ?? $body;
     }
