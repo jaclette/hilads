@@ -14455,6 +14455,16 @@ $router->add('GET', '/api/v1/contest/landing', function () {
     Response::json(Cache::remember('contest_landing_' . $locale, 120, static fn(): array => Contest::landing($locale)));
 });
 
+// GET /api/v1/contest/bonus-preview?k= - may this visitor see /join?preview=bonus? Admin's signed link (k), or an
+// internal account, guest or install (JoinPreview). {ok: bool}; never cached.
+$router->add('GET', '/api/v1/contest/bonus-preview', function () {
+    $user = AuthService::currentUser();
+    $guestId = $user === null && class_exists('GuestIdentity') ? GuestIdentity::current() : null;
+    $installId = class_exists('Invites') ? Invites::installId() : null;
+    header('Cache-Control: no-store');
+    Response::json(['ok' => JoinPreview::allowed(isset($_GET['k']) ? substr((string) $_GET['k'], 0, 80) : null, $user['id'] ?? null, $guestId, $installId)]);
+});
+
 // POST /api/v1/contest/join {seasonId, ageConfirmed: true, country: 'FR', rulesAccepted: true}
 $router->add('POST', '/api/v1/contest/join', function () {
     $user = AuthService::requireAuth('contest_join');

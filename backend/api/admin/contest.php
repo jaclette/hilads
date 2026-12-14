@@ -679,6 +679,9 @@ admin_nav('/admin/launch-season');
             <span class="ls-muted">Empty = the teaser's reveal time. Same bonus whatever was guessed; one per account and per device; internal and test accounts never; ranked only after a first approved photo.</span></p>
           <?php if ($s && !empty($s['id'])): $nb = (int) $pdo->query("SELECT count(*) FROM contest_bonuses WHERE season_id = " . (int) $s['id'])->fetchColumn(); ?>
             <p class="ls-muted" style="margin:4px 0">Granted so far: <?= $nb ?> · <a href="<?= $esc($url('teaser')) ?>#bonuses">List ›</a></p>
+            <?php if (($pk = JoinPreview::key()) !== null): ?>
+              <p class="ls-muted" style="margin:4px 0"><a href="<?= $esc('https://hilads.live/join?preview=bonus&k=' . rawurlencode(JoinPreview::token($pk))) ?>" target="_blank" rel="noopener">Preview /join with the bonus ›</a> (as it shows when the bonus is on, whatever the switch says; link valid 24 h; no tracking, nothing granted)</p>
+            <?php endif; ?>
           <?php endif; ?>
         </fieldset>
         <?php $started = $s && !in_array(Contest::phase($s), ['draft', 'upcoming', 'teaser'], true); ?>

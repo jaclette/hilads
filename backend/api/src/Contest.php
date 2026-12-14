@@ -1546,6 +1546,10 @@ final class Contest
             // The early guess bonus (2026-12-14): null while off or past its deadline, so /join promises nothing then.
             'guessBonus'  => class_exists('ContestBonus') && ContestBonus::open($s)
                 ? ['points' => ContestBonus::points($s), 'deadline' => gmdate('Y-m-d\TH:i:s\Z', (int) ContestBonus::deadline($s))] : null,
+            // /join?preview=bonus (2026-12-14): the bonus as configured, on or off (points and a date, not secret); /join
+            // uses it only in a preview that an internal person or Admin's signed link unlocks (JoinPreview).
+            'bonusConfig' => class_exists('ContestBonus') && ContestBonus::deadline($s) !== null
+                ? ['points' => ContestBonus::points($s), 'deadline' => gmdate('Y-m-d\TH:i:s\Z', (int) ContestBonus::deadline($s))] : null,
         ];
     }
 
