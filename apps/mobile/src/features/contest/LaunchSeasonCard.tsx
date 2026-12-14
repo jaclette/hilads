@@ -104,7 +104,8 @@ export function LaunchSeasonCard() {
     ]).start();
   }, [size, fullH, still, height, fade]);
 
-  if (!s || !live || !data?.banner) return null;
+  // The teaser's entrances hidden in Admin (2026-12-14): the server sends no banner then; this guards a cached answer.
+  if (!s || !live || !data?.banner || (s.phase === 'teaser' && s.tab?.entrances === false)) return null;
 
   // The server's banner, with what this phone knows sooner: "I live elsewhere", "I'm in" tapped, today's photo posted.
   let b: ContestBanner = gate.gated || !data.banner.ungated ? data.banner : data.banner.ungated;

@@ -28,7 +28,9 @@ export interface ContestSeason {
   /** The campaign's tab: its label and Ionicons name (Admin; default "Trip" + airplane). */
   tab?: { label: string; icon: string; prizeCta?: string; destination?: string;
           /** The Today banner: full for the first N visits and for H hours at key moments (Admin). */
-          banner?: { fullVisits: number; momentHours: number } };
+          banner?: { fullVisits: number; momentHours: number };
+          /** The teaser's entrances (2026-12-14, Admin "Show in app"): false = no Trip tab, no Today banner; /trip still opens. */
+          entrances?: boolean };
   points?: ContestPoints;
   /** The confirmed winner (Admin › Winner & export), else null. */
   winner?: { userId: string; username: string | null; displayName: string | null; photoUrl: string | null } | null;
