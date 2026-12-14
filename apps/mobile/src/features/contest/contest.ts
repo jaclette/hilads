@@ -144,7 +144,12 @@ export interface ContestOverview {
   reveal?: ContestReveal | null;
   /** The Today banner (2026-12-09, Contest::bannerState); with a country gate, ungated is the state after "I live elsewhere". */
   banner?: ContestBanner & { ungated?: ContestBanner };
+  /** The early guess bonus (2026-12-14): null / absent while Admin has it off (show nothing). */
+  guessBonus?: GuessBonus | null;
 }
+
+/** An account with a guess before the deadline starts the contest with N points, whatever it guessed. */
+export type GuessBonus = { points: number; deadline: string; open: boolean; banked: boolean };
 
 /** The guessing teaser: the question, three options, my guess, how everyone guessed (once I guessed). */
 export interface ContestTeaser {

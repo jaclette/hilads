@@ -828,7 +828,9 @@
       "tag": "Misteryosong biyahe",
       "stampStarts": "Simula",
       "imInFor": "Kasali ako sa {{date}}",
-      "inFor": "Kasali ka na ✓ · Kita-kits sa {{date}}"
+      "inFor": "Kasali ka na ✓ · Kita-kits sa {{date}}",
+      "bonusBanked": "{{n}} bonus points na ang nakatabi",
+      "bonusGuess": "Manghula bago ang {{date}} at magsimula nang may {{n}} points."
     },
     "reveal": {
       "kicker": "Ang sagot",
@@ -864,7 +866,9 @@
       "errNetwork": "Hindi natuloy. Tingnan ang koneksyon mo at subukan ulit.",
       "done": "Kasali ka na ✓ · Sasabihin namin ang sagot sa {{date}}",
       "today": "Tingnan ang challenge ngayon",
-      "close": "Isara"
+      "close": "Isara",
+      "titleBonus": "Gumawa ng account para i-lock ang hula mo at makakuha ng {{n}} points",
+      "doneBonus": "Kasali ka na. {{n}} points na ang nakatabi para sa {{date}}."
     },
     "confirmEmail": {
       "title": "Kumpirmahin ang email mo para mabilang",

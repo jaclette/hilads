@@ -810,7 +810,9 @@
       "tag": "神秘之旅",
       "stampStarts": "开始",
       "imInFor": "{{date}} 我要参加",
-      "inFor": "你已报名 ✓ · {{date}} 见"
+      "inFor": "你已报名 ✓ · {{date}} 见",
+      "bonusBanked": "已存好 {{n}} 分奖励",
+      "bonusGuess": "在{{date}}前竞猜，开局就有 {{n}} 分。"
     },
     "reveal": {
       "kicker": "答案",
@@ -846,7 +848,9 @@
       "errNetwork": "没有成功。请检查网络后重试。",
       "done": "你已参加 ✓ · 我们会在{{date}}告诉你答案",
       "today": "看今天的挑战",
-      "close": "关闭"
+      "close": "关闭",
+      "titleBonus": "创建账户，锁定你的竞猜，先拿 {{n}} 分",
+      "doneBonus": "搞定。{{n}} 分已存好，{{date}}起生效。"
     },
     "confirmEmail": {
       "title": "确认邮箱，积分才算数",

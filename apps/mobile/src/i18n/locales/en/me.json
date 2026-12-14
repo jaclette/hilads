@@ -835,7 +835,9 @@
       "tag": "Mystery trip",
       "stampStarts": "Starts",
       "imInFor": "I'm in for {{date}}",
-      "inFor": "You're in ✓ · See you on {{date}}"
+      "inFor": "You're in ✓ · See you on {{date}}",
+      "bonusBanked": "{{n}} bonus points banked",
+      "bonusGuess": "Guess before {{date}} and start with {{n}} points."
     },
     "reveal": {
       "kicker": "The answer",
@@ -871,7 +873,9 @@
       "errNetwork": "That didn't go through. Check your connection and try again.",
       "done": "You're in ✓ · We'll tell you the answer on {{date}}",
       "today": "See today's challenge",
-      "close": "Close"
+      "close": "Close",
+      "titleBonus": "Create your account to lock your guess and bank {{n}} points",
+      "doneBonus": "You're in. {{n}} points banked for {{date}}."
     }
   },
   "hub": {

@@ -23,11 +23,13 @@ import { identifyUser, setAnalyticsContext, track } from '@/services/analytics';
 const BASE = process.env.EXPO_PUBLIC_BASE_URL || 'https://hilads.live';
 const RESEND_AFTER = 30;
 
-export function AccountSheet({ visible, source, answerDate, onClose, onNotNow, onDone }: {
+export function AccountSheet({ visible, source, answerDate, bonusPoints, onClose, onNotNow, onDone }: {
   visible: boolean;
   source: string;
   /** "January 1": the line under the title. */
   answerDate: string;
+  /** The early guess bonus's points when it can still be earned with a guess made (2026-12-14), else none. */
+  bonusPoints?: number | null;
   onClose: () => void;
   /** "Not now, just notify me": today's guest "I'm in". */
   onNotNow: () => void;
@@ -125,7 +127,7 @@ export function AccountSheet({ visible, source, answerDate, onClose, onNotNow, o
   return (
     <Sheet visible={visible} onClose={onClose} closeLabel={t('trip.account.close')}>
       <View style={styles.body} testID="account-sheet">
-        <SheetTitle>{t('trip.account.title')}</SheetTitle>
+        <SheetTitle>{bonusPoints ? t('trip.account.titleBonus', { n: bonusPoints }) : t('trip.account.title')}</SheetTitle>
         {step === 'email' ? (
           <>
             <Text style={styles.line}>{t('trip.account.line', { date: answerDate })}</Text>

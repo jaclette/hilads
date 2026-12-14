@@ -842,7 +842,9 @@
       "tag": "Viaje misterioso",
       "stampStarts": "Empieza",
       "imInFor": "Me apunto para el {{date}}",
-      "inFor": "Estás dentro ✓ · Nos vemos el {{date}}"
+      "inFor": "Estás dentro ✓ · Nos vemos el {{date}}",
+      "bonusBanked": "{{n}} puntos extra guardados",
+      "bonusGuess": "Adivina antes del {{date}} y empieza con {{n}} puntos."
     },
     "reveal": {
       "kicker": "La respuesta",
@@ -878,7 +880,9 @@
       "errNetwork": "No se pudo. Revisa tu conexión e inténtalo de nuevo.",
       "done": "Te apuntaste ✓ · Te diremos la respuesta el {{date}}",
       "today": "Ver el reto de hoy",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "titleBonus": "Crea tu cuenta para guardar tu apuesta y asegurar {{n}} puntos",
+      "doneBonus": "Listo. {{n}} puntos guardados para el {{date}}."
     },
     "confirmEmail": {
       "title": "Confirma tu correo para que cuente",

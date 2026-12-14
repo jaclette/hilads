@@ -810,7 +810,9 @@
       "tag": "Chuyến đi bí ẩn",
       "stampStarts": "Bắt đầu",
       "imInFor": "Mình tham gia ngày {{date}}",
-      "inFor": "Bạn đã đăng ký ✓ · Hẹn gặp ngày {{date}}"
+      "inFor": "Bạn đã đăng ký ✓ · Hẹn gặp ngày {{date}}",
+      "bonusBanked": "Đã có {{n}} điểm thưởng",
+      "bonusGuess": "Đoán trước {{date}} để bắt đầu với {{n}} điểm."
     },
     "reveal": {
       "kicker": "Đáp án",
@@ -846,7 +848,9 @@
       "errNetwork": "Không thành công. Kiểm tra kết nối rồi thử lại.",
       "done": "Bạn đã tham gia ✓ · Chúng tôi sẽ báo đáp án vào {{date}}",
       "today": "Xem thử thách hôm nay",
-      "close": "Đóng"
+      "close": "Đóng",
+      "titleBonus": "Tạo tài khoản để giữ dự đoán và nhận trước {{n}} điểm",
+      "doneBonus": "Xong rồi. {{n}} điểm đã được giữ cho ngày {{date}}."
     },
     "confirmEmail": {
       "title": "Xác nhận email để được tính điểm",

@@ -842,7 +842,9 @@
       "tag": "Viagem misteriosa",
       "stampStarts": "Começa",
       "imInFor": "Estou dentro: {{date}}",
-      "inFor": "Estás dentro ✓ · Até {{date}}"
+      "inFor": "Estás dentro ✓ · Até {{date}}",
+      "bonusBanked": "{{n}} pontos de bónus guardados",
+      "bonusGuess": "Dá o teu palpite antes de {{date}} e começa com {{n}} pontos."
     },
     "reveal": {
       "kicker": "A resposta",
@@ -878,7 +880,9 @@
       "errNetwork": "Não deu. Verifica a ligação e tenta outra vez.",
       "done": "Estás dentro ✓ · Damos-te a resposta a {{date}}",
       "today": "Ver o desafio de hoje",
-      "close": "Fechar"
+      "close": "Fechar",
+      "titleBonus": "Cria a tua conta para garantir o teu palpite e guardar {{n}} pontos",
+      "doneBonus": "Pronto. {{n}} pontos guardados para {{date}}."
     },
     "confirmEmail": {
       "title": "Confirma o teu e-mail para contar",

@@ -828,7 +828,9 @@
       "tag": "Mysteriereis",
       "stampStarts": "Start",
       "imInFor": "Ik doe mee op {{date}}",
-      "inFor": "Je doet mee ✓ · Tot {{date}}"
+      "inFor": "Je doet mee ✓ · Tot {{date}}",
+      "bonusBanked": "{{n}} bonuspunten opgespaard",
+      "bonusGuess": "Raad vóór {{date}} en begin met {{n}} punten."
     },
     "reveal": {
       "kicker": "Het antwoord",
@@ -864,7 +866,9 @@
       "errNetwork": "Dat lukte niet. Controleer je verbinding en probeer het opnieuw.",
       "done": "Je doet mee ✓ · We vertellen je het antwoord op {{date}}",
       "today": "Bekijk de challenge van vandaag",
-      "close": "Sluiten"
+      "close": "Sluiten",
+      "titleBonus": "Maak je account om je gok vast te leggen en {{n}} punten op te sparen",
+      "doneBonus": "Je doet mee. {{n}} punten opgespaard voor {{date}}."
     },
     "confirmEmail": {
       "title": "Bevestig je e-mail om mee te tellen",

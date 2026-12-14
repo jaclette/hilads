@@ -842,7 +842,9 @@
       "tag": "Voyage mystère",
       "stampStarts": "Début",
       "imInFor": "J'en suis pour le {{date}}",
-      "inFor": "Tu en es ✓ · Rendez-vous le {{date}}"
+      "inFor": "Tu en es ✓ · Rendez-vous le {{date}}",
+      "bonusBanked": "{{n}} points bonus de côté",
+      "bonusGuess": "Devine avant le {{date}} et commence avec {{n}} points."
     },
     "reveal": {
       "kicker": "La réponse",
@@ -878,7 +880,9 @@
       "errNetwork": "Ça n'a pas marché. Vérifie ta connexion et réessaie.",
       "done": "C'est noté ✓ · On te donne la réponse le {{date}}",
       "today": "Voir le défi du jour",
-      "close": "Fermer"
+      "close": "Fermer",
+      "titleBonus": "Crée ton compte pour garder ton pronostic et mettre {{n}} points de côté",
+      "doneBonus": "C'est bon. {{n}} points de côté pour le {{date}}."
     },
     "confirmEmail": {
       "title": "Confirme ton e-mail pour compter",

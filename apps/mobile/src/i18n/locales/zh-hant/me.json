@@ -810,7 +810,9 @@
       "tag": "神秘之旅",
       "stampStarts": "開始",
       "imInFor": "{{date}} 我要參加",
-      "inFor": "你已報名 ✓ · {{date}} 見"
+      "inFor": "你已報名 ✓ · {{date}} 見",
+      "bonusBanked": "已存好 {{n}} 分獎勵",
+      "bonusGuess": "在{{date}}前猜測，開局就有 {{n}} 分。"
     },
     "reveal": {
       "kicker": "答案",
@@ -846,7 +848,9 @@
       "errNetwork": "沒有成功。請檢查連線後再試一次。",
       "done": "你已參加 ✓ · 我們會在{{date}}告訴你答案",
       "today": "看今天的挑戰",
-      "close": "關閉"
+      "close": "關閉",
+      "titleBonus": "建立帳戶，鎖定你的猜測，先拿 {{n}} 分",
+      "doneBonus": "搞定。{{n}} 分已存好，{{date}}起生效。"
     },
     "confirmEmail": {
       "title": "確認電子郵件，積分才算數",

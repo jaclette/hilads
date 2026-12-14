@@ -810,7 +810,9 @@
       "tag": "Perjalanan misterius",
       "stampStarts": "Mulai",
       "imInFor": "Aku ikut {{date}}",
-      "inFor": "Kamu sudah ikut ✓ · Sampai jumpa {{date}}"
+      "inFor": "Kamu sudah ikut ✓ · Sampai jumpa {{date}}",
+      "bonusBanked": "{{n}} poin bonus sudah disimpan",
+      "bonusGuess": "Tebak sebelum {{date}} dan mulai dengan {{n}} poin."
     },
     "reveal": {
       "kicker": "Jawabannya",
@@ -846,7 +848,9 @@
       "errNetwork": "Gagal. Periksa koneksimu dan coba lagi.",
       "done": "Kamu ikut ✓ · Kami kasih tahu jawabannya pada {{date}}",
       "today": "Lihat tantangan hari ini",
-      "close": "Tutup"
+      "close": "Tutup",
+      "titleBonus": "Buat akunmu untuk mengunci tebakanmu dan simpan {{n}} poin",
+      "doneBonus": "Beres. {{n}} poin sudah disimpan untuk {{date}}."
     },
     "confirmEmail": {
       "title": "Konfirmasi emailmu agar dihitung",

@@ -55,6 +55,8 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   // The burst is gone once it has fallen (2026-12-10): the layer is removed, nothing stays on the page.
   useEffect(() => { if (!burst) return undefined; const id = setTimeout(() => setBurst(0), 2000); return () => clearTimeout(id); }, [burst]);
   const guessed = !!tz.myGuess && !changing;
+  // The early guess bonus (2026-12-14): nothing at all while Admin has it off (null).
+  const gb = data.guessBonus ?? null;
 
   const viewed = useRef(false);
   useEffect(() => { if (!viewed.current) { viewed.current = true; track('teaser_viewed', { guessed: !!tz.myGuess, test: s.isTest }); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,6 +151,9 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
           <View>
             <Text style={styles.question} accessibilityRole="header">{tz.question}</Text>
             <Text style={styles.answerSub}>{answerLine}</Text>
+            {!!gb?.open && !!account && !tz.myGuess && (
+              <Text style={styles.bonusLine} testID="teaser-bonus-guess">{t('trip.teaser.bonusGuess', { n: gb.points, date: longDate(gb.deadline.slice(0, 10)) })}</Text>
+            )}
           </View>
           <Text style={styles.tap}>{t('trip.teaser.tapAnswer')}</Text>
           {tz.options.map((o, i) => (
@@ -162,6 +167,9 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
       ) : (
         <View style={styles.block} testID="teaser-results">
           <Text style={styles.kicker}>{t('trip.teaser.resultsTitle')}</Text>
+          {!!gb?.banked && !!account && (
+            <View style={styles.stamp} testID="teaser-bonus-banked"><Text style={styles.stampText}>{t('trip.teaser.bonusBanked', { n: gb.points })}</Text></View>
+          )}
           {tz.options.map(o => {
             const mine = tz.myGuess === o.key;
             const pct = tz.results?.pct?.[o.key];
@@ -207,7 +215,8 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
       {notify.notified || signedUp ? (
         signedUp && answerDate ? (
         <View style={styles.barRow}>
-          <Text style={styles.barDone} numberOfLines={2} testID="teaser-signed-up">{t('trip.account.done', { date: answerDate })}</Text>
+          <Text style={styles.barDone} numberOfLines={2} testID="teaser-signed-up">
+            {gb?.banked && startDate ? t('trip.account.doneBonus', { n: gb.points, date: startDate }) : t('trip.account.done', { date: answerDate })}</Text>
           <Button variant="secondary" label={t('trip.account.today')} size="sm" testID="teaser-see-today"
                   onPress={() => { track('signup_done_today', { source: 'teaser' }); router.push('/(tabs)/today' as never); }} />
         </View>
@@ -230,7 +239,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     </View>
     {burst > 0 && <Confetti key={burst} run />}
     <ShareSheet content={shareContent} source="teaser" onClose={() => setShareContent(null)} />
-    <AccountSheet visible={sheet} source="teaser" answerDate={answerDate} onClose={() => setSheet(false)}
+    <AccountSheet visible={sheet} source="teaser" answerDate={answerDate} bonusPoints={gb?.open && tz.myGuess ? gb.points : null} onClose={() => setSheet(false)}
                   onNotNow={() => { setSheet(false); imIn(); }}
                   onDone={() => { setSheet(false); pendingInSeason = s.id; signedUpSeason = s.id; rerender(n => n + 1); setBurst(b => b + 1); }} />
     </View>
@@ -327,6 +336,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pct:     { ...Type.body, fontWeight: '900', color: c.text, fontVariant: ['tabular-nums'] },
   pctNone: { ...Type.body, fontWeight: '900', color: c.muted },
   muted:   { ...Type.caption, color: c.muted },
+  bonusLine: { ...Type.caption, fontWeight: '800', color: c.primary, marginTop: Space.xs },
   link:    { ...Type.label, fontWeight: '800', color: c.primaryText, textDecorationLine: 'underline', paddingVertical: Space.xs },
   answer:  { ...Type.body, fontWeight: '800', color: c.text },
   stamp:   { alignSelf: 'flex-start', borderWidth: 2, borderColor: c.green, borderRadius: Radius.inner, paddingHorizontal: Space.sm, paddingVertical: 4, transform: [{ rotate: '-3deg' }] },

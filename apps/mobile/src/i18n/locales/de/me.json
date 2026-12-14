@@ -828,7 +828,9 @@
       "tag": "Geheimreise",
       "stampStarts": "Start",
       "imInFor": "Ich bin am {{date}} dabei",
-      "inFor": "Du bist dabei ✓ · Bis zum {{date}}"
+      "inFor": "Du bist dabei ✓ · Bis zum {{date}}",
+      "bonusBanked": "{{n}} Bonuspunkte gebunkert",
+      "bonusGuess": "Tipp vor dem {{date}} und starte mit {{n}} Punkten."
     },
     "reveal": {
       "kicker": "Die Antwort",
@@ -864,7 +866,9 @@
       "errNetwork": "Das hat nicht geklappt. Prüf deine Verbindung und versuch es noch mal.",
       "done": "Du bist dabei ✓ · Wir sagen dir die Antwort am {{date}}",
       "today": "Heutige Challenge ansehen",
-      "close": "Schließen"
+      "close": "Schließen",
+      "titleBonus": "Erstell dein Konto, um deinen Tipp zu sichern und {{n}} Punkte zu bunkern",
+      "doneBonus": "Du bist dabei. {{n}} Punkte gebunkert für den {{date}}."
     },
     "confirmEmail": {
       "title": "Bestätige deine E-Mail, damit du zählst",
