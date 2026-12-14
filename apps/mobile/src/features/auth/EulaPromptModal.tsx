@@ -12,13 +12,14 @@
 
 import React from 'react';
 import {
-  View, Text, Pressable, TouchableOpacity, Linking, StyleSheet, ActivityIndicator,
+  View, Text, Pressable, TouchableOpacity, StyleSheet, ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Trans, useTranslation } from 'react-i18next';
 import { Border, FontSizes, Radius, Spacing, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
+import { openUrl } from '@/lib/openUrl';
 
 const TERMS_URL   = 'https://hilads.live/terms';
 const PRIVACY_URL = 'https://hilads.live/privacy';
@@ -37,8 +38,8 @@ export function EulaCopyBlock() {
         parent={Text}
         style={styles.linksRow}
         components={{
-          terms:   <Text style={styles.link} onPress={() => Linking.openURL(TERMS_URL)} />,
-          privacy: <Text style={styles.link} onPress={() => Linking.openURL(PRIVACY_URL)} />,
+          terms:   <Text style={styles.link} onPress={() => openUrl(TERMS_URL)} />,
+          privacy: <Text style={styles.link} onPress={() => openUrl(PRIVACY_URL)} />,
         }}
       />
     </View>
@@ -77,8 +78,8 @@ export function EulaCheckbox({ checked, onToggle, disabled }: CheckboxProps) {
         parent={Text}
         style={styles.checkboxLabel}
         components={{
-          terms:   <Text style={styles.link} onPress={() => Linking.openURL(TERMS_URL)} />,
-          privacy: <Text style={styles.link} onPress={() => Linking.openURL(PRIVACY_URL)} />,
+          terms:   <Text style={styles.link} onPress={() => openUrl(TERMS_URL)} />,
+          privacy: <Text style={styles.link} onPress={() => openUrl(PRIVACY_URL)} />,
         }}
       />
     </TouchableOpacity>

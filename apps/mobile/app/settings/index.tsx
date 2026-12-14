@@ -12,7 +12,7 @@
  * from before: each sub-screen keeps the calls the old page made.
  */
 import { useRef, useState } from 'react';
-import { Alert, Linking, ScrollView, Text, View, StyleSheet } from 'react-native';
+import { Alert, ScrollView, Text, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +30,7 @@ import { PhotoLocationRow } from '@/features/settings/PhotoLocationRow';
 import { AppearanceRow } from '@/features/settings/AppearanceRow';
 import { GroupFooter, GroupTitle, HubCard, toneOf } from '@/features/settings/SettingsParts';
 import type { ModeKey } from '@/types';
+import { openUrl } from '@/lib/openUrl';
 
 const asMode = (m: string | null | undefined): ModeKey | null => (m === 'local' || m === 'exploring' ? m : null);
 
@@ -74,7 +75,7 @@ export default function SettingsHub() {
     <View style={styles.footer}>
       <Text style={styles.version} onPress={onVersion} selectable>{appVersionLabel()}</Text>
       {/* GeoNames (CC BY 4.0) asks for credit: the city base behind placement and search. */}
-      <Text style={styles.version} onPress={() => Linking.openURL('https://www.geonames.org')}>{t('cityDataCredit')}</Text>
+      <Text style={styles.version} onPress={() => openUrl('https://www.geonames.org')}>{t('cityDataCredit')}</Text>
     </View>
   );
 

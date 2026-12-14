@@ -45,6 +45,7 @@ import { parseSharedHiladsLink, sharedLinkRoute } from '@/lib/sharedLink';
 import { fetchShowcaseItem, type ShowcaseItem } from '@/api/challenges';
 import { ShowcasePreviewSheet } from '@/features/challenges/ShowcasePreviewSheet';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
+import { openUrl } from '@/lib/openUrl';
 
 // ── Location message helpers ──────────────────────────────────────────────────
 // Messages starting with '📍' are location shares sent by the LocationPicker.
@@ -78,7 +79,7 @@ function openMaps(lat: number, lng: number, label: string) {
     : `geo:${lat},${lng}?q=${encoded}`;
   Linking.openURL(url).catch(() => {
     // No maps app answered: OpenStreetMap in the browser (never Google, SPEC 9.5).
-    Linking.openURL(`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`);
+    openUrl(`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`);
   });
 }
 

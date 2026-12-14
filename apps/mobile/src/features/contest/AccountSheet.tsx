@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { Trans, useTranslation } from 'react-i18next';
 import { Space, Type, type ThemeColors } from '@/constants';
@@ -10,6 +10,7 @@ import { ApiError } from '@/api/client';
 import { sendEmailCode, verifyEmailCode } from '@/api/auth';
 import { clearPendingInvite, pendingInvite } from '@/features/invites/invite';
 import { identifyUser, setAnalyticsContext, track } from '@/services/analytics';
+import { openUrl } from '@/lib/openUrl';
 
 /**
  * "Your account in 10 seconds" (2026-12-12, owner): the app's sign-up sheet, opened by a guest's "I'm in · Create my
@@ -122,7 +123,7 @@ export function AccountSheet({ visible, source, answerDate, bonusPoints, onClose
   };
 
   const notNow = () => { track('signup_not_now', { source, step }); onNotNow(); };
-  const open = (path: string) => () => { Linking.openURL(`${BASE}${path}`).catch(() => {}); };
+  const open = (path: string) => () => { openUrl(`${BASE}${path}`); };
 
   return (
     <Sheet visible={visible} onClose={onClose} closeLabel={t('trip.account.close')}>

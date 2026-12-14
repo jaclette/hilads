@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,7 @@ import { CountryGateCard, useCountryGate } from '@/features/contest/CountryGate'
 import { HowToWin } from '@/features/contest/HowToWin';
 import { FounderWord, SampleItinerary } from '@/features/contest/PrizeTrip';
 import { track } from '@/services/analytics';
+import { openUrl } from '@/lib/openUrl';
 
 /**
  * The Launch Season's prize, the screen that sells the dream: the season's real photos (Admin ›
@@ -156,7 +157,7 @@ export default function ContestPrizeScreen() {
               <Text style={[styles.muted, { flex: 1, color: colors.primaryOnTint }]}>{t('contest.launchGift')}</Text>
             </View>
             <View style={styles.links}>
-              <Pressable onPress={() => Linking.openURL(s.rulesUrl)} accessibilityRole="link" hitSlop={8} style={styles.link}>
+              <Pressable onPress={() => openUrl(s.rulesUrl)} accessibilityRole="link" hitSlop={8} style={styles.link}>
                 <Text style={styles.linkText}>{t('contest.rules')}</Text>
                 <Ionicons name="open-outline" size={IconSize.sm} color={colors.primaryText} />
               </Pressable>

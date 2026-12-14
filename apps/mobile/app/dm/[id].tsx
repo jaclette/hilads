@@ -48,6 +48,7 @@ import { reactionEmitter, EMOJI_TO_TYPE } from '@/lib/reactionEmitter';
 import type { DmMessage, ReplyRef } from '@/types';
 import { goBack } from '@/lib/nav';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { openUrl } from '@/lib/openUrl';
 
 // ── Date separator - reused from ChatMessage visual style ─────────────────────
 
@@ -113,7 +114,7 @@ function openMaps(lat: number, lng: number, label: string) {
     : `geo:${lat},${lng}?q=${encoded}`;
   Linking.openURL(url).catch(() => {
     // No maps app answered: OpenStreetMap in the browser (never Google, SPEC 9.5).
-    Linking.openURL(`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`);
+    openUrl(`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`);
   });
 }
 

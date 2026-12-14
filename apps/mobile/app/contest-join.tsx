@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import { countryName } from '@/features/compare/HomeCityPicker';
 import { campaignName, contestDate, contestGoal, fetchContest, joinContest, type ContestMeNotJoined, type ContestOverview } from '@/features/contest/contest';
 import { refreshContestTab } from '@/features/contest/useContestTab';
 import { track } from '@/services/analytics';
+import { openUrl } from '@/lib/openUrl';
 
 /**
  * Join the Launch Season (once): 18+, a country, the rules accepted (link to the public
@@ -120,7 +121,7 @@ export default function ContestJoinScreen() {
           </TouchableOpacity>
           <Check on={rules} onPress={() => setRules(v => !v)} label={t('contest.accept')} testID="contest-rules" />
           {season && (
-            <Pressable onPress={() => Linking.openURL(season.rulesUrl)} accessibilityRole="link" hitSlop={8} style={styles.link}>
+            <Pressable onPress={() => openUrl(season.rulesUrl)} accessibilityRole="link" hitSlop={8} style={styles.link}>
               <Text style={styles.linkText}>{t('contest.rules')}</Text>
               <Ionicons name="open-outline" size={IconSize.sm} color={colors.primaryText} />
             </Pressable>

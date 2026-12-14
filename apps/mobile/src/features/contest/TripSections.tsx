@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Pressable, Text, View, StyleSheet } from 'react-native';
+import { Pressable, Text, View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,6 +25,7 @@ import { useTripNotify } from './useTripNotify';
 import { CountryGateCard, useCountryGate } from './CountryGate';
 import { countryName } from '@/features/compare/HomeCityPicker';
 import { PlayCard, BonusDivider, BonusCard, PointsNotes } from '@/features/scoring/PointsCards';
+import { openUrl } from '@/lib/openUrl';
 
 /**
  * The Trip tab's four sections (app/(tabs)/trip.tsx). Plain language, every number from the server:
@@ -730,7 +731,7 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
       </Card>
 
       <Button variant="secondary" icon="document-text-outline" label={t('trip.rules.full')} testID="trip-rules-full"
-              onPress={() => { onCta('rules_full'); Linking.openURL(s.rulesUrl); }} />
+              onPress={() => { onCta('rules_full'); openUrl(s.rulesUrl); }} />
     </View>
   );
 }
