@@ -843,8 +843,8 @@
       "stampStarts": "Começa",
       "imInFor": "Estou dentro: {{date}}",
       "inFor": "Estás dentro ✓ · Até {{date}}",
-      "bonusBanked": "{{n}} pontos de bónus guardados",
-      "bonusGuess": "Dá o teu palpite antes de {{date}} e começa com {{n}} pontos."
+      "bonusBanked": "Começas com {{n}} pontos de avanço",
+      "bonusGuess": "Dá o teu palpite antes de {{date}} e começa com {{n}} pontos de avanço para ganhar a viagem."
     },
     "reveal": {
       "kicker": "A resposta",
@@ -881,8 +881,8 @@
       "done": "Estás dentro ✓ · Damos-te a resposta a {{date}}",
       "today": "Ver o desafio de hoje",
       "close": "Fechar",
-      "titleBonus": "Cria a tua conta para garantir o teu palpite e guardar {{n}} pontos",
-      "doneBonus": "Pronto. {{n}} pontos guardados para {{date}}."
+      "titleBonus": "Cria a tua conta para garantir o teu palpite e começar com {{n}} pontos de avanço",
+      "doneBonus": "Pronto. Começas o concurso com {{n}} pontos de avanço."
     },
     "confirmEmail": {
       "title": "Confirma o teu e-mail para contar",

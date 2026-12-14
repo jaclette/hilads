@@ -811,8 +811,8 @@
       "stampStarts": "시작",
       "imInFor": "{{date}}에 참가할래요",
       "inFor": "참가 신청 완료 ✓ · {{date}}에 만나요",
-      "bonusBanked": "보너스 {{n}}점 확보",
-      "bonusGuess": "{{date}} 전에 예상하면 {{n}}점으로 시작해요."
+      "bonusBanked": "{{n}}점 앞서 시작",
+      "bonusGuess": "{{date}} 전에 예상하고 여행을 향해 {{n}}점 앞서 시작하세요."
     },
     "reveal": {
       "kicker": "정답",
@@ -849,8 +849,8 @@
       "done": "참여 완료 ✓ · {{date}}에 정답을 알려 드릴게요",
       "today": "오늘의 챌린지 보기",
       "close": "닫기",
-      "titleBonus": "계정을 만들고 예상을 확정해 {{n}}점을 미리 챙기세요",
-      "doneBonus": "완료. {{date}}에 쓸 {{n}}점을 챙겼어요."
+      "titleBonus": "계정을 만들고 예상을 확정해 {{n}}점 앞서 시작하세요",
+      "doneBonus": "완료. 대회를 {{n}}점 앞서 시작해요."
     },
     "confirmEmail": {
       "title": "이메일을 인증해야 점수가 반영돼요",

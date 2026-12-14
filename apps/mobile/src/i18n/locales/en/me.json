@@ -836,8 +836,8 @@
       "stampStarts": "Starts",
       "imInFor": "I'm in for {{date}}",
       "inFor": "You're in ✓ · See you on {{date}}",
-      "bonusBanked": "{{n}} bonus points banked",
-      "bonusGuess": "Guess before {{date}} and start with {{n}} points."
+      "bonusBanked": "You start {{n}} points ahead",
+      "bonusGuess": "Guess before {{date}} and start {{n}} points ahead to win the trip."
     },
     "reveal": {
       "kicker": "The answer",
@@ -874,8 +874,8 @@
       "done": "You're in ✓ · We'll tell you the answer on {{date}}",
       "today": "See today's challenge",
       "close": "Close",
-      "titleBonus": "Create your account to lock your guess and bank {{n}} points",
-      "doneBonus": "You're in. {{n}} points banked for {{date}}."
+      "titleBonus": "Create your account to lock your guess and start {{n}} points ahead",
+      "doneBonus": "You're in. You start the contest {{n}} points ahead."
     }
   },
   "hub": {

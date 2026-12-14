@@ -843,8 +843,8 @@
       "stampStarts": "Empieza",
       "imInFor": "Me apunto para el {{date}}",
       "inFor": "Estás dentro ✓ · Nos vemos el {{date}}",
-      "bonusBanked": "{{n}} puntos extra guardados",
-      "bonusGuess": "Adivina antes del {{date}} y empieza con {{n}} puntos."
+      "bonusBanked": "Empiezas con {{n}} puntos de ventaja",
+      "bonusGuess": "Adivina antes del {{date}} y empieza con {{n}} puntos de ventaja para ganar el viaje."
     },
     "reveal": {
       "kicker": "La respuesta",
@@ -881,8 +881,8 @@
       "done": "Te apuntaste ✓ · Te diremos la respuesta el {{date}}",
       "today": "Ver el reto de hoy",
       "close": "Cerrar",
-      "titleBonus": "Crea tu cuenta para guardar tu apuesta y asegurar {{n}} puntos",
-      "doneBonus": "Listo. {{n}} puntos guardados para el {{date}}."
+      "titleBonus": "Crea tu cuenta para guardar tu apuesta y empezar con {{n}} puntos de ventaja",
+      "doneBonus": "Listo. Empiezas el concurso con {{n}} puntos de ventaja."
     },
     "confirmEmail": {
       "title": "Confirma tu correo para que cuente",

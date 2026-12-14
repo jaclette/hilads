@@ -843,8 +843,8 @@
       "stampStarts": "Inizio",
       "imInFor": "Ci sono per il {{date}}",
       "inFor": "Ci sei ✓ · Ci vediamo il {{date}}",
-      "bonusBanked": "{{n}} punti bonus messi da parte",
-      "bonusGuess": "Indovina prima del {{date}} e parti con {{n}} punti."
+      "bonusBanked": "Parti con {{n}} punti di vantaggio",
+      "bonusGuess": "Indovina prima del {{date}} e parti con {{n}} punti di vantaggio per vincere il viaggio."
     },
     "reveal": {
       "kicker": "La risposta",
@@ -881,8 +881,8 @@
       "done": "Ci sei ✓ · Ti diremo la risposta il {{date}}",
       "today": "Vedi la sfida di oggi",
       "close": "Chiudi",
-      "titleBonus": "Crea il tuo account per bloccare la tua scelta e metterti da parte {{n}} punti",
-      "doneBonus": "Ci sei. {{n}} punti messi da parte per il {{date}}."
+      "titleBonus": "Crea il tuo account per bloccare la tua scelta e partire con {{n}} punti di vantaggio",
+      "doneBonus": "Ci sei. Parti nel concorso con {{n}} punti di vantaggio."
     },
     "confirmEmail": {
       "title": "Conferma la tua email per contare",

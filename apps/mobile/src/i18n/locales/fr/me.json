@@ -843,8 +843,8 @@
       "stampStarts": "Début",
       "imInFor": "J'en suis pour le {{date}}",
       "inFor": "Tu en es ✓ · Rendez-vous le {{date}}",
-      "bonusBanked": "{{n}} points bonus de côté",
-      "bonusGuess": "Devine avant le {{date}} et commence avec {{n}} points."
+      "bonusBanked": "Tu pars avec {{n}} points d'avance",
+      "bonusGuess": "Devine avant le {{date}} et pars avec {{n}} points d'avance pour gagner le voyage."
     },
     "reveal": {
       "kicker": "La réponse",
@@ -881,8 +881,8 @@
       "done": "C'est noté ✓ · On te donne la réponse le {{date}}",
       "today": "Voir le défi du jour",
       "close": "Fermer",
-      "titleBonus": "Crée ton compte pour garder ton pronostic et mettre {{n}} points de côté",
-      "doneBonus": "C'est bon. {{n}} points de côté pour le {{date}}."
+      "titleBonus": "Crée ton compte pour garder ton pronostic et partir avec {{n}} points d'avance",
+      "doneBonus": "C'est bon. Tu commences le concours avec {{n}} points d'avance."
     },
     "confirmEmail": {
       "title": "Confirme ton e-mail pour compter",

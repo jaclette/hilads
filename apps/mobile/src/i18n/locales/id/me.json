@@ -811,8 +811,8 @@
       "stampStarts": "Mulai",
       "imInFor": "Aku ikut {{date}}",
       "inFor": "Kamu sudah ikut ✓ · Sampai jumpa {{date}}",
-      "bonusBanked": "{{n}} poin bonus sudah disimpan",
-      "bonusGuess": "Tebak sebelum {{date}} dan mulai dengan {{n}} poin."
+      "bonusBanked": "Kamu mulai unggul {{n}} poin",
+      "bonusGuess": "Tebak sebelum {{date}} dan mulai unggul {{n}} poin buat menangin tripnya."
     },
     "reveal": {
       "kicker": "Jawabannya",
@@ -849,8 +849,8 @@
       "done": "Kamu ikut ✓ · Kami kasih tahu jawabannya pada {{date}}",
       "today": "Lihat tantangan hari ini",
       "close": "Tutup",
-      "titleBonus": "Buat akunmu untuk mengunci tebakanmu dan simpan {{n}} poin",
-      "doneBonus": "Beres. {{n}} poin sudah disimpan untuk {{date}}."
+      "titleBonus": "Buat akunmu untuk mengunci tebakanmu dan mulai unggul {{n}} poin",
+      "doneBonus": "Beres. Kamu mulai kontes dengan unggul {{n}} poin."
     },
     "confirmEmail": {
       "title": "Konfirmasi emailmu agar dihitung",

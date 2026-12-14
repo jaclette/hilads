@@ -829,8 +829,8 @@
       "stampStarts": "Simula",
       "imInFor": "Kasali ako sa {{date}}",
       "inFor": "Kasali ka na ✓ · Kita-kits sa {{date}}",
-      "bonusBanked": "{{n}} bonus points na ang nakatabi",
-      "bonusGuess": "Manghula bago ang {{date}} at magsimula nang may {{n}} points."
+      "bonusBanked": "Lamang ka na ng {{n}} points",
+      "bonusGuess": "Manghula bago ang {{date}} at magsimulang lamang ng {{n}} points para manalo ng trip."
     },
     "reveal": {
       "kicker": "Ang sagot",
@@ -867,8 +867,8 @@
       "done": "Kasali ka na ✓ · Sasabihin namin ang sagot sa {{date}}",
       "today": "Tingnan ang challenge ngayon",
       "close": "Isara",
-      "titleBonus": "Gumawa ng account para i-lock ang hula mo at makakuha ng {{n}} points",
-      "doneBonus": "Kasali ka na. {{n}} points na ang nakatabi para sa {{date}}."
+      "titleBonus": "Gumawa ng account para i-lock ang hula mo at magsimulang lamang ng {{n}} points",
+      "doneBonus": "Kasali ka na. Lamang ka na ng {{n}} points sa simula ng contest."
     },
     "confirmEmail": {
       "title": "Kumpirmahin ang email mo para mabilang",

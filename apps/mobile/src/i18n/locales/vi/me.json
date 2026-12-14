@@ -811,8 +811,8 @@
       "stampStarts": "Bắt đầu",
       "imInFor": "Mình tham gia ngày {{date}}",
       "inFor": "Bạn đã đăng ký ✓ · Hẹn gặp ngày {{date}}",
-      "bonusBanked": "Đã có {{n}} điểm thưởng",
-      "bonusGuess": "Đoán trước {{date}} để bắt đầu với {{n}} điểm."
+      "bonusBanked": "Bạn dẫn trước {{n}} điểm",
+      "bonusGuess": "Đoán trước {{date}} để bắt đầu dẫn trước {{n}} điểm và giành chuyến đi."
     },
     "reveal": {
       "kicker": "Đáp án",
@@ -849,8 +849,8 @@
       "done": "Bạn đã tham gia ✓ · Chúng tôi sẽ báo đáp án vào {{date}}",
       "today": "Xem thử thách hôm nay",
       "close": "Đóng",
-      "titleBonus": "Tạo tài khoản để giữ dự đoán và nhận trước {{n}} điểm",
-      "doneBonus": "Xong rồi. {{n}} điểm đã được giữ cho ngày {{date}}."
+      "titleBonus": "Tạo tài khoản để giữ dự đoán và bắt đầu dẫn trước {{n}} điểm",
+      "doneBonus": "Xong rồi. Bạn bắt đầu cuộc thi với {{n}} điểm dẫn trước."
     },
     "confirmEmail": {
       "title": "Xác nhận email để được tính điểm",

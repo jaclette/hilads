@@ -829,8 +829,8 @@
       "stampStarts": "Start",
       "imInFor": "Ich bin am {{date}} dabei",
       "inFor": "Du bist dabei ✓ · Bis zum {{date}}",
-      "bonusBanked": "{{n}} Bonuspunkte gebunkert",
-      "bonusGuess": "Tipp vor dem {{date}} und starte mit {{n}} Punkten."
+      "bonusBanked": "Du startest mit {{n}} Punkten Vorsprung",
+      "bonusGuess": "Tipp vor dem {{date}} und starte mit {{n}} Punkten Vorsprung, um die Reise zu gewinnen."
     },
     "reveal": {
       "kicker": "Die Antwort",
@@ -867,8 +867,8 @@
       "done": "Du bist dabei ✓ · Wir sagen dir die Antwort am {{date}}",
       "today": "Heutige Challenge ansehen",
       "close": "Schließen",
-      "titleBonus": "Erstell dein Konto, um deinen Tipp zu sichern und {{n}} Punkte zu bunkern",
-      "doneBonus": "Du bist dabei. {{n}} Punkte gebunkert für den {{date}}."
+      "titleBonus": "Erstell dein Konto, um deinen Tipp zu sichern und mit {{n}} Punkten Vorsprung zu starten",
+      "doneBonus": "Du bist dabei. Du startest mit {{n}} Punkten Vorsprung in den Wettbewerb."
     },
     "confirmEmail": {
       "title": "Bestätige deine E-Mail, damit du zählst",
