@@ -16,6 +16,21 @@ export function appHeaders(): Record<string, string> {
   return { 'X-Platform': Platform.OS, 'X-App-Version': APP_BUILD_VERSION };
 }
 
+/**
+ * What this phone runs, for every analytics event (2026-12-14: iPhones sat on runtime 2.2.0 for a week, unseen):
+ * the store build number, the update runtime, the update it launched ('embedded' = the store build's own code)
+ * and when that update was published.
+ */
+export function runtimeInfo(): Record<string, string | null> {
+  const embedded = Updates.isEmbeddedLaunch || !Updates.updateId;
+  return {
+    app_build_number: Application.nativeBuildVersion ?? null,
+    app_runtime: Updates.runtimeVersion ?? null,
+    app_update_id: embedded ? 'embedded' : Updates.updateId,
+    app_update_created: embedded ? null : (Updates.createdAt ? Updates.createdAt.toISOString() : null),
+  };
+}
+
 /** "1.8" / "1.8.0" → [1, 8, 0]; null when not a version. */
 function parts(v: string | null | undefined): number[] | null {
   const m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec((v ?? '').trim());

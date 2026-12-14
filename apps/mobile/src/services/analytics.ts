@@ -10,6 +10,7 @@
 
 import PostHog from 'posthog-react-native';
 import * as Device from 'expo-device';
+import { runtimeInfo } from '@/lib/appVersion';
 
 // ── Event catalogue ───────────────────────────────────────────────────────────
 
@@ -243,6 +244,9 @@ const posthog = new PostHog('phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM', 
   host: 'https://eu.i.posthog.com',
   disabled: ANALYTICS_OFF,
 });
+// Every event (the automatic Application Opened too) says which build, runtime and update this phone runs
+// (2026-12-14, Admin › App versions).
+try { void posthog.register(runtimeInfo()).catch(() => {}); } catch { /* analytics never breaks the app */ }
 
 // ── Public API ────────────────────────────────────────────────────────────────
 
