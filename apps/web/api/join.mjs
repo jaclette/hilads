@@ -130,7 +130,7 @@ ICON.check = '<path fill="none" stroke="currentColor" stroke-linecap="round" str
 const icon = (name, size = 20) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true">${ICON[name]}</svg>`
 
 // ── Page ─────────────────────────────────────────────────────────────────────
-export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser = null }) {
+export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser = null, preview = false }) {
   const T = JOIN_STRINGS[locale] || JOIN_STRINGS.en
   const t = (k, v) => fill(T[k] ?? JOIN_STRINGS.en[k], v)
   const prize = s?.prize || {}
@@ -193,8 +193,16 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   const cta = (where, label = null) => `<a class="cta" data-cta="get_app" data-where="${where}" href="#get" data-ios="${esc(ios)}" data-android="${esc(android)}">${icon('download', 20)}<span>${esc(label || t('cta'))}</span></a>`
   // The early guess bonus (2026-12-14, owner): only when the server says it is on and open (teaser.guessBonus, null else);
   // after the guess only (the pitch and the pinned bar), nothing changes before it.
-  const gb = !s && teaser?.guessBonus && Number(teaser.guessBonus.points) > 0 ? teaser.guessBonus : null
+  // /join?preview=bonus (2026-12-14, owner): the bonus-on page from the bonus as configured (bonusConfig), whatever the
+  // switch says; the page stays hidden until the API says this visitor is internal or holds Admin's signed link
+  // (JoinPreview), tracks nothing and grants nothing.
+  const pv = !!preview && !s && teaser?.options?.length === 3 && !!teaser?.bonusConfig
+  const gbOf = (b) => (b && Number(b.points) > 0 ? b : null)
+  const gb = !s ? (gbOf(teaser?.guessBonus) || (pv ? gbOf(teaser.bonusConfig) : null)) : null
   const gbDate = gb ? dateLabel(String(gb.deadline).slice(0, 10), locale) : ''
+  // Days left to the bonus deadline (the server's), counted at request time; "Last day" on its last day.
+  const gbDays = gb ? Math.ceil((Date.parse(gb.deadline) - Date.now()) / 86400000) : 0
+  const gbLeft = gb ? (gbDays <= 1 ? t('tzBonusLastDay') : P('tzBonusLeft', gbDays)) : ''
 
   // The short sections' photo backgrounds (2026-12-03, docs/mockups/hilads_join_photo_mockup.html): the season's other
   // campaign photos, then the itinerary's; each with its credit. Lazy, behind a night-colour placeholder (no white flash).
@@ -247,7 +255,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     </header>
     <span class="tz-pill" data-dead="pill">${esc(pill)}</span>
     <h1 class="tz-h" data-dead="headline">${markedHtml(tz.headlineMarked || tz.headline)}</h1>
-    <p class="tz-tap" data-dead="instruction">${icon('arrowDown', 18)}<span>${esc(t('tzTapCountry'))}</span></p>
+    <p class="tz-tap" data-dead="instruction">${icon('arrowDown', 18)}<span>${esc(t('tzTapCountry'))}</span>${gb ? `<span class="tz-chip">${esc(t('tzBonusChip', { n: gb.points }))}</span>` : ''}</p>
     <div class="tz-keys" role="group" aria-label="${esc(tz.question)}">${tz.options.map(o => {
       const cc = ccOf(o.emoji)
       // The cards' photos (2026-12-13, owner): one postcard per country (/teaser/join/, credits in /teaser/CREDITS.txt),
@@ -259,7 +267,11 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
         <span class="tz-photo" aria-hidden="true">${photo}</span>
         <span class="tz-krow"><b>${esc(t('tzAsk', { country: o.label }))}</b><span class="tz-ring" aria-hidden="true">${icon('check', 15)}</span></span></button>`
     }).join('')}</div>
-    <small class="tz-note" data-dead="note">${esc(answerYear ? t('tzRevealed', { date: answerYear }) : t('teaserNoteSoon'))}</small>
+    ${gb
+      // The early guess bonus before the guess (2026-12-14, owner): the bottom line says how the points are earned (a
+      // guess, then the app); the short form when the long one would take three lines (fit(), data-short).
+      ? `<small class="tz-note" data-dead="note" data-short="${esc(t('tzBonusNoteShort', { date: gbDate, n: gb.points }))}">${esc(t('tzBonusNote', { date: gbDate, n: gb.points }))}</small>`
+      : `<small class="tz-note" data-dead="note">${esc(answerYear ? t('tzRevealed', { date: answerYear }) : t('teaserNoteSoon'))}</small>`}
   </section>
   <section class="tz-after" id="tz-after" aria-live="polite">
     <h2 class="tz-ghead" id="tz-ghead" tabindex="-1"></h2>
@@ -267,7 +279,15 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       <span class="tz-kick">${esc(t('trResults'))}</span>
       <div id="tz-rows"></div>
       <small class="tz-unlock" id="tz-unlock"></small>
-    </div>
+    </div>${gb ? `
+    <div class="tz-bonus" id="tz-bonus">
+      <b class="tz-bonus-h">${esc(t('tzBonusBlockH', { n: gb.points }))}</b>
+      <ol class="tz-steps">
+        <li class="done"><span class="tz-si" aria-hidden="true">${icon('check', 14)}</span><span>1. ${esc(t('tzBonusStep1'))}</span></li>
+        <li><span class="tz-si" aria-hidden="true"></span><span>2. ${esc(t('tzBonusStep2'))}</span></li>
+      </ol>
+      <small class="tz-bonus-s">${esc(t('tzBonusUntil', { date: gbDate, left: gbLeft }))}</small>
+    </div>` : ''}
   </section>`)
   } else sections.push(`<section class="slide hero" data-tone="dark" id="s-hero">
     ${hero ? pic(hero.url, 828, 'class="hero-bg" alt="" fetchpriority="high" decoding="async" width="1280" height="960"') : ''}
@@ -425,8 +445,9 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     const boardDay = tz.startDate ? longDateYear(tz.startDate, locale) : ''
     const out = tz.clues?.length ?? 0
     const clue = tz.nextClue ? t(out ? 'tzClueNext' : 'tzClueFirst', { date: dateLabel(tz.nextClue, locale) }) : out ? t('tzClueAll') : ''
-    sections.push(`<section class="slide tzget" data-tone="dark" id="get">
-    <div class="bp"><div class="bp-in">
+    // With the early guess bonus (2026-12-14, owner): the three benefits, then the boarding pass (tall screens), then the
+    // stores; the block above (#tz-bonus) replaces the pitch's headline.
+    const bpHtml = `<div class="bp"><div class="bp-in">
       <div class="bp-top">
         <small class="bp-label">${icon('plane', 14)} ${esc(up('bpLabel'))}</small>
         <div class="bp-route">
@@ -440,14 +461,16 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
         <div><small>${esc(up('bpBoarding'))}</small><b>${esc(boardDay)}</b></div>
         <div class="r"><small>${esc(up('bpPassenger'))}</small><b>${esc(t('bpYou'))}</b></div>
       </div>
-    </div></div>
-    <h2 class="get-h">${esc(gb ? t('tzBonusH', { n: gb.points }) : t('getH'))}</h2>
-    <p class="get-sub">${esc(gb ? t('tzBonusSub', { date: gbDate }) : t('getSub'))}</p>
-    <ul class="get-l">
+    </div></div>`
+    const pitchHtml = `<h2 class="get-h">${esc(t('getH'))}</h2>
+    <p class="get-sub">${esc(t('getSub'))}</p>`
+    const listHtml = `<ul class="get-l">
       <li>${icon('camera', 20)}<span>${esc(t('getL1'))}</span></li>
       <li>${icon('globe', 20)}<span>${esc(t('getL2'))}</span></li>
       <li>${icon('trophy', 20)}<span>${esc(t('getL3'))}</span></li>
-    </ul>
+    </ul>`
+    sections.push(`<section class="slide tzget" data-tone="dark" id="get">
+    ${(gb ? [listHtml, bpHtml] : [bpHtml, pitchHtml, listHtml]).join('\n    ')}
     <div class="badges get-badges">
       <a class="badge" data-cta="appstore" data-where="second" href="${esc(ios)}" rel="noopener"><img src="${appleBadge}" alt="Download on the App Store" height="44" width="132" loading="lazy" /></a>
       <a class="badge" data-cta="playstore" data-where="second" href="${esc(android)}" rel="noopener"><img src="${playBadge}" alt="Get it on Google Play" height="44" loading="lazy" /></a>
@@ -493,7 +516,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   } : null
   // The first card's photo is preloaded (2026-12-13).
   const firstCard = tz ? (() => { const cc = [...String(tz.options[0]?.emoji || '')].map(c => c.codePointAt(0) - 0x1F1E6).filter(n => n >= 0 && n < 26).map(n => String.fromCharCode(97 + n)).join(''); return ['vn', 'jp', 'mx'].includes(cc) ? cc : null })() : null
-  const boot = { pixel: pixelId || null, consent: !!(pixelId && CONSENT_COUNTRIES.has(country)), locale, sections: sections.length, share, tz: tzBoot }
+  const boot = { pixel: pv ? null : (pixelId || null), consent: !!(pixelId && CONSENT_COUNTRIES.has(country)), locale, sections: sections.length, share, tz: tzBoot, bonus: !!gb, preview: pv }
   return `<!doctype html>
 <html lang="${esc(locale)}"${locale === 'ar' ? ' dir="rtl"' : ''}>
 <head>
@@ -784,6 +807,18 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-pin{display:none;position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--night);box-shadow:0 -6px 18px rgba(0,0,0,.3);z-index:15}
 .tz-pin .cta{margin:0}.tz-post .tz-pin{display:block}.gated .tz-pin{display:none}
 body.doc.tz-post{padding-bottom:calc(var(--pin-h,86px) + 12px)}
+/* The early guess bonus (2026-12-14, owner): a yellow chip at the end of the instruction line before the guess; after
+   it, a block in a yellow outline under the result: the title, the two steps (one done) and the deadline. */
+.tz1 .tz-tap .tz-chip{margin-inline-start:auto;flex:none;background:#FFD84A;color:#2B1A12;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;line-height:1.3;white-space:nowrap}
+.tz1 .tz-tap span:not(.tz-chip){min-width:0}
+.tz-bonus{border:2px solid #FFD84A;border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.tz-bonus-h{font-size:18px;line-height:1.25;font-weight:800;color:#FFD84A}
+.tz-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tz-steps li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;line-height:1.3}
+.tz-si{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #FFD84A;display:grid;place-items:center;color:#2B1A12}
+.tz-steps li.done .tz-si{background:#FFD84A}
+.tz-bonus-s{font-size:13px;line-height:1.35;color:rgba(255,255,255,.78)}
+.pv-wait{visibility:hidden}
 /* Under the pitch only the badge, the email fallback, the small print and the privacy link (2026-12-13). */
 .tz-post .tzget .get-clue{display:none}
 /* Each benefit on one line: 15 px on narrow screens. */
@@ -794,7 +829,7 @@ body.doc.tz-post{padding-bottom:calc(var(--pin-h,86px) + 12px)}
   .tzget .get-h,.tzget .get-sub,.tzget .get-l{order:-1}.tzget .get-h{margin-top:0}.tz-post .tzget .bp{display:none}}
 </style>
 </head>
-<body${gated || tz ? ` class="${[gated ? 'gated' : '', tz ? 'doc tz-pre' : ''].filter(Boolean).join(' ')}"` : ''}>
+<body${gated || tz ? ` class="${[gated ? 'gated' : '', tz ? 'doc tz-pre' : '', pv ? 'pv-wait' : ''].filter(Boolean).join(' ')}"` : ''}>
 ${tz ? '' : `<div class="bars" id="bars" aria-hidden="true">${sections.map(() => '<i><b></b></i>').join('')}</div>`}
 <main class="page" id="page">
 ${sections.join('\n')}
@@ -820,15 +855,18 @@ ${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? 
   [].forEach.call(document.querySelectorAll('a.cta, a.tz-getapp'),function(a){ if(isIOS)a.href=a.dataset.ios; else if(isAndroid)a.href=a.dataset.android; });
   // PostHog, as on the other public pages.
   !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister getFeatureFlag isFeatureEnabled reloadFeatureFlags identify setPersonProperties reset get_distinct_id opt_in_capturing opt_out_capturing set_config".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-  posthog.init('phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM',{api_host:'https://hi.hilads.live',ui_host:'https://eu.posthog.com',autocapture:false,capture_pageleave:false,disable_session_recording:true,disable_toolbar:true,opt_out_capturing_by_default:/^(localhost|127\.)/.test(location.hostname)});
+  posthog.init('phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM',{api_host:'https://hi.hilads.live',ui_host:'https://eu.posthog.com',autocapture:false,capture_pageleave:false,disable_session_recording:true,disable_toolbar:true,opt_out_capturing_by_default:!!B.preview||/^(localhost|127\.)/.test(location.hostname)});
   var sp=new URLSearchParams(location.search),sup={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'].forEach(function(k){var v=sp.get(k);if(v)sup[k]=v;});
   // Every event carries the campaign, the in-app browser and the page (2026-12-12, the funnel table in Admin).
   sup.iab=window.__iab||'none';sup.surface='join';
   // The one-screen first page (2026-12-13): every event says so, to compare with before.
   if(B.tz)sup.layout=B.tz.layout;
+  // The early guess bonus shown or not (2026-12-14, owner): guess and store-tap rates with and without it.
+  if(B.tz)sup.bonus_shown=!!B.bonus;
   try{posthog.register(sup);}catch(e){}
-  function cap(ev,p,o){try{posthog.capture(ev,p,o);}catch(e){}}
-  cap('join_page_view',{locale:B.locale,platform:isIOS?'ios':isAndroid?'android':'desktop'});
+  // Preview (?preview=bonus): nothing is captured (PostHog is also opted out, the Meta Pixel never loads).
+  function cap(ev,p,o){if(B.preview)return;try{posthog.capture(ev,p,o);}catch(e){}}
+  cap('join_page_view',{locale:B.locale,platform:isIOS?'ios':isAndroid?'android':'desktop',bonus_shown:B.tz?!!B.bonus:undefined});
   // Meta Pixel: only with an ID; consent first where the law asks for it.
   var fbOn=false;
   function loadPixel(){ if(fbOn||!B.pixel)return; fbOn=true;
@@ -914,7 +952,16 @@ function fitH(){document.querySelectorAll('.tz-h').forEach(function(h){h.style.f
 /* One screen before the guess (2026-12-13, owner): when the cards would go under 96 px, the headline shrinks, then the
    spacing tightens; the cards never shrink below 96 px. */
 var root=document.documentElement,body=document.body,hero=document.getElementById('s-hero');
-function fit(){ if(!hero)return; root.classList.remove('fit1','fit2','fit3','fitp','tzrow'); fitH(); if(!body.classList.contains('tz-pre'))return;
+/* Lines a text takes, counted from its line boxes (any script, any line height). */
+function lines(el){var r=document.createRange(),ys=[];r.selectNodeContents(el);[].forEach.call(r.getClientRects(),function(c){if(c.width<1)return;var y=Math.round(c.top);if(ys.every(function(v){return Math.abs(v-y)>3}))ys.push(y)});return ys.length}
+function note(){var n=document.querySelector('.tz1 .tz-note[data-short]');if(!n)return;if(!n.dataset.long)n.dataset.long=n.textContent;n.textContent=n.dataset.long;
+  if(lines(n)>2)n.textContent=n.dataset.short}
+/* The bonus chip at the end of the instruction (2026-12-14): the instruction stays on one line, its text 1 px smaller at a
+   time down to 13 px; a language whose instruction wraps without the chip keeps its two lines. */
+function tap(){var p=document.querySelector('.tz1 .tz-tap'),c=p&&p.querySelector('.tz-chip'),t=p&&p.querySelector('span:not(.tz-chip)');if(!c||!t)return;t.style.fontSize='';
+  var z=parseFloat(getComputedStyle(t).fontSize),one=function(){return lines(t)<=1};
+  if(one())return;var z0=z;while(!one()&&z>13){z-=1;t.style.fontSize=z+'px'}if(!one())t.style.fontSize=z0+'px'}
+function fit(){ if(!hero)return; root.classList.remove('fit1','fit2','fit3','fitp','tzrow'); fitH(); note(); tap(); if(!body.classList.contains('tz-pre'))return;
   var ks=document.querySelector('.tz-keys'),k0=document.querySelector('.tz-key'),over=function(){return hero.scrollHeight>hero.clientHeight+1||(ks&&ks.scrollHeight>ks.clientHeight+1)||(k0&&k0.getBoundingClientRect().height<86)};
   ['fit1','fit2','fit3','fitp'].forEach(function(c){ if(over()){ root.classList.add(c); fitH(); } });
   var k=document.querySelector('.tz-key');if(k)root.classList.toggle('tzrow',k.getBoundingClientRect().height<170); }
@@ -924,7 +971,14 @@ fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);add
    email fallback open under the keys and the page scrolls to the result. A guess that can't be placed here opens the
    web Trip page, which places it (as before). A visitor who has guessed already lands in that state. Never the answer. */
 var B=window.__JOIN||{},Z=B.tz;if(!Z)return;
-function cap(ev,p,o){try{posthog.capture(ev,p,o);}catch(e){}}
+function cap(ev,p,o){if(B.preview)return;try{posthog.capture(ev,p,o);}catch(e){}}
+/* /join?preview=bonus (2026-12-14): shown only once the API says this visitor may preview (an internal account, guest
+   or install, or Admin's signed link); anyone else goes to the plain page. */
+if(B.preview){ var pq=new URLSearchParams(location.search),pk=pq.get('k')||'',plain=function(){pq.delete('preview');pq.delete('k');location.replace(location.pathname+(pq.toString()?'?'+pq:''))};
+  var ph={},pg=null;try{pg=localStorage.getItem('hilads_guest_key')}catch(e){}if(pg&&/^gk1_[a-f0-9]{64}$/.test(pg))ph['X-Guest-Key']=pg;
+  var pto=setTimeout(plain,6000);
+  fetch(Z.api+'/api/v1/contest/bonus-preview?k='+encodeURIComponent(pk.slice(0,80)),{credentials:'include',headers:ph}).then(function(r){return r.ok?r.json():null})
+    .then(function(d){clearTimeout(pto);if(d&&d.ok)body.classList.remove('pv-wait');else plain()}).catch(function(){clearTimeout(pto);plain()}); }
 var keys=[].slice.call(document.querySelectorAll('.tz-key')),box=document.querySelector('.tz-keys'),busy=false,mine=null,touched=false,dead=0;
 var KRE=/^gk1_[a-f0-9]{64}$/;
 function gk(){try{var k=localStorage.getItem('hilads_guest_key');return k&&KRE.test(k)?k:null}catch(e){return null}}
@@ -950,6 +1004,8 @@ function show(tz,how){ mine=tz.myGuess||mine;
   document.getElementById('tz-unlock').textContent=!res?'':!pct?fillS(Z.s.unlockAt,{n:res.unlockAt||20,left:res.left!=null?res.left:Math.max(0,(res.unlockAt||20)-(res.total||0))}):res.many?fillS(Z.s.total,{count:res.total}):'';
   var first=body.classList.contains('tz-pre');body.classList.remove('tz-pre');body.classList.add('tz-post');root.classList.remove('fit1','fit2','fit3','fitp','tzrow');fitH();
   if(how==='tap')requestAnimationFrame(function(){h.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});try{h.focus({preventScroll:true})}catch(e){}});
+  // Back after guessing, with the bonus (2026-12-14): straight to the result and the bonus block.
+  else if(B.bonus&&first)requestAnimationFrame(function(){h.scrollIntoView({block:'start',behavior:'auto'})});
   if(first)cap('teaser_results_viewed',{option:mine,unlocked:!!pct,platform_surface:'join'});carry(); }
 /* The guess rides on every Google Play link once made (2026-12-14, owner): hilads_action=teaser, hilads_guess, hilads_season
    and the visit's utm_content in Play's referrer, so the app places it after the install (carriedGuess.ts). */
@@ -959,11 +1015,14 @@ function carry(){ if(!mine)return;
     u.searchParams.set('referrer',r.toString());return u.toString()}catch(e){return h}};
   [].forEach.call(document.querySelectorAll('a'),function(a){if(a.dataset.android)a.dataset.android=fix(a.dataset.android);
     var h=a.getAttribute('href');if(h&&h.indexOf('play.google.com')>=0)a.setAttribute('href',fix(h))}); }
-function guess(b){ if(busy)return; var k=b.dataset.option;busy=true;b.setAttribute('aria-busy','true');
+function guess(b){ if(busy)return; var k=b.dataset.option;
+  // Preview (2026-12-14): the after-guess state without placing a guess (nothing recorded, nothing granted).
+  if(B.preview){mine=k;show({myGuess:k,results:null},'tap');return}
+  busy=true;b.setAttribute('aria-busy','true');
   keys.forEach(function(x){x.classList.toggle('is-chosen',x===b)});
   ident().then(function(){return api('/contest/guess?locale='+encodeURIComponent(B.locale||'en'),{seasonId:Z.seasonId,option:k,surface:'join',utm:utm,referrer:ref||undefined})})
     .then(function(d){busy=false;b.removeAttribute('aria-busy');if(!d||!d.teaser)throw new Error('no_teaser');mine=d.teaser.myGuess||k;
-      cap('teaser_guess',{option:k,changed:d.result==='changed',source:'join',platform_surface:'join'});show(d.teaser,'tap')})
+      cap('teaser_guess',{option:k,changed:d.result==='changed',source:'join',platform_surface:'join',bonus_shown:!!B.bonus});show(d.teaser,'tap')})
     .catch(function(err){busy=false;b.removeAttribute('aria-busy');cap('join_guess_error',{reason:String(err&&err.message||err).slice(0,60),option:k});location.href=b.dataset.href}); }
 /* The hint (2026-12-13): 1.5 s after load, if nothing was touched, the keys lift 6 px one after the other, once; never
    under reduced motion; the first touch cancels it. */
@@ -988,6 +1047,7 @@ if(ml&&mf&&mi&&mn&&md){
   mi.addEventListener('input',function(){mn.className='';mn.textContent=Z.s.note});
   mf.addEventListener('submit',function(e){ e.preventDefault(); if(msend)return; var v=mi.value.trim();
     if(!/^[^ @]+@[^ @]+[.][^ @]+$/.test(v)){mn.className='err';mn.textContent=Z.s.invalid;return}
+    if(B.preview){mf.hidden=true;md.hidden=false;return}
     msend=true;
     api('/contest/notify?locale='+encodeURIComponent(B.locale||'en'),{seasonId:Z.seasonId,email:v,utm:utm,surface:'join',referrer:ref||undefined}).then(function(d){
       try{localStorage.setItem('hilads_trip_notify',String(Z.seasonId))}catch(e){}
@@ -1011,7 +1071,7 @@ if(ml&&mf&&mi&&mn&&md){
  */
 const JOIN_ERROR_SCRIPT = `(function(){var ua=navigator.userAgent||'';
 window.__iab=/Instagram/i.test(ua)?'instagram':/FBAN|FBAV|FB_IAB|FBIOS/.test(ua)?'facebook':/musical_ly|BytedanceWebview|TikTok/i.test(ua)?'tiktok':/Reddit/i.test(ua)?'reddit':/Snapchat/i.test(ua)?'snapchat':/ Line\\//.test(ua)?'line':'none';
-if(/^(localhost|127\\.)/.test(location.hostname))return;var n=0,id='join_err_'+Math.random().toString(36).slice(2);
+if(/^(localhost|127\\.)/.test(location.hostname)||/[?&]preview=/.test(location.search))return;var n=0,id='join_err_'+Math.random().toString(36).slice(2);
 function rep(kind,msg,extra){if(n++>4)return;try{var p={kind:kind,message:String(msg||'').slice(0,300),path:location.pathname,iab:window.__iab,$raw_user_agent:ua,vw:innerWidth,vh:innerHeight,$current_url:location.origin+location.pathname,surface:'join'};
 var sp=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){var v=sp.get(k);if(v)p[k]=v.slice(0,100)});for(var k in extra)p[k]=extra[k];
 var d=(window.posthog&&posthog.get_distinct_id&&posthog.get_distinct_id())||id,b=JSON.stringify({api_key:'phc_zz4Q6VJETesgBUkeKe8a9asUwbra9qGXgw4ff6zPTxLM',event:'join_error',distinct_id:d,properties:p});
@@ -1048,7 +1108,7 @@ export default async function handler(req, res) {
   const html = renderJoin({
     locale, s: land?.season || null, teaser: land?.teaser || null, ex, utm,
     country: String(req.headers?.['x-vercel-ip-country'] || '').toUpperCase(),
-    pixelId: process.env.META_PIXEL_ID || null, qrSvg,
+    pixelId: process.env.META_PIXEL_ID || null, qrSvg, preview: q.preview === 'bonus',
   })
   res.statusCode = 200
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
