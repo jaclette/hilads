@@ -229,7 +229,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       ...['source', 'medium', 'campaign', 'content', 'term'].filter(k => utm[k]).map(k => [`utm_${k}`, String(utm[k]).slice(0, 100)]),
       ...['fbclid', 'gclid', 'ttclid'].filter(k => utm[k]).map(k => [k, String(utm[k]).slice(0, 200)]),
       ...(utm.referrer ? [['referrer', utm.referrer]] : [])]).toString()
-    // Photo cards since the same day (owner, layout photo_cards_v2): the cards share all the screen's height, a stripe on top.
+    // Photo cards since the same day (owner, layout photo_cards_v2): the cards share all the screen's height (the airmail
+    // stripe on top removed 2026-12-15, owner: it read as ad decoration; the boarding pass keeps its border).
     // One screen before the guess (2026-12-13, owner, layout one_screen_v1: 657 of 1,065 visitors scrolled to "Get the
     // app", 47 guessed): the wordmark and "Get the app", the pill, the headline, "Tap the country you think it is", three
     // raised keys and when the answer comes; nothing below until a guess. The guess is placed here (the same API as the
@@ -248,7 +249,6 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     const pill = [t('tzTag'), tz.startDate ? `${t('tzStamp')} ${pillDate}` : ''].filter(Boolean).join(' · ').toLocaleUpperCase(locale)
     const answerYear = tz.revealAt ? longDateYear(tz.revealAt.slice(0, 10), locale).replace(/ /g, ' ') : null
     sections.push(`<section class="slide hero tzh tz1" data-tone="dark" id="s-hero">
-    <div class="tz-stripe" aria-hidden="true"></div>
     <header class="tz-top">
       <span class="tz-word" data-dead="brand"><img src="/logo/icon.svg" alt="" width="26" height="26" /><b>hilads</b></span>
       <a class="tz-getapp" data-cta="get_app" data-where="header" href="#get" data-ios="${esc(ios)}" data-android="${esc(android)}">${icon('download', 16)}<span>${esc(t('tzGetApp'))}</span></a>
@@ -732,14 +732,13 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .consent button.ok{background:var(--cta);border-color:var(--cta);color:#fff}
 @media (min-width:700px){body{display:block}}
 /* /join's first screen while a teaser runs (2026-12-13, owner, layout one_screen_v1): one screen, the only action a
-   destination. Raised keys (cream, a hard dark edge), pressed down on touch, the ring filled once chosen; one hint lift
-   1.5 s after load if nothing was touched (never under reduced motion). Nothing below before a guess. */
+   destination. Raised keys (cream, a hard dark edge), pressed down on touch, the ring filled once chosen; the ghost tap
+   1.5 s after load until the first touch (never under reduced motion). Nothing below before a guess. */
 .doc .slide.hero.tz1{min-height:100vh;min-height:100svh;justify-content:flex-start;gap:0;padding:0 20px calc(14px + env(safe-area-inset-bottom))}
 /* Photo cards (2026-12-13, owner, photo_cards_v2): before a guess the first screen is exactly one screen high and the
    three cards share all the height between the instruction and the last line (a third each, 14 px apart, 96 px at least). */
 .doc.tz-pre .slide.hero.tz1{height:100vh;height:100dvh;min-height:0;overflow:hidden}
-.tz-stripe{flex:none;height:8px;margin:0 -20px 4px;background:repeating-linear-gradient(135deg,#C2410C 0 12px,#FFF8F1 12px 24px,#1F4E79 24px 36px,#FFF8F1 36px 48px)}
-.tz-top{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.tz-top{flex:none;margin-top:6px;display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .tz-word{display:flex;align-items:center;gap:8px;font-size:19px}
 .tz-getapp{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid #FFD84A;border-radius:999px;color:#FFD84A;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
 .tz-getapp:active{background:rgba(255,216,74,.15)}
@@ -749,24 +748,29 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-keys{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(84px,1fr));gap:14px;margin-top:14px;padding-bottom:5px}
 .tz-key{appearance:none;-webkit-appearance:none;border:0;margin:0;font:inherit;width:100%;min-height:0;display:flex;flex-direction:column;padding:6px;border-radius:20px;background:#FFF8F1;color:#2B1A12;text-align:start;cursor:pointer;
   box-shadow:0 5px 0 #0A1F1E;transition:transform .08s ease,box-shadow .08s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.tz-photo{flex:1 1 auto;min-height:0;border-radius:15px;overflow:hidden;background:#E9DDD0;display:grid;place-items:center}
-.tz-photo picture{display:contents}.tz-photo img{width:100%;height:100%;object-fit:cover;object-position:var(--ps,50% 50%);display:block}.tz-photo i{font-style:normal;font-size:34px}
+.tz-photo{position:relative;flex:1 1 auto;min-height:0;border-radius:15px;overflow:hidden;background:#E9DDD0;display:grid;place-items:center}
+/* The photo fills its box in both layouts (2026-12-15): absolutely placed, so the side-by-side box (height from the row)
+   never shows its beige above an image sized by its own ratio. */
+.tz-photo picture{display:contents}.tz-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ps,50% 50%);display:block}.tz-photo i{font-style:normal;font-size:34px}
 .tz-krow{flex:none;height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 8px}
 .tz-krow b{font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tz-ring{flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid #C2410C;display:grid;place-items:center;color:transparent}
 .tz-key:active,.tz-key.is-down{transform:translateY(4px);box-shadow:0 1px 0 #0A1F1E}
 .tz-key.is-chosen .tz-ring{background:#C2410C;color:#fff}
 .tz-key:focus-visible{outline:3px solid #FFD84A;outline-offset:3px}
-.tz-keys.hint .tz-key{animation:tzhint .5s ease-out both}.tz-keys.hint .tz-key:nth-child(2){animation-delay:.2s}.tz-keys.hint .tz-key:nth-child(3){animation-delay:.4s}
-@keyframes tzhint{0%,100%{transform:none}45%{transform:translateY(-6px)}}
+/* Ghost tap (2026-12-15, owner, anim ghost_tap_v1): the keys press down one after the other as if tapped, the ring
+   tinted (never the solid fill and check of a real choice). Transform and box-shadow only (the ring's tint aside). */
+.tz-ring{transition:background-color .12s ease}
+.tz-key.ghost{transform:translateY(4px);box-shadow:0 1px 0 #0A1F1E;transition-duration:.12s}
+.tz-key.ghost .tz-ring{background:#F6C9B4}
 .tz1 .tz-note{flex:none;margin-top:auto;padding-top:12px;text-align:center;font-size:13px;color:rgba(255,255,255,.78)}
-@media (prefers-reduced-motion:reduce){.tz-key{transition:none}.tz-keys.hint .tz-key{animation:none}}
+@media (prefers-reduced-motion:reduce){.tz-key,.tz-ring{transition:none}}
 /* A short screen: the headline shrinks first (24, then 21 px with tighter spacing), then the gaps; never the cards. */
 .fit1 .tz1 h1.tz-h{font-size:24px}.fit2 .tz1 h1.tz-h{font-size:21px;margin-top:8px}.fit2 .tz-pill{margin-top:6px}.fit2 .tz1 .tz-tap{margin-top:8px}
 .fit3 .tz-keys{gap:10px;margin-top:10px}.fit3 .tz1 .tz-note{padding-top:8px}
 /* Under 620 px high (2026-12-13): a 24 px headline and tighter gaps from the start; the pill goes (fitp) only when the
    cards would fall under 84 px. */
-@media (max-height:619px){.tz1 h1.tz-h{font-size:24px;margin-top:8px}.tz-pill{margin-top:6px}.tz1 .tz-tap{margin-top:8px}.tz-keys{gap:10px;margin-top:10px}.tz1 .tz-note{padding-top:8px}.tz-stripe{margin-bottom:2px}}
+@media (max-height:619px){.tz1 h1.tz-h{font-size:24px;margin-top:8px}.tz-pill{margin-top:6px}.tz1 .tz-tap{margin-top:8px}.tz-keys{gap:10px;margin-top:10px}.tz1 .tz-note{padding-top:8px}.tz-top{margin-top:2px}}
 .fitp .tz-pill{display:none}
 /* Cards under 170 px high (measured, tzrow): side by side, the photo on the left (45%, full inner height, radius 12),
    the name and the ring on the right. 170 px and more: stacked, photo on top. */
@@ -861,12 +865,14 @@ ${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? 
   sup.iab=window.__iab||'none';sup.surface='join';
   // The one-screen first page (2026-12-13): every event says so, to compare with before.
   if(B.tz)sup.layout=B.tz.layout;
+  // The first screen's animation (2026-12-15, owner): guess rate before and after the ghost tap.
+  if(B.tz)sup.anim='ghost_tap_v1';
   // The early guess bonus shown or not (2026-12-14, owner): guess and store-tap rates with and without it.
   if(B.tz)sup.bonus_shown=!!B.bonus;
   try{posthog.register(sup);}catch(e){}
   // Preview (?preview=bonus): nothing is captured (PostHog is also opted out, the Meta Pixel never loads).
   function cap(ev,p,o){if(B.preview)return;try{posthog.capture(ev,p,o);}catch(e){}}
-  cap('join_page_view',{locale:B.locale,platform:isIOS?'ios':isAndroid?'android':'desktop',bonus_shown:B.tz?!!B.bonus:undefined});
+  cap('join_page_view',{locale:B.locale,platform:isIOS?'ios':isAndroid?'android':'desktop',bonus_shown:B.tz?!!B.bonus:undefined,anim:B.tz?'ghost_tap_v1':undefined});
   // Meta Pixel: only with an ID; consent first where the law asks for it.
   var fbOn=false;
   function loadPixel(){ if(fbOn||!B.pixel)return; fbOn=true;
@@ -1022,14 +1028,23 @@ function guess(b){ if(busy)return; var k=b.dataset.option;
   keys.forEach(function(x){x.classList.toggle('is-chosen',x===b)});
   ident().then(function(){return api('/contest/guess?locale='+encodeURIComponent(B.locale||'en'),{seasonId:Z.seasonId,option:k,surface:'join',utm:utm,referrer:ref||undefined})})
     .then(function(d){busy=false;b.removeAttribute('aria-busy');if(!d||!d.teaser)throw new Error('no_teaser');mine=d.teaser.myGuess||k;
-      cap('teaser_guess',{option:k,changed:d.result==='changed',source:'join',platform_surface:'join',bonus_shown:!!B.bonus});show(d.teaser,'tap')})
+      cap('teaser_guess',{option:k,changed:d.result==='changed',source:'join',platform_surface:'join',bonus_shown:!!B.bonus,anim:'ghost_tap_v1'});show(d.teaser,'tap')})
     .catch(function(err){busy=false;b.removeAttribute('aria-busy');cap('join_guess_error',{reason:String(err&&err.message||err).slice(0,60),option:k});location.href=b.dataset.href}); }
-/* The hint (2026-12-13): 1.5 s after load, if nothing was touched, the keys lift 6 px one after the other, once; never
-   under reduced motion; the first touch cancels it. */
-var ht=reduce?0:setTimeout(function(){ht=0;if(!touched&&box&&body.classList.contains('tz-pre'))box.classList.add('hint')},1500);
-function stop(){touched=true;if(ht){clearTimeout(ht);ht=0}if(box)box.classList.remove('hint')}
+/* Ghost tap (2026-12-15, owner, anim ghost_tap_v1), replacing the one lift hint: 1.5 s after the page is ready the keys
+   press down one after the other (1.4 s apart, 0.3 s each, a 4.2 s cycle), 3 cycles, then one more every 8 s of
+   nothing. Stops for good on the first touch, scroll or key; paused while the tab is hidden; never under reduced
+   motion; only before a guess. */
+var GT={n:0,t:[],off:reduce||!keys.length};
+function gtClear(){GT.t.forEach(clearTimeout);GT.t=[];keys.forEach(function(k){k.classList.remove('ghost')})}
+function gtLater(fn,ms){GT.t.push(setTimeout(fn,ms))}
+function gtCycle(){ if(GT.off||document.hidden||!body.classList.contains('tz-pre'))return;
+  keys.forEach(function(k,i){gtLater(function(){k.classList.add('ghost');gtLater(function(){k.classList.remove('ghost')},300)},i*1400)});
+  GT.n++;gtLater(gtCycle,GT.n<3?4200:4200+8000); }
+if(!GT.off)gtLater(gtCycle,1500);
+document.addEventListener('visibilitychange',function(){if(GT.off)return;gtClear();if(!document.hidden)gtLater(gtCycle,1500)});
+function stop(){touched=true;GT.off=true;gtClear()}
 ['touchstart','pointerdown','keydown','wheel'].forEach(function(ev){addEventListener(ev,stop,{passive:true,once:true})});
-if(box)box.addEventListener('animationend',function(e){if(e.target===keys[keys.length-1])box.classList.remove('hint')});
+addEventListener('scroll',stop,{passive:true,capture:true,once:true});
 keys.forEach(function(b){b.addEventListener('click',function(){stop();guess(b)})});
 /* Dead taps (2026-12-13): before a guess, a tap on no button or link, with what was touched; 3 a visit at most. */
 document.addEventListener('click',function(e){ if(!body.classList.contains('tz-pre')||dead>=3)return; var t=e.target;
