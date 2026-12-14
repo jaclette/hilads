@@ -140,15 +140,15 @@
       "lines": {
         "en": [
           "Guess before January 1.",
-          "Start the contest with a *10-point bonus*."
+          "Start *10 points ahead* to win the trip."
         ],
         "es": [
           "Adivina antes del 1 de enero.",
-          "Empieza el concurso con *10 puntos extra*."
+          "Empieza con *10 puntos de ventaja* para ganar el viaje."
         ],
         "id": [
           "Tebak sebelum 1 Januari.",
-          "Mulai kontes dengan *bonus 10 poin*."
+          "Mulai *unggul 10 poin* buat menangin tripnya."
         ]
       }
     }
@@ -318,8 +318,8 @@
   },
   "notes": [
     "Starts from teaser-2026-12-12 (video 2): same clips, cards and beat. Changes: three languages, the last card is the early guess bonus, silent with a silent audio track, the first beat shows the three countries side by side so the first frame (the cover) points to no country, and the '?' card is half a second longer (the photo card half a second shorter) so the three countries keep exactly equal screen time.",
-    "Spanish: neutral Latin American, tú. The last card uses /join's own words: 'Adivina antes del…' and '10 puntos extra' (/join says 'puntos extra', not 'bonus').",
-    "Indonesian: casual (menangin, game, trip), the last card word for word as /join ('Tebak sebelum … mulai kontes dengan bonus 10 poin').",
+    "Spanish: neutral Latin American, tú. The last card: 'Adivina antes del 1 de enero.' (as /join) and '10 puntos de ventaja' (2026-12-14, owner: the points are a lead to win the trip, not a flat bonus).",
+    "Indonesian: casual (menangin, game, trip, unggul), the last card 'Tebak sebelum 1 Januari.' as /join, then 'Mulai unggul 10 poin buat menangin tripnya.'",
     "Country order: English Vietnam, Japan, Mexico; Spanish Mexico, Vietnam, Japan; Indonesian Japan, Mexico, Vietnam.",
     "The plane window clip is cropped to its upper right to leave out a 'do not walk' stencil on the wing; no airline marking is visible."
   ],
@@ -327,8 +327,8 @@
   "file": "teaser3_{lang}.mp4",
   "clipsReused": "Same clips as teaser-2026-12-12 (video 2), on purpose: this is a new version of that edit.",
   "captions": {
-    "TikTok (EN)": "Win 7 days in a mystery destination ✈️ Vietnam, Japan or Mexico? Comment your guess 👇\nGuess before January 1 and start the contest with a 10-point bonus in the app.\nContest starts February 1, 2027. Free, 18+. The trip unlocks at 500 players.\n\n#travel #photochallenge #guessthedestination\n\nLink: https://hilads.live/join?utm_source=tiktok&utm_medium=paid&utm_campaign=dec_mystery&utm_content=ph_en_v3",
-    "TikTok (ES)": "Gana 7 días en un destino misterioso ✈️ ¿Vietnam, Japón o México? Comenta tu respuesta 👇\nAdivina antes del 1 de enero y empieza el concurso con 10 puntos extra en la app.\nEl concurso empieza el 1 de febrero de 2027. Gratis, +18. El viaje se desbloquea con 500 jugadores.\n\n#viajes #fotografia #concurso\n\nLink: https://hilads.live/join?utm_source=tiktok&utm_medium=paid&utm_campaign=dec_mystery&utm_content=mx_es_v3",
-    "TikTok (ID)": "Menangin 7 hari di destinasi misterius ✈️ Vietnam, Jepang, atau Meksiko? Tulis tebakanmu di kolom komentar 👇\nTebak sebelum 1 Januari dan mulai kontes dengan bonus 10 poin di aplikasi.\nKontes mulai 1 Februari 2027. Gratis, 18+. Trip-nya terbuka kalau sudah ada 500 pemain.\n\n#traveling #tantanganfoto #tebaktebakan\n\nLink: https://hilads.live/join?utm_source=tiktok&utm_medium=paid&utm_campaign=dec_mystery&utm_content=id_id_v3"
+    "TikTok (EN)": "Win 7 days in a mystery destination ✈️ Vietnam, Japan or Mexico? Comment your guess 👇\nGuess before January 1, join in the app, and start 10 points ahead to win the trip.\nContest starts February 1, 2027. Free, 18+. The trip unlocks at 500 players.\n\n#travel #photochallenge #guessthedestination\n\nLink: https://hilads.live/join?utm_source=tiktok&utm_medium=paid&utm_campaign=dec_mystery&utm_content=ph_en_v3",
+    "TikTok (ES)": "Gana 7 días en un destino misterioso ✈️ ¿Vietnam, Japón o México? Comenta tu respuesta 👇\nAdivina antes del 1 de enero, únete en la app y empieza con 10 puntos de ventaja para ganar el viaje.\nEl concurso empieza el 1 de febrero de 2027. Gratis, +18. El viaje se desbloquea con 500 jugadores.\n\n#viajes #fotografia #concurso\n\nLink: https://hilads.live/join?utm_source=tiktok&utm_medium=paid&utm_campaign=dec_mystery&utm_content=mx_es_v3",
+    "TikTok (ID)": "Menangin 7 hari di destinasi misterius ✈️ Vietnam, Jepang, atau Meksiko? Tulis tebakanmu di kolom komentar 👇\nTebak sebelum 1 Januari, gabung di aplikasi, dan mulai unggul 10 poin buat menangin tripnya.\nKontes mulai 1 Februari 2027. Gratis, 18+. Tripnya terbuka kalau sudah ada 500 pemain.\n\n#traveling #tantanganfoto #tebaktebakan\n\nLink: https://hilads.live/join?utm_source=tiktok&utm_medium=paid&utm_campaign=dec_mystery&utm_content=id_id_v3"
   }
 }
