@@ -1827,19 +1827,122 @@ final class Contest
      */
     private static function teaserRules(array $v, string $locale): array
     {
-        $l = DailyI18n::normalize($locale);
-        [$h, $p] = self::RULES_TEASER[$l] ?? self::RULES_TEASER['en'];
-        $body = "# {$h}\n\n{$p}";
-        // The early guess bonus's clause while it's on, then the store statement (2026-12-14, App Review 5.3).
-        if (class_exists('ContestBonus') && ContestBonus::on($v) && ($bd = ContestBonus::deadline($v)) !== null) {
-            [$bh, $bp] = self::RULES_TEASER_BONUS[$l] ?? self::RULES_TEASER_BONUS['en'];
-            $when = ($l === 'en' ? gmdate('j F Y, H:i', $bd) : gmdate('Y-m-d H:i', $bd)) . ' UTC';
-            $body .= "\n\n## {$bh}\n\n" . strtr($bp, ['{points}' => (string) ContestBonus::points($v), '{deadline}' => $when]);
-        }
-        [$sh, $sp] = self::RULES_TEASER_STORES[$l] ?? self::RULES_TEASER_STORES['en'];
-        $body .= "\n\n## {$sh}\n\n{$sp}";
-        return ['season' => null, 'locale' => $l, 'body' => $body, 'isFinal' => false, 'version' => 0, 'updatedAt' => null, 'teaser' => true];
+        // 2026-12-14 (owner, App Review 5.3): the complete official rules, with only the destination withheld ("a
+        // destination announced on {reveal}, among {options}"), in English for every language (no translation can name
+        // the destination). The early guess bonus's clause only while the bonus is on.
+        $vals = self::teaserRulesValues($v);
+        $body = strtr(self::RULES_TEASER_FULL, $vals);
+        $bonus = class_exists('ContestBonus') && ContestBonus::on($v) && ContestBonus::deadline($v) !== null;
+        $body = preg_replace($bonus ? '/\[\[bonus\]\]|\[\[\/bonus\]\]/' : '/\[\[bonus\]\][\s\S]*?\[\[\/bonus\]\]\n?/', '', $body) ?? $body;
+        return ['season' => null, 'locale' => 'en', 'body' => self::fillRules($body, $v, 'en'), 'isFinal' => false, 'version' => 0, 'updatedAt' => null, 'teaser' => true];
     }
+
+    /** Who organises the contest (2026-12-14, owner: an individual) and how to reach them. */
+    public const RULES_ORGANISER = 'Jacques Huynh';
+    public const RULES_CONTACT = 'contact@hilads.live';
+    public const RULES_LAW = 'the law of Vietnam';
+
+    /** The values the teaser's full rules need beyond fillRules' tokens. */
+    private static function teaserRulesValues(array $v): array
+    {
+        $names = ['BR' => 'Brazil', 'IT' => 'Italy'];
+        $ex = array_map(static fn(string $c): string => $names[$c] ?? $c, (array) ($v['excluded_countries'] ?? []));
+        $exText = $ex === [] ? '' : (count($ex) === 1 ? $ex[0] : implode(', ', array_slice($ex, 0, -1)) . ' and ' . end($ex));
+        $exSentence = $exText === '' ? 'Residents of any country where this kind of contest is not allowed cannot enter.'
+            : "Residents of {$exText} cannot enter, nor can residents of any country where this kind of contest is not allowed.";
+        $opts = class_exists('ContestTeaser') ? array_column(ContestTeaser::payload($v, 'en', null)['options'] ?? [], 'label') : [];
+        $optText = count($opts) > 1 ? implode(', ', array_slice($opts, 0, -1)) . ' and ' . end($opts) : (string) ($opts[0] ?? '');
+        $reveal = !empty($v['teaser_reveal_at']) ? gmdate('j F Y', (int) strtotime((string) $v['teaser_reveal_at'])) : '…';
+        $per = max(1, (int) ($v['headstart_per_rank'] ?? 1));
+        $top = (int) ($v['headstart_top_n'] ?? 0);
+        $t10 = self::pointsTable()['top10'] ?? null;
+        $res = !empty($v['results_at']) ? gmdate('j F Y, H:i', (int) strtotime((string) $v['results_at'])) . ' UTC' : 'the date shown in the app';
+        return [
+            '{{organiser}}' => self::RULES_ORGANISER, '{{contact}}' => self::RULES_CONTACT, '{{law}}' => self::RULES_LAW,
+            '{{excluded_sentence}}' => $exSentence, '{{destination}}' => "a destination announced on {$reveal}, among {$optText}",
+            '{{reveal}}' => $reveal, '{{hs_max}}' => (string) ($top * $per), '{{hs_min}}' => (string) $per,
+            '{{top10}}' => (string) (int) ($t10['points'] ?? 5), '{{top10_photos}}' => (string) (int) ($t10['minPhotos'] ?? 50),
+            '{{results_at}}' => $res,
+            // The season's own fallback text names the destination ("a souvenir from Vietnam"): never in the teaser's rules.
+            '{{fallback}}' => 'a souvenir from the destination country',
+        ];
+    }
+
+    /** The teaser's full rules (English; {{tokens}} as fillRules plus teaserRulesValues). From the owner's draft v3. */
+    private const RULES_TEASER_FULL = <<<'MD'
+# {{season}}: official rules
+
+## 1. Organiser
+The {{season}} (the "Contest") is organised by {{organiser}}, an individual, publisher of the Hilads app and website ("Hilads", "we"). Contact: {{contact}}.
+
+**Apple Inc. and Google LLC are not sponsors of the Contest and are not involved in it in any way.** Questions about the Contest go to the organiser, never to Apple or Google.
+
+## 2. Dates
+The Contest runs from {{start}} to {{end}} ({{weeks}} weeks): a first part of {{season_weeks}} weeks, then a final week from {{final_start}} to {{end}}. Days follow the Hilads daily challenge: each day starts at the daily drop.
+
+Before {{start}}, the app shows a preview of the Contest, including a free "guess the destination" game. The destination is announced in the app on {{reveal}}. Points earned before {{start}} don't count for the Contest, except the early guess bonus (section 4).
+
+## 3. Who can enter
+- **Entry is free. No purchase or payment of any kind is needed** to enter, to play or to win.
+- You must be 18 or older when you join.
+- One account per person, one entry. Duplicate or fake accounts are disqualified and do not count, neither in the rankings nor toward the players' goal (section 6).
+- **Eligibility is by country of residence, not nationality.** {{excluded_sentence}} The list of excluded countries is fixed before the Contest starts and shown in the app when you join.
+- Members of the Hilads team and of their household cannot win.
+
+## 4. How to enter and earn points
+To enter, download the free Hilads app, create a free account, open the Trip tab during the Contest and tap "Join": choose your country of residence, declare that you are 18 or older and don't live in an excluded country, and accept these rules. Hilads keeps this declaration and its date. A false declaration leads to disqualification (section 9).
+
+The Contest uses the regular Hilads points. They count from the day you join, on the daily challenges dated during the Contest:
+- **Daily photo:** +{{play}} points for each daily challenge you play (one approved photo, once a day).
+- **The day's top 10:** +{{top1}}, +{{top2}} or +{{top3}} points when your photo is 1st, 2nd or 3rd of the day worldwide, and +{{top10}} points for 4th to 10th place on days with at least {{top10_photos}} approved photos worldwide. Places go to the photos with the most votes; a tie goes to the photo posted first; a photo needs at least one vote to place. Only votes that meet section 9 count, and in the final week section 5 adds a condition.
+- **Friends:** +{{friend}} points when a friend who signed up with your invite link has their first photo approved, for up to {{friends_month}} friends a calendar month, and +{{crew}} more points for your {{crew_size}}th friend of the month. A friend who already had an account, or who uses the same phone as you, doesn't count. Friend points count before the final week, not in it.
+- **Votes** don't give points on their own: they decide the day's top 10 and break ties (section 5).
+[[bonus]]- **Early guess bonus:** a Hilads account that holds a guess in the "guess the destination" game before {{bonus_deadline}} starts the Contest with +{{bonus}} points. Guessing is free and the bonus is the same whatever country was guessed: **whether the guess is right or wrong has no effect on points, on the rankings or on the prize.** A guess made without an account (on the website or in the app before signing up) gets the bonus only if an account is created and holds the guess before {{bonus_deadline}}. One bonus per person: one per account and one per device. Hilads team and test accounts don't get it. It counts only for an eligible participant who joins the Contest, in the ranking before the final week, once they have at least one approved photo in the Contest, and is removed in case of fraud (section 9).
+[[/bonus]]
+Photos and points removed by moderation are removed from the Contest too. Joining doesn't change how you play or how your Hilads points are counted.
+
+## 5. Final week and how the winner is chosen
+- **Who plays the final week:** participants with at least {{final_photos}} approved photos posted during the Contest before {{final_start}}. You can post at most one photo a day, so you must join on {{last_join}} at the latest. Participants who join later can still play and count toward the players' goal, but can't play the final week or win.
+- The final week has its own ranking: points start from zero on {{final_start}}, and only qualified participants are ranked.
+- **Head start:** the top {{hs_top}} qualified participants of the ranking before the final week start it with a bonus: {{hs_max}} points for first place, then {{hs_min}} points less for each place, down to {{hs_min}} points for {{hs_top_place}} place.
+- **Votes in the final week** count only from accounts created before {{final_start}} that had at least one approved photo on a daily challenge dated before {{final_start}}. Other votes still show in the app but don't count for the Contest.
+- **Tie-break:** the participant whose photos got the most votes in that part of the Contest is ahead; if still tied, the first to reach the score; if still tied, the earliest to join the Contest.
+- **The winner** is the qualified participant who finishes first in the final-week ranking, after Hilads checks the votes and the accounts (section 9). The ranking shown at the close is provisional until these checks are done.
+
+## 6. The players' goal
+The trip is unlocked when at least {{players}} different participants have each posted at least {{photos}} approved photo during the Contest. Disqualified participants and duplicate or fake accounts don't count. The app shows the number of players reached.
+
+If fewer than {{players}} participants have done so when the Contest ends, the winner still wins: they receive {{fallback}} instead of the trip.
+
+## 7. Prize
+If the players' goal is reached (section 6), the winner gets a one-week trip to {{destination}}:
+- a round-trip international economy flight from the airport nearest the winner's home, up to USD 2,000 (above that, the winner pays the difference or picks cheaper dates);
+- lodging and transport in the destination country.
+Not included: visa, travel insurance, meals and personal expenses. The travel dates are agreed between the winner and Hilads, within 12 months of the announcement.
+
+Prizes are personal, non-transferable and cannot be exchanged for cash. If a prize can't be delivered, Hilads may replace it with a prize of similar value.
+
+## 8. How the winner is announced
+Hilads announces the winner in the app on {{results_at}}; if the checks aren't finished by then, the app says so and the winner is announced as soon as they are. Hilads contacts the winner in the app and by email. Before the prize is awarded, the winner must prove their identity, age (18 or older) and country of residence with an official photo ID and a recent proof of address. If the winner doesn't answer within 14 days, can't provide these proofs, or isn't eligible, they lose the prize and the next eligible participant in the final-week ranking wins, under the same conditions.
+
+## 9. Fair play and moderation
+Hilads moderates photos and may invalidate photos, votes or referred friends for the Contest, and disqualify an entry, in case of fraud or rule breaking: fake or duplicate accounts, bought or exchanged votes, automated activity, photos that aren't yours, or anything against the Hilads community rules. Votes count only from accounts with a confirmed email, at least 3 days old, one account per device. **Multiple accounts and vote exchanges are forbidden**: Hilads may cancel the votes concerned and disqualify the participants involved, including after the close and before the winner is announced.
+
+## 10. Your photos
+You keep the rights to your photos. By posting during the Contest, you allow Hilads to show them, credited with your username, in the app, on the website and in Hilads communications about the Contest, worldwide and for free, during the Contest and for 2 years after it ends. Only post photos you took yourself; if a person can be recognised, make sure they agree.
+
+## 11. Personal data
+Hilads uses your account data, your country, your age confirmation and your Contest activity to run the Contest, check eligibility and deliver the prize, as described in the Hilads privacy policy (https://hilads.live/privacy). The winner's details are shared with travel providers only to deliver the prize. The organiser is responsible for this data; to exercise your rights, write to {{contact}}.
+
+## 12. Taxes, visas and travel
+The winner is responsible for any taxes on the prize and for their passport, visa, vaccinations, insurance and any other travel requirement.
+
+## 13. Changes
+Hilads may change, suspend, shorten or cancel the Contest, or replace a prize with one of similar value, in case of force majeure or events beyond its control (for example large-scale fraud, a technical failure or travel restrictions). Any change is published on this page.
+
+## 14. Applicable law and contact
+These rules are governed by {{law}}; any dispute that can't be settled amicably goes to the competent courts of Vietnam. Questions about the Contest: {{contact}}.
+MD;
 
     /** A season whose teaser answer isn't out yet (texts set, not revealed), teaser on or off: its rules stay private. */
     private static function teaserSecret(array $s): bool
