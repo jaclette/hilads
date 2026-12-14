@@ -127,5 +127,33 @@ admin_nav('/admin/app-versions');
             <a href="/admin/push">Send them a push</a> with the "Old app versions" audience.
         </p>
     </div>
+
+    <?php $reach = AppReach::report(); ?>
+    <div class="form-card" style="max-width:none;margin-top:16px" id="reach">
+        <h3 style="margin-bottom:4px">What the phones run (last 7 days)</h3>
+        <p style="color:var(--muted);font-size:13px;margin:0 0 10px">Active app users by build, update runtime and update (PostHog). "Latest" = what Expo serves today to that runtime. Runtime and update are reported from the 2026-12-14 update on: "(not reported)" = older code. Publish only with <code>apps/mobile/scripts/publish-update.sh</code>.</p>
+        <?php if (isset($reach['error'])): ?>
+            <div class="flash flash-error"><?= $h($reach['error']) ?></div>
+        <?php else: ?>
+            <?php foreach ($reach['warnings'] as $w): ?><div class="flash flash-error" style="margin-bottom:8px"><?= $h($w) ?></div><?php endforeach; ?>
+            <table class="table" style="width:100%">
+                <thead><tr><th>Platform</th><th>Version</th><th>Build</th><th>Runtime</th><th>Update</th><th>Published</th><th style="text-align:right">Active users</th><th>On latest</th></tr></thead>
+                <tbody>
+                <?php foreach ($reach['rows'] as $r): $on = AppReach::onLatest($r, $reach['latest']); ?>
+                    <tr>
+                        <td><?= $r['platform'] === 'ios' ? 'iOS' : 'Android' ?></td><td><?= $h($r['version']) ?></td><td><?= $h($r['build']) ?></td>
+                        <td><?= $h($r['runtime']) ?></td><td><code><?= $h(strlen($r['update']) > 20 ? substr($r['update'], 0, 8) : $r['update']) ?></code></td>
+                        <td><?= $h($r['updateCreated'] ? substr($r['updateCreated'], 0, 16) : '') ?></td>
+                        <td style="text-align:right"><?= (int) $r['users'] ?></td><td><?= $on ? 'yes' : 'no' ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            <p style="color:var(--faint);font-size:12px;margin:10px 0 0">Latest per runtime:
+                <?php foreach ($reach['latest'] as $p => $rts): foreach ($rts as $rt => $l): ?>
+                    <?= $p === 'ios' ? 'iOS' : 'Android' ?> <?= $h($rt) ?> → <?= $l['id'] ? '<code>' . $h(substr($l['id'], 0, 8)) . '</code> ' . $h(substr((string) $l['createdAt'], 0, 16)) : $h((string) $l['directive']) ?>;
+                <?php endforeach; endforeach; ?> As of <?= $h($reach['at']) ?> UTC (10 min cache).</p>
+        <?php endif; ?>
+    </div>
 </div>
 <?php admin_foot(); ?>
