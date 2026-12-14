@@ -190,7 +190,11 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
         <a class="badge" data-cta="appstore" href="${esc(ios)}" rel="noopener"><img src="${appleBadge}" alt="Download on the App Store" height="48" width="144" loading="lazy" /></a>
         <a class="badge" data-cta="playstore" href="${esc(android)}" rel="noopener"><img src="${playBadge}" alt="Get it on Google Play" height="48" loading="lazy" /></a>
       </div>`
-  const cta = (where) => `<a class="cta" data-cta="get_app" data-where="${where}" href="#get" data-ios="${esc(ios)}" data-android="${esc(android)}">${icon('download', 20)}<span>${esc(t('cta'))}</span></a>`
+  const cta = (where, label = null) => `<a class="cta" data-cta="get_app" data-where="${where}" href="#get" data-ios="${esc(ios)}" data-android="${esc(android)}">${icon('download', 20)}<span>${esc(label || t('cta'))}</span></a>`
+  // The early guess bonus (2026-12-14, owner): only when the server says it is on and open (teaser.guessBonus, null else);
+  // after the guess only (the pitch and the pinned bar), nothing changes before it.
+  const gb = !s && teaser?.guessBonus && Number(teaser.guessBonus.points) > 0 ? teaser.guessBonus : null
+  const gbDate = gb ? dateLabel(String(gb.deadline).slice(0, 10), locale) : ''
 
   // The short sections' photo backgrounds (2026-12-03, docs/mockups/hilads_join_photo_mockup.html): the season's other
   // campaign photos, then the itinerary's; each with its credit. Lazy, behind a night-colour placeholder (no white flash).
@@ -437,8 +441,8 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
         <div class="r"><small>${esc(up('bpPassenger'))}</small><b>${esc(t('bpYou'))}</b></div>
       </div>
     </div></div>
-    <h2 class="get-h">${esc(t('getH'))}</h2>
-    <p class="get-sub">${esc(t('getSub'))}</p>
+    <h2 class="get-h">${esc(gb ? t('tzBonusH', { n: gb.points }) : t('getH'))}</h2>
+    <p class="get-sub">${esc(gb ? t('tzBonusSub', { date: gbDate }) : t('getSub'))}</p>
     <ul class="get-l">
       <li>${icon('camera', 20)}<span>${esc(t('getL1'))}</span></li>
       <li>${icon('globe', 20)}<span>${esc(t('getL2'))}</span></li>
@@ -795,7 +799,7 @@ ${tz ? '' : `<div class="bars" id="bars" aria-hidden="true">${sections.map(() =>
 <main class="page" id="page">
 ${sections.join('\n')}
 </main>
-${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky')}</div>` : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}</div>`}
+${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? t('tzBonusCta', { n: gb.points }) : null)}</div>` : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}</div>`}
 <div class="consent" id="consent" role="dialog" aria-live="polite" hidden><p>${esc(t('consentText'))} <a href="/privacy">${esc(t('privacy'))}</a></p><div><button type="button" id="c-no">${esc(t('consentDecline'))}</button><button type="button" class="ok" id="c-ok">${esc(t('consentAccept'))}</button></div></div>
 <script>window.__JOIN=${JSON.stringify(boot).replace(/</g, '\\u003c')};</script>
 <script>
@@ -946,7 +950,15 @@ function show(tz,how){ mine=tz.myGuess||mine;
   document.getElementById('tz-unlock').textContent=!res?'':!pct?fillS(Z.s.unlockAt,{n:res.unlockAt||20,left:res.left!=null?res.left:Math.max(0,(res.unlockAt||20)-(res.total||0))}):res.many?fillS(Z.s.total,{count:res.total}):'';
   var first=body.classList.contains('tz-pre');body.classList.remove('tz-pre');body.classList.add('tz-post');root.classList.remove('fit1','fit2','fit3','fitp','tzrow');fitH();
   if(how==='tap')requestAnimationFrame(function(){h.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});try{h.focus({preventScroll:true})}catch(e){}});
-  if(first)cap('teaser_results_viewed',{option:mine,unlocked:!!pct,platform_surface:'join'}); }
+  if(first)cap('teaser_results_viewed',{option:mine,unlocked:!!pct,platform_surface:'join'});carry(); }
+/* The guess rides on every Google Play link once made (2026-12-14, owner): hilads_action=teaser, hilads_guess, hilads_season
+   and the visit's utm_content in Play's referrer, so the app places it after the install (carriedGuess.ts). */
+function carry(){ if(!mine)return;
+  var fix=function(h){try{var u=new URL(h,location.href);if(u.hostname!=='play.google.com')return h;var r=new URLSearchParams(u.searchParams.get('referrer')||'');
+    r.set('hilads_action','teaser');r.set('hilads_guess',mine);r.set('hilads_season',String(Z.seasonId));if(utm.utm_content)r.set('utm_content',utm.utm_content);
+    u.searchParams.set('referrer',r.toString());return u.toString()}catch(e){return h}};
+  [].forEach.call(document.querySelectorAll('a'),function(a){if(a.dataset.android)a.dataset.android=fix(a.dataset.android);
+    var h=a.getAttribute('href');if(h&&h.indexOf('play.google.com')>=0)a.setAttribute('href',fix(h))}); }
 function guess(b){ if(busy)return; var k=b.dataset.option;busy=true;b.setAttribute('aria-busy','true');
   keys.forEach(function(x){x.classList.toggle('is-chosen',x===b)});
   ident().then(function(){return api('/contest/guess?locale='+encodeURIComponent(B.locale||'en'),{seasonId:Z.seasonId,option:k,surface:'join',utm:utm,referrer:ref||undefined})})
