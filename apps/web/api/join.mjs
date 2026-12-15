@@ -22,6 +22,9 @@ import { API_BASE, sizedPhoto } from './_daily.mjs'
 import { storeLink, getLink, storeClickScript } from '../src/lib/storeLinks.mjs'
 
 const LOCALES = Object.keys(JOIN_STRINGS)
+// The founder's face on /join (2026-12-15, owner): a square crop of his own photo (face and helmet only: nothing that
+// says where it was taken), 2x for the 72 px card and the 24 px signature. Never the season's founder field.
+const founderFace = (px) => `<picture><source type="image/webp" srcset="/founder/jacques-${px * 2}.webp" /><img src="/founder/jacques-${px * 2}.jpg" alt="" width="${px}" height="${px}" decoding="async"${px > 30 ? ' loading="lazy"' : ''} /></picture>`
 const SITE = 'https://hilads.live'
 const APPLE_BADGES = ['en', 'fr', 'de', 'es', 'it', 'pt-br', 'pt-pt', 'nl', 'id', 'ja', 'ko', 'ru', 'th', 'vi', 'zh-hans', 'zh-hant']
 // Consent before the Meta Pixel (ePrivacy / UK PECR).
@@ -272,6 +275,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       // guess, then the app); the short form when the long one would take three lines (fit(), data-short).
       ? `<small class="tz-note" data-dead="note" data-short="${esc(t('tzBonusNoteShort', { date: gbDate, n: gb.points }))}">${esc(t('tzBonusNote', { date: gbDate, n: gb.points }))}</small>`
       : `<small class="tz-note" data-dead="note">${esc(answerYear ? t('tzRevealed', { date: answerYear }) : t('teaserNoteSoon'))}</small>`}
+    <small class="tz-sig" data-dead="sig"><span class="tz-face" aria-hidden="true">${founderFace(24)}</span><span>${esc(t('founderSig'))}</span></small>
   </section>
   <section class="tz-after" id="tz-after" aria-live="polite">
     <h2 class="tz-ghead" id="tz-ghead" tabindex="-1"></h2>
@@ -469,8 +473,15 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       <li>${icon('globe', 20)}<span>${esc(t('getL2'))}</span></li>
       <li>${icon('trophy', 20)}<span>${esc(t('getL3'))}</span></li>
     </ul>`
+    // "A word from the founder" (2026-12-15, owner): under the three benefits, above the boarding pass; a cream card like
+    // the option cards. Never where he lives, nor any country but the three options.
+    const founderHtml = `<div class="tz-founder">
+      <div class="tz-fhead"><span class="tz-face tz-face-l" aria-hidden="true">${founderFace(72)}</span><h2>${esc(t('founderH'))}</h2></div>
+      ${String(t('founderNote')).split(/\n\n+/).map(p => `<p>${esc(p)}</p>`).join('')}
+      <p class="tz-fsign">${esc(t('founderSignSolo'))}</p>
+    </div>`
     sections.push(`<section class="slide tzget" data-tone="dark" id="get">
-    ${(gb ? [listHtml, bpHtml] : [bpHtml, pitchHtml, listHtml]).join('\n    ')}
+    ${(gb ? [listHtml, founderHtml, bpHtml] : [bpHtml, pitchHtml, listHtml, founderHtml]).join('\n    ')}
     <div class="badges get-badges">
       <a class="badge" data-cta="appstore" data-where="second" href="${esc(ios)}" rel="noopener"><img src="${appleBadge}" alt="Download on the App Store" height="44" width="132" loading="lazy" /></a>
       <a class="badge" data-cta="playstore" data-where="second" href="${esc(android)}" rel="noopener"><img src="${playBadge}" alt="Get it on Google Play" height="44" loading="lazy" /></a>
@@ -830,7 +841,19 @@ body.doc.tz-post{padding-bottom:calc(var(--pin-h,86px) + 12px)}
 @media (max-width:400px){.get-l li{font-size:15px}}
 /* Short screens after the guess: a smaller result, thinner bars, and the pitch before the boarding pass. */
 @media (max-height:739px){.tz-ghead{font-size:22px}.tz-row{min-height:34px}#tz-rows{gap:8px}
-  .tzget .get-h,.tzget .get-sub,.tzget .get-l{order:-1}.tzget .get-h{margin-top:0}.tz-post .tzget .bp{display:none}}
+  .tzget .get-h,.tzget .get-sub,.tzget .get-l,.tzget .tz-founder{order:-1}.tzget .get-h{margin-top:0}.tz-post .tzget .bp{display:none}}
+/* The founder (2026-12-15, owner): a round photo. After the guess a cream card like the option cards, under the three
+   benefits; before it a small signature under the bottom line, only where the three cards still fit without a scroll. */
+.tz-face{position:relative;flex:none;display:inline-block;width:24px;height:24px;border-radius:50%;overflow:hidden;background:#E9DDD0}
+.tz-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tz-face-l{width:72px;height:72px}
+.tz-founder{background:#FFF8F1;color:#2B1A12;border-radius:20px;box-shadow:0 5px 0 #0A1F1E;padding:16px 16px 14px;text-align:start;display:flex;flex-direction:column;gap:10px;margin-bottom:5px}
+.tz-fhead{display:flex;align-items:center;gap:14px}
+.tz-founder h2{margin:0;font-size:18px;line-height:1.25;font-weight:800;color:#2B1A12}
+.tz-founder p{margin:0;font-size:15px;line-height:1.55}
+.tz-founder .tz-fsign{font-weight:800}
+.tz1 .tz-sig{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding-top:6px;font-size:12.5px;line-height:1.2;color:rgba(255,255,255,.78)}
+.tz-post .tz-sig,.nosig .tz1 .tz-sig{display:none}
 </style>
 </head>
 <body${gated || tz ? ` class="${[gated ? 'gated' : '', tz ? 'doc tz-pre' : '', pv ? 'pv-wait' : ''].filter(Boolean).join(' ')}"` : ''}>
@@ -967,9 +990,13 @@ function note(){var n=document.querySelector('.tz1 .tz-note[data-short]');if(!n)
 function tap(){var p=document.querySelector('.tz1 .tz-tap'),c=p&&p.querySelector('.tz-chip'),t=p&&p.querySelector('span:not(.tz-chip)');if(!c||!t)return;t.style.fontSize='';
   var z=parseFloat(getComputedStyle(t).fontSize),one=function(){return lines(t)<=1};
   if(one())return;var z0=z;while(!one()&&z>13){z-=1;t.style.fontSize=z+'px'}if(!one())t.style.fontSize=z0+'px'}
-function fit(){ if(!hero)return; root.classList.remove('fit1','fit2','fit3','fitp','tzrow'); fitH(); note(); tap(); if(!body.classList.contains('tz-pre'))return;
+/* The founder's signature under the bottom line (2026-12-15, owner): only on a screen where the first screen needs no
+   tightening, with it or without it (no scroll, no smaller headline or gaps); else the first screen stays as it was. */
+function fit(){ if(!hero)return; root.classList.remove('fit1','fit2','fit3','fitp','tzrow','nosig'); fitH(); note(); tap(); if(!body.classList.contains('tz-pre'))return;
   var ks=document.querySelector('.tz-keys'),k0=document.querySelector('.tz-key'),over=function(){return hero.scrollHeight>hero.clientHeight+1||(ks&&ks.scrollHeight>ks.clientHeight+1)||(k0&&k0.getBoundingClientRect().height<86)};
-  ['fit1','fit2','fit3','fitp'].forEach(function(c){ if(over()){ root.classList.add(c); fitH(); } });
+  var C=['fit1','fit2','fit3','fitp'],run=function(){var n=0;root.classList.remove.apply(root.classList,C);fitH();C.forEach(function(c){ if(over()){ root.classList.add(c); fitH(); n++; } });return n};
+  root.classList.add('nosig');var n0=run();
+  if(document.querySelector('.tz-sig')&&n0===0){root.classList.remove('nosig');if(run()>0||over()){root.classList.add('nosig');run()}}
   var k=document.querySelector('.tz-key');if(k)root.classList.toggle('tzrow',k.getBoundingClientRect().height<170); }
 fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('resize',fit);
 /* The guess on /join (2026-12-13, owner): placed here with the web Trip page's API (the guest made first if this browser
