@@ -45,6 +45,7 @@ const only = opt('--only');
 const frames = (opt('--frames') ?? '').split(',').filter(Boolean).map(Number);
 const upload = !args.includes('--no-upload');
 const uploadOnly = args.includes('--upload-only');   // send the files already in the out folder, no rendering
+const readmeOnly = args.includes('--readme-only');   // write the README from the config and the files already made, no rendering
 const api = (process.env.API_URL ?? 'https://api.hilads.live').replace(/\/$/, '');
 const token = process.env.PROMO_TOKEN;
 
@@ -82,6 +83,8 @@ const exists = (p) => access(p).then(() => true, () => false);
 
 /** A Pixabay clip file, downloaded once (Pixabay asks not to hotlink: we keep our copy). */
 async function source(clip) {
+  // file (2026-12-15, teaser 4): the owner's own footage, a local file (absolute, or from the repo root).
+  if (clip.file) return path.resolve(repo, clip.file);
   const file = path.join(cache, 'src', `${clip.id}.mp4`);
   if (await exists(file)) return file;
   if (!/^https:\/\/(cdn\.pixabay\.com\/video|videos\.pexels\.com\/video-files)\/\S+\.mp4$/.test(clip.url)) throw new Error(`clip ${clip.id}: not a Pixabay or Pexels file URL`);
@@ -99,11 +102,13 @@ async function prepare(clip) {
   const start = clip.start ?? 0, focus = clip.focus ?? 0.5;
   // crop: {x, y, w} = a 9:16 window of the source (fractions of its width and height), e.g. to leave out a sign.
   const file = path.join(cache, 'prep', `${clip.id}-${start}-${focus}${clip.crop ? `-${clip.crop.x}-${clip.crop.y}-${clip.crop.w}` : ''}.mp4`);
-  if (await exists(file)) return file;
+  if (await exists(file) && (await stat(file)).size > 0) return file; // an empty file = a failed run
   const src = await source(clip);
   await mkdir(path.dirname(file), { recursive: true });
-  const { stdout } = await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', src]);
-  const [w, h] = stdout.trim().split(',').map(Number);
+  const { stdout } = await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:stream_side_data=rotation', '-of', 'json', src]);
+  // A phone clip is stored landscape with a rotation (ffmpeg turns it upright when it decodes): measure it upright.
+  const st = JSON.parse(stdout).streams[0], turned = Math.abs((st.side_data_list ?? []).find((d) => d.rotation != null)?.rotation ?? 0) % 180 === 90;
+  const [w, h] = turned ? [st.height, st.width] : [st.width, st.height];
   const c = clip.crop;
   const vf = c
     ? `crop=${Math.round(w * c.w / 2) * 2}:${Math.round(w * c.w * 16 / 9 / 2) * 2}:${Math.round(w * c.x)}:${Math.round(h * c.y)},scale=${W}:${H}:flags=lanczos`
@@ -132,6 +137,16 @@ async function main() {
   await cp(path.join(here, 'fonts/Lexend-Variable.ttf'), path.join(pub, 'fonts/Lexend-Variable.ttf'));
   await cp(path.join(repo, 'apps/web/public/logo/icon.svg'), path.join(pub, 'logo.svg'));
 
+  if (readmeOnly) {
+    const all = config.versions ?? config.orders.map((order) => ({ order, lang: 'en' }));
+    const made = [];
+    for (const { order, lang } of all) for (const kind of config.track?.file ? ['silent', 'music'] : ['silent']) {
+      const file = config.file ? path.join(out, config.file.replace('{lang}', lang)) : `${path.join(out, `${config.name}-${config.versions ? `${lang}-` : ''}${orderName(order)}`)}-${kind}.mp4`;
+      made.push({ file, order, kind, lang, bytes: (await stat(file)).size });
+    }
+    await writeFile(path.join(out, config.readme ?? 'README.md'), readme(config, made));
+    return;
+  }
   if (uploadOnly) {
     const all = config.versions ?? config.orders.map((order) => ({ order, lang: 'en' }));
     const made = [];
@@ -143,10 +158,10 @@ async function main() {
     if (config.captions && Object.keys(config.captions).length) {
       await writeFile(path.join(out, 'captions.txt'), Object.entries(config.captions).map(([p, t]) => `${p}\n${'-'.repeat(p.length)}\n${t}\n`).join('\n'));
     }
-    let readmeText = await readFile(path.join(out, 'README.md'), 'utf8');
+    let readmeText = await readFile(path.join(out, config.readme ?? 'README.md'), 'utf8');
     if (config.captions && !readmeText.includes('## Captions')) {
-      readmeText = readmeText.replace('\n## Notes', '## Captions\n\nIn captions.txt.\n\n## Notes');
-      await writeFile(path.join(out, 'README.md'), readmeText);
+      readmeText = readmeText.replace('\n## Notes', `## Captions\n\nIn ${config.captionsIn ?? 'captions.txt'}.\n\n## Notes`);
+      await writeFile(path.join(out, config.readme ?? 'README.md'), readmeText);
     }
     await sendToAdmin(config, made, readmeText, out);
     return;
@@ -161,7 +176,7 @@ async function main() {
       const file = await prepare(clip);
       const name = `clips/${path.basename(file)}`;
       await cp(file, path.join(pub, name));
-      clips[country][slot] = { src: name, focus: 0.5, panelFocus: clip.panelFocus ?? 0.5 };
+      clips[country][slot] = { src: name, focus: 0.5, panelFocus: clip.panelFocus ?? 0.5, rate: clip.rate ?? 1 };
       process.stdout.write('.');
     }
   }
@@ -196,12 +211,14 @@ async function main() {
       const file = config.file ? path.join(out, config.file.replace('{lang}', lang)) : `${base}-${kind}.mp4`;
       console.log(`Rendering ${path.basename(file)} (on screen: ${Object.entries(st).map(([c, n]) => `${c} ${(n / FPS).toFixed(2)} s`).join(', ')})…`);
       // CRF first, then a fixed bitrate if a busy cut goes over 20 MB.
-      for (const enc of [{ crf: 20 }, { videoBitrate: '7M' }]) {
+      // The fallback bitrate follows the length (a 25 s video at 7 Mb/s is 21 MB): 92 % of the cap, less the audio.
+      const kbps = Math.min(7000, Math.floor((MAX_BYTES * 8 * 0.92) / (total / FPS) / 1000 - 128));
+      for (const enc of [{ crf: 20 }, { videoBitrate: `${kbps}k` }]) {
         await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: file, inputProps, muted: !tr && !config.silentAudio, pixelFormat: 'yuv420p',
           // silentAudio: a silent AAC track all the same, which every platform accepts (some refuse a file without audio).
           ...(tr || config.silentAudio ? { audioCodec: 'aac', audioBitrate: '128k', enforceAudioTrack: !tr } : {}), ...enc, x264Preset: 'slow' });
         if ((await stat(file)).size <= MAX_BYTES) break;
-        console.log(`  ${((await stat(file)).size / 1048576).toFixed(1)} MB, again at 7 Mb/s`);
+        console.log(`  ${((await stat(file)).size / 1048576).toFixed(1)} MB, again at ${kbps} kb/s`);
       }
       made.push({ file, order, kind, lang, bytes: (await stat(file)).size });
     }
@@ -212,7 +229,7 @@ async function main() {
   }
 
   const readmeText = readme(config, made);
-  await writeFile(path.join(out, 'README.md'), readmeText);
+  await writeFile(path.join(out, config.readme ?? 'README.md'), readmeText);
   if (config.captions && Object.keys(config.captions).length) {
     await writeFile(path.join(out, 'captions.txt'), Object.entries(config.captions).map(([p, t]) => `${p}\n${'-'.repeat(p.length)}\n${t}\n`).join('\n'));
   }
@@ -237,7 +254,7 @@ function readme(config, made) {
     const per = langs.map((l) => `${l.toUpperCase()} "${strip(pick(s.lines, l).join(' / '))}"${s.stamp ? ` + stamp "${pick(s.stamp, l)}", "${strip(pick(s.small, l))}"` : ''}`);
     L.push(`- ${s.from}–${s.to} s (${s.note ?? s.kind}): ${per.join(' · ')}`);
   }
-  const licence = (x) => (x.site === 'pexels' ? config.pexelsLicense : config.clipLicense);
+  const licence = (x) => (x.own ? { name: x.own } : x.site === 'pexels' ? config.pexelsLicense : config.clipLicense);
   L.push('', '## Clips', '');
   for (const lic of [config.clipLicense, config.pexelsLicense].filter(Boolean)) L.push(`- ${lic.name} (${lic.url}): ${lic.note}`);
   L.push('', `Checked on every clip: no AI-generated tag, no close-up faces, no readable logos or brand signs.${config.clipsReused ? ` ${config.clipsReused}` : ' None of the clips of earlier teasers is reused.'}`, '',
@@ -250,7 +267,7 @@ function readme(config, made) {
   if (config.track?.file) L.push(`"${config.track.title}" by ${config.track.author}: ${config.track.page}. ${config.track.license}. ${config.track.bpm ? `${config.track.bpm} bpm, ` : ''}used from ${config.track.start ?? 0} s, faded out over the last second. ${config.track.note ?? ''}`);
   else L.push(config.silentAudio ? 'No music and no voice: a silent audio track (AAC) so every platform accepts the file.' : 'No track: only the silent versions.');
   L.push('', '## Font', '', 'Lexend (SIL Open Font License 1.1, tools/promo/fonts/Lexend-OFL.txt).', '');
-  if (config.captions && Object.keys(config.captions).length) L.push('## Captions', '', 'In captions.txt.', '');
+  if (config.captions && Object.keys(config.captions).length) L.push('## Captions', '', `In ${config.captionsIn ?? 'captions.txt'}.`, '');
   if (config.notes?.length) L.push('## Notes', '', ...config.notes.map((n) => `- ${n}`), '');
   return L.join('\n');
 }

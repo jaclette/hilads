@@ -20,12 +20,12 @@ const SHADOW = '0 3px 18px rgba(0,0,0,0.5), 0 1px 4px rgba(0,0,0,0.6)';
 const BRAND_BG = 'linear-gradient(160deg, #C24A38 0%, #B85530 44%, #B87228 100%)';
 
 /** A clip, filling its box, a slow push in over the shot. focus: 0 left … 1 right of the prepared 9:16 clip. */
-function Clip({ src, focus = 0.5, length, zoom = 0.06 }) {
+function Clip({ src, focus = 0.5, length, zoom = 0.06, rate = 1 }) {
   const f = useCurrentFrame();
   const s = 1 + zoom * Math.min(1, f / Math.max(1, length));
   return (
     <AbsoluteFill style={{ overflow: 'hidden', backgroundColor: '#111' }}>
-      <OffthreadVideo src={staticFile(src)} muted
+      <OffthreadVideo src={staticFile(src)} muted playbackRate={rate}
         style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${focus * 100}% 50%`, transform: `scale(${s})` }} />
     </AbsoluteFill>
   );
@@ -79,7 +79,7 @@ function Sticker({ at, x, y, size = 150, tilt = 0, i = 0 }) {
 }
 
 /** One line of text, centred in the safe area: in with a quick rise, out with a short fade unless it ends the video. */
-function Line({ text, length, last, size = 88, instant = false }) {
+function Line({ text, length, last, size = 88, instant = false, y = TEXT_Y }) {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   // instant: the video's first line is there from frame 0 (the cover frame shows the headline).
@@ -87,7 +87,7 @@ function Line({ text, length, last, size = 88, instant = false }) {
   const out = last ? 1 : interpolate(f, [length - 4, length], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const parts = highlightParts(text);
   return (
-    <div style={{ position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: TEXT_Y, transform: `translateY(-50%) translateY(${(1 - p) * 26}px) scale(${0.94 + 0.06 * p})`,
+    <div style={{ position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: y, transform: `translateY(-50%) translateY(${(1 - p) * 26}px) scale(${0.94 + 0.06 * p})`,
       opacity: Math.min(p * 1.4, 1) * out, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: size, lineHeight: 1.14, letterSpacing: -0.5,
       color: '#fff', textShadow: SHADOW, textWrap: 'balance', whiteSpace: 'pre-line' }}>
       {parts.map((pt, i) => <span key={i} style={pt.hi ? { color: YELLOW } : null}>{pt.text}</span>)}
@@ -96,8 +96,8 @@ function Line({ text, length, last, size = 88, instant = false }) {
 }
 
 /** A soft dark veil behind the text so the white reads on any clip. */
-function Veil() {
-  return <AbsoluteFill style={{ background: `radial-gradient(ellipse 85% 32% at ${(CX / W) * 100}% ${(TEXT_Y / H) * 100}%, rgba(0,0,0,0.55), rgba(0,0,0,0) 74%), linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.08) 40%, rgba(0,0,0,0.22))` }} />;
+function Veil({ y = TEXT_Y }) {
+  return <AbsoluteFill style={{ background: `radial-gradient(ellipse 85% 32% at ${(CX / W) * 100}% ${(y / H) * 100}%, rgba(0,0,0,0.55), rgba(0,0,0,0) 74%), linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.08) 40%, rgba(0,0,0,0.22))` }} />;
 }
 
 function Brand({ scene }) {
@@ -170,17 +170,17 @@ export function TeaserVideo({ scenes, clips, track = null, total }) {
             <Sequence key={i} from={shot.from - s.from} durationInFrames={shot.to - shot.from}>
               {shot.split
                 ? <Panels items={shot.countries.map((country) => ({ country, slot: shot.slot }))} clips={clips} length={shot.to - shot.from} />
-                : <Clip src={clips[shot.country][shot.slot].src} focus={clips[shot.country][shot.slot].focus} length={shot.to - shot.from} />}
+                : <Clip src={clips[shot.country][shot.slot].src} focus={clips[shot.country][shot.slot].focus} rate={clips[shot.country][shot.slot].rate ?? 1} length={shot.to - shot.from} />}
               {shot.sticker != null && <Sticker at={shot.sticker - shot.from} x={CX} y={1160} size={190} tilt={i % 2 ? 8 : -8} i={i} />}
             </Sequence>
           ))}
           {s.kind === 'sideBySide' && <Panels items={s.panels} clips={clips} length={s.to - s.from} stickers={s.stickers} from={s.from} />}
           {s.kind === 'brand' && <Brand scene={s} />}
           {s.kind === 'bonus' && <Bonus scene={s} />}
-          {s.kind !== 'brand' && s.kind !== 'bonus' && <Veil />}
+          {s.kind !== 'brand' && s.kind !== 'bonus' && <Veil y={s.textY ?? TEXT_Y} />}
           {s.kind !== 'bonus' && s.lines.map((l, i) => (
             <Sequence key={`l${i}`} from={l.from - s.from} durationInFrames={l.to - l.from}>
-              <Line text={l.text} length={l.to - l.from} last={k === scenes.length - 1 && i === s.lines.length - 1} size={s.kind === 'brand' ? 84 : 88} instant={k === 0 && i === 0} />
+              <Line text={l.text} length={l.to - l.from} last={k === scenes.length - 1 && i === s.lines.length - 1} size={s.textSize ?? (s.kind === 'brand' ? 84 : 88)} y={s.textY ?? TEXT_Y} instant={k === 0 && i === 0} />
             </Sequence>
           ))}
         </Sequence>

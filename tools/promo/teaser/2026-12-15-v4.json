@@ -1,0 +1,388 @@
+{
+  "name": "teaser-2026-12-15-v4",
+  "out": "docs/videos/teaser/2026-12-15",
+  "bpm": 120,
+  "countries": {
+    "vietnam": "Vietnam",
+    "japan": "Japan",
+    "mexico": "Mexico"
+  },
+  "versions": [
+    {
+      "lang": "en",
+      "order": [
+        "vietnam",
+        "japan",
+        "mexico"
+      ]
+    },
+    {
+      "lang": "es",
+      "order": [
+        "mexico",
+        "vietnam",
+        "japan"
+      ]
+    },
+    {
+      "lang": "id",
+      "order": [
+        "japan",
+        "mexico",
+        "vietnam"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "from": 0,
+      "to": 3.5,
+      "kind": "shots",
+      "use": [
+        "me"
+      ],
+      "textY": 560,
+      "textSize": 72,
+      "note": "the founder facing the camera (own clip, cropped to the face, 0.75x)",
+      "lines": {
+        "en": [
+          "I'm Jacques.\nI built an app, and I'm sending *one player* away for a week."
+        ],
+        "es": [
+          "Soy Jacques.\nHice una app y voy a mandar a *un jugador* de viaje una semana."
+        ],
+        "id": [
+          "Aku Jacques.\nAku bikin aplikasi, dan aku bakal ngirim *satu pemain* liburan seminggu."
+        ]
+      }
+    },
+    {
+      "from": 3.5,
+      "to": 7.0,
+      "kind": "montage",
+      "slot": "culture",
+      "note": "the trip: the three side by side on the first beat (the cover frame), then one shot per country",
+      "lines": {
+        "en": [
+          "Win 7 days in a *mystery* destination."
+        ],
+        "es": [
+          "Gana 7 días en un destino *misterioso*."
+        ],
+        "id": [
+          "Menangin 7 hari di destinasi *misterius*."
+        ]
+      },
+      "lead": "culture"
+    },
+    {
+      "from": 7.0,
+      "to": 11.5,
+      "kind": "montage",
+      "slot": "icon",
+      "rotate": 1,
+      "stickers": true,
+      "note": "one shot per country, a ? on each",
+      "lines": {
+        "en": [
+          "Vietnam, Japan or Mexico?"
+        ],
+        "es": [
+          "¿Vietnam, Japón o México?"
+        ],
+        "id": [
+          "Vietnam, Jepang, atau Meksiko?"
+        ]
+      }
+    },
+    {
+      "from": 11.5,
+      "to": 14.5,
+      "kind": "shots",
+      "use": [
+        "photo",
+        "neon"
+      ],
+      "note": "a phone taking a photo, then the founder (own clip)",
+      "lines": {
+        "en": [
+          "It's a photo game.",
+          "One photo a day."
+        ],
+        "es": [
+          "Es un juego de fotos.",
+          "Una foto al día."
+        ],
+        "id": [
+          "Ini game foto.",
+          "Satu foto sehari."
+        ]
+      }
+    },
+    {
+      "from": 14.5,
+      "to": 18.5,
+      "kind": "shots",
+      "use": [
+        "plane",
+        "road"
+      ],
+      "note": "travel: plane window, then the road",
+      "lines": {
+        "en": [
+          "The best player wins the trip."
+        ],
+        "es": [
+          "El mejor jugador gana el viaje."
+        ],
+        "id": [
+          "Pemain terbaik menangin tripnya."
+        ]
+      }
+    },
+    {
+      "from": 18.5,
+      "to": 22.0,
+      "kind": "sideBySide",
+      "slot": "panel",
+      "note": "the three countries side by side, ? stickers",
+      "lines": {
+        "en": [
+          "Guess where."
+        ],
+        "es": [
+          "Adivina dónde."
+        ],
+        "id": [
+          "Tebak ke mana?"
+        ]
+      }
+    },
+    {
+      "from": 22.0,
+      "to": 25.0,
+      "kind": "bonus",
+      "note": "last card: the logo, the deadline, then the bonus",
+      "lines": {
+        "en": [
+          "Guess before January 1.",
+          "Start *10 points ahead* to win the trip."
+        ],
+        "es": [
+          "Adivina antes del 1 de enero.",
+          "Empieza con *10 puntos de ventaja* para ganar el viaje."
+        ],
+        "id": [
+          "Tebak sebelum 1 Januari.",
+          "Mulai *unggul 10 poin* buat menangin tripnya."
+        ]
+      }
+    }
+  ],
+  "clipLicense": {
+    "name": "Pixabay Content License",
+    "url": "https://pixabay.com/service/license-summary/",
+    "note": "Free for commercial use including advertising, no attribution required, modification allowed. Not allowed: standalone resale, recognisable brands used commercially, misleading use, use in a trademark."
+  },
+  "pexelsLicense": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "note": "Free for commercial use including advertising, no attribution required, modification allowed. Not allowed: selling unaltered copies, implying endorsement by people or brands shown, showing identifiable people in a bad light, redistributing as stock."
+  },
+  "clips": {
+    "vietnam": {
+      "culture": {
+        "id": 59303,
+        "page": "https://pixabay.com/videos/id-59303/",
+        "url": "https://cdn.pixabay.com/video/2020/12/15/59303-492700405_large.mp4",
+        "author": "trilemedia",
+        "source": "4096x2160",
+        "seconds": 10,
+        "start": 2.0,
+        "focus": 0.45,
+        "label": "Basket boats in the coconut forest, Hoi An (aerial)"
+      },
+      "icon": {
+        "id": 221990,
+        "page": "https://pixabay.com/videos/id-221990/",
+        "url": "https://cdn.pixabay.com/video/2024/07/19/221990_large.mp4",
+        "author": "1990media",
+        "source": "3840x2160",
+        "seconds": 11,
+        "start": 2.0,
+        "focus": 0.5,
+        "label": "Ha Long Bay, boats between the karsts"
+      },
+      "panel": {
+        "id": 178426,
+        "page": "https://pixabay.com/videos/id-178426/",
+        "url": "https://cdn.pixabay.com/video/2023/08/30/178426-859483725_large.mp4",
+        "author": "chuduyen215",
+        "source": "3840x2160",
+        "seconds": 20,
+        "start": 8.0,
+        "focus": 0.45,
+        "label": "Rice terraces (aerial)"
+      }
+    },
+    "japan": {
+      "culture": {
+        "id": 334650,
+        "page": "https://pixabay.com/videos/id-334650/",
+        "url": "https://cdn.pixabay.com/video/2026/02/15/334650_large.mp4",
+        "author": "stephnino",
+        "source": "3840x2160",
+        "seconds": 10,
+        "start": 4.5,
+        "focus": 0.5,
+        "label": "Kiyomizu-dera in autumn, Kyoto"
+      },
+      "icon": {
+        "id": 214939,
+        "page": "https://pixabay.com/videos/id-214939/",
+        "url": "https://cdn.pixabay.com/video/2024/06/02/214939_large.mp4",
+        "author": "kanenori",
+        "source": "3840x2160",
+        "seconds": 13,
+        "start": 3.0,
+        "focus": 0.47,
+        "label": "Mount Fuji over the clouds"
+      },
+      "panel": {
+        "id": 298643,
+        "page": "https://pixabay.com/videos/id-298643/",
+        "url": "https://cdn.pixabay.com/video/2025/08/20/298643_large.mp4",
+        "author": "kanenori",
+        "source": "2160x3840",
+        "seconds": 21,
+        "start": 13.0,
+        "focus": 0.5,
+        "label": "Yasaka pagoda at sunset, Kyoto"
+      }
+    },
+    "mexico": {
+      "culture": {
+        "id": "pexels-33112851",
+        "site": "pexels",
+        "page": "https://www.pexels.com/video/aerial-view-of-guanajuato-s-colorful-streets-33112851/",
+        "url": "https://videos.pexels.com/video-files/33112851/14114188_3840_2160_30fps.mp4",
+        "author": "Juan TM",
+        "source": "3840x2160",
+        "seconds": 8,
+        "start": 2.0,
+        "focus": 0.38,
+        "label": "Guanajuato basilica and colourful streets (aerial)"
+      },
+      "icon": {
+        "id": "pexels-30514510",
+        "site": "pexels",
+        "page": "https://www.pexels.com/video/chichen-itza-pyramid-under-blue-skies-30514510/",
+        "url": "https://videos.pexels.com/video-files/30514510/13073508_2160_3840_30fps.mp4",
+        "author": "Jesus Alfonso",
+        "source": "2160x3840",
+        "seconds": 5,
+        "start": 0.3,
+        "focus": 0.5,
+        "label": "Chichén Itzá under a blue sky"
+      },
+      "panel": {
+        "id": "pexels-26956614",
+        "site": "pexels",
+        "page": "https://www.pexels.com/video/the-water-is-blue-and-surrounded-by-trees-26956614/",
+        "url": "https://videos.pexels.com/video-files/26956614/12036637_3840_2160_30fps.mp4",
+        "author": "Florian Delée",
+        "source": "3840x2160",
+        "seconds": 14,
+        "start": 4.0,
+        "focus": 0.5,
+        "label": "Cenote with a waterfall, Yucatán"
+      }
+    }
+  },
+  "extras": {
+    "photo": {
+      "id": "pexels-26626394",
+      "site": "pexels",
+      "page": "https://www.pexels.com/video/a-person-holding-a-cell-phone-with-a-sunset-in-the-background-26626394/",
+      "url": "https://videos.pexels.com/video-files/26626394/11978853_2160_3840_60fps.mp4",
+      "author": "Ahmed",
+      "source": "2160x3840",
+      "seconds": 8,
+      "start": 0.2,
+      "focus": 0.5,
+      "label": "Taking a photo with a phone, from behind, sunset over water"
+    },
+    "plane": {
+      "id": "pexels-35546312",
+      "site": "pexels",
+      "page": "https://www.pexels.com/video/aerial-view-of-airplane-wing-mid-flight-35546312/",
+      "url": "https://videos.pexels.com/video-files/35546312/15059495_2160_3840_30fps.mp4",
+      "author": "Aman Uttam",
+      "source": "2160x3840",
+      "seconds": 11,
+      "start": 1.0,
+      "focus": 0.5,
+      "label": "Plane window, wing over the clouds (cropped to leave out a stencil)",
+      "crop": {
+        "x": 0.33,
+        "y": 0.04,
+        "w": 0.67
+      }
+    },
+    "road": {
+      "id": "pexels-28346937",
+      "site": "pexels",
+      "page": "https://www.pexels.com/video/a-view-from-inside-a-car-looking-at-the-road-28346937/",
+      "url": "https://videos.pexels.com/video-files/28346937/12364110_2160_3840_30fps.mp4",
+      "author": "fabian Phot",
+      "source": "2160x3840",
+      "seconds": 22,
+      "start": 10.0,
+      "focus": 0.5,
+      "label": "The road ahead, mountains and a lake"
+    },
+    "me": {
+      "id": "own-0427",
+      "file": "tools/promo/.cache/teaser/own/PXL_20260427_025839911.mp4",
+      "page": "own footage",
+      "author": "Jacques (the founder)",
+      "own": "Own footage",
+      "source": "1080x1920",
+      "start": 1.5,
+      "rate": 0.75,
+      "crop": {
+        "x": 0.13,
+        "y": 0.0,
+        "w": 0.74
+      },
+      "label": "The founder facing the camera, helmet on (cropped to the face: leaves out a roadside flag and a road sign; stops before a yellow sign)"
+    },
+    "neon": {
+      "id": "own-0504",
+      "file": "tools/promo/.cache/teaser/own/PXL_20260504_170531159.mp4",
+      "page": "own footage",
+      "author": "Jacques (the founder)",
+      "own": "Own footage",
+      "source": "1080x1920",
+      "start": 0.6,
+      "label": "The founder in a neon-lit bar (abstract neon, no text)"
+    }
+  },
+  "notes": [
+    "Teaser 4 (2026-12-15, owner): teaser3 with the founder. Opens on him facing the camera (3.5 s), then teaser3's cards; 'One photo a day.' over his neon-bar clip; the same last card and wording as teaser3.",
+    "The founder's clips: 2 of 5 kept. Rejected: a café with hanging silk lanterns and other guests (PXL_20261206_064953417); a mall front full of shop signs, brands and QR codes, and no founder (PXL_20261206_103701791); a street-food meal with blue plastic stools, readable shop signs, a pharmacy cross and a passer-by's face (PXL_20261213_115629446).",
+    "The opener (PXL_20260427_025839911) from 1.5 s, cropped to 74 % of the width from 13 % (a red roadside flag at the left edge around 2.4 s stays out), 0.75x so 2.6 s fill 3.5 s and it ends before a yellow road sign comes in at the right; the first 1.5 s (a readable restaurant sign) are not used.",
+    "Spanish: neutral Latin American, tú. Indonesian: casual (bikin, ngirim, menangin).",
+    "Country order: English Vietnam, Japan, Mexico; Spanish Mexico, Vietnam, Japan; Indonesian Japan, Mexico, Vietnam."
+  ],
+  "silentAudio": true,
+  "file": "teaser4_{lang}.mp4",
+  "clipsReused": "Same stock clips as teaser3; the founder's own two clips are new.",
+  "captions": {
+    "TikTok (EN)": "I'm Jacques. I built Hilads on my own, and I'm sending one player away for a week ✈️ Vietnam, Japan or Mexico? Comment your guess 👇\nGuess before January 1, join in the app, and start 10 points ahead to win the trip.\nContest starts February 1, 2027. Free, 18+. The trip unlocks at 500 players.\n\n#travel #photochallenge #guessthedestination\n\nLink: https://hilads.live/join?utm_source=tiktok&utm_medium=paid&utm_campaign=dec_mystery&utm_content=ph_en_v4",
+    "TikTok (ES)": "Soy Jacques. Hice Hilads yo solo y voy a mandar a un jugador de viaje una semana ✈️ ¿Vietnam, Japón o México? Comenta tu respuesta 👇\nAdivina antes del 1 de enero, únete en la app y empieza con 10 puntos de ventaja para ganar el viaje.\nEl concurso empieza el 1 de febrero de 2027. Gratis, +18. El viaje se desbloquea con 500 jugadores.\n\n#viajes #fotografia #concurso\n\nLink: https://hilads.live/join?utm_source=tiktok&utm_medium=paid&utm_campaign=dec_mystery&utm_content=mx_es_v4",
+    "TikTok (ID)": "Aku Jacques. Aku bikin Hilads sendirian, dan aku bakal ngirim satu pemain liburan seminggu ✈️ Vietnam, Jepang, atau Meksiko? Tulis tebakanmu di kolom komentar 👇\nTebak sebelum 1 Januari, gabung di aplikasi, dan mulai unggul 10 poin buat menangin tripnya.\nKontes mulai 1 Februari 2027. Gratis, 18+. Tripnya terbuka kalau sudah ada 500 pemain.\n\n#traveling #tantanganfoto #tebaktebakan\n\nLink: https://hilads.live/join?utm_source=tiktok&utm_medium=paid&utm_campaign=dec_mystery&utm_content=id_id_v4"
+  },
+  "readme": "README-teaser4.md",
+  "captionsIn": "captions.md"
+}
