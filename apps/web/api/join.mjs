@@ -283,6 +283,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       <span class="tz-kick">${esc(t('trResults'))}</span>
       <div id="tz-rows"></div>
       <small class="tz-unlock" id="tz-unlock"></small>
+      <button type="button" class="tz-gerr" id="tz-gerr" hidden></button>
     </div>${gb ? `
     <div class="tz-bonus" id="tz-bonus">
       <b class="tz-bonus-h">${esc(t('tzBonusBlockH', { n: gb.points }))}</b>
@@ -547,7 +548,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
 <link rel="icon" href="/logo/icon.svg" />
 ${hero ? `<link rel="preload" as="image" href="${esc(opt(hero.url, 828))}" fetchpriority="high" />` : ''}
 ${firstCard ? `<link rel="preload" as="image" type="image/webp" imagesrcset="/teaser/join/${firstCard}-600.webp 600w, /teaser/join/${firstCard}-1200.webp 1200w" imagesizes="${CARD_SIZES}" fetchpriority="high" />` : ''}
-<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+${tz ? `<link rel="preconnect" href="${API_BASE}" crossorigin /><link rel="dns-prefetch" href="${API_BASE}" />` : ''}<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'" />
 <style>
 :root{--ground:#FBF5EE;--card:#fff;--ink:#2A1C13;--muted:#6F5B4D;--line:#EADCCD;--terra:#C24A38;--peach:#FFE6D8;--peach-ink:#8A3A12;--cta:#E86520;--gold:#D9AE52;--night:#0E2F33}
@@ -805,7 +806,13 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
 .tz-kick{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#FFD84A}
 #tz-rows{display:flex;flex-direction:column;gap:8px}
 .tz-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.1);overflow:hidden;font-weight:700}
-.tz-row i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,216,74,.28)}
+.tz-row i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,216,74,.28);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+/* Instant after-guess state (2026-12-15, owner): the bars wait with a soft shimmer, then grow to the real percentages. */
+.tz-row.is-wait::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.13),rgba(255,255,255,0));transform:translateX(-100%);animation:tzsh 1.3s ease-in-out infinite}
+@keyframes tzsh{to{transform:translateX(100%)}}
+.tz-gerr{display:block;width:100%;margin-top:4px;padding:10px 12px;border:0;border-radius:12px;background:rgba(255,120,90,.18);color:#FFD9CF;font:inherit;font-size:14px;font-weight:700;text-align:start;cursor:pointer}
+.tz-gerr[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.tz-row i{transition:none}.tz-row.is-wait::before{animation:none}}
 .tz-row.is-mine{box-shadow:inset 0 0 0 2px #FFD84A}
 .tz-row span,.tz-row b{position:relative}
 .tz-unlock{color:rgba(255,255,255,.75);font-size:13px}.tz-unlock:empty{display:none}
@@ -992,7 +999,12 @@ function tap(){var p=document.querySelector('.tz1 .tz-tap'),c=p&&p.querySelector
   if(one())return;var z0=z;while(!one()&&z>13){z-=1;t.style.fontSize=z+'px'}if(!one())t.style.fontSize=z0+'px'}
 /* The founder's signature under the bottom line (2026-12-15, owner): only on a screen where the first screen needs no
    tightening, with it or without it (no scroll, no smaller headline or gaps); else the first screen stays as it was. */
-function fit(){ if(!hero)return; root.classList.remove('fit1','fit2','fit3','fitp','tzrow','nosig'); fitH(); note(); tap(); if(!body.classList.contains('tz-pre'))return;
+/* The pinned button on one line (2026-12-15, owner): at 360 px its label goes 1 px smaller at a time, down to 15 px,
+   then the button's side padding narrows (the longest, Russian without the bonus). */
+function pinFit(){var t=document.querySelector('.tz-pin .cta span');if(!t||!body.classList.contains('tz-post'))return;var c=t.parentNode;t.style.fontSize='';c.style.paddingLeft=c.style.paddingRight='';
+  var z=parseFloat(getComputedStyle(t).fontSize);while(lines(t)>1&&z>15){z-=1;t.style.fontSize=z+'px'}
+  if(lines(t)>1){c.style.paddingLeft=c.style.paddingRight='12px'}}
+function fit(){ pinFit(); if(!hero)return; root.classList.remove('fit1','fit2','fit3','fitp','tzrow','nosig'); fitH(); note(); tap(); if(!body.classList.contains('tz-pre'))return;
   var ks=document.querySelector('.tz-keys'),k0=document.querySelector('.tz-key'),over=function(){return hero.scrollHeight>hero.clientHeight+1||(ks&&ks.scrollHeight>ks.clientHeight+1)||(k0&&k0.getBoundingClientRect().height<86)};
   var C=['fit1','fit2','fit3','fitp'],run=function(){var n=0;root.classList.remove.apply(root.classList,C);fitH();C.forEach(function(c){ if(over()){ root.classList.add(c); fitH(); n++; } });return n};
   root.classList.add('nosig');var n0=run();
@@ -1021,25 +1033,31 @@ var ref='';try{var rh=document.referrer?new URL(document.referrer).host.replace(
 function api(path,data){var h={'Content-Type':'application/json','X-Platform':'web'},k=gk();if(k)h['X-Guest-Key']=k;
   return fetch(Z.api+'/api/v1'+path,{method:data?'POST':'GET',credentials:'include',headers:h,body:data?JSON.stringify(data):undefined})
     .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.code||('http_'+r.status));return j})})}
-function ident(){ if(gk())return Promise.resolve();
-  return fetch(Z.api+'/api/v1/guest/session',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:'',source:Object.keys(utm).length?{utm:utm}:{}})})
-    .then(function(r){return r.ok?r.json():null}).then(function(g){try{if(g&&g.guestKey)localStorage.setItem('hilads_guest_key',g.guestKey);if(g&&g.guestId)localStorage.setItem('hilads_guest_id',g.guestId)}catch(e){}}).catch(function(){}) }
+/* The guest is made as the page loads (2026-12-15, owner), not on the tap: the tap sends only the guess, and the API
+   connection is already open. One request at a time; a failed one is tried again by the guess. */
+var identP=null;
+function ident(){ if(gk())return Promise.resolve(); if(identP)return identP;
+  return identP=fetch(Z.api+'/api/v1/guest/session',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:'',source:Object.keys(utm).length?{utm:utm}:{}})})
+    .then(function(r){return r.ok?r.json():null}).then(function(g){try{if(g&&g.guestKey)localStorage.setItem('hilads_guest_key',g.guestKey);if(g&&g.guestId)localStorage.setItem('hilads_guest_id',g.guestId)}catch(e){}if(!gk())identP=null}).catch(function(){identP=null}) }
 function opt(k){for(var i=0;i<Z.options.length;i++)if(Z.options[i].key===k)return Z.options[i];return null}
 function escH(v){var d=document.createElement('div');d.textContent=v;return d.innerHTML}
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function show(tz,how){ mine=tz.myGuess||mine;
+var viewed=false;
+function show(tz,how,wait){ mine=tz.myGuess||mine;
   keys.forEach(function(b){var on=b.dataset.option===mine;b.classList.toggle('is-chosen',on);b.setAttribute('aria-pressed',on?'true':'false')});
   var o=opt(mine),h=document.getElementById('tz-ghead');h.textContent=fillS(Z.s.guessed,{option:o?o.emoji+' '+o.label:''});
   var res=tz.results||null,pct=res&&res.pct,rows='';
   Z.options.forEach(function(x){var p=pct&&pct[x.key]!=null?pct[x.key]:null,m=x.key===mine;
-    rows+='<div class="tz-row'+(m?' is-mine':'')+'">'+(p!=null?'<i style="width:'+Number(p)+'%"></i>':'')+'<span>'+escH(x.emoji+' '+x.label+(m?' · '+Z.s.yourGuess:''))+'</span><b>'+(p!=null?Number(p)+'%':'–')+'</b></div>'});
-  document.getElementById('tz-rows').innerHTML=rows;
-  document.getElementById('tz-unlock').textContent=!res?'':!pct?fillS(Z.s.unlockAt,{n:res.unlockAt||20,left:res.left!=null?res.left:Math.max(0,(res.unlockAt||20)-(res.total||0))}):res.many?fillS(Z.s.total,{count:res.total}):'';
-  var first=body.classList.contains('tz-pre');body.classList.remove('tz-pre');body.classList.add('tz-post');root.classList.remove('fit1','fit2','fit3','fitp','tzrow');fitH();
+    rows+='<div class="tz-row'+(m?' is-mine':'')+(wait?' is-wait':'')+'">'+(p!=null?'<i data-w="'+Number(p)+'"></i>':'')+'<span>'+escH(x.emoji+' '+x.label+(m?' · '+Z.s.yourGuess:''))+'</span><b>'+(wait?'':p!=null?Number(p)+'%':'–')+'</b></div>'});
+  var rw=document.getElementById('tz-rows');rw.innerHTML=rows;
+  // The bars grow from 0 to their share (a frame later, so the width transition runs).
+  var bars=rw.querySelectorAll('i[data-w]');if(bars.length){rw.offsetWidth;requestAnimationFrame(function(){[].forEach.call(bars,function(i){i.style.width=i.dataset.w+'%'})})}
+  document.getElementById('tz-unlock').textContent=wait||!res?'':!pct?fillS(Z.s.unlockAt,{n:res.unlockAt||20,left:res.left!=null?res.left:Math.max(0,(res.unlockAt||20)-(res.total||0))}):res.many?fillS(Z.s.total,{count:res.total}):'';
+  var first=body.classList.contains('tz-pre');body.classList.remove('tz-pre');body.classList.add('tz-post');root.classList.remove('fit1','fit2','fit3','fitp','tzrow');fitH();pinFit();
   if(how==='tap')requestAnimationFrame(function(){h.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});try{h.focus({preventScroll:true})}catch(e){}});
   // Back after guessing, with the bonus (2026-12-14): straight to the result and the bonus block.
   else if(B.bonus&&first)requestAnimationFrame(function(){h.scrollIntoView({block:'start',behavior:'auto'})});
-  if(first)cap('teaser_results_viewed',{option:mine,unlocked:!!pct,platform_surface:'join'});carry(); }
+  if(!wait&&!viewed){viewed=true;cap('teaser_results_viewed',{option:mine,unlocked:!!pct,platform_surface:'join'})}carry(); }
 /* The guess rides on every Google Play link once made (2026-12-14, owner): hilads_action=teaser, hilads_guess, hilads_season
    and the visit's utm_content in Play's referrer, so the app places it after the install (carriedGuess.ts). */
 function carry(){ if(!mine)return;
@@ -1048,15 +1066,28 @@ function carry(){ if(!mine)return;
     u.searchParams.set('referrer',r.toString());return u.toString()}catch(e){return h}};
   [].forEach.call(document.querySelectorAll('a'),function(a){if(a.dataset.android)a.dataset.android=fix(a.dataset.android);
     var h=a.getAttribute('href');if(h&&h.indexOf('play.google.com')>=0)a.setAttribute('href',fix(h))}); }
-function guess(b){ if(busy)return; var k=b.dataset.option;
+/* The tap shows the after-guess state at once (2026-12-15, owner): the chosen card's check, the result title, the bonus
+   block and the pinned button straight away, the bars waiting until the API answers. The guess is tried 3 times
+   (0.4 s, then 1.2 s apart) and kept in this browser until placed, so a tap is never lost; only when all 3 fail does the
+   error line show (a tap on it tries again). tap_to_results_ms (tap to the real bars) rides on teaser_guess. */
+var PK='hilads_join_pending';
+function pending(k){try{if(k)localStorage.setItem(PK,JSON.stringify({s:Z.seasonId,o:k}));else localStorage.removeItem(PK)}catch(e){}}
+var gerr=document.getElementById('tz-gerr');
+function guess(b,how){ var k=b.dataset.option;
   // Preview (2026-12-14): the after-guess state without placing a guess (nothing recorded, nothing granted).
   if(B.preview){mine=k;show({myGuess:k,results:null},'tap');return}
-  busy=true;b.setAttribute('aria-busy','true');
-  keys.forEach(function(x){x.classList.toggle('is-chosen',x===b)});
-  ident().then(function(){return api('/contest/guess?locale='+encodeURIComponent(B.locale||'en'),{seasonId:Z.seasonId,option:k,surface:'join',utm:utm,referrer:ref||undefined})})
-    .then(function(d){busy=false;b.removeAttribute('aria-busy');if(!d||!d.teaser)throw new Error('no_teaser');mine=d.teaser.myGuess||k;
-      cap('teaser_guess',{option:k,changed:d.result==='changed',source:'join',platform_surface:'join',bonus_shown:!!B.bonus,anim:'ghost_tap_v1'});show(d.teaser,'tap')})
-    .catch(function(err){busy=false;b.removeAttribute('aria-busy');cap('join_guess_error',{reason:String(err&&err.message||err).slice(0,60),option:k});location.href=b.dataset.href}); }
+  if(busy)return; busy=true; var t0=performance.now(),tries=0;
+  b.setAttribute('aria-busy','true');if(gerr)gerr.hidden=true;
+  mine=k;show({myGuess:k},how||'tap',true);var shown=Math.round(performance.now()-t0);pending(k);
+  var once=function(){tries++;return ident().then(function(){return api('/contest/guess?locale='+encodeURIComponent(B.locale||'en'),{seasonId:Z.seasonId,option:k,surface:'join',utm:utm,referrer:ref||undefined})})
+    .then(function(d){if(!d||!d.teaser)throw new Error('no_teaser');return d})};
+  var go=function(n){return once().catch(function(e){if(n>=2)throw e;return new Promise(function(r){setTimeout(r,n?1200:400)}).then(function(){return go(n+1)})})};
+  go(0).then(function(d){busy=false;b.removeAttribute('aria-busy');pending(null);show(d.teaser,'result');
+      cap('teaser_guess',{option:k,changed:d.result==='changed',source:'join',platform_surface:'join',bonus_shown:!!B.bonus,anim:'ghost_tap_v1',
+        tap_to_results_ms:Math.round(performance.now()-t0),tap_to_display_ms:shown,attempts:tries,resent:how==='load'})})
+    .catch(function(err){busy=false;b.removeAttribute('aria-busy');cap('join_guess_error',{reason:String(err&&err.message||err).slice(0,60),option:k,attempts:tries});
+      if(gerr){gerr.textContent=Z.s.failed;gerr.hidden=false;gerr.onclick=function(){guess(b)}}
+      [].forEach.call(document.querySelectorAll('#tz-rows .is-wait'),function(r){r.classList.remove('is-wait')}); }); }
 /* Ghost tap (2026-12-15, owner, anim ghost_tap_v1), replacing the one lift hint: 1.5 s after the page is ready the keys
    press down one after the other (1.4 s apart, 0.3 s each, a 4.2 s cycle), 3 cycles, then one more every 8 s of
    nothing. Stops for good on the first touch, scroll or key; paused while the tab is hidden; never under reduced
@@ -1077,8 +1108,14 @@ keys.forEach(function(b){b.addEventListener('click',function(){stop();guess(b)})
 document.addEventListener('click',function(e){ if(!body.classList.contains('tz-pre')||dead>=3)return; var t=e.target;
   if(!t||!t.closest||t.closest('a,button,input,label,select,textarea,summary,#consent'))return;
   var el=t.closest('[data-dead]');dead++;cap('join_dead_tap',{element:el?el.dataset.dead:'background'}); },true);
+/* A tap that never reached the API (closed tab, lost connection): sent again on the next visit. */
+var pend=null;try{pend=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+var pendKey=!B.preview&&pend&&Number(pend.s)===Number(Z.seasonId)?keys.filter(function(x){return x.dataset.option===pend.o})[0]:null;
+if(pendKey)guess(pendKey,'load');
+/* Warm (2026-12-15): the guest made now, so the tap only sends the guess over an open connection. */
+else if(!B.preview&&!gk())ident();
 /* Guessed already (this browser's guest or account): straight to the results. */
-if(gk())api('/contest?locale='+encodeURIComponent(B.locale||'en')).then(function(d){
+if(!pendKey&&gk())api('/contest?locale='+encodeURIComponent(B.locale||'en')).then(function(d){
   if(!busy&&d&&d.teaser&&d.teaser.myGuess&&d.season&&Number(d.season.id)===Number(Z.seasonId))show(d.teaser,'load')}).catch(function(){});
 /* The answer by email, a quiet fallback under the app (the web Trip page's): a link opens the field. */
 var ml=document.getElementById('tz-mail-link'),mf=document.getElementById('tz-mail-form'),mi=document.getElementById('tz-mail-in'),mn=document.getElementById('tz-mail-note'),md=document.getElementById('tz-mail-done'),mfoc=false,msend=false;
