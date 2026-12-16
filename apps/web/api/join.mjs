@@ -26,6 +26,13 @@ const LOCALES = Object.keys(JOIN_STRINGS)
 // says where it was taken), 2x for the 72 px card and the 24 px signature. Never the season's founder field.
 const founderFace = (px) => `<picture><source type="image/webp" srcset="/founder/jacques-${px * 2}.webp" /><img src="/founder/jacques-${px * 2}.jpg" alt="" width="${px}" height="${px}" decoding="async"${px > 30 ? ' loading="lazy"' : ''} /></picture>`
 const SITE = 'https://hilads.live'
+/* How a store tap opens the store (2026-12-16, owner). TikTok's Android in-app browser loads the https Google Play link as
+   the Play WEBSITE inside the webview, where nobody can install (15 Dec: 26 store taps, 0 installs). Android, any browser:
+   'intent_market' (intent:// scheme=market, package=com.android.vending, the https link as browser_fallback_url),
+   'intent_https' (the same with scheme=https), 'market' (market://), 'blank' (https in a new window) or 'https' (as before).
+   iPhone, in-app browsers only: 'itms' (itms-apps://), 'blank' or 'https' (as before). The referrer (guess, season,
+   utm_content) rides in every variant. Chosen from the owner's /join/store-test report. */
+const STORE_OPEN = { android: 'intent_market', ios: 'https' }
 const APPLE_BADGES = ['en', 'fr', 'de', 'es', 'it', 'pt-br', 'pt-pt', 'nl', 'id', 'ja', 'ko', 'ru', 'th', 'vi', 'zh-hans', 'zh-hant']
 // Consent before the Meta Pixel (ePrivacy / UK PECR).
 const CONSENT_COUNTRIES = new Set(['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT',
@@ -528,7 +535,7 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
   } : null
   // The first card's photo is preloaded (2026-12-13).
   const firstCard = tz ? (() => { const cc = [...String(tz.options[0]?.emoji || '')].map(c => c.codePointAt(0) - 0x1F1E6).filter(n => n >= 0 && n < 26).map(n => String.fromCharCode(97 + n)).join(''); return ['vn', 'jp', 'mx'].includes(cc) ? cc : null })() : null
-  const boot = { pixel: pv ? null : (pixelId || null), consent: !!(pixelId && CONSENT_COUNTRIES.has(country)), locale, sections: sections.length, share, tz: tzBoot, bonus: !!gb, preview: pv }
+  const boot = { pixel: pv ? null : (pixelId || null), consent: !!(pixelId && CONSENT_COUNTRIES.has(country)), locale, sections: sections.length, share, tz: tzBoot, bonus: !!gb, preview: pv, store: STORE_OPEN }
   return `<!doctype html>
 <html lang="${esc(locale)}"${locale === 'ar' ? ' dir="rtl"' : ''}>
 <head>
@@ -828,6 +835,14 @@ p{margin:0;line-height:1.5}.center{text-align:center}.sub{color:var(--muted);fon
    the page's own button is on screen; the page keeps room for it. */
 .tz-pin{display:none;position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--night);box-shadow:0 -6px 18px rgba(0,0,0,.3);z-index:15}
 .tz-pin .cta{margin:0}.tz-post .tz-pin{display:block}.gated .tz-pin{display:none}
+.st-wrap{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}.st-wrap[hidden]{display:none}
+.st-back{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.st-card{position:relative;width:min(480px,100%);box-sizing:border-box;background:#FFF8F1;color:#2B1A12;border-radius:20px 20px 0 0;padding:22px 20px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.st-h{font-size:20px;line-height:1.3;font-weight:800}
+.st-copy{width:100%;border:0;font-family:inherit;cursor:pointer;margin:4px 0 0}
+.st-or{margin:6px 0 0;font-size:15px;line-height:1.35;color:#6E5D4E}
+.st-step{margin:0;font-size:16px;line-height:1.4;font-weight:600}
+.st-close{min-height:48px;border:0;background:none;color:#6E5D4E;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
 body.doc.tz-post{padding-bottom:calc(var(--pin-h,86px) + 12px)}
 /* The early guess bonus (2026-12-14, owner): a yellow chip at the end of the instruction line before the guess; after
    it, a block in a yellow outline under the result: the title, the two steps (one done) and the deadline. */
@@ -869,6 +884,16 @@ ${tz ? '' : `<div class="bars" id="bars" aria-hidden="true">${sections.map(() =>
 ${sections.join('\n')}
 </main>
 ${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? t('tzBonusCta', { n: gb.points }) : null)}</div>` : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}</div>`}
+<div class="st-wrap" id="st-sheet" hidden>
+  <div class="st-back" data-st-close></div>
+  <div class="st-card" role="dialog" aria-modal="true" aria-labelledby="st-h">
+    <b class="st-h" id="st-h" data-android="${esc(t('stHAndroid'))}" data-ios="${esc(t('stHIos'))}">${esc(t('stHAndroid'))}</b>
+    <button type="button" class="cta st-copy" id="st-copy" data-done="${esc(t('stCopied'))}">${esc(t('stCopy'))}</button>
+    <p class="st-or">${esc(t('stOr'))}</p>
+    <p class="st-step" id="st-step" data-tiktok="${esc(t('stTikTok'))}" data-instagram="${esc(t('stInsta'))}" data-other="${esc(t('stOther'))}"></p>
+    <button type="button" class="st-close" data-st-close>${esc(t('stClose'))}</button>
+  </div>
+</div>
 <div class="consent" id="consent" role="dialog" aria-live="polite" hidden><p>${esc(t('consentText'))} <a href="/privacy">${esc(t('privacy'))}</a></p><div><button type="button" id="c-no">${esc(t('consentDecline'))}</button><button type="button" class="ok" id="c-ok">${esc(t('consentAccept'))}</button></div></div>
 <script>window.__JOIN=${JSON.stringify(boot).replace(/</g, '\\u003c')};</script>
 <script>
@@ -951,6 +976,40 @@ ${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? 
     var why=!document.getElementById('s-hero')?null:!o.length?'no_options':r.height<30?'flat_options':bg!=='rgb(255, 248, 241)'?'unstyled':pre&&r.bottom>window.innerHeight+2&&!sc.scrollTop?'below_fold':null;
     if(why&&window.__joinErr)window.__joinErr('render',why,{options:o.length,opt_h:r?Math.round(r.height):null,opt_bottom:r?Math.round(r.bottom):null,bg:bg||null,fonts:document.fonts?document.fonts.status:null});
   }catch(e){} },2500);
+  /* Opening the store (2026-12-16, owner): the method from STORE_OPEN, then a 2 s watch. The page going to the background
+     (another app took the screen) = the store app opened ('left'); the page unloading = the webview loaded the store's
+     website itself ('navigated', a failure); still visible after 2 s = nothing opened ('stayed'). store_open_result per
+     tap, by in-app browser; on 'stayed', or back from the store's website, the sheet: search Hilads in the store app, copy
+     the link, or open this page in the browser (TikTok's or Instagram's menu). */
+  var stTap=null,stLink='',iabName=window.__iab||'none';
+  function playVia(u,m){ try{ var x=new URL(u),id=x.searchParams.get('id')||'com.hilads.app',r=encodeURIComponent(x.searchParams.get('referrer')||''),q='details?id='+encodeURIComponent(id)+(r?'&referrer='+r:''),fb=';S.browser_fallback_url='+encodeURIComponent(u)+';end';
+    return m==='market'?'market://'+q:m==='intent_market'?'intent://'+q+'#Intent;scheme=market;package=com.android.vending'+fb:m==='intent_https'?'intent://play.google.com/store/apps/'+q+'#Intent;scheme=https;package=com.android.vending'+fb:u; }catch(e){ return u; } }
+  function stSend(res){ var t=stTap; if(!t)return; cap('store_open_result',{result:res,ms:Date.now()-t.at,method:t.m,iab:iabName,platform:t.platform,where:t.where,tap:t.id},{transport:'sendBeacon'}); }
+  function storeGo(u,c){ var m='https',to=u,S=B.store||{};
+    if(isAndroid&&/play[.]google[.]com/.test(u)){ m=S.android||'https'; to=playVia(u,m); }
+    else if(isIOS&&/apps[.]apple[.]com/.test(u)&&iabName!=='none'){ m=S.ios||'https'; if(m==='itms')to=u.replace(/^https:/,'itms-apps:'); }
+    stLink=u; if(stTap&&!stTap.done)clearTimeout(stTap.t);
+    var t=stTap={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),m:m,where:c.where,platform:c.platform,done:false,left:false};
+    t.t=setTimeout(function(){ if(t.done||document.hidden)return; t.done=true; stSend('stayed'); stSheet('stayed'); },2000);
+    if(m==='blank'){ var w=null; try{ w=window.open(to,'_blank'); }catch(e){} if(!w)location.href=to; } else location.href=to; }
+  document.addEventListener('visibilitychange',function(){ var t=stTap; if(document.hidden&&t&&!t.done){ t.done=true; t.left=true; clearTimeout(t.t); stSend('left'); } });
+  // Unloading after a store tap: the store's website loaded in this webview (no app). It overrides a 'left' sent a moment ago.
+  window.addEventListener('pagehide',function(){ var t=stTap; if(!t||Date.now()-t.at>4000||t.nav||(t.done&&!t.left))return; t.nav=true; t.done=true; clearTimeout(t.t); stSend('navigated');
+    try{ sessionStorage.setItem('hilads_store_nav',JSON.stringify({at:Date.now(),link:stLink})); }catch(e){} });
+  function stBack(){ try{ var v=JSON.parse(sessionStorage.getItem('hilads_store_nav')||'null'); sessionStorage.removeItem('hilads_store_nav'); if(v&&Date.now()-v.at<15*60000){ stLink=v.link||stLink; stTap=null; stSheet('back'); } }catch(e){} }
+  window.addEventListener('pageshow',function(e){ if(e.persisted)stBack(); });
+  function stSheet(why){ var sh=document.getElementById('st-sheet'); if(!sh||!sh.hidden)return;
+    var h=document.getElementById('st-h'),st=document.getElementById('st-step'),cp=document.getElementById('st-copy');
+    if(h)h.textContent=isIOS?h.dataset.ios:h.dataset.android;
+    if(st)st.textContent=iabName==='tiktok'?st.dataset.tiktok:iabName==='instagram'||iabName==='facebook'?st.dataset.instagram:st.dataset.other;
+    if(cp&&!cp.dataset.label)cp.dataset.label=cp.textContent; if(cp)cp.textContent=cp.dataset.label;
+    sh.hidden=false; cap('store_sheet_shown',{reason:why,iab:iabName,platform:isIOS?'ios':isAndroid?'android':'desktop'}); }
+  (function(){ var sh=document.getElementById('st-sheet'); if(!sh)return;
+    sh.addEventListener('click',function(e){ if(e.target.closest('[data-st-close]')){ sh.hidden=true; cap('store_sheet_closed',{iab:iabName}); } });
+    var cp=document.getElementById('st-copy'); if(cp)cp.addEventListener('click',function(){ var v=stLink||location.href,done=function(ok){ if(ok)cp.textContent=cp.dataset.done; cap('store_sheet_copy',{ok:!!ok,iab:iabName}); };
+      var old=function(){ try{ var ta=document.createElement('textarea'); ta.value=v; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,v.length); var ok=document.execCommand('copy'); document.body.removeChild(ta); done(ok); }catch(e){ done(false); } };
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(function(){done(true)},old); else old(); }catch(e){ old(); } }); })();
+  stBack();
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-cta]'); if(!a)return;
     var what=a.dataset.cta,plat=isIOS?'ios':isAndroid?'android':'desktop'; cap('join_cta',{target:what,where:a.dataset.where||null,platform:plat,option:a.dataset.option||undefined});
     // The store tap per place (2026-12-12, Admin's funnel): the first page (the bar pinned while it scrolls) or the "Get
@@ -961,7 +1020,8 @@ ${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? 
     else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href;
       // A tapped option stays pressed and orange until the next page; a spinner in its arrow after half a second.
       if(what==='guess'){ a.classList.add('is-on'); setTimeout(function(){a.classList.add('is-wait');},500); }
-      setTimeout(function(){location.href=u;},160); } });
+      var isStore=what==='get_app'||what==='appstore'||what==='playstore';
+      setTimeout(function(){ if(isStore)storeGo(u,{where:a.dataset.where||(what==='get_app'?null:'badge'),platform:plat}); else location.href=u; },160); } });
   // Back to this page from the browser's history: the options are tappable again.
   window.addEventListener('pageshow',function(){[].forEach.call(document.querySelectorAll('.tz-opt'),function(o){o.classList.remove('is-on','is-wait');});});
   // "Invite your friends": a signed-in player (the site's session, same site) shares their invite link (friend points),
@@ -1149,7 +1209,7 @@ if(ml&&mf&&mi&&mn&&md){
  * "Java object is gone" (its bridge closing as the visitor leaves) and "Script error." with no file and no line.
  */
 const JOIN_ERROR_SCRIPT = `(function(){var ua=navigator.userAgent||'';
-window.__iab=/Instagram/i.test(ua)?'instagram':/FBAN|FBAV|FB_IAB|FBIOS/.test(ua)?'facebook':/musical_ly|BytedanceWebview|TikTok/i.test(ua)?'tiktok':/Reddit/i.test(ua)?'reddit':/Snapchat/i.test(ua)?'snapchat':/ Line\\//.test(ua)?'line':'none';
+window.__iab=/Instagram/i.test(ua)?'instagram':/FBAN|FBAV|FB_IAB|FBIOS/.test(ua)?'facebook':/musical_ly|Bytedance|trill|TikTok/i.test(ua)?'tiktok':/Reddit/i.test(ua)?'reddit':/Snapchat/i.test(ua)?'snapchat':/ Line\\//.test(ua)?'line':'none';
 if(/^(localhost|127\\.)/.test(location.hostname)||/[?&]preview=/.test(location.search))return;var n=0,id='join_err_'+Math.random().toString(36).slice(2);
 function rep(kind,msg,extra){if(n++>4)return;try{var p={kind:kind,message:String(msg||'').slice(0,300),path:location.pathname,iab:window.__iab,$raw_user_agent:ua,vw:innerWidth,vh:innerHeight,$current_url:location.origin+location.pathname,surface:'join'};
 var sp=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){var v=sp.get(k);if(v)p[k]=v.slice(0,100)});for(var k in extra)p[k]=extra[k];

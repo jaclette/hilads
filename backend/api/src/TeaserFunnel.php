@@ -20,7 +20,11 @@ final class TeaserFunnel
                           'email_focus' => 'Email focused', 'email_ok' => 'Email confirmed', 'store' => 'Store tapped',
                           // "Get the app" (2026-12-12, owner): the section seen (/join's boarding pass or Trip's), and the
                           // store tapped from each place: /join (one page since 2026-12-12) and the web Trip page.
-                          'app_seen' => 'Get the app seen', 'store_join' => 'Store · /join', 'store_trip' => 'Store · Trip'];
+                          'app_seen' => 'Get the app seen', 'store_join' => 'Store · /join', 'store_trip' => 'Store · Trip',
+                          // After a store tap (2026-12-16, owner): the store app opened (the page went to the background
+                          // within 2 s) or not (still visible after 2 s, or the store's website loaded in the in-app
+                          // browser). People with at least one tap of each kind; by in-app browser in the Browser table.
+                          'store_opened' => 'Store app opened', 'store_failed' => 'Store not opened'];
     /** App-side steps (2026-12-12, owner: the campaign number = cost per account created in the app). Installs and
      *  accounts without a campaign source (iOS, or no campaign link) sit under NO_SOURCE in the source table. */
     public const APP_STEPS = ['installs' => 'Installs', 'second' => 'Second launch', 'accounts' => 'Accounts created', 'bonuses' => 'Bonuses granted'];
@@ -123,7 +127,7 @@ final class TeaserFunnel
             'browser' => "multiIf(coalesce(iab, '') NOT IN ('', 'none'), concat(coalesce(iab, ''), ' app'), ua ILIKE '%Instagram%', 'instagram app', ua ILIKE '%FBAN%' OR ua ILIKE '%FBAV%' OR ua ILIKE '%FB_IAB%', 'facebook app', ua ILIKE '%musical_ly%' OR ua ILIKE '%Bytedance%', 'tiktok app', ua ILIKE '%Reddit%', 'reddit app', concat(coalesce(os, '?'), ' browser'))",
             default => "coalesce(nullIf(src, ''), '(none)')",
         };
-        $events = "'join_page_view','teaser_viewed','join_cta','teaser_guess','teaser_results_viewed','teaser_in_open','teaser_email_focus','teaser_in','trip_notify','trip_cta','web_store_clicked','join_leave','trip_leave','join_error','getapp_seen','getapp_store','join_dead_tap'";
+        $events = "'join_page_view','teaser_viewed','join_cta','teaser_guess','teaser_results_viewed','teaser_in_open','teaser_email_focus','teaser_in','trip_notify','trip_cta','web_store_clicked','join_leave','trip_leave','join_error','getapp_seen','getapp_store','join_dead_tap','store_open_result'";
         return "
             WITH internal AS (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"')),
             pp AS (
@@ -143,6 +147,8 @@ final class TeaserFunnel
                 max(event = 'getapp_seen') AS app_seen,
                 max(event = 'getapp_store' AND properties.place IN ('join_first', 'join_second')) AS store_join,
                 max(event = 'getapp_store' AND properties.place = 'trip') AS store_trip,
+                groupUniqArrayIf(properties.tap, event = 'store_open_result' AND properties.result = 'left') AS taps_left,
+                groupUniqArrayIf(properties.tap, event = 'store_open_result' AND properties.result IN ('stayed', 'navigated')) AS taps_failed,
                 maxIf(toFloat(properties.seconds), event IN ('join_leave', 'trip_leave')) AS secs,
                 countIf(event = 'join_error' AND NOT (" . self::ERROR_NOISE . ")) AS errors,
                 countIf(event = 'join_dead_tap') AS dead
@@ -154,6 +160,7 @@ final class TeaserFunnel
             )
             SELECT {$key} AS k, sum(viewed), sum(guessed), sum(results), sum(in_tap), sum(email_focus), sum(email_ok), sum(store),
                    sum(app_seen), sum(store_join), sum(store_trip),
+                   countIf(length(taps_left) > length(arrayIntersect(taps_left, taps_failed))), countIf(length(taps_failed) > 0),
                    quantileIf(0.5)(secs, guessed AND secs > 0), sum(errors), sum(dead)
             FROM pp WHERE viewed OR guessed OR email_ok OR store OR app_seen
             GROUP BY k ORDER BY sum(viewed) DESC LIMIT 40";
