@@ -105,6 +105,7 @@
     { "source": "/child-safety",         "destination": "/child-safety.html" },
     { "source": "/app",                  "destination": "/app.html" },
     { "source": "/get",                  "destination": "/api/get" },
+    { "source": "/join/store-test", "destination": "/api/store-test" },
     { "source": "/join", "destination": "/api/join" },
     { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/join", "destination": "/api/join?locale=:locale" },
     { "source": "/today",                "destination": "/api/today" },
