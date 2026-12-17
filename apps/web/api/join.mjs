@@ -1089,7 +1089,12 @@ if(B.preview){ var pq=new URLSearchParams(location.search),pk=pq.get('k')||'',pl
     .then(function(d){clearTimeout(pto);if(d&&d.ok)body.classList.remove('pv-wait');else plain()}).catch(function(){clearTimeout(pto);plain()}); }
 var keys=[].slice.call(document.querySelectorAll('.tz-key')),box=document.querySelector('.tz-keys'),busy=false,mine=null,touched=false,dead=0;
 var KRE=/^gk1_[a-f0-9]{64}$/;
-function gk(){try{var k=localStorage.getItem('hilads_guest_key');return k&&KRE.test(k)?k:null}catch(e){return null}}
+/* The guest key also lives in memory (2026-12-17, owner: 6 'no_identity' guesses, all in Instagram's iPhone browser,
+   2 fixed by a reload). That browser preloads an ad's page before the tap; the storage the preload wrote can be gone
+   when the page is shown, while the page still holds its 'guest made' promise, so every try left without a key.
+   The key made by this page is kept here, and a promise whose key is gone makes a new guest. */
+var memKey=null,identInfo={};
+function gk(){try{var k=localStorage.getItem('hilads_guest_key');if(k&&KRE.test(k))return k}catch(e){identInfo.ls='read_fail'}return memKey}
 function fillS(str,v){return String(str||'').replace(/[{][{] *([a-zA-Z_]+)[^}]*[}][}]/g,function(_,k){return v[k]!=null?v[k]:''})}
 var sp=new URLSearchParams(location.search),utm={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){var v=sp.get(k);if(v)utm[k]=v.slice(0,100)});
 var ref='';try{var rh=document.referrer?new URL(document.referrer).host.replace(/^www[.]/,''):'';if(rh&&!/(^|[.])hilads[.]live$/.test(rh))ref=rh}catch(e){}
@@ -1099,9 +1104,11 @@ function api(path,data){var h={'Content-Type':'application/json','X-Platform':'w
 /* The guest is made as the page loads (2026-12-15, owner), not on the tap: the tap sends only the guess, and the API
    connection is already open. One request at a time; a failed one is tried again by the guess. */
 var identP=null;
-function ident(){ if(gk())return Promise.resolve(); if(identP)return identP;
+function ident(){ if(gk())return Promise.resolve(); if(identP)return identP.then(function(){ if(!gk()){identP=null;return ident()} });
+  identInfo.tries=(identInfo.tries||0)+1;
   return identP=fetch(Z.api+'/api/v1/guest/session',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:'',source:Object.keys(utm).length?{utm:utm}:{}})})
-    .then(function(r){return r.ok?r.json():null}).then(function(g){try{if(g&&g.guestKey)localStorage.setItem('hilads_guest_key',g.guestKey);if(g&&g.guestId)localStorage.setItem('hilads_guest_id',g.guestId)}catch(e){}if(!gk())identP=null}).catch(function(){identP=null}) }
+    .then(function(r){identInfo.st=r.status;return r.ok?r.json():null}).then(function(g){if(g&&g.guestKey&&KRE.test(g.guestKey))memKey=g.guestKey;else identInfo.nokey=1;
+      try{if(g&&g.guestKey)localStorage.setItem('hilads_guest_key',g.guestKey);if(g&&g.guestId)localStorage.setItem('hilads_guest_id',g.guestId)}catch(e){identInfo.ls='write_fail'}if(!gk())identP=null}).catch(function(){identInfo.st='net';identP=null}) }
 function opt(k){for(var i=0;i<Z.options.length;i++)if(Z.options[i].key===k)return Z.options[i];return null}
 function escH(v){var d=document.createElement('div');d.textContent=v;return d.innerHTML}
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1148,7 +1155,7 @@ function guess(b,how){ var k=b.dataset.option;
   go(0).then(function(d){busy=false;b.removeAttribute('aria-busy');pending(null);show(d.teaser,'result');
       cap('teaser_guess',{option:k,changed:d.result==='changed',source:'join',platform_surface:'join',bonus_shown:!!B.bonus,anim:'ghost_tap_v1',
         tap_to_results_ms:Math.round(performance.now()-t0),tap_to_display_ms:shown,attempts:tries,resent:how==='load'})})
-    .catch(function(err){busy=false;b.removeAttribute('aria-busy');cap('join_guess_error',{reason:String(err&&err.message||err).slice(0,60),option:k,attempts:tries});
+    .catch(function(err){busy=false;b.removeAttribute('aria-busy');cap('join_guess_error',{reason:String(err&&err.message||err).slice(0,60),option:k,attempts:tries,ident_status:identInfo.st,ident_tries:identInfo.tries,ident_nokey:identInfo.nokey,storage:identInfo.ls,key:memKey?'mem':'none',vis:document.visibilityState});
       if(gerr){gerr.textContent=Z.s.failed;gerr.hidden=false;gerr.onclick=function(){guess(b)}}
       [].forEach.call(document.querySelectorAll('#tz-rows .is-wait'),function(r){r.classList.remove('is-wait')}); }); }
 /* Ghost tap (2026-12-15, owner, anim ghost_tap_v1), replacing the one lift hint: 1.5 s after the page is ready the keys
