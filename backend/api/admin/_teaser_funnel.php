@@ -21,6 +21,21 @@
   <?php if (isset($fn['error'])): ?>
     <div class="flash flash-error"><?= $esc($fn['error']) ?></div>
   <?php else: ?>
+    <?php if (!empty($fn['warnings'])): ?>
+      <?php // Setup checks (2026-12-17, owner): an ad reaching another country than its name, an Instagram ad mostly seen in Facebook's browser. ?>
+      <div class="flash flash-error" style="margin-bottom:14px">
+        <b>Check the ads' setup</b> (<?= (int) TeaserFunnel::CHECK_MIN_PEOPLE ?> people or more that day, from the people who viewed /join or Trip):
+        <ul style="margin:6px 0 0;padding-left:18px">
+        <?php foreach ($fn['warnings'] as $w): ?>
+          <?php if ($w['kind'] === 'country'): ?>
+            <li><b><?= $esc($w['source'] . ' · ' . $w['ad']) ?></b>: <?= (int) $w['n'] ?> of <?= (int) $w['people'] ?> people (<?= (int) $w['pct'] ?>%) in <?= $esc($w['top']) ?>, <?= (int) $w['in_expected'] ?> in <?= $esc($w['expected']) ?>, the country in its name. Check the ad set's locations.</li>
+          <?php else: ?>
+            <li><b><?= $esc($w['source'] . ' · ' . $w['ad']) ?></b>: <?= (int) $w['n'] ?> of <?= (int) $w['people'] ?> people (<?= (int) $w['pct'] ?>%) came through Facebook's browser, not Instagram's. Check the ad set's placements (Instagram only).</li>
+          <?php endif; ?>
+        <?php endforeach; ?>
+        </ul>
+      </div>
+    <?php endif; ?>
     <?php
       // Costs per source: the funnel's sources plus any source with spend but no visitors that day.
       $bySrc = [];

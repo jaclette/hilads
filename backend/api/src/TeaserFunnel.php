@@ -170,13 +170,90 @@ final class TeaserFunnel
             GROUP BY k ORDER BY sum(viewed) DESC LIMIT 40";
     }
 
+    // ── Setup checks (2026-12-17, owner: "a guard against my own setup mistakes"; 16 Dec, mx_es_v4 and ph_en_v4 reached
+    //    Indonesia only, and 70% of the Instagram ads' visitors came through Facebook's browser) ──
+
+    /** Smallest number of people an ad needs that day before a warning is shown. */
+    public const CHECK_MIN_PEOPLE = 20;
+
+    /** People who viewed /join or Trip that day per ad: [utm_content, utm_source, country, facebook browser 0|1, people]. Pure. */
+    public static function adHogql(string $day): string
+    {
+        return "
+            WITH internal AS (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"')),
+            pp AS (
+              SELECT person_id,
+                argMinIf(properties.utm_content, timestamp, properties.utm_content != '') AS c,
+                argMinIf(properties.utm_source, timestamp, properties.utm_source != '') AS src,
+                argMin(properties.\$geoip_country_code, timestamp) AS cc,
+                argMinIf(properties.iab, timestamp, properties.iab != '') AS iab,
+                argMin(properties.\$raw_user_agent, timestamp) AS ua
+              FROM events
+              WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY
+                AND event IN ('join_page_view', 'teaser_viewed') AND properties.utm_content != ''
+                AND person_id NOT IN (SELECT id FROM internal)
+              GROUP BY person_id
+            )
+            SELECT c, coalesce(src, ''), coalesce(nullIf(cc, ''), '?'),
+                   (iab = 'facebook' OR (coalesce(iab, '') IN ('', 'none') AND NOT ua ILIKE '%Instagram%' AND (ua ILIKE '%FBAN%' OR ua ILIKE '%FBAV%' OR ua ILIKE '%FB_IAB%'))) AS fb,
+                   count()
+            FROM pp WHERE c IS NOT NULL AND c != '' GROUP BY 1, 2, 3, 4 LIMIT 2000";
+    }
+
+    /** The country an ad's name stands for: its first part when it is two letters (mx_es_v4 → MX), else null. Pure. */
+    public static function adCountry(string $content): ?string
+    {
+        return preg_match('/^([a-z]{2})_/i', $content, $m) === 1 ? strtoupper($m[1]) : null;
+    }
+
+    /**
+     * The setup warnings from adHogql's rows. Pure. Per ad (source + utm_content) with at least CHECK_MIN_PEOPLE people:
+     *  - 'country': fewer than half of its people in the country its name stands for (the top country named);
+     *  - 'facebook': an Instagram ad (utm_source instagram or ig) with more than a third of its people in Facebook's browser.
+     * [['ad', 'source', 'kind', 'people', 'n', 'pct', 'expected'?, 'top'?, 'in_expected'?], …], largest ads first.
+     */
+    public static function adWarnings(array $rows): array
+    {
+        // One ad = a source and a utm_content: the same utm_content can run on TikTok and on Instagram.
+        $ads = [];
+        foreach ($rows as $r) {
+            if ((string) ($r[0] ?? '') === '') continue;
+            $id = strtolower((string) $r[1]) . '|' . (string) $r[0];
+            $ads[$id] ??= ['src' => strtolower((string) $r[1]), 'c' => (string) $r[0], 'people' => 0, 'cc' => [], 'fb' => 0];
+            $n = (int) $r[4];
+            $ads[$id]['people'] += $n;
+            $ads[$id]['cc'][(string) $r[2]] = ($ads[$id]['cc'][(string) $r[2]] ?? 0) + $n;
+            if (filter_var($r[3], FILTER_VALIDATE_BOOL)) $ads[$id]['fb'] += $n;
+        }
+        uasort($ads, static fn(array $a, array $b): int => $b['people'] <=> $a['people']);
+        $out = [];
+        foreach ($ads as $a) {
+            $c = $a['c'];
+            if ($a['people'] < self::CHECK_MIN_PEOPLE) continue;
+            $exp = self::adCountry($c);
+            if ($exp !== null) {
+                $in = $a['cc'][$exp] ?? 0;
+                if ($in * 2 < $a['people']) {
+                    arsort($a['cc']);
+                    $top = (string) array_key_first($a['cc']);
+                    $out[] = ['ad' => $c, 'source' => $a['src'], 'kind' => 'country', 'people' => $a['people'], 'n' => $a['cc'][$top], 'pct' => (int) round(100 * $a['cc'][$top] / $a['people']),
+                              'expected' => $exp, 'top' => $top, 'in_expected' => $in];
+                }
+            }
+            if (in_array($a['src'], ['instagram', 'ig'], true) && $a['fb'] * 3 > $a['people']) {
+                $out[] = ['ad' => $c, 'source' => $a['src'], 'kind' => 'facebook', 'people' => $a['people'], 'n' => $a['fb'], 'pct' => (int) round(100 * $a['fb'] / $a['people'])];
+            }
+        }
+        return $out;
+    }
+
     /** One day's tables: ['day', 'dims' => dim => [rows: {k, steps…, median_s, errors}], 'total' => row] or ['error' => …]. */
     public static function day(string $day): array
     {
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) return ['error' => 'Bad day'];
         if (!AdminDashboard::posthogConfigured()) return ['error' => 'PostHog is not configured (POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID).'];
         $today = $day === gmdate('Y-m-d');
-        $cacheKey = 'teaser_funnel_v8_' . $day;
+        $cacheKey = 'teaser_funnel_v9_' . $day;
         $hit = Cache::get($cacheKey);
         if ($hit !== null) return $hit;
         $out = ['day' => $day, 'dims' => []];
@@ -192,6 +269,8 @@ final class TeaserFunnel
             $out['dims'][$dim] = self::withApp($out['dims'][$dim], self::bonusRows($day, $dim));
         }
         $out['total'] = self::total($out['dims']['source']);
+        $ads = self::query(self::adHogql($day), 'admin teaser funnel setup checks');
+        $out['warnings'] = isset($ads['error']) ? [] : self::adWarnings($ads['rows']);
         // A closed day keeps for 6 hours (late events), today for 10 minutes.
         Cache::set($cacheKey, $out, $today ? 600 : 21600);
         return $out;
@@ -270,7 +349,7 @@ final class TeaserFunnel
                 ->execute([$day, $src, $cents, self::CURRENCY, $by]);
             $n++;
         }
-        Cache::forget('teaser_funnel_v8_' . $day);
+        Cache::forget('teaser_funnel_v9_' . $day);
         return $n;
     }
 

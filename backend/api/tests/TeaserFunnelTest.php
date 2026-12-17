@@ -71,4 +71,38 @@ final class TeaserFunnelTest extends TestCase
         $this->assertStringContainsString("'store_sheet_shown'", TeaserFunnel::hogql('2026-12-16', 'browser'));
         $this->assertStringContainsString("'store_open_result'", TeaserFunnel::hogql('2026-12-16', 'browser'));
     }
+
+    /** 16 Dec as PostHog counted it (people per ad, country, Facebook browser). */
+    private function dec16(): array
+    {
+        return [['id_id_v4', 'instagram', 'ID', false, 102], ['id_id_v4', 'instagram', 'ID', true, 202], ['id_id_v4', 'instagram', 'US', false, 2],
+                ['mx_es_v4', 'instagram', 'ID', false, 5], ['mx_es_v4', 'instagram', 'ID', true, 223], ['mx_es_v4', 'instagram', 'US', false, 2],
+                ['mx_es_v4', 'tiktok', 'MX', false, 626], ['mx_es_v4', 'tiktok', 'US', false, 1],
+                ['ph_en_v4', 'instagram', 'ID', false, 30], ['ph_en_v4', 'instagram', 'ID', true, 191], ['ph_en_v4', 'tiktok', 'PH', false, 599],
+                ['link_in_bio', 'ig', 'VN', false, 2], [null, '', 'ID', false, 2]];
+    }
+
+    public function testAnAdInAnotherCountryThanItsNameIsFlagged(): void
+    {
+        $w = TeaserFunnel::adWarnings($this->dec16());
+        $country = array_values(array_filter($w, static fn(array $x): bool => $x['kind'] === 'country'));
+        $this->assertSame([['instagram', 'mx_es_v4', 'MX', 'ID', 228, 99], ['instagram', 'ph_en_v4', 'PH', 'ID', 221, 100]],
+            array_map(static fn(array $x): array => [$x['source'], $x['ad'], $x['expected'], $x['top'], $x['n'], $x['pct']], $country));
+        // The same utm_content on TikTok reached its country: no warning; the Indonesian ad neither.
+        $this->assertSame([], array_filter($w, static fn(array $x): bool => $x['source'] === 'tiktok' || ($x['ad'] === 'id_id_v4' && $x['kind'] === 'country')));
+    }
+
+    public function testAnInstagramAdMostlyInFacebooksBrowserIsFlagged(): void
+    {
+        $fb = array_values(array_filter(TeaserFunnel::adWarnings($this->dec16()), static fn(array $x): bool => $x['kind'] === 'facebook'));
+        $this->assertSame([['id_id_v4', 202, 66], ['mx_es_v4', 223, 97], ['ph_en_v4', 191, 86]], array_map(static fn(array $x): array => [$x['ad'], $x['n'], $x['pct']], $fb));
+    }
+
+    public function testSmallAdsAndNamesWithoutACountryAreLeftAlone(): void
+    {
+        $this->assertSame([], TeaserFunnel::adWarnings([['mx_es_v4', 'instagram', 'ID', true, 19]]));
+        $this->assertNull(TeaserFunnel::adCountry('link_in_bio'));
+        $this->assertSame('MX', TeaserFunnel::adCountry('mx_es_v4'));
+        $this->assertSame([], TeaserFunnel::adWarnings([['video2_en', 'instagram', 'ID', false, 50]]));
+    }
 }
