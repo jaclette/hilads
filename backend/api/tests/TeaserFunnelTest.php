@@ -10,7 +10,7 @@ final class TeaserFunnelTest extends TestCase
 {
     private function web(string $k, int $viewed, int $store = 0): array
     {
-        return TeaserFunnel::row([$k, $viewed, 1, 1, 0, 0, 0, $store, 0, 0, 0, 0, 0, 12.0, 0]);
+        return TeaserFunnel::row([$k, $viewed, 1, 1, 0, 0, 0, $store, 0, 0, 0, 0, 0, 0, 12.0, 0]);
     }
 
     public function testAppCountsGoOnTheRowWithTheSameKeyAndAppOnlyKeysAreAdded(): void
@@ -56,7 +56,7 @@ final class TeaserFunnelTest extends TestCase
 
     public function testAMissingMedianStaysNull(): void
     {
-        $this->assertNull(TeaserFunnel::row(['x', 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, null, 0])['median_s']);
+        $this->assertNull(TeaserFunnel::row(['x', 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, null, 0])['median_s']);
     }
 
     public function testTheDayIsCheckedBeforeAnyQuery(): void
@@ -66,8 +66,9 @@ final class TeaserFunnelTest extends TestCase
 
     public function testStoreOpenedAndNotOpenedAreRead(): void
     {
-        $r = TeaserFunnel::row(['tiktok app', 50, 6, 6, 0, 0, 0, 4, 3, 4, 0, 1, 3, 20.0, 1, 2]);
-        $this->assertSame([1, 3, 20, 1, 2], [$r['store_opened'], $r['store_failed'], $r['median_s'], $r['errors'], $r['dead']]);
+        $r = TeaserFunnel::row(['tiktok app', 50, 6, 6, 0, 0, 0, 4, 3, 4, 0, 1, 3, 2, 20.0, 1, 2]);
+        $this->assertSame([1, 3, 2, 20, 1, 2], [$r['store_opened'], $r['store_failed'], $r['store_sheet'], $r['median_s'], $r['errors'], $r['dead']]);
+        $this->assertStringContainsString("'store_sheet_shown'", TeaserFunnel::hogql('2026-12-16', 'browser'));
         $this->assertStringContainsString("'store_open_result'", TeaserFunnel::hogql('2026-12-16', 'browser'));
     }
 }

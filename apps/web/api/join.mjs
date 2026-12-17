@@ -31,8 +31,10 @@ const SITE = 'https://hilads.live'
    'intent_market' (intent:// scheme=market, package=com.android.vending, the https link as browser_fallback_url),
    'intent_https' (the same with scheme=https), 'market' (market://), 'blank' (https in a new window) or 'https' (as before).
    iPhone, in-app browsers only: 'itms' (itms-apps://), 'blank' or 'https' (as before). The referrer (guess, season,
-   utm_content) rides in every variant. Chosen from the owner's /join/store-test report. */
-const STORE_OPEN = { android: 'intent_market', ios: 'https' }
+   utm_content) rides in every variant. Per in-app browser on Android ('sheet' = no navigation, the guided sheet at once).
+   Set 2026-12-17 (owner): the direct https Play link everywhere (Instagram opens the Play app with it: 16 Dec, 13 store
+   taps, 3 installs), except TikTok on Android, where every link loads the Play website inside the webview: the sheet. */
+const STORE_OPEN = { android: 'https', androidIab: { tiktok: 'sheet' }, ios: 'https' }
 const APPLE_BADGES = ['en', 'fr', 'de', 'es', 'it', 'pt-br', 'pt-pt', 'nl', 'id', 'ja', 'ko', 'ru', 'th', 'vi', 'zh-hans', 'zh-hant']
 // Consent before the Meta Pixel (ePrivacy / UK PECR).
 const CONSENT_COUNTRIES = new Set(['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT',
@@ -986,9 +988,10 @@ ${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? 
     return m==='market'?'market://'+q:m==='intent_market'?'intent://'+q+'#Intent;scheme=market;package=com.android.vending'+fb:m==='intent_https'?'intent://play.google.com/store/apps/'+q+'#Intent;scheme=https;package=com.android.vending'+fb:u; }catch(e){ return u; } }
   function stSend(res){ var t=stTap; if(!t)return; cap('store_open_result',{result:res,ms:Date.now()-t.at,method:t.m,iab:iabName,platform:t.platform,where:t.where,tap:t.id},{transport:'sendBeacon'}); }
   function storeGo(u,c){ var m='https',to=u,S=B.store||{};
-    if(isAndroid&&/play[.]google[.]com/.test(u)){ m=S.android||'https'; to=playVia(u,m); }
+    if(isAndroid&&/play[.]google[.]com/.test(u)){ m=(S.androidIab||{})[iabName]||S.android||'https'; to=playVia(u,m); }
     else if(isIOS&&/apps[.]apple[.]com/.test(u)&&iabName!=='none'){ m=S.ios||'https'; if(m==='itms')to=u.replace(/^https:/,'itms-apps:'); }
     stLink=u; if(stTap&&!stTap.done)clearTimeout(stTap.t);
+    if(m==='sheet'){ stTap={id:Date.now().toString(36),at:Date.now(),m:m,where:c.where,platform:c.platform,done:true}; stSend('sheet'); stSheet('direct'); return; }
     var t=stTap={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),m:m,where:c.where,platform:c.platform,done:false,left:false};
     t.t=setTimeout(function(){ if(t.done||document.hidden)return; t.done=true; stSend('stayed'); stSheet('stayed'); },2000);
     if(m==='blank'){ var w=null; try{ w=window.open(to,'_blank'); }catch(e){} if(!w)location.href=to; } else location.href=to; }
