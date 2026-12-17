@@ -428,9 +428,11 @@ final class Contest
             }
         }
 
-        // The early guess bonus (2026-12-14): season points from day one, for the participants who count.
+        // The early guess bonus (2026-12-14): season points from day one. Every participant, a confirmed email or not
+        // (2026-12-17, owner: an unconfirmed address must not block the bonus; it is one per device and never for
+        // internal, review, demo, fake or hidden accounts, see ContestBonus). Photo points still wait for the email.
         $bonus = class_exists('ContestBonus') ? ContestBonus::forSeason((int) $season['id']) : [];
-        foreach ($counting as $p) {
+        foreach ($participants as $p) {
             $id = (string) $p['user_id'];
             if (isset($bonus[$id]) && !self::bonusInvalidated((int) $season['id'], $id)) {
                 $totals[$id] ??= self::emptyTotals();
