@@ -23,6 +23,7 @@ import { ShareSheet } from '@/features/share/ShareSheet';
 import { AccountSheet } from './AccountSheet';
 import { PendingEmailCard } from './ConfirmEmailSheet';
 import { SignupCelebration } from './SignupCelebration';
+import { InviteProgress } from './InviteProgress';
 import { holdPlacedBanner } from '@/components/PlacedCityBanner';
 import { takeCarriedGuess } from './carriedGuess';
 import { endFirstRun, firstRunMode, firstRunToGuess } from './firstRun';
@@ -64,6 +65,8 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   const guessed = !!tz.myGuess && !changing;
   // The early guess bonus (2026-12-14): nothing at all while Admin has it off (null).
   const gb = data.guessBonus ?? null;
+  // The invite bonus (2026-12-17): its rule and my progress; nothing while Admin has it off (null).
+  const ib = data.inviteBonus ?? null;
 
   const viewed = useRef(false);
   useEffect(() => { if (!viewed.current) { viewed.current = true; track('teaser_viewed', { guessed: !!tz.myGuess, test: s.isTest }); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -224,6 +227,10 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
       )}
       {/* An account created on its address alone (2026-12-17): confirm it, or it cannot be recovered. */}
       {!!account && <PendingEmailCard />}
+      {/* The invite bonus (2026-12-17): the rule, and for an account its progress (friends counted out of the cap, points). */}
+      {!!ib && <InviteProgress bonus={ib} lastDay={longDate(ib.lastDay)} signedIn={!!account}
+                               onInvite={() => { track('trip_invite_progress_tapped', { friends: ib.friends ?? 0, surface: 'teaser' });
+                                                 router.push((account ? '/invite' : '/auth-gate?reason=invite&returnTo=%2Ftrip') as never); }} />}
       {/* The rules, reachable during the teaser (2026-12-14, App Review 5.3): the notice, the bonus clause, the store statement. */}
       {!!s.rulesUrl && (
         <Pressable hitSlop={8} accessibilityRole="link" testID="teaser-rules" style={styles.rulesLink}
@@ -277,7 +284,9 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
                        guess={tz.options.find(o => o.key === tz.myGuess)?.label ?? null}
                        bonus={gb?.banked ? gb.points : null}
                        onClose={() => { celebrateSeason = null; rerender(n => n + 1); }}
-                       onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/(tabs)/today' as never); }} />
+                       onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/(tabs)/today' as never); }}
+                       invitePoints={ib?.open ? ib.points : null}
+                       onShare={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/invite' as never); }} />
     </View>
   );
 }

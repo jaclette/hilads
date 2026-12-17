@@ -10,7 +10,7 @@ import { useDailyToday } from '@/hooks/useDaily';
 import { Avatar, Button, Card, Crown } from '@/ui';
 import { api } from '@/api/client';
 import type { Crew } from '@/features/invites/invite';
-import { contestDate, contestGoal, fallbackOf, phaseDay, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
+import { contestDate, contestGoal, fallbackOf, phaseDay, type InviteBonus, type ContestMeJoined, type ContestMeNotJoined, type ContestOverview, type ContestRanking,
          type ContestPoints, type ContestRow, type ContestSeason } from './contest';
 import { shortLeft, useNow } from './Countdown';
 import { Podium } from './RankingParts';
@@ -27,6 +27,7 @@ import { needsConfirm, PendingEmailCard } from './ConfirmEmailSheet';
 import { countryName } from '@/features/compare/HomeCityPicker';
 import { PlayCard, BonusDivider, BonusCard, PointsNotes } from '@/features/scoring/PointsCards';
 import { openUrl } from '@/lib/openUrl';
+import { InviteProgress } from './InviteProgress';
 
 /**
  * The Trip tab's four sections (app/(tabs)/trip.tsx). Plain language, every number from the server:
@@ -563,16 +564,15 @@ function RaceRow({ row, me, bonus = 0, pass = false, chip = false }: { row: Cont
 
 // ── Friends ───────────────────────────────────────────────────────────────────
 
-export function TripFriends({ season: s, crew, onCta }: { season: ContestSeason; crew: Crew | null; onCta: Cta }) {
+export function TripFriends({ season: s, crew, invite, onCta }: { season: ContestSeason; crew: Crew | null; invite?: InviteBonus | null; onCta: Cta }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const router = useRouter();
-  const { t } = useTranslation('me');
+  const { t, i18n } = useTranslation('me');
   const { account } = useApp();
   const pts = s.points;
-  const friendPts = crew?.points.friend ?? pts?.friend ?? 10;
-  const crewPts = crew?.points.crew ?? pts?.crew ?? 50;
-  const max = crew?.max ?? pts?.friendsPerMonth ?? 5;
+  // The contest's invite bonus (2026-12-17) when Admin has it on; else the regular points (the list's statuses).
+  const friendPts = invite?.points ?? crew?.points.friend ?? pts?.friend ?? 10;
   // One share path (critique 2026-11-29): the invite screen, with its card, WhatsApp / Zalo / Messenger / Copy link.
   const share = () => {
     onCta('share_invite', { friends: crew?.count ?? null });
@@ -602,26 +602,9 @@ export function TripFriends({ season: s, crew, onCta }: { season: ContestSeason;
         <LockedPass text={t('trip.friends.locked')} onPress={() => { onCta('sign_up'); router.push('/auth-gate?reason=invite&returnTo=%2Ftrip' as never); }} />
       ) : (
         <>
-          <Card style={styles.card}>
-            <View style={styles.slots} accessible accessibilityLabel={t('trip.friends.slots', { count: crew?.count ?? 0, max })}>
-              {Array.from({ length: max }).map((_, i) => {
-                const ok = i < (crew?.count ?? 0);
-                const last = i === max - 1;
-                return (
-                  <View key={i} style={[styles.slot, ok && styles.slotOn]}>
-                    {ok ? <Ionicons name="checkmark" size={20} color={colors.green} />
-                      : last ? <Text style={styles.slotBonus}>+{crewPts}</Text>
-                      : <Ionicons name="add" size={18} color={colors.muted} />}
-                  </View>
-                );
-              })}
-            </View>
-            <Text style={styles.text}>{t('trip.friends.slots', { count: crew?.count ?? 0, max })}</Text>
-            <Text style={styles.muted}>{crew?.bonus ? t('trip.friends.crewDone', { points: crewPts }) : t('trip.friends.crew', { size: max, points: crewPts })}</Text>
-            {/* The monthly cap starts over during the race: said plainly. */}
-            <Text style={styles.muted}>{t('trip.friends.resets')}</Text>
-            <Button icon="share-outline" label={t('trip.friends.share')} onPress={share} testID="trip-share-invite" />
-          </Card>
+          {/* The invite bonus (2026-12-17): the whole contest's cap, no monthly reset; nothing while Admin has it off. */}
+          {!!invite && <InviteProgress bonus={invite} lastDay={contestDate(invite.lastDay, i18n.language)} signedIn onInvite={share} />}
+          {!invite && <Button icon="share-outline" label={t('trip.friends.share')} onPress={share} testID="trip-share-invite" />}
           <Card style={styles.card}>
             <Text style={styles.cardTitle} accessibilityRole="header">{t('trip.friends.list')}</Text>
             {(crew?.clicks ?? 0) > 0 && (
@@ -652,7 +635,7 @@ export function TripFriends({ season: s, crew, onCta }: { season: ContestSeason;
 
 // ── Rules ─────────────────────────────────────────────────────────────────────
 
-export function TripRules({ season: s, counter, onCta, onSection }: { season: ContestSeason; counter: ContestOverview['counter'] | null; onCta: Cta; onSection: (s: TripSection) => void }) {
+export function TripRules({ season: s, counter, invite, onCta, onSection }: { season: ContestSeason; counter: ContestOverview['counter'] | null; invite?: InviteBonus | null; onCta: Cta; onSection: (s: TripSection) => void }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t, i18n } = useTranslation('me');
@@ -678,18 +661,21 @@ export function TripRules({ season: s, counter, onCta, onSection }: { season: Co
                 podium={p.podium.map((pts, i) => ({ rank: i + 1, label: t('trip.rules.place', { rank: i + 1 }), value: `+${pts}` }))} />
       {/* The day's places 4 to 10, only once the server pays them (the day's top 10). */}
       {!!p.top10 && <Text style={styles.muted}>{t('trip.rules.top10', { points: p.top10.points, photos: p.top10.minPhotos })}</Text>}
-      <BonusDivider label={t('trip.rules.plusBonus')} />
-      <BonusCard tag={t('trip.rules.bonusTag')} emoji="🎁" title={t('trip.rules.bonusTitle')} sub={t('trip.rules.bonusSub', { count: p.friendsPerMonth })}
+      {/* The invite bonus (2026-12-17): the contest's own rule (whole contest, no month); nothing while Admin has it off. */}
+      {!!invite && <BonusDivider label={t('trip.rules.plusBonus')} />}
+      {!!invite && (
+      <BonusCard tag={t('trip.rules.bonusTag')} emoji="🎁" title={t('trip.rules.bonusTitle')} sub={t('trip.inviteBonus.sub', { cap: invite.cap, max: invite.max })}
                  lines={[
-                   { emoji: '🤝', title: t('trip.rules.bonusFriend'), value: `+${p.friend}` },
-                   { emoji: '🎉', title: t('trip.rules.bonusCrew', { count: p.crewSize }), value: `+${p.crew}` },
+                   { emoji: '🤝', title: t('trip.rules.bonusFriend'), value: `+${invite.points}` },
+                   { emoji: '🎉', title: t('trip.inviteBonus.crewLine', { cap: invite.cap }), value: `+${invite.crewPoints}` },
                  ]}
                  cta={t('trip.rules.bonusCta')} onCta={() => { onCta('rules_invite'); onSection('friends'); }} ctaTestID="trip-rules-invite" />
+      )}
       <PointsNotes lines={[
         { emoji: '✅', text: t('trip.rules.note1') },
         { emoji: '📅', text: t('trip.rules.note2', { date: d(s.startDate) }) },
         { emoji: '🔥', text: t('trip.rules.note3') },
-        { emoji: '🤝', text: t('trip.rules.friendsNotFinal') },
+        ...(invite ? [{ emoji: '🤝', text: t('trip.inviteBonus.notFinal', { date: contestDate(invite.lastDay, i18n.language) }) }] : []),
         { emoji: '⚖️', text: t('trip.rules.tiesVotes') },
         { emoji: '🚫', text: t('trip.rules.fairPlay') },
       ]} />

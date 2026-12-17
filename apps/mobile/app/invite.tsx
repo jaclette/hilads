@@ -14,6 +14,9 @@ import { Avatar, BrandMark, Button, Card, Screen, ScreenHeader } from '@/ui';
 import { fetchCrew, type Crew, type CrewFriend } from '@/features/invites/invite';
 import { directChannels, shareTo, type ShareChannel } from '@/features/share/targets';
 import { track } from '@/services/analytics';
+import { InviteProgress } from '@/features/contest/InviteProgress';
+import { contestDate } from '@/features/contest/contest';
+import { useContestOverview } from '@/features/contest/useContestTab';
 
 /**
  * "Bring your crew": the invite screen (scoring v2), opened from How it works, the
@@ -37,8 +40,9 @@ export default function InviteScreen() {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const router = useRouter();
-  const { t } = useTranslation('me');
+  const { t, i18n } = useTranslation('me');
   const { account } = useApp();
+  const ib = useContestOverview()?.inviteBonus ?? null;
   const [crew, setCrew] = useState<Crew | null>(null);
   const [failed, setFailed] = useState(false);
   const [channels, setChannels] = useState<ShareChannel[]>([]);
@@ -119,6 +123,10 @@ export default function InviteScreen() {
           <Text style={styles.cardText}>{t('invite.cardText')}</Text>
           <View style={styles.cardLink}><Text style={styles.cardLinkText}>hilads.live</Text></View>
         </View>
+
+        {/* The Trip contest's invite bonus (2026-12-17): its own rule and my progress, above the regular points' card;
+            nothing while Admin has it off. */}
+        {!!ib && <InviteProgress bonus={ib} lastDay={contestDate(ib.lastDay, i18n.language)} signedIn={!!account} />}
 
         {/* This season's progress. */}
         <Card style={styles.progressCard}>

@@ -505,9 +505,6 @@
       "step1": "I-share ang link mo",
       "step2": "Sumali ang friend mo sa Hilads",
       "step3": "Ang una niyang photo: +{{points}} sa 'yo",
-      "slots": "{{count}} / {{max}} friends ngayong buwan",
-      "crew": "Ang ika-{{size}} mong friend ngayong buwan: +{{points}} bonus",
-      "crewDone": "Nakuha ang crew bonus: +{{points}}",
       "share": "I-share ang invite link ko",
       "list": "Friends mo",
       "none": "Wala pang friend. I-share ang link mo para magsimula.",
@@ -517,8 +514,7 @@
         "played": "Naglaro · hindi bilang",
         "credited": "✓ +{{points}}"
       },
-      "locked": "Gumawa ng account para mag-imbita ng kaibigan",
-      "resets": "Nagsisimula ulit ang bilang tuwing ika-1 ng buwan."
+      "locked": "Gumawa ng account para mag-imbita ng kaibigan"
     },
     "rules": {
       "howTitle": "Paano manalo",
@@ -528,8 +524,6 @@
       "pointsTitle": "Paano binibilang ang points",
       "play": "Maglaro ng daily challenge",
       "week": "Perfect week (lahat ng challenge, Lunes hanggang Linggo)",
-      "friend": "Unang photo ng isang friend (hanggang {{count}} kada buwan)",
-      "crew": "Ang ika-{{size}} mong friend ngayong buwan",
       "pointsNote": "Parehong points gaya sa buong Hilads, mula sa araw na sumali ka, sa mga challenge mula {{date}}.",
       "finalTitle": "Final week",
       "final1": "Sa {{date}}, babalik sa zero ang points.",
@@ -559,17 +553,13 @@
       "plusBonus": "+ BONUS",
       "bonusTag": "BONUS",
       "bonusTitle": "Isama ang mga kaibigan mo",
-      "bonusSub_one": "Dagdag na points, hanggang {{count}} kaibigan kada buwan",
-      "bonusSub_other": "Dagdag na points, hanggang {{count}} kaibigan kada buwan",
       "bonusFriend": "Ang unang photo ng bawat kaibigan",
-      "bonusCrew": "Ang ika-{{count}} mong kaibigan ngayong buwan",
       "bonusCta": "Mag-imbita ng kaibigan →",
       "note1": "Ito ang karaniwan mong Hilads points.",
       "note2": "Bibilang mula sa araw na sumali ka sa race (mga challenge mula {{date}}).",
       "note3": "Hindi bibilang sa trip ang perfect week bonus.",
       "how4": "Bilang ang bawat player na nagpo-post ng photo.",
       "final0": "Mag-post ng {{photos}} photo para malaro ang final week.",
-      "friendsNotFinal": "Bilang ang friend bonuses sa buong season, pero hindi sa final week.",
       "tiesVotes": "Tabla sa points? Mas mataas ang player na may mas maraming votes.",
       "finalVotes": "Sa huling linggo, ang mga boto lang ng mga player na may account at aprubadong photo bago ito nagsimula ang bibilangin. Puwedeng iba ang bilang ng boto na nakikita mo sa app sa ginagamit para sa karera.",
       "fairPlay": "Bawal ang maraming account at ang organisadong palitan ng boto. Puwedeng kanselahin ng Hilads ang mga boto at i-disqualify ang mga player.",
@@ -919,7 +909,21 @@
       "save": "I-save",
       "cancel": "Kanselahin",
       "usernameShort": "Hindi bababa sa 3 character.",
-      "usernameRules": "Letra, numero at isang underscore lang."
+      "usernameRules": "Letra, numero at isang underscore lang.",
+      "inviteTitle": "Imbitahin ang barkada mo",
+      "inviteText": "Gusto mo ang trip? Mag-ipon ng points nang maaga: +{{n}} sa bawat kaibigang sumali at nag-post ng unang photo.",
+      "inviteShare": "I-share ang invite link ko"
+    },
+    "inviteBonus": {
+      "title": "Invite bonus",
+      "rule": "+{{n}} contest points sa bawat kaibigang sumali at nag-post ng unang photo, hanggang {{cap}} kaibigan, at +{{crew}} pa sa {{cap, ordinal}}: hanggang {{max}} points.",
+      "progress": "{{friends}} sa {{cap}} kaibigan · {{points}} points",
+      "pending": "{{n}} pa ang parating: bibilang ang kaibigan kapag na-confirm na ang email niya at 3 araw na ang account niya.",
+      "until": "Bibilang ang mga kaibigan hanggang {{date}}, bago ang final week.",
+      "closed": "Sarado na: nagsimula na ang final week.",
+      "sub": "Contest points, hanggang {{cap}} kaibigan (hanggang {{max}} points)",
+      "crewLine": "Ang {{cap, ordinal}} kaibigan mo",
+      "notFinal": "Bibilang ang invite points sa ranking bago ang final week, para sa mga kaibigang na-approve ang unang photo hanggang {{date}}."
     }
   },
   "hub": {

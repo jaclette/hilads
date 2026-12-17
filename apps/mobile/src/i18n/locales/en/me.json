@@ -505,9 +505,6 @@
       "step1": "Share your link",
       "step2": "Your friend joins Hilads",
       "step3": "Their first photo: you get +{{points}}",
-      "slots": "{{count}} / {{max}} friends this month",
-      "crew": "Your {{size, ordinal}} friend this month: +{{points}} bonus",
-      "crewDone": "Crew bonus won: +{{points}}",
       "share": "Share my invite link",
       "list": "Your friends",
       "none": "No friend yet. Share your link to start.",
@@ -517,8 +514,7 @@
         "played": "Played · not counted",
         "credited": "✓ +{{points}}"
       },
-      "locked": "Create your account to invite friends",
-      "resets": "The count starts over on the 1st of every month."
+      "locked": "Create your account to invite friends"
     },
     "rules": {
       "howTitle": "How to win",
@@ -528,8 +524,6 @@
       "pointsTitle": "How points are counted",
       "play": "Play a daily challenge",
       "week": "Perfect week (every challenge, Monday to Sunday)",
-      "friend": "A friend's first photo (up to {{count}} a month)",
-      "crew": "Your {{size, ordinal}} friend of the month",
       "pointsNote": "The same points as everywhere in Hilads, from the day you join, on the challenges from {{date}} on.",
       "finalTitle": "Final week",
       "final1": "On {{date}}, points start from zero.",
@@ -559,17 +553,13 @@
       "plusBonus": "+ BONUS",
       "bonusTag": "BONUS",
       "bonusTitle": "Bring your friends",
-      "bonusSub_one": "Extra points, up to {{count}} friends a month",
-      "bonusSub_other": "Extra points, up to {{count}} friends a month",
       "bonusFriend": "Each friend's first photo",
-      "bonusCrew": "Your {{count, ordinal}} friend of the month",
       "bonusCta": "Invite friends →",
       "note1": "These are your regular Hilads points.",
       "note2": "They count from the day you join the race (challenges from {{date}}).",
       "note3": "The perfect-week bonus doesn't count for the trip.",
       "how4": "Every player who posts a photo counts.",
       "final0": "Post {{photos}} photos to play the final week.",
-      "friendsNotFinal": "Friend bonuses count during the season, not in the final week.",
       "tiesVotes": "Tied on points? The player with the most votes ranks higher.",
       "finalVotes": "In the final week, only votes from players who had an account and an approved photo before it started count. The vote count you see in the app can differ from the one used for the race.",
       "fairPlay": "No multiple accounts and no organised vote exchanges. Hilads can cancel votes and disqualify players.",
@@ -919,7 +909,21 @@
       "save": "Save",
       "cancel": "Cancel",
       "usernameShort": "At least 3 characters.",
-      "usernameRules": "Letters, numbers and single underscores only."
+      "usernameRules": "Letters, numbers and single underscores only.",
+      "inviteTitle": "Invite your crew",
+      "inviteText": "Want the trip? Stack points early: +{{n}} for every friend who joins and posts a first photo.",
+      "inviteShare": "Share my invite link"
+    },
+    "inviteBonus": {
+      "title": "Invite bonus",
+      "rule": "+{{n}} contest points for every friend who joins and posts a first photo, up to {{cap}} friends, and +{{crew}} more for the {{cap, ordinal}}: up to {{max}} points.",
+      "progress": "{{friends}} of {{cap}} friends · {{points}} points",
+      "pending": "{{n}} more on the way: a friend counts once their email is confirmed and their account is 3 days old.",
+      "until": "Friends count until {{date}}, before the final week.",
+      "closed": "Closed: the final week has started.",
+      "sub": "Contest points, up to {{cap}} friends ({{max}} points max)",
+      "crewLine": "Your {{cap, ordinal}} friend",
+      "notFinal": "Invite points count in the ranking before the final week, for friends whose first photo is approved by {{date}}."
     }
   },
   "hub": {

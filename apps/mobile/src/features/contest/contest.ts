@@ -148,7 +148,18 @@ export interface ContestOverview {
   banner?: ContestBanner & { ungated?: ContestBanner };
   /** The early guess bonus (2026-12-14): null / absent while Admin has it off (show nothing). */
   guessBonus?: GuessBonus | null;
+  /** The invite bonus (2026-12-17): null / absent while Admin has it off (show nothing). */
+  inviteBonus?: InviteBonus | null;
 }
+
+/**
+ * +points per friend whose first photo is approved, whatever the date, until lastDay (the day before the final week);
+ * at most cap friends for the whole contest and crewPoints more at the cap-th (max in all). For an account: friends
+ * counted, points earned, the crew bonus won, friends credited who don't count yet (an account under 3 days old, an
+ * unconfirmed email...). Null fields for a guest.
+ */
+export type InviteBonus = { points: number; cap: number; crewPoints: number; max: number; lastDay: string; open: boolean;
+  friends: number | null; earned: number | null; crewDone: boolean | null; pending: number | null };
 
 /** An account with a guess before the deadline starts the contest with N points, whatever it guessed. */
 export type GuessBonus = { points: number; deadline: string; open: boolean; banked: boolean };

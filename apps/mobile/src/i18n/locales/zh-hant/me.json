@@ -492,9 +492,6 @@
       "step1": "分享你的連結",
       "step2": "好友加入 Hilads",
       "step3": "好友的第一張照片：你得 +{{points}}",
-      "slots": "本月好友 {{count}} / {{max}}",
-      "crew": "本月第 {{size}} 位好友：獎勵 +{{points}}",
-      "crewDone": "已獲得組隊獎勵：+{{points}}",
       "share": "分享我的邀請連結",
       "list": "你的好友",
       "none": "還沒有好友。分享你的連結開始吧。",
@@ -504,8 +501,7 @@
         "played": "已玩 · 不計入",
         "credited": "✓ +{{points}}"
       },
-      "locked": "建立帳號，邀請朋友",
-      "resets": "每月 1 日重新計數。"
+      "locked": "建立帳號，邀請朋友"
     },
     "rules": {
       "howTitle": "如何獲勝",
@@ -515,8 +511,6 @@
       "pointsTitle": "積分怎麼算",
       "play": "玩一局每日挑戰",
       "week": "完美一週（週一到週日每個挑戰都玩）",
-      "friend": "好友的第一張照片（每月最多 {{count}} 位）",
-      "crew": "本月第 {{size}} 位好友",
       "pointsNote": "與 Hilads 各處相同的積分，從你加入當天起，計算 {{date}} 起的挑戰。",
       "finalTitle": "決賽週",
       "final1": "{{date}} 積分從零開始。",
@@ -546,17 +540,13 @@
       "plusBonus": "+ 獎勵",
       "bonusTag": "獎勵",
       "bonusTitle": "找朋友一起來",
-      "bonusSub_one": "額外積分，每月最多 {{count}} 位朋友",
-      "bonusSub_other": "額外積分，每月最多 {{count}} 位朋友",
       "bonusFriend": "每位朋友的第一張照片",
-      "bonusCrew": "你本月的第 {{count}} 位朋友",
       "bonusCta": "邀請朋友 →",
       "note1": "這些是你平常的 Hilads 積分。",
       "note2": "從你加入比賽當天開始計算（{{date}} 起的挑戰）。",
       "note3": "完美一週獎勵不計入這趟旅行。",
       "how4": "每位發布照片的玩家都計入。",
       "final0": "發布 {{photos}} 張照片，參加決賽週。",
-      "friendsNotFinal": "好友獎勵在賽季期間計入，決賽週不計入。",
       "tiesVotes": "積分相同？得票更多的玩家排名更高。",
       "finalVotes": "決賽週只計算在它開始前已有帳號和一張通過審核照片的玩家的投票。App 裡顯示的票數可能和比賽使用的票數不同。",
       "fairPlay": "禁止多個帳號和有組織的互投。Hilads 可以取消投票並取消玩家資格。",
@@ -901,7 +891,21 @@
       "save": "儲存",
       "cancel": "取消",
       "usernameShort": "至少 3 個字元。",
-      "usernameRules": "只能用字母、數字和單個底線。"
+      "usernameRules": "只能用字母、數字和單個底線。",
+      "inviteTitle": "邀請你的朋友",
+      "inviteText": "想贏旅行？提前累積積分：每位加入並發布第一張照片的朋友 +{{n}}。",
+      "inviteShare": "分享我的邀請連結"
+    },
+    "inviteBonus": {
+      "title": "邀請獎勵",
+      "rule": "每位加入並發布第一張照片的朋友可得 +{{n}} 比賽積分，最多 {{cap}} 位朋友，第 {{cap}} 位再加 +{{crew}}：最多 {{max}} 分。",
+      "progress": "{{friends}}/{{cap}} 位朋友 · {{points}} 分",
+      "pending": "還有 {{n}} 位在路上：朋友確認電子郵件且帳號滿 3 天後計入。",
+      "until": "{{date}}前的朋友計入，決賽週之前截止。",
+      "closed": "已截止：決賽週已經開始。",
+      "sub": "比賽積分，最多 {{cap}} 位朋友（最多 {{max}} 分）",
+      "crewLine": "第 {{cap}} 位朋友",
+      "notFinal": "邀請積分計入決賽週之前的排名，適用於第一張照片在{{date}}前通過審核的朋友。"
     }
   },
   "hub": {

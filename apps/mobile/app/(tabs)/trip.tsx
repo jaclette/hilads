@@ -163,8 +163,8 @@ export default function TripScreen() {
                                                          onShareBoarding={() => share.open({ boarding: true })} buildShare={() => share.build({ boarding: true })} />}
             {section === 'ranking'  && <TripRanking season={s} ranking={ranking} meId={account?.id ?? null} passPhotos={data.counter?.finalPhotos ?? 0}
                                                     onRules={() => { cta('zone_legend'); go('rules', 'cta'); }} />}
-            {section === 'friends'  && <TripFriends season={s} crew={crew} onCta={cta} />}
-            {section === 'rules'    && <TripRules season={s} counter={data.counter ?? null} onCta={cta} onSection={next => go(next, 'cta')} />}
+            {section === 'friends'  && <TripFriends season={s} crew={crew} invite={data.inviteBonus ?? null} onCta={cta} />}
+            {section === 'rules'    && <TripRules season={s} counter={data.counter ?? null} invite={data.inviteBonus ?? null} onCta={cta} onSection={next => go(next, 'cta')} />}
           </Animated.View>
         </GestureDetector>
       </Animated.ScrollView>

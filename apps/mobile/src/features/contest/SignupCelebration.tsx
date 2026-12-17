@@ -25,10 +25,12 @@ type UStatus = 'idle' | 'short' | 'checking' | 'available' | 'taken' | 'invalid'
  * account is created from the Trip tab's account sheet. The stamp drops in and confetti falls (once; nothing moves with
  * Reduce Motion), then what the player got (username, the guess, the head start, the answer's date with "Notify me") and
  * one next step: today's challenge as practice (contest points start on the season's first day).
+ * Then (2026-12-17, owner) the invite bonus: "Invite your crew", +N contest points per friend whose first photo is approved
+ * (Admin's value), shown only while the bonus is on and open; its button opens the invite screen (its card and channels).
  * Events: celebration_shown, celebration_username_changed, celebration_notify_tapped {result}, celebration_play_tapped,
- * celebration_closed {acted}.
+ * celebration_share_tapped, celebration_closed {acted}.
  */
-export function SignupCelebration({ visible, guess, bonus, answerDate, startDate, onClose, onPlay }: {
+export function SignupCelebration({ visible, guess, bonus, answerDate, startDate, invitePoints, onClose, onPlay, onShare }: {
   visible: boolean;
   /** The guessed country's name, or null (no guess). */
   guess: string | null;
@@ -38,6 +40,9 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
   startDate: string;
   onClose: () => void;
   onPlay: () => void;
+  /** The invite bonus's points per friend while it is on and open (Admin), else null (no card). */
+  invitePoints?: number | null;
+  onShare?: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -223,6 +228,19 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
             <Button label={t('trip.celebrate.playNow')} icon="arrow-forward" testID="celebration-play"
                     onPress={() => { acted.current = true; track('celebration_play_tapped'); track('celebration_closed', { acted: true }); onPlay(); }} />
           </Card>
+          {invitePoints != null && invitePoints > 0 && !!onShare && (
+            <View testID="celebration-invite"><Card style={styles.next}>
+              <View style={styles.nextHead}>
+                <View style={styles.nextIcon}><Ionicons name="people-outline" size={22} color={colors.text} /></View>
+                <View style={styles.flex}>
+                  <Text style={styles.nextTitle}>{t('trip.celebrate.inviteTitle')}</Text>
+                  <Text style={styles.nextText}>{t('trip.celebrate.inviteText', { n: invitePoints })}</Text>
+                </View>
+              </View>
+              <Button variant="secondary" label={t('trip.celebrate.inviteShare')} icon="share-outline" testID="celebration-share"
+                      onPress={() => { acted.current = true; track('celebration_share_tapped', { points: invitePoints }); track('celebration_closed', { acted: true }); onShare(); }} />
+            </Card></View>
+          )}
         </ScrollView>
         {visible && <Confetti run />}
         <IconButton icon="close" label={t('trip.celebrate.close')} onPress={close} testID="celebration-close"

@@ -505,9 +505,6 @@
       "step1": "Deel je link",
       "step2": "Je vriend komt bij Hilads",
       "step3": "Hun eerste foto: jij krijgt +{{points}}",
-      "slots": "{{count}} / {{max}} vrienden deze maand",
-      "crew": "Je {{size}}e vriend deze maand: +{{points}} bonus",
-      "crewDone": "Crewbonus binnen: +{{points}}",
       "share": "Deel mijn uitnodigingslink",
       "list": "Je vrienden",
       "none": "Nog geen vrienden. Deel je link om te beginnen.",
@@ -517,8 +514,7 @@
         "played": "Gespeeld · telt niet",
         "credited": "✓ +{{points}}"
       },
-      "locked": "Maak je account om vrienden uit te nodigen",
-      "resets": "De teller begint op de 1e van elke maand opnieuw."
+      "locked": "Maak je account om vrienden uit te nodigen"
     },
     "rules": {
       "howTitle": "Zo win je",
@@ -528,8 +524,6 @@
       "pointsTitle": "Zo worden punten geteld",
       "play": "Een dagelijkse challenge spelen",
       "week": "Perfecte week (elke challenge, maandag tot zondag)",
-      "friend": "De eerste foto van een vriend (tot {{count}} per maand)",
-      "crew": "Je {{size}}e vriend van de maand",
       "pointsNote": "Dezelfde punten als overal in Hilads, vanaf de dag dat je meedoet, voor de challenges vanaf {{date}}.",
       "finalTitle": "Finaleweek",
       "final1": "Op {{date}} beginnen de punten weer bij nul.",
@@ -559,17 +553,13 @@
       "plusBonus": "+ BONUS",
       "bonusTag": "BONUS",
       "bonusTitle": "Neem je vrienden mee",
-      "bonusSub_one": "Extra punten, tot {{count}} vrienden per maand",
-      "bonusSub_other": "Extra punten, tot {{count}} vrienden per maand",
       "bonusFriend": "De eerste foto van elke vriend",
-      "bonusCrew": "Je {{count, ordinal}} vriend van de maand",
       "bonusCta": "Vrienden uitnodigen →",
       "note1": "Dit zijn je gewone Hilads-punten.",
       "note2": "Ze tellen vanaf de dag dat je meedoet aan de race (challenges vanaf {{date}}).",
       "note3": "De bonus voor een perfecte week telt niet voor de reis.",
       "how4": "Elke speler die een foto post, telt mee.",
       "final0": "Post {{photos}} foto's om de finaleweek te spelen.",
-      "friendsNotFinal": "Vriendenbonussen tellen tijdens het seizoen, niet in de finaleweek.",
       "tiesVotes": "Gelijk aantal punten? De speler met de meeste stemmen staat hoger.",
       "finalVotes": "In de finaleweek tellen alleen stemmen van spelers die vóór de start een account en een goedgekeurde foto hadden. Het aantal stemmen in de app kan afwijken van het aantal dat voor de race telt.",
       "fairPlay": "Geen meerdere accounts en geen georganiseerde stemruil. Hilads kan stemmen schrappen en spelers diskwalificeren.",
@@ -919,7 +909,21 @@
       "save": "Opslaan",
       "cancel": "Annuleren",
       "usernameShort": "Minstens 3 tekens.",
-      "usernameRules": "Alleen letters, cijfers en losse underscores."
+      "usernameRules": "Alleen letters, cijfers en losse underscores.",
+      "inviteTitle": "Nodig je crew uit",
+      "inviteText": "Wil je de reis? Spaar nu al punten: +{{n}} voor elke vriend die meedoet en een eerste foto plaatst.",
+      "inviteShare": "Deel mijn uitnodigingslink"
+    },
+    "inviteBonus": {
+      "title": "Uitnodigingsbonus",
+      "rule": "+{{n}} wedstrijdpunten voor elke vriend die meedoet en een eerste foto plaatst, tot {{cap}} vrienden, en +{{crew}} extra voor de {{cap, ordinal}}: tot {{max}} punten.",
+      "progress": "{{friends}} van {{cap}} vrienden · {{points}} punten",
+      "pending": "Nog {{n}} onderweg: een vriend telt zodra zijn e-mail bevestigd is en zijn account 3 dagen oud is.",
+      "until": "Vrienden tellen tot {{date}}, voor de finaleweek.",
+      "closed": "Gesloten: de finaleweek is begonnen.",
+      "sub": "Wedstrijdpunten, tot {{cap}} vrienden (max. {{max}} punten)",
+      "crewLine": "Je {{cap, ordinal}} vriend",
+      "notFinal": "Uitnodigingspunten tellen in de ranglijst voor de finaleweek, voor vrienden van wie de eerste foto uiterlijk {{date}} is goedgekeurd."
     }
   },
   "hub": {
