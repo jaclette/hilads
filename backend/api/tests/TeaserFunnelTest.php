@@ -105,4 +105,25 @@ final class TeaserFunnelTest extends TestCase
         $this->assertSame('MX', TeaserFunnel::adCountry('mx_es_v4'));
         $this->assertSame([], TeaserFunnel::adWarnings([['video2_en', 'instagram', 'ID', false, 50]]));
     }
+
+    public function testAppRowsNameTheSheetSteps(): void
+    {
+        $r = TeaserFunnel::appRow(['ig', 4, 1, 3, 9, 6, 2, 1, 1, 2, 0, 3, 0]);
+        $this->assertSame(['k' => 'ig', 'installs' => 4, 'second' => 1, 'accounts' => 3, 'bonuses' => 0, 'sheet' => 9, 'sheet_email' => 6,
+            'acc_unconf' => 2, 'acc_conf' => 1, 'later' => 1, 'nn_email' => 2, 'nn_code' => 0, 'acc_sheet' => 3, 'acc_screen' => 0], $r);
+    }
+
+    public function testFirstLaunchRows(): void
+    {
+        $this->assertSame(['platform' => 'Android', 'country' => 'ID', 'launches' => 2, 'built_in' => 2, 'update' => 0, 'median_ms' => null, 'p90_ms' => null, 'measured' => 0],
+            TeaserFunnel::launchRow(['Android', 'ID', 2, 2, 0, NAN, null, 0]));
+        $this->assertSame(3120, TeaserFunnel::launchRow(['iOS', 'FR', 1, 0, 1, 3120.4, 3120.4, 1])['median_ms']);
+    }
+
+    public function testTheOwnersTestsAreLeftOutOfEveryQuery(): void
+    {
+        foreach ([TeaserFunnel::hogql('2026-12-17', 'source'), TeaserFunnel::appHogql('2026-12-17', 'source'), TeaserFunnel::adHogql('2026-12-17'), TeaserFunnel::launchHogql('2026-12-17')] as $q) {
+            $this->assertStringContainsString("properties.utm_content IN ('test_e2e')", $q);
+        }
+    }
 }

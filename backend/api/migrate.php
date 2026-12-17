@@ -6061,4 +6061,11 @@ run($pdo, "ALTER TABLE contest_bonuses ENABLE ROW LEVEL SECURITY", 'contest_bonu
 // Reversal: ALTER TABLE contest_seasons DROP COLUMN teaser_show;
 run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS teaser_show BOOLEAN NOT NULL DEFAULT true", 'contest_seasons.teaser_show');
 
+// Sign-up without the code (2026-12-17, owner): an app account created on its address alone (pending until the link or a
+// code confirms it), a hard bounce of that address (Resend webhook), and an address taken back by its real owner.
+// Reversal: ALTER TABLE users DROP COLUMN email_pending_at, DROP COLUMN email_bounced_at, DROP COLUMN email_released_at;
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_pending_at TIMESTAMPTZ", 'users.email_pending_at');
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_bounced_at TIMESTAMPTZ", 'users.email_bounced_at');
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_released_at TIMESTAMPTZ", 'users.email_released_at');
+
 echo "\nDone.\n";

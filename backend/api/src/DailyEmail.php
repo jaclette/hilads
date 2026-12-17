@@ -74,7 +74,7 @@ final class DailyEmail
                 SELECT u.id, u.email, u.daily_email_locale, u.daily_email_token
                 FROM users u
                 WHERE u.daily_email_opt_in_at IS NOT NULL AND u.daily_email_off_at IS NULL
-                  AND u.email_verified_at IS NOT NULL AND u.deleted_at IS NULL AND u.email IS NOT NULL
+                  AND u.email_verified_at IS NOT NULL AND u.email_bounced_at IS NULL AND u.deleted_at IS NULL AND u.email IS NOT NULL
                   AND NOT coalesce(u.is_review, false)
                   AND NOT EXISTS (SELECT 1 FROM daily_email_sends s WHERE s.challenge_date = ? AND s.user_id = u.id)
                 ORDER BY u.id

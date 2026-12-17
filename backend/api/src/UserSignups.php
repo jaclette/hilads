@@ -101,7 +101,7 @@ final class UserSignups
     }
 
     /** Record a fresh sign-up. $body: the sign-up request (locale?, source? {utm, share, store_referrer}). */
-    public static function record(array $user, array $body, ?string $guestId): void
+    public static function record(array $user, array $body, ?string $guestId, ?string $method = null): void
     {
         try {
             $source   = is_array($body['source'] ?? null) ? $body['source'] : [];
@@ -118,7 +118,9 @@ final class UserSignups
                 VALUES (?, now(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, 'signup')
                 ON CONFLICT (user_id) DO NOTHING
             ")->execute([
-                $user['id'], !empty($user['google_id']) ? 'google' : 'email', $platform, self::appVersion(),
+                // method: 'email' (the email and password screen), 'email_code' (the sheet, a code), 'email_sheet' (the sheet,
+                // created on the address alone, 2026-12-17), 'google'.
+                $user['id'], $method ?? (!empty($user['google_id']) ? 'google' : 'email'), $platform, self::appVersion(),
                 self::language(is_string($body['locale'] ?? null) ? $body['locale'] : ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? null)),
                 Request::country(), $ipCity ?? $arrivalName, $arrivalId, $ipCity !== null ? 'ip' : ($arrivalName !== null ? 'arrival' : null),
                 Invites::ipHash() ?: null, $guestId ?: null,

@@ -79,6 +79,7 @@ final class EmailVerification
             return (string) $id;
         }
         $pdo->prepare("UPDATE users SET email_verified_at = coalesce(email_verified_at, now()) WHERE id = ?")->execute([$userId]);
+        if (class_exists('EmailClaim')) EmailClaim::confirmed((string) $userId);
         return (string) $userId;
     }
 }

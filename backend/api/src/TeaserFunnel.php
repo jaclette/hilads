@@ -30,8 +30,23 @@ final class TeaserFunnel
                           'store_sheet' => 'Guided sheet shown'];
     /** App-side steps (2026-12-12, owner: the campaign number = cost per account created in the app). Installs and
      *  accounts without a campaign source (iOS, or no campaign link) sit under NO_SOURCE in the source table. */
-    public const APP_STEPS = ['installs' => 'Installs', 'second' => 'Second launch', 'accounts' => 'Accounts created', 'bonuses' => 'Bonuses granted'];
+    public const APP_STEPS = ['installs' => 'Installs', 'second' => 'Second launch', 'accounts' => 'Accounts created', 'bonuses' => 'Bonuses granted',
+                              // The account sheet (2026-12-17, owner), in the app: shown, email sent, accounts confirmed at
+                              // creation (a code) or not (created on the address alone), confirmed later (link or code, that
+                              // day), "Not now" at the email or the code step; and the screen each account came from.
+                              'sheet' => 'Sheet shown', 'sheet_email' => 'Email submitted', 'acc_unconf' => 'Accounts · unconfirmed',
+                              'acc_conf' => 'Accounts · confirmed', 'later' => 'Confirmed later', 'nn_email' => 'Not now · email',
+                              'nn_code' => 'Not now · code', 'acc_sheet' => 'Accounts · sheet', 'acc_screen' => 'Accounts · email+password screen'];
     public const NO_SOURCE = '(app, no source)';
+    /** The owner's own tests (2026-12-17): anyone who came through a link tagged utm_content=test_e2e, web or app. */
+    public const TEST_CONTENT = ['test_e2e'];
+
+    /** HogQL: people to leave out besides internal ones (the tests above), last 60 days. Pure. */
+    public static function testsSql(): string
+    {
+        $in = implode(', ', array_map(static fn(string $c): string => "'" . $c . "'", self::TEST_CONTENT));
+        return "person_id NOT IN (SELECT person_id FROM events WHERE timestamp > now() - INTERVAL 60 DAY AND (properties.utm_content IN ({$in}) OR properties.signup_utm_content IN ({$in})))";
+    }
 
     /**
      * join_error reports that are Meta's in-app browser on Android, not the page (2026-12-13, owner): its injected
@@ -58,21 +73,28 @@ final class TeaserFunnel
             default => "coalesce(nullIf(s1, ''), nullIf(s2, ''), '" . self::NO_SOURCE . "')",
         };
         return "
-            SELECT {$key} AS k, sum(inst) AS installs, sum(inst AND opens >= 2) AS second, sum(acc) AS accounts FROM (
+            SELECT {$key} AS k, sum(inst) AS installs, sum(inst AND opens >= 2) AS second, sum(acc) AS accounts,
+                   sum(sheet), sum(sheet_email), sum(acc AND NOT acc_conf), sum(acc_conf), sum(later), sum(nn_email), sum(nn_code),
+                   sum(acc_sheet), sum(acc AND NOT acc_sheet) FROM (
               SELECT person_id,
                 argMinIf(properties.\$geoip_country_code, timestamp, properties.\$lib = 'posthog-react-native') AS cc,
                 argMaxIf(properties.signup_source, timestamp, event = 'user_registered' AND coalesce(properties.signup_source, '') NOT IN ('', 'none', 'google-play')) AS s1,
                 argMaxIf(properties.utm_source, timestamp, event = 'install_attributed' AND coalesce(properties.utm_source, '') NOT IN ('', 'google-play', '(not set)')) AS s2,
                 max(event = 'Application Installed' AND properties.\$lib = 'posthog-react-native' AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY) AS inst,
                 max(event = 'user_registered' AND properties.signup_platform IN ('ios', 'android') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY) AS acc,
+                max(event = 'user_registered' AND properties.signup_platform IN ('ios', 'android') AND (toString(properties.email_verified) = 'true' OR properties.method = 'email_code')) AS acc_conf,
+                max(event = 'user_registered' AND properties.signup_platform IN ('ios', 'android') AND properties.method IN ('email_code', 'email_sheet')) AS acc_sheet,
+                max(event = 'signup_sheet_shown') AS sheet, max(event = 'signup_email_submitted') AS sheet_email, max(event = 'email_verified') AS later,
+                max(event = 'signup_not_now' AND properties.step = 'email') AS nn_email, max(event = 'signup_not_now' AND properties.step = 'code') AS nn_code,
                 countIf(event = 'Application Opened' AND properties.\$lib = 'posthog-react-native') AS opens
               FROM events
               WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < now() + INTERVAL 1 HOUR
                 AND (event = 'Application Opened' OR timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY)
-                AND event IN ('Application Installed', 'Application Opened', 'install_attributed', 'user_registered')
-                AND person_id NOT IN (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"'))
+                AND event IN ('Application Installed', 'Application Opened', 'install_attributed', 'user_registered', 'signup_sheet_shown',
+                              'signup_email_submitted', 'signup_not_now', 'email_verified')
+                AND person_id NOT IN (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"')) AND " . self::testsSql() . "
               GROUP BY person_id
-            ) WHERE inst OR acc
+            ) WHERE inst OR acc OR sheet OR later OR nn_email OR nn_code
             GROUP BY k ORDER BY installs DESC LIMIT 60";
     }
 
@@ -100,10 +122,52 @@ final class TeaserFunnel
                 'browser' => '(app)',
                 default => trim((string) ($r['src'] ?? '')) ?: self::NO_SOURCE,
             };
-            $out[$k] ??= ['k' => $k, 'installs' => 0, 'second' => 0, 'accounts' => 0, 'bonuses' => 0];
+            $out[$k] ??= ['k' => $k] + array_fill_keys(array_keys(self::APP_STEPS), 0);
             $out[$k]['bonuses'] += (int) $r['n'];
         }
         return array_values($out);
+    }
+
+    /** An appHogql result row → named app steps (bonuses come from the database). Pure. */
+    public static function appRow(array $r): array
+    {
+        $o = ['k' => (string) $r[0]];
+        $i = 1;
+        foreach (array_keys(self::APP_STEPS) as $st) {
+            if ($st === 'bonuses') { $o[$st] = 0; continue; }
+            $o[$st] = (int) ($r[$i++] ?? 0);
+        }
+        return $o;
+    }
+
+    /**
+     * First launches that day (2026-12-17, owner): per platform and country, how many ran the code built into the store
+     * build or a downloaded update, and how long the launch waited for the update (expo-updates' launchDuration, sent as
+     * app_launch_ms by the app code of 17 Dec on: launches on older code have none). From first_launch_ip_detection_started,
+     * sent once per install. Pure.
+     */
+    public static function launchHogql(string $day): string
+    {
+        return "
+            SELECT coalesce(properties.\$os, '?'), coalesce(nullIf(properties.\$geoip_country_code, ''), '?'), count(),
+                   countIf(properties.app_update_id = 'embedded'), countIf(properties.app_update_id != 'embedded'),
+                   quantileIf(0.5)(toFloat(properties.app_launch_ms), properties.app_launch_ms IS NOT NULL),
+                   quantileIf(0.9)(toFloat(properties.app_launch_ms), properties.app_launch_ms IS NOT NULL),
+                   countIf(properties.app_launch_ms IS NOT NULL)
+            FROM events
+            WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY
+              AND event = 'first_launch_ip_detection_started'
+              AND person_id NOT IN (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"'))
+              AND " . self::testsSql() . "
+            GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 80";
+    }
+
+    /** A launchHogql row → named fields. Pure. */
+    public static function launchRow(array $r): array
+    {
+        $ms = static fn($v): ?int => $v === null || is_nan((float) $v) ? null : (int) round((float) $v);
+        return ['platform' => (string) $r[0], 'country' => (string) $r[1], 'launches' => (int) $r[2], 'built_in' => (int) $r[3],
+                'update' => (int) $r[4], 'median_ms' => $ms($r[5]), 'p90_ms' => $ms($r[6]), 'measured' => (int) $r[7]];
     }
 
     /** Puts the app counts on the rows with the same key; app-only keys get their own row. Pure. */
@@ -117,7 +181,7 @@ final class TeaserFunnel
                 $rows[] = ['k' => $a['k']] + array_fill_keys(array_keys(self::STEPS), 0) + ['median_s' => null, 'errors' => 0, 'dead' => 0] + $zero;
                 $at[$a['k']] = count($rows) - 1;
             }
-            foreach (array_keys(self::APP_STEPS) as $st) $rows[$at[$a['k']]][$st] += (int) $a[$st];
+            foreach (array_keys(self::APP_STEPS) as $st) $rows[$at[$a['k']]][$st] += (int) ($a[$st] ?? 0);
         }
         return $rows;
     }
@@ -159,7 +223,7 @@ final class TeaserFunnel
               FROM events
               WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY
                 AND event IN ({$events})
-                AND person_id NOT IN (SELECT id FROM internal)
+                AND person_id NOT IN (SELECT id FROM internal) AND " . self::testsSql() . "
               GROUP BY person_id
             )
             SELECT {$key} AS k, sum(viewed), sum(guessed), sum(results), sum(in_tap), sum(email_focus), sum(email_ok), sum(store),
@@ -191,7 +255,7 @@ final class TeaserFunnel
               FROM events
               WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY
                 AND event IN ('join_page_view', 'teaser_viewed') AND properties.utm_content != ''
-                AND person_id NOT IN (SELECT id FROM internal)
+                AND person_id NOT IN (SELECT id FROM internal) AND " . self::testsSql() . "
               GROUP BY person_id
             )
             SELECT c, coalesce(src, ''), coalesce(nullIf(cc, ''), '?'),
@@ -253,7 +317,7 @@ final class TeaserFunnel
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) return ['error' => 'Bad day'];
         if (!AdminDashboard::posthogConfigured()) return ['error' => 'PostHog is not configured (POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID).'];
         $today = $day === gmdate('Y-m-d');
-        $cacheKey = 'teaser_funnel_v9_' . $day;
+        $cacheKey = 'teaser_funnel_v10_' . $day;
         $hit = Cache::get($cacheKey);
         if ($hit !== null) return $hit;
         $out = ['day' => $day, 'dims' => []];
@@ -265,10 +329,12 @@ final class TeaserFunnel
         foreach ($out['dims'] as $dim => $rows) {
             $app = self::query(self::appHogql($day, $dim), 'admin teaser funnel app ' . $dim);
             if (isset($app['error'])) return $app;
-            $out['dims'][$dim] = self::withApp($rows, array_map(static fn(array $r): array => ['k' => (string) $r[0], 'installs' => (int) $r[1], 'second' => (int) $r[2], 'accounts' => (int) $r[3], 'bonuses' => 0], $app['rows']));
+            $out['dims'][$dim] = self::withApp($rows, array_map(static fn(array $r): array => self::appRow($r), $app['rows']));
             $out['dims'][$dim] = self::withApp($out['dims'][$dim], self::bonusRows($day, $dim));
         }
         $out['total'] = self::total($out['dims']['source']);
+        $launch = self::query(self::launchHogql($day), 'admin teaser funnel first launches');
+        $out['launches'] = isset($launch['error']) ? [] : array_map(static fn(array $r): array => self::launchRow($r), $launch['rows']);
         $ads = self::query(self::adHogql($day), 'admin teaser funnel setup checks');
         $out['warnings'] = isset($ads['error']) ? [] : self::adWarnings($ads['rows']);
         // A closed day keeps for 6 hours (late events), today for 10 minutes.
@@ -349,7 +415,7 @@ final class TeaserFunnel
                 ->execute([$day, $src, $cents, self::CURRENCY, $by]);
             $n++;
         }
-        Cache::forget('teaser_funnel_v9_' . $day);
+        Cache::forget('teaser_funnel_v10_' . $day);
         return $n;
     }
 

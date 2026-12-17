@@ -11,7 +11,7 @@
     try { $spend = TeaserFunnel::spend($day); $spendErr = null; } catch (\Throwable $e) { $spend = []; $spendErr = 'Spend not available (run php migrate.php): ' . $e->getMessage(); }
   ?>
   <h3 style="margin:0 0 6px">Funnel</h3>
-  <p class="ls-muted" style="margin:0 0 10px">The number to judge a campaign on: <b>cost per account created in the app</b>. /join and the web Trip page, then the app; people per step, one UTC day, from PostHog (internal and test accounts out). Steps are counted per person, each in its own column, not as a strict sequence. Installs and accounts carry a source only when Play's install referrer names one (Android, from a campaign link); the rest sit under "<?= $esc(TeaserFunnel::NO_SOURCE) ?>". Percentages are of "Viewed". "Median s": median seconds on the page of those who guessed. Errors: /join error reports. Store app opened / not opened: after a store tap on /join, the page went to the background within 2 s (the store app opened), or it stayed visible or loaded the store's website inside the in-app browser (read them in the Browser table). Dead taps: taps on /join before a guess on no button or link (headline, pill, instruction, background), at most 3 a visit. Second launch: of that day's installs, those opened a second time since (a 2.2.2 store build runs the latest update only from its second launch; compare before and after 2.2.3). Bonuses granted: early guess bonuses granted that day (from the database, by the guess's campaign and country).</p>
+  <p class="ls-muted" style="margin:0 0 10px">The number to judge a campaign on: <b>cost per account created in the app</b>. /join and the web Trip page, then the app; people per step, one UTC day, from PostHog (internal and test accounts out). Steps are counted per person, each in its own column, not as a strict sequence. Installs and accounts carry a source only when Play's install referrer names one (Android, from a campaign link); the rest sit under "<?= $esc(TeaserFunnel::NO_SOURCE) ?>". Percentages are of "Viewed". "Median s": median seconds on the page of those who guessed. Errors: /join error reports. Store app opened / not opened: after a store tap on /join, the page went to the background within 2 s (the store app opened), or it stayed visible or loaded the store's website inside the in-app browser (read them in the Browser table). Dead taps: taps on /join before a guess on no button or link (headline, pill, instruction, background), at most 3 a visit. Second launch: of that day's installs, those opened a second time since (a 2.2.2 store build runs the latest update only from its second launch; compare before and after 2.2.3). Bonuses granted: early guess bonuses granted that day (from the database, by the guess's campaign and country). The app's account sheet (since 2026-12-17): Sheet shown, Email submitted, Accounts unconfirmed (created on the address alone) and confirmed (a code), Confirmed later (the link or a code, that day), Not now at the email or the code step; Accounts · sheet or · email+password screen: where each account came from. Your own tests are left out: anyone who came through a link tagged utm_content=<?= $esc(implode(', ', TeaserFunnel::TEST_CONTENT)) ?>.</p>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
     <?php foreach ($days as $i => $d): ?>
       <a class="btn btn-sm <?= $d === $day ? 'btn-primary' : 'btn-secondary' ?>" href="<?= $esc($url('teaser', ['day' => $d])) ?>"><?= $esc($i === 0 ? 'Today so far' : ($i === 1 ? 'Yesterday' : date('D j M', strtotime($d)))) ?></a>
@@ -67,11 +67,28 @@
         <tbody>
         <?php foreach (array_merge($rows, [$fn['total']]) as $r): $all = $r['k'] === 'All' && $r === $fn['total']; ?>
           <tr<?= $all ? ' style="font-weight:800;border-top:2px solid var(--line)"' : '' ?>><td><?= $esc($r['k']) ?></td>
-            <?php foreach (array_keys(TeaserFunnel::STEPS + TeaserFunnel::APP_STEPS) as $st): ?><td style="text-align:right"><?= (int) $r[$st] ?><?= !in_array($st, ['viewed', 'installs', 'second', 'accounts', 'bonuses'], true) ? $pct((int) $r[$st], (int) $r['viewed']) : '' ?></td><?php endforeach; ?>
+            <?php foreach (array_keys(TeaserFunnel::STEPS + TeaserFunnel::APP_STEPS) as $st): ?><td style="text-align:right"><?= (int) $r[$st] ?><?= $st !== 'viewed' && !isset(TeaserFunnel::APP_STEPS[$st]) ? $pct((int) $r[$st], (int) $r['viewed']) : '' ?></td><?php endforeach; ?>
             <td style="text-align:right"><?= $r['median_s'] === null ? '–' : (int) $r['median_s'] ?></td><td style="text-align:right"><?= (int) $r['errors'] ?></td><td style="text-align:right"><?= (int) ($r['dead'] ?? 0) ?></td></tr>
         <?php endforeach; ?>
         </tbody></table></div>
     <?php endforeach; ?>
+
+    <?php // First launches (2026-12-17, owner): the store build's own code or a downloaded update, and the launch's wait. ?>
+    <h3 style="margin:18px 0 8px">First launches</h3>
+    <p class="ls-muted" style="margin:0 0 8px">Every new install's first launch that day, by platform and country: whether it ran the code built into the store version or a downloaded update (2.2.3 waits up to 3 s for one; 2.2.2 builds never wait), and how long the launch took, update wait included (median, 90th percentile, from app code of 17 Dec on: "Measured" counts the launches that report it).</p>
+    <?php if (empty($fn['launches'])): ?>
+      <p class="ls-muted">No first launch that day.</p>
+    <?php else: ?>
+      <div class="table-wrapper"><table>
+        <thead><tr><th>Platform</th><th>Country</th><th style="text-align:right">First launches</th><th style="text-align:right">Store build's code</th><th style="text-align:right">Update</th><th style="text-align:right">Median ms</th><th style="text-align:right">90% ms</th><th style="text-align:right">Measured</th></tr></thead>
+        <tbody>
+        <?php foreach ($fn['launches'] as $l): ?>
+          <tr><td><?= $esc($l['platform']) ?></td><td><?= $esc($l['country']) ?></td><td style="text-align:right"><?= (int) $l['launches'] ?></td>
+            <td style="text-align:right"><?= (int) $l['built_in'] ?><?= $pct((int) $l['built_in'], (int) $l['launches']) ?></td><td style="text-align:right"><?= (int) $l['update'] ?></td>
+            <td style="text-align:right"><?= $l['median_ms'] === null ? '–' : (int) $l['median_ms'] ?></td><td style="text-align:right"><?= $l['p90_ms'] === null ? '–' : (int) $l['p90_ms'] ?></td><td style="text-align:right"><?= (int) $l['measured'] ?></td></tr>
+        <?php endforeach; ?>
+        </tbody></table></div>
+    <?php endif; ?>
   <?php endif; ?>
 
   <h3 style="margin:22px 0 6px">Spend on <?= $esc($day) ?></h3>

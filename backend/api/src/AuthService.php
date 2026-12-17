@@ -336,6 +336,11 @@ class AuthService
             // User not found or OAuth-only account - silent success
             return;
         }
+        // An account created on its address alone (2026-12-17): no email but the code or the link until confirmed, and a
+        // reset link would hand it to whoever reads that inbox (the real owner gets a fresh account through the code).
+        if (class_exists('EmailClaim') && EmailClaim::isPending($user)) {
+            return;
+        }
 
         $pdo = Database::pdo();
 
@@ -510,6 +515,11 @@ class AuthService
     /** One email through Resend (no-reply@hilads.live). False when it could not be sent (no key, an error). */
     public static function sendEmail(string $to, string $subject, string $htmlBody, string $textBody): bool
     {
+        // A hard-bounced address gets no further email (2026-12-17, owner; EmailClaim).
+        if (class_exists('EmailClaim') && EmailClaim::bounced($to)) {
+            error_log('[AuthService] not sent: the address bounced');
+            return false;
+        }
         $apiKey = getenv('RESEND_API_KEY');
         if (!$apiKey) {
             error_log('[AuthService] RESEND_API_KEY not set - email not sent');
@@ -818,6 +828,11 @@ class AuthService
             'guest_id'          => $user['guest_id']  ?? null,
             // Security audit H3: a contest counts this account's points once its email is confirmed.
             'email_verified'    => !empty($user['email_verified_at']),
+            // Sign-up without the code (2026-12-17): created on its address alone, not confirmed yet (a code before the
+            // first photo); the confirmation email bounced (asked to correct it); the address was taken back by its owner.
+            'email_pending'     => class_exists('EmailClaim') && EmailClaim::isPending($user),
+            'email_bounced'     => !empty($user['email_bounced_at']) && empty($user['email_verified_at']),
+            'email_released'    => !empty($user['email_released_at']) && empty($user['email']),
             'is_verified'       => (bool) ($user['is_verified'] ?? false),
             // ISO-8601 string when the user accepted the EULA, NULL otherwise.
             // The mobile client uses this to decide whether to show the

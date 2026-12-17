@@ -423,7 +423,7 @@ final class ContestNotify
             // A test season: its testers only (the season is invisible to anyone else anyway).
             $who = $pdo->prepare("SELECT ci.user_id, u.locale, ci.email_token,
                                          (ci.email_ok AND ci.email_unsubscribed_at IS NULL AND ci.email_sent_at IS NULL AND u.email IS NOT NULL
-                                          AND u.email_verified_at IS NOT NULL AND u.deleted_at IS NULL AND NOT coalesce(u.is_review, false)) AS email_ok, u.email
+                                          AND u.email_verified_at IS NOT NULL AND u.email_bounced_at IS NULL AND u.deleted_at IS NULL AND NOT coalesce(u.is_review, false)) AS email_ok, u.email
                                   FROM contest_interest ci JOIN users u ON u.id = ci.user_id
                                   WHERE ci.season_id = ?" . ($s['is_test'] ? " AND EXISTS (SELECT 1 FROM contest_testers t WHERE t.season_id = ci.season_id AND t.user_id = ci.user_id)" : ''));
             $who->execute([$s['id']]);
@@ -480,7 +480,8 @@ final class ContestNotify
             };
             $who = $pdo->prepare("SELECT ci.user_id, u.locale, ci.email_token, g.option_key, u.email,
                                          (ci.email_ok AND ci.email_unsubscribed_at IS NULL AND ci.reveal_email_sent_at IS NULL AND u.email IS NOT NULL
-                                          AND u.email_verified_at IS NOT NULL AND u.deleted_at IS NULL AND NOT coalesce(u.is_review, false)) AS email_ok
+                                          -- 2026-12-17 (owner): a confirmed address, or an unconfirmed one whose emails did not bounce.
+                                          AND u.email_bounced_at IS NULL AND u.deleted_at IS NULL AND NOT coalesce(u.is_review, false)) AS email_ok
                                   FROM contest_interest ci JOIN users u ON u.id = ci.user_id
                                   LEFT JOIN contest_guesses g ON g.season_id = ci.season_id AND g.user_id = ci.user_id
                                   WHERE ci.season_id = ? AND u.deleted_at IS NULL"

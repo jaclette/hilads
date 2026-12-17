@@ -1422,6 +1422,8 @@ $router->add('POST', '/api/v1/auth/signup', function () {
         'guest_id' => $signupGuest,
         'user_id'  => $user['id'],
         'is_guest' => false,
+        // Admin › Teaser funnel (2026-12-17): which sign-up screen, confirmed at creation or not.
+        'method' => 'email_password', 'signup_screen' => 'email_password', 'email_verified' => false,
     ] + UserSignups::analyticsSource($body));
     AnalyticsService::mergeGuest($user['id'], $signupGuest);
 
@@ -1507,6 +1509,15 @@ $router->add('POST', '/api/v1/auth/code/verify', function () {
     if ($user !== null && !empty($user['deleted_at'])) {
         Response::json(['error' => 'This email belonged to a deleted account. Use another email.', 'code' => 'account_deleted'], 409);
     }
+    // An account created on this address alone (2026-12-17, owner): the code confirms it for its own person (signed in
+    // to it, or on its guest); anyone else proving the address is its real owner and gets a fresh account, never this
+    // one, its guess or its bonus (EmailClaim).
+    $wasPending = $user !== null && EmailClaim::isPending($user);
+    if ($wasPending && !EmailClaim::samePerson($user, AuthService::currentUser(), $guestId)) {
+        EmailClaim::release($user);
+        $user = null;
+        $wasPending = false;
+    }
     $created = false;
     if ($user === null) {
         // Apple G1.2: the sheet says "By continuing you accept the Terms and the Privacy Policy".
@@ -1524,20 +1535,130 @@ $router->add('POST', '/api/v1/auth/code/verify', function () {
     if (!$created) $user['_token'] = AuthService::createDbSession($user['id']);
     // The code proves the address.
     Database::pdo()->prepare("UPDATE users SET email_verified_at = now() WHERE id = ? AND email_verified_at IS NULL")->execute([$user['id']]);
+    EmailClaim::confirmed($user['id']);
+    if ($wasPending) authEmailVerifiedEvent($user['id'], 'code');
     $user = (UserRepository::findById($user['id']) ?? $user) + ['_token' => $user['_token']];
     Invites::recordDevice($user['id']);
     GuestLinks::link($user['id'], $guestId, $created ? 'signup' : 'login');
     if ($created) {
         Invites::attribute($user['id'], isset($body['invite_code']) && is_string($body['invite_code']) ? $body['invite_code'] : null);
-        UserSignups::record($user, $body, $guestId);
+        UserSignups::record($user, $body, $guestId, 'email_code');
     }
     UserSignups::touch($user['id']);
     try { EmailCode::moveGuestInterest($user['id'], $guestId); } catch (\Throwable $e) { error_log('[auth-code] guest interest not moved: ' . $e->getMessage()); }
     AnalyticsService::capture($created ? 'user_registered' : 'user_authenticated', $user['id'], [
         'guest_id' => $guestId, 'user_id' => $user['id'], 'is_guest' => false, 'method' => 'email_code',
+        'signup_screen' => 'sheet', 'email_verified' => true,
     ] + ($created ? UserSignups::analyticsSource($body) : []));
     if ($created) AnalyticsService::mergeGuest($user['id'], $guestId);
     Response::json(['user' => AuthService::ownFields($user), 'token' => $user['_token'], 'created' => $created], $created ? 201 : 200);
+});
+
+/** Admin › Teaser funnel's "Confirmed later" (2026-12-17): an account created unconfirmed confirmed its address. */
+function authEmailVerifiedEvent(string $userId, string $how): void
+{
+    try {
+        $st = Database::pdo()->prepare("SELECT extract(epoch FROM now() - created_at)::int FROM users WHERE id = ?");
+        $st->execute([$userId]);
+        AnalyticsService::capture('email_verified', $userId, ['user_id' => $userId, 'how' => $how, 'after_s' => (int) $st->fetchColumn()]);
+    } catch (\Throwable $e) {
+        error_log('[auth] email_verified event skipped: ' . $e->getMessage());
+    }
+}
+
+// POST /api/v1/auth/email-start {email, eula_accepted, nickname?, locale?, invite_code?, source…} - the app's account
+// sheet without the code (2026-12-17, owner). A NEW address: the account is created at once, unconfirmed (pending), the
+// guest's guess, early guess bonus (one per device) and "I'm in" go with it, and a confirmation link is emailed after
+// the answer (never waited for). An address that has an account: {next: 'code'} (the code signs in to it). 201 {user,
+// token, created: true} | 200 {next: 'code'}.
+$router->add('POST', '/api/v1/auth/email-start', function () {
+    enforceRateLimit('auth_email_start', 10, 600);
+    $body = Request::json();
+    if ($body === null) Response::json(['error' => 'Invalid JSON body'], 400);
+    $email = EmailCode::normalizeEmail((string) ($body['email'] ?? ''));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 254) {
+        Response::json(['error' => 'Invalid email address', 'code' => 'invalid_email'], 422);
+    }
+    $existing = UserRepository::findByEmail($email);
+    if ($existing !== null) {
+        if (!empty($existing['deleted_at'])) Response::json(['error' => 'This email belonged to a deleted account. Use another email.', 'code' => 'account_deleted'], 409);
+        Response::json(['next' => 'code']);
+    }
+    if (($body['eula_accepted'] ?? null) !== true) Response::json(['error' => 'EULA acceptance required'], 422);
+    // Accounts made without a proof cost nothing: 5 an hour per network.
+    if (!DbRateLimiter::allow('auth_email_start|' . (Invites::ipHash() ?: Request::ip()), 5, 3600)) {
+        Response::json(['error' => 'Too many accounts from here. Try again in an hour.', 'code' => 'rate_limited'], 429);
+    }
+    $guestId  = GuestIdentity::current();
+    $nickname = is_string($body['nickname'] ?? null) && mb_strlen(trim($body['nickname'])) <= 20 ? $body['nickname'] : null;
+    try {
+        $user = AuthService::emailOnlySignup($email, $guestId, $nickname);
+    } catch (\Throwable $e) {
+        // Created by a parallel request a moment ago: that address now needs the code.
+        if (UserRepository::findByEmail($email) !== null) Response::json(['next' => 'code']);
+        throw $e;
+    }
+    Database::pdo()->prepare("UPDATE users SET email_pending_at = now() WHERE id = ? AND email_verified_at IS NULL")->execute([$user['id']]);
+    $user = (UserRepository::findById($user['id']) ?? $user) + ['_token' => $user['_token']];
+    Invites::recordDevice($user['id']);
+    GuestLinks::link($user['id'], $guestId, 'signup');
+    Invites::attribute($user['id'], isset($body['invite_code']) && is_string($body['invite_code']) ? $body['invite_code'] : null);
+    UserSignups::record($user, $body, $guestId, 'email_sheet');
+    UserSignups::touch($user['id']);
+    try { EmailCode::moveGuestInterest($user['id'], $guestId); } catch (\Throwable $e) { error_log('[auth-start] guest interest not moved: ' . $e->getMessage()); }
+    AnalyticsService::capture('user_registered', $user['id'], [
+        'guest_id' => $guestId, 'user_id' => $user['id'], 'is_guest' => false, 'method' => 'email_sheet',
+        'signup_screen' => 'sheet', 'email_verified' => false,
+    ] + UserSignups::analyticsSource($body));
+    AnalyticsService::mergeGuest($user['id'], $guestId);
+    // The answer first; the confirmation link after it (Resend can take a few seconds).
+    Response::jsonAndContinue(['user' => AuthService::ownFields($user), 'token' => $user['_token'], 'created' => true], 201);
+    try { EmailVerification::send($user); } catch (\Throwable $e) { error_log('[auth-start] confirmation link not sent: ' . $e->getMessage()); }
+    exit;
+});
+
+// POST /api/v1/auth/email/change {email} - an unconfirmed account corrects its address (2026-12-17: the confirmation
+// email bounced, a typo, or its owner took it back). The new address must be free; a new link goes to it after the
+// answer. {user}.
+$router->add('POST', '/api/v1/auth/email/change', function () {
+    $user = AuthService::requireAuth();
+    if (EmailVerification::isVerified($user)) Response::json(['error' => 'Your email is confirmed.', 'code' => 'verified'], 409);
+    if (!empty($user['password_hash'])) Response::json(['error' => 'Change it in your settings.', 'code' => 'not_allowed'], 409);
+    if (!DbRateLimiter::allow('email_change|' . $user['id'], 5, 3600)) {
+        Response::json(['error' => 'Too many changes. Try again in an hour.', 'code' => 'rate_limited'], 429);
+    }
+    $email = EmailCode::normalizeEmail((string) ((Request::json() ?? [])['email'] ?? ''));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 254) {
+        Response::json(['error' => 'Invalid email address', 'code' => 'invalid_email'], 422);
+    }
+    $other = UserRepository::findByEmail($email);
+    if ($other !== null && $other['id'] !== $user['id']) {
+        Response::json(['error' => 'This email already has an account. Use another one.', 'code' => 'email_taken'], 409);
+    }
+    try {
+        Database::pdo()->prepare("UPDATE users SET email = ?, email_pending_at = coalesce(email_pending_at, now()), email_bounced_at = NULL,
+                                  email_released_at = NULL WHERE id = ? AND email_verified_at IS NULL")->execute([$email, $user['id']]);
+    } catch (\PDOException $e) {
+        Response::json(['error' => 'This email already has an account. Use another one.', 'code' => 'email_taken'], 409);
+    }
+    $user = UserRepository::findById($user['id']) ?? $user;
+    Response::jsonAndContinue(['user' => AuthService::ownFields($user)]);
+    try { EmailVerification::send($user); } catch (\Throwable $e) { error_log('[auth] confirmation link not sent: ' . $e->getMessage()); }
+    exit;
+});
+
+// POST /api/v1/webhooks/resend - Resend's delivery events (2026-12-17): a hard bounce marks the address (EmailClaim).
+// Signed (Svix); the secret is RESEND_WEBHOOK_SECRET (Render). Without it: 503, nothing read.
+$router->add('POST', '/api/v1/webhooks/resend', function () {
+    $secret = (string) (getenv('RESEND_WEBHOOK_SECRET') ?: '');
+    if ($secret === '') Response::json(['error' => 'Not configured'], 503);
+    $raw = (string) file_get_contents('php://input');
+    $ok = EmailClaim::validSignature($secret, (string) ($_SERVER['HTTP_SVIX_ID'] ?? ''), (string) ($_SERVER['HTTP_SVIX_TIMESTAMP'] ?? ''),
+        $raw, (string) ($_SERVER['HTTP_SVIX_SIGNATURE'] ?? ''), time());
+    if (!$ok) Response::json(['error' => 'Bad signature'], 401);
+    $event = json_decode($raw, true);
+    $n = is_array($event) ? EmailClaim::markBounced(EmailClaim::hardBounceAddresses($event)) : 0;
+    Response::json(['ok' => true, 'marked' => $n]);
 });
 
 // GET|POST /api/v1/email/unsubscribe?t= - the daily challenge email's one-click unsubscribe (link and
@@ -1729,6 +1850,7 @@ $router->add('POST', '/api/v1/auth/verify-email', function () {
         Response::json(['error' => 'This link is no longer valid. Ask for a new one in the app.', 'code' => 'invalid_token'], 410);
     }
     if (!$already) {
+        authEmailVerifiedEvent($userId, 'link');
         // Their points count from now: the standings recompute at once (not at the cache's next refresh).
         foreach (Database::pdo()->query("SELECT id FROM contest_seasons WHERE status = 'running'")->fetchAll(PDO::FETCH_COLUMN) as $sid) Contest::forget((int) $sid);
     }
@@ -13273,6 +13395,11 @@ function dailyOwnProof(string $proofId, array $user): array
  */
 function dailyGateProofWrite(array $user, array $fields): void
 {
+    // Sign-up without the code (2026-12-17, owner): the first photo needs a confirmed address, so ranking points and
+    // prizes stay behind one. The app asks for the code before the camera; this is the server's guard.
+    if (class_exists('EmailClaim') && EmailClaim::isPending($user)) {
+        Response::json(['error' => 'Confirm your email to post a photo.', 'code' => 'email_unconfirmed'], 403);
+    }
     if (BanRepository::isBanned($user['guest_id'] ?? null, Request::ip())) {
         Response::json(['error' => 'You can no longer post here.', 'code' => 'banned'], 403);
     }
@@ -14984,6 +15111,8 @@ $router->add('GET', '/api/v1/spots/{id}', function (array $params) {
 // POST /api/v1/daily/proofs - publish my proof for today's challenge.
 $router->add('POST', '/api/v1/daily/proofs', function () {
     $user = AuthService::requireAuth('proof');
+    // An unconfirmed account (2026-12-17): the code first, whatever was sent (dailyGateProofWrite says it again).
+    if (EmailClaim::isPending($user)) Response::json(['error' => 'Confirm your email to post a photo.', 'code' => 'email_unconfirmed'], 403);
     if (!DbRateLimiter::allow('daily_proof|' . $user['id'], 10, 3600)) {
         Response::json(['error' => 'Too many tries - slow down.', 'code' => 'rate_limited'], 429);
     }
