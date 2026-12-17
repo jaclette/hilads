@@ -974,10 +974,14 @@ ${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? 
   window.addEventListener('pagehide',leave);
   // A first screen that didn't draw (2026-12-12): the options missing, flat or unstyled, or a page that can't scroll.
   // One screen before the guess (2026-12-13): a page that can't scroll is expected there; a key below the screen isn't.
-  setTimeout(function(){ try{ var pre=document.body.classList.contains('tz-pre'),o=document.querySelectorAll('.tz-key'),last=o[o.length-1],r=last&&last.getBoundingClientRect(),bg=last&&getComputedStyle(last).backgroundColor;
+  /* The render check (2026-12-17, owner): 13 of 16 'below_fold' reports came from Facebook's browser while it was still
+     opening (a window 0-167 px high); the page re-fits on every resize. Checked once the window is a screen high (300 px
+     or more) and the fonts are in, at most 10 s after load. */
+  var rcAt=Date.now(),rcWait=function(fn){ var go=function(){ if(innerHeight>=300&&(!document.fonts||document.fonts.status!=='loading'))return setTimeout(fn,400); if(Date.now()-rcAt<10000)setTimeout(go,500); }; go(); };
+  setTimeout(function(){ rcWait(function(){ try{ var pre=document.body.classList.contains('tz-pre'),o=document.querySelectorAll('.tz-key'),last=o[o.length-1],r=last&&last.getBoundingClientRect(),bg=last&&getComputedStyle(last).backgroundColor;
     var why=!document.getElementById('s-hero')?null:!o.length?'no_options':r.height<30?'flat_options':bg!=='rgb(255, 248, 241)'?'unstyled':pre&&r.bottom>window.innerHeight+2&&!sc.scrollTop?'below_fold':null;
-    if(why&&window.__joinErr)window.__joinErr('render',why,{options:o.length,opt_h:r?Math.round(r.height):null,opt_bottom:r?Math.round(r.bottom):null,bg:bg||null,fonts:document.fonts?document.fonts.status:null});
-  }catch(e){} },2500);
+    if(why&&window.__joinErr)window.__joinErr('render',why,{options:o.length,opt_h:r?Math.round(r.height):null,opt_bottom:r?Math.round(r.bottom):null,bg:bg||null,fonts:document.fonts?document.fonts.status:null,waited_ms:Date.now()-rcAt});
+  }catch(e){} }); },2500);
   /* Opening the store (2026-12-16, owner): the method from STORE_OPEN, then a 2 s watch. The page going to the background
      (another app took the screen) = the store app opened ('left'); the page unloading = the webview loaded the store's
      website itself ('navigated', a failure); still visible after 2 s = nothing opened ('stayed'). store_open_result per
@@ -1177,7 +1181,12 @@ keys.forEach(function(b){b.addEventListener('click',function(){stop();guess(b)})
 /* Dead taps (2026-12-13): before a guess, a tap on no button or link, with what was touched; 3 a visit at most. */
 document.addEventListener('click',function(e){ if(!body.classList.contains('tz-pre')||dead>=3)return; var t=e.target;
   if(!t||!t.closest||t.closest('a,button,input,label,select,textarea,summary,#consent'))return;
-  var el=t.closest('[data-dead]');dead++;cap('join_dead_tap',{element:el?el.dataset.dead:'background'}); },true);
+  var el=t.closest('[data-dead]'),near=null;dead++;
+  // Where it landed (2026-12-17, owner: 19 people with dead taps, all in Facebook's browser): height on screen in %, and
+  // the distance to the nearest card; then the cards press down once, quickly, to show what to tap.
+  try{keys.forEach(function(k){var r=k.getBoundingClientRect(),d=e.clientY<r.top?r.top-e.clientY:e.clientY>r.bottom?e.clientY-r.bottom:0;if(near===null||d<near)near=Math.round(d)})}catch(x){}
+  cap('join_dead_tap',{element:el?el.dataset.dead:'background',y_pct:innerHeight?Math.round(e.clientY/innerHeight*100):null,card_px:near,vh:innerHeight});
+  if(!reduce)keys.forEach(function(k,i){setTimeout(function(){k.classList.add('ghost');setTimeout(function(){k.classList.remove('ghost')},220)},120+i*260)}); },true);
 /* A tap that never reached the API (closed tab, lost connection): sent again on the next visit. */
 var pend=null;try{pend=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
 var pendKey=!B.preview&&pend&&Number(pend.s)===Number(Z.seasonId)?keys.filter(function(x){return x.dataset.option===pend.o})[0]:null;
