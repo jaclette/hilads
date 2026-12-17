@@ -879,6 +879,29 @@
       "wrong": "Sai địa chỉ?",
       "errTaken": "Email này đã có tài khoản. Dùng email khác nhé.",
       "recover": "Tài khoản chưa xác nhận không thể khôi phục."
+    },
+    "celebrate": {
+      "stamp": "ĐÃ THAM GIA",
+      "title": "Bạn đã tham gia.",
+      "playingAs": "Chơi với tên",
+      "change": "Đổi",
+      "guess": "Dự đoán của bạn",
+      "guessLocked": "{{country}}, đã chốt",
+      "headStart": "Điểm khởi đầu",
+      "banked": "Đã có {{n}} điểm",
+      "answer": "Đáp án",
+      "notify": "Báo cho tôi",
+      "notifyOn": "Đã bật thông báo",
+      "notifySettings": "Bật trong Cài đặt",
+      "wait": "TRONG LÚC CHỜ",
+      "playTitle": "Chơi thử thách hôm nay",
+      "playText": "Luyện tập cùng cộng đồng. Điểm cuộc thi bắt đầu tính từ {{date}}.",
+      "playNow": "Chơi ngay",
+      "close": "Đóng",
+      "save": "Lưu",
+      "cancel": "Hủy",
+      "usernameShort": "Ít nhất 3 ký tự.",
+      "usernameRules": "Chỉ dùng chữ, số và một dấu gạch dưới."
     }
   },
   "hub": {

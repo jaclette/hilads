@@ -897,6 +897,29 @@
       "wrong": "Falsche Adresse?",
       "errTaken": "Diese E-Mail hat schon ein Konto. Nimm eine andere.",
       "recover": "Ein unbestätigtes Konto kann nicht wiederhergestellt werden."
+    },
+    "celebrate": {
+      "stamp": "DU BIST DABEI",
+      "title": "Du bist dabei.",
+      "playingAs": "Du spielst als",
+      "change": "Ändern",
+      "guess": "Dein Tipp",
+      "guessLocked": "{{country}}, festgelegt",
+      "headStart": "Vorsprung",
+      "banked": "{{n}} Punkte sicher",
+      "answer": "Antwort",
+      "notify": "Benachrichtige mich",
+      "notifyOn": "Benachrichtigungen an",
+      "notifySettings": "In den Einstellungen aktivieren",
+      "wait": "BIS ES LOSGEHT",
+      "playTitle": "Spiel die heutige Challenge",
+      "playText": "Übe mit der Community. Wettbewerbspunkte gibt es ab dem {{date}}.",
+      "playNow": "Jetzt spielen",
+      "close": "Schließen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "usernameShort": "Mindestens 3 Zeichen.",
+      "usernameRules": "Nur Buchstaben, Zahlen und einzelne Unterstriche."
     }
   },
   "hub": {

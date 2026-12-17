@@ -879,6 +879,29 @@
       "wrong": "地址不对？",
       "errTaken": "这个邮箱已经有账号了，换一个吧。",
       "recover": "未确认的账号无法找回。"
+    },
+    "celebrate": {
+      "stamp": "已加入",
+      "title": "你加入了。",
+      "playingAs": "你的用户名",
+      "change": "更改",
+      "guess": "你的竞猜",
+      "guessLocked": "{{country}}，已锁定",
+      "headStart": "领先优势",
+      "banked": "已存入 {{n}} 分",
+      "answer": "答案",
+      "notify": "提醒我",
+      "notifyOn": "通知已开启",
+      "notifySettings": "去设置里开启",
+      "wait": "等待期间",
+      "playTitle": "玩今天的挑战",
+      "playText": "和大家一起练习。比赛积分从{{date}}开始计算。",
+      "playNow": "立即开玩",
+      "close": "关闭",
+      "save": "保存",
+      "cancel": "取消",
+      "usernameShort": "至少 3 个字符。",
+      "usernameRules": "只能用字母、数字和单个下划线。"
     }
   },
   "hub": {

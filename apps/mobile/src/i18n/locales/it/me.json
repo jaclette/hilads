@@ -911,6 +911,29 @@
       "wrong": "Indirizzo sbagliato?",
       "errTaken": "Questa email ha già un account. Usane un'altra.",
       "recover": "Un account non confermato non si può recuperare."
+    },
+    "celebrate": {
+      "stamp": "SEI DENTRO",
+      "title": "Sei dentro.",
+      "playingAs": "Giochi come",
+      "change": "Cambia",
+      "guess": "La tua scelta",
+      "guessLocked": "{{country}}, bloccata",
+      "headStart": "Vantaggio",
+      "banked": "{{n}} punti in cassa",
+      "answer": "Risposta",
+      "notify": "Avvisami",
+      "notifyOn": "Notifiche attive",
+      "notifySettings": "Attivale nelle Impostazioni",
+      "wait": "NELL'ATTESA",
+      "playTitle": "Gioca la sfida di oggi",
+      "playText": "Allenati con la community. I punti del concorso partono il {{date}}.",
+      "playNow": "Gioca ora",
+      "close": "Chiudi",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "usernameShort": "Almeno 3 caratteri.",
+      "usernameRules": "Solo lettere, numeri e trattini bassi singoli."
     }
   },
   "hub": {

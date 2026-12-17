@@ -897,6 +897,29 @@
       "wrong": "Wrong address?",
       "errTaken": "This email already has an account. Use another one.",
       "recover": "An unconfirmed account can't be recovered."
+    },
+    "celebrate": {
+      "stamp": "YOU'RE IN",
+      "title": "You're in.",
+      "playingAs": "Playing as",
+      "change": "Change",
+      "guess": "Your guess",
+      "guessLocked": "{{country}}, locked",
+      "headStart": "Head start",
+      "banked": "{{n}} points banked",
+      "answer": "Answer",
+      "notify": "Notify me",
+      "notifyOn": "Notifications on",
+      "notifySettings": "Turn on in Settings",
+      "wait": "WHILE YOU WAIT",
+      "playTitle": "Play today's challenge",
+      "playText": "Practice with the community. Contest points start {{date}}.",
+      "playNow": "Play now",
+      "close": "Close",
+      "save": "Save",
+      "cancel": "Cancel",
+      "usernameShort": "At least 3 characters.",
+      "usernameRules": "Letters, numbers and single underscores only."
     }
   },
   "hub": {

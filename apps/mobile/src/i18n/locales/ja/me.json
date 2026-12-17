@@ -879,6 +879,29 @@
       "wrong": "アドレスが違いますか？",
       "errTaken": "このメールアドレスにはすでにアカウントがあります。別のアドレスを使ってください。",
       "recover": "確認されていないアカウントは復元できません。"
+    },
+    "celebrate": {
+      "stamp": "参加完了",
+      "title": "参加完了！",
+      "playingAs": "プレイヤー名",
+      "change": "変更",
+      "guess": "あなたの予想",
+      "guessLocked": "{{country}}（確定）",
+      "headStart": "スタートボーナス",
+      "banked": "{{n}}ポイント獲得済み",
+      "answer": "答え",
+      "notify": "知らせて",
+      "notifyOn": "通知オン",
+      "notifySettings": "設定でオンにする",
+      "wait": "待っているあいだに",
+      "playTitle": "今日のチャレンジをプレイ",
+      "playText": "みんなと練習しよう。コンテストのポイントは{{date}}から。",
+      "playNow": "今すぐプレイ",
+      "close": "閉じる",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "usernameShort": "3文字以上にしてください。",
+      "usernameRules": "使えるのは英字、数字、1つずつのアンダースコアだけです。"
     }
   },
   "hub": {

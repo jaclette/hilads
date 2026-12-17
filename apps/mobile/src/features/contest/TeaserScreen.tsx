@@ -22,6 +22,8 @@ import { Confetti } from '@/ui/joy';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { AccountSheet } from './AccountSheet';
 import { PendingEmailCard } from './ConfirmEmailSheet';
+import { SignupCelebration } from './SignupCelebration';
+import { holdPlacedBanner } from '@/components/PlacedCityBanner';
 import { takeCarriedGuess } from './carriedGuess';
 import { endFirstRun, firstRunMode, firstRunToGuess } from './firstRun';
 import type { ShareContent } from '@/features/share/content';
@@ -35,6 +37,9 @@ import type { ShareContent } from '@/features/share/content';
 // Signing up swaps the guest's screen for the account's (a remount): what the sheet just did is kept here, per season.
 let signedUpSeason: number | null = null;
 let pendingInSeason: number | null = null;
+// The after-sign-up celebration (2026-12-17): only for an account created from the sheet, once; its "Notify me" asks for
+// push, so the account's own "I'm in" then registers without the system prompt.
+let celebrateSeason: number | null = null;
 
 export function TeaserScreen({ data }: { data: ContestOverview }) {
   const styles = useThemedStyles(makeStyles);
@@ -86,8 +91,11 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   useEffect(() => {
     if (pendingInSeason !== s.id || !account) return;
     pendingInSeason = null;
-    if (!notify.notified) { track('teaser_in', { guest: false, surface: 'app', via: 'signup_sheet' }); void notify.notify(); }
+    if (!notify.notified) { track('teaser_in', { guest: false, surface: 'app', via: 'signup_sheet' }); void notify.notify({ prompt: celebrateSeason !== s.id }); }
   }, [account, notify, s.id]);
+  const celebrating = celebrateSeason === s.id && !!account;
+  // The "We placed you in …" banner waits while the account sheet is open (the celebration holds it too).
+  useEffect(() => (sheet ? holdPlacedBanner('account-sheet') : undefined), [sheet]);
   // Android: a guess made on the web before the install (Play's install referrer) is placed here, then the sheet
   // opens for a guest (2026-12-12). Once per install; never over a guess already made.
   useEffect(() => {
@@ -229,11 +237,15 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     <View style={styles.bar} testID={notify.notified ? 'teaser-in-done' : 'teaser-in'}>
       {notify.notified || signedUp ? (
         signedUp && answerDate ? (
-        <View style={styles.barRow}>
-          <Text style={styles.barDone} numberOfLines={2} testID="teaser-signed-up">
+        <View style={styles.barCol}>
+          <Text style={styles.barDoneFull} numberOfLines={2} testID="teaser-signed-up">
             {gb?.banked && startDate ? t('trip.account.doneBonus', { n: gb.points, date: startDate }) : t('trip.account.done', { date: answerDate })}</Text>
-          <Button variant="secondary" label={t('trip.account.today')} size="sm" testID="teaser-see-today"
-                  onPress={() => { track('signup_done_today', { source: 'teaser' }); router.push('/(tabs)/today' as never); }} />
+          <View style={styles.barRow}>
+            <Button variant="secondary" label={t('trip.account.today')} size="sm" testID="teaser-see-today" style={styles.barBtn}
+                    onPress={() => { track('signup_done_today', { source: 'teaser' }); router.push('/(tabs)/today' as never); }} />
+            <Button variant="secondary" icon="person-add-outline" label={t('trip.bn.act.inviteShort')} size="sm" testID="teaser-invite"
+                    onPress={() => router.push('/invite' as never)} />
+          </View>
         </View>
         ) : (
         <View style={styles.barRow}>
@@ -256,7 +268,16 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     <ShareSheet content={shareContent} source="teaser" onClose={() => setShareContent(null)} />
     <AccountSheet visible={sheet} source="teaser" answerDate={answerDate} bonusPoints={gb?.open && tz.myGuess ? gb.points : null} onClose={() => { setSheet(false); endFirstRun(); }}
                   onNotNow={() => { setSheet(false); endFirstRun(); imIn(); }}
-                  onDone={() => { setSheet(false); endFirstRun(); pendingInSeason = s.id; signedUpSeason = s.id; rerender(n => n + 1); setBurst(b => b + 1); }} />
+                  onDone={created => {
+                    setSheet(false); endFirstRun(); pendingInSeason = s.id; signedUpSeason = s.id;
+                    if (created) celebrateSeason = s.id; else setBurst(b => b + 1);
+                    rerender(n => n + 1);
+                  }} />
+    <SignupCelebration visible={celebrating} answerDate={answerDate} startDate={startDate}
+                       guess={tz.options.find(o => o.key === tz.myGuess)?.label ?? null}
+                       bonus={gb?.banked ? gb.points : null}
+                       onClose={() => { celebrateSeason = null; rerender(n => n + 1); }}
+                       onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/(tabs)/today' as never); }} />
     </View>
   );
 }
@@ -313,7 +334,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   answerSub: { ...Type.caption, fontWeight: '700', color: c.muted, marginTop: -4 },
   bar:     { paddingHorizontal: Gutter, paddingTop: Space.sm, paddingBottom: Space.sm, gap: 4, backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.line },
   barRow:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  barCol:  { gap: Space.sm },
+  barBtn:  { flex: 1 },
   barDone: { ...Type.body, fontWeight: '800', color: c.text, flex: 1 },
+  barDoneFull: { ...Type.body, fontWeight: '800', color: c.text },
   barNote: { ...Type.caption, fontSize: 11, lineHeight: 14, color: c.muted, textAlign: 'center' },
   how:     { gap: 8, padding: Space.md, borderRadius: Radius.card, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line },
   howTitle:{ ...Type.body, fontWeight: '900', color: c.text },

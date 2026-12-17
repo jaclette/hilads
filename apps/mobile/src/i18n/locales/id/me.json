@@ -879,6 +879,29 @@
       "wrong": "Alamatnya salah?",
       "errTaken": "Email ini sudah punya akun. Pakai email lain.",
       "recover": "Akun yang belum dikonfirmasi tidak bisa dipulihkan."
+    },
+    "celebrate": {
+      "stamp": "KAMU IKUT",
+      "title": "Kamu ikut.",
+      "playingAs": "Main sebagai",
+      "change": "Ubah",
+      "guess": "Tebakanmu",
+      "guessLocked": "{{country}}, terkunci",
+      "headStart": "Start lebih dulu",
+      "banked": "{{n}} poin tersimpan",
+      "answer": "Jawaban",
+      "notify": "Kabari aku",
+      "notifyOn": "Notifikasi aktif",
+      "notifySettings": "Aktifkan di Pengaturan",
+      "wait": "SAMBIL MENUNGGU",
+      "playTitle": "Main tantangan hari ini",
+      "playText": "Latihan bareng komunitas. Poin kontes mulai dihitung {{date}}.",
+      "playNow": "Main sekarang",
+      "close": "Tutup",
+      "save": "Simpan",
+      "cancel": "Batal",
+      "usernameShort": "Minimal 3 karakter.",
+      "usernameRules": "Hanya huruf, angka, dan satu garis bawah."
     }
   },
   "hub": {

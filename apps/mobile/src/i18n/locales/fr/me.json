@@ -911,6 +911,29 @@
       "wrong": "Mauvaise adresse ?",
       "errTaken": "Cet email a déjà un compte. Utilise-en un autre.",
       "recover": "Un compte non confirmé ne peut pas être récupéré."
+    },
+    "celebrate": {
+      "stamp": "TU EN ES",
+      "title": "Tu en es.",
+      "playingAs": "Ton pseudo",
+      "change": "Modifier",
+      "guess": "Ton pronostic",
+      "guessLocked": "{{country}}, verrouillé",
+      "headStart": "Avance",
+      "banked": "{{n}} points en banque",
+      "answer": "Réponse",
+      "notify": "Me prévenir",
+      "notifyOn": "Notifications activées",
+      "notifySettings": "Activer dans les Réglages",
+      "wait": "EN ATTENDANT",
+      "playTitle": "Joue le défi du jour",
+      "playText": "Entraîne-toi avec la communauté. Les points du concours commencent le {{date}}.",
+      "playNow": "Jouer",
+      "close": "Fermer",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "usernameShort": "3 caractères minimum.",
+      "usernameRules": "Lettres, chiffres et tirets bas simples uniquement."
     }
   },
   "hub": {

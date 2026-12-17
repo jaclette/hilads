@@ -897,6 +897,29 @@
       "wrong": "Mali ang address?",
       "errTaken": "May account na ang email na ito. Gumamit ng iba.",
       "recover": "Hindi mababawi ang account na hindi naka-confirm."
+    },
+    "celebrate": {
+      "stamp": "KASALI KA NA",
+      "title": "Kasali ka na.",
+      "playingAs": "Naglalaro bilang",
+      "change": "Palitan",
+      "guess": "Ang hula mo",
+      "guessLocked": "{{country}}, naka-lock",
+      "headStart": "Lamang",
+      "banked": "{{n}} points nakatabi na",
+      "answer": "Sagot",
+      "notify": "I-notify ako",
+      "notifyOn": "Naka-on ang notifications",
+      "notifySettings": "I-on sa Settings",
+      "wait": "HABANG NAGHIHINTAY",
+      "playTitle": "Laruin ang challenge ngayon",
+      "playText": "Mag-practice kasama ang community. Magsisimula ang contest points sa {{date}}.",
+      "playNow": "Laro na",
+      "close": "Isara",
+      "save": "I-save",
+      "cancel": "Kanselahin",
+      "usernameShort": "Hindi bababa sa 3 character.",
+      "usernameRules": "Letra, numero at isang underscore lang."
     }
   },
   "hub": {

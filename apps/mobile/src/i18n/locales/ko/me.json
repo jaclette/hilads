@@ -879,6 +879,29 @@
       "wrong": "주소가 틀렸나요?",
       "errTaken": "이 이메일은 이미 계정이 있어요. 다른 이메일을 사용하세요.",
       "recover": "확인되지 않은 계정은 복구할 수 없어요."
+    },
+    "celebrate": {
+      "stamp": "참가 완료",
+      "title": "참가 완료!",
+      "playingAs": "플레이 이름",
+      "change": "변경",
+      "guess": "내 예상",
+      "guessLocked": "{{country}}, 확정",
+      "headStart": "출발 보너스",
+      "banked": "{{n}}포인트 적립",
+      "answer": "정답",
+      "notify": "알림 받기",
+      "notifyOn": "알림 켜짐",
+      "notifySettings": "설정에서 켜기",
+      "wait": "기다리는 동안",
+      "playTitle": "오늘의 챌린지 하기",
+      "playText": "커뮤니티와 함께 연습해 보세요. 대회 포인트는 {{date}}부터 쌓여요.",
+      "playNow": "지금 하기",
+      "close": "닫기",
+      "save": "저장",
+      "cancel": "취소",
+      "usernameShort": "3자 이상 입력하세요.",
+      "usernameRules": "영문, 숫자, 밑줄 하나씩만 쓸 수 있어요."
     }
   },
   "hub": {

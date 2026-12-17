@@ -897,6 +897,29 @@
       "wrong": "Verkeerd adres?",
       "errTaken": "Dit e-mailadres heeft al een account. Gebruik een ander.",
       "recover": "Een onbevestigd account kun je niet terugkrijgen."
+    },
+    "celebrate": {
+      "stamp": "JE DOET MEE",
+      "title": "Je doet mee.",
+      "playingAs": "Je speelt als",
+      "change": "Wijzigen",
+      "guess": "Jouw gok",
+      "guessLocked": "{{country}}, vastgezet",
+      "headStart": "Voorsprong",
+      "banked": "{{n}} punten binnen",
+      "answer": "Antwoord",
+      "notify": "Laat het me weten",
+      "notifyOn": "Meldingen aan",
+      "notifySettings": "Zet aan in Instellingen",
+      "wait": "IN DE TUSSENTIJD",
+      "playTitle": "Speel de challenge van vandaag",
+      "playText": "Oefen met de community. Wedstrijdpunten tellen vanaf {{date}}.",
+      "playNow": "Nu spelen",
+      "close": "Sluiten",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "usernameShort": "Minstens 3 tekens.",
+      "usernameRules": "Alleen letters, cijfers en losse underscores."
     }
   },
   "hub": {

@@ -879,6 +879,29 @@
       "wrong": "地址不對？",
       "errTaken": "這個電子郵件已經有帳號了，換一個吧。",
       "recover": "未確認的帳號無法找回。"
+    },
+    "celebrate": {
+      "stamp": "已加入",
+      "title": "你加入了。",
+      "playingAs": "你的使用者名稱",
+      "change": "更改",
+      "guess": "你的猜測",
+      "guessLocked": "{{country}}，已鎖定",
+      "headStart": "領先優勢",
+      "banked": "已存入 {{n}} 分",
+      "answer": "答案",
+      "notify": "提醒我",
+      "notifyOn": "通知已開啟",
+      "notifySettings": "到設定裡開啟",
+      "wait": "等待期間",
+      "playTitle": "玩今天的挑戰",
+      "playText": "和大家一起練習。比賽積分從{{date}}開始計算。",
+      "playNow": "立即開玩",
+      "close": "關閉",
+      "save": "儲存",
+      "cancel": "取消",
+      "usernameShort": "至少 3 個字元。",
+      "usernameRules": "只能用字母、數字和單個底線。"
     }
   },
   "hub": {

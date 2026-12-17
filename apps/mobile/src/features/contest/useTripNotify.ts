@@ -27,12 +27,14 @@ export function useTripNotify(data: ContestOverview | null, onDone?: (d: Contest
   const s = data?.season ?? null;
   const me = data?.me ?? null;
   const notified = !!s && (me?.joined === true || !!(me && (me as ContestMeNotJoined).notified) || (!account && guestDone === s.id));
-  const notify = async () => {
+  // prompt false (2026-12-17): the account's "I'm in" right after sign-up registers without the system prompt; the
+  // celebration's "Notify me" asks.
+  const notify = async (opts: { prompt?: boolean } = {}) => {
     if (!s || notified || busy) return;
     const guestId = account ? null : identity?.guestId ?? null;
     setBusy(true);
     try {
-      await requestAndRegisterPush(guestId, { prompt: true }).catch(() => null);
+      await requestAndRegisterPush(guestId, { prompt: opts.prompt !== false }).catch(() => null);
       const res = await notifyContest(s.id, i18n.language, guestId);
       if (account) { setContestOverview(res); onDone?.(res); }
       else { guestDone = s.id; AsyncStorage.setItem(KEY, String(s.id)).catch(() => {}); subs.forEach(f => f()); }
