@@ -245,6 +245,8 @@ final class Invites
                 error_log("[invites] no credit {$inviterId} <- {$proof['user_id']}: {$why}");
                 return $why;
             }
+            // The contest's invite bonus (2026-12-17, ContestInvites): its own record, whatever the regular cap says.
+            if (class_exists('ContestInvites')) ContestInvites::credit((string) $inviterId, (string) $proof['user_id'], isset($proof['id']) ? (string) $proof['id'] : null);
             $season = Scoring::season((string) $proof['challenge_date']);
             $count  = self::seasonCount((string) $inviterId, $season, 'friend_joined');
             if ($count >= (int) Scoring::config()['invites_per_season']) return 'cap';
@@ -288,9 +290,11 @@ final class Invites
      * Moderation removed or rejected a photo: the friend_joined it earned the inviter goes
      * (and the season's crew bonus when the crew is no longer complete).
      */
-    public static function revokeForPhoto(string $friendId, string $challengeId): void
+    public static function revokeForPhoto(string $friendId, string $challengeId, ?string $proofId = null): void
     {
         $pdo  = Database::pdo();
+        // The contest's invite bonus for that photo goes too (all of the friend's when the photo id isn't known).
+        if (class_exists('ContestInvites')) ContestInvites::revoke($friendId, $proofId);
         $stmt = $pdo->prepare("DELETE FROM score_events WHERE kind = 'friend_joined' AND subject_user_id = ? AND daily_challenge_id = ?
                                RETURNING user_id, (SELECT challenge_date::text FROM daily_challenges WHERE id = daily_challenge_id) AS date");
         $stmt->execute([$friendId, $challengeId]);

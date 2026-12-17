@@ -184,6 +184,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/ContestTeaser.php';
     require_once __DIR__ . '/../src/ContestTeaserStats.php';
     require_once __DIR__ . '/../src/ContestBonus.php';
+    require_once __DIR__ . '/../src/ContestInvites.php';
     require_once __DIR__ . '/../src/TeaserFunnel.php';
     require_once __DIR__ . '/../src/AppReach.php';
     require_once __DIR__ . '/../src/JoinPreview.php';
@@ -413,6 +414,7 @@ require_once __DIR__ . '/../src/ContestNotify.php';
 require_once __DIR__ . '/../src/ContestTeaser.php';
 require_once __DIR__ . '/../src/ContestTeaserStats.php';
 require_once __DIR__ . '/../src/ContestBonus.php';
+require_once __DIR__ . '/../src/ContestInvites.php';
 require_once __DIR__ . '/../src/EmailCode.php';
 require_once __DIR__ . '/../src/TeaserFunnel.php';
 require_once __DIR__ . '/../src/AppReach.php';

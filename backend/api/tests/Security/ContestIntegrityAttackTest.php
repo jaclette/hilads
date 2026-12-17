@@ -25,7 +25,7 @@ final class ContestIntegrityAttackTest extends TestCase
         $u = parse_url(E2E::localDatabaseUrl());
         Database::setInstance(new PDO(sprintf('pgsql:host=%s;port=%d;dbname=%s', $u['host'], $u['port'], ltrim($u['path'], '/')),
             urldecode($u['user']), urldecode($u['pass']), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]));
-        foreach (['Cache', 'DailyClock', 'Scoring', 'DailyResults', 'Contest'] as $c) {
+        foreach (['Cache', 'DailyClock', 'Scoring', 'DailyResults', 'Contest', 'ContestInvites'] as $c) {
             require_once __DIR__ . '/../../src/' . $c . '.php';
         }
         $this->cleanup();
@@ -107,11 +107,14 @@ final class ContestIntegrityAttackTest extends TestCase
         $this->event('a', 'daily_top1', Scoring::points('daily_top1'), self::P . 'pa');
         $this->event('b', 'daily_top2', Scoring::points('daily_top2'), self::P . 'pb');
         $this->event('u', 'daily_top3', Scoring::points('daily_top3'), self::P . 'pu');
-        $this->event('a', 'friend_joined', 10, null, 'fq');
-        $this->event('a', 'friend_joined', 10, null, 'fu');
-        $pdo->prepare("INSERT INTO contest_seasons (name, start_date, end_date, final_week_start, status, is_test) VALUES (?, '2020-01-01', '2020-01-10', '2020-01-08', 'running', false) RETURNING id")
+        $pdo->prepare("INSERT INTO contest_seasons (name, start_date, end_date, final_week_start, status, is_test, invite_bonus_on) VALUES (?, '2020-01-01', '2020-01-10', '2020-01-08', 'running', false, true) RETURNING id")
             ->execute([self::P . 'season']);
         $this->seasonId = (int) $pdo->query("SELECT id FROM contest_seasons WHERE name = '" . self::P . "season'")->fetchColumn();
+        // A invited a real friend and a throwaway, both credited (the invite bonus, 2026-12-17): only the real one counts.
+        foreach (['fq', 'fu'] as $f) {
+            $pdo->prepare("INSERT INTO contest_invite_credits (season_id, inviter_id, friend_id, points) VALUES (?, ?, ?, 10)")
+                ->execute([$this->seasonId, self::P . 'a', self::P . $f]);
+        }
         foreach (['a', 'b', 'u'] as $id) {
             $pdo->prepare("INSERT INTO contest_participants (season_id, user_id, age_confirmed, country, rules_accepted_at, joined_at) VALUES (?, ?, true, 'FR', now(), '2019-12-31 00:00:00+00')")
                 ->execute([$this->seasonId, self::P . $id]);

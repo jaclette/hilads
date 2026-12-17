@@ -6068,4 +6068,36 @@ run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_pending_at TIMESTAMP
 run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_bounced_at TIMESTAMPTZ", 'users.email_bounced_at');
 run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_released_at TIMESTAMPTZ", 'users.email_released_at');
 
+// The contest's invite bonus (2026-12-17, owner, ContestInvites): +10 per friend whose first photo is approved, whatever
+// the date, before the final week; at most 5 friends for the whole contest, +50 at the 5th. Its own records, like the
+// early guess bonus. Admin can cancel one friend's credit (contest_invalidations kind 'invite'; 'bonus' was already read).
+// On for the real seasons not ended whose final week is still ahead, only when the columns are first added (a later
+// migrate never overrides Admin's switch).
+// Reversal: DROP TABLE contest_invite_credits; ALTER TABLE contest_seasons DROP COLUMN invite_bonus_on, invite_bonus_points,
+// invite_bonus_cap, invite_crew_points; restore contest_invalidations_kind_check to ('photo', 'vote').
+$inviteColsNew = !$pdo->query("SELECT 1 FROM information_schema.columns WHERE table_name = 'contest_seasons' AND column_name = 'invite_bonus_on'")->fetchColumn();
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS invite_bonus_on BOOLEAN NOT NULL DEFAULT false", 'contest_seasons.invite_bonus_on');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS invite_bonus_points INT NOT NULL DEFAULT 10 CHECK (invite_bonus_points >= 0)", 'contest_seasons.invite_bonus_points');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS invite_bonus_cap INT NOT NULL DEFAULT 5 CHECK (invite_bonus_cap >= 1)", 'contest_seasons.invite_bonus_cap');
+run($pdo, "ALTER TABLE contest_seasons ADD COLUMN IF NOT EXISTS invite_crew_points INT NOT NULL DEFAULT 50 CHECK (invite_crew_points >= 0)", 'contest_seasons.invite_crew_points');
+if ($inviteColsNew) {
+    run($pdo, "UPDATE contest_seasons SET invite_bonus_on = true WHERE NOT is_test AND status NOT IN ('ended', 'archived') AND final_week_start > current_date", 'contest_seasons invite bonus on');
+}
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS contest_invite_credits (
+        id          BIGSERIAL   PRIMARY KEY,
+        season_id   INT         NOT NULL REFERENCES contest_seasons(id) ON DELETE CASCADE,
+        inviter_id  TEXT        NOT NULL,
+        friend_id   TEXT        NOT NULL,
+        proof_id    TEXT,
+        points      INT         NOT NULL CHECK (points >= 0),
+        credited_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        UNIQUE (season_id, friend_id)
+    )
+", 'contest_invite_credits');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_contest_invite_credits_inviter ON contest_invite_credits (season_id, inviter_id)", 'idx_contest_invite_credits_inviter');
+run($pdo, "ALTER TABLE contest_invite_credits ENABLE ROW LEVEL SECURITY", 'contest_invite_credits rls');
+run($pdo, "ALTER TABLE contest_invalidations DROP CONSTRAINT IF EXISTS contest_invalidations_kind_check", 'contest_invalidations drop kind check');
+run($pdo, "ALTER TABLE contest_invalidations ADD CONSTRAINT contest_invalidations_kind_check CHECK (kind IN ('photo', 'vote', 'bonus', 'invite'))", 'contest_invalidations kind check');
+
 echo "\nDone.\n";

@@ -171,6 +171,11 @@ final class Contest
         $r['guess_bonus_on'] = DailyProofRepository::bool($r['guess_bonus_on'] ?? false);
         $r['guess_bonus_points'] = (int) ($r['guess_bonus_points'] ?? 10);
         $r['guess_bonus_deadline'] = ($r['guess_bonus_deadline'] ?? null) ?: null;
+        // The invite bonus (2026-12-17, ContestInvites; absent before the migration = off).
+        $r['invite_bonus_on'] = DailyProofRepository::bool($r['invite_bonus_on'] ?? false);
+        $r['invite_bonus_points'] = (int) ($r['invite_bonus_points'] ?? 10);
+        $r['invite_bonus_cap'] = max(1, (int) ($r['invite_bonus_cap'] ?? 5));
+        $r['invite_crew_points'] = (int) ($r['invite_crew_points'] ?? 50);
         $prize = json_decode((string) ($r['prize_i18n'] ?? ''), true);
         $r['prize_i18n'] = is_array($prize) && $prize !== [] ? $prize : self::DEFAULT_PRIZE;
         $fb = json_decode((string) ($r['fallback_prize_i18n'] ?? ''), true);
@@ -440,6 +445,16 @@ final class Contest
             }
         }
 
+        // The invite bonus (2026-12-17, ContestInvites): counted like the early guess bonus, for every participant.
+        $invites = class_exists('ContestInvites') ? ContestInvites::forSeason($season) : [];
+        foreach ($participants as $p) {
+            $id = (string) $p['user_id'];
+            if (isset($invites[$id])) {
+                $totals[$id] ??= self::emptyTotals();
+                $totals[$id]['invite'] = $invites[$id];
+            }
+        }
+
         $stmt = $pdo->prepare("SELECT user_id, points FROM contest_headstart WHERE season_id = ?");
         $stmt->execute([$season['id']]);
         $headstart = array_map('intval', $stmt->fetchAll(PDO::FETCH_KEY_PAIR));
@@ -470,17 +485,17 @@ final class Contest
      * - podium points are recomputed: each closed day's world top 3 (DailyResults' rule: most likes, then the earliest
      *   posted, then the id; MIN_VOTES_TO_WIN; podium_min_photos pays only the first on a small day) counting only
      *   likes from qualified accounts, worth Scoring::points('daily_topN');
-     * - friend_joined counts only for a qualified friend, crew_bonus only with a full crew of qualified friends;
+     * - the regular friend_joined / crew_bonus points are not counted (2026-12-17): the invite bonus has its own records
+     *   (ContestInvites), added in load() like the early guess bonus;
      * - likes (the tie-break) only from qualified accounts.
      */
     public static function totalsQuery(array $season, array $participants, string $today): array
     {
-        $kinds = ['daily_proof', 'friend_joined', 'crew_bonus'];
+        $kinds = ['daily_proof'];
         $in    = implode(',', array_fill(0, count($kinds), '?'));
         $sums  = [];
         $args  = [];
-        // The final week never counts friend / crew points (2026-12-07): before it they do.
-        foreach (['season' => 'ev.is_season', 'final' => "NOT ev.is_season AND ev.kind NOT IN ('friend_joined', 'crew_bonus')"] as $part => $cond) {
+        foreach (['season' => 'ev.is_season', 'final' => 'NOT ev.is_season'] as $part => $cond) {
             foreach (array_keys(self::ZERO_BY) as $group) {
                 $of = array_keys(array_filter(self::KIND_GROUPS, static fn(string $g): bool => $g === $group));
                 if ($of === []) {
@@ -496,8 +511,6 @@ final class Contest
             $sums[] = "coalesce(max(ev.at) FILTER (WHERE {$cond}), 0) AS {$part}_reached";
         }
         $qv = self::qualifiedSql('vu');
-        // An invited friend from an excluded country gives no contest points (2026-12-09).
-        $qf = self::qualifiedSql('fu') . self::countryOkSql($season, self::friendCountrySql($season, 'fu'));
         [$strict, $strictArgs] = self::finalVoterSql($season, 'vu', 'dc');
         $sql = "
             WITH p AS (
@@ -512,10 +525,6 @@ final class Contest
                 WHERE se.kind IN ({$in}) AND dc.challenge_date BETWEEN ?::date AND ?::date AND dc.challenge_date >= p.join_date
                   AND (se.daily_proof_id IS NULL OR NOT EXISTS (SELECT 1 FROM contest_invalidations ci WHERE ci.season_id = ?
                        AND ci.kind = 'photo' AND ci.target_id = se.daily_proof_id AND ci.undone_at IS NULL))
-            ),
-            qfriends AS (
-                SELECT eb.user_id, count(*) AS n FROM eb JOIN users fu ON fu.id = eb.subject_user_id
-                WHERE eb.kind = 'friend_joined' AND {$qf} GROUP BY eb.user_id
             ),
             qvotes AS (
                 SELECT v.proof_id, count(*) AS n
@@ -545,8 +554,6 @@ final class Contest
             ev AS (
                 SELECT eb.user_id, eb.kind, eb.points, eb.at, eb.challenge_date, eb.is_season FROM eb
                 WHERE eb.kind = 'daily_proof'
-                   OR (eb.kind = 'friend_joined' AND EXISTS (SELECT 1 FROM users fu WHERE fu.id = eb.subject_user_id AND {$qf}))
-                   OR (eb.kind = 'crew_bonus' AND coalesce((SELECT q.n FROM qfriends q WHERE q.user_id = eb.user_id), 0) >= ?)
                 UNION ALL
                 SELECT c.user_id, CASE WHEN c.rk <= 3 THEN 'daily_top' || c.rk ELSE 'daily_top10' END,
                        (CASE c.rk WHEN 1 THEN ? WHEN 2 THEN ? WHEN 3 THEN ? ELSE ? END)::int,
@@ -587,14 +594,13 @@ final class Contest
         $sid = $season['id'];
         $start = $season['start_date'];
         $end = $season['end_date'];
-        $crew = (int) (Scoring::config()['crew_size'] ?? 5);
         $minPhotos = (int) Scoring::switch('podium_min_photos');
         return [$sql, array_merge(
             [implode(',', array_column($participants, 'user_id')), implode(',', array_column($participants, 'join_date'))],
             [$fws], $kinds, [$start, $end, $sid],                                  // eb
             [$start, $end], $strictArgs, [$sid],                                    // qvotes
             [$start, $end, $today, $sid],                                           // cand (closed days only)
-            [$crew, Scoring::points('daily_top1'), Scoring::points('daily_top2'), Scoring::points('daily_top3'), Scoring::points('daily_top10'), $fws,
+            [Scoring::points('daily_top1'), Scoring::points('daily_top2'), Scoring::points('daily_top3'), Scoring::points('daily_top10'), $fws,
              DailyResults::MIN_VOTES_TO_WIN, $minPhotos, $minPhotos, Scoring::points('daily_top10'), (int) Scoring::switch('top10_min_photos')],   // ev
             $args,                                                                  // evt
             [$fws, $start, $end, $sid],                                             // ph
@@ -608,7 +614,7 @@ final class Contest
     {
         return ['photos' => 0, 'seasonPhotos' => 0, 'days' => 0, 'seasonLikes' => 0, 'finalLikes' => 0, 'allLikes' => 0,
                 'seasonBy' => self::ZERO_BY, 'finalBy' => self::ZERO_BY, 'seasonPoints' => 0, 'finalPoints' => 0,
-                'prevSeasonPoints' => 0, 'prevFinalPoints' => 0, 'seasonReached' => 0, 'finalReached' => 0, 'bonus' => 0];
+                'prevSeasonPoints' => 0, 'prevFinalPoints' => 0, 'seasonReached' => 0, 'finalReached' => 0, 'bonus' => 0, 'invite' => 0];
     }
 
     /**
@@ -653,7 +659,8 @@ final class Contest
             $group = self::KIND_GROUPS[(string) $e['kind']] ?? null;
             if ($group === null || !isset($totals[$id]) || (string) $e['date'] < $join[$id]) continue;
             $part = (string) $e['date'] < $fws ? 'season' : 'final';
-            if ($part === 'final' && $group === 'friends') continue;   // friend points: before the final week only
+            // The regular friend / crew points never count (2026-12-17): the invite bonus has its own records (ContestInvites).
+            if ($group === 'friends') continue;
             $pts  = (int) $e['points'];
             $totals[$id][$part . 'By'][$group] += $pts;
             $totals[$id][$part . 'Points'] += $pts;
@@ -686,6 +693,7 @@ final class Contest
                 'seasonReached' => $t['seasonReached'], 'finalReached' => $t['finalReached'],
                 'headstart' => (int) ($headstart[$id] ?? 0),
                 'bonus' => (int) ($t['bonus'] ?? 0),
+                'invite' => (int) ($t['invite'] ?? 0),
                 'days' => $t['days'],
             ];
         }
@@ -699,6 +707,10 @@ final class Contest
             // The early guess bonus (2026-12-14): in the season points from day one; never in the "first to reach" time.
             $r['seasonPoints']     += $r['bonus'];
             $r['prevSeasonPoints'] += $r['bonus'];
+            // The invite bonus (2026-12-17): the same, shown in the breakdown's friends group.
+            $r['seasonPoints']       += $r['invite'];
+            $r['prevSeasonPoints']   += $r['invite'];
+            $r['seasonBy']['friends'] += $r['invite'];
             if (!$r['disqualified'] && $r['photos'] >= $threshold) $qualified++;
             // The final week: final_week_min_photos approved photos before it (0 = everyone in the race).
             $r['finalEligible'] = !$r['disqualified'] && self::meetsFinalMin($r['seasonPhotos'], $finalMin);
@@ -710,7 +722,7 @@ final class Contest
             // The final week ranks only the players qualified for it.
             // A player with the early guess bonus is ranked only after their first approved photo (owner, 2026-12-14).
             $ids = array_keys(array_filter($rows, static fn(array $r): bool => !$r['disqualified'] && $r[$points] > 0
-                && ($r['bonus'] === 0 || $r['photos'] > 0)
+                && ($r['bonus'] + $r['invite'] === 0 || $r['photos'] > 0)
                 && ($points === 'seasonPoints' || $points === 'prevSeasonPoints' || $r['finalEligible'])));
             usort($ids, static function ($x, $y) use ($rows, $points, $likes, $reached): int {
                 $a = $rows[$x]; $b = $rows[$y];
@@ -1219,6 +1231,19 @@ final class Contest
                 'top10' => Scoring::top10Info()];
     }
 
+    /**
+     * The points table with the season's invite bonus (2026-12-17): friend / crew / crewSize from Admin, friendsPerMonth
+     * (read by older apps as "up to N friends") = the whole contest's cap; inviteMax = the most from invites.
+     */
+    public static function seasonPoints(array $s): array
+    {
+        $pt = self::pointsTable();
+        if (!class_exists('ContestInvites') || !ContestInvites::on($s)) return $pt + ['invite' => false];
+        return array_merge($pt, ['friend' => ContestInvites::points($s), 'crew' => ContestInvites::crewPoints($s),
+            'crewSize' => ContestInvites::cap($s), 'friendsPerMonth' => ContestInvites::cap($s), 'inviteMax' => ContestInvites::max($s),
+            'invite' => true]);
+    }
+
     public static function seasonPayload(array $s, ?string $locale = null): array
     {
         if (self::phase($s) === 'teaser') return self::teaserSeasonPayload($s, $locale);
@@ -1242,7 +1267,7 @@ final class Contest
             // challenge's drop, the final week at its first day's, and it ends at the drop after its last day.
             'startsAt' => self::dropIso($s['start_date']), 'finalAt' => self::dropIso($s['final_week_start']),
             'endsAt' => self::dropIso((new DateTimeImmutable($s['end_date'] . ' 12:00:00', new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d')),
-            'points' => self::pointsTable(),
+            'points' => self::seasonPoints($s),
             'rules' => [
                 'headstartTopN' => $s['headstart_top_n'],
                 // 2026-12-09: the head start's points per rank (#1 gets topN x this), the final week's strict voters.
@@ -1304,6 +1329,7 @@ final class Contest
             'likes' => $likes, 'votes' => $likes, 'referral' => 0,
             'headstart' => $final ? $r['headstart'] : 0,
             'bonus' => $final ? 0 : (int) ($r['bonus'] ?? 0),
+            'invite' => $final ? 0 : (int) ($r['invite'] ?? 0),
             'days' => $r['days'], 'photos' => $r['photos'], 'finalEligible' => $r['finalEligible'] ?? true,
         ];
     }
@@ -1494,6 +1520,8 @@ final class Contest
             'countryGate' => $gate,
             // The early guess bonus (2026-12-14): null while Admin has it off (the apps show nothing).
             'guessBonus' => class_exists('ContestBonus') ? ContestBonus::payload($season, $userId) : null,
+            // The invite bonus (2026-12-17): null while Admin has it off.
+            'inviteBonus' => class_exists('ContestInvites') ? ContestInvites::payload($season, $userId) : null,
         ];
     }
 
@@ -1521,7 +1549,7 @@ final class Contest
             'finalWeekMinPhotos' => 0, 'lastJoinDate' => null, 'today' => DailyClock::currentDate(),
             'startsAt' => null, 'finalAt' => null, 'endsAt' => null,
             'revealAt' => !empty($s['teaser_reveal_at']) ? gmdate('Y-m-d\TH:i:s\Z', (int) strtotime((string) $s['teaser_reveal_at'])) : null,
-            'points' => self::pointsTable(),
+            'points' => self::seasonPoints($s),
             'rules' => ['headstartTopN' => 0, 'voteCap' => 0, 'referralPoints' => 0, 'referralMinPhotos' => 0, 'referralCap' => 0],
             'winner' => null, 'provisional' => false, 'resultsAt' => null, 'excludedCountries' => [],
             'rulesUrl' => 'https://hilads.live/launch-season/rules',
@@ -1580,6 +1608,7 @@ final class Contest
                 : ContestTeaser::bannerState($teaser['headline'], $guessText, $notified, $teaser['comingSoon'], $from, $teaser['newClue'], $teaser['headlineMarked']),
             'countryGate' => null,
             'guessBonus' => class_exists('ContestBonus') ? ContestBonus::payload($s, $userId) : null,
+            'inviteBonus' => class_exists('ContestInvites') ? ContestInvites::payload($s, $userId) : null,
         ];
     }
 
@@ -1836,7 +1865,15 @@ final class Contest
         $body = strtr(self::RULES_TEASER_FULL, $vals);
         $bonus = class_exists('ContestBonus') && ContestBonus::on($v) && ContestBonus::deadline($v) !== null;
         $body = preg_replace($bonus ? '/\[\[bonus\]\]|\[\[\/bonus\]\]/' : '/\[\[bonus\]\][\s\S]*?\[\[\/bonus\]\]\n?/', '', $body) ?? $body;
+        $body = self::inviteBlock($body, $v);
         return ['season' => null, 'locale' => 'en', 'body' => self::fillRules($body, $v, 'en'), 'isFinal' => false, 'version' => 0, 'updatedAt' => null, 'teaser' => true];
+    }
+
+    /** The invite bonus's clause (2026-12-17): kept while the bonus is on, removed while it is off. */
+    public static function inviteBlock(string $body, array $s): string
+    {
+        $on = class_exists('ContestInvites') && ContestInvites::on($s);
+        return preg_replace($on ? '/\[\[invite\]\]|\[\[\/invite\]\]/' : '/\[\[invite\]\][\s\S]*?\[\[\/invite\]\]\n?/', '', $body) ?? $body;
     }
 
     /** Who organises the contest (2026-12-14, owner: an individual) and how to reach them. */
@@ -1897,9 +1934,9 @@ To enter, download the free Hilads app, create a free account, open the Trip tab
 The Contest uses the regular Hilads points. They count from the day you join, on the daily challenges dated during the Contest:
 - **Daily photo:** +{{play}} points for each daily challenge you play (one approved photo, once a day).
 - **The day's top 10:** +{{top1}}, +{{top2}} or +{{top3}} points when your photo is 1st, 2nd or 3rd of the day worldwide, and +{{top10}} points for 4th to 10th place on days with at least {{top10_photos}} approved photos worldwide. Places go to the photos with the most votes; a tie goes to the photo posted first; a photo needs at least one vote to place. Only votes that meet section 9 count, and in the final week section 5 adds a condition.
-- **Friends:** +{{friend}} points when a friend who signed up with your invite link has their first photo approved, for up to {{friends_month}} friends a calendar month, and +{{crew}} more points for your {{crew_size}}th friend of the month. A friend who already had an account, or who uses the same phone as you, doesn't count. Friend points count before the final week, not in it.
 - **Votes** don't give points on their own: they decide the day's top 10 and break ties (section 5).
-[[bonus]]- **Early guess bonus:** a Hilads account that holds a guess in the "guess the destination" game before {{bonus_deadline}} starts the Contest with +{{bonus}} points. Guessing is free and the bonus is the same whatever country was guessed: **whether the guess is right or wrong has no effect on points, on the rankings or on the prize.** A guess made without an account (on the website or in the app before signing up) gets the bonus only if an account is created and holds the guess before {{bonus_deadline}}. One bonus per person: one per account and one per device. Hilads team and test accounts don't get it. It counts only for an eligible participant who joins the Contest, in the ranking before the final week, once they have at least one approved photo in the Contest, and is removed in case of fraud (section 9).
+[[invite]]- **Invite bonus:** +{{friend}} points when a friend who signed up with your invite link has their first photo approved, whatever the date, including before the Contest starts, until {{invite_last}} (nothing is credited from {{final_start}}, when the final week starts). Up to {{friends_max}} friends for the whole Contest, and +{{crew}} more points when your {{crew_size_place}} friend is credited: at most {{invite_max}} points. The friend must have a confirmed email, an account at least 3 days old, a phone that no other Hilads account has used and that isn't yours, and must not live in an excluded country; a friend who already had an account doesn't count. Test accounts don't count. Like the early guess bonus, it counts only for an eligible participant who joins the Contest, in the ranking before the final week (never in the final week's), once they have at least one approved photo in the Contest, and is removed in case of fraud (section 9).
+[[/invite]][[bonus]]- **Early guess bonus:** a Hilads account that holds a guess in the "guess the destination" game before {{bonus_deadline}} starts the Contest with +{{bonus}} points. Guessing is free and the bonus is the same whatever country was guessed: **whether the guess is right or wrong has no effect on points, on the rankings or on the prize.** A guess made without an account (on the website or in the app before signing up) gets the bonus only if an account is created and holds the guess before {{bonus_deadline}}. One bonus per person: one per account and one per device. Hilads team and test accounts don't get it. It counts only for an eligible participant who joins the Contest, in the ranking before the final week, once they have at least one approved photo in the Contest, and is removed in case of fraud (section 9).
 [[/bonus]]
 Photos and points removed by moderation are removed from the Contest too. Joining doesn't change how you play or how your Hilads points are counted.
 
@@ -2005,7 +2042,7 @@ MD;
      */
     public const RULES_TOKENS = ['season', 'start', 'final_start', 'end', 'weeks', 'season_weeks', 'play', 'top1', 'top2', 'top3', 'week',
                                  'friend', 'crew', 'crew_size', 'friends_month', 'hs_top', 'hs_top_place', 'players', 'photos', 'fallback', 'souvenir_to',
-                                 'final_photos', 'last_join', 'bonus', 'bonus_deadline'];
+                                 'final_photos', 'last_join', 'bonus', 'bonus_deadline', 'friends_max', 'invite_max', 'crew_size_place', 'invite_last'];
 
     public static function placeholderRules(?array $s = null): string
     {
@@ -2034,7 +2071,7 @@ Before {{start}}, the app may show a preview of the Contest. Points earned befor
 The Contest uses the regular Hilads points, the same ones as in the app's rankings, except the perfect-week bonus, which doesn't count in the Contest. They count for the Contest from the day you join, on the daily challenges dated during the Contest:
 - **Daily photo:** +{{play}} points for each daily challenge you play (one approved photo, once a day).
 - **The day's top 3:** +{{top1}}, +{{top2}} or +{{top3}} points when your photo is 1st, 2nd or 3rd of the day worldwide. The top 3 are the day's 3 photos with the most votes; a tie goes to the photo posted first; a photo needs at least one vote to place. Only votes from accounts that meet section 9 count (a confirmed email, an account at least 3 days old, one account per device).
-- **Friends:** +{{friend}} points when a friend who signed up with your invite link has their first photo approved, for up to {{friends_month}} friends a calendar month, and +{{crew}} more points (crew bonus) for your {{crew_size}}th friend of the month. A friend who already had an account, or who uses the same phone as you, doesn't count. **Friend bonuses count during the season, not in the final week.**
+- **Invite bonus:** +{{friend}} points when a friend who signed up with your invite link has their first photo approved, whatever the date, including before the Contest starts, until {{invite_last}} (nothing is credited from {{final_start}}). Up to {{friends_max}} friends for the whole Contest, and +{{crew}} more points when your {{crew_size_place}} friend is credited: at most {{invite_max}} points. The friend must have a confirmed email, an account at least 3 days old, a phone that no other Hilads account has used and that isn't yours, and must not live in an excluded country; a friend who already had an account doesn't count. **The invite bonus counts in the ranking before the final week, not in the final week**, once you have at least one approved photo in the Contest.
 - **Votes:** votes don't give points on their own: they decide the day's top 3, and they break ties (section 5).
 - **Not counted in the Contest:** the perfect-week bonus (it counts only in the permanent Hilads ranking).
 - **Early guess bonus:** a Hilads account that has a guess recorded for the "guess the destination" game before {{bonus_deadline}} starts the Contest with +{{bonus}} points, whether the guess was made on the website before installing the app, in the app, or by an existing account. The bonus is the same whatever country was guessed: whether the guess is right or wrong has no effect on points, on the rankings or on the prize. One bonus per person (one per account and one per device); Hilads team and test accounts don't get it. It counts from the first day of the Contest, but a participant appears in the ranking only once they have an approved photo, and it doesn't count as the time a score was reached for ties.
@@ -2101,7 +2138,7 @@ MD;
         $weeks = (int) round($days($s['start_date'], $s['end_date']) / 7);
         $sv = $s['souvenir'] ?? [];
         if (is_string($sv)) $sv = json_decode($sv, true);
-        $pt = self::pointsTable();
+        $pt = isset($s['id']) ? self::seasonPoints($s) : self::pointsTable();
         $vals = [
             'season' => self::publicName($s), 'start' => $date($s['start_date']), 'final_start' => $date($s['final_week_start']),
             'end' => $date($s['end_date']), 'weeks' => (string) $weeks,
@@ -2109,6 +2146,11 @@ MD;
             'play' => (string) $pt['play'], 'top1' => (string) $pt['podium'][0], 'top2' => (string) $pt['podium'][1], 'top3' => (string) $pt['podium'][2],
             'week' => (string) $pt['week'], 'friend' => (string) $pt['friend'], 'crew' => (string) $pt['crew'],
             'crew_size' => (string) $pt['crewSize'], 'friends_month' => (string) $pt['friendsPerMonth'],
+            // The invite bonus (2026-12-17): the whole contest's cap, the most it gives, the last day a friend is credited.
+            'friends_max' => (string) $pt['crewSize'], 'invite_max' => (string) ($pt['inviteMax'] ?? ($pt['crewSize'] * $pt['friend'] + $pt['crew'])),
+            'crew_size_place' => class_exists('Ordinal') ? Ordinal::format((int) $pt['crewSize'], $locale) : $pt['crewSize'] . 'th',
+            'invite_last' => !empty($s['final_week_start'])
+                ? $date((new DateTimeImmutable((string) $s['final_week_start'] . ' 12:00:00', new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d')) : '…',
             'hs_top' => (string) $s['headstart_top_n'],
             'hs_top_place' => class_exists('Ordinal') ? Ordinal::format((int) $s['headstart_top_n'], $locale) : (string) $s['headstart_top_n'],
             'players' => (string) $s['prize_threshold_players'], 'photos' => (string) $s['prize_threshold_photos'],
@@ -2135,7 +2177,7 @@ MD;
     /** Invalidate a photo or a vote for the contest only (the game keeps it). */
     public static function invalidate(int $seasonId, string $kind, string $targetId, string $reason): void
     {
-        if (!in_array($kind, ['photo', 'vote'], true)) throw new InvalidArgumentException('kind');
+        if (!in_array($kind, ['photo', 'vote', 'invite'], true)) throw new InvalidArgumentException('kind');
         if (trim($reason) === '') throw new InvalidArgumentException('Give a reason.');
         Database::pdo()->prepare("INSERT INTO contest_invalidations (season_id, kind, target_id, reason) VALUES (?, ?, ?, ?)
                                   ON CONFLICT DO NOTHING")->execute([$seasonId, $kind, $targetId, trim($reason)]);

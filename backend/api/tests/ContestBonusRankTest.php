@@ -70,8 +70,45 @@ final class ContestBonusRankTest extends TestCase
 
     public function testWithoutABonusNothingChanges(): void
     {
-        $ev = [['user_id' => 'a', 'date' => '2026-12-02', 'kind' => 'friend_joined', 'points' => 10, 'at' => 1000]];
+        $ev = [['user_id' => 'a', 'date' => '2026-12-02', 'kind' => 'daily_proof', 'points' => 10, 'at' => 1000]];
         $st = Contest::rank(self::SEASON, [self::p('a')], ['a' => self::totals('a', $ev, [], 0)], []);
-        self::assertSame(['a'], $st['season'], 'friend points without a photo still rank, as before');
+        self::assertSame(['a'], $st['season'], 'points without a photo row still rank, as before');
+    }
+
+    /** Totals with the invite bonus (2026-12-17, ContestInvites), as load() builds them. */
+    private static function withInvite(string $id, array $events, array $photos, int $invite, int $bonus = 0): array
+    {
+        $t = self::totals($id, $events, $photos, $bonus);
+        $t['invite'] = $invite;
+        return $t;
+    }
+
+    public function testTheInviteBonusCountsLikeTheGuessBonus(): void
+    {
+        $ev = [['user_id' => 'a', 'date' => '2026-12-02', 'kind' => 'daily_proof', 'points' => 10, 'at' => 1000],
+               ['user_id' => 'a', 'date' => '2026-12-23', 'kind' => 'daily_proof', 'points' => 10, 'at' => 2000]];
+        $ph = [['id' => 'p1', 'user_id' => 'a', 'date' => '2026-12-02', 'votes' => 0]];
+        $st = Contest::rank(self::SEASON, [self::p('a')], ['a' => self::withInvite('a', $ev, $ph, 100, 10)], []);
+        $r = $st['rows']['a'];
+        self::assertSame(120, $r['seasonPoints'], 'photo 10 + guess bonus 10 + invites 100');
+        self::assertSame(120, $r['prevSeasonPoints']);
+        self::assertSame(100, $r['seasonBy']['friends'], 'shown in the friends group');
+        self::assertSame(10, $r['finalPoints'], 'never in the final week');
+        self::assertSame(0, $r['finalBy']['friends']);
+        self::assertSame(1000, $r['seasonReached'], 'never the time a score was reached');
+        self::assertSame(100, Contest::rowPayload($r, 'season')['invite']);
+        self::assertSame(0, Contest::rowPayload($r, 'final')['invite']);
+    }
+
+    public function testAnInviteOnlyPlayerIsNotRankedUntilAPhoto(): void
+    {
+        $st = Contest::rank(self::SEASON, [self::p('a')], ['a' => self::withInvite('a', [], [], 30)], []);
+        self::assertSame([], $st['season']);
+        self::assertSame(30, $st['rows']['a']['seasonPoints'], 'banked all the same');
+        $ph = [['id' => 'p1', 'user_id' => 'a', 'date' => '2026-12-02', 'votes' => 0]];
+        $ev = [['user_id' => 'a', 'date' => '2026-12-02', 'kind' => 'daily_proof', 'points' => 10, 'at' => 1000]];
+        $st = Contest::rank(self::SEASON, [self::p('a')], ['a' => self::withInvite('a', $ev, $ph, 30)], []);
+        self::assertSame(['a'], $st['season']);
+        self::assertSame(40, $st['rows']['a']['seasonPoints']);
     }
 }

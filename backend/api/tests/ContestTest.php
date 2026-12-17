@@ -50,8 +50,8 @@ final class ContestTest extends TestCase
             self::e('a', '2026-12-23', 'daily_vote', 99),     // not a campaign kind (no vote points in v2)
         ], [], []);
         $r = $st['rows']['a'];
-        self::assertSame(100, $r['seasonPoints'], 'the perfect week is not a campaign kind');
-        self::assertSame(['play' => 10, 'podium' => 30, 'week' => 0, 'friends' => 60], $r['seasonBy']);
+        self::assertSame(40, $r['seasonPoints'], 'the perfect week is not a campaign kind, nor the regular friend / crew points (2026-12-17)');
+        self::assertSame(['play' => 10, 'podium' => 30, 'week' => 0, 'friends' => 0], $r['seasonBy']);
         self::assertSame(20, $r['finalPoints'], 'the final week starts from zero');
         self::assertSame(['play' => 10, 'podium' => 10, 'week' => 0, 'friends' => 0], $r['finalBy']);
     }
@@ -387,19 +387,24 @@ final class ContestTest extends TestCase
 
     // ── Friend points and ties (2026-12-07) ─────────────────────────────────
 
-    public function testFriendPointsCountBeforeTheFinalWeekOnly(): void
+    public function testRegularFriendPointsNeverCountForTheContest(): void
     {
+        // 2026-12-17 (owner): the contest's invite bonus has its own records (ContestInvites); the regular friend_joined and
+        // crew_bonus points stay in the game but never count here, before the final week or in it.
         $st = Contest::compute(self::SEASON, [self::p('a')], [
             self::e('a', '2026-12-10', 'friend_joined', 10, 100), self::e('a', '2026-12-11', 'crew_bonus', 50, 200),
             self::e('a', '2026-12-22', 'daily_proof', 10, 300),
             self::e('a', '2026-12-23', 'friend_joined', 10, 900), self::e('a', '2026-12-23', 'crew_bonus', 50, 950),
         ], [], []);
         $r = $st['rows']['a'];
-        self::assertSame(60, $r['seasonPoints'], 'friend and crew points count before the final week');
-        self::assertSame(60, $r['seasonBy']['friends']);
-        self::assertSame(10, $r['finalPoints'], 'not in the final week');
+        self::assertSame(0, $r['seasonPoints']);
+        self::assertSame(0, $r['seasonBy']['friends']);
+        self::assertSame(10, $r['finalPoints']);
         self::assertSame(0, $r['finalBy']['friends']);
-        self::assertSame(300, $r['finalReached'], 'nor in its tie-break time');
+        self::assertSame(300, $r['finalReached']);
+        self::assertSame(0, $r['seasonReached'], 'nor in the tie-break time');
+        [$q] = Contest::totalsQuery(self::SEASON, [self::p('a')], '2026-12-24');
+        self::assertStringNotContainsString('friend_joined', $q, 'the totals query no longer reads them');
     }
 
     public function testTiesGoToTheEarliestToJoinThenTheEarliestAccount(): void
@@ -442,11 +447,9 @@ final class ContestTest extends TestCase
         self::assertSame(['country' => 'BR'], Contest::gateFor($s, 'BR'));
         self::assertNull(Contest::gateFor($s, 'FR'));
         self::assertNull(Contest::gateFor($s, null), 'no guess, no gate');
-        // A friend from an excluded country: the totals query carries the check for both friend rules (invite + crew).
-        [$q] = Contest::totalsQuery($s, [self::p('a')], '2026-12-24');
-        self::assertSame(2, substr_count($q, "NOT IN ('BR', 'IT')"));
-        [$q0] = Contest::totalsQuery(self::SEASON, [self::p('a')], '2026-12-24');
-        self::assertStringNotContainsString("NOT IN ('BR'", $q0);
+        // A friend from an excluded country (2026-12-17): checked where the invite bonus is counted (ContestInvitesTest),
+        // no longer in the totals query.
+        self::assertSame(" AND coalesce(x, '') NOT IN ('BR', 'IT')", Contest::countryOkSql($s, 'x'));
     }
 
     /** A banner input: a signed-in player in the season, nothing else (bannerState's keys). */

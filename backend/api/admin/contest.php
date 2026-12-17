@@ -153,6 +153,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fields['guess_bonus_points'] = $bPts;
             $fields['guess_bonus_deadline'] = $bAt === '' ? null : str_replace('T', ' ', $bAt) . ':00+00';
             if ($fields['guess_bonus_on'] === 'true' && $bAt === '' && $tAt === '') throw new InvalidArgumentException('Early guess bonus on: it needs a deadline or the teaser\'s reveal time.');
+            // The invite bonus (2026-12-17, ContestInvites): on/off, points per friend, friends for the whole contest, 5th-friend bonus.
+            $iPts = (int) ($_POST['invite_bonus_points'] ?? ContestInvites::DEFAULT_POINTS);
+            $iCap = (int) ($_POST['invite_bonus_cap'] ?? ContestInvites::DEFAULT_CAP);
+            $iCrew = (int) ($_POST['invite_crew_points'] ?? ContestInvites::DEFAULT_CREW);
+            if ($iPts < 0 || $iPts > 1000 || $iCrew < 0 || $iCrew > 1000) throw new InvalidArgumentException('Invite bonus: points between 0 and 1000.');
+            if ($iCap < 1 || $iCap > 50) throw new InvalidArgumentException('Invite bonus: between 1 and 50 friends.');
+            $fields['invite_bonus_on'] = !empty($_POST['invite_bonus_on']) ? 'true' : 'false';
+            $fields['invite_bonus_points'] = $iPts;
+            $fields['invite_bonus_cap'] = $iCap;
+            $fields['invite_crew_points'] = $iCrew;
             $fields['is_test'] = !empty($_POST['is_test']) ? 'true' : 'false';
             // The season the /join landing shows (2026-12-03): at most one, its name and test markers never shown there.
             $fields['show_on_join'] = !empty($_POST['show_on_join']) ? 'true' : 'false';
@@ -443,6 +453,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("DELETE FROM contest_testers WHERE season_id = ? AND user_id = ?")->execute([$season['id'], (string) $_POST['user_id']]);
             Contest::log($season['id'], 'tester_remove', (string) $_POST['user_id']);
             flash_set('success', 'Tester removed.');
+        } elseif ($season !== null && $do === 'invalidate_invite') {
+            // The invite bonus (2026-12-17): one friend's credit no longer counts for the inviter (target = the friend's id).
+            Contest::invalidate($season['id'], 'invite', (string) ($_POST['target'] ?? ''), (string) ($_POST['reason'] ?? ''));
+            flash_set('success', 'This friend no longer counts for the invite bonus. Standings recomputed.');
         } elseif ($season !== null && in_array($do, ['invalidate_photo', 'invalidate_vote'], true)) {
             Contest::invalidate($season['id'], substr($do, 11), (string) ($_POST['target'] ?? ''), (string) ($_POST['reason'] ?? ''));
             flash_set('success', 'Invalidated for the contest (the game keeps it). Standings recomputed.');
@@ -684,6 +698,18 @@ admin_nav('/admin/launch-season');
             <?php endif; ?>
           <?php endif; ?>
         </fieldset>
+        <fieldset style="margin:14px 0 0;border:1px solid var(--line);border-radius:8px;padding:10px 12px" id="invite-bonus">
+          <legend><strong>Invite bonus</strong></legend>
+          <p style="margin:4px 0"><label><input type="checkbox" name="invite_bonus_on" value="1"<?= !empty($s['invite_bonus_on']) ? ' checked' : '' ?>> Bonus on: an inviter earns the points below when an invited friend's first photo is approved, whatever the date (before the start too), until the final week starts. Off: nothing is credited, counted or shown (app, web, rules).</label></p>
+          <p style="margin:4px 0"><label>Points per friend <input type="number" name="invite_bonus_points" min="0" max="1000" value="<?= (int) ($s['invite_bonus_points'] ?? ContestInvites::DEFAULT_POINTS) ?>" style="width:80px"></label>
+            <label style="margin-left:12px">Friends (whole contest) <input type="number" name="invite_bonus_cap" min="1" max="50" value="<?= (int) ($s['invite_bonus_cap'] ?? ContestInvites::DEFAULT_CAP) ?>" style="width:70px"></label>
+            <label style="margin-left:12px">Bonus at the last friend <input type="number" name="invite_crew_points" min="0" max="1000" value="<?= (int) ($s['invite_crew_points'] ?? ContestInvites::DEFAULT_CREW) ?>" style="width:80px"></label>
+            <span class="ls-muted">Max from invites: <?= $s ? ContestInvites::max($s) : ContestInvites::DEFAULT_CAP * ContestInvites::DEFAULT_POINTS + ContestInvites::DEFAULT_CREW ?>. A friend counts once their account is qualified (confirmed email, 3 days old, a phone no other account has, not the inviter's) and not from an excluded country; the first ones credited count. Points changed here apply to friends credited from now on; the last-friend bonus applies at once.</span></p>
+          <?php if ($s && !empty($s['id'])): $ir = []; try { $ir = ContestInvites::adminRows($s); } catch (\Throwable) {} ?>
+            <p class="ls-muted" style="margin:4px 0">Credited friends: <?= count($ir) ?> (<?= count(array_filter($ir, static fn($r) => DailyProofRepository::bool($r['qualified']) && !DailyProofRepository::bool($r['cancelled']))) ?> counting now)</p>
+            <?php if ($ir): ?><p class="ls-muted" style="margin:4px 0"><a href="#invite-credits">List and cancel ›</a> (below the form)</p><?php endif; ?>
+          <?php endif; ?>
+        </fieldset>
         <?php $started = $s && !in_array(Contest::phase($s), ['draft', 'upcoming', 'teaser'], true); ?>
         <p style="margin:8px 0 0"><label>Excluded countries (ISO codes) <input type="text" name="excluded_countries" value="<?= $esc(implode(', ', $s['excluded_countries'] ?? [])) ?>" placeholder="e.g. BR, IT" style="width:160px"></label>
           <span class="ls-muted">Residents of these countries can't take part (the country declared at join decides; residence, not nationality). Empty = none. Fix the list before the season starts.</span>
@@ -708,6 +734,16 @@ admin_nav('/admin/launch-season');
         <p class="ls-muted">Dates are challenge dates (the daily drop). Settings apply live: the standings are recomputed at once.</p>
         <div class="form-actions"><button class="btn btn-primary"><?= $s ? 'Save season' : 'Create season (draft)' ?></button></div>
       </form>
+      <?php if (!empty($ir)): ?>
+        <h3 id="invite-credits" style="margin:16px 0 6px">Invite bonus: credited friends</h3>
+              <table class="ls-table" style="width:100%;font-size:12px"><tr><th>Inviter</th><th>Friend</th><th>Points</th><th>Credited (UTC)</th><th>Counts</th><th></th></tr>
+              <?php foreach ($ir as $r): $cx = DailyProofRepository::bool($r['cancelled']); ?>
+                <tr><td>@<?= $esc((string) $r['inviter']) ?></td><td>@<?= $esc((string) $r['friend']) ?></td><td><?= (int) $r['points'] ?></td>
+                  <td><?= $esc(gmdate('Y-m-d H:i', (int) strtotime((string) $r['credited_at']))) ?></td>
+                  <td><?= $cx ? 'cancelled' : (DailyProofRepository::bool($r['qualified']) ? 'yes' : 'not yet (account not qualified)') ?></td>
+                  <td><?php if (!$cx): ?><form method="post" class="ls-inline" onsubmit="return confirm('Cancel this friend for the invite bonus?')"><?= csrf_input() ?><input type="hidden" name="do" value="invalidate_invite"><input type="hidden" name="target" value="<?= $esc((string) $r['friend_id']) ?>"><input type="text" name="reason" placeholder="Reason" required style="width:110px"><button class="btn btn-danger btn-sm">Cancel</button></form><?php endif; ?></td></tr>
+              <?php endforeach; ?></table>
+      <?php endif; ?>
       <script>
       // Turning the teaser or its entrances off asks first (2026-12-14, owner).
       function lsTeaserConfirm(f) {
