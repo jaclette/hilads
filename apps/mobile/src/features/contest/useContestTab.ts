@@ -52,6 +52,20 @@ function load(force = false) {
   }).catch(() => { loadedAt = 0; });
 }
 
+/** The overview now (the guest's, this language): the one in memory, else fetched, waiting at most `ms`; null if none. */
+export async function contestOverviewNow(ms: number): Promise<ContestOverview | null> {
+  if (data) return data;
+  const forCtx = ctx || `guest:${i18n.language}`;
+  try {
+    const d = await Promise.race([fetchContest(i18n.language), new Promise<null>(r => setTimeout(() => r(null), ms))]);
+    if (!d) return null;
+    if (ctx === forCtx || ctx === '') { data = d; loadedAt = Date.now(); emit(); }
+    return d;
+  } catch {
+    return null;
+  }
+}
+
 /** After joining, a Notify me, a language change: the overview changed, refetch it. */
 export function refreshContestTab() { load(true); }
 

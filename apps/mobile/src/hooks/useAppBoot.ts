@@ -4,7 +4,9 @@ import { useApp } from '@/context/AppContext';
 import { loadOrCreateIdentity, generateSessionId, saveIdentity, loadDetectedCity } from '@/lib/identity';
 import { socket } from '@/lib/socket';
 import { bootstrapChannel, fetchChannels, fetchCityById } from '@/api/channels';
-import { fetchIpCity, type IpDetectResult } from '@/api/geo';
+import { fetchIpCity, GEO_BOOT_WAIT_MS, type IpDetectResult } from '@/api/geo';
+import { markNewInstall } from '@/features/contest/firstRun';
+import { cityForTimezone } from '@/lib/timezoneCity';
 import { authMe } from '@/api/auth';
 import { fetchMyBlocks } from '@/api/blocks';
 import { blockedSetFromApiRows } from '@/lib/blockFilter';
@@ -67,12 +69,33 @@ export function useAppBoot(): Result {
     // IP lookup settles (≤500ms), then either silently auto-joins the matched
     // city (auto guest nickname) or routes to the first-time picker.
     // The lookup itself starts at the top of boot (see Phase 1), in parallel with the auth check.
+    // The lookup no longer gives up at 1.5 s (2026-12-17, owner: it timed out on all three Indonesian first launches
+    // of 16 Dec, on mobile data, and the picker flashed). The boot screen waits GEO_BOOT_WAIT_MS at most; the lookup
+    // goes on in the background (GEO_TIMEOUT_MS) and places the guest silently when it answers. Unknown or failed:
+    // a supported city on the phone's own timezone (Asia/Jakarta → Jakarta). Only then the first-time picker.
     async function runFirstLaunchDetection(identity: GuestIdentity, sessionId: string, lookup: Promise<IpDetectResult>, trackFirst: FirstTrack) {
-      const { city, failure, match } = await lookup;
+      const t0 = Date.now();
+      let res = await Promise.race([lookup, new Promise<null>(r => setTimeout(() => r(null), GEO_BOOT_WAIT_MS))]);
       if (cancelled) return;
+      const late = res === null;
+      if (late) {
+        setBooting(false);      // the app opens (Trip for a first run); the city follows
+        res = await lookup;
+        if (cancelled) return;
+      }
+      const { failure, match } = res!;
+      let city = res!.city;
+      let method = 'ip_auto';
+      if (city) trackFirst('first_launch_ip_detection_resolved', { city: city.name, match, late, ms: Date.now() - t0 });
+      else {
+        if (failure) trackFirst('first_launch_ip_detection_failed', { reason: failure, late, ms: Date.now() - t0 });
+        else trackFirst('first_launch_ip_detection_resolved', { city: 'unknown', late, ms: Date.now() - t0 });
+        city = await cityForTimezone().catch(() => null);
+        if (cancelled) return;
+        if (city) method = 'timezone';
+      }
 
       if (city) {
-        trackFirst('first_launch_ip_detection_resolved', { city: city.name, match });
         const nickname = identity.nickname; // auto-generated at boot; editable later in ME
         setCity(city);
         const updated = { ...identity, channelId: city.channelId };
@@ -99,12 +122,10 @@ export function useAppBoot(): Result {
         // it can safely fix an IP mislocaction without overriding a manual switch).
         setDetectedCity(city);
         setJustPlacedCity(city); // one-shot "On t'a placé à {city}" banner
-        trackFirst('first_launch_city_selected', { chosen_city: city.name, method: 'ip_auto', match });
+        trackFirst('first_launch_city_selected', { chosen_city: city.name, method, match: method === 'timezone' ? 'timezone' : match, late });
         setJoined(true);
         setBooting(false);
       } else {
-        if (failure) trackFirst('first_launch_ip_detection_failed', { reason: failure });
-        else trackFirst('first_launch_ip_detection_resolved', { city: 'unknown' });
         trackFirst('first_launch_city_picker_shown');
         setRedirect('/switch-city?firstTime=1');
         setBooting(false);
@@ -134,6 +155,7 @@ export function useAppBoot(): Result {
         // on every launch, and they used to fire every time (~19 per person, 2026-12-04).
         let trackFirst: FirstTrack = () => {};
         if (!identity.channelId) {
+          markNewInstall();
           const already = await AsyncStorage.getItem(FIRST_LAUNCH_TRACKED).catch(() => null);
           if (!already) {
             AsyncStorage.setItem(FIRST_LAUNCH_TRACKED, '1').catch(() => {});

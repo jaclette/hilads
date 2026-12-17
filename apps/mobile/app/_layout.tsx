@@ -9,7 +9,7 @@ import { acceptEula, updateProfile } from '@/api/auth';
 import { EulaPromptModal } from '@/features/auth/EulaPromptModal';
 import { AccountWelcome } from '@/features/onboarding/AccountWelcome';
 import { captureInstallReferrer } from '@/features/invites/invite';
-import { openTripForCarried } from '@/features/contest/carriedGuess';
+import { startFirstRun, useFirstRunActive } from '@/features/contest/firstRun';
 import { ScoreCelebrationLaunchGate } from '@/features/challenge/ScoreCelebrationLaunchGate';
 import { ChallengeResultLaunchGate } from '@/features/challenge/ChallengeResultLaunchGate';
 import { SeasonResultGate } from '@/features/scoring/SeasonResultGate';
@@ -146,19 +146,27 @@ function RootLayoutInner() {
   // The boot's landing (the city picker), once the Stack is mounted: the root
   // route has a nested state only then (see useAppBoot).
   const stackMounted = !!useRootNavigationState()?.routes?.[0]?.state;
+  // The first run opens on Trip while the teaser is on (2026-12-17, owner; features/contest/firstRun): a guess carried
+  // from the web (Android's install referrer) placed with the sign-up sheet on top, else the guess first, then the
+  // sheet. Decided once, right after boot, without waiting for a city; the city picker waits for the sheet to close.
+  const firstRunChecked = useRef(false);
+  const [firstRunDecided, setFirstRunDecided] = useState(false);
+  const firstRunActive = useFirstRunActive();
+  useEffect(() => {
+    if (booting || bootError || !stackMounted || firstRunChecked.current) return;
+    firstRunChecked.current = true;
+    void startFirstRun(!!account).then(m => {
+      setFirstRunDecided(true);
+      if (m) router.push('/(tabs)/trip' as never);
+    });
+  }, [booting, bootError, stackMounted]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (booting || !stackMounted || !redirect) return;
+    // The first-time city picker never covers Trip's first run: it comes once the sheet is closed.
+    if (redirect.startsWith('/switch-city?firstTime') && (!firstRunDecided || firstRunActive)) return;
     clearRedirect();
     router.replace(redirect as never);
-  }, [booting, stackMounted, redirect]); // eslint-disable-line react-hooks/exhaustive-deps
-  // A teaser guess made on the web before an Android install (2026-12-12): once the app is in a city, Trip opens,
-  // places the guess and offers the sign-up sheet (features/contest/carriedGuess). Once per install.
-  const carriedChecked = useRef(false);
-  useEffect(() => {
-    if (booting || !stackMounted || !joined || redirect || carriedChecked.current) return;
-    carriedChecked.current = true;
-    void openTripForCarried().then(go => { if (go) router.push('/(tabs)/trip' as never); });
-  }, [booting, stackMounted, joined, redirect]);
+  }, [booting, stackMounted, redirect, firstRunDecided, firstRunActive]); // eslint-disable-line react-hooks/exhaustive-deps
   useAppLifecycle();          // foreground/background WS resilience
   usePresenceHeartbeat();     // keep presence alive
   usePresence();              // sync online users list to AppContext

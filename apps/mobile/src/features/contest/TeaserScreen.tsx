@@ -22,6 +22,7 @@ import { Confetti } from '@/ui/joy';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { AccountSheet } from './AccountSheet';
 import { takeCarriedGuess } from './carriedGuess';
+import { endFirstRun, firstRunMode, firstRunToGuess } from './firstRun';
 import type { ShareContent } from '@/features/share/content';
 
 /**
@@ -72,8 +73,10 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
       void Haptics.selectionAsync();
       // A guess made: a confetti burst (none with reduce motion), not when changing an earlier one.
       if (res.result === 'new') setBurst(b => b + 1);
-      track('teaser_guess', { option, changed: res.result === 'changed', surface: 'app' });
+      track('teaser_guess', { option, changed: res.result === 'changed', surface: 'app', first_run: firstRunMode() ?? undefined });
       setChanging(false);
+      // The first run (2026-12-17, owner): the guess first, then the account sheet, for a guest.
+      if (firstRunMode() === 'guess' && !account && !notify.notified) setSheet(true);
     } catch { /* stays tappable */ } finally { setBusy(null); }
   };
   const imIn = () => { if (notify.notified) return; track('teaser_in', { guest: !account, surface: 'app' }); void notify.notify(); };
@@ -89,7 +92,8 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   useEffect(() => {
     let live = true;
     void takeCarriedGuess(s.id, tz.options.map(o => o.key)).then(async carried => {
-      if (!live || !carried) return;
+      if (!live) return;
+      if (!carried) { firstRunToGuess(); return; }
       track('teaser_carried', { option: carried, had_guess: !!tz.myGuess, guest: !account });
       if (!tz.myGuess) await guess(carried);
       if (live && !account && !notify.notified) setSheet(true);
@@ -247,9 +251,9 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     </View>
     {burst > 0 && <Confetti key={burst} run />}
     <ShareSheet content={shareContent} source="teaser" onClose={() => setShareContent(null)} />
-    <AccountSheet visible={sheet} source="teaser" answerDate={answerDate} bonusPoints={gb?.open && tz.myGuess ? gb.points : null} onClose={() => setSheet(false)}
-                  onNotNow={() => { setSheet(false); imIn(); }}
-                  onDone={() => { setSheet(false); pendingInSeason = s.id; signedUpSeason = s.id; rerender(n => n + 1); setBurst(b => b + 1); }} />
+    <AccountSheet visible={sheet} source="teaser" answerDate={answerDate} bonusPoints={gb?.open && tz.myGuess ? gb.points : null} onClose={() => { setSheet(false); endFirstRun(); }}
+                  onNotNow={() => { setSheet(false); endFirstRun(); imIn(); }}
+                  onDone={() => { setSheet(false); endFirstRun(); pendingInSeason = s.id; signedUpSeason = s.id; rerender(n => n + 1); setBurst(b => b + 1); }} />
     </View>
   );
 }

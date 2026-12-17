@@ -14,7 +14,10 @@ import { BASE_URL } from '@/constants';
 // 0.4-0.6 s on a fast line, more for a phone's first connection on mobile data. The old 500 ms
 // made 237 of ~500 new users in 90 days time out to the city picker (2026-12-04). It only gates
 // the first launch, and the AbortController below still caps it.
-export const GEO_TIMEOUT_MS = 1500;
+// 2026-12-17: 1.5 s is now only how long the boot screen waits (GEO_BOOT_WAIT_MS); the request itself may take
+// up to 10 s in the background (all three Indonesian first launches of 16 Dec timed out at 1.5 s on mobile data).
+export const GEO_BOOT_WAIT_MS = 1500;
+export const GEO_TIMEOUT_MS = 10_000;
 
 import { parseGeo, type IpDetectFailure, type IpDetectResult } from './geoParse';
 
