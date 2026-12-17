@@ -21,9 +21,14 @@ export function appHeaders(): Record<string, string> {
  * the store build number, the update runtime, the update it launched ('embedded' = the store build's own code)
  * and when that update was published.
  */
-export function runtimeInfo(): Record<string, string | null> {
+export function runtimeInfo(): Record<string, string | number | null> {
   const embedded = Updates.isEmbeddedLaunch || !Updates.updateId;
+  // How long this launch took, the wait for an update included (2026-12-17, owner: Admin › Teaser funnel's first
+  // launches). The native value exists in every SDK 58 build; read defensively all the same.
+  let launchMs: number | null = null;
+  try { const d = (Updates as { launchDuration?: number | null }).launchDuration; launchMs = typeof d === 'number' && Number.isFinite(d) ? Math.round(d) : null; } catch { launchMs = null; }
   return {
+    app_launch_ms: launchMs,
     app_build_number: Application.nativeBuildVersion ?? null,
     app_runtime: Updates.runtimeVersion ?? null,
     app_update_id: embedded ? 'embedded' : Updates.updateId,

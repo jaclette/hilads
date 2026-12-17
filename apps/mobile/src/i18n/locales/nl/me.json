@@ -868,7 +868,11 @@
       "today": "Bekijk de challenge van vandaag",
       "close": "Sluiten",
       "titleBonus": "Maak je account om je gok vast te leggen en met {{n}} punten voorsprong te beginnen",
-      "doneBonus": "Je doet mee. Je begint de wedstrijd met {{n}} punten voorsprong."
+      "doneBonus": "Je doet mee. Je begint de wedstrijd met {{n}} punten voorsprong.",
+      "lineNow": "Bewaar je gok en krijg op {{date}} het antwoord.",
+      "create": "Mijn account maken",
+      "existingSentTo": "Dit e-mailadres heeft al een account. Vul de 6-cijferige code in die we naar {{email}} stuurden.",
+      "errTooManyHere": "Te veel accounts vanaf hier. Probeer het over een uur opnieuw."
     },
     "confirmEmail": {
       "title": "Bevestig je e-mail om mee te tellen",
@@ -876,6 +880,23 @@
       "send": "Stuur me de link",
       "sent": "Link verstuurd: kijk in je inbox (en je spam).",
       "error": "Versturen lukte niet. Probeer het zo opnieuw."
+    },
+    "confirm": {
+      "title": "Bevestig je e-mail",
+      "titlePhoto": "Nog één stap voor je eerste foto",
+      "line": "Vul de 6-cijferige code in die we naar {{email}} stuurden.",
+      "linePhoto": "Bevestig je e-mail zodat je foto's punten opleveren. Vul de 6-cijferige code in die we naar {{email}} stuurden.",
+      "text": "Zolang je e-mail niet bevestigd is, kun je je account niet terugkrijgen als je de app verwijdert of een andere telefoon neemt.",
+      "button": "Bevestigen met een code",
+      "fixTitle": "Controleer je e-mailadres",
+      "fixButton": "Mijn e-mail aanpassen",
+      "addEmail": "Voeg je e-mail toe om je account te bevestigen.",
+      "bounced": "We konden {{email}} niet bereiken. Controleer het adres.",
+      "released": "De eigenaar van dit adres heeft het op een andere telefoon bevestigd. Voeg een ander e-mailadres toe om je account te houden.",
+      "save": "Opslaan en code sturen",
+      "wrong": "Verkeerd adres?",
+      "errTaken": "Dit e-mailadres heeft al een account. Gebruik een ander.",
+      "recover": "Een onbevestigd account kun je niet terugkrijgen."
     }
   },
   "hub": {

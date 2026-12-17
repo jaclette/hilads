@@ -850,7 +850,11 @@
       "today": "Lihat tantangan hari ini",
       "close": "Tutup",
       "titleBonus": "Buat akunmu untuk mengunci tebakanmu dan mulai unggul {{n}} poin",
-      "doneBonus": "Beres. Kamu mulai kontes dengan unggul {{n}} poin."
+      "doneBonus": "Beres. Kamu mulai kontes dengan unggul {{n}} poin.",
+      "lineNow": "Simpan tebakanmu dan dapatkan jawabannya pada {{date}}.",
+      "create": "Buat akunku",
+      "existingSentTo": "Email ini sudah punya akun. Masukkan kode 6 digit yang kami kirim ke {{email}}.",
+      "errTooManyHere": "Terlalu banyak akun dibuat dari sini. Coba lagi satu jam lagi."
     },
     "confirmEmail": {
       "title": "Konfirmasi emailmu agar dihitung",
@@ -858,6 +862,23 @@
       "send": "Kirimi aku tautannya",
       "sent": "Tautan terkirim: cek kotak masuk (dan spam).",
       "error": "Gagal mengirim. Coba lagi sebentar lagi."
+    },
+    "confirm": {
+      "title": "Konfirmasi emailmu",
+      "titlePhoto": "Satu langkah sebelum foto pertamamu",
+      "line": "Masukkan kode 6 digit yang kami kirim ke {{email}}.",
+      "linePhoto": "Konfirmasi emailmu supaya fotomu dapat poin. Masukkan kode 6 digit yang kami kirim ke {{email}}.",
+      "text": "Selama emailmu belum dikonfirmasi, akunmu tidak bisa dipulihkan kalau kamu menghapus aplikasi atau ganti HP.",
+      "button": "Konfirmasi dengan kode",
+      "fixTitle": "Cek alamat emailmu",
+      "fixButton": "Perbaiki emailku",
+      "addEmail": "Tambahkan emailmu untuk mengonfirmasi akunmu.",
+      "bounced": "Kami tidak bisa menjangkau {{email}}. Cek alamatnya.",
+      "released": "Pemilik alamat ini sudah mengonfirmasinya di HP lain. Tambahkan email lain supaya akunmu tetap ada.",
+      "save": "Simpan dan kirimi aku kode",
+      "wrong": "Alamatnya salah?",
+      "errTaken": "Email ini sudah punya akun. Pakai email lain.",
+      "recover": "Akun yang belum dikonfirmasi tidak bisa dipulihkan."
     }
   },
   "hub": {

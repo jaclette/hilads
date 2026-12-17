@@ -882,7 +882,11 @@
       "today": "Ver o desafio de hoje",
       "close": "Fechar",
       "titleBonus": "Crie sua conta para garantir seu palpite e começar {{n}} pontos à frente",
-      "doneBonus": "Pronto. Você começa o concurso {{n}} pontos à frente."
+      "doneBonus": "Pronto. Você começa o concurso {{n}} pontos à frente.",
+      "lineNow": "Guarde seu palpite e receba a resposta em {{date}}.",
+      "create": "Criar minha conta",
+      "existingSentTo": "Este email já tem uma conta. Digite o código de 6 dígitos que enviamos para {{email}}.",
+      "errTooManyHere": "Muitas contas criadas daqui. Tente de novo em uma hora."
     },
     "confirmEmail": {
       "title": "Confirme seu e-mail para contar",
@@ -890,6 +894,23 @@
       "send": "Me mande o link",
       "sent": "Link enviado: veja sua caixa de entrada (e o spam).",
       "error": "Não deu para enviar. Tente de novo daqui a pouco."
+    },
+    "confirm": {
+      "title": "Confirme seu email",
+      "titlePhoto": "Um passo antes da sua primeira foto",
+      "line": "Digite o código de 6 dígitos que enviamos para {{email}}.",
+      "linePhoto": "Confirme seu email para suas fotos valerem pontos. Digite o código de 6 dígitos que enviamos para {{email}}.",
+      "text": "Enquanto seu email não for confirmado, sua conta não pode ser recuperada se você apagar o app ou trocar de celular.",
+      "button": "Confirmar com um código",
+      "fixTitle": "Confira seu endereço de email",
+      "fixButton": "Corrigir meu email",
+      "addEmail": "Adicione seu email para confirmar sua conta.",
+      "bounced": "Não conseguimos chegar a {{email}}. Confira o endereço.",
+      "released": "O dono deste endereço o confirmou em outro celular. Adicione outro email para manter sua conta.",
+      "save": "Salvar e me mandar um código",
+      "wrong": "Endereço errado?",
+      "errTaken": "Este email já tem uma conta. Use outro.",
+      "recover": "Uma conta não confirmada não pode ser recuperada."
     }
   },
   "hub": {

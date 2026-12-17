@@ -850,7 +850,11 @@
       "today": "Xem thử thách hôm nay",
       "close": "Đóng",
       "titleBonus": "Tạo tài khoản để giữ dự đoán và bắt đầu dẫn trước {{n}} điểm",
-      "doneBonus": "Xong rồi. Bạn bắt đầu cuộc thi với {{n}} điểm dẫn trước."
+      "doneBonus": "Xong rồi. Bạn bắt đầu cuộc thi với {{n}} điểm dẫn trước.",
+      "lineNow": "Giữ dự đoán và nhận đáp án vào {{date}}.",
+      "create": "Tạo tài khoản",
+      "existingSentTo": "Email này đã có tài khoản. Nhập mã 6 số chúng tôi đã gửi tới {{email}}.",
+      "errTooManyHere": "Quá nhiều tài khoản được tạo từ đây. Thử lại sau một giờ nhé."
     },
     "confirmEmail": {
       "title": "Xác nhận email để được tính điểm",
@@ -858,6 +862,23 @@
       "send": "Gửi link cho tôi",
       "sent": "Đã gửi link: kiểm tra hộp thư đến (và thư rác).",
       "error": "Không gửi được. Thử lại sau giây lát."
+    },
+    "confirm": {
+      "title": "Xác nhận email",
+      "titlePhoto": "Một bước trước bức ảnh đầu tiên",
+      "line": "Nhập mã 6 số chúng tôi đã gửi tới {{email}}.",
+      "linePhoto": "Xác nhận email để ảnh của bạn được tính điểm. Nhập mã 6 số chúng tôi đã gửi tới {{email}}.",
+      "text": "Khi email chưa được xác nhận, tài khoản của bạn không thể khôi phục nếu bạn xóa app hoặc đổi điện thoại.",
+      "button": "Xác nhận bằng mã",
+      "fixTitle": "Kiểm tra địa chỉ email",
+      "fixButton": "Sửa email",
+      "addEmail": "Thêm email để xác nhận tài khoản.",
+      "bounced": "Không gửi được tới {{email}}. Kiểm tra lại địa chỉ nhé.",
+      "released": "Địa chỉ này đã được chủ của nó xác nhận trên điện thoại khác. Thêm email khác để giữ tài khoản.",
+      "save": "Lưu và gửi mã cho tôi",
+      "wrong": "Sai địa chỉ?",
+      "errTaken": "Email này đã có tài khoản. Dùng email khác nhé.",
+      "recover": "Tài khoản chưa xác nhận không thể khôi phục."
     }
   },
   "hub": {

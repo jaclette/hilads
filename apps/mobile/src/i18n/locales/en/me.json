@@ -875,7 +875,28 @@
       "today": "See today's challenge",
       "close": "Close",
       "titleBonus": "Create your account to lock your guess and start {{n}} points ahead",
-      "doneBonus": "You're in. You start the contest {{n}} points ahead."
+      "doneBonus": "You're in. You start the contest {{n}} points ahead.",
+      "lineNow": "Keep your guess and get the answer on {{date}}.",
+      "create": "Create my account",
+      "existingSentTo": "This email already has an account. Enter the 6-digit code we sent to {{email}}.",
+      "errTooManyHere": "Too many accounts from here. Try again in an hour."
+    },
+    "confirm": {
+      "title": "Confirm your email",
+      "titlePhoto": "One step before your first photo",
+      "line": "Enter the 6-digit code we sent to {{email}}.",
+      "linePhoto": "Confirm your email so your photos earn points. Enter the 6-digit code we sent to {{email}}.",
+      "text": "Until your email is confirmed, your account can't be recovered if you delete the app or change phones.",
+      "button": "Confirm with a code",
+      "fixTitle": "Check your email address",
+      "fixButton": "Fix my email",
+      "addEmail": "Add your email to confirm your account.",
+      "bounced": "We couldn't reach {{email}}. Check the address.",
+      "released": "This address was confirmed by its owner on another phone. Add another email to keep your account.",
+      "save": "Save and send me a code",
+      "wrong": "Wrong address?",
+      "errTaken": "This email already has an account. Use another one.",
+      "recover": "An unconfirmed account can't be recovered."
     }
   },
   "hub": {

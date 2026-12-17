@@ -868,7 +868,11 @@
       "today": "Heutige Challenge ansehen",
       "close": "Schließen",
       "titleBonus": "Erstell dein Konto, um deinen Tipp zu sichern und mit {{n}} Punkten Vorsprung zu starten",
-      "doneBonus": "Du bist dabei. Du startest mit {{n}} Punkten Vorsprung in den Wettbewerb."
+      "doneBonus": "Du bist dabei. Du startest mit {{n}} Punkten Vorsprung in den Wettbewerb.",
+      "lineNow": "Behalte deinen Tipp und bekomm am {{date}} die Antwort.",
+      "create": "Mein Konto erstellen",
+      "existingSentTo": "Diese E-Mail hat schon ein Konto. Gib den 6-stelligen Code ein, den wir an {{email}} geschickt haben.",
+      "errTooManyHere": "Zu viele Konten von hier. Versuch es in einer Stunde noch mal."
     },
     "confirmEmail": {
       "title": "Bestätige deine E-Mail, damit du zählst",
@@ -876,6 +880,23 @@
       "send": "Schick mir den Link",
       "sent": "Link gesendet: Schau in dein Postfach (und in den Spam).",
       "error": "Senden hat nicht geklappt. Versuch es gleich noch mal."
+    },
+    "confirm": {
+      "title": "Bestätige deine E-Mail",
+      "titlePhoto": "Ein Schritt vor deinem ersten Foto",
+      "line": "Gib den 6-stelligen Code ein, den wir an {{email}} geschickt haben.",
+      "linePhoto": "Bestätige deine E-Mail, damit deine Fotos Punkte bringen. Gib den 6-stelligen Code ein, den wir an {{email}} geschickt haben.",
+      "text": "Solange deine E-Mail nicht bestätigt ist, kann dein Konto nicht wiederhergestellt werden, wenn du die App löschst oder das Handy wechselst.",
+      "button": "Mit einem Code bestätigen",
+      "fixTitle": "Prüf deine E-Mail-Adresse",
+      "fixButton": "E-Mail korrigieren",
+      "addEmail": "Gib deine E-Mail ein, um dein Konto zu bestätigen.",
+      "bounced": "Wir konnten {{email}} nicht erreichen. Prüf die Adresse.",
+      "released": "Die Besitzerin oder der Besitzer dieser Adresse hat sie auf einem anderen Handy bestätigt. Gib eine andere E-Mail ein, um dein Konto zu behalten.",
+      "save": "Speichern und Code schicken",
+      "wrong": "Falsche Adresse?",
+      "errTaken": "Diese E-Mail hat schon ein Konto. Nimm eine andere.",
+      "recover": "Ein unbestätigtes Konto kann nicht wiederhergestellt werden."
     }
   },
   "hub": {

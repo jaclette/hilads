@@ -882,7 +882,11 @@
       "today": "Ver o desafio de hoje",
       "close": "Fechar",
       "titleBonus": "Cria a tua conta para garantir o teu palpite e começar com {{n}} pontos de avanço",
-      "doneBonus": "Pronto. Começas o concurso com {{n}} pontos de avanço."
+      "doneBonus": "Pronto. Começas o concurso com {{n}} pontos de avanço.",
+      "lineNow": "Guarda o teu palpite e recebe a resposta a {{date}}.",
+      "create": "Criar a minha conta",
+      "existingSentTo": "Este email já tem uma conta. Escreve o código de 6 dígitos que enviámos para {{email}}.",
+      "errTooManyHere": "Demasiadas contas criadas daqui. Tenta outra vez dentro de uma hora."
     },
     "confirmEmail": {
       "title": "Confirma o teu e-mail para contar",
@@ -890,6 +894,23 @@
       "send": "Envia-me o link",
       "sent": "Link enviado: vê a tua caixa de entrada (e o spam).",
       "error": "Não foi possível enviar. Tenta de novo daqui a pouco."
+    },
+    "confirm": {
+      "title": "Confirma o teu email",
+      "titlePhoto": "Um passo antes da tua primeira foto",
+      "line": "Escreve o código de 6 dígitos que enviámos para {{email}}.",
+      "linePhoto": "Confirma o teu email para as tuas fotos valerem pontos. Escreve o código de 6 dígitos que enviámos para {{email}}.",
+      "text": "Enquanto o teu email não estiver confirmado, a tua conta não pode ser recuperada se apagares a app ou mudares de telemóvel.",
+      "button": "Confirmar com um código",
+      "fixTitle": "Verifica o teu endereço de email",
+      "fixButton": "Corrigir o meu email",
+      "addEmail": "Adiciona o teu email para confirmares a tua conta.",
+      "bounced": "Não conseguimos chegar a {{email}}. Verifica o endereço.",
+      "released": "O dono deste endereço confirmou-o noutro telemóvel. Adiciona outro email para manteres a tua conta.",
+      "save": "Guardar e enviar-me um código",
+      "wrong": "Endereço errado?",
+      "errTaken": "Este email já tem uma conta. Usa outro.",
+      "recover": "Uma conta não confirmada não pode ser recuperada."
     }
   },
   "hub": {

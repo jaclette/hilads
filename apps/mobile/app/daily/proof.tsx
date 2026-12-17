@@ -21,6 +21,7 @@ import { track } from '@/services/analytics';
 import { askDailyPush } from '@/services/push';
 import * as Sentry from '@sentry/react-native';
 import { uploadFile } from '@/api/uploads';
+import { ConfirmEmailSheet, needsConfirm } from '@/features/contest/ConfirmEmailSheet';
 import { createDailyProof, dailyErrorCode, fetchDailyProof, fetchDailyToday, fetchDailyTodayCountries, updateDailyProof } from '@/api/daily';
 import * as Haptics from 'expo-haptics';
 import { ApiError } from '@/api/client';
@@ -409,11 +410,15 @@ function DailyProofScreenContent() {
     }
   };
 
+  // The first photo needs a confirmed address (2026-12-17, owner): an account created on its address alone gets the
+  // code first, before the camera; closing it leaves the screen.
+  const [confirmGate, setConfirmGate] = useState(() => !edit && needsConfirm(account));
+
   useEffect(() => {
-    if (loading || !autoCamera.current || !today?.challenge?.isActive) return;
+    if (loading || confirmGate || !autoCamera.current || !today?.challenge?.isActive) return;
     autoCamera.current = false;
     takePhoto();
-  }, [loading, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [loading, today, confirmGate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** The position to send: the place step's, refreshed when it is old. */
   const freshPosition = async (force = false): Promise<Position | null> => {
@@ -560,6 +565,7 @@ function DailyProofScreenContent() {
       if (code === 'place_not_found' || code === 'place_required') { setPlace(null); setStep('place'); }
       if (code === 'answer_required' || code === 'invalid_answer') setStep('answer');
       if (code === 'invalid_back_home') setStep('home');
+      if (code === 'email_unconfirmed') { setConfirmGate(true); return; }
       if (code) { Alert.alert(t(`errors.${code}`, { defaultValue: t('errors.generic') })); return; }
       // No server code (the upload, a 5xx, the network): a short technical line, so a report says what failed.
       Sentry.captureException(err, { tags: { where: 'daily_proof_post', stage } });
@@ -629,6 +635,8 @@ function DailyProofScreenContent() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']} testID="proof-screen">
+      <ConfirmEmailSheet visible={confirmGate} reason="photo" onClose={() => { setConfirmGate(false); if (needsConfirm(account)) leave(); }}
+                         onConfirmed={() => setConfirmGate(false)} />
       <View style={styles.nav}>
         <IconButton icon="chevron-back" onPress={leave} label={t('back')} testID="header-back" />
         <Text style={styles.navTitle}>{original ? t('proof.titleEdit') : t('proof.titleNew')}</Text>

@@ -882,7 +882,11 @@
       "today": "Voir le défi du jour",
       "close": "Fermer",
       "titleBonus": "Crée ton compte pour garder ton pronostic et partir avec {{n}} points d'avance",
-      "doneBonus": "C'est bon. Tu commences le concours avec {{n}} points d'avance."
+      "doneBonus": "C'est bon. Tu commences le concours avec {{n}} points d'avance.",
+      "lineNow": "Garde ton pronostic et reçois la réponse le {{date}}.",
+      "create": "Créer mon compte",
+      "existingSentTo": "Cet email a déjà un compte. Entre le code à 6 chiffres envoyé à {{email}}.",
+      "errTooManyHere": "Trop de comptes créés depuis ici. Réessaie dans une heure."
     },
     "confirmEmail": {
       "title": "Confirme ton e-mail pour compter",
@@ -890,6 +894,23 @@
       "send": "Renvoie-moi le lien",
       "sent": "Lien envoyé : regarde ta boîte de réception (et les spams).",
       "error": "Envoi impossible. Réessaie dans un instant."
+    },
+    "confirm": {
+      "title": "Confirme ton email",
+      "titlePhoto": "Une étape avant ta première photo",
+      "line": "Entre le code à 6 chiffres envoyé à {{email}}.",
+      "linePhoto": "Confirme ton email pour que tes photos rapportent des points. Entre le code à 6 chiffres envoyé à {{email}}.",
+      "text": "Tant que ton email n'est pas confirmé, ton compte ne peut pas être récupéré si tu supprimes l'app ou changes de téléphone.",
+      "button": "Confirmer avec un code",
+      "fixTitle": "Vérifie ton adresse email",
+      "fixButton": "Corriger mon email",
+      "addEmail": "Ajoute ton email pour confirmer ton compte.",
+      "bounced": "Impossible de joindre {{email}}. Vérifie l'adresse.",
+      "released": "Cette adresse a été confirmée par son propriétaire sur un autre téléphone. Ajoute un autre email pour garder ton compte.",
+      "save": "Enregistrer et m'envoyer un code",
+      "wrong": "Mauvaise adresse ?",
+      "errTaken": "Cet email a déjà un compte. Utilise-en un autre.",
+      "recover": "Un compte non confirmé ne peut pas être récupéré."
     }
   },
   "hub": {

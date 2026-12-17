@@ -21,6 +21,7 @@ import { longDateYear } from './stampDate';
 import { Confetti } from '@/ui/joy';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { AccountSheet } from './AccountSheet';
+import { PendingEmailCard } from './ConfirmEmailSheet';
 import { takeCarriedGuess } from './carriedGuess';
 import { endFirstRun, firstRunMode, firstRunToGuess } from './firstRun';
 import type { ShareContent } from '@/features/share/content';
@@ -213,6 +214,8 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
           {notify.notified && !!account && <View style={styles.stamp}><Text style={styles.stampText}>{t('trip.teaser.early')}</Text></View>}
         </View>
       )}
+      {/* An account created on its address alone (2026-12-17): confirm it, or it cannot be recovered. */}
+      {!!account && <PendingEmailCard />}
       {/* The rules, reachable during the teaser (2026-12-14, App Review 5.3): the notice, the bonus clause, the store statement. */}
       {!!s.rulesUrl && (
         <Pressable hitSlop={8} accessibilityRole="link" testID="teaser-rules" style={styles.rulesLink}

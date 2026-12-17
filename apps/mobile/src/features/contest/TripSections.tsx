@@ -23,6 +23,7 @@ import { HowToWin } from './HowToWin';
 import type { ShareContent } from '@/features/share/content';
 import { useTripNotify } from './useTripNotify';
 import { CountryGateCard, useCountryGate } from './CountryGate';
+import { needsConfirm, PendingEmailCard } from './ConfirmEmailSheet';
 import { countryName } from '@/features/compare/HomeCityPicker';
 import { PlayCard, BonusDivider, BonusCard, PointsNotes } from '@/features/scoring/PointsCards';
 import { openUrl } from '@/lib/openUrl';
@@ -58,6 +59,7 @@ export function TripOverview({ data, ranking, crew, onSection, onCta, onShareBoa
   const s = data.season!;
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('me');
+  const { account } = useApp();
   const [sheet, setSheet] = useState(false);
   // Excluded countries (2026-12-09): "not available in your country" instead of the join / "I'm in" buttons.
   const gate = useCountryGate(data);
@@ -69,7 +71,9 @@ export function TripOverview({ data, ranking, crew, onSection, onCta, onShareBoa
           <Text style={styles.testNoteText}>{t('trip.testNote')}</Text>
         </View>
       )}
-      {data.me?.joined === true && (data.me as ContestMeJoined).emailVerified === false && <ConfirmEmailCard />}
+      {/* Created on its address alone (2026-12-17): the code card (recovery, then photos); else the link card (H3). */}
+      {needsConfirm(account) ? <PendingEmailCard />
+        : data.me?.joined === true && (data.me as ContestMeJoined).emailVerified === false && <ConfirmEmailCard />}
       {isOver(s) && <WinnerCard data={data} ranking={ranking} />}
       <PhaseTimeline season={s} />
       {data.counter && (

@@ -136,3 +136,38 @@ export async function verifyEmailCode(email: string, code: string, nickname: str
   await persistToken();
   return res;
 }
+
+/**
+ * The account sheet without the code (2026-12-17, owner): a NEW address creates the account at once, unconfirmed (guess
+ * and early guess bonus with it; a confirmation link is emailed in the background). An address that already has an
+ * account answers {next: 'code'}: send it a code (sendEmailCode), which signs in to that account.
+ */
+export async function startEmailSignup(email: string, nickname: string | null, inviteCode: string | null,
+                                       source: Record<string, unknown> = {}): Promise<{ next: 'code' } | { user: User; created: true }> {
+  const res = await api.post<{ next?: 'code'; user?: User; token?: string; created?: boolean }>('/auth/email-start', {
+    email,
+    eula_accepted: true,
+    nickname,
+    locale: i18n.language,
+    ...(inviteCode ? { invite_code: inviteCode } : {}),
+    source: { store_referrer: await installReferrer(), ...source },
+  });
+  if (res.next === 'code' || !res.user) return { next: 'code' };
+  if (res.token) setAuthToken(res.token);
+  await persistToken();
+  return { user: res.user, created: true };
+}
+
+/** An unconfirmed account corrects its address (bounced, typo, or taken back by its owner); a new link goes to it. */
+export async function changeUnconfirmedEmail(email: string): Promise<User> {
+  return (await api.post<{ user: User }>('/auth/email/change', { email })).user;
+}
+
+/** The signed-in account confirms its own address with a code (verifyEmailCode's route: same person → this account). */
+export async function confirmOwnEmail(email: string, code: string): Promise<User> {
+  const res = await api.post<{ user: User; token?: string }>('/auth/code/verify', { email, code, eula_accepted: true, locale: i18n.language });
+  if (res.token) setAuthToken(res.token);
+  await persistToken();
+  return res.user;
+}
+

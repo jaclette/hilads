@@ -882,7 +882,11 @@
       "today": "Vedi la sfida di oggi",
       "close": "Chiudi",
       "titleBonus": "Crea il tuo account per bloccare la tua scelta e partire con {{n}} punti di vantaggio",
-      "doneBonus": "Ci sei. Parti nel concorso con {{n}} punti di vantaggio."
+      "doneBonus": "Ci sei. Parti nel concorso con {{n}} punti di vantaggio.",
+      "lineNow": "Tieni la tua scelta e ricevi la risposta il {{date}}.",
+      "create": "Crea il mio account",
+      "existingSentTo": "Questa email ha già un account. Inserisci il codice a 6 cifre che abbiamo inviato a {{email}}.",
+      "errTooManyHere": "Troppi account creati da qui. Riprova tra un'ora."
     },
     "confirmEmail": {
       "title": "Conferma la tua email per contare",
@@ -890,6 +894,23 @@
       "send": "Mandami il link",
       "sent": "Link inviato: controlla la posta (e lo spam).",
       "error": "Invio non riuscito. Riprova tra un attimo."
+    },
+    "confirm": {
+      "title": "Conferma la tua email",
+      "titlePhoto": "Un passo prima della tua prima foto",
+      "line": "Inserisci il codice a 6 cifre che abbiamo inviato a {{email}}.",
+      "linePhoto": "Conferma la tua email perché le tue foto valgano punti. Inserisci il codice a 6 cifre che abbiamo inviato a {{email}}.",
+      "text": "Finché la tua email non è confermata, il tuo account non si può recuperare se elimini l'app o cambi telefono.",
+      "button": "Conferma con un codice",
+      "fixTitle": "Controlla il tuo indirizzo email",
+      "fixButton": "Correggi la mia email",
+      "addEmail": "Aggiungi la tua email per confermare l'account.",
+      "bounced": "Non siamo riusciti a raggiungere {{email}}. Controlla l'indirizzo.",
+      "released": "Il proprietario di questo indirizzo l'ha confermato su un altro telefono. Aggiungi un'altra email per tenere il tuo account.",
+      "save": "Salva e mandami un codice",
+      "wrong": "Indirizzo sbagliato?",
+      "errTaken": "Questa email ha già un account. Usane un'altra.",
+      "recover": "Un account non confermato non si può recuperare."
     }
   },
   "hub": {

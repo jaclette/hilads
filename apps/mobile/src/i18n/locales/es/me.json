@@ -882,7 +882,11 @@
       "today": "Ver el reto de hoy",
       "close": "Cerrar",
       "titleBonus": "Crea tu cuenta para guardar tu respuesta y empezar con {{n}} puntos de ventaja",
-      "doneBonus": "Listo. Empiezas el concurso con {{n}} puntos de ventaja."
+      "doneBonus": "Listo. Empiezas el concurso con {{n}} puntos de ventaja.",
+      "lineNow": "Guarda tu respuesta y descubre el destino el {{date}}.",
+      "create": "Crear mi cuenta",
+      "existingSentTo": "Este email ya tiene una cuenta. Escribe el código de 6 dígitos que enviamos a {{email}}.",
+      "errTooManyHere": "Demasiadas cuentas creadas desde aquí. Inténtalo de nuevo en una hora."
     },
     "confirmEmail": {
       "title": "Confirma tu correo para que cuente",
@@ -890,6 +894,23 @@
       "send": "Envíame el enlace",
       "sent": "Enlace enviado: revisa tu bandeja de entrada (y el spam).",
       "error": "No se pudo enviar. Inténtalo de nuevo en un momento."
+    },
+    "confirm": {
+      "title": "Confirma tu email",
+      "titlePhoto": "Un paso antes de tu primera foto",
+      "line": "Escribe el código de 6 dígitos que enviamos a {{email}}.",
+      "linePhoto": "Confirma tu email para que tus fotos sumen puntos. Escribe el código de 6 dígitos que enviamos a {{email}}.",
+      "text": "Hasta que confirmes tu email, tu cuenta no se puede recuperar si borras la app o cambias de teléfono.",
+      "button": "Confirmar con un código",
+      "fixTitle": "Revisa tu dirección de email",
+      "fixButton": "Corregir mi email",
+      "addEmail": "Añade tu email para confirmar tu cuenta.",
+      "bounced": "No pudimos llegar a {{email}}. Revisa la dirección.",
+      "released": "Su dueño confirmó esta dirección en otro teléfono. Añade otro email para conservar tu cuenta.",
+      "save": "Guardar y enviarme un código",
+      "wrong": "¿Dirección incorrecta?",
+      "errTaken": "Este email ya tiene una cuenta. Usa otro.",
+      "recover": "Una cuenta sin confirmar no se puede recuperar."
     }
   },
   "hub": {

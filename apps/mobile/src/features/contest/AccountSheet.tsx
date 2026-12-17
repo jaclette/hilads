@@ -7,19 +7,23 @@ import { useThemedStyles } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { Button, Sheet, SheetTitle, TextField } from '@/ui';
 import { ApiError } from '@/api/client';
-import { sendEmailCode, verifyEmailCode } from '@/api/auth';
+import { sendEmailCode, startEmailSignup, verifyEmailCode } from '@/api/auth';
+import type { User } from '@/types';
 import { clearPendingInvite, pendingInvite } from '@/features/invites/invite';
 import { identifyUser, setAnalyticsContext, track } from '@/services/analytics';
 import { openUrl } from '@/lib/openUrl';
 
 /**
  * "Your account in 10 seconds" (2026-12-12, owner): the app's sign-up sheet, opened by a guest's "I'm in · Create my
- * account" on Trip. Step 1 (OTA): an email, then a 6-digit code sent to it; the same code signs in an account that
- * already has the email. Google, Apple (iOS) and Facebook join it with the 2.3.0 store build. "Not now" keeps today's
+ * account" on Trip. Since 2026-12-17 (owner: the code must no longer slow sign-up down) a NEW address creates the account
+ * at once, unconfirmed: guess and early guess bonus with it, a confirmation link emailed in the background, a code asked
+ * before the first photo (ConfirmEmailSheet). An address that already has an account gets a 6-digit code, which signs
+ * in to it. Google, Apple (iOS) and Facebook join it with the 2.3.0 store build. "Not now" keeps today's
  * push-only "I'm in". The terms line is one string (trip.account.terms) with two links, easy to change.
  *
  * Events (source = where the sheet was opened): signup_sheet_shown, signup_method_chosen, signup_email_submitted,
- * signup_code_sent, signup_code_entered, signup_account_created, signup_failed {step, reason}, signup_not_now.
+ * signup_code_sent, signup_code_entered, signup_account_created {method email_sheet | email_code}, signup_failed {step,
+ * reason}, signup_not_now {step}.
  */
 const BASE = process.env.EXPO_PUBLIC_BASE_URL || 'https://hilads.live';
 const RESEND_AFTER = 30;
@@ -42,6 +46,8 @@ export function AccountSheet({ visible, source, answerDate, bonusPoints, onClose
   const keyboardOpen = useKeyboardState(k => k.isVisible);
   const { identity, joined, setAccount, arriveAsAccount } = useApp();
   const [step, setStep] = useState<'email' | 'code'>('email');
+  // The code step is only for an address that already has an account (2026-12-17).
+  const [existing, setExisting] = useState(false);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,7 +57,7 @@ export function AccountSheet({ visible, source, answerDate, bonusPoints, onClose
 
   useEffect(() => {
     if (!visible) return;
-    setStep('email'); setCode(''); setError(null); submitted.current = '';
+    setStep('email'); setExisting(false); setCode(''); setError(null); submitted.current = '';
     track('signup_sheet_shown', { source, methods: 'email' });
   }, [visible, source]);
 
@@ -69,17 +75,46 @@ export function AccountSheet({ visible, source, answerDate, bonusPoints, onClose
       invalid_email: 'errEmail', too_soon: 'errTooSoon', rate_limited: 'errRateLimited', send_failed: 'errSend',
       wrong_code: 'errCode', code_expired: 'errExpired', too_many_tries: 'errTooMany', account_deleted: 'errDeleted',
     }[reason as string] ?? 'errNetwork';
+    if (stepName === 'create' && reason === 'rate_limited') { setError(t('trip.account.errTooManyHere')); return; }
     setError(t(`trip.account.${key}`));
     if (reason === 'too_soon' && err instanceof ApiError && typeof err.body?.retryIn === 'number') setWait(err.body.retryIn);
+  };
+
+  // Signed in (created now, or the code's account): the same hand-off either way.
+  const signedIn = (user: User, created: boolean, method: 'email_sheet' | 'email_code') => {
+    clearPendingInvite();
+    setAccount(user);
+    identifyUser(user.id, { account_type: 'registered' });
+    setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null });
+    track('user_authenticated');
+    if (created) track('auth_signup');
+    track('signup_account_created', { source, method, created, verified: method === 'email_code' });
+    track('guest_signup_completed', { action: source, method, created });
+    // Already in a city: the account arrives there, with a new presence session.
+    if (joined) arriveAsAccount(user.display_name, user.id).catch(() => {});
+    onDone(created);
+  };
+
+  // "Create my account": a new address is an account at once; one that has an account gets a code.
+  const create = async () => {
+    const e = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) || busy) { if (!busy) setError(t('trip.account.errEmail')); return; }
+    track('signup_method_chosen', { source, method: 'email' });
+    track('signup_email_submitted', { source });
+    setBusy(true); setError(null);
+    let r: Awaited<ReturnType<typeof startEmailSignup>>;
+    try {
+      r = await startEmailSignup(e, identity?.nickname ?? null, await pendingInvite(), { flow: source });
+    } catch (err) { setBusy(false); fail('create', err); return; }
+    setBusy(false);
+    if ('user' in r) { signedIn(r.user, true, 'email_sheet'); return; }
+    setExisting(true);
+    await send(false);
   };
 
   const send = async (again = false) => {
     const e = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { setError(t('trip.account.errEmail')); return; }
-    if (!again) {
-      track('signup_method_chosen', { source, method: 'email' });
-      track('signup_email_submitted', { source });
-    }
     setBusy(true); setError(null);
     try {
       const r = await sendEmailCode(e);
@@ -98,17 +133,7 @@ export function AccountSheet({ visible, source, answerDate, bonusPoints, onClose
     try {
       const invite = await pendingInvite();
       const { user, created } = await verifyEmailCode(email.trim().toLowerCase(), digits, identity?.nickname ?? null, invite, { flow: source });
-      clearPendingInvite();
-      setAccount(user);
-      identifyUser(user.id, { account_type: 'registered' });
-      setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null });
-      track('user_authenticated');
-      if (created) track('auth_signup');
-      track('signup_account_created', { source, method: 'email_code', created });
-      track('guest_signup_completed', { action: source, method: 'email_code', created });
-      // Already in a city: the account arrives there, with a new presence session.
-      if (joined) arriveAsAccount(user.display_name, user.id).catch(() => {});
-      onDone(created);
+      signedIn(user, created, 'email_code');
     } catch (err) {
       submitted.current = '';
       fail('verify', err);
@@ -131,7 +156,7 @@ export function AccountSheet({ visible, source, answerDate, bonusPoints, onClose
         <SheetTitle>{bonusPoints ? t('trip.account.titleBonus', { n: bonusPoints }) : t('trip.account.title')}</SheetTitle>
         {step === 'email' ? (
           <>
-            <Text style={styles.line}>{t('trip.account.line', { date: answerDate })}</Text>
+            <Text style={styles.line}>{t('trip.account.lineNow', { date: answerDate })}</Text>
             <TextField
               value={email}
               onChangeText={v => { setEmail(v); if (error) setError(null); }}
@@ -142,16 +167,16 @@ export function AccountSheet({ visible, source, answerDate, bonusPoints, onClose
               autoComplete="email"
               autoCapitalize="none"
               autoCorrect={false}
-              returnKeyType="send"
-              onSubmitEditing={() => void send()}
+              returnKeyType="go"
+              onSubmitEditing={() => void create()}
               error={error}
               testID="account-email"
             />
-            <Button label={t('trip.account.sendCode')} icon="mail-outline" loading={busy} onPress={() => void send()} testID="account-send" />
+            <Button label={t('trip.account.create')} loading={busy} onPress={() => void create()} testID="account-send" />
           </>
         ) : (
           <>
-            <Text style={styles.line}>{t('trip.account.sentTo', { email: email.trim() })}</Text>
+            <Text style={styles.line}>{t(existing ? 'trip.account.existingSentTo' : 'trip.account.sentTo', { email: email.trim() })}</Text>
             <TextField
               value={code}
               onChangeText={onCode}
@@ -173,7 +198,7 @@ export function AccountSheet({ visible, source, answerDate, bonusPoints, onClose
                       label={wait > 0 ? t('trip.account.resendIn', { s: wait }) : t('trip.account.resend')}
                       onPress={() => void send(true)} testID="account-resend" />
               <Button variant="link" size="sm" label={t('trip.account.changeEmail')}
-                      onPress={() => { setStep('email'); setError(null); }} testID="account-change-email" />
+                      onPress={() => { setStep('email'); setExisting(false); setError(null); }} testID="account-change-email" />
             </View>
           </>
         )}

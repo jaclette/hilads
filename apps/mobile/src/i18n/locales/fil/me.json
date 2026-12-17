@@ -868,7 +868,11 @@
       "today": "Tingnan ang challenge ngayon",
       "close": "Isara",
       "titleBonus": "Gumawa ng account para i-lock ang hula mo at magsimulang lamang ng {{n}} points",
-      "doneBonus": "Kasali ka na. Lamang ka na ng {{n}} points sa simula ng contest."
+      "doneBonus": "Kasali ka na. Lamang ka na ng {{n}} points sa simula ng contest.",
+      "lineNow": "Itabi ang hula mo at makuha ang sagot sa {{date}}.",
+      "create": "Gumawa ng account ko",
+      "existingSentTo": "May account na ang email na ito. Ilagay ang 6-digit code na pinadala namin sa {{email}}.",
+      "errTooManyHere": "Sobrang daming account mula rito. Subukan ulit pagkalipas ng isang oras."
     },
     "confirmEmail": {
       "title": "Kumpirmahin ang email mo para mabilang",
@@ -876,6 +880,23 @@
       "send": "Ipadala sa akin ang link",
       "sent": "Naipadala ang link: tingnan ang inbox mo (at spam).",
       "error": "Hindi naipadala. Subukan ulit mamaya."
+    },
+    "confirm": {
+      "title": "I-confirm ang email mo",
+      "titlePhoto": "Isang hakbang bago ang unang photo mo",
+      "line": "Ilagay ang 6-digit code na pinadala namin sa {{email}}.",
+      "linePhoto": "I-confirm ang email mo para may points ang mga photo mo. Ilagay ang 6-digit code na pinadala namin sa {{email}}.",
+      "text": "Hangga't hindi naka-confirm ang email mo, hindi na mababawi ang account mo kapag binura mo ang app o nagpalit ka ng phone.",
+      "button": "I-confirm gamit ang code",
+      "fixTitle": "I-check ang email address mo",
+      "fixButton": "Ayusin ang email ko",
+      "addEmail": "Idagdag ang email mo para ma-confirm ang account mo.",
+      "bounced": "Hindi namin maabot ang {{email}}. I-check ang address.",
+      "released": "Na-confirm na ng may-ari ang address na ito sa ibang phone. Magdagdag ng ibang email para manatili ang account mo.",
+      "save": "I-save at padalhan ako ng code",
+      "wrong": "Mali ang address?",
+      "errTaken": "May account na ang email na ito. Gumamit ng iba.",
+      "recover": "Hindi mababawi ang account na hindi naka-confirm."
     }
   },
   "hub": {

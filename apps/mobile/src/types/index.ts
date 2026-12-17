@@ -579,6 +579,14 @@ export type ModeKey = 'local' | 'exploring';
 export interface User {
   id: string;
   email?: string;
+  /** Security audit H3: the address is confirmed (link or code). */
+  email_verified?: boolean;
+  /** Sign-up without the code (2026-12-17): created on its address alone, not confirmed yet (a code before the first photo). */
+  email_pending?: boolean;
+  /** The confirmation email bounced: the app asks the player to correct the address. */
+  email_bounced?: boolean;
+  /** Its address was confirmed by its real owner on another device: the account has none and is asked for another. */
+  email_released?: boolean;
   /** Unique @-handle. Null only for legacy users not yet backfilled. */
   username?: string | null;
   display_name: string;
