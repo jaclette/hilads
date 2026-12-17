@@ -116,9 +116,9 @@ final class TeaserFunnelTest extends TestCase
 
     public function testFirstLaunchRows(): void
     {
-        $this->assertSame(['platform' => 'Android', 'country' => 'ID', 'launches' => 2, 'built_in' => 2, 'update' => 0, 'median_ms' => null, 'p90_ms' => null, 'measured' => 0],
-            TeaserFunnel::launchRow(['Android', 'ID', 2, 2, 0, NAN, null, 0]));
-        $this->assertSame(3120, TeaserFunnel::launchRow(['iOS', 'FR', 1, 0, 1, 3120.4, 3120.4, 1])['median_ms']);
+        $this->assertSame(['platform' => 'Android', 'version' => '2.2.3', 'country' => 'ID', 'launches' => 2, 'built_in' => 2, 'update' => 0, 'median_ms' => null, 'p90_ms' => null, 'measured' => 0],
+            TeaserFunnel::launchRow(['Android', '2.2.3', 'ID', 2, 2, 0, NAN, null, 0]));
+        $this->assertSame(3120, TeaserFunnel::launchRow(['iOS', '2.2.4', 'FR', 1, 0, 1, 3120.4, 3120.4, 1])['median_ms']);
     }
 
     public function testTheOwnersTestsAreLeftOutOfEveryQuery(): void

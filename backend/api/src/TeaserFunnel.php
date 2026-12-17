@@ -148,7 +148,7 @@ final class TeaserFunnel
     }
 
     /**
-     * First launches that day (2026-12-17, owner): per platform and country, how many ran the code built into the store
+     * First launches that day (2026-12-17, owner): per platform, store version (2.2.4 waits up to 10 s) and country, how many ran the code built into the store
      * build or a downloaded update, and how long the launch waited for the update (expo-updates' launchDuration, sent as
      * app_launch_ms by the app code of 17 Dec on: launches on older code have none). From first_launch_ip_detection_started,
      * sent once per install. Pure.
@@ -156,7 +156,7 @@ final class TeaserFunnel
     public static function launchHogql(string $day): string
     {
         return "
-            SELECT coalesce(properties.\$os, '?'), coalesce(nullIf(properties.\$geoip_country_code, ''), '?'), count(),
+            SELECT coalesce(properties.\$os, '?'), coalesce(nullIf(properties.\$app_version, ''), '?'), coalesce(nullIf(properties.\$geoip_country_code, ''), '?'), count(),
                    countIf(properties.app_update_id = 'embedded'), countIf(properties.app_update_id != 'embedded'),
                    quantileIf(0.5)(toFloat(properties.app_launch_ms), properties.app_launch_ms IS NOT NULL),
                    quantileIf(0.9)(toFloat(properties.app_launch_ms), properties.app_launch_ms IS NOT NULL),
@@ -166,15 +166,15 @@ final class TeaserFunnel
               AND event = 'first_launch_ip_detection_started'
               AND person_id NOT IN (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"'))
               AND " . self::testsSql() . "
-            GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 80";
+            GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 80";
     }
 
     /** A launchHogql row → named fields. Pure. */
     public static function launchRow(array $r): array
     {
         $ms = static fn($v): ?int => $v === null || is_nan((float) $v) ? null : (int) round((float) $v);
-        return ['platform' => (string) $r[0], 'country' => (string) $r[1], 'launches' => (int) $r[2], 'built_in' => (int) $r[3],
-                'update' => (int) $r[4], 'median_ms' => $ms($r[5]), 'p90_ms' => $ms($r[6]), 'measured' => (int) $r[7]];
+        return ['platform' => (string) $r[0], 'version' => (string) $r[1], 'country' => (string) $r[2], 'launches' => (int) $r[3],
+                'built_in' => (int) $r[4], 'update' => (int) $r[5], 'median_ms' => $ms($r[6]), 'p90_ms' => $ms($r[7]), 'measured' => (int) $r[8]];
     }
 
     /** Puts the app counts on the rows with the same key; app-only keys get their own row. Pure. */
@@ -324,7 +324,7 @@ final class TeaserFunnel
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) return ['error' => 'Bad day'];
         if (!AdminDashboard::posthogConfigured()) return ['error' => 'PostHog is not configured (POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID).'];
         $today = $day === gmdate('Y-m-d');
-        $cacheKey = 'teaser_funnel_v12_' . $day;
+        $cacheKey = 'teaser_funnel_v13_' . $day;
         $hit = Cache::get($cacheKey);
         if ($hit !== null) return $hit;
         $out = ['day' => $day, 'dims' => []];
@@ -422,7 +422,7 @@ final class TeaserFunnel
                 ->execute([$day, $src, $cents, self::CURRENCY, $by]);
             $n++;
         }
-        Cache::forget('teaser_funnel_v12_' . $day);
+        Cache::forget('teaser_funnel_v13_' . $day);
         return $n;
     }
 

@@ -75,15 +75,15 @@
 
     <?php // First launches (2026-12-17, owner): the store build's own code or a downloaded update, and the launch's wait. ?>
     <h3 style="margin:18px 0 8px">First launches</h3>
-    <p class="ls-muted" style="margin:0 0 8px">Every new install's first launch that day, by platform and country: whether it ran the code built into the store version or a downloaded update (2.2.3 waits up to 3 s for one; 2.2.2 builds never wait), and how long the launch took, update wait included (median, 90th percentile, from app code of 17 Dec on: "Measured" counts the launches that report it).</p>
+    <p class="ls-muted" style="margin:0 0 8px">Every new install's first launch that day, by platform, store version and country: whether it ran the code built into the store version or a downloaded update (2.2.4 waits up to 10 s for one, 2.2.3 up to 3 s, 2.2.2 builds never wait), and how long the launch took, update wait included (median, 90th percentile, from app code of 17 Dec on: "Measured" counts the launches that report it).</p>
     <?php if (empty($fn['launches'])): ?>
       <p class="ls-muted">No first launch that day.</p>
     <?php else: ?>
       <div class="table-wrapper"><table>
-        <thead><tr><th>Platform</th><th>Country</th><th style="text-align:right">First launches</th><th style="text-align:right">Store build's code</th><th style="text-align:right">Update</th><th style="text-align:right">Median ms</th><th style="text-align:right">90% ms</th><th style="text-align:right">Measured</th></tr></thead>
+        <thead><tr><th>Platform</th><th>Version</th><th>Country</th><th style="text-align:right">First launches</th><th style="text-align:right">Store build's code</th><th style="text-align:right">Update</th><th style="text-align:right">Median ms</th><th style="text-align:right">90% ms</th><th style="text-align:right">Measured</th></tr></thead>
         <tbody>
         <?php foreach ($fn['launches'] as $l): ?>
-          <tr><td><?= $esc($l['platform']) ?></td><td><?= $esc($l['country']) ?></td><td style="text-align:right"><?= (int) $l['launches'] ?></td>
+          <tr><td><?= $esc($l['platform']) ?></td><td><?= $esc($l['version']) ?></td><td><?= $esc($l['country']) ?></td><td style="text-align:right"><?= (int) $l['launches'] ?></td>
             <td style="text-align:right"><?= (int) $l['built_in'] ?><?= $pct((int) $l['built_in'], (int) $l['launches']) ?></td><td style="text-align:right"><?= (int) $l['update'] ?></td>
             <td style="text-align:right"><?= $l['median_ms'] === null ? '–' : (int) $l['median_ms'] ?></td><td style="text-align:right"><?= $l['p90_ms'] === null ? '–' : (int) $l['p90_ms'] ?></td><td style="text-align:right"><?= (int) $l['measured'] ?></td></tr>
         <?php endforeach; ?>
