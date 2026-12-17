@@ -530,9 +530,6 @@
         "step1": "Chia sẻ link của bạn",
         "step2": "Bạn của bạn tham gia Hilads",
         "step3": "Ảnh đầu tiên của họ: bạn nhận +{{points}}",
-        "slots": "{{count}} / {{max}} bạn trong tháng này",
-        "crew": "Người bạn thứ {{size}} trong tháng: thưởng +{{points}}",
-        "crewDone": "Đã nhận thưởng nhóm: +{{points}}",
         "share": "Chia sẻ link mời của tôi",
         "list": "Bạn bè của bạn",
         "none": "Chưa có bạn nào. Chia sẻ link để bắt đầu.",
@@ -542,8 +539,7 @@
           "played": "Đã chơi · không được tính",
           "credited": "✓ +{{points}}"
         },
-        "locked": "Tạo tài khoản để mời bạn bè",
-        "resets": "Bộ đếm bắt đầu lại vào ngày 1 hằng tháng."
+        "locked": "Tạo tài khoản để mời bạn bè"
       },
       "rules": {
         "howTitle": "Cách chiến thắng",
@@ -553,8 +549,6 @@
         "pointsTitle": "Cách tính điểm",
         "play": "Chơi một thử thách hằng ngày",
         "week": "Tuần hoàn hảo (mọi thử thách, từ thứ Hai đến Chủ nhật)",
-        "friend": "Ảnh đầu tiên của một người bạn (tối đa {{count}} mỗi tháng)",
-        "crew": "Người bạn thứ {{size}} trong tháng",
         "pointsNote": "Cùng điểm như mọi nơi trong Hilads, từ ngày bạn tham gia, cho các thử thách từ {{date}} trở đi.",
         "finalTitle": "Tuần cuối",
         "final1": "Vào {{date}}, điểm được tính lại từ đầu.",
@@ -584,17 +578,13 @@
         "plusBonus": "+ THƯỞNG",
         "bonusTag": "THƯỞNG",
         "bonusTitle": "Rủ bạn bè",
-        "bonusSub_one": "Điểm thêm, tối đa {{count}} người bạn mỗi tháng",
-        "bonusSub_other": "Điểm thêm, tối đa {{count}} người bạn mỗi tháng",
         "bonusFriend": "Ảnh đầu tiên của mỗi người bạn",
-        "bonusCrew": "Người bạn thứ {{count}} trong tháng",
         "bonusCta": "Mời bạn bè →",
         "note1": "Đây là điểm Hilads thông thường của bạn.",
         "note2": "Điểm được tính từ ngày bạn vào cuộc đua (thử thách từ {{date}}).",
         "note3": "Điểm thưởng tuần hoàn hảo không tính cho chuyến đi.",
         "how4": "Mọi người chơi đăng ảnh đều được tính.",
         "final0": "Đăng {{photos}} ảnh để được chơi tuần cuối.",
-        "friendsNotFinal": "Thưởng bạn bè được tính trong mùa, không tính trong tuần cuối.",
         "tiesVotes": "Bằng điểm? Người chơi có nhiều lượt bình chọn hơn xếp trên.",
         "finalVotes": "Trong tuần cuối, chỉ phiếu của những người chơi đã có tài khoản và một ảnh được duyệt trước khi tuần này bắt đầu mới được tính. Số phiếu hiển thị trong app có thể khác với số dùng cho cuộc đua.",
         "fairPlay": "Không dùng nhiều tài khoản, không đổi phiếu có tổ chức. Hilads có thể hủy phiếu và loại người chơi.",
@@ -890,6 +880,17 @@
         "send": "Gửi link cho tôi",
         "sent": "Đã gửi link: kiểm tra hộp thư đến (và thư rác).",
         "error": "Không gửi được. Thử lại sau giây lát."
+      },
+      "inviteBonus": {
+        "title": "Thưởng mời bạn",
+        "rule": "+{{n}} điểm cuộc thi cho mỗi người bạn tham gia và đăng ảnh đầu tiên, tối đa {{cap}} bạn, và thêm +{{crew}} cho người bạn thứ {{cap}}: tối đa {{max}} điểm.",
+        "progress": "{{friends}}/{{cap}} bạn · {{points}} điểm",
+        "pending": "Còn {{n}} bạn đang chờ: một người bạn được tính khi đã xác nhận email và tài khoản được 3 ngày.",
+        "until": "Bạn bè được tính đến {{date}}, trước tuần cuối.",
+        "closed": "Đã đóng: tuần cuối đã bắt đầu.",
+        "sub": "Điểm cuộc thi, tối đa {{cap}} bạn (tối đa {{max}} điểm)",
+        "crewLine": "Người bạn thứ {{cap}}",
+        "notFinal": "Điểm mời bạn được tính vào bảng xếp hạng trước tuần cuối, cho những người bạn có ảnh đầu tiên được duyệt trước hết ngày {{date}}."
       }
     }
   },

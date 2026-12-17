@@ -555,9 +555,6 @@
         "step1": "Condividi il tuo link",
         "step2": "Il tuo amico entra in Hilads",
         "step3": "La sua prima foto: ricevi +{{points}}",
-        "slots": "{{count}} / {{max}} amici questo mese",
-        "crew": "Il tuo {{size}}° amico del mese: +{{points}} di bonus",
-        "crewDone": "Bonus gruppo vinto: +{{points}}",
         "share": "Condividi il mio link di invito",
         "list": "I tuoi amici",
         "none": "Ancora nessun amico. Condividi il tuo link per iniziare.",
@@ -567,8 +564,7 @@
           "played": "Ha giocato · non conta",
           "credited": "✓ +{{points}}"
         },
-        "locked": "Crea il tuo account per invitare gli amici",
-        "resets": "Il conteggio riparte da zero il 1° di ogni mese."
+        "locked": "Crea il tuo account per invitare gli amici"
       },
       "rules": {
         "howTitle": "Come vincere",
@@ -578,8 +574,6 @@
         "pointsTitle": "Come si contano i punti",
         "play": "Giocare una sfida del giorno",
         "week": "Settimana perfetta (ogni sfida, da lunedì a domenica)",
-        "friend": "La prima foto di un amico (fino a {{count}} al mese)",
-        "crew": "Il tuo {{size}}° amico del mese",
         "pointsNote": "Gli stessi punti di tutto Hilads, dal giorno in cui ti iscrivi, sulle sfide dal {{date}} in poi.",
         "finalTitle": "Settimana finale",
         "final1": "Il {{date}} i punti ripartono da zero.",
@@ -609,17 +603,13 @@
         "plusBonus": "+ BONUS",
         "bonusTag": "BONUS",
         "bonusTitle": "Porta i tuoi amici",
-        "bonusSub_one": "Punti extra, fino a {{count}} amici al mese",
-        "bonusSub_other": "Punti extra, fino a {{count}} amici al mese",
         "bonusFriend": "La prima foto di ogni amico",
-        "bonusCrew": "Il tuo {{count, ordinal}} amico del mese",
         "bonusCta": "Invita amici →",
         "note1": "Sono i tuoi soliti punti Hilads.",
         "note2": "Contano dal giorno in cui entri in gara (sfide dal {{date}}).",
         "note3": "Il bonus settimana perfetta non conta per il viaggio.",
         "how4": "Conta ogni giocatore che pubblica una foto.",
         "final0": "Pubblica {{photos}} foto per giocare la settimana finale.",
-        "friendsNotFinal": "I bonus amici contano durante la stagione, non nella settimana finale.",
         "tiesVotes": "Pari punti? Passa davanti il giocatore con più voti.",
         "finalVotes": "Nella settimana finale contano solo i voti dei giocatori che avevano un account e una foto approvata prima del suo inizio. Il numero di voti che vedi nell'app può essere diverso da quello usato per la gara.",
         "fairPlay": "Niente account multipli né scambi di voti organizzati. Hilads può annullare voti e squalificare giocatori.",
@@ -920,6 +910,17 @@
         "send": "Mandami il link",
         "sent": "Link inviato: controlla la posta (e lo spam).",
         "error": "Invio non riuscito. Riprova tra un attimo."
+      },
+      "inviteBonus": {
+        "title": "Bonus inviti",
+        "rule": "+{{n}} punti del concorso per ogni amico che si iscrive e pubblica la sua prima foto, fino a {{cap}} amici, e +{{crew}} in più per il {{cap, ordinal}}: fino a {{max}} punti.",
+        "progress": "{{friends}} amici su {{cap}} · {{points}} punti",
+        "pending": "Altri {{n}} in arrivo: un amico conta quando conferma l'email e il suo account ha 3 giorni.",
+        "until": "Gli amici contano fino al {{date}}, prima della settimana finale.",
+        "closed": "Chiuso: la settimana finale è iniziata.",
+        "sub": "Punti del concorso, fino a {{cap}} amici ({{max}} punti al massimo)",
+        "crewLine": "Il tuo {{cap, ordinal}} amico",
+        "notFinal": "I punti inviti contano nella classifica prima della settimana finale, per gli amici con la prima foto approvata entro il {{date}}."
       }
     }
   },

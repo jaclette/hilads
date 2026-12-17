@@ -193,8 +193,8 @@ export default function TripScreen({ account, inbox = null, cityName = null, ini
                                                onOpenToday={onOpenToday} onOpenProfile={onOpenProfile} setData={setData} />}
           {section === 'ranking' && <Ranking s={s} ranking={ranking} meId={account?.id ?? null} t={t} i18n={i18n} onOpenProfile={onOpenProfile}
                                              passPhotos={data.counter?.finalPhotos ?? 0} onRules={() => { cta('zone_legend'); go('rules', 'cta') }} />}
-          {section === 'friends' && <Friends s={s} crew={crew} account={account} t={t} onCta={cta} onSignUp={onSignUp} />}
-          {section === 'rules' && <Rules s={s} counter={data.counter} t={t} i18n={i18n} onCta={cta} onSection={k => go(k, 'cta')} />}
+          {section === 'friends' && <Friends s={s} crew={crew} account={account} invite={data.inviteBonus ?? null} t={t} i18n={i18n} onCta={cta} onSignUp={onSignUp} />}
+          {section === 'rules' && <Rules s={s} counter={data.counter} invite={data.inviteBonus ?? null} t={t} i18n={i18n} onCta={cta} onSection={k => go(k, 'cta')} />}
         </div>
         {/* Trip › Ranking before the final week: where I stand, pinned above the tab bar (real data only). */}
         {section === 'ranking' && (() => {
@@ -512,6 +512,37 @@ function TicketBlock({ data, account, cityName, t, i18n, onCta, onGrab, onJoin, 
 }
 
 // "Create your account to get your boarding pass": the friendly locked card for people without an account.
+/**
+ * The invite bonus on Trip (2026-12-17, owner, the app's InviteProgress): the rule (Admin's values), and for an account its
+ * progress (a slot per friend up to the cap, the last with the crew bonus), the friends not counting yet, the last day.
+ */
+function InviteProgress({ b, t, lastDay, signedIn, onInvite }) {
+  const friends = b.friends ?? 0
+  return (
+    <section className="tr-card" data-testid="invite-progress">
+      <h3 className="tr-card-title">{t('trip.inviteBonus.title')}</h3>
+      <p>{t('trip.inviteBonus.rule', { n: b.points, cap: b.cap, crew: b.crewPoints, max: b.max })}</p>
+      {signedIn && (
+        <>
+          <div className="tr-slots" aria-hidden="true">
+            {Array.from({ length: b.cap }).map((_, i) => (
+              <span key={i} className={`tr-slot${i < friends ? ' is-on' : ''}`}>
+                {i < friends ? <Icon name="checkmark" size={20} /> : i === b.cap - 1 && b.crewPoints > 0 ? <b>+{b.crewPoints}</b> : <Icon name="add" size={18} />}
+              </span>
+            ))}
+          </div>
+          <p><b>{t('trip.inviteBonus.progress', { friends, cap: b.cap, points: b.earned ?? 0 })}</b></p>
+          {(b.pending ?? 0) > 0 && <p className="tr-muted">{t('trip.inviteBonus.pending', { n: b.pending })}</p>}
+        </>
+      )}
+      <p className="tr-muted">{b.open ? t('trip.inviteBonus.until', { date: lastDay }) : t('trip.inviteBonus.closed')}</p>
+      {onInvite && b.open && friends < b.cap && (
+        <button type="button" className="tr-cta" onClick={onInvite}><Icon name="share-outline" size={20} />{t('trip.friends.share')}</button>
+      )}
+    </section>
+  )
+}
+
 function Locked({ t, onClick, text }) {
   return (
     <button type="button" className="tr-locked" onClick={onClick}>
@@ -817,6 +848,8 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
             {notified && account && <span className="tz-stamp">{t('trip.teaser.early')}</span>}
           </section>
         )}
+        {/* The invite bonus (2026-12-17): for an account (older web accounts), the rule and its progress, as in the app. */}
+        {account && data.inviteBonus && <InviteProgress b={data.inviteBonus} t={t} lastDay={longDate(data.inviteBonus.lastDay)} signedIn onInvite={onInvite} />}
         {/* "I'm in for February 1", always there, guess or not (2026-12-10): then "You're in ✓ · See you on February 1" + Invite.
             A guest gives an email (one on the answer day, one on the start day). */}
         {!guessed && <div className="tz-bar" ref={barRef} data-testid={notified || guestDone ? 'teaser-in-done' : 'teaser-in'}>
@@ -1168,10 +1201,9 @@ function RaceRow({ row, me, bonus, pass = false, chip = false, t, onOpenProfile 
 
 // ── Friends ───────────────────────────────────────────────────────────────────
 
-function Friends({ s, crew, account, t, onCta, onSignUp }) {
-  const friendPts = crew?.points?.friend ?? s.points?.friend ?? 10
-  const crewPts = crew?.points?.crew ?? s.points?.crew ?? 50
-  const max = crew?.max ?? s.points?.friendsPerMonth ?? 5
+function Friends({ s, crew, account, invite, t, i18n, onCta, onSignUp }) {
+  // The contest's invite bonus (2026-12-17) when Admin has it on; else the regular points (the list's statuses).
+  const friendPts = invite?.points ?? crew?.points?.friend ?? s.points?.friend ?? 10
   const steps = [['share-social-outline', t('trip.friends.step1')], ['person-add-outline', t('trip.friends.step2')], ['camera-outline', t('trip.friends.step3', { points: friendPts })]]
   const share = () => {
     if (!crew) return
@@ -1188,19 +1220,10 @@ function Friends({ s, crew, account, t, onCta, onSignUp }) {
         <Locked t={t} text={t('trip.friends.locked')} onClick={() => { onCta('sign_up'); onSignUp() }} />
       ) : (
         <>
-          <section className="tr-card">
-            <div className="tr-slots" aria-label={t('trip.friends.slots', { count: crew?.count ?? 0, max })}>
-              {Array.from({ length: max }).map((_, i) => {
-                const ok = i < (crew?.count ?? 0)
-                return <span key={i} className={`tr-slot${ok ? ' is-on' : ''}`}>{ok ? <Icon name="checkmark" size={20} /> : i === max - 1 ? <b>+{crewPts}</b> : <Icon name="add" size={18} />}</span>
-              })}
-            </div>
-            <p>{t('trip.friends.slots', { count: crew?.count ?? 0, max })}</p>
-            <p className="tr-muted">{crew?.bonus ? t('trip.friends.crewDone', { points: crewPts }) : t('trip.friends.crew', { size: max, points: crewPts })}</p>
-            {/* The monthly cap starts over during the race: said plainly (critique 2026-11-29). */}
-            <p className="tr-muted">{t('trip.friends.resets')}</p>
-            <button type="button" className="tr-cta" onClick={share} disabled={!crew}><Icon name="share-outline" size={20} />{t('trip.friends.share')}</button>
-          </section>
+          {/* The invite bonus (2026-12-17): the whole contest's cap, no monthly reset; nothing while Admin has it off. */}
+          {invite
+            ? <InviteProgress b={invite} t={t} lastDay={dayMonth(invite.lastDay, i18n.language, 'long')} signedIn onInvite={share} />
+            : <button type="button" className="tr-cta" onClick={share} disabled={!crew}><Icon name="share-outline" size={20} />{t('trip.friends.share')}</button>}
           <section className="tr-card">
             <h3 className="tr-card-title">{t('trip.friends.list')}</h3>
             {(crew?.clicks ?? 0) > 0 && <div className="tr-friend"><Icon name="eye-outline" size={20} /><span>{t('invite.clicks', { count: crew.clicks })}</span></div>}
@@ -1224,7 +1247,7 @@ function Friends({ s, crew, account, t, onCta, onSignUp }) {
 
 // ── Rules ─────────────────────────────────────────────────────────────────────
 
-function Rules({ s, counter, t, i18n, onCta, onSection }) {
+function Rules({ s, counter, invite, t, i18n, onCta, onSection }) {
   const d = x => shortDate(x, i18n.language)
   const p = s.points ?? { play: 10, podium: [30, 20, 10], week: 30, friend: 10, crew: 50, crewSize: 5, friendsPerMonth: 5 }
   const { topN: hs, max, min } = headstartOf(s)
@@ -1250,19 +1273,22 @@ function Rules({ s, counter, t, i18n, onCta, onSection }) {
         {/* The day's places 4 to 10, only once the server pays them (the day's top 10). */}
         {p.top10 && <p className="tr-muted">{t('trip.rules.top10', { points: p.top10.points, photos: p.top10.minPhotos })}</p>}
       </section>
-      <div className="pc-divider" aria-hidden="true"><span>{t('trip.rules.plusBonus')}</span></div>
+      {/* The invite bonus (2026-12-17): the contest's own rule (whole contest, no month); nothing while Admin has it off. */}
+      {invite && <div className="pc-divider" aria-hidden="true"><span>{t('trip.rules.plusBonus')}</span></div>}
+      {invite && (
       <section className="pc-bonus">
         <span className="pc-tag">{t('trip.rules.bonusTag')}</span>
-        <div className="pc-head"><span className="pc-icon" aria-hidden="true">🎁</span><span><b>{t('trip.rules.bonusTitle')}</b><small>{t('trip.rules.bonusSub', { count: p.friendsPerMonth })}</small></span></div>
-        <div className="pc-line"><span className="pc-emoji" aria-hidden="true">🤝</span><span className="pc-text">{t('trip.rules.bonusFriend')}</span><span className="pc-pts">+{p.friend}</span></div>
-        <div className="pc-line"><span className="pc-emoji" aria-hidden="true">🎉</span><span className="pc-text">{t('trip.rules.bonusCrew', { count: p.crewSize })}</span><span className="pc-pts">+{p.crew}</span></div>
+        <div className="pc-head"><span className="pc-icon" aria-hidden="true">🎁</span><span><b>{t('trip.rules.bonusTitle')}</b><small>{t('trip.inviteBonus.sub', { cap: invite.cap, max: invite.max })}</small></span></div>
+        <div className="pc-line"><span className="pc-emoji" aria-hidden="true">🤝</span><span className="pc-text">{t('trip.rules.bonusFriend')}</span><span className="pc-pts">+{invite.points}</span></div>
+        <div className="pc-line"><span className="pc-emoji" aria-hidden="true">🎉</span><span className="pc-text">{t('trip.inviteBonus.crewLine', { cap: invite.cap })}</span><span className="pc-pts">+{invite.crewPoints}</span></div>
         <button type="button" className="pc-btn" onClick={() => { onCta('rules_invite'); onSection('friends') }}>{t('trip.rules.bonusCta')}</button>
       </section>
+      )}
       <ul className="pc-notes">
         <li><span aria-hidden="true">✅</span>{t('trip.rules.note1')}</li>
         <li><span aria-hidden="true">📅</span>{t('trip.rules.note2', { date: d(s.startDate) })}</li>
         <li><span aria-hidden="true">🔥</span>{t('trip.rules.note3')}</li>
-        <li><span aria-hidden="true">🤝</span>{t('trip.rules.friendsNotFinal')}</li>
+        {invite && <li><span aria-hidden="true">🤝</span>{t('trip.inviteBonus.notFinal', { date: shortDate(invite.lastDay, i18n.language) })}</li>}
         <li><span aria-hidden="true">⚖️</span>{t('trip.rules.tiesVotes')}</li>
         <li><span aria-hidden="true">🚫</span>{t('trip.rules.fairPlay')}</li>
       </ul>

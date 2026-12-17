@@ -530,9 +530,6 @@
         "step1": "Bagikan link-mu",
         "step2": "Temanmu bergabung dengan Hilads",
         "step3": "Foto pertamanya: kamu dapat +{{points}}",
-        "slots": "{{count}} / {{max}} teman bulan ini",
-        "crew": "Teman ke-{{size}} bulan ini: bonus +{{points}}",
-        "crewDone": "Bonus geng didapat: +{{points}}",
         "share": "Bagikan link undanganku",
         "list": "Temanmu",
         "none": "Belum ada teman. Bagikan link-mu untuk mulai.",
@@ -542,8 +539,7 @@
           "played": "Sudah main · tidak dihitung",
           "credited": "✓ +{{points}}"
         },
-        "locked": "Buat akunmu untuk mengundang teman",
-        "resets": "Hitungan dimulai ulang setiap tanggal 1."
+        "locked": "Buat akunmu untuk mengundang teman"
       },
       "rules": {
         "howTitle": "Cara menang",
@@ -553,8 +549,6 @@
         "pointsTitle": "Cara poin dihitung",
         "play": "Main tantangan harian",
         "week": "Minggu sempurna (semua tantangan, Senin sampai Minggu)",
-        "friend": "Foto pertama seorang teman (hingga {{count}} per bulan)",
-        "crew": "Teman ke-{{size}} bulan ini",
         "pointsNote": "Poin yang sama seperti di seluruh Hilads, sejak hari kamu ikut, untuk tantangan mulai {{date}}.",
         "finalTitle": "Minggu final",
         "final1": "Pada {{date}}, poin dimulai dari nol.",
@@ -584,17 +578,13 @@
         "plusBonus": "+ BONUS",
         "bonusTag": "BONUS",
         "bonusTitle": "Ajak temanmu",
-        "bonusSub_one": "Poin tambahan, hingga {{count}} teman sebulan",
-        "bonusSub_other": "Poin tambahan, hingga {{count}} teman sebulan",
         "bonusFriend": "Foto pertama tiap teman",
-        "bonusCrew": "Teman ke-{{count}} bulan ini",
         "bonusCta": "Undang teman →",
         "note1": "Ini poin Hilads-mu yang biasa.",
         "note2": "Dihitung sejak hari kamu ikut balapan (tantangan mulai {{date}}).",
         "note3": "Bonus minggu sempurna tidak dihitung untuk perjalanan ini.",
         "how4": "Setiap pemain yang memposting foto dihitung.",
         "final0": "Posting {{photos}} foto untuk ikut minggu final.",
-        "friendsNotFinal": "Bonus teman dihitung selama musim, tidak di minggu final.",
         "tiesVotes": "Poin sama? Pemain dengan vote terbanyak ada di atas.",
         "finalVotes": "Di minggu final, hanya vote dari pemain yang sudah punya akun dan foto yang disetujui sebelum minggu itu dimulai yang dihitung. Jumlah vote yang kamu lihat di aplikasi bisa berbeda dari yang dipakai untuk balapan.",
         "fairPlay": "Dilarang memakai banyak akun dan bertukar vote secara terorganisir. Hilads bisa membatalkan vote dan mendiskualifikasi pemain.",
@@ -890,6 +880,17 @@
         "send": "Kirimi aku tautannya",
         "sent": "Tautan terkirim: cek kotak masuk (dan spam).",
         "error": "Gagal mengirim. Coba lagi sebentar lagi."
+      },
+      "inviteBonus": {
+        "title": "Bonus undangan",
+        "rule": "+{{n}} poin kontes untuk tiap teman yang gabung dan posting foto pertamanya, hingga {{cap}} teman, dan +{{crew}} lagi untuk teman ke-{{cap}}: hingga {{max}} poin.",
+        "progress": "{{friends}} dari {{cap}} teman · {{points}} poin",
+        "pending": "{{n}} lagi sedang menunggu: teman dihitung setelah email-nya dikonfirmasi dan akunnya berumur 3 hari.",
+        "until": "Teman dihitung sampai {{date}}, sebelum minggu final.",
+        "closed": "Ditutup: minggu final sudah dimulai.",
+        "sub": "Poin kontes, hingga {{cap}} teman (maks. {{max}} poin)",
+        "crewLine": "Teman ke-{{cap}}",
+        "notFinal": "Poin undangan dihitung di peringkat sebelum minggu final, untuk teman yang foto pertamanya disetujui paling lambat {{date}}."
       }
     }
   },

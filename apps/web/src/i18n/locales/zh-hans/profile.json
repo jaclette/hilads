@@ -530,9 +530,6 @@
         "step1": "分享你的链接",
         "step2": "好友加入 Hilads",
         "step3": "好友的第一张照片：你得 +{{points}}",
-        "slots": "本月好友 {{count}} / {{max}}",
-        "crew": "本月第 {{size}} 位好友：奖励 +{{points}}",
-        "crewDone": "已获得组队奖励：+{{points}}",
         "share": "分享我的邀请链接",
         "list": "你的好友",
         "none": "还没有好友。分享你的链接开始吧。",
@@ -542,8 +539,7 @@
           "played": "已玩 · 不计入",
           "credited": "✓ +{{points}}"
         },
-        "locked": "创建账号，邀请朋友",
-        "resets": "每月 1 日重新计数。"
+        "locked": "创建账号，邀请朋友"
       },
       "rules": {
         "howTitle": "如何获胜",
@@ -553,8 +549,6 @@
         "pointsTitle": "积分怎么算",
         "play": "玩一局每日挑战",
         "week": "完美一周（周一到周日每个挑战都玩）",
-        "friend": "好友的第一张照片（每月最多 {{count}} 位）",
-        "crew": "本月第 {{size}} 位好友",
         "pointsNote": "与 Hilads 各处相同的积分，从你加入当天起，计算 {{date}} 起的挑战。",
         "finalTitle": "决赛周",
         "final1": "{{date}} 积分从零开始。",
@@ -584,17 +578,13 @@
         "plusBonus": "+ 奖励",
         "bonusTag": "奖励",
         "bonusTitle": "叫上朋友",
-        "bonusSub_one": "额外积分，每月最多 {{count}} 位朋友",
-        "bonusSub_other": "额外积分，每月最多 {{count}} 位朋友",
         "bonusFriend": "每位朋友的第一张照片",
-        "bonusCrew": "你本月的第 {{count}} 位朋友",
         "bonusCta": "邀请朋友 →",
         "note1": "这些是你平常的 Hilads 积分。",
         "note2": "从你加入比赛当天开始计算（{{date}} 起的挑战）。",
         "note3": "完美一周奖励不计入这趟旅行。",
         "how4": "每位发布照片的玩家都计入。",
         "final0": "发布 {{photos}} 张照片，参加决赛周。",
-        "friendsNotFinal": "好友奖励在赛季期间计入，决赛周不计入。",
         "tiesVotes": "积分相同？得票更多的玩家排名更高。",
         "finalVotes": "决赛周只计算在它开始前已有账号和一张通过审核照片的玩家的投票。应用里显示的票数可能和比赛使用的票数不同。",
         "fairPlay": "禁止多个账号和有组织的互投。Hilads 可以取消投票并取消玩家资格。",
@@ -890,6 +880,17 @@
         "send": "把链接发给我",
         "sent": "链接已发送：请查看收件箱（和垃圾邮件）。",
         "error": "发送失败，请稍后再试。"
+      },
+      "inviteBonus": {
+        "title": "邀请奖励",
+        "rule": "每位加入并发布第一张照片的朋友可得 +{{n}} 比赛积分，最多 {{cap}} 位朋友，第 {{cap}} 位再加 +{{crew}}：最多 {{max}} 分。",
+        "progress": "{{friends}}/{{cap}} 位朋友 · {{points}} 分",
+        "pending": "还有 {{n}} 位在路上：朋友确认邮箱且账号满 3 天后计入。",
+        "until": "{{date}}前的朋友计入，决赛周之前截止。",
+        "closed": "已截止：决赛周已经开始。",
+        "sub": "比赛积分，最多 {{cap}} 位朋友（最多 {{max}} 分）",
+        "crewLine": "第 {{cap}} 位朋友",
+        "notFinal": "邀请积分计入决赛周之前的排名，适用于第一张照片在{{date}}前通过审核的朋友。"
       }
     }
   },
