@@ -2,13 +2,13 @@
   "expo": {
     "name": "Hilads",
     "slug": "hilads",
-    "version": "2.2.3",
+    "version": "2.2.4",
     "runtimeVersion": "2.2.2",
     "updates": {
       "url": "https://u.expo.dev/0555a464-8dda-484b-b0a2-d61b2ad2786c",
       "enabled": true,
       "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 3000
+      "fallbackToCacheTimeout": 10000
     },
     "orientation": "portrait",
     "scheme": "hilads",
@@ -61,7 +61,7 @@
           "ar"
         ]
       },
-      "buildNumber": "167"
+      "buildNumber": "168"
     },
     "android": {
       "googleServicesFile": "./google-services.json",
@@ -71,7 +71,7 @@
       },
       "package": "com.hilads.app",
       "softwareKeyboardLayoutMode": "resize",
-      "versionCode": 310,
+      "versionCode": 311,
       "permissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",

@@ -2,10 +2,13 @@
   "_comment": "The builds live in the stores and the update runtime each one is on. scripts/publish-update.sh publishes every update to all the runtimes listed here, per platform, and checks each against Expo afterwards. When a new store build goes live, add it here (runtime read from the .ipa/.aab: the script prints it). 'skip' = never publish to it, with the reason. 2026-12-14: iOS 2.2.2 (build 166) is runtime 2.2.0, not 2.2.2.",
   "ios": [
     { "version": "2.2.2", "build": "166", "runtime": "2.2.0" },
-    { "version": "2.2.3", "build": "next", "runtime": "2.2.2" }
+    { "version": "2.2.3", "build": "167", "runtime": "2.2.2" },
+    { "version": "2.2.4", "build": "168", "runtime": "2.2.2" }
   ],
   "android": [
     { "version": "2.2.2", "build": "309", "runtime": "2.2.2" },
+    { "version": "2.2.3", "build": "310", "runtime": "2.2.2" },
+    { "version": "2.2.4", "build": "311", "runtime": "2.2.2" },
     { "version": "2.2.0", "build": "304", "runtime": "2.2.0", "skip": "SDK 53 binary: SDK 58 updates crash it; Expo serves it rollBackToEmbedded (below the 2.2.2 minimum)" }
   ]
 }
