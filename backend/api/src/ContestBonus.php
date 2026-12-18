@@ -10,7 +10,8 @@ declare(strict_types=1);
  * - One per account and season (contest_bonuses, unique), and one per device: an account whose device (its first
  *   install id, else the guess's install id) already gave a bonus to another account this season gets none.
  * - Any account counts (app or older web accounts); guests can guess, the bonus needs an account.
- * - Never for internal or test accounts (AnalyticsService::internalIds), review, demo, fake or hidden accounts.
+ * - Never for internal or test accounts (AnalyticsService::internalIds, an internal person's install or address, a
+ *   test_e2e campaign), review, demo, fake or hidden accounts.
  * - The network (keyed IP hash, never the address) is kept so Admin can flag several bonuses from one network.
  * - Counted in the season points (Contest::load) from the season's first day, only for a participant who counts;
  *   a player is ranked only after their first approved photo (Contest::rank). It never counts for "first to reach".
@@ -22,6 +23,8 @@ final class ContestBonus
 {
     public const TYPE = 'early_guess_bonus';
     public const DEFAULT_POINTS = 10;
+    /** The ads' end-to-end test runs (TeaserFunnel::TEST_CONTENT): never a bonus. */
+    public const TEST_CONTENT = ['test_e2e'];
 
     /** The deadline (unix): Admin's, else the teaser's reveal; null = none set (then no bonus can be granted). */
     public static function deadline(array $s): ?int
@@ -83,7 +86,7 @@ final class ContestBonus
 
     /**
      * Grant the bonus if the account qualifies. Returns 'granted' | 'exists' | a reason it was not
-     * (closed, no_guess, no_account, excluded, internal, same_device). Never throws on a duplicate.
+     * (closed, no_guess, no_account, excluded, internal, test, same_device). Never throws on a duplicate.
      */
     public static function grant(array $s, string $userId, ?string $source = null, ?int $now = null): string
     {
@@ -95,7 +98,7 @@ final class ContestBonus
         $st->execute([$sid, $userId]);
         $g = $st->fetch(PDO::FETCH_ASSOC);
         if (!$g) return 'no_guess';
-        $st = $pdo->prepare("SELECT deleted_at, is_review, is_demo, is_fake, hidden_from_rankings, first_install_id FROM users WHERE id = ?");
+        $st = $pdo->prepare("SELECT deleted_at, is_review, is_demo, is_fake, hidden_from_rankings, first_install_id, email FROM users WHERE id = ?");
         $st->execute([$userId]);
         $u = $st->fetch(PDO::FETCH_ASSOC);
         if (!$u || $u['deleted_at'] !== null) return 'no_account';
@@ -105,24 +108,35 @@ final class ContestBonus
         if (isset(AnalyticsService::internalIds()[$userId])) return 'internal';
         $install = self::firstNonEmpty($u['first_install_id'] ?? null, $g['install_id'] ?? null,
                                        class_exists('Invites') ? Invites::installId() : null);
+        // A new account on an internal person's phone or address (2026-12-18, owner: test and internal accounts never get a
+        // real bonus), the same people as Admin's totals.
+        if (class_exists('TeaserAlerts') && TeaserAlerts::isInternal(null, null, $u['email'] ?? null, $install)) return 'internal';
+        // The campaign: the guess's own, else the account's sign-up (the Play referrer). A test run (utm_content test_e2e,
+        // the ads' end-to-end check) never gets one.
+        $utm = is_string($g['utm'] ?? null) ? json_decode($g['utm'], true) : null;
+        if (!is_array($utm) || $utm === []) $utm = class_exists('UserSignups') ? (UserSignups::adUtm($userId) ?? []) : [];
+        $signup = class_exists('UserSignups') ? (UserSignups::adUtm($userId) ?? []) : [];
+        foreach ([$utm, $signup] as $set) {
+            if (in_array(strtolower((string) ($set['utm_content'] ?? '')), self::TEST_CONTENT, true)) return 'test';
+        }
         if ($install !== null) {
             $st = $pdo->prepare("SELECT 1 FROM contest_bonuses WHERE season_id = ? AND install_id = ? AND user_id <> ? LIMIT 1");
             $st->execute([$sid, $install, $userId]);
             if ($st->fetchColumn() !== false) return 'same_device';
         }
-        $utm = is_string($g['utm'] ?? null) ? json_decode($g['utm'], true) : null;
         $utmContent = is_array($utm) && is_string($utm['utm_content'] ?? null) && $utm['utm_content'] !== '' ? $utm['utm_content'] : null;
         $utmSource = is_array($utm) && is_string($utm['utm_source'] ?? null) && $utm['utm_source'] !== '' ? $utm['utm_source'] : null;
+        $utmCampaign = is_array($utm) && is_string($utm['utm_campaign'] ?? null) && $utm['utm_campaign'] !== '' ? $utm['utm_campaign'] : null;
         $source ??= self::source($g['surface'] ?? null, $g['platform'] ?? null);
-        $ins = $pdo->prepare("INSERT INTO contest_bonuses (season_id, user_id, type, points, source, utm_content, install_id, ip_hash)
-                              VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (season_id, user_id, type) DO NOTHING");
-        $ins->execute([$sid, $userId, self::TYPE, self::points($s), $source, $utmContent, $install,
+        $ins = $pdo->prepare("INSERT INTO contest_bonuses (season_id, user_id, type, points, source, utm_source, utm_campaign, utm_content, install_id, ip_hash)
+                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (season_id, user_id, type) DO NOTHING");
+        $ins->execute([$sid, $userId, self::TYPE, self::points($s), $source, $utmSource, $utmCampaign, $utmContent, $install,
                        self::firstNonEmpty($g['ip_hash'] ?? null, class_exists('Invites') ? Invites::ipHash() : null)]);
         if ($ins->rowCount() === 0) return 'exists';
         if (class_exists('Contest')) Contest::forget($sid);
         AnalyticsService::capture('bonus_granted', $userId, array_filter([
             'season_id' => $sid, 'type' => self::TYPE, 'points' => self::points($s), 'source' => $source,
-            'utm_source' => $utmSource, 'utm_content' => $utmContent,
+            'utm_source' => $utmSource, 'utm_campaign' => $utmCampaign, 'utm_content' => $utmContent,
         ], static fn($v) => $v !== null));
         return 'granted';
     }

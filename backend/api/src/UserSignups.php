@@ -40,6 +40,37 @@ final class UserSignups
         return $out === [] ? null : $out;
     }
 
+    /** The campaign keys a guess and a bonus keep (no click ids). */
+    public const AD_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+
+    /**
+     * The sign-up's UTM: the client's `source.utm` (the web), else the Play install referrer's (2026-12-18: every Android
+     * sign-up sent its referrer but the account's utm stayed empty, so the ad set was only in PostHog). Null when none.
+     */
+    public static function utmOf(mixed $utm, ?string $referrer): ?array
+    {
+        $clean = self::cleanUtm($utm);
+        if ($clean !== null || $referrer === null || $referrer === '') return $clean;
+        parse_str(preg_match('/%3D|%26/i', $referrer) ? urldecode($referrer) : $referrer, $parsed);
+        return self::cleanUtm($parsed);
+    }
+
+    /** The account's ad set (AD_KEYS only) from its sign-up row, or null. */
+    public static function adUtm(string $userId): ?array
+    {
+        try {
+            $st = Database::pdo()->prepare("SELECT utm, store_referrer FROM user_signups WHERE user_id = ?");
+            $st->execute([$userId]);
+            $r = $st->fetch(PDO::FETCH_ASSOC);
+        } catch (\Throwable $e) {
+            return null;
+        }
+        if (!$r) return null;
+        $utm = self::utmOf(is_string($r['utm'] ?? null) ? json_decode($r['utm'], true) : null, $r['store_referrer'] ?? null);
+        $ad = $utm === null ? [] : array_intersect_key($utm, array_flip(self::AD_KEYS));
+        return $ad === [] ? null : $ad;
+    }
+
     /** First language tag of a locale or Accept-Language value ("fr-FR,fr;q=0.9" → "fr-FR"), or null. */
     public static function language(?string $raw): ?string
     {
@@ -126,7 +157,7 @@ final class UserSignups
                 Invites::ipHash() ?: null, $guestId ?: null,
                 is_string($body['invite_code'] ?? null) ? mb_substr($body['invite_code'], 0, 40) : null, $inv['invited_by_user_id'] ?? null,
                 is_string($source['share'] ?? null) ? mb_substr($source['share'], 0, 300) : null,
-                ($u = self::cleanUtm($source['utm'] ?? null)) !== null ? json_encode($u) : null,
+                ($u = self::utmOf($source['utm'] ?? null, $referrer)) !== null ? json_encode($u) : null,
                 self::store($platform, $referrer), $referrer,
             ]);
         } catch (\Throwable $e) {

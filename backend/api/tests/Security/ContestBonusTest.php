@@ -45,7 +45,8 @@ final class ContestBonusTest extends TestCase
     private function cleanup(): void
     {
         $p = self::P;
-        foreach (["DELETE FROM contest_bonuses WHERE user_id LIKE '{$p}%'",
+        foreach (["DELETE FROM contest_bonuses WHERE user_id LIKE '{$p}%'", "DELETE FROM user_signups WHERE user_id LIKE '{$p}%'",
+                  "DELETE FROM user_devices WHERE user_id LIKE '{$p}%'",
                   "DELETE FROM contest_guesses WHERE season_id IN (SELECT id FROM contest_seasons WHERE name = '{$p}season')",
                   "DELETE FROM contest_seasons WHERE name = '{$p}season'", "DELETE FROM users WHERE id LIKE '{$p}%'"] as $sql) {
             Database::pdo()->exec($sql);
@@ -112,5 +113,40 @@ final class ContestBonusTest extends TestCase
         $pdo->exec("UPDATE contest_seasons SET guess_bonus_deadline = NULL WHERE id = {$s['id']}");
         $pdo->exec("UPDATE users SET is_review = true WHERE id = '" . self::P . "u4'");
         $this->assertSame('excluded', ContestBonus::grant(Contest::season((int) $s['id']), self::P . 'u4'));
+    }
+
+    private function signup(string $id, string $referrer): void
+    {
+        Database::pdo()->prepare("INSERT INTO user_signups (user_id, signed_up_at, platform, store_referrer, source) VALUES (?, now(), 'android', ?, 'signup')")
+            ->execute([self::P . $id, $referrer]);
+    }
+
+    /** 2026-12-18: an app guess carries no campaign; the account's Play referrer fills the guess and the bonus. */
+    public function testTheAccountsAdSetGoesOnTheGuessAndTheBonus(): void
+    {
+        $s = $this->season;
+        $this->signup('u1', 'hilads_action=teaser&utm_source=instagram&utm_medium=paid&utm_campaign=dec_mystery&utm_content=ph_en_ig1&fbclid=X');
+        ContestTeaser::guess($s, self::P . 'u1', null, null, 'ip-1', 'b', ['surface' => 'app']);
+        $g = Database::pdo()->query("SELECT utm FROM contest_guesses WHERE user_id = '" . self::P . "u1'")->fetchColumn();
+        $this->assertEqualsCanonicalizing(['utm_source' => 'instagram', 'utm_medium' => 'paid', 'utm_campaign' => 'dec_mystery', 'utm_content' => 'ph_en_ig1'], json_decode($g, true));
+        $b = Database::pdo()->query("SELECT utm_source, utm_campaign, utm_content FROM contest_bonuses WHERE user_id = '" . self::P . "u1'")->fetch(PDO::FETCH_ASSOC);
+        $this->assertSame(['utm_source' => 'instagram', 'utm_campaign' => 'dec_mystery', 'utm_content' => 'ph_en_ig1'], $b);
+    }
+
+    /** 2026-12-18: test runs and new accounts on an internal person's phone never get a real bonus. */
+    public function testTestRunsAndInternalDevicesGetNone(): void
+    {
+        $s = $this->season;
+        $this->signup('u3', 'utm_source=instagram&utm_campaign=dec_mystery&utm_content=test_e2e');
+        ContestTeaser::guess($s, self::P . 'u3', null, null, 'ip-3', 'a');
+        $this->assertSame('test', ContestBonus::grant($s, self::P . 'u3'));
+        // u4 signs up on the phone of an admin (u1's device dev-1).
+        $pdo = Database::pdo();
+        $pdo->exec("UPDATE users SET is_admin = true WHERE id = '" . self::P . "u1'");
+        $pdo->exec("INSERT INTO user_devices (user_id, install_id, platform) VALUES ('" . self::P . "u1', 'dev-admin', 'android')");
+        $pdo->exec("UPDATE users SET first_install_id = 'dev-admin' WHERE id = '" . self::P . "u4'");
+        ContestTeaser::guess($s, self::P . 'u4', null, null, 'ip-4', 'a');
+        $this->assertSame('internal', ContestBonus::grant($s, self::P . 'u4'));
+        $this->assertSame([], $this->bonuses());
     }
 }

@@ -261,6 +261,7 @@ final class ContestTeaser
             return is_string($k) ? $k : null;
         }
         Cache::forget(self::resultsKey($seasonId));
+        self::fillUtm($seasonId, $userId);
         // The early guess bonus (2026-12-14): the guess is now an account's.
         if (class_exists('ContestBonus') && ($season = Contest::season($seasonId)) !== null) ContestBonus::grant($season, $userId);
         return (string) $row['option_key'];
@@ -290,6 +291,7 @@ final class ContestTeaser
                            ON CONFLICT (season_id, user_id) WHERE user_id IS NOT NULL
                            DO UPDATE SET option_key = EXCLUDED.option_key, updated_at = now(), {$keep}")
                 ->execute([$s['id'], $userId, $installId, $ipHash, $option, ...array_values($o)]);
+            self::fillUtm((int) $s['id'], $userId);
             // The early guess bonus (2026-12-14): an account with a guess.
             if ($before === null && class_exists('ContestBonus')) ContestBonus::grant($s, $userId);
         } else {
@@ -306,6 +308,21 @@ final class ContestTeaser
         }
         Cache::forget(self::resultsKey((int) $s['id']));
         return $before === null ? 'new' : 'changed';
+    }
+
+    /**
+     * An account's guess with no campaign takes its account's ad set (2026-12-18, owner): an app guess sends none (it is made
+     * before the Play referrer is read), the sign-up keeps the referrer. Never overwrites a guess's own utm. Never throws.
+     */
+    public static function fillUtm(int $seasonId, string $userId): void
+    {
+        try {
+            if (!class_exists('UserSignups') || ($ad = UserSignups::adUtm($userId)) === null) return;
+            Database::pdo()->prepare("UPDATE contest_guesses SET utm = ?::jsonb WHERE season_id = ? AND user_id = ? AND utm IS NULL")
+                ->execute([json_encode($ad, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $seasonId, $userId]);
+        } catch (\Throwable $e) {
+            error_log('[contest-teaser] utm: ' . $e->getMessage());
+        }
     }
 
     private static function resultsKey(int $seasonId): string

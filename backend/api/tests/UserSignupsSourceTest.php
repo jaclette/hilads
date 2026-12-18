@@ -32,4 +32,16 @@ final class UserSignupsSourceTest extends TestCase
         $this->assertSame('none', UserSignups::analyticsSource([])['signup_source']);
         $this->assertSame('none', UserSignups::analyticsSource(null)['signup_source']);
     }
+
+    /** The account's utm (user_signups.utm): the web's, else the Play referrer's (2026-12-18: it stayed empty on Android). */
+    public function testUtmOfFallsBackToTheReferrer(): void
+    {
+        $ref = 'hilads_action=teaser&hilads_guess=b&utm_source=instagram&utm_medium=paid&utm_campaign=dec_mystery&utm_content=ph_en_ig1&utm_term=1202';
+        $this->assertSame(['utm_source' => 'instagram', 'utm_medium' => 'paid', 'utm_campaign' => 'dec_mystery', 'utm_content' => 'ph_en_ig1', 'utm_term' => '1202'],
+            UserSignups::utmOf(null, $ref));
+        $this->assertSame('mx_es_ig1', UserSignups::utmOf(null, 'utm_source%3Dinstagram%26utm_content%3Dmx_es_ig1')['utm_content']);
+        $this->assertSame(['utm_source' => 'web'], UserSignups::utmOf(['utm_source' => 'web'], $ref));
+        $this->assertNull(UserSignups::utmOf(null, null));
+        $this->assertNull(UserSignups::utmOf(null, 'hilads_action=join'));
+    }
 }

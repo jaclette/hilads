@@ -6100,4 +6100,51 @@ run($pdo, "ALTER TABLE contest_invite_credits ENABLE ROW LEVEL SECURITY", 'conte
 run($pdo, "ALTER TABLE contest_invalidations DROP CONSTRAINT IF EXISTS contest_invalidations_kind_check", 'contest_invalidations drop kind check');
 run($pdo, "ALTER TABLE contest_invalidations ADD CONSTRAINT contest_invalidations_kind_check CHECK (kind IN ('photo', 'vote', 'bonus', 'invite'))", 'contest_invalidations kind check');
 
+// The ad set on the account, the guess and the bonus (2026-12-18, owner). An Android sign-up keeps its Play referrer
+// (user_signups.store_referrer) but its utm stayed empty; app guesses and their bonuses had none. From now on
+// UserSignups::utmOf / ContestTeaser::fillUtm / ContestBonus::grant keep it; this backfills what came before (only
+// empty values, never a value already there). The referrer may be URL-encoded once more (%3D, %26).
+// Reversal: ALTER TABLE contest_bonuses DROP COLUMN utm_source, DROP COLUMN utm_campaign; the backfilled utm values
+// are not undone (they were empty).
+run($pdo, "ALTER TABLE contest_bonuses ADD COLUMN IF NOT EXISTS utm_source TEXT", 'contest_bonuses.utm_source');
+run($pdo, "ALTER TABLE contest_bonuses ADD COLUMN IF NOT EXISTS utm_campaign TEXT", 'contest_bonuses.utm_campaign');
+run($pdo, "
+    WITH r AS (
+        SELECT user_id, replace(replace(replace(store_referrer, '%3D', '='), '%26', '&'), '%3d', '=') AS ref
+        FROM user_signups WHERE utm IS NULL AND store_referrer ~ 'utm_'
+    ), p AS (
+        SELECT user_id, jsonb_strip_nulls(jsonb_build_object(
+            'utm_source',   left(substring(ref FROM '(?:^|&)utm_source=([^&]+)'), 120),
+            'utm_medium',   left(substring(ref FROM '(?:^|&)utm_medium=([^&]+)'), 120),
+            'utm_campaign', left(substring(ref FROM '(?:^|&)utm_campaign=([^&]+)'), 120),
+            'utm_content',  left(substring(ref FROM '(?:^|&)utm_content=([^&]+)'), 120),
+            'utm_term',     left(substring(ref FROM '(?:^|&)utm_term=([^&]+)'), 120))) AS utm
+        FROM r
+    )
+    UPDATE user_signups s SET utm = p.utm FROM p WHERE s.user_id = p.user_id AND s.utm IS NULL AND p.utm <> '{}'::jsonb
+", 'user_signups.utm from store_referrer');
+run($pdo, "
+    UPDATE contest_guesses g
+    SET utm = (SELECT jsonb_object_agg(k, v) FROM jsonb_each(s.utm) AS e(k, v)
+               WHERE k IN ('utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'))
+    FROM user_signups s
+    WHERE g.user_id = s.user_id AND g.utm IS NULL AND s.utm ?| array['utm_source', 'utm_campaign', 'utm_content']
+", 'contest_guesses.utm from the account');
+run($pdo, "
+    UPDATE contest_bonuses b
+    SET utm_source   = coalesce(b.utm_source, g.utm->>'utm_source'),
+        utm_campaign = coalesce(b.utm_campaign, g.utm->>'utm_campaign'),
+        utm_content  = coalesce(b.utm_content, g.utm->>'utm_content')
+    FROM contest_guesses g
+    WHERE g.season_id = b.season_id AND g.user_id = b.user_id AND g.utm IS NOT NULL
+      AND (b.utm_source IS NULL OR b.utm_campaign IS NULL OR b.utm_content IS NULL)
+", 'contest_bonuses utm from the guess');
+// The end-to-end test accounts of 2026-12-17 (their sign-up came from a utm_content=test_e2e link; d8c6… is tagged in
+// PostHog only) got real +10 bonuses (3: 9e7c…, 3510…, d8c6…): hidden from the rankings (ContestBonus::grant never grants
+// a hidden account again, also on their next Trip load) and the bonuses removed. New test runs are refused by grant.
+// Reversal: UPDATE users SET hidden_from_rankings = false for those ids; the bonus rows are not restored.
+$testE2e = "SELECT user_id FROM user_signups WHERE store_referrer ~ 'utm_content(=|%3D)test_e2e' UNION SELECT 'd8c6afbae43118159abd2b6dca0f0eac'";
+run($pdo, "UPDATE users SET hidden_from_rankings = true WHERE id IN ($testE2e) AND NOT hidden_from_rankings", 'test_e2e accounts hidden');
+run($pdo, "DELETE FROM contest_bonuses WHERE user_id IN ($testE2e) AND type = 'early_guess_bonus'", 'test_e2e bonuses removed');
+
 echo "\nDone.\n";
