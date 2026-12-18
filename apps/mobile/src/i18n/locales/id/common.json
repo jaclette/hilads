@@ -353,5 +353,28 @@
   "photoViewer": {
     "open": "Buka foto profil {{name}}",
     "label": "Foto profil {{name}}"
+  },
+  "whatsHilads": {
+    "title": "Apa itu Hilads?",
+    "headline": "Game foto harian yang membuka pintu.",
+    "howTitle": "Cara mainnya",
+    "step1": "Ambil tantangan hari ini",
+    "step2": "Foto di tempatmu sekarang",
+    "step3": "Dunia yang memilih",
+    "meetTitle": "Siapa yang akan kamu temui",
+    "localsTitle": "Warga lokal di tempat tujuanmu",
+    "localsText": "Tanya mereka sebelum kamu mendarat.",
+    "travelersTitle": "Pelancong di kotamu",
+    "travelersText": "Tunjukkan tempat-tempat yang asli.",
+    "everywhereTitle": "Pemain di mana-mana",
+    "everywhereText": "Tantangan sama, dunia berbeda.",
+    "alsoTitle": "Dan juga",
+    "mapTitle": "Kotamu, ditemukan lagi",
+    "mapText": "Tempat di dekatmu, lewat foto pemain lain.",
+    "tripTitle": "Menangkan liburan seminggu",
+    "tripText": "Kontes foto mulai 1 Februari.",
+    "play": "Main tantangan hari ini",
+    "todayEntry": "Baru di sini? Apa itu Hilads?",
+    "celebrationLink": "Apa itu Hilads?"
   }
 }

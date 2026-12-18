@@ -42,14 +42,15 @@ export function MembersView({ world, cityId, cityName, country, query, onClearQu
   const { t } = useTranslation('members');
   const router = useRouter();
   const { account, identity, addBlocked, removeBlocked } = useApp();
-  const params = useLocalSearchParams<{ filterCity?: string }>();
+  const params = useLocalSearchParams<{ filterCity?: string; filter?: string }>();
   const [worldCity, setWorldCity] = useState<number | null>(params.filterCity ? Number(params.filterCity) : null);
   // A city picked in "See all" comes back as ?filterCity.
   useEffect(() => { if (params.filterCity) setWorldCity(Number(params.filterCity)); }, [params.filterCity]);
   const scope: MembersScope = useMemo(() => (world ? { scope: 'world', cityId: worldCity } : { scope: 'city', cityId: cityId ?? '' }), [world, worldCity, cityId]);
   const [summary, setSummary] = useState<MembersSummary | null>(null);
   const [summaryFailed, setSummaryFailed] = useState(false);
-  const [filter, setFilter] = useState<MemberFilter>('all');
+  // ?filter=travelers (What's Hilads? › Travelers in your city, 2026-12-19): opens on that filter.
+  const [filter, setFilter] = useState<MemberFilter>(() => (CITY_FILTERS as string[]).includes(params.filter ?? '') ? params.filter as MemberFilter : 'all');
   const [q, setQ] = useState('');   // debounced
   const [rows, setRows] = useState<Member[] | null>(null);
   const [next, setNext] = useState<number | null>(null);

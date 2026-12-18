@@ -1,8 +1,11 @@
 import { useCallback, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, View, StyleSheet, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { RefreshControl, ScrollView, Text, View, StyleSheet, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Space, Spacing, type ThemeColors } from '@/constants';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Space, Spacing, Type, type ThemeColors } from '@/constants';
+import { Tappable } from '@/ui';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { useDailyToday } from '@/hooks/useDaily';
@@ -80,6 +83,8 @@ function TodayContent() {
         <View onLayout={e => { ticketBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
           <TodayTicket data={daily.data} countries={countries} loading={daily.loading} error={daily.error} secondsLeft={daily.secondsLeft} visible={ticketVisible} onReload={daily.reload} />
         </View>
+        {/* What's Hilads? (2026-12-19): a quiet link for a guest, or an account that hasn't played (no photo today, no streak). */}
+        {(!account || (!!daily.data && !daily.data.myProof && !daily.data.hasProof && !(daily.data.streak ?? 0))) && <WhatsHiladsLink />}
         {/* The campaign, while one runs: right here, the full postcard or the slim strip (LaunchSeasonCard). */}
         {!contestOver && <LaunchSeasonCard />}
         {/* A seasonal event's countdown (teaser days). */}
@@ -100,9 +105,27 @@ function TodayContent() {
   );
 }
 
+/** "New here? What's Hilads?": one line under the hero, opens the explainer. */
+function WhatsHiladsLink() {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t } = useTranslation('common');
+  const router = useRouter();
+  return (
+    <Tappable style={styles.whats} accessibilityRole="link" testID="today-whats-hilads"
+              onPress={() => router.push('/whats-hilads?source=today' as never)}>
+      <Ionicons name="help-circle-outline" size={20} color={colors.primaryText} />
+      <Text style={styles.whatsText}>{t('whatsHilads.todayEntry')}</Text>
+      <Ionicons name="chevron-forward" size={16} color={colors.primaryText} />
+    </Tappable>
+  );
+}
+
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.bg },
   header:    { paddingHorizontal: Spacing.md, backgroundColor: c.bg },
   content:   { paddingHorizontal: Spacing.md, paddingTop: Space.xs, paddingBottom: Spacing.xl, gap: Space.lg },
   footer:    { gap: Space.md, marginTop: Space.lg },
+  whats:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.xs, minHeight: 44, marginTop: -Space.sm },
+  whatsText: { ...Type.caption, fontSize: 15, fontWeight: '700', color: c.primaryText, flexShrink: 1 },
 });

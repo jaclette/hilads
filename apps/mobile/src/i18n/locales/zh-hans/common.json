@@ -353,5 +353,28 @@
   "photoViewer": {
     "open": "打开 {{name}} 的头像",
     "label": "{{name}} 的头像"
+  },
+  "whatsHilads": {
+    "title": "Hilads 是什么？",
+    "headline": "一个每天都能打开新大门的拍照游戏。",
+    "howTitle": "怎么玩",
+    "step1": "领取今天的挑战",
+    "step2": "在你所在的地方拍下来",
+    "step3": "全世界来投票",
+    "meetTitle": "你会遇见谁",
+    "localsTitle": "你要去的地方的本地人",
+    "localsText": "落地之前先问问他们。",
+    "travelersTitle": "来你城市的旅行者",
+    "travelersText": "带他们看真正的好地方。",
+    "everywhereTitle": "世界各地的玩家",
+    "everywhereText": "同一个挑战，不同的世界。",
+    "alsoTitle": "还有",
+    "mapTitle": "重新发现你的城市",
+    "mapText": "通过其他玩家的照片，看看你身边的地方。",
+    "tripTitle": "赢取一周旅行",
+    "tripText": "摄影比赛 2 月 1 日开始。",
+    "play": "参加今天的挑战",
+    "todayEntry": "新来的？Hilads 是什么？",
+    "celebrationLink": "Hilads 是什么？"
   }
 }

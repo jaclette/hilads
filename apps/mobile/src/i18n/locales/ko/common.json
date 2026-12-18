@@ -353,5 +353,28 @@
   "photoViewer": {
     "open": "{{name}}님의 프로필 사진 열기",
     "label": "{{name}}님의 프로필 사진"
+  },
+  "whatsHilads": {
+    "title": "Hilads가 뭐예요?",
+    "headline": "새로운 문을 여는 매일의 사진 게임.",
+    "howTitle": "이렇게 해요",
+    "step1": "오늘의 챌린지 받기",
+    "step2": "지금 있는 곳에서 찍기",
+    "step3": "전 세계가 투표해요",
+    "meetTitle": "만나게 될 사람들",
+    "localsTitle": "가는 곳의 현지인",
+    "localsText": "도착하기 전에 물어보세요.",
+    "travelersTitle": "내 도시에 온 여행자",
+    "travelersText": "진짜 명소를 알려 주세요.",
+    "everywhereTitle": "전 세계 플레이어",
+    "everywhereText": "같은 챌린지, 다른 세상.",
+    "alsoTitle": "그리고",
+    "mapTitle": "다시 발견하는 내 도시",
+    "mapText": "다른 플레이어의 사진으로 보는 내 주변 장소.",
+    "tripTitle": "일주일 여행을 차지하세요",
+    "tripText": "2월 1일부터 사진 콘테스트.",
+    "play": "오늘 챌린지 참여하기",
+    "todayEntry": "처음이세요? Hilads가 뭐예요?",
+    "celebrationLink": "Hilads가 뭐예요?"
   }
 }

@@ -355,5 +355,28 @@
   "photoViewer": {
     "open": "Profielfoto van {{name}} openen",
     "label": "Profielfoto van {{name}}"
+  },
+  "whatsHilads": {
+    "title": "Wat is Hilads?",
+    "headline": "Een dagelijks fotospel dat deuren opent.",
+    "howTitle": "Zo werkt het",
+    "step1": "Haal de challenge van vandaag",
+    "step2": "Fotografeer hem waar je bent",
+    "step3": "De wereld stemt",
+    "meetTitle": "Wie je ontmoet",
+    "localsTitle": "Locals waar je heen gaat",
+    "localsText": "Vraag het ze voordat je landt.",
+    "travelersTitle": "Reizigers in jouw stad",
+    "travelersText": "Laat ze de echte plekken zien.",
+    "everywhereTitle": "Spelers overal",
+    "everywhereText": "Dezelfde challenge, andere werelden.",
+    "alsoTitle": "En verder",
+    "mapTitle": "Jouw stad, herontdekt",
+    "mapText": "Plekken bij jou in de buurt, via foto's van andere spelers.",
+    "tripTitle": "Win een week weg",
+    "tripText": "Fotowedstrijd vanaf 1 februari.",
+    "play": "Speel de challenge van vandaag",
+    "todayEntry": "Nieuw hier? Wat is Hilads?",
+    "celebrationLink": "Wat is Hilads?"
   }
 }

@@ -355,5 +355,28 @@
   "photoViewer": {
     "open": "Buksan ang profile photo ni {{name}}",
     "label": "Profile photo ni {{name}}"
+  },
+  "whatsHilads": {
+    "title": "Ano ang Hilads?",
+    "headline": "Isang araw-araw na photo game na nagbubukas ng pinto.",
+    "howTitle": "Paano ito gumagana",
+    "step1": "Kunin ang challenge ngayon",
+    "step2": "Kunan ito kung nasaan ka",
+    "step3": "Ang mundo ang boboto",
+    "meetTitle": "Sino ang makikilala mo",
+    "localsTitle": "Mga lokal sa pupuntahan mo",
+    "localsText": "Tanungin sila bago ka lumapag.",
+    "travelersTitle": "Mga traveler sa lungsod mo",
+    "travelersText": "Ipakita sa kanila ang mga totoong spot.",
+    "everywhereTitle": "Mga player saanman",
+    "everywhereText": "Parehong challenge, ibang mga mundo.",
+    "alsoTitle": "At saka",
+    "mapTitle": "Ang lungsod mo, muling natuklasan",
+    "mapText": "Mga lugar malapit sa iyo, sa mga larawan ng ibang player.",
+    "tripTitle": "Manalo ng isang linggong biyahe",
+    "tripText": "Photo contest mula Pebrero 1.",
+    "play": "Laruin ang challenge ngayon",
+    "todayEntry": "Bago ka rito? Ano ang Hilads?",
+    "celebrationLink": "Ano ang Hilads?"
   }
 }

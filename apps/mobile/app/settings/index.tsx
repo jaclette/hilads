@@ -98,7 +98,9 @@ export default function SettingsHub() {
 
             <GroupTitle title={t('hub.groupApp')} />
             <RowGroup>
-              <AppearanceRow tone={tone('local_find')} />
+              <ListRow icon="help-circle-outline" tone={tone('only_here')} title={t('whatsHilads.title', { ns: 'common' })}
+                       onPress={() => router.push('/whats-hilads?source=settings' as never)} />
+              <AppearanceRow divider tone={tone('local_find')} />
               <LanguageRow divider tone={tone('get_around')} />
               <DirectionsRow divider tone={tone('hidden_gem')} />
               <ListRow icon="notifications-outline" tone={tone('taste')} title={t('settings.title', { ns: 'notifications' })} divider
@@ -134,7 +136,9 @@ export default function SettingsHub() {
             <ModePicker value={guestMode} onChange={pickGuestMode} />
             <GroupTitle title={t('hub.groupApp')} />
             <RowGroup>
-              <AppearanceRow tone={tone('local_find')} />
+              <ListRow icon="help-circle-outline" tone={tone('only_here')} title={t('whatsHilads.title', { ns: 'common' })}
+                       onPress={() => router.push('/whats-hilads?source=settings' as never)} />
+              <AppearanceRow divider tone={tone('local_find')} />
               <LanguageRow divider tone={tone('get_around')} />
               <DirectionsRow divider tone={tone('hidden_gem')} />
               <PhotoLocationRow divider tone={tone('sip')} line />

@@ -28,9 +28,9 @@ type UStatus = 'idle' | 'short' | 'checking' | 'available' | 'taken' | 'invalid'
  * Then (2026-12-17, owner) the invite bonus: "Invite your crew", +N contest points per friend whose first photo is approved
  * (Admin's value), shown only while the bonus is on and open; its button opens the invite screen (its card and channels).
  * Events: celebration_shown, celebration_username_changed, celebration_notify_tapped {result}, celebration_play_tapped,
- * celebration_share_tapped, celebration_closed {acted}.
+ * celebration_share_tapped, celebration_closed {acted}; "What's Hilads?" is counted by whats_hilads_shown {source: celebration}.
  */
-export function SignupCelebration({ visible, guess, bonus, answerDate, startDate, invitePoints, onClose, onPlay, onShare }: {
+export function SignupCelebration({ visible, guess, bonus, answerDate, startDate, invitePoints, onClose, onPlay, onShare, onWhatsHilads }: {
   visible: boolean;
   /** The guessed country's name, or null (no guess). */
   guess: string | null;
@@ -39,6 +39,8 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
   answerDate: string;
   startDate: string;
   onClose: () => void;
+  /** "What's Hilads?" (2026-12-19): the game explained, for a newcomer the contest brought (opens /whats-hilads). */
+  onWhatsHilads?: () => void;
   onPlay: () => void;
   /** The invite bonus's points per friend while it is on and open (Admin), else null (no card). */
   invitePoints?: number | null;
@@ -231,6 +233,10 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
             <Button label={t('trip.celebrate.playNow')} icon="arrow-forward" testID="celebration-play"
                     onPress={() => { acted.current = true; track('celebration_play_tapped'); track('celebration_closed', { acted: true }); onPlay(); }} />
           </Card>
+          {!!onWhatsHilads && (
+            <Button variant="link" label={t('whatsHilads.celebrationLink', { ns: 'common' })} icon="help-circle-outline" testID="celebration-whats-hilads"
+                    onPress={() => { acted.current = true; track('celebration_closed', { acted: true }); onWhatsHilads(); }} />
+          )}
           {invitePoints != null && invitePoints > 0 && !!onShare && (
             <View testID="celebration-invite"><Card style={styles.next}>
               <View style={styles.nextHead}>

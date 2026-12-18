@@ -403,5 +403,28 @@
   "photoViewer": {
     "open": "فتح صورة الملف الشخصي لـ {{name}}",
     "label": "صورة الملف الشخصي لـ {{name}}"
+  },
+  "whatsHilads": {
+    "title": "ما هو Hilads؟",
+    "headline": "لعبة صور يومية تفتح لك الأبواب.",
+    "howTitle": "كيف تعمل",
+    "step1": "احصل على تحدّي اليوم",
+    "step2": "صوّره حيث أنت",
+    "step3": "العالم يصوّت",
+    "meetTitle": "من ستقابل",
+    "localsTitle": "سكان محليون حيث تذهب",
+    "localsText": "اسألهم قبل أن تصل.",
+    "travelersTitle": "مسافرون في مدينتك",
+    "travelersText": "أرِهم الأماكن الحقيقية.",
+    "everywhereTitle": "لاعبون في كل مكان",
+    "everywhereText": "التحدّي نفسه، عوالم مختلفة.",
+    "alsoTitle": "وأيضًا",
+    "mapTitle": "مدينتك، تكتشفها من جديد",
+    "mapText": "أماكن قريبة منك، من خلال صور لاعبين آخرين.",
+    "tripTitle": "اربح أسبوعًا من السفر",
+    "tripText": "مسابقة صور ابتداءً من 1 فبراير.",
+    "play": "خُض تحدّي اليوم",
+    "todayEntry": "جديد هنا؟ ما هو Hilads؟",
+    "celebrationLink": "ما هو Hilads؟"
   }
 }

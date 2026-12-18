@@ -286,7 +286,8 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
                        onClose={() => { celebrateSeason = null; rerender(n => n + 1); }}
                        onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/(tabs)/today' as never); }}
                        invitePoints={ib?.open ? ib.points : null}
-                       onShare={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/invite' as never); }} />
+                       onShare={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/invite' as never); }}
+                       onWhatsHilads={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/whats-hilads?source=celebration' as never); }} />
     </View>
   );
 }

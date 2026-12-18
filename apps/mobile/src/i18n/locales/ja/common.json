@@ -353,5 +353,28 @@
   "photoViewer": {
     "open": "{{name}} のプロフィール写真を開く",
     "label": "{{name}} のプロフィール写真"
+  },
+  "whatsHilads": {
+    "title": "Hiladsって？",
+    "headline": "新しい扉を開く、毎日のフォトゲーム。",
+    "howTitle": "遊び方",
+    "step1": "今日のチャレンジを受け取る",
+    "step2": "今いる場所で撮る",
+    "step3": "世界が投票する",
+    "meetTitle": "出会える人",
+    "localsTitle": "行き先の地元の人",
+    "localsText": "着く前に聞いてみよう。",
+    "travelersTitle": "あなたの街に来た旅行者",
+    "travelersText": "本当のおすすめを教えよう。",
+    "everywhereTitle": "世界中のプレイヤー",
+    "everywhereText": "同じチャレンジ、違う世界。",
+    "alsoTitle": "ほかにも",
+    "mapTitle": "あなたの街を再発見",
+    "mapText": "近くの場所を、ほかのプレイヤーの写真で。",
+    "tripTitle": "1週間の旅を当てよう",
+    "tripText": "2月1日からフォトコンテスト。",
+    "play": "今日のチャレンジに参加",
+    "todayEntry": "はじめて？Hiladsって？",
+    "celebrationLink": "Hiladsって？"
   }
 }

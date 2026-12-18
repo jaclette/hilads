@@ -353,5 +353,28 @@
   "photoViewer": {
     "open": "Mở ảnh đại diện của {{name}}",
     "label": "Ảnh đại diện của {{name}}"
+  },
+  "whatsHilads": {
+    "title": "Hilads là gì?",
+    "headline": "Trò chơi ảnh mỗi ngày mở ra những cánh cửa.",
+    "howTitle": "Cách chơi",
+    "step1": "Nhận thử thách hôm nay",
+    "step2": "Chụp ngay nơi bạn đang ở",
+    "step3": "Cả thế giới bình chọn",
+    "meetTitle": "Bạn sẽ gặp ai",
+    "localsTitle": "Người địa phương nơi bạn sắp đến",
+    "localsText": "Hỏi họ trước khi bạn hạ cánh.",
+    "travelersTitle": "Khách du lịch trong thành phố của bạn",
+    "travelersText": "Chỉ cho họ những chỗ thật sự hay.",
+    "everywhereTitle": "Người chơi khắp nơi",
+    "everywhereText": "Cùng thử thách, khác thế giới.",
+    "alsoTitle": "Và còn nữa",
+    "mapTitle": "Khám phá lại thành phố của bạn",
+    "mapText": "Những nơi gần bạn, qua ảnh của người chơi khác.",
+    "tripTitle": "Thắng một tuần du lịch",
+    "tripText": "Cuộc thi ảnh từ ngày 1 tháng 2.",
+    "play": "Chơi thử thách hôm nay",
+    "todayEntry": "Mới đến? Hilads là gì?",
+    "celebrationLink": "Hilads là gì?"
   }
 }

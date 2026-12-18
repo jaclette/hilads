@@ -357,5 +357,28 @@
   "photoViewer": {
     "open": "Abrir a foto de perfil de {{name}}",
     "label": "Foto de perfil de {{name}}"
+  },
+  "whatsHilads": {
+    "title": "O que é o Hilads?",
+    "headline": "Um jogo de fotos diário que abre portas.",
+    "howTitle": "Como funciona",
+    "step1": "Receba o desafio de hoje",
+    "step2": "Fotografe onde você estiver",
+    "step3": "O mundo vota",
+    "meetTitle": "Quem você vai conhecer",
+    "localsTitle": "Locais aonde você vai",
+    "localsText": "Pergunte a eles antes de pousar.",
+    "travelersTitle": "Viajantes na sua cidade",
+    "travelersText": "Mostre a eles os lugares de verdade.",
+    "everywhereTitle": "Jogadores em toda parte",
+    "everywhereText": "O mesmo desafio, mundos diferentes.",
+    "alsoTitle": "E também",
+    "mapTitle": "Sua cidade, redescoberta",
+    "mapText": "Lugares perto de você, nas fotos de outros jogadores.",
+    "tripTitle": "Ganhe uma semana de viagem",
+    "tripText": "Concurso de fotos a partir de 1º de fevereiro.",
+    "play": "Jogar o desafio de hoje",
+    "todayEntry": "Novo por aqui? O que é o Hilads?",
+    "celebrationLink": "O que é o Hilads?"
   }
 }

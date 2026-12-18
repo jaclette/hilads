@@ -79,6 +79,9 @@ export type AnalyticsEvent =
   | 'daily_proof_failed'
   | 'daily_proof_left'
   | 'how_it_works_shown'
+  | 'whats_hilads_shown'        // { source: celebration | settings | today | link }
+  | 'whats_hilads_tap'          // { target: locals | travelers | everywhere | map | trip, source }
+  | 'whats_hilads_play'         // { source }
   | 'how_it_works_choice'
   | 'daily_proof_posted'
   | 'daily_push_permission'
