@@ -351,5 +351,9 @@
   },
   "photoTime": {
     "a11y": "Geplaatst om {{time}} lokale tijd"
+  },
+  "photoViewer": {
+    "open": "Profielfoto van {{name}} openen",
+    "label": "Profielfoto van {{name}}"
   }
 }

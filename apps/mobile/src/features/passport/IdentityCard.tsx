@@ -1,4 +1,5 @@
-import { Platform, Text, View, StyleSheet } from 'react-native';
+import { useRef, type RefObject } from 'react';
+import { Platform, Pressable, Text, View, StyleSheet, type ViewInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Space, Radius, Type, type ThemeColors, type ThemeName } from '@/constants';
@@ -18,7 +19,7 @@ import { CtaFill, ctaSurface } from '@/ui/CtaFill';
  * "HILADS PASSPORT" and Share, the photo, @username, "Local of <city>", "Since <month year>",
  * photos / likes / cities, then one decorative machine-readable line (hidden from screen readers).
  */
-export function IdentityCard({ name, photo, local, cityName, country, since, early = null, guessedIt = null, stats, mrz, onShare, compact = false }: {
+export function IdentityCard({ name, photo, local, cityName, country, since, early = null, guessedIt = null, stats, mrz, onShare, onPhoto, compact = false }: {
   name: string;
   photo: string | null;
   local: boolean;
@@ -34,6 +35,8 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
   /** The decorative line's username and city (raw); no line when either can't be written in Latin capitals. */
   mrz: { username: string | null; city: string | null };
   onShare: () => void;
+  /** My uploaded photo, full screen (the full card's photo only; no photo: not a button). */
+  onPhoto?: (returnTo: RefObject<ViewInstance | null>) => void;
   /** Progress and Mine (2026-12-02 critique): a slim strip (photo, handle, city, Share) so the tab starts in view; Stamps keeps the full card. */
   compact?: boolean;
 }) {
@@ -42,6 +45,7 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
   const { t } = useTranslation('me');
   const ink = cardInk(colors, mode);
   const line = mrzLine(mrz.username, mrz.city);
+  const photoRef = useRef<ViewInstance>(null);
   if (compact) {
     return (
       <View style={[styles.card, styles.strip, mode === 'dark' ? styles.cardNight : styles.cardDay]}>
@@ -76,7 +80,12 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
       </View>
       <View style={styles.who}>
         {/* A seasonal event's live day: the passport photo wears the hat. */}
-        <View><Avatar uri={photo ? thumbUrl(photo) : null} name={name} size={AvatarSize.lg} ring /><LogoHat logoSize={AvatarSize.lg} /></View>
+        {photo && onPhoto ? (
+          <Pressable ref={photoRef} onPress={() => onPhoto(photoRef)} accessibilityRole="imagebutton"
+                     accessibilityLabel={t('photoViewer.open', { ns: 'common', name })} testID="passport-avatar">
+            <Avatar uri={thumbUrl(photo)} name={name} size={AvatarSize.lg} ring /><LogoHat logoSize={AvatarSize.lg} />
+          </Pressable>
+        ) : <View><Avatar uri={photo ? thumbUrl(photo) : null} name={name} size={AvatarSize.lg} ring /><LogoHat logoSize={AvatarSize.lg} /></View>}
         <View style={styles.whoBody}>
           {/* The handle wraps at its own . _ - (never cut, never split mid-word), on two lines at most. */}
           <Text style={[styles.name, { color: ink.text }]} numberOfLines={2} accessibilityLabel={name}>{breakableHandle(name)}</Text>

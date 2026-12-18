@@ -25,6 +25,7 @@ import { fetchMySpots } from '@/api/passport';
 import { fetchCrew, type Crew } from '@/features/invites/invite';
 import { track } from '@/services/analytics';
 import { IdentityCard } from '@/features/passport/IdentityCard';
+import { openAvatar } from '@/features/profile/avatarViewer';
 import { StampsTab } from '@/features/passport/StampsTab';
 import { ProgressTab } from '@/features/passport/ProgressTab';
 import { MineTab, type MineCounts } from '@/features/passport/MineTab';
@@ -237,6 +238,8 @@ export default function PassportScreen() {
               : ready ? null : { photos: null, likes: null, cities: null }}
             mrz={{ username: account.username ?? null, city: cardCity }}
             onShare={sharePassport}
+            onPhoto={account.profile_photo_url ? returnTo => openAvatar({ userId: account.id, url: account.profile_photo_url!,
+              name: account.username ? `@${account.username}` : account.display_name ?? '', returnTo }) : undefined}
             compact={tab === 'progress' || tab === 'mine'}
           />
         </View>

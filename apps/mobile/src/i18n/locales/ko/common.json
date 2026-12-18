@@ -349,5 +349,9 @@
   },
   "photoTime": {
     "a11y": "현지 시각 {{time}}에 게시"
+  },
+  "photoViewer": {
+    "open": "{{name}}님의 프로필 사진 열기",
+    "label": "{{name}}님의 프로필 사진"
   }
 }

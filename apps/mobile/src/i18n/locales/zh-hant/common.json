@@ -349,5 +349,9 @@
   },
   "photoTime": {
     "a11y": "當地時間 {{time}} 發布"
+  },
+  "photoViewer": {
+    "open": "開啟 {{name}} 的大頭貼",
+    "label": "{{name}} 的大頭貼"
   }
 }

@@ -351,5 +351,9 @@
   },
   "photoTime": {
     "a11y": "Na-post nang {{time}} sa lokal na oras"
+  },
+  "photoViewer": {
+    "open": "Buksan ang profile photo ni {{name}}",
+    "label": "Profile photo ni {{name}}"
   }
 }

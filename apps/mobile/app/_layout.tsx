@@ -263,6 +263,9 @@ function RootLayoutInner() {
             {/* The two photo viewers (stories by city, the feed) open alike: full screen, fade, closed by their own swipe down / X. */}
             <Stack.Screen name="daily/stories" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="daily/photos" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
+            {/* A profile photo, full screen: a pushed screen (fading in) so Android back and the iOS edge swipe close it too. */}
+            <Stack.Screen name="avatar" options={{ animation: 'fade', gestureEnabled: true, fullScreenGestureEnabled: false, statusBarStyle: 'light',
+                                                   contentStyle: { backgroundColor: colors.photoScrim } }} />
             <Stack.Screen name="dm/[id]" />
             <Stack.Screen name="messages" />
             <Stack.Screen name="notifications" />

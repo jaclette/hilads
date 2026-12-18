@@ -349,5 +349,9 @@
   },
   "photoTime": {
     "a11y": "Đăng lúc {{time}} giờ địa phương"
+  },
+  "photoViewer": {
+    "open": "Mở ảnh đại diện của {{name}}",
+    "label": "Ảnh đại diện của {{name}}"
   }
 }

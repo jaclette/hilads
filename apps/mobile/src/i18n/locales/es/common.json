@@ -353,5 +353,9 @@
   },
   "photoTime": {
     "a11y": "Publicada a las {{time}}, hora local"
+  },
+  "photoViewer": {
+    "open": "Abrir la foto de perfil de {{name}}",
+    "label": "Foto de perfil de {{name}}"
   }
 }

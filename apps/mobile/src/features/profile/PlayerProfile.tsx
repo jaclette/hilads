@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, PixelRatio, Pressable, ScrollView, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, PixelRatio, Pressable, ScrollView, Text, View, StyleSheet, useWindowDimensions, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -34,6 +34,7 @@ import type { DailyLocalPassProgress, DailyUserStats, HiladsEvent, PublicProfile
 import i18n from '@/i18n';
 import { ordinal } from '@/lib/ordinal';
 import { breakableHandle } from '@/lib/handleBreak';
+import { openAvatar } from '@/features/profile/avatarViewer';
 
 type FriendState = 'none' | 'pending_out' | 'pending_in' | 'friend';
 
@@ -114,6 +115,8 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
   }, [user, pendingReqId, showActions]);
 
   const handle = user?.username ? `@${user.username}` : user?.displayName ?? '';
+  const avatarPhoto = user?.avatarUrl ?? user?.thumbAvatarUrl ?? null;
+  const avatarRef = useRef<ViewInstance>(null);
 
   const friendPress = () => {
     if (!user || friendBusy) return;
@@ -212,7 +215,13 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
 
         <View style={styles.head}>
           <View style={styles.avatarRing}>
-            {user ? <Avatar uri={user.avatarUrl ?? user.thumbAvatarUrl ?? null} name={user.displayName ?? ''} size={86} />
+            {/* An uploaded photo opens full screen; the initial (no photo) is not a button. */}
+            {user && avatarPhoto ? (
+              <Pressable ref={avatarRef} onPress={() => openAvatar({ userId: user.id, url: avatarPhoto, name: handle, returnTo: avatarRef })}
+                         accessibilityRole="imagebutton" accessibilityLabel={t('photoViewer.open', { ns: 'common', name: handle })} testID="profile-avatar">
+                <Avatar uri={avatarPhoto} name={user.displayName ?? ''} size={86} />
+              </Pressable>
+            ) : user ? <Avatar uri={null} name={user.displayName ?? ''} size={86} />
                   : <View style={[styles.skel, { width: 86, height: 86, borderRadius: 43 }]} />}
             {card?.crown && <View style={styles.crown} accessibilityLabel={t('p2.crownA11y')}><Crown size={30} /></View>}
           </View>
