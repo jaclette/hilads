@@ -75,6 +75,9 @@ export type AnalyticsEvent =
   // Daily Challenge (props: challenge_date, city, is_local + per-event fields).
   | 'daily_challenge_viewed'
   | 'daily_proof_started'
+  | 'daily_proof_step'
+  | 'daily_proof_failed'
+  | 'daily_proof_left'
   | 'how_it_works_shown'
   | 'how_it_works_choice'
   | 'daily_proof_posted'

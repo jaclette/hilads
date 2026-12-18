@@ -115,6 +115,11 @@ function DailyProofScreenContent() {
   const [original, setOriginal] = useState<DailyProof | null>(null);
   const [loading, setLoading]   = useState(true);
   const [step, setStep]         = useState<Step>('photo');
+  // Where a photo stops (2026-12-18: two players took a photo and left without a post, nothing said where): each step
+  // shown, a failed post, and leaving without posting with the last step. Recording only.
+  const proofPosted = useRef(false);
+  const stoppedAtConfirm = useRef(false);
+  const flow = useRef({ step: 'photo' as Step, hasPhoto: false, uploaded: false, confirm: false, sending: false, edit: false });
   const [place, setPlace]       = useState<PlaceChoice | null>(null);
   const [position, setPosition] = useState<Position | null>(null);
   const [photo, setPhoto]       = useState<Photo | null>(null);
@@ -413,6 +418,14 @@ function DailyProofScreenContent() {
   // The first photo needs a confirmed address (2026-12-17, owner): an account created on its address alone gets the
   // code first, before the camera; closing it leaves the screen.
   const [confirmGate, setConfirmGate] = useState(() => !edit && needsConfirm(account));
+  flow.current = { step, hasPhoto: !!photo, uploaded: !!photo && (!!photo.remoteUrl || upProgress[photo.uri] === 1),
+                   confirm: confirmGate, sending, edit: !!original };
+  useEffect(() => { if (photo || step !== 'photo') track('daily_proof_step', { step, edit: !!original }); }, [step, !!photo]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => {
+    const f = flow.current;
+    if (proofPosted.current || f.edit) return;
+    track('daily_proof_left', { step: f.confirm || stoppedAtConfirm.current ? 'confirm_email' : f.step, has_photo: f.hasPhoto, uploaded: f.uploaded, sending: f.sending });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (loading || confirmGate || !autoCamera.current || !today?.challenge?.isActive) return;
@@ -507,6 +520,7 @@ function DailyProofScreenContent() {
         cityFirst = created.cityFirstToday;
       }
       stage = 'after';
+      proofPosted.current = true;
       track('daily_proof_posted', {
         ...dailyTrackProps({ challenge: today?.challenge ?? null, city: today?.city ?? null, myProof: saved }, account?.mode),
         edit: !!original, has_caption: !!input.caption, has_price: !!input.price,
@@ -556,6 +570,7 @@ function DailyProofScreenContent() {
       }, 900);
     } catch (err) {
       const code = dailyErrorCode(err);
+      track('daily_proof_failed', { stage, code: code ?? null, http: err instanceof ApiError ? err.status : null, edit: !!original });
       if (code === 'too_far' && err instanceof ApiError) {
         const far = { distanceM: Number(err.body?.distanceM ?? 0), radiusM: Number(err.body?.radiusM ?? 150) };
         setTooFar(far);
@@ -579,7 +594,8 @@ function DailyProofScreenContent() {
     }
   };
 
-  // In-context push ask after the first proof (AUDIT Q9), once, then go on.
+  // In-context push ask after the first proof (AUDIT Q9), once, then go on. Also once when the first try ends at the
+  // email confirmation (2026-12-18): an unconfirmed account can't post, and push is how it hears on January 1.
   // Once the next screen has settled (an alert presented during a transition can attach to the
   // screen going away), and holding the screen meanwhile: the reward popup waits for it.
   async function askFirstProofPush() {
@@ -635,7 +651,7 @@ function DailyProofScreenContent() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']} testID="proof-screen">
-      <ConfirmEmailSheet visible={confirmGate} reason="photo" onClose={() => { setConfirmGate(false); if (needsConfirm(account)) leave(); }}
+      <ConfirmEmailSheet visible={confirmGate} reason="photo" onClose={() => { if (needsConfirm(account)) { flow.current.confirm = true; stoppedAtConfirm.current = true; leave(); void askFirstProofPush(); } setConfirmGate(false); }}
                          onConfirmed={() => setConfirmGate(false)} />
       <View style={styles.nav}>
         <IconButton icon="chevron-back" onPress={leave} label={t('back')} testID="header-back" />

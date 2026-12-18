@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 import { api } from '@/api/client';
+import { installReferrer } from '@/features/invites/invite';
+import { parseInstallReferrer } from '@/features/invites/installReferrer';
 
 /**
  * The campaign (GET /contest, "Launch Season" in the back office): a separate layer that reads the
@@ -199,8 +201,22 @@ function deviceInfo(): { type?: 'phone' | 'tablet'; os: string } {
 }
 
 /** Guess, or change the guess (POST /contest/guess): the overview, now with the results. */
-export function guessContest(seasonId: number, option: string, locale?: string): Promise<ContestOverview & { result: 'new' | 'changed' | 'same' }> {
-  return api.post('/contest/guess', { seasonId, option, device: deviceInfo() }, { params: locale ? { locale } : undefined });
+export async function guessContest(seasonId: number, option: string, locale?: string): Promise<ContestOverview & { result: 'new' | 'changed' | 'same' }> {
+  return api.post('/contest/guess', { seasonId, option, device: deviceInfo(), utm: await guessUtm() }, { params: locale ? { locale } : undefined });
+}
+
+/**
+ * The ad set that led to this install (Android's Play referrer, kept at first launch), for the guess (2026-12-18, owner):
+ * utm_source, utm_medium, utm_campaign, utm_content, utm_term. Undefined when none yet (the first launch may guess before
+ * the referrer is read: the server then takes the account's at sign-up).
+ */
+async function guessUtm(): Promise<Record<string, string> | undefined> {
+  const raw = await installReferrer();
+  if (!raw) return undefined;
+  const a = parseInstallReferrer(raw);
+  const out: Record<string, string> = {};
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) if (a[k]) out[k] = a[k];
+  return Object.keys(out).length ? out : undefined;
 }
 
 /** The Today banner: trip.bn.* keys, their values, the progress, the action, the countdown (start | final | end | results). */

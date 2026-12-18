@@ -73,9 +73,11 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
     track('celebration_shown', { bonus: bonus ?? 0, guess: !!guess });
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     drop.value = reduced ? 1 : withDelay(150, withTiming(1, { duration: 550, easing: Easing.bezier(0.2, 1.5, 0.4, 1) }));
-    // What the system already knows: asked and allowed, asked and refused (then Settings), or never asked.
+    // What the system already knows: allowed, refused for good (then Settings), or still askable. Android 13+ says
+    // 'denied' before it has ever asked (2026-12-18: all 5 taps on new Android installs went to Settings), so only
+    // a 'denied' that can't be asked again is a refusal, as askDailyPush does.
     Notifications.getPermissionsAsync()
-      .then(p => setPush(p.status === 'granted' ? 'on' : p.status === 'denied' ? 'off' : 'ask'))
+      .then(p => setPush(p.status === 'granted' ? 'on' : p.status === 'denied' && p.canAskAgain === false ? 'off' : 'ask'))
       .catch(() => setPush('ask'));
     const releases = [holdScreen('signup-celebration'), holdPlacedBanner('signup-celebration')];
     return () => releases.forEach(r => r());
@@ -97,7 +99,8 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
     await requestAndRegisterPush(null, { prompt: true }).catch(() => null);
     const p = await Notifications.getPermissionsAsync().catch(() => null);
     const on = p?.status === 'granted';
-    setPush(on ? 'on' : 'off');
+    // Refused now: Settings next time only once the system won't ask again (Android asks twice).
+    setPush(on ? 'on' : p?.canAskAgain === false ? 'off' : 'ask');
     track('celebration_notify_tapped', { result: on ? 'granted' : 'denied' });
   };
 
