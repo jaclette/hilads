@@ -333,5 +333,9 @@
   },
   "photoTime": {
     "a11y": "現地時間 {{time}} に投稿"
+  },
+  "photoViewer": {
+    "open": "{{name}} のプロフィール写真を開く",
+    "label": "{{name}} のプロフィール写真"
   }
 }

@@ -9,6 +9,7 @@ import {
 import BackButton from './BackButton'
 import Icon from './Icon'
 import AvatarWithFlag from './AvatarWithFlag'
+import AvatarLightbox from './AvatarLightbox'
 import { FlagSticker, themeColor } from './joy/Joy'
 import { RankMedal } from './daily/dailyShared'
 import { CityPage, PioneerBadges, SpecialStamps } from './passport/PassportScreen'
@@ -45,6 +46,7 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
   const [reported, setReported] = useState(false)
   const [reason, setReason] = useState('')
   const [sheet, setSheet] = useState(null)   // 'photos' | 'duels'
+  const [photoOpen, setPhotoOpen] = useState(false)
   useBackLayer(menu || report || sheet !== null, () => { setMenu(false); setReport(false); setSheet(null) })
 
   const load = useCallback(() => {
@@ -69,6 +71,8 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
   useEffect(() => { load() }, [load])
 
   const handle = user?.username ? `@${user.username}` : user?.displayName ?? ''
+  const avatarPhoto = user?.avatarUrl ?? user?.thumbAvatarUrl ?? null
+  const closePhoto = useCallback(() => setPhotoOpen(false), [])
   const run = async (fn) => { setBusy(true); try { await fn() } catch { /* unchanged */ } finally { setBusy(false) } }
   const friendPress = () => {
     if (!user || busy) return
@@ -128,7 +132,12 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
 
         <div className="pp2-head">
           <div className="pp2-avatar">
-            {user ? <AvatarWithFlag userId={user.id} displayName={user.displayName} photoUrl={user.avatarUrl ?? user.thumbAvatarUrl} size={86} /> : <span className="pp2-skel pp2-skel--av" />}
+            {/* An uploaded photo opens full screen; the initial (no photo) is not a button. */}
+            {user && avatarPhoto
+              ? <button type="button" className="avatar-open" onClick={() => setPhotoOpen(true)} aria-label={i18n.t('photoViewer.open', { ns: 'common', name: handle })}>
+                  <AvatarWithFlag userId={user.id} displayName={user.displayName} photoUrl={avatarPhoto} size={86} />
+                </button>
+              : user ? <AvatarWithFlag userId={user.id} displayName={user.displayName} photoUrl={null} size={86} /> : <span className="pp2-skel pp2-skel--av" />}
             {card?.crown && <span className="pp2-crown" role="img" aria-label={tp('crownA11y')}><Crown /></span>}
           </div>
           {user ? <h1 className="pp2-name">{handle}</h1> : <span className="pp2-skel pp2-skel--name" />}
@@ -230,6 +239,7 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
       {sheet === 'photos' && <AllPhotos userId={userId} tp={tp} onClose={() => setSheet(null)} onOpen={openPhoto} />}
       {sheet === 'stamps' && <AllStamps passes={passes} specials={stats?.specialStamps ?? []} tp={tp} onClose={() => setSheet(null)} />}
       {sheet === 'duels' && <AllDuels userId={userId} handle={handle} tp={tp} onClose={() => setSheet(null)} onOpen={openPhoto} />}
+      <AvatarLightbox url={photoOpen ? avatarPhoto : null} name={handle} onClose={closePhoto} />
     </div>
   )
 }

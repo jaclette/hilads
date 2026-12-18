@@ -333,5 +333,9 @@
   },
   "photoTime": {
     "a11y": "当地时间 {{time}} 发布"
+  },
+  "photoViewer": {
+    "open": "打开 {{name}} 的头像",
+    "label": "{{name}} 的头像"
   }
 }

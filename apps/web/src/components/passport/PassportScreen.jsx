@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { breakableHandle } from '../../lib/handleBreak'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n'
@@ -8,6 +8,7 @@ import { CrewCard, InvitedBy, SeasonMedals, WeekCard, useScoringPoints } from '.
 import { shortCityName } from '../../i18n/cityName'
 import { CityFlag } from '../CityName'
 import { thumbUrl } from '../../lib/imageThumb'
+import AvatarLightbox from '../AvatarLightbox'
 import { THEME_KEYS, themeName } from '../map/spotsShared'
 import { themeIcon } from '../../lib/icons'
 import { shareLink } from '../../lib/shareLink'
@@ -154,7 +155,7 @@ export default function PassportScreen({ inbox = null, account, guestName, guest
       {header}
       <div className="page-body pp-body pp-body--tabs">
         <IdCard name={account.username ? `@${account.username}` : account.display_name}
-                photo={account.thumbAvatarUrl ?? account.profile_photo_url ?? null} local={account.mode === 'local'}
+                photo={account.thumbAvatarUrl ?? account.profile_photo_url ?? null} fullPhoto={account.profile_photo_url ?? null} local={account.mode === 'local'}
                 city={cardCity} country={home ? home.country : cityCountry} since={since} early={stats?.earlyPlayer?.season ?? null} guessedIt={stats?.guessedIt?.season ?? null} copied={copied} onShare={share}
                 stats={stats ? { photos: stats.photos ?? stats.completed ?? null, likes: stats.likesReceived ?? null, cities: stats.citiesPlayed ?? null } : null}
                 line={mrzLine(account.username, cardCity)} compact={tab === 'progress' || tab === 'mine'} />
@@ -204,8 +205,10 @@ export function mrzLine(username, city) {
 }
 
 /** The identity card: dark by design (the ink ground by day; the raised surface with a gold hairline at night). */
-function IdCard({ name, photo, local, city, country, since, early = null, guessedIt = null, stats, line, copied, onShare, compact = false }) {
+function IdCard({ name, photo, fullPhoto = null, local, city, country, since, early = null, guessedIt = null, stats, line, copied, onShare, compact = false }) {
   const { t } = usePp()
+  const [photoOpen, setPhotoOpen] = useState(false)
+  const closePhoto = useCallback(() => setPhotoOpen(false), [])
   // Progress and Mine (2026-12-02 critique): a slim strip so the tab starts in view; Stamps keeps the full card.
   if (compact) {
     return (
@@ -231,12 +234,21 @@ function IdCard({ name, photo, local, city, country, since, early = null, guesse
         </button>
       </div>
       <div className="pp-id-who">
-        <span className="pp-avatar-wrap">
-          {photo
-            ? <img className="pp-avatar" src={thumbUrl(photo)} alt="" />
-            : <span className="pp-avatar pp-avatar--empty">{(name.replace('@', '') || '?')[0].toUpperCase()}</span>}
-          <LogoHat size={40} className="seasonal-hat seasonal-hat--avatar" />
-        </span>
+        {/* My uploaded photo opens full screen; the initial (no photo) is not a button. */}
+        {fullPhoto ? (
+          <button type="button" className="pp-avatar-wrap avatar-open" onClick={() => setPhotoOpen(true)} aria-label={i18n.t('photoViewer.open', { ns: 'common', name })}>
+            <img className="pp-avatar" src={thumbUrl(photo ?? fullPhoto)} alt="" />
+            <LogoHat size={40} className="seasonal-hat seasonal-hat--avatar" />
+          </button>
+        ) : (
+          <span className="pp-avatar-wrap">
+            {photo
+              ? <img className="pp-avatar" src={thumbUrl(photo)} alt="" />
+              : <span className="pp-avatar pp-avatar--empty">{(name.replace('@', '') || '?')[0].toUpperCase()}</span>}
+            <LogoHat size={40} className="seasonal-hat seasonal-hat--avatar" />
+          </span>
+        )}
+        <AvatarLightbox url={photoOpen ? fullPhoto : null} name={name} onClose={closePhoto} />
         <span className="pp-id-body">
           <span className="pp-id-name" title={name}>{breakableHandle(name)}</span>
           {city && <span className="pp-id-city">{country ? <CityFlag country={country} size={14} /> : <Icon name="location-outline" size={14} />}{t(local ? 'passport.localOf' : 'passport.exploring', { city })}</span>}

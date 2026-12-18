@@ -333,5 +333,9 @@
   },
   "photoTime": {
     "a11y": "Diposting pukul {{time}} waktu setempat"
+  },
+  "photoViewer": {
+    "open": "Buka foto profil {{name}}",
+    "label": "Foto profil {{name}}"
   }
 }
