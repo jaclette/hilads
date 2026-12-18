@@ -39,7 +39,10 @@ final class TeaserFunnel
                               'nn_code' => 'Not now · code', 'acc_sheet' => 'Accounts · sheet', 'acc_screen' => 'Accounts · email+password screen',
                               // After the account (2026-12-17, owner): the celebration screen, then what was done on it.
                               'cel' => 'Celebration shown', 'cel_user' => 'Username changed', 'cel_notify' => 'Notify tapped',
-                              'cel_push' => 'Push allowed', 'cel_play' => 'Play tapped', 'cel_share' => 'Share tapped', 'cel_none' => 'Closed, no action'];
+                              'cel_push' => 'Push allowed', 'cel_play' => 'Play tapped', 'cel_share' => 'Share tapped', 'cel_none' => 'Closed, no action',
+                              // What's Hilads? (2026-12-19, owner): the screen shown (from the celebration, Settings or Today), and its
+                              // main button "Play today's challenge" tapped.
+                              'wh' => "What's Hilads shown", 'wh_play' => 'Play tapped from it'];
     public const NO_SOURCE = '(app, no source)';
     /** The owner's own tests (2026-12-17): anyone who came through a link tagged utm_content=test_e2e, web or app. */
     public const TEST_CONTENT = ['test_e2e'];
@@ -78,7 +81,7 @@ final class TeaserFunnel
         return "
             SELECT {$key} AS k, sum(inst) AS installs, sum(inst AND opens >= 2) AS second, sum(acc) AS accounts,
                    sum(sheet), sum(sheet_email), sum(acc AND NOT acc_conf), sum(acc_conf), sum(later), sum(nn_email), sum(nn_code),
-                   sum(acc_sheet), sum(acc AND NOT acc_sheet), sum(cel), sum(cel_user), sum(cel_notify), sum(cel_push), sum(cel_play), sum(cel_share), sum(cel_none) FROM (
+                   sum(acc_sheet), sum(acc AND NOT acc_sheet), sum(cel), sum(cel_user), sum(cel_notify), sum(cel_push), sum(cel_play), sum(cel_share), sum(cel_none), sum(wh), sum(wh_play) FROM (
               SELECT person_id,
                 argMinIf(properties.\$geoip_country_code, timestamp, properties.\$lib = 'posthog-react-native') AS cc,
                 argMaxIf(properties.signup_source, timestamp, event = 'user_registered' AND coalesce(properties.signup_source, '') NOT IN ('', 'none', 'google-play')) AS s1,
@@ -92,16 +95,18 @@ final class TeaserFunnel
                 max(event = 'celebration_shown') AS cel, max(event = 'celebration_username_changed') AS cel_user,
                 max(event = 'celebration_notify_tapped') AS cel_notify, max(event = 'celebration_notify_tapped' AND properties.result = 'granted') AS cel_push,
                 max(event = 'celebration_play_tapped') AS cel_play, max(event = 'celebration_share_tapped') AS cel_share, max(event = 'celebration_closed' AND toString(properties.acted) = 'false') AS cel_none,
+                max(event = 'whats_hilads_shown') AS wh, max(event = 'whats_hilads_play') AS wh_play,
                 countIf(event = 'Application Opened' AND properties.\$lib = 'posthog-react-native') AS opens
               FROM events
               WHERE timestamp >= toDateTime('{$day} 00:00:00') AND timestamp < now() + INTERVAL 1 HOUR
                 AND (event = 'Application Opened' OR timestamp < toDateTime('{$day} 00:00:00') + INTERVAL 1 DAY)
                 AND event IN ('Application Installed', 'Application Opened', 'install_attributed', 'user_registered', 'signup_sheet_shown',
                               'signup_email_submitted', 'signup_not_now', 'email_verified', 'celebration_shown', 'celebration_username_changed',
-                              'celebration_notify_tapped', 'celebration_play_tapped', 'celebration_share_tapped', 'celebration_closed')
+                              'celebration_notify_tapped', 'celebration_play_tapped', 'celebration_share_tapped', 'celebration_closed',
+                              'whats_hilads_shown', 'whats_hilads_play')
                 AND person_id NOT IN (SELECT id FROM persons WHERE JSONExtractRaw(properties, '\$internal_or_test_user') IN ('true', '\"true\"') OR JSONExtractRaw(properties, 'is_internal') IN ('true', '\"true\"')) AND " . self::testsSql() . "
               GROUP BY person_id
-            ) WHERE inst OR acc OR sheet OR later OR nn_email OR nn_code OR cel
+            ) WHERE inst OR acc OR sheet OR later OR nn_email OR nn_code OR cel OR wh
             GROUP BY k ORDER BY installs DESC LIMIT 60";
     }
 
@@ -324,7 +329,7 @@ final class TeaserFunnel
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) return ['error' => 'Bad day'];
         if (!AdminDashboard::posthogConfigured()) return ['error' => 'PostHog is not configured (POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID).'];
         $today = $day === gmdate('Y-m-d');
-        $cacheKey = 'teaser_funnel_v13_' . $day;
+        $cacheKey = 'teaser_funnel_v14_' . $day;
         $hit = Cache::get($cacheKey);
         if ($hit !== null) return $hit;
         $out = ['day' => $day, 'dims' => []];
@@ -422,7 +427,7 @@ final class TeaserFunnel
                 ->execute([$day, $src, $cents, self::CURRENCY, $by]);
             $n++;
         }
-        Cache::forget('teaser_funnel_v13_' . $day);
+        Cache::forget('teaser_funnel_v14_' . $day);
         return $n;
     }
 

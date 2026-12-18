@@ -108,10 +108,11 @@ final class TeaserFunnelTest extends TestCase
 
     public function testAppRowsNameTheSheetSteps(): void
     {
-        $r = TeaserFunnel::appRow(['ig', 4, 1, 3, 9, 6, 2, 1, 1, 2, 0, 3, 0, 3, 1, 2, 1, 1, 2, 1]);
+        $r = TeaserFunnel::appRow(['ig', 4, 1, 3, 9, 6, 2, 1, 1, 2, 0, 3, 0, 3, 1, 2, 1, 1, 2, 1, 5, 2]);
         $this->assertSame(['k' => 'ig', 'installs' => 4, 'second' => 1, 'accounts' => 3, 'bonuses' => 0, 'sheet' => 9, 'sheet_email' => 6,
             'acc_unconf' => 2, 'acc_conf' => 1, 'later' => 1, 'nn_email' => 2, 'nn_code' => 0, 'acc_sheet' => 3, 'acc_screen' => 0,
-            'cel' => 3, 'cel_user' => 1, 'cel_notify' => 2, 'cel_push' => 1, 'cel_play' => 1, 'cel_share' => 2, 'cel_none' => 1], $r);
+            'cel' => 3, 'cel_user' => 1, 'cel_notify' => 2, 'cel_push' => 1, 'cel_play' => 1, 'cel_share' => 2, 'cel_none' => 1,
+            'wh' => 5, 'wh_play' => 2], $r);
     }
 
     public function testFirstLaunchRows(): void
