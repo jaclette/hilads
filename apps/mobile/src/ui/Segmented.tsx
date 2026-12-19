@@ -8,7 +8,11 @@ import { Tappable } from './Tappable';
 
 type Option<K extends string> = { key: K; label: string; badge?: number; flag?: string | null; icon?: ComponentProps<typeof Ionicons>['name'];
   /** A ▾ after the label while chosen: tapping it again opens a picker (Chat's city). */
-  picker?: boolean };
+  picker?: boolean;
+  /** A small orange dot after the label (Hi › People: new people). */
+  dot?: boolean;
+  /** A small pill after the label ("+3"). */
+  pill?: string | null };
 
 /**
  * Two or more segments in a pill (World's Photos / Players / Cities): the chosen one
@@ -30,6 +34,8 @@ export function Segmented<K extends string>({ options, value, onChange }: { opti
             <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.3}>{o.label}</Text>
             {on && o.picker && <Ionicons name="chevron-down" size={IconSize.sm} color={colors.onSelected} />}
             {!!o.badge && o.badge > 0 && <Text style={styles.badge}>{o.badge > 99 ? '99+' : o.badge}</Text>}
+            {!!o.pill && <Text style={styles.badge} maxFontSizeMultiplier={1.3}>{o.pill}</Text>}
+            {!!o.dot && !o.pill && !(o.badge && o.badge > 0) && <View style={styles.dot} />}
           </Tappable>
         );
       })}
@@ -45,4 +51,5 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   labelOn:   { fontWeight: '800', color: c.onSelected },
   badge:     { minWidth: 18, paddingHorizontal: Space.xs, borderRadius: 9, overflow: 'hidden', backgroundColor: c.primary,
                color: c.white, fontSize: FontSizes.tiny, fontWeight: '800', textAlign: 'center' },
+  dot:       { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },
 });

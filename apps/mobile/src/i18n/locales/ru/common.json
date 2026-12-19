@@ -267,7 +267,8 @@
     "a11yCount_other": "Hi, {{count}} разговоров ждут",
     "a11yCount_few": "Hi, {{count}} разговора ждут",
     "a11yCount_many": "Hi, {{count}} разговоров ждут",
-    "a11yNew": "Hi, новые сообщения в чатах"
+    "a11yNew": "Hi, новые сообщения в чатах",
+    "a11yNewPeople": "новые люди"
   },
   "hiHub": {
     "channels": "Каналы",

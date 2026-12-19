@@ -14,7 +14,7 @@ import { Tappable } from './Tappable';
  * - outline: a tag with a line border (dish tags).
  * `theme` shows a theme's icon (ThemeIcon) instead of `icon`.
  */
-export function Chip({ label, variant = 'tint', tone = 'primary', icon, theme, special, selected = false, badge, onPress, style }: {
+export function Chip({ label, variant = 'tint', tone = 'primary', icon, theme, special, selected = false, badge, dot = false, onPress, style }: {
   label: string;
   variant?: 'tint' | 'filter' | 'outline';
   tone?: 'primary' | 'local';
@@ -24,6 +24,8 @@ export function Chip({ label, variant = 'tint', tone = 'primary', icon, theme, s
   special?: string | null;
   selected?: boolean;
   badge?: string | null;
+  /** A small orange dot after the label (filter chips: something new behind it). */
+  dot?: boolean;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -40,6 +42,7 @@ export function Chip({ label, variant = 'tint', tone = 'primary', icon, theme, s
         {/* Chrome: grows with the reading size up to 130% (at 200% a row of filters fit two and a half). */}
         <Text style={[styles.filterText, selected && styles.filterTextOn]} maxFontSizeMultiplier={1.3}>{label}</Text>
         {!!badge && <Text style={[styles.badge, selected && styles.badgeOn]} maxFontSizeMultiplier={1.3}>{badge}</Text>}
+        {dot && !badge && <View style={styles.dot} />}
       </Tappable>
     );
   }
@@ -57,6 +60,7 @@ export function Chip({ label, variant = 'tint', tone = 'primary', icon, theme, s
 }
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
+  dot:          { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },
   tint:         { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 28, paddingHorizontal: Space.md, borderRadius: Radius.full, backgroundColor: c.primaryTint },
   tintLocal:    { backgroundColor: c.localBg },
   tintText:     { ...Type.caption, fontWeight: '700' },

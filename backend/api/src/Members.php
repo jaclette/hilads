@@ -137,7 +137,7 @@ final class Members
     }
 
     /** [sql, args]: the visible members of the scope the viewer may see (no block either way). */
-    private static function base(?string $cityId, ?string $viewerId, ?string $viewerGuestId): array
+    public static function base(?string $cityId, ?string $viewerId, ?string $viewerGuestId): array
     {
         $where = [self::VISIBLE];
         $args  = [];
@@ -416,6 +416,29 @@ final class Members
         foreach ($recent as &$r) $r['welcomes'] = $welcomes[$r['id']] ?? 0;
         unset($r);
 
+        // New people (2026-12-20): the scope's unseen newcomers (PeopleSeen) and which cards are one of them.
+        $newcomers = null;
+        if ($viewerId !== null && PeopleSeen::ready()) {
+            try {
+                $scope = $cityId ?? 'world';
+                $since = PeopleSeen::since($viewerId, [$scope])[$scope] ?? null;
+                if ($since !== null) {
+                    $newcomers = ['count' => PeopleSeen::count($viewerId, $viewerGuestId, $cityId, $since), 'since' => $since];
+                    $ids = array_column(array_filter($recent, static fn($r) => empty($r['fill'])), 'id');
+                    if ($ids !== []) {
+                        $stmt = $pdo->prepare("SELECT id FROM users WHERE id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")
+                                               AND created_at > extract(epoch FROM ?::timestamptz)");
+                        $stmt->execute([...$ids, $since]);
+                        $unseen = array_flip($stmt->fetchAll(PDO::FETCH_COLUMN));
+                        foreach ($recent as &$r) if (isset($unseen[$r['id']]) && empty($r['fill'])) $r['unseen'] = true;
+                        unset($r);
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('[people_seen] ' . $e->getMessage());
+            }
+        }
+
         // The viewer: a newcomer (first NEW_DAYS days) gets a friendly line; no current city → pick one.
         $me = null;
         if ($viewerId !== null) {
@@ -431,6 +454,7 @@ final class Members
             'hereNow'   => $here,
             'justLanded' => $landed,
             'recent'    => $recent,
+            'newcomers' => $newcomers,
             'me'        => $me,
             'spotlight' => $cityId !== null ? self::citySpotlight($cityId, $where, $args, $viewerId) : self::worldSpotlight($where, $args),
         ];

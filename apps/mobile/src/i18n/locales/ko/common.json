@@ -259,7 +259,8 @@
     "title": "Hi",
     "a11yCount_one": "Hi, 기다리는 대화 {{count}}개",
     "a11yCount_other": "Hi, 기다리는 대화 {{count}}개",
-    "a11yNew": "Hi, 채팅에 새 메시지"
+    "a11yNew": "Hi, 채팅에 새 메시지",
+    "a11yNewPeople": "새로운 사람들"
   },
   "hiHub": {
     "channels": "채널",

@@ -4715,6 +4715,21 @@ $router->add('GET', '/api/v1/hi/counts', function () {
     Response::json(Hi::counts($userId, $guestId, $city));
 });
 
+// POST /api/v1/hi/people-seen {scope: 'city'|'world', cityId?} → the scope's Just landed row has been on screen (2026-12-20)
+$router->add('POST', '/api/v1/hi/people-seen', function () {
+    $viewer = AuthService::requireAuth();
+    $body   = Request::json() ?? [];
+    $scope  = ($body['scope'] ?? '') === 'world' ? 'world' : null;
+    if ($scope === null) {
+        $city = (int) ($body['cityId'] ?? 0);
+        if (($body['scope'] ?? '') !== 'city' || $city <= 0) Response::json(['error' => 'Invalid scope'], 422);
+        $scope = 'city_' . $city;
+    }
+    PeopleSeen::markSeen($viewer['id'], $scope);
+    Hi::bumpCounts(WorldRepository::identityKey($viewer['id'], null));
+    Response::json(['ok' => true]);
+});
+
 // GET /api/v1/hi?cityId=&guestId= → the Chats view in one call
 $router->add('GET', '/api/v1/hi', function () {
     [$userId, $guestId, $city] = hiCaller();

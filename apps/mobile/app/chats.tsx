@@ -15,7 +15,7 @@ import { track } from '@/services/analytics';
 import { MembersView } from '@/features/members/MembersView';
 import { HiChats } from '@/features/hi/HiChats';
 import { HiSearch } from '@/features/hi/HiSearch';
-import { refreshHi, useHiCounts } from '@/features/hi/counts';
+import { hasNewPeople, newPeopleIn, peopleCount, refreshHi, useHiCounts } from '@/features/hi/counts';
 import { lastHiView, rememberHiView, type HiView } from '@/features/hi/session';
 
 /**
@@ -79,8 +79,11 @@ export default function HiScreen() {
     <View style={styles.scope}>
       <Segmented
         options={[
-          { key: 'city' as const, label: people?.cityMembers != null ? `${cityName} · ${people.cityMembers}` : cityName, flag: city.country ?? null },
-          { key: 'world' as const, label: people ? `${t('scope.world')} · ${people.worldMembers}` : t('scope.world'), icon: 'globe-outline' as const },
+          // New people (2026-12-20): "+k" on my city, a dot only on World.
+          { key: 'city' as const, label: people?.cityMembers != null ? `${cityName} · ${people.cityMembers}` : cityName, flag: city.country ?? null,
+            pill: newPeopleIn(counts, 'city') > 0 ? `+${peopleCount(newPeopleIn(counts, 'city'))}` : null },
+          { key: 'world' as const, label: people ? `${t('scope.world')} · ${people.worldMembers}` : t('scope.world'), icon: 'globe-outline' as const,
+            dot: newPeopleIn(counts, 'world') > 0 },
         ]}
         value={peopleScope}
         onChange={k => { setPeopleScope(k); track('hi_people_scope', { scope: k }); }} />
@@ -120,7 +123,7 @@ export default function HiScreen() {
           <Segmented
             options={[
               { key: 'chats' as const, label: t('hiHub.chats'), badge: counts.count },
-              { key: 'people' as const, label: t('hiHub.peopleTab') },
+              { key: 'people' as const, label: t('hiHub.peopleTab'), dot: view === 'chats' && hasNewPeople(counts) },
             ]}
             value={view}
             onChange={setView} />

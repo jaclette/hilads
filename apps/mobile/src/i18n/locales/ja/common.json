@@ -259,7 +259,8 @@
     "title": "Hi",
     "a11yCount_one": "Hi、未読の会話 {{count}} 件",
     "a11yCount_other": "Hi、未読の会話 {{count}} 件",
-    "a11yNew": "Hi、チャットに新着メッセージ"
+    "a11yNew": "Hi、チャットに新着メッセージ",
+    "a11yNewPeople": "新しい人"
   },
   "hiHub": {
     "channels": "チャンネル",

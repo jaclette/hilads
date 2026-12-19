@@ -259,7 +259,8 @@
     "title": "Hi",
     "a11yCount_one": "Hi, {{count}} obrolan menunggu",
     "a11yCount_other": "Hi, {{count}} obrolan menunggu",
-    "a11yNew": "Hi, ada pesan baru di obrolan"
+    "a11yNew": "Hi, ada pesan baru di obrolan",
+    "a11yNewPeople": "orang baru"
   },
   "hiHub": {
     "channels": "Kanal",

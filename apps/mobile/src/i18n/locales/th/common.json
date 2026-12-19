@@ -259,7 +259,8 @@
     "title": "Hi",
     "a11yCount_one": "Hi มีบทสนทนารออยู่ {{count}} รายการ",
     "a11yCount_other": "Hi มีบทสนทนารออยู่ {{count}} รายการ",
-    "a11yNew": "Hi มีข้อความใหม่ในแชต"
+    "a11yNew": "Hi มีข้อความใหม่ในแชต",
+    "a11yNewPeople": "คนใหม่"
   },
   "hiHub": {
     "channels": "ห้องแชต",

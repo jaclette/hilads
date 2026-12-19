@@ -261,7 +261,8 @@
     "title": "Hi",
     "a11yCount_one": "Hi, {{count}} बातचीत इंतज़ार में",
     "a11yCount_other": "Hi, {{count}} बातचीत इंतज़ार में",
-    "a11yNew": "Hi, चैट में नए मैसेज"
+    "a11yNew": "Hi, चैट में नए मैसेज",
+    "a11yNewPeople": "नए लोग"
   },
   "hiHub": {
     "channels": "चैनल",

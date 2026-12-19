@@ -6163,4 +6163,16 @@ run($pdo, "UPDATE daily_challenges SET on_map = false WHERE challenge_date BETWE
 // Reversal: ALTER TABLE users DROP COLUMN profile_nudged_at.
 run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_nudged_at TIMESTAMPTZ", 'users.profile_nudged_at');
 
+// New people (owner, 2026-12-20): when each account last had a scope's Just landed row on screen ('world' | 'city_<n>');
+// newcomers created after it light the Hi icon's dot, the People scope pill and the New chip (PeopleSeen).
+// Reversal: DROP TABLE people_seen;
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS people_seen (
+        user_id TEXT        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        scope   TEXT        NOT NULL,
+        seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (user_id, scope)
+    )
+", 'people_seen');
+
 echo "\nDone.\n";

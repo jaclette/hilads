@@ -121,7 +121,8 @@
     "days_one": "bergabung {{count}} hari lalu",
     "days_other": "bergabung {{count}} hari lalu",
     "welcomed_one": "{{count}} orang menyambutnya",
-    "welcomed_other": "{{count}} orang menyambutnya"
+    "welcomed_other": "{{count}} orang menyambutnya",
+    "new_other": "{{n}} baru"
   },
   "welcome": {
     "cta": "Sambut",

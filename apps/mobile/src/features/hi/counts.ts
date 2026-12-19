@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
-import { fetchHiCounts, type HiCounts } from '@/api/hi';
+import { fetchHiCounts, markPeopleSeen, type HiCounts } from '@/api/hi';
 import { socket } from '@/lib/socket';
 
 /**
@@ -37,6 +37,23 @@ export function refreshHiSoon(ms = 1200): void {
   if (soon) clearTimeout(soon);
   soon = setTimeout(() => { soon = null; void refreshHi(); }, ms);
 }
+
+/**
+ * New people (2026-12-20): unseen newcomers in a scope. A scope's Just landed row came on screen: its indicators go
+ * at once (here), the server keeps it for the account (every device), then the counts are asked again.
+ */
+export function newPeopleIn(c: HiCounts, scope: 'city' | 'world'): number {
+  return (scope === 'city' ? c.newPeople?.city : c.newPeople?.world) ?? 0;
+}
+export function hasNewPeople(c: HiCounts): boolean {
+  return newPeopleIn(c, 'city') > 0 || newPeopleIn(c, 'world') > 0;
+}
+export function seePeople(scope: 'city' | 'world', cityId?: string | number | null): void {
+  if (state.newPeople) set({ ...state, newPeople: { ...state.newPeople, [scope]: scope === 'city' ? (state.newPeople.city === null ? null : 0) : 0 } });
+  markPeopleSeen(scope, cityId).then(() => refreshHi()).catch(() => {});
+}
+/** "9+" past 9. */
+export const peopleCount = (n: number) => (n > 9 ? '9+' : String(n));
 
 export function useHiCounts(): HiCounts {
   return useSyncExternalStore(l => { listeners.add(l); return () => { listeners.delete(l); }; }, () => state);

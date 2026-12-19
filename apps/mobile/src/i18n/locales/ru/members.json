@@ -145,7 +145,11 @@
     "welcomed_one": "поприветствовали: {{count}}",
     "welcomed_few": "поприветствовали: {{count}}",
     "welcomed_many": "поприветствовали: {{count}}",
-    "welcomed_other": "поприветствовали: {{count}}"
+    "welcomed_other": "поприветствовали: {{count}}",
+    "new_one": "{{n}} новый",
+    "new_few": "{{n}} новых",
+    "new_many": "{{n}} новых",
+    "new_other": "{{n}} новых"
   },
   "welcome": {
     "cta": "Привет!",

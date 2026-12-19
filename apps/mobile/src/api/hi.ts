@@ -15,6 +15,8 @@ export interface HiCounts {
   city?:  ChannelState | null;
   world?: ChannelState;
   muted?: string[];
+  /** New people (2026-12-20): unseen newcomers in my city and the world (up to 10; absent for a guest or an older server). */
+  newPeople?: { city: number | null; world: number } | null;
 }
 
 export interface HiChannel extends ChannelState {
@@ -97,6 +99,10 @@ const q = (guestId: string | null | undefined, cityId: string | number | null | 
 
 export const fetchHiCounts = (guestId?: string | null, cityId?: string | number | null) =>
   api.get<HiCounts>(`/hi/counts${q(guestId, cityId)}`);
+
+/** The scope's Just landed row has been on screen: its newcomers are seen (accounts only). */
+export const markPeopleSeen = (scope: 'city' | 'world', cityId?: string | number | null) =>
+  api.post<{ ok: boolean }>('/hi/people-seen', { scope, ...(scope === 'city' ? { cityId: Number(String(cityId).replace(/^city_/, '')) } : {}) });
 
 export const fetchHiHub = (guestId?: string | null, cityId?: string | number | null) =>
   api.get<HiHub>(`/hi${q(guestId, cityId)}`);

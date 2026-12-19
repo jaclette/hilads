@@ -259,7 +259,8 @@
     "title": "Hi",
     "a11yCount_one": "Hi, {{count}} cuộc trò chuyện đang chờ",
     "a11yCount_other": "Hi, {{count}} cuộc trò chuyện đang chờ",
-    "a11yNew": "Hi, có tin nhắn mới trong các kênh chat"
+    "a11yNew": "Hi, có tin nhắn mới trong các kênh chat",
+    "a11yNewPeople": "người mới"
   },
   "hiHub": {
     "channels": "Kênh",

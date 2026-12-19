@@ -261,7 +261,8 @@
     "title": "Hi",
     "a11yCount_one": "Hi, {{count}} gesprek wacht",
     "a11yCount_other": "Hi, {{count}} gesprekken wachten",
-    "a11yNew": "Hi, nieuwe berichten in de chats"
+    "a11yNew": "Hi, nieuwe berichten in de chats",
+    "a11yNewPeople": "nieuwe mensen"
   },
   "hiHub": {
     "channels": "Kanalen",

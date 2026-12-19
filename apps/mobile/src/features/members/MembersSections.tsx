@@ -65,7 +65,7 @@ export function JustLandedRow({ people, world, meId, onOpen }: { people: Member[
       {people.map(p => {
         const me = p.id === meId;
         const away = !world && !!p.fill;
-        const fresh = p.isNew ?? true;   // an older server only sent the week's arrivals
+        const fresh = !!p.unseen || (p.isNew ?? true);   // an older server only sent the week's arrivals
         const joined = p.joinedDays === 0 ? t('landed.today') : p.joinedDays === 1 ? t('landed.yesterday') : t('landed.days', { count: p.joinedDays ?? 0 });
         return (
           <View key={p.id} style={styles.landed}>

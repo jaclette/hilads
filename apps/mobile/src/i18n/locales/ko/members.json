@@ -121,7 +121,8 @@
     "days_one": "{{count}}일 전 가입",
     "days_other": "{{count}}일 전 가입",
     "welcomed_one": "{{count}}명이 환영했어요",
-    "welcomed_other": "{{count}}명이 환영했어요"
+    "welcomed_other": "{{count}}명이 환영했어요",
+    "new_other": "새로운 {{n}}명"
   },
   "welcome": {
     "cta": "환영해요",

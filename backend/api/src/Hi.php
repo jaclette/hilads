@@ -454,7 +454,8 @@ final class Hi
         $plans = self::planUnread($userId, $guestId);
         $city  = ($ik !== null && $cityChannel !== null) ? self::channelState($ik, $userId, $guestId, 'city_' . $cityChannel) : null;
         $world = $ik !== null ? self::channelState($ik, $userId, $guestId, 'world') : ['unread' => 0, 'mentions' => 0];
-        return self::tally($dms, $plans, $city, $world, $cityChannel, $muted);
+        // New people (2026-12-20): unseen newcomers in my city and the world (PeopleSeen; null for a guest).
+        return self::tally($dms, $plans, $city, $world, $cityChannel, $muted) + ['newPeople' => PeopleSeen::counts($userId, $guestId, $cityChannel)];
     }
 
     /**

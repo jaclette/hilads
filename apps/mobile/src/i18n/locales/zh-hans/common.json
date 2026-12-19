@@ -259,7 +259,8 @@
     "title": "Hi",
     "a11yCount_one": "Hi，{{count}} 个对话待读",
     "a11yCount_other": "Hi，{{count}} 个对话待读",
-    "a11yNew": "Hi，聊天里有新消息"
+    "a11yNew": "Hi，聊天里有新消息",
+    "a11yNewPeople": "新朋友"
   },
   "hiHub": {
     "channels": "频道",

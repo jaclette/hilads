@@ -144,6 +144,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/DailyPushes.php';
     require_once __DIR__ . '/../src/NewPhotoPush.php';
     require_once __DIR__ . '/../src/ProfileNudge.php';
+    require_once __DIR__ . '/../src/PeopleSeen.php';
     require_once __DIR__ . '/../src/DailyLeaderboard.php';
     require_once __DIR__ . '/../src/DailyThemes.php';
     require_once __DIR__ . '/../src/DailySpecials.php';
@@ -377,6 +378,7 @@ require_once __DIR__ . '/../src/DailyPushText.php';
 require_once __DIR__ . '/../src/DailyPushes.php';
 require_once __DIR__ . '/../src/NewPhotoPush.php';
 require_once __DIR__ . '/../src/ProfileNudge.php';
+require_once __DIR__ . '/../src/PeopleSeen.php';
 require_once __DIR__ . '/../src/DailyLeaderboard.php';
 require_once __DIR__ . '/../src/DailyThemes.php';
 require_once __DIR__ . '/../src/DailySpecials.php';
