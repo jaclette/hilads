@@ -451,7 +451,9 @@ final class Spots
     /** SQL: the proof p of challenge dc counts on the map (its challenge is on the map, the photo not hidden from it). */
     public static function onMapSql(): string
     {
-        return self::hasMapFlags() ? '(dc.on_map AND NOT p.map_hidden)' : 'true';
+        if (!self::hasMapFlags()) return 'true';
+        // Hilads picks are real places (owner, 2026-12-19): on the map whatever their challenge's setting.
+        return self::picksReady() ? '((dc.on_map OR p.is_pick OR p.is_suggestion) AND NOT p.map_hidden)' : '(dc.on_map AND NOT p.map_hidden)';
     }
 
     /**

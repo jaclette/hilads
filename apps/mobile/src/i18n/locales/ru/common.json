@@ -234,7 +234,8 @@
     "badge": "Выбор Hilads",
     "goodToKnow": "Полезно знать",
     "credit": "Фото: {{credit}}",
-    "source": "Источник"
+    "source": "Источник",
+    "pickedBy": "Выбор Hilads"
   },
   "directions": {
     "chooseTitle": "Открыть маршрут в",

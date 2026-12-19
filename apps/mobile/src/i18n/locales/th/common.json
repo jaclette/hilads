@@ -228,7 +228,8 @@
     "badge": "Hilads แนะนำ",
     "goodToKnow": "น่ารู้",
     "credit": "รูป: {{credit}}",
-    "source": "ที่มา"
+    "source": "ที่มา",
+    "pickedBy": "Hilads เลือกให้"
   },
   "directions": {
     "chooseTitle": "เปิดเส้นทางใน",

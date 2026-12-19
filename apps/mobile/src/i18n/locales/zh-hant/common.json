@@ -228,7 +228,8 @@
     "badge": "Hilads 精選",
     "goodToKnow": "小提醒",
     "credit": "照片：{{credit}}",
-    "source": "來源"
+    "source": "來源",
+    "pickedBy": "Hilads 精選"
   },
   "directions": {
     "chooseTitle": "用哪個 App 開啟路線",

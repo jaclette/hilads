@@ -230,7 +230,8 @@
     "badge": "Hilads pick",
     "goodToKnow": "Good to know",
     "credit": "Photo: {{credit}}",
-    "source": "Source"
+    "source": "Source",
+    "pickedBy": "Picked by Hilads"
   },
   "directions": {
     "chooseTitle": "Open directions in",

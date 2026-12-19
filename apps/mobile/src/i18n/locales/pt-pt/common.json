@@ -232,7 +232,8 @@
     "badge": "Seleção Hilads",
     "goodToKnow": "Bom saber",
     "credit": "Foto: {{credit}}",
-    "source": "Fonte"
+    "source": "Fonte",
+    "pickedBy": "Escolhido pela Hilads"
   },
   "directions": {
     "chooseTitle": "Abrir o percurso no",

@@ -228,7 +228,8 @@
     "badge": "Pilihan Hilads",
     "goodToKnow": "Perlu kamu tahu",
     "credit": "Foto: {{credit}}",
-    "source": "Sumber"
+    "source": "Sumber",
+    "pickedBy": "Dipilih oleh Hilads"
   },
   "directions": {
     "chooseTitle": "Buka rute di",

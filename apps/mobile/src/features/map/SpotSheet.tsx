@@ -38,6 +38,9 @@ export function SpotSheet({ spot, distanceM, onOpen, onDirections, onShare, onCl
         : `${compactPrice(spot.priceRange.min, spot.priceRange.currency, i18n.language)}–${compactPrice(spot.priceRange.max, spot.priceRange.currency, i18n.language)}`)
     : null;
 
+  // The cover is the pick's own photo (no player's photo has taken its place): "Picked by Hilads" and its credit.
+  const pickCover = !!spot.pick && !spot.cover.by;
+
   return (
     <View style={styles.sheet} accessibilityLabel={t('map.selected', { name: spot.name })} testID="spot-sheet" {...swipe}>
       <TouchableOpacity style={styles.grabZone} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('map.closeSpot')}>
@@ -46,10 +49,14 @@ export function SpotSheet({ spot, distanceM, onOpen, onDirections, onShare, onCl
       <TouchableOpacity style={styles.top} onPress={onOpen} activeOpacity={0.85} accessibilityRole="button">
         {spot.cover.thumbUrl || spot.cover.photoUrl
           ? <Image source={{ uri: mediumUrl(spot.cover.photoUrl ?? spot.cover.thumbUrl) }} style={styles.photo} contentFit="cover" />
-          : <View style={styles.photo} />}
+          : (
+            // No photo (a pick can have none): a calm Hilads ground with the pick's star, never a broken image.
+            <View style={[styles.photo, styles.noPhoto]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Ionicons name={spot.pick ? 'star' : 'image-outline'} size={28} color={spot.pick ? colors.gold : colors.muted} />
+            </View>
+          )}
         <View style={styles.info}>
           <Text style={styles.name} numberOfLines={2}>{spot.name}</Text>
-          {!!spot.pick && <PickBadge />}
           <View style={styles.line}>
             {theme && (
               <View style={styles.inline}>
@@ -61,6 +68,8 @@ export function SpotSheet({ spot, distanceM, onOpen, onDirections, onShare, onCl
           </View>
           {price && <Text style={styles.meta}>{t('map.pricePaid', { price })}</Text>}
           {!!spot.pioneerCity && <Chip icon="flag" label={t('represent.spotOne', { city: shortCityName(spot.pioneerCity) })} style={styles.pioneer} />}
+          {/* A Hilads pick: its badge where a player's spot says "Validated by a local". */}
+          {!!spot.pick && <PickBadge />}
           {spot.validatedByLocal && (
             <View style={styles.badge}>
               <Ionicons name="checkmark-circle-outline" size={14} color={colors.localText} />
@@ -75,7 +84,11 @@ export function SpotSheet({ spot, distanceM, onOpen, onDirections, onShare, onCl
       {!!spot.cover.caption && <Text style={styles.caption} numberOfLines={2}>“{spot.cover.caption}”</Text>}
       {/* The photo's credit, then its comments ("Comment", "3 comments": the bare bubble said nothing) and share. */}
       <View style={styles.social}>
-        <PhotoCredit by={spot.cover.by} credit={spot.cover.credit} style={[styles.credit, styles.socialCredit]} />
+        {pickCover
+          ? <Text style={[styles.pickedBy, styles.socialCredit]} numberOfLines={3}>
+              {[t('pick.pickedBy', { ns: 'common' }), spot.cover.credit ? t('pick.credit', { ns: 'common', credit: spot.cover.credit }) : null].filter(Boolean).join(' · ')}
+            </Text>
+          : <PhotoCredit by={spot.cover.by} credit={spot.cover.credit} style={[styles.credit, styles.socialCredit]} />}
         {!!spot.cover.proofId && <CommentButton target={{ proofId: spot.cover.proofId, thumbUrl: spot.cover.thumbUrl ?? spot.cover.photoUrl }} variant="pill" />}
         <IconButton icon="share-social-outline" label={t('share.title')} onPress={onShare} style={styles.share} />
       </View>
@@ -104,6 +117,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   badgeText:    { fontSize: FontSizes.tiny, fontWeight: '700', color: c.localText },
   caption:      { fontSize: FontSizes.sm, fontStyle: 'italic', color: c.text },
   credit:       { marginTop: 0 },
+  noPhoto:      { alignItems: 'center', justifyContent: 'center', backgroundColor: c.goldTint },
+  pickedBy:     { fontSize: FontSizes.xs, lineHeight: 17, fontWeight: '600', color: c.muted },
   actions:      { flexDirection: 'row', gap: Space.md },
   social:       { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   socialCredit: { flex: 1 },

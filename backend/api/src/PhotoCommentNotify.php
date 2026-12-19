@@ -149,7 +149,10 @@ final class PhotoCommentNotify
         foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $uid) {
             $add((string) $uid, 'previous');
         }
-        $add((string) $photo['user_id'], 'author');
+        // A Hilads pick's photo (2026-12-19): its "author" is the @hilads account, nobody to tell.
+        if (!DailyProofRepository::bool($photo['is_pick'] ?? false) && !DailyProofRepository::bool($photo['is_suggestion'] ?? false)) {
+            $add((string) $photo['user_id'], 'author');
+        }
         $add($comment['reply_user_id'] ?? null, 'reply');
         $stmt = $pdo->prepare("SELECT mentioned_user_id FROM photo_comment_mentions WHERE comment_id = ?");
         $stmt->execute([$comment['id']]);

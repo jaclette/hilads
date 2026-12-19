@@ -230,7 +230,8 @@
     "badge": "Hilads-Tipp",
     "goodToKnow": "Gut zu wissen",
     "credit": "Foto: {{credit}}",
-    "source": "Quelle"
+    "source": "Quelle",
+    "pickedBy": "Von Hilads ausgewählt"
   },
   "directions": {
     "chooseTitle": "Route öffnen in",

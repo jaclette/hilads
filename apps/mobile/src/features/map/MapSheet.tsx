@@ -93,7 +93,11 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   status?: MapLoadStatus;
   onPick: (s: Spot) => void;
   onPeek?: (height: number) => void;
-}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, status = null, onPick, onPeek }, ref) {
+  /** The selected spot's id: a new selection brings its card (the list's head) into view. */
+  selectedId?: string | null;
+  /** The sheet settled at a snap point (0 peek, 1 half, 2 full): the map keeps the selected pin above it. */
+  onSnap?: (index: number) => void;
+}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, status = null, onPick, onPeek, selectedId = null, onSnap }, ref) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('daily');
@@ -129,11 +133,16 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   const [legendSeen, setLegendSeen] = useState(true);
   useEffect(() => { AsyncStorage.getItem(LEGEND_KEY).then(v => setLegendSeen(v === '1')).catch(() => {}); }, []);
   const dismissLegend = () => { setLegendSeen(true); AsyncStorage.setItem(LEGEND_KEY, '1').catch(() => {}); track('map_area_legend_dismissed'); };
+  // A pin tapped while the list was scrolled down: its card (the list's head) was above the visible part
+  // (2026-12-19: a Hilads pick tapped after scrolling showed no card). Back to the top on each new selection.
+  const listRef = useRef<{ scrollToOffset: (o: { offset: number; animated?: boolean }) => void } | null>(null);
+  useEffect(() => { if (selectedId) listRef.current?.scrollToOffset({ offset: 0, animated: false }); }, [selectedId]);
   const onChange = useCallback((i: number) => {
+    onSnap?.(i);
     track('map_sheet_snap', { index: i });
     setAtPeek(i === 0);
     if (i > 0 && hint) { setHint(false); AsyncStorage.setItem(HINT_KEY, '1').catch(() => {}); }
-  }, [hint]);
+  }, [hint, onSnap]);
 
   // The title: "[6] spots to explore", the number in its pill (§ marks where it goes in each language).
   // Plans: "[2] plans to join". An empty area: "Nothing here yet", no zero in a pill.
@@ -194,6 +203,7 @@ export const MapSheet = forwardRef<MapSheetHandle, {
         </Animated.View>
       )}
       <BottomSheetFlatList
+        ref={listRef as never}
         data={data}
         keyExtractor={(s: Spot) => s.id}
         keyboardShouldPersistTaps="handled"

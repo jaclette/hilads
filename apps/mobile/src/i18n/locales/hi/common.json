@@ -230,7 +230,8 @@
     "badge": "Hilads की पसंद",
     "goodToKnow": "काम की बातें",
     "credit": "फ़ोटो: {{credit}}",
-    "source": "सोर्स"
+    "source": "सोर्स",
+    "pickedBy": "Hilads की पसंद"
   },
   "directions": {
     "chooseTitle": "रास्ता इसमें खोलें",

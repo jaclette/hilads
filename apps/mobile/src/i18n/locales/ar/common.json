@@ -238,7 +238,8 @@
     "badge": "اختيار Hilads",
     "goodToKnow": "معلومات مفيدة",
     "credit": "الصورة: {{credit}}",
-    "source": "المصدر"
+    "source": "المصدر",
+    "pickedBy": "اختيار Hilads"
   },
   "directions": {
     "chooseTitle": "افتح الاتجاهات في",

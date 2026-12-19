@@ -230,7 +230,8 @@
     "badge": "Pinili ng Hilads",
     "goodToKnow": "Dapat malaman",
     "credit": "Photo: {{credit}}",
-    "source": "Source"
+    "source": "Source",
+    "pickedBy": "Pinili ng Hilads"
   },
   "directions": {
     "chooseTitle": "Buksan ang directions sa",

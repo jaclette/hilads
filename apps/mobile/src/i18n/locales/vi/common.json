@@ -228,7 +228,8 @@
     "badge": "Hilads chọn",
     "goodToKnow": "Nên biết",
     "credit": "Ảnh: {{credit}}",
-    "source": "Nguồn"
+    "source": "Nguồn",
+    "pickedBy": "Hilads chọn"
   },
   "directions": {
     "chooseTitle": "Mở chỉ đường bằng",

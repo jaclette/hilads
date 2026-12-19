@@ -230,6 +230,14 @@ export default function MapScreen() {
   const [results, setResults]   = useState<Spot[] | null>(null);
   const [notice, setNotice]     = useState<{ text: string; settings: boolean } | null>(null);
   const sheet = useRef<MapSheetHandle>(null);
+  // Centring a selected pin (2026-12-19): in the visible map, between the top bar (and its chips) and the sheet's
+  // top edge in its current state. The sheet's snap points are its peek, 50% and 92% of the screen's map area.
+  const [mapH, setMapH] = useState(Dimensions.get('window').height);
+  const [sheetIndex, setSheetIndex] = useState(0);
+  const layoutRef = useRef({ topH: 0, peekH: SHEET_PEEK, mapH: Dimensions.get('window').height });
+  const sheetHeight = (i: number) => (i <= 0 ? layoutRef.current.peekH : i === 1 ? layoutRef.current.mapH * 0.5 : layoutRef.current.mapH * 0.92);
+  /** Room above a pin for its name (the selected label sits over it). */
+  const PIN_LABEL_ROOM = 56;
   // The sheet's measured peek: the floating buttons sit just above it.
   const [peekH, setPeekH] = useState(SHEET_PEEK);
   const [topH, setTopH]         = useState(0);
@@ -479,6 +487,7 @@ export default function MapScreen() {
   // request); then the camera fits them once, with padding, never deeper than BUBBLE_MAX_ZOOM, and the bubble gives
   // way to its pins. Try again repeats the same request.
   const visiblePad = { paddingTop: topH, paddingBottom: peekH, paddingLeft: 0, paddingRight: 0 };
+  useEffect(() => { layoutRef.current = { topH, peekH, mapH }; }, [topH, peekH, mapH]);
   const openBubble = (b: MapCity) => {
     track('map_city_bubble_tapped', { city: b.city.name, spots: b.spots });
     const at: [number, number] = [b.city.lng, b.city.lat];
@@ -575,13 +584,32 @@ export default function MapScreen() {
     if (st.gestures?.isGestureActive && flown.current && !flight.current) flown.current = false;
   }, []);
 
+  /** The pin in the middle of the visible map, its label above it included (the sheet at `index`). */
+  const centerPin = useCallback((spot: Spot, index: number, zoomLevel?: number) => {
+    const { topH: top, mapH: h } = layoutRef.current;
+    const bottom = sheetHeight(index);
+    // Too little map left (the sheet nearly full): leave the camera where it is.
+    if (h - top - bottom - PIN_LABEL_ROOM < 80) return;
+    cameraRef.current?.setCamera({
+      centerCoordinate: [spot.lng, spot.lat], animationDuration: 500,
+      padding: { paddingTop: top + PIN_LABEL_ROOM, paddingBottom: bottom, paddingLeft: 0, paddingRight: 0 },
+      ...(zoomLevel !== undefined ? { zoomLevel } : {}),
+    });
+  }, []);
   const select = useCallback((spot: Spot, source: string, fly = false) => {
     setSelected(spot);
     // Its card leads the sheet: at half, or full on a small phone, where half hides the card's actions.
-    sheet.current?.snapTo(Dimensions.get('window').height < 760 ? 2 : 1);
+    const index = Dimensions.get('window').height < 760 ? 2 : 1;
+    sheet.current?.snapTo(index);
     track('spot_opened', { source, spot: spot.id, view: 'sheet' });
-    if (fly) cameraRef.current?.setCamera({ centerCoordinate: [spot.lng, spot.lat], zoomLevel: Math.max(CITY_ZOOM + 1, 15), animationDuration: 600 });
-  }, []);
+    // Every pin, a challenge's or a Hilads pick's, lands in the visible map (it was centred on the full screen, under the sheet).
+    centerPin(spot, index, fly ? Math.max(CITY_ZOOM + 1, 15) : undefined);
+  }, [centerPin]);
+
+  // The sheet moved (dragged, or snapped by a selection): the selected pin stays in the visible map.
+  useEffect(() => {
+    if (selected) centerPin(selected, sheetIndex);
+  }, [sheetIndex]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ?spot=<id> (from Today or a spot screen): select it and fly to it, once per id.
   const handledSpot = useRef<string | null>(null);
@@ -770,7 +798,7 @@ export default function MapScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} onLayout={e => setMapH(e.nativeEvent.layout.height)}>
       <MapView
         style={StyleSheet.absoluteFill}
         styleURL={uiTheme === 'dark' ? MAP_STYLE.dark : MAP_STYLE.light}
@@ -1034,6 +1062,8 @@ export default function MapScreen() {
         world={worldView ? { cities: bubbles.length, noCity: !city } : null}
         areas={shownAreas.length}
         selectedName={selected?.name ?? null}
+        selectedId={selected?.id ?? null}
+        onSnap={setSheetIndex}
         cityCount={scope === 'city' ? cityCount : 0}
         loading={!loaded || (areaLoading && shown.length === 0)}
         status={sheetStatus}

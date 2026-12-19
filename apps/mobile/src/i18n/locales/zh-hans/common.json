@@ -228,7 +228,8 @@
     "badge": "Hilads 精选",
     "goodToKnow": "小贴士",
     "credit": "照片：{{credit}}",
-    "source": "来源"
+    "source": "来源",
+    "pickedBy": "Hilads 精选"
   },
   "directions": {
     "chooseTitle": "用哪个应用导航",

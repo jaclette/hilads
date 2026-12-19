@@ -230,7 +230,8 @@
     "badge": "Hilads-tip",
     "goodToKnow": "Goed om te weten",
     "credit": "Foto: {{credit}}",
-    "source": "Bron"
+    "source": "Bron",
+    "pickedBy": "Gekozen door Hilads"
   },
   "directions": {
     "chooseTitle": "Route openen in",
