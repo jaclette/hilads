@@ -329,7 +329,19 @@
     "everyNDays_one": "ทุกวัน",
     "everyNDays_other": "ทุก {{count}} วัน",
     "moreNew": "+{{count}} คนใหม่",
-    "moreNewA11y": "ผู้เล่นใหม่อีก {{count}} คน เปิดหน้าผู้คน"
+    "moreNewA11y": "ผู้เล่นใหม่อีก {{count}} คน เปิดหน้าผู้คน",
+    "sayHi": "ทักทายใครสักคน",
+    "newChat": "แชทใหม่",
+    "todaysQuestion": "{{place}} · คำถามวันนี้",
+    "answersBtn": "คำตอบ",
+    "groupTag": "กลุ่ม",
+    "cityChat": "แชท {{city}}",
+    "worldChat": "แชทโลก",
+    "peopleCount_one": "{{count}} คน",
+    "peopleCount_other": "{{count}} คน",
+    "tapToJoin": "แตะเพื่อเข้าร่วมบทสนทนา",
+    "groupA11y": "{{name}}, แชทกลุ่ม",
+    "messageA11y": "ส่งข้อความถึง {{name}}"
   },
   "photoTime": {
     "a11y": "โพสต์เวลา {{time}} ตามเวลาท้องถิ่น"

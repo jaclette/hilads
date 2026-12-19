@@ -1,15 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchHiHub, fetchMembers } from '../../api'
 import { track } from '../../lib/analytics'
-import { shareLink } from '../../lib/shareLink'
 import { refreshHi, useHiCounts } from '../../lib/hiCounts'
 import { shortCityName } from '../../i18n/cityName'
 import { CityFlag } from '../CityName'
 import BackButton from '../BackButton'
 import Icon from '../Icon'
-import { markNewOpened, openedNew } from '../../lib/openedNew'
-import { breakableHandle } from '../../lib/handleBreak'
 import MembersScreen, { MemberAvatar, MemberRow, WaveButton } from '../MembersScreen'
 
 /**
@@ -19,7 +16,6 @@ import MembersScreen, { MemberAvatar, MemberRow, WaveButton } from '../MembersSc
  * something is unread. Every count and name comes from GET /hi.
  */
 let lastView = 'chats'
-let lastCard = 'city'   // the question card shown last this session (my city first)
 
 const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -84,60 +80,68 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
     ...(account ? hub.waves.map(wave => ({ kind: 'wave', at: wave.at, wave })) : []),
   ].sort((a, b) => b.at - a.at) : []
 
-  // Something waits for me in Conversations: the question card shrinks so it shows (critique fix 1).
-  const waiting = convs.some(c => c.kind === 'wave' || (c.kind === 'plan' ? c.plan.unread > 0 && !c.plan.muted : c.dm.unread > 0 && !c.dm.muted))
+  // Say hi to someone (Chats v2): the server's row; an older server: my DMs, then its bubbles and new players.
+  const rowPeople = hub ? (people?.row ?? (() => {
+    const seen = new Set(account ? [account.id] : []); const out = []
+    const add = x => { if (x.id && !seen.has(x.id) && out.length < 12) { seen.add(x.id); out.push(x) } }
+    if (account) hub.dms.forEach(d => add({ id: d.userId, name: d.name, photoUrl: d.photoUrl, country: null, dm: true }))
+    ;(people?.bubbles?.list ?? []).forEach(b => add({ id: b.id, name: b.name, photoUrl: b.photoUrl, country: b.country ?? null, dm: false }))
+    ;(people?.bubbles?.fresh ?? []).forEach(f => add({ id: f.id, name: f.name, photoUrl: f.photoUrl, country: f.country, dm: false }))
+    return out
+  })()) : []
+  // City first, then World, always pinned on top of Conversations.
+  const groups = hub ? [...hub.channels].sort((a, b) => (a.kind === 'city' ? 0 : 1) - (b.kind === 'city' ? 0 : 1)) : []
 
   const chats = hub && (
     <div className="hi-stack">
-      <HiBubbles hub={hub} t={t} tm={tm}
+      {/* Chats v2 (owner, 2026-12-19, docs/mockups/hi-chats.html, as the app): people only, stacked questions, pinned group chats. */}
+      <h3 className="hi-sec">{t('hiHub.sayHi')}</h3>
+      <PeopleRow people={rowPeople} t={t}
                  onNew={() => { track('hi_bubble_tap', { type: 'new', platform: 'web' }); if (!account) { onNeedAccount('send_dm'); return } setView('people') }}
-                 onChannel={c => { track('hi_bubble_tap', { type: c.kind, platform: 'web' }); track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', platform: 'web' }); onOpenChannel(c.kind) }}
-                 onPerson={b => { track('hi_bubble_tap', { type: 'person', here: b.here, platform: 'web' }); if (!account) { onNeedAccount('wave'); return } if (!b.here && hub.people.bubbles?.fresh) markNewOpened(b.id); onOpenProfile(b.id, b.name) }}
-                 onMoreNew={n => { track('hi_bubble_tap', { type: 'more_new', count: n, platform: 'web' }); setPeopleScope('world'); setView('people') }}
-                 onSeeAll={() => { track('hi_bubble_tap', { type: 'see_all', platform: 'web' }); setView('people') }} />
+                 onPerson={b => { track('hi_bubble_tap', { type: 'person', dm: b.dm, platform: 'web' }); if (!account) { onNeedAccount('send_dm'); return } onOpenDm(b.id) }} />
 
-      <HiQuestionCard channels={hub.channels} t={t} waiting={waiting} account={account}
-                      onOpen={(c, action) => {
-                        track('hi_question_answer_tap', { scope: c.kind, state: action, platform: 'web' })
-                        onOpenChannel(c.kind, c.question && action !== 'open_chat' ? { id: c.question.id, answer: action === 'answer' } : null)
-                      }} />
+      <QuestionBars channels={groups} t={t}
+                    onOpen={(c, action) => {
+                      track('hi_question_answer_tap', { scope: c.kind, state: action, entry: 'bar', platform: 'web' })
+                      onOpenChannel(c.kind, c.question ? { id: c.question.id, answer: action === 'answer' } : null)
+                    }} />
 
-      {convs.length > 0 && (<>
-        <h3 className="hi-sec">{t('hiHub.conversations')}</h3>
-        <div className="hi-card">
-          {convs.map(c => c.kind === 'plan' ? (
-            <button type="button" key={`p${c.plan.channelId}`} className="hi-row" onClick={() => onOpenPlan(c.plan)}
-                    aria-label={[t('hiHub.planTag'), c.plan.title, c.plan.repeat ? repeatWhen(c.plan.repeat, c.plan.nextAt ?? c.plan.startsAt, lang, t) : planWhen(c.plan.nextAt ?? c.plan.startsAt, lang)].filter(Boolean).join(', ')}>
-              {c.plan.repeat ? <RepeatTile /> : <DateTile at={c.plan.nextAt ?? c.plan.startsAt} lang={lang} />}
-              <span className="hi-row-body">
-                <b className={c.plan.unread > 0 && !c.plan.muted ? 'is-unread' : ''}>{c.plan.title}</b>
-                {c.plan.repeat && <small>{repeatWhen(c.plan.repeat, c.plan.nextAt ?? c.plan.startsAt, lang, t)}</small>}
-                <span className="hi-conv-line"><em className="hi-plan-tag">{t('hiHub.planTag')}</em>
-                  <small className={c.plan.unread > 0 && !c.plan.muted ? 'is-unread' : ''}>{c.plan.last ? `${c.plan.last.nickname}: ${c.plan.last.image ? t('hiHub.photo') : c.plan.last.content}` : t('hiHub.noMessage')}</small></span>
-              </span>
-              <Meta at={c.plan.last?.at} unread={c.plan.muted ? 0 : c.plan.unread} muted={c.plan.muted} t={t} lang={lang} />
+      <h3 className="hi-sec">{t('hiHub.conversations')}</h3>
+      <div className="hi-card">
+        {groups.map(c => <GroupRow key={c.id} c={c} t={t}
+                                   onOpen={() => { track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', entry: 'pinned_row', unread: c.unread, mentions: c.mentions, platform: 'web' }); onOpenChannel(c.kind) }} />)}
+        {convs.map(c => c.kind === 'plan' ? (
+          <button type="button" key={`p${c.plan.channelId}`} className="hi-row" onClick={() => onOpenPlan(c.plan)}
+                  aria-label={[t('hiHub.planTag'), c.plan.title, c.plan.repeat ? repeatWhen(c.plan.repeat, c.plan.nextAt ?? c.plan.startsAt, lang, t) : planWhen(c.plan.nextAt ?? c.plan.startsAt, lang)].filter(Boolean).join(', ')}>
+            {c.plan.repeat ? <RepeatTile /> : <DateTile at={c.plan.nextAt ?? c.plan.startsAt} lang={lang} />}
+            <span className="hi-row-body">
+              <b className={c.plan.unread > 0 && !c.plan.muted ? 'is-unread' : ''}>{c.plan.title}</b>
+              {c.plan.repeat && <small>{repeatWhen(c.plan.repeat, c.plan.nextAt ?? c.plan.startsAt, lang, t)}</small>}
+              <span className="hi-conv-line"><em className="hi-plan-tag">{t('hiHub.planTag')}</em>
+                <small className={c.plan.unread > 0 && !c.plan.muted ? 'is-unread' : ''}>{c.plan.last ? `${c.plan.last.nickname}: ${c.plan.last.image ? t('hiHub.photo') : c.plan.last.content}` : t('hiHub.noMessage')}</small></span>
+            </span>
+            <Meta at={c.plan.last?.at} unread={c.plan.muted ? 0 : c.plan.unread} muted={c.plan.muted} t={t} lang={lang} />
+          </button>
+        ) : c.kind === 'dm' ? (
+          <button type="button" key={`d${c.dm.conversationId}`} className="hi-row" onClick={() => { track('dm_opened', { source: 'hi', platform: 'web' }); onOpenDm(c.dm.userId) }}>
+            <span className="mb-row-face"><MemberAvatar photo={c.dm.photoUrl} name={c.dm.name} />{c.dm.online && <i className="mb-online" />}</span>
+            <span className="hi-row-body">
+              <b className={c.dm.unread > 0 && !c.dm.muted ? 'is-unread' : ''}>{c.dm.name}</b>
+              <small className={c.dm.unread > 0 && !c.dm.muted ? 'is-unread' : ''}>{c.dm.last ? (c.dm.last.mine ? t('hiHub.you', { text: c.dm.last.content }) : c.dm.last.content) : t('hiHub.noMessage')}</small>
+            </span>
+            <Meta at={c.dm.last?.at} unread={c.dm.muted ? 0 : c.dm.unread} muted={c.dm.muted} t={t} lang={lang} />
+          </button>
+        ) : (
+          <div key={`w${c.wave.userId}`} className="hi-row">
+            <button type="button" className="hi-row-open" onClick={() => onOpenProfile(c.wave.userId, c.wave.name)}>
+              <MemberAvatar photo={c.wave.photoUrl} name={c.wave.name} />
+              <span className="hi-row-body"><b className="is-unread">{c.wave.name}</b><small className="hi-wrap">{t('hiHub.wavedAtYou')}</small></span>
             </button>
-          ) : c.kind === 'dm' ? (
-            <button type="button" key={`d${c.dm.conversationId}`} className="hi-row" onClick={() => { track('dm_opened', { source: 'hi', platform: 'web' }); onOpenDm(c.dm.userId) }}>
-              <span className="mb-row-face"><MemberAvatar photo={c.dm.photoUrl} name={c.dm.name} />{c.dm.online && <i className="mb-online" />}</span>
-              <span className="hi-row-body">
-                <b className={c.dm.unread > 0 && !c.dm.muted ? 'is-unread' : ''}>{c.dm.name}</b>
-                <small className={c.dm.unread > 0 && !c.dm.muted ? 'is-unread' : ''}>{c.dm.last ? (c.dm.last.mine ? t('hiHub.you', { text: c.dm.last.content }) : c.dm.last.content) : t('hiHub.noMessage')}</small>
-              </span>
-              <Meta at={c.dm.last?.at} unread={c.dm.muted ? 0 : c.dm.unread} muted={c.dm.muted} t={t} lang={lang} />
-            </button>
-          ) : (
-            <div key={`w${c.wave.userId}`} className="hi-row">
-              <button type="button" className="hi-row-open" onClick={() => onOpenProfile(c.wave.userId, c.wave.name)}>
-                <MemberAvatar photo={c.wave.photoUrl} name={c.wave.name} />
-                <span className="hi-row-body"><b className="is-unread">{c.wave.name}</b><small className="hi-wrap">{t('hiHub.wavedAtYou')}</small></span>
-              </button>
-              <WaveButton user={{ id: c.wave.userId, displayName: c.wave.name }} initial="received" source="members" account={account}
-                          onNeedAccount={() => onNeedAccount('wave')} onOpenChat={u => onOpenDm(u.id)} />
-            </div>
-          ))}
-        </div>
-      </>)}
+            <WaveButton user={{ id: c.wave.userId, displayName: c.wave.name }} initial="received" source="members" account={account}
+                        onNeedAccount={() => onNeedAccount('wave')} onOpenChat={u => onOpenDm(u.id)} />
+          </div>
+        ))}
+      </div>
 
       {hub.plans.length === 0 && hub.nearby.length > 0 && (<>
         <h3 className="hi-sec">{t('hiHub.plansNear')}</h3>
@@ -164,7 +168,6 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
           <button type="button" className="btn-primary" onClick={() => { track('hi_signup_card', { reason: 'dm', platform: 'web' }); onNeedAccount('send_dm') }}>{t('hiHub.createAccount')}</button>
         </div>
       ) : convs.length === 0 ? (<>
-        <h3 className="hi-sec">{t('hiHub.conversations')}</h3>
         <div className="hi-card hi-empty">
           <b>{t('hiHub.emptyTitle')}</b>
           <p>{people.suggest?.length ? t('hiHub.emptyBody') : t('hiHub.emptyBodyNobody')}</p>
@@ -244,216 +247,74 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
   )
 }
 
-/**
- * The bubbles row (docs/mockups/hilads_hi_screen_v2_mockup.html, option B): New, my city, World, then people here now
- * (green dot), then the new players from every city (2026-12-07: my city first, newest first, the ones I opened in this
- * browser or welcomed after the others without NEW; 8 at most, then "+N new" to People › World). Every person carries the
- * flag of their current city's country. An older server (no 'fresh'): its own list, unchanged.
- */
-function HiBubbles({ hub, t, tm, onNew, onChannel, onPerson, onSeeAll, onMoreNew }) {
-  const b = hub.people.bubbles ?? {}
-  const freshAll = b.fresh
-  const people = freshAll ? (b.list ?? []).filter(p => p.here) : b.list ?? []
-  const hereIds = new Set(people.map(p => p.id))
-  const opened = openedNew()
-  const ordered = (freshAll ?? []).filter(f => !hereIds.has(f.id)).map(f => ({ ...f, seen: f.welcomed || !!opened[f.id] }))
-  const all = [...ordered.filter(f => !f.seen), ...ordered.filter(f => f.seen)]
-  const fresh = freshAll ? all.slice(0, b.freshMax ?? 8) : []
-  const freshMore = freshAll ? Math.max(0, Math.max(b.freshTotal ?? 0, all.length) - fresh.length - (freshAll.length - ordered.length)) : 0
+/** Say hi to someone (Chats v2): New chat, then people only (DM partners, my city, the world), names on one line. */
+function PeopleRow({ people, t, onNew, onPerson }) {
   return (
-    <div className="hi-bubbles" role="list">
-      <button type="button" role="listitem" className="hi-bubble" aria-label={t('hiHub.newMessageA11y')} onClick={onNew}>
-        <span className="hi-bubble-face hi-bubble-plain"><Icon name="add" size={28} /></span>
-        <span className="hi-bubble-label">{t('hiHub.new')}</span>
+    <div className="hi-bubbles hi-people" role="list">
+      <button type="button" role="listitem" className="hi-person" aria-label={t('hiHub.newMessageA11y')} onClick={onNew}>
+        <span className="hi-person-face hi-person-new"><Icon name="add" size={24} /></span>
+        <span className="hi-person-name hi-person-name--new">{t('hiHub.newChat')}</span>
       </button>
-      {hub.channels.map(c => {
-        const world = c.kind === 'world'
-        const name = world ? t('scope.world') : shortCityName(c.name ?? '')
-        const a11y = [t('hiHub.chatA11y', { name }), c.muted ? t('hiHub.muted') : c.mentions > 0 ? t('hiHub.mentionsA11y', { count: c.mentions }) : c.unread > 0 ? t('hiHub.newMessages') : null].filter(Boolean).join(', ')
-        return (
-          <button key={c.id} type="button" role="listitem" className="hi-bubble" aria-label={a11y} onClick={() => onChannel(c)}>
-            <span className={`hi-bubble-face hi-bubble-ring${world ? ' hi-bubble-ring--world' : ''}`}>
-              <span className="hi-bubble-inner">{world ? <Icon name="globe-outline" size={26} /> : <CityFlag country={c.country} size={26} />}</span>
-              {!c.muted && (c.mentions > 0 ? <em className="hi-bubble-count">{c.mentions > 9 ? '9+' : c.mentions}</em> : c.unread > 0 ? <i className="hi-bubble-dot" /> : null)}
-            </span>
-            <span className="hi-bubble-label">{name}</span>
-          </button>
-        )
-      })}
       {people.map(p => (
-        <button key={p.id} type="button" role="listitem" className="hi-bubble" onClick={() => onPerson(p)}
-                aria-label={p.here ? tm('hereA11y', { name: p.name }) : t('hiHub.newA11y', { name: p.name })}>
-          <span className="hi-bubble-face">
-            <MemberAvatar photo={p.photoUrl} name={p.name} size={60} />
-            {p.country && <span className="flag-badge"><CityFlag country={p.country} size={18} /></span>}
-            {p.here ? <i className="hi-bubble-online" /> : <em className="hi-bubble-new">{tm('newTag')}</em>}
-          </span>
-          <span className="hi-bubble-label">{breakableHandle(p.name)}</span>
+        <button key={p.id} type="button" role="listitem" className="hi-person" aria-label={t('hiHub.messageA11y', { name: p.name ?? '' })} onClick={() => onPerson(p)}>
+          <span className="hi-person-face"><MemberAvatar photo={p.photoUrl} name={p.name ?? ''} size={52} />
+            {p.country && <span className="flag-badge flag-badge--sm"><CityFlag country={p.country} size={16} /></span>}</span>
+          <span className="hi-person-name">{p.name}</span>
         </button>
       ))}
-      {fresh.map(p => (
-        <button key={`new-${p.id}`} type="button" role="listitem" className="hi-bubble" onClick={() => onPerson({ ...p, here: false, new: true })}
-                aria-label={t('hiHub.newA11y', { name: p.name })}>
-          <span className="hi-bubble-face">
-            <MemberAvatar photo={p.photoUrl} name={p.name} size={60} />
-            {p.country && <span className="flag-badge"><CityFlag country={p.country} size={18} /></span>}
-            {!p.seen && <em className="hi-bubble-new">{tm('newTag')}</em>}
-          </span>
-          <span className="hi-bubble-label">{breakableHandle(p.name)}</span>
-        </button>
-      ))}
-      {freshMore > 0 && (
-        <button type="button" role="listitem" className="hi-bubble" aria-label={t('hiHub.moreNewA11y', { count: freshMore })} onClick={() => onMoreNew(freshMore)}>
-          <span className="hi-bubble-face hi-bubble-plain"><b className="hi-bubble-more">+{freshMore > 99 ? 99 : freshMore}</b></span>
-          <span className="hi-bubble-label">{t('hiHub.moreNew', { count: freshMore })}</span>
-        </button>
-      )}
-      {!freshAll && b.more && (
-        <button type="button" role="listitem" className="hi-bubble" aria-label={t('hiHub.seeAll')} onClick={onSeeAll}>
-          <span className="hi-bubble-face hi-bubble-plain"><Icon name="people-outline" size={24} /></span>
-          <span className="hi-bubble-label">{t('hiHub.seeAll')}</span>
-        </button>
-      )}
     </div>
   )
 }
 
-/** One line, cut at a whole word. */
-const wordCut = (text, max = 44) => {
-  const v = (text || '').replace(/\s+/g, ' ').trim()
-  if (v.length <= max) return v
-  const cut = v.slice(0, max); const sp = cut.lastIndexOf(' ')
-  return `${(sp > 12 ? cut.slice(0, sp) : cut).replace(/[,.;:!?-]+$/, '')}…`
-}
-
-/**
- * The card once I answered (2026-12-02, as the app): full size, the question smaller, a check mark, up to three real
- * answers as bubbles (World: flag, city and name; mine on the right in pale yellow), then "N cities answered" /
- * "N answers" + See answers, or, as the only answer so far, "First answer in <city> today" and Ask a friend.
- */
-function Answered({ c, q, t, place, world, onOpen }) {
-  const bubbles = q.sample?.length ? q.sample : [{ name: null, text: q.mine?.text ?? '', mine: true, city: null, country: null }]
-  const alone = q.answers <= 1
-  const ask = async () => {
-    track('hi_question_ask_friend', { scope: c.kind, platform: 'web' })
-    const path = !world && c.slug ? `/city/${c.slug}` : '/'
-    await shareLink({ type: 'hi_question', path, text: t('hiHub.shareQuestion', { question: q.text }), source: 'hi_question' }).catch(() => {})
-  }
-  return (<>
-    <span className="hi-q-check" role="img" aria-label={t('hiHub.answeredA11y')}><Icon name="checkmark" size={14} /></span>
-    <h3 className="hi-q-text hi-q-text--small">{q.text}</h3>
-    <div className="hi-q-bubbles">
-      {bubbles.map((b, i) => {
-        const head = [world ? b.city : null, b.mine ? t('hiHub.youLabel') : b.name].filter(Boolean).join(' · ')
+/** Today's questions: one bar per chat that has one (city, then World); the bar and its button do the same. */
+function QuestionBars({ channels, t, onOpen }) {
+  const withQ = channels.filter(c => c.question)
+  if (!withQ.length) return null
+  return (
+    <div className="hi-qbars">
+      {withQ.map(c => {
+        const world = c.kind === 'world'
+        const place = world ? t('scope.world') : shortCityName(c.name ?? '')
+        const action = c.question.mine ? 'see_answers' : 'answer'   // the same rule as before
+        const label = c.question.mine ? t('hiHub.answersBtn') : t('hiHub.answer')
         return (
-          <button key={i} type="button" className={`hi-q-bubble${b.mine ? ' hi-q-bubble--mine' : ''}`} onClick={() => onOpen(c, 'see_answers')} aria-label={`${head}: ${b.text}`}>
-            <small>{world && b.country ? <CityFlag country={b.country} size={12} /> : null}{head}</small>
-            <span>{wordCut(b.text)}</span>
+          <button key={c.id} type="button" className={`hi-qbar${world ? ' hi-qbar--world' : ''}`} aria-label={c.question.text} onClick={() => onOpen(c, action)}>
+            <span className="hi-qbar-icon" aria-hidden="true">{world ? <Icon name="globe-outline" size={18} /> : <CityFlag country={c.country} size={18} />}</span>
+            <span className="hi-qbar-body" aria-hidden="true">
+              <small>{t('hiHub.todaysQuestion', { place })}</small>
+              <b>{c.question.text}</b>
+            </span>
+            <span className="hi-qbar-btn" aria-hidden="true">{label}</span>
           </button>
         )
       })}
     </div>
-    <span className="hi-q-fill" />
-    {alone ? (
-      <div className="hi-q-foot">
-        <span className="hi-q-foot-text"><b>{world ? t('hiHub.firstAnswerWorld') : t('hiHub.firstAnswerCity', { city: place })}</b>
-          <small>{world ? t('hiHub.whoElseWorld') : t('hiHub.whoElseCity')}</small></span>
-        <button type="button" className="hi-q-btn hi-q-small-btn" onClick={ask}><Icon name="share-outline" size={16} />{t('hiHub.askFriend')}</button>
-      </div>
-    ) : (
-      <div className="hi-q-foot">
-        <span className="hi-q-foot-text"><b>{world ? t('hiHub.citiesAnswered', { count: q.cities ?? 1 }) : t('hiHub.answers', { count: q.answers })}</b></span>
-        <button type="button" className="hi-q-btn hi-q-small-btn" onClick={() => onOpen(c, 'see_answers')}>{t('hiHub.seeAnswers')}</button>
-      </div>
-    )}
-  </>)
-}
-
-/**
- * The question of the day (option B): one large card per chat (my city, World), swiped sideways (scroll snap), the
- * dots under it tappable too. The full question, one real answer and "+N", then Answer. I answered: my answer and
- * See answers. No question today: the chat's latest message and Open chat. Unread stays on the bubbles.
- */
-function HiQuestionCard({ channels, t, onOpen, waiting, account }) {
-  const ref = useRef(null)
-  const start = Math.max(0, channels.findIndex(c => c.kind === lastCard))
-  const [page, setPage] = useState(start)
-  const pageRef = useRef(start)
-  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  useEffect(() => { const el = ref.current; if (el && start > 0) el.scrollLeft = start * el.clientWidth }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const settle = (i, via) => {
-    if (i === pageRef.current || !channels[i]) return
-    pageRef.current = i; setPage(i); lastCard = channels[i].kind
-    track('hi_question_swipe', { to: channels[i].kind, via, platform: 'web' })
-  }
-  const onScroll = () => { const el = ref.current; if (el) settle(Math.round(el.scrollLeft / el.clientWidth), 'swipe') }
-  const goTo = (i) => { const el = ref.current; if (!el) return; settle(i, 'dot'); el.scrollTo({ left: i * el.clientWidth, behavior: reduced ? 'auto' : 'smooth' }) }
-  return (
-    <div className="hi-q">
-      <div className="hi-q-pager" ref={ref} onScroll={onScroll}>
-        {channels.map(c => {
-          const world = c.kind === 'world'
-          const place = world ? t('scope.world') : shortCityName(c.name ?? '')
-          const q = c.question ?? null
-          const latest = !q && c.line?.kind === 'latest' ? c.line : null
-          if (waiting) {
-            // One line + its button (fix 1), both cards together: the conversations stay in view; it grows back once all is read.
-            const text = q ? q.text : latest ? `${latest.nickname}: ${latest.text}` : t('hiHub.beFirst')
-            const action = q ? (q.mine ? 'see_answers' : 'answer') : 'open_chat'
-            const label = q ? (q.mine ? t('hiHub.seeAnswers') : t('hiHub.answer')) : t('hiHub.openChat')
-            return (
-              <section key={c.id} className={`hi-q-card hi-q-card--compact${world ? ' hi-q-card--world' : ''}`} aria-label={q ? t('hiHub.questionOf', { place }) : t('hiHub.chatA11y', { name: place })}>
-                <span className="hi-q-compact-icon">{world ? <Icon name="globe-outline" size={18} /> : <CityFlag country={c.country} size={18} />}</span>
-                <span className="hi-q-compact-text">{text}</span>
-                <button type="button" className="hi-q-btn hi-q-compact-btn" onClick={() => onOpen(c, action)} aria-label={`${label}: ${text}`}>{label}</button>
-              </section>
-            )
-          }
-          return (
-            <section key={c.id} className={`hi-q-card${world ? ' hi-q-card--world' : ''}`} aria-label={q ? t('hiHub.questionOf', { place }) : t('hiHub.chatA11y', { name: place })}>
-              <span className="hi-q-mark" aria-hidden="true">?</span>
-              <div className="hi-q-top">
-                <span className="hi-q-pill">{world ? <Icon name="globe-outline" size={16} /> : <CityFlag country={c.country} size={16} />}
-                  {q ? t('hiHub.questionOf', { place }) : t('hiHub.chatA11y', { name: place })}</span>
-              </div>
-              {q?.mine ? <Answered c={c} q={q} t={t} place={place} world={world} onOpen={onOpen} /> : q ? (<>
-                <h3 className="hi-q-text">{q.text}</h3>
-                {/* A quiet line under the question (2026-12-02): who answered and how many, or an invitation as plain text. */}
-                <button type="button" className="hi-q-quiet" onClick={() => onOpen(c, q.answers > 0 ? 'preview' : 'answer')}>
-                  {q.preview && <span className="hi-q-face"><MemberAvatar photo={q.preview.photoUrl} name={q.preview.name} size={24} /></span>}
-                  <span>{q.answers > 0 ? t('hiHub.answersSoFar', { count: q.answers }) : t('hiHub.beFirst')}</span>
-                </button>
-                <span className="hi-q-fill" />
-                {/* The web keeps a plain button (no slide). */}
-                <button type="button" className="hi-q-btn hi-q-answer-btn" onClick={() => onOpen(c, 'answer')}
-                        aria-label={account ? t('hiHub.answerA11y') : `${t('hiHub.answerA11y')}. ${t('hiHub.writeAnswerGuest')}`}>
-                  {t('hiHub.answer')}<Icon name="arrow-forward" size={18} />
-                </button>
-              </>) : (<>
-                {latest
-                  ? <div className="hi-q-box"><small>{latest.nickname}</small><span className="hi-q-clamp3">{latest.text}</span></div>
-                  : <div className="hi-q-box"><span>{t('hiHub.beFirst')}</span></div>}
-                <span className="hi-q-fill" />
-                <button type="button" className="hi-q-btn" onClick={() => onOpen(c, 'open_chat')}>{t('hiHub.openChat')}</button>
-              </>)}
-            </section>
-          )
-        })}
-      </div>
-      {channels.length > 1 && (
-        <div className="hi-q-dots">
-          {channels.map((c, i) => (
-            <button key={c.id} type="button" className="hi-q-dot" aria-pressed={i === page} onClick={() => goTo(i)}
-                    aria-label={t('hiHub.cardA11y', { name: c.kind === 'world' ? t('scope.world') : shortCityName(c.name ?? '') })}><i /></button>
-          ))}
-        </div>
-      )}
-    </div>
   )
 }
 
-/** Weekday on a tangerine band, the day number under it: the next time a plan happens. */
-/** A recurring plan's tile: the repeat icon (a date would read as a one-off). */
+/** A group chat pinned on top of Conversations: tile, "{City} chat" + GROUP, "{n} people · latest", its unread marker. */
+function GroupRow({ c, t, onOpen }) {
+  const world = c.kind === 'world'
+  const title = world ? t('hiHub.worldChat') : t('hiHub.cityChat', { city: shortCityName(c.name ?? '') })
+  const people = t('hiHub.peopleCount', { count: c.members ?? 0 })
+  const latest = c.latest !== undefined ? c.latest : (c.line?.kind === 'latest' ? { nickname: c.line.nickname, text: c.line.text } : null)
+  const sub = !latest || c.opened === false ? t('hiHub.tapToJoin') : `${latest.nickname}: ${latest.image ? t('hiHub.photo') : latest.text}`
+  const unread = !c.muted && c.unread > 0
+  const state = c.muted ? t('hiHub.muted') : c.mentions > 0 ? t('hiHub.mentionsA11y', { count: c.mentions }) : unread ? t('hiHub.newMessages') : null
+  return (
+    <button type="button" className={`hi-row hi-group${world ? ' hi-group--world' : ''}`} onClick={onOpen}
+            aria-label={[t('hiHub.groupA11y', { name: title }), people, sub, state].filter(Boolean).join(', ')}>
+      <span className="hi-group-icon" aria-hidden="true">{world ? <Icon name="globe-outline" size={24} /> : <CityFlag country={c.country} size={26} />}</span>
+      <span className="hi-row-body">
+        <span className="hi-group-head"><b className={unread ? 'is-unread' : ''}>{title}</b><em className="hi-group-pill">{t('hiHub.groupTag')}</em></span>
+        <small className={`hi-group-sub${unread ? ' is-unread' : ''}`}>{`${people} · ${sub}`}</small>
+      </span>
+      {c.muted ? <Icon name="notifications-off-outline" size={18} /> : c.mentions > 0 ? <em className="hi-count">{c.mentions > 99 ? '99+' : c.mentions}</em> : unread ? <i className="hi-group-dot" /> : null}
+      <span className="hi-group-chev" aria-hidden="true"><Icon name="chevron-forward" size={20} /></span>
+    </button>
+  )
+}
+
 function RepeatTile() {
   return <span className="hi-tile" aria-hidden="true"><span className="hi-tile-body hi-tile-full"><Icon name="repeat-outline" size={22} /></span></span>
 }

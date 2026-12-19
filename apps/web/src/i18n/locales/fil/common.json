@@ -329,7 +329,19 @@
     "everyNDays_one": "Araw-araw",
     "everyNDays_other": "Tuwing {{count}} araw",
     "moreNew": "+{{count}} bago",
-    "moreNewA11y": "{{count}} pang bagong player. Binubuksan ang Mga tao"
+    "moreNewA11y": "{{count}} pang bagong player. Binubuksan ang Mga tao",
+    "sayHi": "Mag-hi sa isang tao",
+    "newChat": "Bagong chat",
+    "todaysQuestion": "{{place}} · Tanong ngayong araw",
+    "answersBtn": "Mga sagot",
+    "groupTag": "Grupo",
+    "cityChat": "Chat ng {{city}}",
+    "worldChat": "Chat ng mundo",
+    "peopleCount_one": "{{count}} tao",
+    "peopleCount_other": "{{count}} tao",
+    "tapToJoin": "I-tap para sumali sa usapan",
+    "groupA11y": "{{name}}, group chat",
+    "messageA11y": "I-message si {{name}}"
   },
   "photoTime": {
     "a11y": "Na-post nang {{time}} sa lokal na oras"

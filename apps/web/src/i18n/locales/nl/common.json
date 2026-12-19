@@ -329,7 +329,19 @@
     "everyNDays_one": "Elke dag",
     "everyNDays_other": "Elke {{count}} dagen",
     "moreNew": "+{{count}} nieuw",
-    "moreNewA11y": "Nog {{count}} nieuwe spelers. Opent Mensen"
+    "moreNewA11y": "Nog {{count}} nieuwe spelers. Opent Mensen",
+    "sayHi": "Zeg hoi tegen iemand",
+    "newChat": "Nieuwe chat",
+    "todaysQuestion": "{{place}} · Vraag van de dag",
+    "answersBtn": "Antwoorden",
+    "groupTag": "Groep",
+    "cityChat": "Chat {{city}}",
+    "worldChat": "Wereldchat",
+    "peopleCount_one": "{{count}} persoon",
+    "peopleCount_other": "{{count}} mensen",
+    "tapToJoin": "Tik om mee te praten",
+    "groupA11y": "{{name}}, groepschat",
+    "messageA11y": "Stuur {{name}} een bericht"
   },
   "photoTime": {
     "a11y": "Geplaatst om {{time}} lokale tijd"

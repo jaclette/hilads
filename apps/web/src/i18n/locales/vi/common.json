@@ -329,7 +329,19 @@
     "everyNDays_one": "Mỗi ngày",
     "everyNDays_other": "Mỗi {{count}} ngày",
     "moreNew": "+{{count}} mới",
-    "moreNewA11y": "Thêm {{count}} người chơi mới. Mở Mọi người"
+    "moreNewA11y": "Thêm {{count}} người chơi mới. Mở Mọi người",
+    "sayHi": "Chào ai đó",
+    "newChat": "Chat mới",
+    "todaysQuestion": "{{place}} · Câu hỏi hôm nay",
+    "answersBtn": "Câu trả lời",
+    "groupTag": "Nhóm",
+    "cityChat": "Chat {{city}}",
+    "worldChat": "Chat thế giới",
+    "peopleCount_one": "{{count}} người",
+    "peopleCount_other": "{{count}} người",
+    "tapToJoin": "Chạm để tham gia trò chuyện",
+    "groupA11y": "{{name}}, chat nhóm",
+    "messageA11y": "Nhắn tin cho {{name}}"
   },
   "photoTime": {
     "a11y": "Đăng lúc {{time}} giờ địa phương"

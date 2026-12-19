@@ -14022,3 +14022,35 @@ div.tr-status { cursor: default; }
 /* The main profile photo as a button: no button chrome, a visible keyboard focus. */
 .avatar-open { padding: 0; margin: 0; border: 0; background: none; border-radius: 50%; cursor: zoom-in; display: inline-flex; position: relative; }
 .avatar-open:focus-visible { outline: 2px solid var(--accent, #C24A38); outline-offset: 3px; }
+
+/* Hi › Chats v2 (owner, 2026-12-19, docs/mockups/hi-chats.html, as the app): people row, question bars, pinned group chats. */
+.hi-people { gap: 6px; }
+.hi-person { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; }
+.hi-person-face { position: relative; width: 52px; height: 52px; }
+.hi-person-face .flag-badge { position: absolute; left: -2px; bottom: -2px; }
+.hi-person-new { box-sizing: border-box; border-radius: 50%; border: 1.5px dashed var(--primary); background: var(--surface); color: var(--primary); display: flex; align-items: center; justify-content: center; }
+.hi-person-name { max-width: 64px; font-size: 12px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-person-name--new { color: var(--primary); font-weight: 800; }
+.hi-qbars { display: flex; flex-direction: column; gap: 8px; }
+.hi-qbar { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 18px; padding: 10px 12px; text-align: left; font: inherit; color: #fff; cursor: pointer;
+  background: linear-gradient(135deg, #E8642A, #B8461A); }
+.hi-qbar--world { background: linear-gradient(135deg, #178C82, #0F6660); }
+.hi-qbar-icon { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #B8461A; display: flex; align-items: center; justify-content: center; }
+.hi-qbar--world .hi-qbar-icon, .hi-qbar--world .hi-qbar-btn { color: #0F6660; }
+.hi-qbar-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hi-qbar-body small { font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-qbar-body b { font-size: 14px; line-height: 1.25; font-weight: 800; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hi-qbar-btn { flex: none; min-height: 36px; display: flex; align-items: center; border-radius: 999px; background: #fff; color: #B8461A; font-size: 13px; font-weight: 800; padding: 0 13px; }
+.hi-group { background: var(--primary-tint); }
+.hi-group--world { background: rgba(23, 140, 130, .14); }
+.hi-group-icon { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--surface); color: #B8461A; display: flex; align-items: center; justify-content: center; }
+.hi-group--world .hi-group-icon, .hi-group--world .hi-group-chev { color: #0F6660; }
+.hi-group-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hi-group-head b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-group-pill { flex: none; font-style: normal; background: #B8461A; color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.hi-group--world .hi-group-pill { background: #0F6660; }
+.hi-group-sub { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-group-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--red, #D62839); }
+.hi-group-chev { flex: none; display: flex; color: #B8461A; }
+[data-theme="dark"] .hi-group-chev, [data-theme="dark"] .hi-group-icon { color: #FF9A6B; }
+[data-theme="dark"] .hi-group--world .hi-group-chev, [data-theme="dark"] .hi-group--world .hi-group-icon { color: #6FD3C6; }

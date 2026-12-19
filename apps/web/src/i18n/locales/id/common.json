@@ -329,7 +329,19 @@
     "everyNDays_one": "Setiap hari",
     "everyNDays_other": "Setiap {{count}} hari",
     "moreNew": "+{{count}} baru",
-    "moreNewA11y": "{{count}} pemain baru lainnya. Buka Orang"
+    "moreNewA11y": "{{count}} pemain baru lainnya. Buka Orang",
+    "sayHi": "Sapa seseorang",
+    "newChat": "Chat baru",
+    "todaysQuestion": "{{place}} · Pertanyaan hari ini",
+    "answersBtn": "Jawaban",
+    "groupTag": "Grup",
+    "cityChat": "Chat {{city}}",
+    "worldChat": "Chat dunia",
+    "peopleCount_one": "{{count}} orang",
+    "peopleCount_other": "{{count}} orang",
+    "tapToJoin": "Ketuk untuk ikut ngobrol",
+    "groupA11y": "{{name}}, chat grup",
+    "messageA11y": "Kirim pesan ke {{name}}"
   },
   "photoTime": {
     "a11y": "Diposting pukul {{time}} waktu setempat"
