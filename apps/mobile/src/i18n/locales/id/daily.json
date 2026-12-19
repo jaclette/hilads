@@ -456,7 +456,10 @@
     },
     "spotsTeaser_other": "{{count}} tempat di dekatmu",
     "spotsTeaserIn_other": "{{count}} tempat di {{city}}",
-    "refreshing": "Keliling dunia dulu…"
+    "refreshing": "Keliling dunia dulu…",
+    "moreCities_other": "{{count}} kota lagi sudah bermain",
+    "moreLoading": "Memuat…",
+    "moreFailed": "Gagal memuat kota lainnya"
   },
   "spot": {
     "rankWeekFirst": "Vote terbanyak minggu ini di {{city}}",

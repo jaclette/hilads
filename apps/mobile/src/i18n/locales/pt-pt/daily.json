@@ -498,7 +498,11 @@
     "spotsTeaserIn_one": "{{count}} sítio em {{city}}",
     "spotsTeaserIn_many": "{{count}} sítios em {{city}}",
     "spotsTeaserIn_other": "{{count}} sítios em {{city}}",
-    "refreshing": "A dar a volta ao mundo…"
+    "refreshing": "A dar a volta ao mundo…",
+    "moreCities_one": "Mais {{count}} cidade jogou",
+    "moreCities_other": "Mais {{count}} cidades jogaram",
+    "moreLoading": "A carregar…",
+    "moreFailed": "Não foi possível carregar mais cidades"
   },
   "spot": {
     "rankWeekFirst": "O mais votado esta semana em {{city}}",

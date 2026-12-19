@@ -456,7 +456,10 @@
     },
     "spotsTeaser_other": "你附近有 {{count}} 個地點",
     "spotsTeaserIn_other": "{{city}}有 {{count}} 個地點",
-    "refreshing": "正在環遊世界…"
+    "refreshing": "正在環遊世界…",
+    "moreCities_other": "還有 {{count}} 座城市參與了",
+    "moreLoading": "載入中…",
+    "moreFailed": "無法載入更多城市"
   },
   "spot": {
     "rankWeekFirst": "{{city}}本週最多票",

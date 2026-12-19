@@ -1,8 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import Animated, {
-  interpolateColor, runOnJS, runOnUI, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue,
+  FadeInDown, interpolateColor, runOnJS, runOnUI, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue,
 } from 'react-native-reanimated';
+import { Image as ExpoImage } from 'expo-image';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
@@ -28,12 +29,16 @@ import { Avatar, AvatarSize, DualPhoto, Photo, PhotoTime, SectionTitle, Tappable
 import { selfieOf } from '@/features/daily/selfie';
 import { prefetchProof } from '@/lib/prefetch';
 import { FlagSticker, themeColor, tint } from '@/ui/joy';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
+import { thumbUrl } from '@/lib/imageThumb';
 import { themeName } from '@/features/daily/themes';
 import type { DailyChallenge, DailyCityGroup, DailyProof, DailyToday, DailyTodayCountries, DailyTour } from '@/types';
 import { todayCities } from './useTodayCountries';
 
 const MAX_SEGMENTS = 8;   // a pile's dots, at most
 const MOSAIC_MAX = 6;
+/** "N more cities played" (2026-12-20): each tap unfolds this many more cards under the grid. */
+const MORE_BATCH = 6;
 
 /**
  * Around the world today (Today's block 3; the stories row of rings went in the UX
@@ -71,6 +76,14 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
       .then(rememberTour).catch(() => {});
   }, [challenge?.id, cities.length > 0, !!tour]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // How many cards the grid shows: MOSAIC_MAX, then MORE_BATCH more per tap of "N more cities played" (back to
+  // MOSAIC_MAX on a new challenge). `fresh`: where the last batch starts (its cards come in staggered).
+  const [shownCount, setShownCount] = useState(MOSAIC_MAX);
+  const [fresh, setFresh] = useState<number | null>(null);
+  const [moreState, setMoreState] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const [moreFor, setMoreFor] = useState(challenge?.id ?? null);
+  if (moreFor !== (challenge?.id ?? null)) { setMoreFor(challenge?.id ?? null); setShownCount(MOSAIC_MAX); setFresh(null); setMoreState('idle'); }
+
   // One handler for every card (the cards are memoized): it reads the latest openCity.
   const openRef = useRef<(g: DailyCityGroup, photo: string) => void>(() => {});
   const openTile = useCallback((g: DailyCityGroup, photo: string) => openRef.current(g, photo), []);
@@ -83,11 +96,30 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
   const mineId = myProof?.status === 'approved' ? myProof.id : null;
   const withMine = (g: DailyCityGroup): DailyCityGroup => (mineId && g.ids.includes(mineId) && myProof
     ? { ...g, top: myProof, ids: [mineId, ...g.ids.filter(id => id !== mineId)] } : g);
-  // The mosaic: my city first, then the most liked.
-  const cards = [...cities].sort((a, b) =>
+  // The mosaic: my city first, then the most liked (all its photos' likes), then the most photos. The first
+  // MOSAIC_MAX, then the batches "N more cities played" unfolded; the title's count and the button's come from
+  // the same list (`cities`), so they always add up.
+  const ranked = [...cities].sort((a, b) =>
     Number(b.city.id === here?.id) - Number(a.city.id === here?.id)
     || (b.totalLikes ?? b.top.voteCount) - (a.totalLikes ?? a.top.voteCount)
-    || b.count - a.count).slice(0, MOSAIC_MAX).map(withMine);
+    || b.count - a.count);
+  const cards = ranked.slice(0, shownCount).map(withMine);
+  const rest = ranked.slice(shownCount);
+  // The next batch's photos are fetched before its cards unfold (no grey squares); a failure (offline) says so.
+  const showMore = async () => {
+    if (moreState === 'loading' || rest.length === 0) return;
+    track('today_more_cities', { remaining: rest.length, shown: cards.length });
+    setMoreState('loading');
+    const urls = rest.slice(0, MORE_BATCH).map(g => thumbUrl(g.top.thumbUrl ?? g.top.photoUrl)).filter((u): u is string => !!u);
+    const ok = urls.length === 0 || await Promise.race([
+      ExpoImage.prefetch(urls).catch(() => false),
+      new Promise<boolean>(r => setTimeout(() => r(true), 6000)),   // slow: unfold anyway, the cards load their photos
+    ]);
+    if (!ok) { setMoreState('failed'); setTimeout(() => setMoreState(m => (m === 'failed' ? 'idle' : m)), 3000); return; }
+    setFresh(shownCount);
+    setShownCount(n => n + MORE_BATCH);
+    setMoreState('idle');
+  };
   const theme = themeColor(challenge.special ? 'special' : challenge.theme?.key);
   const openCity = (g: DailyCityGroup, photo?: string) => {
     track('today_countries_tile', { country: g.city.country, unseen: hasUnseen(g) });
@@ -119,12 +151,19 @@ export function TodayCountries({ today, data }: { today: DailyToday | null; data
                             action={cities.length > 0 ? { label: t('today.seeAll'), onPress: () => router.push('/daily/countries?source=today_mosaic' as never) } : undefined} />}
           <View style={styles.grid}>
             {cities.length > 0
-              ? cards.map(g => <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={openTile} mineId={mineId} />)
+              ? cards.map((g, i) => fresh !== null && i >= fresh ? (
+                  // A batch just unfolded: its cards come in one after another.
+                  <Animated.View key={g.city.id} style={styles.cardWrap} entering={FadeInDown.delay((i - fresh) * 70).duration(260)}>
+                    <CityCard group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={openTile} mineId={mineId} fill />
+                  </Animated.View>
+                ) : <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={openTile} mineId={mineId} />)
               : yesterday.map(s => <CityCard key={s.proof.id} faded pileColor={beforeTheme.fill} group={{
                   city: { id: s.city.id, name: s.city.name, country: s.city.country ?? '' }, count: s.count, authorCount: null,
                   authors: [], totalLikes: null, latestAt: 0, unseen: false, ids: [s.proof.id], top: s.proof,
                 }} onOpen={() => openPhotoFeed((tour?.slides ?? []).map(x => x.proof), s.proof.id, 'today_empty')} />)}
           </View>
+          {/* The cities the grid doesn't show yet (2026-12-20, docs/mockups/today-more-cities.html): gone once all are in. */}
+          {cities.length > 0 && rest.length > 0 && <MoreCities rest={rest} state={moreState} onPress={showMore} />}
           {/* Until the first swipe ever: the piles can be swiped. */}
           {cities.length > 0 && swiped === false && hintViewsAtLaunch !== null && hintViewsAtLaunch < HINT_MAX_VIEWS && cards.some(g => g.count > 1)
             && <SwipeHint text={t('mosaic.swipeHint')} />}
@@ -208,8 +247,10 @@ const BACK2 = [-3, 3, -2.5] as const;
  * drag runs on the UI thread (gesture handler + worklets): no React render while
  * dragging; the front index reaches React once the photo has flown off.
  */
-const CityCard = memo(function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = null }: {
+const CityCard = memo(function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = null, fill = false }: {
   group: DailyCityGroup; onOpen: (g: DailyCityGroup, photoId: string) => void; pileColor: string; badge?: string; faded?: boolean; mineId?: string | null;
+  /** In a wrapper that already takes the grid cell (an unfolded card's entrance): the card fills it. */
+  fill?: boolean;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -303,7 +344,7 @@ const CityCard = memo(function CityCard({ group, onOpen, pileColor, badge, faded
 
   return (
     <GestureDetector gesture={pan}>
-      <View style={[styles.cardWrap, faded && styles.faded]}
+      <View style={[fill ? styles.cardOne : styles.cardWrap, faded && styles.faded]}
             onLayout={e => { w.value = e.nativeEvent.layout.width; }}>
         <Tappable onPress={() => { if (!dragging.current) onOpen(group, p.id); }} onPressIn={() => prefetchProof(p)}
                   accessibilityRole="button" testID="mosaic-tile"
@@ -539,6 +580,15 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   block:     { gap: Space.sm },
   grid:      { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: Space.md, paddingTop: Space.xs },
   cardWrap:  { width: '48%' },
+  cardOne:   { width: '100%' },
+  more:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 68, marginTop: Space.xs, paddingLeft: Space.md, paddingRight: Space.lg,
+               borderRadius: 999, ...ctaSurface(c) },
+  moreFlags: { flexDirection: 'row', flexShrink: 0 },
+  moreFlag:  { marginLeft: -10 },
+  moreText:  { flex: 1, minWidth: 0 },
+  moreTitle: { ...Type.label, fontSize: 17, fontWeight: '800', color: c.onCtaFill },
+  moreNames: { ...Type.caption, fontWeight: '600', color: c.onCtaFill },
+  moreError: { ...Type.caption, fontWeight: '700', color: c.red, textAlign: 'center' },
   faded:     { opacity: 0.92 },   // yesterday's cards stay readable (V6: 0.55 read washed out)
   // The polaroid pile: theme-colored sheets peeking out behind the card.
   layer:     { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: Radius.card, opacity: 0.55 },
@@ -599,3 +649,62 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   yPillText: { ...Type.label, fontSize: 15 },
   hint:      { ...Type.caption, color: c.muted, textAlign: 'center' },
 });
+
+/**
+ * "5 more cities played" (owner, 2026-12-20, docs/mockups/today-more-cities.html): under the grid, an orange pill
+ * with the next cities' flags (up to 4, one per country, in their order; they hop one after another every 2.4 s),
+ * "{n} more cities played" and their names on one line, a chevron nudging down; still with reduced motion. A tap
+ * unfolds the next batch in the grid ("Loading…" while its photos come; a short message if that fails).
+ */
+function MoreCities({ rest, state, onPress }: { rest: DailyCityGroup[]; state: 'idle' | 'loading' | 'failed'; onPress: () => void }) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t } = useTranslation('daily');
+  const reduced = useReducedMotion();
+  const flags = rest.map(g => (g.city.country ?? '').toUpperCase()).filter((c, i, all) => !!c && all.indexOf(c) === i).slice(0, 4);
+  const names = rest.map(g => shortCityName(g.city.name)).join(', ');
+  const title = state === 'loading' ? t('today.moreLoading') : t('today.moreCities', { count: rest.length });
+  return (
+    <View>
+      <Tappable onPress={onPress} disabled={state === 'loading'} style={styles.more} testID="today-more-cities"
+                accessibilityRole="button" accessibilityState={{ busy: state === 'loading' }}
+                accessibilityLabel={`${t('today.moreCities', { count: rest.length })}. ${names}`}>
+        <CtaFill />
+        <View style={styles.moreFlags} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {flags.map((c, i) => <Hop key={c} index={i} reduced={reduced}><FlagSticker country={c} size={36} style={i > 0 ? styles.moreFlag : undefined} /></Hop>)}
+        </View>
+        <View style={styles.moreText}>
+          <Text style={styles.moreTitle} numberOfLines={1} maxFontSizeMultiplier={1.3}>{title}</Text>
+          {state !== 'loading' && <Text style={styles.moreNames} numberOfLines={1} ellipsizeMode="tail" maxFontSizeMultiplier={1.3}>{names}</Text>}
+        </View>
+        <Nudge reduced={reduced}><Ionicons name="chevron-down" size={IconSize.md} color={colors.onCtaFill} /></Nudge>
+      </Tappable>
+      {state === 'failed' && <Text style={styles.moreError} accessibilityLiveRegion="polite">{t('today.moreFailed')}</Text>}
+    </View>
+  );
+}
+
+/** A flag's hop: up 7 and back, one after another (index), every 2.4 s. */
+function Hop({ index, reduced, children }: { index: number; reduced: boolean; children: React.ReactNode }) {
+  const y = useSharedValue(0);
+  useEffect(() => {
+    if (reduced) { y.value = 0; return; }
+    const lead = index * 150;
+    y.value = withRepeat(withSequence(
+      withDelay(lead, withTiming(-7, { duration: 280 })), withTiming(0, { duration: 280 }), withTiming(0, { duration: 2400 - 560 - lead }),
+    ), -1);
+  }, [index, reduced]); // eslint-disable-line react-hooks/exhaustive-deps
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  return <Animated.View style={st}>{children}</Animated.View>;
+}
+
+/** The chevron's gentle nudge down. */
+function Nudge({ reduced, children }: { reduced: boolean; children: React.ReactNode }) {
+  const y = useSharedValue(0);
+  useEffect(() => {
+    if (reduced) { y.value = 0; return; }
+    y.value = withRepeat(withSequence(withTiming(3, { duration: 700 }), withTiming(0, { duration: 700 })), -1);
+  }, [reduced]); // eslint-disable-line react-hooks/exhaustive-deps
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  return <Animated.View style={st}>{children}</Animated.View>;
+}

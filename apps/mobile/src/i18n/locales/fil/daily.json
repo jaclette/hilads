@@ -479,7 +479,11 @@
     "spotsTeaser_other": "{{count}} spots malapit sa'yo",
     "spotsTeaserIn_one": "{{count}} spot sa {{city}}",
     "spotsTeaserIn_other": "{{count}} spots sa {{city}}",
-    "refreshing": "Nililibot ang mundo…"
+    "refreshing": "Nililibot ang mundo…",
+    "moreCities_one": "{{count}} pang lungsod ang naglaro",
+    "moreCities_other": "{{count}} pang lungsod ang naglaro",
+    "moreLoading": "Naglo-load…",
+    "moreFailed": "Hindi ma-load ang iba pang lungsod"
   },
   "spot": {
     "rankWeekFirst": "Pinakamaraming votes ngayong linggo sa {{city}}",

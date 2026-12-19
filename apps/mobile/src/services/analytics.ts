@@ -116,6 +116,7 @@ export type AnalyticsEvent =
   // Today's country stories and mosaic: story { country, unseen }, tile { country }, play { has_photos }.
   | 'today_countries_story'
   | 'today_countries_tile'
+  | 'today_more_cities'        // { remaining, shown } "N more cities played" tapped (2026-12-20)
   | 'today_yesterday_opened'   // Today, nobody played yet: yesterday's challenge header → its comparison
   | 'today_pile_swipe'
   | 'today_played_stats'          // the played ticket's likes + comments row, tapped (opens my photo, its comments)

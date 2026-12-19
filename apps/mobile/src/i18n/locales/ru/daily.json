@@ -529,7 +529,13 @@
     "spotsTeaserIn_few": "{{count}} места в городе {{city}}",
     "spotsTeaserIn_many": "{{count}} мест в городе {{city}}",
     "spotsTeaserIn_other": "{{count}} места в городе {{city}}",
-    "refreshing": "Облетаем мир…"
+    "refreshing": "Облетаем мир…",
+    "moreCities_one": "Ещё {{count}} город сыграл",
+    "moreCities_few": "Ещё {{count}} города сыграли",
+    "moreCities_many": "Ещё {{count}} городов сыграли",
+    "moreCities_other": "Ещё {{count}} города сыграли",
+    "moreLoading": "Загрузка…",
+    "moreFailed": "Не удалось загрузить другие города"
   },
   "spot": {
     "rankWeekFirst": "Лидер недели в городе {{city}}",

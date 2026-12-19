@@ -479,7 +479,11 @@
     "spotsTeaser_other": "{{count}} Spots in deiner Nähe",
     "spotsTeaserIn_one": "{{count}} Spot in {{city}}",
     "spotsTeaserIn_other": "{{count}} Spots in {{city}}",
-    "refreshing": "Wir schauen uns in der Welt um…"
+    "refreshing": "Wir schauen uns in der Welt um…",
+    "moreCities_one": "{{count}} weitere Stadt hat gespielt",
+    "moreCities_other": "{{count}} weitere Städte haben gespielt",
+    "moreLoading": "Wird geladen…",
+    "moreFailed": "Weitere Städte konnten nicht geladen werden"
   },
   "spot": {
     "rankWeekFirst": "Meiste Stimmen diese Woche in {{city}}",

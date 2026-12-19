@@ -498,7 +498,11 @@
     "spotsTeaserIn_one": "{{count}} spot à {{city}}",
     "spotsTeaserIn_many": "{{count}} de spots à {{city}}",
     "spotsTeaserIn_other": "{{count}} spots à {{city}}",
-    "refreshing": "On fait le tour du monde…"
+    "refreshing": "On fait le tour du monde…",
+    "moreCities_one": "{{count}} autre ville a joué",
+    "moreCities_other": "{{count}} autres villes ont joué",
+    "moreLoading": "Chargement…",
+    "moreFailed": "Impossible de charger plus de villes"
   },
   "spot": {
     "rankWeekFirst": "Le plus voté cette semaine à {{city}}",

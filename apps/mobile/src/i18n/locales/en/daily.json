@@ -479,7 +479,11 @@
     "spotsTeaser_other": "{{count}} spots near you",
     "spotsTeaserIn_one": "{{count}} spot in {{city}}",
     "spotsTeaserIn_other": "{{count}} spots in {{city}}",
-    "refreshing": "Checking the world…"
+    "refreshing": "Checking the world…",
+    "moreCities_one": "{{count}} more city played",
+    "moreCities_other": "{{count}} more cities played",
+    "moreLoading": "Loading…",
+    "moreFailed": "Couldn't load more cities"
   },
   "spot": {
     "rankWeekFirst": "Top voted this week in {{city}}",

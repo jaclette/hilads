@@ -456,7 +456,10 @@
     },
     "spotsTeaser_other": "你附近有 {{count}} 个地点",
     "spotsTeaserIn_other": "{{city}} 有 {{count}} 个地点",
-    "refreshing": "正在看看全世界…"
+    "refreshing": "正在看看全世界…",
+    "moreCities_other": "还有 {{count}} 座城市参与了",
+    "moreLoading": "加载中…",
+    "moreFailed": "无法加载更多城市"
   },
   "spot": {
     "rankWeekFirst": "本周 {{city}} 得票最多",

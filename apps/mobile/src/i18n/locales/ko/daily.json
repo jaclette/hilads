@@ -456,7 +456,10 @@
     },
     "spotsTeaser_other": "근처 장소 {{count}}곳",
     "spotsTeaserIn_other": "{{city}} 장소 {{count}}곳",
-    "refreshing": "세계를 둘러보는 중…"
+    "refreshing": "세계를 둘러보는 중…",
+    "moreCities_other": "{{count}}개 도시가 더 참여했어요",
+    "moreLoading": "불러오는 중…",
+    "moreFailed": "도시를 더 불러오지 못했어요"
   },
   "spot": {
     "rankWeekFirst": "이번 주 {{city}} 최다 득표",

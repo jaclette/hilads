@@ -456,7 +456,10 @@
     },
     "spotsTeaser_other": "{{count}} địa điểm gần bạn",
     "spotsTeaserIn_other": "{{count}} địa điểm ở {{city}}",
-    "refreshing": "Đang dạo một vòng thế giới…"
+    "refreshing": "Đang dạo một vòng thế giới…",
+    "moreCities_other": "Thêm {{count}} thành phố đã chơi",
+    "moreLoading": "Đang tải…",
+    "moreFailed": "Không tải thêm được thành phố"
   },
   "spot": {
     "rankWeekFirst": "Nhiều bình chọn nhất tuần này ở {{city}}",

@@ -579,7 +579,15 @@
     "spotsTeaserIn_few": "{{count}} أماكن في {{city}}",
     "spotsTeaserIn_many": "{{count}} مكانًا في {{city}}",
     "spotsTeaserIn_other": "{{count}} مكان في {{city}}",
-    "refreshing": "نتفقد العالم…"
+    "refreshing": "نتفقد العالم…",
+    "moreCities_zero": "لا مدن أخرى",
+    "moreCities_one": "لعبت مدينة أخرى",
+    "moreCities_two": "لعبت مدينتان أخريان",
+    "moreCities_few": "لعبت {{count}} مدن أخرى",
+    "moreCities_many": "لعبت {{count}} مدينة أخرى",
+    "moreCities_other": "لعبت {{count}} مدينة أخرى",
+    "moreLoading": "جارٍ التحميل…",
+    "moreFailed": "تعذّر تحميل مدن أخرى"
   },
   "spot": {
     "rankWeekFirst": "الأكثر تصويتًا هذا الأسبوع في {{city}}",

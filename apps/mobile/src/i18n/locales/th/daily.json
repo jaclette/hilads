@@ -456,7 +456,10 @@
     },
     "spotsTeaser_other": "{{count}} สปอตใกล้คุณ",
     "spotsTeaserIn_other": "{{count}} สปอตใน {{city}}",
-    "refreshing": "กำลังเช็กทั่วโลก…"
+    "refreshing": "กำลังเช็กทั่วโลก…",
+    "moreCities_other": "อีก {{count}} เมืองที่เล่นแล้ว",
+    "moreLoading": "กำลังโหลด…",
+    "moreFailed": "โหลดเมืองเพิ่มไม่ได้"
   },
   "spot": {
     "rankWeekFirst": "โหวตเยอะสุดสัปดาห์นี้ใน{{city}}",

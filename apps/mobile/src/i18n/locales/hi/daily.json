@@ -479,7 +479,11 @@
     "spotsTeaser_other": "आपके पास {{count}} जगहें",
     "spotsTeaserIn_one": "{{city}} में {{count}} जगह",
     "spotsTeaserIn_other": "{{city}} में {{count}} जगहें",
-    "refreshing": "दुनिया का हाल देख रहे हैं…"
+    "refreshing": "दुनिया का हाल देख रहे हैं…",
+    "moreCities_one": "{{count}} और शहर ने खेला",
+    "moreCities_other": "{{count}} और शहरों ने खेला",
+    "moreLoading": "लोड हो रहा है…",
+    "moreFailed": "और शहर लोड नहीं हो सके"
   },
   "spot": {
     "rankWeekFirst": "इस हफ़्ते {{city}} में सबसे ज़्यादा वोट",
