@@ -25,7 +25,8 @@ import { fetchMySpots } from '@/api/passport';
 import { fetchCrew, type Crew } from '@/features/invites/invite';
 import { track } from '@/services/analytics';
 import { IdentityCard } from '@/features/passport/IdentityCard';
-import { openAvatar } from '@/features/profile/avatarViewer';
+import { CompletionCard } from '@/features/profile/CompletionCard';
+import { useProfileCompletion, type ProfileEditSource } from '@/features/profile/completion';
 import { StampsTab } from '@/features/passport/StampsTab';
 import { ProgressTab } from '@/features/passport/ProgressTab';
 import { MineTab, type MineCounts } from '@/features/passport/MineTab';
@@ -74,6 +75,10 @@ export default function PassportScreen() {
   const [loadedKey, setLoadedKey] = useState<string | null>(cached?.stats ? cacheKey : null);
   const ready = loadedKey === cacheKey || !!cached?.stats;
   const [help, setHelp]   = useState(false);
+  // Profile completion (2026-12-19): the card above the passport while the photo or the bio is missing.
+  const completion = useProfileCompletion();
+  const editProfile = (source: ProfileEditSource, focus?: 'photo' | 'about') =>
+    router.push({ pathname: '/settings/profile', params: { source, ...(focus ? { focus } : {}) } } as never);
   const [share, setShare] = useState<ShareContent | null>(null);
   // The tab: "?focus=week" opens Progress; else the one I opened last (this session, then the device), Stamps the first time.
   const [tab, setTab] = useState<Tab | null>(focus === 'week' ? 'progress' : lastTab);
@@ -225,6 +230,11 @@ export default function PassportScreen() {
       {header}
       <ScrollView ref={scroller} contentContainerStyle={styles.scroll} stickyHeaderIndices={[1]}>
         <View style={styles.cardWrap}>
+          {completion.show && (
+            <CompletionCard hasPhoto={completion.hasPhoto} hasBio={completion.hasBio}
+                            onPhoto={() => editProfile('completion_card', completion.hasPhoto ? undefined : 'photo')}
+                            onBio={() => editProfile('completion_card', 'about')} onClose={completion.dismiss} />
+          )}
           <IdentityCard
             name={account.username ? `@${account.username}` : account.display_name}
             photo={account.thumbAvatarUrl ?? account.profile_photo_url ?? null}
@@ -238,8 +248,9 @@ export default function PassportScreen() {
               : ready ? null : { photos: null, likes: null, cities: null }}
             mrz={{ username: account.username ?? null, city: cardCity }}
             onShare={sharePassport}
-            onPhoto={account.profile_photo_url ? returnTo => openAvatar({ userId: account.id, url: account.profile_photo_url!,
-              name: account.username ? `@${account.username}` : account.display_name ?? '', returnTo }) : undefined}
+            onEdit={from => editProfile(from === 'avatar' ? 'passport_avatar' : 'passport_edit_button')}
+            completeMark={completion.celebrate}
+            onCompleteShown={completion.celebrated}
             compact={tab === 'progress' || tab === 'mine'}
           />
         </View>
@@ -331,7 +342,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   container:      { flex: 1, backgroundColor: c.bg },
   body:           { paddingHorizontal: Spacing.md, paddingBottom: Spacing.xl, gap: Space.lg },
   scroll:         { paddingBottom: Spacing.xl },
-  cardWrap:       { paddingHorizontal: Spacing.md, paddingBottom: Space.md },
+  cardWrap:       { paddingHorizontal: Spacing.md, paddingBottom: Space.md, gap: Space.md },
   tabs:           { paddingHorizontal: Spacing.md, paddingVertical: Space.sm, backgroundColor: c.bg },
   content:        { paddingHorizontal: Spacing.md, paddingTop: Space.sm },
   identityWrap:   { gap: Space.lg },

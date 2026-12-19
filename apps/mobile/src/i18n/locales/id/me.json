@@ -180,7 +180,9 @@
       "toTier_other": "{{count}} {{theme}} lagi untuk jadi {{tier}}"
     },
     "earlyPlayer": "Pemain awal · bergabung sebelum {{season}}",
-    "guessedIt": "Tebakan benar · {{season}}"
+    "guessedIt": "Tebakan benar · {{season}}",
+    "edit": "Ubah",
+    "editA11y": "Ubah profilmu"
   },
   "points": {
     "title": "Cara dapat poin",
@@ -944,5 +946,14 @@
     "backHomeShort": "Kota asalmu"
   },
   "aboutPublic": "Terlihat oleh semua orang di profilmu.",
-  "errAboutFlagged": "\"Tentang aku\" kamu ditandai. Tolong tulis ulang."
+  "errAboutFlagged": "\"Tentang aku\" kamu ditandai. Tolong tulis ulang.",
+  "completion": {
+    "titlePhoto": "Paspormu belum ada fotonya",
+    "titleBio": "Tambahkan beberapa kata tentang dirimu",
+    "why": "Lebih gampang menyapa pemain yang punya foto dan sedikit cerita.",
+    "addPhoto": "Tambahkan fotomu",
+    "writeWords": "Tulis beberapa kata",
+    "done": "Paspor lengkap"
+  },
+  "profileSaved": "Profil disimpan"
 }

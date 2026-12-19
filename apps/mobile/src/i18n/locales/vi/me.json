@@ -180,7 +180,9 @@
       "toTier_other": "Thêm {{count}} {{theme}} để thành {{tier}}"
     },
     "earlyPlayer": "Người chơi sớm · tham gia trước {{season}}",
-    "guessedIt": "Đoán đúng · {{season}}"
+    "guessedIt": "Đoán đúng · {{season}}",
+    "edit": "Sửa",
+    "editA11y": "Sửa hồ sơ"
   },
   "points": {
     "title": "Cách kiếm điểm",
@@ -944,5 +946,14 @@
     "backHomeShort": "Thành phố quê nhà"
   },
   "aboutPublic": "Mọi người đều thấy trên hồ sơ của bạn.",
-  "errAboutFlagged": "Phần \"Giới thiệu\" của bạn bị gắn cờ. Hãy viết lại."
+  "errAboutFlagged": "Phần \"Giới thiệu\" của bạn bị gắn cờ. Hãy viết lại.",
+  "completion": {
+    "titlePhoto": "Hộ chiếu của bạn còn thiếu ảnh",
+    "titleBio": "Viết vài dòng về bạn",
+    "why": "Người có ảnh và vài dòng giới thiệu sẽ dễ được chào hơn.",
+    "addPhoto": "Thêm ảnh của bạn",
+    "writeWords": "Viết vài dòng",
+    "done": "Hộ chiếu đã hoàn tất"
+  },
+  "profileSaved": "Đã lưu hồ sơ"
 }

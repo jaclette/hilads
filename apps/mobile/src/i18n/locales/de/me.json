@@ -190,7 +190,9 @@
       "toTier_other": "Noch {{count}}× {{theme}} bis {{tier}}"
     },
     "earlyPlayer": "Früher Spieler · dabei vor {{season}}",
-    "guessedIt": "Richtig getippt · {{season}}"
+    "guessedIt": "Richtig getippt · {{season}}",
+    "edit": "Bearbeiten",
+    "editA11y": "Dein Profil bearbeiten"
   },
   "points": {
     "title": "So sammelst du Punkte",
@@ -962,5 +964,14 @@
     "backHomeShort": "Deine Heimatstadt"
   },
   "aboutPublic": "Für alle auf deinem Profil sichtbar.",
-  "errAboutFlagged": "Dein „Über mich“ wurde markiert. Bitte formuliere es um."
+  "errAboutFlagged": "Dein „Über mich“ wurde markiert. Bitte formuliere es um.",
+  "completion": {
+    "titlePhoto": "In deinem Pass fehlt ein Foto",
+    "titleBio": "Schreib ein paar Worte über dich",
+    "why": "Mit Gesicht und ein paar Worten sagt man dir leichter Hallo.",
+    "addPhoto": "Füg dein Foto hinzu",
+    "writeWords": "Schreib ein paar Worte",
+    "done": "Pass vollständig"
+  },
+  "profileSaved": "Profil gespeichert"
 }

@@ -190,7 +190,9 @@
       "toTier_other": "Nog {{count}}× {{theme}} tot {{tier}}"
     },
     "earlyPlayer": "Vroege speler · erbij vóór {{season}}",
-    "guessedIt": "Goed geraden · {{season}}"
+    "guessedIt": "Goed geraden · {{season}}",
+    "edit": "Bewerken",
+    "editA11y": "Je profiel bewerken"
   },
   "points": {
     "title": "Zo verdien je punten",
@@ -962,5 +964,14 @@
     "backHomeShort": "Je thuisstad"
   },
   "aboutPublic": "Zichtbaar voor iedereen op je profiel.",
-  "errAboutFlagged": "Je \"Over mij\" is gemarkeerd. Herformuleer het."
+  "errAboutFlagged": "Je \"Over mij\" is gemarkeerd. Herformuleer het.",
+  "completion": {
+    "titlePhoto": "Je paspoort mist een foto",
+    "titleBio": "Schrijf een paar woorden over jezelf",
+    "why": "Met een gezicht en een paar woorden zeggen mensen makkelijker hoi.",
+    "addPhoto": "Voeg je foto toe",
+    "writeWords": "Schrijf een paar woorden",
+    "done": "Paspoort compleet"
+  },
+  "profileSaved": "Profiel opgeslagen"
 }

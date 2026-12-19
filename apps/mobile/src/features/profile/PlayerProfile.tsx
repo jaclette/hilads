@@ -267,7 +267,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
           {user && (user.aboutMe?.trim()
             ? <Bio text={user.aboutMe.trim()} />
             : isSelf ? (
-              <Pressable onPress={() => router.push({ pathname: '/settings/profile', params: { focus: 'about' } } as never)} hitSlop={8}
+              <Pressable onPress={() => router.push({ pathname: '/settings/profile', params: { focus: 'about', source: 'own_profile' } } as never)} hitSlop={8}
                          accessibilityRole="link" testID="profile-add-bio">
                 <Text style={styles.addBio}>{t('p2.addBio')}</Text>
               </Pressable>

@@ -53,6 +53,8 @@ final class DailyDrop
         $out['emails'] = class_exists('DailyEmail') ? DailyEmail::sendDue($now) : ['status' => 'not_loaded'];
         // "New photo" digests and the world fallback (Admin › Game › Settings): idle in the default mode. Never throws.
         $out['newPhoto'] = class_exists('NewPhotoPush') ? NewPhotoPush::sendDue($now) : ['status' => 'not_loaded'];
+        // "Finish your passport": one bell row per account 24 h after sign-up while it has no photo or no bio. Never throws.
+        $out['profileNudge'] = class_exists('ProfileNudge') ? ProfileNudge::sendDue($now) : ['status' => 'not_loaded'];
         try {
             $out['pushes'] = DailyPushes::sendDue($now);
         } catch (\Throwable $e) {

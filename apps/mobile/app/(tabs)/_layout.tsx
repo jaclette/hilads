@@ -1,4 +1,5 @@
 import { useRef, useCallback, useEffect, useState } from 'react';
+import { useProfileCompletion } from '@/features/profile/completion';
 import { Tabs, router, useFocusEffect, useSegments } from 'expo-router';
 import { View, Text, Pressable, StyleSheet, BackHandler, Platform, Keyboard, Animated, Easing, AppState, AccessibilityInfo } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -77,6 +78,8 @@ function CustomTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 
   // Opening a tab clears its badge (the notifications behind it are read).
   const { badges } = useNotifCounts();
+  // The Passport's dot while the profile has no photo or no bio and its card isn't dismissed (2026-12-19).
+  const completion = useProfileCompletion();
   useEffect(() => {
     const b = activeTab ? TAB_BADGE[activeTab] : undefined;
     if (!b || !badges[b.key]) return;
@@ -163,7 +166,8 @@ function CustomTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                 : <Ionicons name={tab.icon} size={IconSize.lg} color={color} />}
               {/* A dot for the tab's own news (Passport: a new stamp, a Local Pass, a season medal), cleared when it's opened.
                   Unread notifications and messages are the header's bell and messages button, on every tab. */}
-              <TabBadge n={TAB_BADGE[tab.name] && !focused ? badges[TAB_BADGE[tab.name].key] : 0} count={!!TAB_BADGE[tab.name]?.count} />
+              <TabBadge n={focused ? 0 : (TAB_BADGE[tab.name] ? badges[TAB_BADGE[tab.name].key] : 0) || (tab.name === 'passport' && completion.show ? 1 : 0)}
+                        count={!!TAB_BADGE[tab.name]?.count} />
             </View>
             <Text style={[styles.label, { color }, focused && styles.labelActive]} numberOfLines={1} maxFontSizeMultiplier={1.4} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>
           </Pressable>

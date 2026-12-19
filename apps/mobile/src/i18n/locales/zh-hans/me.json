@@ -180,7 +180,9 @@
       "toTier_other": "再玩 {{count}} 次{{theme}}成为{{tier}}"
     },
     "earlyPlayer": "早期玩家 · 在 {{season}} 之前加入",
-    "guessedIt": "猜中了 · {{season}}"
+    "guessedIt": "猜中了 · {{season}}",
+    "edit": "编辑",
+    "editA11y": "编辑个人资料"
   },
   "points": {
     "title": "怎么赚积分",
@@ -944,5 +946,14 @@
     "backHomeShort": "你的家乡城市"
   },
   "aboutPublic": "所有人都能在你的个人主页看到。",
-  "errAboutFlagged": "你的“关于我”被标记了，请换个说法。"
+  "errAboutFlagged": "你的“关于我”被标记了，请换个说法。",
+  "completion": {
+    "titlePhoto": "你的护照还缺一张照片",
+    "titleBio": "写几句话介绍自己",
+    "why": "有照片和几句介绍的玩家更容易被打招呼。",
+    "addPhoto": "添加照片",
+    "writeWords": "写几句话",
+    "done": "护照已完成"
+  },
+  "profileSaved": "资料已保存"
 }

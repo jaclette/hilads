@@ -180,7 +180,9 @@
       "toTier_other": "{{tier}}까지 {{theme}} {{count}}번 더"
     },
     "earlyPlayer": "얼리 플레이어 · {{season}} 전에 합류",
-    "guessedIt": "정답 예측 · {{season}}"
+    "guessedIt": "정답 예측 · {{season}}",
+    "edit": "편집",
+    "editA11y": "프로필 편집"
   },
   "points": {
     "title": "포인트 받는 법",
@@ -944,5 +946,14 @@
     "backHomeShort": "내 고향 도시"
   },
   "aboutPublic": "프로필에서 모두에게 보여요.",
-  "errAboutFlagged": "자기소개가 신고 대상으로 감지됐어요. 다시 써 주세요."
+  "errAboutFlagged": "자기소개가 신고 대상으로 감지됐어요. 다시 써 주세요.",
+  "completion": {
+    "titlePhoto": "여권에 사진이 없어요",
+    "titleBio": "나에 대해 몇 마디 적어 보세요",
+    "why": "얼굴 사진과 몇 마디가 있으면 인사받기 쉬워요.",
+    "addPhoto": "사진 추가",
+    "writeWords": "몇 마디 쓰기",
+    "done": "여권 완성"
+  },
+  "profileSaved": "프로필을 저장했어요"
 }

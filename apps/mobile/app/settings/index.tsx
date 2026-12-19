@@ -88,7 +88,7 @@ export default function SettingsHub() {
             <HubCard name={account.username ? `@${account.username}` : account.display_name ?? '-'}
                      photo={account.thumbAvatarUrl ?? account.profile_photo_url ?? null}
                      cityLine={cityName ? t(account.mode === 'local' ? 'passport.localOf' : 'passport.exploring', { city: cityName }) : null}
-                     country={city?.country ?? null} onEdit={() => router.push('/settings/profile' as never)} />
+                     country={city?.country ?? null} onEdit={() => router.push({ pathname: '/settings/profile', params: { source: 'settings' } } as never)} />
 
             <GroupTitle title={t('hub.groupYou')} />
             <RowGroup>

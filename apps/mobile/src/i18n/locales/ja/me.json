@@ -180,7 +180,9 @@
       "toTier_other": "{{tier}}まであと{{theme}} {{count}}回"
     },
     "earlyPlayer": "アーリープレイヤー · {{season}} 開始前から参加",
-    "guessedIt": "予想的中 · {{season}}"
+    "guessedIt": "予想的中 · {{season}}",
+    "edit": "編集",
+    "editA11y": "プロフィールを編集"
   },
   "points": {
     "title": "ポイントのもらい方",
@@ -944,5 +946,14 @@
     "backHomeShort": "あなたのホームシティ"
   },
   "aboutPublic": "プロフィールで全員に表示されます。",
-  "errAboutFlagged": "自己紹介が不適切と判定されました。書き直してください。"
+  "errAboutFlagged": "自己紹介が不適切と判定されました。書き直してください。",
+  "completion": {
+    "titlePhoto": "パスポートに写真がありません",
+    "titleBio": "自分について少し書いてみよう",
+    "why": "顔写真とひとことがあると、声をかけてもらいやすくなります。",
+    "addPhoto": "写真を追加",
+    "writeWords": "ひとことを書く",
+    "done": "パスポート完成"
+  },
+  "profileSaved": "プロフィールを保存しました"
 }

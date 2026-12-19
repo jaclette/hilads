@@ -6,11 +6,11 @@
  * link and the old typed home city, unchanged) and no longer sends vibe, interests or the birth year: the
  * server keeps those as they are (it only updates the fields it receives).
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -26,6 +26,8 @@ import { Avatar, Button, Screen, ScreenHeader, Tappable, TextField } from '@/ui'
 import { ModePicker } from '@/features/profile/ModePicker';
 import { useUnsavedGuard } from '@/features/settings/SettingsParts';
 import type { ModeKey } from '@/types';
+import { track } from '@/services/analytics';
+import { flash } from '@/ui/FlashToast';
 
 type UStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
 const asMode = (m: string | null | undefined): ModeKey | null => (m === 'local' || m === 'exploring' ? m : null);
@@ -36,8 +38,23 @@ export default function SettingsProfile() {
   const { t } = useTranslation('me');
   const insets = useSafeAreaInsets();
   const { account, setAccount, city } = useApp();
-  // ?focus=about: from "Add a few words about you" on my profile, the field opens ready to type.
-  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  // ?focus=about: the About me field opens ready to type; ?focus=photo: the photo picker opens at once.
+  // ?source=: where it was opened from (analytics; settings when none).
+  const { focus, source: sourceParam } = useLocalSearchParams<{ focus?: string; source?: string }>();
+  const source = sourceParam ?? 'settings';
+  const router = useRouter();
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !account) return;
+    opened.current = true;
+    track('profile_edit_opened', { source, focus: focus ?? null });
+    if (focus === 'photo') pickPhoto();
+  }, [account]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Saved: back where I came from, with a short confirmation. */
+  const done = () => {
+    flash(t('profileSaved'));
+    if (router.canGoBack()) router.back();
+  };
   const [username, setUsername] = useState(account?.username ?? '');
   const [about, setAbout]       = useState(account?.about_me ?? '');
   const [mode, setMode]         = useState<ModeKey | null>(asMode(account?.mode));
@@ -47,7 +64,6 @@ export default function SettingsProfile() {
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const dirty = !!account && (username !== (account.username ?? '') || about !== (account.about_me ?? '') || mode !== asMode(account.mode));
@@ -66,8 +82,12 @@ export default function SettingsProfile() {
     setUploading(true);
     try {
       const { url, thumbUrl: thumb } = await uploadFile(asset.uri, asset.mimeType);
+      const hadPhoto = !!account?.profile_photo_url;
       const { user } = await updateProfile({ profile_photo_url: url, profile_thumb_photo_url: thumb ?? null } as Parameters<typeof updateProfile>[0]);
       setAccount(user);
+      if (!hadPhoto) track('profile_photo_added', { source });
+      // Opened for the photo (the Passport's "Add your photo"): saved at once, so back where I came from.
+      if (focus === 'photo' && !dirty) done();
     } catch {
       Alert.alert(t('uploadFailTitle'), t('uploadFailBody'));
     } finally {
@@ -113,10 +133,10 @@ export default function SettingsProfile() {
         home_city: account?.home_city ?? null,   // the old typed home city, sent unchanged as before
         profile_photo_url: account?.profile_photo_url ?? null,
       } as unknown as Parameters<typeof updateProfile>[0]);
+      if (!account?.about_me?.trim() && user.about_me?.trim()) track('profile_bio_added', { source });
       setAccount(user);
       setAbout(user.about_me ?? '');
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      done();
     } catch (err) {
       // A flagged About me (2026-12-19): say which field to rephrase, not a generic failure.
       setError(dailyErrorCode(err) === 'moderation_blocked' ? t('errAboutFlagged') : t('errSave'));
@@ -156,7 +176,7 @@ export default function SettingsProfile() {
           </View>
         </View>
         {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
-        <Button icon={saved ? 'checkmark' : undefined} label={saved ? t('saved') : t('saveProfile')} onPress={save}
+        <Button label={t('saveProfile')} onPress={save}
                 disabled={!dirty || uploading} loading={saving} testID="settings-save" />
       </KeyboardAwareScrollView>
     </Screen>

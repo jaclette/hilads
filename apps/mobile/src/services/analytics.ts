@@ -177,6 +177,8 @@ export type AnalyticsEvent =
   | 'map_load_slow'             // { kind: fly | find } past 8 s, still waiting (2026-12-19)
   | 'map_bubble_loaded'         // { spots, ms } a tapped city bubble's spots arrived
   | 'map_bubble_failed'         // { ms, status } a tapped city bubble's request failed
+  // Profile completion (2026-12-19): the Profile edit screen opened {source, focus}, a first photo / bio saved {source}, the Passport card closed {photo, bio, times}.
+  | 'profile_edit_opened' | 'profile_photo_added' | 'profile_bio_added' | 'profile_completion_dismissed'
   | 'map_area_tapped'        // a neighborhood photo area on the Map (props: count)
   | 'map_area_legend_dismissed' // the Map's one-time neighbourhood circles legend, closed
   | 'map_list_sorted'

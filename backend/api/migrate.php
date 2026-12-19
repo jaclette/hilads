@@ -6158,4 +6158,9 @@ run($pdo, "ALTER TABLE daily_challenges ALTER COLUMN on_map SET DEFAULT false", 
 run($pdo, "ALTER TABLE daily_proofs ADD COLUMN IF NOT EXISTS map_hidden BOOLEAN NOT NULL DEFAULT false", 'daily_proofs.map_hidden');
 run($pdo, "UPDATE daily_challenges SET on_map = false WHERE challenge_date BETWEEN '2026-12-19' AND '2026-12-23' AND on_map", 'Dec 19-23 off the map');
 
+// Finish your passport (owner, 2026-12-19): when the one in-app entry "Finish your passport: add a photo and a few
+// words." was sent (ProfileNudge; never twice, never a push). NULL = not sent. Nothing else reads it.
+// Reversal: ALTER TABLE users DROP COLUMN profile_nudged_at.
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_nudged_at TIMESTAMPTZ", 'users.profile_nudged_at');
+
 echo "\nDone.\n";

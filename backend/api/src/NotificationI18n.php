@@ -211,6 +211,27 @@ final class NotificationI18n
     ];
 
     private const T = [
+        // Finish your passport (ProfileNudge, 2026-12-19): one bell row, no push.
+        'profile_incomplete' => [
+            'fr'      => ["Termine ton passeport : ajoute une photo et quelques mots.", null],
+            'vi'      => ["Hoàn thiện hộ chiếu: thêm ảnh và vài dòng về bạn.", null],
+            'es'      => ["Completa tu pasaporte: añade una foto y unas palabras.", null],
+            'it'      => ["Completa il tuo passaporto: aggiungi una foto e qualche parola.", null],
+            'pt-br'   => ["Complete seu passaporte: adicione uma foto e algumas palavras.", null],
+            'pt-pt'   => ["Completa o teu passaporte: adiciona uma foto e algumas palavras.", null],
+            'de'      => ["Vervollständige deinen Pass: ein Foto und ein paar Worte.", null],
+            'nl'      => ["Maak je paspoort af: voeg een foto en een paar woorden toe.", null],
+            'zh-hans' => ["完善你的护照：加一张照片和几句话。", null],
+            'zh-hant' => ["完成你的護照：加一張照片和幾句話。", null],
+            'ja'      => ["パスポートを仕上げよう：写真とひとことを追加。", null],
+            'ko'      => ["여권을 완성하세요: 사진과 몇 마디를 추가해요.", null],
+            'fil'     => ["Tapusin ang passport mo: maglagay ng photo at ilang salita.", null],
+            'th'      => ["ทำพาสปอร์ตให้ครบ: เพิ่มรูปและแนะนำตัวสั้น ๆ", null],
+            'id'      => ["Lengkapi paspormu: tambahkan foto dan beberapa kata.", null],
+            'hi'      => ["अपना पासपोर्ट पूरा करो: एक फ़ोटो और कुछ शब्द जोड़ो।", null],
+            'ru'      => ["Заверши паспорт: добавь фото и пару слов о себе.", null],
+            'ar'      => ["أكمل جوازك: أضف صورة وبضع كلمات عنك.", null],
+        ],
         // Hilads campaign challenge push (2× points). {title} = the challenge
         // title (verbatim). Body ends with an "Are you in?" hook. English
         // recipients get the caller's fallback text (already interpolated).

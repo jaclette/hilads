@@ -1,5 +1,5 @@
-import { useRef, type RefObject } from 'react';
-import { Platform, Pressable, Text, View, StyleSheet, type ViewInstance } from 'react-native';
+import { useEffect } from 'react';
+import { Platform, Pressable, Text, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Space, Radius, Type, type ThemeColors, type ThemeName } from '@/constants';
@@ -10,6 +10,7 @@ import { LogoHat } from '@/features/event/SeasonalArt';
 import { thumbUrl } from '@/lib/imageThumb';
 import { breakableHandle } from '@/lib/handleBreak';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
+import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
 
 /**
  * The Passport's identity card (2026-12-01 redesign). By day (2026-12-02): the peach of highlighted cards
@@ -19,7 +20,7 @@ import { CtaFill, ctaSurface } from '@/ui/CtaFill';
  * "HILADS PASSPORT" and Share, the photo, @username, "Local of <city>", "Since <month year>",
  * photos / likes / cities, then one decorative machine-readable line (hidden from screen readers).
  */
-export function IdentityCard({ name, photo, local, cityName, country, since, early = null, guessedIt = null, stats, mrz, onShare, onPhoto, compact = false }: {
+export function IdentityCard({ name, photo, local, cityName, country, since, early = null, guessedIt = null, stats, mrz, onShare, onEdit, completeMark = false, onCompleteShown, compact = false }: {
   name: string;
   photo: string | null;
   local: boolean;
@@ -35,8 +36,11 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
   /** The decorative line's username and city (raw); no line when either can't be written in Latin capitals. */
   mrz: { username: string | null; city: string | null };
   onShare: () => void;
-  /** My uploaded photo, full screen (the full card's photo only; no photo: not a button). */
-  onPhoto?: (returnTo: RefObject<ViewInstance | null>) => void;
+  /** The Profile edit screen (2026-12-19): the photo and the Edit button; `from` says which (analytics). */
+  onEdit: (from: 'avatar' | 'button') => void;
+  /** "Passport complete": once, the first time the photo and the bio are both there (a mark only, no points). */
+  completeMark?: boolean;
+  onCompleteShown?: () => void;
   /** Progress and Mine (2026-12-02 critique): a slim strip (photo, handle, city, Share) so the tab starts in view; Stamps keeps the full card. */
   compact?: boolean;
 }) {
@@ -45,11 +49,25 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
   const { t } = useTranslation('me');
   const ink = cardInk(colors, mode);
   const line = mrzLine(mrz.username, mrz.city);
-  const photoRef = useRef<ViewInstance>(null);
+  // The mark shows for a moment, then is remembered as shown.
+  useEffect(() => {
+    if (!completeMark) return;
+    const id = setTimeout(() => onCompleteShown?.(), 4000);
+    return () => clearTimeout(id);
+  }, [completeMark]); // eslint-disable-line react-hooks/exhaustive-deps
+  // No photo: the camera badge says the photo is the thing to add (as on the Profile edit screen).
+  const camera = (size: number) => !photo && (
+    <View style={[styles.camBadge, { width: size, height: size, borderRadius: size / 2, borderColor: mode === 'dark' ? colors.bg3 : colors.primaryTint }]}>
+      <Ionicons name="camera" size={Math.round(size * 0.5)} color={colors.onCtaFill} />
+    </View>
+  );
   if (compact) {
     return (
       <View style={[styles.card, styles.strip, mode === 'dark' ? styles.cardNight : styles.cardDay]}>
-        <Avatar uri={photo ? thumbUrl(photo) : null} name={name} size={AvatarSize.md} ring />
+        <Pressable onPress={() => onEdit('avatar')} accessibilityRole="button" accessibilityLabel={t('passport.editA11y')} hitSlop={4}>
+          <Avatar uri={photo ? thumbUrl(photo) : null} name={name} size={AvatarSize.md} ring />
+          {camera(20)}
+        </Pressable>
         <View style={styles.whoBody}>
           <Text style={[styles.stripName, { color: ink.text }]} numberOfLines={1} accessibilityLabel={name}>{name}</Text>
           {!!cityName && (
@@ -72,6 +90,11 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
     <View style={[styles.card, mode === 'dark' ? styles.cardNight : styles.cardDay]}>
       <View style={styles.top}>
         <Text style={[styles.kicker, { color: mode === 'dark' ? colors.gold : colors.primaryOnTint }]} maxFontSizeMultiplier={1.3}>{t('passport.cardTitle')}</Text>
+        <Tappable onPress={() => onEdit('button')} style={[styles.edit, { borderColor: mode === 'dark' ? colors.gold : colors.primaryOnTint }]} hitSlop={6}
+                  accessibilityRole="button" accessibilityLabel={t('passport.editA11y')} testID="passport-edit">
+          <Ionicons name="pencil" size={14} color={mode === 'dark' ? colors.gold : colors.primaryOnTint} />
+          <Text style={[styles.editText, { color: mode === 'dark' ? colors.gold : colors.primaryOnTint }]} maxFontSizeMultiplier={1.3}>{t('passport.edit')}</Text>
+        </Tappable>
         <Tappable onPress={onShare} style={styles.share} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('passport.share')} testID="passport-share">
           <CtaFill />
           <Ionicons name="share-social-outline" size={16} color={colors.onCtaFill} />
@@ -80,12 +103,11 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
       </View>
       <View style={styles.who}>
         {/* A seasonal event's live day: the passport photo wears the hat. */}
-        {photo && onPhoto ? (
-          <Pressable ref={photoRef} onPress={() => onPhoto(photoRef)} accessibilityRole="imagebutton"
-                     accessibilityLabel={t('photoViewer.open', { ns: 'common', name })} testID="passport-avatar">
-            <Avatar uri={thumbUrl(photo)} name={name} size={AvatarSize.lg} ring /><LogoHat logoSize={AvatarSize.lg} />
-          </Pressable>
-        ) : <View><Avatar uri={photo ? thumbUrl(photo) : null} name={name} size={AvatarSize.lg} ring /><LogoHat logoSize={AvatarSize.lg} /></View>}
+        {/* The photo opens the Profile edit screen (2026-12-19; it used to open the photo full screen). */}
+        <Pressable onPress={() => onEdit('avatar')} accessibilityRole="button" accessibilityLabel={t('passport.editA11y')} testID="passport-avatar">
+          <Avatar uri={photo ? thumbUrl(photo) : null} name={name} size={AvatarSize.lg} ring /><LogoHat logoSize={AvatarSize.lg} />
+          {camera(26)}
+        </Pressable>
         <View style={styles.whoBody}>
           {/* The handle wraps at its own . _ - (never cut, never split mid-word), on two lines at most. */}
           <Text style={[styles.name, { color: ink.text }]} numberOfLines={2} accessibilityLabel={name}>{breakableHandle(name)}</Text>
@@ -122,6 +144,14 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
             </View>
           ))}
         </View>
+      )}
+      {completeMark && (
+        <Animated.View entering={ZoomIn.springify().damping(12)} exiting={FadeOut.duration(400)} pointerEvents="none"
+                       style={[styles.complete, { borderColor: mode === 'dark' ? colors.gold : colors.primaryOnTint }]}
+                       accessibilityLiveRegion="polite" accessibilityRole="text" testID="passport-complete">
+          <Ionicons name="checkmark-circle" size={16} color={mode === 'dark' ? colors.gold : colors.primaryOnTint} />
+          <Text style={[styles.completeText, { color: mode === 'dark' ? colors.gold : colors.primaryOnTint }]} maxFontSizeMultiplier={1.3}>{t('completion.done')}</Text>
+        </Animated.View>
       )}
       {/* Decoration only: one line, never wrapping, cut at the card's edge; hidden from screen readers. */}
       {line && (
@@ -170,6 +200,15 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   kicker:    { ...Type.caption, fontSize: 12, fontWeight: '800', letterSpacing: 1.6, flexShrink: 1 },
   share:     { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 36, paddingHorizontal: Space.md, borderRadius: Radius.full, ...ctaSurface(c), borderBottomWidth: 2 },
   shareText: { ...Type.caption, fontWeight: '800', color: c.onCtaFill },
+  edit:      { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 36, paddingHorizontal: Space.md, borderRadius: Radius.full,
+               borderWidth: 1.5, backgroundColor: c.bg2, marginLeft: 'auto' },
+  editText:  { ...Type.caption, fontWeight: '800' },
+  camBadge:  { position: 'absolute', right: -4, bottom: -4, backgroundColor: c.ctaTop, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  // "Passport complete": an ink stamp, tilted like the city stamps.
+  complete:  { position: 'absolute', top: Space.lg + 40, right: Space.lg, flexDirection: 'row', alignItems: 'center', gap: Space.xs,
+               paddingHorizontal: Space.md, paddingVertical: Space.xs, borderWidth: 2.5, borderRadius: Radius.card,
+               backgroundColor: c.bg2, transform: [{ rotate: '-8deg' }] },
+  completeText: { ...Type.caption, fontWeight: '900', letterSpacing: 1, textTransform: 'uppercase' },
   who:       { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   whoBody:   { flex: 1, gap: Space.xxs, minWidth: 0 },
   name:      { ...Type.title },

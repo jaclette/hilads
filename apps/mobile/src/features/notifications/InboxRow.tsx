@@ -20,7 +20,9 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 /** Game rows get a drawn icon instead of an avatar (critique fix 3, 2026-12-03: icons, not emoji). */
 export const GAME_ICON: Record<string, IconName> = { daily_result: 'trophy-outline', daily_local_pass: 'ticket-outline', daily_rank: 'podium-outline',
   daily_twist_completed: 'repeat-outline', daily_twist_picked: 'repeat-outline', daily_season_result: 'flag-outline', daily_season_ending: 'hourglass-outline',
-  daily_perfect_week: 'flame-outline', daily_friend_joined: 'people-outline', daily_friend_signed_up: 'person-add-outline', daily_crew_bonus: 'gift-outline' };
+  daily_perfect_week: 'flame-outline', daily_friend_joined: 'people-outline', daily_friend_signed_up: 'person-add-outline', daily_crew_bonus: 'gift-outline',
+  // Finish your passport (ProfileNudge, 2026-12-19).
+  profile_incomplete: 'person-circle-outline' };
 
 /**
  * One inbox item (V6): avatar (stacked when several people) with the

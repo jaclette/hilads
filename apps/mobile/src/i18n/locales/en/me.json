@@ -190,7 +190,9 @@
       "toTier_other": "{{count}} more {{theme}} to reach {{tier}}"
     },
     "earlyPlayer": "Early player · joined before {{season}}",
-    "guessedIt": "Guessed it · {{season}}"
+    "guessedIt": "Guessed it · {{season}}",
+    "edit": "Edit",
+    "editA11y": "Edit your profile"
   },
   "points": {
     "title": "How to earn points",
@@ -962,5 +964,14 @@
     "backHomeShort": "Your home city"
   },
   "aboutPublic": "Visible to everyone on your profile.",
-  "errAboutFlagged": "Your About me was flagged. Please rephrase it."
+  "errAboutFlagged": "Your About me was flagged. Please rephrase it.",
+  "completion": {
+    "titlePhoto": "Your passport is missing a photo",
+    "titleBio": "Add a few words about you",
+    "why": "Players with a face and a few words are easier to say hi to.",
+    "addPhoto": "Add your photo",
+    "writeWords": "Write a few words",
+    "done": "Passport complete"
+  },
+  "profileSaved": "Profile saved"
 }

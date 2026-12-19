@@ -200,7 +200,9 @@
       "toTier_other": "Ancora {{count}} {{theme}} per diventare {{tier}}"
     },
     "earlyPlayer": "Giocatore della prima ora · arrivato prima di {{season}}",
-    "guessedIt": "Indovinato · {{season}}"
+    "guessedIt": "Indovinato · {{season}}",
+    "edit": "Modifica",
+    "editA11y": "Modifica il tuo profilo"
   },
   "points": {
     "title": "Come guadagnare punti",
@@ -976,5 +978,14 @@
     "backHomeShort": "La tua città"
   },
   "aboutPublic": "Visibile a tutti sul tuo profilo.",
-  "errAboutFlagged": "Il tuo «Su di me» è stato segnalato. Riformulalo."
+  "errAboutFlagged": "Il tuo «Su di me» è stato segnalato. Riformulalo.",
+  "completion": {
+    "titlePhoto": "Al tuo passaporto manca una foto",
+    "titleBio": "Aggiungi qualche parola su di te",
+    "why": "È più facile salutare chi ha un volto e qualche parola.",
+    "addPhoto": "Aggiungi la tua foto",
+    "writeWords": "Scrivi qualche parola",
+    "done": "Passaporto completo"
+  },
+  "profileSaved": "Profilo salvato"
 }

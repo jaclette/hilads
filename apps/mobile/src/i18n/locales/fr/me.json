@@ -200,7 +200,9 @@
       "toTier_other": "Encore {{count}} {{theme}} pour devenir {{tier}}"
     },
     "earlyPlayer": "Joueur de la première heure · arrivé avant {{season}}",
-    "guessedIt": "Pronostic gagnant · {{season}}"
+    "guessedIt": "Pronostic gagnant · {{season}}",
+    "edit": "Modifier",
+    "editA11y": "Modifier ton profil"
   },
   "points": {
     "title": "Comment gagner des points",
@@ -976,5 +978,14 @@
     "backHomeShort": "Ta ville d'origine"
   },
   "aboutPublic": "Visible par tout le monde sur ton profil.",
-  "errAboutFlagged": "Ton « À propos de moi » a été signalé. Reformule-le."
+  "errAboutFlagged": "Ton « À propos de moi » a été signalé. Reformule-le.",
+  "completion": {
+    "titlePhoto": "Il manque une photo à ton passeport",
+    "titleBio": "Ajoute quelques mots sur toi",
+    "why": "On dit plus facilement salut à quelqu’un qui a un visage et quelques mots.",
+    "addPhoto": "Ajoute ta photo",
+    "writeWords": "Écris quelques mots",
+    "done": "Passeport complet"
+  },
+  "profileSaved": "Profil enregistré"
 }

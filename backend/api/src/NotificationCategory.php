@@ -87,6 +87,7 @@ final class NotificationCategory
             'daily_friend_joined' => isset($data['friendId']) ? "friend_joined:{$data['friendId']}" : null,
             'daily_friend_signed_up' => isset($data['friendId']) ? "friend_signed_up:{$data['friendId']}" : null,
             'daily_crew_bonus'    => isset($data['season']) ? "crew:{$data['season']}" : null,
+            'profile_incomplete'  => 'profile_incomplete',
             default         => null,
         };
     }
@@ -151,6 +152,8 @@ final class NotificationCategory
             in_array($type, ['daily_season_ending', 'daily_season_result'], true)
                 => '/ranks?' . $q(['tab' => 'players', 'period' => $type === 'daily_season_result' ? 'alltime' : 'season']),
             $type === 'daily_perfect_week' => '/(tabs)/passport',
+            // Finish your passport: the Profile edit screen (ProfileNudge).
+            $type === 'profile_incomplete' => '/settings/profile?source=notification',
             // The invite steps open "Bring your crew" (its friends list and statuses).
             in_array($type, ['daily_friend_signed_up', 'daily_friend_joined', 'daily_crew_bonus'], true) => '/invite',
             in_array($type, ['channel_message', 'city_join', 'city_here'], true) => '/(tabs)/chat',

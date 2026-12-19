@@ -200,7 +200,9 @@
       "toTier_other": "Mais {{count}} {{theme}} para virar {{tier}}"
     },
     "earlyPlayer": "Jogador pioneiro · chegou antes do {{season}}",
-    "guessedIt": "Acertou · {{season}}"
+    "guessedIt": "Acertou · {{season}}",
+    "edit": "Editar",
+    "editA11y": "Editar seu perfil"
   },
   "points": {
     "title": "Como ganhar pontos",
@@ -976,5 +978,14 @@
     "backHomeShort": "Sua cidade natal"
   },
   "aboutPublic": "Visível para todos no seu perfil.",
-  "errAboutFlagged": "Seu \"Sobre mim\" foi sinalizado. Reescreva, por favor."
+  "errAboutFlagged": "Seu \"Sobre mim\" foi sinalizado. Reescreva, por favor.",
+  "completion": {
+    "titlePhoto": "Falta uma foto no seu passaporte",
+    "titleBio": "Escreva algumas palavras sobre você",
+    "why": "É mais fácil dar oi para quem tem rosto e algumas palavras.",
+    "addPhoto": "Adicione sua foto",
+    "writeWords": "Escreva algumas palavras",
+    "done": "Passaporte completo"
+  },
+  "profileSaved": "Perfil salvo"
 }
