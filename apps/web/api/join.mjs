@@ -294,13 +294,14 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
       <small class="tz-unlock" id="tz-unlock"></small>
       <button type="button" class="tz-gerr" id="tz-gerr" hidden></button>
     </div>${gb ? `
-    <div class="tz-bonus" id="tz-bonus">
-      <b class="tz-bonus-h">${esc(t('tzBonusBlockH', { n: gb.points }))}</b>
+    <div class="tz-bonus" id="tz-bonus" data-dead="bonus">
+      <b class="tz-bonus-h" data-dead="bonus_title">${esc(t('tzBonusBlockH', { n: gb.points }))}</b>
       <ol class="tz-steps">
-        <li class="done"><span class="tz-si" aria-hidden="true">${icon('check', 14)}</span><span>1. ${esc(t('tzBonusStep1'))}</span></li>
-        <li><span class="tz-si" aria-hidden="true"></span><span>2. ${esc(t('tzBonusStep2'))}</span></li>
+        <li class="done" data-dead="bonus_step1"><span class="tz-si" aria-hidden="true">${icon('check', 14)}</span><span>1. ${esc(t('tzBonusStep1'))}</span></li>
       </ol>
-      <small class="tz-bonus-s">${esc(t('tzBonusUntil', { date: gbDate, left: gbLeft }))}</small>
+      ${cta('in_block', t('tzBonusCta', { n: gb.points }))}
+      <small class="tz-bonus-then" data-dead="bonus_then">${esc(t('tzBonusThen'))}</small>
+      <small class="tz-bonus-s" data-dead="bonus_until">${esc(t('tzBonusUntil', { date: gbDate, left: gbLeft }))}</small>
     </div>` : ''}
   </section>`)
   } else sections.push(`<section class="slide hero" data-tone="dark" id="s-hero">
@@ -857,6 +858,12 @@ body.doc.tz-post{padding-bottom:calc(var(--pin-h,86px) + 12px)}
 .tz-si{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #FFD84A;display:grid;place-items:center;color:#2B1A12}
 .tz-steps li.done .tz-si{background:#FFD84A}
 .tz-bonus-s{font-size:13px;line-height:1.35;color:rgba(255,255,255,.78)}
+/* Step 2 as the store button itself (2026-12-19, owner): the pinned button's label and behaviour, full width in the
+   block under step 1, then one line on the account. The pinned bar waits until this button is off screen. */
+.tz-bonus .cta{margin:2px 0 0;width:100%;box-sizing:border-box}
+.tz-bonus-then{margin-top:-4px;font-size:14px;line-height:1.35;font-weight:700;color:#fff}
+.tz-pin{transition:transform .2s ease}.tz-post .tz-pin.off{transform:translate(-50%,120%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
+@media (prefers-reduced-motion:reduce){.tz-pin,.tz-post .tz-pin.off{transition:none}}
 .pv-wait{visibility:hidden}
 /* Under the pitch only the badge, the email fallback, the small print and the privacy link (2026-12-13). */
 .tz-post .tzget .get-clue{display:none}
@@ -956,7 +963,11 @@ ${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? 
   (function(){var pin=document.getElementById('tz-pin');if(!pin)return;
     var set=function(){document.body.style.setProperty('--pin-h',(pin.offsetHeight||86)+'px')};
     if(window.ResizeObserver)new ResizeObserver(set).observe(pin);else addEventListener('resize',set);
-    var vis=function(){pin.setAttribute('aria-hidden',document.body.classList.contains('tz-post')?'false':'true');set();};
+    // Step 2's own button in the bonus block (2026-12-19, owner): the pinned bar only while that button is off screen.
+    var own=document.querySelector('.tz-bonus .cta');
+    var ownIn=function(){if(!own)return false;var r=own.getBoundingClientRect();return r.height>0&&r.bottom>0&&r.top<window.innerHeight;};
+    var vis=function(){var on=document.body.classList.contains('tz-post')&&!ownIn();pin.classList.toggle('off',!on);pin.setAttribute('aria-hidden',on?'false':'true');set();};
+    if(own&&window.IntersectionObserver)new IntersectionObserver(vis,{threshold:0}).observe(own);else if(own)addEventListener('scroll',vis,{passive:true,capture:true});
     if(window.MutationObserver)new MutationObserver(vis).observe(document.body,{attributes:true,attributeFilter:['class']});vis();})();
   // "Get the app" seen (2026-12-12): once, when half of its card is on screen.
   (function(){var g=document.getElementById('get'),bp=g&&g.querySelector('.bp');if(!bp||!window.IntersectionObserver)return;
@@ -1021,7 +1032,7 @@ ${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? 
     var what=a.dataset.cta,plat=isIOS?'ios':isAndroid?'android':'desktop'; cap('join_cta',{target:what,where:a.dataset.where||null,platform:plat,option:a.dataset.option||undefined});
     // The store tap per place (2026-12-12, Admin's funnel): the first page (the bar pinned while it scrolls) or the "Get
     // the app" page, by button or badge. A computer's button only scrolls to the QR code: not a store tap.
-    if((what==='get_app'&&(isIOS||isAndroid))||what==='appstore'||what==='playstore')cap('getapp_store',{place:a.dataset.where==='second'?'join_second':'join_first',position:a.dataset.where==='header'?'header':a.dataset.where==='sticky'&&document.getElementById('tz-pin')?'sticky':undefined,via:what==='get_app'?(a.dataset.where==='header'?'link':'button'):'badge',platform:plat,store:what==='appstore'?'ios':what==='playstore'?'android':plat});
+    if((what==='get_app'&&(isIOS||isAndroid))||what==='appstore'||what==='playstore')cap('getapp_store',{place:a.dataset.where==='second'?'join_second':'join_first',position:a.dataset.where==='header'?'header':a.dataset.where==='in_block'?'in_block':a.dataset.where==='sticky'&&document.getElementById('tz-pin')?'sticky':undefined,via:what==='get_app'?(a.dataset.where==='header'?'link':'button'):'badge',platform:plat,store:what==='appstore'?'ios':what==='playstore'?'android':plat});
     if(what!=='web')fb('GetApp',{target:what,platform:plat});
     if(what==='get_app'&&!isIOS&&!isAndroid){ e.preventDefault(); document.body.classList.add('tz-desk-get'); (document.querySelector('.desk')||document.getElementById('get')).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
     else if(what!=='web'&&a.href&&a.href.indexOf('#')<0){ e.preventDefault(); var u=a.href;
@@ -1068,9 +1079,9 @@ function tap(){var p=document.querySelector('.tz1 .tz-tap'),c=p&&p.querySelector
    tightening, with it or without it (no scroll, no smaller headline or gaps); else the first screen stays as it was. */
 /* The pinned button on one line (2026-12-15, owner): at 360 px its label goes 1 px smaller at a time, down to 15 px,
    then the button's side padding narrows (the longest, Russian without the bonus). */
-function pinFit(){var t=document.querySelector('.tz-pin .cta span');if(!t||!body.classList.contains('tz-post'))return;var c=t.parentNode;t.style.fontSize='';c.style.paddingLeft=c.style.paddingRight='';
+function pinFit(){if(!body.classList.contains('tz-post'))return;[].forEach.call(document.querySelectorAll('.tz-pin .cta span,.tz-bonus .cta span'),function(t){var c=t.parentNode;t.style.fontSize='';c.style.paddingLeft=c.style.paddingRight='';
   var z=parseFloat(getComputedStyle(t).fontSize);while(lines(t)>1&&z>15){z-=1;t.style.fontSize=z+'px'}
-  if(lines(t)>1){c.style.paddingLeft=c.style.paddingRight='12px'}}
+  if(lines(t)>1){c.style.paddingLeft=c.style.paddingRight='12px'}})}
 function fit(){ pinFit(); if(!hero)return; root.classList.remove('fit1','fit2','fit3','fitp','tzrow','nosig'); fitH(); note(); tap(); if(!body.classList.contains('tz-pre'))return;
   var ks=document.querySelector('.tz-keys'),k0=document.querySelector('.tz-key'),over=function(){return hero.scrollHeight>hero.clientHeight+1||(ks&&ks.scrollHeight>ks.clientHeight+1)||(k0&&k0.getBoundingClientRect().height<86)};
   var C=['fit1','fit2','fit3','fitp'],run=function(){var n=0;root.classList.remove.apply(root.classList,C);fitH();C.forEach(function(c){ if(over()){ root.classList.add(c); fitH(); n++; } });return n};
@@ -1179,14 +1190,16 @@ function stop(){touched=true;GT.off=true;gtClear()}
 addEventListener('scroll',stop,{passive:true,capture:true,once:true});
 keys.forEach(function(b){b.addEventListener('click',function(){stop();guess(b)})});
 /* Dead taps (2026-12-13): before a guess, a tap on no button or link, with what was touched; 3 a visit at most. */
-document.addEventListener('click',function(e){ if(!body.classList.contains('tz-pre')||dead>=3)return; var t=e.target;
-  if(!t||!t.closest||t.closest('a,button,input,label,select,textarea,summary,#consent'))return;
+// After the guess too (2026-12-19, owner: was step 2 tapped?): taps in the result and the bonus block, phase 'after'.
+document.addEventListener('click',function(e){ var pre=body.classList.contains('tz-pre'),t=e.target; if(dead>=3||!t||!t.closest)return;
+  if(!pre&&!t.closest('#tz-after'))return;
+  if(t.closest('a,button,input,label,select,textarea,summary,#consent'))return;
   var el=t.closest('[data-dead]'),near=null;dead++;
   // Where it landed (2026-12-17, owner: 19 people with dead taps, all in Facebook's browser): height on screen in %, and
   // the distance to the nearest card; then the cards press down once, quickly, to show what to tap.
   try{keys.forEach(function(k){var r=k.getBoundingClientRect(),d=e.clientY<r.top?r.top-e.clientY:e.clientY>r.bottom?e.clientY-r.bottom:0;if(near===null||d<near)near=Math.round(d)})}catch(x){}
-  cap('join_dead_tap',{element:el?el.dataset.dead:'background',y_pct:innerHeight?Math.round(e.clientY/innerHeight*100):null,card_px:near,vh:innerHeight});
-  if(!reduce)keys.forEach(function(k,i){setTimeout(function(){k.classList.add('ghost');setTimeout(function(){k.classList.remove('ghost')},220)},120+i*260)}); },true);
+  cap('join_dead_tap',{phase:pre?'before':'after',element:el?el.dataset.dead:'background',y_pct:innerHeight?Math.round(e.clientY/innerHeight*100):null,card_px:near,vh:innerHeight});
+  if(pre&&!reduce)keys.forEach(function(k,i){setTimeout(function(){k.classList.add('ghost');setTimeout(function(){k.classList.remove('ghost')},220)},120+i*260)}); },true);
 /* A tap that never reached the API (closed tab, lost connection): sent again on the next visit. */
 var pend=null;try{pend=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
 var pendKey=!B.preview&&pend&&Number(pend.s)===Number(Z.seasonId)?keys.filter(function(x){return x.dataset.option===pend.o})[0]:null;
