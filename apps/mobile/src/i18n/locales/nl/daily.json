@@ -318,7 +318,8 @@
       "coming_other": "{{count}} spots onderweg",
       "finding": "Spots zoeken…",
       "retry": "Opnieuw proberen",
-      "failed": "Spots niet geladen"
+      "failed": "Spots niet geladen",
+      "slow": "Nog even zoeken…"
     }
   },
   "leaderboard": {

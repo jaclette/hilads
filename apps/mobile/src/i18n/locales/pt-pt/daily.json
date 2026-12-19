@@ -332,7 +332,8 @@
       "coming_other": "{{count}} spots a chegar",
       "finding": "À procura de spots…",
       "retry": "Tentar de novo",
-      "failed": "Os spots não carregaram"
+      "failed": "Os spots não carregaram",
+      "slow": "Ainda à procura…"
     }
   },
   "leaderboard": {

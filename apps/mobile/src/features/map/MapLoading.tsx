@@ -30,9 +30,11 @@ export function PlaneOrbit({ reduced }: { reduced: boolean }) {
     <View style={styles.orbit} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={[styles.ring, { borderColor: colors.primary }]} />
       <Animated.View style={[StyleSheet.absoluteFill, spin]}>
-        {/* At the top of the ring, flying clockwise (the icon points up: turned a quarter to the right). */}
+        {/* At the top of the ring, flying clockwise: its way is to the right, tangent to the ring, and the icon's nose
+            already points right at 0° (2026-12-19: the quarter turn made it point at the centre). The ring turns it
+            with the orbit, so it stays tangent all the way round. */}
         <View style={[styles.plane, { backgroundColor: colors.medalGold }]}>
-          <Ionicons name="airplane" size={16} color={colors.onMedal} style={{ transform: [{ rotate: '90deg' }] }} />
+          <Ionicons name="airplane" size={16} color={colors.onMedal} />
         </View>
       </Animated.View>
     </View>

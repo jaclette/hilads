@@ -318,7 +318,8 @@
       "coming_other": "{{count}} spot na parating",
       "finding": "Naghahanap ng spots…",
       "retry": "Subukan ulit",
-      "failed": "Hindi nag-load ang spots"
+      "failed": "Hindi nag-load ang spots",
+      "slow": "Naghahanap pa…"
     }
   },
   "leaderboard": {

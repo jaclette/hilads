@@ -301,7 +301,8 @@
       "coming_other": "{{count}} spot sắp hiện ra",
       "finding": "Đang tìm spot…",
       "retry": "Thử lại",
-      "failed": "Chưa tải được spot"
+      "failed": "Chưa tải được spot",
+      "slow": "Vẫn đang tìm…"
     }
   },
   "leaderboard": {

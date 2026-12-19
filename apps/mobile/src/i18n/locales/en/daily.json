@@ -318,7 +318,8 @@
       "coming_other": "{{count}} spots coming up",
       "finding": "Finding spots…",
       "retry": "Try again",
-      "failed": "Spots didn't load"
+      "failed": "Spots didn't load",
+      "slow": "Still looking…"
     }
   },
   "leaderboard": {

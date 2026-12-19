@@ -36,11 +36,12 @@ export type MapSheetHandle = { snapTo: (index: 0 | 1 | 2) => void };
  * The map is loading (owner, 2026-12-19): a city bubble was tapped ('fly': "Flying to {place}", "{n} spots
  * coming up", the plane as the icon; no place in the user's language: "Finding spots…") or the scope changed
  * ('find': "Finding spots…", bouncing dots, a beating icon, a yellow line sweeping the top edge). 'error': the
- * load failed or took over 8 s: a short message and Try again. null: the normal banner.
+ * load failed (a real error, or nothing after 20 s): a short message and Try again. slow: past 8 s the title says
+ * "Still looking…" and the load goes on. null: the normal banner.
  */
 export type MapLoadStatus =
-  | { kind: 'fly'; place: string | null; count: number }
-  | { kind: 'find' }
+  | { kind: 'fly'; place: string | null; count: number; slow?: boolean }
+  | { kind: 'find'; slow?: boolean }
   | { kind: 'error'; onRetry: () => void }
   | null;
 
@@ -305,10 +306,11 @@ function LoadHead({ status, reduced, onLayout, minHeight }: { status: NonNullabl
   const { t } = useTranslation('daily');
   const flying = status.kind === 'fly' && !!status.place;
   const finding = t('map.load.finding');
-  const title = status.kind === 'error' ? t('map.load.failed') : flying ? t('map.load.flying', { place: status.place }) : finding;
+  const slow = status.kind !== 'error' && !!status.slow;
+  const title = status.kind === 'error' ? t('map.load.failed') : slow ? t('map.load.slow') : flying ? t('map.load.flying', { place: status.place }) : finding;
   const sub = status.kind === 'fly' && flying && status.count > 0 ? t('map.load.coming', { count: status.count }) : '';
   // "Finding spots…": the dots replace its ellipsis while they bounce.
-  const dots = status.kind !== 'error' && !flying && !reduced;
+  const dots = status.kind !== 'error' && (!flying || slow) && !reduced;
   const shown = dots ? title.replace(/(\.\.\.|…|⋯|。。。)\s*$/u, '') : title;
   useEffect(() => { AccessibilityInfo.announceForAccessibility(title); }, [title]);
   const icon = status.kind === 'error' ? 'cloud-offline-outline' : status.kind === 'fly' ? 'airplane' : 'globe-outline';

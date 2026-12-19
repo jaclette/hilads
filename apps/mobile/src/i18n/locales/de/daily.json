@@ -318,7 +318,8 @@
       "coming_other": "{{count}} Spots im Anflug",
       "finding": "Spots werden gesucht…",
       "retry": "Nochmal versuchen",
-      "failed": "Spots nicht geladen"
+      "failed": "Spots nicht geladen",
+      "slow": "Suche läuft noch…"
     }
   },
   "leaderboard": {

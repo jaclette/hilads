@@ -48,7 +48,15 @@ const IDLE_DEBOUNCE_MS = 400;
 // A load the user waits for (a bubble tapped, a scope switch): its banner stays at least this long (no
 // flash), and past LOAD_TIMEOUT_MS it turns into "Spots didn't load · Try again" (owner, 2026-12-19).
 const LOAD_MIN_MS = 400;
-const LOAD_TIMEOUT_MS = 8000;
+// Past LOAD_SLOW_MS the banner says "Still looking…" and the request goes on (nothing is aborted); only a real
+// error, or nothing after LOAD_FAIL_MS, says "Spots didn't load" (owner, 2026-12-19, second pass).
+const LOAD_SLOW_MS = 8000;
+const LOAD_FAIL_MS = 20000;
+/** A tapped bubble, while its spots load: the camera holds it at this zoom (a country, still the World view). */
+const BUBBLE_HOLD_ZOOM = 6;
+/** The deepest the camera goes to show a city's spots (one spot, or spots a few metres apart). */
+const BUBBLE_MAX_ZOOM = 15;
+const BUBBLE_FIT_MS = 1000;
 // Farther than this from the city's centre, my position is not "in" the city (Spots::AWAY_M).
 const CITY_RADIUS_M = 30_000;
 // Pin labels from this zoom (the city view), where they stay readable; Mapbox
@@ -240,24 +248,31 @@ export default function MapScreen() {
   // was tapped (the plane circles it, "Flying to Saigon · 66 spots coming up"), 'find' = the scope changed
   // ("Finding spots…"). Shown at once, kept LOAD_MIN_MS at least; a failure or LOAD_TIMEOUT_MS turns it into
   // an error with Try again (loadError). Each load is numbered: a finished or replaced one is ignored.
-  const [pending, setPending] = useState<{ kind: 'fly' | 'find'; place: string | null; count: number; at: [number, number] | null } | null>(null);
+  const [pending, setPending] = useState<{ kind: 'fly' | 'find'; place: string | null; count: number; at: [number, number] | null; slow?: boolean } | null>(null);
   const [loadError, setLoadError] = useState<{ retry: () => void } | null>(null);
   const loadSeq = useRef(0);
   const loadSince = useRef(0);
   const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const slowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startLoad = useCallback((p: { kind: 'fly' | 'find'; place?: string | null; count?: number; at?: [number, number] | null }, retry: () => void) => {
     const id = ++loadSeq.current;
     loadSince.current = Date.now();
     if (loadTimer.current) clearTimeout(loadTimer.current);
+    if (slowTimer.current) clearTimeout(slowTimer.current);
     setLoadError(null);
     setPending({ kind: p.kind, place: p.place ?? null, count: p.count ?? 0, at: p.at ?? null });
+    slowTimer.current = setTimeout(() => {
+      if (loadSeq.current !== id) return;
+      setPending(q => (q ? { ...q, slow: true } : q));
+      track('map_load_slow', { kind: p.kind });
+    }, LOAD_SLOW_MS);
     loadTimer.current = setTimeout(() => {
       if (loadSeq.current !== id) return;
       loadSeq.current++;
       setPending(null);
       setLoadError({ retry });
       track('map_load_failed', { kind: p.kind, reason: 'timeout' });
-    }, LOAD_TIMEOUT_MS);
+    }, LOAD_FAIL_MS);
     return id;
   }, []);
   /** Load `id` is over: its banner goes (after LOAD_MIN_MS), or turns into an error when `retry` is given. */
@@ -268,17 +283,20 @@ export default function MapScreen() {
       if (loadSeq.current !== id) return;
       loadSeq.current++;
       if (loadTimer.current) clearTimeout(loadTimer.current);
+      if (slowTimer.current) clearTimeout(slowTimer.current);
       setPending(null);
       if (retry) { setLoadError({ retry }); track('map_load_failed', { reason: 'error' }); }
     }, wait);
   }, []);
-  useEffect(() => () => { if (loadTimer.current) clearTimeout(loadTimer.current); }, []);
-  // A tapped bubble's flight: over when the camera has arrived AND the city's spots are in.
-  const flight = useRef<{ id: number; since: number; arrived: boolean; data: boolean } | null>(null);
-  const land = useCallback(() => {
-    const f = flight.current;
-    if (f && f.arrived && f.data) { flight.current = null; finishLoad(f.id); }
-  }, [finishLoad]);
+  useEffect(() => () => {
+    if (loadTimer.current) clearTimeout(loadTimer.current);
+    if (slowTimer.current) clearTimeout(slowTimer.current);
+  }, []);
+  // A tapped bubble's load (one request for its city's spots). Its answer is applied whatever the camera is doing;
+  // the map's own idle event no longer decides when it is over (it waits for every tile and image, often past 8 s).
+  const flight = useRef<{ id: number } | null>(null);
+  // After a bubble's spots are in, the idle areas don't reload them until the user moves the map (one tap = one request).
+  const flown = useRef(false);
   // A switch to World: the camera's flight out, until it is really zoomed out (see onIdle).
   const worldFly = useRef(0);
   // The city's load says "Finding spots…" when the map opens on a city, switches to one, or retries.
@@ -456,38 +474,52 @@ export default function MapScreen() {
     if (b) openBubble(b);
   };
 
-  // A bubble opens its city (2026-12-19: the plane circles it from the tap): the camera leaves at once for
-  // its spots' frame (bounds from /map/cities), and the city's spots arrive during the flight, so their
-  // photos are loading before it lands. An older API (no bounds): framed when the spots are in, as before.
+  // A bubble opens its city (2026-12-19, second pass): the camera keeps the tapped bubble centred in the visible map
+  // (between the top bar and the banner) at a country's zoom while the plane circles it; the city's spots load (one
+  // request); then the camera fits them once, with padding, never deeper than BUBBLE_MAX_ZOOM, and the bubble gives
+  // way to its pins. Try again repeats the same request.
+  const visiblePad = { paddingTop: topH, paddingBottom: peekH, paddingLeft: 0, paddingRight: 0 };
   const openBubble = (b: MapCity) => {
     track('map_city_bubble_tapped', { city: b.city.name, spots: b.spots });
-    const id = startLoad({ kind: 'fly', place: translatedCityName(b.city.name), count: b.spots, at: [b.city.lng, b.city.lat] }, () => openBubble(b));
-    const f = { id, since: Date.now(), arrived: false, data: false };
+    const at: [number, number] = [b.city.lng, b.city.lat];
+    const id = startLoad({ kind: 'fly', place: translatedCityName(b.city.name), count: b.spots, at }, () => openBubble(b));
+    const f = { id };
     flight.current = f;
-    const pad = [insets.top + 150, 48, 220, 48];
-    const flyTo = (frame: [[number, number], [number, number]] | null) => {
-      if (frame && (Math.abs(frame[1][0] - frame[0][0]) > 0.002 || Math.abs(frame[1][1] - frame[0][1]) > 0.002)) {
-        cameraRef.current?.fitBounds(frame[1], frame[0], pad, 1200);
-      } else {
-        cameraRef.current?.setCamera({ centerCoordinate: frame ? frame[0] : [b.city.lng, b.city.lat], zoomLevel: CITY_ZOOM + (frame ? 1 : 0), animationDuration: 1200 });
-      }
-    };
-    const bounds = b.bounds ?? null;
-    if (bounds) flyTo([[bounds[0], bounds[1]], [bounds[2], bounds[3]]]);
+    flown.current = true;
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    ++areaSeq.current;   // an area answer still on its way is dropped
+    setAreaError(false);
+    const hold = Math.max(BUBBLE_HOLD_ZOOM, Math.min(zoom, MIN_ZOOM - 1.5));
+    setZoom(hold);   // still the World view: the bubble and its plane stay drawn
+    cameraRef.current?.setCamera({ centerCoordinate: at, zoomLevel: hold, padding: visiblePad, animationDuration: 900 });
+    const sent = Date.now();
     fetchMap({ cityId: b.city.id, theme: themeFilter }).then(d => {
       if (flight.current !== f) return;
-      // The pins (and their photos) now, not after the landing's area request; an older area answer is dropped.
+      track('map_bubble_loaded', { spots: d.spots.length, ms: Date.now() - sent });
       ++areaSeq.current;
       setAreaLoading(false);
-      setAreaError(false);
       setSpots(d.spots); setAreas(d.areas ?? []); setPlans([]);
-      if (!bounds) flyTo(spotsFrame(d.spots));
-      f.data = true;
-      land();
-    }).catch(() => {
+      const frame = spotsFrame(d.spots) ?? (b.bounds ? [[b.bounds[0], b.bounds[1]], [b.bounds[2], b.bounds[3]]] as [[number, number], [number, number]] : null);
+      const tight = !frame || (Math.abs(frame[1][0] - frame[0][0]) < 0.004 && Math.abs(frame[1][1] - frame[0][1]) < 0.004);
+      const target = tight ? BUBBLE_MAX_ZOOM : null;
+      if (tight) {
+        cameraRef.current?.setCamera({ centerCoordinate: frame ? [(frame[0][0] + frame[1][0]) / 2, (frame[0][1] + frame[1][1]) / 2] : at,
+          zoomLevel: BUBBLE_MAX_ZOOM, padding: visiblePad, animationDuration: BUBBLE_FIT_MS });
+      } else {
+        cameraRef.current?.fitBounds(frame![1], frame![0], [topH + 40, 48, peekH + 40, 48], BUBBLE_FIT_MS);
+      }
+      // The bubble gives way to its pins when the camera is there (the idle event may come much later).
+      setTimeout(() => {
+        if (flight.current !== f) return;
+        flight.current = null;
+        setZoom(z => Math.max(z, target ?? MIN_ZOOM));
+        finishLoad(id);
+      }, BUBBLE_FIT_MS);
+    }).catch(e => {
       if (flight.current !== f) return;
       flight.current = null;
-      if (!bounds) cameraRef.current?.setCamera({ centerCoordinate: [b.city.lng, b.city.lat], zoomLevel: CITY_ZOOM, animationDuration: 1200 });
+      flown.current = false;
+      track('map_bubble_failed', { ms: Date.now() - sent, status: (e as { status?: number })?.status ?? null });
       finishLoad(id, () => openBubble(b));
     });
   };
@@ -530,14 +562,18 @@ export default function MapScreen() {
       }
       worldFly.current = 0;
     }
-    // A tapped bubble's flight has landed (an idle from before it left doesn't count).
-    const f = flight.current;
-    if (f && !f.arrived && Date.now() - f.since > 300) { f.arrived = true; land(); }
     lastBbox.current = bbox;
-    setZoom(z);
+    // A bubble's load sets the zoom itself (the bubble stays until its spots are framed).
+    if (!flight.current) setZoom(z);
+    // A bubble's spots are in (or coming): no area request until the user moves the map.
+    if (flown.current) return;
     if (idleTimer.current) clearTimeout(idleTimer.current);
     idleTimer.current = setTimeout(() => loadArea(bbox), IDLE_DEBOUNCE_MS);
-  }, [loadArea, land]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [loadArea]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The user moves the map: areas load again as before.
+  const onCamera = useCallback((st: { gestures?: { isGestureActive?: boolean } }) => {
+    if (st.gestures?.isGestureActive && flown.current && !flight.current) flown.current = false;
+  }, []);
 
   const select = useCallback((spot: Spot, source: string, fly = false) => {
     setSelected(spot);
@@ -716,7 +752,7 @@ export default function MapScreen() {
 
   // The banner: a load the user waits for, else a failure to retry (owner, 2026-12-19).
   const sheetStatus: MapLoadStatus = pending
-    ? (pending.kind === 'fly' ? { kind: 'fly', place: pending.place, count: pending.count } : { kind: 'find' })
+    ? (pending.kind === 'fly' ? { kind: 'fly', place: pending.place, count: pending.count, slow: pending.slow } : { kind: 'find', slow: pending.slow })
     : loadError ? { kind: 'error', onRetry: () => { const r = loadError.retry; setLoadError(null); track('map_load_retry'); r(); } }
     : areaError ? { kind: 'error', onRetry: () => { setAreaError(false); track('map_load_retry'); if (lastBbox.current) loadArea(lastBbox.current); } }
     : null;
@@ -743,6 +779,7 @@ export default function MapScreen() {
         logoPosition={{ bottom: 8, left: 10 }}
         attributionPosition={{ bottom: 8, left: 96 }}
         onMapIdle={onIdle}
+        onCameraChanged={onCamera}
         onPress={() => { Keyboard.dismiss(); setSelected(null); }}
       >
         <Camera ref={cameraRef} minZoomLevel={scope === 'world' ? WORLD_MIN_ZOOM : MIN_ZOOM} defaultSettings={center && scope === 'city' ? { centerCoordinate: center, zoomLevel: CITY_ZOOM } : { centerCoordinate: [me?.[0] ?? 0, 20], zoomLevel: WORLD_ZOOM }} />

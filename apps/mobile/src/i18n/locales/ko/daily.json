@@ -301,7 +301,8 @@
       "coming_other": "스팟 {{count}}곳 곧 도착",
       "finding": "스팟 찾는 중…",
       "retry": "다시 시도",
-      "failed": "스팟을 불러오지 못했어요"
+      "failed": "스팟을 불러오지 못했어요",
+      "slow": "아직 찾는 중…"
     }
   },
   "leaderboard": {

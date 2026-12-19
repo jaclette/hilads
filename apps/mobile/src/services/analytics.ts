@@ -174,6 +174,9 @@ export type AnalyticsEvent =
   | 'map_city_bubble_tapped'
   | 'map_load_failed'
   | 'map_load_retry'
+  | 'map_load_slow'             // { kind: fly | find } past 8 s, still waiting (2026-12-19)
+  | 'map_bubble_loaded'         // { spots, ms } a tapped city bubble's spots arrived
+  | 'map_bubble_failed'         // { ms, status } a tapped city bubble's request failed
   | 'map_area_tapped'        // a neighborhood photo area on the Map (props: count)
   | 'map_area_legend_dismissed' // the Map's one-time neighbourhood circles legend, closed
   | 'map_list_sorted'

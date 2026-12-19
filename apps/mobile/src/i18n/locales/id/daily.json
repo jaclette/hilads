@@ -301,7 +301,8 @@
       "coming_other": "{{count}} spot segera muncul",
       "finding": "Mencari spot…",
       "retry": "Coba lagi",
-      "failed": "Spot gagal dimuat"
+      "failed": "Spot gagal dimuat",
+      "slow": "Masih mencari…"
     }
   },
   "leaderboard": {
