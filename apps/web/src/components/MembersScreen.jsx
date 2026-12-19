@@ -133,6 +133,9 @@ export function MemberRow({ member, world, account, onOpen, onNeedAccount, onOpe
 }
 
 const FILTERS = ['all', 'new', 'travelers', 'friends']   // Hi › People (2026-11-30): All · New · Travelers · Friends
+/** "Here now" shows only when at least this many people other than me are online in the scope (owner, 2026-12-19, as the app). */
+export const HERE_NOW_MIN = 5
+
 const CARD = { top_local: ['sip', 'trophy-outline'], top_player: ['sip', 'trophy-outline'], streak: ['taste', 'flame-outline'], newest: ['gem', 'sparkles-outline'], new_city: ['gem', 'sparkles-outline'], city_week: ['around', 'business-outline'] }
 const HELLO = { ES: 'hola', MX: 'hola', AR: 'hola', CO: 'hola', CL: 'hola', PE: 'hola', FR: 'bonjour', BE: 'bonjour', VN: 'xin chào', DE: 'hallo', AT: 'servus',
   NL: 'hoi', IT: 'ciao', PT: 'olá', BR: 'oi', JP: 'こんにちは', KR: '안녕하세요', TH: 'สวัสดี', ID: 'halo', PH: 'kumusta', IN: 'namaste', RU: 'привет', CN: '你好', TW: '你好', TR: 'merhaba', GR: 'yassou' }
@@ -169,7 +172,7 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
     try { if (!localStorage.getItem('hilads_members_newcomer_seen')) { setNewcomer(true); localStorage.setItem('hilads_members_newcomer_seen', '1') } } catch { /* private mode */ }
   }, [summary?.me?.isNew])
   const loadSummary = useCallback(() => fetchMembersSummary(world ? { scope: 'world' } : { scope: 'city', cityId })
-    .then(s => { setSummary(s); setWaveStates(Object.fromEntries((s.hereNow || []).map(m => [m.id, m.wave]))) }).catch(() => {}), [world, cityId])
+    .then(s => { setSummary(s); setWaveStates(Object.fromEntries([...(s.hereNow || []), ...(s.recent || [])].map(m => [m.id, m.wave]))) }).catch(() => {}), [world, cityId])
   useEffect(() => { loadSummary() }, [loadSummary])
   useEffect(() => { const id = setTimeout(() => setQ(query.trim()), 250); return () => clearTimeout(id) }, [query])
   useEffect(() => { if (q) track('members_search', { scope: world ? 'world' : 'city', length: q.length }) }, [q, world])
@@ -205,6 +208,9 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
     world && counts.cities ? t('cityCount', { count: counts.cities }) : null].filter(Boolean).join(' · ') : ''
   const title = world ? t('titleWorld') : t('titleCity', { city: cityName, flag: countryToFlag(initialScope.country) }).trim()
   const searching = q.length > 0
+  const hereOthers = (summary?.hereNow || []).filter(p => p.id !== account?.id).length
+  // Just landed: the scope's 10 latest sign-ups (a small city topped up from the world); an older server: the week's arrivals.
+  const landed = (summary?.recent ?? summary?.justLanded ?? []).filter(p => p.id !== account?.id)
   const cityMatches = world && searching && summary?.cities ? summary.cities.filter(c => c.name.toLowerCase().includes(q.toLowerCase())).slice(0, 8) : []
   const selectedCity = worldCity !== null ? summary?.cities?.find(c => c.id === worldCity) : null
   const filters = FILTERS.filter(f => f !== 'friends' || !!account)
@@ -268,7 +274,7 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
           </div>
         </>)}
 
-        {!searching && !world && !!summary?.hereNow?.length && (<>
+        {!searching && worldCity === null && hereOthers >= HERE_NOW_MIN && (<>
           <div className="mb-sec"><span>{t('hereNow')}</span></div>
           <div className="mb-strip">
             {summary.hereNow.map(p => {
@@ -287,18 +293,21 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
           </div>
         </>)}
 
-        {!searching && worldCity === null && !!summary?.justLanded?.length && (<>
+        {!searching && worldCity === null && landed.length > 0 && (<>
           <div className="mb-sec"><span>{t('landed.title')}</span></div>
           <div className="mb-strip">
-            {summary.justLanded.map(p => {
+            {landed.map(p => {
               const me = p.id === account?.id
+              const away = !world && !!p.fill
+              const fresh = p.isNew ?? true   // an older server only sent the week's arrivals
               const joined = p.joinedDays === 0 ? t('landed.today') : p.joinedDays === 1 ? t('landed.yesterday') : t('landed.days', { count: p.joinedDays ?? 0 })
               return (
                 <div key={p.id} className="mb-landed">
                   <button type="button" className="mb-landed-open" onClick={() => open(p)}
-                          aria-label={[p.displayName, joined, p.welcomes ? t('landed.welcomed', { count: p.welcomes }) : null].filter(Boolean).join(', ')}>
-                    <span className="mb-landed-face"><MemberAvatar photo={p.photo} name={p.displayName} size={52} /><span className="mb-new mb-new--badge">{t('newTag')}</span></span>
-                    <b>{world && p.city?.country ? <CityFlag country={p.city.country} size={12} /> : null}{me ? t('you') : p.displayName}</b>
+                          aria-label={[p.displayName, away && p.city ? p.city.name : null, joined, p.welcomes ? t('landed.welcomed', { count: p.welcomes }) : null].filter(Boolean).join(', ')}>
+                    <span className="mb-landed-face"><MemberAvatar photo={p.photo} name={p.displayName} size={52} />{fresh && <span className="mb-new mb-new--badge">{t('newTag')}</span>}</span>
+                    <b>{(world || away) && p.city?.country ? <CityFlag country={p.city.country} size={12} /> : null}{me ? t('you') : p.displayName}</b>
+                    {away && p.city?.name && <small>{p.city.name}</small>}
                     <small>{joined}</small>
                   </button>
                   {!me && p.canWave && <WaveButton user={p} initial={p.wave} source="welcome" welcome account={account} onNeedAccount={onNeedAccount} onOpenChat={onOpenChat} />}
@@ -322,7 +331,7 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
               return (
                 <button type="button" key={c.kind} className={`mb-card mb-card--${tone}${i === 2 ? ' is-tilt' : ''}`}
                         onClick={() => (c.user ? open(c.user) : world && pickCity(c.city.id))} aria-label={`${t(`spot.${c.kind}`)}: ${name}, ${value}`}>
-                  <small>{t(`spot.${c.kind}`)}</small>
+                  <small className={c.user ? 'mb-card-kind has-corner' : 'mb-card-kind'}>{t(`spot.${c.kind}`)}</small>
                   <span className="mb-card-mid">{c.user ? <MemberAvatar photo={c.user.photo} name={c.user.displayName} size={28} /> : <span className="mb-card-emoji"><Icon name={emoji} size={26} /></span>}</span>
                   <b>{name}</b>
                   <span className="mb-card-value">{flag ? <CityFlag country={flag} size={12} /> : null}{value}</span>
