@@ -5205,8 +5205,20 @@ $router->add('GET', '/api/v1/img-pin', function () {
         exit;
     };
 
+    // A copy on this instance's disk (2026-12-19): reading the pin back from R2 cost ~0.4 s a pin, and the
+    // map asks for up to 300 at once (a few at a time). Pins never change (their name holds the photo's hash).
+    $localDir  = sys_get_temp_dir() . '/hilads_pins';
+    $localPath = $localDir . '/' . $pinName;
+    $keepLocal = static function (string $bytes) use ($localDir, $localPath): void {
+        if (!is_dir($localDir)) { @mkdir($localDir, 0775, true); }
+        $tmp = $localPath . '.' . getmypid();
+        if (@file_put_contents($tmp, $bytes) !== false) { @rename($tmp, $localPath); }
+    };
+    $local = @file_get_contents($localPath);
+    if ($local !== false && $local !== '') { $emit($local); }
+
     $cached = @file_get_contents($r2Base . '/' . $pinName);
-    if ($cached !== false && $cached !== '') { $emit($cached); }
+    if ($cached !== false && $cached !== '') { $keepLocal($cached); $emit($cached); }
 
     try {
         $src = @file_get_contents($r2Base . '/thumb_' . strtolower($m[1]) . '.jpg');
@@ -5230,6 +5242,7 @@ $router->add('GET', '/api/v1/img-pin', function () {
         $bytes = file_get_contents($pinTmp);
         try { R2Uploader::put($pinTmp, $pinName, $mimeOut); } catch (\Throwable $e) {}
         @unlink($pinTmp);
+        $keepLocal($bytes);
         $emit($bytes);
     } catch (\Throwable $e) {
         error_log('[img-pin] ' . $f . ': ' . $e->getMessage());
