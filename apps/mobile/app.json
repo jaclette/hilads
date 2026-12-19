@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hilads",
     "slug": "hilads",
-    "version": "2.2.4",
+    "version": "2.2.6",
     "runtimeVersion": "2.2.2",
     "updates": {
       "url": "https://u.expo.dev/0555a464-8dda-484b-b0a2-d61b2ad2786c",
@@ -71,17 +71,22 @@
       },
       "package": "com.hilads.app",
       "softwareKeyboardLayoutMode": "resize",
-      "versionCode": 311,
+      "versionCode": 315,
       "permissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.CAMERA",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.READ_MEDIA_IMAGES",
         "android.permission.VIBRATE",
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.RECORD_AUDIO"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_EXTERNAL_STORAGE"
       ],
       "intentFilters": [
         {
@@ -1264,7 +1269,8 @@
         {
           "photosPermission": "Hilads saves photos you download from chats to your library.",
           "savePhotosPermission": "Hilads saves photos you download from chats to your library.",
-          "isAccessMediaLocationEnabled": false
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": []
         }
       ],
       [
