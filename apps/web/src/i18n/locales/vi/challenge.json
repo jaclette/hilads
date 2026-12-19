@@ -478,7 +478,13 @@
         "peekTitle_other": "{{num}} spot để khám phá",
         "planTitle_other": "{{num}} kèo để tham gia",
         "citiesTitle_other": "{{num}} thành phố trên bản đồ",
-        "worldSub": "Chạm vào một thành phố để xem các spot"
+        "worldSub": "Chạm vào một thành phố để xem các spot",
+        "noSpotsIn": "{{city}} chưa có spot nào",
+        "worldSpots_other": "{{count}} spot khắp thế giới",
+        "exploreWorld": "Khám phá thế giới",
+        "moreWorld": "Còn nhiều nơi khắp thế giới",
+        "seenAll": "Xem hết rồi? Khám phá thế giới",
+        "backToCity": "Quay lại {{city}}"
       },
       "surprise": "Bất ngờ đi"
     },

@@ -96,7 +96,13 @@ function SpotRow({ spot: s, me, km, onPick }) {
  * chips (one row scrolling sideways) come under the head from half. The map
  * page ends above the bottom nav, so the sheet never goes under it.
  */
-const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, world = null, onPick, onPeek }, ref) {
+/**
+ * Toward World (owner, 2026-12-19; the app's MapSheet): emptyCity = the city has no spot at all, the banner says so
+ * ("No spots in {city} yet", "{n} spots around the world", "Explore the world"; the banner and the button go to
+ * World); onMoreWorld = 1 to 4 spots, "More around the world" as a link in place of the subtitle; onSeenAll =
+ * "Seen them all? Explore the world" after the list's last spot.
+ */
+const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, world = null, onPick, onPeek, emptyCity = null, onMoreWorld = null, onSeenAll = null }, ref) {
   const { t, i18n } = useTranslation('challenge')
   const [snap, setSnap] = useState('peek')
   const [sort, setSort] = useState('near')
@@ -137,7 +143,7 @@ const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, fi
     const dy = drag.dy
     setDrag(null)
     const i = SNAPS.indexOf(snap)
-    if (!moved.current) { go(snap === 'peek' ? 'half' : 'peek'); return }
+    if (!moved.current) { if (emptyBanner) emptyCity.onWorld(); else go(snap === 'peek' ? 'half' : 'peek'); return }
     // One step per short drag, two for a long one.
     const steps = Math.abs(dy) > 260 ? 2 : Math.abs(dy) > 40 ? 1 : 0
     const next = Math.max(0, Math.min(SNAPS.length - 1, i + (dy < 0 ? steps : -steps)))
@@ -180,7 +186,10 @@ const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, fi
   const count = plansMode ? planCount : worldMode ? world.cities : emptyArea ? 0 : spots.length
   const [before, after = ''] = t(plansMode ? 'dc.map.sheet.planTitle' : worldMode ? 'dc.map.sheet.citiesTitle' : 'dc.map.sheet.peekTitle', { count, num: '§' }).split('§')
   const nearest = me && count && !plansMode && !worldMode ? sortSpots(spots, 'near', me, km)[0] : null
+  const emptyBanner = !!emptyCity && !!place && !plansMode
+  const moreLink = !!onMoreWorld && !plansMode && !worldMode && count > 0 && !filterLabel
   const sub = plansMode ? (snap === 'peek' ? t('dc.map.sheet.peekSwipe') : '')
+    : moreLink ? t('dc.map.sheet.moreWorld')
     : worldMode ? t('dc.map.sheet.worldSub')
     : count === 0 ? t('dc.map.sheet.peekEmpty')
     : [filterLabel, nearest ? t('dc.map.sheet.peekNearest', { distance: formatDistance(km(me, [nearest.lat, nearest.lng]) * 1000, i18n.language) }) : null,
@@ -194,9 +203,21 @@ const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, fi
          style={{ '--wm-peek': `${peek}px`, ...(drag ? { '--wm-drag': `${drag.dy}px` } : null) }} data-testid="map-sheet">
       <div ref={head} className="wm-msheet-head" role="button" tabIndex={0} aria-expanded={snap !== 'peek'}
            onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => setDrag(null)}
-           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(snap === 'peek' ? 'half' : 'peek') } }}>
+           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (emptyBanner) emptyCity.onWorld(); else go(snap === 'peek' ? 'half' : 'peek') } }}>
         <Wave moving={hint && snap === 'peek' && !reduced} />
         <span className="wm-msheet-handle" aria-hidden="true" />
+        {emptyBanner ? (
+        <span className="wm-ticket" aria-label={[t('dc.map.sheet.noSpotsIn', { city: place }), emptyCity.worldSpots ? t('dc.map.sheet.worldSpots', { count: emptyCity.worldSpots }) : null, t('dc.map.sheet.exploreWorld')].filter(Boolean).join('. ')}>
+          <span className="wm-ticket-pin" aria-hidden="true"><Icon name="globe-outline" size={26} /></span>
+          <span className="wm-ticket-text" aria-hidden="true">
+            <span className="wm-ticket-title wm-ticket-title--wrap"><span>{t('dc.map.sheet.noSpotsIn', { city: place })}</span></span>
+            {!!emptyCity.worldSpots && <span className="wm-ticket-sub">{t('dc.map.sheet.worldSpots', { count: emptyCity.worldSpots })}</span>}
+          </span>
+          <button type="button" className="wm-explore" tabIndex={-1} aria-hidden="true" data-testid="map-explore-world"
+                  onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()}
+                  onClick={e => { e.stopPropagation(); emptyCity.onWorld() }}>{t('dc.map.sheet.exploreWorld')}</button>
+        </span>
+        ) : (
         <span className="wm-ticket" aria-label={`${before}${count}${after}${place ? ` (${place})` : ''}. ${sub}`}>
           {near.length && !plansMode && !worldMode ? (
             <span className="wm-polaroids" style={{ width: 40 + [0, 12, 22][near.length - 1] }} aria-hidden="true">
@@ -207,16 +228,22 @@ const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, fi
               ))}
             </span>
           ) : <span className="wm-ticket-pin" aria-hidden="true"><Icon name={plansMode ? 'calendar-outline' : worldMode ? 'globe-outline' : 'location'} size={26} /></span>}
-          <span className="wm-ticket-text" aria-hidden="true">
+          <span className="wm-ticket-text" aria-hidden={moreLink ? undefined : 'true'}>
             <span ref={title} className={`wm-ticket-title${titleWrap ? ' wm-ticket-title--wrap' : ''}`} style={titleScale < 1 ? { '--wm-title-scale': titleScale } : undefined}>
               {before.trim() && <span>{before.trim()}</span>}
               <span className="wm-ticket-count"><span key={count} className="wm-ticket-num">{count}</span></span>
               {after.trim() && <span>{after.trim()}</span>}
             </span>
-            <span className="wm-ticket-sub">{sub}</span>
+            {/* 1 to 4 spots: "More around the world", a link to World (its own tap, not the head's). */}
+            {moreLink ? (
+              <button type="button" className="wm-more-world" data-testid="map-more-world"
+                      onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}
+                      onClick={e => { e.stopPropagation(); onMoreWorld() }}><Icon name="globe-outline" size={14} />{sub}</button>
+            ) : <span className="wm-ticket-sub">{sub}</span>}
           </span>
           <span className={`wm-ticket-chevron${hint && snap === 'peek' ? ' wm-ticket-chevron--bounce' : ''}`} aria-hidden="true"><Icon name="chevron-up" size={20} /></span>
         </span>
+        )}
       </div>
       {data.length > 1 && (
         <div className="wm-msheet-sorts" aria-hidden={snap === 'peek'}>
@@ -230,6 +257,13 @@ const MapSheet = forwardRef(function MapSheet({ spots, me, origin, km, place, fi
         {selectedCard}
         {topNote}
         {data.map(s => <SpotRow key={s.id} spot={s} me={me} km={km} onPick={onPick} />)}
+        {onSeenAll && !plansMode && !worldMode && data.length > 0 && (
+          <button type="button" className="wm-seen-all" onClick={onSeenAll} data-testid="map-seen-all">
+            <span className="wm-seen-all-icon" aria-hidden="true"><Icon name="globe-outline" size={20} /></span>
+            <span className="wm-seen-all-text">{t('dc.map.sheet.seenAll')}</span>
+            <Icon name="chevron-forward" size={18} />
+          </button>
+        )}
       </div>
     </div>
   )

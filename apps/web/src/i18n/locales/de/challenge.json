@@ -492,7 +492,14 @@
         "planTitle_other": "{{num}} Pläne zum Mitmachen",
         "citiesTitle_one": "{{num}} Stadt auf der Karte",
         "citiesTitle_other": "{{num}} Städte auf der Karte",
-        "worldSub": "Tipp auf eine Stadt, um ihre Spots zu sehen"
+        "worldSub": "Tipp auf eine Stadt, um ihre Spots zu sehen",
+        "noSpotsIn": "Noch keine Spots in {{city}}",
+        "worldSpots_one": "{{count}} Spot weltweit",
+        "worldSpots_other": "{{count}} Spots weltweit",
+        "exploreWorld": "Die Welt entdecken",
+        "moreWorld": "Mehr auf der ganzen Welt",
+        "seenAll": "Alle gesehen? Entdecke die Welt",
+        "backToCity": "Zurück nach {{city}}"
       },
       "surprise": "Überrasch mich"
     },

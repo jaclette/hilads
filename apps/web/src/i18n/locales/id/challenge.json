@@ -478,7 +478,13 @@
         "peekTitle_other": "{{num}} spot untuk dijelajahi",
         "planTitle_other": "{{num}} rencana untuk diikuti",
         "citiesTitle_other": "{{num}} kota di peta",
-        "worldSub": "Ketuk kota untuk melihat spotnya"
+        "worldSub": "Ketuk kota untuk melihat spotnya",
+        "noSpotsIn": "Belum ada spot di {{city}}",
+        "worldSpots_other": "{{count}} spot di seluruh dunia",
+        "exploreWorld": "Jelajahi dunia",
+        "moreWorld": "Lebih banyak di seluruh dunia",
+        "seenAll": "Sudah lihat semua? Jelajahi dunia",
+        "backToCity": "Kembali ke {{city}}"
       },
       "surprise": "Kejutkan aku"
     },

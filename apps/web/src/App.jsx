@@ -4450,6 +4450,8 @@ export default function App() {
     const pick = (scope) => {
       setShowScopeSheet(false)
       if (scope === 'city' && !city) { openCityPicker(); return }
+      // Map → World (2026-12-19): the selector is one of the switch's sources.
+      if (scope === 'world' && showMap && channelScope !== 'world') track('map_world_switch', { source: 'selector', city: city ? shortCityName(city) : null, platform_surface: 'web' })
       switchScope(scope)
     }
     const hereName = dailyHere?.name ? shortCityName(dailyHere.name) : null
@@ -6554,6 +6556,7 @@ export default function App() {
           scopePill={renderScopePill('v3-scope--map')}
           inbox={renderInboxButtons()}
           onScopeCity={() => { if (city) switchScope('city') }}
+          onScopeWorld={() => switchScope('world')}
           onOpenPlan={(id) => {
             setShowMap(false)
             fetchEventById(id).then(d => { if (d?.event) handleSelectEvent(d.event) }).catch(() => {})

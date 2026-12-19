@@ -492,7 +492,14 @@
         "planTitle_other": "{{num}} plannen om mee te doen",
         "citiesTitle_one": "{{num}} stad op de kaart",
         "citiesTitle_other": "{{num}} steden op de kaart",
-        "worldSub": "Tik op een stad om haar spots te zien"
+        "worldSub": "Tik op een stad om haar spots te zien",
+        "noSpotsIn": "Nog geen spots in {{city}}",
+        "worldSpots_one": "{{count}} spot over de hele wereld",
+        "worldSpots_other": "{{count}} spots over de hele wereld",
+        "exploreWorld": "Ontdek de wereld",
+        "moreWorld": "Meer over de hele wereld",
+        "seenAll": "Alles gezien? Ontdek de wereld",
+        "backToCity": "Terug naar {{city}}"
       },
       "surprise": "Verras me"
     },

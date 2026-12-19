@@ -478,7 +478,13 @@
         "peekTitle_other": "探検できるスポット {{num}} 件",
         "planTitle_other": "参加できるプラン {{num}} 件",
         "citiesTitle_other": "マップ上の都市 {{num}} 件",
-        "worldSub": "都市をタップしてスポットを見よう"
+        "worldSub": "都市をタップしてスポットを見よう",
+        "noSpotsIn": "{{city}}にはまだスポットがありません",
+        "worldSpots_other": "世界中に {{count}} 件のスポット",
+        "exploreWorld": "世界を見てみよう",
+        "moreWorld": "世界にはもっとあります",
+        "seenAll": "全部見た？世界を見てみよう",
+        "backToCity": "{{city}}に戻る"
       },
       "surprise": "おまかせ"
     },

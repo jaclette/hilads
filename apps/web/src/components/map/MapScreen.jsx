@@ -311,7 +311,7 @@ function EmptyCard({ today, t }) {
  * its city), the current city's spots and Hi plans, theme chips, search, and a
  * spot page. Locate-me goes back to my position and my city. Full screen.
  */
-export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpotId = null, initialTheme = null, scope = 'city', scopePill = null, onScopeCity, inbox = null }) {
+export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpotId = null, initialTheme = null, scope = 'city', scopePill = null, onScopeCity, onScopeWorld, inbox = null }) {
   const { t, i18n } = useTranslation('challenge')
   const [center, setCenter]   = useState(null)
   const [spots, setSpots]     = useState([])
@@ -346,6 +346,12 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
   // The sheet's measured peek: Surprise me and the map's credits sit above it.
   const [peekH, setPeekH] = useState(SHEET_PEEK)
   const [cityEmpty, setCityEmpty] = useState(false)  // the city really has no spot (not just the visible area)
+  const [cityCount, setCityCount] = useState(0)      // the city's spots (all themes): 1 to 4 offer "More around the world"
+  // Toward World (owner, 2026-12-19; the app's Map): one event with its source; arriving this way shows
+  // "Back to {city}" over the banner until it is used or the scope changes another way.
+  const [backPill, setBackPill] = useState(false)
+  const viaAction = useRef(false)
+  const [worldSpots, setWorldSpots] = useState(null)
   const [today, setToday]     = useState(null)
   const [bubbles, setBubbles] = useState([])
   // The header over the map: its height keeps the locate button, the list and the framing below it.
@@ -385,6 +391,7 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
         setCenter(c)
         setSpots(d.spots); setAreas(d.areas ?? []); setPlans(d.plans)
         setCityEmpty(d.spots.length === 0 && (d.areas ?? []).length === 0)
+        setCityCount(d.spots.length)
         // A city's stored centre can be kilometres from its spots: without my
         // position (asked below), frame the spots.
         if (d.spots.length > 1) setCamera({ scope: 'city', bounds: coreSpots(d.spots).map(s => [s.lat, s.lng]) })
@@ -430,6 +437,30 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
     const id = setTimeout(() => setNotice(null), 4000)
     return () => clearTimeout(id)
   }, [notice])
+
+  const goWorld = (source) => {
+    track('map_world_switch', { source, city: cityName ?? null, platform_surface: 'web' })
+    viaAction.current = true
+    setBackPill(true)
+    sheet.current?.snapTo('peek')
+    onScopeWorld?.()
+  }
+  const backToCity = () => {
+    track('map_back_to_city', { city: cityName ?? null, platform_surface: 'web' })
+    setBackPill(false)
+    onScopeCity?.()
+  }
+  useEffect(() => {
+    if (scope === 'world' && viaAction.current) { viaAction.current = false; return }
+    setBackPill(false)
+  }, [scope])
+  // An empty city's banner: how many spots the world has (the World bubbles' total, asked once).
+  useEffect(() => {
+    if (!cityEmpty || worldSpots !== null) return undefined
+    let alive = true
+    fetchMapCities(null).then(items => { if (alive) setWorldSpots(items.reduce((n, b) => n + (b.spots ?? 0), 0)) }).catch(() => {})
+    return () => { alive = false }
+  }, [cityEmpty, worldSpots])
 
   // World: one bubble per city with spots (in the theme).
   useEffect(() => {
@@ -654,6 +685,12 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
         {tiles.mapbox && (
           <a className="wm-mapbox-logo" href="https://www.mapbox.com/" target="_blank" rel="noopener noreferrer" aria-label="Mapbox">mapbox</a>
         )}
+        {/* Arrived on World from one of the Map's own actions: the way back, for this session. */}
+        {center && world && backPill && cityName && (
+          <button type="button" className="wm-back-city tappable" style={{ bottom: peekH + 12 }} onClick={backToCity} data-testid="map-back-to-city">
+            <Icon name="chevron-back" size={16} />{t('dc.map.sheet.backToCity', { city: cityName })}
+          </button>
+        )}
         {/* Above the sheet: 🎲 Surprise me. */}
         {center && !worldView && shown.length > 0 && (
           <button type="button" className="wm-surprise tappable" style={{ bottom: peekH + 12 }} onClick={surprise} data-testid="map-surprise"><Icon name="dice-outline" size={20} />{t('dc.map.surprise')}</button>
@@ -673,6 +710,9 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
             planCount={plansOnly ? planItems.length : null}
             world={worldView ? { cities: bubbles.length } : null}
             onPick={s => { track('web_map_list_picked', { spot: s.id }); select(s, true) }}
+            emptyCity={showEmpty && !nearMe && !world && onScopeWorld ? { worldSpots, onWorld: () => goWorld('empty_banner') } : null}
+            onMoreWorld={!world && !nearMe && onScopeWorld && cityCount > 0 && cityCount <= 4 && theme === null && !todayOnly && results === null && !emptyArea ? () => goWorld('few_spots_subtitle') : null}
+            onSeenAll={!world && !nearMe && onScopeWorld && results === null ? () => goWorld('end_of_list') : null}
             topNote={plansOnly ? (
               <div className="pp-rows">
                 {planItems.slice(0, 30).map(({ plan, text }) => (
@@ -683,6 +723,15 @@ export default function MapScreen({ channelId, cityName, onOpenPlan, initialSpot
                     <Icon name="chevron-forward" size={18} style={{ color: 'var(--muted2)' }} />
                   </button>
                 ))}
+              </div>
+            ) : showEmpty && !nearMe && !world ? (
+              // A city with no spots (2026-12-19): the world first, then "Be the pioneer: play here today".
+              <div className="wm-empty-actions">
+                <button type="button" className="btn-primary wm-explore-btn" onClick={() => goWorld('empty_panel')}><Icon name="globe-outline" size={18} />{t('dc.map.sheet.exploreWorld')}</button>
+                <button type="button" className="wm-pioneer" style={{ width: '100%', margin: 0 }}
+                        onClick={() => { track('web_today_take_clicked', { store: deviceStore() ?? 'ios', surface: 'map_pioneer' }); openAppModal({ action: 'play', surface: 'map_pioneer' }) }}>
+                  {t('dc.map.sheet.pioneer')}
+                </button>
               </div>
             ) : showEmpty ? <EmptyCard today={today} t={t} /> : emptyArea ? (
               <button type="button" className="wm-pioneer"

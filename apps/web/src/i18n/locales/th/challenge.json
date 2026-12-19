@@ -478,7 +478,13 @@
         "peekTitle_other": "{{num}} สปอตให้สำรวจ",
         "planTitle_other": "{{num}} แพลนให้เข้าร่วม",
         "citiesTitle_other": "{{num}} เมืองบนแผนที่",
-        "worldSub": "แตะเมืองเพื่อดูสปอตของเมืองนั้น"
+        "worldSub": "แตะเมืองเพื่อดูสปอตของเมืองนั้น",
+        "noSpotsIn": "ยังไม่มีสปอตใน{{city}}",
+        "worldSpots_other": "{{count}} สปอตทั่วโลก",
+        "exploreWorld": "สำรวจทั่วโลก",
+        "moreWorld": "ยังมีอีกทั่วโลก",
+        "seenAll": "ดูครบแล้ว? สำรวจทั่วโลก",
+        "backToCity": "กลับไป{{city}}"
       },
       "surprise": "เซอร์ไพรส์ฉัน"
     },

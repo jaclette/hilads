@@ -492,7 +492,14 @@
         "planTitle_other": "{{num}} plans to join",
         "citiesTitle_one": "{{num}} city on the map",
         "citiesTitle_other": "{{num}} cities on the map",
-        "worldSub": "Tap a city to see its spots"
+        "worldSub": "Tap a city to see its spots",
+        "noSpotsIn": "No spots in {{city}} yet",
+        "worldSpots_one": "{{count}} spot around the world",
+        "worldSpots_other": "{{count}} spots around the world",
+        "exploreWorld": "Explore the world",
+        "moreWorld": "More around the world",
+        "seenAll": "Seen them all? Explore the world",
+        "backToCity": "Back to {{city}}"
       },
       "surprise": "Surprise me"
     },

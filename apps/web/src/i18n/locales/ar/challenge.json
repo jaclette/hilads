@@ -548,7 +548,18 @@
         "citiesTitle_few": "{{num}} مدن على الخريطة",
         "citiesTitle_many": "{{num}} مدينة على الخريطة",
         "citiesTitle_other": "{{num}} مدينة على الخريطة",
-        "worldSub": "اضغط على مدينة لترى أماكنها"
+        "worldSub": "اضغط على مدينة لترى أماكنها",
+        "noSpotsIn": "لا أماكن في {{city}} بعد",
+        "worldSpots_zero": "لا أماكن حول العالم",
+        "worldSpots_one": "مكان واحد حول العالم",
+        "worldSpots_two": "مكانان حول العالم",
+        "worldSpots_few": "{{count}} أماكن حول العالم",
+        "worldSpots_many": "{{count}} مكانًا حول العالم",
+        "worldSpots_other": "{{count}} مكان حول العالم",
+        "exploreWorld": "استكشف العالم",
+        "moreWorld": "المزيد حول العالم",
+        "seenAll": "شاهدتها كلها؟ استكشف العالم",
+        "backToCity": "العودة إلى {{city}}"
       },
       "surprise": "فاجئني"
     },

@@ -520,7 +520,16 @@
         "citiesTitle_few": "{{num}} города на карте",
         "citiesTitle_many": "{{num}} городов на карте",
         "citiesTitle_other": "{{num}} городов на карте",
-        "worldSub": "Нажми на город, чтобы увидеть его места"
+        "worldSub": "Нажми на город, чтобы увидеть его места",
+        "noSpotsIn": "{{city}}: пока нет мест",
+        "worldSpots_one": "{{count}} место по всему миру",
+        "worldSpots_few": "{{count}} места по всему миру",
+        "worldSpots_many": "{{count}} мест по всему миру",
+        "worldSpots_other": "{{count}} места по всему миру",
+        "exploreWorld": "Исследовать мир",
+        "moreWorld": "Ещё больше по всему миру",
+        "seenAll": "Всё посмотрел? Исследуй мир",
+        "backToCity": "Назад: {{city}}"
       },
       "surprise": "Удиви меня"
     },

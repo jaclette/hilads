@@ -492,7 +492,14 @@
         "planTitle_other": "जुड़ने के लिए {{num}} प्लान",
         "citiesTitle_one": "मैप पर {{num}} शहर",
         "citiesTitle_other": "मैप पर {{num}} शहर",
-        "worldSub": "किसी शहर पर टैप करें और उसके स्पॉट देखें"
+        "worldSub": "किसी शहर पर टैप करें और उसके स्पॉट देखें",
+        "noSpotsIn": "{{city}} में अभी कोई स्पॉट नहीं",
+        "worldSpots_one": "दुनिया भर में {{count}} स्पॉट",
+        "worldSpots_other": "दुनिया भर में {{count}} स्पॉट",
+        "exploreWorld": "दुनिया देखो",
+        "moreWorld": "दुनिया भर में और भी",
+        "seenAll": "सब देख लिए? दुनिया देखो",
+        "backToCity": "{{city}} पर वापस"
       },
       "surprise": "सरप्राइज़ करो"
     },

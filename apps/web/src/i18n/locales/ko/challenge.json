@@ -478,7 +478,13 @@
         "peekTitle_other": "탐험할 스팟 {{num}}곳",
         "planTitle_other": "참여할 수 있는 플랜 {{num}}개",
         "citiesTitle_other": "지도 위 도시 {{num}}곳",
-        "worldSub": "도시를 탭해 스팟을 확인해요"
+        "worldSub": "도시를 탭해 스팟을 확인해요",
+        "noSpotsIn": "{{city}}에는 아직 스팟이 없어요",
+        "worldSpots_other": "전 세계 스팟 {{count}}곳",
+        "exploreWorld": "세계 둘러보기",
+        "moreWorld": "전 세계에 더 있어요",
+        "seenAll": "다 봤나요? 세계 둘러보기",
+        "backToCity": "{{city}}(으)로 돌아가기"
       },
       "surprise": "랜덤 추천"
     },

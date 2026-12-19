@@ -503,7 +503,14 @@
         "planTitle_other": "{{num}} piani a cui unirti",
         "citiesTitle_one": "{{num}} città sulla mappa",
         "citiesTitle_other": "{{num}} città sulla mappa",
-        "worldSub": "Tocca una città per vederne gli spot"
+        "worldSub": "Tocca una città per vederne gli spot",
+        "noSpotsIn": "Ancora nessuno spot a {{city}}",
+        "worldSpots_one": "{{count}} spot nel mondo",
+        "worldSpots_other": "{{count}} spot nel mondo",
+        "exploreWorld": "Esplora il mondo",
+        "moreWorld": "Altri in giro per il mondo",
+        "seenAll": "Visti tutti? Esplora il mondo",
+        "backToCity": "Torna a {{city}}"
       },
       "surprise": "Sorprendimi"
     },

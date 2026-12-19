@@ -14087,3 +14087,18 @@ div.tr-status { cursor: default; }
 .pp-done-row.is-done .pp-done-label { color: var(--muted); text-decoration: line-through; }
 .flash-toast-region { position: fixed; left: 0; right: 0; bottom: 0; z-index: 950; pointer-events: none; }
 .flash-toast { bottom: calc(88px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; }
+
+/* ── Map → World (2026-12-19; the app's MapSheet): empty city banner, few-spots link, the row after the list, Back to {city} ── */
+.wm-explore { flex-shrink: 0; min-height: 40px; max-width: 42%; padding: 6px 14px; border: 0; border-radius: 20px; background: var(--on-peek); color: var(--peek-ink);
+              font: inherit; font-size: var(--fs-sm, 14px); font-weight: 800; line-height: 1.2; cursor: pointer; }
+.wm-more-world { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 24px; padding: 0; border: 0; background: none;
+                 color: var(--on-peek); font: inherit; font-size: var(--fs-xs); font-weight: 700; text-decoration: underline; cursor: pointer; }
+.wm-seen-all { display: flex; align-items: center; gap: var(--sp-12); width: calc(100% - 32px); margin: var(--sp-8) 16px 16px; min-height: 56px; padding: 0 12px;
+               border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
+.wm-seen-all-icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-tint, var(--surface2)); color: var(--primary-text); flex-shrink: 0; }
+.wm-seen-all-text { flex: 1; font-weight: 700; color: var(--text); }
+.wm-empty-actions { display: flex; flex-direction: column; gap: var(--sp-8); padding: var(--sp-8) 16px; }
+.wm-explore-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.wm-back-city { position: absolute; left: 16px; z-index: 1050; display: inline-flex; align-items: center; gap: 4px; max-width: 70%; min-height: 40px; padding: 0 14px;
+                border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-weight: 800;
+                box-shadow: 0 4px 14px rgba(0,0,0,.14); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
