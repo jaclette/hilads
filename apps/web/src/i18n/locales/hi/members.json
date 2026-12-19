@@ -121,7 +121,9 @@
     "days_one": "{{count}} दिन पहले जुड़े",
     "days_other": "{{count}} दिन पहले जुड़े",
     "welcomed_one": "{{count}} लोगों ने स्वागत किया",
-    "welcomed_other": "{{count}} लोगों ने स्वागत किया"
+    "welcomed_other": "{{count}} लोगों ने स्वागत किया",
+    "new_one": "{{n}} नया",
+    "new_other": "{{n}} नए"
   },
   "welcome": {
     "cta": "स्वागत",

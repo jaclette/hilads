@@ -2821,6 +2821,9 @@ export async function fetchHiHub(guestId, cityId) {
 }
 /** target: 'city_<n>' | 'world' | 'event:<channelId>' | 'dm:<conversationId>' */
 export const setChatMute = (target, muted, guestId) => postJson('/hi/mute', { target, muted, ...(guestId ? { guestId } : {}) })
+/** New people (2026-12-20): the scope's Just landed row has been on screen (accounts only). */
+export const markPeopleSeen = (scope, cityId) =>
+  postJson('/hi/people-seen', { scope, ...(scope === 'city' ? { cityId: Number(String(cityId).replace(/^city_/, '')) } : {}) })
 export const markPlanRead = (channelId, guestId) => postJson(`/events/${channelId}/mark-read`, guestId ? { guestId } : {})
 
 /** Settings › Blocked users (as the app): the blocks I made. GET /users/me/blocks. */

@@ -19,6 +19,8 @@ import { placeholderStyle } from '../../lib/thumbhash'
 
 const MAX_SEGMENTS = 8
 const MOSAIC_MAX = 6
+/** "N more cities played" (2026-12-20, as the app): each tap unfolds this many more cards under the grid. */
+const MORE_BATCH = 6
 
 /**
  * Today's photos by city and by country (GET /daily/today/countries), loaded
@@ -143,6 +145,12 @@ export default function TodayCountries({ today, data }) {
   const challenge = today?.challenge ?? null
   const cities = todayCities(data)
   const swiped = useSwipedStack()
+  // How many cards the grid shows: MOSAIC_MAX, then MORE_BATCH more per tap (back to MOSAIC_MAX on a new challenge).
+  const [shownCount, setShownCount] = useState(MOSAIC_MAX)
+  const [fresh, setFresh] = useState(null)
+  const [moreState, setMoreState] = useState('idle')
+  const [moreFor, setMoreFor] = useState(challenge?.id ?? null)
+  if (moreFor !== (challenge?.id ?? null)) { setMoreFor(challenge?.id ?? null); setShownCount(MOSAIC_MAX); setFresh(null); setMoreState('idle') }
   // Nobody played yet: yesterday's best cities teach the idea.
   const [tour, setTour] = useState(null)
   const empty = !!data && cities.length === 0
@@ -161,11 +169,30 @@ export default function TodayCountries({ today, data }) {
   // My photo leads its city's pile, labelled "You", for me only (others still see the most liked first).
   const mineId = myProof?.status === 'approved' ? myProof.id : null
   const withMine = (g) => (mineId && g.ids.includes(mineId) ? { ...g, top: myProof, ids: [mineId, ...g.ids.filter(id => id !== mineId)] } : g)
-  // The mosaic: my city first, then the most liked.
-  const cards = [...cities].sort((a, b) =>
+  // The mosaic: my city first, then the most liked (all its photos' likes), then the most photos; MOSAIC_MAX, then
+  // the batches "N more cities played" unfolded. The title's count and the button's come from the same list.
+  const ranked = [...cities].sort((a, b) =>
     Number(isMine(b)) - Number(isMine(a))
     || (b.totalLikes ?? b.top.voteCount) - (a.totalLikes ?? a.top.voteCount)
-    || b.count - a.count).slice(0, MOSAIC_MAX).map(withMine)
+    || b.count - a.count)
+  const cards = ranked.slice(0, shownCount).map(withMine)
+  const rest = ranked.slice(shownCount)
+  // The next batch's photos come before its cards unfold; a failure (offline) says so.
+  const showMore = async () => {
+    if (moreState === 'loading' || rest.length === 0) return
+    track('today_more_cities', { remaining: rest.length, shown: cards.length, platform_surface: 'web' })
+    setMoreState('loading')
+    const urls = rest.slice(0, MORE_BATCH).map(g => thumbUrl(g.top.thumbUrl ?? g.top.photoUrl)).filter(Boolean)
+    const loadOne = (u) => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = u })
+    const ok = urls.length === 0 || await Promise.race([
+      Promise.all(urls.map(loadOne)).then(r => r.some(Boolean)),
+      new Promise(r => setTimeout(() => r(true), 6000)),   // slow: unfold anyway, the cards load their photos
+    ])
+    if (!ok) { setMoreState('failed'); setTimeout(() => setMoreState(m => (m === 'failed' ? 'idle' : m)), 3000); return }
+    setFresh(shownCount)
+    setShownCount(n => n + MORE_BATCH)
+    setMoreState('idle')
+  }
   const theme = themeColor(challenge.special ? 'special' : challenge.theme?.key)
   // Yesterday's podium first, one card per city; only with yesterday's challenge above them (photos without their
   // question read as noise).
@@ -199,12 +226,15 @@ export default function TodayCountries({ today, data }) {
           )}
           <div className="tc-grid">
             {cities.length > 0
-              ? cards.map(g => <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={photo => openCity(g, photo)} mineId={mineId} />)
+              ? cards.map((g, i) => <CityCard key={g.city.id} group={g} pileColor={theme.fill} badge={seasonal?.theme.emoji} onOpen={photo => openCity(g, photo)} mineId={mineId}
+                                              enter={fresh !== null && i >= fresh ? i - fresh : null} />)
               : yesterday.map(({ s, i }) => <CityCard key={s.proof.id} faded pileColor={beforeTheme.fill} group={{
                   city: { id: s.city.id, name: s.city.name, country: s.city.country ?? '' }, count: s.count ?? 1, authorCount: null,
                   authors: [], totalLikes: null, latestAt: 0, unseen: false, ids: [s.proof.id], top: s.proof,
                 }} onOpen={() => openDaily('photos', { list: slides.map(x => x.proof), proofId: slides[i].proof.id, source: 'today_empty' })} />)}
           </div>
+          {/* The cities the grid doesn't show yet (2026-12-20, docs/mockups/today-more-cities.html): gone once all are in. */}
+          {cities.length > 0 && rest.length > 0 && <MoreCities rest={rest} state={moreState} onPress={showMore} t={t} />}
           {/* Until the first swipe ever: the piles can be swiped. */}
           {cities.length > 0 && !swiped && hintViewsAtLoad < HINT_MAX_VIEWS && cards.some(g => g.count > 1) && <SwipeHint text={t('mosaic.swipeHint')} />}
           {cities.length === 0 && yesterday.length === 0 && <p className="dc-muted">{t('countries.emptyBody')}</p>}
@@ -221,7 +251,7 @@ export default function TodayCountries({ today, data }) {
  * its players and its likes. `faded`:
  * yesterday's card in the empty state.
  */
-function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = null }) {
+function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = null, enter = null }) {
   const { t, i18n } = useDc()
   const photos = usePilePhotos(group, i18n.language)
   const n = photos.length
@@ -317,7 +347,8 @@ function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = nul
   }, [swipeable]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <button type="button" className={`tc-card${faded ? ' tc-card--faded' : ''}${swipeable ? ' tc-card--pile' : ''}`}
+    <button type="button" className={`tc-card${faded ? ' tc-card--faded' : ''}${swipeable ? ' tc-card--pile' : ''}${enter !== null ? ' tc-card--enter' : ''}`}
+            style={enter !== null ? { animationDelay: `${enter * 70}ms` } : undefined}
             onClick={e => { if (dragged.current) { e.preventDefault(); dragged.current = false; return } onOpen(p.id) }}
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
             onPointerCancel={() => { drag.current = null; setTop(0, 'transform 200ms ease') }}
@@ -446,4 +477,31 @@ function claimNudge() {
   if (nudged) return false
   nudged = true
   return true
+}
+
+/**
+ * "5 more cities played" (owner, 2026-12-20, as the app): an orange pill with the next cities' flags (up to 4, one per
+ * country, hopping one after another every 2.4 s), "{n} more cities played", their names on one line and a chevron
+ * nudging down; still with reduced motion (index.css). A tap unfolds the next batch ("Loading…" meanwhile).
+ */
+function MoreCities({ rest, state, onPress, t }) {
+  const flags = rest.map(g => (g.city.country ?? '').toUpperCase()).filter((c, i, all) => !!c && all.indexOf(c) === i).slice(0, 4)
+  const names = rest.map(g => shortCityName(g.city.name)).join(', ')
+  const count = t('today.moreCities', { count: rest.length })
+  return (
+    <div className="tc-more-wrap">
+      <button type="button" className="tc-more" onClick={onPress} disabled={state === 'loading'} aria-busy={state === 'loading'}
+              aria-label={`${count}. ${names}`} data-testid="today-more-cities">
+        <span className="tc-more-flags" aria-hidden="true">
+          {flags.map((c, i) => <span key={c} className="tc-more-flag" style={{ animationDelay: `${i * 150}ms` }}><FlagSticker country={c} size={36} /></span>)}
+        </span>
+        <span className="tc-more-text" aria-hidden="true">
+          <b>{state === 'loading' ? t('today.moreLoading') : count}</b>
+          {state !== 'loading' && <small>{names}</small>}
+        </span>
+        <span className="tc-more-chev" aria-hidden="true"><Icon name="chevron-down" size={22} /></span>
+      </button>
+      {state === 'failed' && <p className="tc-more-error" role="status">{t('today.moreFailed')}</p>}
+    </div>
+  )
 }

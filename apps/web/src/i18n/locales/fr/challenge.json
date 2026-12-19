@@ -618,7 +618,11 @@
       "links": {
         "twistTitle": "Proposer le Local Twist de demain",
         "twistSub": "Pour les locaux, jusqu'à {{time}}"
-      }
+      },
+      "moreCities_one": "{{count}} autre ville a joué",
+      "moreCities_other": "{{count}} autres villes ont joué",
+      "moreLoading": "Chargement…",
+      "moreFailed": "Impossible de charger plus de villes"
     },
     "spot": {
       "rankWeekFirst": "Le plus voté cette semaine à {{city}}",

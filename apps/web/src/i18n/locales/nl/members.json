@@ -121,7 +121,9 @@
     "days_one": "{{count}} dag geleden erbij",
     "days_other": "{{count}} dagen geleden erbij",
     "welcomed_one": "{{count}} persoon heette ze welkom",
-    "welcomed_other": "{{count}} mensen heetten ze welkom"
+    "welcomed_other": "{{count}} mensen heetten ze welkom",
+    "new_one": "{{n}} nieuw",
+    "new_other": "{{n}} nieuw"
   },
   "welcome": {
     "cta": "Welkom",

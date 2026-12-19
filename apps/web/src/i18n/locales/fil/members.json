@@ -121,7 +121,9 @@
     "days_one": "sumali {{count}} araw na ang nakalipas",
     "days_other": "sumali {{count}} araw na ang nakalipas",
     "welcomed_one": "{{count}} ang bumati sa kanya",
-    "welcomed_other": "{{count}} ang bumati sa kanya"
+    "welcomed_other": "{{count}} ang bumati sa kanya",
+    "new_one": "{{n}} bago",
+    "new_other": "{{n}} bago"
   },
   "welcome": {
     "cta": "Welcome",

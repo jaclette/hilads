@@ -169,7 +169,13 @@
     "welcomed_two": "رحّب به: {{count}}",
     "welcomed_few": "رحّب به: {{count}}",
     "welcomed_many": "رحّب به: {{count}}",
-    "welcomed_other": "رحّب به: {{count}}"
+    "welcomed_other": "رحّب به: {{count}}",
+    "new_zero": "{{n}} جديد",
+    "new_one": "{{n}} جديد",
+    "new_two": "{{n}} جديدان",
+    "new_few": "{{n}} جدد",
+    "new_many": "{{n}} جديدًا",
+    "new_other": "{{n}} جديد"
   },
   "welcome": {
     "cta": "رحّب",

@@ -121,7 +121,9 @@
     "days_one": "joined {{count}} day ago",
     "days_other": "joined {{count}} days ago",
     "welcomed_one": "{{count}} person welcomed them",
-    "welcomed_other": "{{count}} people welcomed them"
+    "welcomed_other": "{{count}} people welcomed them",
+    "new_one": "{{n}} new",
+    "new_other": "{{n}} new"
   },
   "welcome": {
     "cta": "Welcome",

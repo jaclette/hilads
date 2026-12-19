@@ -588,7 +588,10 @@
       "links": {
         "twistTitle": "내일의 Local Twist 제안하기",
         "twistSub": "현지인 전용, {{time}}까지"
-      }
+      },
+      "moreCities_other": "{{count}}개 도시가 더 참여했어요",
+      "moreLoading": "불러오는 중…",
+      "moreFailed": "도시를 더 불러오지 못했어요"
     },
     "spot": {
       "rankWeekFirst": "이번 주 {{city}} 최다 득표",

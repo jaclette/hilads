@@ -121,7 +121,8 @@
     "days_one": "{{count}} 天前加入",
     "days_other": "{{count}} 天前加入",
     "welcomed_one": "已有 {{count}} 人欢迎",
-    "welcomed_other": "已有 {{count}} 人欢迎"
+    "welcomed_other": "已有 {{count}} 人欢迎",
+    "new_other": "{{n}} 位新人"
   },
   "welcome": {
     "cta": "欢迎",

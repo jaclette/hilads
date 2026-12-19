@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { fetchHiCounts } from '../api'
+import { fetchHiCounts, markPeopleSeen } from '../api'
 
 /**
  * The header Hi icon's state, one shared store, like the app's (backend Hi::counts is the one source
@@ -32,6 +32,18 @@ let soon = null
 export function bumpHi(ms = 1200) {
   if (soon) clearTimeout(soon)
   soon = setTimeout(() => { soon = null; refreshHi() }, ms)
+}
+
+/**
+ * New people (2026-12-20, as the app): unseen newcomers per scope (Hi::counts newPeople, null for a guest). A scope's
+ * Just landed row came on screen: its indicators go at once, the server keeps it for the account, then a refresh.
+ */
+export const newPeopleIn = (c, scope) => (scope === 'city' ? c.newPeople?.city : c.newPeople?.world) ?? 0
+export const hasNewPeople = (c) => newPeopleIn(c, 'city') > 0 || newPeopleIn(c, 'world') > 0
+export const peopleCount = (n) => (n > 9 ? '9+' : String(n))
+export function seePeople(scope, cityId) {
+  if (state.newPeople) set({ ...state, newPeople: { ...state.newPeople, [scope]: scope === 'city' && state.newPeople.city === null ? null : 0 } })
+  markPeopleSeen(scope, cityId).then(() => refreshHi()).catch(() => {})
 }
 
 export function useHiCounts() {

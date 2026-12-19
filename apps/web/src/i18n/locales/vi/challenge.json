@@ -588,7 +588,10 @@
       "links": {
         "twistTitle": "Đề xuất Local Twist cho ngày mai",
         "twistSub": "Cho dân địa phương, đến {{time}}"
-      }
+      },
+      "moreCities_other": "Thêm {{count}} thành phố đã chơi",
+      "moreLoading": "Đang tải…",
+      "moreFailed": "Không tải thêm được thành phố"
     },
     "spot": {
       "rankWeekFirst": "Nhiều bình chọn nhất tuần này ở {{city}}",

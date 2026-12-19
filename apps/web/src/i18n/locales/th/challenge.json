@@ -588,7 +588,10 @@
       "links": {
         "twistTitle": "เสนอ Local Twist ของพรุ่งนี้",
         "twistSub": "สำหรับคนท้องถิ่น ถึง {{time}}"
-      }
+      },
+      "moreCities_other": "อีก {{count}} เมืองที่เล่นแล้ว",
+      "moreLoading": "กำลังโหลด…",
+      "moreFailed": "โหลดเมืองเพิ่มไม่ได้"
     },
     "spot": {
       "rankWeekFirst": "โหวตเยอะสุดสัปดาห์นี้ใน{{city}}",

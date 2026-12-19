@@ -242,7 +242,8 @@
     "title": "Hi",
     "a11yCount_one": "Hi, {{count}} usapang naghihintay",
     "a11yCount_other": "Hi, {{count}} usapang naghihintay",
-    "a11yNew": "Hi, may bagong message sa mga chat"
+    "a11yNew": "Hi, may bagong message sa mga chat",
+    "a11yNewPeople": "mga bagong tao"
   },
   "hiHub": {
     "channels": "Mga channel",

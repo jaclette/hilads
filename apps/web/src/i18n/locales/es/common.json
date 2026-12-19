@@ -242,7 +242,8 @@
     "title": "Hi",
     "a11yCount_one": "Hi, {{count}} conversación pendiente",
     "a11yCount_other": "Hi, {{count}} conversaciones pendientes",
-    "a11yNew": "Hi, mensajes nuevos en los chats"
+    "a11yNew": "Hi, mensajes nuevos en los chats",
+    "a11yNewPeople": "gente nueva"
   },
   "hiHub": {
     "channels": "Canales",

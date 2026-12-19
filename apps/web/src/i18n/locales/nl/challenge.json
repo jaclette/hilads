@@ -605,7 +605,11 @@
       "links": {
         "twistTitle": "Local Twist van morgen voorstellen",
         "twistSub": "Voor locals, tot {{time}}"
-      }
+      },
+      "moreCities_one": "Nog {{count}} stad speelde mee",
+      "moreCities_other": "Nog {{count}} steden speelden mee",
+      "moreLoading": "Laden…",
+      "moreFailed": "Kon geen extra steden laden"
     },
     "spot": {
       "rankWeekFirst": "Meeste stemmen deze week in {{city}}",

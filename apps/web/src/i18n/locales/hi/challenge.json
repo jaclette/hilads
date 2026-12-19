@@ -605,7 +605,11 @@
       "links": {
         "twistTitle": "कल का Local Twist सुझाएँ",
         "twistSub": "लोकल्स के लिए, {{time}} तक"
-      }
+      },
+      "moreCities_one": "{{count}} और शहर ने खेला",
+      "moreCities_other": "{{count}} और शहरों ने खेला",
+      "moreLoading": "लोड हो रहा है…",
+      "moreFailed": "और शहर लोड नहीं हो सके"
     },
     "spot": {
       "rankWeekFirst": "इस हफ़्ते {{city}} में सबसे ज़्यादा वोट",

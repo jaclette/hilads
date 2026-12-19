@@ -605,7 +605,11 @@
       "links": {
         "twistTitle": "Propose tomorrow's Local Twist",
         "twistSub": "For locals, until {{time}}"
-      }
+      },
+      "moreCities_one": "{{count}} more city played",
+      "moreCities_other": "{{count}} more cities played",
+      "moreLoading": "Loading…",
+      "moreFailed": "Couldn't load more cities"
     },
     "spot": {
       "rankWeekFirst": "Top voted this week in {{city}}",

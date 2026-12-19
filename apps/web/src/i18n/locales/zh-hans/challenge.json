@@ -588,7 +588,10 @@
       "links": {
         "twistTitle": "提一个明天的 Local Twist",
         "twistSub": "限本地人，截至 {{time}}"
-      }
+      },
+      "moreCities_other": "还有 {{count}} 座城市参与了",
+      "moreLoading": "加载中…",
+      "moreFailed": "无法加载更多城市"
     },
     "spot": {
       "rankWeekFirst": "本周 {{city}} 得票最多",

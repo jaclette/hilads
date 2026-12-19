@@ -121,7 +121,9 @@
     "days_one": "arrivato {{count}} giorno fa",
     "days_other": "arrivato {{count}} giorni fa",
     "welcomed_one": "{{count}} persona gli ha dato il benvenuto",
-    "welcomed_other": "{{count}} persone gli hanno dato il benvenuto"
+    "welcomed_other": "{{count}} persone gli hanno dato il benvenuto",
+    "new_one": "{{n}} nuovo",
+    "new_other": "{{n}} nuovi"
   },
   "welcome": {
     "cta": "Benvenuto",

@@ -588,7 +588,10 @@
       "links": {
         "twistTitle": "Usulkan Local Twist besok",
         "twistSub": "Untuk warga lokal, sampai {{time}}"
-      }
+      },
+      "moreCities_other": "{{count}} kota lagi sudah bermain",
+      "moreLoading": "Memuat…",
+      "moreFailed": "Gagal memuat kota lainnya"
     },
     "spot": {
       "rankWeekFirst": "Vote terbanyak minggu ini di {{city}}",

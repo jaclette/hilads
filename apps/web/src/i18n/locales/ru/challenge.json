@@ -639,7 +639,13 @@
       "links": {
         "twistTitle": "Предложить Local Twist на завтра",
         "twistSub": "Для местных, до {{time}}"
-      }
+      },
+      "moreCities_one": "Ещё {{count}} город сыграл",
+      "moreCities_few": "Ещё {{count}} города сыграли",
+      "moreCities_many": "Ещё {{count}} городов сыграли",
+      "moreCities_other": "Ещё {{count}} города сыграли",
+      "moreLoading": "Загрузка…",
+      "moreFailed": "Не удалось загрузить другие города"
     },
     "spot": {
       "rankWeekFirst": "Лидер недели в городе {{city}}",

@@ -121,7 +121,8 @@
     "days_one": "เข้าร่วมเมื่อ {{count}} วันก่อน",
     "days_other": "เข้าร่วมเมื่อ {{count}} วันก่อน",
     "welcomed_one": "มี {{count}} คนต้อนรับแล้ว",
-    "welcomed_other": "มี {{count}} คนต้อนรับแล้ว"
+    "welcomed_other": "มี {{count}} คนต้อนรับแล้ว",
+    "new_other": "ใหม่ {{n}} คน"
   },
   "welcome": {
     "cta": "ยินดีต้อนรับ",

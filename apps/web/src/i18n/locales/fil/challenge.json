@@ -605,7 +605,11 @@
       "links": {
         "twistTitle": "I-suggest ang Local Twist bukas",
         "twistSub": "Para sa locals, hanggang {{time}}"
-      }
+      },
+      "moreCities_one": "{{count}} pang lungsod ang naglaro",
+      "moreCities_other": "{{count}} pang lungsod ang naglaro",
+      "moreLoading": "Naglo-load…",
+      "moreFailed": "Hindi ma-load ang iba pang lungsod"
     },
     "spot": {
       "rankWeekFirst": "Pinakamaraming votes ngayong linggo sa {{city}}",

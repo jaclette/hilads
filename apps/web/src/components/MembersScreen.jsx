@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useTranslation } from 'react-i18next'
 import { fetchMembers, fetchMembersSummary, sendWave } from '../api'
 import { track } from '../lib/analytics'
+import { newPeopleIn, peopleCount, seePeople, useHiCounts } from '../lib/hiCounts'
 import { thumbUrl } from '../lib/imageThumb'
 import { countryToFlag } from '../lib/countryFlag'
 import { avatarColors } from '../lib/avatarColors'
@@ -153,6 +154,9 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
   const [cityQuery, setCityQuery] = useState('')
   const scope = useMemo(() => (world ? { scope: 'world', cityId: worldCity } : { scope: 'city', cityId }), [world, worldCity, cityId])
   const [summary, setSummary] = useState(null)
+  const hiCounts = useHiCounts()
+  const landedRef = useRef(null)
+  const seenDone = useRef(false)
   const [filter, setFilter] = useState('all')
   const [ownQuery, setQuery] = useState('')
   // Embedded in Hi › People: the screen's one search bar drives it.
@@ -210,7 +214,26 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
   const searching = q.length > 0
   const hereOthers = (summary?.hereNow || []).filter(p => p.id !== account?.id).length
   // Just landed: the scope's 10 latest sign-ups (a small city topped up from the world); an older server: the week's arrivals.
-  const landed = (summary?.recent ?? summary?.justLanded ?? []).filter(p => p.id !== account?.id)
+  const landedAll = (summary?.recent ?? summary?.justLanded ?? []).filter(p => p.id !== account?.id)
+  // New people (2026-12-20): the unseen first; "Just landed · k new"; seen once half the row has been on screen.
+  const landed = [...landedAll.filter(p => p.unseen), ...landedAll.filter(p => !p.unseen)]
+  const landedNew = summary?.newcomers?.count ?? 0
+  const scopeNew = newPeopleIn(hiCounts, world ? 'world' : 'city')
+  // The Just landed row half on screen (it lives in the page's scroll): its newcomers are seen.
+  const landedShown = !searching && worldCity === null && landed.length > 0
+  useEffect(() => {
+    const el = landedRef.current
+    if (!el || !account || seenDone.current || (scopeNew === 0 && landedNew === 0)) return undefined
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || seenDone.current) return
+      seenDone.current = true
+      seePeople(world ? 'world' : 'city', cityId)
+      io.disconnect()
+    }, { threshold: 0.5 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [landedShown, scopeNew, landedNew, account, world, cityId])
+
   const cityMatches = world && searching && summary?.cities ? summary.cities.filter(c => c.name.toLowerCase().includes(q.toLowerCase())).slice(0, 8) : []
   const selectedCity = worldCity !== null ? summary?.cities?.find(c => c.id === worldCity) : null
   const filters = FILTERS.filter(f => f !== 'friends' || !!account)
@@ -294,12 +317,12 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
         </>)}
 
         {!searching && worldCity === null && landed.length > 0 && (<>
-          <div className="mb-sec"><span>{t('landed.title')}</span></div>
-          <div className="mb-strip">
+          <div className="mb-sec"><span>{landedNew > 0 ? `${t('landed.title')} · ${t('landed.new', { count: landedNew, n: peopleCount(landedNew) })}` : t('landed.title')}</span></div>
+          <div className="mb-strip" ref={landedRef}>
             {landed.map(p => {
               const me = p.id === account?.id
               const away = !world && !!p.fill
-              const fresh = p.isNew ?? true   // an older server only sent the week's arrivals
+              const fresh = !!p.unseen || (p.isNew ?? true)   // an older server only sent the week's arrivals
               const joined = p.joinedDays === 0 ? t('landed.today') : p.joinedDays === 1 ? t('landed.yesterday') : t('landed.days', { count: p.joinedDays ?? 0 })
               return (
                 <div key={p.id} className="mb-landed">
@@ -359,7 +382,7 @@ export default function MembersScreen({ scope: initialScope, account, onBack, on
         </div>
         {!searching && (
           <div className="mb-chips" role="tablist">
-            {filters.map(f => <button type="button" role="tab" key={f} aria-selected={filter === f} className={`mb-chip${filter === f ? ' is-on' : ''}`} onClick={() => pickFilter(f)}>{t(`filter.${f}`)}</button>)}
+            {filters.map(f => <button type="button" role="tab" key={f} aria-selected={filter === f} className={`mb-chip${filter === f ? ' is-on' : ''}`} onClick={() => pickFilter(f)}>{t(`filter.${f}`)}{f === 'new' && scopeNew > 0 && <span className="hi-new-dot" aria-hidden="true" />}</button>)}
           </div>
         )}
 

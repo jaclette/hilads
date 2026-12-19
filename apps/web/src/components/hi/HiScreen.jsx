@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchHiHub, fetchMembers } from '../../api'
 import { track } from '../../lib/analytics'
-import { refreshHi, useHiCounts } from '../../lib/hiCounts'
+import { hasNewPeople, newPeopleIn, peopleCount, refreshHi, useHiCounts } from '../../lib/hiCounts'
 import { shortCityName } from '../../i18n/cityName'
 import { CityFlag } from '../CityName'
 import BackButton from '../BackButton'
@@ -212,6 +212,7 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
               <button key={k} type="button" role="tab" aria-selected={view === k} className={`chat-scope-btn${view === k ? ' chat-scope-btn--on' : ''}`} onClick={() => setView(k)}>
                 <span className="chat-scope-label">{k === 'chats' ? t('hiHub.chats') : t('hiHub.peopleTab')}</span>
                 {k === 'chats' && counts.count > 0 && <span className="chat-scope-badge">{counts.count > 99 ? '99+' : counts.count}</span>}
+                {k === 'people' && view === 'chats' && hasNewPeople(counts) && <span className="hi-new-dot" aria-hidden="true" />}
               </button>
             ))}
           </div>
@@ -230,10 +231,12 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
                              <button type="button" role="tab" aria-selected={peopleScope === 'city'} className={`chat-scope-btn${peopleScope === 'city' ? ' chat-scope-btn--on' : ''}`}
                                      onClick={() => { setPeopleScope('city'); track('hi_people_scope', { scope: 'city', platform: 'web' }) }}>
                                <CityFlag country={city.country} /><span className="chat-scope-label">{people?.cityMembers != null ? `${cityName} · ${people.cityMembers}` : cityName}</span>
+                               {newPeopleIn(counts, 'city') > 0 && <span className="chat-scope-badge">+{peopleCount(newPeopleIn(counts, 'city'))}</span>}
                              </button>
                              <button type="button" role="tab" aria-selected={peopleScope === 'world'} className={`chat-scope-btn${peopleScope === 'world' ? ' chat-scope-btn--on' : ''}`}
                                      onClick={() => { setPeopleScope('world'); track('hi_people_scope', { scope: 'world', platform: 'web' }) }}>
                                <Icon name="globe-outline" size={16} /><span className="chat-scope-label">{people ? `${t('scope.world')} · ${people.worldMembers}` : t('scope.world')}</span>
+                               {newPeopleIn(counts, 'world') > 0 && <span className="hi-new-dot" aria-hidden="true" />}
                              </button>
                            </div>
                          ) : null} />

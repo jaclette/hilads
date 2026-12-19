@@ -121,7 +121,8 @@
     "days_one": "tham gia {{count}} ngày trước",
     "days_other": "tham gia {{count}} ngày trước",
     "welcomed_one": "{{count}} người đã chào mừng",
-    "welcomed_other": "{{count}} người đã chào mừng"
+    "welcomed_other": "{{count}} người đã chào mừng",
+    "new_other": "{{n}} người mới"
   },
   "welcome": {
     "cta": "Chào mừng",

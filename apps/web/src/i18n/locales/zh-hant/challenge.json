@@ -588,7 +588,10 @@
       "links": {
         "twistTitle": "提議明天的 Local Twist",
         "twistSub": "限在地人，{{time}} 前"
-      }
+      },
+      "moreCities_other": "還有 {{count}} 座城市參與了",
+      "moreLoading": "載入中…",
+      "moreFailed": "無法載入更多城市"
     },
     "spot": {
       "rankWeekFirst": "{{city}}本週最多票",

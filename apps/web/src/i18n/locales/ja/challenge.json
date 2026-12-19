@@ -588,7 +588,10 @@
       "links": {
         "twistTitle": "明日の Local Twist を提案",
         "twistSub": "地元の人向け・{{time}}まで"
-      }
+      },
+      "moreCities_other": "ほかに {{count}} 都市がプレイ",
+      "moreLoading": "読み込み中…",
+      "moreFailed": "都市を読み込めませんでした"
     },
     "spot": {
       "rankWeekFirst": "今週の{{city}}で最多得票",
