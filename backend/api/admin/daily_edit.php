@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 : DailyAdminService::createChallenge([
                     'text' => $p['text'] ?? '', 'context' => $p['context'] ?? '',
                     'date' => $p['date'] ?? '', 'status' => $p['status'] ?? 'draft',
-                    'theme' => $p['theme'] ?? '',
+                    'theme' => $p['theme'] ?? '', 'on_map' => !empty($p['on_map']),
                 ]);
             flash_set('success', 'Saved.');
             admin_redirect('/admin/daily/' . $row['id']);
@@ -57,6 +57,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isNew) {
                 DailyAdminService::moveChallenge($challenge['id'], $newDate);
             }
             $fields = ['text' => $p['text'] ?? '', 'context' => $p['context'] ?? '', 'theme' => $p['theme'] ?? ''];
+            if (Spots::hasMapFlags()) {
+                $fields['on_map'] = !empty($p['on_map']);
+            }
             if (!$isReserve && !$isPublished) {
                 $fields['status'] = $p['status'] ?? 'draft';
             }
@@ -294,6 +297,15 @@ daily_styles();
                             <option value="draft" <?= $status === 'draft' ? 'selected' : '' ?>>Draft (not published by the drop)</option>
                             <option value="scheduled" <?= $status === 'scheduled' ? 'selected' : '' ?>>Scheduled (goes live at its drop)</option>
                         </select>
+                    </div>
+                <?php endif; ?>
+                <?php if (Spots::hasMapFlags()): ?>
+                    <div class="form-group">
+                        <label style="display:flex;gap:8px;align-items:center;font-weight:600">
+                            <input type="checkbox" name="on_map" value="1" <?= !$isNew && DailyProofRepository::bool($challenge['on_map'] ?? false) ? 'checked' : '' ?>>
+                            Shows on the map
+                        </label>
+                        <div class="hint">On: its photos become spots on the Map tab (pins, city counts, World bubbles, map search). Off: they stay on Today, World, Passport, votes and points, never on the map. For real places only (a café, a street, a market), not a shoe or a sky. New challenges start off.</div>
                     </div>
                 <?php endif; ?>
                 <div class="form-actions"><button class="btn btn-primary" type="submit">Save</button></div>

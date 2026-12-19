@@ -6147,4 +6147,15 @@ $testE2e = "SELECT user_id FROM user_signups WHERE store_referrer ~ 'utm_content
 run($pdo, "UPDATE users SET hidden_from_rankings = true WHERE id IN ($testE2e) AND NOT hidden_from_rankings", 'test_e2e accounts hidden');
 run($pdo, "DELETE FROM contest_bonuses WHERE user_id IN ($testE2e) AND type = 'early_guess_bonus'", 'test_e2e bonuses removed');
 
+// Only real spots on the map (owner, 2026-12-19). daily_challenges.on_map: a challenge whose photos show on the Map
+// tab (pins, city spot counts, the World bubbles, map search). The challenges that exist keep showing (true); a new one
+// starts off (DEFAULT false) until it is turned on in Back office › Daily. Dec 19-23 2026 (a shoe, a sign...) are off.
+// daily_proofs.map_hidden: one photo taken off the map by the back office (Back office › Photos). Neither changes
+// Today, World, Passport, votes or points.
+// Reversal: ALTER TABLE daily_challenges DROP COLUMN on_map; ALTER TABLE daily_proofs DROP COLUMN map_hidden.
+run($pdo, "ALTER TABLE daily_challenges ADD COLUMN IF NOT EXISTS on_map BOOLEAN NOT NULL DEFAULT true", 'daily_challenges.on_map');
+run($pdo, "ALTER TABLE daily_challenges ALTER COLUMN on_map SET DEFAULT false", 'daily_challenges.on_map default off');
+run($pdo, "ALTER TABLE daily_proofs ADD COLUMN IF NOT EXISTS map_hidden BOOLEAN NOT NULL DEFAULT false", 'daily_proofs.map_hidden');
+run($pdo, "UPDATE daily_challenges SET on_map = false WHERE challenge_date BETWEEN '2026-12-19' AND '2026-12-23' AND on_map", 'Dec 19-23 off the map');
+
 echo "\nDone.\n";

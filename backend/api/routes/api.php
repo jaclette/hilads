@@ -5178,7 +5178,7 @@ $router->add('GET', '/api/v1/img-thumb', function () {
     }
 });
 
-// GET /api/v1/img-pin?f=<32hex>.<ext>
+// GET /api/v1/img-pin?f=<32hex>.<ext>[&s=216][&fmt=webp]
 // The map's pin photo: a disc with a white ring (transparent PNG), made once
 // from the cached thumbnail (else the original) and cached on R2. 72 px
 // (pin_v1_<base>.png, the first builds: 24 pt), or 216 px with s=216
@@ -5192,9 +5192,13 @@ $router->add('GET', '/api/v1/img-pin', function () {
     if ($r2Base === '') { Response::json(['error' => 'R2 not configured'], 500); }
 
     $big     = (string) ($_GET['s'] ?? '') === '216';
-    $pinName = ($big ? 'pin_v2_' : 'pin_v1_') . strtolower($m[1]) . '.png';
-    $emit = static function (string $bytes): void {
-        header('Content-Type: image/png');
+    // fmt=webp (216 px only, 2026-12-19): the same pin as a WebP with its transparency, about 9 times lighter
+    // (6 KB, not 56 KB): the map's pins arrive much sooner. pin_v3_<base>.webp. Older apps keep the PNG.
+    $webp    = $big && (string) ($_GET['fmt'] ?? '') === 'webp';
+    $pinName = ($webp ? 'pin_v3_' : ($big ? 'pin_v2_' : 'pin_v1_')) . strtolower($m[1]) . ($webp ? '.webp' : '.png');
+    $mimeOut = $webp ? 'image/webp' : 'image/png';
+    $emit = static function (string $bytes) use ($mimeOut): void {
+        header('Content-Type: ' . $mimeOut);
         header('Cache-Control: public, max-age=31536000, immutable');
         header('Content-Length: ' . strlen($bytes));
         echo $bytes;
@@ -5214,8 +5218,17 @@ $router->add('GET', '/api/v1/img-pin', function () {
         $pinTmp = $big ? ImageProcessor::circlePin($srcTmp, $mime, 216, 12) : ImageProcessor::circlePin($srcTmp, $mime);
         @unlink($srcTmp);
         if ($pinTmp === null) { Response::json(['error' => 'Unreadable image'], 422); }
+        if ($webp) {
+            $png = @imagecreatefrompng($pinTmp);
+            @unlink($pinTmp);
+            if ($png === false) { Response::json(['error' => 'Unreadable image'], 422); }
+            imagesavealpha($png, true);
+            $pinTmp = tempnam(sys_get_temp_dir(), 'pinw');
+            imagewebp($png, $pinTmp, 82);
+            imagedestroy($png);
+        }
         $bytes = file_get_contents($pinTmp);
-        try { R2Uploader::put($pinTmp, $pinName, 'image/png'); } catch (\Throwable $e) {}
+        try { R2Uploader::put($pinTmp, $pinName, $mimeOut); } catch (\Throwable $e) {}
         @unlink($pinTmp);
         $emit($bytes);
     } catch (\Throwable $e) {

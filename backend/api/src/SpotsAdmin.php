@@ -699,7 +699,7 @@ final class SpotsAdmin
     /** Map caches are short (Spots::CACHE_TTL); the back office's own process forgets what it can. */
     private static function forgetSpots(): void
     {
-        Cache::forget('spots_cities_v1_all');
+        Cache::forget('spots_cities_v3_all');
     }
 
     /** The hidden 'seed' challenge of a theme (created on first use). */
@@ -717,6 +717,10 @@ final class SpotsAdmin
             INSERT INTO daily_challenges (id, challenge_date, is_reserve, text_i18n, status, theme, created_by)
             VALUES (?, NULL, false, ?::jsonb, 'seed', ?, 'seed')
         ")->execute([$id, json_encode(['en' => 'Seed spots: ' . DailyThemes::name($theme)]), $theme]);
+        // Seed spots back the map: their challenge always shows on it (a new challenge starts off).
+        if (Spots::hasMapFlags()) {
+            $pdo->prepare("UPDATE daily_challenges SET on_map = true WHERE id = ?")->execute([$id]);
+        }
         return $id;
     }
 

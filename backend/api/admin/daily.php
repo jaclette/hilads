@@ -14,6 +14,14 @@ $from  = (new DateTimeImmutable($today, $utc))->modify('-7 days')->format('Y-m-d
 $to    = (new DateTimeImmutable($today, $utc))->modify('+30 days')->format('Y-m-d');
 $soon  = (new DateTimeImmutable($today, $utc))->modify('+7 days')->format('Y-m-d');
 
+// "Shows on the map" switch on a row (2026-12-19).
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verify();
+    $id = (string) ($_POST['id'] ?? '');
+    daily_action(function () use ($id): void { DailyAdminService::setOnMap($id, ($_POST['on_map'] ?? '') === '1'); },
+        ($_POST['on_map'] ?? '') === '1' ? 'On the map: its photos show as spots.' : 'Off the map: its photos stay everywhere else.', '/admin/daily');
+}
+
 $days = DailyAdminService::calendar($from, $to);
 $specialsByDate = DailySpecials::byDate($from, $to);
 
@@ -53,7 +61,7 @@ daily_styles();
     <div class="card" id="soon">
     <div class="table-wrapper">
         <table class="data">
-            <thead><tr><th>Date</th><th>Live (Saigon)</th><th>Status</th><th>Theme</th><th>Challenge</th><th>Languages</th><th>Local twists</th><th>Drop</th><th></th></tr></thead>
+            <thead><tr><th>Date</th><th>Live (Saigon)</th><th>Status</th><th>Theme</th><th>Challenge</th><th>Languages</th><th>Local twists</th><th title="Its photos show on the Map tab">Map</th><th>Drop</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($days as $day):
                 $c       = $day['challenge'];
@@ -78,6 +86,12 @@ daily_styles();
                             <span class="badge <?= count($tr) === 18 ? 'b-ok' : (count($tr) === 0 ? 'b-bad' : 'b-warn') ?>"><?= count($tr) + 1 ?>/19</span>
                         <?php endif; ?></td>
                     <td><?= $c ? (int) $c['twist_count'] : '' ?><?= !empty($proposalCounts[$day['date']]) ? ' <span class="badge" style="background:var(--warn-soft);color:var(--warn)">' . (int) $proposalCounts[$day['date']] . ' proposed</span>' : '' ?></td>
+                    <td><?php if ($c && array_key_exists('on_map', $c)): $on = DailyProofRepository::bool($c['on_map']); ?>
+                        <form method="POST" action="/admin/daily" style="margin:0"><?= csrf_input() ?>
+                            <input type="hidden" name="id" value="<?= dh($c['id']) ?>"><input type="hidden" name="on_map" value="<?= $on ? '0' : '1' ?>">
+                            <button class="btn btn-sm <?= $on ? '' : 'btn-ghost' ?>" type="submit" title="<?= $on ? 'Shows on the map. Click to take it off.' : 'Not on the map. Click to show its photos as spots.' ?>"><?= $on ? 'On' : 'Off' ?></button>
+                        </form>
+                    <?php endif; ?></td>
                     <td class="daily-muted">
                         <?php if ($run): ?>
                             <?= dh($run['status']) ?><?= $run['source'] ? ' · ' . dh($run['source']) : '' ?><?= $run['error'] ? ' · <span style="color:var(--bad)">' . dh(mb_strimwidth($run['error'], 0, 60, '…')) . '</span>' : '' ?>

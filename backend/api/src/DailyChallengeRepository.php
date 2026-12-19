@@ -650,6 +650,8 @@ final class DailyChallengeRepository
             'proposedBy' => self::credit($row['id'], $row['proposed_by_user_id'] ?? null),
             // SPEC 10.2: the comparison question {type, question, unit, original, maxLength}, or null.
             'compare'  => DailyCompare::payload($row, $locale),
+            // Its photos show on the Map tab (Back office › Daily, "Shows on the map"); true before the migration.
+            'onMap'    => !array_key_exists('on_map', $row) || DailyProofRepository::bool($row['on_map']),
         ];
     }
 

@@ -426,6 +426,35 @@ final class Spots
     // ── Database ──────────────────────────────────────────────────────────────
 
     /**
+     * Only real spots on the map (2026-12-19): daily_challenges.on_map and daily_proofs.map_hidden exist (php
+     * migrate.php). Until then every photo shows as before. Cached like DailyProofRepository::hasPrecision.
+     */
+    public static function hasMapFlags(): bool
+    {
+        static $known = null;
+        if ($known !== null) {
+            return $known;
+        }
+        $r = Cache::remember('spots_has_map_flags_v1', 300, static function (): array {
+            try {
+                $n = Database::pdo()->query("SELECT count(*) FROM information_schema.columns
+                    WHERE (table_name = 'daily_challenges' AND column_name = 'on_map')
+                       OR (table_name = 'daily_proofs' AND column_name = 'map_hidden')")->fetchColumn();
+                return ['ok' => (int) $n >= 2];
+            } catch (\Throwable) {
+                return ['ok' => false];
+            }
+        });
+        return $known = (bool) ($r['ok'] ?? false);
+    }
+
+    /** SQL: the proof p of challenge dc counts on the map (its challenge is on the map, the photo not hidden from it). */
+    public static function onMapSql(): string
+    {
+        return self::hasMapFlags() ? '(dc.on_map AND NOT p.map_hidden)' : 'true';
+    }
+
+    /**
      * Spots in a scope, most voted first: ['cityId' => 'city_N'] or ['bbox' =>
      * [minLng, minLat, maxLng, maxLat]], plus optional 'theme', 'ids', 'near'
      * ([lat, lng]: nearest first) and 'limit'. Cached CACHE_TTL seconds.
@@ -434,7 +463,7 @@ final class Spots
     {
         // Payloads carry the client's theme keys (DailyThemes::clientVersion): cached apart.
         // Payloads carry a pick's "Good to know" in the request's language: cached apart too.
-        $key = 'spots_v2_' . md5(json_encode($scope) . '|' . DailyClock::currentDate() . '|v' . DailyThemes::clientVersion() . '|' . DailyI18n::current());
+        $key = 'spots_v3_' . md5(json_encode($scope) . '|' . DailyClock::currentDate() . '|v' . DailyThemes::clientVersion() . '|' . DailyI18n::current());
         return Cache::remember($key, self::CACHE_TTL, static fn(): array => self::query($scope)) ?? [];
     }
 
@@ -452,9 +481,9 @@ final class Spots
         if (!DailyProofRepository::hasPrecision()) {
             return [];
         }
-        $key = 'spot_areas_v1_' . md5(json_encode($scope));
+        $key = 'spot_areas_v2_' . md5(json_encode($scope));
         return Cache::remember($key, self::CACHE_TTL, static function () use ($scope): array {
-            $where = ["p.location_precision = 'area'", "p.moderation_status = 'approved'", 'NOT p.is_demo', 'NOT cu.is_demo', 'p.place_lat IS NOT NULL'];
+            $where = ["p.location_precision = 'area'", "p.moderation_status = 'approved'", 'NOT p.is_demo', 'NOT cu.is_demo', 'p.place_lat IS NOT NULL', self::onMapSql()];
             $args  = [];
             if (isset($scope['cityId'])) {
                 $where[] = 'p.city_id = ?';
@@ -506,15 +535,21 @@ final class Spots
      */
     public static function cities(?string $theme = null): array
     {
-        $key = 'spots_cities_v1_' . ($theme ?? 'all');
+        $key = 'spots_cities_v3_' . ($theme ?? 'all');
         return Cache::remember($key, self::CACHE_TTL, static function () use ($theme): array {
+            // The frame: spots within AWAY_M of the city's centre (one far-away spot would frame a whole country).
+            $deg  = self::AWAY_M / 111000;
+            $near = sprintf('abs(pl.lat - cc.lat) <= %F AND abs(pl.lng - cc.lng) * cos(radians(cc.lat)) <= %F', $deg, $deg);
             $stmt = Database::pdo()->prepare("
-                SELECT pl.city_id, count(DISTINCT pl.id) AS spots
+                SELECT pl.city_id, count(DISTINCT pl.id) AS spots,
+                       min(pl.lng) FILTER (WHERE {$near}) AS min_lng, min(pl.lat) FILTER (WHERE {$near}) AS min_lat,
+                       max(pl.lng) FILTER (WHERE {$near}) AS max_lng, max(pl.lat) FILTER (WHERE {$near}) AS max_lat
                 FROM places pl
+                LEFT JOIN cities cc      ON cc.channel_id = pl.city_id
                 JOIN daily_proofs p      ON p.place_id = pl.id AND p.moderation_status = 'approved' AND NOT p.is_demo
                                             " . (self::picksReady() ? "AND (NOT p.is_pick OR pl.pick_status = 'published')" : '') . "
                 JOIN users cu            ON cu.id = p.user_id AND NOT cu.is_demo
-                JOIN daily_challenges dc ON dc.id = p.challenge_id
+                JOIN daily_challenges dc ON dc.id = p.challenge_id AND " . self::onMapSql() . "
                 WHERE pl.status = 'approved' AND NOT pl.hidden AND pl.merged_into IS NULL AND pl.city_id IS NOT NULL
                   AND (?::text IS NULL OR dc.theme = ?)
                 GROUP BY pl.city_id
@@ -531,10 +566,20 @@ final class Spots
                     'city'  => ['id' => (int) $city['id'], 'name' => $city['name'], 'country' => $city['country'] ?? null,
                                 'lat' => (float) $city['lat'], 'lng' => (float) $city['lng']],
                     'spots' => (int) $r['spots'],
+                    // Where its spots are (2026-12-19): a tap on its bubble flies there at once, without waiting for
+                    // the city's spots. Spots more than AWAY_M from the centre are left out; null: the app centres on the city.
+                    'bounds' => self::cityBounds($r),
                 ];
             }
             return $out;
         }) ?? [];
+    }
+
+    /** A city bubble's frame: its near spots' extent [minLng, minLat, maxLng, maxLat], or null (none known). */
+    private static function cityBounds(array $r): ?array
+    {
+        return $r['min_lng'] === null ? null
+            : [(float) $r['min_lng'], (float) $r['min_lat'], (float) $r['max_lng'], (float) $r['max_lat']];
     }
 
     /** One spot (following merges), or null. */
@@ -583,7 +628,7 @@ final class Spots
                    u.username, u.display_name, u.profile_photo_url
                    " . (self::picksReady() ? ', p.is_pick, p.photo_credit' : '') . "
             FROM daily_proofs p
-            JOIN daily_challenges dc ON dc.id = p.challenge_id
+            JOIN daily_challenges dc ON dc.id = p.challenge_id AND " . self::onMapSql() . "
             JOIN users u             ON u.id  = p.user_id
             JOIN places pl           ON pl.id = p.place_id
             WHERE p.place_id = ? AND p.moderation_status = 'approved' AND NOT p.is_demo AND NOT u.is_demo
@@ -606,7 +651,7 @@ final class Spots
         $stmt = Database::pdo()->prepare("
             SELECT p.caption, dc.challenge_date, u.username
             FROM daily_proofs p
-            JOIN daily_challenges dc ON dc.id = p.challenge_id
+            JOIN daily_challenges dc ON dc.id = p.challenge_id AND " . self::onMapSql() . "
             JOIN users u             ON u.id  = p.user_id
             WHERE p.place_id = ? AND p.moderation_status = 'approved' AND NOT p.is_demo AND NOT u.is_demo AND p.caption IS NOT NULL
               " . (self::picksReady() ? 'AND NOT p.is_pick' : '') . "
@@ -732,7 +777,7 @@ final class Spots
             JOIN daily_proofs p      ON p.place_id = pl.id AND p.moderation_status = 'approved' AND NOT p.is_demo
                                         " . ($pk ? "AND (NOT p.is_pick OR pl.pick_status = 'published')" : '') . "
             JOIN users cu            ON cu.id = p.user_id AND NOT cu.is_demo
-            JOIN daily_challenges dc ON dc.id = p.challenge_id
+            JOIN daily_challenges dc ON dc.id = p.challenge_id AND " . self::onMapSql() . "
             LEFT JOIN channels ch    ON ch.id = pl.city_id
             LEFT JOIN cities cc      ON cc.channel_id = pl.city_id
             WHERE " . implode(' AND ', $where) . "

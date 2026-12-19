@@ -53,6 +53,10 @@ final class DailyAdminService
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ")->execute([$id, $date, self::i18n($text), self::i18n($context), $status, $theme, $specialId, self::actorName(), self::actorName()]);
 
+        // "Shows on the map": off by default (the column's default), on when the form says so.
+        if (!empty($in['on_map']) && Spots::hasMapFlags()) {
+            Database::pdo()->prepare("UPDATE daily_challenges SET on_map = true WHERE id = ?")->execute([$id]);
+        }
         $row = self::find($id);
         self::audit('daily_challenge.create', 'daily_challenge', $id, null, $row);
         return $row;
@@ -90,6 +94,10 @@ final class DailyAdminService
             $args[] = $theme ?? ($before['challenge_date'] !== null ? DailyThemes::forDate((string) $before['challenge_date']) : null);
             $sets[] = 'special_id = ?';
             $args[] = $specialId;
+        }
+        if (array_key_exists('on_map', $in) && Spots::hasMapFlags()) {
+            $sets[] = 'on_map = ?';
+            $args[] = $in['on_map'] ? 'true' : 'false';
         }
         if (array_key_exists('status', $in) && $before['status'] !== 'published') {
             $status = self::editableStatus($in['status']);
@@ -1152,6 +1160,20 @@ final class DailyAdminService
         }
         $row['is_reserve'] = DailyProofRepository::bool($row['is_reserve']);
         return $row;
+    }
+
+    /** "Shows on the map" on or off (Back office › Daily, the calendar's switch). Audited. */
+    public static function setOnMap(string $id, bool $on): array
+    {
+        if (!Spots::hasMapFlags()) {
+            throw new InvalidArgumentException('Run php migrate.php first (daily_challenges.on_map).');
+        }
+        $before = self::mustFind($id);
+        Database::pdo()->prepare("UPDATE daily_challenges SET on_map = ?, updated_at = now(), updated_by = ? WHERE id = ?")
+            ->execute([$on ? 'true' : 'false', self::actorName(), $id]);
+        $after = self::mustFind($id);
+        self::audit('daily_challenge.on_map', 'daily_challenge', $id, $before, $after);
+        return $after;
     }
 
     /** Set or clear ($url null) a challenge's cover image (an own upload). Audited. */

@@ -62,6 +62,16 @@ if ($method === 'POST') {
     csrf_verify();
     $do  = (string) ($_POST['do'] ?? '');
     $ids = array_values(array_filter(array_map('intval', (array) ($_POST['ids'] ?? []))));
+    if (preg_match('/^(maphide|mapshow):(\d+)$/', $do, $m)) {   // a Daily photo off / back on the Map tab (2026-12-19)
+        $row = PhotoWatch::find((int) $m[2]);
+        if ($row !== null && $row['source'] === 'daily' && Spots::hasMapFlags()) {
+            $hide = $m[1] === 'maphide';
+            $pdo->prepare('UPDATE daily_proofs SET map_hidden = ? WHERE id = ?')->execute([$hide ? 'true' : 'false', $row['ref_id']]);
+            AdminAuth::log('photo.map_hidden', 'daily_proof', (string) $row['ref_id'], ['map_hidden' => !$hide], ['map_hidden' => $hide]);
+            flash_set('success', $hide ? 'Hidden from the map. It stays on Today, World and Passport.' : 'Back on the map (if its challenge shows on the map).');
+        }
+        admin_redirect($url());
+    }
     if (preg_match('/^(remove|keep|seen):(\d+)$/', $do, $m)) {   // a row's own button
         $do = $m[1];
         $ids = [(int) $m[2]];
@@ -113,6 +123,17 @@ try {
     $missing = true;   // php migrate.php not run yet
 }
 $maxId = $rows !== [] ? max(array_map(static fn($r) => (int) $r['id'], $rows)) : 0;
+// Daily photos with a position: whether they are hidden from the map, and whether their challenge shows on it.
+$mapState = [];
+$dailyIds = array_values(array_unique(array_map(static fn($r) => (string) $r['ref_id'], array_filter($rows, static fn($r) => $r['source'] === 'daily'))));
+if ($dailyIds !== [] && Spots::hasMapFlags()) {
+    $st = $pdo->prepare("SELECT p.id, p.map_hidden, dc.on_map FROM daily_proofs p JOIN daily_challenges dc ON dc.id = p.challenge_id
+                         WHERE p.id = ANY (string_to_array(?, ',')) AND p.place_lat IS NOT NULL");
+    $st->execute([implode(',', $dailyIds)]);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $m) {
+        $mapState[$m['id']] = ['hidden' => DailyProofRepository::bool($m['map_hidden']), 'challenge' => DailyProofRepository::bool($m['on_map'])];
+    }
+}
 $sourceBadge = ['daily' => 'b-brand', 'chat' => 'b-info', 'avatar' => 'b-violet'];
 
 $help = '<h3>What lands here</h3><p>Every photo people publish: Daily photos (and their selfie), photos in city chats, and profile photos. '
@@ -203,7 +224,9 @@ $alertsOn = AppConfig::adminPhotoAlerts();
                         <?php else: ?><?= ui_e($r['author']) ?><?php endif; ?></b>
                         <span><?= $r['user_id'] ? '' : 'guest' ?></span></div></td>
                     <td><span class="badge <?= $sourceBadge[$r['source']] ?? '' ?>"><?= ui_e(PhotoWatch::SOURCES[$r['source']] ?? $r['source']) ?></span>
-                        <?php if ($r['place']): ?><div class="hint" style="margin-top:3px"><?= ui_e($r['place']) ?></div><?php endif; ?></td>
+                        <?php if ($r['place']): ?><div class="hint" style="margin-top:3px"><?= ui_e($r['place']) ?></div><?php endif; ?>
+                        <?php $ms = $r['source'] === 'daily' ? ($mapState[$r['ref_id']] ?? null) : null;
+                              if ($ms !== null): ?><div class="hint" style="margin-top:3px"><?= $ms['hidden'] ? 'Hidden from the map' : ($ms['challenge'] ? 'On the map' : 'Not on the map (its challenge is off)') ?></div><?php endif; ?></td>
                     <td title="<?= ui_e(ui_when((int) $r['created_ts'])) ?>"><?= ui_e(ui_ago((int) $r['created_ts'])) ?></td>
                     <td><?php if ((int) $r['report_count'] > 0): ?><span class="badge b-bad dot"><?= (int) $r['report_count'] ?></span>
                         <div class="reasons"><?= ui_e(str_replace(['_', ','], [' ', ', '], (string) $r['report_reasons'])) ?></div>
@@ -219,6 +242,10 @@ $alertsOn = AppConfig::adminPhotoAlerts();
                                 <button class="btn btn-sm" name="do" value="keep:<?= (int) $r['id'] ?>" title="Dismiss the reports<?= $r['hidden_at'] ? ' and put the photo back' : '' ?>">Keep</button>
                             <?php elseif ($isNew): ?>
                                 <button class="btn btn-sm" name="do" value="seen:<?= (int) $r['id'] ?>">Fine</button>
+                            <?php endif; ?>
+                            <?php if ($ms !== null): ?>
+                                <button class="btn btn-sm" name="do" value="<?= $ms['hidden'] ? 'mapshow' : 'maphide' ?>:<?= (int) $r['id'] ?>"
+                                        title="<?= $ms['hidden'] ? 'Show it on the Map tab again' : 'Take it off the Map tab (pins, counts, search). It stays on Today, World, Passport, votes and points.' ?>"><?= $ms['hidden'] ? 'Show on map' : 'Hide from map' ?></button>
                             <?php endif; ?>
                             <button class="btn btn-sm btn-danger" name="do" value="remove:<?= (int) $r['id'] ?>"
                                     data-confirm="Remove this photo?" data-confirm-text="It disappears from the app at once<?= $r['source'] === 'daily' ? ' and loses its points' : '' ?>." data-confirm-button="Remove">Remove</button>
