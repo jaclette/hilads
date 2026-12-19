@@ -345,7 +345,19 @@
     "everyNDays_one": "매일",
     "everyNDays_other": "{{count}}일마다",
     "moreNew": "+{{count}}명 새로",
-    "moreNewA11y": "새 플레이어 {{count}}명 더 보기. 사람들 열기"
+    "moreNewA11y": "새 플레이어 {{count}}명 더 보기. 사람들 열기",
+    "sayHi": "누군가에게 인사해 보세요",
+    "newChat": "새 채팅",
+    "todaysQuestion": "{{place}} · 오늘의 질문",
+    "answersBtn": "답변",
+    "groupTag": "그룹",
+    "cityChat": "{{city}} 채팅",
+    "worldChat": "월드 채팅",
+    "peopleCount_one": "{{count}}명",
+    "peopleCount_other": "{{count}}명",
+    "tapToJoin": "탭해서 대화에 참여하세요",
+    "groupA11y": "{{name}}, 그룹 채팅",
+    "messageA11y": "{{name}}에게 메시지 보내기"
   },
   "photoTime": {
     "a11y": "현지 시각 {{time}}에 게시"

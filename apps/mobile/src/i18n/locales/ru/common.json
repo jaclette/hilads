@@ -371,7 +371,21 @@
     "everyNDays_few": "Каждые {{count}} дня",
     "everyNDays_many": "Каждые {{count}} дней",
     "moreNew": "+{{count}} новых",
-    "moreNewA11y": "Ещё новых игроков: {{count}}. Открывает «Люди»"
+    "moreNewA11y": "Ещё новых игроков: {{count}}. Открывает «Люди»",
+    "sayHi": "Поздоровайся с кем-нибудь",
+    "newChat": "Новый чат",
+    "todaysQuestion": "{{place}} · Вопрос дня",
+    "answersBtn": "Ответы",
+    "groupTag": "Группа",
+    "cityChat": "Чат: {{city}}",
+    "worldChat": "Чат мира",
+    "peopleCount_one": "{{count}} человек",
+    "peopleCount_few": "{{count}} человека",
+    "peopleCount_many": "{{count}} человек",
+    "peopleCount_other": "{{count}} человека",
+    "tapToJoin": "Нажми, чтобы присоединиться к разговору",
+    "groupA11y": "{{name}}, групповой чат",
+    "messageA11y": "Написать {{name}}"
   },
   "photoTime": {
     "a11y": "Опубликовано в {{time}} по местному времени"

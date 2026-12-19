@@ -10,13 +10,12 @@ import { Avatar, Button, Tappable } from '@/ui';
 import { MemberRow } from '@/features/members/MemberRow';
 import { WaveButton } from '@/features/members/WaveButton';
 import { track } from '@/services/analytics';
-import type { HiChannel, HiDm, HiHub, HiNearbyPlan, HiPlan, HiWave } from '@/api/hi';
+import type { HiChannel, HiDm, HiHub, HiNearbyPlan, HiPlan, HiRowPerson, HiWave } from '@/api/hi';
 import i18n from '@/i18n';
 import { hiTime, planWhen, repeatWhen } from './time';
 import { INK } from '@/ui/joy';
-import { HiBubbles } from './HiBubbles';
-import { markNewOpened, useOpenedNew } from './openedNew';
-import { HiQuestionCard, type QuestionAction } from './HiQuestionCard';
+import type { QuestionAction } from './HiQuestionCard';
+import { GroupRow, PeopleRow, QuestionBars } from './HiChatsV2';
 
 /**
  * Hi › Chats (docs/mockups/hilads_hi_hub_mockup.html): who's around (→ People), the two channels
@@ -42,15 +41,16 @@ export function HiChats({ hub, onPeople, onPeopleWorld, onJoinPlan, guestGate, o
   const { setScope } = useScope();
   const p = hub.people;
 
+  // entry (2026-12-19, Chats v2): where the tap came from: 'pinned_row' (the group rows), 'bar' (a question bar).
   const openChannel = (c: HiChannel) => {
     setScope(c.kind);
-    track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', unread: c.unread, mentions: c.mentions });
+    track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', entry: 'pinned_row', unread: c.unread, mentions: c.mentions });
     router.push({ pathname: '/channel', params: { scope: c.kind } } as never);
   };
   // The question card (2026-12-01): the chat at today's question; Answer also starts the reply (keyboard up).
   const openQuestion = (c: HiChannel, action: QuestionAction) => {
     setScope(c.kind);
-    track('hi_question_answer_tap', { scope: c.kind, state: action });
+    track('hi_question_answer_tap', { scope: c.kind, state: action, entry: 'bar' });
     const q = c.question;
     router.push((q && action !== 'open_chat'
       ? { pathname: '/channel', params: action === 'answer' ? { scope: c.kind, question: q.id, answer: '1' } : { scope: c.kind, question: q.id } }
@@ -64,66 +64,55 @@ export function HiChats({ hub, onPeople, onPeopleWorld, onJoinPlan, guestGate, o
     ...hub.waves.map(wave => ({ kind: 'wave' as const, at: wave.at, wave })),
   ].sort((a, b) => b.at - a.at);
   const noConvs = !!account && convs.length === 0;
-  // The bubbles row (2026-12-07): here now as before, then the new players from every city (the server's order: my city
-  // first, newest first), the ones I opened on this phone or welcomed after the others, without NEW; 8 at most, then "+N new".
-  // An older server (no 'fresh'): its own list, unchanged.
-  const opened = useOpenedNew();
-  const freshAll = p.bubbles?.fresh;
-  const rowHere = freshAll ? (p.bubbles?.list ?? []).filter(b => b.here) : p.bubbles?.list ?? [];
-  const hereIds = new Set(rowHere.map(b => b.id));
-  const ordered = (freshAll ?? []).filter(f => !hereIds.has(f.id)).map(f => ({ ...f, seen: f.welcomed || !!opened[f.id] }));
-  const rowFreshAll = [...ordered.filter(f => !f.seen), ...ordered.filter(f => f.seen)];
-  const cap = p.bubbles?.freshMax ?? 8;
-  const rowFresh = freshAll ? rowFreshAll.slice(0, cap) : undefined;
-  const freshTotal = Math.max(p.bubbles?.freshTotal ?? 0, rowFreshAll.length);
-  const freshMore = freshAll ? Math.max(0, freshTotal - (rowFresh?.length ?? 0) - (freshAll.length - ordered.length)) : 0;
-  // Something waits for me in Conversations: the question card shrinks so it shows (critique fix 1).
-  const waiting = convs.some(c => c.kind === 'wave' || (c.kind === 'plan' ? c.plan.unread > 0 && !c.plan.muted : c.dm.unread > 0 && !c.dm.muted));
+  // Say hi to someone (Chats v2): the server's row; an older server: my DMs, then its bubbles and new players.
+  const rowPeople: HiRowPerson[] = p.row ?? (() => {
+    const seen = new Set<string>(account ? [account.id] : []);
+    const out: HiRowPerson[] = [];
+    const add = (x: HiRowPerson) => { if (!seen.has(x.id) && out.length < 12) { seen.add(x.id); out.push(x); } };
+    hub.dms.forEach(d => add({ id: d.userId, name: d.name, photoUrl: d.photoUrl, country: null, dm: true }));
+    (p.bubbles?.list ?? []).forEach(b => add({ id: b.id, name: b.name, photoUrl: b.photoUrl, country: b.country ?? null, dm: false }));
+    (p.bubbles?.fresh ?? []).forEach(f => add({ id: f.id, name: f.name, photoUrl: f.photoUrl, country: f.country, dm: false }));
+    return out;
+  })();
+  const openPerson = (b: HiRowPerson) => {
+    track('hi_bubble_tap', { type: 'person', dm: b.dm });
+    if (!account) { onNeedAccount('send_dm'); return; }
+    router.push({ pathname: '/dm/[id]', params: { id: b.id, name: b.name ?? '' } } as never);
+  };
+  // City first, then World, always pinned on top of Conversations.
+  const groups = [...hub.channels].sort((a, b) => (a.kind === 'city' ? 0 : 1) - (b.kind === 'city' ? 0 : 1));
 
   return (
     <View style={styles.stack}>
-      {/* 1. The bubbles: New, my city, World, people here now and just landed (2026-12-01). */}
-      <HiBubbles channels={hub.channels} people={rowHere} more={p.bubbles?.fresh ? false : p.bubbles?.more ?? false}
-                 fresh={rowFresh} freshMore={freshMore}
-                 onMoreNew={() => { track('hi_bubble_tap', { type: 'more_new', count: freshMore }); (onPeopleWorld ?? onPeople)(); }}
-                 onNew={() => { track('hi_bubble_tap', { type: 'new' }); if (!account) { onNeedAccount('send_dm'); return; } onPeople(); }}
-                 onChannel={c => { track('hi_bubble_tap', { type: c.kind }); openChannel(c); }}
-                 onPerson={b => {
-                   track('hi_bubble_tap', { type: 'person', here: b.here });
-                   if (!account) { onNeedAccount('wave'); return; }
-                   if (!b.here && p.bubbles?.fresh) markNewOpened(b.id);
-                   router.push({ pathname: '/user/[id]', params: { id: b.id, name: b.name ?? '' } } as never);
-                 }}
-                 onSeeAll={() => { track('hi_bubble_tap', { type: 'see_all' }); onPeople(); }} />
+      {/* 1. Say hi to someone: New chat, then people only (2026-12-19). */}
+      <Section title={t('hiHub.sayHi')} />
+      <PeopleRow people={rowPeople} onPerson={openPerson}
+                 onNew={() => { track('hi_bubble_tap', { type: 'new' }); if (!account) { onNeedAccount('send_dm'); return; } onPeople(); }} />
 
-      {/* 2. The channels, pinned: my city, World. */}
-      {/* 2. The question of the day: my city, World, swiped sideways. */}
-      <HiQuestionCard channels={hub.channels} onOpen={openQuestion} waiting={waiting} />
+      {/* 2. Today's questions, stacked: my city, then World (no carousel). */}
+      <QuestionBars channels={groups} onOpen={openQuestion} />
 
-      {/* 3. One list (2026-12-01): the plans I joined, my private chats and the waves I got, latest activity first. */}
-      {convs.length > 0 && (
-        <>
-          <Section title={t('hiHub.conversations')} />
-          <View style={styles.card} testID="hi-conversations">
-            {convs.map((c, i) => c.kind === 'plan'
-              ? <PlanRow key={`p${c.plan.channelId}`} plan={c.plan} first={i === 0} onPress={() => openPlan(c.plan.channelId)} />
-              : c.kind === 'dm'
-                ? <DmRow key={`d${c.dm.conversationId}`} dm={c.dm} first={i === 0} onPress={() => openDm(c.dm)} />
-                : (
-                  <View key={`w${c.wave.userId}`} style={[styles.row, i > 0 && styles.rowLine]}>
-                    <Tappable onPress={() => router.push({ pathname: '/user/[id]', params: { id: c.wave.userId, name: c.wave.name } } as never)} accessibilityRole="button" accessibilityLabel={c.wave.name}>
-                      <Avatar uri={c.wave.photoUrl} name={c.wave.name} size={44} />
-                    </Tappable>
-                    <View style={styles.rowBody}>
-                      <Text style={[styles.rowTitle, styles.bold]} numberOfLines={1}>{c.wave.name}</Text>
-                      <Text style={styles.rowSub} numberOfLines={2}>{t('hiHub.wavedAtYou')}</Text>
-                    </View>
-                    <WaveButton user={{ id: c.wave.userId, displayName: c.wave.name }} initial="received" source="members" testID="hi-wave-back" />
-                  </View>
-                ))}
-          </View>
-        </>
-      )}
+      {/* 3. Conversations: the two group chats pinned, then plans, private chats and waves, latest first. */}
+      <Section title={t('hiHub.conversations')} />
+      <View style={styles.card} testID="hi-conversations">
+        {groups.map((c, i) => <GroupRow key={c.id} c={c} first={i === 0} onPress={() => openChannel(c)} />)}
+        {convs.map(c => c.kind === 'plan'
+          ? <PlanRow key={`p${c.plan.channelId}`} plan={c.plan} first={false} onPress={() => openPlan(c.plan.channelId)} />
+          : c.kind === 'dm'
+            ? <DmRow key={`d${c.dm.conversationId}`} dm={c.dm} first={false} onPress={() => openDm(c.dm)} />
+            : (
+              <View key={`w${c.wave.userId}`} style={[styles.row, styles.rowLine]}>
+                <Tappable onPress={() => router.push({ pathname: '/user/[id]', params: { id: c.wave.userId, name: c.wave.name } } as never)} accessibilityRole="button" accessibilityLabel={c.wave.name}>
+                  <Avatar uri={c.wave.photoUrl} name={c.wave.name} size={44} />
+                </Tappable>
+                <View style={styles.rowBody}>
+                  <Text style={[styles.rowTitle, styles.bold]} numberOfLines={1}>{c.wave.name}</Text>
+                  <Text style={styles.rowSub} numberOfLines={2}>{t('hiHub.wavedAtYou')}</Text>
+                </View>
+                <WaveButton user={{ id: c.wave.userId, displayName: c.wave.name }} initial="received" source="members" testID="hi-wave-back" />
+              </View>
+            ))}
+      </View>
 
       {/* Plans near me, when I joined none. */}
       {hub.plans.length === 0 && hub.nearby.length > 0 && (
@@ -146,7 +135,7 @@ export function HiChats({ hub, onPeople, onPeopleWorld, onJoinPlan, guestGate, o
       )}
 
       {/* A guest: the sign-up card for private messages. A member with nothing yet: people here now to wave at. */}
-      {guestGate ?? (noConvs ? (<><Section title={t('hiHub.conversations')} /><NewUser hub={hub} /></>) : null)}
+      {guestGate ?? (noConvs ? <NewUser hub={hub} /> : null)}
     </View>
   );
 }

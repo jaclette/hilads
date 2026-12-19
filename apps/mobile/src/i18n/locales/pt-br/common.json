@@ -349,7 +349,19 @@
     "everyNDays_one": "Todo dia",
     "everyNDays_other": "A cada {{count}} dias",
     "moreNew": "+{{count}} novos",
-    "moreNewA11y": "Mais {{count}} jogadores novos. Abre Pessoas"
+    "moreNewA11y": "Mais {{count}} jogadores novos. Abre Pessoas",
+    "sayHi": "Dê um oi para alguém",
+    "newChat": "Nova conversa",
+    "todaysQuestion": "{{place}} · Pergunta do dia",
+    "answersBtn": "Respostas",
+    "groupTag": "Grupo",
+    "cityChat": "Chat de {{city}}",
+    "worldChat": "Chat do mundo",
+    "peopleCount_one": "{{count}} pessoa",
+    "peopleCount_other": "{{count}} pessoas",
+    "tapToJoin": "Toque para entrar na conversa",
+    "groupA11y": "{{name}}, chat em grupo",
+    "messageA11y": "Mandar mensagem para {{name}}"
   },
   "photoTime": {
     "a11y": "Postada às {{time}}, horário local"

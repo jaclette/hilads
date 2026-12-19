@@ -116,6 +116,26 @@ final class Members
         return array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     }
 
+    /**
+     * People online now in any city (Hi › Chats' people row, 2026-12-19): [{id, name, photo, country}], most recently
+     * active first, $limit at most; the People rules (visible, no block either way, internal only for internal viewers).
+     */
+    public static function onlineAnywhere(?string $viewerId, ?string $viewerGuestId, int $limit): array
+    {
+        $online = array_values(array_filter(self::onlineIds(null), static fn($id) => $id !== $viewerId));
+        if ($online === []) return [];
+        [$where, $args] = self::base(null, $viewerId, $viewerGuestId);
+        $stmt = Database::pdo()->prepare("
+            SELECT u.id, coalesce(u.username, u.display_name) AS name, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo, u.current_city_id
+            FROM users u WHERE {$where} AND " . self::internalFilter($viewerId) . " AND u.id IN (" . implode(',', array_fill(0, count($online), '?')) . ")
+            ORDER BY greatest(u.current_city_last_confirmed_at, to_timestamp(u.updated_at)) DESC NULLS LAST, u.id LIMIT " . max(1, $limit));
+        $stmt->execute([...$args, ...$online]);
+        return array_map(static fn(array $r): array => [
+            'id' => (string) $r['id'], 'name' => $r['name'], 'photo' => $r['photo'],
+            'country' => preg_match('/^city_(\d+)$/', (string) $r['current_city_id'], $m) ? CityRepository::countryOf((int) $m[1]) : null,
+        ], $stmt->fetchAll(PDO::FETCH_ASSOC));
+    }
+
     /** [sql, args]: the visible members of the scope the viewer may see (no block either way). */
     private static function base(?string $cityId, ?string $viewerId, ?string $viewerGuestId): array
     {

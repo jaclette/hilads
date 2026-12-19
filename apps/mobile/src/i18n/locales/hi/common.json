@@ -347,7 +347,19 @@
     "everyNDays_one": "हर दिन",
     "everyNDays_other": "हर {{count}} दिन",
     "moreNew": "+{{count}} नए",
-    "moreNewA11y": "{{count}} और नए खिलाड़ी। लोग खोलता है"
+    "moreNewA11y": "{{count}} और नए खिलाड़ी। लोग खोलता है",
+    "sayHi": "किसी को हाय कहो",
+    "newChat": "नई चैट",
+    "todaysQuestion": "{{place}} · आज का सवाल",
+    "answersBtn": "जवाब",
+    "groupTag": "ग्रुप",
+    "cityChat": "{{city}} चैट",
+    "worldChat": "वर्ल्ड चैट",
+    "peopleCount_one": "{{count}} व्यक्ति",
+    "peopleCount_other": "{{count}} लोग",
+    "tapToJoin": "बातचीत में शामिल होने के लिए टैप करो",
+    "groupA11y": "{{name}}, ग्रुप चैट",
+    "messageA11y": "{{name}} को मैसेज करो"
   },
   "photoTime": {
     "a11y": "स्थानीय समय {{time}} पर पोस्ट की गई"

@@ -29,7 +29,13 @@ export interface HiChannel extends ChannelState {
   /** Today's question (null: questions off, or an older server). */
   question?: HiQuestion | null;
   line: { kind: 'question'; text: string } | { kind: 'latest'; nickname: string; text: string } | null;
+  /** Chats v2 (2026-12-19; absent from an older server): members of the chat's scope ("{n} people"), the latest message, whether I ever opened it. */
+  members?: number;
+  latest?: { nickname: string; text: string; image: boolean } | null;
+  opened?: boolean;
 }
+/** "Say hi to someone" (Chats v2): my DM partners latest first, then my city's people online or new, then the world's. */
+export interface HiRowPerson { id: string; name: string | null; photoUrl: string | null; country: string | null; dm: boolean }
 
 export interface HiPlan {
   channelId: string; title: string; startsAt: number | null; place: string | null;
@@ -72,7 +78,9 @@ export interface HiHub {
               avatars: { id: string; name: string | null; photoUrl: string | null }[]; suggest?: Member[];
               bubbles?: { list: HiBubble[]; more: boolean;
                           /** Since 2026-12-07: the new players from every city (my city first, newest first), the total and the row's cap. */
-                          fresh?: HiFresh[]; freshTotal?: number; freshMax?: number } };
+                          fresh?: HiFresh[]; freshTotal?: number; freshMax?: number };
+              /** Chats v2 (2026-12-19): the people row, 12 at most (absent from an older server). */
+              row?: HiRowPerson[] };
   channels: HiChannel[];
   plans:    HiPlan[];
   nearby:   HiNearbyPlan[];

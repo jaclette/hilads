@@ -345,7 +345,19 @@
     "everyNDays_one": "每天",
     "everyNDays_other": "每 {{count}} 天",
     "moreNew": "+{{count}} 位新人",
-    "moreNewA11y": "还有 {{count}} 位新玩家。打开“人”"
+    "moreNewA11y": "还有 {{count}} 位新玩家。打开“人”",
+    "sayHi": "跟谁打个招呼",
+    "newChat": "新聊天",
+    "todaysQuestion": "{{place}} · 今日问题",
+    "answersBtn": "回答",
+    "groupTag": "群聊",
+    "cityChat": "{{city}}聊天",
+    "worldChat": "世界聊天",
+    "peopleCount_one": "{{count}} 人",
+    "peopleCount_other": "{{count}} 人",
+    "tapToJoin": "点按加入对话",
+    "groupA11y": "{{name}}，群聊",
+    "messageA11y": "给 {{name}} 发消息"
   },
   "photoTime": {
     "a11y": "当地时间 {{time}} 发布"

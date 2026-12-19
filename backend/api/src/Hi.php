@@ -558,14 +558,16 @@ final class Hi
             $channels[] = ['id' => 'city_' . $cityChannel, 'kind' => 'city', 'channelId' => (string) $cityChannel,
                            'name' => $c['name'] ?? null, 'country' => $c['country'] ?? null, 'slug' => isset($c['name']) ? DailyRules::slug((string) $c['name']) : null,
                            'here' => PresenceRepository::getCount($cityChannel), 'question' => $q,
-                           'line' => $q !== null ? ['kind' => 'question', 'text' => $q['text']] : self::line($cityChannel, CityNames::short($c['name'] ?? null))] + ($tally['city'] ?? ['unread' => 0, 'mentions' => 0, 'muted' => false]);
+                           'line' => $q !== null ? ['kind' => 'question', 'text' => $q['text']] : self::line($cityChannel, CityNames::short($c['name'] ?? null))]
+                          + self::groupRow('city_' . $cityChannel, $ik) + ($tally['city'] ?? ['unread' => 0, 'mentions' => 0, 'muted' => false]);
         }
         $wa = WorldRepository::activity();
         HiQuestions::ensure('world', null);
         $q = self::question('world', $userId, $guestId, $blocked);
         $channels[] = ['id' => 'world', 'kind' => 'world', 'channelId' => 'world', 'name' => null, 'country' => null,
                        'here' => (int) ($wa['online'] ?? 0), 'question' => $q,
-                       'line' => $q !== null ? ['kind' => 'question', 'text' => $q['text']] : self::line('world', null)] + $tally['world'];
+                       'line' => $q !== null ? ['kind' => 'question', 'text' => $q['text']] : self::line('world', null)]
+                      + self::groupRow('world', $ik) + $tally['world'];
 
         $people = ['here' => 0, 'new' => 0, 'avatars' => []];
         try {
@@ -583,6 +585,12 @@ final class Hi
                        // newest first, each with its country; the app puts the ones I welcomed or opened after the others.
                        'bubbles' => self::bubbles($here, $s['justLanded'] ?? [], $userId)
                                     + self::fresh($userId, $guestId, $cityChannel)];
+            // Chats v2 (2026-12-19): the group rows' "{n} people" (the People tab's member counts, the same numbers).
+            foreach ($channels as &$ch) {
+                $ch['members'] = $ch['kind'] === 'world' ? $people['worldMembers'] : (int) ($people['cityMembers'] ?? 0);
+            }
+            unset($ch);
+            $people['row'] = self::row($dms, $here, $s['recent'] ?? [], $people['bubbles']['fresh'] ?? [], $userId, $guestId);
         } catch (\Throwable $e) {
             error_log('[hi] people: ' . $e->getMessage());
         }
@@ -596,6 +604,82 @@ final class Hi
             'dms'      => array_map(static fn($d) => $d + ['muted' => isset($muted['dm:' . $d['conversationId']])], $dms),
             'waves'    => $userId !== null ? self::wavesIn($userId) : [],
         ];
+    }
+
+    /** "Say hi to someone" (Chats v2, owner 2026-12-19): how many people the row shows. */
+    public const ROW_MAX = 12;
+
+    /**
+     * The people row of Chats v2: [{id, name, photoUrl, country, dm}], ROW_MAX at most, no one twice, never me: the people I
+     * have a private conversation with (latest first), then people online or who joined recently in my city, then the same
+     * worldwide. Blocked (either way), deleted and banned accounts never show (dms() and the People lists already leave
+     * them out; the DM partners are checked for bans here).
+     */
+    public static function row(array $dms, array $cityHere, array $cityRecent, array $fresh, ?string $userId, ?string $guestId): array
+    {
+        $out  = [];
+        $seen = $userId !== null ? [$userId => true] : [];
+        $add  = static function (string $id, ?string $name, ?string $photo, ?string $country, bool $dm) use (&$out, &$seen): void {
+            if ($id === '' || isset($seen[$id]) || count($out) >= self::ROW_MAX) return;
+            $seen[$id] = true;
+            $out[] = ['id' => $id, 'name' => $name, 'photoUrl' => $photo, 'country' => $country, 'dm' => $dm];
+        };
+
+        // 1. My private conversations, latest first (dms() leaves deleted and blocked people out).
+        if ($dms !== []) {
+            usort($dms, static fn(array $a, array $b): int => ($b['last']['at'] ?? 0) <=> ($a['last']['at'] ?? 0));
+            $ids = array_column($dms, 'userId');
+            $st = Database::pdo()->prepare("SELECT u.id, u.current_city_id FROM users u WHERE u.id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")
+                  AND u.deleted_at IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.guest_id = u.guest_id AND (b.expires_at IS NULL OR b.expires_at > now()))");
+            $st->execute($ids);
+            $ok = $st->fetchAll(PDO::FETCH_KEY_PAIR);
+            foreach ($dms as $d) {
+                if (!array_key_exists($d['userId'], $ok)) continue;
+                $city = preg_match('/^city_(\d+)$/', (string) $ok[$d['userId']], $m) ? CityRepository::countryOf((int) $m[1]) : null;
+                $add((string) $d['userId'], $d['name'], $d['photoUrl'], $city, true);
+            }
+        }
+        // 2. My city: online now, then the ones who joined recently (the People rules: visible, not blocked, not banned).
+        foreach ($cityHere as $m) $add((string) $m['id'], $m['displayName'] ?? null, $m['photo'] ?? null, $m['country'] ?? null, false);
+        foreach ($cityRecent as $m) {
+            if (!empty($m['fill']) || empty($m['isNew'])) continue;
+            $add((string) $m['id'], $m['displayName'] ?? null, $m['photo'] ?? null, $m['country'] ?? null, false);
+        }
+        // 3. Worldwide: online now, then the new players from every city (Hi::fresh, already filtered for me).
+        if (count($out) < self::ROW_MAX) {
+            try {
+                foreach (Members::onlineAnywhere($userId, $guestId, self::ROW_MAX) as $m) $add($m['id'], $m['name'], $m['photo'], $m['country'], false);
+            } catch (\Throwable $e) {
+                error_log('[hi] row world: ' . $e->getMessage());
+            }
+        }
+        foreach ($fresh as $f) $add((string) $f['id'], $f['name'] ?? null, $f['photoUrl'] ?? null, $f['country'] ?? null, false);
+        return $out;
+    }
+
+    /**
+     * A group chat's row (Chats v2): the latest message ("name: text", whatever the question line says) and whether I
+     * ever opened the chat (a read position), for "Tap to join the conversation".
+     */
+    private static function groupRow(string $key, ?string $ik): array
+    {
+        try {
+            $st = Database::pdo()->prepare("SELECT nickname, content, type FROM messages WHERE channel_id = ? AND type IN ('text', 'image') AND deleted_at IS NULL
+                                            ORDER BY created_at DESC LIMIT 1");
+            $st->execute([$key]);
+            $m = $st->fetch(PDO::FETCH_ASSOC);
+            $opened = false;
+            if ($ik !== null) {
+                $st = Database::pdo()->prepare("SELECT 1 FROM channel_read_positions WHERE identity_key = ? AND channel_id = ?");
+                $st->execute([$ik, $key]);
+                $opened = (bool) $st->fetchColumn();
+            }
+            return ['latest' => $m ? ['nickname' => $m['nickname'], 'text' => (string) $m['content'], 'image' => $m['type'] === 'image'] : null,
+                    'opened' => $opened];
+        } catch (\Throwable) {
+            return ['latest' => null, 'opened' => false];
+        }
     }
 
     /** Here now first, then just landed, without me or duplicates; 'more' when People has others. */

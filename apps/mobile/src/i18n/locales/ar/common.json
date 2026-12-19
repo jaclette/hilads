@@ -395,7 +395,23 @@
     "everyNDays_few": "كل {{count}} أيام",
     "everyNDays_many": "كل {{count}} أيام",
     "moreNew": "+{{count}} جديد",
-    "moreNewA11y": "لاعبون جدد آخرون: {{count}}. يفتح الناس"
+    "moreNewA11y": "لاعبون جدد آخرون: {{count}}. يفتح الناس",
+    "sayHi": "قل مرحبًا لأحدهم",
+    "newChat": "دردشة جديدة",
+    "todaysQuestion": "{{place}} · سؤال اليوم",
+    "answersBtn": "الإجابات",
+    "groupTag": "مجموعة",
+    "cityChat": "دردشة {{city}}",
+    "worldChat": "دردشة العالم",
+    "peopleCount_zero": "{{count}} شخص",
+    "peopleCount_one": "شخص واحد",
+    "peopleCount_two": "شخصان",
+    "peopleCount_few": "{{count}} أشخاص",
+    "peopleCount_many": "{{count}} شخصًا",
+    "peopleCount_other": "{{count}} شخص",
+    "tapToJoin": "اضغط للانضمام إلى المحادثة",
+    "groupA11y": "{{name}}، دردشة جماعية",
+    "messageA11y": "راسل {{name}}"
   },
   "photoTime": {
     "a11y": "نُشرت الساعة {{time}} بالتوقيت المحلي"
