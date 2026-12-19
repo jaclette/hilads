@@ -943,5 +943,6 @@
     "currentCityShort": "Tempat kamu main sekarang",
     "backHomeShort": "Kota asalmu"
   },
-  "aboutPublic": "Terlihat oleh semua orang di profilmu."
+  "aboutPublic": "Terlihat oleh semua orang di profilmu.",
+  "errAboutFlagged": "\"Tentang aku\" kamu ditandai. Tolong tulis ulang."
 }

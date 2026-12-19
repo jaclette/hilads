@@ -62,7 +62,8 @@
     "agePlaceholder": "Tu edad",
     "myVibe": "Mi vibe",
     "interests": "Intereses",
-    "interestsHint": "- elige hasta 5"
+    "interestsHint": "- elige hasta 5",
+    "aboutPublic": "Visible para todos en tu perfil."
   },
   "ambassador": {
     "title": "Recomendaciones",
@@ -105,7 +106,8 @@
     "usernameTaken": "Ese nombre de usuario ya está en uso",
     "usernameInvalid": "Nombre de usuario no válido",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
-    "generic": "Algo salió mal. Inténtalo de nuevo."
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "aboutFlagged": "Tu «Sobre mí» fue marcado. Reformúlalo, por favor."
   },
   "appearance": "Apariencia",
   "themeLight": "Claro",

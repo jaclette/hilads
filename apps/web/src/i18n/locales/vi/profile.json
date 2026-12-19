@@ -62,7 +62,8 @@
     "agePlaceholder": "Tuổi",
     "myVibe": "Vibe của tôi",
     "interests": "Sở thích",
-    "interestsHint": "- chọn tối đa 5"
+    "interestsHint": "- chọn tối đa 5",
+    "aboutPublic": "Mọi người đều thấy trên hồ sơ của bạn."
   },
   "ambassador": {
     "title": "Gợi ý thành phố",
@@ -103,7 +104,8 @@
     "usernameTaken": "Tên này có người dùng rồi",
     "usernameInvalid": "Tên người dùng không hợp lệ",
     "saveFailed": "Không lưu được. Thử lại nhé.",
-    "generic": "Có lỗi rồi. Thử lại nhé."
+    "generic": "Có lỗi rồi. Thử lại nhé.",
+    "aboutFlagged": "Phần \"Giới thiệu\" của bạn bị gắn cờ. Hãy viết lại."
   },
   "appearance": "Giao diện",
   "themeLight": "Sáng",

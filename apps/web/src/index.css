@@ -12437,6 +12437,12 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .pp2-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--bg2); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; }
 .pp2-tag--local { background: var(--primary-tint); }
 .pp2-since { margin: 0; font-size: 12px; color: var(--muted); }
+/* About me (2026-12-19): the player's own words, 3 lines then "more". */
+.pp2-bio-wrap { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
+.pp2-bio { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
+.pp2-bio--clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.pp2-bio-more { background: none; border: 0; padding: 2px 8px; font: inherit; font-size: 15px; font-weight: 700; color: var(--primary-text, var(--primary)); cursor: pointer; }
+.pp2-addbio { background: none; border: 0; padding: 2px 8px; font: inherit; font-size: 12px; color: var(--muted); text-decoration: underline; cursor: pointer; }
 .pp2-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
 .pp2-stats { display: flex; gap: 8px; }
 .pp2-stat { flex: 1; background: var(--bg2); border-radius: 16px; padding: 9px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }

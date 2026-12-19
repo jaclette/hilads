@@ -943,5 +943,6 @@
     "currentCityShort": "今プレイしている都市",
     "backHomeShort": "あなたのホームシティ"
   },
-  "aboutPublic": "プロフィールで全員に表示されます。"
+  "aboutPublic": "プロフィールで全員に表示されます。",
+  "errAboutFlagged": "自己紹介が不適切と判定されました。書き直してください。"
 }

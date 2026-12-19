@@ -62,7 +62,8 @@
     "agePlaceholder": "Dein Alter",
     "myVibe": "Mein Vibe",
     "interests": "Interessen",
-    "interestsHint": "- bis zu 5 wählen"
+    "interestsHint": "- bis zu 5 wählen",
+    "aboutPublic": "Für alle auf deinem Profil sichtbar."
   },
   "ambassador": {
     "title": "Stadt-Tipps",
@@ -104,7 +105,8 @@
     "usernameTaken": "Der Nutzername ist schon vergeben",
     "usernameInvalid": "Ungültiger Nutzername",
     "saveFailed": "Speichern hat nicht geklappt. Versuch's nochmal.",
-    "generic": "Etwas ist schiefgelaufen. Versuch es nochmal."
+    "generic": "Etwas ist schiefgelaufen. Versuch es nochmal.",
+    "aboutFlagged": "Dein „Über mich“ wurde markiert. Bitte formuliere es um."
   },
   "appearance": "Darstellung",
   "themeLight": "Hell",

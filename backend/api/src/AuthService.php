@@ -748,6 +748,11 @@ class AuthService
                 $bio = mb_substr(trim(strip_tags((string) $bio)), 0, 150);
                 $bio = $bio === '' ? null : $bio;
             }
+            // Public on the profile (2026-12-19): the same word check as comments, only when the text changes
+            // (older apps resend the whole form, an unchanged bio never blocks another field's save).
+            if ($bio !== null && $bio !== ($user['about_me'] ?? null) && ModerationService::check($bio) !== null) {
+                Response::json(['error' => 'Your About me was flagged by moderation - please rephrase.', 'code' => 'moderation_blocked', 'field' => 'about_me'], 422);
+            }
             $fields['about_me'] = $bio;
         }
 

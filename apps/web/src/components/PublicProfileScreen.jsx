@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
 import { shortCityName } from '../i18n/cityName'
@@ -27,7 +27,27 @@ import PhotoTime from './daily/PhotoTime'
  * photos (best first), you vs them, plans they host; Message and the friendship in a sticky bar,
  * report / block in the ⋯ menu. `preview`: my own profile as others see it.
  */
-export default function PublicProfileScreen({ userId, account, onBack, onSendDm, onOpenPhotos, preview = false }) {
+/**
+ * A player's "About me" (2026-12-19): plain text (user-written and public, nothing made a link),
+ * 3 lines then "more" opens the rest in place.
+ */
+function Bio({ text, tp }) {
+  const ref = useRef(null)
+  const [long, setLong] = useState(false)
+  const [open, setOpen] = useState(false)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (el && !open) setLong(el.scrollHeight > el.clientHeight + 1)
+  }, [text, open])
+  return (
+    <div className="pp2-bio-wrap">
+      <p ref={ref} className={`pp2-bio${open ? '' : ' pp2-bio--clamp'}`}>{text}</p>
+      {long && !open && <button type="button" className="pp2-bio-more" onClick={() => setOpen(true)}>{tp('more')}</button>}
+    </div>
+  )
+}
+
+export default function PublicProfileScreen({ userId, account, onBack, onSendDm, onOpenPhotos, onEditAbout, preview = false }) {
   const { t } = useTranslation('publicProfile')
   const tp = (k, o) => t(`p2.${k}`, o)
   const isSelf = account?.id === userId
@@ -146,6 +166,8 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
             {user?.mode && <span className={`pp2-tag${user.mode === 'local' ? ' pp2-tag--local' : ''}`}>{i18n.t(user.mode === 'local' ? 'dc.local' : 'dc.traveler', { ns: 'challenge', defaultValue: user.mode === 'local' ? 'Local' : 'Traveler' })}</span>}
             {streak > 0 && <span className="pp2-tag"><Icon name="flame" size={14} />{i18n.t('dc.streak', { ns: 'challenge', count: streak })}</span>}
           </div>
+          {user && (user.aboutMe?.trim() ? <Bio text={user.aboutMe.trim()} tp={tp} />
+            : isSelf && onEditAbout ? <button type="button" className="pp2-addbio" onClick={onEditAbout}>{tp('addBio')}</button> : null)}
           {since && <p className={`pp2-since${isNew ? ' pp2-newline' : ''}`}>{isNew ? (cityName ? tp('newIn', { city: cityName, date: since }) : tp('newOn', { date: since })) : tp('since', { date: since })}</p>}
           {friends > 0 && <p className="pp2-since">{tp('friends', { count: friends })}</p>}
           {stats?.invitedBy && <p className="pp2-since">{i18n.t('pp.crew.invitedBy', { ns: 'profile', name: stats.invitedBy.username ? '@' + stats.invitedBy.username : stats.invitedBy.displayName ?? '' })}</p>}

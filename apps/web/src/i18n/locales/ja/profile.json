@@ -62,7 +62,8 @@
     "agePlaceholder": "年齢",
     "myVibe": "マイ vibe",
     "interests": "興味",
-    "interestsHint": "（5つまで選べます）"
+    "interestsHint": "（5つまで選べます）",
+    "aboutPublic": "プロフィールで全員に表示されます。"
   },
   "ambassador": {
     "title": "街のおすすめ",
@@ -103,7 +104,8 @@
     "usernameTaken": "そのユーザー名はすでに使われています",
     "usernameInvalid": "このユーザー名は使えません",
     "saveFailed": "保存できませんでした。もう一度試してください。",
-    "generic": "問題が発生しました。もう一度試してください。"
+    "generic": "問題が発生しました。もう一度試してください。",
+    "aboutFlagged": "自己紹介が不適切と判定されました。書き直してください。"
   },
   "appearance": "外観",
   "themeLight": "ライト",

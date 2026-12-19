@@ -62,7 +62,8 @@
     "agePlaceholder": "Your age",
     "myVibe": "My vibe",
     "interests": "Interests",
-    "interestsHint": "- pick up to 5"
+    "interestsHint": "- pick up to 5",
+    "aboutPublic": "Visible to everyone on your profile."
   },
   "ambassador": {
     "title": "City picks",
@@ -104,7 +105,8 @@
     "usernameTaken": "That username is taken",
     "usernameInvalid": "Invalid username",
     "saveFailed": "Save failed. Try again.",
-    "generic": "Something went wrong. Try again."
+    "generic": "Something went wrong. Try again.",
+    "aboutFlagged": "Your About me was flagged. Please rephrase it."
   },
   "appearance": "Appearance",
   "themeLight": "Light",

@@ -36,9 +36,10 @@ const AMBASSADOR_PICKS = [
 ]
 const tone = (k) => { const c = themeColor(k); return { '--c': c.tone, '--ci-l': c.tone, '--ci-d': c.dark } }
 
-export default function SettingsScreen({ account, cityName, cityCountry, onBack, onSave, onSignOut, onDeleteAccount, onOpenNotifSettings, onChangeCity }) {
+export default function SettingsScreen({ account, cityName, cityCountry, onBack, onSave, onSignOut, onDeleteAccount, onOpenNotifSettings, onChangeCity, focusAbout = false }) {
   const { t, i18n } = useTranslation(['profile', 'common', 'notifications', 'members'])
-  const [sub, setSub] = useState(null)   // null (the hub) | profile | cities | privacy | blocked | account
+  // focusAbout: from "Add a few words about you" on my profile, straight to Profile with About me focused.
+  const [sub, setSub] = useState(focusAbout ? 'profile' : null)   // null (the hub) | profile | cities | privacy | blocked | account
   const [sheet, setSheet] = useState(null) // appearance | language | directions
   const [error, setError] = useState(null)
   const [profileDirty, setProfileDirty] = useState(false)
@@ -69,7 +70,7 @@ export default function SettingsScreen({ account, cityName, cityCountry, onBack,
       <div className="full-page set-page">
         <div className="page-header"><BackButton onClick={leave} /><span className="page-title">{title}</span></div>
         <div className="page-body set-body">
-          {sub === 'profile' && <ProfileForm account={account} city={city} onSave={onSave} onDirty={setProfileDirty} />}
+          {sub === 'profile' && <ProfileForm account={account} city={city} onSave={onSave} onDirty={setProfileDirty} focusAbout={focusAbout} />}
           {sub === 'cities' && <Cities account={account} city={city} onSave={onSave} onChangeCity={onChangeCity} failed={failed} />}
           {sub === 'privacy' && <Privacy account={account} onSave={onSave} failed={failed} />}
           {sub === 'blocked' && <Blocked />}
@@ -178,7 +179,7 @@ function Avatar({ account, size }) {
 }
 
 /** Profile: photo (saved at once), Local / Exploring, username, About me, Ambassador picks (ambassadors); Save. */
-function ProfileForm({ account, city, onSave, onDirty }) {
+function ProfileForm({ account, city, onSave, onDirty, focusAbout = false }) {
   const { t } = useTranslation(['profile', 'common'])
   const fileRef = useRef(null)
   const [username, setUsername] = useState(account.username ?? '')
@@ -253,7 +254,10 @@ function ProfileForm({ account, city, onSave, onDirty }) {
       const { user } = await updateProfile(fields)
       onSave(user)
       setSaved(true); setTimeout(() => setSaved(false), 2000)
-    } catch (err) { setError(err.message || t('errors.saveFailed')) } finally { setSaving(false) }
+    } catch (err) {
+      // A flagged About me (2026-12-19): say which field to rephrase, in the player's language.
+      setError(err.code === 'moderation_blocked' ? t('errors.aboutFlagged') : (err.message || t('errors.saveFailed')))
+    } finally { setSaving(false) }
   }
 
   return (
@@ -289,7 +293,8 @@ function ProfileForm({ account, city, onSave, onDirty }) {
       </div>
       <div className="modal-field">
         <label className="modal-label" htmlFor="set-about">{t('fields.aboutMe')} <span className="modal-label-muted">{t('fields.charsLeft', { count: 150 - about.length })}</span></label>
-        <textarea id="set-about" className="modal-input modal-textarea" value={about} onChange={e => setAbout(e.target.value)} maxLength={150} rows={3} placeholder={t('fields.aboutPlaceholder')} />
+        <textarea id="set-about" className="modal-input modal-textarea" value={about} onChange={e => setAbout(e.target.value)} maxLength={150} rows={3} placeholder={t('fields.aboutPlaceholder')} autoFocus={focusAbout} />
+        <span className="modal-label-muted">{t('fields.aboutPublic')}</span>
       </div>
       {account.isAmbassador && (
         <div className="set-ambassador">

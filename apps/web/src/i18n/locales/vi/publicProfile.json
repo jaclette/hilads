@@ -143,6 +143,8 @@
     "block": "Chặn",
     "newIn": "Gương mặt mới ở {{city}} từ {{date}}",
     "newOn": "Gương mặt mới trên Hilads từ {{date}}",
-    "sayHi": "Chưa có ảnh nào. Chào một tiếng trước tấm đầu tiên nhé."
+    "sayHi": "Chưa có ảnh nào. Chào một tiếng trước tấm đầu tiên nhé.",
+    "more": "xem thêm",
+    "addBio": "Viết vài dòng về bạn"
   }
 }

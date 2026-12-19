@@ -62,7 +62,8 @@
     "agePlaceholder": "Edad mo",
     "myVibe": "Vibe ko",
     "interests": "Interests",
-    "interestsHint": "- pumili ng hanggang 5"
+    "interestsHint": "- pumili ng hanggang 5",
+    "aboutPublic": "Makikita ng lahat sa profile mo."
   },
   "ambassador": {
     "title": "City picks",
@@ -104,7 +105,8 @@
     "usernameTaken": "May gumagamit na ng username na 'yan",
     "usernameInvalid": "Hindi valid ang username",
     "saveFailed": "Hindi na-save. Subukan ulit.",
-    "generic": "May nangyaring mali. Subukan ulit."
+    "generic": "May nangyaring mali. Subukan ulit.",
+    "aboutFlagged": "Na-flag ang About me mo. Pakisulat ulit."
   },
   "appearance": "Itsura",
   "themeLight": "Light",

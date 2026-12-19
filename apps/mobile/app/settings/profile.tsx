@@ -17,6 +17,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useApp } from '@/context/AppContext';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { updateProfile, checkUsernameAvailability } from '@/api/auth';
+import { dailyErrorCode } from '@/api/daily';
 import { uploadFile } from '@/api/uploads';
 import { thumbUrl } from '@/lib/imageThumb';
 import { shortCityName } from '@/i18n/cityName';
@@ -116,8 +117,9 @@ export default function SettingsProfile() {
       setAbout(user.about_me ?? '');
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
-    } catch {
-      setError(t('errSave'));
+    } catch (err) {
+      // A flagged About me (2026-12-19): say which field to rephrase, not a generic failure.
+      setError(dailyErrorCode(err) === 'moderation_blocked' ? t('errAboutFlagged') : t('errSave'));
     } finally {
       setSaving(false);
     }

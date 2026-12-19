@@ -1553,7 +1553,7 @@ export async function updateProfile(fields) {
     body: JSON.stringify(fields),
   })
   const data = await res.json()
-  if (!res.ok) throw new Error(data.error || 'Failed to update profile')
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Failed to update profile'), { code: data.code })
   return data // { user }
 }
 

@@ -62,7 +62,8 @@
     "agePlaceholder": "عمرك",
     "myVibe": "الـ vibe الخاص بي",
     "interests": "الاهتمامات",
-    "interestsHint": "- اختر حتى 5"
+    "interestsHint": "- اختر حتى 5",
+    "aboutPublic": "يراه الجميع في ملفك الشخصي."
   },
   "ambassador": {
     "title": "مختارات المدينة",
@@ -108,7 +109,8 @@
     "usernameTaken": "اسم المستخدم هذا محجوز",
     "usernameInvalid": "اسم المستخدم غير صالح",
     "saveFailed": "فشل الحفظ. حاول مرة أخرى.",
-    "generic": "حدث خطأ ما. حاول مرة أخرى."
+    "generic": "حدث خطأ ما. حاول مرة أخرى.",
+    "aboutFlagged": "تم الإبلاغ عن نص \"نبذة عني\". يُرجى إعادة صياغته."
   },
   "appearance": "المظهر",
   "themeLight": "فاتح",

@@ -62,7 +62,8 @@
     "agePlaceholder": "나이",
     "myVibe": "내 vibe",
     "interests": "관심사",
-    "interestsHint": "- 최대 5개 선택"
+    "interestsHint": "- 최대 5개 선택",
+    "aboutPublic": "프로필에서 모두에게 보여요."
   },
   "ambassador": {
     "title": "도시 추천",
@@ -103,7 +104,8 @@
     "usernameTaken": "이미 사용 중인 사용자 이름이에요",
     "usernameInvalid": "사용자 이름이 올바르지 않아요",
     "saveFailed": "저장에 실패했어요. 다시 시도해 주세요.",
-    "generic": "문제가 생겼어요. 다시 시도해 주세요."
+    "generic": "문제가 생겼어요. 다시 시도해 주세요.",
+    "aboutFlagged": "자기소개가 신고 대상으로 감지됐어요. 다시 써 주세요."
   },
   "appearance": "화면 모드",
   "themeLight": "라이트",

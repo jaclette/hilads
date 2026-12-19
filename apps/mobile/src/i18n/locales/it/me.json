@@ -975,5 +975,6 @@
     "currentCityShort": "Dove giochi ora",
     "backHomeShort": "La tua città"
   },
-  "aboutPublic": "Visibile a tutti sul tuo profilo."
+  "aboutPublic": "Visibile a tutti sul tuo profilo.",
+  "errAboutFlagged": "Il tuo «Su di me» è stato segnalato. Riformulalo."
 }

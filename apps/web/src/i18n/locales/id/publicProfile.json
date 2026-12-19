@@ -143,6 +143,8 @@
     "block": "Blokir",
     "newIn": "Baru di {{city}} sejak {{date}}",
     "newOn": "Baru di Hilads sejak {{date}}",
-    "sayHi": "Belum ada foto. Sapa dulu sebelum foto pertamanya."
+    "sayHi": "Belum ada foto. Sapa dulu sebelum foto pertamanya.",
+    "more": "selengkapnya",
+    "addBio": "Tambahkan beberapa kata tentang dirimu"
   }
 }

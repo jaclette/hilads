@@ -62,7 +62,8 @@
     "agePlaceholder": "Ton âge",
     "myVibe": "Ma vibe",
     "interests": "Centres d'intérêt",
-    "interestsHint": "- choisis-en 5 max"
+    "interestsHint": "- choisis-en 5 max",
+    "aboutPublic": "Visible par tout le monde sur ton profil."
   },
   "ambassador": {
     "title": "Coups de cœur",
@@ -105,7 +106,8 @@
     "usernameTaken": "Ce pseudo est déjà pris",
     "usernameInvalid": "Pseudo invalide",
     "saveFailed": "L'enregistrement a échoué. Réessaie.",
-    "generic": "Ça n'a pas marché. Réessaie."
+    "generic": "Ça n'a pas marché. Réessaie.",
+    "aboutFlagged": "Ton « À propos de moi » a été signalé. Reformule-le."
   },
   "appearance": "Apparence",
   "themeLight": "Clair",

@@ -961,5 +961,6 @@
     "currentCityShort": "Where you play now",
     "backHomeShort": "Your home city"
   },
-  "aboutPublic": "Visible to everyone on your profile."
+  "aboutPublic": "Visible to everyone on your profile.",
+  "errAboutFlagged": "Your About me was flagged. Please rephrase it."
 }

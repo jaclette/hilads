@@ -961,5 +961,6 @@
     "currentCityShort": "Kung saan ka naglalaro ngayon",
     "backHomeShort": "Ang iyong bayan"
   },
-  "aboutPublic": "Makikita ng lahat sa profile mo."
+  "aboutPublic": "Makikita ng lahat sa profile mo.",
+  "errAboutFlagged": "Na-flag ang About me mo. Pakisulat ulit."
 }

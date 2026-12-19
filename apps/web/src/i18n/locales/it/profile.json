@@ -62,7 +62,8 @@
     "agePlaceholder": "La tua età",
     "myVibe": "La mia vibe",
     "interests": "Interessi",
-    "interestsHint": "- scegline fino a 5"
+    "interestsHint": "- scegline fino a 5",
+    "aboutPublic": "Visibile a tutti sul tuo profilo."
   },
   "ambassador": {
     "title": "Consigli sulla città",
@@ -105,7 +106,8 @@
     "usernameTaken": "Nome utente già preso",
     "usernameInvalid": "Nome utente non valido",
     "saveFailed": "Salvataggio non riuscito. Riprova.",
-    "generic": "Qualcosa è andato storto. Riprova."
+    "generic": "Qualcosa è andato storto. Riprova.",
+    "aboutFlagged": "Il tuo «Su di me» è stato segnalato. Riformulalo."
   },
   "appearance": "Aspetto",
   "themeLight": "Chiaro",

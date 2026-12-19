@@ -62,7 +62,8 @@
     "agePlaceholder": "你的年龄",
     "myVibe": "我的 vibe",
     "interests": "兴趣",
-    "interestsHint": "（最多选 5 个）"
+    "interestsHint": "（最多选 5 个）",
+    "aboutPublic": "所有人都能在你的个人主页看到。"
   },
   "ambassador": {
     "title": "城市推荐",
@@ -103,7 +104,8 @@
     "usernameTaken": "这个用户名已经有人用了",
     "usernameInvalid": "用户名无效",
     "saveFailed": "保存失败，再试一次吧。",
-    "generic": "出了点问题，再试一次吧。"
+    "generic": "出了点问题，再试一次吧。",
+    "aboutFlagged": "你的“关于我”被标记了，请换个说法。"
   },
   "appearance": "外观",
   "themeLight": "浅色",

@@ -1127,6 +1127,9 @@ export default function App() {
   const [mapTheme, setMapTheme] = useState(null)   // the challenge screen's "Places pinned": the map on that theme
   // Passport (W4): Settings behind the gear, and the screens behind its rows.
   const [showSettings, setShowSettings] = useState(false)
+  // "Add a few words about you" on my profile: Settings opens on Profile with About me focused.
+  const [settingsFocusAbout, setSettingsFocusAbout] = useState(false)
+  useEffect(() => { if (!showSettings) setSettingsFocusAbout(false) }, [showSettings])
   const [passportSub, setPassportSub] = useState(null) // 'photos' | 'spots' | 'friends' | null
   // The campaign's Trip tab (a full page while a campaign is on) and its section.
   const [showTrip, setShowTrip] = useState(false)
@@ -7335,6 +7338,7 @@ export default function App() {
           onOpenLightbox={setLightboxUrl}
           preview={!!viewingProfile.preview}
           onOpenPhotos={(list, proofId) => openDaily('photos', { list, proofId, source: 'profile' })}
+          onEditAbout={account ? () => { setViewingProfile(null); goToMeTab(); setSettingsFocusAbout(true); setShowSettings(true) } : undefined}
           onSendDm={account ? async (targetUserId) => {
             try {
               const { conversation, otherUser } = await createOrGetDirectConversation(targetUserId)
@@ -7464,7 +7468,8 @@ export default function App() {
       {showProfileDrawer && !showAuthScreen && showSettings && account && (
         <SettingsScreen
           account={account}
-          onBack={() => setShowSettings(false)}
+          onBack={() => { setShowSettings(false); setSettingsFocusAbout(false) }}
+          focusAbout={settingsFocusAbout}
           onOpenNotifSettings={() => setShowNotifSettings(true)}
           cityName={city}
           cityCountry={cityCountry}

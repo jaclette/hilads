@@ -961,5 +961,6 @@
     "currentCityShort": "Waar je nu speelt",
     "backHomeShort": "Je thuisstad"
   },
-  "aboutPublic": "Zichtbaar voor iedereen op je profiel."
+  "aboutPublic": "Zichtbaar voor iedereen op je profiel.",
+  "errAboutFlagged": "Je \"Over mij\" is gemarkeerd. Herformuleer het."
 }

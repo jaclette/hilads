@@ -62,7 +62,8 @@
     "agePlaceholder": "Je leeftijd",
     "myVibe": "Mijn vibe",
     "interests": "Interesses",
-    "interestsHint": "- kies er maximaal 5"
+    "interestsHint": "- kies er maximaal 5",
+    "aboutPublic": "Zichtbaar voor iedereen op je profiel."
   },
   "ambassador": {
     "title": "Stadstips",
@@ -104,7 +105,8 @@
     "usernameTaken": "Die gebruikersnaam is al in gebruik",
     "usernameInvalid": "Ongeldige gebruikersnaam",
     "saveFailed": "Opslaan lukte niet. Probeer het opnieuw.",
-    "generic": "Er ging iets mis. Probeer het opnieuw."
+    "generic": "Er ging iets mis. Probeer het opnieuw.",
+    "aboutFlagged": "Je \"Over mij\" is gemarkeerd. Herformuleer het."
   },
   "appearance": "Weergave",
   "themeLight": "Licht",

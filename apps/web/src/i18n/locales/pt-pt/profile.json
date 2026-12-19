@@ -62,7 +62,8 @@
     "agePlaceholder": "A tua idade",
     "myVibe": "A minha vibe",
     "interests": "Interesses",
-    "interestsHint": "- escolhe até 5"
+    "interestsHint": "- escolhe até 5",
+    "aboutPublic": "Visível para todos no teu perfil."
   },
   "ambassador": {
     "title": "Recomendações da cidade",
@@ -105,7 +106,8 @@
     "usernameTaken": "Esse nome de utilizador já está em uso",
     "usernameInvalid": "Nome de utilizador inválido",
     "saveFailed": "Não deu para guardar. Tenta outra vez.",
-    "generic": "Algo correu mal. Tenta outra vez."
+    "generic": "Algo correu mal. Tenta outra vez.",
+    "aboutFlagged": "O teu \"Sobre mim\" foi assinalado. Reescreve-o."
   },
   "appearance": "Aparência",
   "themeLight": "Claro",

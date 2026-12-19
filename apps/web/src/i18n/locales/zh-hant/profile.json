@@ -62,7 +62,8 @@
     "agePlaceholder": "你的年齡",
     "myVibe": "我的 vibe",
     "interests": "興趣",
-    "interestsHint": "- 最多選 5 個"
+    "interestsHint": "- 最多選 5 個",
+    "aboutPublic": "所有人都能在你的個人頁面看到。"
   },
   "ambassador": {
     "title": "城市推薦",
@@ -103,7 +104,8 @@
     "usernameTaken": "這個使用者名稱已經有人用了",
     "usernameInvalid": "使用者名稱無效",
     "saveFailed": "儲存失敗，再試一次吧。",
-    "generic": "出了點問題，再試一次。"
+    "generic": "出了點問題，再試一次。",
+    "aboutFlagged": "你的「關於我」被標記了，請換個說法。"
   },
   "appearance": "外觀",
   "themeLight": "淺色",

@@ -62,7 +62,8 @@
     "agePlaceholder": "Umurmu",
     "myVibe": "Vibe-ku",
     "interests": "Minat",
-    "interestsHint": "- pilih maksimal 5"
+    "interestsHint": "- pilih maksimal 5",
+    "aboutPublic": "Terlihat oleh semua orang di profilmu."
   },
   "ambassador": {
     "title": "Rekomendasi kota",
@@ -103,7 +104,8 @@
     "usernameTaken": "Nama pengguna itu sudah dipakai",
     "usernameInvalid": "Nama pengguna tidak valid",
     "saveFailed": "Gagal nyimpan. Coba lagi.",
-    "generic": "Ada yang salah. Coba lagi."
+    "generic": "Ada yang salah. Coba lagi.",
+    "aboutFlagged": "\"Tentang aku\" kamu ditandai. Tolong tulis ulang."
   },
   "appearance": "Tampilan",
   "themeLight": "Terang",

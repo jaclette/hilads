@@ -975,5 +975,6 @@
     "currentCityShort": "Onde jogas agora",
     "backHomeShort": "A tua cidade natal"
   },
-  "aboutPublic": "Visível para todos no teu perfil."
+  "aboutPublic": "Visível para todos no teu perfil.",
+  "errAboutFlagged": "O teu \"Sobre mim\" foi assinalado. Reescreve-o."
 }

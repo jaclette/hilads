@@ -145,6 +145,8 @@
     "block": "Bloquear",
     "newIn": "Rosto novo em {{city}} desde {{date}}",
     "newOn": "Rosto novo no Hilads desde {{date}}",
-    "sayHi": "Ainda sem fotos. Diga oi antes da primeira."
+    "sayHi": "Ainda sem fotos. Diga oi antes da primeira.",
+    "more": "mais",
+    "addBio": "Escreva algumas palavras sobre você"
   }
 }
