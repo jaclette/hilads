@@ -112,7 +112,10 @@ export function ImagePreviewModal({ uri, onClose, reportId = null }: Props) {
       // Permission flow: iOS requires WRITE access (NSPhotoLibraryAddUsageDescription).
       // Android 10+ doesn't need a runtime permission for saveToLibraryAsync into
       // shared storage, but expo-media-library still requests it on older versions.
-      const perm = await MediaLibrary.requestPermissionsAsync(false /* writeOnly */);
+      // Android: write only (2026-12-19). Saving needs no permission on Android 13+ (asks nothing) and only
+      // WRITE_EXTERNAL_STORAGE on 10-12; never the read ones (READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE), gone
+      // from the manifest for the Play photo-picker policy. iOS: read and write, as before.
+      const perm = await MediaLibrary.requestPermissionsAsync(Platform.OS === 'android' /* writeOnly */);
       if (!perm.granted) {
         if (perm.canAskAgain === false) {
           Alert.alert(

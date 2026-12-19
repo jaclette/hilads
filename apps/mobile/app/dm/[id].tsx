@@ -427,10 +427,14 @@ function DMThread({ conversationId, displayName }: { conversationId: string; dis
   }
 
   async function openLibrary() {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert(t('composer.photoPermTitle', { ns: 'common' }), t('composer.photoPermBody', { ns: 'common' }));
-      return;
+    // Android: the system photo picker needs no permission (Play policy, 2026-12-19: no READ_MEDIA_IMAGES); asking
+    // would show a prompt for nothing on older builds and be denied on builds without it. iOS: as before.
+    if (Platform.OS === 'ios') {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(t('composer.photoPermTitle', { ns: 'common' }), t('composer.photoPermBody', { ns: 'common' }));
+        return;
+      }
     }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
     if (!result.canceled && result.assets[0]?.uri) await sendImageUri(result.assets[0].uri);

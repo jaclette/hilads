@@ -7,7 +7,7 @@
  * server keeps those as they are (it only updates the fields it receives).
  */
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Text, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Text, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -73,8 +73,12 @@ export default function SettingsProfile() {
   const cityName = city?.name ? shortCityName(city.name) : null;
 
   async function pickPhoto() {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') { Alert.alert(t('photoPermTitle'), t('photoPermBody')); return; }
+    // Android: the system photo picker needs no permission (Play policy, 2026-12-19: no READ_MEDIA_IMAGES); asking
+    // would show a prompt for nothing on older builds and be denied on builds without it. iOS: as before.
+    if (Platform.OS === 'ios') {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') { Alert.alert(t('photoPermTitle'), t('photoPermBody')); return; }
+    }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.85 });
     if (result.canceled || !result.assets[0]) return;
     const asset = result.assets[0];
