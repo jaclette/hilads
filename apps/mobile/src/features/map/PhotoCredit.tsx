@@ -17,7 +17,7 @@ export function PhotoCredit({ by, credit, url, overlay = false, style }: {
   const { t } = useTranslation('common');
   if (!by && !credit) return null;
   return (
-    <Text style={[overlay ? styles.overlay : styles.line, style]} numberOfLines={overlay ? 1 : 3}>
+    <Text style={[overlay ? styles.overlay : styles.line, style]} numberOfLines={overlay ? 1 : undefined}>
       {credit ? t('pick.credit', { credit }) : t('photoBy', { username: by })}
       {!overlay && !!url && (
         <Text style={styles.link} onPress={() => Linking.openURL(url).catch(() => {})} accessibilityRole="link">{` · ${t('pick.source')}`}</Text>

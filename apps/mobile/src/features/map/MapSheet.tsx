@@ -1,6 +1,6 @@
 import { createContext, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Pressable, Text, View, StyleSheet, type LayoutChangeEvent } from 'react-native';
-import BottomSheet, { BottomSheetFlatList, type BottomSheetBackgroundProps } from '@gorhom/bottom-sheet';
+import { AccessibilityInfo, Pressable, Text, View, StyleSheet, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import BottomSheet, { BottomSheetFlatList, BottomSheetFooter, type BottomSheetBackgroundProps, type BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import Animated, { cancelAnimation, Easing, Extrapolation, interpolate, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { Image } from 'expo-image';
@@ -68,6 +68,9 @@ export type MapLoadStatus =
  * head and fade in from the half position. onPeek: the peek's height (the
  * floating buttons sit above it).
  */
+/** The middle stop with a selected card: at most this share of the map. */
+const MIDDLE_MAX = 0.6;
+
 export const MapSheet = forwardRef<MapSheetHandle, {
   spots: Spot[];
   me: [number, number] | null;
@@ -99,7 +102,13 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   onSnap?: (index: number) => void;
   /** The sheet fully open, in points: it stops under the map's top bar. */
   fullHeight?: number;
-}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, status = null, onPick, onPeek, selectedId = null, onSnap, fullHeight }, ref) {
+  /** The map area's height (the sheet's container), in points. */
+  mapHeight?: number;
+  /** The selected spot's actions, pinned at the sheet's bottom under its card (always in view). */
+  selectedFooter?: ReactNode;
+  /** The sheet's height at its middle stop (the selected card's height, or half the map), for the map's centring. */
+  onMiddle?: (height: number) => void;
+}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, status = null, onPick, onPeek, selectedId = null, onSnap, fullHeight, mapHeight, selectedFooter = null, onMiddle }, ref) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('daily');
@@ -111,7 +120,25 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   const focused = useIsFocused();
   const [headH, setHeadH] = useState(0);
   const peek = headH > 0 ? Math.ceil(WAVE + headH) : SHEET_PEEK;
-  const snapPoints = useMemo(() => [peek, '50%', fullHeight ? Math.round(fullHeight) : '92%'], [peek, fullHeight]);
+  // A selected spot: the middle stop fits its card (the head, the sort chips, the card, its pinned actions) and
+  // never passes MIDDLE_MAX of the map; a longer card scrolls in the sheet, its actions stay pinned. Without one: half.
+  // (A Hilads pick's card, with its caption and credit, was taller than half: its buttons sat under the tab bar.)
+  const { height: winH } = useWindowDimensions();
+  const [cardH, setCardH] = useState(0);
+  const [chipsH, setChipsH] = useState(0);
+  const [footH, setFootH] = useState(0);
+  const mapArea = mapHeight ?? winH;
+  const fitCard = selectedCard && cardH > 0
+    ? Math.round(Math.min(peek + chipsH + cardH + footH + Space.md, Math.max(mapArea * MIDDLE_MAX, peek + 120), fullHeight ?? mapArea))
+    : null;
+  const middle = fitCard ?? Math.round(mapArea * 0.5);
+  useEffect(() => { onMiddle?.(middle); }, [middle, onMiddle]);
+  const snapPoints = useMemo(() => [peek, middle, Math.max(fullHeight ? Math.round(fullHeight) : Math.round(winH * 0.92), middle + 1)], [peek, middle, fullHeight, winH]);
+  const renderFooter = useCallback((p: BottomSheetFooterProps) => (
+    <BottomSheetFooter {...p}>
+      <View onLayout={e => { const h = e.nativeEvent.layout.height; setFootH(prev => (Math.abs(prev - h) < 1 ? prev : h)); }}>{selectedFooter}</View>
+    </BottomSheetFooter>
+  ), [selectedFooter]);
   useEffect(() => { onPeek?.(peek); }, [peek, onPeek]);
   const onHead = useCallback((e: LayoutChangeEvent) => {
     const h = e.nativeEvent.layout.height;
@@ -183,6 +210,7 @@ export const MapSheet = forwardRef<MapSheetHandle, {
       // The library makes the whole sheet ONE accessibility element by default: VoiceOver (and the
       // UI tests) could reach its head but not the spot rows. Its children are reachable one by one.
       accessible={false}
+      footerComponent={selectedFooter ? renderFooter : undefined}
     >
       {status ? <LoadHead status={status} reduced={reduced} onLayout={onHead} minHeight={headH} /> : (
       <Pressable onLayout={onHead} onPress={atPeek ? openHalf : undefined} disabled={!atPeek} style={styles.head} testID="map-sheet"
@@ -200,7 +228,7 @@ export const MapSheet = forwardRef<MapSheetHandle, {
       </Pressable>
       )}
       {data.length > 1 && !plansMode && (
-        <Animated.View style={chipsStyle}>
+        <Animated.View style={chipsStyle} onLayout={e => { const h = e.nativeEvent.layout.height; setChipsH(prev => (Math.abs(prev - h) < 1 ? prev : h)); }}>
           <SortChips sort={sort} onSort={setSort} />
         </Animated.View>
       )}
@@ -209,9 +237,11 @@ export const MapSheet = forwardRef<MapSheetHandle, {
         data={data}
         keyExtractor={(s: Spot) => s.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, selectedFooter ? { paddingBottom: footH + Space.lg } : null]}
         ListHeaderComponent={<View>
-          {selectedCard}
+          {selectedCard && (
+            <View onLayout={e => { const h = e.nativeEvent.layout.height; setCardH(prev => (Math.abs(prev - h) < 1 ? prev : h)); }}>{selectedCard}</View>
+          )}
           {!legendSeen && areas > 0 && !plansMode && !worldMode && (
             <View style={styles.legend} accessibilityRole="text">
               <View style={styles.legendDot}><Ionicons name="camera" size={14} color={colors.primaryText} /></View>

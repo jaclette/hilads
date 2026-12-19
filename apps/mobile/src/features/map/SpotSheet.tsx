@@ -21,10 +21,8 @@ import { mediumUrl } from '@/lib/imageThumb';
  * theme, distance, price paid, "Validated by a local", proofs and votes, the
  * cover caption, then Open spot, Directions and Share (SPEC 9.14).
  */
-export function SpotSheet({ spot, distanceM, onOpen, onDirections, onShare, onClose, onPlayToday }: {
-  spot: Spot; distanceM: number | null; onOpen: () => void; onDirections: () => void; onShare: () => void; onClose: () => void;
-  /** The spot fits today's theme and I haven't played: "Play here today" (the camera). */
-  onPlayToday?: () => void;
+export function SpotSheet({ spot, distanceM, onOpen, onShare, onClose }: {
+  spot: Spot; distanceM: number | null; onOpen: () => void; onShare: () => void; onClose: () => void;
 }) {
   // Closes like every sheet: the grabber, a swipe down, Android back (the map's useBackClose).
   const swipe = useSwipeDown(onClose, { capture: true });
@@ -84,19 +82,34 @@ export function SpotSheet({ spot, distanceM, onOpen, onDirections, onShare, onCl
       {!!spot.cover.caption && <Text style={styles.caption} numberOfLines={2}>“{spot.cover.caption}”</Text>}
       {/* The photo's credit, then its comments ("Comment", "3 comments": the bare bubble said nothing) and share. */}
       <View style={styles.social}>
+        {/* A pick: one line; its photo's full attribution (author, licence, source) is under the photo on the spot screen. */}
         {pickCover
-          ? <Text style={[styles.pickedBy, styles.socialCredit]} numberOfLines={3}>
-              {[t('pick.pickedBy', { ns: 'common' }), spot.cover.credit ? t('pick.credit', { ns: 'common', credit: spot.cover.credit }) : null].filter(Boolean).join(' · ')}
-            </Text>
+          ? <Text style={[styles.pickedBy, styles.socialCredit]} numberOfLines={1}>{t('pick.pickedBy', { ns: 'common' })}</Text>
           : <PhotoCredit by={spot.cover.by} credit={spot.cover.credit} style={[styles.credit, styles.socialCredit]} />}
         {!!spot.cover.proofId && <CommentButton target={{ proofId: spot.cover.proofId, thumbUrl: spot.cover.thumbUrl ?? spot.cover.photoUrl }} variant="pill" />}
         <IconButton icon="share-social-outline" label={t('share.title')} onPress={onShare} style={styles.share} />
       </View>
+    </View>
+  );
+}
+
+/**
+ * The selected spot's actions (Play here today, Open spot, Directions), pinned at the bottom of the map sheet,
+ * under its card: always in view, even when a long card scrolls (owner, 2026-12-19).
+ */
+export function SpotActions({ onOpen, onDirections, onPlayToday }: {
+  onOpen: () => void; onDirections: () => void;
+  /** The spot fits today's theme and I haven't played: "Play here today" (the camera). */
+  onPlayToday?: () => void;
+}) {
+  const styles = useThemedStyles(makeStyles);
+  const { t } = useTranslation('daily');
+  return (
+    <View style={styles.footer}>
       {onPlayToday && <Button icon="camera-outline" label={t('map.playHere')} onPress={onPlayToday} testID="spot-play-today" />}
       <View style={styles.actions}>
         <Button variant={onPlayToday ? 'secondary' : 'primary'} label={t('map.openSpot')} onPress={onOpen} style={styles.btn} testID="spot-open" />
         <Button variant="secondary" icon="navigate-outline" label={t('map.directions')} onPress={onDirections} style={styles.btn} />
-        {/* The cover photo's comments (its header loads from the photo). */}
       </View>
     </View>
   );
@@ -120,6 +133,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   noPhoto:      { alignItems: 'center', justifyContent: 'center', backgroundColor: c.goldTint },
   pickedBy:     { fontSize: FontSizes.xs, lineHeight: 17, fontWeight: '600', color: c.muted },
   actions:      { flexDirection: 'row', gap: Space.md },
+  footer:       { gap: Space.md, paddingHorizontal: Space.lg, paddingTop: Space.md, paddingBottom: Space.md, backgroundColor: c.bg2,
+                  borderTopWidth: 1, borderTopColor: c.line },
   social:       { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   socialCredit: { flex: 1 },
   btn:          { flex: 1 },

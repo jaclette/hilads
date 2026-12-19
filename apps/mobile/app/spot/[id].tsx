@@ -86,9 +86,12 @@ export default function SpotScreen() {
       {!!spot.cover.photoUrl && (
         <View>
           <Image source={{ uri: mediumUrl(spot.cover.photoUrl) }} style={styles.cover} contentFit="cover" />
-          <PhotoCredit by={spot.cover.by} credit={spot.cover.credit} overlay style={styles.coverCredit} />
+          {/* A player's photo: "Photo by @user" on it. A Hilads pick's photo: its full attribution (author, licence, source)
+              under it, every word readable (the map card only says "Picked by Hilads"). */}
+          {!spot.cover.credit && <PhotoCredit by={spot.cover.by} overlay style={styles.coverCredit} />}
         </View>
       )}
+      {!!spot.cover.photoUrl && !!spot.cover.credit && <PhotoCredit by={null} credit={spot.cover.credit} style={styles.coverCreditFull} />}
       <Text style={styles.name}>{spot.name}</Text>
       {!!spot.city?.name && <CityName name={spot.city.name} country={spot.city.country} style={styles.muted} />}
       {rankLine && (
@@ -194,6 +197,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   list:          { paddingHorizontal: Spacing.md, paddingBottom: Spacing.xl },
   header:        { gap: Space.md, paddingBottom: Space.md },
   cover:         { height: 200, borderRadius: 22, backgroundColor: c.primaryTint },
+  coverCreditFull: { marginTop: -4 },
   coverCredit:   { left: 10, bottom: 10 },
   name:          { fontSize: FontSizes.xl, fontWeight: '800', color: c.text },
   muted:         { fontSize: FontSizes.sm, color: c.muted },

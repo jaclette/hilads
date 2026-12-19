@@ -29,7 +29,7 @@ import { meters, pinLabel } from '@/features/today/format';
 import { ThemeIcon } from '@/ui/ThemeIcon';
 import { themeColor } from '@/ui/joy';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { SpotSheet } from '@/features/map/SpotSheet';
+import { SpotActions, SpotSheet } from '@/features/map/SpotSheet';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { spotShare, type ShareContent } from '@/features/share/content';
 import { EmptyCity } from '@/features/map/EmptyCity';
@@ -242,8 +242,10 @@ export default function MapScreen() {
   // top edge in its current state. The sheet's snap points are its peek, 50% and 92% of the screen's map area.
   const [mapH, setMapH] = useState(Dimensions.get('window').height);
   const [sheetIndex, setSheetIndex] = useState(0);
-  const layoutRef = useRef({ topH: 0, peekH: SHEET_PEEK, mapH: Dimensions.get('window').height });
-  const sheetHeight = (i: number) => (i <= 0 ? layoutRef.current.peekH : i === 1 ? layoutRef.current.mapH * 0.5 : fullSheetH(layoutRef.current.mapH, layoutRef.current.topH));
+  // The sheet's middle stop (the selected card's height, or half the map): it changes as the card is measured.
+  const [middleH, setMiddleH] = useState(Dimensions.get('window').height * 0.5);
+  const layoutRef = useRef({ topH: 0, peekH: SHEET_PEEK, mapH: Dimensions.get('window').height, middleH: Dimensions.get('window').height * 0.5 });
+  const sheetHeight = (i: number) => (i <= 0 ? layoutRef.current.peekH : i === 1 ? layoutRef.current.middleH : fullSheetH(layoutRef.current.mapH, layoutRef.current.topH));
   /** Room above a pin for its name (the selected label sits over it). */
   const PIN_LABEL_ROOM = 56;
   // The sheet's measured peek: the floating buttons sit just above it.
@@ -578,7 +580,7 @@ export default function MapScreen() {
   // request); then the camera fits them once, with padding, never deeper than BUBBLE_MAX_ZOOM, and the bubble gives
   // way to its pins. Try again repeats the same request.
   const visiblePad = { paddingTop: topH, paddingBottom: peekH, paddingLeft: 0, paddingRight: 0 };
-  useEffect(() => { layoutRef.current = { topH, peekH, mapH }; }, [topH, peekH, mapH]);
+  useEffect(() => { layoutRef.current = { topH, peekH, mapH, middleH }; }, [topH, peekH, mapH, middleH]);
   const openBubble = (b: MapCity) => {
     track('map_city_bubble_tapped', { city: b.city.name, spots: b.spots });
     const at: [number, number] = [b.city.lng, b.city.lat];
@@ -699,7 +701,8 @@ export default function MapScreen() {
   const select = useCallback((spot: Spot, source: string, fly = false) => {
     setSelected(spot);
     // Its card leads the sheet: at half, or full on a small phone, where half hides the card's actions.
-    const index = Dimensions.get('window').height < 760 ? 2 : 1;
+    // The middle stop fits the card (MapSheet), on every phone (a small one used to go full).
+    const index = 1;
     sheet.current?.snapTo(index);
     track('spot_opened', { source, spot: spot.id, view: 'sheet' });
     // Every pin, a challenge's or a Hilads pick's, lands in the visible map (it was centred on the full screen, under the sheet).
@@ -707,9 +710,10 @@ export default function MapScreen() {
   }, [centerPin]);
 
   // The sheet moved (dragged, or snapped by a selection): the selected pin stays in the visible map.
+  // ...and again when the middle stop is resized to the selected card (measured once drawn).
   useEffect(() => {
     if (selected) centerPin(selected, sheetIndex);
-  }, [sheetIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sheetIndex, middleH]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ?spot=<id> (from Today or a spot screen): select it and fly to it, once per id.
   const handledSpot = useRef<string | null>(null);
@@ -1180,13 +1184,20 @@ export default function MapScreen() {
             spot={selected}
             distanceM={me ? meters(me, [selected.lng, selected.lat]) : null}
             onOpen={() => { track('spot_opened', { source: 'map_sheet', spot: selected.id, view: 'screen' }); router.push(`/spot/${selected.id}` as never); }}
-            onDirections={() => openDirections(selected.lat, selected.lng)}
             onShare={() => setShare(spotShare(selected))}
             onClose={() => setSelected(null)}
+          />
+        ) : null}
+        selectedFooter={selected ? (
+          <SpotActions
+            onOpen={() => { track('spot_opened', { source: 'map_sheet', spot: selected.id, view: 'screen' }); router.push(`/spot/${selected.id}` as never); }}
+            onDirections={() => openDirections(selected.lat, selected.lng)}
             onPlayToday={selected.themes.includes(todayTheme as DailyThemeKey) && today.data?.challenge?.isActive && !today.data?.myProof
               ? () => { track('map_play_here', { spot: selected.id }); playToday('daily_proof'); } : undefined}
           />
         ) : null}
+        mapHeight={mapH}
+        onMiddle={setMiddleH}
         topNote={plansOnly ? <PlanList plans={cityPlans} /> : worldView && screenReader ? <WorldCityList bubbles={bubbles} onOpen={openBubble} />
           : showEmpty ? <EmptyCity today={today.data} />
           : !emptyArea && scope === 'city' && cityCount > 0 && cityCount <= 5 && themeFilter === null && !todayOnly && results === null ? (
