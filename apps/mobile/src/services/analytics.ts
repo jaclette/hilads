@@ -142,6 +142,8 @@ export type AnalyticsEvent =
   | 'rivals_opened'
   | 'rival_challenge_shared'
   | 'map_surprise'
+  // Map → World (2026-12-19): { source: empty_banner | few_spots_subtitle | end_of_list | selector | empty_panel, city }; and the "Back to {city}" pill used.
+  | 'map_world_switch' | 'map_back_to_city'
   | 'propose_card_tapped'
   | 'propose_card_hidden'
   | 'map_sheet_snap'

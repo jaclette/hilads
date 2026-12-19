@@ -32,7 +32,6 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { SpotActions, SpotSheet } from '@/features/map/SpotSheet';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { spotShare, type ShareContent } from '@/features/share/content';
-import { EmptyCity } from '@/features/map/EmptyCity';
 import { MAP_FLAGS } from '@/features/map/mapFlags';
 import { MapSheet, SHEET_PEEK, type MapLoadStatus, type MapSheetHandle } from '@/features/map/MapSheet';
 import { PlaneOrbit } from '@/features/map/MapLoading';
@@ -40,7 +39,7 @@ import { HeaderInbox } from '@/features/shell/HeaderInbox';
 import { ScopeSelector } from '@/features/shell/ScopeSelector';
 import { shortCityName, translatedCityName } from '@/i18n/cityName';
 import type { DailyThemeKey } from '@/types';
-import { Avatar, Chip, CityFlag, IconButton, ListRow, RowGroup, Tappable, TextField } from '@/ui';
+import { Avatar, Button, Chip, CityFlag, IconButton, ListRow, RowGroup, Tappable, TextField } from '@/ui';
 import { useBackClose } from '@/lib/useBackClose';
 
 const PLACE_THEMES = THEME_KEYS.filter(k => isPlaceTheme(k));
@@ -511,6 +510,37 @@ export default function MapScreen() {
 
   /** World: around my city's longitude, where its bubble and its neighbours are. */
   const worldStop = (duration: number) => ({ centerCoordinate: [centerRef.current?.[0] ?? 0, 20] as [number, number], zoomLevel: WORLD_ZOOM, animationDuration: duration });
+
+  // Toward World (owner, 2026-12-19): the empty city's banner and panel, the few-spots link, the row after the list.
+  // One event with its source (the selector too). Arriving this way shows "Back to {city}" over the banner for the
+  // session, until it is used or the scope changes another way. The scope stays a choice for this app session:
+  // the next launch opens the Map on the player's city again.
+  const [backPill, setBackPill] = useState(false);
+  const viaAction = useRef(false);
+  const goWorld = (source: 'empty_banner' | 'empty_panel' | 'few_spots_subtitle' | 'end_of_list') => {
+    track('map_world_switch', { source, city: city?.name ?? null });
+    viaAction.current = true;
+    setBackPill(true);
+    sheet.current?.snapTo(0);
+    setScope('world');
+  };
+  const backToCity = () => {
+    track('map_back_to_city', { city: city?.name ?? null });
+    setBackPill(false);
+    setScope('city');
+  };
+  useEffect(() => {
+    if (scope === 'world' && viaAction.current) { viaAction.current = false; return; }
+    setBackPill(false);
+  }, [scope]);
+  // An empty city's banner: how many spots the world has (the World bubbles' total, asked once).
+  const [worldSpots, setWorldSpots] = useState<number | null>(null);
+  useEffect(() => {
+    if (!cityEmpty || worldSpots !== null) return;
+    let alive = true;
+    fetchMapCities(null).then(r => { if (alive) setWorldSpots(r.items.reduce((n, b) => n + (b.spots ?? 0), 0)); }).catch(() => {});
+    return () => { alive = false; };
+  }, [cityEmpty, worldSpots]);
 
   // A scope change (here or in another tab): a city centres the map on it, World zooms out.
   const lastScope = useRef<Scope>(scope);
@@ -1075,7 +1105,7 @@ export default function MapScreen() {
       <View style={[styles.top, { paddingTop: insets.top + 10 }]} pointerEvents="box-none"
             onLayout={e => setTopH(e.nativeEvent.layout.height)}>
         <View style={styles.searchRow}>
-          <ScopeSelector style={styles.scope} />
+          <ScopeSelector style={styles.scope} onPicked={s => { if (s === 'world') track('map_world_switch', { source: 'selector', city: city?.name ?? null }); }} />
           <View style={styles.search}>
             <TextField
               variant="search"
@@ -1134,6 +1164,13 @@ export default function MapScreen() {
 
       {/* Above the sheet: a notice, 🎲 Surprise me and locate-me. */}
       <View style={[styles.floating, { bottom: peekH + 12 }]} pointerEvents="box-none">
+        {/* Arrived on World from one of the Map's own actions: the way back, for this session. */}
+        {scope === 'world' && backPill && !!city?.name && (
+          <Tappable style={styles.backPill} onPress={backToCity} accessibilityRole="button" testID="map-back-to-city">
+            <Ionicons name="arrow-back" size={IconSize.sm} color={colors.text} />
+            <Text style={styles.backPillText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('map.sheet.backToCity', { city: shortCityName(city.name) })}</Text>
+          </Tappable>
+        )}
         {notice && (
           <View style={styles.noticeBox} accessibilityLiveRegion="polite">
             <Text style={styles.noticeText}>{notice.text}</Text>
@@ -1198,8 +1235,19 @@ export default function MapScreen() {
         ) : null}
         mapHeight={mapH}
         onMiddle={setMiddleH}
+        emptyCity={showEmpty ? { worldSpots, onWorld: () => goWorld('empty_banner') } : null}
+        onMoreWorld={scope === 'city' && cityCount > 0 && cityCount <= 4 && themeFilter === null && !todayOnly && results === null && !emptyArea ? () => goWorld('few_spots_subtitle') : null}
+        onSeenAll={scope === 'city' && results === null ? () => goWorld('end_of_list') : null}
         topNote={plansOnly ? <PlanList plans={cityPlans} /> : worldView && screenReader ? <WorldCityList bubbles={bubbles} onOpen={openBubble} />
-          : showEmpty ? <EmptyCity today={today.data} />
+          // A city with no spots (2026-12-19): the world first, then "Be the pioneer: play here today".
+          : showEmpty ? (
+            <View style={styles.emptyActions}>
+              <Button icon="globe-outline" label={t('map.sheet.exploreWorld')} onPress={() => goWorld('empty_panel')} style={styles.exploreBtn} />
+              <TouchableOpacity style={styles.pioneer} onPress={() => playToday('first_spot')} accessibilityRole="button">
+                <Text style={styles.pioneerText}>{t('map.sheet.pioneer')}</Text>
+              </TouchableOpacity>
+            </View>
+          )
           : !emptyArea && scope === 'city' && cityCount > 0 && cityCount <= 5 && themeFilter === null && !todayOnly && results === null ? (
             <TouchableOpacity style={styles.pioneer} onPress={() => playToday('few_spots')} accessibilityRole="button">
               <Text style={styles.pioneerText}>{t('map.sheet.addNext')}</Text>
@@ -1410,6 +1458,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   worldName:     { flex: 1, fontSize: FontSizes.body, fontWeight: '700', color: c.text },
   worldCount:    { fontSize: FontSizes.body, fontWeight: '800', color: c.muted },
   emptyActions:  { gap: Space.sm, paddingVertical: Space.sm },
+  exploreBtn:    { marginHorizontal: Spacing.md },
+  backPill:      { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Space.xs, minHeight: 40, maxWidth: '80%', paddingHorizontal: Space.md,
+                   borderRadius: Radius.full, backgroundColor: c.bg2, borderWidth: 1, borderColor: c.line, ...Elevation(c, 'float') },
+  backPillText:  { ...Type.label, fontWeight: '800', color: c.text, flexShrink: 1 },
   backTo:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm, minHeight: 48, marginHorizontal: Spacing.md,
                    paddingHorizontal: Space.lg, borderRadius: Radius.control, backgroundColor: c.selected },
   backToText:    { ...Type.body, fontWeight: '800', color: c.onSelected },

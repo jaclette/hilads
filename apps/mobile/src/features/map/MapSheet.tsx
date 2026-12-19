@@ -108,7 +108,16 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   selectedFooter?: ReactNode;
   /** The sheet's height at its middle stop (the selected card's height, or half the map), for the map's centring. */
   onMiddle?: (height: number) => void;
-}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, status = null, onPick, onPeek, selectedId = null, onSnap, fullHeight, mapHeight, selectedFooter = null, onMiddle }, ref) {
+  /**
+   * Toward World (owner, 2026-12-19; most new players come from cities with no spots yet). emptyCity: the city has
+   * none at all, the banner says so ("No spots in {city} yet", "{n} spots around the world") with "Explore the world";
+   * the banner and its button switch to World. onMoreWorld: a city with 1 to 4 spots, "More around the world" as a
+   * link under the title. onSeenAll: "Seen them all? Explore the world" after the list's last spot (every city).
+   */
+  emptyCity?: { worldSpots: number | null; onWorld: () => void } | null;
+  onMoreWorld?: (() => void) | null;
+  onSeenAll?: (() => void) | null;
+}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, status = null, onPick, onPeek, selectedId = null, onSnap, fullHeight, mapHeight, selectedFooter = null, onMiddle, emptyCity = null, onMoreWorld = null, onSeenAll = null }, ref) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('daily');
@@ -182,7 +191,10 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   const [before, after = ''] = empty ? [t('map.sheet.emptyArea'), '']
     : t(plansMode ? 'map.sheet.planTitle' : worldMode ? 'map.sheet.citiesTitle' : 'map.sheet.peekTitle', { count: loading ? 2 : count, num: '§' }).split('§');
   const nearest = me && data.length && !emptyArea && !plansMode ? meters(me, [data[0].lng, data[0].lat]) : null;
+  // 1 to 4 spots: "More around the world", a link to World in place of the subtitle (not over a selected spot's name).
+  const moreLink = !!onMoreWorld && !loading && !plansMode && !worldMode && !empty && !filterLabel && !(selectedName && atPeek);
   const sub = loading ? ''
+    : moreLink ? t('map.sheet.moreWorld')
     : selectedName && atPeek ? t('map.selected', { name: selectedName })
     : plansMode ? (atPeek ? t('map.sheet.peekSwipe') : '')
     : worldMode ? t(world.noCity ? 'map.sheet.pickCitySub' : 'map.sheet.worldSub')
@@ -212,7 +224,20 @@ export const MapSheet = forwardRef<MapSheetHandle, {
       accessible={false}
       footerComponent={selectedFooter ? renderFooter : undefined}
     >
-      {status ? <LoadHead status={status} reduced={reduced} onLayout={onHead} minHeight={headH} /> : (
+      {status ? <LoadHead status={status} reduced={reduced} onLayout={onHead} minHeight={headH} /> : emptyCity && place && !plansMode ? (
+      // A city without a single spot: say so, and offer the world (the banner and its button both go there).
+      <Pressable onLayout={onHead} onPress={emptyCity.onWorld} style={styles.head} testID="map-sheet"
+                 accessibilityRole="button" accessibilityLabel={[t('map.sheet.noSpotsIn', { city: place }), emptyCity.worldSpots ? t('map.sheet.worldSpots', { count: emptyCity.worldSpots }) : null, t('map.sheet.exploreWorld')].filter(Boolean).join('. ')}>
+        <View style={styles.pinTile}><Ionicons name="globe-outline" size={26} color={colors.peekInk} /></View>
+        <View style={styles.headText}>
+          <Text style={styles.title} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.3}>{t('map.sheet.noSpotsIn', { city: place })}</Text>
+          {!!emptyCity.worldSpots && <Text style={styles.sub} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('map.sheet.worldSpots', { count: emptyCity.worldSpots })}</Text>}
+        </View>
+        <Pressable onPress={emptyCity.onWorld} style={styles.retry} hitSlop={8} accessible={false} testID="map-explore-world">
+          <Text style={styles.retryText} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t('map.sheet.exploreWorld')}</Text>
+        </Pressable>
+      </Pressable>
+      ) : (
       <Pressable onLayout={onHead} onPress={atPeek ? openHalf : undefined} disabled={!atPeek} style={styles.head} testID="map-sheet"
                  accessibilityRole="button" accessibilityLabel={`${before}${empty ? '' : count}${after}${place ? ` (${place})` : ''}. ${sub}`} accessibilityHint={t('map.sheet.hint')}>
         <Polaroids spots={plansMode || worldMode ? [] : near} icon={plansMode ? 'calendar' : worldMode ? 'globe' : 'location'} />
@@ -222,7 +247,12 @@ export const MapSheet = forwardRef<MapSheetHandle, {
             {loading ? <Text style={[styles.title, styles.titlePart]}>…</Text> : !empty && <RollingCount n={count} reduced={reduced} />}
             {!!after.trim() && <Text style={[styles.title, styles.titlePart]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.3}>{after.trim()}</Text>}
           </View>
-          <Text style={styles.sub} numberOfLines={2} maxFontSizeMultiplier={1.3}>{sub}</Text>
+          {moreLink ? (
+            <Pressable onPress={onMoreWorld!} hitSlop={{ top: 8, bottom: 12, left: 4, right: 4 }} style={styles.moreLink} accessibilityRole="link" testID="map-more-world">
+              <Ionicons name="globe-outline" size={14} color={colors.onPeek} />
+              <Text style={[styles.sub, styles.moreText]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{sub}</Text>
+            </Pressable>
+          ) : <Text style={styles.sub} numberOfLines={2} maxFontSizeMultiplier={1.3}>{sub}</Text>}
         </View>
         <Bounce active={hint && atPeek && focused} reduced={reduced} />
       </Pressable>
@@ -254,6 +284,13 @@ export const MapSheet = forwardRef<MapSheetHandle, {
           {topNote}
         </View>}
         renderItem={({ item }: { item: Spot }) => <SpotRow spot={item} me={me} onPick={onPick} localRare={localRare} />}
+        ListFooterComponent={onSeenAll && !plansMode && !worldMode && data.length > 0 ? (
+          <Pressable onPress={onSeenAll} style={({ pressed }) => [styles.seenAll, pressed && styles.pressed]} accessibilityRole="button" testID="map-seen-all">
+            <View style={styles.seenAllIcon}><Ionicons name="globe-outline" size={20} color={colors.primaryText} /></View>
+            <Text style={styles.seenAllText} maxFontSizeMultiplier={1.5}>{t('map.sheet.seenAll')}</Text>
+            <Ionicons name="chevron-forward" size={IconSize.md} color={colors.muted} />
+          </Pressable>
+        ) : undefined}
       />
     </BottomSheet>
     </PeekCtx.Provider>
@@ -464,7 +501,14 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pinTile:     { width: 48, height: 48, borderRadius: Radius.inner, backgroundColor: c.onPeek, alignItems: 'center', justifyContent: 'center' },
   chevron:     { width: 36, height: 36, borderRadius: 18, backgroundColor: c.onPeek, alignItems: 'center', justifyContent: 'center' },
   retry:       { minHeight: 40, paddingHorizontal: Space.lg, borderRadius: 20, backgroundColor: c.onPeek, alignItems: 'center', justifyContent: 'center' },
-  retryText:   { ...Type.body, fontWeight: '800', color: c.peekInk },
+  retryText:   { ...Type.body, fontWeight: '800', color: c.peekInk, textAlign: 'center' },
+  moreLink:    { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Space.xs, minHeight: 24 },
+  moreText:    { color: c.onPeek, textDecorationLine: 'underline' },
+  seenAll:     { flexDirection: 'row', alignItems: 'center', gap: Space.md, marginHorizontal: Space.lg, marginTop: Space.sm, minHeight: 56,
+                 paddingHorizontal: Space.md, borderRadius: Radius.inner, borderWidth: 1, borderColor: c.line, backgroundColor: c.bg2 },
+  seenAllIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primaryTint },
+  seenAllText: { flex: 1, ...Type.body, fontWeight: '700', color: c.text },
+  pressed:     { opacity: 0.7 },
   list:        { paddingBottom: 40 },
   legend:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, marginHorizontal: Space.lg, marginBottom: Space.sm,
                  paddingVertical: Space.md, paddingHorizontal: Space.md, borderRadius: Radius.inner, backgroundColor: c.bg2,

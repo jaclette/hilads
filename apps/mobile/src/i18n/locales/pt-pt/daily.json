@@ -320,7 +320,14 @@
       "whatSpots": "Sítios que os jogadores fotografaram em {{city}}",
       "firstSpots": "Os primeiros spots de {{city}}",
       "areaLegend": "Os círculos são fotos partilhadas num bairro, nunca um sítio exato.",
-      "addNext": "Acrescenta o próximo: joga aqui hoje"
+      "addNext": "Acrescenta o próximo: joga aqui hoje",
+      "noSpotsIn": "Ainda não há spots em {{city}}",
+      "worldSpots_one": "{{count}} spot pelo mundo",
+      "worldSpots_other": "{{count}} spots pelo mundo",
+      "exploreWorld": "Explorar o mundo",
+      "moreWorld": "Mais pelo mundo fora",
+      "seenAll": "Já viste todos? Explora o mundo",
+      "backToCity": "Voltar a {{city}}"
     },
     "noResultsFor": "Ainda não há nenhum spot chamado “{{query}}”",
     "searchPioneer": "Acrescenta-o: joga aqui hoje",

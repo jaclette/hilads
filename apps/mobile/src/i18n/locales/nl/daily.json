@@ -307,7 +307,14 @@
       "whatSpots": "Plekken die spelers in {{city}} fotografeerden",
       "firstSpots": "De eerste spots van {{city}}",
       "areaLegend": "Cirkels zijn foto’s uit een buurt, nooit een exacte plek.",
-      "addNext": "Voeg de volgende toe: speel hier vandaag"
+      "addNext": "Voeg de volgende toe: speel hier vandaag",
+      "noSpotsIn": "Nog geen spots in {{city}}",
+      "worldSpots_one": "{{count}} spot over de hele wereld",
+      "worldSpots_other": "{{count}} spots over de hele wereld",
+      "exploreWorld": "Ontdek de wereld",
+      "moreWorld": "Meer over de hele wereld",
+      "seenAll": "Alles gezien? Ontdek de wereld",
+      "backToCity": "Terug naar {{city}}"
     },
     "noResultsFor": "Nog geen spot met de naam “{{query}}”",
     "searchPioneer": "Voeg hem toe: speel hier vandaag",

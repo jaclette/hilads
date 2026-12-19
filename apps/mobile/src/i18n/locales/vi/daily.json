@@ -291,7 +291,13 @@
       "whatSpots": "Những nơi người chơi đã chụp ở {{city}}",
       "firstSpots": "Những spot đầu tiên của {{city}}",
       "areaLegend": "Vòng tròn là ảnh chia sẻ quanh một khu phố, không bao giờ là vị trí chính xác.",
-      "addNext": "Thêm spot tiếp theo: chơi ở đây hôm nay"
+      "addNext": "Thêm spot tiếp theo: chơi ở đây hôm nay",
+      "noSpotsIn": "{{city}} chưa có spot nào",
+      "worldSpots_other": "{{count}} spot khắp thế giới",
+      "exploreWorld": "Khám phá thế giới",
+      "moreWorld": "Còn nhiều nơi khắp thế giới",
+      "seenAll": "Xem hết rồi? Khám phá thế giới",
+      "backToCity": "Quay lại {{city}}"
     },
     "noResultsFor": "Chưa có spot nào tên “{{query}}”",
     "searchPioneer": "Thêm nó: chơi ở đây hôm nay",

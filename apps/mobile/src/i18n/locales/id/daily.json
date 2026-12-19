@@ -291,7 +291,13 @@
       "whatSpots": "Tempat yang difoto pemain di {{city}}",
       "firstSpots": "Spot pertama di {{city}}",
       "areaLegend": "Lingkaran adalah foto yang dibagikan di sekitar suatu lingkungan, bukan lokasi persis.",
-      "addNext": "Tambahkan berikutnya: main di sini hari ini"
+      "addNext": "Tambahkan berikutnya: main di sini hari ini",
+      "noSpotsIn": "Belum ada spot di {{city}}",
+      "worldSpots_other": "{{count}} spot di seluruh dunia",
+      "exploreWorld": "Jelajahi dunia",
+      "moreWorld": "Lebih banyak di seluruh dunia",
+      "seenAll": "Sudah lihat semua? Jelajahi dunia",
+      "backToCity": "Kembali ke {{city}}"
     },
     "noResultsFor": "Belum ada spot bernama “{{query}}”",
     "searchPioneer": "Tambahkan: main di sini hari ini",

@@ -307,7 +307,14 @@
       "whatSpots": "Orte, die Spieler in {{city}} fotografiert haben",
       "firstSpots": "Die ersten Spots in {{city}}",
       "areaLegend": "Kreise sind Fotos aus einem Viertel, nie ein genauer Ort.",
-      "addNext": "Füg den nächsten hinzu: spiel heute hier"
+      "addNext": "Füg den nächsten hinzu: spiel heute hier",
+      "noSpotsIn": "Noch keine Spots in {{city}}",
+      "worldSpots_one": "{{count}} Spot weltweit",
+      "worldSpots_other": "{{count}} Spots weltweit",
+      "exploreWorld": "Die Welt entdecken",
+      "moreWorld": "Mehr auf der ganzen Welt",
+      "seenAll": "Alle gesehen? Entdecke die Welt",
+      "backToCity": "Zurück nach {{city}}"
     },
     "noResultsFor": "Noch kein Spot namens „{{query}}“",
     "searchPioneer": "Füg ihn hinzu: spiel heute hier",

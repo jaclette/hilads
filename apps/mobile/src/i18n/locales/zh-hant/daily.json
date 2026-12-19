@@ -291,7 +291,13 @@
       "whatSpots": "玩家在{{city}}拍過的地方",
       "firstSpots": "{{city}}的第一批地點",
       "areaLegend": "圓圈是在某個街區附近分享的照片，絕不是精確位置。",
-      "addNext": "新增下一個：今天在這裡玩"
+      "addNext": "新增下一個：今天在這裡玩",
+      "noSpotsIn": "{{city}}還沒有地點",
+      "worldSpots_other": "全球共 {{count}} 個地點",
+      "exploreWorld": "探索世界",
+      "moreWorld": "全球還有更多",
+      "seenAll": "都看過了？去探索世界",
+      "backToCity": "返回{{city}}"
     },
     "noResultsFor": "還沒有叫「{{query}}」的地點",
     "searchPioneer": "新增它：今天在這裡玩",

@@ -307,7 +307,14 @@
       "whatSpots": "Places players photographed in {{city}}",
       "firstSpots": "{{city}}'s first spots",
       "areaLegend": "Circles are photos shared around a neighbourhood, never an exact spot.",
-      "addNext": "Add the next one: play here today"
+      "addNext": "Add the next one: play here today",
+      "noSpotsIn": "No spots in {{city}} yet",
+      "worldSpots_one": "{{count}} spot around the world",
+      "worldSpots_other": "{{count}} spots around the world",
+      "exploreWorld": "Explore the world",
+      "moreWorld": "More around the world",
+      "seenAll": "Seen them all? Explore the world",
+      "backToCity": "Back to {{city}}"
     },
     "noResultsFor": "No spot called “{{query}}” yet",
     "searchPioneer": "Add it: play here today",

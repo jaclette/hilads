@@ -291,7 +291,13 @@
       "whatSpots": "{{city}}에서 플레이어들이 찍은 장소",
       "firstSpots": "{{city}}의 첫 스팟",
       "areaLegend": "원은 동네 근처에서 공유된 사진이에요. 정확한 장소가 아니에요.",
-      "addNext": "다음 스팟 추가: 오늘 여기서 플레이"
+      "addNext": "다음 스팟 추가: 오늘 여기서 플레이",
+      "noSpotsIn": "{{city}}에는 아직 스팟이 없어요",
+      "worldSpots_other": "전 세계 스팟 {{count}}곳",
+      "exploreWorld": "세계 둘러보기",
+      "moreWorld": "전 세계에 더 있어요",
+      "seenAll": "다 봤나요? 세계 둘러보기",
+      "backToCity": "{{city}}(으)로 돌아가기"
     },
     "noResultsFor": "“{{query}}”라는 스팟은 아직 없어요",
     "searchPioneer": "추가하기: 오늘 여기서 플레이",

@@ -307,7 +307,14 @@
       "whatSpots": "Mga lugar na kinunan ng mga player sa {{city}}",
       "firstSpots": "Ang mga unang spot ng {{city}}",
       "areaLegend": "Ang mga bilog ay mga larawang ibinahagi sa isang lugar, hindi eksaktong spot.",
-      "addNext": "Idagdag ang susunod: maglaro dito ngayon"
+      "addNext": "Idagdag ang susunod: maglaro dito ngayon",
+      "noSpotsIn": "Wala pang spots sa {{city}}",
+      "worldSpots_one": "{{count}} spot sa buong mundo",
+      "worldSpots_other": "{{count}} spots sa buong mundo",
+      "exploreWorld": "I-explore ang mundo",
+      "moreWorld": "Marami pa sa buong mundo",
+      "seenAll": "Nakita mo na lahat? I-explore ang mundo",
+      "backToCity": "Balik sa {{city}}"
     },
     "noResultsFor": "Wala pang spot na “{{query}}”",
     "searchPioneer": "Idagdag ito: maglaro dito ngayon",

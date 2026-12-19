@@ -291,7 +291,13 @@
       "whatSpots": "{{city}}でプレイヤーが撮った場所",
       "firstSpots": "{{city}}の最初のスポット",
       "areaLegend": "円はそのエリアで共有された写真。正確な場所ではないよ。",
-      "addNext": "次を追加しよう：今日ここでプレイ"
+      "addNext": "次を追加しよう：今日ここでプレイ",
+      "noSpotsIn": "{{city}}にはまだスポットがありません",
+      "worldSpots_other": "世界中に {{count}} 件のスポット",
+      "exploreWorld": "世界を見てみよう",
+      "moreWorld": "世界にはもっとあります",
+      "seenAll": "全部見た？世界を見てみよう",
+      "backToCity": "{{city}}に戻る"
     },
     "noResultsFor": "「{{query}}」というスポットはまだないよ",
     "searchPioneer": "追加しよう：今日ここでプレイ",
