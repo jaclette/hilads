@@ -91,6 +91,10 @@ final class SpotsAdmin
             $where[] = 'pl.status = ?';
             $args[]  = $f['status'];
         }
+        // Far from city (owner, 2026-12-19): more than Spots::FAR_M from its city's centre, left off that city's map.
+        if (($f['far'] ?? '') === '1') {
+            $where[] = 'cc.lat IS NOT NULL AND NOT ' . Spots::nearCitySql();
+        }
         if (($f['hidden'] ?? '') === '1' || ($f['hidden'] ?? '') === '0') {
             $where[] = $f['hidden'] === '1' ? 'pl.hidden' : 'NOT pl.hidden';
         }
@@ -101,6 +105,7 @@ final class SpotsAdmin
         }
         $stmt = Database::pdo()->prepare("
             SELECT pl.id, pl.name, pl.city_id, ch.name AS city_name, pl.status, pl.hidden, pl.created_at,
+                   CASE WHEN cc.lat IS NOT NULL THEN round((111.0 * sqrt(power(pl.lat - cc.lat, 2) + power((pl.lng - cc.lng) * cos(radians(cc.lat)), 2)))::numeric) END AS km_from_city,
                    u.username AS creator,
                    count(p.id) FILTER (WHERE p.moderation_status = 'approved') AS approved,
                    count(p.id) FILTER (WHERE p.moderation_status = 'pending')  AS pending,
@@ -112,11 +117,12 @@ final class SpotsAdmin
                    (SELECT string_agg(t.tag, ', ' ORDER BY t.created_at) FROM place_tags t WHERE t.place_id = pl.id) AS tags
             FROM places pl
             LEFT JOIN channels ch          ON ch.id = pl.city_id
+            LEFT JOIN cities cc            ON cc.channel_id = pl.city_id
             LEFT JOIN users u              ON u.id = pl.created_by
             LEFT JOIN daily_proofs p       ON p.place_id = pl.id
             LEFT JOIN daily_challenges dc  ON dc.id = p.challenge_id
             WHERE " . implode(' AND ', $where) . "
-            GROUP BY pl.id, ch.name, u.username
+            GROUP BY pl.id, ch.name, u.username, cc.lat, cc.lng
             {$having}
             ORDER BY pl.created_at DESC
             LIMIT 2000

@@ -22,6 +22,8 @@ final class Spots
 {
     public const PIN_LIMIT    = 300;
     public const NEAR_LIMIT   = 3;
+    /** A spot farther than this from its city's centre is "far from city" (owner, 2026-12-19): left out of the city's spots, count and frame, listed in Admin. */
+    public const FAR_M        = 50000;
     public const AWAY_M       = 30000;   // a position farther than this from the city's centre is not "in" it (Today: "Spots in <city>")
     public const SEARCH_LIMIT = 20;
     public const PHOTOS_PAGE  = 24;
@@ -448,6 +450,14 @@ final class Spots
         return $known = (bool) ($r['ok'] ?? false);
     }
 
+    /** SQL: place pl (with its city cc) lies within FAR_M of the city's centre (a city without a centre keeps every spot). */
+    public static function nearCitySql(string $pl = 'pl', string $cc = 'cc'): string
+    {
+        $deg = self::FAR_M / 111000;
+        return sprintf("(%2\$s.lat IS NULL OR power(%1\$s.lat - %2\$s.lat, 2) + power((%1\$s.lng - %2\$s.lng) * cos(radians(%2\$s.lat)), 2) <= %3\$F)",
+                       $pl, $cc, $deg * $deg);
+    }
+
     /** SQL: the proof p of challenge dc counts on the map (its challenge is on the map, the photo not hidden from it). */
     public static function onMapSql(): string
     {
@@ -543,7 +553,7 @@ final class Spots
             $deg  = self::AWAY_M / 111000;
             $near = sprintf('abs(pl.lat - cc.lat) <= %F AND abs(pl.lng - cc.lng) * cos(radians(cc.lat)) <= %F', $deg, $deg);
             $stmt = Database::pdo()->prepare("
-                SELECT pl.city_id, count(DISTINCT pl.id) AS spots,
+                SELECT pl.city_id, count(DISTINCT pl.id) FILTER (WHERE " . self::nearCitySql() . ") AS spots,
                        min(pl.lng) FILTER (WHERE {$near}) AS min_lng, min(pl.lat) FILTER (WHERE {$near}) AS min_lat,
                        max(pl.lng) FILTER (WHERE {$near}) AS max_lng, max(pl.lat) FILTER (WHERE {$near}) AS max_lat
                 FROM places pl
@@ -560,6 +570,10 @@ final class Spots
             $stmt->execute([$theme, $theme]);
             $out = [];
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                // Only far-from-city spots: no bubble (they are listed in Admin › Spots › Far from city).
+                if ((int) $r['spots'] === 0) {
+                    continue;
+                }
                 $city = CityRepository::findById((int) substr((string) $r['city_id'], 5));
                 if ($city === null || $city['lat'] === null || $city['lng'] === null) {
                     continue;
@@ -735,6 +749,8 @@ final class Spots
         if (isset($scope['cityId'])) {
             $where[] = 'pl.city_id = ?';
             $args[]  = $scope['cityId'];
+            // A city's spots: never one 200 km away (a Lille McDonald's filed under Paris framed half of France).
+            $where[] = self::nearCitySql();
         }
         if (isset($scope['bbox'])) {
             [$minLng, $minLat, $maxLng, $maxLat] = $scope['bbox'];

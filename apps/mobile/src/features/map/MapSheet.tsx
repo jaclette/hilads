@@ -97,7 +97,9 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   selectedId?: string | null;
   /** The sheet settled at a snap point (0 peek, 1 half, 2 full): the map keeps the selected pin above it. */
   onSnap?: (index: number) => void;
-}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, status = null, onPick, onPeek, selectedId = null, onSnap }, ref) {
+  /** The sheet fully open, in points: it stops under the map's top bar. */
+  fullHeight?: number;
+}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, status = null, onPick, onPeek, selectedId = null, onSnap, fullHeight }, ref) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('daily');
@@ -109,7 +111,7 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   const focused = useIsFocused();
   const [headH, setHeadH] = useState(0);
   const peek = headH > 0 ? Math.ceil(WAVE + headH) : SHEET_PEEK;
-  const snapPoints = useMemo(() => [peek, '50%', '92%'], [peek]);
+  const snapPoints = useMemo(() => [peek, '50%', fullHeight ? Math.round(fullHeight) : '92%'], [peek, fullHeight]);
   useEffect(() => { onPeek?.(peek); }, [peek, onPeek]);
   const onHead = useCallback((e: LayoutChangeEvent) => {
     const h = e.nativeEvent.layout.height;

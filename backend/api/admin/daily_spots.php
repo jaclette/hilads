@@ -14,6 +14,7 @@ $f = [
     'theme'  => DailyThemes::normalize($_GET['theme'] ?? null) ?? '',
     'status' => (string) ($_GET['status'] ?? ''),
     'hidden' => (string) ($_GET['hidden'] ?? ''),
+    'far'    => ($_GET['far'] ?? '') === '1' ? '1' : '',
     'q'      => trim((string) ($_GET['q'] ?? '')),
 ];
 $rows    = SpotsAdmin::list($f);
@@ -55,6 +56,7 @@ daily_styles();
         <select name="theme"><?= $options($themes, $f['theme']) ?></select>
         <select name="status"><?= $options(['' => 'Any status', 'approved' => 'Approved', 'pending' => 'In review', 'rejected' => 'Rejected'], $f['status']) ?></select>
         <select name="hidden"><?= $options(['' => 'Hidden or not', '0' => 'Visible', '1' => 'Hidden'], $f['hidden']) ?></select>
+        <select name="far" title="More than <?= (int) (Spots::FAR_M / 1000) ?> km from its city's centre: left off that city's map, its count and its frame"><?= $options(['' => 'Any distance', '1' => 'Far from city'], $f['far']) ?></select>
         <button class="btn btn-secondary btn-sm" type="submit">Filter</button>
     </form>
 
@@ -65,7 +67,8 @@ daily_styles();
             <tr>
                 <td><a href="/admin/daily/spots/<?= dh($r['id']) ?>"><strong><?= dh($r['name']) ?></strong></a>
                     <div class="daily-muted">by @<?= dh($r['creator'] ?? '?') ?></div></td>
-                <td><?= dh($r['city_name'] ?? '') ?></td>
+                <td><?= dh($r['city_name'] ?? '') ?><?php if ($r['km_from_city'] !== null && (int) $r['km_from_city'] * 1000 > Spots::FAR_M): ?>
+                    <div class="daily-muted">Far from city: <?= (int) $r['km_from_city'] ?> km from the centre</div><?php endif; ?></td>
                 <td><?= daily_place_badges($r) ?></td>
                 <td><?= (int) $r['approved'] ?><?= (int) $r['pending'] ? ' <span class="daily-muted">+' . (int) $r['pending'] . ' pending</span>' : '' ?>
                     <?= (int) $r['seeds'] ? '<div class="daily-muted">' . (int) $r['seeds'] . ' seed(s)</div>' : '' ?></td>

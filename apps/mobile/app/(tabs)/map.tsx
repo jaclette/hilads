@@ -151,6 +151,9 @@ const PALETTE = {
 };
 const DEFAULT_STYLE = !process.env.EXPO_PUBLIC_MAPBOX_STYLE_LIGHT;
 
+/** The sheet fully open: up to just under the top bar (it used to cover the scope selector, search, Hi and the bell). */
+const fullSheetH = (mapH: number, topH: number) => (topH > 0 ? Math.max(mapH - topH - 8, mapH * 0.5) : mapH * 0.92);
+
 /** [sw, ne] around some spots, or null without any. */
 function spotsFrame(spots: Spot[]): [[number, number], [number, number]] | null {
   if (spots.length === 0) return null;
@@ -191,6 +194,7 @@ export default function MapScreen() {
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastBbox  = useRef<Bbox | null>(null);
   const centered  = useRef(false);
+  const mapRef    = useRef<MapView>(null);
 
   const [themeFilter, setThemeFilter] = useState<DailyThemeKey | typeof SPECIAL | null>(null);
   const mapEvent = useEventFeature('mapPins');
@@ -226,6 +230,10 @@ export default function MapScreen() {
   useBackClose(selected !== null, () => setSelected(null));
   const [share, setShare]       = useState<ShareContent | null>(null);
   const [me, setMe]             = useState<[number, number] | null>(null);
+  // My position has been looked up (found, refused or unknown): a city opens only then, so where it
+  // opens never depends on which of the two answers came first (owner, 2026-12-19).
+  const [meChecked, setMeChecked] = useState(false);
+  useEffect(() => { const id = setTimeout(() => setMeChecked(true), 1500); return () => clearTimeout(id); }, []);
   const [query, setQuery]       = useState('');
   const [results, setResults]   = useState<Spot[] | null>(null);
   const [notice, setNotice]     = useState<{ text: string; settings: boolean } | null>(null);
@@ -235,7 +243,7 @@ export default function MapScreen() {
   const [mapH, setMapH] = useState(Dimensions.get('window').height);
   const [sheetIndex, setSheetIndex] = useState(0);
   const layoutRef = useRef({ topH: 0, peekH: SHEET_PEEK, mapH: Dimensions.get('window').height });
-  const sheetHeight = (i: number) => (i <= 0 ? layoutRef.current.peekH : i === 1 ? layoutRef.current.mapH * 0.5 : layoutRef.current.mapH * 0.92);
+  const sheetHeight = (i: number) => (i <= 0 ? layoutRef.current.peekH : i === 1 ? layoutRef.current.mapH * 0.5 : fullSheetH(layoutRef.current.mapH, layoutRef.current.topH));
   /** Room above a pin for its name (the selected label sits over it). */
   const PIN_LABEL_ROOM = 56;
   // The sheet's measured peek: the floating buttons sit just above it.
@@ -308,7 +316,19 @@ export default function MapScreen() {
   // A switch to World: the camera's flight out, until it is really zoomed out (see onIdle).
   const worldFly = useRef(0);
   // The city's load says "Finding spots…" when the map opens on a city, switches to one, or retries.
-  const cityAnnounced = useRef<{ scope: Scope | null; key: number }>({ scope: null, key: 0 });
+  const cityAnnounced = useRef<{ scope: Scope | null; key: number; cityId: string | null }>({ scope: null, key: 0, cityId: null });
+  // A city's answer waiting for my position to decide where the camera opens; then the load waiting for the
+  // first area answer once the camera has stopped (awaitArea: its load id).
+  const opening = useRef<{ loadId: number; spots: Spot[]; centre: [number, number] | null; camera: boolean } | null>(null);
+  const [openTick, setOpenTick] = useState(0);
+  const awaitArea = useRef(0);
+  // A ?spot= link is being shown: the city that opens with it leaves the camera on the spot.
+  const keepCamera = useRef(false);
+  // The camera is on its way somewhere we sent it: no "Nothing here yet" for the place it is leaving.
+  const [settling, setSettling] = useState(false);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The area loader (declared further down), for settle.
+  const loadAreaRef = useRef<(bbox: Bbox) => void>(() => {});
   const [cityKey, setCityKey] = useState(0);
   const [bubblesKey, setBubblesKey] = useState(0);
 
@@ -344,7 +364,7 @@ export default function MapScreen() {
       // doesn't re-render it and re-sort the list for nothing.
       if (last) setMe(prev => (prev && Math.abs(prev[0] - last.coords.longitude) < 1e-4 && Math.abs(prev[1] - last.coords.latitude) < 1e-4
         ? prev : [last.coords.longitude, last.coords.latitude]));
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => setMeChecked(true));
   }, []));
 
   // The city's spots and centre (first load, city or theme change).
@@ -353,16 +373,28 @@ export default function MapScreen() {
     setLoaded(false);
     const retry = () => setCityKey(k => k + 1);
     const prev = cityAnnounced.current;
-    const loadId = scope === 'city' && (prev.scope !== 'city' || prev.key !== cityKey) ? startLoad({ kind: 'find' }, retry) : 0;
-    cityAnnounced.current = { scope, key: cityKey };
+    // A city opens (the map opens on it, the scope or the city changes, Try again): "Finding spots…" from the first
+    // frame until the spots of the place the camera lands on are in (see the open effect and settle).
+    const opens = scope === 'city' && (prev.scope !== 'city' || prev.key !== cityKey || prev.cityId !== cityId);
+    const loadId = opens ? startLoad({ kind: 'find' }, retry) : 0;
+    // Locate-me switched the scope (the camera goes to me) or a spot link is being shown: the city keeps the camera.
+    const moveCamera = !scopeByLocate.current && !keepCamera.current;
+    keepCamera.current = false;
+    cityAnnounced.current = { scope, key: cityKey, cityId };
     fetchMap({ cityId, theme: themeFilter }).then(d => {
       if (!alive) return;
-      if (loadId) finishLoad(loadId);
       if (d.city) setCenter([d.city.lng, d.city.lat]);
+      if (loadId) {
+        // The city's own spots on the map at once; the place the camera lands on decides the count (settle).
+        setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []);
+        opening.current = { loadId, spots: d.spots, centre: d.city ? [d.city.lng, d.city.lat] : null, camera: moveCamera };
+        setOpenTick(n => n + 1);
+      }
       if (themeFilter === null) { setCityFrame(spotsFrame(d.spots)); setCityCount(d.spots.length); }
       setCityEmpty(themeFilter === null && d.spots.length === 0 && (d.areas ?? []).length === 0);
       if (themeFilter === null) setCityPlans(scope === 'city' ? d.plans : []);
-      if (!lastBbox.current) { setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []); }
+      if (loadId) { /* placed above */ }
+      else if (!lastBbox.current) { setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []); }
       else if (themeFilter !== null && d.spots.length > 0) frameSpots(d.spots);
       setLoaded(true);
     }).catch(() => {
@@ -371,7 +403,14 @@ export default function MapScreen() {
       if (loadId) finishLoad(loadId, retry); else if (scope === 'city') setLoadError({ retry });
     });
     // Replaced by a newer load (a filter, the scope): its banner, if any, goes with it.
-    return () => { alive = false; if (loadId) finishLoad(loadId); };
+    return () => {
+      alive = false;
+      if (loadId) {
+        if (opening.current?.loadId === loadId) opening.current = null;
+        if (awaitArea.current === loadId) awaitArea.current = 0;
+        finishLoad(loadId);
+      }
+    };
   }, [cityId, themeFilter, scope, cityKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** The camera on these spots, clear of the top bar and the sheet (one spot: centred, street zoom). */
@@ -385,35 +424,87 @@ export default function MapScreen() {
     }
   }, [insets.top, peekH]);
 
-  // The city on the map: its spots, else its centre.
-  const flyToCity = useCallback((duration = 800) => {
-    if (cityFrame && !(cityFrame[0][0] === cityFrame[1][0] && cityFrame[0][1] === cityFrame[1][1])) {
-      cameraRef.current?.fitBounds(cityFrame[1], cityFrame[0], [insets.top + 150, 48, 220, 48], duration);
-    } else if (cityFrame || center) {
-      cameraRef.current?.setCamera({ centerCoordinate: cityFrame ? cityFrame[0] : center!, zoomLevel: CITY_ZOOM, animationDuration: duration });
+  /**
+   * The camera on a city's spots, every one of them in the visible map (between the top bar and the sheet at `index`),
+   * with padding; one spot or a tight group at street zoom; no spot: the city's centre. The server leaves out spots
+   * farther than 50 km from the city's centre (Spots::FAR_M): Paris' frame used to run from Brittany to Lille,
+   * wider than the city scope's lowest zoom (MIN_ZOOM 9) can show, so the camera stopped on its middle, Normandy.
+   */
+  const fitFrame = (frame: [[number, number], [number, number]] | null, centre: [number, number] | null, duration: number, index = 0) => {
+    const { topH: top } = layoutRef.current;
+    const bottom = sheetHeight(index);
+    const pad = { paddingTop: top + 40, paddingBottom: bottom + 32, paddingLeft: 48, paddingRight: 48 };
+    if (!frame) {
+      if (centre) cameraRef.current?.setCamera({ centerCoordinate: centre, zoomLevel: CITY_ZOOM, padding: pad, animationDuration: duration });
+      return duration;
     }
-  }, [cityFrame, center, insets.top]);
+    const tight = Math.abs(frame[1][0] - frame[0][0]) < 0.004 && Math.abs(frame[1][1] - frame[0][1]) < 0.004;
+    if (tight) {
+      cameraRef.current?.setCamera({ centerCoordinate: [(frame[0][0] + frame[1][0]) / 2, (frame[0][1] + frame[1][1]) / 2],
+        zoomLevel: BUBBLE_MAX_ZOOM, padding: pad, animationDuration: duration });
+    } else {
+      cameraRef.current?.fitBounds(frame[1], frame[0], [pad.paddingTop, pad.paddingRight, pad.paddingBottom, pad.paddingLeft], duration);
+    }
+    return duration;
+  };
 
-  // Centre once: on me when I am in the city, else on the city's spots (a
-  // city's stored centre can be kilometres from them), else on the city.
+  /** Does any of these spots show around `at` at `zoom`, the camera centred there in the visible map? */
+  const spotsInView = (list: Spot[], at: [number, number], z: number) => {
+    const { topH: top, peekH: bottom, mapH: h } = layoutRef.current;
+    const w = Dimensions.get('window').width;
+    const mpp = (40075016.686 * Math.cos((at[1] * Math.PI) / 180)) / (512 * 2 ** z);   // metres per point
+    const halfW = (w / 2) * mpp, halfH = (Math.max(h - top - bottom, 100) / 2) * mpp;
+    const kx = 111320 * Math.cos((at[1] * Math.PI) / 180);
+    return list.some(s => Math.abs((s.lng - at[0]) * kx) <= halfW && Math.abs((s.lat - at[1]) * 110540) <= halfH);
+  };
+
+  /**
+   * The camera has been sent somewhere: once it is there (its animation's length, never the map's idle event, which
+   * waits for every tile), the visible area's spots are asked for; until their answer "Nothing here yet" can't show.
+   */
+  const settle = (duration: number) => {
+    setSettling(true);
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(async () => {
+      try {
+        const b = await mapRef.current?.getVisibleBounds();
+        if (b) { const [ne, sw] = b; const bbox: Bbox = [sw[0], sw[1], ne[0], ne[1]]; lastBbox.current = bbox; loadAreaRef.current(bbox); }
+      } catch { /* the idle event loads it */ }
+      setSettling(false);
+    }, duration + 200);
+  };
+  useEffect(() => () => { if (settleTimer.current) clearTimeout(settleTimer.current); }, []);
+
+  // A city opens, once its spots and my position are known: on me when I am in the city and spots show around me
+  // at the city zoom; else on the city's spots (never an empty place saying "Nothing here yet").
   useEffect(() => {
-    if (centered.current || !cameraRef.current) return;
-    if (scope === 'world') {
-      centered.current = true;
-      cameraRef.current.setCamera({ centerCoordinate: [(center ?? me ?? [106.7, 10.8])[0], 20], zoomLevel: WORLD_ZOOM, animationDuration: 0 });
-      return;
-    }
-    if (!me && !center) return;
-    if (cityId && !loaded) return;   // wait for the city (centre and spots): am I in it?
-    const meHere = me && center && meters(me, center) <= CITY_RADIUS_M ? me : null;
+    const o = opening.current;
+    if (!o || !meChecked || !cameraRef.current) return;
+    opening.current = null;
+    flown.current = false;   // a World bubble's flight no longer holds the area loads back
     centered.current = true;
-    if (meHere) {
-      cameraRef.current.setCamera({ centerCoordinate: meHere, zoomLevel: CITY_ZOOM, animationDuration: 0 });
-      return;
+    awaitArea.current = o.loadId;
+    let ms = 0;
+    if (o.camera) {
+      const meHere = me && o.centre && meters(me, o.centre) <= CITY_RADIUS_M ? me : null;
+      if (meHere && spotsInView(o.spots, meHere, CITY_ZOOM)) {
+        ms = 300;
+        cameraRef.current.setCamera({ centerCoordinate: meHere, zoomLevel: CITY_ZOOM, animationDuration: ms,
+          padding: { paddingTop: layoutRef.current.topH, paddingBottom: layoutRef.current.peekH, paddingLeft: 0, paddingRight: 0 } });
+      } else {
+        ms = fitFrame(spotsFrame(o.spots), o.centre, 600);
+      }
     }
-    // A short animation: a 0 ms fitBounds before the map's first layout is dropped.
-    flyToCity(300);
-  }, [me, center, insets.top, scope, cityId, loaded, flyToCity]);
+    // Locate-me's own flight (600 ms) when the city kept the camera.
+    settle(o.camera ? ms : 700);
+  }, [openTick, meChecked]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // World on opening: zoomed out around my city's longitude.
+  useEffect(() => {
+    if (centered.current || !cameraRef.current || scope !== 'world') return;
+    centered.current = true;
+    cameraRef.current.setCamera({ centerCoordinate: [(center ?? me ?? [106.7, 10.8])[0], 20], zoomLevel: WORLD_ZOOM, animationDuration: 0 });
+  }, [me, center, scope]);
 
 
   /** World: around my city's longitude, where its bubble and its neighbours are. */
@@ -437,10 +528,10 @@ export default function MapScreen() {
       worldFly.current = 2;
       requestAnimationFrame(() => requestAnimationFrame(() => cameraRef.current?.setCamera(worldStop(900))));
     } else {
+      // Back to a city: its load opens it (the city effect: "Finding spots…", then the camera, see the open effect).
       worldFly.current = 0;
-      flyToCity();
     }
-  }, [scope, center, flyToCity]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [scope]);
 
   // World: one bubble per city with spots (in the theme).
   // "Finding spots…" until they are in; a failure (it used to leave "0 cities") offers Try again.
@@ -550,10 +641,17 @@ export default function MapScreen() {
         if (seq !== areaSeq.current) return;
         setAreaError(false);
         setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []);
+        // The city that was opening: its banner goes now that the visible area's spots are in.
+        if (awaitArea.current) { finishLoad(awaitArea.current); awaitArea.current = 0; }
       })
-      .catch(() => { if (seq === areaSeq.current) setAreaError(true); })
+      .catch(() => {
+        if (seq !== areaSeq.current) return;
+        if (awaitArea.current) { finishLoad(awaitArea.current, () => setCityKey(k => k + 1)); awaitArea.current = 0; }
+        else setAreaError(true);
+      })
       .finally(() => { if (seq === areaSeq.current) setAreaLoading(false); });
-  }, [cityId, scope, themeFilter]);
+  }, [cityId, scope, themeFilter]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { loadAreaRef.current = loadArea; }, [loadArea]);
 
   // Reload the area when the theme or scope changes.
   useEffect(() => { if (lastBbox.current) loadArea(lastBbox.current); }, [loadArea]);
@@ -572,6 +670,8 @@ export default function MapScreen() {
       worldFly.current = 0;
     }
     lastBbox.current = bbox;
+    // A city still opening (its answer, or my position, on the way): its own settle asks for the area.
+    if (opening.current) return;
     // A bubble's load sets the zoom itself (the bubble stays until its spots are framed).
     if (!flight.current) setZoom(z);
     // A bubble's spots are in (or coming): no area request until the user moves the map.
@@ -618,6 +718,9 @@ export default function MapScreen() {
     if (!id || handledSpot.current === id) return;
     handledSpot.current = id;
     centered.current = true;
+    // The city opening with it keeps the camera on the spot.
+    keepCamera.current = true;
+    if (opening.current) opening.current.camera = false;
     const known = spots.find(x => x.id === id);
     if (known) { select(known, params.source ?? 'link', true); return; }
     fetchSpot(id).then(d => select(d.spot, params.source ?? 'link', true)).catch(() => {});
@@ -675,6 +778,8 @@ export default function MapScreen() {
     setMe(pos);
     if (scope === 'world' && city) { scopeByLocate.current = true; setScope('city'); }
     cameraRef.current?.setCamera({ centerCoordinate: pos, zoomLevel: Math.max(CITY_ZOOM, 14), animationDuration: 600 });
+    // Its spots once there; none: "Nothing here yet" with the city's other spots and Back to them.
+    if (scope === 'city') { flown.current = false; settle(600); }
   };
 
   const onSourcePress = async (e: { features: GeoJSON.Feature[] }) => {
@@ -776,7 +881,7 @@ export default function MapScreen() {
   const bboxCentre: [number, number] | null = lastBbox.current
     ? [(lastBbox.current[0] + lastBbox.current[2]) / 2, (lastBbox.current[1] + lastBbox.current[3]) / 2] : center;
   // Zoomed into a place with no spot (the city has some): "Nothing here yet. Be the pioneer 📍".
-  const emptyArea = loaded && !areaLoading && !areaError && scope === 'city' && !cityEmpty && !worldView && shown.length === 0 && shownAreas.length === 0 && results === null && !plansOnly;
+  const emptyArea = loaded && !settling && !areaLoading && !areaError && scope === 'city' && !cityEmpty && !worldView && shown.length === 0 && shownAreas.length === 0 && results === null && !plansOnly;
 
   // The banner: a load the user waits for, else a failure to retry (owner, 2026-12-19).
   const sheetStatus: MapLoadStatus = pending
@@ -800,6 +905,7 @@ export default function MapScreen() {
   return (
     <View style={styles.container} onLayout={e => setMapH(e.nativeEvent.layout.height)}>
       <MapView
+        ref={mapRef}
         style={StyleSheet.absoluteFill}
         styleURL={uiTheme === 'dark' ? MAP_STYLE.dark : MAP_STYLE.light}
         scaleBarEnabled={false}
@@ -1063,6 +1169,7 @@ export default function MapScreen() {
         areas={shownAreas.length}
         selectedName={selected?.name ?? null}
         selectedId={selected?.id ?? null}
+        fullHeight={fullSheetH(mapH, topH)}
         onSnap={setSheetIndex}
         cityCount={scope === 'city' ? cityCount : 0}
         loading={!loaded || (areaLoading && shown.length === 0)}
@@ -1089,7 +1196,7 @@ export default function MapScreen() {
           ) : emptyArea ? (
           <View style={styles.emptyActions}>
             {scope === 'city' && cityCount > 0 && (
-              <Tappable style={styles.backTo} onPress={() => { sheet.current?.snapTo(0); flyToCity(); }} accessibilityRole="button">
+              <Tappable style={styles.backTo} onPress={() => { sheet.current?.snapTo(0); flown.current = false; settle(fitFrame(cityFrame, center, 800)); }} accessibilityRole="button">
                 <Ionicons name="arrow-undo-outline" size={IconSize.md} color={colors.onSelected} />
                 <Text style={styles.backToText}>{t('map.sheet.backTo', { count: cityCount })}</Text>
               </Tappable>
