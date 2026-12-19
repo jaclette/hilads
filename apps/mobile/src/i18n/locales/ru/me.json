@@ -1030,5 +1030,6 @@
     "photoLocationShort": "Где новые фото видны на карте",
     "currentCityShort": "Где ты играешь сейчас",
     "backHomeShort": "Твой родной город"
-  }
+  },
+  "aboutPublic": "Видно всем в твоём профиле."
 }

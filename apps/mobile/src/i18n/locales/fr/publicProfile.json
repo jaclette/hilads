@@ -118,6 +118,8 @@
     "block": "Bloquer",
     "newIn": "Nouvelle tête à {{city}} depuis {{date}}",
     "newOn": "Nouvelle tête sur Hilads depuis {{date}}",
-    "sayHi": "Pas encore de photo. Dis bonjour avant la première."
+    "sayHi": "Pas encore de photo. Dis bonjour avant la première.",
+    "more": "plus",
+    "addBio": "Ajoute quelques mots sur toi"
   }
 }

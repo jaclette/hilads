@@ -118,6 +118,8 @@
     "block": "Bloquear",
     "newIn": "Cara nova em {{city}} desde {{date}}",
     "newOn": "Cara nova no Hilads desde {{date}}",
-    "sayHi": "Ainda sem fotos. Diz olá antes da primeira."
+    "sayHi": "Ainda sem fotos. Diz olá antes da primeira.",
+    "more": "mais",
+    "addBio": "Escreve algumas palavras sobre ti"
   }
 }

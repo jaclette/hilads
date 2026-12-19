@@ -117,6 +117,8 @@
     "block": "Block",
     "newIn": "New in {{city}} since {{date}}",
     "newOn": "New on Hilads since {{date}}",
-    "sayHi": "No photo yet. Say hi before their first one."
+    "sayHi": "No photo yet. Say hi before their first one.",
+    "more": "more",
+    "addBio": "Add a few words about you"
   }
 }

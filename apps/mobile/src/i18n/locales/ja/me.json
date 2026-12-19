@@ -942,5 +942,6 @@
     "photoLocationShort": "新しい写真の地図上の位置",
     "currentCityShort": "今プレイしている都市",
     "backHomeShort": "あなたのホームシティ"
-  }
+  },
+  "aboutPublic": "プロフィールで全員に表示されます。"
 }

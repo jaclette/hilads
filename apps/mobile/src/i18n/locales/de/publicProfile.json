@@ -117,6 +117,8 @@
     "block": "Blockieren",
     "newIn": "Neu in {{city}} seit {{date}}",
     "newOn": "Neu bei Hilads seit {{date}}",
-    "sayHi": "Noch kein Foto. Sag Hallo, bevor das erste kommt."
+    "sayHi": "Noch kein Foto. Sag Hallo, bevor das erste kommt.",
+    "more": "mehr",
+    "addBio": "Schreib ein paar Worte über dich"
   }
 }

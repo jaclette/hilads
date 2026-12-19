@@ -960,5 +960,6 @@
     "photoLocationShort": "Where new photos show on the map",
     "currentCityShort": "Where you play now",
     "backHomeShort": "Your home city"
-  }
+  },
+  "aboutPublic": "Visible to everyone on your profile."
 }

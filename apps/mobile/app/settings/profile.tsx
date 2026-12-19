@@ -10,6 +10,7 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -34,6 +35,8 @@ export default function SettingsProfile() {
   const { t } = useTranslation('me');
   const insets = useSafeAreaInsets();
   const { account, setAccount, city } = useApp();
+  // ?focus=about: from "Add a few words about you" on my profile, the field opens ready to type.
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
   const [username, setUsername] = useState(account?.username ?? '');
   const [about, setAbout]       = useState(account?.about_me ?? '');
   const [mode, setMode]         = useState<ModeKey | null>(asMode(account?.mode));
@@ -144,8 +147,11 @@ export default function SettingsProfile() {
         {uStatus === 'available' && <Text style={styles.ok}>{t('available', { username })}</Text>}
         <View style={styles.field}>
           <TextField label={t('fieldAbout')} value={about} onChangeText={setAbout} placeholder={t('aboutPlaceholder')}
-                     maxLength={150} multiline numberOfLines={3} testID="settings-about" />
-          <Text style={styles.counter}>{t('aboutLeft', { count: 150 - about.length })}</Text>
+                     maxLength={150} multiline numberOfLines={3} autoFocus={focus === 'about'} testID="settings-about" />
+          <View style={styles.aboutFoot}>
+            <Text style={styles.aboutPublic}>{t('aboutPublic')}</Text>
+            <Text style={styles.counter}>{t('aboutLeft', { count: 150 - about.length })}</Text>
+          </View>
         </View>
         {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
         <Button icon={saved ? 'checkmark' : undefined} label={saved ? t('saved') : t('saveProfile')} onPress={save}
@@ -162,6 +168,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
              alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: c.bg },
   field:   { gap: Space.xs },
   counter: { ...Type.caption, color: c.muted, alignSelf: 'flex-end' },
+  aboutFoot:   { flexDirection: 'row', alignItems: 'flex-start', gap: Space.md },
+  aboutPublic: { ...Type.caption, color: c.muted, flex: 1 },
   ok:      { ...Type.caption, color: c.localText, marginTop: -Space.sm },
   error:   { ...Type.caption, color: c.red },
 });

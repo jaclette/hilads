@@ -47,6 +47,32 @@ type FriendState = 'none' | 'pending_out' | 'pending_in' | 'friend';
  * Pass, Pioneer, season medals), /users/{id}/card (wins, this season's ranks as in World, the
  * best photos, the duels), /users/{id}/friends (the count), /users/{id}/events (plans they host).
  */
+const BIO_LINES = 3;
+
+/**
+ * A player's "About me": up to 3 lines, then "more" opens the rest in place. Plain text only
+ * (user-written and public: nothing made tappable). An invisible copy, never cut, counts the lines.
+ */
+function Bio({ text }: { text: string }) {
+  const styles = useThemedStyles(makeStyles);
+  const { t } = useTranslation('publicProfile');
+  const [lines, setLines] = useState(0);
+  const [open, setOpen] = useState(false);
+  const long = lines > BIO_LINES;
+  return (
+    <View style={{ alignSelf: 'stretch' }}>
+      <Text style={[styles.bio, styles.bioMeasure]} onTextLayout={e => setLines(e.nativeEvent.lines.length)}
+            accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{text}</Text>
+      <Text style={styles.bio} numberOfLines={open ? undefined : BIO_LINES} dataDetectorType="none" testID="profile-bio">{text}</Text>
+      {long && !open && (
+        <Pressable onPress={() => setOpen(true)} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'center' }}>
+          <Text style={styles.bioMore}>{t('p2.more')}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 export function PlayerProfile({ userId, preview = false }: { userId: string; preview?: boolean }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -237,6 +263,15 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
             )}
             {streak > 0 && <View style={styles.tag}><Ionicons name="flame" size={14} color={colors.primaryText} /><Text style={styles.tagText}>{t('streak', { ns: 'daily', count: streak })}</Text></View>}
           </View>
+          {/* About me (2026-12-19): the player's own words, plain text; mine says how to add them when empty. */}
+          {user && (user.aboutMe?.trim()
+            ? <Bio text={user.aboutMe.trim()} />
+            : isSelf ? (
+              <Pressable onPress={() => router.push({ pathname: '/settings/profile', params: { focus: 'about' } } as never)} hitSlop={8}
+                         accessibilityRole="link" testID="profile-add-bio">
+                <Text style={styles.addBio}>{t('p2.addBio')}</Text>
+              </Pressable>
+            ) : null)}
           {!!since && <Text style={[styles.since, isNew && styles.newLine]}>
             {isNew ? (cityName ? t('p2.newIn', { city: cityName, date: since }) : t('p2.newOn', { date: since })) : t('p2.since', { date: since })}
           </Text>}
@@ -484,6 +519,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   tagText:     { ...Type.caption, fontWeight: '800', color: c.text },
   tagLocalText:{ color: c.primaryOnTint },
   since:       { ...Type.caption, color: c.muted },
+  bio:         { ...Type.body, color: c.text, textAlign: 'center' },
+  bioMeasure:  { position: 'absolute', left: 0, right: 0, opacity: 0 },
+  bioMore:     { ...Type.body, fontWeight: '700', color: c.primaryText, textAlign: 'center' },
+  addBio:      { ...Type.caption, color: c.muted, textDecorationLine: 'underline', textAlign: 'center' },
   newLine:     { ...Type.body, fontWeight: '700', color: c.text, textAlign: 'center' },
   hiCard:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, backgroundColor: c.primaryTint, borderRadius: Radius.card, padding: Space.md, marginTop: Space.md },
   hiText:      { ...Type.body, color: c.primaryOnTint, flex: 1 },

@@ -974,5 +974,6 @@
     "photoLocationShort": "Dónde salen tus fotos en el mapa",
     "currentCityShort": "Donde juegas ahora",
     "backHomeShort": "Tu ciudad de origen"
-  }
+  },
+  "aboutPublic": "Visible para todos en tu perfil."
 }
