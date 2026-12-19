@@ -1,5 +1,5 @@
 import { createContext, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, Text, View, StyleSheet, type LayoutChangeEvent } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View, StyleSheet, type LayoutChangeEvent } from 'react-native';
 import BottomSheet, { BottomSheetFlatList, type BottomSheetBackgroundProps } from '@gorhom/bottom-sheet';
 import Animated, { cancelAnimation, Easing, Extrapolation, interpolate, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
@@ -16,6 +16,7 @@ import type { Spot } from '@/api/spots';
 import { thumbUrl } from '@/lib/imageThumb';
 import { distance, meters } from '@/features/today/format';
 import { SortChips, SpotRow, sortSpots, type SpotSort } from './SpotList';
+import { Beat, BouncingDots, Sweep } from './MapLoading';
 
 /** Peek height before the head is measured: the wave (with the handle on it) and the content row. */
 export const SHEET_PEEK = 106;
@@ -30,6 +31,18 @@ const HINT_KEY = 'hilads_map_sheet_hint_seen';
 const LEGEND_KEY = 'hilads_map_area_legend_seen';
 
 export type MapSheetHandle = { snapTo: (index: 0 | 1 | 2) => void };
+
+/**
+ * The map is loading (owner, 2026-12-19): a city bubble was tapped ('fly': "Flying to {place}", "{n} spots
+ * coming up", the plane as the icon; no place in the user's language: "Finding spots…") or the scope changed
+ * ('find': "Finding spots…", bouncing dots, a beating icon, a yellow line sweeping the top edge). 'error': the
+ * load failed or took over 8 s: a short message and Try again. null: the normal banner.
+ */
+export type MapLoadStatus =
+  | { kind: 'fly'; place: string | null; count: number }
+  | { kind: 'find' }
+  | { kind: 'error'; onRetry: () => void }
+  | null;
 
 /**
  * The map's sticky bottom sheet (V6, replaces the List button): peek (a
@@ -75,9 +88,11 @@ export const MapSheet = forwardRef<MapSheetHandle, {
   selectedName?: string | null;
   /** The spots are still loading: no count and no "be the pioneer" yet (an empty state only after the answer). */
   loading?: boolean;
+  /** A load the user is waiting for (a bubble tapped, the scope changed) or its failure: the banner says so. */
+  status?: MapLoadStatus;
   onPick: (s: Spot) => void;
   onPeek?: (height: number) => void;
-}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, onPick, onPeek }, ref) {
+}>(function MapSheet({ spots, me, origin, place, filterLabel, selectedCard, topNote, emptyArea, planCount = null, cityCount = 0, world = null, areas = 0, selectedName = null, loading = false, status = null, onPick, onPeek }, ref) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('daily');
@@ -157,6 +172,7 @@ export const MapSheet = forwardRef<MapSheetHandle, {
       // UI tests) could reach its head but not the spot rows. Its children are reachable one by one.
       accessible={false}
     >
+      {status ? <LoadHead status={status} reduced={reduced} onLayout={onHead} minHeight={headH} /> : (
       <Pressable onLayout={onHead} onPress={atPeek ? openHalf : undefined} disabled={!atPeek} style={styles.head} testID="map-sheet"
                  accessibilityRole="button" accessibilityLabel={`${before}${empty ? '' : count}${after}${place ? ` (${place})` : ''}. ${sub}`} accessibilityHint={t('map.sheet.hint')}>
         <Polaroids spots={plansMode || worldMode ? [] : near} icon={plansMode ? 'calendar' : worldMode ? 'globe' : 'location'} />
@@ -170,6 +186,7 @@ export const MapSheet = forwardRef<MapSheetHandle, {
         </View>
         <Bounce active={hint && atPeek && focused} reduced={reduced} />
       </Pressable>
+      )}
       {data.length > 1 && !plansMode && (
         <Animated.View style={chipsStyle}>
           <SortChips sort={sort} onSort={setSort} />
@@ -278,6 +295,47 @@ function WaveHandle() {
   );
 }
 
+/**
+ * The banner while the map loads, or after a failed load (see MapLoadStatus). Its title is announced to
+ * screen readers each time it changes. The wave, the handle and the peek height stay as they are.
+ */
+function LoadHead({ status, reduced, onLayout, minHeight }: { status: NonNullable<MapLoadStatus>; reduced: boolean; onLayout: (e: LayoutChangeEvent) => void; minHeight: number }) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t } = useTranslation('daily');
+  const flying = status.kind === 'fly' && !!status.place;
+  const finding = t('map.load.finding');
+  const title = status.kind === 'error' ? t('map.load.failed') : flying ? t('map.load.flying', { place: status.place }) : finding;
+  const sub = status.kind === 'fly' && flying && status.count > 0 ? t('map.load.coming', { count: status.count }) : '';
+  // "Finding spots…": the dots replace its ellipsis while they bounce.
+  const dots = status.kind !== 'error' && !flying && !reduced;
+  const shown = dots ? title.replace(/(\.\.\.|…|⋯|。。。)\s*$/u, '') : title;
+  useEffect(() => { AccessibilityInfo.announceForAccessibility(title); }, [title]);
+  const icon = status.kind === 'error' ? 'cloud-offline-outline' : status.kind === 'fly' ? 'airplane' : 'globe-outline';
+  return (
+    // Never shorter than the banner it replaces: the sheet and the buttons above it don't jump.
+    <View onLayout={onLayout} style={[styles.head, { minHeight }]} testID="map-sheet" accessibilityLiveRegion="polite"
+          accessible={status.kind !== 'error'} accessibilityLabel={status.kind !== 'error' ? [title, sub].filter(Boolean).join('. ') : undefined}>
+      {status.kind !== 'error' && !reduced && <Sweep color={colors.medalGold} />}
+      <Beat active={status.kind === 'find' && !reduced}>
+        <View style={styles.pinTile}><Ionicons name={icon} size={26} color={colors.peekInk} /></View>
+      </Beat>
+      <View style={styles.headText}>
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, styles.titlePart]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.3}>{shown}</Text>
+          {dots && <BouncingDots color={colors.onPeek} />}
+        </View>
+        {!!sub && <Text style={styles.sub} numberOfLines={2} maxFontSizeMultiplier={1.3}>{sub}</Text>}
+      </View>
+      {status.kind === 'error' && (
+        <Pressable onPress={status.onRetry} style={styles.retry} hitSlop={8} accessibilityRole="button" testID="map-retry">
+          <Text style={styles.retryText} maxFontSizeMultiplier={1.3}>{t('map.load.retry')}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 /** The three nearest spots' photos as a mini stack of tilted polaroids (crossfading when they change). */
 function Polaroids({ spots, icon = 'location' }: { spots: Spot[]; icon?: 'location' | 'calendar' | 'globe' }) {
   const styles = useThemedStyles(makeStyles);
@@ -361,6 +419,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   polaroidImg: { width: 34, height: 35, borderRadius: 2, backgroundColor: c.bg3 },
   pinTile:     { width: 48, height: 48, borderRadius: Radius.inner, backgroundColor: c.onPeek, alignItems: 'center', justifyContent: 'center' },
   chevron:     { width: 36, height: 36, borderRadius: 18, backgroundColor: c.onPeek, alignItems: 'center', justifyContent: 'center' },
+  retry:       { minHeight: 40, paddingHorizontal: Space.lg, borderRadius: 20, backgroundColor: c.onPeek, alignItems: 'center', justifyContent: 'center' },
+  retryText:   { ...Type.body, fontWeight: '800', color: c.peekInk },
   list:        { paddingBottom: 40 },
   legend:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, marginHorizontal: Space.lg, marginBottom: Space.sm,
                  paddingVertical: Space.md, paddingHorizontal: Space.md, borderRadius: Radius.inner, backgroundColor: c.bg2,

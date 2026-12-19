@@ -295,7 +295,14 @@
     },
     "noResultsFor": "還沒有叫「{{query}}」的地點",
     "searchPioneer": "新增它：今天在這裡玩",
-    "aroundHere": "這附近"
+    "aroundHere": "這附近",
+    "load": {
+      "flying": "正在飛往{{place}}",
+      "coming_other": "{{count}} 個地點即將出現",
+      "finding": "正在尋找地點…",
+      "retry": "重試",
+      "failed": "地點載入失敗"
+    }
   },
   "leaderboard": {
     "tab": "Top 10",

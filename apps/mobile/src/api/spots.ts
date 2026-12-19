@@ -85,6 +85,8 @@ export function fetchMap(opts: { cityId?: string | number | null; bbox?: Bbox | 
 export interface MapCity {
   city:  { id: number; name: string; country: string | null; lat: number; lng: number };
   spots: number;
+  /** Where its spots are, [minLng, minLat, maxLng, maxLat] (2026-12-19): a tap flies there at once. Absent: an older API. */
+  bounds?: [number, number, number, number] | null;
 }
 
 /** GET /map/cities: every city with spots (in the theme), most spots first. */

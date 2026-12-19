@@ -295,7 +295,14 @@
     },
     "noResultsFor": "“{{query}}”라는 스팟은 아직 없어요",
     "searchPioneer": "추가하기: 오늘 여기서 플레이",
-    "aroundHere": "이 근처"
+    "aroundHere": "이 근처",
+    "load": {
+      "flying": "{{place}} 방면으로 비행 중",
+      "coming_other": "스팟 {{count}}곳 곧 도착",
+      "finding": "스팟 찾는 중…",
+      "retry": "다시 시도",
+      "failed": "스팟을 불러오지 못했어요"
+    }
   },
   "leaderboard": {
     "tab": "Top 10",

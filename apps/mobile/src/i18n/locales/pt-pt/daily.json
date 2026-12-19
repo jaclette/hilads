@@ -324,7 +324,16 @@
     },
     "noResultsFor": "Ainda não há nenhum spot chamado “{{query}}”",
     "searchPioneer": "Acrescenta-o: joga aqui hoje",
-    "aroundHere": "Por aqui"
+    "aroundHere": "Por aqui",
+    "load": {
+      "flying": "Próximo destino: {{place}}",
+      "coming_one": "{{count}} spot a chegar",
+      "coming_many": "{{count}} spots a chegar",
+      "coming_other": "{{count}} spots a chegar",
+      "finding": "À procura de spots…",
+      "retry": "Tentar de novo",
+      "failed": "Os spots não carregaram"
+    }
   },
   "leaderboard": {
     "tab": "Top 10",

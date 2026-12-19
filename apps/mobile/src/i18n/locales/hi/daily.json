@@ -311,7 +311,15 @@
     },
     "noResultsFor": "“{{query}}” नाम का कोई स्पॉट अभी नहीं है",
     "searchPioneer": "इसे जोड़ें: आज यहां खेलें",
-    "aroundHere": "यहीं आसपास"
+    "aroundHere": "यहीं आसपास",
+    "load": {
+      "flying": "{{place}} की ओर उड़ान",
+      "coming_one": "{{count}} स्पॉट आ रहा है",
+      "coming_other": "{{count}} स्पॉट आ रहे हैं",
+      "finding": "स्पॉट ढूँढ रहे हैं…",
+      "retry": "फिर से कोशिश करें",
+      "failed": "स्पॉट लोड नहीं हुए"
+    }
   },
   "leaderboard": {
     "tab": "Top 10",

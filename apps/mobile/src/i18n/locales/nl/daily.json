@@ -311,7 +311,15 @@
     },
     "noResultsFor": "Nog geen spot met de naam “{{query}}”",
     "searchPioneer": "Voeg hem toe: speel hier vandaag",
-    "aroundHere": "Hier in de buurt"
+    "aroundHere": "Hier in de buurt",
+    "load": {
+      "flying": "Op weg naar {{place}}",
+      "coming_one": "{{count}} spot onderweg",
+      "coming_other": "{{count}} spots onderweg",
+      "finding": "Spots zoeken…",
+      "retry": "Opnieuw proberen",
+      "failed": "Spots niet geladen"
+    }
   },
   "leaderboard": {
     "tab": "Top 10",

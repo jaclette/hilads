@@ -383,7 +383,19 @@
     },
     "noResultsFor": "لا يوجد مكان باسم «{{query}}» بعد",
     "searchPioneer": "أضِفه: العب هنا اليوم",
-    "aroundHere": "في الجوار"
+    "aroundHere": "في الجوار",
+    "load": {
+      "flying": "متجهون إلى {{place}}",
+      "coming_zero": "{{count}} مكان في الطريق",
+      "coming_one": "مكان واحد في الطريق",
+      "coming_two": "مكانان في الطريق",
+      "coming_few": "{{count}} أماكن في الطريق",
+      "coming_many": "{{count}} مكانًا في الطريق",
+      "coming_other": "{{count}} مكان في الطريق",
+      "finding": "نبحث عن الأماكن…",
+      "retry": "أعد المحاولة",
+      "failed": "تعذّر تحميل الأماكن"
+    }
   },
   "leaderboard": {
     "tab": "Top 10",

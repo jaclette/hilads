@@ -295,7 +295,14 @@
     },
     "noResultsFor": "「{{query}}」というスポットはまだないよ",
     "searchPioneer": "追加しよう：今日ここでプレイ",
-    "aroundHere": "このあたり"
+    "aroundHere": "このあたり",
+    "load": {
+      "flying": "{{place}}へ向かっています",
+      "coming_other": "スポット {{count}} 件をまもなく表示",
+      "finding": "スポットを探しています…",
+      "retry": "再試行",
+      "failed": "スポットを読み込めませんでした"
+    }
   },
   "leaderboard": {
     "tab": "Top 10",

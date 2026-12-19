@@ -295,7 +295,14 @@
     },
     "noResultsFor": "ยังไม่มีสปอตชื่อ “{{query}}”",
     "searchPioneer": "เพิ่มเลย: เล่นที่นี่วันนี้",
-    "aroundHere": "แถวนี้"
+    "aroundHere": "แถวนี้",
+    "load": {
+      "flying": "กำลังบินไป {{place}}",
+      "coming_other": "อีก {{count}} สปอตกำลังมา",
+      "finding": "กำลังหาสปอต…",
+      "retry": "ลองอีกครั้ง",
+      "failed": "โหลดสปอตไม่สำเร็จ"
+    }
   },
   "leaderboard": {
     "tab": "Top 10",

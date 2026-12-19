@@ -311,7 +311,15 @@
     },
     "noResultsFor": "Noch kein Spot namens „{{query}}“",
     "searchPioneer": "Füg ihn hinzu: spiel heute hier",
-    "aroundHere": "Hier in der Nähe"
+    "aroundHere": "Hier in der Nähe",
+    "load": {
+      "flying": "Flug nach {{place}}",
+      "coming_one": "{{count}} Spot im Anflug",
+      "coming_other": "{{count}} Spots im Anflug",
+      "finding": "Spots werden gesucht…",
+      "retry": "Nochmal versuchen",
+      "failed": "Spots nicht geladen"
+    }
   },
   "leaderboard": {
     "tab": "Top 10",

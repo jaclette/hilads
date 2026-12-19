@@ -736,6 +736,8 @@ export interface DailyChallenge {
   proposedBy?: { user: DailyPerson; city: { id: number; name: string | null; country?: string | null } | null } | null;
   /** The comparison question (SPEC 10.2), in the viewer's language; null = none. */
   compare?: DailyCompare | null;
+  /** Its photos show on the Map tab (Back office › Daily, 2026-12-19); absent = true (an older API). */
+  onMap?: boolean;
 }
 
 export type DailyCompareType = 'word' | 'text' | 'number' | 'time';

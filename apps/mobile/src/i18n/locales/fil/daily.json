@@ -311,7 +311,15 @@
     },
     "noResultsFor": "Wala pang spot na “{{query}}”",
     "searchPioneer": "Idagdag ito: maglaro dito ngayon",
-    "aroundHere": "Dito sa paligid"
+    "aroundHere": "Dito sa paligid",
+    "load": {
+      "flying": "Lipad papuntang {{place}}",
+      "coming_one": "{{count}} spot na parating",
+      "coming_other": "{{count}} spot na parating",
+      "finding": "Naghahanap ng spots…",
+      "retry": "Subukan ulit",
+      "failed": "Hindi nag-load ang spots"
+    }
   },
   "leaderboard": {
     "tab": "Top 10",

@@ -70,3 +70,18 @@ export function shortCityName(name: string | null | undefined): string {
   if (fromServer) return fromServer;
   return localizeCityName(name);
 }
+
+/**
+ * A city's short name in the active locale when the app has it in that language, else null (the map's
+ * "Flying to {place}" then says "Finding spots…", 2026-12-19). A Latin-script locale writes a city's
+ * name as it comes (Berlin, Porto), unless it has its own form; another script needs its own form
+ * (cityNames, a short name, the name the server gave).
+ */
+export function translatedCityName(name: string | null | undefined): string | null {
+  if (!name) return null;
+  const slug = citySlug(name);
+  const lang = String(i18n.language || '').toLowerCase();
+  if (!NON_LATIN.has(lang)) return shortCityName(name);
+  const has = !!SHORT_NAMES[slug]?.[lang] || !!SERVER_SHORT[slug]?.[lang] || i18n.exists(slug, { ns: 'cityNames', lng: lang });
+  return has ? shortCityName(name) : null;
+}

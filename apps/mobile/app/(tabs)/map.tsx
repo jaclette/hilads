@@ -34,16 +34,21 @@ import { ShareSheet } from '@/features/share/ShareSheet';
 import { spotShare, type ShareContent } from '@/features/share/content';
 import { EmptyCity } from '@/features/map/EmptyCity';
 import { MAP_FLAGS } from '@/features/map/mapFlags';
-import { MapSheet, SHEET_PEEK, type MapSheetHandle } from '@/features/map/MapSheet';
+import { MapSheet, SHEET_PEEK, type MapLoadStatus, type MapSheetHandle } from '@/features/map/MapSheet';
+import { PlaneOrbit } from '@/features/map/MapLoading';
 import { HeaderInbox } from '@/features/shell/HeaderInbox';
 import { ScopeSelector } from '@/features/shell/ScopeSelector';
-import { shortCityName } from '@/i18n/cityName';
+import { shortCityName, translatedCityName } from '@/i18n/cityName';
 import type { DailyThemeKey } from '@/types';
 import { Avatar, Chip, CityFlag, IconButton, ListRow, RowGroup, Tappable, TextField } from '@/ui';
 import { useBackClose } from '@/lib/useBackClose';
 
 const PLACE_THEMES = THEME_KEYS.filter(k => isPlaceTheme(k));
 const IDLE_DEBOUNCE_MS = 400;
+// A load the user waits for (a bubble tapped, a scope switch): its banner stays at least this long (no
+// flash), and past LOAD_TIMEOUT_MS it turns into "Spots didn't load · Try again" (owner, 2026-12-19).
+const LOAD_MIN_MS = 400;
+const LOAD_TIMEOUT_MS = 8000;
 // Farther than this from the city's centre, my position is not "in" the city (Spots::AWAY_M).
 const CITY_RADIUS_M = 30_000;
 // Pin labels from this zoom (the city view), where they stay readable; Mapbox
@@ -226,6 +231,60 @@ export default function MapScreen() {
   const scopeByLocate = useRef(false);
   // World scope zoomed out: city bubbles instead of pins, no base labels or borders.
   const worldView = scope === 'world' && zoom < MIN_ZOOM;
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  const centerRef = useRef(center);
+  centerRef.current = center;
+
+  // The load the user is waiting for (owner, 2026-12-19, docs/mockups/map-loading.html): 'fly' = a city bubble
+  // was tapped (the plane circles it, "Flying to Saigon · 66 spots coming up"), 'find' = the scope changed
+  // ("Finding spots…"). Shown at once, kept LOAD_MIN_MS at least; a failure or LOAD_TIMEOUT_MS turns it into
+  // an error with Try again (loadError). Each load is numbered: a finished or replaced one is ignored.
+  const [pending, setPending] = useState<{ kind: 'fly' | 'find'; place: string | null; count: number; at: [number, number] | null } | null>(null);
+  const [loadError, setLoadError] = useState<{ retry: () => void } | null>(null);
+  const loadSeq = useRef(0);
+  const loadSince = useRef(0);
+  const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startLoad = useCallback((p: { kind: 'fly' | 'find'; place?: string | null; count?: number; at?: [number, number] | null }, retry: () => void) => {
+    const id = ++loadSeq.current;
+    loadSince.current = Date.now();
+    if (loadTimer.current) clearTimeout(loadTimer.current);
+    setLoadError(null);
+    setPending({ kind: p.kind, place: p.place ?? null, count: p.count ?? 0, at: p.at ?? null });
+    loadTimer.current = setTimeout(() => {
+      if (loadSeq.current !== id) return;
+      loadSeq.current++;
+      setPending(null);
+      setLoadError({ retry });
+      track('map_load_failed', { kind: p.kind, reason: 'timeout' });
+    }, LOAD_TIMEOUT_MS);
+    return id;
+  }, []);
+  /** Load `id` is over: its banner goes (after LOAD_MIN_MS), or turns into an error when `retry` is given. */
+  const finishLoad = useCallback((id: number, retry?: () => void) => {
+    if (loadSeq.current !== id) return;
+    const wait = Math.max(0, LOAD_MIN_MS - (Date.now() - loadSince.current));
+    setTimeout(() => {
+      if (loadSeq.current !== id) return;
+      loadSeq.current++;
+      if (loadTimer.current) clearTimeout(loadTimer.current);
+      setPending(null);
+      if (retry) { setLoadError({ retry }); track('map_load_failed', { reason: 'error' }); }
+    }, wait);
+  }, []);
+  useEffect(() => () => { if (loadTimer.current) clearTimeout(loadTimer.current); }, []);
+  // A tapped bubble's flight: over when the camera has arrived AND the city's spots are in.
+  const flight = useRef<{ id: number; since: number; arrived: boolean; data: boolean } | null>(null);
+  const land = useCallback(() => {
+    const f = flight.current;
+    if (f && f.arrived && f.data) { flight.current = null; finishLoad(f.id); }
+  }, [finishLoad]);
+  // A switch to World: the camera's flight out, until it is really zoomed out (see onIdle).
+  const worldFly = useRef(0);
+  // The city's load says "Finding spots…" when the map opens on a city, switches to one, or retries.
+  const cityAnnounced = useRef<{ scope: Scope | null; key: number }>({ scope: null, key: 0 });
+  const [cityKey, setCityKey] = useState(0);
+  const [bubblesKey, setBubblesKey] = useState(0);
 
   const cityId = city?.channelId ?? null;
   const todayTheme = today.data?.challenge?.theme?.key ?? null;
@@ -266,8 +325,13 @@ export default function MapScreen() {
   useEffect(() => {
     let alive = true;
     setLoaded(false);
+    const retry = () => setCityKey(k => k + 1);
+    const prev = cityAnnounced.current;
+    const loadId = scope === 'city' && (prev.scope !== 'city' || prev.key !== cityKey) ? startLoad({ kind: 'find' }, retry) : 0;
+    cityAnnounced.current = { scope, key: cityKey };
     fetchMap({ cityId, theme: themeFilter }).then(d => {
       if (!alive) return;
+      if (loadId) finishLoad(loadId);
       if (d.city) setCenter([d.city.lng, d.city.lat]);
       if (themeFilter === null) { setCityFrame(spotsFrame(d.spots)); setCityCount(d.spots.length); }
       setCityEmpty(themeFilter === null && d.spots.length === 0 && (d.areas ?? []).length === 0);
@@ -275,9 +339,14 @@ export default function MapScreen() {
       if (!lastBbox.current) { setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []); }
       else if (themeFilter !== null && d.spots.length > 0) frameSpots(d.spots);
       setLoaded(true);
-    }).catch(() => { if (alive) setLoaded(true); });
-    return () => { alive = false; };
-  }, [cityId, themeFilter, scope]);
+    }).catch(() => {
+      // Never "Nothing here yet" after a failure: the banner says it, with Try again (loaded stays false).
+      if (!alive) return;
+      if (loadId) finishLoad(loadId, retry); else if (scope === 'city') setLoadError({ retry });
+    });
+    // Replaced by a newer load (a filter, the scope): its banner, if any, goes with it.
+    return () => { alive = false; if (loadId) finishLoad(loadId); };
+  }, [cityId, themeFilter, scope, cityKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** The camera on these spots, clear of the top bar and the sheet (one spot: centred, street zoom). */
   const frameSpots = useCallback((list: Spot[], extraTop = 0) => {
@@ -321,6 +390,9 @@ export default function MapScreen() {
   }, [me, center, insets.top, scope, cityId, loaded, flyToCity]);
 
 
+  /** World: around my city's longitude, where its bubble and its neighbours are. */
+  const worldStop = (duration: number) => ({ centerCoordinate: [centerRef.current?.[0] ?? 0, 20] as [number, number], zoomLevel: WORLD_ZOOM, animationDuration: duration });
+
   // A scope change (here or in another tab): a city centres the map on it, World zooms out.
   const lastScope = useRef<Scope>(scope);
   useEffect(() => {
@@ -329,20 +401,35 @@ export default function MapScreen() {
     setSelected(null);
     if (scopeByLocate.current) { scopeByLocate.current = false; return; }
     if (scope === 'world') {
-      // Around my city's longitude, where its bubble and its neighbours are.
-      cameraRef.current?.setCamera({ centerCoordinate: [center?.[0] ?? 0, 20], zoomLevel: WORLD_ZOOM, animationDuration: 900 });
+      // The cause of "World shows an empty map" (2026-12-19): this flight ran in the same commit as the
+      // Camera's minZoomLevel going from the city's 9 to the World's 1, and could reach the map before it:
+      // the camera stopped at zoom 9 at latitude 20 (the sea off Vietnam for Saigon), not zoomed out, so no
+      // bubbles, the World pins of that empty square, and "Nothing here yet". Now the World view starts at
+      // once (the bubbles, not the pins), the flight leaves a frame later, and onIdle flies again if the
+      // camera still stopped at the city's zoom.
+      setZoom(WORLD_ZOOM);
+      worldFly.current = 2;
+      requestAnimationFrame(() => requestAnimationFrame(() => cameraRef.current?.setCamera(worldStop(900))));
     } else {
+      worldFly.current = 0;
       flyToCity();
     }
-  }, [scope, center, flyToCity]);
+  }, [scope, center, flyToCity]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // World: one bubble per city with spots (in the theme).
+  // "Finding spots…" until they are in; a failure (it used to leave "0 cities") offers Try again.
   useEffect(() => {
     if (scope !== 'world') return;
     let alive = true;
-    fetchMapCities(themeFilter).then(r => { if (alive) setBubbles(r.items); }).catch(() => {});
-    return () => { alive = false; };
-  }, [scope, themeFilter]);
+    const retry = () => setBubblesKey(k => k + 1);
+    const id = startLoad({ kind: 'find' }, retry);
+    fetchMapCities(themeFilter).then(r => {
+      if (!alive) return;
+      setBubbles(r.items);
+      finishLoad(id);
+    }).catch(() => { if (alive) finishLoad(id, retry); });
+    return () => { alive = false; finishLoad(id); };
+  }, [scope, themeFilter, bubblesKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The bubbles' source: one point per city (flag image name, spot count), and the flags it uses.
   const bubbleShape = useMemo<GeoJSON.FeatureCollection>(() => ({
@@ -369,17 +456,40 @@ export default function MapScreen() {
     if (b) openBubble(b);
   };
 
-  // A bubble opens its city: framed on its spots (its stored centre can be kilometres away).
+  // A bubble opens its city (2026-12-19: the plane circles it from the tap): the camera leaves at once for
+  // its spots' frame (bounds from /map/cities), and the city's spots arrive during the flight, so their
+  // photos are loading before it lands. An older API (no bounds): framed when the spots are in, as before.
   const openBubble = (b: MapCity) => {
     track('map_city_bubble_tapped', { city: b.city.name, spots: b.spots });
-    fetchMap({ cityId: b.city.id, theme: themeFilter }).then(d => {
-      const frame = spotsFrame(d.spots);
-      if (frame && !(frame[0][0] === frame[1][0] && frame[0][1] === frame[1][1])) {
-        cameraRef.current?.fitBounds(frame[1], frame[0], [insets.top + 150, 48, 220, 48], 1200);
+    const id = startLoad({ kind: 'fly', place: translatedCityName(b.city.name), count: b.spots, at: [b.city.lng, b.city.lat] }, () => openBubble(b));
+    const f = { id, since: Date.now(), arrived: false, data: false };
+    flight.current = f;
+    const pad = [insets.top + 150, 48, 220, 48];
+    const flyTo = (frame: [[number, number], [number, number]] | null) => {
+      if (frame && (Math.abs(frame[1][0] - frame[0][0]) > 0.002 || Math.abs(frame[1][1] - frame[0][1]) > 0.002)) {
+        cameraRef.current?.fitBounds(frame[1], frame[0], pad, 1200);
       } else {
         cameraRef.current?.setCamera({ centerCoordinate: frame ? frame[0] : [b.city.lng, b.city.lat], zoomLevel: CITY_ZOOM + (frame ? 1 : 0), animationDuration: 1200 });
       }
-    }).catch(() => cameraRef.current?.setCamera({ centerCoordinate: [b.city.lng, b.city.lat], zoomLevel: CITY_ZOOM, animationDuration: 1200 }));
+    };
+    const bounds = b.bounds ?? null;
+    if (bounds) flyTo([[bounds[0], bounds[1]], [bounds[2], bounds[3]]]);
+    fetchMap({ cityId: b.city.id, theme: themeFilter }).then(d => {
+      if (flight.current !== f) return;
+      // The pins (and their photos) now, not after the landing's area request; an older area answer is dropped.
+      ++areaSeq.current;
+      setAreaLoading(false);
+      setAreaError(false);
+      setSpots(d.spots); setAreas(d.areas ?? []); setPlans([]);
+      if (!bounds) flyTo(spotsFrame(d.spots));
+      f.data = true;
+      land();
+    }).catch(() => {
+      if (flight.current !== f) return;
+      flight.current = null;
+      if (!bounds) cameraRef.current?.setCamera({ centerCoordinate: [b.city.lng, b.city.lat], zoomLevel: CITY_ZOOM, animationDuration: 1200 });
+      finishLoad(id, () => openBubble(b));
+    });
   };
 
   // Each area request is numbered: an older answer arriving after a newer one is dropped
@@ -387,17 +497,20 @@ export default function MapScreen() {
   const areaSeq = useRef(0);
   // An area is loading: no "Nothing here yet" meanwhile (it flashed after a filter moved the camera).
   const [areaLoading, setAreaLoading] = useState(false);
+  // The last area request failed: Try again in the banner, never "Nothing here yet".
+  const [areaError, setAreaError] = useState(false);
   const loadArea = useCallback((bbox: Bbox) => {
     const seq = ++areaSeq.current;
     // The whole world: the bubbles say it, no pins to load.
-    if (scope === 'world' && bbox[2] - bbox[0] > 40) { setAreaLoading(false); return; }
+    if (scope === 'world' && bbox[2] - bbox[0] > 40) { setAreaLoading(false); setAreaError(false); return; }
     setAreaLoading(true);
     fetchMap({ bbox, cityId: scope === 'city' ? cityId : null, theme: themeFilter })
       .then(d => {
         if (seq !== areaSeq.current) return;
+        setAreaError(false);
         setSpots(d.spots); setAreas(d.areas ?? []); setPlans(scope === 'city' ? d.plans : []);
       })
-      .catch(() => {})
+      .catch(() => { if (seq === areaSeq.current) setAreaError(true); })
       .finally(() => { if (seq === areaSeq.current) setAreaLoading(false); });
   }, [cityId, scope, themeFilter]);
 
@@ -407,11 +520,24 @@ export default function MapScreen() {
   const onIdle = useCallback((state: MapState) => {
     const { ne, sw } = state.properties.bounds;
     const bbox: Bbox = [sw[0], sw[1], ne[0], ne[1]];
+    const z = state.properties.zoom;
+    // The World flight stopped at a city's zoom (see the scope change): fly out again (twice at most).
+    if (worldFly.current > 0 && scopeRef.current === 'world') {
+      if (z >= MIN_ZOOM) {
+        worldFly.current--;
+        cameraRef.current?.setCamera(worldStop(600));
+        return;
+      }
+      worldFly.current = 0;
+    }
+    // A tapped bubble's flight has landed (an idle from before it left doesn't count).
+    const f = flight.current;
+    if (f && !f.arrived && Date.now() - f.since > 300) { f.arrived = true; land(); }
     lastBbox.current = bbox;
-    setZoom(state.properties.zoom);
+    setZoom(z);
     if (idleTimer.current) clearTimeout(idleTimer.current);
     idleTimer.current = setTimeout(() => loadArea(bbox), IDLE_DEBOUNCE_MS);
-  }, [loadArea]);
+  }, [loadArea, land]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const select = useCallback((spot: Spot, source: string, fly = false) => {
     setSelected(spot);
@@ -550,9 +676,10 @@ export default function MapScreen() {
     })),
   }), [spots, selected?.id, i18n.language, worldView, todayOnly, todayDate, themeFilter, photoIndex]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The pin photos (216 px PNGs, drawn at 72 pt), each also under its index for the clusters (pinx-<i>).
+  // The pin photos (216 px WebPs, drawn at 72 pt), each also under its index for the clusters (pinx-<i>).
   const pinImages = useMemo(() => Object.fromEntries(spots.filter(s => s.cover.pinUrl).flatMap((s, i) => {
-    const img = { url: `${s.cover.pinUrl}&s=216`, scale: 3 };
+    // WebP (2026-12-19): ~6 KB a pin instead of a ~56 KB PNG, the same transparent disc.
+    const img = { url: `${s.cover.pinUrl}&s=216&fmt=webp`, scale: 3 };
     return [[`pin-${s.id}`, img], [`pinx-${i}`, img]];
   })), [spots]);
 
@@ -585,7 +712,14 @@ export default function MapScreen() {
   const bboxCentre: [number, number] | null = lastBbox.current
     ? [(lastBbox.current[0] + lastBbox.current[2]) / 2, (lastBbox.current[1] + lastBbox.current[3]) / 2] : center;
   // Zoomed into a place with no spot (the city has some): "Nothing here yet. Be the pioneer 📍".
-  const emptyArea = loaded && !areaLoading && scope === 'city' && !cityEmpty && !worldView && shown.length === 0 && shownAreas.length === 0 && results === null && !plansOnly;
+  const emptyArea = loaded && !areaLoading && !areaError && scope === 'city' && !cityEmpty && !worldView && shown.length === 0 && shownAreas.length === 0 && results === null && !plansOnly;
+
+  // The banner: a load the user waits for, else a failure to retry (owner, 2026-12-19).
+  const sheetStatus: MapLoadStatus = pending
+    ? (pending.kind === 'fly' ? { kind: 'fly', place: pending.place, count: pending.count } : { kind: 'find' })
+    : loadError ? { kind: 'error', onRetry: () => { const r = loadError.retry; setLoadError(null); track('map_load_retry'); r(); } }
+    : areaError ? { kind: 'error', onRetry: () => { setAreaError(false); track('map_load_retry'); if (lastBbox.current) loadArea(lastBbox.current); } }
+    : null;
 
   // 🎲 Surprise me: fly to a random good spot of the area (a photo and some likes first) and open its card.
   const surprise = () => {
@@ -738,6 +872,13 @@ export default function MapScreen() {
           </>
         )}
 
+        {/* A tapped bubble: the plane circles it until its spots are drawn. */}
+        {pending?.kind === 'fly' && pending.at && (
+          <MarkerView coordinate={pending.at} anchor={{ x: 0.5, y: 0.5 }} allowOverlap>
+            <PlaneOrbit reduced={reduceMotion} />
+          </MarkerView>
+        )}
+
         {selected && (
           <MarkerView coordinate={[selected.lng, selected.lat]} anchor={{ x: 0.5, y: 1 }} allowOverlap>
             <View style={styles.selectedWrap} pointerEvents="none">
@@ -805,7 +946,8 @@ export default function MapScreen() {
           {scope === 'city' && (cityPlans.length > 0 || plansOnly) && (
             <Chip variant="filter" label={t('inbox.cat.plans', { ns: 'notifications' })} selected={plansOnly} onPress={pickPlans} />
           )}
-          {!!todayDate && <Chip variant="filter" theme={todayTheme} label={t('map.todayChip')} selected={todayOnly} onPress={pickToday} />}
+          {/* Not when today's challenge is off the map (a shoe, the sky): its chip would always be empty. */}
+          {!!todayDate && today.data?.challenge?.onMap !== false && <Chip variant="filter" theme={todayTheme} label={t('map.todayChip')} selected={todayOnly} onPress={pickToday} />}
           {pumpkins && <Chip variant="filter" theme="special" label={t('map.halloween')} selected={themeFilter === SPECIAL} onPress={() => pickTheme(SPECIAL)} />}
           {PLACE_THEMES.map(k => (
             <Chip key={k} variant="filter" theme={k} label={themeName(k)} selected={themeFilter === k} badge={k === todayTheme ? t('map.today') : null} onPress={() => pickTheme(k)} />
@@ -856,7 +998,8 @@ export default function MapScreen() {
         areas={shownAreas.length}
         selectedName={selected?.name ?? null}
         cityCount={scope === 'city' ? cityCount : 0}
-        loading={!loaded}
+        loading={!loaded || (areaLoading && shown.length === 0)}
+        status={sheetStatus}
         onPick={s => select(s, 'map_list', true)}
         selectedCard={selected ? (
           <SpotSheet

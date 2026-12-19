@@ -347,7 +347,17 @@
     },
     "noResultsFor": "Места «{{query}}» пока нет",
     "searchPioneer": "Добавь его: сыграй здесь сегодня",
-    "aroundHere": "Где-то рядом"
+    "aroundHere": "Где-то рядом",
+    "load": {
+      "flying": "Курс: {{place}}",
+      "coming_one": "{{count}} место на подходе",
+      "coming_few": "{{count}} места на подходе",
+      "coming_many": "{{count}} мест на подходе",
+      "coming_other": "{{count}} места на подходе",
+      "finding": "Ищем места…",
+      "retry": "Повторить",
+      "failed": "Места не загрузились"
+    }
   },
   "leaderboard": {
     "tab": "Топ-10",
