@@ -13,6 +13,8 @@ import { LANGS } from '../AppearanceLanguageCard'
 import BackButton from '../BackButton'
 import Icon from '../Icon'
 import { useBackLayer } from '../../lib/backLayers'
+import { track } from '../../lib/analytics'
+import { flash } from '../FlashToast'
 
 /**
  * Settings (2026-12-01 redesign, web parity of the app's app/settings/*): a hub, then one screen per topic.
@@ -36,10 +38,13 @@ const AMBASSADOR_PICKS = [
 ]
 const tone = (k) => { const c = themeColor(k); return { '--c': c.tone, '--ci-l': c.tone, '--ci-d': c.dark } }
 
-export default function SettingsScreen({ account, cityName, cityCountry, onBack, onSave, onSignOut, onDeleteAccount, onOpenNotifSettings, onChangeCity, focusAbout = false }) {
+export default function SettingsScreen({ account, cityName, cityCountry, onBack, onSave, onSignOut, onDeleteAccount, onOpenNotifSettings, onChangeCity, focus = null, source = null }) {
   const { t, i18n } = useTranslation(['profile', 'common', 'notifications', 'members'])
-  // focusAbout: from "Add a few words about you" on my profile, straight to Profile with About me focused.
-  const [sub, setSub] = useState(focusAbout ? 'profile' : null)   // null (the hub) | profile | cities | privacy | blocked | account
+  // Opened for the profile (source: the Passport, its completion card, a notification, my profile): straight to
+  // Profile, with About me focused (focus 'about') or the photo picker open (focus 'photo'). A save goes back
+  // where I came from; from the hub (source null) it goes back to the hub.
+  const direct = source !== null
+  const [sub, setSub] = useState(direct ? 'profile' : null)   // null (the hub) | profile | cities | privacy | blocked | account
   const [sheet, setSheet] = useState(null) // appearance | language | directions
   const [error, setError] = useState(null)
   const [profileDirty, setProfileDirty] = useState(false)
@@ -47,7 +52,14 @@ export default function SettingsScreen({ account, cityName, cityCountry, onBack,
   const leave = () => {
     if (sub === 'profile' && profileDirty && !window.confirm(`${t('hub.discardTitle')}\n${t('hub.discardBody')}`)) return
     setProfileDirty(false)
-    setSub(null)
+    if (direct && sub === 'profile') onBack()
+    else setSub(null)
+  }
+  const profileSaved = () => {
+    flash(t('profileSaved'))
+    setProfileDirty(false)
+    if (direct) onBack()
+    else setSub(null)
   }
   useBackLayer(!!sub, leave)
   const city = cityName ? shortCityName(cityName) : null
@@ -70,7 +82,7 @@ export default function SettingsScreen({ account, cityName, cityCountry, onBack,
       <div className="full-page set-page">
         <div className="page-header"><BackButton onClick={leave} /><span className="page-title">{title}</span></div>
         <div className="page-body set-body">
-          {sub === 'profile' && <ProfileForm account={account} city={city} onSave={onSave} onDirty={setProfileDirty} focusAbout={focusAbout} />}
+          {sub === 'profile' && <ProfileForm account={account} city={city} onSave={onSave} onDirty={setProfileDirty} focus={focus} source={source ?? 'settings'} onDone={profileSaved} />}
           {sub === 'cities' && <Cities account={account} city={city} onSave={onSave} onChangeCity={onChangeCity} failed={failed} />}
           {sub === 'privacy' && <Privacy account={account} onSave={onSave} failed={failed} />}
           {sub === 'blocked' && <Blocked />}
@@ -179,7 +191,7 @@ function Avatar({ account, size }) {
 }
 
 /** Profile: photo (saved at once), Local / Exploring, username, About me, Ambassador picks (ambassadors); Save. */
-function ProfileForm({ account, city, onSave, onDirty, focusAbout = false }) {
+function ProfileForm({ account, city, onSave, onDirty, focus = null, source = 'settings', onDone }) {
   const { t } = useTranslation(['profile', 'common'])
   const fileRef = useRef(null)
   const [username, setUsername] = useState(account.username ?? '')
@@ -192,11 +204,15 @@ function ProfileForm({ account, city, onSave, onDirty, focusAbout = false }) {
   const uTimer = useRef(null)
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState(false)
   const [error, setError] = useState(null)
   const dirty = username !== (account.username ?? '') || about !== (account.about_me ?? '') || mode !== (account.mode ?? null)
     || (account.isAmbassador && AMBASSADOR_PICKS.some(p => picks[p.key] !== picks0[p.key]))
   useEffect(() => { onDirty(dirty) }, [dirty]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Opened (analytics), and for the photo: the file picker at once (the tap that opened it still counts as the gesture).
+  useEffect(() => {
+    track('profile_edit_opened', { source, focus, platform_surface: 'web' })
+    if (focus === 'photo') fileRef.current?.click()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // Leaving the page with unsaved changes: the browser asks.
   useEffect(() => {
     if (!dirty) return undefined
@@ -212,8 +228,12 @@ function ProfileForm({ account, city, onSave, onDirty, focusAbout = false }) {
     setUploading(true); setError(null)
     try {
       const { url, thumbUrl: thumb } = await uploadImage(file)
+      const hadPhoto = !!account.profile_photo_url
       const { user } = await updateProfile({ profile_photo_url: url, profile_thumb_photo_url: thumb ?? null })
       onSave(user)
+      if (!hadPhoto) track('profile_photo_added', { source, platform_surface: 'web' })
+      // Opened for the photo (the Passport's "Add your photo"): saved at once, so back where I came from.
+      if (focus === 'photo' && !dirty) onDone()
     } catch { setError(t('errors.photoUpload')) } finally { setUploading(false) }
   }
   function onUsername(val) {
@@ -252,8 +272,9 @@ function ProfileForm({ account, city, onSave, onDirty, focusAbout = false }) {
         fields.ambassador_story = picks.story.trim() || null
       }
       const { user } = await updateProfile(fields)
+      if (!account.about_me?.trim() && user.about_me?.trim()) track('profile_bio_added', { source, platform_surface: 'web' })
       onSave(user)
-      setSaved(true); setTimeout(() => setSaved(false), 2000)
+      onDone()
     } catch (err) {
       // A flagged About me (2026-12-19): say which field to rephrase, in the player's language.
       setError(err.code === 'moderation_blocked' ? t('errors.aboutFlagged') : (err.message || t('errors.saveFailed')))
@@ -293,7 +314,7 @@ function ProfileForm({ account, city, onSave, onDirty, focusAbout = false }) {
       </div>
       <div className="modal-field">
         <label className="modal-label" htmlFor="set-about">{t('fields.aboutMe')} <span className="modal-label-muted">{t('fields.charsLeft', { count: 150 - about.length })}</span></label>
-        <textarea id="set-about" className="modal-input modal-textarea" value={about} onChange={e => setAbout(e.target.value)} maxLength={150} rows={3} placeholder={t('fields.aboutPlaceholder')} autoFocus={focusAbout} />
+        <textarea id="set-about" className="modal-input modal-textarea" value={about} onChange={e => setAbout(e.target.value)} maxLength={150} rows={3} placeholder={t('fields.aboutPlaceholder')} autoFocus={focus === 'about'} />
         <span className="modal-label-muted">{t('fields.aboutPublic')}</span>
       </div>
       {account.isAmbassador && (
@@ -311,7 +332,7 @@ function ProfileForm({ account, city, onSave, onDirty, focusAbout = false }) {
       )}
       {error && <p className="profile-sticky-error" role="alert">{error}</p>}
       <button type="button" className="modal-submit btn-primary set-save" onClick={save} disabled={!dirty || saving || uploading}>
-        {saving ? t('save.saving') : saved ? t('save.saved') : t('save.save')}
+        {saving ? t('save.saving') : t('save.save')}
       </button>
     </>
   )

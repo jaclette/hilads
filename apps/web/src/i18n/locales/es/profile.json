@@ -220,7 +220,9 @@
         "toTier_other": "{{count}} {{theme}} más para ser {{tier}}"
       },
       "earlyPlayer": "Jugador de la primera hora · llegó antes de {{season}}",
-      "guessedIt": "Acertó · {{season}}"
+      "guessedIt": "Acertó · {{season}}",
+      "edit": "Editar",
+      "editA11y": "Editar tu perfil"
     },
     "points": {
       "title": "Cómo ganar puntos",
@@ -924,6 +926,14 @@
         "crewLine": "Tu {{cap, ordinal}} amigo",
         "notFinal": "Los puntos por invitar cuentan en la clasificación antes de la semana final, para amigos cuya primera foto se apruebe hasta el {{date}}."
       }
+    },
+    "completion": {
+      "titlePhoto": "A tu pasaporte le falta una foto",
+      "titleBio": "Añade unas palabras sobre ti",
+      "why": "Es más fácil saludar a alguien con cara y unas palabras.",
+      "addPhoto": "Añade tu foto",
+      "writeWords": "Escribe unas palabras",
+      "done": "Pasaporte completo"
     }
   },
   "friendReq": {
@@ -988,5 +998,6 @@
     "photoLocationShort": "Dónde salen tus fotos en el mapa",
     "currentCityShort": "Donde juegas ahora",
     "backHomeShort": "Tu ciudad de origen"
-  }
+  },
+  "profileSaved": "Perfil guardado"
 }

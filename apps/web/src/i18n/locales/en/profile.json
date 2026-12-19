@@ -212,7 +212,9 @@
         "toTier_other": "{{count}} more {{theme}} to reach {{tier}}"
       },
       "earlyPlayer": "Early player · joined before {{season}}",
-      "guessedIt": "Guessed it · {{season}}"
+      "guessedIt": "Guessed it · {{season}}",
+      "edit": "Edit",
+      "editA11y": "Edit your profile"
     },
     "points": {
       "title": "How to earn points",
@@ -911,6 +913,14 @@
         "crewLine": "Your {{cap, ordinal}} friend",
         "notFinal": "Invite points count in the ranking before the final week, for friends whose first photo is approved by {{date}}."
       }
+    },
+    "completion": {
+      "titlePhoto": "Your passport is missing a photo",
+      "titleBio": "Add a few words about you",
+      "why": "Players with a face and a few words are easier to say hi to.",
+      "addPhoto": "Add your photo",
+      "writeWords": "Write a few words",
+      "done": "Passport complete"
     }
   },
   "friendReq": {
@@ -975,5 +985,6 @@
     "photoLocationShort": "Where new photos show on the map",
     "currentCityShort": "Where you play now",
     "backHomeShort": "Your home city"
-  }
+  },
+  "profileSaved": "Profile saved"
 }

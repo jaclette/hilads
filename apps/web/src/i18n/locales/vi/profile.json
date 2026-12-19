@@ -204,7 +204,9 @@
         "toTier_other": "Thêm {{count}} {{theme}} để thành {{tier}}"
       },
       "earlyPlayer": "Người chơi sớm · tham gia trước {{season}}",
-      "guessedIt": "Đoán đúng · {{season}}"
+      "guessedIt": "Đoán đúng · {{season}}",
+      "edit": "Sửa",
+      "editA11y": "Sửa hồ sơ"
     },
     "points": {
       "title": "Cách kiếm điểm",
@@ -894,6 +896,14 @@
         "crewLine": "Người bạn thứ {{cap}}",
         "notFinal": "Điểm mời bạn được tính vào bảng xếp hạng trước tuần cuối, cho những người bạn có ảnh đầu tiên được duyệt trước hết ngày {{date}}."
       }
+    },
+    "completion": {
+      "titlePhoto": "Hộ chiếu của bạn còn thiếu ảnh",
+      "titleBio": "Viết vài dòng về bạn",
+      "why": "Người có ảnh và vài dòng giới thiệu sẽ dễ được chào hơn.",
+      "addPhoto": "Thêm ảnh của bạn",
+      "writeWords": "Viết vài dòng",
+      "done": "Hộ chiếu đã hoàn tất"
     }
   },
   "friendReq": {
@@ -958,5 +968,6 @@
     "photoLocationShort": "Ảnh mới hiện ở đâu trên bản đồ",
     "currentCityShort": "Nơi bạn đang chơi",
     "backHomeShort": "Thành phố quê nhà"
-  }
+  },
+  "profileSaved": "Đã lưu hồ sơ"
 }

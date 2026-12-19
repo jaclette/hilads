@@ -14060,3 +14060,30 @@ div.tr-status { cursor: default; }
 .hi-group-chev { flex: none; display: flex; color: #B8461A; }
 [data-theme="dark"] .hi-group-chev, [data-theme="dark"] .hi-group-icon { color: #FF9A6B; }
 [data-theme="dark"] .hi-group--world .hi-group-chev, [data-theme="dark"] .hi-group--world .hi-group-icon { color: #6FD3C6; }
+
+/* ── Profile completion (2026-12-19, docs/mockups/passport-incomplete.html; the app's CompletionCard) ── */
+.pp-id-edit { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; margin-left: auto; border: 1.5px solid var(--medal-gold); border-radius: 999px; background: transparent; color: var(--medal-gold); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+[data-theme="dark"] .pp-id-edit, [data-event="halloween"] .pp-id-edit { border-color: var(--gold); color: var(--gold); }
+.pp-id-edit:focus-visible { outline: 2px solid var(--cta-top); outline-offset: 2px; }
+.pp-id .avatar-open { cursor: pointer; }
+.pp-avatar-cam { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--cta-top); color: #fff; border: 2px solid var(--text); }
+[data-theme="dark"] .pp-avatar-cam, [data-event="halloween"] .pp-avatar-cam { border-color: var(--surface2); }
+.pp-avatar-wrap--sm .pp-avatar-cam { width: 20px; height: 20px; }
+.pp-id { position: relative; }
+.pp-complete { position: absolute; top: 64px; right: var(--sp-16); display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 2.5px solid var(--medal-gold); border-radius: 12px;
+               background: var(--text); color: var(--medal-gold); font-size: 13px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; transform: rotate(-8deg); animation: pp-stamp .45s cubic-bezier(.2,1.4,.4,1) both; pointer-events: none; }
+[data-theme="dark"] .pp-complete, [data-event="halloween"] .pp-complete { border-color: var(--gold); color: var(--gold); background: var(--surface2); }
+@keyframes pp-stamp { from { opacity: 0; transform: rotate(-8deg) scale(1.6); } to { opacity: 1; transform: rotate(-8deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pp-complete { animation: none; } }
+.pp-done { position: relative; padding: var(--sp-12) var(--sp-16) var(--sp-4); border: 2px solid var(--primary-on-tint); border-radius: 20px; background: var(--surface); }
+.pp-done-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--bg); color: var(--muted); cursor: pointer; }
+.pp-done-title { margin: 0; padding-right: 40px; font-size: 17px; font-weight: 800; color: var(--text); }
+.pp-done-why { margin: 4px 0; font-size: 13px; color: var(--muted); }
+.pp-done-row { display: flex; align-items: center; gap: var(--sp-12); width: 100%; min-height: 48px; padding: 8px 0; border: 0; background: none; color: var(--primary-on-tint); font: inherit; text-align: left; cursor: pointer; }
+.pp-done-row + .pp-done-row { border-top: 1px solid var(--line, var(--border)); }
+.pp-done-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--primary-on-tint); display: grid; place-items: center; flex-shrink: 0; color: #fff; }
+.pp-done-row.is-done .pp-done-check { background: var(--cta-top); border-color: var(--cta-top); }
+.pp-done-label { flex: 1; font-size: 15px; font-weight: 700; color: var(--text); }
+.pp-done-row.is-done .pp-done-label { color: var(--muted); text-decoration: line-through; }
+.flash-toast-region { position: fixed; left: 0; right: 0; bottom: 0; z-index: 950; pointer-events: none; }
+.flash-toast { bottom: calc(88px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; }

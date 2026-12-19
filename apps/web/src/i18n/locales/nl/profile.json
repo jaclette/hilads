@@ -212,7 +212,9 @@
         "toTier_other": "Nog {{count}}× {{theme}} tot {{tier}}"
       },
       "earlyPlayer": "Vroege speler · erbij vóór {{season}}",
-      "guessedIt": "Goed geraden · {{season}}"
+      "guessedIt": "Goed geraden · {{season}}",
+      "edit": "Bewerken",
+      "editA11y": "Je profiel bewerken"
     },
     "points": {
       "title": "Zo verdien je punten",
@@ -911,6 +913,14 @@
         "crewLine": "Je {{cap, ordinal}} vriend",
         "notFinal": "Uitnodigingspunten tellen in de ranglijst voor de finaleweek, voor vrienden van wie de eerste foto uiterlijk {{date}} is goedgekeurd."
       }
+    },
+    "completion": {
+      "titlePhoto": "Je paspoort mist een foto",
+      "titleBio": "Schrijf een paar woorden over jezelf",
+      "why": "Met een gezicht en een paar woorden zeggen mensen makkelijker hoi.",
+      "addPhoto": "Voeg je foto toe",
+      "writeWords": "Schrijf een paar woorden",
+      "done": "Paspoort compleet"
     }
   },
   "friendReq": {
@@ -975,5 +985,6 @@
     "photoLocationShort": "Waar nieuwe foto's op de kaart staan",
     "currentCityShort": "Waar je nu speelt",
     "backHomeShort": "Je thuisstad"
-  }
+  },
+  "profileSaved": "Profiel opgeslagen"
 }

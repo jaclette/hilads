@@ -212,7 +212,9 @@
         "toTier_other": "{{count}} pang {{theme}} para maging {{tier}}"
       },
       "earlyPlayer": "Maagang player · sumali bago ang {{season}}",
-      "guessedIt": "Tama ang hula · {{season}}"
+      "guessedIt": "Tama ang hula · {{season}}",
+      "edit": "I-edit",
+      "editA11y": "I-edit ang profile mo"
     },
     "points": {
       "title": "Paano makakuha ng points",
@@ -911,6 +913,14 @@
         "crewLine": "Ang {{cap, ordinal}} kaibigan mo",
         "notFinal": "Bibilang ang invite points sa ranking bago ang final week, para sa mga kaibigang na-approve ang unang photo hanggang {{date}}."
       }
+    },
+    "completion": {
+      "titlePhoto": "Wala pang photo ang passport mo",
+      "titleBio": "Magdagdag ng ilang salita tungkol sa iyo",
+      "why": "Mas madaling mag-hi sa may mukha at ilang salita.",
+      "addPhoto": "Idagdag ang photo mo",
+      "writeWords": "Sumulat ng ilang salita",
+      "done": "Kumpleto na ang passport"
     }
   },
   "friendReq": {
@@ -975,5 +985,6 @@
     "photoLocationShort": "Saan lalabas ang bagong litrato sa mapa",
     "currentCityShort": "Kung saan ka naglalaro ngayon",
     "backHomeShort": "Ang iyong bayan"
-  }
+  },
+  "profileSaved": "Na-save ang profile"
 }

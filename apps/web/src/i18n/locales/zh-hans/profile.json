@@ -204,7 +204,9 @@
         "toTier_other": "再玩 {{count}} 次{{theme}}成为{{tier}}"
       },
       "earlyPlayer": "早期玩家 · 在 {{season}} 之前加入",
-      "guessedIt": "猜中了 · {{season}}"
+      "guessedIt": "猜中了 · {{season}}",
+      "edit": "编辑",
+      "editA11y": "编辑个人资料"
     },
     "points": {
       "title": "怎么赚积分",
@@ -894,6 +896,14 @@
         "crewLine": "第 {{cap}} 位朋友",
         "notFinal": "邀请积分计入决赛周之前的排名，适用于第一张照片在{{date}}前通过审核的朋友。"
       }
+    },
+    "completion": {
+      "titlePhoto": "你的护照还缺一张照片",
+      "titleBio": "写几句话介绍自己",
+      "why": "有照片和几句介绍的玩家更容易被打招呼。",
+      "addPhoto": "添加照片",
+      "writeWords": "写几句话",
+      "done": "护照已完成"
     }
   },
   "friendReq": {
@@ -958,5 +968,6 @@
     "photoLocationShort": "新照片在地图上的位置",
     "currentCityShort": "你现在玩的城市",
     "backHomeShort": "你的家乡城市"
-  }
+  },
+  "profileSaved": "资料已保存"
 }

@@ -7,6 +7,8 @@ import { localizeCityName, shortCityName } from './i18n/cityName'
 import { CityFlag, CityName } from './components/CityName'
 import HeaderArt from './components/HeaderArt'
 import { track, trackDeferred, identifyUser, setAnalyticsContext, resetAnalytics } from './lib/analytics'
+import { useProfileCompletion } from './lib/profileCompletion'
+import FlashToast from './components/FlashToast'
 import { requestFeatureLocation } from './lib/gpsFeature'
 import { createGuestSession, resolveLocation, reverseGeocodeCountry, fetchMessages, fetchLeanMessages, sendMessage, fetchChannels, fetchMessageBadges, joinChannel, uploadImage, sendImageMessage, fetchEvents, fetchCityEvents, fetchCityTopics, fetchNowFeed, fetchUpcomingEvents, createTopic, fetchCityMembers, fetchCityAmbassadors, fetchEventMessages, sendEventMessage, sendEventImageMessage, fetchEventParticipants, fetchEventGoingList, toggleEventParticipation, authMe, authLogout, deleteAccount, createOrGetDirectConversation, fetchConversations, fetchConversationsUnread, markEventRead, fetchCityBySlug, fetchEventById, fetchTopicById, fetchChallengeById, fetchShowcaseItem, createChallenge, fetchCityChallenges, fetchEventInspiration, fetchUnreadCount, fetchMyEvents, deleteEvent, fetchUserEvents, fetchUserFriends, authForgotPassword, authValidateResetToken, authResetPassword, toggleChannelReaction, fetchCanCreateEvent, EventLimitReachedError, fetchHangoutParticipants, updateTopic, deleteTopic, setCurrentCity, editChannelMessage, deleteChannelMessage, editDmMessage, deleteDmMessage, fetchWorldMessages, sendWorldMessage, toggleWorldReaction, fetchWorldActivity, fetchWorldArrivals, markChannelRead, fetchUnread, fetchDailyProofStates, prefetchDailyToday , onHiHeader, markPlanRead } from './api'
 import EventLimitReachedScreen from './components/EventLimitReachedScreen'
@@ -1128,8 +1130,10 @@ export default function App() {
   // Passport (W4): Settings behind the gear, and the screens behind its rows.
   const [showSettings, setShowSettings] = useState(false)
   // "Add a few words about you" on my profile: Settings opens on Profile with About me focused.
-  const [settingsFocusAbout, setSettingsFocusAbout] = useState(false)
-  useEffect(() => { if (!showSettings) setSettingsFocusAbout(false) }, [showSettings])
+  // Settings opened straight on Profile (2026-12-19): { source, focus } (passport_avatar | passport_edit_button |
+  // completion_card | notification | own_profile; focus 'about' | 'photo' | null). Null: the hub.
+  const [settingsProfile, setSettingsProfile] = useState(null)
+  useEffect(() => { if (!showSettings) setSettingsProfile(null) }, [showSettings])
   const [passportSub, setPassportSub] = useState(null) // 'photos' | 'spots' | 'friends' | null
   // The campaign's Trip tab (a full page while a campaign is on) and its section.
   const [showTrip, setShowTrip] = useState(false)
@@ -1342,6 +1346,8 @@ export default function App() {
   const [resetPasswordToken, setResetPasswordToken] = useState(null) // non-null = show reset screen
   const [verifyEmailToken, setVerifyEmailToken] = useState(null)     // non-null = show the email confirmation
   const [account, setAccount] = useState(null)        // null = guest, object = registered
+  // Profile completion (2026-12-19): the Passport tab's dot while the photo or the bio is missing.
+  const completion = useProfileCompletion(account)
   // Live votes on the chat's Daily proof cards (W3): their payload carries no
   // vote state, so fetch it for the cards on screen (the card's Vote button).
   const dailyProofIdsKey = feed
@@ -5593,6 +5599,11 @@ export default function App() {
       openRanks({ tab: 'players', period: 'alltime', scope: 'world' })
     } else if (notif.type === 'daily_perfect_week') {
       goToMeTab()
+    } else if (notif.type === 'profile_incomplete') {
+      // "Finish your passport" (ProfileNudge): Profile edit.
+      goToMeTab()
+      setSettingsProfile({ source: 'notification', focus: null })
+      setShowSettings(true)
     } else if (['daily_friend_signed_up', 'daily_friend_joined', 'daily_crew_bonus'].includes(notif.type)) {
       // The invite steps → "Bring your crew".
       goToMeTab()
@@ -6479,7 +6490,8 @@ export default function App() {
               { key: 'passport', label: 'tabs.passport', active: onPassport,                           onClick: goToMeTab,       Icon: NavIconPassport },
             ]
             // V6 tab badges (dots): Passport = its own news (a Local Pass, a season medal), World = results out. Hi's mentions: the bell, the inbox.
-            const badge = { passport: notifCounts.badges.passport, ranks: notifCounts.badges.ranks }
+            // The Passport's dot also while the profile has no photo or no bio and its card isn't dismissed (2026-12-19).
+            const badge = { passport: notifCounts.badges.passport || (completion.show ? 1 : 0), ranks: notifCounts.badges.ranks }
             // The campaign's temporary Trip tab (in the middle, a raised gold pill), only while a campaign
             // is on; label and icon from the server (Admin › Launch Season), else "Trip" and a plane.
             if (seasonTab) {
@@ -7338,7 +7350,7 @@ export default function App() {
           onOpenLightbox={setLightboxUrl}
           preview={!!viewingProfile.preview}
           onOpenPhotos={(list, proofId) => openDaily('photos', { list, proofId, source: 'profile' })}
-          onEditAbout={account ? () => { setViewingProfile(null); goToMeTab(); setSettingsFocusAbout(true); setShowSettings(true) } : undefined}
+          onEditAbout={account ? () => { setViewingProfile(null); goToMeTab(); setSettingsProfile({ source: 'own_profile', focus: 'about' }); setShowSettings(true) } : undefined}
           onSendDm={account ? async (targetUserId) => {
             try {
               const { conversation, otherUser } = await createOrGetDirectConversation(targetUserId)
@@ -7427,6 +7439,7 @@ export default function App() {
           cityName={city}
           cityCountry={cityCountry}
           onSettings={() => setShowSettings(true)}
+          onEditProfile={(source, focus) => { setSettingsProfile({ source, focus }); setShowSettings(true) }}
           onSignUp={() => setGateAuth({ tab: 'signup', action: 'passport' })}
           onSignIn={() => setGateAuth({ tab: 'login', action: 'passport' })}
           onOpen={(row, params) => {
@@ -7465,11 +7478,14 @@ export default function App() {
         />
       )}
 
+      {/* A short confirmation over any screen (flash: "Profile saved"). */}
+      <FlashToast />
       {showProfileDrawer && !showAuthScreen && showSettings && account && (
         <SettingsScreen
           account={account}
-          onBack={() => { setShowSettings(false); setSettingsFocusAbout(false) }}
-          focusAbout={settingsFocusAbout}
+          onBack={() => { setShowSettings(false); setSettingsProfile(null) }}
+          source={settingsProfile?.source ?? null}
+          focus={settingsProfile?.focus ?? null}
           onOpenNotifSettings={() => setShowNotifSettings(true)}
           cityName={city}
           cityCountry={cityCountry}

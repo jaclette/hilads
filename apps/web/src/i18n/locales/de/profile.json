@@ -212,7 +212,9 @@
         "toTier_other": "Noch {{count}}× {{theme}} bis {{tier}}"
       },
       "earlyPlayer": "Früher Spieler · dabei vor {{season}}",
-      "guessedIt": "Richtig getippt · {{season}}"
+      "guessedIt": "Richtig getippt · {{season}}",
+      "edit": "Bearbeiten",
+      "editA11y": "Dein Profil bearbeiten"
     },
     "points": {
       "title": "So sammelst du Punkte",
@@ -911,6 +913,14 @@
         "crewLine": "Dein {{cap, ordinal}} Freund",
         "notFinal": "Einladungspunkte zählen in der Rangliste vor der Finalwoche, für Freunde, deren erstes Foto bis zum {{date}} freigegeben wird."
       }
+    },
+    "completion": {
+      "titlePhoto": "In deinem Pass fehlt ein Foto",
+      "titleBio": "Schreib ein paar Worte über dich",
+      "why": "Mit Gesicht und ein paar Worten sagt man dir leichter Hallo.",
+      "addPhoto": "Füg dein Foto hinzu",
+      "writeWords": "Schreib ein paar Worte",
+      "done": "Pass vollständig"
     }
   },
   "friendReq": {
@@ -975,5 +985,6 @@
     "photoLocationShort": "Wo neue Fotos auf der Karte erscheinen",
     "currentCityShort": "Wo du gerade spielst",
     "backHomeShort": "Deine Heimatstadt"
-  }
+  },
+  "profileSaved": "Profil gespeichert"
 }

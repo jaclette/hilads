@@ -204,7 +204,9 @@
         "toTier_other": "{{tier}}まであと{{theme}} {{count}}回"
       },
       "earlyPlayer": "アーリープレイヤー · {{season}} 開始前から参加",
-      "guessedIt": "予想的中 · {{season}}"
+      "guessedIt": "予想的中 · {{season}}",
+      "edit": "編集",
+      "editA11y": "プロフィールを編集"
     },
     "points": {
       "title": "ポイントのもらい方",
@@ -894,6 +896,14 @@
         "crewLine": "{{cap}}人目の友だち",
         "notFinal": "招待ポイントはファイナルウィーク前のランキングに加算されます。対象は{{date}}までに最初の写真が承認された友だちです。"
       }
+    },
+    "completion": {
+      "titlePhoto": "パスポートに写真がありません",
+      "titleBio": "自分について少し書いてみよう",
+      "why": "顔写真とひとことがあると、声をかけてもらいやすくなります。",
+      "addPhoto": "写真を追加",
+      "writeWords": "ひとことを書く",
+      "done": "パスポート完成"
     }
   },
   "friendReq": {
@@ -958,5 +968,6 @@
     "photoLocationShort": "新しい写真の地図上の位置",
     "currentCityShort": "今プレイしている都市",
     "backHomeShort": "あなたのホームシティ"
-  }
+  },
+  "profileSaved": "プロフィールを保存しました"
 }
