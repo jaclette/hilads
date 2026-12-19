@@ -31,6 +31,8 @@ export interface Member {
   noCity?:     boolean;
   /** Just landed only: how many people welcomed them. */
   welcomes?:   number;
+  /** Just landed (recent): a sign-up from elsewhere, topping up a small city's row (shows its city and flag). */
+  fill?:       boolean;
   canWave:     boolean;
   wave:        WaveState;
 }
@@ -45,6 +47,8 @@ export interface MembersSummary {
   hereNow:   Member[];
   /** Joined Hilads in the last 7 days, newest first (absent from an older server). */
   justLanded?: Member[];
+  /** Just landed v2 (2026-12-19): the scope's 10 latest sign-ups (never me), a small city topped up from the world; absent from an older server. */
+  recent?:     Member[];
   /** The viewer (an account): a newcomer gets a friendly line; no current city → pick one. */
   me?:       { isNew: boolean; hasCity: boolean } | null;
   spotlight: SpotlightCard[];

@@ -18,6 +18,9 @@ import { ProfileActionSheet } from '@/features/profile/ProfileActionSheet';
 import { ReportModal } from '@/features/profile/ReportModal';
 
 // The Hi screen's People filters (2026-11-30): All · New · Travelers · Friends (members only).
+/** "Here now" shows only when at least this many people other than me are online in the scope (owner, 2026-12-19). */
+export const HERE_NOW_MIN = 5;
+
 const CITY_FILTERS: MemberFilter[] = ['all', 'new', 'travelers', 'friends'];
 
 /**
@@ -62,6 +65,7 @@ export function MembersView({ world, cityId, cityName, country, query, onClearQu
   const req = useRef(0);
   useSeedWaves(rows);
   useSeedWaves(summary?.hereNow);
+  useSeedWaves(summary?.recent);
 
   useEffect(() => { track('members_viewed', { scope: world ? 'world' : 'city' }); }, [world]);
 
@@ -121,11 +125,15 @@ export function MembersView({ world, cityId, cityName, country, query, onClearQu
   const block = (m: Member) => {
     addBlocked({ userId: m.id });
     setRows(r => r?.filter(x => x.id !== m.id) ?? r);
-    setSummary(s => (s ? { ...s, hereNow: s.hereNow.filter(x => x.id !== m.id) } : s));
+    setSummary(s => (s ? { ...s, hereNow: s.hereNow.filter(x => x.id !== m.id), recent: s.recent?.filter(x => x.id !== m.id),
+                           justLanded: s.justLanded?.filter(x => x.id !== m.id) } : s));
     submitBlock({ targetUserId: m.id, targetNickname: m.displayName, guestId: account ? undefined : identity?.guestId })
       .catch(() => removeBlocked({ userId: m.id }));
   };
 
+  const hereOthers = summary?.hereNow.filter(p => p.id !== account?.id).length ?? 0;
+  // Just landed: the scope's 10 latest sign-ups (a small city topped up from the world); an older server: the week's arrivals.
+  const landed = (summary?.recent ?? summary?.justLanded ?? []).filter(p => p.id !== account?.id);
   const filters = CITY_FILTERS.filter(f => f !== 'friends' || !!account);
   const searching = q.length > 0;
   const cityMatches = world && searching && summary?.cities
@@ -152,16 +160,16 @@ export function MembersView({ world, cityId, cityName, country, query, onClearQu
           <CityStrip total={summary.counts.members} cities={summary.cities} selected={worldCity} onSelect={pickCity} />
         </>
       )}
-      {!searching && !world && !!summary?.hereNow.length && (
+      {!searching && worldCity === null && hereOthers >= HERE_NOW_MIN && (
         <>
           <MembersSection title={t('hereNow')} />
-          <HereNowRow people={summary.hereNow} meId={account?.id} onOpen={openProfile} />
+          <HereNowRow people={summary!.hereNow} meId={account?.id} onOpen={openProfile} />
         </>
       )}
-      {!searching && worldCity === null && !!summary?.justLanded?.length && (
+      {!searching && worldCity === null && landed.length > 0 && (
         <>
           <MembersSection title={t('landed.title')} />
-          <JustLandedRow people={summary.justLanded} world={world} meId={account?.id} onOpen={openProfile} />
+          <JustLandedRow people={landed} world={world} meId={account?.id} onOpen={openProfile} />
         </>
       )}
       {!searching && !!summary?.spotlight.length && worldCity === null && (

@@ -59,6 +59,10 @@ final class Members
     }
     private const PRESENCE_TTL = 300; // PresenceRepository::TTL
     private const HERE_MAX = 30;
+    /** "Just landed" (2026-12-19): the scope's RECENT_MAX latest sign-ups; a city with fewer than RECENT_LOCAL_MIN is
+     *  topped up to RECENT_MAX with the latest sign-ups worldwide. */
+    public const RECENT_MAX = 10;
+    public const RECENT_LOCAL_MIN = 3;
 
     /** Who can be listed at all (u = users). */
     public const VISIBLE = "u.deleted_at IS NULL
@@ -363,6 +367,35 @@ final class Members
         foreach ($landed as &$l) $l['welcomes'] = $welcomes[$l['id']] ?? 0;
         unset($l);
 
+        // Just landed v2 (owner, 2026-12-19; apps from then read 'recent', older ones keep 'justLanded' above): the scope's
+        // RECENT_MAX latest sign-ups whatever their age (isNew says which get the NEW tag), never the viewer; a city with
+        // fewer than RECENT_LOCAL_MIN is topped up with the latest worldwide (fill: true, each with its city), no one twice.
+        $recentSql = static fn(string $w, string $extra): string => "
+            SELECT u.id, u.username, u.display_name, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo,
+                   u.mode, u.home_city_id, u.current_city_id, ch.name AS city_name, " . self::LAST_CITY . ",
+                   to_timestamp(u.created_at) AS created_at, coalesce(u.current_city_set_at, to_timestamp(u.created_at)) AS arrived_at,
+                   coalesce(u.allow_waves, true) AS allow_waves, false AS here, false AS friend
+            FROM users u LEFT JOIN channels ch ON ch.id = u.current_city_id
+            WHERE {$w} AND " . self::internalFilter($viewerId) . " AND u.id <> ? {$extra}
+            ORDER BY u.created_at DESC, u.id LIMIT " . self::RECENT_MAX;
+        $stmt = $pdo->prepare($recentSql($where, ''));
+        $stmt->execute([...$args, $viewerId ?? '']);
+        $recent = self::decorate($stmt->fetchAll(PDO::FETCH_ASSOC), $viewerId, $cityId === null);
+        if ($cityId !== null && count($recent) < self::RECENT_LOCAL_MIN) {
+            [$worldWhere, $worldArgs] = self::base(null, $viewerId, $viewerGuestId);
+            $have = array_column($recent, 'id');
+            $not  = $have === [] ? '' : 'AND u.id NOT IN (' . implode(',', array_fill(0, count($have), '?')) . ')';
+            $stmt = $pdo->prepare($recentSql($worldWhere . ' AND u.current_city_id IS NOT NULL', $not));
+            $stmt->execute([...$worldArgs, $viewerId ?? '', ...$have]);
+            foreach (self::decorate($stmt->fetchAll(PDO::FETCH_ASSOC), $viewerId, true) as $r) {
+                if (count($recent) >= self::RECENT_MAX) break;
+                $recent[] = $r + ['fill' => true];
+            }
+        }
+        $welcomes = self::welcomeCounts(array_column($recent, 'id'));
+        foreach ($recent as &$r) $r['welcomes'] = $welcomes[$r['id']] ?? 0;
+        unset($r);
+
         // The viewer: a newcomer (first NEW_DAYS days) gets a friendly line; no current city → pick one.
         $me = null;
         if ($viewerId !== null) {
@@ -377,6 +410,7 @@ final class Members
             'counts'    => ['here' => count($here), 'members' => (int) $members] + ($cityId === null ? ['cities' => (int) $cities] : []),
             'hereNow'   => $here,
             'justLanded' => $landed,
+            'recent'    => $recent,
             'me'        => $me,
             'spotlight' => $cityId !== null ? self::citySpotlight($cityId, $where, $args, $viewerId) : self::worldSpotlight($where, $args),
         ];
@@ -435,36 +469,56 @@ final class Members
 
         // Ids the viewer may see in this city (the base set), to filter the cached rankings.
         $stmt = $pdo->prepare("SELECT u.id, u.username, u.display_name, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo,
-                                      coalesce(u.current_city_set_at, to_timestamp(u.created_at)) AS arrived_at
+                                      coalesce(u.current_city_set_at, to_timestamp(u.created_at)) AS arrived_at,
+                                      to_timestamp(u.created_at) AS created_at
                                FROM users u WHERE {$where}");
         $stmt->execute($args);
         $visible = [];
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) $visible[(string) $r['id']] = $r;
 
+        // One person holds one card when another candidate exists (2026-12-19: kitty_3 held Longest streak and New in town).
+        $used = [];
         foreach (Ranks::playerRows('week', $cityId, $today) as $r) {
             if (isset($visible[(string) $r['id']]) && (int) $r['points'] > 0) {
                 $cards[] = ['kind' => 'top_local', 'user' => self::person($visible[(string) $r['id']]), 'value' => (int) $r['points']];
+                $used[(string) $r['id']] = true;
                 break;
             }
         }
 
-        $best = null;
+        $streaks = [];
         foreach (self::streaks(array_keys($visible)) as $id => $days) {
-            if ($days >= 2 && ($best === null || $days > $best[1])) $best = [$id, $days];
+            if ($days >= 2) $streaks[(string) $id] = $days;
         }
+        arsort($streaks);
+        $best = self::firstUnused(array_keys($streaks), $used);
         if ($best !== null) {
-            $cards[] = ['kind' => 'streak', 'user' => self::person($visible[$best[0]]), 'value' => $best[1]];
+            $cards[] = ['kind' => 'streak', 'user' => self::person($visible[$best]), 'value' => $streaks[$best]];
+            $used[$best] = true;
         }
 
-        $newest = null;
+        // New in town: only an account that joined Hilads in the "new" window (7 days by default), newest first; none
+        // in the city: no card (it used to take anyone who had set the city in the last 14 days).
+        $fresh = [];
         foreach ($visible as $id => $r) {
-            if ($id === $viewerId || strtotime((string) $r['arrived_at']) < time() - 14 * 86400) continue;
-            if ($newest === null || strtotime((string) $r['arrived_at']) > strtotime((string) $newest['arrived_at'])) $newest = $r;
+            if ((string) $id === $viewerId || !self::isNewAt($r['created_at'])) continue;
+            $fresh[(string) $id] = strtotime((string) $r['created_at']);
         }
+        arsort($fresh);
+        $newest = self::firstUnused(array_keys($fresh), $used);
         if ($newest !== null) {
-            $cards[] = ['kind' => 'newest', 'user' => self::person($newest), 'value' => self::daysAgo($newest['arrived_at'])];
+            $cards[] = ['kind' => 'newest', 'user' => self::person($visible[$newest]), 'value' => self::daysAgo($visible[$newest]['created_at'])];
         }
         return $cards;
+    }
+
+    /** The first of these ids (best first) not holding a card yet, else the first one (no other candidate), else null. */
+    public static function firstUnused(array $ids, array $used): ?string
+    {
+        foreach ($ids as $id) {
+            if (!isset($used[(string) $id])) return (string) $id;
+        }
+        return $ids === [] ? null : (string) $ids[0];
     }
 
     /** The World's week: the top player, the city with the most photos, the newest city (its crew started last). */

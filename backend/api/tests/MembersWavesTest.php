@@ -93,4 +93,12 @@ final class MembersWavesTest extends TestCase
         $this->assertNull(UserSignups::store('web', null));
         $this->assertSame('a1b2c3d4', UserSignups::networkId('a1b2c3d4e5f6'));
     }
+
+    public function testSpotlightPicksSomeoneWithoutACardFirst(): void
+    {
+        $this->assertSame('b', Members::firstUnused(['a', 'b', 'c'], ['a' => true]));
+        $this->assertSame('a', Members::firstUnused(['a'], ['a' => true]));   // no other candidate: the same person
+        $this->assertNull(Members::firstUnused([], []));
+        $this->assertSame('123', Members::firstUnused([123], []));
+    }
 }

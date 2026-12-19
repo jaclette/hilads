@@ -53,8 +53,9 @@ export function HereNowRow({ people, meId, onOpen }: { people: Member[]; meId?: 
 }
 
 /**
- * Just landed: members who joined in the last 7 days, newest first. Each: the face with a NEW badge,
- * @handle (World: the city's flag), "joined 2 days ago", a Welcome button and how many welcomed them.
+ * Just landed: the scope's latest sign-ups, newest first (a small city topped up with the world's). Each: the face, with a
+ * NEW badge only within the first 7 days, @handle (World or a sign-up from elsewhere: the city's flag and name),
+ * "joined 2 days ago", a Welcome button and how many welcomed them.
  */
 export function JustLandedRow({ people, world, meId, onOpen }: { people: Member[]; world: boolean; meId?: string | null; onOpen: (m: Member) => void }) {
   const styles = useThemedStyles(makeStyles);
@@ -63,19 +64,22 @@ export function JustLandedRow({ people, world, meId, onOpen }: { people: Member[
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.landedRow}>
       {people.map(p => {
         const me = p.id === meId;
+        const away = !world && !!p.fill;
+        const fresh = p.isNew ?? true;   // an older server only sent the week's arrivals
         const joined = p.joinedDays === 0 ? t('landed.today') : p.joinedDays === 1 ? t('landed.yesterday') : t('landed.days', { count: p.joinedDays ?? 0 });
         return (
           <View key={p.id} style={styles.landed}>
             <Tappable onPress={() => onOpen(p)} accessibilityRole="button" style={styles.landedTap}
-                      accessibilityLabel={[p.displayName, joined, p.welcomes ? t('landed.welcomed', { count: p.welcomes }) : null].filter(Boolean).join(', ')}>
+                      accessibilityLabel={[p.displayName, away && p.city ? p.city.name : null, joined, p.welcomes ? t('landed.welcomed', { count: p.welcomes }) : null].filter(Boolean).join(', ')}>
               <View>
                 <Avatar uri={p.photo} name={p.displayName} size={52} />
-                <Text style={styles.newBadge} maxFontSizeMultiplier={1.3}>{t('newTag')}</Text>
+                {fresh && <Text style={styles.newBadge} maxFontSizeMultiplier={1.3}>{t('newTag')}</Text>}
               </View>
               <View style={styles.landedName}>
-                {world && p.city?.country ? <CityFlag country={p.city.country} size={12} /> : null}
+                {(world || away) && p.city?.country ? <CityFlag country={p.city.country} size={12} /> : null}
                 <Text style={styles.landedHandle} numberOfLines={2} maxFontSizeMultiplier={1.3}>{me ? t('you') : breakableHandle(p.displayName)}</Text>
               </View>
+              {away && !!p.city?.name && <Text style={styles.landedWhen} numberOfLines={1} maxFontSizeMultiplier={1.3}>{p.city.name}</Text>}
               <Text style={styles.landedWhen} numberOfLines={2} maxFontSizeMultiplier={1.3}>{joined}</Text>
             </Tappable>
             {!me && p.canWave && <WaveButton user={p} initial={p.wave} source="welcome" welcome iconWhenTight />}
@@ -128,7 +132,9 @@ export function Spotlight({ cards, onUser, onCity }: {
           <Tappable key={c.kind} style={[styles.card, { backgroundColor: color.fill }, i === cards.length - 1 && cards.length === 3 && styles.cardTilt]}
                     onPress={() => ('user' in c ? onUser(c.user) : onCity(c.city))} accessibilityRole="button"
                     accessibilityLabel={`${t(`spot.${c.kind}`)}: ${title}, ${value}`} testID={`spotlight-${c.kind}`}>
-            <Text style={[styles.cardKind, ink]} numberOfLines={2}>{t(`spot.${c.kind}`)}</Text>
+            {/* The kind wraps (up to 3 lines), then shrinks, clear of the corner icon on person cards (2026-12-19). */}
+            <Text style={[styles.cardKind, ink, 'user' in c && styles.cardKindIcon]} numberOfLines={3}
+                  adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.3}>{t(`spot.${c.kind}`)}</Text>
             <View style={styles.cardMid}>
               {'user' in c ? <Avatar uri={c.user.photo} name={c.user.displayName} size={28} /> : <Ionicons name={CARD_ICON[c.kind]} size={26} style={ink} />}
             </View>
@@ -195,6 +201,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   card:         { flex: 1, minWidth: 0, maxWidth: '32%', minHeight: 112, borderRadius: Radius.card, padding: Space.md, gap: Space.xxs, overflow: 'hidden' },
   cardTilt:     { transform: [{ rotate: '1.5deg' }] },
   cardKind:     { fontSize: 13, lineHeight: 17, fontWeight: '800' },
+  cardKindIcon: { paddingRight: 18 + Space.xs },   // the corner icon (18) + a gap
   cardMid:      { marginTop: Space.xs, marginBottom: Space.xxs, height: 28, justifyContent: 'center' },
   cardTitle:    { ...Type.caption, fontSize: 14, fontWeight: '800' },
   cardValueLine: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
