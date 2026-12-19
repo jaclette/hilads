@@ -296,11 +296,11 @@ export function renderJoin({ locale, s, ex, utm, country, pixelId, qrSvg, teaser
     </div>${gb ? `
     <div class="tz-bonus" id="tz-bonus" data-dead="bonus">
       <b class="tz-bonus-h" data-dead="bonus_title">${esc(t('tzBonusBlockH', { n: gb.points }))}</b>
-      <ol class="tz-steps">
-        <li class="done" data-dead="bonus_step1"><span class="tz-si" aria-hidden="true">${icon('check', 14)}</span><span>1. ${esc(t('tzBonusStep1'))}</span></li>
+      <ol class="tz-steps" role="list">
+        <li class="tz-st tz-st1 done" data-nodead><span class="tz-si" aria-hidden="true">${icon('check', 15)}</span><span class="tz-sl">1. ${esc(t('tzBonusStep1'))}</span><span class="tz-done">${esc(t('tzBonusDone'))}</span></li>
+        <li class="tz-st2"><a class="cta tz-scta" data-cta="get_app" data-where="in_block" href="#get" data-ios="${esc(ios)}" data-android="${esc(android)}"><span class="tz-sn" aria-hidden="true">2</span><span class="tz-sl">${esc(t('tzBonusApp'))}</span>${icon('arrow', 20)}</a></li>
+        <li class="tz-st tz-st3" data-nodead><span class="tz-sn" aria-hidden="true">3</span><span class="tz-sl">${esc(t('tzBonusStep3'))}</span><span class="tz-pts">${esc(t('tzBonusChip', { n: gb.points }))}</span></li>
       </ol>
-      ${cta('in_block', t('tzBonusCta', { n: gb.points }))}
-      <small class="tz-bonus-then" data-dead="bonus_then">${esc(t('tzBonusThen'))}</small>
       <small class="tz-bonus-s" data-dead="bonus_until">${esc(t('tzBonusUntil', { date: gbDate, left: gbLeft }))}</small>
     </div>` : ''}
   </section>`)
@@ -853,15 +853,25 @@ body.doc.tz-post{padding-bottom:calc(var(--pin-h,86px) + 12px)}
 .tz1 .tz-tap span:not(.tz-chip){min-width:0}
 .tz-bonus{border:2px solid #FFD84A;border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
 .tz-bonus-h{font-size:18px;line-height:1.25;font-weight:800;color:#FFD84A}
-.tz-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.tz-steps li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;line-height:1.3}
-.tz-si{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #FFD84A;display:grid;place-items:center;color:#2B1A12}
-.tz-steps li.done .tz-si{background:#FFD84A}
 .tz-bonus-s{font-size:13px;line-height:1.35;color:rgba(255,255,255,.78)}
 /* Step 2 as the store button itself (2026-12-19, owner): the pinned button's label and behaviour, full width in the
    block under step 1, then one line on the account. The pinned bar waits until this button is off screen. */
-.tz-bonus .cta{margin:2px 0 0;width:100%;box-sizing:border-box}
-.tz-bonus-then{margin-top:-4px;font-size:14px;line-height:1.35;font-weight:700;color:#fff}
+/* The block as a three-step checklist (2026-12-19, owner, docs/mockups/join-bonus-steps.html): 1 done, 2 = the store
+   button itself, 3 still to do (dashed, not a button) carrying the points, so the points visibly go with the account. */
+.tz-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tz-st{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;line-height:1.3;cursor:default}
+.tz-sl{flex:1;min-width:0}
+.tz-st1{min-height:40px;padding:0 6px}.tz-st1 .tz-sl{color:rgba(255,255,255,.78)}
+.tz-si,.tz-sn{flex:none;width:26px;height:26px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1}
+.tz-si{background:#FFD84A;color:#2B1A12}
+.tz-done{flex:none;background:rgba(255,255,255,.12);color:#FFD84A;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.tz-bonus .tz-scta{margin:0;width:100%;box-sizing:border-box;min-height:58px;border-radius:16px;justify-content:flex-start;gap:10px;padding:0 16px 0 12px;font-size:18px}
+.tz-scta .tz-sn{background:#fff;color:#9A3A0C}.tz-scta .tz-sl{text-align:start}.tz-scta .ico{flex:none}
+[dir=rtl] .tz-scta .ico{transform:scaleX(-1)}
+.tz-st3{min-height:44px;box-sizing:border-box;border:1.5px dashed rgba(255,255,255,.6);border-radius:16px;padding:0 12px 0 10px;background:none;box-shadow:none}
+.tz-st3 .tz-sn{border:2px solid rgba(255,255,255,.6);color:rgba(255,255,255,.78)}
+.tz-pts{flex:none;background:#FFD84A;color:#2B1A12;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;white-space:nowrap}
+@media (max-width:380px){.tz-bonus{padding:14px 10px 12px}.tz-st,.tz-bonus .tz-scta{gap:8px}.tz-st1{padding:0 4px}.tz-st3{padding:0 6px 0 8px;gap:6px}.tz-bonus .tz-scta{padding:0 12px 0 10px}.tz-pts,.tz-done{padding-left:8px;padding-right:8px}}
 .tz-pin{transition:transform .2s ease}.tz-post .tz-pin.off{transform:translate(-50%,120%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
 @media (prefers-reduced-motion:reduce){.tz-pin,.tz-post .tz-pin.off{transition:none}}
 .pv-wait{visibility:hidden}
@@ -892,7 +902,7 @@ ${tz ? '' : `<div class="bars" id="bars" aria-hidden="true">${sections.map(() =>
 <main class="page" id="page">
 ${sections.join('\n')}
 </main>
-${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? t('tzBonusCta', { n: gb.points }) : null)}</div>` : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}</div>`}
+${tz ? `<div class="tz-pin" id="tz-pin" aria-hidden="true">${cta('sticky', gb ? t('tzBonusApp') : null)}</div>` : `<div class="sticky" id="sticky" aria-hidden="true">${cta('sticky')}</div>`}
 <div class="st-wrap" id="st-sheet" hidden>
   <div class="st-back" data-st-close></div>
   <div class="st-card" role="dialog" aria-modal="true" aria-labelledby="st-h">
@@ -1079,7 +1089,7 @@ function tap(){var p=document.querySelector('.tz1 .tz-tap'),c=p&&p.querySelector
    tightening, with it or without it (no scroll, no smaller headline or gaps); else the first screen stays as it was. */
 /* The pinned button on one line (2026-12-15, owner): at 360 px its label goes 1 px smaller at a time, down to 15 px,
    then the button's side padding narrows (the longest, Russian without the bonus). */
-function pinFit(){if(!body.classList.contains('tz-post'))return;[].forEach.call(document.querySelectorAll('.tz-pin .cta span,.tz-bonus .cta span'),function(t){var c=t.parentNode;t.style.fontSize='';c.style.paddingLeft=c.style.paddingRight='';
+function pinFit(){if(!body.classList.contains('tz-post'))return;[].forEach.call(document.querySelectorAll('.tz-pin .cta span'),function(t){var c=t.parentNode;t.style.fontSize='';c.style.paddingLeft=c.style.paddingRight='';
   var z=parseFloat(getComputedStyle(t).fontSize);while(lines(t)>1&&z>15){z-=1;t.style.fontSize=z+'px'}
   if(lines(t)>1){c.style.paddingLeft=c.style.paddingRight='12px'}})}
 function fit(){ pinFit(); if(!hero)return; root.classList.remove('fit1','fit2','fit3','fitp','tzrow','nosig'); fitH(); note(); tap(); if(!body.classList.contains('tz-pre'))return;
@@ -1193,7 +1203,7 @@ keys.forEach(function(b){b.addEventListener('click',function(){stop();guess(b)})
 // After the guess too (2026-12-19, owner: was step 2 tapped?): taps in the result and the bonus block, phase 'after'.
 document.addEventListener('click',function(e){ var pre=body.classList.contains('tz-pre'),t=e.target; if(dead>=3||!t||!t.closest)return;
   if(!pre&&!t.closest('#tz-after'))return;
-  if(t.closest('a,button,input,label,select,textarea,summary,#consent'))return;
+  if(t.closest('a,button,input,label,select,textarea,summary,#consent,[data-nodead]'))return;
   var el=t.closest('[data-dead]'),near=null;dead++;
   // Where it landed (2026-12-17, owner: 19 people with dead taps, all in Facebook's browser): height on screen in %, and
   // the distance to the nearest card; then the cards press down once, quickly, to show what to tap.
