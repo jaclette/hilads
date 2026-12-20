@@ -13537,11 +13537,8 @@ function dailyOwnProof(string $proofId, array $user): array
  */
 function dailyGateProofWrite(array $user, array $fields): void
 {
-    // Sign-up without the code (2026-12-17, owner): the first photo needs a confirmed address, so ranking points and
-    // prizes stay behind one. The app asks for the code before the camera; this is the server's guard.
-    if (class_exists('EmailClaim') && EmailClaim::isPending($user)) {
-        Response::json(['error' => 'Confirm your email to post a photo.', 'code' => 'email_unconfirmed'], 403);
-    }
+    // An unconfirmed account posts like any other (2026-12-20, owner: the code stopped 4 of 6 first photos). Its contest
+    // points wait for the email (Contest::load); the app asks gently after the first photo.
     if (BanRepository::isBanned($user['guest_id'] ?? null, Request::ip())) {
         Response::json(['error' => 'You can no longer post here.', 'code' => 'banned'], 403);
     }
@@ -15255,8 +15252,6 @@ $router->add('GET', '/api/v1/spots/{id}', function (array $params) {
 // POST /api/v1/daily/proofs - publish my proof for today's challenge.
 $router->add('POST', '/api/v1/daily/proofs', function () {
     $user = AuthService::requireAuth('proof');
-    // An unconfirmed account (2026-12-17): the code first, whatever was sent (dailyGateProofWrite says it again).
-    if (EmailClaim::isPending($user)) Response::json(['error' => 'Confirm your email to post a photo.', 'code' => 'email_unconfirmed'], 403);
     if (!DbRateLimiter::allow('daily_proof|' . $user['id'], 10, 3600)) {
         Response::json(['error' => 'Too many tries - slow down.', 'code' => 'rate_limited'], 429);
     }

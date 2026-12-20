@@ -870,7 +870,12 @@
       "save": "保存并发送验证码",
       "wrong": "地址不对？",
       "errTaken": "这个邮箱已经有账号了，换一个吧。",
-      "recover": "未确认的账号无法找回。"
+      "recover": "未确认的账号无法找回。",
+      "pointsTitle": "确认你的邮箱，保住你的旅行积分",
+      "pointsLine": "你的照片和积分照常显示，但只有在邮箱确认后才会计入 Launch Trip。",
+      "afterPhoto": "你的照片已发布。确认邮箱，让你的积分计入 Launch Trip。",
+      "enterCode": "输入验证码",
+      "later": "稍后"
     },
     "celebrate": {
       "stamp": "已加入",

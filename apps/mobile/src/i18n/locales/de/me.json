@@ -888,7 +888,12 @@
       "save": "Speichern und Code schicken",
       "wrong": "Falsche Adresse?",
       "errTaken": "Diese E-Mail hat schon ein Konto. Nimm eine andere.",
-      "recover": "Ein unbestätigtes Konto kann nicht wiederhergestellt werden."
+      "recover": "Ein unbestätigtes Konto kann nicht wiederhergestellt werden.",
+      "pointsTitle": "Bestätige deine E-Mail, damit deine Punkte für die Reise zählen",
+      "pointsLine": "Deine Fotos und Punkte werden wie gewohnt angezeigt, zählen für den Launch Trip aber erst, wenn deine E-Mail bestätigt ist.",
+      "afterPhoto": "Dein Foto ist online. Bestätige deine E-Mail, damit deine Punkte für den Launch Trip zählen.",
+      "enterCode": "Code eingeben",
+      "later": "Später"
     },
     "celebrate": {
       "stamp": "DU BIST DABEI",

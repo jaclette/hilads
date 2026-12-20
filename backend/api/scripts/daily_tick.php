@@ -44,7 +44,7 @@ foreach ([
     // The daily challenge email (web landing's "Email me tomorrow's challenge").
     'AuthService', 'EmailVerification', 'DailyEmail',
     // "Finish your passport" (one bell row per account).
-    'ProfileNudge',
+    'ProfileNudge', 'EmailNudge',
 ] as $class) {
     require_once __DIR__ . "/../src/{$class}.php";
 }

@@ -870,7 +870,12 @@
       "save": "儲存並寄驗證碼給我",
       "wrong": "地址不對？",
       "errTaken": "這個電子郵件已經有帳號了，換一個吧。",
-      "recover": "未確認的帳號無法找回。"
+      "recover": "未確認的帳號無法找回。",
+      "pointsTitle": "確認你的電子郵件，保住你的旅行積分",
+      "pointsLine": "你的照片和積分照常顯示，但要等電子郵件確認後才會計入 Launch Trip。",
+      "afterPhoto": "你的照片已發布。確認電子郵件，讓你的積分計入 Launch Trip。",
+      "enterCode": "輸入驗證碼",
+      "later": "稍後"
     },
     "celebrate": {
       "stamp": "已加入",

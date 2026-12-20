@@ -22,7 +22,9 @@ export const GAME_ICON: Record<string, IconName> = { daily_result: 'trophy-outli
   daily_twist_completed: 'repeat-outline', daily_twist_picked: 'repeat-outline', daily_season_result: 'flag-outline', daily_season_ending: 'hourglass-outline',
   daily_perfect_week: 'flame-outline', daily_friend_joined: 'people-outline', daily_friend_signed_up: 'person-add-outline', daily_crew_bonus: 'gift-outline',
   // Finish your passport (ProfileNudge, 2026-12-19).
-  profile_incomplete: 'person-circle-outline' };
+  profile_incomplete: 'person-circle-outline',
+  // Confirm your email (EmailNudge, 2026-12-20): opens the Trip tab.
+  email_unconfirmed: 'mail-outline' };
 
 /**
  * One inbox item (V6): avatar (stacked when several people) with the

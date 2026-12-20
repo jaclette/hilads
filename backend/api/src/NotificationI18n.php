@@ -211,6 +211,27 @@ final class NotificationI18n
     ];
 
     private const T = [
+        // Confirm your email (EmailNudge, 2026-12-20): one bell row, no push.
+        'email_unconfirmed' => [
+            'fr'     => ["Confirme ton email pour garder tes points pour le voyage.", null],
+            'vi'     => ["Xác nhận email để giữ điểm cho chuyến đi.", null],
+            'es'     => ["Confirma tu email para conservar tus puntos para el viaje.", null],
+            'it'     => ["Conferma la tua email per tenere i tuoi punti per il viaggio.", null],
+            'pt-br'  => ["Confirme seu e-mail para manter seus pontos para a viagem.", null],
+            'pt-pt'  => ["Confirma o teu e-mail para manteres os teus pontos para a viagem.", null],
+            'de'     => ["Bestätige deine E-Mail, damit deine Punkte für die Reise zählen.", null],
+            'nl'     => ["Bevestig je e-mail om je punten voor de reis te houden.", null],
+            'zh-hans'=> ["确认你的邮箱，保住你的旅行积分。", null],
+            'zh-hant'=> ["確認你的電子郵件，保住你的旅行積分。", null],
+            'ja'     => ["メールを確認して、旅行のポイントをキープしよう。", null],
+            'ko'     => ["이메일을 인증하고 여행 포인트를 지키세요.", null],
+            'fil'    => ["I-confirm ang email mo para manatili ang points mo para sa trip.", null],
+            'th'     => ["ยืนยันอีเมลเพื่อเก็บคะแนนสำหรับทริปไว้", null],
+            'id'     => ["Konfirmasi emailmu agar poinmu untuk perjalanan tetap tersimpan.", null],
+            'hi'     => ["यात्रा के लिए अपने पॉइंट बचाए रखने को अपना ईमेल कन्फ़र्म करो।", null],
+            'ru'     => ["Подтверди email, чтобы сохранить очки для поездки.", null],
+            'ar'     => ["أكّد بريدك الإلكتروني لتحتفظ بنقاطك للرحلة.", null],
+        ],
         // Finish your passport (ProfileNudge, 2026-12-19): one bell row, no push.
         'profile_incomplete' => [
             'fr'      => ["Termine ton passeport : ajoute une photo et quelques mots.", null],

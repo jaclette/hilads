@@ -888,7 +888,12 @@
       "save": "Opslaan en code sturen",
       "wrong": "Verkeerd adres?",
       "errTaken": "Dit e-mailadres heeft al een account. Gebruik een ander.",
-      "recover": "Een onbevestigd account kun je niet terugkrijgen."
+      "recover": "Een onbevestigd account kun je niet terugkrijgen.",
+      "pointsTitle": "Bevestig je e-mail om je punten voor de reis te houden",
+      "pointsLine": "Je foto's en punten zie je gewoon, maar ze tellen pas mee voor de Launch Trip als je e-mail bevestigd is.",
+      "afterPhoto": "Je foto staat online. Bevestig je e-mail zodat je punten meetellen voor de Launch Trip.",
+      "enterCode": "Code invoeren",
+      "later": "Later"
     },
     "celebrate": {
       "stamp": "JE DOET MEE",

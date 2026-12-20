@@ -12,8 +12,9 @@ import type { User } from '@/types';
 
 /**
  * Sign-up without the code (2026-12-17, owner): an account created on its address alone confirms it here, with a 6-digit
- * code, before its first photo (reason 'photo') or whenever it wants (reason 'account', from PendingEmailCard), so it can
- * be recovered. A bounced address, or one its real owner took back, is corrected first (a new address, then the code).
+ * code, whenever it wants (reason 'account', from PendingEmailCard) or from the gentle step after its first photo
+ * (reason 'after_photo', ConfirmLaterSheet; since 2026-12-20 the code no longer blocks the photo), so it can be recovered
+ * and its Launch Trip points count. A bounced address, or one its real owner took back, is corrected first (a new address, then the code).
  * Events: email_confirm_shown {reason, mode}, email_confirm_code_sent, email_confirmed {reason}, email_confirm_failed
  * {step, reason}, email_changed.
  */
@@ -25,7 +26,7 @@ const RESEND_AFTER = 30;
 
 export function ConfirmEmailSheet({ visible, reason, onClose, onConfirmed }: {
   visible: boolean;
-  reason: 'photo' | 'account';
+  reason: 'photo' | 'account' | 'after_photo';
   onClose: () => void;
   onConfirmed: () => void;
 }) {
@@ -180,6 +181,26 @@ export function ConfirmEmailSheet({ visible, reason, onClose, onConfirmed }: {
 }
 
 /**
+ * The gentle step after the first photo of an unconfirmed account (2026-12-20, owner): not a wall, "Enter code" or
+ * "Later". Events: email_confirm_ask_shown, email_confirm_ask {choice: code | later}.
+ */
+export function ConfirmLaterSheet({ visible, onCode, onLater }: { visible: boolean; onCode: () => void; onLater: () => void }) {
+  const { t } = useTranslation('me');
+  const styles = useThemedStyles(makeStyles);
+  useEffect(() => { if (visible) track('email_confirm_ask_shown', {}); }, [visible]);
+  return (
+    <Sheet visible={visible} onClose={() => { track('email_confirm_ask', { choice: 'later' }); onLater(); }} closeLabel={t('trip.confirm.later')}>
+      <View style={styles.body} testID="confirm-later-sheet">
+        <SheetTitle>{t('trip.confirm.pointsTitle')}</SheetTitle>
+        <Text style={styles.line}>{t('trip.confirm.afterPhoto')}</Text>
+        <Button label={t('trip.confirm.enterCode')} onPress={() => { track('email_confirm_ask', { choice: 'code' }); onCode(); }} testID="confirm-later-code" />
+        <Button variant="link" label={t('trip.confirm.later')} onPress={() => { track('email_confirm_ask', { choice: 'later' }); onLater(); }} testID="confirm-later-later" />
+      </View>
+    </Sheet>
+  );
+}
+
+/**
  * Trip's card for an account that is not confirmed yet (2026-12-17): it says plainly that such an account cannot be
  * recovered, and opens the sheet above. A bounced address, or one its owner took back, asks for a correction.
  */
@@ -192,7 +213,9 @@ export function PendingEmailCard() {
   const fix = !account?.email || !!account?.email_bounced || !!account?.email_released;
   return (
     <Card style={styles.card} accessibilityRole="alert">
-      <Text style={styles.title} accessibilityRole="header">{t(fix ? 'trip.confirm.fixTitle' : 'trip.confirm.title')}</Text>
+      <Text style={styles.title} accessibilityRole="header">{t(fix ? 'trip.confirm.fixTitle' : 'trip.confirm.pointsTitle')}</Text>
+      {/* Since 2026-12-20 an unconfirmed account plays: its Launch Trip points wait for the email (Contest::load). */}
+      <Text style={styles.line}>{t('trip.confirm.pointsLine')}</Text>
       <Text style={styles.line}>{t('trip.confirm.text')}</Text>
       <Button label={t(fix ? 'trip.confirm.fixButton' : 'trip.confirm.button')} size="sm"
               onPress={() => { track('email_confirm_open', { from: 'card', fix }); setOpen(true); }} testID="pending-email-open" />

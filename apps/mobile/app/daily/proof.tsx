@@ -21,7 +21,7 @@ import { track } from '@/services/analytics';
 import { askDailyPush } from '@/services/push';
 import * as Sentry from '@sentry/react-native';
 import { uploadFile } from '@/api/uploads';
-import { ConfirmEmailSheet, needsConfirm } from '@/features/contest/ConfirmEmailSheet';
+import { ConfirmEmailSheet, ConfirmLaterSheet, needsConfirm } from '@/features/contest/ConfirmEmailSheet';
 import { createDailyProof, dailyErrorCode, fetchDailyProof, fetchDailyToday, fetchDailyTodayCountries, updateDailyProof } from '@/api/daily';
 import * as Haptics from 'expo-haptics';
 import { ApiError } from '@/api/client';
@@ -118,8 +118,7 @@ function DailyProofScreenContent() {
   // Where a photo stops (2026-12-18: two players took a photo and left without a post, nothing said where): each step
   // shown, a failed post, and leaving without posting with the last step. Recording only.
   const proofPosted = useRef(false);
-  const stoppedAtConfirm = useRef(false);
-  const flow = useRef({ step: 'photo' as Step, hasPhoto: false, uploaded: false, confirm: false, sending: false, edit: false });
+  const flow = useRef({ step: 'photo' as Step, hasPhoto: false, uploaded: false, sending: false, edit: false });
   const [place, setPlace]       = useState<PlaceChoice | null>(null);
   const [position, setPosition] = useState<Position | null>(null);
   const [photo, setPhoto]       = useState<Photo | null>(null);
@@ -415,23 +414,25 @@ function DailyProofScreenContent() {
     }
   };
 
-  // The first photo needs a confirmed address (2026-12-17, owner): an account created on its address alone gets the
-  // code first, before the camera; closing it leaves the screen.
-  const [confirmGate, setConfirmGate] = useState(() => !edit && needsConfirm(account));
+  // An unconfirmed account posts like any other (2026-12-20, owner: the code before the camera stopped 4 of 6 first
+  // photos). After its first photo, a gentle step (askConfirm: "Enter code" or "Later", once per account); the code
+  // sheet (confirmGate) only when asked for.
+  const [confirmGate, setConfirmGate] = useState(false);
+  const [askConfirm, setAskConfirm] = useState(false);
   flow.current = { step, hasPhoto: !!photo, uploaded: !!photo && (!!photo.remoteUrl || upProgress[photo.uri] === 1),
-                   confirm: confirmGate, sending, edit: !!original };
+                   sending, edit: !!original };
   useEffect(() => { if (photo || step !== 'photo') track('daily_proof_step', { step, edit: !!original }); }, [step, !!photo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => {
     const f = flow.current;
     if (proofPosted.current || f.edit) return;
-    track('daily_proof_left', { step: f.confirm || stoppedAtConfirm.current ? 'confirm_email' : f.step, has_photo: f.hasPhoto, uploaded: f.uploaded, sending: f.sending });
+    track('daily_proof_left', { step: f.step, has_photo: f.hasPhoto, uploaded: f.uploaded, sending: f.sending });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (loading || confirmGate || !autoCamera.current || !today?.challenge?.isActive) return;
+    if (loading || !autoCamera.current || !today?.challenge?.isActive) return;
     autoCamera.current = false;
     takePhoto();
-  }, [loading, today, confirmGate]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [loading, today]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** The position to send: the place step's, refreshed when it is old. */
   const freshPosition = async (force = false): Promise<Position | null> => {
@@ -550,6 +551,7 @@ function DailyProofScreenContent() {
       if (nudge) AsyncStorage.setItem(PROPOSE_NUDGE_KEY, String(Date.now())).catch(() => {});
       const body = spot?.inReview ? `${t('proof.sentBody')}\n\n${t('place.newOnMapLater')}` : t('proof.sentBody');
       setSent({ proof: saved, body, next, nudge, cityFirst });
+      if (!original && needsConfirm(account) && account) void maybeAskConfirm(account.id);
       // Event mode: a first photo on the event's special day earns its limited-edition stamp (the thunk).
       if (!original && stampEvent && challenge?.special && isEventStampId(challenge.special.id)) setStampThunk(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -580,7 +582,6 @@ function DailyProofScreenContent() {
       if (code === 'place_not_found' || code === 'place_required') { setPlace(null); setStep('place'); }
       if (code === 'answer_required' || code === 'invalid_answer') setStep('answer');
       if (code === 'invalid_back_home') setStep('home');
-      if (code === 'email_unconfirmed') { setConfirmGate(true); return; }
       if (code) { Alert.alert(t(`errors.${code}`, { defaultValue: t('errors.generic') })); return; }
       // No server code (the upload, a 5xx, the network): a short technical line, so a report says what failed.
       Sentry.captureException(err, { tags: { where: 'daily_proof_post', stage } });
@@ -594,8 +595,19 @@ function DailyProofScreenContent() {
     }
   };
 
-  // In-context push ask after the first proof (AUDIT Q9), once, then go on. Also once when the first try ends at the
-  // email confirmation (2026-12-18): an unconfirmed account can't post, and push is how it hears on January 1.
+  // The gentle "Confirm your email" step, once per account, after the confetti; the reward popup waits while it is open.
+  const confirmHold = useRef<(() => void) | null>(null);
+  async function maybeAskConfirm(id: string) {
+    const key = `hilads_email_confirm_asked_${id}`;
+    if (await AsyncStorage.getItem(key).catch(() => null)) return;
+    await AsyncStorage.setItem(key, '1').catch(() => {});
+    confirmHold.current = holdScreen('confirm_email_ask');
+    setTimeout(() => setAskConfirm(true), 1200);
+  }
+  const releaseConfirmHold = () => { confirmHold.current?.(); confirmHold.current = null; };
+  useEffect(() => releaseConfirmHold, []);
+
+  // In-context push ask after the first proof (AUDIT Q9), once, then go on.
   // Once the next screen has settled (an alert presented during a transition can attach to the
   // screen going away), and holding the screen meanwhile: the reward popup waits for it.
   async function askFirstProofPush() {
@@ -642,6 +654,11 @@ function DailyProofScreenContent() {
                    onMap={() => afterProof(sent.next.startsWith('/(tabs)/map') ? sent.next : '/(tabs)/map')}
                    onWorld={() => afterProof('/daily/countries?source=after_proof')}>
         {stampThunk && challenge.special && <EventStampThunk name={challenge.special.name} onDone={() => setStampThunk(false)} />}
+        <ConfirmLaterSheet visible={askConfirm}
+                           onCode={() => { setAskConfirm(false); setTimeout(() => setConfirmGate(true), 350); }}
+                           onLater={() => { setAskConfirm(false); releaseConfirmHold(); }} />
+        <ConfirmEmailSheet visible={confirmGate} reason="after_photo" onClose={() => { setConfirmGate(false); releaseConfirmHold(); }}
+                           onConfirmed={() => { setConfirmGate(false); releaseConfirmHold(); }} />
       </PostSuccess>
     );
   }
@@ -651,8 +668,6 @@ function DailyProofScreenContent() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']} testID="proof-screen">
-      <ConfirmEmailSheet visible={confirmGate} reason="photo" onClose={() => { if (needsConfirm(account)) { flow.current.confirm = true; stoppedAtConfirm.current = true; leave(); void askFirstProofPush(); } setConfirmGate(false); }}
-                         onConfirmed={() => setConfirmGate(false)} />
       <View style={styles.nav}>
         <IconButton icon="chevron-back" onPress={leave} label={t('back')} testID="header-back" />
         <Text style={styles.navTitle}>{original ? t('proof.titleEdit') : t('proof.titleNew')}</Text>

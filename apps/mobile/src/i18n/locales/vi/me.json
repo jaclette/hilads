@@ -870,7 +870,12 @@
       "save": "Lưu và gửi mã cho tôi",
       "wrong": "Sai địa chỉ?",
       "errTaken": "Email này đã có tài khoản. Dùng email khác nhé.",
-      "recover": "Tài khoản chưa xác nhận không thể khôi phục."
+      "recover": "Tài khoản chưa xác nhận không thể khôi phục.",
+      "pointsTitle": "Xác nhận email để giữ điểm cho chuyến đi",
+      "pointsLine": "Ảnh và điểm của bạn vẫn hiện như bình thường, nhưng chỉ được tính cho Launch Trip khi email đã được xác nhận.",
+      "afterPhoto": "Ảnh của bạn đã được đăng. Xác nhận email để điểm được tính cho Launch Trip.",
+      "enterCode": "Nhập mã",
+      "later": "Để sau"
     },
     "celebrate": {
       "stamp": "ĐÃ THAM GIA",

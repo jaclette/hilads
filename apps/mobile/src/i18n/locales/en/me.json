@@ -888,7 +888,12 @@
       "save": "Save and send me a code",
       "wrong": "Wrong address?",
       "errTaken": "This email already has an account. Use another one.",
-      "recover": "An unconfirmed account can't be recovered."
+      "recover": "An unconfirmed account can't be recovered.",
+      "pointsTitle": "Confirm your email to keep your points for the trip",
+      "pointsLine": "Your photos and points show as usual, but they only count for the Launch Trip once your email is confirmed.",
+      "afterPhoto": "Your photo is live. Confirm your email so your points count for the Launch Trip.",
+      "enterCode": "Enter code",
+      "later": "Later"
     },
     "celebrate": {
       "stamp": "YOU'RE IN",

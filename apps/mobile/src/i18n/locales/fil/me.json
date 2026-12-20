@@ -888,7 +888,12 @@
       "save": "I-save at padalhan ako ng code",
       "wrong": "Mali ang address?",
       "errTaken": "May account na ang email na ito. Gumamit ng iba.",
-      "recover": "Hindi mababawi ang account na hindi naka-confirm."
+      "recover": "Hindi mababawi ang account na hindi naka-confirm.",
+      "pointsTitle": "I-confirm ang email mo para manatili ang points mo para sa trip",
+      "pointsLine": "Makikita pa rin ang photos at points mo, pero bibilang lang sila sa Launch Trip kapag na-confirm na ang email mo.",
+      "afterPhoto": "Live na ang photo mo. I-confirm ang email mo para bumilang ang points mo sa Launch Trip.",
+      "enterCode": "Ilagay ang code",
+      "later": "Mamaya"
     },
     "celebrate": {
       "stamp": "KASALI KA NA",

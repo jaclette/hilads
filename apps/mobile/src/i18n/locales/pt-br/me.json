@@ -902,7 +902,12 @@
       "save": "Salvar e me mandar um código",
       "wrong": "Endereço errado?",
       "errTaken": "Este email já tem uma conta. Use outro.",
-      "recover": "Uma conta não confirmada não pode ser recuperada."
+      "recover": "Uma conta não confirmada não pode ser recuperada.",
+      "pointsTitle": "Confirme seu e-mail para manter seus pontos para a viagem",
+      "pointsLine": "Suas fotos e pontos aparecem normalmente, mas só contam para o Launch Trip depois que você confirmar seu e-mail.",
+      "afterPhoto": "Sua foto está no ar. Confirme seu e-mail para seus pontos contarem para o Launch Trip.",
+      "enterCode": "Inserir código",
+      "later": "Depois"
     },
     "celebrate": {
       "stamp": "VOCÊ ESTÁ DENTRO",

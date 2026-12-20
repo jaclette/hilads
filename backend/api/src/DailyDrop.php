@@ -55,6 +55,8 @@ final class DailyDrop
         $out['newPhoto'] = class_exists('NewPhotoPush') ? NewPhotoPush::sendDue($now) : ['status' => 'not_loaded'];
         // "Finish your passport": one bell row per account 24 h after sign-up while it has no photo or no bio. Never throws.
         $out['profileNudge'] = class_exists('ProfileNudge') ? ProfileNudge::sendDue($now) : ['status' => 'not_loaded'];
+        // "Confirm your email": one bell row per unconfirmed account 24 h after sign-up. Never throws.
+        $out['emailNudge'] = class_exists('EmailNudge') ? EmailNudge::sendDue($now) : ['status' => 'not_loaded'];
         try {
             $out['pushes'] = DailyPushes::sendDue($now);
         } catch (\Throwable $e) {

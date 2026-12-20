@@ -6213,4 +6213,9 @@ $hiS = $pdo->query("SELECT count(*) AS answers, count(DISTINCT q.payload->>'date
                   FROM messages a JOIN messages q ON q.id = a.reply_to_id WHERE a.world_thread = a.id")->fetch(PDO::FETCH_ASSOC);
 echo "  OK  hi answers shared: {$n} now, {$r} replies; in all {$hiS['answers']} answers, {$hiS['days']} days\n";
 
+// Confirm your email (owner, 2026-12-20): when the one in-app entry "Confirm your email to keep your points for the trip."
+// was sent (EmailNudge; never twice, never a push). NULL = not sent. Nothing else reads it.
+// Reversal: ALTER TABLE users DROP COLUMN email_nudged_at.
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_nudged_at TIMESTAMPTZ", 'users.email_nudged_at');
+
 echo "\nDone.\n";

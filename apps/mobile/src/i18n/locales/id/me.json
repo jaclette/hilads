@@ -870,7 +870,12 @@
       "save": "Simpan dan kirimi aku kode",
       "wrong": "Alamatnya salah?",
       "errTaken": "Email ini sudah punya akun. Pakai email lain.",
-      "recover": "Akun yang belum dikonfirmasi tidak bisa dipulihkan."
+      "recover": "Akun yang belum dikonfirmasi tidak bisa dipulihkan.",
+      "pointsTitle": "Konfirmasi emailmu agar poinmu untuk perjalanan tetap tersimpan",
+      "pointsLine": "Foto dan poinmu tampil seperti biasa, tapi baru dihitung untuk Launch Trip setelah emailmu dikonfirmasi.",
+      "afterPhoto": "Fotomu sudah tayang. Konfirmasi emailmu agar poinmu dihitung untuk Launch Trip.",
+      "enterCode": "Masukkan kode",
+      "later": "Nanti"
     },
     "celebrate": {
       "stamp": "KAMU IKUT",

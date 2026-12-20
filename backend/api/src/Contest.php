@@ -433,11 +433,11 @@ final class Contest
             }
         }
 
-        // The early guess bonus (2026-12-14): season points from day one. Every participant, a confirmed email or not
-        // (2026-12-17, owner: an unconfirmed address must not block the bonus; it is one per device and never for
-        // internal, review, demo, fake or hidden accounts, see ContestBonus). Photo points still wait for the email.
+        // The early guess bonus (2026-12-14): season points from day one. Granted (recorded) a confirmed email or not,
+        // one per device, never for internal, review, demo, fake or hidden accounts (ContestBonus); counted like the photo
+        // points, once the email is confirmed (2026-12-20, owner: unconfirmed accounts now post photos).
         $bonus = class_exists('ContestBonus') ? ContestBonus::forSeason((int) $season['id']) : [];
-        foreach ($participants as $p) {
+        foreach ($counting as $p) {
             $id = (string) $p['user_id'];
             if (isset($bonus[$id]) && !self::bonusInvalidated((int) $season['id'], $id)) {
                 $totals[$id] ??= self::emptyTotals();
@@ -445,9 +445,10 @@ final class Contest
             }
         }
 
-        // The invite bonus (2026-12-17, ContestInvites): counted like the early guess bonus, for every participant.
+        // The invite bonus (2026-12-17, ContestInvites): counted like the early guess bonus, once the inviter's email is
+        // confirmed (2026-12-20); the friends themselves must be qualified (ContestInvites::counted).
         $invites = class_exists('ContestInvites') ? ContestInvites::forSeason($season) : [];
-        foreach ($participants as $p) {
+        foreach ($counting as $p) {
             $id = (string) $p['user_id'];
             if (isset($invites[$id])) {
                 $totals[$id] ??= self::emptyTotals();
