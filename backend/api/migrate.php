@@ -6144,8 +6144,11 @@ run($pdo, "
 // a hidden account again, also on their next Trip load) and the bonuses removed. New test runs are refused by grant.
 // Reversal: UPDATE users SET hidden_from_rankings = false for those ids; the bonus rows are not restored.
 $testE2e = "SELECT user_id FROM user_signups WHERE store_referrer ~ 'utm_content(=|%3D)test_e2e' UNION SELECT 'd8c6afbae43118159abd2b6dca0f0eac'";
-run($pdo, "UPDATE users SET hidden_from_rankings = true WHERE id IN ($testE2e) AND NOT hidden_from_rankings", 'test_e2e accounts hidden');
-run($pdo, "DELETE FROM contest_bonuses WHERE user_id IN ($testE2e) AND type = 'early_guess_bonus'", 'test_e2e bonuses removed');
+// Two real players came through a test_e2e link (owner, 2026-12-21): @ynalogy (d8c6…) and @heyiamlaurence (3510…), in the
+// Philippines. They are never hidden again by the line below (it runs on every migrate).
+$realViaTest = "'d8c6afbae43118159abd2b6dca0f0eac', '351002f32b8fb5509010d7c7cf241fe1'";
+run($pdo, "UPDATE users SET hidden_from_rankings = true WHERE id IN ($testE2e) AND id NOT IN ($realViaTest) AND NOT hidden_from_rankings", 'test_e2e accounts hidden');
+run($pdo, "DELETE FROM contest_bonuses WHERE user_id IN ($testE2e) AND user_id NOT IN ($realViaTest) AND type = 'early_guess_bonus'", 'test_e2e bonuses removed');
 
 // Only real spots on the map (owner, 2026-12-19). daily_challenges.on_map: a challenge whose photos show on the Map
 // tab (pins, city spot counts, the World bubbles, map search). The challenges that exist keep showing (true); a new one
@@ -6218,5 +6221,44 @@ echo "  OK  hi answers shared: {$n} now, {$r} replies; in all {$hiS['answers']} 
 // was sent (EmailNudge; never twice, never a push). NULL = not sent. Nothing else reads it.
 // Reversal: ALTER TABLE users DROP COLUMN email_nudged_at.
 run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_nudged_at TIMESTAMPTZ", 'users.email_nudged_at');
+
+// The two real players hidden by the test_e2e cleanup (owner, 2026-12-21): back in every ranking, the Launch Season
+// standings and the results from now on (December 20 included, which closes after this runs). December 19: @ynalogy
+// (Manila, 5 likes, posted 13:28 UTC) takes the 3rd place the stored results gave @clemskramz (4 likes): the world places
+// from 3rd shift down by one (the 11th leaves the top 10), Manila gets its place, and the 3rd place's 10 points move
+// (daily_top3). The places were left as stored at the close (likes then), not recomputed. December 17 already had her;
+// December 18 (6th and 8th, no points that day) is left as stored. Idempotent.
+// Reversal: hidden_from_rankings = true for the two; the December 19 rows by hand.
+run($pdo, "UPDATE users SET hidden_from_rankings = false WHERE id IN ($realViaTest) AND hidden_from_rankings", 'real players via test link: unhidden');
+$dec19 = '64450767f5febffe';
+$yna   = '5de9ee03ef1325f1';
+$has = $pdo->prepare("SELECT 1 FROM daily_results WHERE challenge_id = ? AND scope = 'world' AND proof_id = ?");
+$has->execute([$dec19, $yna]);
+if ($has->fetchColumn() === false) {
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare("UPDATE daily_results SET rank = rank + 100 WHERE challenge_id = ? AND scope = 'world' AND rank >= 3")->execute([$dec19]);
+        $pdo->prepare("UPDATE daily_results SET rank = rank - 99 WHERE challenge_id = ? AND scope = 'world' AND rank >= 103")->execute([$dec19]);
+        $pdo->prepare("DELETE FROM daily_results WHERE challenge_id = ? AND scope = 'world' AND rank > 10")->execute([$dec19]);
+        $pdo->prepare("INSERT INTO daily_results (challenge_id, scope, rank, proof_id, vote_count, local_vote_count, created_at)
+                       SELECT ?, 'world', 3, id, vote_count, local_vote_count, now() FROM daily_proofs WHERE id = ?")->execute([$dec19, $yna]);
+        $pdo->prepare("INSERT INTO daily_results (challenge_id, scope, rank, proof_id, vote_count, local_vote_count, created_at)
+                       SELECT ?, city_id, 1, id, vote_count, local_vote_count, now() FROM daily_proofs p
+                       WHERE id = ? AND city_id IS NOT NULL
+                         AND NOT EXISTS (SELECT 1 FROM daily_results r WHERE r.challenge_id = ? AND r.scope = p.city_id)")->execute([$dec19, $yna, $dec19]);
+        $pdo->prepare("DELETE FROM score_events WHERE daily_challenge_id = ? AND kind = 'daily_top3' AND user_id <> 'd8c6afbae43118159abd2b6dca0f0eac'")->execute([$dec19]);
+        $pdo->prepare("INSERT INTO score_events (id, user_id, role, kind, points, city_id, month_ref, daily_challenge_id, daily_proof_id)
+                       SELECT encode(gen_random_bytes(8), 'hex'), user_id, 'daily', 'daily_top3', 10, city_id, '2026-12', ?, id
+                       FROM daily_proofs WHERE id = ?
+                         AND NOT EXISTS (SELECT 1 FROM score_events WHERE daily_challenge_id = ? AND kind = 'daily_top3')")->execute([$dec19, $yna, $dec19]);
+        $pdo->commit();
+        echo "  [ok] December 19: @ynalogy 3rd, places shifted, daily_top3 moved\n";
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        echo "  [FAIL] December 19 places: " . $e->getMessage() . "\n";
+    }
+} else {
+    echo "  [skip] December 19 places already done\n";
+}
 
 echo "\nDone.\n";
