@@ -75,7 +75,19 @@
     "going_other": "{{count}}人参加",
     "morePlans_one": "ほかに{{count}}件のプラン",
     "morePlans_other": "ほかに{{count}}件のプラン",
-    "join": "参加"
+    "join": "参加",
+    "sharedNote": "あなたの回答はWorldチャットにも共有されます。",
+    "cardLabel": "今日の質問 · {{city}}",
+    "reply": "返信",
+    "replyCount_one": "返信 · {{count}}",
+    "replyCount_other": "返信 · {{count}}",
+    "sharedLine": "Worldにも共有中 · {{likes}}、{{replies}}",
+    "likes_one": "いいね {{count}}件",
+    "likes_other": "いいね {{count}}件",
+    "replies_one": "返信 {{count}}件",
+    "replies_other": "返信 {{count}}件",
+    "likeA11y_one": "いいね、{{count}}件",
+    "likeA11y_other": "いいね、{{count}}件"
   },
   "actionBlock": "ブロック"
 }

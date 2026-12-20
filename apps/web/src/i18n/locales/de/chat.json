@@ -79,7 +79,19 @@
     "going_other": "{{count}} dabei",
     "morePlans_one": "{{count}} weiterer Plan",
     "morePlans_other": "{{count}} weitere Pläne",
-    "join": "Dabei sein"
+    "join": "Dabei sein",
+    "sharedNote": "Deine Antwort wird auch im World-Chat geteilt.",
+    "cardLabel": "Frage des Tages · {{city}}",
+    "reply": "Antworten",
+    "replyCount_one": "Antworten · {{count}}",
+    "replyCount_other": "Antworten · {{count}}",
+    "sharedLine": "Auch in World geteilt · {{likes}}, {{replies}}",
+    "likes_one": "{{count}} Like",
+    "likes_other": "{{count}} Likes",
+    "replies_one": "{{count}} Antwort",
+    "replies_other": "{{count}} Antworten",
+    "likeA11y_one": "Gefällt mir, {{count}} Like",
+    "likeA11y_other": "Gefällt mir, {{count}} Likes"
   },
   "actionBlock": "Blockieren"
 }

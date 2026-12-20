@@ -75,7 +75,19 @@
     "going_other": "{{count}} 人參加",
     "morePlans_one": "還有 {{count}} 個計畫",
     "morePlans_other": "還有 {{count}} 個計畫",
-    "join": "參加"
+    "join": "參加",
+    "sharedNote": "你的回答也會分享到 World 聊天。",
+    "cardLabel": "今日問題 · {{city}}",
+    "reply": "回覆",
+    "replyCount_one": "回覆 · {{count}}",
+    "replyCount_other": "回覆 · {{count}}",
+    "sharedLine": "也分享在 World · {{likes}}，{{replies}}",
+    "likes_one": "{{count}} 個讚",
+    "likes_other": "{{count}} 個讚",
+    "replies_one": "{{count}} 則回覆",
+    "replies_other": "{{count}} 則回覆",
+    "likeA11y_one": "按讚，{{count}} 個讚",
+    "likeA11y_other": "按讚，{{count}} 個讚"
   },
   "actionBlock": "封鎖"
 }

@@ -283,7 +283,7 @@ function hiShareAfterReaction(string $messageId, string $emoji, bool $added, arr
         $st->execute([$messageId]);
         $r = $st->fetch(PDO::FETCH_ASSOC);
         if (!$r || empty($r['world_thread'])) return;
-        $other = $from === 'world' ? (int) substr((string) $r['channel_id'], 5) : WorldRepository::WORLD_ID;
+        $other = $from === 'world' ? (string) $r['channel_id'] : WorldRepository::WORLD_ID;   // 'city_<n>', as the city endpoint sends it
         broadcastReactionToWs($other, $messageId, $reactions);
         if ($added && $emoji === '❤️' && $r['world_thread'] === $messageId && $userId !== null) {
             $u = UserRepository::findById($userId);

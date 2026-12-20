@@ -132,5 +132,30 @@
   },
   "newcomer": "You're new here: say hi to your city",
   "pickCity": "Pick your city to show up in its crew",
-  "rowMessageA11y": "Message {{name}}"
+  "rowMessageA11y": "Message {{name}}",
+  "visitors": {
+    "title": "Profile visitors",
+    "section": {
+      "today_one": "Today · {{count}}",
+      "today_other": "Today · {{count}}",
+      "week_one": "Earlier this week · {{count}}",
+      "week_other": "Earlier this week · {{count}}",
+      "earlier_one": "Earlier · {{count}}",
+      "earlier_other": "Earlier · {{count}}"
+    },
+    "summary_one": "person checked your profile this week",
+    "summary_other": "people checked your profile this week",
+    "summaryA11y_one": "{{count}} person checked your profile this week",
+    "summaryA11y_other": "{{count}} people checked your profile this week",
+    "row_one": "{{count}} profile visitor this week",
+    "row_other": "{{count}} profile visitors this week",
+    "hiddenTitle": "You're browsing privately",
+    "hiddenBody": "You turned off \"Show when I check a profile\", so you don't see your own visitors either.",
+    "turnOn": "Turn it back on",
+    "empty": "Nobody has checked your profile yet. Post today's photo to get noticed.",
+    "emptyCta": "Go to Today",
+    "setting": "Show when I check a profile",
+    "settingShort": "Others see that you visited",
+    "settingLine": "People can see that you checked their profile. Turn this off to browse privately; you will not see your own visitors either."
+  }
 }

@@ -45,7 +45,7 @@ export default function PhotosScreen(props) {
 }
 
 // `list` (V6, the Ranks tab, a face-off): these photos, played in their order from `proofId`, no tabs.
-function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, country = null, source = 'today', list = null, onBack }) {
+function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, country = null, source = 'today', list = null, voters: openVoters = false, onBack }) {
   const { t } = useDc()
   const { cityId, account, openDaily, openProfile, needAccount } = useDaily()
   const today = getLastToday()
@@ -64,6 +64,12 @@ function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, countr
   const scroller = useRef(null)
   const seen = useRef(new Set())
   useBackLayer(voters !== null, () => setVoters(null))   // the list closes before the photos
+  // A grouped likes notification (2026-12-20, as the app): the photo with Who voted open.
+  useEffect(() => {
+    if (!openVoters || !proofId) return undefined
+    const id = setTimeout(() => showVoters(proofId), 450)
+    return () => clearTimeout(id)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     track('daily_photos_opened', { source, pinned: !!proofId, country, platform_surface: 'web' })

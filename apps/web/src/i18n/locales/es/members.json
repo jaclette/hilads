@@ -132,5 +132,30 @@
   },
   "newcomer": "Eres nuevo aquí: saluda a tu ciudad",
   "pickCity": "Elige tu ciudad para aparecer en su crew",
-  "rowMessageA11y": "Escribir a {{name}}"
+  "rowMessageA11y": "Escribir a {{name}}",
+  "visitors": {
+    "title": "Visitas a tu perfil",
+    "section": {
+      "today_one": "Hoy · {{count}}",
+      "today_other": "Hoy · {{count}}",
+      "week_one": "Antes esta semana · {{count}}",
+      "week_other": "Antes esta semana · {{count}}",
+      "earlier_one": "Antes · {{count}}",
+      "earlier_other": "Antes · {{count}}"
+    },
+    "summary_one": "persona vio tu perfil esta semana",
+    "summary_other": "personas vieron tu perfil esta semana",
+    "summaryA11y_one": "{{count}} persona vio tu perfil esta semana",
+    "summaryA11y_other": "{{count}} personas vieron tu perfil esta semana",
+    "row_one": "{{count}} visita a tu perfil esta semana",
+    "row_other": "{{count}} visitas a tu perfil esta semana",
+    "hiddenTitle": "Estás navegando en privado",
+    "hiddenBody": "Desactivaste «Mostrar cuando veo un perfil», así que tampoco ves tus propias visitas.",
+    "turnOn": "Volver a activarlo",
+    "empty": "Nadie ha visto tu perfil todavía. Publica la foto de hoy para que te vean.",
+    "emptyCta": "Ir a Hoy",
+    "setting": "Mostrar cuando veo un perfil",
+    "settingShort": "Los demás ven tu visita",
+    "settingLine": "Los demás pueden ver que viste su perfil. Desactívalo para navegar en privado; tampoco verás tus propias visitas."
+  }
 }

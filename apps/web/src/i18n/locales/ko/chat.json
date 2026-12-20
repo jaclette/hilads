@@ -75,7 +75,19 @@
     "going_other": "{{count}}명 참여",
     "morePlans_one": "플랜 {{count}}개 더",
     "morePlans_other": "플랜 {{count}}개 더",
-    "join": "참여"
+    "join": "참여",
+    "sharedNote": "답변은 World 채팅에도 공유돼요.",
+    "cardLabel": "오늘의 질문 · {{city}}",
+    "reply": "답장",
+    "replyCount_one": "답장 · {{count}}",
+    "replyCount_other": "답장 · {{count}}",
+    "sharedLine": "World에도 공유됨 · {{likes}}, {{replies}}",
+    "likes_one": "좋아요 {{count}}개",
+    "likes_other": "좋아요 {{count}}개",
+    "replies_one": "답장 {{count}}개",
+    "replies_other": "답장 {{count}}개",
+    "likeA11y_one": "좋아요, {{count}}개",
+    "likeA11y_other": "좋아요, {{count}}개"
   },
   "actionBlock": "차단"
 }

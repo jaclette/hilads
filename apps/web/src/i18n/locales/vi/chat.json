@@ -75,7 +75,19 @@
     "going_other": "{{count}} người tham gia",
     "morePlans_one": "thêm {{count}} kế hoạch",
     "morePlans_other": "thêm {{count}} kế hoạch",
-    "join": "Tham gia"
+    "join": "Tham gia",
+    "sharedNote": "Câu trả lời của bạn cũng được chia sẻ trong chat World.",
+    "cardLabel": "Câu hỏi hôm nay · {{city}}",
+    "reply": "Trả lời",
+    "replyCount_one": "Trả lời · {{count}}",
+    "replyCount_other": "Trả lời · {{count}}",
+    "sharedLine": "Cũng được chia sẻ trong World · {{likes}}, {{replies}}",
+    "likes_one": "{{count}} lượt thích",
+    "likes_other": "{{count}} lượt thích",
+    "replies_one": "{{count}} trả lời",
+    "replies_other": "{{count}} trả lời",
+    "likeA11y_one": "Thích, {{count}} lượt thích",
+    "likeA11y_other": "Thích, {{count}} lượt thích"
   },
   "actionBlock": "Chặn"
 }

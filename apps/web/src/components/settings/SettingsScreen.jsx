@@ -407,6 +407,8 @@ function Privacy({ account, onSave, failed }) {
   const rows = [
     ['showInMembers', 'people-outline', 'night_out', t('settings.showInMembers', { ns: 'members' }), t('hub.membersShort'), t('hub.membersLine'), account.showInMembers !== false, v => setPrivacy('showInMembers', v)],
     ['allowWaves', 'hand-left-outline', 'local_find', t('settings.allowWaves', { ns: 'members' }), t('hub.wavesShort'), t('hub.wavesLine'), account.allowWaves !== false, v => setPrivacy('allowWaves', v)],
+    ['showProfileViews', 'eye-outline', 'around', t('visitors.setting', { ns: 'members' }), t('visitors.settingShort', { ns: 'members' }), t('visitors.settingLine', { ns: 'members' }), account.showProfileViews !== false,
+      v => { setPrivacy('showProfileViews', v); track('privacy_profile_views_changed', { on: v, source: 'settings', platform_surface: 'web' }) }],
     ['promo', 'camera-outline', 'taste', t('promo.setting', { ns: 'common' }), t('hub.promoShort'), t('hub.promoLine'), account.promoConsent !== 'no', setPromo],
   ]
   return (

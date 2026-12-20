@@ -131,5 +131,30 @@
   },
   "newcomer": "새로 오셨군요: 도시에 인사해 보세요",
   "pickCity": "도시를 선택하면 크루에 표시돼요",
-  "rowMessageA11y": "{{name}}에게 메시지"
+  "rowMessageA11y": "{{name}}에게 메시지",
+  "visitors": {
+    "title": "프로필 방문자",
+    "section": {
+      "today_one": "오늘 · {{count}}",
+      "today_other": "오늘 · {{count}}",
+      "week_one": "이번 주 앞서 · {{count}}",
+      "week_other": "이번 주 앞서 · {{count}}",
+      "earlier_one": "이전 · {{count}}",
+      "earlier_other": "이전 · {{count}}"
+    },
+    "summary_one": "명이 이번 주에 내 프로필을 봤어요",
+    "summary_other": "명이 이번 주에 내 프로필을 봤어요",
+    "summaryA11y_one": "이번 주에 {{count}}명이 내 프로필을 봤어요",
+    "summaryA11y_other": "이번 주에 {{count}}명이 내 프로필을 봤어요",
+    "row_one": "이번 주 프로필 방문자 {{count}}명",
+    "row_other": "이번 주 프로필 방문자 {{count}}명",
+    "hiddenTitle": "비공개로 둘러보는 중",
+    "hiddenBody": "\"프로필을 볼 때 표시\"를 껐기 때문에 내 방문자도 볼 수 없어요.",
+    "turnOn": "다시 켜기",
+    "empty": "아직 아무도 내 프로필을 보지 않았어요. 오늘의 사진을 올려 눈에 띄어 보세요.",
+    "emptyCta": "Today로 가기",
+    "setting": "프로필을 볼 때 표시",
+    "settingShort": "상대에게 방문이 보여요",
+    "settingLine": "상대방은 내가 프로필을 봤다는 것을 볼 수 있어요. 끄면 비공개로 둘러볼 수 있지만 내 방문자도 볼 수 없어요."
+  }
 }

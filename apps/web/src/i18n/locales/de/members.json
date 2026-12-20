@@ -132,5 +132,30 @@
   },
   "newcomer": "Du bist neu hier: Sag deiner Stadt Hallo",
   "pickCity": "Wähle deine Stadt, um in ihrer Crew zu erscheinen",
-  "rowMessageA11y": "{{name}} schreiben"
+  "rowMessageA11y": "{{name}} schreiben",
+  "visitors": {
+    "title": "Profilbesucher",
+    "section": {
+      "today_one": "Heute · {{count}}",
+      "today_other": "Heute · {{count}}",
+      "week_one": "Früher diese Woche · {{count}}",
+      "week_other": "Früher diese Woche · {{count}}",
+      "earlier_one": "Früher · {{count}}",
+      "earlier_other": "Früher · {{count}}"
+    },
+    "summary_one": "Person hat diese Woche dein Profil angesehen",
+    "summary_other": "Leute haben diese Woche dein Profil angesehen",
+    "summaryA11y_one": "{{count}} Person hat diese Woche dein Profil angesehen",
+    "summaryA11y_other": "{{count}} Leute haben diese Woche dein Profil angesehen",
+    "row_one": "{{count}} Profilbesucher diese Woche",
+    "row_other": "{{count}} Profilbesucher diese Woche",
+    "hiddenTitle": "Du surfst privat",
+    "hiddenBody": "Du hast „Zeigen, wenn ich ein Profil ansehe“ ausgeschaltet, deshalb siehst du auch deine eigenen Besucher nicht.",
+    "turnOn": "Wieder einschalten",
+    "empty": "Noch niemand hat dein Profil angesehen. Poste das heutige Foto, um aufzufallen.",
+    "emptyCta": "Zu Heute",
+    "setting": "Zeigen, wenn ich ein Profil ansehe",
+    "settingShort": "Andere sehen deinen Besuch",
+    "settingLine": "Andere sehen, dass du ihr Profil angesehen hast. Schalte das aus, um privat zu surfen; dann siehst du auch deine eigenen Besucher nicht."
+  }
 }

@@ -132,5 +132,30 @@
   },
   "newcomer": "Bago ka rito: mag-hi sa lungsod mo",
   "pickCity": "Pumili ng lungsod para lumabas sa crew nito",
-  "rowMessageA11y": "I-message si {{name}}"
+  "rowMessageA11y": "I-message si {{name}}",
+  "visitors": {
+    "title": "Mga bumisita sa profile",
+    "section": {
+      "today_one": "Ngayon · {{count}}",
+      "today_other": "Ngayon · {{count}}",
+      "week_one": "Mas maaga ngayong linggo · {{count}}",
+      "week_other": "Mas maaga ngayong linggo · {{count}}",
+      "earlier_one": "Dati · {{count}}",
+      "earlier_other": "Dati · {{count}}"
+    },
+    "summary_one": "tao ang tumingin sa profile mo ngayong linggo",
+    "summary_other": "tao ang tumingin sa profile mo ngayong linggo",
+    "summaryA11y_one": "{{count}} tao ang tumingin sa profile mo ngayong linggo",
+    "summaryA11y_other": "{{count}} tao ang tumingin sa profile mo ngayong linggo",
+    "row_one": "{{count}} bumisita sa profile ngayong linggo",
+    "row_other": "{{count}} bumisita sa profile ngayong linggo",
+    "hiddenTitle": "Pribado kang nagba-browse",
+    "hiddenBody": "In-off mo ang \"Ipakita kapag tumingin ako sa profile\", kaya hindi mo rin makikita ang mga bumisita sa iyo.",
+    "turnOn": "I-on ulit",
+    "empty": "Wala pang tumingin sa profile mo. I-post ang litrato ngayon para mapansin.",
+    "emptyCta": "Pumunta sa Today",
+    "setting": "Ipakita kapag tumingin ako sa profile",
+    "settingShort": "Nakikita ng iba ang pagbisita mo",
+    "settingLine": "Makikita ng iba na tiningnan mo ang profile nila. I-off ito para pribadong mag-browse; hindi mo rin makikita ang mga bumisita sa iyo."
+  }
 }

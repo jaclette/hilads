@@ -60,6 +60,7 @@ export function ReplyPreview({ replyingTo, onCancel }) {
         <span className="reply-preview-text">
           {replyingTo.type === 'image' ? t('reply.photo', { defaultValue: 'Photo' }) : (replyingTo.content || '-')}
         </span>
+        {replyingTo.note && <span className="reply-preview-note"><Icon name="globe-outline" size={12} /> {replyingTo.note}</span>}
       </div>
       <button type="button" className="reply-preview-close" onClick={onCancel} aria-label={i18n.t('a11y.cancelReply', { ns: 'common' })}><Icon name="close" size={16} /></button>
     </div>

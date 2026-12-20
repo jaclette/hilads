@@ -168,6 +168,14 @@ export default function PassportScreen({ inbox = null, account, guestName, guest
                 line={mrzLine(account.username, cardCity)} compact={tab === 'progress' || tab === 'mine'}
                 onEdit={(from) => onEditProfile(from === 'avatar' ? 'passport_avatar' : 'passport_edit_button', null)}
                 completeMark={completion.celebrate} onCompleteShown={completion.celebrated} />
+        {/* Profile visitors this week (2026-12-20, as the app): hidden at 0. */}
+        {(stats?.profileVisitorsWeek ?? 0) > 0 && (
+          <button type="button" className="pp-visitors" onClick={() => onOpen('visitors')}>
+            <Icon name="eye-outline" size={18} />
+            <span>{i18n.t('visitors.row', { ns: 'members', count: stats.profileVisitorsWeek })}</span>
+            <Icon name="chevron-forward" size={16} />
+          </button>
+        )}
         {/* Sticks to the top once the card scrolls away. */}
         <div className="pp-tabs">
           <div className="chat-scope" role="tablist">

@@ -189,9 +189,11 @@ export async function fetchChannelPlans(channelId) {
 }
 
 // ── World channel (global companion channel) ────────────────────────────────
-export async function fetchWorldMessages({ beforeId, limit = 50 } = {}) {
+export async function fetchWorldMessages({ beforeId, limit = 50, city = null } = {}) {
   const params = new URLSearchParams({ limit: String(limit), chat: '1' })
   if (beforeId) params.set('before_id', beforeId)
+  // My city's question of the day, shown in World (2026-12-20: World has no question of its own).
+  if (city) params.set('city', String(city))
   const res = await fetch(`${BASE}/world/messages?${params}`, { credentials: 'include' })
   if (!res.ok) throw new Error('Failed to fetch world messages')
   const data = await res.json() // { messages, hasMore, hi? }
@@ -2790,6 +2792,13 @@ export async function fetchWaveStates(ids) {
   const res = await fetch(`${BASE}/waves/state?ids=${ids.map(encodeURIComponent).join(',')}`, { credentials: 'include' })
   if (!res.ok) return {}
   return (await res.json()).states ?? {}
+}
+
+/** Profile visitors (2026-12-20): GET /me/profile-visitors {hidden, week, items, nextOffset}. */
+export async function fetchProfileVisitors(offset = 0) {
+  const res = await fetch(`${BASE}/me/profile-visitors?offset=${offset}&limit=40`, { credentials: 'include' })
+  if (!res.ok) throw new Error('visitors')
+  return res.json()
 }
 
 export async function savePrivacy(prefs) {

@@ -79,7 +79,19 @@
     "going_other": "{{count}} जा रहे हैं",
     "morePlans_one": "{{count}} और प्लान",
     "morePlans_other": "{{count}} और प्लान",
-    "join": "जुड़ें"
+    "join": "जुड़ें",
+    "sharedNote": "तुम्हारा जवाब World चैट में भी शेयर होगा।",
+    "cardLabel": "आज का सवाल · {{city}}",
+    "reply": "जवाब दो",
+    "replyCount_one": "जवाब दो · {{count}}",
+    "replyCount_other": "जवाब दो · {{count}}",
+    "sharedLine": "World में भी शेयर · {{likes}}, {{replies}}",
+    "likes_one": "{{count}} लाइक",
+    "likes_other": "{{count}} लाइक",
+    "replies_one": "{{count}} जवाब",
+    "replies_other": "{{count}} जवाब",
+    "likeA11y_one": "लाइक, {{count}} लाइक",
+    "likeA11y_other": "लाइक, {{count}} लाइक"
   },
   "actionBlock": "ब्लॉक करें"
 }

@@ -79,7 +79,19 @@
     "going_other": "{{count}} gaan",
     "morePlans_one": "nog {{count}} plan",
     "morePlans_other": "nog {{count}} plannen",
-    "join": "Meedoen"
+    "join": "Meedoen",
+    "sharedNote": "Je antwoord wordt ook gedeeld in de World-chat.",
+    "cardLabel": "Vraag van de dag · {{city}}",
+    "reply": "Reageren",
+    "replyCount_one": "Reageren · {{count}}",
+    "replyCount_other": "Reageren · {{count}}",
+    "sharedLine": "Ook gedeeld in World · {{likes}}, {{replies}}",
+    "likes_one": "{{count}} like",
+    "likes_other": "{{count}} likes",
+    "replies_one": "{{count}} reactie",
+    "replies_other": "{{count}} reacties",
+    "likeA11y_one": "Leuk, {{count}} like",
+    "likeA11y_other": "Leuk, {{count}} likes"
   },
   "actionBlock": "Blokkeren"
 }

@@ -14123,3 +14123,32 @@ div.tr-status { cursor: default; }
 .wm-back-city { position: absolute; left: 16px; z-index: 1050; display: inline-flex; align-items: center; gap: 4px; max-width: 70%; min-height: 40px; padding: 0 14px;
                 border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-weight: 800;
                 box-shadow: 0 4px 14px rgba(0,0,0,.14); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Hi questions shared in World (2026-12-20): a city answer's World card, the replies indented under it,
+   "Also shared in World" under my answer in the city chat, the composer's note. */
+.msg-hi-card-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.msg-hi-card-label { cursor: default; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+.msg-hi-card-question { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.message.mine .msg-hi-card-question { color: inherit; opacity: .85; }
+.msg-hi-card-foot { display: flex; align-items: center; gap: 18px; margin: 6px 4px 0; }
+.msg-hi-card-foot--mine { justify-content: flex-end; }
+.msg-hi-card-action { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.msg-hi-card-action.is-on { color: var(--primary); }
+.msg-hi-shared-line { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: 6px 4px 0; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.message.mine .msg-hi-shared-line { align-self: flex-end; }
+.message.msg-thread { margin-left: 44px; padding-left: 10px; border-left: 2px solid var(--line); }
+.reply-preview-note { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 12px; color: var(--muted); white-space: normal; }
+
+/* Profile visitors (2026-12-20): the Passport row, the screen's summary, sections and states. */
+.pp-visitors { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 10px 0 2px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; text-align: start; cursor: pointer; }
+.pp-visitors > span { flex: 1; }
+.pp-visitors > svg:first-child, .pp-visitors > :first-child { color: var(--primary-text); }
+.pp-visitors > :last-child { color: var(--muted2); }
+.pv-body { display: flex; flex-direction: column; gap: 14px; }
+.pv-summary { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg2); font-size: 15px; font-weight: 600; }
+.pv-summary-n { font-size: 32px; font-weight: 900; line-height: 1; color: var(--primary-text); font-variant-numeric: tabular-nums; }
+.pv-section { display: flex; flex-direction: column; gap: 4px; }
+.pv-section-title { margin: 6px 2px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.pv-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 16px; text-align: center; }
+.pv-state-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--bg2); color: var(--primary-text); }
+.pv-more { align-self: center; }

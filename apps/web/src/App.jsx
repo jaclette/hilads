@@ -25,6 +25,7 @@ import { NextPlanRow, PlanLine, QuestionCard, ScrollToLatest } from './component
 import SeasonResultGate from './components/SeasonResultGate'
 import { FriendsScreen, MyPhotosScreen, MySpotsScreen } from './components/passport/FriendsScreens'
 import InviteScreen from './components/passport/InviteScreen'
+import VisitorsScreen from './components/passport/VisitorsScreen'
 import { ContestPrize } from './components/contest/ContestScreen'
 import TripScreen from './components/contest/TripScreen'
 import CalendarScreen from './components/daily/CalendarScreen'
@@ -1646,7 +1647,7 @@ export default function App() {
     : showForgotPassword ? 'forgot-password'
     : showProfileDrawer && showAuthScreen ? 'sign-up'
     : showProfileDrawer && showSettings ? 'settings'
-    : showProfileDrawer && passportSub ? ({ photos: 'my-photos', spots: 'my-spots', friends: 'friends' }[passportSub] ?? passportSub)
+    : showProfileDrawer && passportSub ? ({ photos: 'my-photos', spots: 'my-spots', friends: 'friends', visitors: 'profile-visitors', 'visitors-notification': 'profile-visitors' }[passportSub] ?? passportSub)
     : showProfileDrawer ? 'passport'
     : showConversations && activeDm ? 'dm/[id]'
     : showConversations ? 'messages'
@@ -2608,14 +2609,42 @@ export default function App() {
     if (!item) return   // not loaded yet: runs again when the feed arrives
     setPendingQuestion(null)
     if (pendingQuestion.answer) {
-      setReplyingTo({ id: item.id, nickname: item.nickname || 'Hilads', content: item.content ?? '', type: 'text' })
+      replyToQuestion(item)
       setTimeout(() => chatInputRef.current?.focus(), 80)
     }
     setTimeout(() => scrollToMessage(item.id), 300)
   }, [pendingQuestion, feed]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Open on a message once it is loaded ("Also shared in World", 2026-12-20).
+  const [pendingScroll, setPendingScroll] = useState(null)
+  useEffect(() => {
+    if (!pendingScroll) return
+    const m = feed.find(f => f.id === pendingScroll)
+    if (!m) return
+    setPendingScroll(null)
+    setTimeout(() => scrollToMessage(m.threadOf ?? m.id), 300)
+  }, [pendingScroll, feed]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Every question of the day in the feed (fix 3: replies to one show a short tag).
   const questionIds = new Set(feed.filter(f => f.type === 'hi_question').map(f => f.id))
+  // Hi questions shared in World (2026-12-20): the replies under a loaded shared answer move right under it
+  // (indented, _thread), oldest first, in both chats; the rest keeps its time order.
+  const viewFeed = (() => {
+    const answers = new Set(feed.filter(f => f.hiAnswer && f.id).map(f => f.id))
+    if (answers.size === 0) return feed
+    const under = new Map()
+    for (const f of feed) if (f.threadOf && answers.has(f.threadOf)) under.set(f.threadOf, [...(under.get(f.threadOf) ?? []), { ...f, _thread: true }])
+    const out = []
+    for (const f of feed) {
+      if (f.threadOf && answers.has(f.threadOf)) continue
+      out.push(f)
+      if (f.hiAnswer && under.has(f.id)) out.push(...under.get(f.id))
+    }
+    return out
+  })()
+  const questionText = (it) => it?.payload?.questionI18n?.[i18n.language] ?? it?.content ?? ''
+  const replyToQuestion = (it) => setReplyingTo({ id: it.id, nickname: it.nickname || 'Hilads', content: questionText(it), type: 'text',
+    note: t('hi.sharedNote', { ns: 'chat' }) })
 
   function scrollToMessage(id) {
     const el = msgRefsMap.current.get(id)
@@ -2646,6 +2675,8 @@ export default function App() {
   const reactChannelMsg = async (msgId, emoji) => {
     if (!msgId) return
     const isWorld = channelScopeRef.current === 'world'
+    const target = feed.find(m => m.id === msgId)
+    if (target?.hiAnswer && emoji === '❤️' && !target.reactions?.find(r => r.emoji === '❤️')?.self) track('hi_answer_like', { where: isWorld ? 'world' : 'city', platform_surface: 'web' })
     triggerReactionBurst(emoji, msgId)
     socketRef.current?.sendReaction(EMOJI_TO_TYPE[emoji] ?? emoji, msgId, isWorld ? 'world' : channelId, accountRef.current?.id ?? null)
     try {
@@ -3460,7 +3491,8 @@ export default function App() {
 
         // World message arriving while NOT viewing World → bump the World unread badge.
         if (String(channelId) === 'world' && scope !== 'world') {
-          if (!isMine && isChat) setWorldUnread(u => Math.min(u + 1, 999))
+          // A city answer shared in World (2026-12-20) is not World news: no World badge for it.
+          if (!isMine && isChat && !message.hiAnswer && !message.threadOf && !message.worldThread) setWorldUnread(u => Math.min(u + 1, 999))
           return
         }
         // City message for MY city arriving while viewing World → bump the city badge.
@@ -3850,6 +3882,11 @@ export default function App() {
 
     const currentReply = replyingTo
     setReplyingTo(null)
+    if (currentReply) {
+      const to = feed.find(f => f.id === currentReply.id)
+      if (to?.type === 'hi_question') track('hi_answer_posted', { source: channelScopeRef.current === 'world' ? 'world' : 'city', platform_surface: 'web' })
+      else if (to?.hiAnswer || to?.threadOf) track('hi_answer_reply', { where: channelScopeRef.current === 'world' ? 'world' : 'city', platform_surface: 'web' })
+    }
 
     // Build @mention offsets from the final text, then reset the picker state.
     const builtMentions = mentions.buildAndReset(content.trim())
@@ -3864,7 +3901,7 @@ export default function App() {
       nickname:  activeNickname,
       content:   content.trim(),
       createdAt: Date.now() / 1000,
-      replyTo:   currentReply ?? undefined,
+      replyTo:   currentReply ? { id: currentReply.id, nickname: currentReply.nickname, content: currentReply.content, type: currentReply.type } : undefined,
       mentions:  builtMentions.length ? builtMentions : undefined,
     }
     setFeed(prev => [...prev, optimistic])
@@ -4586,7 +4623,7 @@ export default function App() {
       setWorldUnread(0)
       if (!worldJoinedRef.current) { socketRef.current?.joinWorld(sessionIdRef.current); worldJoinedRef.current = true }
       try {
-        const { messages } = await fetchWorldMessages({ limit: 50 })
+        const { messages } = await fetchWorldMessages({ limit: 50, city: channelId || null })
         if (channelScopeRef.current !== 'world') return // toggled back mid-fetch
         const items = (messages || []).map(m => toFeedItem(m)).filter(Boolean)
         items.forEach(m => { const k = messageKey(m) || m.id; if (k) knownIdsRef.current.add(k) })
@@ -5645,14 +5682,27 @@ export default function App() {
       openProfile(d.senderUserId, d.senderName ?? '')
     } else if (notif.type === 'vibe_received') {
       setShowProfileDrawer(true)
-    } else if (notif.type === 'profile_view' && d.viewerId) {
-      openProfile(d.viewerId, d.viewerName ?? '')
+    } else if (notif.type === 'profile_view') {
+      // Every visitor, not the last one (2026-12-20, as the app): Profile visitors.
+      if (account) { goToMeTab(); setPassportSub('visitors-notification') }
+      else if (d.viewerId) openProfile(d.viewerId, d.viewerName ?? '')
     } else if ((notif.type === 'photo_comment' || notif.type === 'photo_mention') && d.proofId) {
       // A comment on a photo → its comments, on that comment (the header shows the photo).
       openPhotoComments({ proofId: d.proofId, focusCommentId: d.commentId ?? null })
     } else if (notif.type === 'daily_vote' && d.proofId) {
-      // A vote on my photo → Today's photos on it (a photo of another day opens on its challenge).
-      openDaily('photos', { proofId: d.proofId, source: 'notification' })
+      // A vote on my photo → Today's photos on it (a photo of another day opens on its challenge);
+      // several likes → with Who voted open (2026-12-20, as the app).
+      openDaily('photos', { proofId: d.proofId, source: 'notification', voters: (notif.count ?? 1) > 1 })
+    } else if ((notif.type === 'city_join' || notif.type === 'world_arrival') && (notif.count ?? 1) > 1) {
+      // Several arrivals → Hi, where the newcomers row is.
+      setHiOpen({ view: 'chats' })
+    } else if (notif.type === 'hi_answer_like' || notif.type === 'hi_answer_reply') {
+      // A like or a reply on my answer to the question of the day → the answer, in the chat where it happened
+      // (its city chat when it is mine, else World, where every shared answer shows).
+      const inMyCity = d.scope !== 'world' && String(d.channelId ?? '') === `city_${activeChannelRef.current}`
+      goToCityChannel()
+      if (!inMyCity) switchScope('world')
+      if (d.messageId) setPendingScroll(d.replyId && d.scope === 'world' ? d.replyId : d.messageId)
     } else if (notif.type === 'daily_twist_completed' && d.proofId) {
       // A completion of my Local Twist → that proof in its sheet.
       openDaily('challenge', { date: d.date ?? 'today', proofId: d.proofId })
@@ -5919,21 +5969,21 @@ export default function App() {
               </p>
             </div>
           )}
-          {feed.map((item, i) => {
+          {viewFeed.map((item, i) => {
             // Deleted messages disappear from city and World (no "Message deleted"
             // placeholder; private conversations keep it).
             if (item.deletedAt && !activeEvent) return null
             if (item.type === 'hi_question') {
               // Only today's (the newest) question is a card; earlier days' are not shown.
               if (item.id !== feed.findLast(f => f.type === 'hi_question')?.id) return null
-              return <QuestionCard key={item.id} item={item} world={channelScope === 'world'} country={cityCountry}
-                                   onAnswer={() => setReplyingTo({ id: item.id, nickname: item.nickname || 'Hilads', content: item.content ?? '', type: 'text' })} />
+              return <QuestionCard key={item.id} item={{ ...item, content: questionText(item) }} world={channelScope === 'world'} country={cityCountry}
+                                   onAnswer={() => replyToQuestion(item)} />
             }
             if (item.type === 'plan_line') {
               // The same person's same plan announced again right after (2026-12-02 critique): one line, the newest.
               // The next newer row actually drawn: past joins and earlier days' questions are not.
               const newestQ = feed.findLast(f => f.type === 'hi_question')?.id
-              const nx = feed.slice(i + 1).find(f => !(f.type === 'hi_question' && f.id !== newestQ) && !(f.type === 'system' && f.event === 'join'))
+              const nx = viewFeed.slice(i + 1).find(f => !(f.type === 'hi_question' && f.id !== newestQ) && !(f.type === 'system' && f.event === 'join'))
               if (nx?.type === 'plan_line' && nx.nickname === item.nickname && (nx.payload?.title ?? nx.content) === (item.payload?.title ?? item.content)) return null
               return <PlanLine key={item.id} item={item} onOpen={(id) => fetchEventById(id).then(d => { if (d?.event) handleSelectEvent(d.event) }).catch(() => {})} />
             }
@@ -6149,10 +6199,14 @@ export default function App() {
             // (left-aligned, no own-flag). userId is stable across sessions.
             const isMine = (!!item.guestId && item.guestId === guest?.guestId)
                         || (!!item.userId && item.userId === account?.id)
-            const prevItem = feed[i - 1]
-            const nextItem = feed[i + 1]
-            // group consecutive messages/images from the same sender
-            const isGrouped = prevItem?.guestId === item.guestId && prevItem?.type !== 'activity'
+            const prevItem = viewFeed[i - 1]
+            const nextItem = viewFeed[i + 1]
+            // group consecutive messages/images from the same sender (a reply under a shared answer never groups)
+            const isGrouped = prevItem?.guestId === item.guestId && prevItem?.type !== 'activity' && !item._thread && !prevItem?._thread
+            // Hi questions shared in World (2026-12-20): the World card of a city answer; my own answer in the city chat.
+            const hiCard = item.hiAnswer && channelScope === 'world' && !activeEvent
+            const heart = item.reactions?.find(r => r.emoji === '❤️')
+            const threadCount = item.hiAnswer ? Math.max(item.hiAnswer.replies ?? 0, feed.filter(f => f.threadOf === item.id).length) : 0
             // The time once, under the last bubble of a run (2026-12-02 critique): one person's messages with no pause
             // of 5 minutes or more; the time alone (formatClock), the date separators carry the day.
             const showTime = !nextItem || nextItem.guestId !== item.guestId || !['text', 'image'].includes(nextItem.type ?? '')
@@ -6164,8 +6218,8 @@ export default function App() {
             // the separator and made a new-day message render under the
             // PREVIOUS day's header (e.g. a Jul 13 message shown under "Jul 9").
             let prevDated = null
-            for (let j = i - 1; j >= 0; j--) { if (tsToMs(feed[j].createdAt) > 0) { prevDated = feed[j]; break } }
-            const dateLabel = tsToMs(item.createdAt) > 0 && (!prevDated || !msgIsSameDay(item.createdAt, prevDated.createdAt))
+            for (let j = i - 1; j >= 0; j--) { if (tsToMs(viewFeed[j].createdAt) > 0) { prevDated = viewFeed[j]; break } }
+            const dateLabel = !item._thread && tsToMs(item.createdAt) > 0 && (!prevDated || !msgIsSameDay(item.createdAt, prevDated.createdAt))
               ? formatMsgDateLabel(item.createdAt) : null
             const [c1, c2] = avatarColors(item.nickname)
 
@@ -6177,7 +6231,7 @@ export default function App() {
                   </div>
                 )}
                 <div
-                  className={['message', isMine ? 'mine' : '', isGrouped ? 'grouped' : '', 'animate', highlightedMsgId === item.id ? 'msg-highlight' : ''].filter(Boolean).join(' ')}
+                  className={['message', isMine ? 'mine' : '', isGrouped ? 'grouped' : '', item._thread ? 'msg-thread' : '', 'animate', highlightedMsgId === item.id ? 'msg-highlight' : ''].filter(Boolean).join(' ')}
                   style={item.staggerDelay ? { animationDelay: item.staggerDelay } : undefined}
                 >
                   {/* The author line shows on the first message of every run,
@@ -6281,13 +6335,19 @@ export default function App() {
                     ) : (
                       <div className="msg-content">
                         {/* The tag once per run (2026-12-02 critique): not again on the next answer from the same person. */}
-                        {item.replyTo && questionIds.has(item.replyTo.id) && !(isGrouped && prevItem?.replyTo && questionIds.has(prevItem.replyTo.id)) && (
+                        {hiCard && (
+                          <div className="msg-hi-card-head">
+                            <span className="msg-question-tag msg-hi-card-label"><Icon name="help-circle-outline" size={14} /> {t('hi.cardLabel', { ns: 'chat', city: item.hiAnswer.city ?? '' })}</span>
+                            <span className="msg-hi-card-question">{item.hiAnswer.questionI18n?.[i18n.language] ?? item.hiAnswer.question}</span>
+                          </div>
+                        )}
+                        {!hiCard && item.replyTo && questionIds.has(item.replyTo.id) && !(isGrouped && prevItem?.replyTo && questionIds.has(prevItem.replyTo.id)) && (
                           // A reply to the question of the day: a one-line tag, not the question again (critique fix 3).
                           <button type="button" className="msg-question-tag" onClick={(e) => { e.stopPropagation(); scrollToMessage(item.replyTo.id) }}>
                             <Icon name="help-circle-outline" size={14} /> {t('hi.question', { ns: 'chat' })}
                           </button>
                         )}
-                        {item.replyTo && !questionIds.has(item.replyTo.id) && (
+                        {item.replyTo && !questionIds.has(item.replyTo.id) && !hiCard && !item._thread && (
                           <div
                             className={`msg-reply-quote${item.replyTo.id ? ' msg-reply-quote--tappable' : ''}`}
                             onClick={item.replyTo.id ? (e) => { e.stopPropagation(); scrollToMessage(item.replyTo.id) } : undefined}
@@ -6339,7 +6399,28 @@ export default function App() {
                       </div>
                     )}
                   </div>
-                  <ReactionPills reactions={item.reactions} isMine={isMine} onToggle={emoji => reactChannelMsg(item.id, emoji)} />
+                  {hiCard ? (
+                    <div className={`msg-hi-card-foot${isMine ? ' msg-hi-card-foot--mine' : ''}`}>
+                      <button type="button" className={`msg-hi-card-action${heart?.self ? ' is-on' : ''}`} onClick={() => reactChannelMsg(item.id, '❤️')}
+                              aria-label={t('hi.likeA11y', { ns: 'chat', count: heart?.count ?? 0 })}>
+                        <Icon name={heart?.self ? 'heart' : 'heart-outline'} size={17} />{(heart?.count ?? 0) > 0 && <span>{heart.count}</span>}
+                      </button>
+                      <button type="button" className="msg-hi-card-action"
+                              onClick={() => { setReplyingTo({ id: item.id, nickname: item.nickname, content: item.content ?? '', type: 'text' }); chatInputRef.current?.focus() }}>
+                        <Icon name="chatbubble-outline" size={15} /><span>{threadCount > 0 ? t('hi.replyCount', { ns: 'chat', count: threadCount }) : t('hi.reply', { ns: 'chat' })}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <ReactionPills reactions={item.reactions} isMine={isMine} onToggle={emoji => reactChannelMsg(item.id, emoji)} />
+                  )}
+                  {item.hiAnswer && isMine && channelScope === 'city' && !activeEvent && !item.deletedAt && (
+                    <button type="button" className="msg-hi-shared-line"
+                            onClick={() => { setPendingScroll(item.id); switchScope('world'); track('hi_shared_line_opened', { platform_surface: 'web' }) }}>
+                      <Icon name="globe-outline" size={13} />
+                      <span>{t('hi.sharedLine', { ns: 'chat', likes: t('hi.likes', { ns: 'chat', count: heart?.count ?? 0 }), replies: t('hi.replies', { ns: 'chat', count: threadCount }) })}</span>
+                      <Icon name="chevron-forward" size={13} />
+                    </button>
+                  )}
                   {showTime && item.createdAt && (
                     <span className={`msg-time${isMine ? ' msg-time--mine' : ''}`}>{formatClock(item.createdAt)}</span>
                   )}
@@ -7471,6 +7552,19 @@ export default function App() {
       {showProfileDrawer && passportSub === 'invite' && account && (
         <InviteScreen account={account} onBack={() => setPassportSub(null)}
           onOpenProfile={(uid, name) => { setShowProfileDrawer(false); openProfile(uid, name) }} />
+      )}
+      {showProfileDrawer && (passportSub === 'visitors' || passportSub === 'visitors-notification') && account && (
+        <VisitorsScreen account={account} source={passportSub === 'visitors' ? 'profile_row' : 'notification'}
+          onBack={() => setPassportSub(null)}
+          onAccountChange={setAccount}
+          onGoToday={() => { setPassportSub(null); goToTodayTab() }}
+          onOpenProfile={(uid, name) => { setShowProfileDrawer(false); openProfile(uid, name) }}
+          onOpenChat={async (u) => {
+            try {
+              const { conversation, otherUser } = await createOrGetDirectConversation(u.id)
+              setShowProfileDrawer(false); setShowConversations(true); setActiveDm({ conversation, otherUser })
+            } catch { /* silent */ }
+          }} />
       )}
       {showProfileDrawer && passportSub === 'friends' && account && (
         <FriendsScreen

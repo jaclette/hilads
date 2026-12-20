@@ -131,5 +131,30 @@
   },
   "newcomer": "你是新來的：跟你的城市打聲招呼吧",
   "pickCity": "選擇你的城市，加入它的夥伴圈",
-  "rowMessageA11y": "傳訊息給 {{name}}"
+  "rowMessageA11y": "傳訊息給 {{name}}",
+  "visitors": {
+    "title": "個人檔案訪客",
+    "section": {
+      "today_one": "今天 · {{count}}",
+      "today_other": "今天 · {{count}}",
+      "week_one": "本週稍早 · {{count}}",
+      "week_other": "本週稍早 · {{count}}",
+      "earlier_one": "更早 · {{count}}",
+      "earlier_other": "更早 · {{count}}"
+    },
+    "summary_one": "人本週看過你的個人檔案",
+    "summary_other": "人本週看過你的個人檔案",
+    "summaryA11y_one": "本週有 {{count}} 人看過你的個人檔案",
+    "summaryA11y_other": "本週有 {{count}} 人看過你的個人檔案",
+    "row_one": "本週 {{count}} 位個人檔案訪客",
+    "row_other": "本週 {{count}} 位個人檔案訪客",
+    "hiddenTitle": "你正在私密瀏覽",
+    "hiddenBody": "你關閉了「查看個人檔案時顯示」，所以你也看不到自己的訪客。",
+    "turnOn": "重新開啟",
+    "empty": "還沒有人看過你的個人檔案。發布今天的照片，讓大家注意到你。",
+    "emptyCta": "前往 Today",
+    "setting": "查看個人檔案時顯示",
+    "settingShort": "對方會看到你的造訪",
+    "settingLine": "對方能看到你看過他們的個人檔案。關閉即可私密瀏覽，但你也看不到自己的訪客。"
+  }
 }

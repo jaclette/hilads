@@ -79,7 +79,19 @@
     "going_other": "{{count}} pupunta",
     "morePlans_one": "{{count}} pang plano",
     "morePlans_other": "{{count}} pang plano",
-    "join": "Sumali"
+    "join": "Sumali",
+    "sharedNote": "Ibinabahagi rin ang sagot mo sa World chat.",
+    "cardLabel": "Tanong ng araw · {{city}}",
+    "reply": "Sumagot",
+    "replyCount_one": "Sumagot · {{count}}",
+    "replyCount_other": "Sumagot · {{count}}",
+    "sharedLine": "Ibinahagi rin sa World · {{likes}}, {{replies}}",
+    "likes_one": "{{count}} like",
+    "likes_other": "{{count}} likes",
+    "replies_one": "{{count}} sagot",
+    "replies_other": "{{count}} sagot",
+    "likeA11y_one": "Like, {{count}} like",
+    "likeA11y_other": "Like, {{count}} likes"
   },
   "actionBlock": "I-block"
 }

@@ -79,7 +79,19 @@
     "going_other": "{{count}} going",
     "morePlans_one": "{{count}} more plan",
     "morePlans_other": "{{count}} more plans",
-    "join": "Join"
+    "join": "Join",
+    "sharedNote": "Your answer is also shared in the World chat.",
+    "cardLabel": "Question of the day · {{city}}",
+    "reply": "Reply",
+    "replyCount_one": "Reply · {{count}}",
+    "replyCount_other": "Reply · {{count}}",
+    "sharedLine": "Also shared in World · {{likes}}, {{replies}}",
+    "likes_one": "{{count}} like",
+    "likes_other": "{{count}} likes",
+    "replies_one": "{{count}} reply",
+    "replies_other": "{{count}} replies",
+    "likeA11y_one": "Like, {{count}} like",
+    "likeA11y_other": "Like, {{count}} likes"
   },
   "actionBlock": "Block"
 }
