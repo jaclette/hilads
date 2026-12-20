@@ -346,6 +346,8 @@ final class Hi
         }
         [$sample, $cities] = self::sample($rows);
         return ['id' => (string) $q['id'], 'text' => (string) $q['content'], 'answers' => $answers, 'preview' => $preview, 'mine' => $mine,
+                // The question in every app language (2026-12-20); {} for one written in Admin.
+                'textI18n' => (object) (HiQuestionsI18n::forText([], (string) $q['content'])),
                 'sample' => $sample, 'cities' => $cities];
     }
 

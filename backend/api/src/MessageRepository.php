@@ -110,6 +110,8 @@ class MessageRepository
         ];
         if ($deletedAt !== null) $msg['deletedAt'] = $deletedAt;
         if ($editedAt  !== null) $msg['editedAt']  = $editedAt;
+        // Shared in World (HiShare): the thread's answer id; HiShare::decorate turns it into hiAnswer / threadOf.
+        if (!empty($row['world_thread'])) $msg['worldThread'] = (string) $row['world_thread'];
 
         // Preserve non-text types (e.g. 'join_request') so clients render the
         // styled card instead of dumping the JSON content as a text bubble.
@@ -181,54 +183,26 @@ class MessageRepository
         // IMPORTANT: retroactive resolution is intentionally skipped for system messages
         // (type = 'system'). A ghost join must remain a ghost join - see original comment.
 
-        if ($beforeId !== null) {
-            // Cursor-based: fetch messages strictly older than the given message's created_at.
-            $stmt = Database::pdo()->prepare("
-                SELECT id, channel_id, type, event, payload,
-                       guest_id, user_id, nickname, content, image_url, created_at, mentions,
-                       reply_to_id, reply_to_nickname, reply_to_content, reply_to_type,
-                       edited_at, deleted_at
-                FROM (
-                    SELECT
-                        id, channel_id, type, event, payload,
+        // Hi questions shared in World (2026-12-20, HiShare): the rebuilt World chat also reads the shared answers and
+        // their replies, which live in their city channels (world_thread set). Two index scans, merged.
+        $shared = $chatOnly && $dbChan === 'world' && class_exists('HiShare') && HiShare::ready();
+        $wt     = $chatOnly && class_exists('HiShare') && HiShare::ready() ? ', world_thread' : '';
+        $cols   = "id, channel_id, type, event, payload,
                         guest_id, user_id, nickname, content, image_url, mentions,
-                        reply_to_id, reply_to_nickname, reply_to_content, reply_to_type,
+                        reply_to_id, reply_to_nickname, reply_to_content, reply_to_type{$wt},
                         EXTRACT(EPOCH FROM created_at)::INTEGER AS created_at,
                         EXTRACT(EPOCH FROM edited_at)::INTEGER  AS edited_at,
-                        EXTRACT(EPOCH FROM deleted_at)::INTEGER AS deleted_at
-                    FROM messages
-                    WHERE channel_id = ?$joinFilter
-                      AND created_at < (SELECT created_at FROM messages WHERE id = ?)
-                    ORDER BY created_at DESC
-                    LIMIT ?
-                ) sub
-                ORDER BY created_at ASC
-            ");
-            $stmt->execute([$dbChan, $beforeId, $fetch]);
-        } else {
-            $stmt = Database::pdo()->prepare("
-                SELECT id, channel_id, type, event, payload,
-                       guest_id, user_id, nickname, content, image_url, created_at, mentions,
-                       reply_to_id, reply_to_nickname, reply_to_content, reply_to_type,
-                       edited_at, deleted_at
-                FROM (
-                    SELECT
-                        id, channel_id, type, event, payload,
-                        guest_id, user_id, nickname, content, image_url, mentions,
-                        reply_to_id, reply_to_nickname, reply_to_content, reply_to_type,
-                        EXTRACT(EPOCH FROM created_at)::INTEGER AS created_at,
-                        EXTRACT(EPOCH FROM edited_at)::INTEGER  AS edited_at,
-                        EXTRACT(EPOCH FROM deleted_at)::INTEGER AS deleted_at
-                    FROM messages
-                    WHERE channel_id = ?$joinFilter
-                    ORDER BY created_at DESC
-                    LIMIT ?
-                ) sub
-                ORDER BY created_at ASC
-            ");
-            $stmt->execute([$dbChan, $fetch]);
+                        EXTRACT(EPOCH FROM deleted_at)::INTEGER AS deleted_at, created_at AS sort_at";
+        $before = $beforeId !== null ? ' AND created_at < (SELECT created_at FROM messages WHERE id = ?)' : '';
+        $args   = $beforeId !== null ? [$dbChan, $beforeId, $fetch] : [$dbChan, $fetch];
+        $inner  = "SELECT {$cols} FROM messages WHERE channel_id = ?{$joinFilter}{$before} ORDER BY created_at DESC LIMIT ?";
+        if ($shared) {
+            $inner = "SELECT * FROM (({$inner}) UNION ALL (SELECT {$cols} FROM messages WHERE world_thread IS NOT NULL AND channel_id <> 'world'
+                        AND type = 'text'{$before} ORDER BY created_at DESC LIMIT ?)) u ORDER BY sort_at DESC LIMIT ?";
+            $args  = $beforeId !== null ? [$dbChan, $beforeId, $fetch, $beforeId, $fetch, $fetch] : [$dbChan, $fetch, $fetch, $fetch];
         }
-
+        $stmt = Database::pdo()->prepare("SELECT * FROM ({$inner}) sub ORDER BY sort_at ASC");
+        $stmt->execute($args);
         $rows    = $stmt->fetchAll();
         $hasMore = count($rows) > $limit;
         if ($hasMore) {

@@ -95,6 +95,38 @@ final class HiQuestions
         return str_replace('{city}', $cityName !== null && $cityName !== '' ? $cityName : 'your city', $text);
     }
 
+    /**
+     * Today's question of a city, as a chat row for the World chat (2026-12-20): the posted message (posted now if
+     * needed), with payload.cityId, its translations (questionI18n) and its answers count. Null when off or missing.
+     */
+    public static function forWorld(int $cityId): ?array
+    {
+        if (!self::enabled()) return null;
+        $city = CityRepository::findById($cityId);
+        if ($city === null) return null;
+        $short = CityNames::short($city['name'] ?? null) ?? ($city['name'] ?? null);
+        self::ensure($cityId, $short);
+        try {
+            $st = Database::pdo()->prepare("SELECT id, type, event, guest_id, user_id, nickname, content, payload,
+                    EXTRACT(EPOCH FROM created_at)::INTEGER AS created_at FROM messages
+                    WHERE channel_id = ? AND type = 'system' AND event = 'hi_question' AND payload->>'date' = ? AND deleted_at IS NULL LIMIT 1");
+            $st->execute(['city_' . $cityId, DailyClock::currentDate()]);
+            $r = $st->fetch(PDO::FETCH_ASSOC);
+        } catch (\Throwable) {
+            return null;
+        }
+        if (!$r) return null;
+        $payload = json_decode((string) $r['payload'], true) ?: [];
+        $template = HiQuestionsI18n::templateOf($payload, (string) $r['content'], $short);
+        $row = ['id' => $r['id'], 'type' => 'system', 'event' => 'hi_question', 'guestId' => $r['guest_id'], 'userId' => $r['user_id'],
+                'nickname' => $r['nickname'], 'content' => $r['content'], 'createdAt' => (int) $r['created_at'],
+                'payload' => $payload + ['cityId' => $cityId, 'city' => $short, 'country' => $city['country'] ?? null,
+                    'questionI18n' => $template !== null ? HiQuestionsI18n::all($template, $short) : (object) []]];
+        $rows = [$row];
+        self::decorate($rows);
+        return $rows[0];
+    }
+
     /** The Hi chat's reads ask for chat rows only (?chat=1, the rebuilt Hi screen). */
     public static function chatMode(): bool
     {
@@ -109,6 +141,8 @@ final class HiQuestions
     public static function ensure(int|string $channelId, ?string $cityName): void
     {
         if (!self::enabled()) return;
+        // Since 2026-12-20 World has no question of its own: its readers see their city's (HiShare). Past ones stay.
+        if ($channelId === 'world' && HiShare::ready()) return;
         try {
             $date  = DailyClock::currentDate();
             $scope = $channelId === 'world' ? 'world' : 'city';
@@ -116,12 +150,13 @@ final class HiQuestions
             $stmt  = Database::pdo()->prepare("SELECT 1 FROM messages WHERE channel_id = ? AND type = 'system' AND event = 'hi_question' AND payload->>'date' = ? LIMIT 1");
             $stmt->execute([$dbKey, $date]);
             if ($stmt->fetchColumn() !== false) return;
-            $text = self::render(self::textFor($scope, $date), $cityName);
+            $template = self::textFor($scope, $date);
+            $text = self::render($template, $cityName);
             Database::pdo()->prepare("
                 INSERT INTO messages (id, channel_id, type, event, content, nickname, user_id, payload, created_at)
                 VALUES (?, ?, 'system', 'hi_question', ?, 'Hilads', (SELECT id FROM users WHERE is_admin ORDER BY created_at LIMIT 1), ?::jsonb, ?::timestamptz)
                 ON CONFLICT DO NOTHING
-            ")->execute([bin2hex(random_bytes(8)), $dbKey, $text, json_encode(['date' => $date, 'scope' => $scope, 'text' => $text]),
+            ")->execute([bin2hex(random_bytes(8)), $dbKey, $text, json_encode(['date' => $date, 'scope' => $scope, 'text' => $text, 'template' => $template]),
                          // Dated at the day's drop: the question opens the day's conversation.
                          DailyClock::window($date)[0]->format(DATE_ATOM)]);
         } catch (\Throwable $e) {
@@ -145,6 +180,11 @@ final class HiQuestions
             if (isset($m['id']) && in_array($m['id'], $ids, true)) {
                 $m['payload'] = (array) ($m['payload'] ?? []) + ['answers' => (int) ($counts[$m['id']] ?? 0)];
                 $m['payload']['answers'] = (int) ($counts[$m['id']] ?? 0);
+                // The question in the reader's language (2026-12-20): the client picks its locale.
+                if (!isset($m['payload']['questionI18n']) && ($m['payload']['scope'] ?? 'city') === 'city') {
+                    $tr = HiQuestionsI18n::forText($m['payload'], (string) ($m['content'] ?? ''));
+                    if ($tr !== []) $m['payload']['questionI18n'] = $tr;
+                }
             }
         }
         unset($m);

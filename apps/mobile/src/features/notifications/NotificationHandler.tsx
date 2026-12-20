@@ -86,6 +86,9 @@ type NotifData = {
   type?:            string;
   /** The admin's moderation alert ('admin_photo'): the photo in Back office › Photos. */
   adminUrl?:        string;
+  /** Hi answer like / reply (2026-12-20): where it happened and the answer. */
+  scope?:           string;
+  messageId?:       string;
   conversationId?:  string;
   eventId?:         string;
   topicId?:         string;
@@ -272,6 +275,11 @@ function resolvePushRoute(data: NotifData): string | null {
     case 'new_event':
       if (data.eventId) return `/event/${data.eventId}`;
       return '/(tabs)/events';
+
+    // A like or a reply on my Hi answer shared in World (2026-12-20): the chat where it happened, on the answer.
+    case 'hi_answer_like':
+    case 'hi_answer_reply':
+      return `/channel?scope=${data.scope === 'city' ? 'city' : 'world'}${typeof data.messageId === 'string' ? `&message=${encodeURIComponent(data.messageId)}` : ''}`;
 
     case 'mention':
       // Route to the exact channel the mention happened in.

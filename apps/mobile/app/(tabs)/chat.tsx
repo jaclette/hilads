@@ -112,7 +112,7 @@ export default function ChatTab() {
   // Hi's question card (2026-12-01): ?question=<message id> opens the chat on today's question; &answer=1 also
   // starts the reply to it (the keyboard comes up, the question quoted above the composer).
   // ?scope=city|world: the chat was picked on Hi (a bubble, the card, search): no automatic switch to World.
-  const linkParams = useLocalSearchParams<{ question?: string; answer?: string; scope?: string }>();
+  const linkParams = useLocalSearchParams<{ question?: string; answer?: string; scope?: string; message?: string }>();
 
   const router = useRouter();
   const { t, i18n } = useTranslation('chat');
@@ -323,7 +323,7 @@ export default function ChatTab() {
 
   const loadFn = useCallback(
     (opts?: { beforeId?: string }) =>
-      (channelScope === 'world' ? fetchWorldMessages(opts) : fetchMessages(channelId, opts)).then(r => {
+      (channelScope === 'world' ? fetchWorldMessages({ ...opts, city: channelId || null }) : fetchMessages(channelId, opts)).then(r => {
         if (!opts?.beforeId && r.hi) setHiCounts(r.hi);
         return r;
       }),
@@ -601,6 +601,33 @@ export default function ChatTab() {
     }
     return sorted;
   }, [messages, unreadMark]);
+  const allRef = useRef<Message[]>([]);
+  allRef.current = allMessages;
+
+  // Hi questions shared in World (2026-12-20): the replies under a shared answer, drawn indented under it (both
+  // chats), oldest first; a reply whose answer isn't loaded stays in the feed as a normal reply.
+  const threads = useMemo(() => {
+    const ids = new Set(allMessages.filter(m => m.hiAnswer && m.id).map(m => m.id as string));
+    const map = new Map<string, Message[]>();
+    for (const m of allMessages) {
+      if (m.threadOf && ids.has(m.threadOf)) map.set(m.threadOf, [m, ...(map.get(m.threadOf) ?? [])]);
+    }
+    return map;
+  }, [allMessages]);
+
+  // Open on a message (a like or a reply notification, "Also shared in World"): once it is loaded.
+  const pendingScroll = useRef<string | null>(null);
+  useEffect(() => {
+    if (typeof linkParams.message === 'string' && linkParams.message) pendingScroll.current = linkParams.message;
+  }, [linkParams.message]);
+  useEffect(() => {
+    const id = pendingScroll.current;
+    if (!id) return;
+    const m = allMessages.find(x => x.id === id);
+    if (!m) return;
+    pendingScroll.current = null;
+    setTimeout(() => scrollToMessage(m.threadOf ?? id), 300);
+  }, [allMessages]); // eslint-disable-line react-hooks/exhaustive-deps
   // New messages while scrolled up: counted on the scroll-to-latest button.
   const newestId = messages[messages.length - 1]?.id;
   const prevNewest = useRef<string | undefined>(undefined);
@@ -645,13 +672,16 @@ export default function ChatTab() {
 
   const handleReply = useCallback((msg: Message) => {
     if (!msg.id) return; // id-less system rows can't be replied to
+    const question = msg.type === 'system' && msg.event === 'hi_question';
     setReplyingTo({
       id:       msg.id,
       nickname: msg.nickname,
-      content:  msg.content ?? '',
+      content:  question ? questionText(msg, i18n.language) : (msg.content ?? ''),
       type:     msg.type ?? 'text',
+      // Hi questions shared in World (2026-12-20): an answer goes to World too, said before sending.
+      note:     question ? t('hi.sharedNote') : undefined,
     });
-  }, []);
+  }, [i18n.language, t]);
 
   // Owner check mirrors backend MessageRepository::findOwned: a registered
   // user owns by userId, a guest owns by guestId.
@@ -702,11 +732,17 @@ export default function ChatTab() {
   const handleSendText = useCallback((text: string, mentions?: MentionRef[]) => {
     const reply = replyingToRef.current;
     setReplyingTo(null);
-    sendText(text, reply, mentions);
-  }, [sendText]);
+    if (reply) {
+      const to = allRef.current.find(m => m.id === reply.id);
+      if (to?.type === 'system' && to.event === 'hi_question') track('hi_answer_posted', { source: channelScope });
+      else if (to?.hiAnswer || to?.threadOf) track('hi_answer_reply', { where: channelScope });
+    }
+    sendText(text, reply ? { id: reply.id, nickname: reply.nickname, content: reply.content, type: reply.type } : reply, mentions);
+  }, [sendText, channelScope]);
 
   const handleReact = useCallback(async (msg: Message, emoji: string) => {
     if (!msg.id || !identity) return;
+    if (msg.hiAnswer && emoji === '❤️' && !msg.reactions?.find(r => r.emoji === '❤️')?.self) track('hi_answer_like', { where: channelScope });
     // Fire local animation + broadcast to other clients
     const type = EMOJI_TO_TYPE[emoji];
     const isWorld = channelScope === 'world';
@@ -752,7 +788,7 @@ export default function ChatTab() {
     if (item.type === 'system' && item.event === 'hi_question') {
       // Only today's (the newest) question is a card; earlier days' questions are not shown.
       if (item.id !== newestQuestionId) return null;
-      return <QuestionCard message={item} world={channelScope === 'world'}
+      return <QuestionCard message={{ ...item, content: questionText(item, i18n.language) }} world={channelScope === 'world'}
                            onAnswer={() => { handleReply(item); track('hi_question_answer', { scope: channelScope }); }} />;
     }
     if (item.type === 'system' && item.event === 'plan_created') {
@@ -768,6 +804,8 @@ export default function ChatTab() {
       if (n && n.type === 'system' && n.event === 'plan_created' && n.nickname === item.nickname && title(n) === title(item)) return null;
       return <PlanLine message={item} />;
     }
+    // A reply under a loaded shared answer: drawn under the answer, not here.
+    if (item.threadOf && threads.has(item.threadOf)) return null;
     const olderMsg = allMessages[index + 1]; // older (higher index in inverted list)
     const newerMsg = allMessages[index - 1]; // newer (lower index)
     const isGrouped =
@@ -809,11 +847,24 @@ export default function ChatTab() {
       (!olderDated || !isSameDay(item.createdAt, olderDated.createdAt))
         ? formatDateLabel(item.createdAt)
         : undefined;
-    return (
+    const thread = item.hiAnswer && item.id ? threads.get(item.id) ?? [] : [];
+    const replies = item.hiAnswer ? Math.max(item.hiAnswer.replies, thread.length) : 0;
+    const mine = !!item.hiAnswer && ((!!account?.id && item.userId === account.id) || (!!identity?.guestId && item.guestId === identity.guestId));
+    const likes = item.reactions?.find(r => r.emoji === '❤️')?.count ?? 0;
+    const row = (
       <ChatMessage
         message={item}
         myGuestId={identity?.guestId}
         worldScope={channelScope === 'world'}
+        hiCard={item.hiAnswer && channelScope === 'world' ? {
+          label: t('hi.cardLabel', { city: item.hiAnswer.city ?? '' }),
+          question: item.hiAnswer.questionI18n?.[i18n.language] ?? item.hiAnswer.question,
+          replies, onReply: () => handleReply(item),
+        } : null}
+        sharedLine={item.hiAnswer && channelScope === 'city' && mine ? {
+          text: t('hi.sharedLine', { likes: t('hi.likes', { count: likes }), replies: t('hi.replies', { count: replies }) }),
+          onPress: () => { pendingScroll.current = item.id ?? null; switchScope('world'); track('hi_shared_line_opened'); },
+        } : null}
         dailyLive={channelScope === 'city' && dailyLive}
         index={index}
         isGrouped={isGrouped}
@@ -840,8 +891,23 @@ export default function ChatTab() {
         reduceMotion={reduceMotion}
       />
     );
+    if (thread.length === 0) return row;
+    // The replies under it, indented (the mockup), oldest first.
+    return (
+      <View>
+        {row}
+        <View style={styles.thread}>
+          {thread.map(r => (
+            <ChatMessage key={r.id} message={r} myGuestId={identity?.guestId} worldScope={channelScope === 'world'} threadChild
+                         showTime clockOnly onLongPress={handleMessageLongPress} isHighlighted={highlightedMsgId === r.id}
+                         onReact={handleReact} reduceMotion={reduceMotion} />
+          ))}
+        </View>
+      </View>
+    );
   }, [allMessages, newestQuestionId, questionIds, identity?.guestId, channelScope, dailyLive, highlightedMsgId, handlePromptCta,
-      handleMessageLongPress, scrollToMessage, handleReact, handleAutoDismiss, reduceMotion]);
+      handleMessageLongPress, scrollToMessage, handleReact, handleAutoDismiss, reduceMotion, threads, account?.id, t, i18n.language,
+      handleReply, switchScope]);
 
   // No city yet - prompt to pick one
   if (!city) {
@@ -1138,6 +1204,8 @@ function QuickStart({ city, themeKey, eventKey, world = false, onPick }: {
 }
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
+  // Replies under a shared Hi answer: indented, a thin line on their left (2026-12-20 mockup).
+  thread: { marginLeft: 44, paddingLeft: 10, borderLeftWidth: 2, borderLeftColor: c.line, marginBottom: 6 },
   container:      { flex: 1, backgroundColor: c.bg },
   flex:           { flex: 1 },
   topFade:        { position: 'absolute', top: 0, left: 0, right: 0 },
@@ -1166,3 +1234,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   waSheet:        { maxHeight: '75%' },
   waRow:          { paddingHorizontal: 0 },
 });
+
+/** A question of the day in the reader's language (payload.questionI18n, 2026-12-20), else as posted. */
+function questionText(m: Message, lang: string): string {
+  const tr = ((m.payload ?? {}) as { questionI18n?: Record<string, string> }).questionI18n;
+  return tr?.[lang] ?? m.content ?? '';
+}

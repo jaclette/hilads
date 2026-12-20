@@ -71,7 +71,7 @@ admin_nav('/admin/hi-questions');
   <?php foreach (['city' => 'City chats', 'world' => 'World'] as $scope => $title): ?>
   <section class="card" style="margin-bottom:16px">
     <div class="card-head"><h2><?= $esc($title) ?></h2>
-      <span class="hint">Today: “<?= $esc(HiQuestions::render(HiQuestions::textFor($scope, $today), $scope === 'city' ? 'Saigon' : null)) ?>”</span></div>
+      <span class="hint"><?php if ($scope === 'world'): ?>Not posted since 2026-12-20: World shows each reader's city question, and every city answer is shared there. Kept for the record.<?php else: ?>Today: “<?= $esc(HiQuestions::render(HiQuestions::textFor($scope, $today), 'Saigon')) ?>” · one question a day for every city, {city} = each city's name, answers shared in World<?php endif; ?></span></div>
     <?php if ($by[$scope] === []): ?>
       <div class="card-body"><form method="post" style="display:flex;gap:10px;align-items:center;margin:0"><?= csrf_input() ?><input type="hidden" name="do" value="seed"><input type="hidden" name="scope" value="<?= $scope ?>">
         <span class="muted">Using the <?= count($scope === 'world' ? HiQuestions::WORLD : HiQuestions::CITY) ?> built-in questions.</span>

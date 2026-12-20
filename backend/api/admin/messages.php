@@ -98,7 +98,7 @@ admin_nav('/admin/messages');
     $mStmt = $pdo->prepare("
         SELECT id, nickname, user_id, guest_id, content, image_url,
                EXTRACT(EPOCH FROM created_at)::INTEGER AS created_ts,
-               deleted_at
+               deleted_at, to_jsonb(messages.*)->>'world_thread' AS world_thread
         FROM messages
         WHERE channel_id = :cid AND type IN ('text', 'image')$dateFilter
         ORDER BY created_at DESC
@@ -154,6 +154,7 @@ admin_nav('/admin/messages');
                         <?php else: ?>
                             <?php if (!empty($msg['content'])): ?>
                                 <span style="color:var(--text);white-space:pre-wrap"><?= htmlspecialchars($msg['content'], ENT_QUOTES) ?></span>
+                                <?php if (!empty($msg['world_thread'])): ?><span class="badge b-mute" title="A Hi answer (or a reply under one): the same message also shows in the World chat">Also in World</span><?php endif; ?>
                             <?php endif; ?>
                             <?php if (!empty($msg['image_url'])): ?>
                                 <a href="<?= htmlspecialchars($msg['image_url'], ENT_QUOTES) ?>" target="_blank" rel="noopener" style="margin-left:6px">Photo</a>

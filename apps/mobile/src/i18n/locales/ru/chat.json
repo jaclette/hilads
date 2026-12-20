@@ -210,7 +210,27 @@
     "morePlans_few": "ещё {{count}} плана",
     "morePlans_many": "ещё {{count}} планов",
     "morePlans_other": "ещё {{count}} плана",
-    "join": "Пойду"
+    "join": "Пойду",
+    "sharedNote": "Твой ответ также появится в чате World.",
+    "cardLabel": "Вопрос дня · {{city}}",
+    "reply": "Ответить",
+    "replyCount_one": "Ответить · {{count}}",
+    "replyCount_few": "Ответить · {{count}}",
+    "replyCount_many": "Ответить · {{count}}",
+    "replyCount_other": "Ответить · {{count}}",
+    "sharedLine": "Также в World · {{likes}}, {{replies}}",
+    "likes_one": "{{count}} лайк",
+    "likes_few": "{{count}} лайка",
+    "likes_many": "{{count}} лайков",
+    "likes_other": "{{count}} лайка",
+    "replies_one": "{{count}} ответ",
+    "replies_few": "{{count}} ответа",
+    "replies_many": "{{count}} ответов",
+    "replies_other": "{{count}} ответа",
+    "likeA11y_one": "Нравится, {{count}} лайк",
+    "likeA11y_few": "Нравится, {{count}} лайка",
+    "likeA11y_many": "Нравится, {{count}} лайков",
+    "likeA11y_other": "Нравится, {{count}} лайка"
   },
   "actionBlock": "Заблокировать"
 }

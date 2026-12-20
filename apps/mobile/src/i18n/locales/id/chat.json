@@ -170,7 +170,19 @@
     "going_other": "{{count}} ikut",
     "morePlans_one": "{{count}} rencana lagi",
     "morePlans_other": "{{count}} rencana lagi",
-    "join": "Ikut"
+    "join": "Ikut",
+    "sharedNote": "Jawabanmu juga dibagikan di chat World.",
+    "cardLabel": "Pertanyaan hari ini · {{city}}",
+    "reply": "Balas",
+    "replyCount_one": "Balas · {{count}}",
+    "replyCount_other": "Balas · {{count}}",
+    "sharedLine": "Juga dibagikan di World · {{likes}}, {{replies}}",
+    "likes_one": "{{count}} suka",
+    "likes_other": "{{count}} suka",
+    "replies_one": "{{count}} balasan",
+    "replies_other": "{{count}} balasan",
+    "likeA11y_one": "Suka, {{count}} suka",
+    "likeA11y_other": "Suka, {{count}} suka"
   },
   "actionBlock": "Blokir"
 }

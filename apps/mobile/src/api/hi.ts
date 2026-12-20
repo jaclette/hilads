@@ -1,4 +1,5 @@
 import { api } from './client';
+import i18n from '@/i18n';
 import type { Member } from './members';
 
 /** Hi: one place for conversations and people (header icon → Hi screen; backend src/Hi.php). */
@@ -66,6 +67,8 @@ export interface HiFresh { id: string; name: string | null; photoUrl: string | n
 /** Today's question in a channel (the posted message): its answers, one answer from someone else, mine. */
 export interface HiQuestion {
   id: string; text: string; answers: number;
+  /** The question in every app language (2026-12-20); absent from an older server. */
+  textI18n?: Record<string, string>;
   preview: { name: string; photoUrl: string | null; text: string } | null;
   mine: { text: string } | null;
   /** The answered card's bubbles (2026-12-02): up to three real answers, mine among them, others from different cities first. */
@@ -108,8 +111,16 @@ export const fetchHiCounts = (guestId?: string | null, cityId?: string | number 
 export const markPeopleSeen = (scope: 'city' | 'world', cityId?: string | number | null) =>
   api.post<{ ok: boolean }>('/hi/people-seen', { scope, ...(scope === 'city' ? { cityId: Number(String(cityId).replace(/^city_/, '')) } : {}) });
 
+// The question of the day in the app language (textI18n, 2026-12-20), else as posted.
 export const fetchHiHub = (guestId?: string | null, cityId?: string | number | null) =>
-  api.get<HiHub>(`/hi${q(guestId, cityId)}`);
+  api.get<HiHub>(`/hi${q(guestId, cityId)}`).then(h => {
+    const lang = i18n.language;
+    for (const c of h.channels ?? []) {
+      const tr = c.question?.textI18n?.[lang];
+      if (c.question && tr) c.question = { ...c.question, text: tr };
+    }
+    return h;
+  });
 
 /** target: 'city_<n>' | 'world' | 'event:<channelId>' | 'dm:<conversationId>' */
 export const setChatMute = (target: string, muted: boolean, guestId?: string | null) =>

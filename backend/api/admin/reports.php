@@ -99,6 +99,7 @@ $messages = [];
 try {
     $messages = $pdo->query("
         SELECT m.id, m.content, m.nickname, m.user_id, m.guest_id, m.deleted_at, m.created_at, m.channel_id,
+               to_jsonb(m.*)->>'world_thread' AS world_thread,
                c.name AS channel_name, c.type AS channel_type,
                count(r.message_id) AS report_count, string_agg(DISTINCT r.reason_code, ',') AS reasons,
                count(DISTINCT r.reporter_user_id) FILTER (WHERE ru.id IS NOT NULL AND " . Reports::realAccountSql('ru') . ") AS account_count
@@ -107,7 +108,7 @@ try {
         LEFT JOIN users ru ON ru.id = r.reporter_user_id
         LEFT JOIN channels c ON c.id = m.channel_id
         WHERE r.status = 'open'
-        GROUP BY m.id, c.name, c.type
+        GROUP BY m.id, c.name, c.type, to_jsonb(m.*)->>'world_thread'
         ORDER BY count(r.message_id) DESC, m.created_at DESC
         LIMIT 100
     ")->fetchAll(PDO::FETCH_ASSOC);
@@ -180,7 +181,7 @@ echo flash_html();
                 <td style="max-width:420px">“<?= ui_e($mm['content'] !== '' ? $mm['content'] : '(already deleted)') ?>”<div class="hint" title="<?= ui_e(ui_when($mm['created_at'])) ?>"><?= ui_e(ui_ago($mm['created_at'])) ?></div></td>
                 <td><div class="who"><b><?php if ($mm['user_id']): ?><a href="/admin/users/<?= ui_e(rawurlencode((string) $mm['user_id'])) ?>/edit" style="color:var(--text)"><?= ui_e($mm['nickname']) ?></a><?php else: ?><?= ui_e($mm['nickname']) ?><?php endif; ?></b>
                     <span><?= $mm['user_id'] ? 'player' : 'guest' ?></span></div></td>
-                <td><a href="/admin/messages?channel=<?= ui_e(rawurlencode((string) $mm['channel_id'])) ?>"><?= ui_e($mm['channel_type'] === 'world' ? 'World chat' : ($mm['channel_name'] ?? $mm['channel_id'])) ?></a></td>
+                <td><a href="/admin/messages?channel=<?= ui_e(rawurlencode((string) $mm['channel_id'])) ?>"><?= ui_e($mm['channel_type'] === 'world' ? 'World chat' : ($mm['channel_name'] ?? $mm['channel_id'])) ?></a><?php if (!empty($mm['world_thread'])): ?><div class="hint">and the World chat</div><?php endif; ?></td>
                 <td><span class="badge b-bad dot"><?= (int) $mm['report_count'] ?></span><?= admin_report_split((int) $mm['report_count'], (int) $mm['account_count']) ?><div class="reasons"><?= ui_e(str_replace(['_', ','], [' ', ', '], (string) $mm['reasons'])) ?></div></td>
                 <td><?= $hidden ? '<span class="badge b-bad dot">Hidden by reports</span>' : ($mm['deleted_at'] ? '<span class="badge b-mute">Deleted</span>' : '<span class="badge b-brand dot">Visible</span>') ?></td>
                 <td><div class="row-actions" style="display:flex;gap:6px;justify-content:flex-end">

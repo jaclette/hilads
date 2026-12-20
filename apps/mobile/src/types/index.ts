@@ -486,6 +486,20 @@ export interface ReplyRef {
   nickname: string;
   content:  string;
   type:     string;
+  /** A line under the reply strip ("Your answer is also shared in the World chat."). */
+  note?:    string;
+}
+
+/** The card data of a shared Hi answer (server HiShare::decorate). */
+export interface HiAnswer {
+  questionId: string | null;
+  question: string;
+  /** The question in every app language that has it ({locale: text}), the author's city in it. */
+  questionI18n: Record<string, string>;
+  city: string | null;
+  country: string | null;
+  cityId: number | null;
+  replies: number;
 }
 
 export interface Reaction {
@@ -544,6 +558,10 @@ export interface Message {
   country?: string | null;        // sender's home-country ISO-2 (World flag)
   localPass?: boolean;            // city chat: the sender holds this city's Daily Challenge Local Pass
   localPassTier?: number | null;  // its tier 1..5 (2026-12-03)
+  /** Hi questions shared in World (2026-12-20): an answer to a city's question of the day, shown in both chats. */
+  hiAnswer?: HiAnswer;
+  /** A reply under a shared answer: that answer's id (it shows under the answer, in both chats). */
+  threadOf?: string;
   replyTo?: ReplyRef;             // snapshot of the message this is a reply to
   mentions?: MentionRef[];        // @mentions resolved to current usernames by the backend
   reactions?: Reaction[];         // emoji reactions (empty array = none)

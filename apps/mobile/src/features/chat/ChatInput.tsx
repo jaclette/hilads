@@ -491,6 +491,12 @@ export function ChatInput({ sending, onSendText, onSendImage, placeholder, pulse
           <Text style={replyStyles.preview} numberOfLines={1}>
             {replyingTo.type === 'image' ? t('photoLabel') : replyingTo.content}
           </Text>
+          {!!replyingTo.note && (
+            <View style={replyStyles.noteRow}>
+              <Ionicons name="globe-outline" size={13} color={colors.muted} />
+              <Text style={replyStyles.note} numberOfLines={2}>{replyingTo.note}</Text>
+            </View>
+          )}
         </View>
         <TouchableOpacity style={replyStyles.close} onPress={onCancelReply} accessibilityRole="button" accessibilityLabel={t('close')}>
           <Ionicons name="close" size={20} color={colors.muted} />
@@ -654,6 +660,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
 });
 
 const makeReplyStyles = (c: ThemeColors) => StyleSheet.create({
+  noteRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
+  note:    { fontSize: 12, color: c.muted, flexShrink: 1 },
   strip:   { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingLeft: Spacing.md, paddingRight: Space.sm, paddingVertical: Space.xs,
              backgroundColor: c.bg2, borderTopWidth: 1, borderTopColor: c.line, borderLeftWidth: 3, borderLeftColor: c.primary },
   body:    { flex: 1, minWidth: 0 },

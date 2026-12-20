@@ -116,6 +116,10 @@ export type AnalyticsEvent =
   // Today's country stories and mosaic: story { country, unseen }, tile { country }, play { has_photos }.
   | 'today_countries_story'
   | 'today_countries_tile'
+  | 'hi_answer_posted'          // { source: city | world } an answer to the question of the day (shared in World, 2026-12-20)
+  | 'hi_answer_reply'           // { where: city | world } a reply under a shared answer
+  | 'hi_answer_like'            // { where: city | world } a ❤️ on a shared answer
+  | 'hi_shared_line_opened'     // "Also shared in World" under my answer, tapped
   | 'profile_visitors_opened'   // { source: notification | profile_row } the Profile visitors screen (2026-12-20)
   | 'profile_visitors_wave'     // { new } a wave sent from it
   | 'privacy_profile_views_changed' // { on, source: settings | visitors_screen } "Show when I check a profile"

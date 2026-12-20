@@ -254,6 +254,15 @@ interface Props {
   worldScope?:    boolean;
   /** City channel of a live city: Daily Challenge cards show the Local Twist. */
   dailyLive?:     boolean;
+  /**
+   * Hi questions shared in World (2026-12-20): the World card of a city answer. label = "QUESTION OF THE DAY · CITY",
+   * question in the reader's language; the footer: the likes (❤️) and Reply · n.
+   */
+  hiCard?:        { label: string; question: string; replies: number; onReply: () => void } | null;
+  /** A reply under a shared answer, drawn indented under it: no quote of the answer. */
+  threadChild?:   boolean;
+  /** Under my own shared answer in the city chat: "Also shared in World · …", opening it in World. */
+  sharedLine?:    { text: string; onPress: () => void } | null;
 }
 
 // ── Join-request feed card (hangout request-to-join) ──────────────────────────
@@ -537,7 +546,7 @@ function FeedArrow({ onPress }: { onPress: () => void }) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, clockOnly = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, questionTag = true, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false }: Props) {
+function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, clockOnly = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, questionTag = true, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false, hiCard = null, threadChild = false, sharedLine = null }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const router = useRouter();
@@ -983,7 +992,16 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
                 isMine ? styles.bubbleMine : styles.bubbleOther,
                 isFailed && styles.bubbleFailed,
               ]}>
-                {message.replyTo && questionReply && questionTag && (
+                {hiCard && (
+                  <View style={styles.hiCardHead}>
+                    <View style={styles.questionTag}>
+                      <Ionicons name="help-circle-outline" size={14} style={[styles.questionTagText, isMine && styles.replyQuoteNameMine]} />
+                      <Text style={[styles.questionTagText, styles.hiCardLabel, isMine && styles.replyQuoteNameMine]} numberOfLines={1}>{hiCard.label}</Text>
+                    </View>
+                    <Text style={[styles.hiCardQuestion, isMine && styles.replyQuoteTextMine]}>{hiCard.question}</Text>
+                  </View>
+                )}
+                {message.replyTo && questionReply && questionTag && !hiCard && (
                   <TouchableOpacity onPress={message.replyTo.id && onReplyQuotePress ? () => onReplyQuotePress!(message.replyTo!.id!) : undefined}
                                     disabled={!message.replyTo.id || !onReplyQuotePress} accessibilityRole="button">
                     <View style={styles.questionTag}>
@@ -992,7 +1010,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
                     </View>
                   </TouchableOpacity>
                 )}
-                {message.replyTo && !questionReply && (
+                {message.replyTo && !questionReply && !hiCard && !threadChild && (
                   <TouchableOpacity
                     activeOpacity={message.replyTo.id && onReplyQuotePress ? 0.65 : 1}
                     onPress={message.replyTo.id && onReplyQuotePress ? () => onReplyQuotePress!(message.replyTo!.id!) : undefined}
@@ -1070,7 +1088,30 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
               <Text style={styles.failedLabel}>{t('failedRetry')}</Text>
             )}
           </Pressable>
-          {message.reactions && message.reactions.length > 0 && onReact && (
+          {hiCard && !isDeleted && (() => {
+            const heart = message.reactions?.find(r => r.emoji === '❤️');
+            return (
+              <View style={[styles.hiCardFoot, isMine && styles.hiCardFootMine]}>
+                <TouchableOpacity style={styles.hiCardAction} onPress={() => onReact?.(message, '❤️')} accessibilityRole="button"
+                                  accessibilityLabel={t('hi.likeA11y', { count: heart?.count ?? 0 })} hitSlop={8}>
+                  <Ionicons name={heart?.self ? 'heart' : 'heart-outline'} size={18} color={heart?.self ? colors.primary : colors.muted} />
+                  {(heart?.count ?? 0) > 0 && <Text style={styles.hiCardActionText}>{heart!.count}</Text>}
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.hiCardAction} onPress={hiCard.onReply} accessibilityRole="button" hitSlop={8}>
+                  <Ionicons name="chatbubble-outline" size={16} color={colors.muted} />
+                  <Text style={styles.hiCardActionText}>{hiCard.replies > 0 ? t('hi.replyCount', { count: hiCard.replies }) : t('hi.reply')}</Text>
+                </TouchableOpacity>
+              </View>
+            );
+          })()}
+          {sharedLine && !isDeleted && (
+            <TouchableOpacity style={[styles.sharedLine, isMine && styles.hiCardFootMine]} onPress={sharedLine.onPress} accessibilityRole="button">
+              <Ionicons name="globe-outline" size={13} color={colors.muted} />
+              <Text style={styles.sharedLineText} numberOfLines={1}>{sharedLine.text}</Text>
+              <Ionicons name="chevron-forward" size={13} color={colors.muted} />
+            </TouchableOpacity>
+          )}
+          {message.reactions && message.reactions.length > 0 && onReact && !hiCard && (
             <ReactionPills
               reactions={message.reactions}
               onReact={e => {
@@ -1181,6 +1222,15 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
 
   // Quote of the replied message: a left rule inside the bubble.
   questionTag:     { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
+  hiCardHead:      { marginBottom: 6 },
+  hiCardLabel:     { fontSize: 11, letterSpacing: 0.4, textTransform: 'uppercase' },
+  hiCardQuestion:  { fontSize: 13, color: c.muted, lineHeight: 18 },
+  hiCardFoot:      { flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 6, paddingHorizontal: 4 },
+  hiCardFootMine:  { alignSelf: 'flex-end' },
+  hiCardAction:    { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 32 },
+  hiCardActionText:{ fontSize: 13, fontWeight: '700', color: c.muted },
+  sharedLine:      { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, minHeight: 28, paddingHorizontal: 4 },
+  sharedLineText:  { fontSize: 12, fontWeight: '600', color: c.muted, flexShrink: 1 },
   questionTagText: { fontSize: 13, fontWeight: '800', color: c.primaryText },
   replyQuote:         { marginBottom: Space.sm, paddingLeft: Space.sm, paddingVertical: Space.xxs, borderLeftWidth: 3 },
   replyQuoteOther:    { borderLeftColor: c.primary },

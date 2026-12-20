@@ -170,7 +170,19 @@
     "going_other": "ไป {{count}} คน",
     "morePlans_one": "อีก {{count}} แพลน",
     "morePlans_other": "อีก {{count}} แพลน",
-    "join": "เข้าร่วม"
+    "join": "เข้าร่วม",
+    "sharedNote": "คำตอบของคุณจะแชร์ในแชท World ด้วย",
+    "cardLabel": "คำถามประจำวัน · {{city}}",
+    "reply": "ตอบกลับ",
+    "replyCount_one": "ตอบกลับ · {{count}}",
+    "replyCount_other": "ตอบกลับ · {{count}}",
+    "sharedLine": "แชร์ใน World ด้วย · {{likes}}, {{replies}}",
+    "likes_one": "ถูกใจ {{count}}",
+    "likes_other": "ถูกใจ {{count}}",
+    "replies_one": "ตอบกลับ {{count}}",
+    "replies_other": "ตอบกลับ {{count}}",
+    "likeA11y_one": "ถูกใจ, {{count}}",
+    "likeA11y_other": "ถูกใจ, {{count}}"
   },
   "actionBlock": "บล็อก"
 }

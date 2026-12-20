@@ -170,7 +170,19 @@
     "going_other": "{{count}} 人参加",
     "morePlans_one": "还有 {{count}} 个计划",
     "morePlans_other": "还有 {{count}} 个计划",
-    "join": "参加"
+    "join": "参加",
+    "sharedNote": "你的回答也会分享到 World 聊天。",
+    "cardLabel": "今日问题 · {{city}}",
+    "reply": "回复",
+    "replyCount_one": "回复 · {{count}}",
+    "replyCount_other": "回复 · {{count}}",
+    "sharedLine": "也分享在 World · {{likes}}，{{replies}}",
+    "likes_one": "{{count}} 个赞",
+    "likes_other": "{{count}} 个赞",
+    "replies_one": "{{count}} 条回复",
+    "replies_other": "{{count}} 条回复",
+    "likeA11y_one": "点赞，{{count}} 个赞",
+    "likeA11y_other": "点赞，{{count}} 个赞"
   },
   "actionBlock": "拉黑"
 }

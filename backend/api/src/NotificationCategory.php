@@ -28,6 +28,7 @@ final class NotificationCategory
                 'mention', 'city_here', 'photo_comment', 'photo_mention', 'daily_vote',
                 'friend_request_received', 'friend_request_accepted', 'friend_added',
                 'vibe_received', 'profile_view', 'rating_received', 'wave', 'wave_back', 'welcome',
+                'hi_answer_like', 'hi_answer_reply',
             ], true) => self::SOCIAL,
             in_array($type, ['new_event', 'event_join', 'event_message', 'join_request', 'join_request_accepted',
                              'topic_message', 'new_topic'], true) => self::PLANS,
@@ -45,7 +46,7 @@ final class NotificationCategory
         $types = [
             'mention', 'city_here', 'photo_comment', 'photo_mention', 'daily_vote', 'friend_request_received',
             'friend_request_accepted', 'friend_added', 'vibe_received', 'profile_view', 'rating_received', 'wave', 'wave_back', 'welcome',
-            'new_event', 'event_join', 'event_message', 'join_request', 'join_request_accepted', 'topic_message',
+            'hi_answer_like', 'hi_answer_reply', 'new_event', 'event_join', 'event_message', 'join_request', 'join_request_accepted', 'topic_message',
             'new_topic', 'city_join', 'world_arrival', 'channel_message', 'admin_announcement', 'daily_admin',
             'new_challenge',
         ];
@@ -70,6 +71,9 @@ final class NotificationCategory
             'city_join'     => 'arrival:' . $s($data['arriverName'] ?? '') . ':' . ($data['channelId'] ?? '') . ':' . $day,
             'world_arrival' => 'arrival:' . $s($data['nickname'] ?? '') . ':' . $s($data['cityName'] ?? '') . ':' . $day,
             'daily_vote'    => isset($data['proofId'], $data['voterId']) ? "vote:{$data['proofId']}:{$data['voterId']}" : null,
+            // Hi answers shared in World (2026-12-20): one like per person and answer; every reply.
+            'hi_answer_like'  => isset($data['messageId'], $data['actorId']) ? "hilike:{$data['messageId']}:{$data['actorId']}" : null,
+            'hi_answer_reply' => isset($data['replyId']) ? "hireply:{$data['replyId']}" : null,
             'photo_comment', 'photo_mention' => isset($data['commentId']) ? "comment:{$data['commentId']}" : null,
             'profile_view'  => isset($data['viewerId']) ? "view:{$data['viewerId']}:{$day}" : null,
             // One wave (or wave back) per person and day: the waves table has the same rule.
@@ -97,6 +101,8 @@ final class NotificationCategory
     {
         return match ($type) {
             'daily_vote'                 => isset($data['proofId']) ? "vote:{$data['proofId']}" : null,
+            'hi_answer_like'             => isset($data['messageId']) ? "hilike:{$data['messageId']}" : null,
+            'hi_answer_reply'            => isset($data['messageId']) ? "hireply:{$data['messageId']}" : null,
             'photo_comment'              => isset($data['proofId']) ? "comment:{$data['proofId']}" : null,
             'city_join', 'world_arrival' => 'arrival:' . ($data['channelId'] ?? mb_strtolower((string) ($data['cityName'] ?? ''))),
             'profile_view'               => 'views',
@@ -157,6 +163,10 @@ final class NotificationCategory
             // The invite steps open "Bring your crew" (its friends list and statuses).
             in_array($type, ['daily_friend_signed_up', 'daily_friend_joined', 'daily_crew_bonus'], true) => '/invite',
             in_array($type, ['channel_message', 'city_join', 'city_here'], true) => '/(tabs)/chat',
+            // A like or a reply on my shared answer: the chat where it happened, on the answer.
+            in_array($type, ['hi_answer_like', 'hi_answer_reply'], true)
+                => '/channel?' . $q(['scope' => ($data['scope'] ?? 'world') === 'city' ? 'city' : 'world', 'message' => $data['messageId'] ?? null,
+                    'reply' => $data['replyId'] ?? null]),
             $type === 'friend_request_received'                   => '/friend-requests',
             in_array($type, ['friend_request_accepted', 'friend_added', 'profile_view'], true)
                 => !empty($data['accepterUserId'] ?? $data['viewerId'] ?? $data['senderUserId'] ?? null)

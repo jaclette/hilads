@@ -254,6 +254,46 @@ function broadcastDmMessageDeletedToWs(string $conversationId, string $messageId
     ]);
 }
 
+// ── Hi questions shared in World (2026-12-20, HiShare) ─────────────────────────
+// A just-posted answer (or a reply to a shared answer) in a city channel: marked, given its card data, sent live to
+// the World chat too, and a reply tells the answer's author. Returns the message as both chats get it.
+function hiShareAfterPost(array $message, array $target, ?array $sender, string $nickname, string $where, string $content): array
+{
+    try {
+        HiShare::mark((string) $message['id'], $target);
+        $rows = [$message + ['worldThread' => $target['thread'] ?? (string) $message['id']]];
+        HiShare::decorate($rows);
+        $message = $rows[0];
+        broadcastMessageToWs(WorldRepository::WORLD_ID, $message);
+        if (!empty($target['thread'])) {
+            HiShare::notify('reply', (string) $target['thread'], $sender['id'] ?? null, $nickname, $where, (string) $message['id'], $content);
+        }
+    } catch (\Throwable $e) {
+        error_log('[hi-share] post: ' . $e->getMessage());
+    }
+    return $message;
+}
+
+// A like or a reaction on a shared answer: the other chat sees it live too; a new ❤️ tells the author.
+function hiShareAfterReaction(string $messageId, string $emoji, bool $added, array $reactions, string $from, ?string $userId, ?string $guestId): void
+{
+    if (!HiShare::ready()) return;
+    try {
+        $st = Database::pdo()->prepare("SELECT channel_id, world_thread FROM messages WHERE id = ?");
+        $st->execute([$messageId]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r || empty($r['world_thread'])) return;
+        $other = $from === 'world' ? (int) substr((string) $r['channel_id'], 5) : WorldRepository::WORLD_ID;
+        broadcastReactionToWs($other, $messageId, $reactions);
+        if ($added && $emoji === '❤️' && $r['world_thread'] === $messageId && $userId !== null) {
+            $u = UserRepository::findById($userId);
+            HiShare::notify('like', $messageId, $userId, (string) (($u['username'] ?? null) ?: ($u['display_name'] ?? 'Someone')), $from);
+        }
+    } catch (\Throwable $e) {
+        error_log('[hi-share] reaction: ' . $e->getMessage());
+    }
+}
+
 // ── Reaction toggle helper ────────────────────────────────────────────────────
 // Shared by channel and event reaction endpoints (both use `message_reactions` table).
 // Returns ['reactions' => [...], 'added' => bool].
@@ -4148,7 +4188,7 @@ $router->add('POST', '/api/v1/channels/{channelId}/bootstrap', function (array $
         }
         $msgResult   = MessageRepository::getByChannel($channelId, $beforeId ?: null, $limit, true, $hiChat);
         $messages    = $msgResult['messages'];
-        if ($hiChat) HiQuestions::decorate($messages);
+        if ($hiChat) { HiQuestions::decorate($messages); HiShare::decorate($messages); }
         $hasMore     = $msgResult['hasMore'];
         if ($beforeId === null && !$hiChat) {
             $recentJoins = MessageRepository::getRecentJoins($channelId, 15);
@@ -4456,7 +4496,19 @@ $router->add('GET', '/api/v1/world/messages', function () {
     $hiChat = HiQuestions::chatMode();
     if ($hiChat && ($beforeId ?: null) === null) HiQuestions::ensure('world', null);
     $res = MessageRepository::getByChannel(WorldRepository::WORLD_ID, $beforeId ?: null, $limit, false, $hiChat);
-    if ($hiChat) HiQuestions::decorate($res['messages']);
+    if ($hiChat) {
+        HiQuestions::decorate($res['messages']);
+        HiShare::decorate($res['messages']);
+        // My city's question of the day (?city=<n>, 2026-12-20): World shows it with its Answer; first page only.
+        $myCity = filter_var($_GET['city'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($myCity !== false && $myCity !== null && ($beforeId ?: null) === null && ($q = HiQuestions::forWorld($myCity)) !== null) {
+            $oldest = $res['messages'][0]['createdAt'] ?? 0;
+            if (!$res['hasMore'] || $q['createdAt'] >= $oldest) {
+                $res['messages'][] = $q;
+                usort($res['messages'], static fn($a, $b) => ($a['createdAt'] ?? 0) <=> ($b['createdAt'] ?? 0));
+            }
+        }
+    }
 
     // Enrich author badges + avatar thumbnail + home-country INLINE. The web
     // World client fetches these separately via /message-badges, but the native
@@ -4563,8 +4615,43 @@ $router->add('POST', '/api/v1/world/messages', function () {
     }
 
     $sender    = AuthService::currentUser();
-    $mentions  = sanitizeMentions($body['mentions'] ?? null, 'world', 'world', $content);
     $replySnap = resolveReplySnapshot($body['replyToMessageId'] ?? null);
+
+    // Hi questions shared in World (2026-12-20): an answer to my city's question, or a reply under a shared answer,
+    // goes to that city's chat exactly as if written there (and shows in World through the thread).
+    $hiShare = HiShare::target($replySnap['id'] ?? null);
+    if ($hiShare !== null) {
+        $cityNum = (int) substr($hiShare['channel'], 5);
+        $nickname = mb_substr(trim(strip_tags($nickname)), 0, 20) ?: $nickname;
+        $message = MessageRepository::add($cityNum, $guestId, $nickname, $content, $sender['id'] ?? null,
+            $replySnap['id'] ?? null, $replySnap['nickname'] ?? null, $replySnap['content'] ?? null, $replySnap['type'] ?? 'text', []);
+        if (!empty($message['id']) && $clientIp !== 'unknown') {
+            try {
+                Database::pdo()->prepare("UPDATE messages SET ip_address = ?, ip_hash = ?, geo_city = ?, country = ? WHERE id = ?")
+                    ->execute([$clientIp, Invites::ipHash($clientIp), Request::city(), Request::country(), $message['id']]);
+            } catch (\Throwable $e) {
+                error_log('[bans] ip stamp skipped: ' . $e->getMessage());
+            }
+        }
+        $message = enrichBroadcastMessage($message, $sender);
+        $message = hiShareAfterPost($message, $hiShare, $sender, $nickname, 'world', (string) $content);
+        broadcastMessageToWs($cityNum, $message);
+        if ($hiShare['thread'] === null) {
+            try {
+                NotificationRepository::notifyCityOnlineUsers("city_{$cityNum}", $sender['id'] ?? null, 'channel_message', $nickname . ' in the city chat',
+                    mb_substr((string) $content, 0, 100), ['channelId' => "city_{$cityNum}", 'senderName' => $nickname, 'senderUserId' => $sender['id'] ?? null], []);
+            } catch (\Throwable $e) {
+                error_log('[world-msg] hi answer notify failed (non-fatal): ' . $e->getMessage());
+            }
+        }
+        AnalyticsService::defer('sent_message', $sender['id'] ?? $guestId, [
+            'channel_id' => $cityNum, 'channel_type' => 'city', 'message_type' => 'text', 'from' => 'world',
+            'is_guest' => empty($sender['id']), 'user_id' => $sender['id'] ?? null, 'guest_id' => empty($sender['id']) ? $guestId : null,
+        ]);
+        Response::json(['message' => $message], 201);
+    }
+
+    $mentions  = sanitizeMentions($body['mentions'] ?? null, 'world', 'world', $content);
     $message   = MessageRepository::add(
         WorldRepository::WORLD_ID, $guestId, $nickname, $content, $sender['id'] ?? null,
         $replySnap['id'] ?? null,
@@ -4626,6 +4713,7 @@ $router->add('POST', '/api/v1/world/messages/{messageId}/reactions', function (a
 
     $result = toggleMessageReaction($messageId, $emoji, $guestId, $userId);
     broadcastReactionToWs(WorldRepository::WORLD_ID, $messageId, $result['reactions']);
+    hiShareAfterReaction($messageId, $emoji, $result['added'], $result['reactions'], 'world', $userId, $guestId);
 
     Response::json(['reactions' => $result['reactions']]);
 });
@@ -4795,7 +4883,7 @@ $router->add('GET', '/api/v1/channels/{channelId}/messages', function (array $pa
         }
         $msgResult   = MessageRepository::getByChannel($channelId, $beforeId ?: null, $limit, true, $hiChat);
         $messages    = $msgResult['messages'];
-        if ($hiChat) HiQuestions::decorate($messages);
+        if ($hiChat) { HiQuestions::decorate($messages); HiShare::decorate($messages); }
         $hasMore     = $msgResult['hasMore'];
         if ($beforeId === null && !$hiChat) {
             $recentJoins = MessageRepository::getRecentJoins($channelId, 15);
@@ -7264,6 +7352,10 @@ $router->add('POST', '/api/v1/channels/{channelId}/messages', function (array $p
         $msgSenderUserId = $msgSender['id'] ?? null;
         $replySnap       = resolveReplySnapshot($body['replyToMessageId'] ?? null);
         $mentions        = sanitizeMentions($body['mentions'] ?? null, 'city', "city_{$channelId}", $content);
+        // Hi questions shared in World: an answer to this city's question of the day, or a reply under a shared answer
+        // of this city (a reply under another city's answer is posted from that city's thread, never here).
+        $hiShare         = HiShare::target($replySnap['id'] ?? null);
+        if ($hiShare !== null && $hiShare['channel'] !== "city_{$channelId}") $hiShare = null;
         $message = MessageRepository::add(
             $channelId, $guestId, $nickname, $content, $msgSenderUserId,
             $replySnap['id'] ?? null,
@@ -7294,6 +7386,9 @@ $router->add('POST', '/api/v1/channels/{channelId}/messages', function (array $p
     $message['localPass'] = !empty($msgSender['id'])
         && DailyLocalPass::holdersIn([$msgSender['id']], 'city_' . $channelId) !== [];
     $message['localPassTier'] = !empty($msgSender['id']) ? (DailyStampLevels::tiersIn([$msgSender['id']], 'city_' . $channelId)[$msgSender['id']] ?? null) : null;
+    if (!empty($hiShare) && !empty($message['id'])) {
+        $message = hiShareAfterPost($message, $hiShare, $msgSender ?? null, $nickname, 'city', (string) $content);
+    }
     broadcastMessageToWs($channelId, $message);
 
     // Notify registered users currently online in this city - non-fatal side effect.
@@ -7387,6 +7482,7 @@ $router->add('POST', '/api/v1/channels/{channelId}/messages/{messageId}/reaction
 
     $result = toggleMessageReaction($messageId, $emoji, $guestId, $userId);
     broadcastReactionToWs("city_{$channelId}", $messageId, $result['reactions']);
+    hiShareAfterReaction($messageId, $emoji, $result['added'], $result['reactions'], 'city', $userId, $guestId);
 
     Response::json(['reactions' => $result['reactions']]);
 });
@@ -7523,6 +7619,8 @@ $router->add('PATCH', '/api/v1/messages/{messageId}', function (array $params) {
     $rawChan  = (string) $row['channel_id'];
     $wsChanId = str_starts_with($rawChan, 'city_') ? (int) substr($rawChan, 5) : $rawChan;
     broadcastMessageEditedToWs($wsChanId, $messageId, $content, $editedAt);
+    // Shared in World (HiShare): the World chat sees the edit too.
+    if (HiShare::shared($messageId)) broadcastMessageEditedToWs(WorldRepository::WORLD_ID, $messageId, $content, $editedAt);
 
     Response::json([
         'ok'        => true,
@@ -7554,6 +7652,7 @@ $router->add('DELETE', '/api/v1/messages/{messageId}', function (array $params) 
     $rawChan   = (string) $row['channel_id'];
     $wsChanId  = str_starts_with($rawChan, 'city_') ? (int) substr($rawChan, 5) : $rawChan;
     broadcastMessageDeletedToWs($wsChanId, $messageId, $deletedAt);
+    if (HiShare::shared($messageId)) broadcastMessageDeletedToWs(WorldRepository::WORLD_ID, $messageId, $deletedAt);
 
     Response::json([
         'ok'        => true,

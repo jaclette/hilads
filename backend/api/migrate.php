@@ -6189,4 +6189,28 @@ run($pdo, "
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_profile_views_target ON profile_views (target_id, viewed_at DESC)", 'idx_profile_views_target');
 run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS show_profile_views BOOLEAN NOT NULL DEFAULT TRUE", 'users.show_profile_views');
 
+// Hi questions shared in World (owner, 2026-12-20, HiShare): an answer to a city's question of the day stays one row
+// of its city channel; world_thread (its own id; a reply under it: the answer's id) makes the World chat read it too,
+// world_day (the question's date) keeps a later one-card-a-day digest possible.
+// Reversal: DROP INDEX idx_messages_world_shared, idx_messages_world_thread; ALTER TABLE messages DROP COLUMN world_thread, DROP COLUMN world_day;
+run($pdo, "ALTER TABLE messages ADD COLUMN IF NOT EXISTS world_thread TEXT, ADD COLUMN IF NOT EXISTS world_day DATE", 'messages.world_thread + world_day');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_messages_world_shared ON messages (created_at DESC) WHERE world_thread IS NOT NULL", 'idx_messages_world_shared');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_messages_world_thread ON messages (world_thread) WHERE world_thread IS NOT NULL", 'idx_messages_world_thread');
+// The backfill (owner, 2026-12-20): answers to the city questions of 2026-12-18 on, at their own time, no broadcast,
+// no notification, no unread (World's unread counts World's own rows only). Never older ones. Idempotent.
+$n = $pdo->exec("
+    UPDATE messages a SET world_thread = a.id, world_day = (q.payload->>'date')::date
+    FROM messages q
+    WHERE a.reply_to_id = q.id AND a.type = 'text' AND a.world_thread IS NULL AND a.channel_id = q.channel_id
+      AND q.type = 'system' AND q.event = 'hi_question' AND q.channel_id LIKE 'city\\_%' AND q.payload->>'date' >= '2026-12-18'
+");
+$r = $pdo->exec("
+    UPDATE messages r SET world_thread = a.world_thread, world_day = a.world_day
+    FROM messages a
+    WHERE r.reply_to_id = a.id AND a.world_thread = a.id AND r.world_thread IS NULL AND r.type = 'text' AND r.channel_id = a.channel_id
+");
+$hiS = $pdo->query("SELECT count(*) AS answers, count(DISTINCT q.payload->>'date') AS days, count(DISTINCT coalesce(q.payload->>'template', q.payload->>'date')) AS questions
+                  FROM messages a JOIN messages q ON q.id = a.reply_to_id WHERE a.world_thread = a.id")->fetch(PDO::FETCH_ASSOC);
+echo "  OK  hi answers shared: {$n} now, {$r} replies; in all {$hiS['answers']} answers, {$hiS['days']} days\n";
+
 echo "\nDone.\n";
