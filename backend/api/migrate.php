@@ -6196,13 +6196,14 @@ run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS show_profile_views BOOLEAN
 run($pdo, "ALTER TABLE messages ADD COLUMN IF NOT EXISTS world_thread TEXT, ADD COLUMN IF NOT EXISTS world_day DATE", 'messages.world_thread + world_day');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_messages_world_shared ON messages (created_at DESC) WHERE world_thread IS NOT NULL", 'idx_messages_world_shared');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_messages_world_thread ON messages (world_thread) WHERE world_thread IS NOT NULL", 'idx_messages_world_thread');
-// The backfill (owner, 2026-12-20): answers to the city questions of 2026-12-18 on, at their own time, no broadcast,
-// no notification, no unread (World's unread counts World's own rows only). Never older ones. Idempotent.
+// The backfill (owner, 2026-12-20): answers posted from 2026-12-18 on (also those on 18 December to the question of the
+// 17th: 2 answers the first run left out), at their own time, no broadcast, no notification, no unread (World's unread
+// counts World's own rows only). Never older ones. Idempotent.
 $n = $pdo->exec("
     UPDATE messages a SET world_thread = a.id, world_day = (q.payload->>'date')::date
     FROM messages q
     WHERE a.reply_to_id = q.id AND a.type = 'text' AND a.world_thread IS NULL AND a.channel_id = q.channel_id
-      AND q.type = 'system' AND q.event = 'hi_question' AND q.channel_id LIKE 'city\\_%' AND q.payload->>'date' >= '2026-12-18'
+      AND q.type = 'system' AND q.event = 'hi_question' AND q.channel_id LIKE 'city\\_%' AND (q.payload->>'date' >= '2026-12-18' OR a.created_at >= '2026-12-18')
 ");
 $r = $pdo->exec("
     UPDATE messages r SET world_thread = a.world_thread, world_day = a.world_day
