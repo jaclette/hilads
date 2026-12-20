@@ -23,6 +23,7 @@ import { ReactionBurstOverlay } from './ReactionBurstOverlay';
 import { reactionEmitter, EMOJI_TO_TYPE } from '@/lib/reactionEmitter';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { TranslateLink } from './TranslateLink';
 import { LocalPassBadge } from '@/features/daily/LocalPassBadge';
 import { LOCAL_PASS_TIERS } from '@/types';
 import i18n from '@/i18n';
@@ -1050,6 +1051,10 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
                     </Text>
                   )}
                 </Text>
+                {/* A question-of-the-day answer (city chat, or the World card): "Translate" under it (src/lib/translate.ts). */}
+                {(hiCard || (questionReply && !!message.replyTo)) && (
+                  <TranslateLink text={bubbleContent.replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={isMine} place="answer" style={styles.answerTranslate} />
+                )}
                 {sharedLink ? (() => {
                   const isCampaign = sharedLink.kind === 'challenge' && !!sharedLink.campaign;
                   const pill = isCampaign
@@ -1182,6 +1187,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   bubbleOther:    { backgroundColor: c.bg3, borderTopLeftRadius: 6 },
   bubbleMine:     { backgroundColor: c.caramel, borderTopRightRadius: 6 },
   bubbleText:     { fontSize: FontSizes.sm, fontWeight: '400', color: c.text, lineHeight: 20 },
+  answerTranslate: { marginTop: 4 },
   bubbleTextMine: { color: c.white },
   // The primary token like every other button; a white ring keeps it distinct on my own (orange) bubble.
   // Button size sm's look (two lines allowed, so not the Button itself).

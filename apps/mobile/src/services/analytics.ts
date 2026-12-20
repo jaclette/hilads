@@ -16,6 +16,7 @@ import { runtimeInfo } from '@/lib/appVersion';
 
 export type AnalyticsEvent =
   | 'app_open'
+  | 'translate_open'
   | 'landing_viewed'
   | 'clicked_join_city'
   | 'clicked_sign_up'

@@ -23,6 +23,7 @@ import { prefetchProof } from '@/lib/prefetch';
 import { FlagSticker , themeColor } from '@/ui/joy';
 import { AnswerChip } from '@/features/compare/AnswerChip';
 import { captionRepeatsAnswer } from '@/features/compare/format';
+import { TranslateLink } from '@/features/chat/TranslateLink';
 import { seedProofs } from '@/features/daily/votes';
 import { flushSeen, markSeen } from '@/features/daily/seen';
 import { useCastVote } from '@/features/daily/DailyVoteButton';
@@ -357,7 +358,10 @@ function Bottom({ proof, insetBottom, onProfile, onVoters, onShare }: {
         </TouchableOpacity>
         {proof.answer && !proof.backHome && <AnswerChip answer={proof.answer} onDark />}
         {!!proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && (
-          <Text style={styles.caption} numberOfLines={3}>{proof.caption}</Text>
+          <>
+            <Text style={styles.caption} numberOfLines={3}>{proof.caption}</Text>
+            {!proof.suggestion && <TranslateLink text={proof.caption} mine={!!state?.isMine || proof.user.id === account?.id} place="caption" ink />}
+          </>
         )}
       </View>
       {proof.status === 'approved' && (

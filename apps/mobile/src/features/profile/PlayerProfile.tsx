@@ -10,6 +10,7 @@ import { Space, Radius, Type, Gutter, IconSize, type ThemeColors } from '@/const
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { Avatar, Button, Crown, EmptyState, Photo, PhotoTime } from '@/ui';
+import { TranslateLink } from '@/features/chat/TranslateLink';
 import { FlagSticker, themeColor } from '@/ui/joy';
 import { RankMedal } from '@/features/daily/RankMedal';
 import { StampStrip } from '@/features/passport/StampStrip';
@@ -53,7 +54,7 @@ const BIO_LINES = 3;
  * A player's "About me": up to 3 lines, then "more" opens the rest in place. Plain text only
  * (user-written and public: nothing made tappable). An invisible copy, never cut, counts the lines.
  */
-function Bio({ text }: { text: string }) {
+function Bio({ text, mine }: { text: string; mine: boolean }) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('publicProfile');
   const [lines, setLines] = useState(0);
@@ -69,6 +70,7 @@ function Bio({ text }: { text: string }) {
           <Text style={styles.bioMore}>{t('p2.more')}</Text>
         </Pressable>
       )}
+      <TranslateLink text={text} mine={mine} place="bio" style={styles.bioTranslate} />
     </View>
   );
 }
@@ -265,7 +267,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
           </View>
           {/* About me (2026-12-19): the player's own words, plain text; mine says how to add them when empty. */}
           {user && (user.aboutMe?.trim()
-            ? <Bio text={user.aboutMe.trim()} />
+            ? <Bio text={user.aboutMe.trim()} mine={isSelf} />
             : isSelf ? (
               <Pressable onPress={() => router.push({ pathname: '/settings/profile', params: { focus: 'about', source: 'own_profile' } } as never)} hitSlop={8}
                          accessibilityRole="link" testID="profile-add-bio">
@@ -522,6 +524,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   bio:         { ...Type.body, color: c.text, textAlign: 'center' },
   bioMeasure:  { position: 'absolute', left: 0, right: 0, opacity: 0 },
   bioMore:     { ...Type.body, fontWeight: '700', color: c.primaryText, textAlign: 'center' },
+  bioTranslate: { alignSelf: 'center', marginTop: 4 },
   addBio:      { ...Type.caption, color: c.muted, textDecorationLine: 'underline', textAlign: 'center' },
   newLine:     { ...Type.body, fontWeight: '700', color: c.text, textAlign: 'center' },
   hiCard:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, backgroundColor: c.primaryTint, borderRadius: Radius.card, padding: Space.md, marginTop: Space.md },

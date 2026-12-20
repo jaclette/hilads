@@ -24,6 +24,7 @@ import { selfieOf } from '@/features/daily/selfie';
 import { Confetti, FlagSticker, onFillOf, themeColor } from '@/ui/joy';
 import { AnswerChip } from '@/features/compare/AnswerChip';
 import { captionRepeatsAnswer } from '@/features/compare/format';
+import { TranslateLink } from '@/features/chat/TranslateLink';
 import { seedProofs } from '@/features/daily/votes';
 import { flushSeen, markSeen } from '@/features/daily/seen';
 import { lastCountries } from '@/features/today/useTodayCountries';
@@ -419,7 +420,10 @@ function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare,
           {/* A Hilads suggestion (a real place we picked): its photo credit. */}
           {proof.suggestion && !!proof.credit && <PhotoCredit by={null} credit={proof.credit} url={proof.creditUrl} overlay />}
           {!!proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && (
-            <Text style={styles.caption} numberOfLines={3}>{proof.caption}</Text>
+            <>
+              <Text style={styles.caption} numberOfLines={3}>{proof.caption}</Text>
+              {!proof.suggestion && <TranslateLink text={proof.caption} mine={!!state?.isMine || proof.user.id === account?.id} place="caption" ink />}
+            </>
           )}
           {!!title && (
             <View style={styles.placeRow}>

@@ -34,6 +34,7 @@ import {
   type CommentItem,
 } from './comments';
 import { themeName } from './themes';
+import { TranslateLink } from '@/features/chat/TranslateLink';
 import { relativeTime } from '@/features/notifications/NotifRow';
 import { localizeCityName } from '@/i18n/cityName';
 import type { TextInputInstance } from 'react-native';
@@ -556,6 +557,9 @@ function CommentRow({ c, first, flash, live, onProfile, onLongPress, onLike, onR
                 : <Text key={i}>{s.text}</Text>))}
             </Text>
           )}
+          {edit === null && !c.pending && (
+            <TranslateLink text={c.body.replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={c.isMine} place="comment" style={styles.translate} />
+          )}
           {c.pending === 'failed' && (
             <View style={styles.failedRow}>
               <Text style={styles.failed} onPress={onRetry} accessibilityRole="button">{t('comments.failed')}</Text>
@@ -707,6 +711,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   quoteName:   { fontSize: FontSizes.tiny, fontWeight: '700', color: c.muted },
   quoteBody:   { fontSize: FontSizes.xs, fontWeight: '400', color: c.muted },
   body:        { fontSize: FontSizes.sm, fontWeight: '400', color: c.text, lineHeight: 20, marginTop: Space.xxs },
+  translate:   { marginTop: Space.xxs },
   mention:     { fontWeight: '700', color: c.primaryText },
   editBox:     { marginTop: Space.xs, gap: Space.sm },
   editInput:   { minHeight: 44, maxHeight: 140, backgroundColor: c.bg, borderRadius: Radius.md, borderWidth: 1.5, borderColor: c.primary,

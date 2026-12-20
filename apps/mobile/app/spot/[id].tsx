@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Space, FontSizes, Radius, Spacing, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
+import { TranslateLink } from '@/features/chat/TranslateLink';
 import { shortCityName } from '@/i18n/cityName';
 import { openDirections } from '@/lib/directions';
 import { fetchSpot, type SpotDetail, type SpotPhoto } from '@/api/spots';
@@ -166,6 +167,7 @@ function PhotoViewer({ photo, onClose }: { photo: SpotPhoto | null; onClose: () 
   const { t, i18n } = useTranslation('daily');
   const { t: tc } = useTranslation('common');
   const insets = useSafeAreaInsets();
+  const { account } = useApp();
   if (!photo) return null;
   const date = photo.date
     ? new Date(`${photo.date}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -181,6 +183,7 @@ function PhotoViewer({ photo, onClose }: { photo: SpotPhoto | null; onClose: () 
               : `@${photo.user.username ?? photo.user.displayName ?? ''}${photo.isLocal ? ` · ${t('spot.local')}` : ''}`}
           </Text>
           {!!photo.caption && <Text style={styles.viewerCaption}>{photo.caption}</Text>}
+          {!photo.pick && <TranslateLink text={photo.caption} mine={!!account && photo.user.id === account.id} place="caption" ink style={styles.viewerTranslate} />}
           <Text style={styles.viewerMeta}>
             {[photo.pick ? null : date, photo.price ? compactPrice(photo.price.amount, photo.price.currency, i18n.language) : null,
               photo.pick ? null : t('today.votes', { count: photo.voteCount })].filter(Boolean).join(' · ')}
@@ -218,5 +221,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   viewerInfo:    { paddingHorizontal: Spacing.md, paddingTop: Space.md, gap: Space.xs },
   viewerUser:    { fontSize: FontSizes.sm, fontWeight: '700', color: '#FFFFFF' },
   viewerCaption: { fontSize: FontSizes.md, color: '#FFFFFF' },
+  viewerTranslate: { marginTop: 4 },
   viewerMeta:    { fontSize: FontSizes.xs, color: 'rgba(255,255,255,0.75)' },
 });

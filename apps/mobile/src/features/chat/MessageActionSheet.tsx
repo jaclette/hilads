@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { Alert, View, Text, TouchableOpacity, StyleSheet, Share } from 'react-native';
+import { Alert, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import type { Message, Reaction } from '@/types';
@@ -17,16 +17,9 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Button, Sheet } from '@/ui';
 import i18n from '@/i18n';
 import { submitBlock } from '@/api/blocks';
+import { canTranslate, openTranslate } from '@/lib/translate';
 
 const EMOJIS = ['❤️', '👍', '😂', '😮', '🔥'] as const;
-
-// "Translate" routes the message through the OS share sheet (Android ACTION_SEND
-// / iOS activity view). Picking Google Translate pre-fills the text with zero
-// manual paste - unlike a translate.google.com URL, whose ?text= the Android app
-// silently drops (it opened blank).
-function openTranslate(text: string): void {
-  Share.share({ message: text }).catch(() => {});
-}
 
 interface Props {
   visible:   boolean;
@@ -95,8 +88,8 @@ export function MessageActionSheet({ visible, reactions = [], onReact, onReply, 
         {onReply && <Action icon="arrow-undo-outline" label={t('actionReply')} onPress={run(onReply)} />}
         {/* Copy - text messages only; callers pass undefined for images/locations. */}
         {onCopy && <Action icon="copy-outline" label={t('actionCopy')} onPress={run(onCopy)} />}
-        {/* Translate - text messages only, through the OS share sheet. */}
-        {translateText && <Action icon="language-outline" label={t('actionTranslate')} onPress={run(() => openTranslate(translateText))} />}
+        {/* Translate - text in another language than the app's, not mine (src/lib/translate.ts). */}
+        {translateText && canTranslate(translateText, { mine }) && <Action icon="language-outline" label={t('actionTranslate')} onPress={run(() => openTranslate(translateText))} />}
         {/* Edit / Delete - only when the viewer owns the message (callers pass undefined otherwise). */}
         {onEdit && <Action icon="create-outline" label={t('actionEdit')} onPress={run(onEdit)} />}
         {onDelete && <Action icon="trash-outline" label={t('actionDelete')} onPress={run(onDelete)} danger />}
