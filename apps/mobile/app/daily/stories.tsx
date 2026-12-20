@@ -30,7 +30,7 @@ import { DailyVotersSheet } from '@/features/daily/DailyVotersSheet';
 import { LocalPassBadge } from '@/features/daily/LocalPassBadge';
 import { CommentButton } from '@/features/daily/CommentButton';
 import { askReportPhoto } from '@/features/daily/reportPhoto';
-import { commentsTargetOf, useCommentsOpen } from '@/features/daily/PhotoCommentsSheet';
+import { commentsTargetOf, PhotoCommentsHost, useCommentsOpen } from '@/features/daily/PhotoCommentsSheet';
 import { COMMENT_BAR_H, StoryCommentBar } from '@/features/daily/StoryCommentBar';
 import { lastCountries, todayCities } from '@/features/today/useTodayCountries';
 import { cachedPileProof } from '@/features/today/TodayCountries';
@@ -279,6 +279,8 @@ function Stories() {
       {proof?.status === 'approved' && <StoryCommentBar proof={proof} onComposing={setComposing} />}
       </View>
       <ShareSheet content={share} source="stories" onClose={() => setShare(null)} />
+      {/* The comments sheet inside this native modal (2026-12-20): from the root host it opened under the viewer on iOS. */}
+      <PhotoCommentsHost />
       <DailyVotersSheet proofId={votersOf} onClose={() => setVotersOf(null)}
                         onOpenUser={id => {
                           setVotersOf(null);

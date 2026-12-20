@@ -104,7 +104,14 @@ export function PhotoCommentsHost({ onLeave }: { onLeave?: () => void } = {}) {
   useEffect(() => {
     hosts.push(id);
     notifyOpen();
-    return () => { hosts.splice(hosts.indexOf(id), 1); notifyOpen(); };
+    return () => {
+      // The layer showing the sheet goes away (a photo viewer closed): the sheet goes with it, never left open on the
+      // screen underneath (2026-12-20: closing the stories viewer left it over Today).
+      const top = hosts[hosts.length - 1] === id;
+      hosts.splice(hosts.indexOf(id), 1);
+      if (top) current = null;
+      notifyOpen();
+    };
   }, [id]);
   useSyncExternalStore(subscribeOpen, () => openVersion);
   const mine = current !== null && hosts[hosts.length - 1] === id;
