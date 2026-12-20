@@ -3,7 +3,8 @@
   "ios": [
     { "version": "2.2.2", "build": "166", "runtime": "2.2.0" },
     { "version": "2.2.3", "build": "167", "runtime": "2.2.2" },
-    { "version": "2.2.4", "build": "168", "runtime": "2.2.2" }
+    { "version": "2.2.4", "build": "168", "runtime": "2.2.2" },
+    { "version": "2.2.7", "build": "169", "runtime": "2.2.7", "note": "built 2026-12-20 (in-app browser for Translate), not in the store yet" }
   ],
   "android": [
     { "version": "2.2.2", "build": "309", "runtime": "2.2.2" },
@@ -11,6 +12,7 @@
     { "version": "2.2.4", "build": "311", "runtime": "2.2.2" },
     { "version": "2.2.5", "build": "313", "runtime": "2.2.2" },
     { "version": "2.2.6", "build": "315", "runtime": "2.2.2" },
+    { "version": "2.2.7", "build": "316", "runtime": "2.2.7", "note": "built 2026-12-20 (in-app browser for Translate), not in the store yet" },
     { "version": "2.2.0", "build": "304", "runtime": "2.2.0", "skip": "SDK 53 binary: SDK 58 updates crash it; Expo serves it rollBackToEmbedded (below the 2.2.2 minimum)" }
   ]
 }

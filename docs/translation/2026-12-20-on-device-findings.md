@@ -106,3 +106,9 @@ informal text.
   the Google Translate app (that app catches translate.google.com links and drops the text, 890d1f5f3).
 - Until then, Android keeps the share sheet (src/lib/translate.ts). Checked 2026-12-20: no in-app browser module in
   the store builds (Android 2.2.6 build 315, iOS 2.2.4 build 168), so it cannot ship by app update.
+
+Update 2026-12-20: done in 2.2.7 (runtime 2.2.7, iOS build 169, Android versionCode 316, expo-web-browser 58.1.0).
+Tested on an Android emulator (API 37, Chrome, no Google Translate app installed): the photo caption "Caminar en el
+barrio" -> Translate opens a Chrome Custom Tab inside Hilads' task on translate.google.com with the text filled in,
+Spanish detected, English target, "Walking in the neighborhood"; Close and Android back return to the photo. Still to
+check on a real Android phone WITH the Google Translate app installed: that the Custom Tab does not hand off to it.

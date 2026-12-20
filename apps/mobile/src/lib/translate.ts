@@ -3,16 +3,19 @@
  * bios. No on-device translation yet (paused, docs/translation/2026-12-20-on-device-findings.md): the link hands the
  * text to Google Translate. Nothing is sent to our backend.
  *
- * - iOS: https://translate.google.com/?sl=auto&tl={app language}&text=…&op=translate (Safari or the Google Translate
- *   app both read ?text=).
- * - Android: the OS share sheet, as the chat menu since July. The Google Translate app catches translate.google.com
- *   links and drops ?text= (it opened blank, 890d1f5f3); picking Translate in the share sheet fills the text.
+ * - Builds from 2.2.7 on (expo-web-browser in the binary): https://translate.google.com/?sl=auto&tl={app language}
+ *   &text=…&op=translate in the in-app browser (Chrome Custom Tabs on Android, the Safari view on iOS); the player
+ *   stays in Hilads. The share sheet only if the browser cannot open.
+ * - Older builds (no module; the same JS reaches them by update): iOS opens that URL (Safari or the Google Translate
+ *   app both read ?text=); Android the OS share sheet, as the chat menu since July. The Google Translate app catches
+ *   translate.google.com links and drops ?text= (it opened blank, 890d1f5f3).
  *
  * Shown only when the text looks like another language than the app's: never on my own text, on emoji-only or very
  * short text. The language guess is a small word list (no native module): a sure match to the app language hides the
  * link; no guess on a real sentence (3+ words) still shows it, with sl=auto.
  */
 import { Platform, Share, Linking } from 'react-native';
+import { requireOptionalNativeModule } from 'expo';
 import i18n from '@/i18n';
 
 const MAX = 500;
@@ -85,11 +88,26 @@ export function canTranslate(text: string | null | undefined, opts: { mine?: boo
   return nonLatin || new Set(words.map(w => w.toLowerCase())).size >= 3;
 }
 
+/** The in-app browser (expo-web-browser), only in builds from 2.2.7 on (runtime 2.2.7); null on older binaries. */
+function inAppBrowser(): typeof import('expo-web-browser') | null {
+  if (!requireOptionalNativeModule('ExpoWebBrowser')) return null;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return require('expo-web-browser') as typeof import('expo-web-browser');
+}
+
 /** Hands the text to Google Translate (see the file comment). */
 export function openTranslate(text: string): void {
   const t = text.trim().slice(0, MAX);
   if (!t) return;
-  if (Platform.OS === 'android') { Share.share({ message: t }).catch(() => {}); return; }
+  const share = () => { Share.share({ message: t }).catch(() => {}); };
   const url = `https://translate.google.com/?sl=auto&tl=${gtTarget(i18n.language)}&text=${encodeURIComponent(t)}&op=translate`;
-  Linking.openURL(url).catch(() => { Share.share({ message: t }).catch(() => {}); });
+  const browser = inAppBrowser();
+  if (browser) {
+    // 2.2.7+: the page inside the app (Chrome Custom Tabs / Safari view), closed with its button; the share sheet only
+    // when the browser cannot open (no browser on the phone).
+    browser.openBrowserAsync(url, { showTitle: false, enableBarCollapsing: true, createTask: false }).catch(share);
+    return;
+  }
+  if (Platform.OS === 'android') { share(); return; }
+  Linking.openURL(url).catch(share);
 }
