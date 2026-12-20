@@ -81,6 +81,32 @@ final class DailyClockTest extends TestCase
         $this->assertSame('2026-11-03 02:00', $end->format('Y-m-d H:i'));
     }
 
+    /**
+     * One challenge for everyone (owner, 2026-12-21): the author's local day never matters. Photos posted at the same
+     * instants from Manila (UTC+8), Paris (UTC+1) and Mexico City (UTC-6) belong to the same challenge, around both ends
+     * of its window (02:00 UTC drop): the local date can already be the next day (Manila 09:59 on the 21st) and still
+     * count for the 20th's challenge. The Today grid, the Ranks tab, the results and the points all use currentDate().
+     */
+    public function testAuthorsInEveryTimeZoneShareTheSameChallenge(): void
+    {
+        $zones = ['Asia/Manila', 'Europe/Paris', 'America/Mexico_City'];
+        $cases = [
+            '2026-12-20 01:59:59' => '2026-12-19',   // just before the 20th's drop
+            '2026-12-20 02:00:00' => '2026-12-20',   // the drop
+            '2026-12-20 17:38:00' => '2026-12-20',   // Paris 18:38 = Manila 01:38 on the 21st
+            '2026-12-21 01:59:59' => '2026-12-20',   // last second of the 20th's challenge
+            '2026-12-21 02:00:00' => '2026-12-21',   // the next one
+        ];
+        foreach ($cases as $utc => $expected) {
+            foreach ($zones as $zone) {
+                $local = self::at($utc)->setTimezone(new DateTimeZone($zone));
+                $this->assertSame($expected, DailyClock::currentDate($local), "{$utc} seen from {$zone} ({$local->format('Y-m-d H:i')})");
+                [$start, $end] = DailyClock::window($expected);
+                $this->assertTrue($local >= $start && $local < $end, "{$utc} from {$zone} inside the {$expected} window");
+            }
+        }
+    }
+
     public function testDateValidation(): void
     {
         $this->assertTrue(DailyClock::isValidDate('2026-11-02'));
