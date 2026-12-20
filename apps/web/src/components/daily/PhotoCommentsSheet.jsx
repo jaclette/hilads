@@ -6,6 +6,7 @@ import { countryToFlag } from '../../lib/countryFlag'
 import { thumbUrl } from '../../lib/imageThumb'
 import { useBackLayer } from '../../lib/backLayers'
 import Icon from '../Icon'
+import TranslateLink from '../TranslateLink'
 import EmojiPicker from '../EmojiPicker'
 import { themeColor } from '../joy/Joy'
 import { themeName } from '../map/spotsShared'
@@ -421,6 +422,9 @@ function Row({ c, first, flash, onProfile, onMenu, onLike, onRetry, onDiscard, e
               ? <button key={i} type="button" className="pc-mention" onClick={() => onProfile(s.user)}>{s.text}</button>
               : <span key={i}>{s.text}</span>))}
           </p>
+        )}
+        {edit === null && !c.pending && (
+          <TranslateLink text={c.body.replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={!!c.isMine} place="comment" />
         )}
         {c.pending === 'failed' && (
           <p className="pc-failed">

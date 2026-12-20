@@ -1,3 +1,4 @@
+import TranslateLink from '../TranslateLink'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { fetchDailyProof, fetchDailyTodayProofs, fetchDailyVoters } from '../../api'
@@ -296,6 +297,7 @@ function Slide({ proof, hint, onProfile, onVoters, onReport }) {
           </button>
           {proof.answer && !proof.backHome && <AnswerChip answer={proof.answer} onDark />}
           {proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && <p className="dc-photos-caption">{proof.caption}</p>}
+        {proof.caption && !proof.suggestion && <TranslateLink text={proof.caption} mine={!!state?.isMine || !!proof.isMine} place="caption" ink />}
           {place && <p className="dc-photos-place"><Icon name="location" size={14} />{place}</p>}
           {error && <p className="dc-photos-error" role="status">{error}</p>}
           {hint && <p className="dc-photos-hint"><Icon name="chevron-down" size={16} />{t('feed.swipe')}</p>}

@@ -1,3 +1,4 @@
+import TranslateLink from '../TranslateLink'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { fetchDailyProofsByIds, fetchDailyTodayCountries } from '../../api'
@@ -289,6 +290,7 @@ function Bottom({ proof, onProfile, onReport }) {
         </button>
         {proof.answer && !proof.backHome && <AnswerChip answer={proof.answer} onDark />}
         {proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && <p className="dc-photos-caption">{proof.caption}</p>}
+        {proof.caption && !proof.suggestion && <TranslateLink text={proof.caption} mine={!!state?.isMine || !!proof.isMine} place="caption" ink />}
         {error && <p className="dc-photos-error" role="status">{error}</p>}
       </div>
       {proof.status === 'approved' && (

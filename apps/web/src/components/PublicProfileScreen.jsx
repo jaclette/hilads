@@ -1,3 +1,4 @@
+import TranslateLink from './TranslateLink'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
@@ -31,7 +32,7 @@ import PhotoTime from './daily/PhotoTime'
  * A player's "About me" (2026-12-19): plain text (user-written and public, nothing made a link),
  * 3 lines then "more" opens the rest in place.
  */
-function Bio({ text, tp }) {
+function Bio({ text, tp, mine }) {
   const ref = useRef(null)
   const [long, setLong] = useState(false)
   const [open, setOpen] = useState(false)
@@ -43,6 +44,7 @@ function Bio({ text, tp }) {
     <div className="pp2-bio-wrap">
       <p ref={ref} className={`pp2-bio${open ? '' : ' pp2-bio--clamp'}`}>{text}</p>
       {long && !open && <button type="button" className="pp2-bio-more" onClick={() => setOpen(true)}>{tp('more')}</button>}
+      <TranslateLink text={text} mine={mine} place="bio" className="center" />
     </div>
   )
 }
@@ -166,7 +168,7 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
             {user?.mode && <span className={`pp2-tag${user.mode === 'local' ? ' pp2-tag--local' : ''}`}>{i18n.t(user.mode === 'local' ? 'dc.local' : 'dc.traveler', { ns: 'challenge', defaultValue: user.mode === 'local' ? 'Local' : 'Traveler' })}</span>}
             {streak > 0 && <span className="pp2-tag"><Icon name="flame" size={14} />{i18n.t('dc.streak', { ns: 'challenge', count: streak })}</span>}
           </div>
-          {user && (user.aboutMe?.trim() ? <Bio text={user.aboutMe.trim()} tp={tp} />
+          {user && (user.aboutMe?.trim() ? <Bio text={user.aboutMe.trim()} tp={tp} mine={isSelf} />
             : isSelf && onEditAbout ? <button type="button" className="pp2-addbio" onClick={onEditAbout}>{tp('addBio')}</button> : null)}
           {since && <p className={`pp2-since${isNew ? ' pp2-newline' : ''}`}>{isNew ? (cityName ? tp('newIn', { city: cityName, date: since }) : tp('newOn', { date: since })) : tp('since', { date: since })}</p>}
           {friends > 0 && <p className="pp2-since">{tp('friends', { count: friends })}</p>}

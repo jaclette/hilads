@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
 import Icon from './Icon'
 import { reportChatPhoto } from '../api'
+import { canTranslate, openTranslate } from '../lib/translate'
 
 const REPORT_REASONS = ['inappropriate', 'person_without_consent', 'dangerous', 'spam', 'other']
 
@@ -21,17 +22,6 @@ const REPORT_REASONS = ['inappropriate', 'person_without_consent', 'dangerous', 
  */
 
 export const REACTION_EMOJIS = ['❤️', '👍', '😂', '😮', '🔥']
-
-// Open Google Translate with the message text, target = the app's current
-// language (zh/pt/fil need special-casing; others map 1:1).
-function gtTarget(lang) {
-  const map = { 'zh-hans': 'zh-CN', 'zh-hant': 'zh-TW', fil: 'tl', 'pt-br': 'pt', 'pt-pt': 'pt' }
-  return map[lang] || (lang || 'en').split('-')[0] || 'en'
-}
-function openGoogleTranslate(text, lang) {
-  const url = `https://translate.google.com/?sl=auto&tl=${gtTarget(lang)}&text=${encodeURIComponent(text)}&op=translate`
-  window.open(url, '_blank', 'noopener,noreferrer')
-}
 
 export function ReactionPills({ reactions, isMine, onToggle }) {
   if (!reactions || reactions.length === 0) return null
@@ -115,10 +105,10 @@ export function MessageActionBubble({ bubble, onClose, onReact, onReply, onEdit,
             {t('actionCopy', { defaultValue: 'Copy' })}
           </button>
         )}
-        {msg.content && (
+        {msg.content && canTranslate(msg.content, { mine: !!bubble.isMine }) && (
           <button
             className="action-bubble-btn"
-            onClick={() => { openGoogleTranslate(msg.content, i18n.language); onClose() }}
+            onClick={() => { openTranslate(msg.content); onClose() }}
           >
             {t('actionTranslate', { defaultValue: 'Translate' })}
           </button>

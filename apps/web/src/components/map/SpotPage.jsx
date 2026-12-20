@@ -1,3 +1,4 @@
+import TranslateLink from '../TranslateLink'
 import { useEffect, useState } from 'react'
 import { shareLink } from '../../lib/shareLink'
 import { useTranslation } from 'react-i18next'
@@ -172,7 +173,8 @@ export default function SpotPage({ spotId, onBack }) {
                 <h2 className="wm-section">{t('spot.captions')}</h2>
                 <ul className="wm-captions">
                   {data.captions.map((c, i) => (
-                    <li key={i}>“{c.text}”{c.username ? <span className="wm-caption-by"> · {c.username}</span> : null}</li>
+                    <li key={i}>“{c.text}”{c.username ? <span className="wm-caption-by"> · {c.username}</span> : null}
+                      <TranslateLink text={c.text} place="caption" /></li>
                   ))}
                 </ul>
               </>

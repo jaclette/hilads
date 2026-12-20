@@ -1,3 +1,4 @@
+import TranslateLink from './components/TranslateLink'
 import { thumbUrl } from './lib/imageThumb'
 import { loadGuestKey, saveGuestKey } from './lib/guestKey'
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, lazy, Suspense } from 'react'
@@ -6376,6 +6377,10 @@ export default function App() {
                                   <span className="msg-edited-tag">{` ${t('edited', { ns: 'chat', defaultValue: 'edited' })}`}</span>
                                 )}
                               </span>
+                              {/* A question-of-the-day answer (city chat, or the World card): "Translate" under it. */}
+                              {(hiCard || (item.replyTo && questionIds.has(item.replyTo.id))) && (
+                                <TranslateLink text={(textItem.content ?? '').replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={isMine} place="answer" />
+                              )}
                               {shared ? (() => {
                                 const isCampaign = shared.kind === 'challenge' && shared.campaign
                                 const pill = isCampaign

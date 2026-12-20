@@ -14152,3 +14152,8 @@ div.tr-status { cursor: default; }
 .pv-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 16px; text-align: center; }
 .pv-state-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--bg2); color: var(--primary-text); }
 .pv-more { align-self: center; }
+
+/* "Translate" under what a player wrote (TranslateLink, 2026-12-20). */
+.translate-link { display: block; align-self: flex-start; background: none; border: 0; padding: 4px 0 0; margin: 0; font: inherit; font-size: var(--fs-xs, 12px); font-weight: 600; color: var(--muted); cursor: pointer; }
+.translate-link.ink { color: #fff; opacity: .85; }
+.translate-link.center { align-self: center; margin: 0 auto; }
