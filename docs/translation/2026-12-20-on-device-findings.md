@@ -94,3 +94,15 @@ informal text.
   simulator too. Translation would likely be testable only on a real iPhone, and might break simulator builds of the app.
 - A new native build would need its own runtime (2.3.0) in apps/mobile/store-builds.json; the same JS must detect the
   module at runtime (requireOptionalNativeModule) and fall back to Google Translate on older builds.
+
+## For the next native build
+
+- Include an in-app browser module (expo-web-browser: Chrome Custom Tabs on Android, the Safari view on iOS), so
+  "Translate" opens the Google Translate web page inside the app on both platforms
+  (`https://translate.google.com/?sl=auto&tl=<app language>&text=<text, 500 characters max>&op=translate`) instead
+  of the Android share sheet. The player stays in Hilads and comes back with the close button; the share sheet stays
+  only as the fallback when the browser cannot open, and on older builds (detect the module at runtime).
+- Verify on a real Android device that the Custom Tab shows the page with the text filled in and does not hand off to
+  the Google Translate app (that app catches translate.google.com links and drops the text, 890d1f5f3).
+- Until then, Android keeps the share sheet (src/lib/translate.ts). Checked 2026-12-20: no in-app browser module in
+  the store builds (Android 2.2.6 build 315, iOS 2.2.4 build 168), so it cannot ship by app update.
