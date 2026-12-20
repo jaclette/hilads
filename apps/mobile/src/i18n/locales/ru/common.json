@@ -268,7 +268,11 @@
     "a11yCount_few": "Hi, {{count}} разговора ждут",
     "a11yCount_many": "Hi, {{count}} разговоров ждут",
     "a11yNew": "Hi, новые сообщения в чатах",
-    "a11yNewPeople": "новые люди"
+    "a11yNewPeople": "новые люди",
+    "a11yNewcomers_one": "{{count}} новый игрок ждёт приветствия",
+    "a11yNewcomers_few": "{{count}} новых игрока ждут приветствия",
+    "a11yNewcomers_many": "{{count}} новых игроков ждут приветствия",
+    "a11yNewcomers_other": "{{count}} новых игрока ждут приветствия"
   },
   "hiHub": {
     "channels": "Каналы",
@@ -387,7 +391,16 @@
     "peopleCount_other": "{{count}} человека",
     "tapToJoin": "Нажми, чтобы присоединиться к разговору",
     "groupA11y": "{{name}}, групповой чат",
-    "messageA11y": "Написать {{name}}"
+    "messageA11y": "Написать {{name}}",
+    "justLandedNew_one": "Только прибыли · {{n}} новый",
+    "justLandedNew_few": "Только прибыли · {{n}} новых",
+    "justLandedNew_many": "Только прибыли · {{n}} новых",
+    "justLandedNew_other": "Только прибыли · {{n}} новых",
+    "hi": "Hi",
+    "done": "Готово",
+    "newTag": "НОВЫЙ",
+    "newPlayer": "новый игрок",
+    "sayHiTo": "Скажи hi {{name}}"
   },
   "photoTime": {
     "a11y": "Опубликовано в {{time}} по местному времени"

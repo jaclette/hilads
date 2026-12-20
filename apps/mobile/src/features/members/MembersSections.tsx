@@ -82,7 +82,7 @@ export function JustLandedRow({ people, world, meId, onOpen }: { people: Member[
               {away && !!p.city?.name && <Text style={styles.landedWhen} numberOfLines={1} maxFontSizeMultiplier={1.3}>{p.city.name}</Text>}
               <Text style={styles.landedWhen} numberOfLines={2} maxFontSizeMultiplier={1.3}>{joined}</Text>
             </Tappable>
-            {!me && p.canWave && <WaveButton user={p} initial={p.wave} source="welcome" welcome iconWhenTight />}
+            {!me && p.canWave && <WaveButton user={p} initial={p.wave} source="welcome" welcome welcomeFrom="people_just_landed" iconWhenTight />}
             {!!p.welcomes && <Text style={styles.landedWelcomes} numberOfLines={2}>{t('landed.welcomed', { count: p.welcomes })}</Text>}
           </View>
         );

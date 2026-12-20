@@ -260,7 +260,8 @@
     "a11yCount_one": "Hi, {{count}} cuộc trò chuyện đang chờ",
     "a11yCount_other": "Hi, {{count}} cuộc trò chuyện đang chờ",
     "a11yNew": "Hi, có tin nhắn mới trong các kênh chat",
-    "a11yNewPeople": "người mới"
+    "a11yNewPeople": "người mới",
+    "a11yNewcomers_other": "{{count}} người chơi mới chờ chào đón"
   },
   "hiHub": {
     "channels": "Kênh",
@@ -359,7 +360,13 @@
     "peopleCount_other": "{{count}} người",
     "tapToJoin": "Chạm để tham gia trò chuyện",
     "groupA11y": "{{name}}, chat nhóm",
-    "messageA11y": "Nhắn tin cho {{name}}"
+    "messageA11y": "Nhắn tin cho {{name}}",
+    "justLandedNew_other": "Vừa đến · {{n}} người mới",
+    "hi": "Hi",
+    "done": "Xong",
+    "newTag": "MỚI",
+    "newPlayer": "người chơi mới",
+    "sayHiTo": "Chào {{name}}"
   },
   "photoTime": {
     "a11y": "Đăng lúc {{time}} giờ địa phương"

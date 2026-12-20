@@ -455,7 +455,29 @@ final class Hi
         $city  = ($ik !== null && $cityChannel !== null) ? self::channelState($ik, $userId, $guestId, 'city_' . $cityChannel) : null;
         $world = $ik !== null ? self::channelState($ik, $userId, $guestId, 'world') : ['unread' => 0, 'mentions' => 0];
         // New people (2026-12-20): unseen newcomers in my city and the world (PeopleSeen; null for a guest).
-        return self::tally($dms, $plans, $city, $world, $cityChannel, $muted) + ['newPeople' => PeopleSeen::counts($userId, $guestId, $cityChannel)];
+        // Newcomers first (2026-12-20): how many the Chats row shows (accounts only: a guest can't welcome).
+        $nc = $userId !== null ? self::newcomersOf(self::fresh($userId, $guestId, $cityChannel)['fresh'] ?? [], 0, $userId)['total'] : null;
+        return self::tally($dms, $plans, $city, $world, $cityChannel, $muted) + ['newcomers' => $nc];
+    }
+
+    /** How many newcomers the Chats row shows before "+k See all". */
+    public const NEWCOMERS_MAX = 8;
+
+    /**
+     * Newcomers first (owner, 2026-12-20, docs/mockups/hi-newcomers.html): the new players (fresh(): the last 7 days, the
+     * People rules, no blocks, not me; my city first, then the newest) I have not welcomed, waved at or messaged.
+     * {list: [{id, name, photoUrl, country, cityName, mine}] up to NEWCOMERS_MAX, total}. $freshTotal: beyond the 40 fresh()
+     * checks, the rest counts as not contacted (0: count only those checked).
+     */
+    public static function newcomersOf(array $fresh, int $freshTotal, ?string $userId): array
+    {
+        $open = array_values(array_filter($fresh, static fn(array $f): bool => empty($f['welcomed']) && empty($f['contacted'])));
+        $total = count($open) + max(0, $freshTotal - count($fresh));
+        return [
+            'list'  => array_map(static fn(array $f): array => array_intersect_key($f, array_flip(['id', 'name', 'photoUrl', 'country', 'cityName', 'mine'])),
+                                 array_slice($open, 0, self::NEWCOMERS_MAX)),
+            'total' => $userId !== null || $open !== [] ? $total : 0,
+        ];
     }
 
     /**
@@ -591,6 +613,7 @@ final class Hi
                 $ch['members'] = $ch['kind'] === 'world' ? $people['worldMembers'] : (int) ($people['cityMembers'] ?? 0);
             }
             unset($ch);
+            $people['newcomers'] = self::newcomersOf($people['bubbles']['fresh'] ?? [], (int) ($people['bubbles']['freshTotal'] ?? 0), $userId);
             $people['row'] = self::row($dms, $here, $s['recent'] ?? [], $people['bubbles']['fresh'] ?? [], $userId, $guestId);
         } catch (\Throwable $e) {
             error_log('[hi] people: ' . $e->getMessage());
@@ -741,17 +764,30 @@ final class Hi
             $rows  = array_slice($rows, 0, self::FRESH_LIST);
             // The ones I already welcomed (a 'welcome' wave, any day): after the others, without their NEW badge.
             $welcomed = [];
+            $contacted = [];   // Newcomers first (2026-12-20): any wave from me, or a private message from me.
             if ($userId !== null && $rows !== []) {
                 $ids = array_column($rows, 'id');
-                $st = Database::pdo()->prepare("SELECT DISTINCT to_user_id FROM waves WHERE from_user_id = ? AND source = 'welcome'
-                                                AND to_user_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")");
+                $in  = implode(',', array_fill(0, count($ids), '?'));
+                $st = Database::pdo()->prepare("SELECT to_user_id, bool_or(source = 'welcome') FROM waves WHERE from_user_id = ?
+                                                AND to_user_id IN ({$in}) GROUP BY to_user_id");
                 $st->execute([$userId, ...$ids]);
-                $welcomed = array_flip(array_map('strval', $st->fetchAll(PDO::FETCH_COLUMN)));
+                foreach ($st->fetchAll(PDO::FETCH_NUM) as [$to, $w]) {
+                    $contacted[(string) $to] = true;
+                    if (DailyProofRepository::bool($w)) $welcomed[(string) $to] = true;
+                }
+                $st = Database::pdo()->prepare("SELECT DISTINCT cp.user_id FROM conversation_participants cp
+                                                JOIN conversation_messages cm ON cm.conversation_id = cp.conversation_id AND cm.sender_id = ?
+                                                WHERE cp.user_id IN ({$in})");
+                $st->execute([$userId, ...$ids]);
+                foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $to) $contacted[(string) $to] = true;
             }
             $out = array_map(static fn(array $r): array => [
                 'id' => (string) $r['id'], 'name' => $r['username'] ?: $r['display_name'], 'photoUrl' => $r['photo'],
                 'country' => preg_match('/^city_(\d+)$/', (string) $r['current_city_id'], $m) ? CityRepository::countryOf((int) $m[1]) : null,
                 'welcomed' => isset($welcomed[(string) $r['id']]),
+                'contacted' => isset($contacted[(string) $r['id']]),
+                'mine' => $mine !== null && $r['current_city_id'] === $mine,
+                'cityName' => preg_match('/^city_(\d+)$/', (string) $r['current_city_id'], $m2) ? (CityRepository::findById((int) $m2[1])['name'] ?? null) : null,
             ], $rows);
             usort($out, static fn(array $a, array $b): int => (int) $a['welcomed'] <=> (int) $b['welcomed']);
             return ['fresh' => $out, 'freshTotal' => $total, 'freshMax' => self::FRESH_MAX];

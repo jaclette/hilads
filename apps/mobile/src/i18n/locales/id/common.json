@@ -260,7 +260,8 @@
     "a11yCount_one": "Hi, {{count}} obrolan menunggu",
     "a11yCount_other": "Hi, {{count}} obrolan menunggu",
     "a11yNew": "Hi, ada pesan baru di obrolan",
-    "a11yNewPeople": "orang baru"
+    "a11yNewPeople": "orang baru",
+    "a11yNewcomers_other": "{{count}} pemain baru untuk disambut"
   },
   "hiHub": {
     "channels": "Kanal",
@@ -359,7 +360,13 @@
     "peopleCount_other": "{{count}} orang",
     "tapToJoin": "Ketuk untuk ikut ngobrol",
     "groupA11y": "{{name}}, chat grup",
-    "messageA11y": "Kirim pesan ke {{name}}"
+    "messageA11y": "Kirim pesan ke {{name}}",
+    "justLandedNew_other": "Baru mendarat · {{n}} baru",
+    "hi": "Hi",
+    "done": "Selesai",
+    "newTag": "BARU",
+    "newPlayer": "pemain baru",
+    "sayHiTo": "Sapa {{name}}"
   },
   "photoTime": {
     "a11y": "Diposting pukul {{time}} waktu setempat"

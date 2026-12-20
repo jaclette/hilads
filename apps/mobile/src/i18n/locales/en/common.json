@@ -262,7 +262,9 @@
     "a11yCount_one": "Hi, {{count}} conversation waiting",
     "a11yCount_other": "Hi, {{count}} conversations waiting",
     "a11yNew": "Hi, new messages in the chats",
-    "a11yNewPeople": "new people"
+    "a11yNewPeople": "new people",
+    "a11yNewcomers_one": "{{count}} new player to welcome",
+    "a11yNewcomers_other": "{{count}} new players to welcome"
   },
   "hiHub": {
     "channels": "Channels",
@@ -361,7 +363,14 @@
     "peopleCount_other": "{{count}} people",
     "tapToJoin": "Tap to join the conversation",
     "groupA11y": "{{name}}, group chat",
-    "messageA11y": "Message {{name}}"
+    "messageA11y": "Message {{name}}",
+    "justLandedNew_one": "Just landed · {{n}} new",
+    "justLandedNew_other": "Just landed · {{n}} new",
+    "hi": "Hi",
+    "done": "Done",
+    "newTag": "NEW",
+    "newPlayer": "new player",
+    "sayHiTo": "Say hi to {{name}}"
   },
   "photoTime": {
     "a11y": "Posted at {{time}} local time"

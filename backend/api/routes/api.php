@@ -15663,7 +15663,9 @@ $router->add('POST', '/api/v1/waves', function () {
     $to   = is_string($body['userId'] ?? null) ? $body['userId'] : '';
     if ($to === '') Response::json(['error' => 'userId required'], 422);
     try {
-        Response::json(Waves::send($viewer, $to, (string) ($body['source'] ?? 'members')));
+        $r = Waves::send($viewer, $to, (string) ($body['source'] ?? 'members'));
+        Hi::bumpCounts(WorldRepository::identityKey($viewer['id'], null));   // the Hi badge's newcomers count drops at once
+        Response::json($r);
     } catch (InvalidArgumentException $e) {
         $code = $e->getMessage();
         Response::json(['error' => $code], match ($code) { 'not_found' => 404, 'limit' => 429, 'already' => 409, default => 422 });

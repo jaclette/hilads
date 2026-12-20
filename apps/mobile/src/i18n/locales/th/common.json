@@ -260,7 +260,8 @@
     "a11yCount_one": "Hi มีบทสนทนารออยู่ {{count}} รายการ",
     "a11yCount_other": "Hi มีบทสนทนารออยู่ {{count}} รายการ",
     "a11yNew": "Hi มีข้อความใหม่ในแชต",
-    "a11yNewPeople": "คนใหม่"
+    "a11yNewPeople": "คนใหม่",
+    "a11yNewcomers_other": "ผู้เล่นใหม่ {{count}} คนรอการต้อนรับ"
   },
   "hiHub": {
     "channels": "ห้องแชต",
@@ -359,7 +360,13 @@
     "peopleCount_other": "{{count}} คน",
     "tapToJoin": "แตะเพื่อเข้าร่วมบทสนทนา",
     "groupA11y": "{{name}}, แชทกลุ่ม",
-    "messageA11y": "ส่งข้อความถึง {{name}}"
+    "messageA11y": "ส่งข้อความถึง {{name}}",
+    "justLandedNew_other": "เพิ่งมาถึง · ใหม่ {{n}} คน",
+    "hi": "Hi",
+    "done": "เรียบร้อย",
+    "newTag": "ใหม่",
+    "newPlayer": "ผู้เล่นใหม่",
+    "sayHiTo": "ทักทาย {{name}}"
   },
   "photoTime": {
     "a11y": "โพสต์เวลา {{time}} ตามเวลาท้องถิ่น"

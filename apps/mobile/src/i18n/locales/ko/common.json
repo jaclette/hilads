@@ -260,7 +260,8 @@
     "a11yCount_one": "Hi, 기다리는 대화 {{count}}개",
     "a11yCount_other": "Hi, 기다리는 대화 {{count}}개",
     "a11yNew": "Hi, 채팅에 새 메시지",
-    "a11yNewPeople": "새로운 사람들"
+    "a11yNewPeople": "새로운 사람들",
+    "a11yNewcomers_other": "환영할 새 플레이어 {{count}}명"
   },
   "hiHub": {
     "channels": "채널",
@@ -359,7 +360,13 @@
     "peopleCount_other": "{{count}}명",
     "tapToJoin": "탭해서 대화에 참여하세요",
     "groupA11y": "{{name}}, 그룹 채팅",
-    "messageA11y": "{{name}}에게 메시지 보내기"
+    "messageA11y": "{{name}}에게 메시지 보내기",
+    "justLandedNew_other": "방금 도착 · 새로운 {{n}}명",
+    "hi": "Hi",
+    "done": "완료",
+    "newTag": "NEW",
+    "newPlayer": "새 플레이어",
+    "sayHiTo": "{{name}}에게 hi 보내기"
   },
   "photoTime": {
     "a11y": "현지 시각 {{time}}에 게시"

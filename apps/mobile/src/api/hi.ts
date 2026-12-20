@@ -15,8 +15,8 @@ export interface HiCounts {
   city?:  ChannelState | null;
   world?: ChannelState;
   muted?: string[];
-  /** New people (2026-12-20): unseen newcomers in my city and the world (up to 10; absent for a guest or an older server). */
-  newPeople?: { city: number | null; world: number } | null;
+  /** Newcomers first (2026-12-20): new players I haven't welcomed, waved at or messaged (null for a guest, absent from an older server). */
+  newcomers?: number | null;
 }
 
 export interface HiChannel extends ChannelState {
@@ -37,6 +37,8 @@ export interface HiChannel extends ChannelState {
   opened?: boolean;
 }
 /** "Say hi to someone" (Chats v2): my DM partners latest first, then my city's people online or new, then the world's. */
+/** A new player in the Chats row (2026-12-20): `mine` = in my city. */
+export interface HiNewcomer { id: string; name: string | null; photoUrl: string | null; country: string | null; cityName: string | null; mine: boolean }
 export interface HiRowPerson { id: string; name: string | null; photoUrl: string | null; country: string | null; dm: boolean }
 
 export interface HiPlan {
@@ -82,7 +84,9 @@ export interface HiHub {
                           /** Since 2026-12-07: the new players from every city (my city first, newest first), the total and the row's cap. */
                           fresh?: HiFresh[]; freshTotal?: number; freshMax?: number };
               /** Chats v2 (2026-12-19): the people row, 12 at most (absent from an older server). */
-              row?: HiRowPerson[] };
+              row?: HiRowPerson[];
+              /** Newcomers first (2026-12-20): the ones I haven't welcomed, waved at or messaged, 8 at most, and how many in all. */
+              newcomers?: { list: HiNewcomer[]; total: number } };
   channels: HiChannel[];
   plans:    HiPlan[];
   nearby:   HiNearbyPlan[];

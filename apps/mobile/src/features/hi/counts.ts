@@ -38,19 +38,16 @@ export function refreshHiSoon(ms = 1200): void {
   soon = setTimeout(() => { soon = null; void refreshHi(); }, ms);
 }
 
-/**
- * New people (2026-12-20): unseen newcomers in a scope. A scope's Just landed row came on screen: its indicators go
- * at once (here), the server keeps it for the account (every device), then the counts are asked again.
- */
-export function newPeopleIn(c: HiCounts, scope: 'city' | 'world'): number {
-  return (scope === 'city' ? c.newPeople?.city : c.newPeople?.world) ?? 0;
+/** Newcomers first (2026-12-20): the gold badge's count on the Hi button (0 for a guest or an older server). */
+export const newcomersOf = (c: HiCounts): number => c.newcomers ?? 0;
+/** A welcome just sent: one fewer at once (the server's count follows on the next refresh). */
+export function welcomedOne(): void {
+  if (state.newcomers) set({ ...state, newcomers: Math.max(0, state.newcomers - 1) });
+  refreshHiSoon(1500);
 }
-export function hasNewPeople(c: HiCounts): boolean {
-  return newPeopleIn(c, 'city') > 0 || newPeopleIn(c, 'world') > 0;
-}
+/** The Just landed row (People tab) has been on screen: the server keeps it (its "k new" title). */
 export function seePeople(scope: 'city' | 'world', cityId?: string | number | null): void {
-  if (state.newPeople) set({ ...state, newPeople: { ...state.newPeople, [scope]: scope === 'city' ? (state.newPeople.city === null ? null : 0) : 0 } });
-  markPeopleSeen(scope, cityId).then(() => refreshHi()).catch(() => {});
+  markPeopleSeen(scope, cityId).catch(() => {});
 }
 /** "9+" past 9. */
 export const peopleCount = (n: number) => (n > 9 ? '9+' : String(n));

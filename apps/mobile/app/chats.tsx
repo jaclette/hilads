@@ -15,7 +15,7 @@ import { track } from '@/services/analytics';
 import { MembersView } from '@/features/members/MembersView';
 import { HiChats } from '@/features/hi/HiChats';
 import { HiSearch } from '@/features/hi/HiSearch';
-import { hasNewPeople, newPeopleIn, peopleCount, refreshHi, useHiCounts } from '@/features/hi/counts';
+import { newcomersOf, refreshHi, useHiCounts } from '@/features/hi/counts';
 import { lastHiView, rememberHiView, type HiView } from '@/features/hi/session';
 
 /**
@@ -35,7 +35,7 @@ export default function HiScreen() {
   const params = useLocalSearchParams<{ view?: string; scope?: string }>();
 
   const [view, setViewRaw] = useState<HiView>(() =>
-    params.view === 'people' ? 'people' : params.view === 'chats' || counts.count > 0 || counts.dot ? 'chats' : lastHiView());
+    params.view === 'people' ? 'people' : params.view === 'chats' || counts.count > 0 || counts.dot || newcomersOf(counts) > 0 ? 'chats' : lastHiView());
   const setView = useCallback((v: HiView) => { setViewRaw(v); rememberHiView(v); track('hi_view', { view: v }); }, []);
   const [peopleScope, setPeopleScope] = useState<'city' | 'world'>(params.scope === 'world' || !city ? 'world' : 'city');
   useEffect(() => { if (params.view === 'people') { setViewRaw('people'); if (params.scope === 'world' || params.scope === 'city') setPeopleScope(params.scope); } }, [params.view, params.scope]);
@@ -56,7 +56,7 @@ export default function HiScreen() {
   }, [guestId, city?.channelId]);
   // Fresh every time Hi shows (back from a chat: its unread is gone).
   useFocusEffect(useCallback(() => { load(); refreshHi(); }, [load]));
-  useEffect(() => { track('hi_opened', { view, unread: counts.count, dot: counts.dot, member: !!account }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { track('hi_opened', { view, unread: counts.count, dot: counts.dot, newcomers: newcomersOf(counts), member: !!account }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onRefresh = async () => { setRefreshing(true); await Promise.all([load(), refreshHi()]); setRefreshing(false); };
 
@@ -79,11 +79,8 @@ export default function HiScreen() {
     <View style={styles.scope}>
       <Segmented
         options={[
-          // New people (2026-12-20): "+k" on my city, a dot only on World.
-          { key: 'city' as const, label: people?.cityMembers != null ? `${cityName} · ${people.cityMembers}` : cityName, flag: city.country ?? null,
-            pill: newPeopleIn(counts, 'city') > 0 ? `+${peopleCount(newPeopleIn(counts, 'city'))}` : null },
-          { key: 'world' as const, label: people ? `${t('scope.world')} · ${people.worldMembers}` : t('scope.world'), icon: 'globe-outline' as const,
-            dot: newPeopleIn(counts, 'world') > 0 },
+          { key: 'city' as const, label: people?.cityMembers != null ? `${cityName} · ${people.cityMembers}` : cityName, flag: city.country ?? null },
+          { key: 'world' as const, label: people ? `${t('scope.world')} · ${people.worldMembers}` : t('scope.world'), icon: 'globe-outline' as const },
         ]}
         value={peopleScope}
         onChange={k => { setPeopleScope(k); track('hi_people_scope', { scope: k }); }} />
@@ -123,7 +120,7 @@ export default function HiScreen() {
           <Segmented
             options={[
               { key: 'chats' as const, label: t('hiHub.chats'), badge: counts.count },
-              { key: 'people' as const, label: t('hiHub.peopleTab'), dot: view === 'chats' && hasNewPeople(counts) },
+              { key: 'people' as const, label: t('hiHub.peopleTab') },
             ]}
             value={view}
             onChange={setView} />
@@ -139,7 +136,8 @@ export default function HiScreen() {
         <ScrollView contentContainerStyle={styles.list}
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
           {hub ? (
-            <HiChats hub={hub} onPeople={() => setView('people')} onPeopleWorld={() => { setPeopleScope('world'); setView('people'); }} onJoinPlan={joinPlan} onNeedAccount={signUp}
+            <HiChats hub={hub} onPeople={() => setView('people')} onPeopleWorld={() => { setPeopleScope('world'); setView('people'); }}
+                     onSeeNewcomers={scope => { router.setParams({ filter: 'new' } as never); setPeopleScope(scope === 'city' && city ? 'city' : 'world'); setView('people'); }} onJoinPlan={joinPlan} onNeedAccount={signUp}
                      guestGate={account ? undefined : (
                        <View style={styles.gate}>
                          <Text style={styles.gateTitle}>{t('hiHub.guestDmTitle')}</Text>

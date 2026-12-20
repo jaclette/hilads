@@ -260,7 +260,8 @@
     "a11yCount_one": "Hi，{{count}} 个对话待读",
     "a11yCount_other": "Hi，{{count}} 个对话待读",
     "a11yNew": "Hi，聊天里有新消息",
-    "a11yNewPeople": "新朋友"
+    "a11yNewPeople": "新朋友",
+    "a11yNewcomers_other": "{{count}} 位新玩家等你欢迎"
   },
   "hiHub": {
     "channels": "频道",
@@ -359,7 +360,13 @@
     "peopleCount_other": "{{count}} 人",
     "tapToJoin": "点按加入对话",
     "groupA11y": "{{name}}，群聊",
-    "messageA11y": "给 {{name}} 发消息"
+    "messageA11y": "给 {{name}} 发消息",
+    "justLandedNew_other": "刚刚到达 · {{n}} 位新人",
+    "hi": "Hi",
+    "done": "已打招呼",
+    "newTag": "新",
+    "newPlayer": "新玩家",
+    "sayHiTo": "向 {{name}} 打个招呼"
   },
   "photoTime": {
     "a11y": "当地时间 {{time}} 发布"

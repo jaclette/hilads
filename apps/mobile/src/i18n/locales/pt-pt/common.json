@@ -264,7 +264,9 @@
     "a11yCount_one": "Hi, {{count}} conversa à espera",
     "a11yCount_other": "Hi, {{count}} conversas à espera",
     "a11yNew": "Hi, mensagens novas nos chats",
-    "a11yNewPeople": "pessoas novas"
+    "a11yNewPeople": "pessoas novas",
+    "a11yNewcomers_one": "{{count}} jogador novo para receber",
+    "a11yNewcomers_other": "{{count}} jogadores novos para receber"
   },
   "hiHub": {
     "channels": "Canais",
@@ -363,7 +365,14 @@
     "peopleCount_other": "{{count}} pessoas",
     "tapToJoin": "Toca para entrar na conversa",
     "groupA11y": "{{name}}, chat de grupo",
-    "messageA11y": "Enviar mensagem a {{name}}"
+    "messageA11y": "Enviar mensagem a {{name}}",
+    "justLandedNew_one": "Acabaram de chegar · {{n}} novo",
+    "justLandedNew_other": "Acabaram de chegar · {{n}} novos",
+    "hi": "Hi",
+    "done": "Feito",
+    "newTag": "NOVO",
+    "newPlayer": "jogador novo",
+    "sayHiTo": "Diz hi a {{name}}"
   },
   "photoTime": {
     "a11y": "Publicada às {{time}}, hora local"

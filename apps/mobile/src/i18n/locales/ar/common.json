@@ -274,7 +274,13 @@
     "a11yNew": "Hi، رسائل جديدة في المحادثات",
     "a11yCount_zero": "Hi، محادثات بانتظارك: {{count}}",
     "a11yCount_two": "Hi، محادثتان بانتظارك",
-    "a11yNewPeople": "أشخاص جدد"
+    "a11yNewPeople": "أشخاص جدد",
+    "a11yNewcomers_zero": "لا لاعبين جدد",
+    "a11yNewcomers_one": "لاعب جديد للترحيب به",
+    "a11yNewcomers_two": "لاعبان جديدان للترحيب بهما",
+    "a11yNewcomers_few": "{{count}} لاعبين جدد للترحيب بهم",
+    "a11yNewcomers_many": "{{count}} لاعبًا جديدًا للترحيب بهم",
+    "a11yNewcomers_other": "{{count}} لاعب جديد للترحيب بهم"
   },
   "hiHub": {
     "channels": "القنوات",
@@ -413,7 +419,18 @@
     "peopleCount_other": "{{count}} شخص",
     "tapToJoin": "اضغط للانضمام إلى المحادثة",
     "groupA11y": "{{name}}، دردشة جماعية",
-    "messageA11y": "راسل {{name}}"
+    "messageA11y": "راسل {{name}}",
+    "justLandedNew_zero": "وصلوا للتو · {{n}} جديد",
+    "justLandedNew_one": "وصلوا للتو · {{n}} جديد",
+    "justLandedNew_two": "وصلوا للتو · {{n}} جديدان",
+    "justLandedNew_few": "وصلوا للتو · {{n}} جدد",
+    "justLandedNew_many": "وصلوا للتو · {{n}} جديدًا",
+    "justLandedNew_other": "وصلوا للتو · {{n}} جديد",
+    "hi": "Hi",
+    "done": "تم",
+    "newTag": "جديد",
+    "newPlayer": "لاعب جديد",
+    "sayHiTo": "قل hi لـ {{name}}"
   },
   "photoTime": {
     "a11y": "نُشرت الساعة {{time}} بالتوقيت المحلي"

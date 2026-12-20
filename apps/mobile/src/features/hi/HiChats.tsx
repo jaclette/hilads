@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -9,13 +10,16 @@ import { useScope } from '@/context/ScopeContext';
 import { Avatar, Button, Tappable } from '@/ui';
 import { MemberRow } from '@/features/members/MemberRow';
 import { WaveButton } from '@/features/members/WaveButton';
+import { useWavedKey } from '@/features/members/wave';
 import { track } from '@/services/analytics';
-import type { HiChannel, HiDm, HiHub, HiNearbyPlan, HiPlan, HiRowPerson, HiWave } from '@/api/hi';
+import type { HiChannel, HiDm, HiHub, HiNearbyPlan, HiNewcomer, HiPlan, HiRowPerson, HiWave } from '@/api/hi';
 import i18n from '@/i18n';
 import { hiTime, planWhen, repeatWhen } from './time';
 import { INK } from '@/ui/joy';
 import type { QuestionAction } from './HiQuestionCard';
-import { GroupRow, PeopleRow, QuestionBars } from './HiChatsV2';
+import { GroupRow, NewcomersRow, PeopleRow, QuestionBars } from './HiChatsV2';
+import { canAccessProfile } from '@/lib/profileAccess';
+import { peopleCount } from './counts';
 
 /**
  * Hi › Chats (docs/mockups/hilads_hi_hub_mockup.html): who's around (→ People), the two channels
@@ -23,11 +27,13 @@ import { GroupRow, PeopleRow, QuestionBars } from './HiChatsV2';
  * waves I got. Never empty: a new member sees people here now to wave at. Every count and name is
  * real data (GET /hi).
  */
-export function HiChats({ hub, onPeople, onPeopleWorld, onJoinPlan, guestGate, onNeedAccount }: {
+export function HiChats({ hub, onPeople, onPeopleWorld, onSeeNewcomers, onJoinPlan, guestGate, onNeedAccount }: {
   hub: HiHub;
   onPeople: () => void;
   /** "+N new": People › World (its Just landed list). */
   onPeopleWorld?: () => void;
+  /** Newcomers first: "+k See all" → People › New (my city when the first ones are there). */
+  onSeeNewcomers?: (scope: 'city' | 'world') => void;
   /** Guests: a person or New in the bubbles row asks for an account (the existing sign-up card). */
   onNeedAccount: (reason: 'send_dm' | 'wave') => void;
   onJoinPlan: (p: HiNearbyPlan) => void;
@@ -79,15 +85,46 @@ export function HiChats({ hub, onPeople, onPeopleWorld, onJoinPlan, guestGate, o
     if (!account) { onNeedAccount('send_dm'); return; }
     router.push({ pathname: '/dm/[id]', params: { id: b.id, name: b.name ?? '' } } as never);
   };
+  const onNew = () => { track('hi_bubble_tap', { type: 'new' }); if (!account) { onNeedAccount('send_dm'); return; } onPeople(); };
+  // Newcomers first: the server's list, and the ones I welcomed during this visit kept in place (with "Done") until I
+  // leave Hi, even when the list reloads.
+  const [kept, setKept] = useState<HiNewcomer[]>([]);
+  const fromServer = p.newcomers?.list ?? [];
+  const missing = fromServer.filter(n => !kept.some(k => k.id === n.id));
+  if (missing.length > 0) setKept([...kept, ...missing]);
+  const serverIds = new Set(fromServer.map(n => n.id));
+  const wavedKey = useWavedKey(kept.map(k => k.id));
+  const welcomedHere = new Set(wavedKey ? wavedKey.split(',') : []);
+  const newcomers = kept.filter(n => serverIds.has(n.id) || welcomedHere.has(n.id)).slice(0, 8);
+  // The server's total still counts the ones welcomed since its last answer (they are in its list): not those.
+  const serverTotal = p.newcomers?.total ?? 0;
+  const newcomersLeft = Math.max(0, serverTotal - newcomers.filter(n => welcomedHere.has(n.id) && serverIds.has(n.id)).length);
+  const newcomersMore = Math.max(0, serverTotal - newcomers.filter(n => serverIds.has(n.id)).length);
+  const openNewcomer = (n: HiNewcomer) => {
+    track('hi_bubble_tap', { type: 'newcomer' });
+    if (!canAccessProfile(account)) { router.push('/auth-gate?reason=view_profile' as never); return; }
+    router.push({ pathname: '/user/[id]', params: { id: n.id, name: n.name ?? '' } } as never);
+  };
   // City first, then World, always pinned on top of Conversations.
   const groups = [...hub.channels].sort((a, b) => (a.kind === 'city' ? 0 : 1) - (b.kind === 'city' ? 0 : 1));
 
   return (
     <View style={styles.stack}>
-      {/* 1. Say hi to someone: New chat, then people only (2026-12-19). */}
-      <Section title={t('hiHub.sayHi')} />
-      <PeopleRow people={rowPeople} onPerson={openPerson}
-                 onNew={() => { track('hi_bubble_tap', { type: 'new' }); if (!account) { onNeedAccount('send_dm'); return; } onPeople(); }} />
+      {/* 1. Newcomers first (2026-12-20): "Just landed · n new" while some wait for a hello; else Say hi to someone
+          (New chat, then people only, 2026-12-19). */}
+      {newcomers.length > 0 ? (
+        <>
+          <Section title={newcomersLeft > 0 ? t('hiHub.justLandedNew', { count: newcomersLeft, n: peopleCount(newcomersLeft) }) : i18n.t('members:landed.title')} />
+          <NewcomersRow people={newcomers} more={newcomersMore} onNew={onNew}
+                        onSeeAll={() => { track('hi_newcomers_see_all', { total: serverTotal }); onSeeNewcomers?.(newcomers[0]?.mine ? 'city' : 'world'); }}
+                        onProfile={openNewcomer} />
+        </>
+      ) : (
+        <>
+          <Section title={t('hiHub.sayHi')} />
+          <PeopleRow people={rowPeople} onPerson={openPerson} onNew={onNew} />
+        </>
+      )}
 
       {/* 2. Today's questions, stacked: my city, then World (no carousel). */}
       <QuestionBars channels={groups} onOpen={openQuestion} />

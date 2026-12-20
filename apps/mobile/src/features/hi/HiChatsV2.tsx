@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ScrollView, Text, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,7 +8,9 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { Avatar, CityFlag, FlagBadge, Tappable } from '@/ui';
 import { tint } from '@/ui/joy';
 import { shortCityName } from '@/i18n/cityName';
-import type { HiChannel, HiRowPerson } from '@/api/hi';
+import type { HiChannel, HiNewcomer, HiRowPerson } from '@/api/hi';
+import { useWave } from '@/features/members/wave';
+import { welcomedOne } from './counts';
 import { CITY_CARD, WORLD_CARD, type QuestionAction } from './HiQuestionCard';
 
 /**
@@ -44,6 +47,79 @@ export function PeopleRow({ people, onNew, onPerson }: {
         </Tappable>
       ))}
     </ScrollView>
+  );
+}
+
+/**
+ * Newcomers first (owner, 2026-12-20, docs/mockups/hi-newcomers.html): "Just landed · {n} new" in place of "Say hi to
+ * someone" while there are new players I haven't welcomed. Each: a gold ring, NEW, the flag, the name, the city and a
+ * small "Hi" (the People tab's welcome, sent at once; then a green "Done", the bubble stays until I leave). Up to 8,
+ * then "+k See all" (People › New); New chat moves to the end.
+ */
+export function NewcomersRow({ people, more, onNew, onSeeAll, onProfile }: {
+  people: HiNewcomer[];
+  more: number;
+  onNew: () => void;
+  onSeeAll: () => void;
+  onProfile: (p: HiNewcomer) => void;
+}) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t } = useTranslation('common');
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll} contentContainerStyle={[styles.row, styles.ncRow]} testID="hi-newcomers">
+      {people.map(p => {
+        const city = p.cityName ? shortCityName(p.cityName) : null;
+        return (
+          <View key={p.id} style={styles.nc}>
+            <Tappable onPress={() => onProfile(p)} style={styles.ncOpen} accessibilityRole="button"
+                      accessibilityLabel={[p.name, city, t('hiHub.newPlayer')].filter(Boolean).join(', ')} testID="hi-newcomer">
+              <View style={styles.ncRing}>
+                <View style={styles.face}>
+                  <Avatar uri={p.photoUrl} name={p.name ?? ''} size={PERSON} />
+                  <FlagBadge country={p.country} />
+                </View>
+                <View style={styles.ncNewWrap} pointerEvents="none">
+                  <Text style={styles.ncNew} maxFontSizeMultiplier={1.2}>{t('hiHub.newTag')}</Text>
+                </View>
+              </View>
+              <Text style={[styles.name, styles.ncName]} numberOfLines={1} ellipsizeMode="tail" maxFontSizeMultiplier={1.3}>{p.name}</Text>
+              {!!city && <Text style={styles.ncCity} numberOfLines={1} maxFontSizeMultiplier={1.3}>{city}</Text>}
+            </Tappable>
+            <SayHi person={p} />
+          </View>
+        );
+      })}
+      {more > 0 && (
+        <Tappable style={styles.person} onPress={onSeeAll} accessibilityRole="button" accessibilityLabel={`+${more} ${t('hiHub.seeAll')}`} testID="hi-newcomers-all">
+          <View style={[styles.face, styles.moreFace]}><Text style={styles.moreN} maxFontSizeMultiplier={1.2}>+{more > 99 ? '99' : more}</Text></View>
+          <Text style={[styles.name, { color: colors.primaryText }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('hiHub.seeAll')}</Text>
+        </Tappable>
+      )}
+      <Tappable style={styles.person} onPress={onNew} accessibilityRole="button" accessibilityLabel={t('hiHub.newMessageA11y')} testID="hi-bubble-new">
+        <View style={[styles.face, styles.newFace]}><Ionicons name="add" size={24} color={colors.primaryText} /></View>
+        <Text style={[styles.name, { color: colors.primaryText }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t('hiHub.newChat')}</Text>
+      </Tappable>
+    </ScrollView>
+  );
+}
+
+/** The bubble's "Hi": the welcome (a guest goes to the sign-up gate), then a green "Done". */
+function SayHi({ person }: { person: HiNewcomer }) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const { t } = useTranslation('common');
+  const { state, busy, wave } = useWave({ id: person.id, displayName: person.name ?? '' }, 'none', 'welcome', 'hi_row');
+  const done = state === 'sent' || state === 'mutual';
+  const prev = useRef(done);
+  useEffect(() => { if (done && !prev.current) welcomedOne(); prev.current = done; }, [done]);
+  return (
+    <Tappable onPress={done ? undefined : wave} disabled={done || busy} style={[styles.hiBtn, done && styles.hiDone]} accessibilityRole="button"
+              accessibilityState={{ disabled: done }}
+              accessibilityLabel={done ? `${t('hiHub.done')}, ${person.name ?? ''}` : t('hiHub.sayHiTo', { name: person.name ?? '' })} testID="hi-newcomer-hi">
+      {done ? <Ionicons name="checkmark" size={14} color={colors.white} /> : <Text style={styles.hiWave} accessibilityElementsHidden>👋</Text>}
+      <Text style={styles.hiText} numberOfLines={1} maxFontSizeMultiplier={1.2}>{done ? t('hiHub.done') : t('hiHub.hi')}</Text>
+    </Tappable>
   );
 }
 
@@ -131,6 +207,23 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   newFace:    { borderRadius: PERSON / 2, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.primary, backgroundColor: c.bg2,
                 alignItems: 'center', justifyContent: 'center' },
   name:       { ...Type.caption, fontSize: 12, fontWeight: '700', color: c.text, maxWidth: 64, textAlign: 'center' },
+  // Newcomers first (2026-12-20).
+  ncRow:      { paddingTop: Space.md },
+  nc:         { width: 78, alignItems: 'center', gap: Space.xs },
+  ncOpen:     { alignItems: 'center', gap: 2, width: 78 },
+  ncRing:     { padding: 3, borderRadius: (PERSON + 11) / 2, borderWidth: 2.5, borderColor: c.gold },
+  ncNewWrap:  { position: 'absolute', top: -9, left: 0, right: 0, alignItems: 'center' },
+  ncNew:      { overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 1, borderRadius: 999, backgroundColor: c.gold,
+                color: c.white, fontSize: 10, fontWeight: '800' },
+  ncName:     { maxWidth: 78, marginTop: 2 },
+  ncCity:     { ...Type.caption, fontSize: 11, color: c.muted, maxWidth: 78, textAlign: 'center' },
+  hiBtn:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, minWidth: 56, height: 30, paddingHorizontal: Space.sm,
+                borderRadius: 999, backgroundColor: c.primary },
+  hiDone:     { backgroundColor: c.green },
+  hiWave:     { fontSize: 12 },
+  hiText:     { ...Type.caption, fontSize: 13, fontWeight: '800', color: c.white },
+  moreFace:   { borderRadius: PERSON / 2, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' },
+  moreN:      { ...Type.label, fontSize: 16, fontWeight: '800', color: c.primaryOnTint },
   bars:       { gap: Space.sm },
   bar:        { borderRadius: 18, paddingVertical: 10, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   barIcon:    { width: 34, height: 34, borderRadius: 17, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' },

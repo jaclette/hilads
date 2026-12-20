@@ -91,7 +91,7 @@ function RowAction({ member, source }: { member: Member; source: WaveSource }) {
     );
   }
   if (member.canWave === false) return null;
-  return <WaveButton user={member} initial={member.wave} source={member.isNew ? 'welcome' : source} welcome={!!member.isNew} testID="member-wave" />;
+  return <WaveButton user={member} initial={member.wave} source={member.isNew ? 'welcome' : source} welcome={!!member.isNew} welcomeFrom="people_list" testID="member-wave" />;
 }
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({

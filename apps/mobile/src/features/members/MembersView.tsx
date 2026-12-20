@@ -14,7 +14,7 @@ import { MemberRow } from './MemberRow';
 import { CityStrip, HereNowRow, JustLandedRow, MembersSection, Spotlight } from './MembersSections';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSeedWaves } from './wave';
-import { newPeopleIn, peopleCount, seePeople, useHiCounts } from '@/features/hi/counts';
+import { peopleCount, seePeople } from '@/features/hi/counts';
 import { ProfileActionSheet } from '@/features/profile/ProfileActionSheet';
 import { ReportModal } from '@/features/profile/ReportModal';
 
@@ -46,7 +46,6 @@ export function MembersView({ world, cityId, cityName, country, query, onClearQu
   const { t } = useTranslation('members');
   const router = useRouter();
   const { account, identity, addBlocked, removeBlocked } = useApp();
-  const hiCounts = useHiCounts();
   const params = useLocalSearchParams<{ filterCity?: string; filter?: string }>();
   const [worldCity, setWorldCity] = useState<number | null>(params.filterCity ? Number(params.filterCity) : null);
   // A city picked in "See all" comes back as ?filterCity.
@@ -139,7 +138,6 @@ export function MembersView({ world, cityId, cityName, country, query, onClearQu
   // New people (2026-12-20): the ones I haven't seen in this scope first (newest first in each part).
   const landed = [...landedAll.filter(p => p.unseen), ...landedAll.filter(p => !p.unseen)];
   const landedNew = summary?.newcomers?.count ?? 0;
-  const scopeNew = newPeopleIn(hiCounts, world ? 'world' : 'city');
   const showLanded = !query.trim() && worldCity === null && landed.length > 0;
   // Seen once the row has been on screen (at least half of it), not when the screen opens: then the Hi dot, the
   // scope pill and the New chip go; this visit keeps its "k new" and NEW tags.
@@ -147,7 +145,7 @@ export function MembersView({ world, cityId, cityName, country, query, onClearQu
   const seenDone = useRef(false);
   const checkLanded = () => {
     const node = landedRef.current;
-    if (seenDone.current || !account || !node || (scopeNew === 0 && landedNew === 0)) return;
+    if (seenDone.current || !account || !node || landedNew === 0) return;
     node.measureInWindow((_x: number, y: number, _w: number, h: number) => {
       if (seenDone.current || h <= 0) return;
       const mid = y + h / 2;
@@ -163,7 +161,7 @@ export function MembersView({ world, cityId, cityName, country, query, onClearQu
     if (!showLanded) return;
     const id = setTimeout(() => checkRef.current(), 400);   // after the layout settles
     return () => clearTimeout(id);
-  }, [showLanded, landed.length, scopeNew, landedNew]);
+  }, [showLanded, landed.length, landedNew]);
   const filters = CITY_FILTERS.filter(f => f !== 'friends' || !!account);
   const searching = q.length > 0;
   const cityMatches = world && searching && summary?.cities
@@ -227,8 +225,7 @@ export function MembersView({ world, cityId, cityName, country, query, onClearQu
                       aside={selectedCityName ? t('clearCity') : undefined} onAside={selectedCityName ? () => pickCity(null) : undefined} />
       {!searching && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {filters.map(f => <Chip key={f} variant="filter" label={t(`filter.${f}`)} selected={filter === f} onPress={() => pickFilter(f)}
-                                  dot={f === 'new' && scopeNew > 0} />)}
+          {filters.map(f => <Chip key={f} variant="filter" label={t(`filter.${f}`)} selected={filter === f} onPress={() => pickFilter(f)} />)}
         </ScrollView>
       )}
     </View>

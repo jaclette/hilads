@@ -260,7 +260,8 @@
     "a11yCount_one": "Hi，{{count}} 個對話待讀",
     "a11yCount_other": "Hi，{{count}} 個對話待讀",
     "a11yNew": "Hi，聊天裡有新訊息",
-    "a11yNewPeople": "新朋友"
+    "a11yNewPeople": "新朋友",
+    "a11yNewcomers_other": "{{count}} 位新玩家等你歡迎"
   },
   "hiHub": {
     "channels": "頻道",
@@ -359,7 +360,13 @@
     "peopleCount_other": "{{count}} 人",
     "tapToJoin": "點一下加入對話",
     "groupA11y": "{{name}}，群組聊天",
-    "messageA11y": "傳訊息給 {{name}}"
+    "messageA11y": "傳訊息給 {{name}}",
+    "justLandedNew_other": "剛剛抵達 · {{n}} 位新人",
+    "hi": "Hi",
+    "done": "已打招呼",
+    "newTag": "新",
+    "newPlayer": "新玩家",
+    "sayHiTo": "向 {{name}} 打個招呼"
   },
   "photoTime": {
     "a11y": "當地時間 {{time}} 發布"

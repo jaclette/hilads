@@ -260,7 +260,8 @@
     "a11yCount_one": "Hi、未読の会話 {{count}} 件",
     "a11yCount_other": "Hi、未読の会話 {{count}} 件",
     "a11yNew": "Hi、チャットに新着メッセージ",
-    "a11yNewPeople": "新しい人"
+    "a11yNewPeople": "新しい人",
+    "a11yNewcomers_other": "歓迎を待つ新しいプレイヤー {{count}} 人"
   },
   "hiHub": {
     "channels": "チャンネル",
@@ -359,7 +360,13 @@
     "peopleCount_other": "{{count}}人",
     "tapToJoin": "タップして会話に参加",
     "groupA11y": "{{name}}、グループチャット",
-    "messageA11y": "{{name}}にメッセージ"
+    "messageA11y": "{{name}}にメッセージ",
+    "justLandedNew_other": "到着したばかり · 新着 {{n}} 人",
+    "hi": "Hi",
+    "done": "完了",
+    "newTag": "NEW",
+    "newPlayer": "新しいプレイヤー",
+    "sayHiTo": "{{name}} に hi を送る"
   },
   "photoTime": {
     "a11y": "現地時間 {{time}} に投稿"

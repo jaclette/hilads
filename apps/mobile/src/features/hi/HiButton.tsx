@@ -8,7 +8,7 @@ import { badgeCount } from '@/features/messages/unread';
 import { HiIcon } from './HiIcon';
 import { useRouter } from 'expo-router';
 import { track } from '@/services/analytics';
-import { hasNewPeople, newPeopleIn, useHiCounts } from './counts';
+import { newcomersOf, useHiCounts } from './counts';
 
 /**
  * The header's Hi button, on every tab, for members and guests: opens Hi (conversations and people).
@@ -21,9 +21,11 @@ export function HiButton({ onPress }: { onPress: () => void }) {
   const router = useRouter();
   const counts = useHiCounts();
   const { count } = counts;
-  // New people (2026-12-20): newcomers I haven't seen light the same dot (the number wins when there is one).
-  const people = hasNewPeople(counts);
-  const dot = counts.dot || people;
+  const dot = counts.dot;
+  // Newcomers first (2026-12-20): a gold badge (👋 + count) for new players to welcome; with a number for unread
+  // conversations the number wins (both don't fit cleanly on the round button); next to the chats' dot it fits.
+  const newcomers = newcomersOf(counts);
+  const gold = newcomers > 0 && count === 0;
   const reduced = useReducedMotion();
   const tilt = useSharedValue(0);
   const prev = useRef({ count, dot });
@@ -39,18 +41,14 @@ export function HiButton({ onPress }: { onPress: () => void }) {
   }, [count, dot, reduced, tilt]);
 
   const wiggle = useAnimatedStyle(() => ({ transform: [{ rotate: `${tilt.value}deg` }] }));
-  const label = count > 0 ? t('hi.a11yCount', { count })
-    : counts.dot && people ? `${t('hi.a11yNew')}, ${t('hi.a11yNewPeople')}`
-    : people ? `${t('hi.title')}, ${t('hi.a11yNewPeople')}` : dot ? t('hi.a11yNew') : t('hi.title');
+  const base = count > 0 ? t('hi.a11yCount', { count }) : dot ? t('hi.a11yNew') : t('hi.title');
+  const label = gold ? `${base}, ${t('hi.a11yNewcomers', { count: newcomers })}` : base;
 
-  // The dot is only new people (nothing unread): Hi opens on People, my city's scope when it has some.
+  // With the gold badge: Hi opens on Chats, its newcomers row first.
   const press = () => {
-    if (!people) { onPress(); return; }
-    const onlyPeople = count === 0 && !counts.dot;
-    const scope = newPeopleIn(counts, 'city') > 0 ? 'city' : 'world';
-    track('hi_new_people_opened', { view: onlyPeople ? 'people' : 'chats', scope, city: newPeopleIn(counts, 'city'), world: newPeopleIn(counts, 'world'), unread: count });
-    if (onlyPeople) router.push(`/chats?view=people&scope=${scope}` as never);
-    else onPress();
+    if (!gold) { onPress(); return; }
+    track('hi_opened_newcomers', { newcomers, dot: counts.dot });
+    router.push('/chats?view=chats' as never);
   };
 
   return (
@@ -58,7 +56,13 @@ export function HiButton({ onPress }: { onPress: () => void }) {
       <Animated.View style={wiggle}><HiIcon size={24} /></Animated.View>
       {count > 0 ? (
         <View style={styles.badge}><Text style={styles.badgeText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{badgeCount(count)}</Text></View>
-      ) : dot ? <View style={[styles.dot, !counts.dot && styles.dotPeople]} testID="header-hi-dot" /> : null}
+      ) : dot ? <View style={styles.dot} testID="header-hi-dot" /> : null}
+      {gold && (
+        <View style={[styles.gold, dot && styles.goldLow]} testID="header-hi-newcomers">
+          <Text style={styles.goldWave} maxFontSizeMultiplier={1}>👋</Text>
+          <Text style={styles.goldText} numberOfLines={1} maxFontSizeMultiplier={1.2}>{newcomers > 9 ? '9+' : newcomers}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -70,5 +74,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
                backgroundColor: c.red, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: FontSizes.tiny, lineHeight: 14, fontWeight: '800', color: c.bg },
   dot:       { position: 'absolute', top: 2, right: 2, width: 12, height: 12, borderRadius: 6, backgroundColor: c.red, borderWidth: 2, borderColor: c.bg },
-  dotPeople: { backgroundColor: c.primary },   // only new people: orange
+  gold:      { position: 'absolute', top: -6, right: -6, flexDirection: 'row', alignItems: 'center', gap: 1, height: 20, paddingHorizontal: 5,
+               borderRadius: 10, backgroundColor: c.gold, borderWidth: 2, borderColor: c.bg },
+  goldLow:   { top: undefined, bottom: -6 },   // under the chats' dot
+  goldWave:  { fontSize: 10, lineHeight: 13 },
+  goldText:  { fontSize: FontSizes.tiny, lineHeight: 14, fontWeight: '800', color: c.onGold },
 });

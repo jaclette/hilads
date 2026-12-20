@@ -262,7 +262,9 @@
     "a11yCount_one": "Hi, {{count}} usapang naghihintay",
     "a11yCount_other": "Hi, {{count}} usapang naghihintay",
     "a11yNew": "Hi, may bagong message sa mga chat",
-    "a11yNewPeople": "mga bagong tao"
+    "a11yNewPeople": "mga bagong tao",
+    "a11yNewcomers_one": "{{count}} bagong player na babatiin",
+    "a11yNewcomers_other": "{{count}} bagong player na babatiin"
   },
   "hiHub": {
     "channels": "Mga channel",
@@ -361,7 +363,14 @@
     "peopleCount_other": "{{count}} tao",
     "tapToJoin": "I-tap para sumali sa usapan",
     "groupA11y": "{{name}}, group chat",
-    "messageA11y": "I-message si {{name}}"
+    "messageA11y": "I-message si {{name}}",
+    "justLandedNew_one": "Kararating lang · {{n}} bago",
+    "justLandedNew_other": "Kararating lang · {{n}} bago",
+    "hi": "Hi",
+    "done": "Tapos",
+    "newTag": "BAGO",
+    "newPlayer": "bagong player",
+    "sayHiTo": "Mag-hi kay {{name}}"
   },
   "photoTime": {
     "a11y": "Na-post nang {{time}} sa lokal na oras"

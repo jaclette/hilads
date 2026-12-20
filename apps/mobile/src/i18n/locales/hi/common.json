@@ -262,7 +262,9 @@
     "a11yCount_one": "Hi, {{count}} बातचीत इंतज़ार में",
     "a11yCount_other": "Hi, {{count}} बातचीत इंतज़ार में",
     "a11yNew": "Hi, चैट में नए मैसेज",
-    "a11yNewPeople": "नए लोग"
+    "a11yNewPeople": "नए लोग",
+    "a11yNewcomers_one": "स्वागत के लिए {{count}} नया खिलाड़ी",
+    "a11yNewcomers_other": "स्वागत के लिए {{count}} नए खिलाड़ी"
   },
   "hiHub": {
     "channels": "चैनल",
@@ -361,7 +363,14 @@
     "peopleCount_other": "{{count}} लोग",
     "tapToJoin": "बातचीत में शामिल होने के लिए टैप करो",
     "groupA11y": "{{name}}, ग्रुप चैट",
-    "messageA11y": "{{name}} को मैसेज करो"
+    "messageA11y": "{{name}} को मैसेज करो",
+    "justLandedNew_one": "अभी-अभी आए · {{n}} नया",
+    "justLandedNew_other": "अभी-अभी आए · {{n}} नए",
+    "hi": "Hi",
+    "done": "हो गया",
+    "newTag": "नया",
+    "newPlayer": "नया खिलाड़ी",
+    "sayHiTo": "{{name}} को hi कहो"
   },
   "photoTime": {
     "a11y": "स्थानीय समय {{time}} पर पोस्ट की गई"

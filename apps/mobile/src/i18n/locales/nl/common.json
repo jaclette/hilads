@@ -262,7 +262,9 @@
     "a11yCount_one": "Hi, {{count}} gesprek wacht",
     "a11yCount_other": "Hi, {{count}} gesprekken wachten",
     "a11yNew": "Hi, nieuwe berichten in de chats",
-    "a11yNewPeople": "nieuwe mensen"
+    "a11yNewPeople": "nieuwe mensen",
+    "a11yNewcomers_one": "{{count}} nieuwe speler om te verwelkomen",
+    "a11yNewcomers_other": "{{count}} nieuwe spelers om te verwelkomen"
   },
   "hiHub": {
     "channels": "Kanalen",
@@ -361,7 +363,14 @@
     "peopleCount_other": "{{count}} mensen",
     "tapToJoin": "Tik om mee te praten",
     "groupA11y": "{{name}}, groepschat",
-    "messageA11y": "Stuur {{name}} een bericht"
+    "messageA11y": "Stuur {{name}} een bericht",
+    "justLandedNew_one": "Net geland · {{n}} nieuw",
+    "justLandedNew_other": "Net geland · {{n}} nieuw",
+    "hi": "Hi",
+    "done": "Klaar",
+    "newTag": "NIEUW",
+    "newPlayer": "nieuwe speler",
+    "sayHiTo": "Zeg hi tegen {{name}}"
   },
   "photoTime": {
     "a11y": "Geplaatst om {{time}} lokale tijd"

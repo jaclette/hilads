@@ -32,11 +32,19 @@ export function useWaveState(userId: string, initial: WaveState): WaveState {
   return useSyncExternalStore(subscribe, () => states.get(userId) ?? initial);
 }
 
+/** Of these people, the ones I have waved at (sent or mutual), as a stable key ("a,b"): re-renders when one changes. */
+export function useWavedKey(ids: string[]): string {
+  return useSyncExternalStore(subscribe, () => ids.filter(id => { const s = states.get(id); return s === 'sent' || s === 'mutual'; }).join(','));
+}
+
 /**
  * The wave action for one person: state, busy, and wave(). A guest goes to
  * the sign-up gate; a wave that answers theirs suggests opening a chat.
  */
-export function useWave(user: { id: string; displayName: string }, initial: WaveState, source: WaveSource) {
+/** Where a welcome was sent from (welcome_sent, 2026-12-20). */
+export type WelcomeFrom = 'hi_row' | 'people_just_landed' | 'people_list';
+
+export function useWave(user: { id: string; displayName: string }, initial: WaveState, source: WaveSource, welcomeFrom?: WelcomeFrom) {
   const { t } = useTranslation('members');
   const router = useRouter();
   const { account } = useApp();
@@ -68,6 +76,7 @@ export function useWave(user: { id: string; displayName: string }, initial: Wave
       const r = await sendWave(user.id, source);
       states.set(user.id, r.state); emit();
       track('wave_sent', { source, back: r.back });
+      if (source === 'welcome') track('welcome_sent', { source: welcomeFrom ?? 'people_list' });
       if (r.back) {
         track('wave_returned', { source });
         suggestChat();
@@ -80,7 +89,7 @@ export function useWave(user: { id: string; displayName: string }, initial: Wave
     } finally {
       setBusy(false);
     }
-  }, [account, router, state, busy, user.id, user.displayName, source, suggestChat, t]);
+  }, [account, router, state, busy, user.id, user.displayName, source, welcomeFrom, suggestChat, t]);
 
   return { state, busy, wave };
 }
