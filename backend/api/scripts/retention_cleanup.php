@@ -25,6 +25,7 @@ if (file_exists($envFile)) {
     }
 }
 require_once __DIR__ . '/../src/Database.php';
+require_once __DIR__ . '/../src/ProfileViews.php';
 require_once __DIR__ . '/../src/Retention.php';
 
 $total = 0;

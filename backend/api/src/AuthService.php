@@ -859,6 +859,8 @@ class AuthService
             // Members screen privacy (2026-11-28): both on unless turned off.
             'allowWaves'        => !isset($user['allow_waves']) || DailyProofRepository::bool($user['allow_waves']),
             'showInMembers'     => !isset($user['show_in_members']) || DailyProofRepository::bool($user['show_in_members']),
+            // Profile visitors (2026-12-20): on unless turned off.
+            'showProfileViews'  => !isset($user['show_profile_views']) || DailyProofRepository::bool($user['show_profile_views']),
         ]);
     }
 

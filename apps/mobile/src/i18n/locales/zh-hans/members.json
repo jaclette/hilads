@@ -131,5 +131,30 @@
   },
   "newcomer": "你是新来的：和你的城市打个招呼吧",
   "pickCity": "选择你的城市，加入它的伙伴圈",
-  "rowMessageA11y": "给 {{name}} 发消息"
+  "rowMessageA11y": "给 {{name}} 发消息",
+  "visitors": {
+    "title": "主页访客",
+    "section": {
+      "today_one": "今天 · {{count}}",
+      "today_other": "今天 · {{count}}",
+      "week_one": "本周早些时候 · {{count}}",
+      "week_other": "本周早些时候 · {{count}}",
+      "earlier_one": "更早 · {{count}}",
+      "earlier_other": "更早 · {{count}}"
+    },
+    "summary_one": "人本周看过你的主页",
+    "summary_other": "人本周看过你的主页",
+    "summaryA11y_one": "本周有 {{count}} 人看过你的主页",
+    "summaryA11y_other": "本周有 {{count}} 人看过你的主页",
+    "row_one": "本周 {{count}} 位主页访客",
+    "row_other": "本周 {{count}} 位主页访客",
+    "hiddenTitle": "你正在私密浏览",
+    "hiddenBody": "你关闭了“查看主页时显示”，所以你也看不到自己的访客。",
+    "turnOn": "重新开启",
+    "empty": "还没有人看过你的主页。发布今天的照片，让大家注意到你。",
+    "emptyCta": "去 Today",
+    "setting": "查看主页时显示",
+    "settingShort": "对方会看到你的访问",
+    "settingLine": "对方能看到你看过他们的主页。关闭即可私密浏览，但你也看不到自己的访客。"
+  }
 }

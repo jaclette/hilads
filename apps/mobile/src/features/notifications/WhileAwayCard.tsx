@@ -1,3 +1,4 @@
+import { inboxLink } from './inboxLink';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
 import Animated, { FadeInDown, FadeOutUp, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -204,7 +205,7 @@ export function WhileAwayCard() {
       leave(() => router.navigate('/(tabs)/trip' as never), null);
       return;
     }
-    const link = main.deep_link;
+    const link = inboxLink(main);
     const readIds = single ? ids : sorted.filter(i => i.type === main.type && sameKey(i, main)).flatMap(i => i.ids);
     track('away_card_opened', { type: main.type, single, more });
     leave(() => {

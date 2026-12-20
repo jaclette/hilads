@@ -131,5 +131,30 @@
   },
   "newcomer": "はじめまして：あなたの街にあいさつしよう",
   "pickCity": "都市を選ぶとクルーに表示されます",
-  "rowMessageA11y": "{{name}}にメッセージ"
+  "rowMessageA11y": "{{name}}にメッセージ",
+  "visitors": {
+    "title": "プロフィールの訪問者",
+    "section": {
+      "today_one": "今日 · {{count}}",
+      "today_other": "今日 · {{count}}",
+      "week_one": "今週の前半 · {{count}}",
+      "week_other": "今週の前半 · {{count}}",
+      "earlier_one": "それ以前 · {{count}}",
+      "earlier_other": "それ以前 · {{count}}"
+    },
+    "summary_one": "人が今週あなたのプロフィールを見ました",
+    "summary_other": "人が今週あなたのプロフィールを見ました",
+    "summaryA11y_one": "今週{{count}}人があなたのプロフィールを見ました",
+    "summaryA11y_other": "今週{{count}}人があなたのプロフィールを見ました",
+    "row_one": "今週のプロフィール訪問者 {{count}}人",
+    "row_other": "今週のプロフィール訪問者 {{count}}人",
+    "hiddenTitle": "非公開で閲覧中",
+    "hiddenBody": "「プロフィールを見たことを表示」をオフにしているため、自分の訪問者も表示されません。",
+    "turnOn": "オンに戻す",
+    "empty": "まだ誰もプロフィールを見ていません。今日の写真を投稿して注目されよう。",
+    "emptyCta": "Todayへ",
+    "setting": "プロフィールを見たことを表示",
+    "settingShort": "訪問が相手に見えます",
+    "settingLine": "プロフィールを見たことが相手に表示されます。オフにすると非公開で閲覧できますが、自分の訪問者も表示されなくなります。"
+  }
 }

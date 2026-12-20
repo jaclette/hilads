@@ -12,10 +12,10 @@ import type { DailyChallenge, DailyProof } from '@/types';
  * comments on that comment (a comment notification).
  */
 export function openPhotoFeed(proofs: DailyProof[], startId: string | null, source: string,
-  opts: { challenge?: DailyChallenge | null; share?: boolean; comment?: number | null } = {}): void {
+  opts: { challenge?: DailyChallenge | null; share?: boolean; comment?: number | null; voters?: boolean } = {}): void {
   if (proofs.length === 0) return;
   const key = `${source}-${Date.now()}`;
   handOffList(key, proofs, opts.challenge ?? null);
-  const extra = `${opts.share ? '&share=1' : ''}${opts.comment !== undefined ? `&comment=${opts.comment ?? ''}` : ''}`;
+  const extra = `${opts.share ? '&share=1' : ''}${opts.comment !== undefined ? `&comment=${opts.comment ?? ''}` : ''}${opts.voters ? '&voters=1' : ''}`;
   router.push(`/daily/photos?list=${key}&proof=${startId ?? proofs[0].id}&source=${source}${extra}` as never);
 }

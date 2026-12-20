@@ -88,6 +88,16 @@ export function fetchWaveStates(ids: string[]): Promise<Record<string, WaveState
   return api.get<{ states: Record<string, WaveState> }>(`/waves/state?ids=${ids.map(encodeURIComponent).join(',')}`).then(r => r.states ?? {});
 }
 
-export function savePrivacy(p: { allowWaves?: boolean; showInMembers?: boolean }): Promise<{ allowWaves: boolean; showInMembers: boolean }> {
+export function savePrivacy(p: { allowWaves?: boolean; showInMembers?: boolean; showProfileViews?: boolean }): Promise<{ allowWaves: boolean; showInMembers: boolean; showProfileViews?: boolean }> {
   return api.post('/me/privacy', p);
+}
+
+/** Profile visitors (2026-12-20): someone who checked my profile in the last 30 days, their latest visit. */
+export interface ProfileVisitor {
+  id: string; username: string | null; displayName: string; photo: string | null; isNew: boolean;
+  country: string | null; cityName: string | null; viewedAt: number; wave: WaveState; dm: boolean;
+}
+/** hidden: my "Show when I check a profile" is off; week: distinct visitors in 7 days (first page only). */
+export function fetchProfileVisitors(offset = 0): Promise<{ hidden: boolean; week: number | null; items: ProfileVisitor[]; nextOffset: number | null }> {
+  return api.get(`/me/profile-visitors?offset=${offset}&limit=40`);
 }

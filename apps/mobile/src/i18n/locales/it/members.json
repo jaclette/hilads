@@ -132,5 +132,30 @@
   },
   "newcomer": "Sei nuovo qui: saluta la tua città",
   "pickCity": "Scegli la tua città per comparire nella sua crew",
-  "rowMessageA11y": "Scrivi a {{name}}"
+  "rowMessageA11y": "Scrivi a {{name}}",
+  "visitors": {
+    "title": "Visitatori del profilo",
+    "section": {
+      "today_one": "Oggi · {{count}}",
+      "today_other": "Oggi · {{count}}",
+      "week_one": "Prima questa settimana · {{count}}",
+      "week_other": "Prima questa settimana · {{count}}",
+      "earlier_one": "Prima · {{count}}",
+      "earlier_other": "Prima · {{count}}"
+    },
+    "summary_one": "persona ha visto il tuo profilo questa settimana",
+    "summary_other": "persone hanno visto il tuo profilo questa settimana",
+    "summaryA11y_one": "{{count}} persona ha visto il tuo profilo questa settimana",
+    "summaryA11y_other": "{{count}} persone hanno visto il tuo profilo questa settimana",
+    "row_one": "{{count}} visitatore del profilo questa settimana",
+    "row_other": "{{count}} visitatori del profilo questa settimana",
+    "hiddenTitle": "Stai navigando in privato",
+    "hiddenBody": "Hai disattivato «Mostra quando guardo un profilo», quindi non vedi nemmeno i tuoi visitatori.",
+    "turnOn": "Riattivalo",
+    "empty": "Nessuno ha ancora visto il tuo profilo. Pubblica la foto di oggi per farti notare.",
+    "emptyCta": "Vai a Oggi",
+    "setting": "Mostra quando guardo un profilo",
+    "settingShort": "Gli altri vedono la tua visita",
+    "settingLine": "Gli altri possono vedere che hai guardato il loro profilo. Disattivalo per navigare in privato; non vedrai nemmeno i tuoi visitatori."
+  }
 }

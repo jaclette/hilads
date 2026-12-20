@@ -131,5 +131,30 @@
   },
   "newcomer": "Kamu baru di sini: sapa kotamu",
   "pickCity": "Pilih kotamu agar muncul di crew-nya",
-  "rowMessageA11y": "Kirim pesan ke {{name}}"
+  "rowMessageA11y": "Kirim pesan ke {{name}}",
+  "visitors": {
+    "title": "Pengunjung profil",
+    "section": {
+      "today_one": "Hari ini · {{count}}",
+      "today_other": "Hari ini · {{count}}",
+      "week_one": "Sebelumnya minggu ini · {{count}}",
+      "week_other": "Sebelumnya minggu ini · {{count}}",
+      "earlier_one": "Sebelumnya · {{count}}",
+      "earlier_other": "Sebelumnya · {{count}}"
+    },
+    "summary_one": "orang melihat profilmu minggu ini",
+    "summary_other": "orang melihat profilmu minggu ini",
+    "summaryA11y_one": "{{count}} orang melihat profilmu minggu ini",
+    "summaryA11y_other": "{{count}} orang melihat profilmu minggu ini",
+    "row_one": "{{count}} pengunjung profil minggu ini",
+    "row_other": "{{count}} pengunjung profil minggu ini",
+    "hiddenTitle": "Kamu menjelajah secara privat",
+    "hiddenBody": "Kamu mematikan \"Tampilkan saat aku melihat profil\", jadi kamu juga tidak melihat pengunjungmu.",
+    "turnOn": "Nyalakan lagi",
+    "empty": "Belum ada yang melihat profilmu. Posting foto hari ini supaya diperhatikan.",
+    "emptyCta": "Ke Hari ini",
+    "setting": "Tampilkan saat aku melihat profil",
+    "settingShort": "Orang lain melihat kunjunganmu",
+    "settingLine": "Orang bisa melihat bahwa kamu melihat profil mereka. Matikan untuk menjelajah secara privat; kamu juga tidak akan melihat pengunjungmu."
+  }
 }

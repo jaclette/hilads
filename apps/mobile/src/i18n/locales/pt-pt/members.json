@@ -132,5 +132,30 @@
   },
   "newcomer": "És novo aqui: diz olá à tua cidade",
   "pickCity": "Escolhe a tua cidade para apareceres na malta dela",
-  "rowMessageA11y": "Enviar mensagem a {{name}}"
+  "rowMessageA11y": "Enviar mensagem a {{name}}",
+  "visitors": {
+    "title": "Visitas ao perfil",
+    "section": {
+      "today_one": "Hoje · {{count}}",
+      "today_other": "Hoje · {{count}}",
+      "week_one": "Antes esta semana · {{count}}",
+      "week_other": "Antes esta semana · {{count}}",
+      "earlier_one": "Antes · {{count}}",
+      "earlier_other": "Antes · {{count}}"
+    },
+    "summary_one": "pessoa viu o teu perfil esta semana",
+    "summary_other": "pessoas viram o teu perfil esta semana",
+    "summaryA11y_one": "{{count}} pessoa viu o teu perfil esta semana",
+    "summaryA11y_other": "{{count}} pessoas viram o teu perfil esta semana",
+    "row_one": "{{count}} visita ao perfil esta semana",
+    "row_other": "{{count}} visitas ao perfil esta semana",
+    "hiddenTitle": "Estás a navegar em privado",
+    "hiddenBody": "Desativaste \"Mostrar quando vejo um perfil\", por isso também não vês as tuas próprias visitas.",
+    "turnOn": "Voltar a ativar",
+    "empty": "Ainda ninguém viu o teu perfil. Publica a foto de hoje para seres notado.",
+    "emptyCta": "Ir para Hoje",
+    "setting": "Mostrar quando vejo um perfil",
+    "settingShort": "Os outros veem a tua visita",
+    "settingLine": "As pessoas podem ver que viste o perfil delas. Desativa para navegar em privado; também não verás as tuas próprias visitas."
+  }
 }

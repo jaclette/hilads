@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { BASE_URL, Space, Radius, Spacing, Type, buildCityUrl, sharePrefix, type ThemeColors } from '@/constants';
 import { HeaderInbox } from '@/features/shell/HeaderInbox';
-import { Avatar, AvatarSize, Button, Card, CityFlag, IconButton, ModeLabel, ScreenHeader, Segmented } from '@/ui';
+import { Avatar, AvatarSize, Button, Card, CityFlag, IconButton, ModeLabel, ScreenHeader, Segmented, Tappable } from '@/ui';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import type { ShareContent } from '@/features/share/content';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
@@ -58,6 +58,7 @@ let lastTab: Tab | null = null;
 
 export default function PassportScreen() {
   const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
   const { t, i18n: i18 } = useTranslation('me');
   const router = useRouter();
   const reduceMotion = useReducedMotion();
@@ -253,6 +254,17 @@ export default function PassportScreen() {
             onCompleteShown={completion.celebrated}
             compact={tab === 'progress' || tab === 'mine'}
           />
+          {/* Profile visitors (2026-12-20): near the stats, only when someone came this week. */}
+          {(stats?.profileVisitorsWeek ?? 0) > 0 && (
+            <Tappable style={styles.visitors} onPress={() => router.push('/profile-visitors?source=profile_row' as never)} accessibilityRole="button"
+                      testID="passport-visitors">
+              <Ionicons name="eye-outline" size={20} color={colors.primaryOnTint} />
+              <Text style={styles.visitorsText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                {t('visitors.row', { ns: 'members', count: stats!.profileVisitorsWeek! })}
+              </Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.primaryOnTint} />
+            </Tappable>
+          )}
         </View>
         {/* Sticks to the top once the card scrolls away. */}
         <View style={styles.tabs}>
@@ -338,6 +350,9 @@ function Identity({ name, photo, mode, cityName, cityCountry, since = null, stat
 }
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
+  visitors:     { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 48, marginTop: Space.md, paddingHorizontal: Space.lg,
+                  borderRadius: Radius.card, backgroundColor: c.primaryTint },
+  visitorsText: { ...Type.label, fontSize: 15, fontWeight: '800', color: c.primaryOnTint, flex: 1 },
   skelBlock: { borderRadius: Radius.card, backgroundColor: c.bg3 },
   container:      { flex: 1, backgroundColor: c.bg },
   body:           { paddingHorizontal: Spacing.md, paddingBottom: Spacing.xl, gap: Space.lg },

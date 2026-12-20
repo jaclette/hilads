@@ -7,6 +7,7 @@
  * the preferences (their own screen). New notifications slide in at the top.
  */
 
+import { inboxLink } from '@/features/notifications/inboxLink';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, SectionList, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming, Easing } from 'react-native-reanimated';
@@ -126,7 +127,7 @@ export default function NotificationsScreen() {
       readLocally(item.ids, true);
       markNotificationsRead(item.ids).then(refreshNotifCounts);
     }
-    const link = item.deep_link;
+    const link = inboxLink(item);
     if (!link) return;
     if (link.startsWith('/user/') && !canAccessProfile(account)) return;
     router.push(link as never);
@@ -348,3 +349,4 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   skelBody:      { flex: 1, gap: Space.sm },
   skelLine:      { height: 12, borderRadius: 6, backgroundColor: c.bg3 },
 });
+

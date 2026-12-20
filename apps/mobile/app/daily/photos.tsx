@@ -79,8 +79,8 @@ function PhotosScreenContent() {
   const router = useRouter();
   const { account, identity, city } = useApp();
   const guestId = account ? null : identity?.guestId ?? null;
-  const { proof: pinnedId, source, tab: tabParam, country, list: listKey, share: shareParam, comment: commentParam } =
-    useLocalSearchParams<{ proof?: string; source?: string; tab?: string; country?: string; list?: string; share?: string; comment?: string }>();
+  const { proof: pinnedId, source, tab: tabParam, country, list: listKey, share: shareParam, comment: commentParam, voters: votersParam } =
+    useLocalSearchParams<{ proof?: string; source?: string; tab?: string; country?: string; list?: string; share?: string; comment?: string; voters?: string }>();
   // A handed list (openPhotoFeed: a ranking, a day's or a profile's photos…): played in its order,
   // opening on the tapped photo (the ones before it a scroll up), no tabs; with its challenge when
   // it isn't today's (Share).
@@ -182,6 +182,8 @@ function PhotosScreenContent() {
     const c = shareChallengeOf(start);
     if (shareParam === '1' && c) setShare(proofShare(start, c));
     if (commentParam !== undefined) setTimeout(() => openPhotoComments(commentsTargetOf(start, Number(commentParam) || null)), 450);
+    // ?voters=1 (several people liked it): "Who voted" over the photo at once.
+    else if (votersParam === '1') setTimeout(() => setVotersOf(start.id), 450);
   }, [challenge?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const switchTab = (next: Tab) => {

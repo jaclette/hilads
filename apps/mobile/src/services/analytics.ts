@@ -116,6 +116,9 @@ export type AnalyticsEvent =
   // Today's country stories and mosaic: story { country, unseen }, tile { country }, play { has_photos }.
   | 'today_countries_story'
   | 'today_countries_tile'
+  | 'profile_visitors_opened'   // { source: notification | profile_row } the Profile visitors screen (2026-12-20)
+  | 'profile_visitors_wave'     // { new } a wave sent from it
+  | 'privacy_profile_views_changed' // { on, source: settings | visitors_screen } "Show when I check a profile"
   | 'hi_opened_newcomers'       // { newcomers, dot } Hi opened from the header button showing the gold newcomers badge (2026-12-20)
   | 'welcome_sent'              // { source: hi_row | people_just_landed | people_list } a welcome to a new player (2026-12-20)
   | 'hi_newcomers_see_all'      // { total } "+k See all" in the Chats newcomers row

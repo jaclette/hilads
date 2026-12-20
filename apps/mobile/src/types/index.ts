@@ -628,6 +628,8 @@ export interface User {
   promoConsent?: 'yes' | 'no' | null;
   /** Members screen privacy (absent = on). */
   allowWaves?: boolean;
+  /** Profile visitors (2026-12-20): "Show when I check a profile", on unless turned off. */
+  showProfileViews?: boolean;
   showInMembers?: boolean;
   /** Show the one-time "Allow Hilads to feature your photos?" ask (photos posted before the clause). */
   promoAsk?: boolean;
@@ -1255,6 +1257,8 @@ export interface PhotoComment {
 }
 
 export interface DailyUserStats {
+  /** My own Passport: distinct profile visitors in 7 days (2026-12-20; null for others, absent from an older server). */
+  profileVisitorsWeek?: number | null;
   currentStreak: number;
   bestStreak:    number;
   completed:     number;

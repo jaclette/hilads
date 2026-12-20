@@ -2074,8 +2074,10 @@ $router->add('GET', '/api/v1/users/{userId}', function (array $params) {
         ],
     );
 
+    // Profile visitors (2026-12-20): the visit, unless my "Show when I check a profile" is off (then no notification either).
+    ProfileViews::record($viewer, $user['id']);
     // Profile view notification - deferred so PushService HTTP calls don't block the response.
-    if ($viewer['id'] !== $user['id']) {
+    if ($viewer['id'] !== $user['id'] && ProfileViews::shows($viewer)) {
         $targetId   = $user['id'];
         $viewerId   = $viewer['id'];
         $viewerName = $viewer['display_name'] ?? 'Someone';
@@ -14537,6 +14539,8 @@ $router->add('GET', '/api/v1/users/{userId}/daily', function (array $params) {
     // Scoring v2: season medals ([{season, rank, points}]) and this week's Perfect week progress.
     $today = DailyClock::currentDate();
     Response::json(DailyResults::userStats($user['id'], $viewer['id'], $user) + [
+        // My own Passport: "{n} profile visitors this week" (2026-12-20; others never see it).
+        'profileVisitorsWeek' => $userId === $viewer['id'] ? ProfileViews::weekCount($user) : null,
         'seasonMedals' => DailySeasons::medals($user['id']),
         'invitedBy'    => Invites::invitedBy($user['id']),
         'week'         => Scoring::isV2(Scoring::week($today)[1])
@@ -15681,13 +15685,30 @@ $router->add('GET', '/api/v1/waves/state', function () {
 $router->add('POST', '/api/v1/me/privacy', function () {
     $user = AuthService::requireAuth();
     $body = Request::json() ?? [];
-    foreach (['allowWaves' => 'allow_waves', 'showInMembers' => 'show_in_members'] as $key => $col) {
+    $cols = ['allowWaves' => 'allow_waves', 'showInMembers' => 'show_in_members'] + (ProfileViews::ready() ? ['showProfileViews' => 'show_profile_views'] : []);
+    foreach ($cols as $key => $col) {
         if (array_key_exists($key, $body)) {
             Database::pdo()->prepare("UPDATE users SET {$col} = ? WHERE id = ?")->execute([$body[$key] ? 1 : 0, $user['id']]);
+        }
+    }
+    // Browsing privately: my past visits leave everyone's lists, and their "checked your profile" rows go too.
+    if (array_key_exists('showProfileViews', $body) && !$body['showProfileViews'] && ProfileViews::ready()) {
+        ProfileViews::forgetViewer($user['id']);
+        try {
+            Database::pdo()->prepare("DELETE FROM notifications WHERE type = 'profile_view' AND data->>'viewerId' = ?")->execute([$user['id']]);
+        } catch (\Throwable $e) {
+            error_log('[profile_views] notifications: ' . $e->getMessage());
         }
     }
     Cache::forget('members_line_world');
     $fresh = UserRepository::findById($user['id']) ?? $user;
     Response::json(['allowWaves' => DailyProofRepository::bool($fresh['allow_waves'] ?? true),
-                    'showInMembers' => DailyProofRepository::bool($fresh['show_in_members'] ?? true)]);
+                    'showInMembers' => DailyProofRepository::bool($fresh['show_in_members'] ?? true),
+                    'showProfileViews' => ProfileViews::shows($fresh)]);
+});
+
+// GET /api/v1/me/profile-visitors?offset= → {hidden, week, items, nextOffset} (2026-12-20, ProfileViews::page)
+$router->add('GET', '/api/v1/me/profile-visitors', function () {
+    $user = AuthService::requireAuth();
+    Response::json(ProfileViews::page($user, (int) ($_GET['offset'] ?? 0), (int) ($_GET['limit'] ?? ProfileViews::PAGE)));
 });

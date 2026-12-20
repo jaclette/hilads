@@ -44,7 +44,7 @@ export function useWavedKey(ids: string[]): string {
 /** Where a welcome was sent from (welcome_sent, 2026-12-20). */
 export type WelcomeFrom = 'hi_row' | 'people_just_landed' | 'people_list';
 
-export function useWave(user: { id: string; displayName: string }, initial: WaveState, source: WaveSource, welcomeFrom?: WelcomeFrom) {
+export function useWave(user: { id: string; displayName: string }, initial: WaveState, source: WaveSource, welcomeFrom?: WelcomeFrom, onSent?: () => void) {
   const { t } = useTranslation('members');
   const router = useRouter();
   const { account } = useApp();
@@ -77,6 +77,7 @@ export function useWave(user: { id: string; displayName: string }, initial: Wave
       states.set(user.id, r.state); emit();
       track('wave_sent', { source, back: r.back });
       if (source === 'welcome') track('welcome_sent', { source: welcomeFrom ?? 'people_list' });
+      onSent?.();
       if (r.back) {
         track('wave_returned', { source });
         suggestChat();
@@ -89,7 +90,7 @@ export function useWave(user: { id: string; displayName: string }, initial: Wave
     } finally {
       setBusy(false);
     }
-  }, [account, router, state, busy, user.id, user.displayName, source, welcomeFrom, suggestChat, t]);
+  }, [account, router, state, busy, user.id, user.displayName, source, welcomeFrom, onSent, suggestChat, t]);
 
   return { state, busy, wave };
 }

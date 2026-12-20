@@ -408,6 +408,10 @@ function resolvePushRoute(data: NotifData): string | null {
       return proofId ? `/daily/${day}?source=push&proof=${encodeURIComponent(proofId)}&comment=${commentId ?? ''}` : '/notifications';
     }
 
+    // Someone checked my profile (one or several, 2026-12-20): Profile visitors, never only the last one.
+    case 'profile_view':
+      return '/profile-visitors?source=notification';
+
     case 'daily_vote':
     case 'daily_twist_completed': {
       // Someone liked my photo / did my Local Twist → that photo.

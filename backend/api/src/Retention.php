@@ -31,6 +31,9 @@ final class Retention
             ['notifications > ' . self::VISIBLE_DAYS . ' days', 'notifications', 'id',
              "type NOT IN ({$hidden}) AND created_at < now() - interval '" . self::VISIBLE_DAYS . " days'"
              . " AND NOT (type IN ('challenge_group_result_photo', 'challenge_group_result_meet') AND NOT is_read)"],
+            // Profile visitors (2026-12-20): a visit is kept 30 days.
+            ['profile visits > ' . ProfileViews::DAYS . ' days', 'profile_views', 'viewer_id, target_id',
+             "viewed_at < now() - interval '" . ProfileViews::DAYS . " days'"],
             // Rate limit buckets whose window ended (the longest window is a day); counted again from 1 if they come back.
             ['rate limit buckets > 1 day', 'rate_limit_buckets', 'bucket_key', "window_start < now() - interval '1 day'"],
         ];

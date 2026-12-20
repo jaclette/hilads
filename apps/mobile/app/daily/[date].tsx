@@ -60,8 +60,8 @@ export default function DailySheetScreen() {
 }
 
 function DailySheetScreenContent() {
-  const { date: dateParam, proof: proofParam, source, push_type: pushType, share, comment: commentParam } =
-    useLocalSearchParams<{ date: string; proof?: string; source?: string; push_type?: string; share?: string; comment?: string }>();
+  const { date: dateParam, proof: proofParam, source, push_type: pushType, share, comment: commentParam, voters } =
+    useLocalSearchParams<{ date: string; proof?: string; source?: string; push_type?: string; share?: string; comment?: string; voters?: string }>();
   const { city } = useApp();
   // /daily/today from the hero: today's date is already known (no loader).
   const [date, setDate] = useState<string | null>(dateParam && dateParam !== 'today' ? dateParam : getLastToday()?.challenge?.date ?? null);
@@ -75,7 +75,7 @@ function DailySheetScreenContent() {
   }, [date, city?.channelId]);
 
   if (!date) return <Loading />;   // a cold deep link only: the frame with placeholders
-  return <Challenge date={date} openProofId={proofParam ?? null} source={source ?? null} pushType={pushType ?? null} shareProof={share === '1'} commentParam={commentParam} />;
+  return <Challenge date={date} openProofId={proofParam ?? null} source={source ?? null} pushType={pushType ?? null} shareProof={share === '1'} commentParam={commentParam} votersParam={voters === '1'} />;
 }
 
 function Loading() {
@@ -89,11 +89,13 @@ function Loading() {
   );
 }
 
-function Challenge({ date, openProofId, source, pushType, shareProof, commentParam }: {
+function Challenge({ date, openProofId, source, pushType, shareProof, commentParam, votersParam = false }: {
   date: string; openProofId: string | null; source: string | null; pushType: string | null;
   /** ?share=1: open the share sheet on the ?proof= one (mine, from yesterday's podium). */
   shareProof: boolean;
   /** ?comment=<id>: open the ?proof= one's comments on that comment (a comment notification). */
+  /** ?voters=1: open the ?proof= one with "Who voted" (a grouped like notification, 2026-12-20). */
+  votersParam?: boolean;
   commentParam?: string;
 }) {
   const styles = useThemedStyles(makeStyles);
@@ -161,14 +163,14 @@ function Challenge({ date, openProofId, source, pushType, shareProof, commentPar
     const local = sheet.proofs.find(p => p.id === openProofId) ?? (sheet.myProof?.id === openProofId ? sheet.myProof : null);
     // ?comment=<id> (a comment push or bell row): its comments open over the photo, on that comment.
     const show = (p: DailyProof) => openProof(p, source ?? 'challenge_link', {
-      share: shareProof, comment: commentParam !== undefined ? Number(commentParam) || null : undefined,
+      share: shareProof, comment: commentParam !== undefined ? Number(commentParam) || null : undefined, voters: votersParam,
     });
     if (local) { show(local); return; }
     fetchDailyProof(openProofId).then(show).catch(() => {});
   }, [openProofId, sheet]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A photo of this day opens in the feed (the one photo viewer), the day's photos around it.
-  const openProof = (p: DailyProof, from: string, opts: { share?: boolean; comment?: number | null } = {}) => {
+  const openProof = (p: DailyProof, from: string, opts: { share?: boolean; comment?: number | null; voters?: boolean } = {}) => {
     const all = sheet?.proofs ?? [];
     openPhotoFeed(all.some(x => x.id === p.id) ? all : [p, ...all], p.id, from, { challenge, ...opts });
   };

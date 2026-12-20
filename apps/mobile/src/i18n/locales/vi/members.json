@@ -131,5 +131,30 @@
   },
   "newcomer": "Bạn mới đến: chào thành phố của bạn nhé",
   "pickCity": "Chọn thành phố để xuất hiện trong hội",
-  "rowMessageA11y": "Nhắn cho {{name}}"
+  "rowMessageA11y": "Nhắn cho {{name}}",
+  "visitors": {
+    "title": "Người xem hồ sơ",
+    "section": {
+      "today_one": "Hôm nay · {{count}}",
+      "today_other": "Hôm nay · {{count}}",
+      "week_one": "Đầu tuần này · {{count}}",
+      "week_other": "Đầu tuần này · {{count}}",
+      "earlier_one": "Trước đó · {{count}}",
+      "earlier_other": "Trước đó · {{count}}"
+    },
+    "summary_one": "người đã xem hồ sơ của bạn tuần này",
+    "summary_other": "người đã xem hồ sơ của bạn tuần này",
+    "summaryA11y_one": "{{count}} người đã xem hồ sơ của bạn tuần này",
+    "summaryA11y_other": "{{count}} người đã xem hồ sơ của bạn tuần này",
+    "row_one": "{{count}} người xem hồ sơ tuần này",
+    "row_other": "{{count}} người xem hồ sơ tuần này",
+    "hiddenTitle": "Bạn đang xem ẩn danh",
+    "hiddenBody": "Bạn đã tắt \"Hiện khi tôi xem hồ sơ\", nên bạn cũng không thấy người xem hồ sơ của mình.",
+    "turnOn": "Bật lại",
+    "empty": "Chưa ai xem hồ sơ của bạn. Đăng ảnh hôm nay để được chú ý.",
+    "emptyCta": "Đến Today",
+    "setting": "Hiện khi tôi xem hồ sơ",
+    "settingShort": "Người khác thấy lượt xem của bạn",
+    "settingLine": "Mọi người có thể thấy bạn đã xem hồ sơ của họ. Tắt để xem ẩn danh; bạn cũng sẽ không thấy người xem hồ sơ của mình."
+  }
 }

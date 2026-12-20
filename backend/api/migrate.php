@@ -6175,4 +6175,18 @@ run($pdo, "
     )
 ", 'people_seen');
 
+// Profile visitors (owner, 2026-12-20): one row per visitor and profile, the latest visit; kept 30 days (Retention).
+// users.show_profile_views: off = my visits aren't recorded (and my own list stays hidden).
+// Reversal: DROP TABLE profile_views; ALTER TABLE users DROP COLUMN show_profile_views;
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS profile_views (
+        viewer_id TEXT        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        target_id TEXT        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        viewed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (viewer_id, target_id)
+    )
+", 'profile_views');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_profile_views_target ON profile_views (target_id, viewed_at DESC)", 'idx_profile_views_target');
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS show_profile_views BOOLEAN NOT NULL DEFAULT TRUE", 'users.show_profile_views');
+
 echo "\nDone.\n";

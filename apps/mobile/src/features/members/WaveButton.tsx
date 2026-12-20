@@ -13,7 +13,7 @@ import { useWave, waveLabelKey, type WelcomeFrom } from './wave';
  * `badge` the small round 👋 on a Here now avatar. A pill that is done stays visible but
  * quiet; a mutual wave opens the "say hi in a chat" suggestion.
  */
-export function WaveButton({ user, initial, source, variant = 'pill', welcome, welcomeFrom, iconWhenTight = false, testID }: {
+export function WaveButton({ user, initial, source, variant = 'pill', welcome, welcomeFrom, onSent, iconWhenTight = false, testID }: {
   user: { id: string; displayName: string };
   initial: WaveState;
   source: WaveSource;
@@ -22,6 +22,8 @@ export function WaveButton({ user, initial, source, variant = 'pill', welcome, w
   welcome?: boolean;
   /** Where a welcome is sent from (the welcome_sent event). */
   welcomeFrom?: WelcomeFrom;
+  /** After a wave went through (an extra analytics event). */
+  onSent?: () => void;
   /** A narrow place (the Just landed cards): when the label would wrap (German, large text), the icon alone. */
   iconWhenTight?: boolean;
   testID?: string;
@@ -29,7 +31,7 @@ export function WaveButton({ user, initial, source, variant = 'pill', welcome, w
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('members');
-  const { state, busy, wave } = useWave(user, initial, source, welcomeFrom);
+  const { state, busy, wave } = useWave(user, initial, source, welcomeFrom, onSent);
   const [tight, setTight] = useState(false);
   const done = state === 'sent' || state === 'mutual';
   const label = welcome && (state === 'none' || state === 'sent') ? t(state === 'none' ? 'welcome.cta' : 'welcome.done') : t(waveLabelKey(state));

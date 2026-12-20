@@ -132,5 +132,30 @@
   },
   "newcomer": "Tu es nouveau ici : dis bonjour à ta ville",
   "pickCity": "Choisis ta ville pour apparaître dans sa team",
-  "rowMessageA11y": "Écrire à {{name}}"
+  "rowMessageA11y": "Écrire à {{name}}",
+  "visitors": {
+    "title": "Visiteurs du profil",
+    "section": {
+      "today_one": "Aujourd'hui · {{count}}",
+      "today_other": "Aujourd'hui · {{count}}",
+      "week_one": "Plus tôt cette semaine · {{count}}",
+      "week_other": "Plus tôt cette semaine · {{count}}",
+      "earlier_one": "Avant · {{count}}",
+      "earlier_other": "Avant · {{count}}"
+    },
+    "summary_one": "personne a vu ton profil cette semaine",
+    "summary_other": "personnes ont vu ton profil cette semaine",
+    "summaryA11y_one": "{{count}} personne a vu ton profil cette semaine",
+    "summaryA11y_other": "{{count}} personnes ont vu ton profil cette semaine",
+    "row_one": "{{count}} visiteur du profil cette semaine",
+    "row_other": "{{count}} visiteurs du profil cette semaine",
+    "hiddenTitle": "Tu navigues en privé",
+    "hiddenBody": "Tu as désactivé « Montrer quand je regarde un profil », donc tu ne vois pas non plus tes visiteurs.",
+    "turnOn": "Le réactiver",
+    "empty": "Personne n'a encore vu ton profil. Poste la photo du jour pour te faire remarquer.",
+    "emptyCta": "Aller à Aujourd'hui",
+    "setting": "Montrer quand je regarde un profil",
+    "settingShort": "Les autres voient ta visite",
+    "settingLine": "Les autres voient que tu as regardé leur profil. Désactive pour naviguer en privé ; tu ne verras pas non plus tes visiteurs."
+  }
 }

@@ -132,5 +132,30 @@
   },
   "newcomer": "Je bent nieuw hier: zeg hoi tegen je stad",
   "pickCity": "Kies je stad om in de crew te verschijnen",
-  "rowMessageA11y": "{{name}} een bericht sturen"
+  "rowMessageA11y": "{{name}} een bericht sturen",
+  "visitors": {
+    "title": "Profielbezoekers",
+    "section": {
+      "today_one": "Vandaag · {{count}}",
+      "today_other": "Vandaag · {{count}}",
+      "week_one": "Eerder deze week · {{count}}",
+      "week_other": "Eerder deze week · {{count}}",
+      "earlier_one": "Eerder · {{count}}",
+      "earlier_other": "Eerder · {{count}}"
+    },
+    "summary_one": "persoon bekeek deze week je profiel",
+    "summary_other": "mensen bekeken deze week je profiel",
+    "summaryA11y_one": "{{count}} persoon bekeek deze week je profiel",
+    "summaryA11y_other": "{{count}} mensen bekeken deze week je profiel",
+    "row_one": "{{count}} profielbezoeker deze week",
+    "row_other": "{{count}} profielbezoekers deze week",
+    "hiddenTitle": "Je kijkt privé rond",
+    "hiddenBody": "Je hebt \"Laten zien als ik een profiel bekijk\" uitgezet, dus je ziet ook je eigen bezoekers niet.",
+    "turnOn": "Weer aanzetten",
+    "empty": "Nog niemand heeft je profiel bekeken. Post de foto van vandaag om op te vallen.",
+    "emptyCta": "Naar Vandaag",
+    "setting": "Laten zien als ik een profiel bekijk",
+    "settingShort": "Anderen zien je bezoek",
+    "settingLine": "Anderen kunnen zien dat je hun profiel hebt bekeken. Zet dit uit om privé rond te kijken; je ziet dan ook je eigen bezoekers niet."
+  }
 }
