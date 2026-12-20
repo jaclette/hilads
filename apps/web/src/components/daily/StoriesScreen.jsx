@@ -11,7 +11,7 @@ import { AnswerChip, captionRepeatsAnswer } from './compareShared'
 import { shareLink } from '../../lib/shareLink'
 import { lastCountries, rememberCountries } from './countryOrder'
 import { LocalPassBadge, ReportProofSheet, getLastToday, personName, seedProofs, useCastVote, useDaily, useDc } from './dailyShared'
-import { CommentButton, commentsTargetOf, useCommentsOpen } from './PhotoCommentsSheet'
+import { CommentButton, closePhotoComments, commentsTargetOf, useCommentsOpen } from './PhotoCommentsSheet'
 import StoryCommentBar from './StoryCommentBar'
 import { flushSeen, markSeen } from './seen'
 import { SeasonalZone } from '../event/seasonal'
@@ -140,12 +140,17 @@ function Stories({ city: startCity = null, photo: startPhoto = null, source = 't
     }
   }
   // The photo shown was skipped (it couldn't load) and nothing follows in this city: the next city.
+  // The viewer closes (any way): its comments sheet goes with it, never left over Today (2026-12-20, as the app).
+  useEffect(() => () => closePhotoComments(), [])
+
   useEffect(() => {
     if (group && photoIndex >= ids.length) nextCity()
   }, [group?.city.id, photoIndex, ids.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (e) => {
+      // The comments sheet open over the viewer: Escape closes the sheet first, the arrows stay on the same photo.
+      if (commentsOpen) { if (e.key === 'Escape') closePhotoComments(); return }
       if (e.key === 'Escape') onBack()
       if (e.key === 'ArrowRight') next()
       if (e.key === 'ArrowLeft') prev()
