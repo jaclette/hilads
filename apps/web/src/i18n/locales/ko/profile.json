@@ -895,6 +895,12 @@
         "sub": "대회 포인트, 최대 {{cap}}명(최대 {{max}}포인트)",
         "crewLine": "{{cap}}번째 친구",
         "notFinal": "초대 포인트는 파이널 위크 전 순위에 반영돼요. {{date}}까지 첫 사진이 승인된 친구가 대상이에요."
+      },
+      "confirm": {
+        "pointsTitle": "이메일을 인증하고 여행 포인트를 지키세요",
+        "pointsLine": "사진과 포인트는 평소처럼 보이지만, Launch Trip에는 이메일을 인증한 뒤에만 반영돼요.",
+        "afterPhoto": "사진이 올라갔어요. 이메일을 인증하면 포인트가 Launch Trip에 반영돼요.",
+        "later": "나중에"
       }
     },
     "completion": {

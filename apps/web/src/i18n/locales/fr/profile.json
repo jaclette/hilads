@@ -925,6 +925,12 @@
         "sub": "Points de concours, jusqu'à {{cap}} amis ({{max}} points max)",
         "crewLine": "Ton {{cap, ordinal}} ami",
         "notFinal": "Les points de parrainage comptent dans le classement avant la semaine finale, pour les amis dont la première photo est validée d'ici le {{date}}."
+      },
+      "confirm": {
+        "pointsTitle": "Confirme ton email pour garder tes points pour le voyage",
+        "pointsLine": "Tes photos et tes points s'affichent comme d'habitude, mais ils ne comptent pour le Launch Trip qu'une fois ton email confirmé.",
+        "afterPhoto": "Ta photo est en ligne. Confirme ton email pour que tes points comptent pour le Launch Trip.",
+        "later": "Plus tard"
       }
     },
     "completion": {

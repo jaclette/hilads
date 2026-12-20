@@ -5638,6 +5638,9 @@ export default function App() {
       openRanks({ tab: 'players', period: 'alltime', scope: 'world' })
     } else if (notif.type === 'daily_perfect_week') {
       goToMeTab()
+    } else if (notif.type === 'email_unconfirmed') {
+      // "Confirm your email" (EmailNudge): the Trip tab, where the card is.
+      goToTripTab()
     } else if (notif.type === 'profile_incomplete') {
       // "Finish your passport" (ProfileNudge): Profile edit.
       goToMeTab()

@@ -912,6 +912,12 @@
         "sub": "Contest points, up to {{cap}} friends ({{max}} points max)",
         "crewLine": "Your {{cap, ordinal}} friend",
         "notFinal": "Invite points count in the ranking before the final week, for friends whose first photo is approved by {{date}}."
+      },
+      "confirm": {
+        "pointsTitle": "Confirm your email to keep your points for the trip",
+        "pointsLine": "Your photos and points show as usual, but they only count for the Launch Trip once your email is confirmed.",
+        "afterPhoto": "Your photo is live. Confirm your email so your points count for the Launch Trip.",
+        "later": "Later"
       }
     },
     "completion": {

@@ -146,6 +146,9 @@
 .wpf-done-photo { width: 160px; height: 200px; object-fit: cover; border-radius: 20px; align-self: center; transform: rotate(-3deg); box-shadow: 0 10px 30px rgba(43,26,18,.18); margin-bottom: 8px; }
 .wpf-tomorrow { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 6px; padding: 18px; border-radius: 22px; background: #fff; text-align: start; }
 .wpf-tomorrow-title { margin: 0; font-size: 18px; font-weight: 700; }
+/* Confirm your email after the photo (2026-12-20): a gentle peach card, not a wall. */
+.wpf-confirm { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; padding: 16px 18px; border-radius: 22px; background: var(--primary-tint, #FCF3EC); text-align: start; }
+.wpf-confirm-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 
 /* The account step: the existing sign-up, with the photo it publishes above the tabs. */
 .wpf-auth { position: fixed; inset: 0; z-index: 3000; }

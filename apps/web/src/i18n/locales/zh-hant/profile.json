@@ -895,6 +895,12 @@
         "sub": "比賽積分，最多 {{cap}} 位朋友（最多 {{max}} 分）",
         "crewLine": "第 {{cap}} 位朋友",
         "notFinal": "邀請積分計入決賽週之前的排名，適用於第一張照片在{{date}}前通過審核的朋友。"
+      },
+      "confirm": {
+        "pointsTitle": "確認你的電子郵件，保住你的旅行積分",
+        "pointsLine": "你的照片和積分照常顯示，但要等電子郵件確認後才會計入 Launch Trip。",
+        "afterPhoto": "你的照片已發布。確認電子郵件，讓你的積分計入 Launch Trip。",
+        "later": "稍後"
       }
     },
     "completion": {

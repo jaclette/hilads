@@ -895,6 +895,12 @@
         "sub": "Poin kontes, hingga {{cap}} teman (maks. {{max}} poin)",
         "crewLine": "Teman ke-{{cap}}",
         "notFinal": "Poin undangan dihitung di peringkat sebelum minggu final, untuk teman yang foto pertamanya disetujui paling lambat {{date}}."
+      },
+      "confirm": {
+        "pointsTitle": "Konfirmasi emailmu agar poinmu untuk perjalanan tetap tersimpan",
+        "pointsLine": "Foto dan poinmu tampil seperti biasa, tapi baru dihitung untuk Launch Trip setelah emailmu dikonfirmasi.",
+        "afterPhoto": "Fotomu sudah tayang. Konfirmasi emailmu agar poinmu dihitung untuk Launch Trip.",
+        "later": "Nanti"
       }
     },
     "completion": {

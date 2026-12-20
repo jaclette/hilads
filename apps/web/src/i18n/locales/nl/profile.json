@@ -912,6 +912,12 @@
         "sub": "Wedstrijdpunten, tot {{cap}} vrienden (max. {{max}} punten)",
         "crewLine": "Je {{cap, ordinal}} vriend",
         "notFinal": "Uitnodigingspunten tellen in de ranglijst voor de finaleweek, voor vrienden van wie de eerste foto uiterlijk {{date}} is goedgekeurd."
+      },
+      "confirm": {
+        "pointsTitle": "Bevestig je e-mail om je punten voor de reis te houden",
+        "pointsLine": "Je foto's en punten zie je gewoon, maar ze tellen pas mee voor de Launch Trip als je e-mail bevestigd is.",
+        "afterPhoto": "Je foto staat online. Bevestig je e-mail zodat je punten meetellen voor de Launch Trip.",
+        "later": "Later"
       }
     },
     "completion": {

@@ -912,6 +912,12 @@
         "sub": "Contest points, hanggang {{cap}} kaibigan (hanggang {{max}} points)",
         "crewLine": "Ang {{cap, ordinal}} kaibigan mo",
         "notFinal": "Bibilang ang invite points sa ranking bago ang final week, para sa mga kaibigang na-approve ang unang photo hanggang {{date}}."
+      },
+      "confirm": {
+        "pointsTitle": "I-confirm ang email mo para manatili ang points mo para sa trip",
+        "pointsLine": "Makikita pa rin ang photos at points mo, pero bibilang lang sila sa Launch Trip kapag na-confirm na ang email mo.",
+        "afterPhoto": "Live na ang photo mo. I-confirm ang email mo para bumilang ang points mo sa Launch Trip.",
+        "later": "Mamaya"
       }
     },
     "completion": {

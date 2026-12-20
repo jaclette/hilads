@@ -895,6 +895,12 @@
         "sub": "Điểm cuộc thi, tối đa {{cap}} bạn (tối đa {{max}} điểm)",
         "crewLine": "Người bạn thứ {{cap}}",
         "notFinal": "Điểm mời bạn được tính vào bảng xếp hạng trước tuần cuối, cho những người bạn có ảnh đầu tiên được duyệt trước hết ngày {{date}}."
+      },
+      "confirm": {
+        "pointsTitle": "Xác nhận email để giữ điểm cho chuyến đi",
+        "pointsLine": "Ảnh và điểm của bạn vẫn hiện như bình thường, nhưng chỉ được tính cho Launch Trip khi email đã được xác nhận.",
+        "afterPhoto": "Ảnh của bạn đã được đăng. Xác nhận email để điểm được tính cho Launch Trip.",
+        "later": "Để sau"
       }
     },
     "completion": {

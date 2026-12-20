@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import AuthScreen from './AuthScreen'
 import Icon from './Icon'
-import { uploadImage, postDailyProof, setMyCity } from '../api'
+import { uploadImage, postDailyProof, setMyCity, authSendVerifyEmail } from '../api'
 import { loadGuestKey } from '../lib/guestKey'
 import { track } from '../lib/analytics'
 import { campaignTags } from '../lib/utm'
@@ -197,6 +197,7 @@ export default function WebPlayFlow({ account, cityName, channelId, guestId, gue
             {preview && <img src={preview} alt="" className="wpf-done-photo" />}
             <h2 className="wpf-title">{cityName ? t('today.flow.doneTitle', { city: cityName }) : t('today.flow.doneTitleNoCity')}</h2>
             <p className="wpf-sub">{t('today.flow.doneSub')}</p>
+            {accountRef.current?.email_verified === false && <ConfirmLater />}
             <div className="wpf-tomorrow">
               <p className="wpf-tomorrow-title">{t('today.flow.tomorrow')}</p>
               <p className="wpf-sub">{t('today.flow.tomorrowSub')}</p>
@@ -207,6 +208,36 @@ export default function WebPlayFlow({ account, cityName, channelId, guestId, gue
         )}
       </div>
     </>
+  )
+}
+
+/**
+ * The gentle step after a photo of an unconfirmed account (2026-12-20, owner, the app's ConfirmLaterSheet): not a wall.
+ * The web confirms with the emailed link (no code entry on the web): "Send me the link" or "Later".
+ * Events: email_confirm_ask_shown, email_confirm_ask {choice: link | later}.
+ */
+function ConfirmLater() {
+  const { t } = useTranslation('profile', { keyPrefix: 'pp' })
+  const [state, setState] = useState('idle')
+  useEffect(() => { track('email_confirm_ask_shown', { platform_surface: 'web' }) }, [])
+  if (state === 'later') return null
+  const send = () => {
+    track('email_confirm_ask', { choice: 'link', platform_surface: 'web' })
+    setState('sending')
+    authSendVerifyEmail().then(() => setState('sent')).catch(() => setState('error'))
+  }
+  return (
+    <div className="wpf-confirm" role="status">
+      <p className="wpf-tomorrow-title">{t('trip.confirm.pointsTitle')}</p>
+      <p className="wpf-sub">{t('trip.confirm.afterPhoto')}</p>
+      {state === 'sent' ? <p className="wpf-sub">{t('trip.confirmEmail.sent')}</p> : (
+        <div className="wpf-confirm-actions">
+          <button type="button" className="tl-cta" onClick={send} disabled={state === 'sending'}>{t('trip.confirmEmail.send')}</button>
+          <button type="button" className="tl-link" onClick={() => { track('email_confirm_ask', { choice: 'later', platform_surface: 'web' }); setState('later') }}>{t('trip.confirm.later')}</button>
+        </div>
+      )}
+      {state === 'error' && <p className="wpf-sub">{t('trip.confirmEmail.error')}</p>}
+    </div>
   )
 }
 

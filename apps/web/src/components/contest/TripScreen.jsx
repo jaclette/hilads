@@ -226,14 +226,16 @@ function Chip({ s, small }) {
   )
 }
 
-// Security audit H3: a participant's points count once their email is confirmed; this sends a new link.
+// Security audit H3: a participant's points count once their email is confirmed; this sends a new link. Since 2026-12-20
+// (owner) unconfirmed accounts play: the card says plainly that their Launch Trip points don't count yet (the app's
+// PendingEmailCard), for any unconfirmed account, before the start too (the teaser).
 function ConfirmEmail({ t }) {
   const [state, setState] = useState('idle')
   const send = () => { setState('sending'); authSendVerifyEmail().then(() => setState('sent')).catch(() => setState('error')) }
   return (
     <div className="tr-test-note" role="alert" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--sp-8)' }}>
-      <strong>{t('trip.confirmEmail.title')}</strong>
-      <span>{t('trip.confirmEmail.text')}</span>
+      <strong>{t('trip.confirm.pointsTitle')}</strong>
+      <span>{t('trip.confirm.pointsLine')}</span>
       {state === 'sent' ? <span>{t('trip.confirmEmail.sent')}</span>
         : <button className="btn-primary" onClick={send} disabled={state === 'sending'}>{t('trip.confirmEmail.send')}</button>}
       {state === 'error' && <span>{t('trip.confirmEmail.error')}</span>}
@@ -251,7 +253,7 @@ function Overview({ data, ranking, crew, account, cityName, t, i18n, onCta, onSe
   return (
     <div className="tr-stack">
       {s.isTest && <p className="tr-test-note" role="alert"><Icon name="warning-outline" size={16} />{t('trip.testNote')}</p>}
-      {data.me?.joined && data.me.emailVerified === false && <ConfirmEmail t={t} />}
+      {((account && account.email_verified === false) || (data.me?.joined && data.me.emailVerified === false)) && <ConfirmEmail t={t} />}
       {isOver(s) && <Winner data={data} ranking={ranking} t={t} onOpenProfile={onOpenProfile} />}
       <Timeline s={s} t={t} i18n={i18n} />
       {data.counter && showBoardingRow(s, data.counter) && <BoardingRow s={s} counter={data.counter} t={t} onOpen={() => { onCta('boarding_open'); setSheet(true) }} />}
@@ -849,6 +851,7 @@ function Teaser({ data, setData, account, t, i18n, onInvite }) {
           </section>
         )}
         {/* The invite bonus (2026-12-17): for an account (older web accounts), the rule and its progress, as in the app. */}
+        {account && account.email_verified === false && <ConfirmEmail t={t} />}
         {account && data.inviteBonus && <InviteProgress b={data.inviteBonus} t={t} lastDay={longDate(data.inviteBonus.lastDay)} signedIn onInvite={onInvite} />}
         {/* "I'm in for February 1", always there, guess or not (2026-12-10): then "You're in ✓ · See you on February 1" + Invite.
             A guest gives an email (one on the answer day, one on the start day). */}

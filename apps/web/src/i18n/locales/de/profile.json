@@ -912,6 +912,12 @@
         "sub": "Wettbewerbspunkte, bis zu {{cap}} Freunde (max. {{max}} Punkte)",
         "crewLine": "Dein {{cap, ordinal}} Freund",
         "notFinal": "Einladungspunkte zählen in der Rangliste vor der Finalwoche, für Freunde, deren erstes Foto bis zum {{date}} freigegeben wird."
+      },
+      "confirm": {
+        "pointsTitle": "Bestätige deine E-Mail, damit deine Punkte für die Reise zählen",
+        "pointsLine": "Deine Fotos und Punkte werden wie gewohnt angezeigt, zählen für den Launch Trip aber erst, wenn deine E-Mail bestätigt ist.",
+        "afterPhoto": "Dein Foto ist online. Bestätige deine E-Mail, damit deine Punkte für den Launch Trip zählen.",
+        "later": "Später"
       }
     },
     "completion": {

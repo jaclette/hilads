@@ -925,6 +925,12 @@
         "sub": "Pontos do concurso, até {{cap}} amigos ({{max}} pontos no máximo)",
         "crewLine": "Seu {{cap, ordinal}} amigo",
         "notFinal": "Os pontos de convite contam no ranking antes da semana final, para amigos com a primeira foto aprovada até {{date}}."
+      },
+      "confirm": {
+        "pointsTitle": "Confirme seu e-mail para manter seus pontos para a viagem",
+        "pointsLine": "Suas fotos e pontos aparecem normalmente, mas só contam para o Launch Trip depois que você confirmar seu e-mail.",
+        "afterPhoto": "Sua foto está no ar. Confirme seu e-mail para seus pontos contarem para o Launch Trip.",
+        "later": "Depois"
       }
     },
     "completion": {
