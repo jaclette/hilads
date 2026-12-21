@@ -393,7 +393,12 @@
         "play_first": "โพสต์รูปของวันนี้ก่อน แล้วค่อยกดถูกใจรูปของคนอื่น"
       },
       "voteFor": "โหวตให้{{city}}",
-      "validatedHint": "คนท้องถิ่นยืนยันแล้ว: คนที่อยู่ที่นี่โหวตให้รูปนี้"
+      "validatedHint": "คนท้องถิ่นยืนยันแล้ว: คนที่อยู่ที่นี่โหวตให้รูปนี้",
+      "likesTitle_one": "{{count}} ไลก์",
+      "likesTitle_other": "{{count}} ไลก์",
+      "likersEmpty": "ยังไม่มีไลก์ให้แสดง",
+      "likersA11y": "ดูว่าใครกดไลก์",
+      "likedYou": "คุณ"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} ของโลก"

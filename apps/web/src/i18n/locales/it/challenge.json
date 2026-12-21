@@ -411,7 +411,12 @@
         "play_first": "Pubblica la tua foto di oggi per mettere like alle altre."
       },
       "voteFor": "Vota {{city}}",
-      "validatedHint": "Approvata da chi vive qui: una persona del posto ha votato questa foto."
+      "validatedHint": "Approvata da chi vive qui: una persona del posto ha votato questa foto.",
+      "likesTitle_one": "{{count}} mi piace",
+      "likesTitle_other": "{{count}} mi piace",
+      "likersEmpty": "Nessun mi piace da mostrare.",
+      "likersA11y": "Vedi a chi è piaciuta",
+      "likedYou": "Tu"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} nel mondo"

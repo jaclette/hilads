@@ -2514,8 +2514,16 @@ export function fetchDailyLeaderboard() {
 /** Vote / withdraw my vote (3 per challenge). → { voted, votesLeft, voteCount, validatedByLocal } */
 export function voteDailyProof(id)   { return daily('POST', `/daily/proofs/${id}/vote`, { body: {} }) }
 export function unvoteDailyProof(id) { return daily('DELETE', `/daily/proofs/${id}/vote`) }
-/** Who voted for my photo, newest first (its author only). → [{ id, username, displayName, photoUrl, city, isLocal }] */
-export async function fetchDailyVoters(id) { return (await daily('GET', `/daily/proofs/${id}/voters`)).items }
+/**
+ * Who liked a photo, newest first (anyone, guests too). Blocks both ways, deleted
+ * and banned accounts are left out; `total` counts the people shown.
+ * → { total, items: [{ id, username, displayName, photoUrl, city, country, isLocal, isMe, wave }] }
+ */
+export async function fetchDailyLikers(id, guestId = null) {
+  const d = await daily('GET', `/daily/proofs/${id}/voters`, { params: { guestId } })
+  const items = d.items ?? []
+  return { total: d.total ?? items.length, items: items.map(v => ({ ...v, wave: v.wave ?? 'none' })) }
+}
 
 /** A day's players' photos by country (Today's stories and mosaic, "See all", the challenge's bubbles); `date` a past day, default today. */
 export function fetchDailyTodayCountries({ date, cityId, locale, answers } = {}) {

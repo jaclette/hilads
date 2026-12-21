@@ -402,7 +402,12 @@
         "play_first": "Post today's photo to like the others."
       },
       "voteFor": "Vote for {{city}}",
-      "validatedHint": "Validated by a local: someone who lives here voted for this photo."
+      "validatedHint": "Validated by a local: someone who lives here voted for this photo.",
+      "likesTitle_one": "{{count}} like",
+      "likesTitle_other": "{{count}} likes",
+      "likersEmpty": "No likes to show.",
+      "likersA11y": "See who liked it",
+      "likedYou": "You"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} in the world"

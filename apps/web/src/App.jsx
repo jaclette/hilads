@@ -34,6 +34,7 @@ import CalendarScreen from './components/daily/CalendarScreen'
 import { ProposeScreen, TwistScreen, ProposalsScreen } from './components/daily/ProposalScreens'
 import { DailyContext, VoteButton, LocalPassBadge, seedStates, useHere, useOriginal, OriginalToggle, getLastToday } from './components/daily/dailyShared'
 import { CommentButton, CommentPreview, PhotoCommentsHost, openPhotoComments } from './components/daily/PhotoCommentsSheet'
+import { LikesHost } from './components/daily/LikesSheet'
 import { DualPhoto, selfieOf } from './components/daily/DualPhoto'
 import { bindCommentsSocket } from './components/daily/comments'
 import { themeColor } from './components/joy/Joy'
@@ -5423,6 +5424,8 @@ export default function App() {
             <Suspense fallback={null}>
               <StoriesScreen city={landingStories.city} photo={landingStories.photo} source="today_landing" onBack={() => setLandingStories(null)} />
             </Suspense>
+            {/* Who liked a photo (the like counts in the stories). */}
+            <LikesHost />
           </DailyContext.Provider>
         ) : (
           <TodayLanding
@@ -5743,6 +5746,8 @@ export default function App() {
   const dailyCtx = {
     // The browsed city (the header's), before joining too.
     account, cityId: channelId ?? previewChannelId, scope: channelScope,
+    // A guest's public id: lists that hide people I blocked (who liked a photo).
+    guestId: account ? null : SELF_IDENTITY.guestId,
     // Where I am, apart from the browsed city: a guest's GPS city, else the IP guess (an
     // account's comes from the server). hereVersion bumps once GPS placed me.
     here: account ? null : geoChannelId ? { cityId: geoChannelId, gps: true } : ipChannelId ? { cityId: ipChannelId, gps: false } : null,
@@ -8137,6 +8142,7 @@ export default function App() {
     </div>
     {/* Comments on a Daily photo, from anywhere (above every screen and viewer). */}
     <PhotoCommentsHost />
+    <LikesHost />
     </DailyContext.Provider>
   )
 }

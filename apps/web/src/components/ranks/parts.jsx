@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Icon from '../Icon'
 import { FlagSticker } from '../joy/Joy'
 import { useDc } from '../daily/dailyShared'
+import { LikeCount } from '../daily/LikesSheet'
 import i18n from '../../i18n'
 import { ordinal } from '../../lib/ordinal'
 
@@ -69,7 +70,10 @@ export function Podium({ items, ghost }) {
           <span className="r6-lead">{it.rank === 1 && <Crown />}{it.lead}</span>
           <span className="r6-podium-name">{it.label}</span>
           {it.sub && <span className="r6-podium-sub">{it.sub}</span>}
-          <span className="r6-value-row">{it.heart && <Icon name="heart" size={16} className="r6-heart" />}<CountUp value={it.value} format={it.format} className="r6-podium-value" />
+          <span className="r6-value-row">{it.likesOf
+            // A photo's likes: who liked it (its own target, inside the step).
+            ? <LikeCount nested proofId={it.likesOf.proofId} count={it.value} surface="ranks_podium" own={it.likesOf.own} className="r6-podium-likes">{it.heart && <Icon name="heart" size={16} className="r6-heart" />}<CountUp value={it.value} format={it.format} className="r6-podium-value" /></LikeCount>
+            : <>{it.heart && <Icon name="heart" size={16} className="r6-heart" />}<CountUp value={it.value} format={it.format} className="r6-podium-value" /></>}
             {/* A photo's comments next to its likes (hidden at 0), as in the rows; a click opens them (2026-12-21). */}
             {(it.comments ?? 0) > 0 && (
               <span role="button" tabIndex={0} className="r6-podium-comments" aria-label={it.commentsLabel}

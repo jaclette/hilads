@@ -33,7 +33,7 @@ function useWaveState(id, initial) {
 const WAVE_LABEL = { none: 'wave.wave', sent: 'wave.waved', received: 'wave.waveBack', mutual: 'wave.wavedBack' }
 
 /** The shared Wave button: `pill` in a row, `badge` on a Here now face. */
-export function WaveButton({ user, initial = 'none', source, variant = 'pill', welcome = false, account, onNeedAccount, onOpenChat }) {
+export function WaveButton({ user, initial = 'none', source, variant = 'pill', welcome = false, account, onNeedAccount, onOpenChat, onSent }) {
   const { t } = useTranslation('members')
   const state = useWaveState(user.id, initial)
   const [busy, setBusy] = useState(false)
@@ -51,6 +51,7 @@ export function WaveButton({ user, initial = 'none', source, variant = 'pill', w
       const r = await sendWave(user.id, source)
       waveStates.set(user.id, r.state); emitWaves()
       track('wave_sent', { source, back: r.back })
+      onSent?.(r)
       if (r.back) { track('wave_returned', { source }); setNote(t('wave.mutualTitle', { name: user.displayName })) }
     } catch (err) {
       if (err.code === 'already') return

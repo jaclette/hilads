@@ -16,6 +16,7 @@ import { Confetti, FitText, MEDAL, Movement, Podium, RaceBar, RankRow, YouBar } 
 import { IndexCarousel } from '../daily/Comparisons'
 import RivalsBlock from './RivalsBlock'
 import PhotoTime from '../daily/PhotoTime'
+import { LikeCount } from '../daily/LikesSheet'
 
 // Scoring v2: players are ranked for this season (the default, it starts over every month) and all time.
 const PERIODS = { photos: ['today', 'yesterday', 'week', 'alltime'], players: ['season', 'alltime'], cities: ['today', 'week', 'alltime'] }
@@ -222,7 +223,7 @@ function Photos({ data, failed, period, ghost, loadMore, focusAt = null }) {
   const top = items.filter(i => i.rank <= 3)
   const rest = items.filter(i => i.rank > 3)
   const podium = top.map(i => ({
-    key: i.proof.id, rank: i.rank, label: handle(i.proof.user), value: i.proof.voteCount, format: n => String(n), heart: true, onClick: () => open(proofs, i.proof),
+    key: i.proof.id, rank: i.rank, label: handle(i.proof.user), value: i.proof.voteCount, format: n => String(n), heart: true, likesOf: { proofId: i.proof.id, own: !!i.proof.isMine }, onClick: () => open(proofs, i.proof),
     comments: i.proof.commentCount ?? 0, onComments: () => open(proofs, i.proof, true), commentsLabel: t('comments.count', { count: i.proof.commentCount ?? 0 }),
     // Flag and city under the name, on its own line (the name is never cut for it); a long city name ends in "…".
     sub: i.proof.city ? <><FlagSticker country={i.proof.city.country} size={14} /><span className="r6-podium-city">{shortCityName(i.proof.city.name ?? '')}</span></> : null,
@@ -360,7 +361,7 @@ function PhotoRow({ item, mine, week, single, onClick, onComments, rowRef }) {
         </span>
         </>)}
       </span>
-      <span className="r6-pill"><Icon name="heart" size={15} className="r6-heart" />{p.voteCount}
+      <span className="r6-pill"><LikeCount nested proofId={p.id} count={p.voteCount} surface="ranks_row" own={!!p.isMine} className="r6-pill-likes"><Icon name="heart" size={15} className="r6-heart" />{p.voteCount}</LikeCount>
         {(p.commentCount ?? 0) > 0 && (
           <span role="button" tabIndex={0} className="r6-pill-comments" aria-label={t('comments.count', { count: p.commentCount })}
                 onClick={e => { e.stopPropagation(); onComments?.() }}

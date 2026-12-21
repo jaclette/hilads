@@ -393,7 +393,12 @@
         "play_first": "先发今天的照片，才能给别人点赞。"
       },
       "voteFor": "投给 {{city}}",
-      "validatedHint": "本地人认证：住在这里的人给这张照片投了票。"
+      "validatedHint": "本地人认证：住在这里的人给这张照片投了票。",
+      "likesTitle_one": "{{count}} 个赞",
+      "likesTitle_other": "{{count}} 个赞",
+      "likersEmpty": "暂无可显示的赞。",
+      "likersA11y": "查看谁点了赞",
+      "likedYou": "你"
     },
     "results": {
       "worldRank": "全球{{rank, ordinal}}"

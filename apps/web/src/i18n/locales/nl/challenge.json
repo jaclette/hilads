@@ -402,7 +402,12 @@
         "play_first": "Plaats je foto van vandaag om die van anderen te liken."
       },
       "voteFor": "Stem op {{city}}",
-      "validatedHint": "Bevestigd door een local: iemand die hier woont, stemde op deze foto."
+      "validatedHint": "Bevestigd door een local: iemand die hier woont, stemde op deze foto.",
+      "likesTitle_one": "{{count}} like",
+      "likesTitle_other": "{{count}} likes",
+      "likersEmpty": "Geen likes om te tonen.",
+      "likersA11y": "Bekijk wie het leuk vond",
+      "likedYou": "Jij"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} ter wereld"

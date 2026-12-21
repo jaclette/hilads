@@ -11,6 +11,7 @@ import { FlagSticker, themeColor } from '../joy/Joy'
 import { themeName } from '../map/spotsShared'
 import { CountUp, Confetti } from '../ranks/parts'
 import { getLastToday, useDaily, useDc } from './dailyShared'
+import { LikeCount } from './LikesSheet'
 
 const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})` }
 
@@ -120,7 +121,7 @@ function DuelPhoto({ proof, label, win, onClick }) {
             aria-label={`${label}, ${proof.voteCount} ❤️${win ? ', 👑' : ''}`}>
       <img src={thumbUrl(proof.thumbUrl ?? proof.photoUrl)} alt="" loading="lazy" />
       {win && <span className="rv-crown">👑</span>}
-      <span className="rv-foot"><span className="rv-label">{label}</span><span className="rv-likes">{proof.voteCount} ❤️</span></span>
+      <span className="rv-foot"><span className="rv-label">{label}</span><LikeCount nested proofId={proof.id} count={proof.voteCount} surface="rivals" own={!!proof.isMine} className="rv-likes">{proof.voteCount} ❤️</LikeCount></span>
     </button>
   )
 }

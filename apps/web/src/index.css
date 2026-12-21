@@ -10603,6 +10603,33 @@ body.has-app-promo-banner .page-header {
 .dc-vote:disabled { cursor: default; }
 .dc-vote-sub { font-size: var(--fs-xs); font-weight: 600; opacity: 0.8; }
 .dc-vote-error { font-size: var(--fs-xs); font-weight: 600; color: #C0392B; }
+/* The pill as two targets (2026-12-22, as the app): the heart part likes, the number opens who liked it.
+   The number's tap area reaches 44 px without reaching into the heart part. */
+.dc-vote--split { padding: 0; gap: 0; }
+.dc-vote-part { display: inline-flex; align-items: center; gap: var(--sp-8); align-self: stretch; border: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+.dc-vote-part:disabled { cursor: default; }
+.dc-vote-part--heart { padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-12); }
+.dc-vote-part--heart.dc-vote-part--alone { padding-right: var(--sp-12); }
+.dc-vote-part--num { position: relative; gap: var(--sp-2); min-width: 36px; justify-content: center; padding: var(--sp-4) var(--sp-12) var(--sp-4) var(--sp-4); }
+.dc-vote-part--num::after { content: ''; position: absolute; top: 50%; left: 0; right: -8px; height: 44px; transform: translateY(-50%); }
+.dc-vote--tile .dc-vote-part--heart { padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-8); }
+.dc-vote--tile .dc-vote-part--heart.dc-vote-part--alone { padding-right: var(--sp-8); }
+.dc-vote--tile .dc-vote-part--num { padding: var(--sp-2) var(--sp-8) var(--sp-2) var(--sp-2); }
+.dc-vote--strip .dc-vote-part { justify-content: center; gap: var(--sp-4); }
+.dc-vote--strip .dc-vote-part--heart.dc-vote-part--alone { flex: 1; }
+/* A like count on its own (cards, rankings, grids): a plain button around the number, at least 44 px to tap. */
+.dc-likecount { position: relative; display: inline-flex; align-items: center; gap: inherit; border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.dc-likecount::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+/* The full-screen viewers: the heart, then the number in its own 44 px box under it. */
+.dc-photos-likes { display: flex; flex-direction: column; align-items: center; }
+.dc-photos-countbox { min-width: 56px; min-height: 44px; margin-top: calc(-1 * var(--sp-8)); justify-content: center; color: #fff; }
+.dc-photos-countbox::after { display: none; }
+/* Who liked it: a row opens the profile, Wave sits beside it. */
+.v3-sheet-wrap.dc-likes-wrap { z-index: 1100; }
+.dc-liker { padding: 0 var(--sp-12) 0 0; cursor: default; }
+.dc-liker-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-12); min-height: 60px; padding: var(--sp-12) 0 var(--sp-12) var(--sp-16); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dc-liker-you { padding: 1px var(--sp-8); border-radius: var(--r-chip); background: var(--primary-tint); color: var(--primary-on-tint); font-size: var(--fs-xs); font-weight: 700; }
+.dc-liker-city { display: inline-flex; align-items: center; gap: var(--sp-4); }
 .dc-viewer-notice { font-size: var(--fs-xs); color: #fff; margin: 0; }
 /* The photo feed's notice (a report sent): a dark pill above the comment bar. */
 .dc-photos-notice { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1200; padding: var(--sp-8) var(--sp-16); border-radius: var(--r-chip); background: rgba(0,0,0,0.75); max-width: calc(100% - 32px); text-align: center; }
@@ -11569,6 +11596,10 @@ body.dc-photos-open .app-promo-banner, body.dch-open .app-promo-banner { display
 @media (prefers-reduced-motion: reduce) { .tc-more-flag, .tc-more-chev, .tc-card--enter { animation: none; } }
 .tc-card { position: relative; display: block; min-width: 0; border: 0; background: none; padding: 0; font: inherit; text-align: left; color: var(--text); cursor: pointer; }
 .tc-card > .tc-tile { position: relative; z-index: 1; height: 100%; }
+.tc-card-wrap { position: relative; min-width: 0; }
+/* Over the card's likes corner (bottom-right): who liked the front photo. */
+.tc-likes-hit { position: absolute; right: 0; bottom: 0; z-index: 2; width: 60px; height: 48px; }
+.tc-likes-hit::after { display: none; }
 .tc-card--faded { opacity: 0.92; }   /* yesterday's cards stay readable (V6: 0.55 read washed out) */
 .tc-card:active > .tc-tile { transform: scale(0.97); transition: transform var(--dur-fast) var(--ease-spring); }
 @media (prefers-reduced-motion: reduce) { .tc-card:active > .tc-tile { transform: none; opacity: 0.85; } }
@@ -12483,6 +12514,9 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .pp2-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pp2-tile-medal { position: absolute; top: 4px; left: 4px; }
 .pp2-tile em { display: inline-flex; align-items: center; gap: 3px; position: absolute; right: 5px; bottom: 4px; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: rgba(0,0,0,.5); border-radius: 8px; padding: 1px 5px; }
+/* The likes badge as who-liked-it (its own target inside the tile). */
+.pp2-tile .pp2-tile-likes { position: absolute; right: 5px; bottom: 4px; }
+.pp2-tile .pp2-tile-likes em { position: static; }
 .pp2-empty { background: var(--bg2); border-radius: 18px; padding: 18px; text-align: center; }
 .pp2-empty span { font-size: 32px; } .pp2-empty p { margin: 4px 0 0; }
 .pp2-empty--page { margin: 120px 16px 0; display: flex; flex-direction: column; gap: 10px; }

@@ -14,6 +14,7 @@ import { shareLink } from '../../lib/shareLink'
 import { lastCountries, rememberCountries } from './countryOrder'
 import { LocalPassBadge, ReportProofSheet, getLastToday, personName, seedProofs, useCastVote, useDaily, useDc } from './dailyShared'
 import { CommentButton, closePhotoComments, commentsTargetOf, useCommentsOpen } from './PhotoCommentsSheet'
+import { LikeCount, closeLikes, openLikes, useLikesOpen } from './LikesSheet'
 import StoryCommentBar from './StoryCommentBar'
 import { flushSeen, markSeen } from './seen'
 import { SeasonalZone } from '../event/seasonal'
@@ -64,6 +65,7 @@ function Stories({ city: startCity = null, photo: startPhoto = null, source = 't
   const [held, setHeld] = useState(false)
   // Paused while held, and while the photo's comments are open.
   const commentsOpen = useCommentsOpen()
+  const likesOpen = useLikesOpen()
   // Typing in the inline comment bar: the story waits, the photo dims, the taps rest.
   const [composing, setComposing] = useState(false)
   // Report (the flag): the photo being reported, and the short notice after.
@@ -72,7 +74,7 @@ function Stories({ city: startCity = null, photo: startPhoto = null, source = 't
   useEffect(() => { if (!notice) return undefined; const id = setTimeout(() => setNotice(null), 3000); return () => clearTimeout(id) }, [notice])
   // The Translate + Copy sheet on the photo's text (2026-12-21): the story waits while it's open.
   const [menuOpen, setMenuOpen] = useState(false)
-  const paused = held || commentsOpen || composing || !!reporting || menuOpen
+  const paused = held || commentsOpen || likesOpen || composing || !!reporting || menuOpen
   const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   // Start at the city asked for; the cities before it come at the end.
@@ -155,6 +157,7 @@ function Stories({ city: startCity = null, photo: startPhoto = null, source = 't
     const onKey = (e) => {
       // The comments sheet open over the viewer: Escape closes the sheet first, the arrows stay on the same photo.
       if (commentsOpen) { if (e.key === 'Escape') closePhotoComments(); return }
+      if (likesOpen) { if (e.key === 'Escape') closeLikes(); return }
       if (e.key === 'Escape') onBack()
       if (e.key === 'ArrowRight') next()
       if (e.key === 'ArrowLeft') prev()
@@ -221,7 +224,7 @@ function Stories({ city: startCity = null, photo: startPhoto = null, source = 't
       </div>
 
       {composing && <div className="scb-dim" aria-hidden="true" />}
-      {proof && <Bottom proof={proof} onMenu={setMenuOpen} onProfile={() => openProfile(proof.user.id, proof.user.username)}
+      {proof && <Bottom proof={proof} onLeave={onBack} onMenu={setMenuOpen} onProfile={() => openProfile(proof.user.id, proof.user.username)}
                         onReport={proof.user.id === account?.id ? null : () => (account ? setReporting(proof) : needAccount('view_profile'))} />}
       <ReportProofSheet proof={reporting} onClose={() => setReporting(null)} onNotice={setNotice} />
       {notice && <p className="dc-viewer-notice dc-photos-notice" role="status">{notice}</p>}
@@ -273,7 +276,7 @@ function TapZone({ proof, onPrev, onNext, onHold }) {
 }
 
 /** The photo's player, answer, caption and heart. */
-function Bottom({ proof, onProfile, onReport, onMenu }) {
+function Bottom({ proof, onLeave, onProfile, onReport, onMenu }) {
   const { t, i18n } = useDc()
   const { state, canVote, voteLabel, error, press } = useCastVote(proof, 'stories')
   // Long-press on the answer or the caption: Translate + Copy (2026-12-21, as the app).
@@ -281,8 +284,10 @@ function Bottom({ proof, onProfile, onReport, onMenu }) {
   const mine = !!state?.isMine || !!proof.isMine
   const answer = proof.answer && !proof.backHome ? proof.answer : null
   const name = personName(proof.user)
+  const count = state?.voteCount ?? proof.voteCount
   const vote = () => {
-    if (!state || state.isMine || (!canVote && !state.myVote)) return
+    if (state?.isMine) { if (count > 0) openLikes(proof.id, 'stories', true, onLeave); return }
+    if (!state || (!canVote && !state.myVote)) return
     navigator.vibrate?.(12)
     press({ withdraw: !!state.myVote })
   }
@@ -305,12 +310,15 @@ function Bottom({ proof, onProfile, onReport, onMenu }) {
       </div>
       {proof.status === 'approved' && (
         <div className="dc-photos-actions">
-          <button type="button" className={`dc-photos-heart${state?.myVote ? ' dc-photos-heart--on' : ''}`} onClick={vote}
-                  disabled={!state || state.isMine} aria-pressed={!!state?.myVote}
-                  aria-label={state?.myVote ? t('vote.withdraw') : voteLabel}>
-            <span className="dc-photos-heart-btn"><Icon name={state?.myVote || state?.isMine ? 'heart' : 'heart-outline'} size={28} /></span>
-            <span className="dc-photos-count">{state?.voteCount ?? proof.voteCount}</span>
-          </button>
+          {/* The heart likes / unlikes; the number under it (its own target) opens who liked it. */}
+          <div className="dc-photos-likes">
+            <button type="button" className={`dc-photos-heart${state?.myVote ? ' dc-photos-heart--on' : ''}`} onClick={vote}
+                    disabled={!state || (state.isMine && !(count > 0))} aria-pressed={!!state?.myVote}
+                    aria-label={state?.isMine ? t('vote.likersA11y') : state?.myVote ? t('vote.withdraw') : voteLabel}>
+              <span className="dc-photos-heart-btn"><Icon name={state?.myVote || state?.isMine ? 'heart' : 'heart-outline'} size={28} /></span>
+            </button>
+            <LikeCount proofId={proof.id} count={count} surface="stories" own={mine} onLeave={onLeave} className="dc-photos-count dc-photos-countbox" />
+          </div>
           <CommentButton target={commentsTargetOf(proof)} variant="side" />
           {/* Share (2026-12-05, owner: like the photo feed from "See all"): the photo's page, native share or copy. */}
           <button type="button" className="dc-photos-heart" aria-label={t('share.shareProof')}

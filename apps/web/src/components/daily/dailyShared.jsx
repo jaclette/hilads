@@ -7,7 +7,6 @@ import { shortCityName } from '../../i18n/cityName'
 import { CityName } from '../CityName'
 import { track } from '../../lib/analytics'
 import Icon from '../Icon'
-import AvatarWithFlag from '../AvatarWithFlag'
 import { AnswerChip, answerText } from './compareShared'
 import { useTextMenu } from '../TextMenu'
 import { seedComments } from './comments'
@@ -31,6 +30,7 @@ export function useHere() {
 import { thumbFallback } from '../../lib/thumbFallback'
 import { useBackLayer } from '../../lib/backLayers'
 import { thumbUrl } from '../../lib/imageThumb'
+import { LikeCount, openLikes } from './LikesSheet'
 import { ordinal } from '../../lib/ordinal'
 import { placeholderStyle } from '../../lib/thumbhash'
 
@@ -280,37 +280,47 @@ export function useCastVote(proof, source) {
  * on my own city's), the count, my votes left while voting is open; tap again
  * to withdraw. Disabled on my own proof and once the challenge closed. Guests
  * get the sign-up gate ("Sign up to vote for Lisbon"). `source`: vote_cast.
- * On my own photo, `onShowVoters` turns it into the list of who voted.
+ * The pill holds two targets: the heart (and its label) likes / unlikes; the
+ * number opens who liked the photo (LikeCount, any photo). On my own photo the
+ * heart opens the list too. `source`: vote_cast.
  */
-export function VoteButton({ proof, variant = 'tile', source = 'sheet_tile', onShowVoters }) {
+export function VoteButton({ proof, variant = 'tile', source = 'sheet_tile' }) {
   const { t } = useDc()
   const { account } = useDaily()
   const { state, canVote, voteLabel, error, press } = useCastVote(proof, source)
-  const showVoters = !!onShowVoters && !!state?.isMine && state.voteCount > 0
+  const count = state?.voteCount ?? 0
+  const ownList = !!state?.isMine && count > 0
+  const surface = source === 'hi_card' ? 'hi_card' : 'tile'
 
   const click = (e) => {
     e.stopPropagation()
-    if (showVoters) { onShowVoters(); return }
+    if (state?.isMine) { if (ownList) openLikes(proof.id, surface, true); return }
     press()
   }
 
-  const sub = state?.isMine ? t('vote.yours') : null
+  const big = variant !== 'tile' && variant !== 'strip'
+  const votable = !!state && !state.myVote && !state.isMine && state.votingOpen
+  const label = !state || variant === 'tile' || !votable ? null : variant === 'strip' ? t('vote.vote') : `${voteLabel} ·`
+  const showCount = !!state && !(variant === 'strip' && votable)
+  const sub = state?.isMine && big ? t('vote.yours') : null
 
   return (
     <span className="dc-vote-wrap">
-      <button type="button" onClick={click} disabled={!state || (!!account && !canVote && !showVoters)}
-              className={`dc-vote dc-vote--${variant}${state?.myVote ? ' dc-vote--on' : ''}`}
-              aria-pressed={!!state?.myVote} aria-label={showVoters ? t('vote.votersTitle') : state?.myVote ? t('vote.withdraw') : voteLabel}>
-        <Icon name={state?.myVote ? 'heart' : 'heart-outline'} size={variant === 'tile' ? 14 : 16} />
-        {state && (
-          <span className="dc-vote-count">
-            {variant !== 'tile' && !state.myVote && !state.isMine && state.votingOpen
-              ? (variant === 'strip' ? t('vote.vote') : `${voteLabel} · ${state.voteCount}`) : state.voteCount}
-          </span>
+      <span className={`dc-vote dc-vote--split dc-vote--${variant}${state?.myVote ? ' dc-vote--on' : ''}`}>
+        <button type="button" onClick={click} disabled={!state || (state.isMine ? !ownList : !!account && !canVote)}
+                className={`dc-vote-part dc-vote-part--heart${showCount ? '' : ' dc-vote-part--alone'}`}
+                aria-pressed={!!state?.myVote} aria-label={state?.isMine ? t('vote.likersA11y') : state?.myVote ? t('vote.withdraw') : voteLabel}>
+          <Icon name={state?.myVote ? 'heart' : 'heart-outline'} size={variant === 'tile' ? 14 : 16} />
+          {label && <span className="dc-vote-count">{label}</span>}
+          {sub && <span className="dc-vote-sub">{sub}</span>}
+        </button>
+        {showCount && (
+          <LikeCount proofId={proof.id} count={count} surface={surface} own={!!state.isMine} className="dc-vote-part dc-vote-part--num">
+            <span className="dc-vote-count">{count}</span>
+            {ownList && big && <Icon name="chevron-forward" size={13} />}
+          </LikeCount>
         )}
-        {sub && variant !== 'tile' && variant !== 'strip' && <span className="dc-vote-sub">{sub}</span>}
-        {showVoters && variant !== 'tile' && variant !== 'strip' && <Icon name="chevron-forward" size={13} />}
-      </button>
+      </span>
       {error && <span className="dc-vote-error" role="status">{error}</span>}
     </span>
   )
@@ -384,37 +394,6 @@ export function ReportProofSheet({ proof, onClose, onNotice }) {
       </div>
     </div>,
     document.getElementById('root') ?? document.body,
-  )
-}
-
-/** Who voted for my photo: `voters` null (closed), 'loading', 'error' or the list; a row opens that voter. */
-export function VotersSheet({ voters, onClose, onOpen }) {
-  const { t } = useDc()
-  if (voters === null) return null
-  return (
-    <div className="v3-sheet-wrap" role="dialog" aria-modal="true" aria-label={t('vote.votersTitle')}>
-      <button type="button" className="v3-sheet-scrim" onClick={onClose} aria-label={t('back')} />
-      <div className="v3-sheet">
-        <span className="v3-sheet-grabber" aria-hidden="true" />
-        <p className="v3-sheet-title">{t('vote.votersTitle')}</p>
-        {voters === 'loading' ? <SheetSkeleton rows />
-          : voters === 'error' ? <p className="dc-muted">{t('vote.errors.generic')}</p>
-          : voters.length === 0 ? <p className="dc-muted">{t('vote.votersEmpty')}</p>
-          : (
-            <div className="dc-voters">
-              {voters.map(v => (
-                <button key={v.id} type="button" className="v3-scope-row" onClick={() => onOpen(v)}>
-                  <AvatarWithFlag userId={v.id} displayName={personName(v)} photoUrl={v.photoUrl} size={40} />
-                  <span className="v3-scope-row-body">
-                    <span className="v3-scope-row-title">{personName(v)}</span>
-                    {v.city && <span className="v3-scope-row-sub">{shortCityName(v.city)}</span>}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-      </div>
-    </div>
   )
 }
 

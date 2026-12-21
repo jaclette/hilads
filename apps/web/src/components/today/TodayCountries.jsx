@@ -11,6 +11,7 @@ import { answerText } from '../daily/compareShared'
 import { rememberCountries } from '../daily/countryOrder'
 import { RankMedal, getLastToday, personName, seedProofs, useDaily, useDc, useHere, useVoteCount } from '../daily/dailyShared'
 import { hasUnseen, useSeen } from '../daily/seen'
+import { LikeCount } from '../daily/LikesSheet'
 import { useSeasonalLive } from '../event/seasonal'
 import { thumbUrl } from '../../lib/imageThumb'
 import { themeIcon } from '../../lib/icons'
@@ -347,6 +348,8 @@ function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = nul
   }, [swipeable]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
+    // The card opens the photos; its likes corner (an overlay, not inside the card's button) opens who liked the front photo.
+    <div className="tc-card-wrap">
     <button type="button" className={`tc-card${faded ? ' tc-card--faded' : ''}${swipeable ? ' tc-card--pile' : ''}${enter !== null ? ' tc-card--enter' : ''}`}
             style={enter !== null ? { animationDelay: `${enter * 70}ms` } : undefined}
             onClick={e => { if (dragged.current) { e.preventDefault(); dragged.current = false; return } onOpen(p.id) }}
@@ -407,6 +410,8 @@ function CityCard({ group, onOpen, pileColor, badge, faded = false, mineId = nul
         </span>
       </span>
     </button>
+    {!faded && likes > 0 && p.id && <LikeCount proofId={p.id} count={likes} surface="today" own={p.id === mineId} className="tc-likes-hit">{''}</LikeCount>}
+    </div>
   )
 }
 

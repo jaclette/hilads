@@ -393,7 +393,12 @@
         "play_first": "今日の写真を投稿すると、ほかの写真にいいねできるよ。"
       },
       "voteFor": "{{city}}に投票",
-      "validatedHint": "地元の人のお墨付き：ここに住む人がこの写真に投票しました。"
+      "validatedHint": "地元の人のお墨付き：ここに住む人がこの写真に投票しました。",
+      "likesTitle_one": "いいね{{count}}件",
+      "likesTitle_other": "いいね{{count}}件",
+      "likersEmpty": "表示できるいいねはありません。",
+      "likersA11y": "いいねした人を見る",
+      "likedYou": "あなた"
     },
     "results": {
       "worldRank": "世界{{rank, ordinal}}"

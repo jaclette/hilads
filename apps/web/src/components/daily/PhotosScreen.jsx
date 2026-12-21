@@ -1,11 +1,11 @@
 import TranslateLink from '../TranslateLink'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { fetchDailyProof, fetchDailyTodayProofs, fetchDailyVoters } from '../../api'
+import { fetchDailyProof, fetchDailyTodayProofs } from '../../api'
+import { LikeCount, openLikes, useLikesOpen } from './LikesSheet'
 import { localizeCityName, shortCityName } from '../../i18n/cityName'
 import { track } from '../../lib/analytics'
 import { shareLink } from '../../lib/shareLink'
-import { useBackLayer } from '../../lib/backLayers'
 import { openAppModal } from '../AppModal'
 import AvatarWithFlag from '../AvatarWithFlag'
 import Icon from '../Icon'
@@ -16,7 +16,7 @@ import { useTextMenu } from '../TextMenu'
 import { lastCountries, rankCountryProofs } from './countryOrder'
 import { flushSeen, markSeen } from './seen'
 import {
-  LocalPassBadge, ReportProofSheet, RoleLabel, VotersSheet, getLastToday, personName, seedProofs, useCastVote, useDaily, useDc,
+  LocalPassBadge, ReportProofSheet, RoleLabel, getLastToday, personName, seedProofs, useCastVote, useDaily, useDc,
 } from './dailyShared'
 import { SeasonalZone } from '../event/seasonal'
 import { CommentButton, commentsTargetOf, openPhotoComments } from './PhotoCommentsSheet'
@@ -57,7 +57,7 @@ function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, countr
   const [proofs, setProofs] = useState(null)
   const [pinned, setPinned] = useState(null)
   const [failed, setFailed] = useState(false)
-  const [voters, setVoters] = useState(null)
+  const likesOpen = useLikesOpen()
   const [index, setIndex] = useState(0)
   const [composing, setComposing] = useState(false)
   const [reporting, setReporting] = useState(null)   // the photo being reported (the flag)
@@ -65,11 +65,10 @@ function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, countr
   useEffect(() => { if (!notice) return undefined; const id = setTimeout(() => setNotice(null), 3000); return () => clearTimeout(id) }, [notice])
   const scroller = useRef(null)
   const seen = useRef(new Set())
-  useBackLayer(voters !== null, () => setVoters(null))   // the list closes before the photos
-  // A grouped likes notification (2026-12-20, as the app): the photo with Who voted open.
+  // A grouped likes notification (2026-12-20, as the app): the photo with who liked it open.
   useEffect(() => {
     if (!openVoters || !proofId) return undefined
-    const id = setTimeout(() => showVoters(proofId), 450)
+    const id = setTimeout(() => openLikes(proofId, 'notification', true, onBack), 450)
     return () => clearTimeout(id)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // A ranking's comment count (2026-12-21, as the app): the photo with its comments open.
@@ -173,19 +172,15 @@ function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, countr
 
   useEffect(() => {
     const onKey = (e) => {
-      if (voters !== null) return
+      if (likesOpen) return
       if (e.key === 'Escape') onBack()
       if (e.key === 'ArrowDown') { e.preventDefault(); goTo(index + 1) }
       if (e.key === 'ArrowUp') { e.preventDefault(); goTo(index - 1) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [index, voters]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [index, likesOpen]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const showVoters = async (id) => {
-    setVoters('loading')
-    try { setVoters(await fetchDailyVoters(id)) } catch { setVoters('error') }
-  }
   const pill = challenge ? themeColor(challenge.special ? 'special' : challenge.theme?.key) : null
 
   return createPortal(
@@ -203,7 +198,7 @@ function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, countr
         <div className="dc-photos-scroll" ref={scroller} onScroll={onScroll}>
           {photos.map((p, i) => (
             <Slide key={p.id} proof={p} hint={i === 0 && photos.length > 1}
-                   onProfile={(u) => openProfile(u.id, u.username)} onVoters={() => showVoters(p.id)}
+                   onProfile={(u) => openProfile(u.id, u.username)} onLeave={onBack}
                    onReport={p.isMine ? null : () => (account ? setReporting(p) : needAccount('view_profile'))} />
           ))}
           <End empty={photos.length === 0} tab={tab} cityName={city?.name ? shortCityName(city.name) : null}
@@ -238,16 +233,13 @@ function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, countr
           </button>
         )}
       </div>
-
-      <VotersSheet voters={voters} onClose={() => setVoters(null)}
-                   onOpen={(v) => { setVoters(null); onBack(); openProfile(v.id, v.username) }} />
     </div>,
     document.getElementById('root') ?? document.body,
   )
 }
 
 /** One photo, full screen: the photo (blurred around it), its player and answer, the heart and Share. */
-function Slide({ proof, hint, onProfile, onVoters, onReport }) {
+function Slide({ proof, hint, onProfile, onLeave, onReport }) {
   const { t, i18n } = useDc()
   const { state, canVote, voteLabel, error, press } = useCastVote(proof, 'photos')
   // Long-press on the answer or the caption: Translate + Copy (2026-12-21, as the app).
@@ -262,7 +254,7 @@ function Slide({ proof, hint, onProfile, onVoters, onReport }) {
   const count = state?.voteCount ?? proof.voteCount
 
   const vote = (withdraw) => {
-    if (state?.isMine) { if (state.voteCount > 0) onVoters(); return }
+    if (state?.isMine) { if (state.voteCount > 0) openLikes(proof.id, 'viewer', true, onLeave); return }
     if (!state?.myVote) setBurst(b => b + 1)
     press({ withdraw })
   }
@@ -320,12 +312,15 @@ function Slide({ proof, hint, onProfile, onVoters, onReport }) {
         </div>
         <div className="dc-photos-actions">
           {proof.status === 'approved' && (
-            <button type="button" className={`dc-photos-heart${state?.myVote ? ' dc-photos-heart--on' : ''}`} onClick={() => vote(true)}
-                    aria-pressed={!!state?.myVote}
-                    aria-label={state?.isMine ? t('vote.votersTitle') : state?.myVote ? t('vote.withdraw') : voteLabel}>
-              <span className="dc-photos-heart-btn"><Icon name={state?.myVote || state?.isMine ? 'heart' : 'heart-outline'} size={28} /></span>
-              <span className="dc-photos-count">{count}</span>
-            </button>
+            // The heart likes / unlikes; the number under it (its own target) opens who liked it.
+            <div className="dc-photos-likes">
+              <button type="button" className={`dc-photos-heart${state?.myVote ? ' dc-photos-heart--on' : ''}`} onClick={() => vote(true)}
+                      aria-pressed={!!state?.myVote}
+                      aria-label={state?.isMine ? t('vote.likersA11y') : state?.myVote ? t('vote.withdraw') : voteLabel}>
+                <span className="dc-photos-heart-btn"><Icon name={state?.myVote || state?.isMine ? 'heart' : 'heart-outline'} size={28} /></span>
+              </button>
+              <LikeCount proofId={proof.id} count={count} surface="viewer" own={mine} onLeave={onLeave} className="dc-photos-count dc-photos-countbox" />
+            </div>
           )}
           {proof.status === 'approved' && <CommentButton target={commentsTargetOf(proof)} variant="side" />}
           <button type="button" className="dc-photos-heart" aria-label={t('share.shareProof')}

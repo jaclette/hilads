@@ -420,7 +420,14 @@
         "play_first": "Выложи своё фото дня, чтобы лайкать чужие."
       },
       "voteFor": "Голосовать за город {{city}}",
-      "validatedHint": "Подтверждено местным: за это фото проголосовал тот, кто здесь живёт."
+      "validatedHint": "Подтверждено местным: за это фото проголосовал тот, кто здесь живёт.",
+      "likesTitle_one": "{{count}} лайк",
+      "likesTitle_few": "{{count}} лайка",
+      "likesTitle_many": "{{count}} лайков",
+      "likesTitle_other": "{{count}} лайка",
+      "likersEmpty": "Пока нечего показать.",
+      "likersA11y": "Посмотреть, кто лайкнул",
+      "likedYou": "Вы"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} в мире"

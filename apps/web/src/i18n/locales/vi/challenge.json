@@ -393,7 +393,12 @@
         "play_first": "Đăng ảnh hôm nay để thích ảnh của người khác."
       },
       "voteFor": "Bình chọn cho {{city}}",
-      "validatedHint": "Dân địa phương xác nhận: một người sống ở đây đã bình chọn ảnh này."
+      "validatedHint": "Dân địa phương xác nhận: một người sống ở đây đã bình chọn ảnh này.",
+      "likesTitle_one": "{{count}} lượt thích",
+      "likesTitle_other": "{{count}} lượt thích",
+      "likersEmpty": "Chưa có lượt thích nào để hiển thị.",
+      "likersA11y": "Xem ai đã thích",
+      "likedYou": "Bạn"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} thế giới"

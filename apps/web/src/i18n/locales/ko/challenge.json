@@ -393,7 +393,12 @@
         "play_first": "오늘 사진을 올려야 다른 사진에 좋아요를 누를 수 있어요."
       },
       "voteFor": "{{city}}에 투표",
-      "validatedHint": "현지인 인증: 이곳에 사는 사람이 이 사진에 투표했어요."
+      "validatedHint": "현지인 인증: 이곳에 사는 사람이 이 사진에 투표했어요.",
+      "likesTitle_one": "좋아요 {{count}}개",
+      "likesTitle_other": "좋아요 {{count}}개",
+      "likersEmpty": "표시할 좋아요가 없어요.",
+      "likersA11y": "좋아요 누른 사람 보기",
+      "likedYou": "나"
     },
     "results": {
       "worldRank": "세계 {{rank, ordinal}}"

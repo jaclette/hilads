@@ -402,7 +402,12 @@
         "play_first": "I-post muna ang photo mo ngayon para ma-like ang iba."
       },
       "voteFor": "I-vote ang {{city}}",
-      "validatedHint": "Kumpirmado ng isang local: may taga-rito na nag-vote sa photo na 'to."
+      "validatedHint": "Kumpirmado ng isang local: may taga-rito na nag-vote sa photo na 'to.",
+      "likesTitle_one": "{{count}} like",
+      "likesTitle_other": "{{count}} likes",
+      "likersEmpty": "Walang like na maipapakita.",
+      "likersA11y": "Tingnan kung sino ang nag-like",
+      "likedYou": "Ikaw"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} sa mundo"

@@ -393,7 +393,12 @@
         "play_first": "Posting foto hari ini dulu untuk menyukai foto lainnya."
       },
       "voteFor": "Vote {{city}}",
-      "validatedHint": "Divalidasi warga lokal: seseorang yang tinggal di sini memberi vote untuk foto ini."
+      "validatedHint": "Divalidasi warga lokal: seseorang yang tinggal di sini memberi vote untuk foto ini.",
+      "likesTitle_one": "{{count}} suka",
+      "likesTitle_other": "{{count}} suka",
+      "likersEmpty": "Tidak ada suka untuk ditampilkan.",
+      "likersA11y": "Lihat siapa yang menyukai",
+      "likedYou": "Kamu"
     },
     "results": {
       "worldRank": "Peringkat {{rank, ordinal}} di dunia"

@@ -411,7 +411,12 @@
         "play_first": "Publica tu foto de hoy para dar like a las demás."
       },
       "voteFor": "Vota por {{city}}",
-      "validatedHint": "Validada por alguien local: una persona que vive aquí votó por esta foto."
+      "validatedHint": "Validada por alguien local: una persona que vive aquí votó por esta foto.",
+      "likesTitle_one": "{{count}} me gusta",
+      "likesTitle_other": "{{count}} me gusta",
+      "likersEmpty": "No hay me gusta que mostrar.",
+      "likersA11y": "Ver a quién le gustó",
+      "likedYou": "Tú"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} en el mundo"

@@ -402,7 +402,12 @@
         "play_first": "Poste dein heutiges Foto, um die anderen zu liken."
       },
       "voteFor": "Für {{city}} stimmen",
-      "validatedHint": "Von einem Local bestätigt: Jemand, der hier lebt, hat für dieses Foto gestimmt."
+      "validatedHint": "Von einem Local bestätigt: Jemand, der hier lebt, hat für dieses Foto gestimmt.",
+      "likesTitle_one": "{{count}} Like",
+      "likesTitle_other": "{{count}} Likes",
+      "likersEmpty": "Keine Likes zum Anzeigen.",
+      "likersA11y": "Sehen, wem es gefällt",
+      "likedYou": "Du"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} Platz weltweit"

@@ -411,7 +411,12 @@
         "play_first": "Publie ta photo du jour pour liker celles des autres."
       },
       "voteFor": "Vote pour {{city}}",
-      "validatedHint": "Validé par un local : quelqu'un qui vit ici a voté pour cette photo."
+      "validatedHint": "Validé par un local : quelqu'un qui vit ici a voté pour cette photo.",
+      "likesTitle_one": "{{count}} j'aime",
+      "likesTitle_other": "{{count}} j'aime",
+      "likersEmpty": "Aucun j'aime à afficher.",
+      "likersA11y": "Voir qui a aimé",
+      "likedYou": "Toi"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} dans le monde"

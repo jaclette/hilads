@@ -438,7 +438,16 @@
         "play_first": "انشر صورتك اليوم لتتمكن من الإعجاب بصور الآخرين."
       },
       "voteFor": "صوّت لـ{{city}}",
-      "validatedHint": "بتأكيد أحد السكان المحليين: شخص يعيش هنا صوّت لهذه الصورة."
+      "validatedHint": "بتأكيد أحد السكان المحليين: شخص يعيش هنا صوّت لهذه الصورة.",
+      "likesTitle_zero": "لا إعجابات",
+      "likesTitle_one": "إعجاب واحد",
+      "likesTitle_two": "إعجابان",
+      "likesTitle_few": "{{count}} إعجابات",
+      "likesTitle_many": "{{count}} إعجابًا",
+      "likesTitle_other": "{{count}} إعجاب",
+      "likersEmpty": "لا توجد إعجابات لعرضها.",
+      "likersA11y": "اعرض من أعجبه",
+      "likedYou": "أنت"
     },
     "results": {
       "worldRank": "المركز {{rank, ordinal}} في العالم"

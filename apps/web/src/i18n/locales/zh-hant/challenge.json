@@ -393,7 +393,12 @@
         "play_first": "先發今天的照片，才能幫別人按讚。"
       },
       "voteFor": "投給{{city}}",
-      "validatedHint": "在地人認證：住在這裡的人投給了這張照片。"
+      "validatedHint": "在地人認證：住在這裡的人投給了這張照片。",
+      "likesTitle_one": "{{count}} 個讚",
+      "likesTitle_other": "{{count}} 個讚",
+      "likersEmpty": "目前沒有可顯示的讚。",
+      "likersA11y": "查看誰按了讚",
+      "likedYou": "你"
     },
     "results": {
       "worldRank": "全球{{rank, ordinal}}"

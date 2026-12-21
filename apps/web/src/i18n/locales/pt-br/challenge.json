@@ -411,7 +411,12 @@
         "play_first": "Poste sua foto de hoje para curtir as dos outros."
       },
       "voteFor": "Vote em {{city}}",
-      "validatedHint": "Validada por um morador: alguém que mora aqui votou nesta foto."
+      "validatedHint": "Validada por um morador: alguém que mora aqui votou nesta foto.",
+      "likesTitle_one": "{{count}} curtida",
+      "likesTitle_other": "{{count}} curtidas",
+      "likersEmpty": "Nenhuma curtida para mostrar.",
+      "likersA11y": "Ver quem curtiu",
+      "likedYou": "Você"
     },
     "results": {
       "worldRank": "{{rank, ordinal}} no mundo"

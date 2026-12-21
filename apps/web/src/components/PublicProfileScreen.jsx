@@ -21,6 +21,7 @@ import { themeIcon } from '../lib/icons'
 import { useBackLayer } from '../lib/backLayers'
 import { track } from '../lib/analytics'
 import PhotoTime from './daily/PhotoTime'
+import { LikeCount } from './daily/LikesSheet'
 
 /**
  * A player's profile, the "mini Passport" (as the app's features/profile/PlayerProfile,
@@ -277,7 +278,7 @@ function PhotoGrid({ items, onOpen, tp }) {
           <img src={p.proof.thumbUrl ?? p.proof.photoUrl} alt="" loading="lazy" />
           {p.podium && p.podium <= 3 && <span className="pp2-tile-medal"><RankMedal rank={p.podium} podium size={22} /></span>}
           <PhotoTime time={p.proof.localTime} small />
-          <em><Icon name="heart" size={11} />{p.proof.voteCount}</em>
+          <LikeCount nested proofId={p.proof.id} count={p.proof.voteCount} surface="profile" own={!!p.proof.isMine} className="pp2-tile-likes"><em><Icon name="heart" size={11} />{p.proof.voteCount}</em></LikeCount>
         </button>
       ))}
     </div>
