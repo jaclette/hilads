@@ -186,7 +186,7 @@
   },
   "actionBlock": "拉黑",
   "poll": {
-    "pinned": "置顶 · Jacques 的小投票",
+    "pinned": "置顶 · Hilads 创始人的小投票",
     "hint": "点一个选项，看看大家怎么说。只显示总数。",
     "votesFrom": "来自 {{countries}}的 {{votes}}",
     "votes_other": "{{count}} 票",

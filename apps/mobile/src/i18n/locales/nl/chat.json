@@ -194,7 +194,7 @@
   },
   "actionBlock": "Blokkeren",
   "poll": {
-    "pinned": "Vastgezet · Snelle peiling van Jacques",
+    "pinned": "Vastgezet · Snelle peiling van de oprichter van Hilads",
     "hint": "Tik op een antwoord om te zien wat anderen zeiden. Alleen totalen worden getoond.",
     "votesFrom": "{{votes}} uit {{countries}}",
     "votes_one": "{{count}} stem",

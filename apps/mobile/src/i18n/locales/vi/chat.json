@@ -186,7 +186,7 @@
   },
   "actionBlock": "Chặn",
   "poll": {
-    "pinned": "Đã ghim · Khảo sát nhanh từ Jacques",
+    "pinned": "Đã ghim · Khảo sát nhanh từ nhà sáng lập Hilads",
     "hint": "Chạm một lựa chọn để xem mọi người nói gì. Chỉ hiện tổng số.",
     "votesFrom": "{{votes}} từ {{countries}}",
     "votes_other": "{{count}} lượt bình chọn",

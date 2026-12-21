@@ -202,7 +202,7 @@
   },
   "actionBlock": "Bloquer",
   "poll": {
-    "pinned": "Épinglé · Petit sondage de Jacques",
+    "pinned": "Épinglé · Petit sondage du fondateur de Hilads",
     "hint": "Touche une réponse pour voir ce que les autres ont dit. Seuls les totaux sont affichés.",
     "votesFrom": "{{votes}} de {{countries}}",
     "votes_one": "{{count}} vote",

@@ -186,7 +186,7 @@
   },
   "actionBlock": "차단",
   "poll": {
-    "pinned": "고정됨 · Jacques의 빠른 투표",
+    "pinned": "고정됨 · Hilads 창업자의 빠른 투표",
     "hint": "하나를 탭하면 다른 사람들의 답을 볼 수 있어요. 합계만 보여요.",
     "votesFrom": "{{countries}}에서 {{votes}}",
     "votes_other": "{{count}}표",

@@ -274,7 +274,7 @@
   },
   "actionBlock": "حظر",
   "poll": {
-    "pinned": "مثبّت · استطلاع سريع من Jacques",
+    "pinned": "مثبّت · استطلاع سريع من مؤسس Hilads",
     "hint": "اختر إجابة لترى ما قاله الآخرون. تظهر المجاميع فقط.",
     "votesFrom": "{{votes}} من {{countries}}",
     "votes_zero": "{{count}} صوت",

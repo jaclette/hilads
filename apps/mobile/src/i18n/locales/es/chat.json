@@ -202,7 +202,7 @@
   },
   "actionBlock": "Bloquear",
   "poll": {
-    "pinned": "Fijado · Encuesta rápida de Jacques",
+    "pinned": "Fijado · Encuesta rápida del fundador de Hilads",
     "hint": "Toca una para ver lo que dijeron los demás. Solo se muestran los totales.",
     "votesFrom": "{{votes}} de {{countries}}",
     "votes_one": "{{count}} voto",

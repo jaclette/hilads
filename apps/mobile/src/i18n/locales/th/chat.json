@@ -186,7 +186,7 @@
   },
   "actionBlock": "บล็อก",
   "poll": {
-    "pinned": "ปักหมุด · โพลสั้นๆ จาก Jacques",
+    "pinned": "ปักหมุด · โพลสั้นๆ จากผู้ก่อตั้ง Hilads",
     "hint": "แตะหนึ่งข้อเพื่อดูว่าคนอื่นตอบอะไร แสดงเฉพาะยอดรวม",
     "votesFrom": "{{votes}} จาก {{countries}}",
     "votes_other": "{{count}} โหวต",

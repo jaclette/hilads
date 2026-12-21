@@ -202,7 +202,7 @@
   },
   "actionBlock": "Blocca",
   "poll": {
-    "pinned": "In evidenza · Sondaggio veloce di Jacques",
+    "pinned": "In evidenza · Sondaggio veloce del fondatore di Hilads",
     "hint": "Tocca una risposta per vedere cosa hanno detto gli altri. Si vedono solo i totali.",
     "votesFrom": "{{votes}} da {{countries}}",
     "votes_one": "{{count}} voto",

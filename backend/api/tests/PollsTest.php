@@ -29,7 +29,7 @@ final class PollsTest extends TestCase
         }
         $this->assertSame(['trip', 'daily', 'people', 'life'], array_column($seed['options'], 'key'));
         $this->assertSame(['home', 'moved', 'road'], array_column($seed['followup_options'], 'key'));
-        $this->assertSame('Quick question from Jacques', $seed['push_title']['en']);
+        $this->assertSame('Quick question from the Hilads founder', $seed['push_title']['en']);
         $this->assertSame('What brought you to Hilads? One tap, and you see what everyone said.', $seed['push_body']['en']);
     }
 }

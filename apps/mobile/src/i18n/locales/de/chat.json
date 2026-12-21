@@ -194,7 +194,7 @@
   },
   "actionBlock": "Blockieren",
   "poll": {
-    "pinned": "Angeheftet · Kurze Umfrage von Jacques",
+    "pinned": "Angeheftet · Kurze Umfrage vom Hilads-Gründer",
     "hint": "Tippe auf eine Antwort, um zu sehen, was die anderen gesagt haben. Nur Gesamtzahlen werden gezeigt.",
     "votesFrom": "{{votes}} aus {{countries}}",
     "votes_one": "{{count}} Stimme",

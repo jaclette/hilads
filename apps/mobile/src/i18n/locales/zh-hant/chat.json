@@ -186,7 +186,7 @@
   },
   "actionBlock": "封鎖",
   "poll": {
-    "pinned": "置頂 · Jacques 的小投票",
+    "pinned": "置頂 · Hilads 創辦人的小投票",
     "hint": "點一個選項，看看大家怎麼說。只顯示總數。",
     "votesFrom": "來自 {{countries}}的 {{votes}}",
     "votes_other": "{{count}} 票",

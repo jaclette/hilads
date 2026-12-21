@@ -186,7 +186,7 @@
   },
   "actionBlock": "Blokir",
   "poll": {
-    "pinned": "Disematkan · Polling singkat dari Jacques",
+    "pinned": "Disematkan · Polling singkat dari pendiri Hilads",
     "hint": "Tap salah satu untuk lihat jawaban yang lain. Hanya total yang ditampilkan.",
     "votesFrom": "{{votes}} dari {{countries}}",
     "votes_other": "{{count}} suara",

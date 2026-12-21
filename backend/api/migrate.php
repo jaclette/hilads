@@ -6327,5 +6327,11 @@ if (is_array($seed)) {
     $st->execute([$seed['key'], $j($seed['question']), $j($seed['options']), $j($seed['followup_question']), $j($seed['followup_options']), $j($seed['push_title']), $j($seed['push_body'])]);
     echo $st->rowCount() ? "  [ok] poll what_brought_you added (off)\n" : "  [skip] poll what_brought_you already there\n";
 }
+// 2026-12-21: the push comes from "the Hilads founder", not "Jacques" (only while it still says Jacques).
+if (is_array($seed)) {
+    $st = $pdo->prepare("UPDATE polls SET push_title = ?::jsonb WHERE key = ? AND push_title->>'en' = 'Quick question from Jacques'");
+    $st->execute([json_encode($seed['push_title'], JSON_UNESCAPED_UNICODE), $seed['key']]);
+    echo $st->rowCount() ? "  [ok] poll push title: the Hilads founder\n" : "  [skip] poll push title already updated\n";
+}
 
 echo "\nDone.\n";

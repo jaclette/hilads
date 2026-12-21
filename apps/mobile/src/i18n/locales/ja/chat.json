@@ -186,7 +186,7 @@
   },
   "actionBlock": "ブロック",
   "poll": {
-    "pinned": "ピン留め · Jacquesのクイック投票",
+    "pinned": "ピン留め · Hilads創業者からのクイック投票",
     "hint": "ひとつタップすると、みんなの答えが見られます。表示されるのは合計だけです。",
     "votesFrom": "{{countries}}から{{votes}}",
     "votes_other": "{{count}}票",
