@@ -10,7 +10,7 @@ import { Avatar, Button, CityFlag, EmptyState, Screen, ScreenHeader, Tappable } 
 import { fetchProfileVisitors, savePrivacy, type ProfileVisitor } from '@/api/members';
 import { WaveButton } from '@/features/members/WaveButton';
 import { setWaveStates } from '@/features/members/wave';
-import { relativeTime } from '@/features/notifications/NotifRow';
+import { visitTime } from '@/features/notifications/NotifRow';
 import { shortCityName } from '@/i18n/cityName';
 import { canAccessProfile } from '@/lib/profileAccess';
 import { thumbUrl } from '@/lib/imageThumb';
@@ -141,7 +141,7 @@ function VisitorRow({ v, onOpen, onMessage }: { v: ProfileVisitor; onOpen: (v: P
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('members');
   const city = v.cityName ? shortCityName(v.cityName) : null;
-  const when = relativeTime(String(v.viewedAt));
+  const when = visitTime(v.viewedAt);
   return (
     <View style={styles.row}>
       <Tappable style={styles.open} onPress={() => onOpen(v)} accessibilityRole="button"

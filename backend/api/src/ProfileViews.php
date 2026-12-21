@@ -101,7 +101,7 @@ final class ProfileViews
         [$nb, $nbArgs] = self::notBlocked($user['id']);
         $stmt = Database::pdo()->prepare("
             SELECT u.id, u.username, u.display_name, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo,
-                   u.current_city_id, to_timestamp(u.created_at) AS created_at, extract(epoch FROM v.viewed_at)::bigint AS viewed_at
+                   coalesce(u.current_city_id, u.last_seen_city_id, u.home_city_id) AS current_city_id, to_timestamp(u.created_at) AS created_at, extract(epoch FROM v.viewed_at)::bigint AS viewed_at
             FROM profile_views v JOIN users u ON u.id = v.viewer_id
             WHERE v.target_id = ? AND v.viewed_at > now() - interval '" . self::DAYS . " days' AND " . self::visibleSql() . $nb . "
             ORDER BY v.viewed_at DESC, u.id LIMIT " . ($limit + 1) . " OFFSET " . $offset);
