@@ -104,6 +104,9 @@ class MobilePushService
      * Respects notification preferences and anti-noise cooldowns.
      * All errors are swallowed - in-app notification is already persisted.
      */
+    /** Rare, one-off pushes that must show now (normal priority ones may be held by Android). */
+    private const HIGH_PRIORITY_TYPES = ['hilads_poll', 'admin_announcement'];
+
     public static function send(
         string  $userId,
         string  $type,
@@ -235,7 +238,7 @@ class MobilePushService
                 // priority, or Android holds them while the phone sleeps (Doze) -
                 // the 09:01 morning push of 2026-10-22 never showed, a test sent
                 // to the awake phone did.
-                'priority'   => $isActionable || $daily ? 'high' : null,
+                'priority'   => $isActionable || $daily || in_array($type, self::HIGH_PRIORITY_TYPES, true) ? 'high' : null,
                 // Android big-picture. On iOS, mutableContent lets the
                 // Notification Service Extension download + attach the image.
                 'richContent'    => $richImage !== null ? ['image' => $richImage] : null,
@@ -321,6 +324,9 @@ class MobilePushService
                 'data'       => array_merge($data, ['type' => $type]),
                 'sound'      => $sound,
                 'channelId'  => $channelId,
+                // Admin broadcasts are rare and meant to be seen now: high priority, or Android may hold them
+                // (2026-12-21: the owner's test never showed at normal priority; Daily pushes, high, did).
+                'priority'   => 'high',
                 'richContent'    => $richImage !== null ? ['image' => $richImage] : null,
                 'mutableContent' => $richImage !== null ? true : null, // iOS NSE trigger
             ], static fn($v) => $v !== null);
