@@ -356,7 +356,14 @@ class MobilePushService
                     continue;
                 }
                 $decoded = json_decode($response, true);
-                if (!is_array($decoded['data'] ?? null)) continue;
+                // A whole-request error (HTTP 400): Expo sends no tickets. Tokens of several Expo projects
+                // in one request (old or dev builds on the same account) are refused together: resend per
+                // project (Expo lists the tokens of each). Any other error is logged, never dropped in silence.
+                if (!is_array($decoded['data'] ?? null)) {
+                    self::retryOrLog($chunk, $decoded, $response);
+                    continue;
+                }
+                self::logTicketErrors($decoded['data']);
 
                 $invalid = [];
                 foreach ($decoded['data'] as $i => $result) {
@@ -404,6 +411,42 @@ class MobilePushService
     }
 
     // ── HTTP ──────────────────────────────────────────────────────────────────
+
+    /** A refused request: per project when Expo says the tokens are from several, else a log line. */
+    private static function retryOrLog(array $chunk, mixed $decoded, string $raw): void
+    {
+        $errors = is_array($decoded['errors'] ?? null) ? $decoded['errors'] : [];
+        foreach ($errors as $err) {
+            if (($err['code'] ?? '') !== 'PUSH_TOO_MANY_EXPERIENCE_IDS' || !is_array($err['details'] ?? null)) continue;
+            $byToken = [];
+            foreach ($chunk as $item) $byToken[$item['token']][] = $item['message'];
+            foreach ($err['details'] as $project => $tokens) {
+                $messages = [];
+                foreach ((array) $tokens as $t) foreach ($byToken[$t] ?? [] as $m) $messages[] = $m;
+                if ($messages === []) continue;
+                $res = self::postToExpo($messages);
+                $dec = $res !== null ? json_decode($res, true) : null;
+                if (is_array($dec['data'] ?? null)) self::logTicketErrors($dec['data']);
+                else error_log('[push-flush] ' . $project . ': Expo refused ' . count($messages) . ' message(s): ' . substr((string) $res, 0, 300));
+            }
+            return;
+        }
+        error_log('[push-flush] Expo refused a batch of ' . count($chunk) . ': ' . substr($raw, 0, 500));
+    }
+
+    /** Tickets with status error (other than a token that is gone, cleaned up above). */
+    private static function logTicketErrors(array $tickets): void
+    {
+        $byError = [];
+        foreach ($tickets as $t) {
+            if (($t['status'] ?? '') !== 'error') continue;
+            $code = (string) ($t['details']['error'] ?? 'error');
+            if ($code === 'DeviceNotRegistered') continue;
+            $byError[$code] = ($byError[$code] ?? 0) + 1;
+            $sample[$code] ??= substr((string) ($t['message'] ?? ''), 0, 200);
+        }
+        foreach ($byError as $code => $n) error_log("[push-flush] $n ticket(s) $code: " . ($sample[$code] ?? ''));
+    }
 
     private static function postToExpo(array $payload): ?string
     {
