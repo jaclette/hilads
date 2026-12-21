@@ -23,7 +23,8 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { selfieOf } from '@/features/daily/selfie';
 import { Confetti, FlagSticker, onFillOf, themeColor } from '@/ui/joy';
 import { AnswerChip } from '@/features/compare/AnswerChip';
-import { captionRepeatsAnswer } from '@/features/compare/format';
+import { answerText, captionRepeatsAnswer } from '@/features/compare/format';
+import { HoldText, useTextMenu } from '@/features/chat/TextMenu';
 import { TranslateLink } from '@/features/chat/TranslateLink';
 import { seedProofs } from '@/features/daily/votes';
 import { flushSeen, markSeen } from '@/features/daily/seen';
@@ -344,6 +345,10 @@ function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare,
   const { state, canVote, voteLabel, press } = useCastVote({
     proofId: proof.id, date: proof.date, cityName: proof.city?.name ?? null, cityId: proof.city?.id ?? null, source: 'photos',
   });
+  // Long-press on the answer or the caption: Translate + Copy (2026-12-21).
+  const menu = useTextMenu('feed');
+  const mine = !!state?.isMine || proof.user.id === account?.id;
+  const answer = proof.answer && !proof.backHome ? proof.answer : null;
   const lastTap = useRef(0);
   const burst = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(1)).current;
@@ -416,13 +421,23 @@ function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare,
               )}
             </View>
           </TouchableOpacity>
-          {proof.answer && !proof.backHome && <AnswerChip answer={proof.answer} onDark />}
+          {answer && (
+            <>
+              <HoldText onHold={() => menu.open(answerText(answer, i18n.language), 'answer')} style={styles.holdChip} testID="photos-answer">
+                <AnswerChip answer={answer} onDark />
+              </HoldText>
+              {/* The answer is what the player typed (a text answer): the same Translate as the caption. */}
+              {answer.type === 'text' && !proof.suggestion && <TranslateLink text={String(answer.value)} mine={mine} place="photo_answer" ink />}
+            </>
+          )}
           {/* A Hilads suggestion (a real place we picked): its photo credit. */}
           {proof.suggestion && !!proof.credit && <PhotoCredit by={null} credit={proof.credit} url={proof.creditUrl} overlay />}
           {!!proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && (
             <>
-              <Text style={styles.caption} numberOfLines={3}>{proof.caption}</Text>
-              {!proof.suggestion && <TranslateLink text={proof.caption} mine={!!state?.isMine || proof.user.id === account?.id} place="caption" ink />}
+              <HoldText onHold={() => menu.open(proof.caption, 'caption')} testID="photos-caption">
+                <Text style={styles.caption} numberOfLines={3}>{proof.caption}</Text>
+              </HoldText>
+              {!proof.suggestion && <TranslateLink text={proof.caption} mine={mine} place="caption" ink />}
             </>
           )}
           {!!title && (
@@ -439,6 +454,7 @@ function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare,
           )}
         </View>
 
+        {menu.sheet}
         {/* The actions column: the heart (with its count), the comments and Share. */}
         <View style={styles.actions}>
           {proof.status === 'approved' && (
@@ -523,6 +539,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   name:        { flexShrink: 1, fontSize: FontSizes.lg, fontWeight: '800', color: c.white },
   cityRow:     { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginTop: Space.xxs },
   city:        { flexShrink: 1, fontSize: FontSizes.sm, fontWeight: '700', color: c.white },
+  holdChip:    { alignSelf: 'flex-start', maxWidth: '100%' },
   caption:     { fontSize: FontSizes.md, fontWeight: '500', color: c.white },
   placeRow:    { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   place:       { flexShrink: 1, fontSize: FontSizes.sm, fontWeight: '700', color: c.white },

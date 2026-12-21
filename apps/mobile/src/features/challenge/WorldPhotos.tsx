@@ -6,6 +6,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { CityFlag, Photo, PhotoTime } from '@/ui';
 import { shortCityName } from '@/i18n/cityName';
 import { answerText } from '@/features/compare/format';
+import { useTextMenu } from '@/features/chat/TextMenu';
 import type { DailyCityGroup, DailyProof } from '@/types';
 
 /** How many city cards the grid shows; the rest behind "See all N cities". */
@@ -58,12 +59,15 @@ export function WorldPhotos({ cities, total, withAnswer, onOpen, onSeeAll, onPla
   const { width } = useWindowDimensions();
   const colW = oneColumn ? width - Spacing.md * 2 : (width - Spacing.md * 2 - Space.md) / 2;
   const shown = cities.slice(0, onPlay ? SHOWN - 1 : SHOWN);
+  // Long-press on a card with an answer: Translate + Copy (2026-12-21).
+  const menu = useTextMenu('world');
   const label = (c: WorldCity) => {
     const a = withAnswer && c.photo?.answer && !c.photo.backHome ? answerText(c.photo.answer, i18n.language) : null;
     return { city: shortCityName(c.city.name), answer: a };
   };
   return (
     <View style={styles.wrap}>
+      {menu.sheet}
       <View>
         <Text style={styles.title} accessibilityRole="header">{t('worldSays.photosTitle')}</Text>
         {total > 0 && <Text style={styles.sub}>{t('worldSays.citiesPlayed', { count: total })}</Text>}
@@ -82,6 +86,7 @@ export function WorldPhotos({ cities, total, withAnswer, onOpen, onSeeAll, onPla
           const l = label(c);
           return (
             <Pressable key={c.city.id} style={[styles.card, { width: colW }, c.mine && styles.mine]} onPress={() => onOpen(c)}
+                       onLongPress={l.answer ? () => menu.open(l.answer, 'answer') : undefined} delayLongPress={350}
                        accessibilityRole="imagebutton" testID="world-photos-city"
                        accessibilityLabel={[l.city, l.answer, c.mine ? t('worldSays.you') : null].filter(Boolean).join(', ')}>
               {c.photo?.photoUrl ? (

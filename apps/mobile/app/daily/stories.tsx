@@ -24,6 +24,8 @@ import { FlagSticker , themeColor } from '@/ui/joy';
 import { AnswerChip } from '@/features/compare/AnswerChip';
 import { captionRepeatsAnswer } from '@/features/compare/format';
 import { TranslateLink } from '@/features/chat/TranslateLink';
+import { HoldText, useTextMenu } from '@/features/chat/TextMenu';
+import { answerText } from '@/features/compare/format';
 import { seedProofs } from '@/features/daily/votes';
 import { flushSeen, markSeen } from '@/features/daily/seen';
 import { useCastVote } from '@/features/daily/DailyVoteButton';
@@ -274,7 +276,7 @@ function Stories() {
 
       {/* Typing a comment: the photo dims; a tap on it closes the keyboard. */}
       {composing && <Pressable style={[StyleSheet.absoluteFill, styles.dim]} onPress={() => Keyboard.dismiss()} accessibilityRole="button" accessibilityLabel={t('back')} />}
-      {proof && <Bottom proof={proof} insetBottom={insets.bottom + (proof.status === 'approved' ? COMMENT_BAR_H : 0)} onProfile={() => openProfile(proof)} onVoters={() => setVotersOf(proof.id)}
+      {proof && <Bottom proof={proof} onMenu={setPaused} insetBottom={insets.bottom + (proof.status === 'approved' ? COMMENT_BAR_H : 0)} onProfile={() => openProfile(proof)} onVoters={() => setVotersOf(proof.id)}
                         onShare={shareChallenge && proof.challengeId === shareChallenge.id ? () => setShare(proofShare(proof, shareChallenge)) : null} />}
       {/* The inline comment bar (on my own photo too: people reply there). */}
       {proof?.status === 'approved' && <StoryCommentBar proof={proof} onComposing={setComposing} />}
@@ -326,8 +328,9 @@ function TapZones({ proof, onPrev, onNext, onHold }: {
 }
 
 /** The photo's player, answer, caption and heart (on my own photo: who liked it). */
-function Bottom({ proof, insetBottom, onProfile, onVoters, onShare }: {
+function Bottom({ proof, insetBottom, onProfile, onVoters, onShare, onMenu }: {
   proof: DailyProof; insetBottom: number; onProfile: () => void; onVoters: () => void; onShare: (() => void) | null;
+  onMenu?: (open: boolean) => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -338,6 +341,10 @@ function Bottom({ proof, insetBottom, onProfile, onVoters, onShare }: {
   const pop = useRef(new Animated.Value(1)).current;
   const { account, identity } = useApp();
   const name = proof.user.displayName || proof.user.username || '';
+  // Long-press on the answer or the caption: Translate + Copy (2026-12-21); the photo waits while it's open.
+  const menu = useTextMenu('viewer', onMenu);
+  const mine = !!state?.isMine || proof.user.id === account?.id;
+  const answer = proof.answer && !proof.backHome ? proof.answer : null;
   const vote = () => {
     if (state?.isMine) { if (state.voteCount > 0) onVoters(); return; }
     if (!state || (!canVote && !state.myVote)) return;
@@ -356,14 +363,25 @@ function Bottom({ proof, insetBottom, onProfile, onVoters, onShare }: {
           <Text style={styles.name} numberOfLines={1}>{proof.user.username ? `@${proof.user.username}` : name}</Text>
           {proof.user.localPass && <LocalPassBadge onDark />}
         </TouchableOpacity>
-        {proof.answer && !proof.backHome && <AnswerChip answer={proof.answer} onDark />}
+        {answer && (
+          <>
+            <HoldText onHold={() => menu.open(answerText(answer, i18n.language), 'answer')} style={styles.holdChip} testID="stories-answer">
+              <AnswerChip answer={answer} onDark />
+            </HoldText>
+            {/* The answer is what the player typed (a text answer): the same Translate as the caption. */}
+            {answer.type === 'text' && <TranslateLink text={String(answer.value)} mine={mine} place="photo_answer" ink />}
+          </>
+        )}
         {!!proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && (
           <>
-            <Text style={styles.caption} numberOfLines={3}>{proof.caption}</Text>
-            {!proof.suggestion && <TranslateLink text={proof.caption} mine={!!state?.isMine || proof.user.id === account?.id} place="caption" ink />}
+            <HoldText onHold={() => menu.open(proof.caption, 'caption')} testID="stories-caption">
+              <Text style={styles.caption} numberOfLines={3}>{proof.caption}</Text>
+            </HoldText>
+            {!proof.suggestion && <TranslateLink text={proof.caption} mine={mine} place="caption" ink />}
           </>
         )}
       </View>
+      {menu.sheet}
       {proof.status === 'approved' && (
         <View style={styles.rail}>
         <TouchableOpacity onPress={vote} accessibilityRole="button" testID="stories-vote" disabled={!state || (state.isMine && state.voteCount === 0)}
@@ -416,6 +434,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   timeInline:  { position: 'relative', left: 0, bottom: 0, alignSelf: 'flex-start' },
   who:         { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   name:        { flexShrink: 1, fontSize: FontSizes.md, fontWeight: '800', color: c.white },
+  holdChip:    { alignSelf: 'flex-start', maxWidth: '100%' },
   caption:     { fontSize: FontSizes.md, fontWeight: '500', color: c.white },
   rail:        { alignItems: 'center', gap: Space.lg },
   heart:       { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: c.photoControl },

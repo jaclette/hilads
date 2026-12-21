@@ -30,6 +30,8 @@ interface Props {
   onCopy?:   () => void;
   /** Message text to translate; when set, a "Translate" action opens Google Translate. */
   translateText?: string;
+  /** Offer Translate whatever language the text looks like (the long-press menu on photo text, 2026-12-21). */
+  alwaysTranslate?: boolean;
   onEdit?:   () => void;
   onDelete?: () => void;
   /** The long-pressed message: someone else's photo gets "Report photo". */
@@ -37,7 +39,7 @@ interface Props {
   onClose:   () => void;
 }
 
-export function MessageActionSheet({ visible, reactions = [], onReact, onReply, onCopy, translateText, onEdit, onDelete, message, onClose }: Props) {
+export function MessageActionSheet({ visible, reactions = [], onReact, onReply, onCopy, translateText, alwaysTranslate = false, onEdit, onDelete, message, onClose }: Props) {
   const { t } = useTranslation('chat');
   const { identity, account, addBlocked, removeBlocked } = useApp();
   // Report: a photo someone else posted, still there (not a draft being sent).
@@ -89,7 +91,7 @@ export function MessageActionSheet({ visible, reactions = [], onReact, onReply, 
         {/* Copy - text messages only; callers pass undefined for images/locations. */}
         {onCopy && <Action icon="copy-outline" label={t('actionCopy')} onPress={run(onCopy)} />}
         {/* Translate - text in another language than the app's, not mine (src/lib/translate.ts). */}
-        {translateText && canTranslate(translateText, { mine }) && <Action icon="language-outline" label={t('actionTranslate')} onPress={run(() => openTranslate(translateText))} />}
+        {translateText && (alwaysTranslate || canTranslate(translateText, { mine })) && <Action icon="language-outline" label={t('actionTranslate')} onPress={run(() => openTranslate(translateText))} />}
         {/* Edit / Delete - only when the viewer owns the message (callers pass undefined otherwise). */}
         {onEdit && <Action icon="create-outline" label={t('actionEdit')} onPress={run(onEdit)} />}
         {onDelete && <Action icon="trash-outline" label={t('actionDelete')} onPress={run(onDelete)} danger />}

@@ -12,7 +12,8 @@ import { LocalPassBadge } from './LocalPassBadge';
 import { EarlyBadge } from './EarlyBadge';
 import { RankMedal } from './RankMedal';
 import { AnswerChip } from '@/features/compare/AnswerChip';
-import { captionRepeatsAnswer, proofTitle, TITLE_FIT } from '@/features/compare/format';
+import { answerText, captionRepeatsAnswer, proofTitle, TITLE_FIT } from '@/features/compare/format';
+import { useTextMenu } from '@/features/chat/TextMenu';
 import type { DailyProof } from '@/types';
 import { PickBadge } from '@/features/map/PickBadge';
 
@@ -30,10 +31,15 @@ export function DailyProofTile({ proof, onPress, compact = false, top = false }:
 }) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('daily');
+  const { i18n } = useTranslation();
+  // Long-press on the tile: Translate + Copy of its answer and caption (2026-12-21).
+  const menu = useTextMenu('tile');
   const name = proof.user.displayName || proof.user.username || '';
   if (compact) return <CompactTile proof={proof} onPress={onPress} top={top} />;
+  const text = [proof.answer ? answerText(proof.answer, i18n.language) : null, proof.caption || null].filter(Boolean).join('\n');
   return (
-    <TouchableOpacity style={styles.tile} onPress={onPress} onPressIn={() => prefetchProof(proof)} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={[name, proof.city?.name ?? null, proof.caption || null, t('a11y.likes', { count: proof.voteCount }),
+    <TouchableOpacity style={styles.tile} onPress={onPress} onPressIn={() => prefetchProof(proof)} activeOpacity={0.85} accessibilityRole="button"
+                      onLongPress={text ? () => menu.open(text, 'tile') : undefined} delayLongPress={350} accessibilityLabel={[name, proof.city?.name ?? null, proof.caption || null, t('a11y.likes', { count: proof.voteCount }),
                         proof.worldRank !== null && proof.worldRank <= 3 ? t('a11y.rank', { rank: proof.worldRank }) : null].filter(Boolean).join(', ')}>
       <View>
         {proof.selfieUrl
@@ -63,6 +69,7 @@ export function DailyProofTile({ proof, onPress, compact = false, top = false }:
           </View>
         )}
       </View>
+      {menu.sheet}
     </TouchableOpacity>
   );
 }
@@ -85,8 +92,12 @@ function CompactTile({ proof, onPress, top }: { proof: DailyProof; onPress: () =
   // The caption under the title when the title is the answer and the caption says more.
   const caption = answer && proof.caption && !captionRepeatsAnswer(proof.caption, answer, i18n.language) ? proof.caption : null;
   const comments = proof.commentCount ?? 0;
+  // Long-press on the tile: Translate + Copy of its answer and caption (2026-12-21).
+  const menu = useTextMenu('tile');
+  const text = [answer ? answerText(answer, i18n.language) : null, proof.caption || null].filter(Boolean).join('\n');
   return (
     <TouchableOpacity style={styles.tile} onPress={onPress} onPressIn={() => prefetchProof(proof)} activeOpacity={0.85} accessibilityRole="button"
+                      onLongPress={text ? () => menu.open(text, 'tile') : undefined} delayLongPress={350}
                       accessibilityLabel={[top ? t('countries.topPhoto') : null, title, caption, handle].filter(Boolean).join(', ')}>
       <View>
         {proof.selfieUrl
@@ -132,6 +143,7 @@ function CompactTile({ proof, onPress, top }: { proof: DailyProof; onPress: () =
           <DailyVoteButton proofId={proof.id} date={proof.date} cityName={proof.city?.name ?? null} cityId={proof.city?.id ?? null} source="countries_tile" variant="tile" />
         </View>
       </View>
+      {menu.sheet}
     </TouchableOpacity>
   );
 }

@@ -11,7 +11,7 @@ import { track } from '@/services/analytics';
  * captions over a photo.
  */
 export function TranslateLink({ text, mine, place, ink = false, style }: {
-  text: string | null | undefined; mine?: boolean; place: 'comment' | 'caption' | 'answer' | 'bio';
+  text: string | null | undefined; mine?: boolean; place: 'comment' | 'caption' | 'answer' | 'bio' | 'photo_answer';
   ink?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const styles = useThemedStyles(makeStyles);

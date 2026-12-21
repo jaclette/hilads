@@ -9,6 +9,7 @@ import { Space, FontSizes, Radius, Spacing, type ThemeColors } from '@/constants
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { TranslateLink } from '@/features/chat/TranslateLink';
+import { HoldText, useTextMenu } from '@/features/chat/TextMenu';
 import { shortCityName } from '@/i18n/cityName';
 import { openDirections } from '@/lib/directions';
 import { fetchSpot, type SpotDetail, type SpotPhoto } from '@/api/spots';
@@ -168,6 +169,8 @@ function PhotoViewer({ photo, onClose }: { photo: SpotPhoto | null; onClose: () 
   const { t: tc } = useTranslation('common');
   const insets = useSafeAreaInsets();
   const { account } = useApp();
+  // Long-press on the caption: Translate + Copy (2026-12-21); a tap on it no longer closes the viewer.
+  const menu = useTextMenu('spot');
   if (!photo) return null;
   const date = photo.date
     ? new Date(`${photo.date}T12:00:00Z`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -176,13 +179,14 @@ function PhotoViewer({ photo, onClose }: { photo: SpotPhoto | null; onClose: () 
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.viewer} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('map.closeSpot')}>
         <Image source={{ uri: mediumUrl(photo.photoUrl) }} style={styles.viewerImage} contentFit="contain" />
+        {menu.sheet}
         <View style={[styles.viewerInfo, { paddingBottom: insets.bottom + 16 }]}>
           {/* A Hilads pick's photo: its credit, never votes. */}
           <Text style={styles.viewerUser}>
             {photo.pick ? tc('pick.credit', { credit: photo.credit ?? 'Hilads' })
               : `@${photo.user.username ?? photo.user.displayName ?? ''}${photo.isLocal ? ` · ${t('spot.local')}` : ''}`}
           </Text>
-          {!!photo.caption && <Text style={styles.viewerCaption}>{photo.caption}</Text>}
+          {!!photo.caption && <HoldText onHold={() => menu.open(photo.caption, 'caption')}><Text style={styles.viewerCaption}>{photo.caption}</Text></HoldText>}
           {!photo.pick && <TranslateLink text={photo.caption} mine={!!account && photo.user.id === account.id} place="caption" ink style={styles.viewerTranslate} />}
           <Text style={styles.viewerMeta}>
             {[photo.pick ? null : date, photo.price ? compactPrice(photo.price.amount, photo.price.currency, i18n.language) : null,
