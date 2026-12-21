@@ -30,6 +30,7 @@ class MobilePushService
     // so a fan-out to N recipients costs ~ceil(messages/100) HTTP calls instead
     // of N - critical on non-FPM where this runs in-request (see deploy notes).
     private const EXPO_BATCH_SIZE = 100;
+    private const EXPO_RECEIPTS_URL = 'https://exp.host/--/api/v2/push/getReceipts';
     /** @var array<int, array{message: array, token: string}> */
     private static array $queue = [];
     private static bool $flushRegistered = false;
@@ -370,6 +371,7 @@ class MobilePushService
                     continue;
                 }
                 self::logTicketErrors($decoded['data']);
+                self::recordTickets(array_column($chunk, 'token'), $decoded['data']);
                 // Small sends (an admin test, one person's push): the ticket ids, to read Expo's delivery
                 // receipts (getReceipts) when a push is accepted but never shows on the phone.
                 if (count($chunk) <= 25) {
@@ -425,6 +427,83 @@ class MobilePushService
 
     // ── HTTP ──────────────────────────────────────────────────────────────────
 
+    /**
+     * Dead installs (2026-12-21): Google's "not registered" comes back in the delivery receipts, not in the
+     * tickets, so tokens of uninstalled apps were never removed (19 of the owner's 20). Each accepted ticket is
+     * kept with its token (push_receipts, migrate); checkReceipts() reads them later and deletes those tokens.
+     * $tokens is index-aligned with $tickets. Never throws (before migrate: nothing kept).
+     */
+    private static function recordTickets(array $tokens, array $tickets): void
+    {
+        $rows = [];
+        foreach ($tickets as $i => $t) {
+            if (($t['status'] ?? '') === 'ok' && is_string($t['id'] ?? null) && is_string($tokens[$i] ?? null)) {
+                $rows[] = $t['id']; $rows[] = $tokens[$i];
+            }
+        }
+        if ($rows === []) return;
+        try {
+            $ph = implode(',', array_fill(0, intdiv(count($rows), 2), '(?, ?)'));
+            Database::pdo()->prepare("INSERT INTO push_receipts (ticket_id, token) VALUES $ph ON CONFLICT DO NOTHING")->execute($rows);
+        } catch (\Throwable $e) {
+            error_log('[push-receipts] record: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Called by the Daily tick (every 5 min): the receipts of tickets older than 15 minutes (Expo keeps them
+     * 24 h), then deletes the tokens Google no longer knows (DeviceNotRegistered). Never throws.
+     */
+    public static function checkReceipts(int $limit = 3000): array
+    {
+        try {
+            $pdo = Database::pdo();
+            // Older than a day: the receipt is gone at Expo, nothing to learn.
+            $pdo->exec("DELETE FROM push_receipts WHERE created_at < now() - interval '1 day'");
+            $st = $pdo->prepare("SELECT ticket_id, token FROM push_receipts WHERE created_at < now() - interval '15 minutes' ORDER BY created_at LIMIT ?");
+            $st->execute([$limit]);
+            $byTicket = $st->fetchAll(\PDO::FETCH_KEY_PAIR);
+        } catch (\Throwable $e) {
+            return ['status' => 'error', 'error' => $e->getMessage()];
+        }
+        if ($byTicket === []) return ['checked' => 0, 'removed' => 0];
+
+        $dead = []; $done = [];
+        foreach (array_chunk(array_keys($byTicket), 1000) as $ids) {
+            $context = stream_context_create(['http' => [
+                'method' => 'POST', 'header' => "Content-Type: application/json\r\nAccept: application/json\r\n",
+                'content' => json_encode(['ids' => $ids]), 'timeout' => 10, 'ignore_errors' => true,
+            ]]);
+            $res = @file_get_contents(self::EXPO_RECEIPTS_URL, false, $context);
+            $receipts = $res !== false ? (json_decode($res, true)['data'] ?? null) : null;
+            if (!is_array($receipts)) {
+                error_log('[push-receipts] Expo answered: ' . substr((string) $res, 0, 300));
+                continue;   // kept for the next tick
+            }
+            foreach ($ids as $id) {
+                $done[] = $id;   // a ticket without a receipt yet is retried until it is a day old
+                $r = $receipts[$id] ?? null;
+                if ($r === null) { array_pop($done); continue; }
+                if (($r['status'] ?? '') === 'error' && ($r['details']['error'] ?? '') === 'DeviceNotRegistered') {
+                    $dead[$byTicket[$id]] = true;
+                }
+            }
+        }
+        try {
+            $pdo = Database::pdo();
+            foreach (array_chunk(array_keys($dead), 500) as $tokens) {
+                $pdo->prepare("DELETE FROM mobile_push_tokens WHERE token IN (" . implode(',', array_fill(0, count($tokens), '?')) . ")")->execute($tokens);
+            }
+            foreach (array_chunk($done, 1000) as $ids) {
+                $pdo->prepare("DELETE FROM push_receipts WHERE ticket_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")")->execute($ids);
+            }
+        } catch (\Throwable $e) {
+            return ['status' => 'error', 'error' => $e->getMessage()];
+        }
+        if ($dead !== []) error_log('[push-receipts] removed ' . count($dead) . ' dead token(s)');
+        return ['checked' => count($done), 'removed' => count($dead)];
+    }
+
     /** A refused request: per project when Expo says the tokens are from several, else a log line. */
     private static function retryOrLog(array $chunk, mixed $decoded, string $raw): void
     {
@@ -439,7 +518,10 @@ class MobilePushService
                 if ($messages === []) continue;
                 $res = self::postToExpo($messages);
                 $dec = $res !== null ? json_decode($res, true) : null;
-                if (is_array($dec['data'] ?? null)) self::logTicketErrors($dec['data']);
+                if (is_array($dec['data'] ?? null)) {
+                    self::logTicketErrors($dec['data']);
+                    self::recordTickets(array_map(static fn($m) => $m['to'], $messages), $dec['data']);
+                }
                 else error_log('[push-flush] ' . $project . ': Expo refused ' . count($messages) . ' message(s): ' . substr((string) $res, 0, 300));
             }
             return;

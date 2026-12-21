@@ -57,6 +57,8 @@ final class DailyDrop
         $out['profileNudge'] = class_exists('ProfileNudge') ? ProfileNudge::sendDue($now) : ['status' => 'not_loaded'];
         // "Confirm your email": one bell row per unconfirmed account 24 h after sign-up. Never throws.
         $out['emailNudge'] = class_exists('EmailNudge') ? EmailNudge::sendDue($now) : ['status' => 'not_loaded'];
+        // Push tokens of uninstalled apps, from Expo's delivery receipts (2026-12-21). Never throws.
+        $out['receipts'] = MobilePushService::checkReceipts();
         try {
             $out['pushes'] = DailyPushes::sendDue($now);
         } catch (\Throwable $e) {

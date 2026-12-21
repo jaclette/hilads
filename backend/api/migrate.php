@@ -6334,4 +6334,13 @@ if (is_array($seed)) {
     echo $st->rowCount() ? "  [ok] poll push title: the Hilads founder\n" : "  [skip] poll push title already updated\n";
 }
 
+// Push delivery receipts (2026-12-21): accepted tickets kept a day so the Daily tick can read Expo's receipts
+// and delete the tokens of uninstalled apps (MobilePushService::checkReceipts).
+run($pdo, "CREATE TABLE IF NOT EXISTS push_receipts (
+    ticket_id  TEXT PRIMARY KEY,
+    token      TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+)", 'push_receipts');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_push_receipts_created ON push_receipts (created_at)", 'idx_push_receipts_created');
+
 echo "\nDone.\n";
