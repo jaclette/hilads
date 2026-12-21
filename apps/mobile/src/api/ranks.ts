@@ -34,9 +34,11 @@ export type PhotosRanks  = Base & {
   yesterdayTop?: { rank: number; proof: DailyProof }[];
 };
 
-export function fetchRanks(tab: 'players', o: { period: RanksPeriod; scope: RanksScope; cityId?: number | null }): Promise<PlayersRanks>;
-export function fetchRanks(tab: 'cities', o: { period: RanksPeriod; cityId?: number | null }): Promise<CitiesRanks>;
-export function fetchRanks(tab: 'photos', o: { period: RanksPeriod; scope: RanksScope; cityId?: number | null; offset?: number }): Promise<PhotosRanks>;
-export function fetchRanks(tab: RanksTab, o: { period: RanksPeriod; scope?: RanksScope; cityId?: number | null; offset?: number }): Promise<unknown> {
-  return api.get('/ranks', { params: { tab, period: o.period, scope: o.scope ?? 'world', cityId: o.cityId ?? undefined, offset: o.offset || undefined } });
+export function fetchRanks(tab: 'players', o: { period: RanksPeriod; scope: RanksScope; cityId?: number | null; fresh?: boolean }): Promise<PlayersRanks>;
+export function fetchRanks(tab: 'cities', o: { period: RanksPeriod; cityId?: number | null; fresh?: boolean }): Promise<CitiesRanks>;
+export function fetchRanks(tab: 'photos', o: { period: RanksPeriod; scope: RanksScope; cityId?: number | null; offset?: number; fresh?: boolean }): Promise<PhotosRanks>;
+export function fetchRanks(tab: RanksTab, o: { period: RanksPeriod; scope?: RanksScope; cityId?: number | null; offset?: number; fresh?: boolean }): Promise<unknown> {
+  // fresh: pull to refresh, the server skips its rankings cache (2026-12-21).
+  return api.get('/ranks', { params: { tab, period: o.period, scope: o.scope ?? 'world', cityId: o.cityId ?? undefined, offset: o.offset || undefined,
+                                       fresh: o.fresh ? 1 : undefined } });
 }

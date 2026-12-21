@@ -317,6 +317,8 @@ final class DailyPoints
         ");
         $stmt->execute([bin2hex(random_bytes(8)), $userId, $kind, $points, $cityId, gmdate('Y-m'),
                         $challengeId, $proofId, $twistId]);
-        return $stmt->fetchColumn() !== false;
+        $added = $stmt->fetchColumn() !== false;
+        if ($added) Ranks::bump();   // players / cities rankings: the next read is fresh (2026-12-21)
+        return $added;
     }
 }

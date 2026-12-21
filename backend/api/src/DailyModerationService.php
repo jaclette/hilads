@@ -89,6 +89,7 @@ final class DailyModerationService
             throw $e;
         }
         DailyViewerCache::bump((string) $before['user_id']);
+        Ranks::bump();   // rankings: the next read is fresh (2026-12-21)
 
         // Its place in review becomes a spot (V3-02).
         Places::approveForProof(DailyProofRepository::findById($proofId) ?? []);
@@ -165,6 +166,7 @@ final class DailyModerationService
             throw $e;
         }
         DailyViewerCache::bump((string) $before['user_id']);
+        Ranks::bump();   // rankings: the next read is fresh (2026-12-21)
 
         DailyCards::hideProof($proofId, $before['city_id']);
         DailyPresence::forget($before['city_id'] ?? null, $before['challenge_id'] ?? null);
@@ -233,6 +235,7 @@ final class DailyModerationService
             return 'reported';
         }
         DailyViewerCache::bump(isset($proof['user_id']) ? (string) $proof['user_id'] : null);
+        Ranks::bump();   // rankings: the next read is fresh (2026-12-21)
         DailyCards::hideProof($proof['id'], $proof['city_id']);
         error_log("[daily] proof {$proof['id']} hidden after " . self::REPORT_HIDE_THRESHOLD . " reports");
         self::alertAdminQueue(DailyProofRepository::findById($proof['id']));

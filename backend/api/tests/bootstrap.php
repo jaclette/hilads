@@ -97,6 +97,7 @@ require_once __DIR__ . '/../src/DailyPoints.php';
 require_once __DIR__ . '/../src/DailyPromo.php';
 require_once __DIR__ . '/../src/DailyLeaderboard.php';
 require_once __DIR__ . '/../src/Cache.php';
+require_once __DIR__ . '/../src/Ranks.php';
 require_once __DIR__ . '/../src/DailyViewerCache.php';
 require_once __DIR__ . '/../src/DailyThemes.php';
 require_once __DIR__ . '/../src/DailySpecials.php';

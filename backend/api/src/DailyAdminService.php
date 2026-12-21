@@ -571,6 +571,7 @@ final class DailyAdminService
             throw $e;
         }
         DailyViewerCache::bump((string) $before['user_id']);
+        Ranks::bump();   // rankings: the next read is fresh (2026-12-21)
         DailyCards::hideProof($proofId, $before['city_id']);
         DailyPresence::forget($before['city_id'] ?? null, $before['challenge_id'] ?? null);
         self::audit('daily_proof.remove', 'daily_proof', $proofId, $before, DailyProofRepository::findById($proofId));

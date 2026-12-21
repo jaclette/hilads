@@ -219,6 +219,7 @@ final class DailyProofRepository
         ]);
         $id = $stmt->fetchColumn();
         DailyViewerCache::bump($user['id']);   // streak, Local Pass, Today's header: at once
+        Ranks::bump();   // rankings: the next read is fresh (2026-12-21)
         return $id === false ? null : self::findById((string) $id);
     }
 
@@ -255,6 +256,7 @@ final class DailyProofRepository
             ->execute($args);
         $proof = self::findById($id);
         DailyViewerCache::bump($proof['user_id'] ?? null);   // back to pending: streak, Local Pass, header
+        Ranks::bump();   // rankings: the next read is fresh (2026-12-21)
         return $proof;
     }
 
@@ -338,6 +340,7 @@ final class DailyProofRepository
         $stmt = Database::pdo()->prepare("DELETE FROM daily_proofs WHERE id = ? RETURNING user_id");
         $stmt->execute([$id]);
         DailyViewerCache::bump(($u = $stmt->fetchColumn()) !== false ? (string) $u : null);
+        Ranks::bump();   // rankings: the next read is fresh (2026-12-21)
     }
 
     public static function findById(string $id): ?array

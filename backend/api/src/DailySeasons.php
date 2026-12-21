@@ -72,7 +72,7 @@ final class DailySeasons
                 $pdo->rollBack();
                 return ['status' => 'already_frozen'];
             }
-            Cache::forget('ranks_players_v2_' . md5("season||{$season['endsOn']}"));
+            Ranks::bump();   // the season's players from the scores as they are now
             $rows = Ranks::playerRows('season', null, $season['endsOn']);
             $ins  = $pdo->prepare("INSERT INTO season_results (season, user_id, rank, points, podiums, days)
                                    VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (season, user_id) DO NOTHING");

@@ -12395,6 +12395,8 @@ $router->add('GET', '/api/v1/leaderboard/week', function () {
 // cityBest[{cityId, proof}] (yesterday), endsAt + played (today)}; players today: played too. prevRank null = new (or today: no movement).
 $router->add('GET', '/api/v1/ranks', function () {
     spotsRateLimit();
+    // Pull to refresh (?fresh=1, 2026-12-21): this request skips the rankings cache.
+    Ranks::$fresh = ($_GET['fresh'] ?? '') === '1';
     $user   = AuthService::currentUser();
     $tab    = in_array($_GET['tab'] ?? '', ['players', 'cities', 'photos'], true) ? $_GET['tab'] : 'photos';
     $period = in_array($_GET['period'] ?? '', Ranks::PERIODS, true) ? $_GET['period'] : 'today';

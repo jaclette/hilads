@@ -16,6 +16,37 @@ require_once __DIR__ . '/Ordinal.php';
 final class Ranks
 {
     public const CACHE_TTL = 45;
+
+    /**
+     * Fresh rankings (owner, 2026-12-21: a new photo took up to 45 s to show, the cache had no invalidation).
+     * Every write that changes a ranking (a photo approved, removed or rejected, a like, points) calls bump():
+     * the next read builds new rankings. $fresh (pull to refresh, ?fresh=1) skips the cache for this request.
+     */
+    public static bool $fresh = false;
+    private static ?string $gen = null;
+
+    public static function bump(): void
+    {
+        self::$gen = bin2hex(random_bytes(4));
+        Cache::set('ranks_gen_v1', ['g' => self::$gen], 2 * 86400);
+    }
+
+    private static function gen(): string
+    {
+        return self::$gen ??= (string) (Cache::get('ranks_gen_v1')['g'] ?? '0');
+    }
+
+    /** Cache::remember on a generation-scoped key; recomputed (and stored) when $fresh. */
+    private static function remember(string $key, callable $producer): array
+    {
+        $key .= '_' . self::gen();
+        if (self::$fresh) {
+            $v = $producer();
+            Cache::set($key, $v, self::CACHE_TTL);
+            return $v;
+        }
+        return Cache::remember($key, self::CACHE_TTL, $producer) ?? [];
+    }
     public const PERIODS   = ['today', 'yesterday', 'week', 'season', 'alltime'];
 
     /** Challenge dates of a period: [from, to], or null for all time. */
@@ -55,7 +86,7 @@ final class Ranks
     public static function playerRows(string $period, ?string $cityId, string $today): array
     {
         $key = 'ranks_players_v2_' . md5("{$period}|{$cityId}|{$today}");
-        return Cache::remember($key, self::CACHE_TTL, static function () use ($period, $cityId, $today): array {
+        return self::remember($key, static function () use ($period, $cityId, $today): array {
             $dates = self::dates($period, $today);
             $args  = [];
             $where = [];
@@ -153,7 +184,7 @@ final class Ranks
     public static function cityRows(string $period, string $today): array
     {
         $key = 'ranks_cities_v1_' . md5("{$period}|{$today}");
-        return Cache::remember($key, self::CACHE_TTL, static function () use ($period, $today): array {
+        return self::remember($key, static function () use ($period, $today): array {
             $dates = self::dates($period, $today);
             $args  = [];
             $where = '';
@@ -220,7 +251,7 @@ final class Ranks
     public static function photoRows(string $period, ?string $cityId, string $today): array
     {
         $key = 'ranks_photos_v4_' . md5("{$period}|{$cityId}|{$today}");
-        return Cache::remember($key, self::CACHE_TTL, static function () use ($period, $cityId, $today): array {
+        return self::remember($key, static function () use ($period, $cityId, $today): array {
             $dates = self::dates($period, $today);
             $args  = [];
             $where = '';
@@ -250,19 +281,23 @@ final class Ranks
                 JOIN daily_challenges dc ON dc.id = p.challenge_id
                 JOIN users u             ON u.id = p.user_id
                 WHERE p.moderation_status = 'approved' AND NOT p.is_demo AND NOT p.is_seed AND NOT p.is_suggestion AND NOT u.is_demo
-                  AND NOT u.hidden_from_rankings AND p.vote_count > 0 {$where}
+                  AND NOT u.hidden_from_rankings " . ($period === 'today' ? '' : 'AND p.vote_count > 0') . " {$where}
                 ORDER BY p.vote_count DESC, p.created_at ASC, p.id
                 LIMIT 1000
             ");
             $stmt->execute(array_merge($sinceArgs, $args));
+            $fetched = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            // Today (2026-12-21): a new photo shows at once, after the liked ones (it waited for its first like, up to
+            // hours). While nobody has a like yet, the ranking stays empty: the app shows "Be the first to vote".
+            if ($period === 'today' && !array_filter($fetched, static fn(array $r): bool => (int) $r['votes'] > 0)) $fetched = [];
             return array_map(static fn(array $r): array => [
                 'id' => (string) $r['id'], 'user_id' => $r['user_id'], 'votes' => (int) $r['votes'], 'comments' => (int) $r['comments'], 'at' => (int) $r['at'],
             ] + (array_key_exists('new_votes', $r) ? [
                 // Yesterday's standing: the photo posted today wasn't there, else its likes and comments without today's.
                 'prev_votes'    => self::bool($r['is_new']) ? 0 : max(0, (int) $r['votes'] - (int) $r['new_votes']),
                 'prev_comments' => max(0, (int) $r['comments'] - (int) $r['new_comments']),
-            ] : []), $stmt->fetchAll(PDO::FETCH_ASSOC));
-        }) ?? [];
+            ] : []), $fetched);
+        });
     }
 
     /**

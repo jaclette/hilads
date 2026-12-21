@@ -103,11 +103,11 @@ function RanksContent() {
   useEffect(() => { if (!PERIODS[tab].includes(period)) setPeriod(PERIODS[tab][0]); }, [tab, period]);
 
   const loadedAt = useRef(0);
-  const load = useCallback(async () => {
+  const load = useCallback(async (fresh = false) => {
     setFailed(false);
     const asked = key;
     try {
-      const o = { period, scope: scopeNow, cityId };
+      const o = { period, scope: scopeNow, cityId, fresh };
       const next = tab === 'players' ? await fetchRanks('players', o) : tab === 'cities' ? await fetchRanks('cities', o) : await fetchRanks('photos', o);
       ranksCache.set(asked, next);
       loadedAt.current = Date.now();
@@ -117,14 +117,15 @@ function RanksContent() {
     }
   }, [tab, period, scopeNow, cityId, key]);
   useEffect(() => { load(); track('ranks_viewed', { tab, period, scope: scopeNow }); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The tab kept on screen (frozen while away): back on it after 30 s, back in the foreground, or a
+  // The tab kept on screen (frozen while away): back on it after 10 s, back in the foreground, or a
   // push about new content: fetch again, the ranking stays shown meanwhile (stale-while-revalidate).
   const loadRef = useRef(load);
   loadRef.current = load;
-  useFocusEffect(useCallback(() => { if (loadedAt.current && Date.now() - loadedAt.current > 30_000) loadRef.current(); }, []));
+  useFocusEffect(useCallback(() => { if (loadedAt.current && Date.now() - loadedAt.current > 10_000) loadRef.current(); }, []));
   useEffect(() => onFresh(() => { loadRef.current(); }), []);
 
-  const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
+  // Pull to refresh: always the latest (the server skips its cache).
+  const onRefresh = async () => { setRefreshing(true); await load(true); setRefreshing(false); };
   const pick = <T,>(set: (v: T) => void, v: T) => { Haptics.selectionAsync().catch(() => {}); set(v); };
 
   // The info line (today's photos: the time left to vote), on the left of the scope toggle.
