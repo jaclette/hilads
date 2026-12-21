@@ -813,7 +813,8 @@
       "price": "Price it",
       "tell": "Tell it",
       "compare": "Compare"
-    }
+    },
+    "finishPhoto": "Finish your photo"
   },
   "stories": {
     "played_one": "{{count}} city played today",

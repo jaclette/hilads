@@ -771,7 +771,8 @@
       "price": "値段を書く",
       "tell": "ひとこと",
       "compare": "比べる"
-    }
+    },
+    "finishPhoto": "写真の投稿を仕上げよう"
   },
   "stories": {
     "played_other": "今日は{{count}}の街が参加",

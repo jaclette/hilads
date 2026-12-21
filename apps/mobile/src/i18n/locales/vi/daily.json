@@ -771,7 +771,8 @@
       "price": "Ghi giá",
       "tell": "Kể",
       "compare": "So sánh"
-    }
+    },
+    "finishPhoto": "Hoàn tất ảnh của bạn"
   },
   "stories": {
     "played_other": "{{count}} thành phố đã chơi hôm nay",

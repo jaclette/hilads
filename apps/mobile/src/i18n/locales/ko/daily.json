@@ -771,7 +771,8 @@
       "price": "가격 쓰기",
       "tell": "말하기",
       "compare": "비교"
-    }
+    },
+    "finishPhoto": "사진 마저 올리기"
   },
   "stories": {
     "played_other": "오늘 {{count}}개 도시 참여",

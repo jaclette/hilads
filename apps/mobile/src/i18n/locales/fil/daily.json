@@ -813,7 +813,8 @@
       "price": "Presyuhan",
       "tell": "Ikuwento",
       "compare": "Ikumpara"
-    }
+    },
+    "finishPhoto": "Tapusin ang photo mo"
   },
   "stories": {
     "played_one": "{{count}} city ang naglaro ngayon",

@@ -771,7 +771,8 @@
       "price": "標價",
       "tell": "說說看",
       "compare": "比一比"
-    }
+    },
+    "finishPhoto": "完成你的照片"
   },
   "stories": {
     "played_other": "今天已有 {{count}} 座城市參加",

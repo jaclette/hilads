@@ -813,7 +813,8 @@
       "price": "Preis nennen",
       "tell": "Erzählen",
       "compare": "Vergleichen"
-    }
+    },
+    "finishPhoto": "Mach dein Foto fertig"
   },
   "stories": {
     "played_one": "{{count}} Stadt hat heute gespielt",

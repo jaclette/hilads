@@ -771,7 +771,8 @@
       "price": "Catat harganya",
       "tell": "Ceritakan",
       "compare": "Bandingkan"
-    }
+    },
+    "finishPhoto": "Selesaikan fotomu"
   },
   "stories": {
     "played_other": "{{count}} kota main hari ini",

@@ -850,7 +850,8 @@
       "price": "Dá o preço",
       "tell": "Descreve",
       "compare": "Compara"
-    }
+    },
+    "finishPhoto": "Termina a tua foto"
   },
   "stories": {
     "played_one": "{{count}} cidade jogou hoje",

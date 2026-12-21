@@ -813,7 +813,8 @@
       "price": "Noem de prijs",
       "tell": "Vertel erover",
       "compare": "Vergelijk"
-    }
+    },
+    "finishPhoto": "Maak je foto af"
   },
   "stories": {
     "played_one": "{{count}} stad deed vandaag mee",

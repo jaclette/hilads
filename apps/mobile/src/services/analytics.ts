@@ -89,6 +89,7 @@ export type AnalyticsEvent =
   | 'daily_proof_retake'
   | 'daily_proof_settings_opened'
   | 'daily_proof_backgrounded'
+  | 'daily_proof_draft_restored'
   | 'how_it_works_shown'
   | 'whats_hilads_shown'        // { source: celebration | settings | today | link }
   | 'whats_hilads_tap'          // { target: locals | travelers | everywhere | map | trip, source }

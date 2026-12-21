@@ -24,6 +24,7 @@ import { todayCities } from './useTodayCountries';
 import { useSeasonalLive } from '@/features/event/seasonal';
 import { AmbientBats, PumpkinIcon, SeasonalHeroDecor } from '@/features/event/SeasonalArt';
 import { remindMeLater } from '@/api/daily';
+import { hasDraft, onDraftChange } from '@/features/proof/draft';
 import { resolveLocation } from '@/api/channels';
 import * as Location from 'expo-location';
 import { requestFeatureLocation } from '@/lib/geoFeature';
@@ -108,6 +109,17 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
     track('daily_challenge_viewed', { source: 'today', ...dailyTrackProps(data, account?.mode) });
   }, [challenge, data, account?.mode]);
   useEffect(() => { trackLocalPassEarned(data?.localPass, account?.id); }, [data?.localPass, account?.id]);
+  // A photo in progress kept on the phone (the app was closed mid-way): the button says "Finish your photo".
+  const [draft, setDraft] = useState(false);
+  const challengeId = challenge?.id ?? null;
+  useEffect(() => {
+    if (!account?.id || !challengeId) return;
+    let alive = true;
+    const check = () => { hasDraft(account.id, challengeId).then(v => { if (alive) setDraft(v); }); };
+    check();
+    const off = onDraftChange(check);
+    return () => { alive = false; off(); };
+  }, [account?.id, challengeId]);
 
   if (loading && !data) {
     return <View style={[styles.ticket, styles.placeholder]}><ActivityIndicator color={colors.primary} /></View>;
@@ -204,7 +216,8 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   // The theme's own color (DESIGN.md): the chip's fill and its text color.
   const tc = themeColor(challenge.special ? 'special' : challenge.theme?.key);
   // A seasonal event's live day (Halloween: "Snap something spooky for Lisbon") replaces the label.
-  const ctaLabel = seasonal ? (cityShort ? t(seasonal.theme.copy.cta, { city: cityShort }) : t(seasonal.theme.copy.ctaNoCity))
+  const ctaLabel = draft && !myProof && challenge.isActive ? t('hero.finishPhoto')
+    : seasonal ? (cityShort ? t(seasonal.theme.copy.cta, { city: cityShort }) : t(seasonal.theme.copy.ctaNoCity))
     : cityShort ? t('hero.cta', { city: cityShort }) : t('hero.ctaNoCity');
   // Never played (this device, no streak): the three steps under the ask.
   const showSteps = !myProof && firstDone === false && !data?.streak && challenge.isActive && crowd < 1;

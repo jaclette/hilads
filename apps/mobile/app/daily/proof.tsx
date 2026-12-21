@@ -31,6 +31,7 @@ import { DualCamera, dualPreferred, type DualShot } from '@/features/daily/DualC
 import { StickerStep } from '@/features/event/StickerStep';
 import { EventStampThunk, isEventStampId } from '@/features/event/EventStamp';
 import { AndroidCameraCapture, type CameraEvent } from '@/features/chat/AndroidCameraCapture';
+import { clearDraft, keepFile, loadDraft, saveDraft } from '@/features/proof/draft';
 import { fetchAppConfig } from '@/api/appConfig';
 import { PlaceStep, type PlaceChoice, type Position } from '@/features/proof/PlaceStep';
 import { distance } from '@/features/today/format';
@@ -170,6 +171,8 @@ function DailyProofScreenContent() {
   // Uploads by local uri: the photo and selfie start uploading as soon as they are final (camera and
   // stickers closed), while the person picks the place and answers, so Post only waits for the proof.
   const uploads = useRef(new Map<string, Promise<string>>());
+  // Finished uploads by local uri (the draft keeps them, so a restored photo isn't sent twice).
+  const uploaded = useRef<Record<string, string>>({});
   // Each upload's progress (0..1) by local uri, and the publishing screen's phase (null: not publishing).
   const [upProgress, setUpProgress] = useState<Record<string, number>>({});
   const [publishing, setPublishing] = useState<PublishPhase | null>(null);
@@ -178,7 +181,7 @@ function DailyProofScreenContent() {
     let job = uploads.current.get(p.uri);
     if (!job) {
       const progress = (f: number) => setUpProgress(prev => (f < 1 && Math.abs((prev[p.uri] ?? 0) - f) < 0.05 ? prev : { ...prev, [p.uri]: f }));   // 5% steps
-      job = uploadFile(p.uri, p.mime, progress).then(r => { progress(1); return r.url; });
+      job = uploadFile(p.uri, p.mime, progress).then(r => { uploaded.current[p.uri] = r.url; progress(1); return r.url; });
       job.catch(() => uploads.current.delete(p.uri));   // a failed upload is tried again on Post
       uploads.current.set(p.uri, job);
     }
@@ -198,7 +201,7 @@ function DailyProofScreenContent() {
   precisionChangedRef.current = precisionChanged;
   const [locationOff, setLocationOff] = useState(false);
   useEffect(() => {
-    getPhotoPrecision().then(p => setPrecision(prev => (precisionChanged ? prev : p)));
+    getPhotoPrecision().then(p => setPrecision(prev => (precisionChanged || restored.current ? prev : p)));
     Location.getForegroundPermissionsAsync().then(r => setLocationOff(r.status === 'denied')).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // First photo? (my approved photos, from my Passport stats; 3 s at most, else today's flow.)
@@ -212,7 +215,7 @@ function DailyProofScreenContent() {
         setFirstPhoto(first);
         // A first photo shows for the city only until the player picks otherwise (the least precise choice, every
         // challenge allows it); the details screen's "Change" opens the choice.
-        if (first) setPrecision(prev => (precisionChangedRef.current ? prev : 'city'));
+        if (first) setPrecision(prev => (precisionChangedRef.current || restored.current ? prev : 'city'));
       });
     return () => { alive = false; };
   }, [edit, account?.id]);
@@ -221,6 +224,8 @@ function DailyProofScreenContent() {
   const [homeDraft, setHomeDraft] = useState<HomeDraft>({ answer: emptyDraft(), answerSet: false, amount: '', currency: '', line: '' });
   const [homePicker, setHomePicker] = useState(false);
   const started = useRef(false);
+  const restored = useRef(false);   // opened on a saved draft
+  const discarded = useRef(false);  // "Discard": the draft goes, and is never saved again
   const autoCamera = useRef(false);   // open the camera once the challenge is loaded (new proof)
 
   // Proofs need an account (AUDIT Q4).
@@ -287,7 +292,11 @@ function DailyProofScreenContent() {
     }
     Alert.alert(t('proof.discardTitle'), t('proof.discardBody'), [
       { text: t('proof.keepEditing'), style: 'cancel' },
-      { text: t('proof.discard'), style: 'destructive', onPress: () => navigation.dispatch(data.action) },
+      { text: t('proof.discard'), style: 'destructive', onPress: () => {
+        discarded.current = true;
+        if (account?.id) void clearDraft(account.id);
+        navigation.dispatch(data.action);
+      } },
     ]);
   });
 
@@ -328,9 +337,31 @@ function DailyProofScreenContent() {
           }
           setStep(d.challenge?.compare ? 'answer' : 'details');
         } else {
-          // Camera first (SPEC 9.3: the button opens it right away); the place comes after.
-          setStep('photo');
-          autoCamera.current = true;
+          // A photo in progress for this challenge, kept on the phone (the app was closed): back where it was,
+          // nothing to take again. Else camera first (SPEC 9.3: the button opens it right away).
+          const draft = account?.id && d.challenge?.id && d.challenge.isActive ? await loadDraft(account.id, d.challenge.id) : null;
+          if (!alive) return;
+          if (draft) {
+            restored.current = true;
+            setPhoto(draft.photo);
+            setSelfie(draft.selfie);
+            setCaption(draft.caption);
+            setAmount(draft.amount);
+            if (draft.currency) setCurrency(draft.currency);
+            setAnswer(draft.answer);
+            setPrecision(draft.precision);
+            setPrecisionChanged(draft.precisionChanged);
+            setPlace(draft.place);
+            if (draft.home) setHome(draft.home);
+            setHomeDraft(draft.homeDraft);
+            furthest.current = draft.furthest;
+            setStep(draft.step);
+            track('daily_proof_draft_restored', { step: draft.step, furthest_step: draft.furthest,
+                                                  age_s: Math.round((Date.now() - draft.savedAt) / 1000), platform: Platform.OS });
+          } else {
+            setStep('photo');
+            autoCamera.current = true;
+          }
         }
       } catch (err) {
         // The screen can't open (no challenge, no camera): a short technical line and Sentry,
@@ -345,7 +376,7 @@ function DailyProofScreenContent() {
       }
     })();
     return () => { alive = false; };
-  }, [edit, city?.channelId, t]);
+  }, [edit, city?.channelId, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (edit || !today?.challenge || started.current) return;
@@ -501,6 +532,32 @@ function DailyProofScreenContent() {
   flow.current = { step, hasPhoto: !!photo, uploaded: !!photo && (!!photo.remoteUrl || upProgress[photo.uri] === 1),
                    sending, edit: !!original };
   if (STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(furthest.current) && (photo || step !== 'photo')) furthest.current = step;
+  // The draft (owner, 2026-12-21): from the shot on, every change is kept on the phone, 400 ms after the last one,
+  // so the app being closed loses nothing. Not while a camera or the sticker step is open (the photo isn't final).
+  const keptFiles = useRef<Record<string, string>>({});
+  const photoUploaded = photo ? upProgress[photo.uri] === 1 : false;
+  const challengeId = today?.challenge?.id ?? null;
+  useEffect(() => {
+    if (!photo || original || sent || !account?.id || !challengeId || cameraOpen || androidCamera || stickersOpen) return;
+    const accountId = account.id;
+    const timer = setTimeout(async () => {
+      if (proofPosted.current || discarded.current) return;
+      const keep = async (p: Photo | null): Promise<Photo | null> => {
+        if (!p) return null;
+        const remoteUrl = p.remoteUrl ?? uploaded.current[p.uri] ?? null;
+        if (!keptFiles.current[p.uri]) keptFiles.current[p.uri] = remoteUrl ?? await keepFile(p.uri);
+        return { uri: remoteUrl ?? keptFiles.current[p.uri], mime: p.mime, remoteUrl };
+      };
+      const [main, face] = [await keep(photo), await keep(selfie)];
+      if (!main || proofPosted.current || discarded.current) return;
+      await saveDraft(accountId, {
+        v: 1, challengeId, savedAt: Date.now(), step, furthest: furthest.current, photo: main, selfie: face,
+        caption, amount, currency, answer, precision, precisionChanged, place, home, homeDraft,
+      });
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [photo, selfie, caption, amount, currency, answer, precision, precisionChanged, place, home, homeDraft, step,
+      original, sent, account?.id, challengeId, cameraOpen, androidCamera, stickersOpen, photoUploaded]);
   // The app sent to the background during the photo flow (2026-12-21: four people left that way, no stop event):
   // the step on screen, the furthest one, a photo or not, and whether a camera or the system dialog was open.
   const cameraUp = useRef(false);
@@ -616,6 +673,7 @@ function DailyProofScreenContent() {
       }
       stage = 'after';
       proofPosted.current = true;
+      if (!original && account?.id) void clearDraft(account.id);
       track('daily_proof_posted', {
         ...dailyTrackProps({ challenge: today?.challenge ?? null, city: today?.city ?? null, myProof: saved }, account?.mode),
         edit: !!original, has_caption: !!input.caption, has_price: !!input.price,
