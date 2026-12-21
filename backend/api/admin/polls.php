@@ -62,7 +62,9 @@ $audience = count(PushBroadcastService::resolveAudience('all', []));
 // One question's table: rows = groups, columns = options (count and share of the row).
 $table = static function (array $poll, string $column, string $by, string $title) use ($esc): string {
     $opts = $column === 'followup_key' ? ($poll['followup_options'] ?? []) : $poll['options'];
-    $rows = Polls::breakdown($poll['id'], $column, $by);
+    // One failing breakdown shows its error and never cuts the page (the push section is below).
+    try { $rows = Polls::breakdown($poll['id'], $column, $by); }
+    catch (\Throwable $e) { error_log('[admin/polls] ' . $by . ': ' . $e->getMessage()); return '<h3 style="margin:16px 0 6px">' . $esc($title) . '</h3><p class="muted">Could not load this breakdown.</p>'; }
     $grid = [];
     foreach ($rows as $r) $grid[(string) $r['g']][(string) $r['o']] = (int) $r['n'];
     uasort($grid, static fn($a, $b) => array_sum($b) <=> array_sum($a));

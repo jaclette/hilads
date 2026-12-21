@@ -154,7 +154,7 @@ final class Polls
         $group = match ($by) {
             'country'  => self::COUNTRY,
             // The Meta ad set: utm_content holds its name (arg_col_es_ig…), utm_term its id.
-            'adset'    => "coalesce(nullif(s.utm->>'utm_content', ''), CASE WHEN s.utm ? 'utm_campaign' THEN '(ad, no ad set)' END, '(no ad)')",
+            'adset'    => "coalesce(nullif(s.utm->>'utm_content', ''), CASE WHEN s.utm->>'utm_campaign' IS NOT NULL THEN '(ad, no ad set)' END, '(no ad)')",
             'photo'    => "CASE WHEN EXISTS (SELECT 1 FROM daily_proofs p WHERE p.user_id = u.id AND NOT p.is_seed AND NOT p.is_suggestion AND p.moderation_status <> 'removed') THEN 'Posted a photo' ELSE 'No photo yet' END",
             // Came back: a trace on a later day than the sign-up day (last seen, a photo, a like or a message; no
             // per-day log exists, and last_seen_at alone misses a third of the accounts).
