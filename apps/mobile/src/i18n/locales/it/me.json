@@ -945,6 +945,15 @@
       "sub": "Punti del concorso, fino a {{cap}} amici ({{max}} punti al massimo)",
       "crewLine": "Il tuo {{cap, ordinal}} amico",
       "notFinal": "I punti inviti contano nella classifica prima della settimana finale, per gli amici con la prima foto approvata entro il {{date}}."
+    },
+    "reminder": {
+      "title": "Il tuo pronostico ti aspetta",
+      "titleGuess": "Indovina la destinazione",
+      "bodyBonus": "Crea il tuo account prima del {{date}} e parti con {{n}} punti per il viaggio. Ci vogliono 20 secondi.",
+      "body": "Crea il tuo account. Ci vogliono 20 secondi.",
+      "cta": "Crea il mio account",
+      "ctaGuess": "Fai il mio pronostico",
+      "notNow": "Non ora"
     }
   },
   "hub": {

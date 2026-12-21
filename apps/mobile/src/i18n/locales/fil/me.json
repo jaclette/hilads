@@ -931,6 +931,15 @@
       "sub": "Contest points, hanggang {{cap}} kaibigan (hanggang {{max}} points)",
       "crewLine": "Ang {{cap, ordinal}} kaibigan mo",
       "notFinal": "Bibilang ang invite points sa ranking bago ang final week, para sa mga kaibigang na-approve ang unang photo hanggang {{date}}."
+    },
+    "reminder": {
+      "title": "Naghihintay ang hula mo",
+      "titleGuess": "Hulaan ang destinasyon",
+      "bodyBonus": "Gumawa ng account bago ang {{date}} at magsimula nang may {{n}} puntos para sa trip. 20 segundo lang.",
+      "body": "Gumawa ng account mo. 20 segundo lang.",
+      "cta": "Gumawa ng account ko",
+      "ctaGuess": "Manghula na",
+      "notNow": "Hindi muna"
     }
   },
   "hub": {

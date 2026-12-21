@@ -945,6 +945,15 @@
       "sub": "Puntos de concurso, hasta {{cap}} amigos ({{max}} puntos máx.)",
       "crewLine": "Tu {{cap, ordinal}} amigo",
       "notFinal": "Los puntos por invitar cuentan en la clasificación antes de la semana final, para amigos cuya primera foto se apruebe hasta el {{date}}."
+    },
+    "reminder": {
+      "title": "Tu apuesta te espera",
+      "titleGuess": "Adivina el destino",
+      "bodyBonus": "Crea tu cuenta antes del {{date}} y empieza con {{n}} puntos para el viaje. Solo tarda 20 segundos.",
+      "body": "Crea tu cuenta. Solo tarda 20 segundos.",
+      "cta": "Crear mi cuenta",
+      "ctaGuess": "Hacer mi apuesta",
+      "notNow": "Ahora no"
     }
   },
   "hub": {

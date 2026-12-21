@@ -195,6 +195,24 @@ if ($method === 'POST') {
         exit;
     }
 
+    // The guest sign-up push (2026-12-21, owner): by hand only, once per guest, closed from January 1, 14:00 UTC.
+    if ($action === 'guest_signup_send' || $action === 'guest_signup_test') {
+        if (!GuestSignupPush::open()) {
+            $flashError = 'The guest sign-up push is closed (January 1, 14:00 UTC has passed).';
+        } elseif ($action === 'guest_signup_test') {
+            $tu = admin_push_test_user_id();
+            $n  = $tu !== null ? GuestSignupPush::sendTest($tu) : 0;
+            if ($n > 0) $flash = "Guest sign-up push sent to your phone ({$n} device" . ($n === 1 ? '' : 's') . '). It opens Trip.';
+            else $flashError = 'No phone found for your test account (ADMIN_TEST_USER_ID).';
+        } elseif (!RateLimiter::allow('admin_push_broadcast|' . admin_push_username(), 10, 3600)) {
+            $flashError = 'Rate limit exceeded - max 10 broadcasts per hour.';
+        } else {
+            [$gsId, $gsSent] = GuestSignupPush::send(admin_push_username(), admin_push_remote_ip());
+            if ($gsSent > 0) { $broadcastId = $gsId; $flash = "Guest sign-up push sent to {$gsSent} guest device" . ($gsSent === 1 ? '' : 's') . ', each in its language.'; }
+            else $flashError = 'Nobody to send it to: every guest device has had it already, or none accepted notifications.';
+        }
+    }
+
     if ($action === 'cancel_schedule') {
         $sid = (int) ($_POST['schedule_id'] ?? 0);
         if ($sid > 0) {
@@ -393,7 +411,7 @@ if ($method === 'POST') {
 }
 
 // Audit: what was sent / scheduled / cancelled, by whom (the page answers in place, so it logs itself).
-if ($method === 'POST' && !empty($flash) && empty($flashError) && in_array($action ?? '', ['send', 'test', 'cancel_schedule'], true)) {
+if ($method === 'POST' && !empty($flash) && empty($flashError) && in_array($action ?? '', ['send', 'test', 'cancel_schedule', 'guest_signup_send', 'guest_signup_test'], true)) {
     AdminAuth::log('push.' . $action, 'push', isset($broadcastId) ? (string) $broadcastId : null, null, array_filter([
         'title' => $title ?? null, 'body' => $body ?? null, 'audience' => $audienceType ?? null,
         'filter' => $audienceFilter ?? null, 'deep_link' => $deepLink ?? null,
@@ -420,6 +438,35 @@ admin_nav('/admin/push');
     <?php if ($flashError): ?>
         <div class="flash flash-error"><?= htmlspecialchars($flashError, ENT_QUOTES) ?></div>
     <?php endif; ?>
+
+    <?php
+    // The guest sign-up push (2026-12-21): its own block, never mixed with the broadcast form.
+    $gsOpen = GuestSignupPush::open();
+    $gsCount = 0; $gsDone = 0;
+    try { $gsCount = count(GuestSignupPush::recipients()); $gsDone = GuestSignupPush::sentCount(); } catch (\Throwable $e) {}
+    [$gsTitle, $gsBody] = GuestSignupPush::text('en');
+    ?>
+    <div class="card" style="margin-bottom:24px;padding:16px 18px" id="guest-signup-push">
+        <h2 style="margin:0 0 6px;font-size:17px">Guest sign-up push</h2>
+        <p style="margin:0 0 10px;color:var(--muted);font-size:13px">App installs with no account that accepted notifications, each in its language. Opens the account sheet on Trip (the guess first when there is none). Once per guest, never to a phone that has an account, never automatic. Closed from January 1, 14:00 UTC.</p>
+        <div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;max-width:420px">
+            <div style="font-weight:700"><?= htmlspecialchars($gsTitle, ENT_QUOTES) ?></div>
+            <div style="color:var(--muted)"><?= htmlspecialchars($gsBody, ENT_QUOTES) ?></div>
+        </div>
+        <p style="margin:0 0 12px;font-size:13px"><strong><?= (int) $gsCount ?></strong> guest device<?= $gsCount === 1 ? '' : 's' ?> would get it now<?= $gsDone > 0 ? ' · ' . (int) $gsDone . ' guest' . ($gsDone === 1 ? '' : 's') . ' already had it' : '' ?>.</p>
+        <?php if ($gsOpen): ?>
+            <form method="POST" action="/admin/push" style="display:inline">
+                <?= csrf_input() ?><input type="hidden" name="action" value="guest_signup_test">
+                <button type="submit" class="btn btn-secondary">Send to my phone</button>
+            </form>
+            <form method="POST" action="/admin/push" style="display:inline;margin-left:8px" onsubmit="return confirm('Send the guest sign-up push to <?= (int) $gsCount ?> guest devices? It cannot be undone.')">
+                <?= csrf_input() ?><input type="hidden" name="action" value="guest_signup_send">
+                <button type="submit" class="btn" <?= $gsCount === 0 ? 'disabled' : '' ?>>Send to <?= (int) $gsCount ?> guest device<?= $gsCount === 1 ? '' : 's' ?></button>
+            </form>
+        <?php else: ?>
+            <p style="margin:0;color:var(--faint);font-size:13px">Closed: January 1, 14:00 UTC has passed.</p>
+        <?php endif; ?>
+    </div>
 
     <form method="POST" action="/admin/push" id="push-form" enctype="multipart/form-data">
         <?= csrf_input() ?>
@@ -599,7 +646,7 @@ admin_nav('/admin/push');
                 <?php
                     $audienceText = match ($r['audience_type']) {
                         'all'          => 'All',
-                        'all_installs' => 'All installs (+guests)',
+                        'all_installs' => (json_decode((string) $r['audience_filter'], true)['kind'] ?? '') === 'guest_signup' ? 'Guest sign-up push' : 'All installs (+guests)',
                         'old_app'      => 'Old app versions',
                         'city'         => 'City #' . (json_decode($r['audience_filter'], true)['channelId'] ?? '?'),
                         'user'         => 'User',

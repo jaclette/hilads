@@ -913,6 +913,15 @@
       "sub": "Điểm cuộc thi, tối đa {{cap}} bạn (tối đa {{max}} điểm)",
       "crewLine": "Người bạn thứ {{cap}}",
       "notFinal": "Điểm mời bạn được tính vào bảng xếp hạng trước tuần cuối, cho những người bạn có ảnh đầu tiên được duyệt trước hết ngày {{date}}."
+    },
+    "reminder": {
+      "title": "Dự đoán của bạn đang chờ",
+      "titleGuess": "Đoán điểm đến",
+      "bodyBonus": "Tạo tài khoản trước {{date}} và bắt đầu với {{n}} điểm cho chuyến đi. Chỉ mất 20 giây.",
+      "body": "Tạo tài khoản của bạn. Chỉ mất 20 giây.",
+      "cta": "Tạo tài khoản",
+      "ctaGuess": "Đoán ngay",
+      "notNow": "Để sau"
     }
   },
   "hub": {

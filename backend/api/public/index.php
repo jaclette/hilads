@@ -115,6 +115,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/EmailClaim.php';
     require_once __DIR__ . '/../src/DailyEmail.php';
     require_once __DIR__ . '/../src/PushOnce.php';
+    require_once __DIR__ . '/../src/GuestSignupPush.php';
     require_once __DIR__ . '/../src/Members.php';
     require_once __DIR__ . '/../src/Waves.php';
     require_once __DIR__ . '/../src/Hi.php';
@@ -352,6 +353,7 @@ require_once __DIR__ . '/../src/PlayerAnalytics.php';
 require_once __DIR__ . '/../src/MonthlyRankService.php';
 require_once __DIR__ . '/../src/DbRateLimiter.php';
 require_once __DIR__ . '/../src/PushOnce.php';
+require_once __DIR__ . '/../src/GuestSignupPush.php';
 require_once __DIR__ . '/../src/Members.php';
 require_once __DIR__ . '/../src/Waves.php';
 require_once __DIR__ . '/../src/Hi.php';

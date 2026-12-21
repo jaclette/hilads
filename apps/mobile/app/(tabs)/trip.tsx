@@ -24,6 +24,7 @@ import { TripOverview, TripRanking, TripFriends, TripRules, SECTIONS, RaceStatus
 import { track } from '@/services/analytics';
 import { HeaderInbox } from '@/features/shell/HeaderInbox';
 import { ackRankTab } from '@/features/contest/raceSignals';
+import { requestAccountSheet } from '@/features/contest/accountRequest';
 
 /**
  * The campaign's destination (the temporary "Trip" tab, docs/mockups/hilads_season_mockup.html):
@@ -43,7 +44,13 @@ export default function TripScreen() {
   const { height } = useWindowDimensions();
   const { t } = useTranslation('me');
   const { account } = useApp();
-  const params = useLocalSearchParams<{ section?: string }>();
+  const params = useLocalSearchParams<{ section?: string; account?: string }>();
+  // The Admin sign-up push (2026-12-21): /trip?account=push asks for the account sheet (TeaserScreen takes it).
+  useEffect(() => {
+    if (params.account !== 'push') return;
+    router.setParams({ account: undefined } as never);
+    if (!account) requestAccountSheet('push');
+  }, [params.account]); // eslint-disable-line react-hooks/exhaustive-deps
   const data = useContestOverview();
   const s = data?.season ?? null;
   const share = useContestShare(data);

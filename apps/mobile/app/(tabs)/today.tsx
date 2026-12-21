@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { GuestReminderCard } from '@/features/contest/GuestReminderCard';
 import { RefreshControl, ScrollView, Text, View, StyleSheet, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -89,6 +90,8 @@ function TodayContent() {
             yesterday's unread results on their own (never over the hero). */}
         <WhileAwayCard />
         <ResultsCard />
+        {/* An install with no account (2026-12-21, owner): "Your guess is waiting", above the hero. */}
+        <GuestReminderCard />
         <View onLayout={e => { ticketBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
           <TodayTicket data={daily.data} countries={countries} loading={daily.loading} error={daily.error} secondsLeft={daily.secondsLeft} visible={ticketVisible} onReload={daily.reload} />
         </View>

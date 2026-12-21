@@ -21,6 +21,7 @@ import { longDateYear } from './stampDate';
 import { Confetti } from '@/ui/joy';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { AccountSheet } from './AccountSheet';
+import { useAccountRequest, type AccountRequestSource } from './accountRequest';
 import { PendingEmailCard } from './ConfirmEmailSheet';
 import { SignupCelebration } from './SignupCelebration';
 import { InviteProgress } from './InviteProgress';
@@ -58,6 +59,17 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   // "Your account in 10 seconds" (2026-12-12): a guest's "I'm in" opens the sign-up sheet; once the account exists it
   // registers as the account's "I'm in", and the bar says "You're in ✓ · We'll tell you the answer on …".
   const [sheet, setSheet] = useState(false);
+  // Asked from the Today reminder or the Admin push (2026-12-21): the sheet now with a guess, else right after it.
+  const request = useAccountRequest();
+  const sheetFrom = useRef<AccountRequestSource | null>(null);
+  const afterGuess = useRef(false);
+  useEffect(() => {
+    if (!request.source) return;
+    const src = request.take();
+    if (account || !src) return;
+    sheetFrom.current = src;
+    if (tz.myGuess) setSheet(true); else afterGuess.current = true;
+  }, [request.source]); // eslint-disable-line react-hooks/exhaustive-deps
   const [, rerender] = useState(0);
   const signedUp = signedUpSeason === s.id;
   // The burst is gone once it has fallen (2026-12-10): the layer is removed, nothing stays on the page.
@@ -86,6 +98,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
       setChanging(false);
       // The first run (2026-12-17, owner): the guess first, then the account sheet, for a guest.
       if (firstRunMode() === 'guess' && !account && !notify.notified) setSheet(true);
+      if (afterGuess.current && !account) { afterGuess.current = false; setSheet(true); }
     } catch { /* stays tappable */ } finally { setBusy(null); }
   };
   const imIn = () => { if (notify.notified) return; track('teaser_in', { guest: !account, surface: 'app' }); void notify.notify(); };
@@ -273,9 +286,11 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     </View>
     {burst > 0 && <Confetti key={burst} run />}
     <ShareSheet content={shareContent} source="teaser" onClose={() => setShareContent(null)} />
-    <AccountSheet visible={sheet} source="teaser" answerDate={answerDate} bonusPoints={gb?.open && tz.myGuess ? gb.points : null} onClose={() => { setSheet(false); endFirstRun(); }}
-                  onNotNow={() => { setSheet(false); endFirstRun(); imIn(); }}
+    <AccountSheet visible={sheet} source={sheetFrom.current ?? 'teaser'} answerDate={answerDate} bonusPoints={gb?.open && tz.myGuess ? gb.points : null} onClose={() => { setSheet(false); endFirstRun(); sheetFrom.current = null; }}
+                  onNotNow={() => { setSheet(false); endFirstRun(); imIn(); sheetFrom.current = null; }}
                   onDone={created => {
+                    if (sheetFrom.current) track('guest_reminder_account_created', { source: sheetFrom.current, created });
+                    sheetFrom.current = null;
                     setSheet(false); endFirstRun(); pendingInSeason = s.id; signedUpSeason = s.id;
                     if (created) celebrateSeason = s.id; else setBurst(b => b + 1);
                     rerender(n => n + 1);

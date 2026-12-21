@@ -945,6 +945,15 @@
       "sub": "Pontos do concurso, até {{cap}} amigos ({{max}} pontos no máximo)",
       "crewLine": "Seu {{cap, ordinal}} amigo",
       "notFinal": "Os pontos de convite contam no ranking antes da semana final, para amigos com a primeira foto aprovada até {{date}}."
+    },
+    "reminder": {
+      "title": "Seu palpite está esperando",
+      "titleGuess": "Adivinhe o destino",
+      "bodyBonus": "Crie sua conta antes de {{date}} e comece com {{n}} pontos para a viagem. Leva 20 segundos.",
+      "body": "Crie sua conta. Leva 20 segundos.",
+      "cta": "Criar minha conta",
+      "ctaGuess": "Dar meu palpite",
+      "notNow": "Agora não"
     }
   },
   "hub": {
