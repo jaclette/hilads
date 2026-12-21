@@ -541,11 +541,12 @@ final class DailyAdminService
      */
     public static function removeProof(string $proofId, ?string $reason = null, ?string $reasonKey = null): void
     {
-        // A reason from the back office's list (PhotoRemovedNotify::REASONS): stored as its label, and the
-        // player is told (owner, 2026-12-21). A free-text reason (older forms) tells nobody.
-        if (PhotoRemovedNotify::isReason($reasonKey)) {
-            $reason = PhotoRemovedNotify::REASONS[$reasonKey] . ($reason !== null && trim($reason) !== '' ? ' - ' . trim($reason) : '');
+        // A reason from the back office's list (PhotoRemovedNotify::REASONS) is required: stored as its label,
+        // and the player is told (owner, 2026-12-21).
+        if (!PhotoRemovedNotify::isReason($reasonKey)) {
+            throw new InvalidArgumentException('Pick a reason for the removal (the player is told).');
         }
+        $reason = PhotoRemovedNotify::REASONS[$reasonKey] . ($reason !== null && trim($reason) !== '' ? ' - ' . trim($reason) : '');
         $before = DailyProofRepository::findById($proofId);
         if ($before === null) {
             throw new InvalidArgumentException('Proof not found.');
@@ -575,8 +576,40 @@ final class DailyAdminService
         DailyCards::hideProof($proofId, $before['city_id']);
         DailyPresence::forget($before['city_id'] ?? null, $before['challenge_id'] ?? null);
         self::audit('daily_proof.remove', 'daily_proof', $proofId, $before, DailyProofRepository::findById($proofId));
-        if ($before['moderation_status'] !== 'removed' && PhotoRemovedNotify::isReason($reasonKey)) {
+        if ($before['moderation_status'] !== 'removed') {
             PhotoRemovedNotify::onRemoved($before, (string) $reasonKey);
+        }
+        self::hidePhotoFiles($before, (string) $reasonKey);
+    }
+
+    /**
+     * A removed Daily photo's files (the photo and its selfie) leave public storage and are kept privately
+     * (RemovedPhotos), each through its Back office › Photos row (marked removed; made when missing).
+     */
+    private static function hidePhotoFiles(array $proof, string $reasonKey): void
+    {
+        $pdo = Database::pdo();
+        $by  = function_exists('admin_actor') ? (string) admin_actor() : 'admin';
+        $answer = RemovedPhotos::answerOf($proof);
+        foreach (array_filter([$proof['photo_url'] ?? null, $proof['selfie_url'] ?? null]) as $url) {
+            try {
+                $st = $pdo->prepare("SELECT * FROM photo_watch WHERE source = 'daily' AND ref_id = ? AND url = ? ORDER BY id DESC LIMIT 1");
+                $st->execute([$proof['id'], $url]);
+                $watch = $st->fetch(PDO::FETCH_ASSOC);
+                if ($watch === false) {
+                    $ins = $pdo->prepare("INSERT INTO photo_watch (source, ref_id, url, user_id, author, place, seen_at, removed_at)
+                                          VALUES ('daily', ?, ?, ?, ?, ?, now(), now()) RETURNING *");
+                    $ins->execute([$proof['id'], $url, $proof['user_id'] ?? null,
+                                   isset($proof['username']) ? '@' . $proof['username'] : null, $proof['city_name'] ?? null]);
+                    $watch = $ins->fetch(PDO::FETCH_ASSOC);
+                } else {
+                    $pdo->prepare('UPDATE photo_watch SET removed_at = coalesce(removed_at, now()), seen_at = coalesce(seen_at, now()) WHERE id = ?')
+                        ->execute([$watch['id']]);
+                }
+                RemovedPhotos::onRemoved($watch, $reasonKey, $by, $proof['caption'] ?? null, $answer);
+            } catch (\Throwable $e) {
+                error_log('[moderation] keeping a removed photo failed: ' . $e->getMessage());
+            }
         }
     }
 

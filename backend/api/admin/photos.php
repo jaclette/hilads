@@ -22,9 +22,16 @@ $canEdit = admin_can_edit('moderation');
 /** Take one photo out of the app (by its source), mark it seen and removed. A Daily photo's player is told why. */
 $remove = function (array $row, string $reasonKey) use ($pdo): void {
     if ($row['removed_at'] !== null) return;
+    // Hidden, never deleted (2026-12-21): the file leaves public storage and is kept privately (RemovedPhotos).
+    $caption = null;
     if ($row['source'] === 'daily') {
-        DailyAdminService::removeProof($row['ref_id'], null, $reasonKey);
+        if (DailyProofRepository::findById($row['ref_id']) !== null) {
+            DailyAdminService::removeProof($row['ref_id'], null, $reasonKey);   // the photo and its selfie
+        }
     } elseif ($row['source'] === 'chat') {
+        $c = $pdo->prepare('SELECT content FROM messages WHERE id = ?');
+        $c->execute([$row['ref_id']]);
+        $caption = ($v = $c->fetchColumn()) !== false && trim((string) $v) !== '' ? (string) $v : null;
         // Same as Messages › Delete: the app shows its "deleted" placeholder.
         $pdo->prepare("UPDATE messages SET content = '', image_url = NULL, deleted_at = now() WHERE id = ? AND deleted_at IS NULL")->execute([$row['ref_id']]);
         $pdo->prepare("UPDATE message_reports SET status = 'reviewed' WHERE message_id = ? AND status = 'open'")->execute([$row['ref_id']]);
@@ -33,7 +40,10 @@ $remove = function (array $row, string $reasonKey) use ($pdo): void {
         $pdo->prepare('UPDATE users SET profile_photo_url = NULL, profile_thumb_photo_url = NULL, updated_at = ? WHERE id = ? AND profile_photo_url = ?')
             ->execute([time(), $row['ref_id'], $row['url']]);
     }
-    $pdo->prepare('UPDATE photo_watch SET removed_at = now(), seen_at = coalesce(seen_at, now()) WHERE id = ?')->execute([$row['id']]);
+    $pdo->prepare('UPDATE photo_watch SET removed_at = coalesce(removed_at, now()), seen_at = coalesce(seen_at, now()) WHERE id = ?')->execute([$row['id']]);
+    if (RemovedPhotos::find((int) $row['id']) === null) {   // a Daily photo's rows were kept by removeProof
+        RemovedPhotos::onRemoved($row, $reasonKey, admin_actor(), $caption);
+    }
     AdminAuth::log('photo.remove', 'photo', (string) $row['id'],
         ['source' => $row['source'], 'ref' => $row['ref_id'], 'author' => $row['author'], 'reports' => (int) $row['report_count'], 'url' => $row['url']],
         ['removed' => true, 'reason' => $reasonKey]);
@@ -70,6 +80,40 @@ if ($method === 'POST') {
             $pdo->prepare('UPDATE daily_proofs SET map_hidden = ? WHERE id = ?')->execute([$hide ? 'true' : 'false', $row['ref_id']]);
             AdminAuth::log('photo.map_hidden', 'daily_proof', (string) $row['ref_id'], ['map_hidden' => !$hide], ['map_hidden' => $hide]);
             flash_set('success', $hide ? 'Hidden from the map. It stays on Today, World and Passport.' : 'Back on the map (if its challenge shows on the map).');
+        }
+        admin_redirect($url());
+    }
+    // Removed tab (2026-12-21): Restore, Delete for good, and how long removed files are kept.
+    if ($canEdit && preg_match('/^(restore|erase):(\d+)$/', $do, $m)) {
+        $id = (int) $m[2];
+        $row = PhotoWatch::find($id);
+        try {
+            if ($row === null) throw new InvalidArgumentException('Photo not found.');
+            if ($m[1] === 'restore') {
+                $msg = RemovedPhotos::restore($id, admin_actor());
+                AdminAuth::log('photo.restore', 'photo', (string) $id, ['source' => $row['source'], 'ref' => $row['ref_id'], 'author' => $row['author']], ['restored' => true]);
+                flash_set('success', $msg);
+            } else {
+                $done = RemovedPhotos::erase($id);
+                AdminAuth::log('photo.erase', 'photo', (string) $id, ['source' => $row['source'], 'ref' => $row['ref_id'], 'author' => $row['author']], ['erased' => $done]);
+                flash_set('success', $done ? 'Deleted for good. The file is erased.' : 'Nothing to delete: no kept copy.');
+            }
+        } catch (InvalidArgumentException $e) {
+            flash_set('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            error_log('[admin/photos] ' . $m[1] . ' ' . $id . ': ' . $e->getMessage());
+            flash_set('error', 'That failed: ' . $e->getMessage());
+        }
+        admin_redirect($url());
+    }
+    if ($canEdit && $do === 'keep_days') {
+        $days = (int) ($_POST['days'] ?? 0);
+        if ($days < 1 || $days > 3650) {
+            flash_set('error', 'Keep removed files between 1 and 3650 days.');
+        } else {
+            AppConfig::saveSetting(RemovedPhotos::SETTING, (string) $days, admin_actor());
+            AdminAuth::log('photo.keep_days', 'app_settings', RemovedPhotos::SETTING, null, ['days' => $days]);
+            flash_set('success', "Removed files are now erased after {$days} days.");
         }
         admin_redirect($url());
     }
@@ -127,6 +171,10 @@ try {
     $missing = true;   // php migrate.php not run yet
 }
 $maxId = $rows !== [] ? max(array_map(static fn($r) => (int) $r['id'], $rows)) : 0;
+// Removed tab: what was kept of each removed photo (RemovedPhotos), shown through short-lived signed links.
+$kept = $tab === 'removed' || $tab === 'all'
+    ? RemovedPhotos::forWatchIds(array_map(static fn($r) => (int) $r['id'], array_filter($rows, static fn($r) => $r['removed_at'] !== null)))
+    : [];
 // Daily photos with a position: whether they are hidden from the map, and whether their challenge shows on it.
 $mapState = [];
 $dailyIds = array_values(array_unique(array_map(static fn($r) => (string) $r['ref_id'], array_filter($rows, static fn($r) => $r['source'] === 'daily'))));
@@ -143,7 +191,7 @@ $sourceBadge = ['daily' => 'b-brand', 'chat' => 'b-info', 'avatar' => 'b-violet'
 $help = '<h3>What lands here</h3><p>Every photo people publish: Daily photos (and their selfie), photos in city chats, and profile photos. '
       . 'Private messages are never listed. Photos are live at once; this list is for checking them afterwards.</p>'
       . '<h3>To check</h3><p>Photos nobody has looked at yet. Reported ones come first. Select a page and mark it checked when it looks fine.</p>'
-      . '<h3>Remove</h3><p>Takes the photo out of the app at once (a Daily photo also loses its points). The row stays here under Removed.</p>'
+      . '<h3>Remove</h3><p>Takes the photo out of the app at once (a Daily photo also loses its points), for a reason the player is told. The photo is hidden, never deleted: its file leaves public storage and a private copy is kept under Removed, where you can open it, restore it, or delete it for good. Copies are erased after ' . RemovedPhotos::keepDays() . ' days, or with the player\'s account.</p>'
       . '<h3>Keep</h3><p>For a reported photo that is fine: its reports are dismissed, and if enough reports had hidden it, it comes back.</p>';
 
 admin_head('Photos');
@@ -167,6 +215,22 @@ $alertsOn = AppConfig::adminPhotoAlerts();
     </form>
     <?php endif; ?>
 </div>
+<?php if ($tab === 'removed'): ?>
+<div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px">
+    <div style="flex:1;min-width:260px">
+        <strong>Removed photos are hidden, never deleted</strong>
+        <div class="muted" style="font-size:13px">A removed photo leaves public storage (every size). A private copy stays here, opened only through links that expire after <?= (int) (RemovedPhotos::URL_TTL / 60) ?> minutes, until you delete it for good, its player deletes their account, or <?= RemovedPhotos::keepDays() ?> days pass.</div>
+    </div>
+    <?php if ($canEdit): ?>
+    <form method="POST" action="<?= ui_e($url()) ?>" style="display:flex;align-items:center;gap:8px">
+        <?= csrf_input() ?>
+        <label for="keep-days" class="hint" style="margin:0">Erase after</label>
+        <input id="keep-days" class="input" type="number" name="days" min="1" max="3650" value="<?= RemovedPhotos::keepDays() ?>" style="width:90px"> <span class="hint">days</span>
+        <button class="btn btn-sm" type="submit" name="do" value="keep_days">Save</button>
+    </form>
+    <?php endif; ?>
+</div>
+<?php endif; ?>
 <div class="card">
     <form class="toolbar" method="GET" action="<?= $self ?>">
         <input type="hidden" name="tab" value="<?= ui_e($tab) ?>">
@@ -194,16 +258,16 @@ $alertsOn = AppConfig::adminPhotoAlerts();
         <?= csrf_input() ?>
         <?php if ($canEdit): ?>
         <div style="display:flex;align-items:center;gap:8px;margin:0 0 10px">
-            <label for="remove-reason" class="hint" style="margin:0">Reason for Remove (the player is told)</label>
-            <select id="remove-reason" name="reason" style="max-width:300px">
+            <label for="remove-reason" class="hint" style="margin:0">Reason for Remove (required, the player is told)</label>
+            <select id="remove-reason" name="reason" style="max-width:300px" required>
                 <option value="">Pick a reason…</option>
                 <?php foreach (PhotoRemovedNotify::REASONS as $k => $label): ?><option value="<?= ui_e($k) ?>"><?= ui_e($label) ?></option><?php endforeach; ?>
             </select>
         </div>
         <div class="bulk" hidden>
             <span><span class="bulk-count">0</span> selected</span>
-            <button class="btn btn-sm" name="do" value="seen">Mark checked</button>
-            <?php if ($tab === 'reported' || $tab === 'check'): ?><button class="btn btn-sm" name="do" value="keep" data-confirm="Keep the selected photos?" data-confirm-text="Their reports are dismissed; hidden ones come back in the app." data-confirm-button="Keep" data-danger="0">Keep</button><?php endif; ?>
+            <button formnovalidate class="btn btn-sm" name="do" value="seen">Mark checked</button>
+            <?php if ($tab === 'reported' || $tab === 'check'): ?><button formnovalidate class="btn btn-sm" name="do" value="keep" data-confirm="Keep the selected photos?" data-confirm-text="Their reports are dismissed; hidden ones come back in the app." data-confirm-button="Keep" data-danger="0">Keep</button><?php endif; ?>
             <button class="btn btn-sm btn-danger" name="do" value="remove" data-confirm="Remove the selected photos?" data-confirm-text="They disappear from the app at once. Daily photos lose their points." data-confirm-button="Remove">Remove</button>
         </div>
         <?php endif; ?>
@@ -219,6 +283,8 @@ $alertsOn = AppConfig::adminPhotoAlerts();
                 $reported = (int) $r['report_count'] > 0 && !$removed;
                 $isNew    = $r['seen_at'] === null;
                 $thumb    = R2Uploader::thumbProxy($r['url']) ?? $r['url'];
+                $k        = $removed ? ($kept[(int) $r['id']] ?? null) : null;
+                $keptFile = $k !== null && $k['state'] === 'kept';
                 $open     = match ($r['source']) {
                     'avatar' => '/admin/users/' . rawurlencode((string) $r['ref_id']) . '/edit',
                     'daily'  => '/admin/daily/today#latest',
@@ -228,9 +294,16 @@ $alertsOn = AppConfig::adminPhotoAlerts();
             ?>
                 <tr>
                     <?php if ($canEdit): ?><td><input type="checkbox" class="sel-row" name="ids[]" value="<?= (int) $r['id'] ?>" aria-label="Select"></td><?php endif; ?>
+                    <?php if ($removed): ?>
+                    <td class="thumb-cell"><?php if ($keptFile): ?><a href="<?= ui_e(RemovedPhotos::signedUrl((int) $r['id'], 'full')) ?>" target="_blank" rel="noopener noreferrer" title="Open the full photo (private copy)">
+                        <img class="thumb" src="<?= ui_e(RemovedPhotos::signedUrl((int) $r['id'], 'thumb')) ?>" alt="" loading="lazy"></a>
+                        <?php else: ?><div class="thumb" style="display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.2;padding:4px;background:var(--surface-2,#f3f3f3);color:var(--muted,#888)"><?= ui_e(match ($k['state'] ?? '') {
+                            'missing' => 'File already gone', 'erased' => 'Deleted for good', 'pending' => 'Being moved…', 'external' => 'Not our file', default => 'Not kept' }) ?></div><?php endif; ?></td>
+                    <?php else: ?>
                     <td class="thumb-cell"><a href="<?= ui_e($r['url']) ?>" target="_blank" rel="noopener" title="Open the full photo">
-                        <img class="thumb" src="<?= ui_e($thumb) ?>" alt="" loading="lazy" style="<?= $removed ? 'opacity:.35' : '' ?>"
+                        <img class="thumb" src="<?= ui_e($thumb) ?>" alt="" loading="lazy"
                              onerror="this.onerror=null;this.src=<?= ui_e(json_encode($r['url'])) ?>"></a></td>
+                    <?php endif; ?>
                     <td><div class="who"><b><?php if ($r['user_id']): ?><a href="/admin/users/<?= rawurlencode((string) $r['user_id']) ?>/edit" style="color:var(--text)"><?= ui_e($r['author']) ?></a>
                         <?php else: ?><?= ui_e($r['author']) ?><?php endif; ?></b>
                         <span><?= $r['user_id'] ? '' : 'guest' ?></span></div></td>
@@ -242,20 +315,40 @@ $alertsOn = AppConfig::adminPhotoAlerts();
                     <td><?php if ((int) $r['report_count'] > 0): ?><span class="badge b-bad dot"><?= (int) $r['report_count'] ?></span>
                         <div class="reasons"><?= ui_e(str_replace(['_', ','], [' ', ', '], (string) $r['report_reasons'])) ?></div>
                         <?php else: ?><span class="faint">–</span><?php endif; ?></td>
-                    <td><?= $removed ? '<span class="badge b-mute">Removed</span>'
+                    <td><?php if ($removed && $k !== null): ?>
+                        <div style="max-width:300px;font-size:13px;line-height:1.4">
+                            <div><b><?= ui_e(PhotoRemovedNotify::REASONS[$k['reason_key'] ?? ''] ?? 'No reason recorded') ?></b></div>
+                            <div class="hint" title="<?= ui_e(ui_when((int) $k['removed_ts'])) ?>">Removed <?= ui_e(ui_when((int) $k['removed_ts'])) ?><?= $k['removed_by'] ? ' by ' . ui_e($k['removed_by']) : '' ?></div>
+                            <?php if ($k['caption'] !== null && $k['caption'] !== ''): ?><div style="margin-top:4px"><?= $r['source'] === 'chat' ? 'Message' : 'Caption' ?>: <?= ui_e($k['caption']) ?></div><?php endif; ?>
+                            <?php if ($k['answer'] !== null && $k['answer'] !== ''): ?><div>Answer: <?= ui_e($k['answer']) ?></div><?php endif; ?>
+                            <?php if ($k['state'] === 'erased'): ?><div class="hint">The file was deleted for good.</div>
+                            <?php elseif ($k['state'] === 'missing'): ?><div class="hint">Its file was already gone when it was removed.</div>
+                            <?php elseif ((int) $k['public_left'] > 0): ?><div style="color:var(--bad)"><?= (int) $k['public_left'] ?> public cop<?= (int) $k['public_left'] === 1 ? 'y' : 'ies' ?> still answered at the last check.</div><?php endif; ?>
+                        </div>
+                    <?php else: ?><?= $removed ? '<span class="badge b-mute">Removed</span>'
                         : ($reported && $r['hidden_at'] ? '<span class="badge b-bad dot">Hidden by reports</span>'
                         : ($reported ? '<span class="badge b-bad dot">Reported</span>'
-                        : ($isNew ? '<span class="badge b-info dot">To check</span>' : '<span class="badge b-ok dot">Checked</span>'))) ?></td>
+                        : ($isNew ? '<span class="badge b-info dot">To check</span>' : '<span class="badge b-ok dot">Checked</span>'))) ?><?php endif; ?></td>
                     <td><div class="row-actions" style="display:flex;gap:6px;justify-content:flex-end">
-                        <?php if ($open): ?><a class="btn btn-sm btn-ghost" href="<?= ui_e($open) ?>">Open</a><?php endif; ?>
+                        <?php if ($removed): ?>
+                            <?php if ($keptFile): ?><a class="btn btn-sm btn-ghost" href="<?= ui_e(RemovedPhotos::signedUrl((int) $r['id'], 'full')) ?>" target="_blank" rel="noopener noreferrer">Open</a><?php endif; ?>
+                            <?php if ($canEdit && $keptFile): ?>
+                                <button formnovalidate class="btn btn-sm" name="do" value="restore:<?= (int) $r['id'] ?>" data-confirm="Restore this photo?" data-danger="0"
+                                        data-confirm-text="<?= ui_e($r['source'] === 'daily' ? 'It comes back where it was, with its points, and the player is told.' : 'It comes back where it was.') ?>" data-confirm-button="Restore">Restore</button>
+                            <?php endif; ?>
+                            <?php if ($canEdit && $k !== null && $k['state'] !== 'erased'): ?>
+                                <button formnovalidate class="btn btn-sm btn-danger" name="do" value="erase:<?= (int) $r['id'] ?>" data-confirm="Delete this photo for good?"
+                                        data-confirm-text="The kept file is erased. It can't be restored or opened again." data-confirm-button="Delete for good">Delete for good</button>
+                            <?php endif; ?>
+                        <?php elseif ($open): ?><a class="btn btn-sm btn-ghost" href="<?= ui_e($open) ?>">Open</a><?php endif; ?>
                         <?php if ($canEdit && !$removed): ?>
                             <?php if ($reported): ?>
-                                <button class="btn btn-sm" name="do" value="keep:<?= (int) $r['id'] ?>" title="Dismiss the reports<?= $r['hidden_at'] ? ' and put the photo back' : '' ?>">Keep</button>
+                                <button formnovalidate class="btn btn-sm" name="do" value="keep:<?= (int) $r['id'] ?>" title="Dismiss the reports<?= $r['hidden_at'] ? ' and put the photo back' : '' ?>">Keep</button>
                             <?php elseif ($isNew): ?>
-                                <button class="btn btn-sm" name="do" value="seen:<?= (int) $r['id'] ?>">Fine</button>
+                                <button formnovalidate class="btn btn-sm" name="do" value="seen:<?= (int) $r['id'] ?>">Fine</button>
                             <?php endif; ?>
                             <?php if ($ms !== null): ?>
-                                <button class="btn btn-sm" name="do" value="<?= $ms['hidden'] ? 'mapshow' : 'maphide' ?>:<?= (int) $r['id'] ?>"
+                                <button formnovalidate class="btn btn-sm" name="do" value="<?= $ms['hidden'] ? 'mapshow' : 'maphide' ?>:<?= (int) $r['id'] ?>"
                                         title="<?= $ms['hidden'] ? 'Show it on the Map tab again' : 'Take it off the Map tab (pins, counts, search). It stays on Today, World, Passport, votes and points.' ?>"><?= $ms['hidden'] ? 'Show on map' : 'Hide from map' ?></button>
                             <?php endif; ?>
                             <button class="btn btn-sm btn-danger" name="do" value="remove:<?= (int) $r['id'] ?>"

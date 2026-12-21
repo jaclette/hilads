@@ -84,14 +84,11 @@ final class AccountPurge
         }
         $step('files', static function (PDO $pdo) use ($files): void {
             foreach ($files as $name) {
-                R2Uploader::delete($name);
-                $base = pathinfo($name, PATHINFO_FILENAME);
-                R2Uploader::delete('thumb_' . $base . '.jpg');
-                foreach (array_keys(ImageProcessor::VARIANTS) as $key) {
-                    R2Uploader::delete(ImageProcessor::variantName($key, $base, true));
-                }
+                R2Uploader::deleteAllSizes($name);   // every size and map pin, not only the original
             }
         });
+        // Photos a moderator removed are kept privately for a while (RemovedPhotos): erased with the account.
+        $step('removed_photos', static fn(PDO $pdo) => class_exists('RemovedPhotos') ? RemovedPhotos::eraseForUser($userId) : 0);
         $step('uploads', static fn(PDO $pdo) => $pdo->prepare("UPDATE uploads SET owner_user_id = NULL WHERE owner_user_id = ?")->execute([$userId]));
         $step('profile', static function (PDO $pdo) use ($userId): void {
             $pdo->prepare("

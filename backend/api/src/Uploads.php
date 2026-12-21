@@ -97,12 +97,7 @@ final class Uploads
         $n = 0;
         foreach ($rows as $name) {
             if (self::references((string) $name) > 0) continue;   // used by a path that doesn't mark used_at: kept
-            R2Uploader::delete((string) $name);
-            $base = pathinfo((string) $name, PATHINFO_FILENAME);
-            R2Uploader::delete('thumb_' . $base . '.jpg');
-            foreach (array_keys(ImageProcessor::VARIANTS) as $key) {
-                R2Uploader::delete(ImageProcessor::variantName($key, $base, true));
-            }
+            R2Uploader::deleteAllSizes((string) $name);
             $del->execute([$name]);
             $n++;
         }

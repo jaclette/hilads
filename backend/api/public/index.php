@@ -126,6 +126,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/PhotoComments.php';
     require_once __DIR__ . '/../src/PhotoCommentNotify.php';
     require_once __DIR__ . '/../src/PhotoRemovedNotify.php';
+    require_once __DIR__ . '/../src/RemovedPhotos.php';
     require_once __DIR__ . '/../src/Polls.php';
     require_once __DIR__ . '/../src/DailyModerationService.php';
     require_once __DIR__ . '/../src/Places.php';
@@ -367,6 +368,7 @@ require_once __DIR__ . '/../src/DailyNotify.php';
 require_once __DIR__ . '/../src/PhotoComments.php';
 require_once __DIR__ . '/../src/PhotoCommentNotify.php';
 require_once __DIR__ . '/../src/PhotoRemovedNotify.php';
+require_once __DIR__ . '/../src/RemovedPhotos.php';
 require_once __DIR__ . '/../src/Polls.php';
 require_once __DIR__ . '/../src/DailyModerationService.php';
 require_once __DIR__ . '/../src/Places.php';

@@ -348,6 +348,7 @@ class NotificationRepository
             'vibe_received'                   => '/me',
             // "Your photo was removed" (PhotoRemovedNotify, 2026-12-21): the Photo rules page.
             'daily_photo_removed'             => '/photo-rules',
+            'daily_photo_restored'            => isset($data['proofId']) ? "/p/{$data['proofId']}" : '/notifications',
             // A comment on a Daily photo: its public page (the web opens the comments there).
             'photo_comment', 'photo_mention'  => isset($data['proofId']) ? "/p/{$data['proofId']}" : '/notifications',
             'profile_view'                    => isset($data['viewerId']) ? "/user/{$data['viewerId']}" : '/notifications',

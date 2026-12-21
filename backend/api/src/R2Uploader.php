@@ -111,6 +111,36 @@ class R2Uploader
         }
     }
 
+    /**
+     * One object's bytes and type, or null when it doesn't exist.
+     * @throws RuntimeException when R2 can't be read (never mistaken for "gone").
+     */
+    public static function get(string $key): ?array
+    {
+        try {
+            $r = self::client()->getObject(['Bucket' => getenv('R2_BUCKET'), 'Key' => $key]);
+            $body = (string) $r['Body'];
+            return $body === '' ? null : ['bytes' => $body, 'type' => (string) ($r['ContentType'] ?? '')];
+        } catch (AwsException $e) {
+            if (in_array($e->getAwsErrorCode(), ['NoSuchKey', 'NotFound'], true) || $e->getStatusCode() === 404) {
+                return null;
+            }
+            throw new RuntimeException('R2 read failed for ' . $key . ': ' . ($e->getAwsErrorMessage() ?: $e->getMessage()));
+        }
+    }
+
+    /** Put bytes at $key (same cache headers as put()). @throws RuntimeException */
+    public static function putBytes(string $bytes, string $key, string $mimeType): string
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'r2p');
+        file_put_contents($tmp, $bytes);
+        try {
+            return self::put($tmp, $key, $mimeType);
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
     /** A presigned PUT for one object (a client uploads it without R2 keys, e.g. tools/promo), valid $minutes. */
     public static function presignPut(string $key, string $contentType, int $minutes = 30): string
     {
@@ -126,6 +156,46 @@ class R2Uploader
     public static function publicUrl(string $key): string
     {
         return rtrim((string) getenv('R2_PUBLIC_URL'), '/') . '/' . $key;
+    }
+
+    /**
+     * Every public object of the upload $name (<32hex>.<ext>): the original, each size in JPEG and WebP
+     * (ImageProcessor::VARIANTS) and the map pins (img-pin v1/v2/v3). A photo deleted or removed must lose
+     * all of them, not only the original (2026-12-21: the WebP sizes of deleted photos stayed public).
+     *
+     * @return list<string>
+     */
+    public static function allSizeKeys(string $name): array
+    {
+        $base = strtolower(pathinfo($name, PATHINFO_FILENAME));
+        $keys = [$name];
+        foreach (array_keys(ImageProcessor::VARIANTS) as $key) {
+            $keys[] = ImageProcessor::variantName($key, $base, false);
+            $keys[] = ImageProcessor::variantName($key, $base, true);
+        }
+        array_push($keys, 'pin_v1_' . $base . '.png', 'pin_v2_' . $base . '.png', 'pin_v3_' . $base . '.webp');
+        return array_values(array_unique($keys));
+    }
+
+    /** Delete the upload $name and every size of it (allSizeKeys), in one request. Best effort, like delete(). */
+    public static function deleteAllSizes(string $name): void
+    {
+        self::deleteMany(self::allSizeKeys($name));
+    }
+
+    /** Delete several objects in one request (missing ones are fine). Best effort: logged, never thrown. */
+    public static function deleteMany(array $keys): void
+    {
+        if ($keys === []) return;
+        try {
+            self::client()->deleteObjects([
+                'Bucket' => getenv('R2_BUCKET'),
+                'Delete' => ['Objects' => array_map(static fn($k) => ['Key' => (string) $k], array_values($keys)), 'Quiet' => true],
+            ]);
+        } catch (\Throwable $e) {
+            error_log('[hilads] R2 delete of ' . count($keys) . ' objects failed: ' . $e->getMessage() . ' - one by one');
+            foreach ($keys as $k) self::delete((string) $k);
+        }
     }
 
     /**

@@ -6343,4 +6343,82 @@ run($pdo, "CREATE TABLE IF NOT EXISTS push_receipts (
 )", 'push_receipts');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_push_receipts_created ON push_receipts (created_at)", 'idx_push_receipts_created');
 
+// Removed photos are hidden, never deleted (2026-12-21, RemovedPhotos): a removed photo's file leaves public
+// storage and a private copy is kept here (read only by Back office › Photos › Removed through signed links),
+// with the reason, when, who, and the caption and answer that went with it. Erased after the Admin setting
+// removed_photo_days (90 by default), by Delete for good, or with the player's account.
+// Reversal: DROP TABLE removed_photos (the kept files go with it).
+run($pdo, "CREATE TABLE IF NOT EXISTS removed_photos (
+    watch_id    BIGINT PRIMARY KEY REFERENCES photo_watch(id) ON DELETE CASCADE,
+    source      TEXT NOT NULL,
+    ref_id      TEXT NOT NULL,
+    user_id     TEXT,
+    url         TEXT NOT NULL,
+    reason_key  TEXT,
+    caption     TEXT,
+    answer      TEXT,
+    removed_by  TEXT,
+    removed_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    state       TEXT NOT NULL DEFAULT 'pending',
+    photo       BYTEA,
+    photo_type  TEXT,
+    thumb       BYTEA,
+    from_key    TEXT,
+    bytes       INT,
+    public_left INT,
+    moved_at    TIMESTAMPTZ,
+    erased_at   TIMESTAMPTZ,
+    restored_at TIMESTAMPTZ,
+    restored_by TEXT
+)", 'removed_photos');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_removed_photos_user ON removed_photos (user_id)", 'idx_removed_photos_user');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_removed_photos_state ON removed_photos (state, removed_at)", 'idx_removed_photos_state');
+require_once __DIR__ . '/src/PhotoRemovedNotify.php';
+require_once __DIR__ . '/src/RemovedPhotos.php';
+// Photos removed before today: listed as pending, so the Daily tick takes their files off public storage
+// (a few every 5 minutes), keeping whatever is left of them. Caption and answer from the proof, or from the
+// audit log's copy when the player deleted the proof since; the reason from the removal's audit row.
+try {
+    $old = $pdo->query("SELECT w.* FROM photo_watch w WHERE w.removed_at IS NOT NULL
+                        AND NOT EXISTS (SELECT 1 FROM removed_photos r WHERE r.watch_id = w.id) ORDER BY w.id")->fetchAll(PDO::FETCH_ASSOC);
+    $labels = array_flip(PhotoRemovedNotify::REASONS);
+    $ins = $pdo->prepare("INSERT INTO removed_photos (watch_id, source, ref_id, user_id, url, reason_key, caption, answer, removed_by, removed_at, state)
+                          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending') ON CONFLICT (watch_id) DO NOTHING");
+    $audit = $pdo->prepare("SELECT admin_username, after->>'reason' AS reason FROM admin_audit_log WHERE action = 'photo.remove' AND entity_id = ? ORDER BY created_at DESC LIMIT 1");
+    $proofSt = $pdo->prepare("SELECT * FROM daily_proofs WHERE id = ?");
+    $proofAudit = $pdo->prepare("SELECT before FROM admin_audit_log WHERE action = 'daily_proof.remove' AND entity_id = ? ORDER BY created_at DESC LIMIT 1");
+    $msgSt = $pdo->prepare("SELECT content FROM messages WHERE id = ?");
+    $n = 0;
+    foreach ($old as $w) {
+        $audit->execute([(string) $w['id']]);
+        $a = $audit->fetch(PDO::FETCH_ASSOC) ?: [];
+        $reason = $a['reason'] ?? null;
+        $caption = $answer = null;
+        if ($w['source'] === 'daily') {
+            $proofSt->execute([$w['ref_id']]);
+            $proof = $proofSt->fetch(PDO::FETCH_ASSOC);
+            if (!$proof) {
+                $proofAudit->execute([$w['ref_id']]);
+                $proof = json_decode((string) ($proofAudit->fetchColumn() ?: 'null'), true);
+            }
+            if (is_array($proof)) {
+                $caption = $proof['caption'] ?? null;
+                $answer  = RemovedPhotos::answerOf($proof);
+                $label   = explode(' - ', (string) ($proof['rejection_reason'] ?? ''))[0];
+                $reason ??= $labels[$label] ?? null;
+            }
+        } elseif ($w['source'] === 'chat') {
+            $msgSt->execute([$w['ref_id']]);
+            $c = $msgSt->fetchColumn();
+            $caption = $c !== false && trim((string) $c) !== '' ? (string) $c : null;
+        }
+        $ins->execute([$w['id'], $w['source'], $w['ref_id'], $w['user_id'], $w['url'], $reason, $caption, $answer,
+                       $a['admin_username'] ?? null, $w['removed_at']]);
+        $n += $ins->rowCount();
+    }
+    echo "  OK  removed_photos: {$n} earlier removals listed, their files move on the next Daily ticks\n";
+} catch (\Throwable $e) {
+    echo "  ERR removed_photos backfill: " . $e->getMessage() . "\n";
+}
+
 echo "\nDone.\n";

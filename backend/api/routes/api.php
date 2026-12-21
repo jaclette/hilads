@@ -15540,8 +15540,8 @@ function dailyDeletePhoto(string $url, string $userId): void
     if ($name === null || !Uploads::mayDelete($name, $userId, GuestIdentity::current())) {
         return;
     }
-    R2Uploader::delete($name);
-    R2Uploader::delete('thumb_' . pathinfo($name, PATHINFO_FILENAME) . '.jpg');
+    // Every size and map pin too (2026-12-21: the WebP sizes of deleted photos stayed public).
+    R2Uploader::deleteAllSizes($name);
 }
 
 // POST /api/v1/daily/device {timezone, guestId?, pushToken?} - the device's IANA

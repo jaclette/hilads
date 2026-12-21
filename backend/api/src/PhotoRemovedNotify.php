@@ -58,6 +58,62 @@ final class PhotoRemovedNotify
         }
     }
 
+    public const TYPE_RESTORED = 'daily_photo_restored';
+
+    /** A removed Daily photo a moderator put back (RemovedPhotos::restore): its player is told. Never throws. */
+    public static function onRestored(array $proof): void
+    {
+        try {
+            $userId = (string) ($proof['user_id'] ?? '');
+            if ($userId === '' || DailyProofRepository::bool($proof['is_demo'] ?? false) || DailyProofRepository::bool($proof['is_seed'] ?? false)) {
+                return;
+            }
+            $locale = self::locale($userId);
+            [$title, $body] = self::restoredText($locale);
+            $data = ['proofId' => (string) $proof['id'], 'date' => (string) $proof['challenge_date']];
+            $notif = NotificationRepository::createUnchecked($userId, self::TYPE_RESTORED, $title, $body, $data, $locale, true);
+            if ($notif !== [] && function_exists('broadcastUserEventToWs')) {
+                broadcastUserEventToWs($userId, 'newNotification', $notif);
+            }
+        } catch (\Throwable $e) {
+            error_log('[moderation] restore notification failed: ' . $e->getMessage());
+        }
+    }
+
+    /** [title, body] of "Your photo is back" in $locale (English when unknown). */
+    public static function restoredText(string $locale): array
+    {
+        $t = self::RESTORED[$locale] ?? self::RESTORED['en'];
+        return [$t[0], $t[1]];
+    }
+
+    public static function restoredCatalog(): array
+    {
+        return self::RESTORED;
+    }
+
+    private const RESTORED = [
+        'en'      => ['Your photo is back', "We looked again: it's back in the game, with its points."],
+        'fr'      => ['Ta photo est de retour', 'On a revérifié : elle est de retour dans le jeu, avec ses points.'],
+        'vi'      => ['Ảnh của bạn đã trở lại', 'Chúng tôi đã xem lại: ảnh đã quay lại cuộc chơi, kèm điểm của nó.'],
+        'es'      => ['Tu foto está de vuelta', 'La revisamos de nuevo: vuelve al juego, con sus puntos.'],
+        'it'      => ['La tua foto è tornata', "L'abbiamo ricontrollata: è di nuovo in gioco, con i suoi punti."],
+        'pt-br'   => ['Sua foto voltou', 'Olhamos de novo: ela voltou pro jogo, com os pontos.'],
+        'pt-pt'   => ['A tua foto voltou', 'Voltámos a ver: está de novo no jogo, com os pontos.'],
+        'de'      => ['Dein Foto ist zurück', 'Wir haben nochmal geschaut: Es ist wieder im Spiel, mit seinen Punkten.'],
+        'nl'      => ['Je foto is terug', 'We hebben opnieuw gekeken: hij doet weer mee, met zijn punten.'],
+        'zh-hans' => ['你的照片恢复了', '我们重新看过了：它已回到游戏中，积分也恢复了。'],
+        'zh-hant' => ['你的照片恢復了', '我們重新看過了：它已回到遊戲中，積分也恢復了。'],
+        'ja'      => ['写真が戻りました', 'もう一度確認しました。ポイントと一緒にゲームに戻っています。'],
+        'ko'      => ['사진이 돌아왔어요', '다시 확인했어요. 점수와 함께 게임에 돌아왔어요.'],
+        'fil'     => ['Bumalik na ang photo mo', 'Tiningnan namin ulit: balik na ito sa laro, kasama ang points nito.'],
+        'th'      => ['รูปของคุณกลับมาแล้ว', 'เราตรวจสอบอีกครั้งแล้ว รูปกลับมาอยู่ในเกมพร้อมคะแนน'],
+        'id'      => ['Fotomu kembali', 'Kami cek lagi: fotomu kembali ke permainan, beserta poinnya.'],
+        'hi'      => ['आपकी फ़ोटो वापस आ गई', 'हमने दोबारा देखा: यह अपने पॉइंट्स के साथ गेम में वापस है।'],
+        'ru'      => ['Твоё фото вернулось', 'Мы проверили ещё раз: оно снова в игре, вместе с очками.'],
+        'ar'      => ['عادت صورتك', 'راجعناها من جديد: عادت إلى اللعبة مع نقاطها.'],
+    ];
+
     /** [title, body] in $locale (English when unknown). */
     public static function text(string $locale, string $reasonKey, bool $open): array
     {

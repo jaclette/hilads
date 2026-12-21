@@ -59,6 +59,11 @@ final class DailyDrop
         $out['emailNudge'] = class_exists('EmailNudge') ? EmailNudge::sendDue($now) : ['status' => 'not_loaded'];
         // Push tokens of uninstalled apps, from Expo's delivery receipts (2026-12-21). Never throws.
         $out['receipts'] = MobilePushService::checkReceipts();
+        // Removed photos (2026-12-21): earlier removals' files leave public storage a few at a time, and kept copies
+        // older than the Admin setting are erased. Never throws.
+        if (class_exists('RemovedPhotos')) {
+            $out['removed_photos'] = ['moved' => RemovedPhotos::moveBacklog(), 'erased' => RemovedPhotos::purgeExpired()];
+        }
         try {
             $out['pushes'] = DailyPushes::sendDue($now);
         } catch (\Throwable $e) {

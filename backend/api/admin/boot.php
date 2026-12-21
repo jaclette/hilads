@@ -180,6 +180,9 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/photos') {
     require __DIR__ . '/photos.php';
 
+} elseif ($uri === '/admin/photo-file') {
+    require __DIR__ . '/photo_file.php';
+
 } elseif ($uri === '/admin/launch-season/export') {
     require __DIR__ . '/contest_export.php';
 
