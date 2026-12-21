@@ -19,7 +19,7 @@ import {
   LocalPassBadge, ReportProofSheet, RoleLabel, VotersSheet, getLastToday, personName, seedProofs, useCastVote, useDaily, useDc,
 } from './dailyShared'
 import { SeasonalZone } from '../event/seasonal'
-import { CommentButton, commentsTargetOf } from './PhotoCommentsSheet'
+import { CommentButton, commentsTargetOf, openPhotoComments } from './PhotoCommentsSheet'
 import { DualPhoto, selfieOf } from './DualPhoto'
 import { mediumUrl } from '../../lib/imageThumb'
 import { thumbFallback } from '../../lib/thumbFallback'
@@ -47,7 +47,7 @@ export default function PhotosScreen(props) {
 }
 
 // `list` (V6, the Ranks tab, a face-off): these photos, played in their order from `proofId`, no tabs.
-function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, country = null, source = 'today', list = null, voters: openVoters = false, onBack }) {
+function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, country = null, source = 'today', list = null, voters: openVoters = false, comments: openComments = false, onBack }) {
   const { t } = useDc()
   const { cityId, account, openDaily, openProfile, needAccount } = useDaily()
   const today = getLastToday()
@@ -70,6 +70,14 @@ function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, countr
   useEffect(() => {
     if (!openVoters || !proofId) return undefined
     const id = setTimeout(() => showVoters(proofId), 450)
+    return () => clearTimeout(id)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // A ranking's comment count (2026-12-21, as the app): the photo with its comments open.
+  useEffect(() => {
+    if (!openComments || !proofId) return undefined
+    const p = (list ?? []).find(x => x.id === proofId)
+    if (!p) return undefined
+    const id = setTimeout(() => openPhotoComments(commentsTargetOf(p)), 450)
     return () => clearTimeout(id)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -337,10 +337,11 @@ function Empty({ text, failed }: { text: string; failed: boolean }) {
 /** Open the photo feed on a photo, playing the ranking in order from it. */
 function useOpenPhoto() {
   const router = useRouter();
-  return (proofs: DailyProof[], p: DailyProof) => {
+  // `comments`: open on the photo's comments (its comment count was tapped).
+  return (proofs: DailyProof[], p: DailyProof, comments = false) => {
     const key = `ranks-${Date.now()}`;
     handOffList(key, proofs);
-    router.push(`/daily/photos?list=${key}&proof=${p.id}&source=ranks` as never);
+    router.push(`/daily/photos?list=${key}&proof=${p.id}&source=ranks${comments ? '&comment=0' : ''}` as never);
   };
 }
 
@@ -378,7 +379,16 @@ function PhotosView({ data, header, failed, refreshing, onRefresh, period, ghost
     key: i.proof.id, rank: i.rank, label: i.proof.user.username ? `@${i.proof.user.username}` : i.proof.user.displayName ?? '',
     lead: <RankPhoto proof={i.proof} flag={28} style={[styles.podiumPhoto, { borderColor: medalColor(colors, i.rank) }]} />,
     value: i.proof.voteCount, format: n => String(n), heart: true, onPress: () => open(proofs, i.proof),
-    spoken: t('a11y.likes', { count: i.proof.voteCount }),
+    spoken: [t('a11y.likes', { count: i.proof.voteCount }), i.proof.city?.name ? shortCityName(i.proof.city.name) : null].filter(Boolean).join(', '),
+    comments: i.proof.commentCount ?? 0, onComments: () => open(proofs, i.proof, true),
+    commentsSpoken: t('comments.count', { count: i.proof.commentCount ?? 0 }),
+    // Flag and city under the name, on its own line (the name is never cut for it); a long city name ends in "…".
+    sub: i.proof.city ? (
+      <>
+        <FlagSticker country={i.proof.city.country} size={14} />
+        <Text style={styles.podiumCity} numberOfLines={1}>{shortCityName(i.proof.city.name ?? '')}</Text>
+      </>
+    ) : undefined,
   }));
 
   // The "You" bar: my best photo of the period and the likes it needs to pass the one above.
@@ -454,7 +464,8 @@ function PhotosView({ data, header, failed, refreshing, onRefresh, period, ghost
         initialNumToRender={12}
         windowSize={9}
         renderItem={({ item }) => <PhotoRankRow item={item} mine={me?.proofId === item.proof.id} week={period === 'week'}
-                                                single={period === 'today' || period === 'yesterday'} onPress={() => open(proofs, item.proof)} />}
+                                                single={period === 'today' || period === 'yesterday'} onPress={() => open(proofs, item.proof)}
+                                                onComments={() => open(proofs, item.proof, true)} />}
       />
       {data && youText && <YouBar text={youText} onPress={me ? onYou : undefined} />}
       <View pointerEvents="none" style={StyleSheet.absoluteFill}><Confetti run={burst} count={36} /></View>
@@ -464,12 +475,12 @@ function PhotosView({ data, header, failed, refreshing, onRefresh, period, ghost
 
 /**
  * A photo from #4: the big rank, the thumbnail, the author (avatar, @handle, city), and the likes and
- * comments as icons (ties are ranked by comments, then the earliest posted). On a board of several
+ * comments as icons, a tap on the comments opening them (ties: the earliest posted first, as on the server). On a board of several
  * challenges (Week, All time) the challenge's text and theme too; on a one-challenge board (`single`:
  * Today, Yesterday) every row would say the same challenge again, so the player leads (design pass).
  */
-const PhotoRankRow = memo(function PhotoRankRow({ item, mine, week, single, onPress }: {
-  item: PhotosRanks['items'][number]; mine: boolean; week: boolean; single: boolean; onPress: () => void;
+const PhotoRankRow = memo(function PhotoRankRow({ item, mine, week, single, onPress, onComments }: {
+  item: PhotosRanks['items'][number]; mine: boolean; week: boolean; single: boolean; onPress: () => void; onComments: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { theme: mode, colors } = useTheme();
@@ -527,10 +538,11 @@ const PhotoRankRow = memo(function PhotoRankRow({ item, mine, week, single, onPr
         <Ionicons name="heart" size={IconSize.sm} color={colors.primary} />
         <Text style={styles.pillText} numberOfLines={1}>{p.voteCount}</Text>
         {(p.commentCount ?? 0) > 0 && (
-          <>
-            <Ionicons name="chatbubble" size={14} color={colors.muted} style={styles.pillGap} />
+          <Tappable onPress={onComments} hitSlop={{ top: 12, bottom: 12, left: 4, right: 12 }} style={[styles.pComments, styles.pillGap]}
+                    accessibilityRole="button" accessibilityLabel={t('comments.count', { count: p.commentCount ?? 0 })}>
+            <Ionicons name="chatbubble" size={14} color={colors.muted} />
             <Text style={styles.pillText} numberOfLines={1}>{p.commentCount}</Text>
-          </>
+          </Tappable>
         )}
       </View>
     </Tappable>
@@ -734,6 +746,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pChipText:    { ...Type.caption, fontWeight: '800', color: c.text, flexShrink: 1 },
   pill:         { flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, height: 28, borderRadius: Radius.control, backgroundColor: c.bg3 },
   pillGap:      { marginLeft: Space.xs },
+  pComments:    { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
+  podiumCity:   { ...Type.caption, color: c.muted, flexShrink: 1 },
   pillText:     { ...Type.caption, fontWeight: '800', color: c.text },
   funLine:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginHorizontal: Gutter, marginTop: Space.md, paddingVertical: Space.md, paddingHorizontal: Space.lg,
                   borderRadius: Radius.card, backgroundColor: tint(c.medalGold, 0.22) },

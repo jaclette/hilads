@@ -53,7 +53,11 @@ export function Movement({ rank, prevRank, show, hideNew = false }: { rank: numb
 /** `heart`: the value is a like count, drawn with the heart icon (never the ❤️ emoji). */
 export type PodiumItem = { key: string; rank: number; label: string; lead: ReactNode; value: number; format: (n: number) => string; onPress?: () => void; heart?: boolean;
   /** The value as a screen reader says it ("14 likes", "120 points"); else the formatted value. */
-  spoken?: string };
+  spoken?: string;
+  /** A photo's comments, next to its likes as in the rows (hidden at 0); a tap opens them (`onComments`). */
+  comments?: number; onComments?: () => void; commentsSpoken?: string;
+  /** A line under the name: the photo's flag and city. */
+  sub?: ReactNode };
 /**
  * An empty podium place, per rank: an invitation ("Your photo here? 📸" → the camera; "🎯 Who
  * takes #3? Invite a friend" → the share sheet) or, for a past period, just "Nobody took this
@@ -103,9 +107,17 @@ function PodiumStep({ item, delay }: { item: PodiumItem; delay: number }) {
         {item.lead}
       </Animated.View>
       <Text style={styles.podiumName} numberOfLines={1}>{item.label}</Text>
+      {!!item.sub && <View style={styles.podiumSub}>{item.sub}</View>}
       <View style={styles.valueRow}>
         {item.heart && <Ionicons name="heart" size={IconSize.sm} color={colors.primary} />}
         <CountUp value={item.value} format={item.format} style={styles.podiumValue} />
+        {(item.comments ?? 0) > 0 && (
+          <Tappable onPress={item.onComments} disabled={!item.onComments} hitSlop={{ top: 10, bottom: 10, left: 6, right: 10 }} style={styles.podiumComments}
+                    accessibilityRole="button" accessibilityLabel={item.commentsSpoken} testID={`ranks-podium-comments-${item.rank}`}>
+            <Ionicons name="chatbubble" size={14} color={colors.muted} />
+            <Text style={styles.podiumValue}>{item.comments}</Text>
+          </Tappable>
+        )}
       </View>
       <Animated.View style={[styles.block, { backgroundColor: color }, block]}>
         <Text style={styles.blockRank}>{item.rank}</Text>
@@ -206,7 +218,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   lead:        { alignItems: 'center', marginBottom: Space.sm },
   crown:       { marginBottom: -2, zIndex: 1 },
   podiumName:  { ...Type.caption, fontWeight: '800', color: c.text, maxWidth: '100%' },
+  podiumSub:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.xs, maxWidth: '100%', marginTop: Space.xxs },
   valueRow:    { flexDirection: 'row', alignItems: 'center', gap: Space.xs, marginBottom: Space.sm },
+  podiumComments: { flexDirection: 'row', alignItems: 'center', gap: Space.xs, marginLeft: Space.xs },
   podiumValue: { ...Type.caption, color: c.muted },
   block:       { width: '100%', borderTopLeftRadius: Radius.card, borderTopRightRadius: Radius.card, alignItems: 'center', paddingTop: Space.sm, overflow: 'hidden' },
   blockRank:   { ...Type.display, color: c.onMedal },

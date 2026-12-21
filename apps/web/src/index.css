@@ -12064,6 +12064,12 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .r6-podium-name { font-size: var(--fs-xs); font-weight: 800; color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .r6-podium-value { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
 .r6-value-row { display: inline-flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-8); }
+/* The podium's flag + city line and its comment count (2026-12-21, as the app) */
+.r6-podium-sub { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-4); max-width: 100%; margin-top: 2px; font-size: var(--fs-xs); color: var(--muted); }
+.r6-podium-city { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.r6-podium-comments { display: inline-flex; align-items: center; gap: var(--sp-4); margin-left: var(--sp-4); font-size: var(--fs-xs); font-weight: 600; color: var(--muted); cursor: pointer; padding: 6px 4px; margin-block: -6px; border-radius: 6px; }
+.r6-pill-comments { display: inline-flex; align-items: center; gap: var(--sp-4); cursor: pointer; }
+.r6-podium-comments:focus-visible, .r6-pill-comments:focus-visible { outline: 2px solid var(--primary, currentColor); outline-offset: 2px; }
 .r6-heart { color: var(--primary); flex-shrink: 0; }
 .r6-block { width: 100%; border-radius: var(--r-card) var(--r-card) 0 0; display: flex; justify-content: center; padding-top: var(--sp-8); font-size: var(--fs-title); font-weight: 800; color: var(--on-medal); }
 .r6-block--1 { height: 104px; } .r6-block--2 { height: 78px; } .r6-block--3 { height: 60px; }

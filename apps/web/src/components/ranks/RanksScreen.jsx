@@ -187,7 +187,8 @@ function Photos({ data, failed, period, ghost, loadMore, focusAt = null }) {
   const items = data ? [...(data.items ?? []), ...(extra?.items ?? [])] : []
   const next = extra ? extra.next : data?.nextOffset ?? null
   const proofs = items.map(i => i.proof)
-  const open = (list, p) => openDaily('photos', { list, proofId: p.id, source: 'ranks' })
+  // `comments`: open on the photo's comments (its comment count was clicked).
+  const open = (list, p, comments = false) => openDaily('photos', { list, proofId: p.id, source: 'ranks', comments })
   useEffect(() => {
     const el = end.current
     if (!el || next === null || next === undefined || !data || typeof IntersectionObserver === 'undefined') return undefined
@@ -222,6 +223,9 @@ function Photos({ data, failed, period, ghost, loadMore, focusAt = null }) {
   const rest = items.filter(i => i.rank > 3)
   const podium = top.map(i => ({
     key: i.proof.id, rank: i.rank, label: handle(i.proof.user), value: i.proof.voteCount, format: n => String(n), heart: true, onClick: () => open(proofs, i.proof),
+    comments: i.proof.commentCount ?? 0, onComments: () => open(proofs, i.proof, true), commentsLabel: t('comments.count', { count: i.proof.commentCount ?? 0 }),
+    // Flag and city under the name, on its own line (the name is never cut for it); a long city name ends in "…".
+    sub: i.proof.city ? <><FlagSticker country={i.proof.city.country} size={14} /><span className="r6-podium-city">{shortCityName(i.proof.city.name ?? '')}</span></> : null,
     lead: <RankImg proof={i.proof} className="r6-podium-photo" flag={28} style={{ borderColor: MEDAL[i.rank - 1] }} />,
   }))
   // The "You" bar: my best photo of the period and the likes it needs to pass the one above.
@@ -254,7 +258,7 @@ function Photos({ data, failed, period, ghost, loadMore, focusAt = null }) {
         </div>
       )}
       <div className="r6-list r6-list--you">
-        {rest.map(i => <PhotoRow key={i.proof.id} item={i} week={period === 'week'} single={period === 'today' || period === 'yesterday'} mine={me?.proofId === i.proof.id} rowRef={el => { rows.current[i.proof.id] = el }} onClick={() => open(proofs, i.proof)} />)}
+        {rest.map(i => <PhotoRow key={i.proof.id} item={i} week={period === 'week'} single={period === 'today' || period === 'yesterday'} mine={me?.proofId === i.proof.id} rowRef={el => { rows.current[i.proof.id] = el }} onClick={() => open(proofs, i.proof)} onComments={() => open(proofs, i.proof, true)} />)}
         <div ref={end} className="r6-more">{loading && <span className="r6-spinner" />}</div>
       </div>
       {you && <YouBar text={you} onClick={onYou} />}
@@ -319,7 +323,8 @@ function TodayEmpty({ data, open }) {
  * earliest posted). Week / All time add the challenge and its theme; a one-challenge board (`single`) would repeat them on
  * every row, so the player leads (design pass, as in the app).
  */
-function PhotoRow({ item, mine, week, single, onClick, rowRef }) {
+function PhotoRow({ item, mine, week, single, onClick, onComments, rowRef }) {
+  const { t } = useDc()
   const p = item.proof
   const theme = p.context?.theme?.key ?? null
   const who = handle(p.user)
@@ -356,7 +361,12 @@ function PhotoRow({ item, mine, week, single, onClick, rowRef }) {
         </>)}
       </span>
       <span className="r6-pill"><Icon name="heart" size={15} className="r6-heart" />{p.voteCount}
-        {(p.commentCount ?? 0) > 0 && <><Icon name="chatbubble-outline" size={14} className="r6-pill-gap" />{p.commentCount}</>}</span>
+        {(p.commentCount ?? 0) > 0 && (
+          <span role="button" tabIndex={0} className="r6-pill-comments" aria-label={t('comments.count', { count: p.commentCount })}
+                onClick={e => { e.stopPropagation(); onComments?.() }}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onComments?.() } }}>
+            <Icon name="chatbubble-outline" size={14} className="r6-pill-gap" />{p.commentCount}</span>
+        )}</span>
     </button>
   )
 }

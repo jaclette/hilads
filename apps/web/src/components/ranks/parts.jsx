@@ -68,7 +68,15 @@ export function Podium({ items, ghost }) {
                 style={{ animationDelay: `${[120, 0, 240][i]}ms` }}>
           <span className="r6-lead">{it.rank === 1 && <Crown />}{it.lead}</span>
           <span className="r6-podium-name">{it.label}</span>
-          <span className="r6-value-row">{it.heart && <Icon name="heart" size={16} className="r6-heart" />}<CountUp value={it.value} format={it.format} className="r6-podium-value" /></span>
+          {it.sub && <span className="r6-podium-sub">{it.sub}</span>}
+          <span className="r6-value-row">{it.heart && <Icon name="heart" size={16} className="r6-heart" />}<CountUp value={it.value} format={it.format} className="r6-podium-value" />
+            {/* A photo's comments next to its likes (hidden at 0), as in the rows; a click opens them (2026-12-21). */}
+            {(it.comments ?? 0) > 0 && (
+              <span role="button" tabIndex={0} className="r6-podium-comments" aria-label={it.commentsLabel}
+                    onClick={e => { e.stopPropagation(); it.onComments?.() }}
+                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); it.onComments?.() } }}>
+                <Icon name="chatbubble-outline" size={14} />{it.comments}</span>
+            )}</span>
           <span className={`r6-block r6-block--${it.rank}`} style={{ background: MEDAL[it.rank - 1] }}><span>{it.rank}</span></span>
         </button>
       ) : ghost ? <GhostStep key={`g${i}`} rank={[2, 1, 3][i]} ghost={ghost(([2, 1, 3][i]))} delay={[120, 0, 240][i]} />
