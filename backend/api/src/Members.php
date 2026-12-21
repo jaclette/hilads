@@ -72,8 +72,8 @@ final class Members
         AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.guest_id = u.guest_id AND (b.expires_at IS NULL OR b.expires_at > now()))";
 
     /** The city a member last opened when they have no current city (World rows: "last in", else "No city yet"). */
-    private const LAST_CITY = "(SELECT m.channel_id FROM messages m WHERE m.user_id = u.id AND m.type = 'system' AND m.event = 'join'
-                                ORDER BY m.created_at DESC LIMIT 1) AS last_city_id";
+    private const LAST_CITY = "(CASE WHEN u.current_city_id IS NULL THEN (SELECT m.channel_id FROM messages m WHERE m.user_id = u.id AND m.type = 'system' AND m.event = 'join'
+                                ORDER BY m.created_at DESC LIMIT 1) END) AS last_city_id";   // only needed without a current city (2026-12-21: it ran for every row)
 
     /** Local: says local, and the city is home (or no home set), the Daily rule without the name match. */
     private const LOCAL = "(u.mode = 'local' AND (u.home_city_id IS NULL OR u.home_city_id = u.current_city_id))";
@@ -345,7 +345,8 @@ final class Members
      * Everything above the list: {counts: {here, members, cities?}, hereNow: [row],
      * spotlight: [card], cities?: [{id, name, country, members}]}.
      */
-    public static function summary(?string $cityId, ?string $viewerId, ?string $viewerGuestId): array
+    /** $light (the Hi hub, 2026-12-21): only the counts, here now and just landed; no recent, spotlight, cities. */
+    public static function summary(?string $cityId, ?string $viewerId, ?string $viewerGuestId, bool $light = false): array
     {
         $pdo    = Database::pdo();
         $online = self::onlineIds($cityId);
@@ -386,6 +387,10 @@ final class Members
         $welcomes = self::welcomeCounts(array_column($landed, 'id'));
         foreach ($landed as &$l) $l['welcomes'] = $welcomes[$l['id']] ?? 0;
         unset($l);
+        if ($light) {
+            return ['counts' => ['here' => count($here), 'members' => (int) $members] + ($cityId === null ? ['cities' => (int) $cities] : []),
+                    'hereNow' => $here, 'justLanded' => $landed];
+        }
 
         // Just landed v2 (owner, 2026-12-19; apps from then read 'recent', older ones keep 'justLanded' above): the scope's
         // RECENT_MAX latest sign-ups whatever their age (isNew says which get the NEW tag), never the viewer; a city with

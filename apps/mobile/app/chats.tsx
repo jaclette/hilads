@@ -8,7 +8,8 @@ import { Gutter, Space, Radius, Type, Border, type ThemeColors } from '@/constan
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { EmptyState, IconButton, ScreenHeader, Segmented, Tappable, Button } from '@/ui';
-import { fetchHiHub, type HiHub, type HiNearbyPlan } from '@/api/hi';
+import { type HiNearbyPlan } from '@/api/hi';
+import { loadHub, useKeptHub } from '@/features/hi/hubStore';
 import { toggleEventParticipation } from '@/api/events';
 import { shortCityName } from '@/i18n/cityName';
 import { track } from '@/services/analytics';
@@ -45,15 +46,17 @@ export default function HiScreen() {
   const [searching, setSearching] = useState(false);
   const openSearch = () => { setSearching(true); track('hi_search_opened'); };
   const closeSearch = () => { setQuery(''); setSearching(false); };
-  const [hub, setHub] = useState<HiHub | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const guestId = account ? null : identity?.guestId ?? null;
+  // The last loaded hub at once (kept, or prefetched by Today), refreshed in the background (2026-12-21).
+  const who = { owner: account?.id ?? `guest:${identity?.guestId ?? ''}`, guestId, cityId: city?.channelId ?? null };
+  const hub = useKeptHub(who);
 
   const load = useCallback(() => {
     setFailed(false);
-    return fetchHiHub(guestId, city?.channelId ?? null).then(h => { setHub(h); }).catch(() => setFailed(true));
-  }, [guestId, city?.channelId]);
+    return loadHub(who).then(() => {}).catch(() => setFailed(true));
+  }, [who.owner, guestId, city?.channelId]); // eslint-disable-line react-hooks/exhaustive-deps
   // Fresh every time Hi shows (back from a chat: its unread is gone).
   useFocusEffect(useCallback(() => { load(); refreshHi(); }, [load]));
   useEffect(() => { track('hi_opened', { view, unread: counts.count, dot: counts.dot, newcomers: newcomersOf(counts), member: !!account }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,8 +152,22 @@ export default function HiScreen() {
             <EmptyState icon="cloud-offline-outline" title={tm('errorTitle')} body={tm('errorBody')}
                         action={<Button variant="secondary" label={tm('retry')} onPress={load} />} />
           ) : (
-            <View style={styles.skeletons} accessibilityLabel={t('loading')}>
-              {[0, 1, 2].map(i => <View key={i} style={styles.skeleton} />)}
+            // First open with nothing kept: the screen's shape (the question card, then chat rows).
+            <View style={styles.skeletons} accessibilityLabel={t('loading')} testID="hi-skeleton">
+              <View style={styles.skelCard}>
+                <View style={[styles.skelLine, { width: '40%' }]} />
+                <View style={[styles.skelLine, styles.skelBig, { width: '85%' }]} />
+                <View style={[styles.skelLine, { width: '60%' }]} />
+              </View>
+              {[0, 1, 2, 3, 4].map(i => (
+                <View key={i} style={styles.skelRow}>
+                  <View style={styles.skelAvatar} />
+                  <View style={styles.skelText}>
+                    <View style={[styles.skelLine, { width: i % 2 ? '45%' : '55%' }]} />
+                    <View style={[styles.skelLine, { width: i % 2 ? '75%' : '65%' }]} />
+                  </View>
+                </View>
+              ))}
             </View>
           )}
         </ScrollView>
@@ -176,5 +193,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   gateBody:    { ...Type.body, color: c.muted },
   list:        { paddingHorizontal: Gutter, paddingBottom: Space.xxl },
   skeletons:   { gap: Space.sm, marginTop: Space.md },
-  skeleton:    { height: 96, borderRadius: Radius.card, backgroundColor: c.bg3 },
+  skelCard:    { gap: Space.sm, padding: Space.md, borderRadius: Radius.card, backgroundColor: c.bg2, borderWidth: Border, borderColor: c.line },
+  skelRow:     { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingVertical: Space.sm },
+  skelAvatar:  { width: 48, height: 48, borderRadius: 24, backgroundColor: c.bg3 },
+  skelText:    { flex: 1, gap: Space.sm },
+  skelLine:    { height: 12, borderRadius: 6, backgroundColor: c.bg3 },
+  skelBig:     { height: 18 },
 });

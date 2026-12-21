@@ -596,7 +596,7 @@ final class Hi
 
         $people = ['here' => 0, 'new' => 0, 'avatars' => []];
         try {
-            $s = Members::summary($cityChannel !== null ? 'city_' . $cityChannel : null, $userId, $guestId);
+            $s = Members::summary($cityChannel !== null ? 'city_' . $cityChannel : null, $userId, $guestId, true);   // light: the hub reads no more
             $here = array_values(array_filter($s['hereNow'] ?? [], static fn($m) => ($m['id'] ?? null) !== $userId));
             $world  = Members::worldHeaderLine();
             $people = ['here' => count($here), 'new' => count($s['justLanded'] ?? []),

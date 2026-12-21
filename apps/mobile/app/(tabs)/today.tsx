@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View, StyleSheet, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import { Tappable } from '@/ui';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { useDailyToday } from '@/hooks/useDaily';
+import { prefetchHub } from '@/features/hi/hubStore';
 import { AppHeader } from '@/features/shell/AppHeader';
 import { TodayTicket } from '@/features/today/TodayTicket';
 import { TodayWeek } from '@/features/today/TodayWeek';
@@ -39,9 +40,17 @@ export default function TodayScreen() {
 function TodayContent() {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
-  const { city, account } = useApp();
+  const { city, account, identity } = useApp();
   const { t } = useTranslation('daily');
   const daily = useDailyToday(city?.channelId, { countdown: true });
+  // Hi opens from the header's message icon: its hub starts loading now, so it's there when tapped (2026-12-21).
+  // After Today's own request, so Today never waits for it.
+  const hiOwner = account?.id ?? (identity?.guestId ? `guest:${identity.guestId}` : null);
+  useEffect(() => {
+    if (!hiOwner) return;
+    const timer = setTimeout(() => prefetchHub({ owner: hiOwner, guestId: account ? null : identity?.guestId ?? null, cityId: city?.channelId ?? null }), 800);
+    return () => clearTimeout(timer);
+  }, [hiOwner, city?.channelId]); // eslint-disable-line react-hooks/exhaustive-deps
   const [refreshing, setRefreshing] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   // Today's cities (the hero knows whether my city is in; block 3 shows them).

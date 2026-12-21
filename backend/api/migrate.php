@@ -5718,6 +5718,9 @@ run($pdo, "ALTER TABLE daily_email_sends ENABLE ROW LEVEL SECURITY", 'daily_emai
 
 // Admin › Arrivals › Recent arrivals (2026-12-05): the latest join lines of every city, newest first.
 run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_messages_join_time ON messages (created_at DESC, id DESC) WHERE type = 'system' AND event = 'join'", 'idx_messages_join_time');
+// Hi / People rows: a member's last city (Members::LAST_CITY) per user, without walking every join (2026-12-21:
+// up to 1.5 s for a World list, the Hi screen's slowest query).
+run($pdo, "CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_messages_join_user ON messages (user_id, created_at DESC) WHERE type = 'system' AND event = 'join'", 'idx_messages_join_user');
 
 // The functions the Supabase advisor flags (mutable search_path): pinned to public, extensions, pg_temp, which is how they
 // resolve today ("$user", public, extensions: pgcrypto's gen_random_bytes / digest live in extensions on Supabase).
