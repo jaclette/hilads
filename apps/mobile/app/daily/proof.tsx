@@ -3,7 +3,7 @@ import { holdScreen, settleScoreCelebration } from '@/lib/celebrationQueue';
 import { ackScoreCelebration, fetchScoreCelebration } from '@/api/challenges';
 import { refreshToday } from '@/hooks/useDaily';
 import {
-  ActivityIndicator, Alert, Platform,
+  ActivityIndicator, Alert, AppState, Linking, Platform,
   Text, TextInput, TouchableOpacity, View, StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,14 +22,15 @@ import { askDailyPush } from '@/services/push';
 import * as Sentry from '@sentry/react-native';
 import { uploadFile } from '@/api/uploads';
 import { ConfirmEmailSheet, ConfirmLaterSheet, needsConfirm } from '@/features/contest/ConfirmEmailSheet';
-import { createDailyProof, dailyErrorCode, fetchDailyProof, fetchDailyToday, fetchDailyTodayCountries, updateDailyProof } from '@/api/daily';
+import { createDailyProof, dailyErrorCode, fetchDailyProof, fetchDailyToday, fetchDailyTodayCountries, fetchUserDaily, updateDailyProof } from '@/api/daily';
+import { APP_BUILD_VERSION } from '@/lib/appVersion';
 import * as Haptics from 'expo-haptics';
 import { ApiError } from '@/api/client';
 import { requestFeatureLocation } from '@/lib/geoFeature';
 import { DualCamera, dualPreferred, type DualShot } from '@/features/daily/DualCamera';
 import { StickerStep } from '@/features/event/StickerStep';
 import { EventStampThunk, isEventStampId } from '@/features/event/EventStamp';
-import { AndroidCameraCapture } from '@/features/chat/AndroidCameraCapture';
+import { AndroidCameraCapture, type CameraEvent } from '@/features/chat/AndroidCameraCapture';
 import { fetchAppConfig } from '@/api/appConfig';
 import { PlaceStep, type PlaceChoice, type Position } from '@/features/proof/PlaceStep';
 import { distance } from '@/features/today/format';
@@ -82,6 +83,8 @@ function uploadShare(items: (Photo | null)[], progress: Record<string, number>):
   return list.reduce((sum, p) => sum + (p.remoteUrl ? 1 : progress[p.uri] ?? 0), 0) / list.length;
 }
 type Step = 'where' | 'place' | 'photo' | 'answer' | 'details' | 'home';
+/** The steps in their order, for the furthest step reached (daily_proof_left, daily_proof_backgrounded). */
+const STEP_ORDER: Step[] = ['photo', 'where', 'place', 'answer', 'details', 'home'];
 /** Back home's fields; answerSet = the answer was given (a time wheel always holds a value). */
 type HomeDraft = { answer: AnswerDraft; answerSet: boolean; amount: string; currency: string; line: string };
 type TooFar = { distanceM: number; radiusM: number };
@@ -119,6 +122,25 @@ function DailyProofScreenContent() {
   // shown, a failed post, and leaving without posting with the last step. Recording only.
   const proofPosted = useRef(false);
   const flow = useRef({ step: 'photo' as Step, hasPhoto: false, uploaded: false, sending: false, edit: false });
+  // The furthest step reached (going back keeps it): daily_proof_left said only the step on screen, so three
+  // people who went back to the photo step read as "left at the photo step" (2026-12-21).
+  const furthest = useRef<Step>('photo');
+  // The account's first photo (no approved photo yet): a shorter path after the shot (owner, 2026-12-21): no
+  // Back home, "where it shows" preselected on City only (still changeable). null = not known yet (or the
+  // stats call failed / took over 3 s): today's flow. A first photo still in review doesn't count (approved only).
+  const [firstPhoto, setFirstPhoto] = useState<boolean | null>(null);
+  const firstRef = useRef<boolean | null>(null);
+  firstRef.current = firstPhoto;
+  const startedAt = useRef<number | null>(null);
+  /** The camera step's events (owner, 2026-12-21): platform, app version, first photo, seconds since the start. */
+  const measure = (name: Parameters<typeof track>[0], extra: Record<string, string | number | boolean | null> = {}) => {
+    if (flow.current.edit) return;
+    track(name, {
+      platform: Platform.OS, app_version: APP_BUILD_VERSION, first_photo: firstRef.current,
+      secs: startedAt.current === null ? null : Math.round((Date.now() - startedAt.current) / 1000),
+      ...extra,
+    });
+  };
   const [place, setPlace]       = useState<PlaceChoice | null>(null);
   const [position, setPosition] = useState<Position | null>(null);
   const [photo, setPhoto]       = useState<Photo | null>(null);
@@ -172,11 +194,28 @@ function DailyProofScreenContent() {
   // precisionChanged: an edit sends it only when changed. locationOff: no location permission.
   const [precision, setPrecision] = useState<PhotoPrecision>('area');
   const [precisionChanged, setPrecisionChanged] = useState(false);
+  const precisionChangedRef = useRef(false);
+  precisionChangedRef.current = precisionChanged;
   const [locationOff, setLocationOff] = useState(false);
   useEffect(() => {
     getPhotoPrecision().then(p => setPrecision(prev => (precisionChanged ? prev : p)));
     Location.getForegroundPermissionsAsync().then(r => setLocationOff(r.status === 'denied')).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // First photo? (my approved photos, from my Passport stats; 3 s at most, else today's flow.)
+  useEffect(() => {
+    if (edit || !account?.id) return;
+    let alive = true;
+    Promise.race([fetchUserDaily(account.id).catch(() => null), new Promise<null>(r => setTimeout(() => r(null), 3000))])
+      .then(st => {
+        if (!alive || !st) return;
+        const first = (st.photos ?? st.completed ?? 0) === 0;
+        setFirstPhoto(first);
+        // A first photo shows for the city only until the player picks otherwise (the least precise choice, every
+        // challenge allows it); the details screen's "Change" opens the choice.
+        if (first) setPrecision(prev => (precisionChangedRef.current ? prev : 'city'));
+      });
+    return () => { alive = false; };
+  }, [edit, account?.id]);
   const [answer, setAnswer]     = useState<AnswerDraft>(emptyDraft());
   const [home, setHome]         = useState<HomeCityRef | null>(account?.home_city_ref ?? null);
   const [homeDraft, setHomeDraft] = useState<HomeDraft>({ answer: emptyDraft(), answerSet: false, amount: '', currency: '', line: '' });
@@ -196,7 +235,9 @@ function DailyProofScreenContent() {
   // exploring without one yet. An edit that already has one shows it too.
   const proofCityId = original?.city?.id ?? today?.here?.id ?? null;   // a new proof is posted for where I am
   const showHome = !!original?.backHome
-    || (home ? home.id === null || home.id !== proofCityId : account?.mode === 'exploring');
+    || (firstPhoto !== true && (home ? home.id === null || home.id !== proofCityId : account?.mode === 'exploring'));
+  // A first photo goes from the shot straight to the question (when the challenge has one) or the caption.
+  const skipWhere = firstPhoto === true && !original;
 
   // Back (the navigation rule): every way out (Android back, the arrow, the iOS
   // swipe) goes one step back - home → details → answer → place → photo - and,
@@ -211,15 +252,18 @@ function DailyProofScreenContent() {
   const stepBack = (): boolean => {
     if (step === 'home') setStep('details');
     else if (step === 'details' && compare) setStep('answer');
-    else if ((step === 'details' || step === 'answer') && !original && needsPlace) setStep(precision === 'exact' ? 'place' : 'where');
+    else if ((step === 'details' || step === 'answer') && !original && needsPlace && !skipWhere) setStep(precision === 'exact' ? 'place' : 'where');
+    else if ((step === 'answer' || (step === 'details' && !compare)) && skipWhere && photo) setStep('photo');
     else if (step === 'place') setStep('where');
+    else if (step === 'where' && photo && skipWhere) setStep(afterPlace);   // a first photo's "Change": back to where it was
     else if (step === 'where' && photo && !original) setStep('photo');
     else if (step === 'where' && original) setStep(compare ? 'answer' : 'details');
     else return false;
     return true;
   };
   const canStepBack = step === 'home' || (step === 'details' && !!compare)
-    || ((step === 'details' || step === 'answer') && !original && needsPlace) || step === 'place'
+    || ((step === 'details' || step === 'answer') && !original && needsPlace && !skipWhere)
+    || ((step === 'answer' || (step === 'details' && !compare)) && skipWhere && !!photo) || step === 'place'
     || (step === 'where' && (!!photo || !!original));
   const unsaved = !sent && !original && !!photo;
   // Next / Done on the raw fields (TextField has it built in).
@@ -306,6 +350,7 @@ function DailyProofScreenContent() {
   useEffect(() => {
     if (edit || !today?.challenge || started.current) return;
     started.current = true;
+    startedAt.current = Date.now();
     track('daily_proof_started', dailyTrackProps(today, account?.mode));
   }, [edit, today, account?.mode]);
 
@@ -313,15 +358,44 @@ function DailyProofScreenContent() {
   // Dual photo on (remote switch, Admin › App versions): our camera on both
   // platforms, the photo then the selfie (the system camera can't chain one).
   // Off: the previous capture, unchanged.
+  /**
+   * The system camera's permission (iPhone; the dual camera's photo on iPhone too): asked when never asked, with
+   * the answer measured. Refused: an alert with "Open Settings" (owner, 2026-12-21: the alert had no way out).
+   */
+  const cameraAllowed = async (): Promise<boolean> => {
+    const before = await ImagePicker.getCameraPermissionsAsync().catch(() => null);
+    if (before?.granted) return true;
+    const willAsk = !before || before.canAskAgain !== false;
+    if (willAsk) measure('daily_proof_camera_permission_asked', { camera: 'system' });
+    const cam = willAsk ? await ImagePicker.requestCameraPermissionsAsync().catch(() => null) : before;
+    const result = cam?.granted ? 'allowed' : !willAsk ? 'refused_permanently' : cam?.canAskAgain === false && Platform.OS === 'android' ? 'refused_permanently' : 'refused';
+    measure('daily_proof_camera_permission', { camera: 'system', result, asked: willAsk });
+    if (cam?.granted) return true;
+    Alert.alert(t('proof.permCameraTitle'), t('proof.permCameraBody'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('openSettings', { ns: 'common' }), onPress: () => { measure('daily_proof_settings_opened', { camera: 'system' }); Linking.openSettings().catch(() => {}); } },
+    ]);
+    return false;
+  };
+  /** The Android camera's own events, as the photo flow's. */
+  const onCameraEvent = (name: CameraEvent, extra?: Record<string, string | number | boolean | null>) => {
+    const ev = ({ opened: 'daily_proof_camera_opened', permission_asked: 'daily_proof_camera_permission_asked', permission: 'daily_proof_camera_permission',
+                  settings_opened: 'daily_proof_settings_opened', photo_taken: 'daily_proof_photo_taken', retake: 'daily_proof_retake',
+                  closed: 'daily_proof_camera_closed' } as const)[name];
+    measure(ev, { camera: 'in_app', ...extra });
+  };
+  /** A new shot over a photo already there (Retake). */
+  const retakePhoto = () => { measure('daily_proof_retake'); takePhoto(); };
   const takePhoto = async () => {
     if (dualEnabled) {
       // Android: our camera for both. iOS (hybrid): the system camera for the photo (lenses,
       // macro, tap-to-focus, HDR), then ours opens on the selfie at once. A cancel posts nothing.
-      if (Platform.OS === 'android') { setSelfieFor(null); setCameraOpen(true); return; }
-      const cam = await ImagePicker.requestCameraPermissionsAsync();
-      if (cam.status !== 'granted') { Alert.alert(t('proof.permCameraTitle'), t('proof.permCameraBody')); return; }
+      if (Platform.OS === 'android') { measure('daily_proof_camera_opened', { camera: 'dual' }); setSelfieFor(null); setCameraOpen(true); return; }
+      if (!(await cameraAllowed())) return;
+      measure('daily_proof_camera_opened', { camera: 'system' });
       const pick = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.85, cameraType: ImagePicker.CameraType.back });
-      if (pick.canceled || !pick.assets?.[0]) return;
+      if (pick.canceled || !pick.assets?.[0]) { measure('daily_proof_camera_closed', { screen: 'camera', camera: 'system' }); return; }
+      measure('daily_proof_photo_taken', { camera: 'system' });
       const uri = pick.assets[0].uri;
       if (!(await dualPreferred())) {   // Dual turned off by the person: the photo alone
         setSelfie(null);
@@ -335,10 +409,12 @@ function DailyProofScreenContent() {
     }
     // Android: in-app camera (launchCameraAsync hangs on Android 14 + singleTask).
     if (Platform.OS === 'android') { setAndroidCamera(true); return; }
-    const cam = await ImagePicker.requestCameraPermissionsAsync();
-    if (cam.status !== 'granted') { Alert.alert(t('proof.permCameraTitle'), t('proof.permCameraBody')); return; }
+    if (!(await cameraAllowed())) return;
+    measure('daily_proof_camera_opened', { camera: 'system' });
     const pick = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.85, cameraType: ImagePicker.CameraType.back });
+    if (pick.canceled || !pick.assets?.[0]) measure('daily_proof_camera_closed', { screen: 'camera', camera: 'system' });
     if (!pick.canceled && pick.assets?.[0]) {
+      measure('daily_proof_photo_taken', { camera: 'system' });
       setSelfie(null);   // a new photo from the single camera never keeps an earlier selfie
       gotPhoto({ uri: pick.assets[0].uri, mime: pick.assets[0].mimeType ?? null, remoteUrl: null });
       afterCapture();
@@ -346,6 +422,7 @@ function DailyProofScreenContent() {
   };
   const gotShot = (shot: DualShot) => {
     setCameraOpen(false);
+    measure('daily_proof_photo_taken', { camera: 'dual' });
     // Add your face on a photo already there: only the selfie changes.
     if (photo && shot.main === photo.uri) {
       setSelfie(shot.selfie ? { uri: shot.selfie, mime: 'image/jpeg', remoteUrl: null } : null);
@@ -362,8 +439,10 @@ function DailyProofScreenContent() {
     // Place themes: the place, suggested from where I am, comes right after the photo.
     // Retaking the photo from a later step stays on that step.
     // Place themes: where it shows (exact spot, neighborhood, city) comes right after the photo.
-    setStep(prev => (needsPlace && !place && !original && prev === 'photo' ? 'where' : prev === 'photo' ? afterPlace : prev));
+    setStep(prev => (needsPlace && !place && !original && !skipWhere && prev === 'photo' ? 'where' : prev === 'photo' ? afterPlace : prev));
   };
+  /** On from the photo step when a photo is already there (back from a later step): the step after the shot. */
+  const continueWithPhoto = () => setStep(needsPlace && !place && !original && !skipWhere ? 'where' : afterPlace);
   /** The where step's choice: an exact spot goes on to the place; the others need none. */
   const onWhere = () => {
     if (precision === 'exact' && !place && !(original?.spot && !precisionChanged)) { setStep('place'); return; }
@@ -421,11 +500,26 @@ function DailyProofScreenContent() {
   const [askConfirm, setAskConfirm] = useState(false);
   flow.current = { step, hasPhoto: !!photo, uploaded: !!photo && (!!photo.remoteUrl || upProgress[photo.uri] === 1),
                    sending, edit: !!original };
+  if (STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(furthest.current) && (photo || step !== 'photo')) furthest.current = step;
+  // The app sent to the background during the photo flow (2026-12-21: four people left that way, no stop event):
+  // the step on screen, the furthest one, a photo or not, and whether a camera or the system dialog was open.
+  const cameraUp = useRef(false);
+  cameraUp.current = androidCamera || cameraOpen;
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', st => {
+      if (st !== 'background' || proofPosted.current) return;
+      const f = flow.current;
+      measure('daily_proof_backgrounded', { step: f.step, furthest_step: furthest.current, has_photo: f.hasPhoto, camera_open: cameraUp.current });
+    });
+    return () => sub.remove();
+  }, []);
   useEffect(() => { if (photo || step !== 'photo') track('daily_proof_step', { step, edit: !!original }); }, [step, !!photo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => {
     const f = flow.current;
     if (proofPosted.current || f.edit) return;
-    track('daily_proof_left', { step: f.step, has_photo: f.hasPhoto, uploaded: f.uploaded, sending: f.sending });
+    track('daily_proof_left', { step: f.step, furthest_step: furthest.current, has_photo: f.hasPhoto, uploaded: f.uploaded, sending: f.sending,
+                                platform: Platform.OS, app_version: APP_BUILD_VERSION, first_photo: firstRef.current,
+                                secs: startedAt.current === null ? null : Math.round((Date.now() - startedAt.current) / 1000) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -777,6 +871,16 @@ function DailyProofScreenContent() {
             </>
           )}
         </KeyboardForm>
+      ) : step === 'photo' && photo ? (
+        // Back on the photo step with a photo taken (2026-12-21: three people went back here and saw only "Take your
+        // photo" and a Camera button, as if the photo were gone): the photo, Use photo, Retake. Nothing is lost.
+        <View style={styles.body}>
+          <View style={styles.photoWrap}>
+            <DualPhoto main={{ uri: photo.uri }} selfie={selfie ? { uri: selfie.uri } : null} style={styles.photo} />
+          </View>
+          <Button label={t('camera.usePhoto', { ns: 'common' })} icon="checkmark" onPress={continueWithPhoto} style={styles.cta} testID="photo-use" />
+          <Button variant="secondary" label={t('proof.retake')} icon="camera" onPress={retakePhoto} style={styles.cta} />
+        </View>
       ) : step === 'photo' ? (
         <View style={styles.center}>
           <View style={styles.icon}><Ionicons name="camera-outline" size={32} color={colors.primaryOnTint} /></View>
@@ -795,7 +899,7 @@ function DailyProofScreenContent() {
             <View style={styles.photoWrap}>
               <DualPhoto main={{ uri: photo.uri }} selfie={selfie ? { uri: selfie.uri } : null} style={styles.photo} />
               <View style={styles.photoActions}>
-                <TouchableOpacity style={styles.retake} onPress={takePhoto} accessibilityRole="button">
+                <TouchableOpacity style={styles.retake} onPress={retakePhoto} accessibilityRole="button">
                   <Ionicons name="camera-outline" size={18} color={colors.text} />
                   <Text style={styles.retakeText}>{t('proof.retake')}</Text>
                 </TouchableOpacity>
@@ -880,7 +984,7 @@ function DailyProofScreenContent() {
       <HomeCityPicker visible={homePicker} selected={home} onPick={pickHome} onClose={() => setHomePicker(false)} />
 
       {dualEnabled && (
-        <DualCamera visible={cameraOpen} selfieFor={selfieFor} onCapture={gotShot} onClose={() => setCameraOpen(false)}
+        <DualCamera visible={cameraOpen} selfieFor={selfieFor} onCapture={gotShot} onClose={() => { measure('daily_proof_camera_closed', { camera: 'dual' }); setCameraOpen(false); }}
                     onRetakeMain={Platform.OS === 'ios' ? () => { setCameraOpen(false); setTimeout(takePhoto, 400); } : undefined}
                     night={today?.challenge?.theme?.key === 'night_out' || !!today?.challenge?.special?.id?.startsWith('halloween')} />
       )}
@@ -897,6 +1001,7 @@ function DailyProofScreenContent() {
         visible={androidCamera}
         onCapture={uri => { setAndroidCamera(false); setSelfie(null); gotPhoto({ uri, mime: 'image/jpeg', remoteUrl: null }); afterCapture(); }}
         onClose={() => setAndroidCamera(false)}
+        onEvent={onCameraEvent}
       />
       {/* Publishing: the photo, the real progress and a cheerful line, full screen over the form. */}
       {publishing && photo && (

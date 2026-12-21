@@ -79,6 +79,16 @@ export type AnalyticsEvent =
   | 'daily_proof_step'
   | 'daily_proof_failed'
   | 'daily_proof_left'
+  // The camera step, measured (owner, 2026-12-21): opened, permission asked / answered, closed without a shot,
+  // photo taken, retake, Settings opened after a refusal, and the app sent to the background during the photo flow.
+  | 'daily_proof_camera_opened'
+  | 'daily_proof_camera_permission_asked'
+  | 'daily_proof_camera_permission'
+  | 'daily_proof_camera_closed'
+  | 'daily_proof_photo_taken'
+  | 'daily_proof_retake'
+  | 'daily_proof_settings_opened'
+  | 'daily_proof_backgrounded'
   | 'how_it_works_shown'
   | 'whats_hilads_shown'        // { source: celebration | settings | today | link }
   | 'whats_hilads_tap'          // { target: locals | travelers | everywhere | map | trip, source }

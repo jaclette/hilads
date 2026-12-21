@@ -12,10 +12,10 @@
  *   4. Use Photo → compress → onCapture(uri)
  */
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Modal, View, TouchableOpacity, ActivityIndicator,
-  StyleSheet, Text, Image,
+  StyleSheet, Text, Image, AppState, Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -32,10 +32,15 @@ import { Button, IconButton } from '@/ui';
 type FlashMode = 'off' | 'on' | 'auto';
 type Screen = 'camera' | 'preview';
 
+/** What the camera did, for a caller that measures it (the Daily photo): opened, permission_asked, permission
+ *  ({result: allowed | refused | refused_permanently}), settings_opened, photo_taken, retake, closed ({screen}). */
+export type CameraEvent = 'opened' | 'permission_asked' | 'permission' | 'settings_opened' | 'photo_taken' | 'retake' | 'closed';
+
 interface Props {
   visible: boolean;
   onCapture: (uri: string) => void;
   onClose: () => void;
+  onEvent?: (name: CameraEvent, props?: Record<string, string | number | boolean | null>) => void;
 }
 
 // ── Compression settings ──────────────────────────────────────────────────────
@@ -46,7 +51,7 @@ const JPEG_QUALITY = 0.78;
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export function AndroidCameraCapture({ visible, onCapture, onClose }: Props) {
+export function AndroidCameraCapture({ visible, onCapture, onClose: close, onEvent }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('common');
@@ -62,7 +67,33 @@ export function AndroidCameraCapture({ visible, onCapture, onClose }: Props) {
   const [flash,       setFlash]       = useState<FlashMode>('off');
   const [capturedUri, setCapturedUri] = useState<string | null>(null);
 
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
+  // Refused for good ("Don't allow" twice, or "Don't ask again"): the system shows no dialog any more, so
+  // "Allow camera" opens the app's Settings page instead of doing nothing (owner, 2026-12-21).
+  const blocked = !!permission && !permission.granted && permission.canAskAgain === false;
+  // Back from Settings (or any return to the app): read the permission again, so the camera opens once allowed.
+  useEffect(() => {
+    if (!visible) return;
+    const sub = AppState.addEventListener('change', s => { if (s === 'active') getPermission().catch(() => {}); });
+    return () => sub.remove();
+  }, [visible, getPermission]);
+  const permissionState = (p: typeof permission) =>
+    !p ? null : p.granted ? 'granted' : p.canAskAgain === false ? 'refused_permanently' : p.status === 'denied' ? 'refused' : 'not_asked';
+  // Closing without using a photo (X, Cancel, Android back), with the screen it was closed from.
+  const onClose = () => {
+    onEvent?.('closed', { screen: !permission?.granted ? 'permission' : screen === 'preview' ? 'preview' : 'camera' });
+    close();
+  };
+  async function askPermission() {
+    if (blocked) {
+      onEvent?.('settings_opened');
+      Linking.openSettings().catch(() => {});
+      return;
+    }
+    onEvent?.('permission_asked');
+    const r = await requestPermission().catch(() => null);
+    onEvent?.('permission', { result: !r ? null : r.granted ? 'allowed' : r.canAskAgain === false ? 'refused_permanently' : 'refused' });
+  }
 
   // Light status bar icons over the black camera (the permission screen follows the theme).
   const shown = useModalStatusBar(visible, !!permission?.granted);
@@ -78,6 +109,7 @@ export function AndroidCameraCapture({ visible, onCapture, onClose }: Props) {
     setReady(false);
     setCapturedUri(null);
     console.log('[android-camera] modal opened');
+    onEvent?.('opened', { camera: 'in_app', permission: permissionState(permission) });
   }
 
   // ── Capture ───────────────────────────────────────────────────────────────
@@ -99,6 +131,7 @@ export function AndroidCameraCapture({ visible, onCapture, onClose }: Props) {
         `(${photo.width}×${photo.height})`);
       setCapturedUri(photo.uri);
       setScreen('preview');
+      onEvent?.('photo_taken');
       console.log('[android-camera] preview shown');
     } catch (e) {
       console.error('[android-camera] takePictureAsync failed:', e);
@@ -111,6 +144,7 @@ export function AndroidCameraCapture({ visible, onCapture, onClose }: Props) {
 
   function handleRetake() {
     console.log('[android-camera] retake tapped');
+    onEvent?.('retake');
     setCapturedUri(null);
     setScreen('camera');
   }
@@ -176,7 +210,7 @@ export function AndroidCameraCapture({ visible, onCapture, onClose }: Props) {
           <View style={[styles.center, { paddingTop: insets.top, paddingBottom: bottom }]}>
             <View style={styles.permIcon}><Ionicons name="camera-outline" size={34} color={colors.primaryOnTint} /></View>
             <Text style={styles.permText}>{t('composer.cameraPermBody')}</Text>
-            <Button label={t('camera.grant')} onPress={requestPermission} style={styles.permBtn} />
+            <Button label={blocked ? t('openSettings') : t('camera.grant')} onPress={askPermission} style={styles.permBtn} />
             <Button variant="secondary" label={t('cancel')} onPress={onClose} style={styles.permBtn} />
           </View>
 
