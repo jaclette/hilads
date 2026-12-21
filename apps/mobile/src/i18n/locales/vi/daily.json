@@ -146,6 +146,9 @@
     "yours": "Ảnh của bạn",
     "votersTitle": "Ai đã bình chọn",
     "votersEmpty": "Chưa có ai bình chọn.",
+    "likersEmpty": "Chưa có lượt thích nào để hiển thị.",
+    "likersA11y": "Xem ai đã thích",
+    "likedYou": "Bạn",
     "validatedHint": "Dân địa phương xác nhận: một người sống ở đây đã bình chọn ảnh này.",
     "errors": {
       "voting_closed": "Thử thách kết thúc nên hết bình chọn rồi.",

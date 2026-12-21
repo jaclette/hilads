@@ -151,6 +151,9 @@
     "yours": "Jouw foto",
     "votersTitle": "Wie heeft gestemd",
     "votersEmpty": "Nog geen stemmen.",
+    "likersEmpty": "Geen likes om te tonen.",
+    "likersA11y": "Bekijk wie het leuk vond",
+    "likedYou": "Jij",
     "validatedHint": "Bevestigd door een local: iemand die hier woont, stemde op deze foto.",
     "errors": {
       "voting_closed": "Stemmen kan niet meer, de challenge is gesloten.",

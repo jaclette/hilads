@@ -158,6 +158,9 @@
     "yours": "Ta photo",
     "votersTitle": "Qui a voté",
     "votersEmpty": "Pas encore de vote.",
+    "likersEmpty": "Aucun j'aime à afficher.",
+    "likersA11y": "Voir qui a aimé",
+    "likedYou": "Toi",
     "validatedHint": "Validé par un local : quelqu'un qui vit ici a voté pour cette photo.",
     "errors": {
       "voting_closed": "Les votes sont clos, le défi est terminé.",

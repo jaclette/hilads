@@ -10,6 +10,8 @@ import { useApp } from '@/context/AppContext';
 import { shortCityName } from '@/i18n/cityName';
 import { track } from '@/services/analytics';
 import { setVoteViewer, toggleVote, useVoteState } from './votes';
+import { openLikes, type LikesSurface } from './DailyVotersSheet';
+import { LikeCount } from './LikeCount';
 
 interface Props {
   proofId:   string;
@@ -43,41 +45,57 @@ export function DailyVoteButton({ proofId, date, cityName = null, cityId = null,
 
   const onPress = () => {
     if (showVoters) { onShowVoters!(); return; }
+    // My own photo: the heart can't like it; with likes it lists who did.
+    if (state?.isMine) { if (state.voteCount > 0) openLikes(proofId, surfaceOf(variant), true); return; }
     press();
   };
 
   const count = state ? state.voteCount : null;
   const sub = state?.isMine ? t('vote.yours') : null;
+  const small = variant === 'tile' || variant === 'strip';
+  // "Vote for Lisbon · 3": the label on the heart's side, the number on its own (2026-12-21: the number lists who liked it).
+  // The strip's narrow card says "Vote" alone (never cut in any locale) until voted.
+  const label = variant !== 'tile' && !state?.myVote && !state?.isMine && state?.votingOpen
+    ? (variant === 'strip' ? t('vote.vote') : `${voteLabel} ·`) : null;
+  const showCount = count !== null && !(variant === 'strip' && label !== null);
+  const countStyle = [styles.count, variant === 'tile' && styles.countTile, variant === 'strip' && styles.countStrip, onDark && styles.white];
 
   return (
-    <TouchableOpacity
-      style={[styles.btn, variant === 'tile' && styles.btnTile, variant === 'strip' && styles.btnStrip, onDark && styles.btnDark, state?.myVote && styles.btnOn]}
-      onPress={onPress}
-      disabled={!state || (!!account && !canVote && !showVoters)}
-      hitSlop={8}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityState={{ selected: !!state?.myVote, disabled: !canVote }}
-      accessibilityLabel={showVoters ? t('vote.votersTitle') : state?.myVote ? t('vote.withdraw') : voteLabel}
-    >
-      <Ionicons name={state?.myVote ? 'heart' : 'heart-outline'} size={variant === 'tile' ? 15 : 18} color={iconColor} />
-      {count !== null && (
-        <Text style={[styles.count, variant === 'tile' && styles.countTile, variant === 'strip' && styles.countStrip, onDark && styles.white]}
-              numberOfLines={1} adjustsFontSizeToFit={variant === 'strip'} minimumFontScale={0.8}>
-          {/* The strip's narrow card shows its city above: "Vote" alone (never cut in any locale), the count once voted. */}
-          {variant !== 'tile' && !state?.myVote && !state?.isMine && state?.votingOpen
-            ? (variant === 'strip' ? t('vote.vote') : `${voteLabel} · ${count}`) : count}
-        </Text>
+    <View style={[styles.btn, variant === 'tile' && styles.btnTile, variant === 'strip' && styles.btnStrip, onDark && styles.btnDark, state?.myVote && styles.btnOn]}>
+      <TouchableOpacity
+        style={[styles.part, styles.partVote, variant === 'tile' && styles.partVoteTile, variant === 'strip' && styles.partVoteStrip, !showCount && styles.partAlone]}
+        onPress={onPress}
+        disabled={!state || (!!account && !canVote && !state.isMine)}
+        hitSlop={{ top: small ? 12 : 8, bottom: small ? 12 : 8, left: 8, right: showCount ? 0 : 8 }}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityState={{ selected: !!state?.myVote, disabled: !canVote && !state?.isMine }}
+        accessibilityLabel={state?.isMine ? t('vote.votersTitle') : state?.myVote ? t('vote.withdraw') : voteLabel}
+      >
+        <Ionicons name={state?.myVote ? 'heart' : 'heart-outline'} size={variant === 'tile' ? 15 : 18} color={iconColor} />
+        {label !== null && (
+          <Text style={countStyle} numberOfLines={1} adjustsFontSizeToFit={variant === 'strip'} minimumFontScale={0.8}>{label}</Text>
+        )}
+        {!!sub && !small && (
+          <View style={styles.subWrap}><Text style={[styles.sub, onDark && styles.subDark]} numberOfLines={1}>{sub}</Text></View>
+        )}
+      </TouchableOpacity>
+      {showCount && (
+        <LikeCount proofId={proofId} count={count!} surface={surfaceOf(variant)} own={!!state?.isMine}
+                   style={[styles.part, styles.partCount, variant === 'tile' && styles.partCountTile, variant === 'strip' && styles.partCountStrip]}
+                   hitSlop={{ top: small ? 12 : 8, bottom: small ? 12 : 8, right: 8, left: 0 }}>
+          <Text style={countStyle} numberOfLines={1}>{count}</Text>
+          {state?.isMine && count! > 0 && !small && (
+            <Ionicons name="chevron-forward" size={14} color={onDark ? colors.onCaramelMuted : colors.muted} />
+          )}
+        </LikeCount>
       )}
-      {!!sub && variant !== 'tile' && variant !== 'strip' && (
-        <View style={styles.subWrap}><Text style={[styles.sub, onDark && styles.subDark]} numberOfLines={1}>{sub}</Text></View>
-      )}
-      {showVoters && variant !== 'tile' && variant !== 'strip' && (
-        <Ionicons name="chevron-forward" size={14} color={onDark ? colors.onCaramelMuted : colors.muted} />
-      )}
-    </TouchableOpacity>
+    </View>
   );
 }
+
+const surfaceOf = (variant: Props['variant']): LikesSurface =>
+  variant === 'tile' ? 'tile' : variant === 'viewer' ? 'viewer' : variant === 'strip' ? 'today' : 'hi_card';
 
 /**
  * Casting a vote on a proof, shared by the vote button and Today's photos:
@@ -130,11 +148,20 @@ export function useCastVote({ proofId, date, cityName = null, cityId = null, sou
 }
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
-  btn:       { flexDirection: 'row', alignItems: 'center', gap: Space.sm, alignSelf: 'flex-start', minHeight: 36, paddingHorizontal: Space.md, paddingVertical: Space.sm, borderRadius: Radius.full, borderWidth: Border, borderColor: c.line, backgroundColor: c.bg2 },
-  btnTile:   { paddingHorizontal: Space.sm, paddingVertical: Space.xs, gap: Space.xs },
-  btnStrip:  { alignSelf: 'stretch', justifyContent: 'center', minHeight: 40, paddingHorizontal: Space.sm, gap: Space.xs, marginTop: Space.xs, borderRadius: 14 },
+  // The pill: the heart side likes, the number side lists who liked it (two targets, side by side, never overlapping).
+  btn:       { flexDirection: 'row', alignItems: 'stretch', alignSelf: 'flex-start', minHeight: 36, borderRadius: Radius.full, borderWidth: Border, borderColor: c.line, backgroundColor: c.bg2 },
+  btnTile:   { minHeight: 0 },
+  btnStrip:  { alignSelf: 'stretch', minHeight: 40, marginTop: Space.xs, borderRadius: 14 },
   btnDark:   { backgroundColor: c.photoControl, borderColor: c.photoControl },
   btnOn:     { borderColor: c.primary, backgroundColor: c.primaryTint },
+  part:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingVertical: Space.sm },
+  partVote:  { flexShrink: 1, paddingLeft: Space.md, paddingRight: Space.xs },
+  partVoteTile:  { paddingLeft: Space.sm, paddingVertical: Space.xs, gap: Space.xs },
+  partVoteStrip: { flex: 1, justifyContent: 'center', paddingLeft: Space.sm, gap: Space.xs },
+  partAlone: { paddingRight: Space.md },
+  partCount: { minWidth: 36, paddingLeft: Space.xs, paddingRight: Space.md, gap: Space.xxs },
+  partCountTile:  { minWidth: 28, paddingRight: Space.sm, paddingVertical: Space.xs },
+  partCountStrip: { paddingRight: Space.sm },
   count:     { flexShrink: 1, fontSize: FontSizes.sm, fontWeight: '700', color: c.text },
   countTile: { fontSize: FontSizes.xs },
   countStrip: { fontSize: FontSizes.xs, lineHeight: 16, fontWeight: '700', textAlign: 'center' },

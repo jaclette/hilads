@@ -146,6 +146,9 @@
     "yours": "내 사진",
     "votersTitle": "투표한 사람",
     "votersEmpty": "아직 투표가 없어요.",
+    "likersEmpty": "표시할 좋아요가 없어요.",
+    "likersA11y": "좋아요 누른 사람 보기",
+    "likedYou": "나",
     "validatedHint": "현지인 인증: 이곳에 사는 사람이 이 사진에 투표했어요.",
     "errors": {
       "voting_closed": "챌린지가 끝나서 투표도 마감됐어요.",

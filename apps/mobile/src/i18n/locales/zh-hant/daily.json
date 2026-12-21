@@ -146,6 +146,9 @@
     "yours": "你的照片",
     "votersTitle": "誰投了票",
     "votersEmpty": "還沒有人投票。",
+    "likersEmpty": "目前沒有可顯示的讚。",
+    "likersA11y": "查看誰按了讚",
+    "likedYou": "你",
     "validatedHint": "在地人認證：住在這裡的人投給了這張照片。",
     "errors": {
       "voting_closed": "挑戰結束，投票也關閉了。",

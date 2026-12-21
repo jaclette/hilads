@@ -151,6 +151,9 @@
     "yours": "Photo mo",
     "votersTitle": "Sino'ng nag-vote",
     "votersEmpty": "Wala pang votes.",
+    "likersEmpty": "Walang like na maipapakita.",
+    "likersA11y": "Tingnan kung sino ang nag-like",
+    "likedYou": "Ikaw",
     "validatedHint": "Kumpirmado ng isang local: may taga-rito na nag-vote sa photo na 'to.",
     "errors": {
       "voting_closed": "Sarado na ang voting kasabay ng challenge.",

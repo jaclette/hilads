@@ -146,6 +146,9 @@
     "yours": "あなたの写真",
     "votersTitle": "投票した人",
     "votersEmpty": "まだ投票はありません。",
+    "likersEmpty": "表示できるいいねはありません。",
+    "likersA11y": "いいねした人を見る",
+    "likedYou": "あなた",
     "validatedHint": "地元の人のお墨付き：ここに住む人がこの写真に投票しました。",
     "errors": {
       "voting_closed": "チャレンジの終了とともに投票も締め切られました。",

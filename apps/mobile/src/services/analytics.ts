@@ -140,6 +140,9 @@ export type AnalyticsEvent =
   | 'hi_shared_line_opened'     // "Also shared in World" under my answer, tapped
   | 'profile_visitors_opened'   // { source: notification | profile_row } the Profile visitors screen (2026-12-20)
   | 'profile_visitors_wave'     // { new } a wave sent from it
+  | 'likes_list_opened'         // { surface, own, count } who liked a photo (2026-12-21: any photo)
+  | 'likes_list_profile_opened' // { surface, own } a profile opened from it
+  | 'likes_list_wave'           // { surface, own } a wave sent from it (wave_sent carries source: likes)
   | 'privacy_profile_views_changed' // { on, source: settings | visitors_screen } "Show when I check a profile"
   | 'hi_opened_newcomers'       // { newcomers, dot } Hi opened from the header button showing the gold newcomers badge (2026-12-20)
   | 'welcome_sent'              // { source: hi_row | people_just_landed | people_list } a welcome to a new player (2026-12-20)

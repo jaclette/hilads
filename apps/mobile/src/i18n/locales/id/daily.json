@@ -146,6 +146,9 @@
     "yours": "Fotomu",
     "votersTitle": "Siapa yang vote",
     "votersEmpty": "Belum ada vote.",
+    "likersEmpty": "Tidak ada suka untuk ditampilkan.",
+    "likersA11y": "Lihat siapa yang menyukai",
+    "likedYou": "Kamu",
     "validatedHint": "Divalidasi warga lokal: seseorang yang tinggal di sini memberi vote untuk foto ini.",
     "errors": {
       "voting_closed": "Vote ditutup bareng tantangannya.",

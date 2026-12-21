@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { LikeCount } from '@/features/daily/LikeCount';
 import { Text, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming, Easing } from 'react-native-reanimated';
@@ -56,6 +57,8 @@ export type PodiumItem = { key: string; rank: number; label: string; lead: React
   spoken?: string;
   /** A photo's comments, next to its likes as in the rows (hidden at 0); a tap opens them (`onComments`). */
   comments?: number; onComments?: () => void; commentsSpoken?: string;
+  /** A photo's likes (with `heart`): the heart and number list who liked it (2026-12-21). */
+  likesOf?: { proofId: string; own: boolean };
   /** A line under the name: the photo's flag and city. */
   sub?: ReactNode };
 /**
@@ -109,8 +112,18 @@ function PodiumStep({ item, delay }: { item: PodiumItem; delay: number }) {
       <Text style={styles.podiumName} numberOfLines={1}>{item.label}</Text>
       {!!item.sub && <View style={styles.podiumSub}>{item.sub}</View>}
       <View style={styles.valueRow}>
-        {item.heart && <Ionicons name="heart" size={IconSize.sm} color={colors.primary} />}
-        <CountUp value={item.value} format={item.format} style={styles.podiumValue} />
+        {item.heart && item.likesOf ? (
+          <LikeCount proofId={item.likesOf.proofId} count={item.value} surface="ranks_podium" own={item.likesOf.own} style={styles.podiumLikes}
+                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }} testID={`ranks-podium-likes-${item.rank}`}>
+            <Ionicons name="heart" size={IconSize.sm} color={colors.primary} />
+            <CountUp value={item.value} format={item.format} style={styles.podiumValue} />
+          </LikeCount>
+        ) : (
+          <>
+            {item.heart && <Ionicons name="heart" size={IconSize.sm} color={colors.primary} />}
+            <CountUp value={item.value} format={item.format} style={styles.podiumValue} />
+          </>
+        )}
         {(item.comments ?? 0) > 0 && (
           <Tappable onPress={item.onComments} disabled={!item.onComments} hitSlop={{ top: 10, bottom: 10, left: 6, right: 10 }} style={styles.podiumComments}
                     accessibilityRole="button" accessibilityLabel={item.commentsSpoken} testID={`ranks-podium-comments-${item.rank}`}>
@@ -220,6 +233,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   podiumName:  { ...Type.caption, fontWeight: '800', color: c.text, maxWidth: '100%' },
   podiumSub:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.xs, maxWidth: '100%', marginTop: Space.xxs },
   valueRow:    { flexDirection: 'row', alignItems: 'center', gap: Space.xs, marginBottom: Space.sm },
+  podiumLikes: { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 24, minWidth: 34 },
   podiumComments: { flexDirection: 'row', alignItems: 'center', gap: Space.xs, marginLeft: Space.xs },
   podiumValue: { ...Type.caption, color: c.muted },
   block:       { width: '100%', borderTopLeftRadius: Radius.card, borderTopRightRadius: Radius.card, alignItems: 'center', paddingTop: Space.sm, overflow: 'hidden' },

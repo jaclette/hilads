@@ -29,7 +29,8 @@ import { answerText } from '@/features/compare/format';
 import { seedProofs } from '@/features/daily/votes';
 import { flushSeen, markSeen } from '@/features/daily/seen';
 import { useCastVote } from '@/features/daily/DailyVoteButton';
-import { DailyVotersSheet } from '@/features/daily/DailyVotersSheet';
+import { LikesHost, openLikes, useLikesOpen } from '@/features/daily/DailyVotersSheet';
+import { LikeCount } from '@/features/daily/LikeCount';
 import { LocalPassBadge } from '@/features/daily/LocalPassBadge';
 import { CommentButton } from '@/features/daily/CommentButton';
 import { askReportPhoto } from '@/features/daily/reportPhoto';
@@ -96,8 +97,6 @@ function Stories() {
   // Photos that couldn't load (removed, a network error): skipped, never a stuck loader.
   const [gone, setGone] = useState<Set<string>>(new Set());
   const [paused, setPaused] = useState(false);
-  // My own photo's heart lists who liked it.
-  const [votersOf, setVotersOf] = useState<string | null>(null);
   // Share (2026-12-05, owner: the same paper plane as the photo feed opened from "See all"): today's photos only.
   const [share, setShare] = useState<ShareContent | null>(null);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -183,6 +182,8 @@ function Stories() {
   // selfie inset, while its comments or its likes are open, or with reduce motion). A pause resumes where it stopped;
   // only another photo starts the segment over.
   const commentsOpen = useCommentsOpen();
+  // The likes list open: the story waits.
+  const votersOf = useLikesOpen();
   // Typing in the inline comment bar: the story waits, the photo dims, the viewer's gestures rest.
   const [composing, setComposing] = useState(false);
   // While the comments sheet is open or a comment is being typed, the viewer's own gestures are off.
@@ -276,7 +277,7 @@ function Stories() {
 
       {/* Typing a comment: the photo dims; a tap on it closes the keyboard. */}
       {composing && <Pressable style={[StyleSheet.absoluteFill, styles.dim]} onPress={() => Keyboard.dismiss()} accessibilityRole="button" accessibilityLabel={t('back')} />}
-      {proof && <Bottom proof={proof} onMenu={setPaused} insetBottom={insets.bottom + (proof.status === 'approved' ? COMMENT_BAR_H : 0)} onProfile={() => openProfile(proof)} onVoters={() => setVotersOf(proof.id)}
+      {proof && <Bottom proof={proof} onMenu={setPaused} insetBottom={insets.bottom + (proof.status === 'approved' ? COMMENT_BAR_H : 0)} onProfile={() => openProfile(proof)}
                         onShare={shareChallenge && proof.challengeId === shareChallenge.id ? () => setShare(proofShare(proof, shareChallenge)) : null} />}
       {/* The inline comment bar (on my own photo too: people reply there). */}
       {proof?.status === 'approved' && <StoryCommentBar proof={proof} onComposing={setComposing} />}
@@ -284,11 +285,8 @@ function Stories() {
       <ShareSheet content={share} source="stories" onClose={() => setShare(null)} />
       {/* The comments sheet inside this native modal (2026-12-20): from the root host it opened under the viewer on iOS. */}
       <PhotoCommentsHost />
-      <DailyVotersSheet proofId={votersOf} onClose={() => setVotersOf(null)}
-                        onOpenUser={id => {
-                          setVotersOf(null);
-                          router.push((canAccessProfile(account) ? `/user/${id}` : '/auth-gate?reason=view_profile') as never);
-                        }} />
+      {/* Who liked a photo: its own layer inside this native modal, as the comments. */}
+      <LikesHost />
     </View>
     </GestureDetector>
   );
@@ -328,8 +326,8 @@ function TapZones({ proof, onPrev, onNext, onHold }: {
 }
 
 /** The photo's player, answer, caption and heart (on my own photo: who liked it). */
-function Bottom({ proof, insetBottom, onProfile, onVoters, onShare, onMenu }: {
-  proof: DailyProof; insetBottom: number; onProfile: () => void; onVoters: () => void; onShare: (() => void) | null;
+function Bottom({ proof, insetBottom, onProfile, onShare, onMenu }: {
+  proof: DailyProof; insetBottom: number; onProfile: () => void; onShare: (() => void) | null;
   onMenu?: (open: boolean) => void;
 }) {
   const styles = useThemedStyles(makeStyles);
@@ -346,7 +344,8 @@ function Bottom({ proof, insetBottom, onProfile, onVoters, onShare, onMenu }: {
   const mine = !!state?.isMine || proof.user.id === account?.id;
   const answer = proof.answer && !proof.backHome ? proof.answer : null;
   const vote = () => {
-    if (state?.isMine) { if (state.voteCount > 0) onVoters(); return; }
+    // My own photo: the heart can't like it, it lists who did (as before).
+    if (state?.isMine) { if (state.voteCount > 0) openLikes(proof.id, 'stories', true); return; }
     if (!state || (!canVote && !state.myVote)) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     pop.setValue(0.6);
@@ -390,8 +389,12 @@ function Bottom({ proof, insetBottom, onProfile, onVoters, onShare, onMenu }: {
           <Animated.View style={[styles.heart, state?.myVote && styles.heartOn, { transform: [{ scale: pop }] }]}>
             <Ionicons name={state?.myVote || state?.isMine ? 'heart' : 'heart-outline'} size={28} color={colors.white} />
           </Animated.View>
-          <Text style={styles.count}>{state?.voteCount ?? proof.voteCount}</Text>
         </TouchableOpacity>
+        {/* The count: its own 44 pt target under the heart (never overlapping it), who liked it. */}
+        <LikeCount proofId={proof.id} count={state?.voteCount ?? proof.voteCount} surface="stories" own={!!state?.isMine}
+                   style={styles.countBox} testID="stories-likes">
+          <Text style={styles.count}>{state?.voteCount ?? proof.voteCount}</Text>
+        </LikeCount>
         <CommentButton target={commentsTargetOf(proof)} variant="side" />
         {onShare && (
           <TouchableOpacity onPress={onShare} accessibilityRole="button" accessibilityLabel={t('share.shareProof')} testID="stories-share" hitSlop={6}>
@@ -440,5 +443,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   heart:       { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: c.photoControl },
   heartOn:     { backgroundColor: c.primary },
   flagBtn:     { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: c.photoControl, alignSelf: 'center' },
-  count:       { marginTop: Space.xs, textAlign: 'center', fontSize: FontSizes.sm, fontWeight: '800', color: c.white },
+  countBox:    { minWidth: 54, minHeight: 44, marginTop: -16, alignItems: 'center', justifyContent: 'center' },
+  count:       { textAlign: 'center', fontSize: FontSizes.sm, fontWeight: '800', color: c.white },
 });

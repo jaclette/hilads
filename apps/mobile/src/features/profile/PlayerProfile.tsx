@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { LikeCount } from '@/features/daily/LikeCount';
 import { ActivityIndicator, Alert, PixelRatio, Pressable, ScrollView, Text, View, StyleSheet, useWindowDimensions, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -335,7 +336,9 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
                   <Photo thumb={p.proof.thumbUrl} full={p.proof.photoUrl} hash={p.proof.thumbHash ?? null} style={styles.tile} />
                   {!!p.podium && p.podium <= 3 && <View style={styles.tileMedal}><RankMedal rank={p.podium} podium size={22} /></View>}
                   <PhotoTime time={p.proof.localTime} small style={styles.tileTime} />
-                  <View style={styles.tileLikes}><Ionicons name="heart" size={11} color="#FFFFFF" /><Text style={styles.tileLikesText}>{p.proof.voteCount}</Text></View>
+                  <LikeCount proofId={p.proof.id} count={p.proof.voteCount} surface="profile" own={isSelf} style={styles.tileLikes} hitSlop={{ top: 24, bottom: 4, left: 12, right: 4 }}>
+                    <Ionicons name="heart" size={11} color="#FFFFFF" /><Text style={styles.tileLikesText}>{p.proof.voteCount}</Text>
+                  </LikeCount>
                 </Pressable>
               ))}
             </View>

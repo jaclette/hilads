@@ -19,6 +19,7 @@ import { themeName } from '@/features/daily/themes';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { representShare, type ShareContent } from '@/features/share/content';
 import { CountUp } from '@/features/ranks/parts';
+import { LikeCount } from '@/features/daily/LikeCount';
 import type { DailyProof } from '@/types';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 
@@ -152,7 +153,10 @@ function DuelPhoto({ proof, label, win, onPress }: { proof: DailyProof; label: s
       {win && <Text style={styles.crown}>👑</Text>}
       <View style={styles.photoFoot}>
         <Text style={styles.photoLabel} numberOfLines={1}>{label}</Text>
-        <Text style={styles.photoLikes}>{proof.voteCount} ❤️</Text>
+        <LikeCount proofId={proof.id} count={proof.voteCount} surface="rivals" own={!!proof.isMine} style={styles.likesHit}
+                   hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}>
+          <Text style={styles.photoLikes}>{proof.voteCount} ❤️</Text>
+        </LikeCount>
       </View>
     </Pressable>
   );
@@ -190,5 +194,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   crown:        { position: 'absolute', top: 6, right: 8, fontSize: 22 },
   photoFoot:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Space.sm, paddingVertical: Space.sm, backgroundColor: c.bg2 },
   photoLabel:   { flex: 1, fontSize: FontSizes.xs, fontWeight: '700', color: c.muted },
+  likesHit:     { minWidth: 40, minHeight: 28, alignItems: 'flex-end', justifyContent: 'center' },
   photoLikes:   { fontSize: FontSizes.xs, fontWeight: '800', color: c.text },
 });

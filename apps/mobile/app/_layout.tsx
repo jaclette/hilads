@@ -41,6 +41,7 @@ import { UpdateGate } from '@/features/shell/UpdateGate';
 import { ScopeProvider } from '@/context/ScopeContext';
 import { NotificationHandler } from '@/features/notifications/NotificationHandler';
 import { PhotoCommentsHost } from '@/features/daily/PhotoCommentsSheet';
+import { LikesHost } from '@/features/daily/DailyVotersSheet';
 import { FlashToast } from '@/ui/FlashToast';
 import { track } from '@/services/analytics';
 
@@ -280,6 +281,8 @@ function RootLayoutInner() {
           </Stack>
           {/* Comments on a Daily photo, from anywhere (screens shown as native modals mount their own). */}
           <PhotoCommentsHost />
+          {/* Who liked a photo, from any like count (photo viewers mount their own). */}
+          <LikesHost />
           {/* A short confirmation over any screen (flash: "Profile saved"). */}
           <FlashToast />
           {/* First-launch guests are auto-joined to their IP city or routed to

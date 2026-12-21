@@ -14,6 +14,7 @@ import { track } from '@/services/analytics';
 import { dailyErrorCode, fetchDailyProofsByIds, reportDailyProof, type DailyReportReason } from '@/api/daily';
 import { openPhotoFeed } from './openFeed';
 import { ReactionPills } from '@/features/chat/ReactionPills';
+import { LikeCount } from './LikeCount';
 import { DailyVoteButton } from './DailyVoteButton';
 import { LocalPassBadge } from './LocalPassBadge';
 import { EarlyBadge } from './EarlyBadge';
@@ -153,10 +154,10 @@ export function DailyChannelCard({ message, isLive, onLongPress, onReact }: Prop
                     <Text style={styles.topName} numberOfLines={1}>{r.user.displayName || r.user.username}</Text>
                     {r.city && <CityName name={r.city.name} country={r.city.country} short style={styles.sub} size={14} />}
                   </View>
-                  <View style={styles.topVotesRow}>
+                  <LikeCount proofId={r.proofId} count={r.voteCount} surface="hi_card" style={[styles.topVotesRow, styles.topVotesHit]}>
                     <Ionicons name="heart" size={12} color={colors.muted} />
                     <Text style={styles.topVotes}>{r.voteCount}</Text>
-                  </View>
+                  </LikeCount>
                 </TouchableOpacity>
               ))}
             </View>
@@ -418,5 +419,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   topName:       { flexShrink: 1, fontSize: FontSizes.sm, fontWeight: '700', color: c.text },
   whereRow:      { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   flexShrink:    { flexShrink: 1 },
+  topVotesHit:   { minWidth: 44, minHeight: 44, justifyContent: 'flex-end' },
   topVotes:      { fontSize: FontSizes.xs, fontWeight: '700', color: c.muted },
 });

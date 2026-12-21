@@ -35,7 +35,8 @@ import { COMMENT_BAR_H, StoryCommentBar } from '@/features/daily/StoryCommentBar
 import { commentsTargetOf, openPhotoComments, PhotoCommentsHost } from '@/features/daily/PhotoCommentsSheet';
 import { PhotoCredit } from '@/features/map/PhotoCredit';
 import { useCastVote } from '@/features/daily/DailyVoteButton';
-import { DailyVotersSheet } from '@/features/daily/DailyVotersSheet';
+import { LikesHost, openLikes } from '@/features/daily/DailyVotersSheet';
+import { LikeCount } from '@/features/daily/LikeCount';
 import { LocalPassBadge } from '@/features/daily/LocalPassBadge';
 import { proofShare, type ShareContent } from '@/features/share/content';
 import { ShareSheet } from '@/features/share/ShareSheet';
@@ -104,7 +105,6 @@ function PhotosScreenContent() {
   const [index, setIndex] = useState(rankedStart);
   const [composing, setComposing] = useState(false);
   const [share, setShare] = useState<ShareContent | null>(null);
-  const [votersOf, setVotersOf] = useState<string | null>(null);
   const [confetti, setConfetti] = useState(false);
   const voted = useRef(false);
   // A photo is pinch-zoomed: the feed holds still and its overlays hide.
@@ -185,7 +185,7 @@ function PhotosScreenContent() {
     if (shareParam === '1' && c) setShare(proofShare(start, c));
     if (commentParam !== undefined) setTimeout(() => openPhotoComments(commentsTargetOf(start, Number(commentParam) || null)), 450);
     // ?voters=1 (several people liked it): "Who voted" over the photo at once.
-    else if (votersParam === '1') setTimeout(() => setVotersOf(start.id), 450);
+    else if (votersParam === '1') setTimeout(() => openLikes(start.id, 'notification', !!start.isMine), 450);
   }, [challenge?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const switchTab = (next: Tab) => {
@@ -257,8 +257,7 @@ function PhotosScreenContent() {
             <Slide proof={item.proof} height={height} first={i === 0 && photoCount > 1}
                    insetBottom={insets.bottom + (item.proof.status === 'approved' ? COMMENT_BAR_H : 0)}
                    onProfile={openProfile} onVoted={onVoted} onZoom={setZooming}
-                   onShare={shareChallengeOf(item.proof) ? () => setShare(proofShare(item.proof, shareChallengeOf(item.proof)!)) : null}
-                   onVoters={() => setVotersOf(item.proof.id)} />
+                   onShare={shareChallengeOf(item.proof) ? () => setShare(proofShare(item.proof, shareChallengeOf(item.proof)!)) : null} />
           ) : (
             <End height={height} empty={photoCount === 0} tab={tab} cityName={cityName}
                  playLabel={canPlay ? (here?.name ? t('ctaAnswer', { city: shortCityName(here.name) }) : t('ctaAnswerNoCity')) : null}
@@ -308,8 +307,8 @@ function PhotosScreenContent() {
       </View>
 
       <Confetti run={confetti} count={36} />
-      <DailyVotersSheet proofId={votersOf} onClose={() => setVotersOf(null)}
-                        onOpenUser={id => { setVotersOf(null); openProfile(id); }} />
+      {/* Who liked a photo: its own layer inside this native modal, as the comments. */}
+      <LikesHost />
       <ShareSheet content={share} source="photos" onClose={() => setShare(null)} />
       {/* A native full-screen modal: comments open in its own layer. */}
       <PhotoCommentsHost />
@@ -331,9 +330,9 @@ function TabPill({ label, icon, country, on, onPress }: {
 }
 
 /** One photo, full screen: the photo (blurred around it), its player and answer, the heart and Share. */
-function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare, onVoters, onZoom }: {
+function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare, onZoom }: {
   proof: DailyProof; height: number; first: boolean; insetBottom: number;
-  onProfile: (id: string) => void; onVoted: () => void; onShare: (() => void) | null; onVoters: () => void;
+  onProfile: (id: string) => void; onVoted: () => void; onShare: (() => void) | null;
   onZoom: (zooming: boolean) => void;
 }) {
   const styles = useThemedStyles(makeStyles);
@@ -367,7 +366,8 @@ function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare,
     Animated.spring(pop, { toValue: 1, friction: 3, useNativeDriver: true }).start();
   };
   const vote = async (withdraw: boolean) => {
-    if (state?.isMine) { if (state.voteCount > 0) onVoters(); return; }
+    // My own photo: the heart can't like it, it lists who did (as before).
+    if (state?.isMine) { if (state.voteCount > 0) openLikes(proof.id, 'viewer', true); return; }
     const wasVoted = !!state?.myVote;
     if (!wasVoted) celebrate();
     const ok = await press({ withdraw });
@@ -466,8 +466,14 @@ function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare,
                 <Ionicons name={state?.myVote || state?.isMine ? 'heart' : 'heart-outline'} size={30}
                           color={state?.myVote ? colors.white : colors.white} />
               </Animated.View>
-              <Text style={styles.count}>{state?.voteCount ?? proof.voteCount}</Text>
             </TouchableOpacity>
+          )}
+          {/* The count: its own 44 pt target under the heart (never overlapping it), who liked it. */}
+          {proof.status === 'approved' && (
+            <LikeCount proofId={proof.id} count={state?.voteCount ?? proof.voteCount} surface="viewer" own={!!state?.isMine}
+                       style={styles.countBox} testID="photos-likes">
+              <Text style={styles.count}>{state?.voteCount ?? proof.voteCount}</Text>
+            </LikeCount>
           )}
           {proof.status === 'approved' && <CommentButton target={commentsTargetOf(proof)} variant="side" />}
           {onShare && (
@@ -549,7 +555,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   heart:       { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: c.photoControl },
   flagBtn:     { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.photoControl, alignSelf: 'center' },
   heartOn:     { backgroundColor: c.primary },
-  count:       { marginTop: Space.xs, textAlign: 'center', fontSize: FontSizes.sm, fontWeight: '800', color: c.white },
+  countBox:    { minWidth: 56, minHeight: 44, marginTop: -14, alignItems: 'center', justifyContent: 'center' },
+  count:       { textAlign: 'center', fontSize: FontSizes.sm, fontWeight: '800', color: c.white },
   end:         { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, gap: Space.md },
   endEmoji:    { fontSize: 56 },
   endTitle:    { fontSize: FontSizes.xxl, fontWeight: '800', color: c.white, textAlign: 'center' },

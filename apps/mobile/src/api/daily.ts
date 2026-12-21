@@ -262,11 +262,19 @@ export interface DailyVoter {
   photoUrl:    string | null;
   city:        string | null;
   isLocal:     boolean;
+  /** 2026-12-21: the flag, my own like, my wave state with them (absent on an older backend). */
+  country?:    string | null;
+  isMe?:       boolean;
+  wave?:       import('./members').WaveState;
 }
 
-/** Who voted for my photo, newest first (its author only). */
-export async function fetchDailyVoters(proofId: string): Promise<DailyVoter[]> {
-  return (await api.get<{ items: DailyVoter[] }>(`/daily/proofs/${proofId}/voters`)).items;
+export interface DailyLikers { total: number; items: (DailyVoter & { wave: import('./members').WaveState })[] }
+
+/** Who liked a photo, newest first (any photo since 2026-12-21; guests pass their guest id for their blocks). */
+export async function fetchDailyLikers(proofId: string, guestId?: string | null): Promise<DailyLikers> {
+  const r = await api.get<{ total?: number; items: DailyVoter[] }>(`/daily/proofs/${proofId}/voters`, { params: { guestId: guestId ?? undefined } });
+  const items = r.items.map(v => ({ ...v, wave: v.wave ?? 'none' as const }));
+  return { total: r.total ?? items.length, items };
 }
 
 /** Withdraw my vote (gives it back) while the challenge is open. */

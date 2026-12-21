@@ -18,6 +18,7 @@ import { fetchDailyProofsByIds, fetchDailyTour } from '@/api/daily';
 import { shortCityName } from '@/i18n/cityName';
 import { proofTitle, TITLE_FIT } from '@/features/compare/format';
 import { hasUnseen, useSeen } from '@/features/daily/seen';
+import { LikeCount } from '@/features/daily/LikeCount';
 import { seedProofs, useVoteState } from '@/features/daily/votes';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useHere } from '@/hooks/useDaily';
@@ -366,6 +367,12 @@ const CityCard = memo(function CityCard({ group, onOpen, pileColor, badge, faded
                        dots={swipeable ? photos.length : 0} mine={x.id === mineId} />
           ))}
         </Tappable>
+        {/* The likes corner (bottom right): its own 44 pt target over the card, who liked the photo on top (2026-12-21). */}
+        {!faded && likes > 0 && (
+          <LikeCount proofId={p.id} count={likes} surface="today" own={p.id === mineId} style={styles.likesHit} testID="mosaic-likes">
+            <View />
+          </LikeCount>
+        )}
       </View>
     </GestureDetector>
   );
@@ -627,6 +634,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   // My photo, in my city's pile: "You" next to my avatar.
   you:       { ...Type.caption, fontWeight: '800', color: c.primaryText, marginLeft: Space.xs, flexShrink: 1 },
   votes:     { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
+  likesHit:  { position: 'absolute', right: 0, bottom: 0, width: 60, height: 48 },
   votesText: { ...Type.caption, color: c.muted },
   commentsText: { marginRight: Space.sm },
   invite:    { ...Type.body, color: c.muted },

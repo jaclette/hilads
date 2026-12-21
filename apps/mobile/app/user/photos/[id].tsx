@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { LikeCount } from '@/features/daily/LikeCount';
 import { ActivityIndicator, FlatList, Pressable, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -43,7 +44,9 @@ export default function UserPhotosScreen() {
                       <Photo thumb={item.proof.thumbUrl} full={item.proof.photoUrl} hash={item.proof.thumbHash ?? null} style={styles.tile} />
                       {!!item.podium && item.podium <= 3 && <View style={styles.medal}><RankMedal rank={item.podium} podium size={22} /></View>}
                       <PhotoTime time={item.proof.localTime} small style={styles.time} />
-                      <View style={styles.likes}><Text style={styles.likesText}>❤️ {item.proof.voteCount}</Text></View>
+                      <LikeCount proofId={item.proof.id} count={item.proof.voteCount} surface="profile" own={!!item.proof.isMine} style={styles.likes} hitSlop={{ top: 24, bottom: 4, left: 12, right: 4 }}>
+                        <Text style={styles.likesText}>❤️ {item.proof.voteCount}</Text>
+                      </LikeCount>
                     </Pressable>
                   )} />
       )}

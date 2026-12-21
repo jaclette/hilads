@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LikeCount } from '@/features/daily/LikeCount';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Text, View, StyleSheet, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -379,6 +380,7 @@ function PhotosView({ data, header, failed, refreshing, onRefresh, period, ghost
     key: i.proof.id, rank: i.rank, label: i.proof.user.username ? `@${i.proof.user.username}` : i.proof.user.displayName ?? '',
     lead: <RankPhoto proof={i.proof} flag={28} style={[styles.podiumPhoto, { borderColor: medalColor(colors, i.rank) }]} />,
     value: i.proof.voteCount, format: n => String(n), heart: true, onPress: () => open(proofs, i.proof),
+    likesOf: { proofId: i.proof.id, own: !!i.proof.isMine },
     spoken: [t('a11y.likes', { count: i.proof.voteCount }), i.proof.city?.name ? shortCityName(i.proof.city.name) : null].filter(Boolean).join(', '),
     comments: i.proof.commentCount ?? 0, onComments: () => open(proofs, i.proof, true),
     commentsSpoken: t('comments.count', { count: i.proof.commentCount ?? 0 }),
@@ -535,8 +537,12 @@ const PhotoRankRow = memo(function PhotoRankRow({ item, mine, week, single, onPr
         )}
       </View>
       <View style={styles.pill}>
-        <Ionicons name="heart" size={IconSize.sm} color={colors.primary} />
-        <Text style={styles.pillText} numberOfLines={1}>{p.voteCount}</Text>
+        {/* The likes: who liked it (2026-12-21), a 44 pt target with its slop. */}
+        <LikeCount proofId={p.id} count={p.voteCount} surface="ranks_row" own={!!p.isMine} style={styles.pLikes}
+                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 2 }} testID="ranks-row-likes">
+          <Ionicons name="heart" size={IconSize.sm} color={colors.primary} />
+          <Text style={styles.pillText} numberOfLines={1}>{p.voteCount}</Text>
+        </LikeCount>
         {(p.commentCount ?? 0) > 0 && (
           <Tappable onPress={onComments} hitSlop={{ top: 12, bottom: 12, left: 4, right: 12 }} style={[styles.pComments, styles.pillGap]}
                     accessibilityRole="button" accessibilityLabel={t('comments.count', { count: p.commentCount ?? 0 })}>
@@ -746,6 +752,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   pChipText:    { ...Type.caption, fontWeight: '800', color: c.text, flexShrink: 1 },
   pill:         { flexDirection: 'row', alignItems: 'center', gap: Space.xs, paddingHorizontal: Space.md, height: 28, borderRadius: Radius.control, backgroundColor: c.bg3 },
   pillGap:      { marginLeft: Space.xs },
+  pLikes:       { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minWidth: 32, height: 28 },
   pComments:    { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   podiumCity:   { ...Type.caption, color: c.muted, flexShrink: 1 },
   pillText:     { ...Type.caption, fontWeight: '800', color: c.text },

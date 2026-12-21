@@ -146,6 +146,9 @@
     "yours": "你的照片",
     "votersTitle": "谁投了票",
     "votersEmpty": "还没有人投票。",
+    "likersEmpty": "暂无可显示的赞。",
+    "likersA11y": "查看谁点了赞",
+    "likedYou": "你",
     "validatedHint": "本地人认证：住在这里的人给这张照片投了票。",
     "errors": {
       "voting_closed": "挑战结束，投票也关闭了。",

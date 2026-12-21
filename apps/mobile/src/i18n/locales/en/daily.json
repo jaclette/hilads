@@ -151,6 +151,9 @@
     "yours": "Your photo",
     "votersTitle": "Who voted",
     "votersEmpty": "No votes yet.",
+    "likersEmpty": "No likes to show.",
+    "likersA11y": "See who liked it",
+    "likedYou": "You",
     "validatedHint": "Validated by a local: someone who lives here voted for this photo.",
     "errors": {
       "voting_closed": "Voting closed with the challenge.",
