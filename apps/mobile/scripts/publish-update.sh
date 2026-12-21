@@ -13,15 +13,26 @@
 #    exactly), never to a runtime marked "skip".
 # 4. Asks Expo, for each platform and runtime, which update a phone gets now: stops if it isn't the one just
 #    published, and checks the skipped runtimes got nothing. Prints the rollback command for each.
+#
+# Rules (owner, 2026-12-21, after app.json moved to runtime 2.2.7 and a report still said 2.2.2):
+#  a. STOP when app.json's runtime is not a live runtime in store-builds.json, or when a local .ipa/.aab carries a
+#     runtime store-builds.json doesn't list (a new build nobody registered).
+#  b. After publishing, one line per runtime: the update id Expo serves and the store builds it reaches. The report
+#     to the owner copies those lines.
+#  c. A native dependency added or changed since the last runtime change (package.json) STOPS the publish unless
+#     --native-ok: the new code must check for the module (requireOptionalNativeModule) and fall back on older
+#     runtimes, and the report names which builds get the fallback.
+#  d. The commit that last changed app.json's runtimeVersion must also change store-builds.json (else STOP).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MSG=""; PLATFORM="all"; DRY=0
+MSG=""; PLATFORM="all"; DRY=0; NATIVE_OK=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -m) MSG="$2"; shift 2 ;;
     -p) PLATFORM="$2"; shift 2 ;;
     --dry-run) DRY=1; shift ;;
+    --native-ok) NATIVE_OK=1; shift ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -77,6 +88,12 @@ for f in glob.glob('build-*.aab'):
     except Exception: pass
 
 bad = False
+# Rule a: a local artifact newer than every registered build must be registered (old, retired builds are ignored).
+for (plat, b), (rt, f) in sorted(local.items()):
+    if want not in (plat, 'all') or rt is None or not str(b).isdigit(): continue
+    newest = max(int(x['build']) for x in cfg[plat] if str(x['build']).isdigit())
+    if int(b) > newest:
+        print(f"   STOP: {f} ({plat} build {b}) (runtime {rt}) is newer than every build in store-builds.json: add it there", file=sys.stderr); bad = True
 for plat in ('ios', 'android'):
     if want not in (plat, 'all'): continue
     for b in cfg[plat]:
@@ -98,6 +115,17 @@ for plat in ('ios', 'android'):
 if bad: sys.exit(1)
 EOF
 sort -u "$WORK/targets" -o "$WORK/targets"
+
+# ── Rules c and d: native code and runtime changes ───────────────────────────
+RT_COMMIT=$(git log -1 --format=%h -G'"runtimeVersion"' -- app.json)
+if [ -n "$RT_COMMIT" ] && ! git show --name-only --format= "$RT_COMMIT" | grep -q 'apps/mobile/store-builds.json'; then
+  echo "   STOP (rule d): commit $RT_COMMIT changed app.json's runtimeVersion without store-builds.json"; exit 1
+fi
+NATIVE=$(python3 scripts/native-deps-since.py "$RT_COMMIT")
+if [ -n "$NATIVE" ]; then
+  echo "== Native dependencies changed since the last runtime change ($RT_COMMIT): $NATIVE"
+  [ "$NATIVE_OK" = 1 ] || { echo "   STOP (rule c): guard them with requireOptionalNativeModule, then rerun with --native-ok (or make a new store build and runtime)"; exit 1; }
+fi
 echo "== Will publish to:"; sed 's/^/   /' "$WORK/targets"
 
 echo "== Before: what phones get now (rollback points)"
@@ -140,7 +168,8 @@ while read -r p rt; do
   ok=$([ "$created" \> "$STARTED" ] && echo ok || echo "NOT THE NEW UPDATE")
   [ "$ok" = ok ] || fail=1
   prev=$(grep "^   $p $rt:" "$WORK/before" | awk '{print $5}')
-  echo "   $p $rt: $now  $ok"
+  builds=$(python3 -c "import json; print(', '.join(b['version']+' ('+b['build']+')' for b in json.load(open('store-builds.json'))['$p'] if b['runtime']=='$rt' and not b.get('skip')))")
+  echo "   $p $rt: $now  $ok  -> reaches $p $builds"
   echo "      rollback: npx eas update:republish --group $prev --platform $p --destination-branch production --non-interactive -m \"Rollback $p $rt\""
 done < "$WORK/targets"
 echo "== Skipped runtimes (must not have changed)"
