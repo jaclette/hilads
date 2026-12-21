@@ -324,6 +324,16 @@ $alertsOn = AppConfig::adminPhotoAlerts();
                             <?php if ($k['state'] === 'erased'): ?><div class="hint">The file was deleted for good.</div>
                             <?php elseif ($k['state'] === 'missing'): ?><div class="hint">Its file was already gone when it was removed.</div>
                             <?php elseif ((int) $k['public_left'] > 0): ?><div style="color:var(--bad)"><?= (int) $k['public_left'] ?> public cop<?= (int) $k['public_left'] === 1 ? 'y' : 'ies' ?> still answered at the last check.</div><?php endif; ?>
+                            <?php // Its old public addresses (owner, 2026-12-21): each should answer "not found"; open them to check.
+                            $oldName = RemovedPhotos::uploadName($r['url']);
+                            if ($oldName !== null && $k['state'] !== 'pending'): ?>
+                            <details style="margin-top:4px"><summary class="hint" style="cursor:pointer">Old public addresses (each should say not found)</summary>
+                                <div style="display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px">
+                                <?php foreach (R2Uploader::allSizeKeys($oldName) as $key): ?>
+                                    <a href="<?= ui_e(R2Uploader::publicUrl($key)) ?>" target="_blank" rel="noopener noreferrer"><?= ui_e($key === $oldName ? 'original' : preg_replace('/_?' . preg_quote(pathinfo($oldName, PATHINFO_FILENAME), '/') . '/', '', $key)) ?></a>
+                                <?php endforeach; ?>
+                                </div></details>
+                            <?php endif; ?>
                         </div>
                     <?php else: ?><?= $removed ? '<span class="badge b-mute">Removed</span>'
                         : ($reported && $r['hidden_at'] ? '<span class="badge b-bad dot">Hidden by reports</span>'
