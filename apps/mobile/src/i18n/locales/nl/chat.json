@@ -192,5 +192,17 @@
     "likeA11y_one": "Leuk, {{count}} like",
     "likeA11y_other": "Leuk, {{count}} likes"
   },
-  "actionBlock": "Blokkeren"
+  "actionBlock": "Blokkeren",
+  "poll": {
+    "pinned": "Vastgezet · Snelle peiling van Jacques",
+    "hint": "Tik op een antwoord om te zien wat anderen zeiden. Alleen totalen worden getoond.",
+    "votesFrom": "{{votes}} uit {{countries}}",
+    "votes_one": "{{count}} stem",
+    "votes_other": "{{count}} stemmen",
+    "countries_one": "{{count}} land",
+    "countries_other": "{{count}} landen",
+    "tellMore": "Vertel ons meer",
+    "footer": "Alleen totalen worden getoond. Je kunt je stem wijzigen.",
+    "failed": "Je antwoord kon niet worden opgeslagen. Probeer het opnieuw."
+  }
 }

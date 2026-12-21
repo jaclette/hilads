@@ -200,5 +200,17 @@
     "likeA11y_one": "Curtir, {{count}} curtida",
     "likeA11y_other": "Curtir, {{count}} curtidas"
   },
-  "actionBlock": "Bloquear"
+  "actionBlock": "Bloquear",
+  "poll": {
+    "pinned": "Fixado · Enquete rápida do Jacques",
+    "hint": "Toque em uma para ver o que os outros disseram. Só os totais aparecem.",
+    "votesFrom": "{{votes}} de {{countries}}",
+    "votes_one": "{{count}} voto",
+    "votes_other": "{{count}} votos",
+    "countries_one": "{{count}} país",
+    "countries_other": "{{count}} países",
+    "tellMore": "Conta mais pra gente",
+    "footer": "Só os totais aparecem. Você pode mudar seu voto.",
+    "failed": "Não deu para salvar sua resposta. Tente de novo."
+  }
 }

@@ -192,5 +192,17 @@
     "likeA11y_one": "लाइक, {{count}} लाइक",
     "likeA11y_other": "लाइक, {{count}} लाइक"
   },
-  "actionBlock": "ब्लॉक करें"
+  "actionBlock": "ब्लॉक करें",
+  "poll": {
+    "pinned": "पिन किया गया · Jacques का छोटा सा पोल",
+    "hint": "कोई एक चुनें और देखें कि बाकी लोगों ने क्या कहा। सिर्फ़ कुल संख्या दिखती है।",
+    "votesFrom": "{{countries}} से {{votes}}",
+    "votes_one": "{{count}} वोट",
+    "votes_other": "{{count}} वोट",
+    "countries_one": "{{count}} देश",
+    "countries_other": "{{count}} देशों",
+    "tellMore": "हमें और बताइए",
+    "footer": "सिर्फ़ कुल संख्या दिखती है। आप अपना वोट बदल सकते हैं।",
+    "failed": "आपका जवाब सेव नहीं हुआ। फिर से कोशिश करें।"
+  }
 }

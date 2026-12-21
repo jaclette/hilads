@@ -184,5 +184,15 @@
     "likeA11y_one": "いいね、{{count}}件",
     "likeA11y_other": "いいね、{{count}}件"
   },
-  "actionBlock": "ブロック"
+  "actionBlock": "ブロック",
+  "poll": {
+    "pinned": "ピン留め · Jacquesのクイック投票",
+    "hint": "ひとつタップすると、みんなの答えが見られます。表示されるのは合計だけです。",
+    "votesFrom": "{{countries}}から{{votes}}",
+    "votes_other": "{{count}}票",
+    "countries_other": "{{count}}か国",
+    "tellMore": "もっと聞かせて",
+    "footer": "表示されるのは合計だけです。投票はあとから変えられます。",
+    "failed": "回答を保存できませんでした。もう一度お試しください。"
+  }
 }

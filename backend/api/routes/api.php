@@ -4824,6 +4824,45 @@ $router->add('POST', '/api/v1/hi/people-seen', function () {
     Response::json(['ok' => true]);
 });
 
+// ── Player polls (2026-12-21, Polls.php): pinned in Hi World for signed-in players while one is on ─────────────
+// GET /api/v1/polls/active?lang= → {poll: {id, question, options, myVote, followup, results}|null}; results only once
+// I voted (totals, never who voted what). Guests get null.
+$router->add('GET', '/api/v1/polls/active', function () {
+    $user = AuthService::currentUser();
+    $poll = $user ? Polls::active() : null;
+    $lang = DailyI18n::normalize((string) ($_GET['lang'] ?? ($user['locale'] ?? 'en')));
+    Response::json(['poll' => $poll ? Polls::view($poll, (string) $user['id'], $lang) : null]);
+});
+
+// POST /api/v1/polls/{id}/vote {option, lang?} → the poll as I now see it (with the totals). A second vote changes mine.
+$router->add('POST', '/api/v1/polls/{id}/vote', function (array $params) {
+    $user = AuthService::requireAuth();
+    $body = Request::json() ?? [];
+    $poll = Polls::active();
+    if (!$poll || $poll['id'] !== (int) $params['id']) Response::json(['error' => 'This poll is closed', 'code' => 'poll_closed'], 409);
+    try {
+        Polls::vote($poll, (string) $user['id'], (string) ($body['option'] ?? ''));
+    } catch (\InvalidArgumentException $e) {
+        Response::json(['error' => $e->getMessage()], 422);
+    }
+    $lang = DailyI18n::normalize((string) ($body['lang'] ?? ($user['locale'] ?? 'en')));
+    Response::json(['poll' => Polls::view($poll, (string) $user['id'], $lang)]);
+});
+
+// POST /api/v1/polls/{id}/followup {option} → the optional second question (its results are never shown).
+$router->add('POST', '/api/v1/polls/{id}/followup', function (array $params) {
+    $user = AuthService::requireAuth();
+    $body = Request::json() ?? [];
+    $poll = Polls::active();
+    if (!$poll || $poll['id'] !== (int) $params['id']) Response::json(['error' => 'This poll is closed', 'code' => 'poll_closed'], 409);
+    try {
+        Polls::followup($poll, (string) $user['id'], (string) ($body['option'] ?? ''));
+    } catch (\InvalidArgumentException $e) {
+        Response::json(['error' => $e->getMessage()], 422);
+    }
+    Response::json(['ok' => true]);
+});
+
 // GET /api/v1/hi?cityId=&guestId= → the Chats view in one call
 $router->add('GET', '/api/v1/hi', function () {
     [$userId, $guestId, $city] = hiCaller();

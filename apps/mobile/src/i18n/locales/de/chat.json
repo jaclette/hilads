@@ -192,5 +192,17 @@
     "likeA11y_one": "Gefällt mir, {{count}} Like",
     "likeA11y_other": "Gefällt mir, {{count}} Likes"
   },
-  "actionBlock": "Blockieren"
+  "actionBlock": "Blockieren",
+  "poll": {
+    "pinned": "Angeheftet · Kurze Umfrage von Jacques",
+    "hint": "Tippe auf eine Antwort, um zu sehen, was die anderen gesagt haben. Nur Gesamtzahlen werden gezeigt.",
+    "votesFrom": "{{votes}} aus {{countries}}",
+    "votes_one": "{{count}} Stimme",
+    "votes_other": "{{count}} Stimmen",
+    "countries_one": "{{count}} Land",
+    "countries_other": "{{count}} Ländern",
+    "tellMore": "Erzähl uns mehr",
+    "footer": "Nur Gesamtzahlen werden gezeigt. Du kannst deine Stimme ändern.",
+    "failed": "Deine Antwort konnte nicht gespeichert werden. Versuch es noch mal."
+  }
 }

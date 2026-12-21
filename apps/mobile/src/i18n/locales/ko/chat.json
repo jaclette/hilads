@@ -184,5 +184,15 @@
     "likeA11y_one": "좋아요, {{count}}개",
     "likeA11y_other": "좋아요, {{count}}개"
   },
-  "actionBlock": "차단"
+  "actionBlock": "차단",
+  "poll": {
+    "pinned": "고정됨 · Jacques의 빠른 투표",
+    "hint": "하나를 탭하면 다른 사람들의 답을 볼 수 있어요. 합계만 보여요.",
+    "votesFrom": "{{countries}}에서 {{votes}}",
+    "votes_other": "{{count}}표",
+    "countries_other": "{{count}}개국",
+    "tellMore": "더 이야기해 줘",
+    "footer": "합계만 보여요. 투표는 바꿀 수 있어요.",
+    "failed": "답을 저장하지 못했어요. 다시 시도해 주세요."
+  }
 }

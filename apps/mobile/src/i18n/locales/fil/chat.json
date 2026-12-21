@@ -192,5 +192,17 @@
     "likeA11y_one": "Like, {{count}} like",
     "likeA11y_other": "Like, {{count}} likes"
   },
-  "actionBlock": "I-block"
+  "actionBlock": "I-block",
+  "poll": {
+    "pinned": "Naka-pin · Mabilis na poll mula kay Jacques",
+    "hint": "Mag-tap ng isa para makita ang sagot ng iba. Kabuuan lang ang ipinapakita.",
+    "votesFrom": "{{votes}} mula sa {{countries}}",
+    "votes_one": "{{count}} boto",
+    "votes_other": "{{count}} boto",
+    "countries_one": "{{count}} bansa",
+    "countries_other": "{{count}} bansa",
+    "tellMore": "Kuwentuhan mo kami",
+    "footer": "Kabuuan lang ang ipinapakita. Puwede mong palitan ang boto mo.",
+    "failed": "Hindi na-save ang sagot mo. Subukan ulit."
+  }
 }

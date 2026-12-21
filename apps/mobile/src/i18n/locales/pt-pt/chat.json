@@ -200,5 +200,17 @@
     "likeA11y_one": "Gosto, {{count}} gosto",
     "likeA11y_other": "Gosto, {{count}} gostos"
   },
-  "actionBlock": "Bloquear"
+  "actionBlock": "Bloquear",
+  "poll": {
+    "pinned": "Fixado · Sondagem rápida do Jacques",
+    "hint": "Toca numa para veres o que os outros disseram. Só aparecem os totais.",
+    "votesFrom": "{{votes}} de {{countries}}",
+    "votes_one": "{{count}} voto",
+    "votes_other": "{{count}} votos",
+    "countries_one": "{{count}} país",
+    "countries_other": "{{count}} países",
+    "tellMore": "Conta-nos mais",
+    "footer": "Só aparecem os totais. Podes mudar o teu voto.",
+    "failed": "Não foi possível guardar a tua resposta. Tenta de novo."
+  }
 }

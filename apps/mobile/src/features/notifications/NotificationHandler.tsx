@@ -449,6 +449,9 @@ function resolvePushRoute(data: NotifData): string | null {
     // A photo a moderator removed (2026-12-21) → the Photo rules page.
     case 'daily_photo_removed':
       return '/photo-rules?source=notification';
+    // A player poll (2026-12-21): Hi World, the poll on top.
+    case 'hilads_poll':
+      return '/(tabs)/chat?scope=world&poll=1';
     // The invite steps → "Bring your crew" (the friends and their status).
     case 'daily_friend_signed_up':
     case 'daily_friend_joined':

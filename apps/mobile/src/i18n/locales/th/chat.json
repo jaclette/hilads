@@ -184,5 +184,15 @@
     "likeA11y_one": "ถูกใจ, {{count}}",
     "likeA11y_other": "ถูกใจ, {{count}}"
   },
-  "actionBlock": "บล็อก"
+  "actionBlock": "บล็อก",
+  "poll": {
+    "pinned": "ปักหมุด · โพลสั้นๆ จาก Jacques",
+    "hint": "แตะหนึ่งข้อเพื่อดูว่าคนอื่นตอบอะไร แสดงเฉพาะยอดรวม",
+    "votesFrom": "{{votes}} จาก {{countries}}",
+    "votes_other": "{{count}} โหวต",
+    "countries_other": "{{count}} ประเทศ",
+    "tellMore": "เล่าให้เราฟังเพิ่ม",
+    "footer": "แสดงเฉพาะยอดรวม คุณเปลี่ยนโหวตได้",
+    "failed": "บันทึกคำตอบไม่สำเร็จ ลองอีกครั้ง"
+  }
 }

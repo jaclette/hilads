@@ -184,5 +184,15 @@
     "likeA11y_one": "Thích, {{count}} lượt thích",
     "likeA11y_other": "Thích, {{count}} lượt thích"
   },
-  "actionBlock": "Chặn"
+  "actionBlock": "Chặn",
+  "poll": {
+    "pinned": "Đã ghim · Khảo sát nhanh từ Jacques",
+    "hint": "Chạm một lựa chọn để xem mọi người nói gì. Chỉ hiện tổng số.",
+    "votesFrom": "{{votes}} từ {{countries}}",
+    "votes_other": "{{count}} lượt bình chọn",
+    "countries_other": "{{count}} quốc gia",
+    "tellMore": "Kể thêm cho chúng mình",
+    "footer": "Chỉ hiện tổng số. Bạn có thể đổi lựa chọn.",
+    "failed": "Chưa lưu được câu trả lời. Thử lại nhé."
+  }
 }

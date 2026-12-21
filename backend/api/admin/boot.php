@@ -189,6 +189,9 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/hi-questions') {
     require __DIR__ . '/hi_questions.php';
 
+} elseif ($uri === '/admin/polls') {
+    require __DIR__ . '/polls.php';
+
 } elseif ($uri === '/admin/scoring' && $method === 'POST') {
     require __DIR__ . '/scoring_save.php';
 

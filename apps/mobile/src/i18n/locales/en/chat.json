@@ -192,5 +192,17 @@
     "likeA11y_one": "Like, {{count}} like",
     "likeA11y_other": "Like, {{count}} likes"
   },
-  "actionBlock": "Block"
+  "actionBlock": "Block",
+  "poll": {
+    "pinned": "Pinned · Quick poll from Jacques",
+    "hint": "Tap one to see what others said. Only totals are shown.",
+    "votesFrom": "{{votes}} from {{countries}}",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "countries_one": "{{count}} country",
+    "countries_other": "{{count}} countries",
+    "tellMore": "Tell us more",
+    "footer": "Only totals are shown. You can change your vote.",
+    "failed": "Couldn’t save your answer. Try again."
+  }
 }

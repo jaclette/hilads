@@ -70,7 +70,7 @@ final class AdminAuth
         ['#^/admin/(daily/promo|promo|worlds)#',          'studio'],
         ['#^/admin/(users|cities|events|topics|api/cities)#', 'community'],
         ['#^/admin/(daily|hi-questions)#',                'content'],
-        ['#^/admin/(push|email)#',                        'growth'],
+        ['#^/admin/(push|email|polls)#',                  'growth'],
         ['#^/admin/(scoring|launch-season)#',             'game'],
     ];
 

@@ -351,6 +351,7 @@ function admin_menu(): array
         ['growth', 'Growth', [
             ['/admin/arrivals', 'Arrivals', 'door', '#^/admin/arrivals#', 'arrivals'],
             ['/admin/push', 'Push', 'bell', '#^/admin/push#', null],
+            ['/admin/polls', 'Polls', 'question', '#^/admin/polls#', null],
             ['/admin/email', 'Email', 'mail', '#^/admin/email#', null],
             ['/admin/worlds', 'Worlds studio', 'film', '#^/admin/worlds#', null],
             ['/admin/promo', 'Promo planner', 'calendar', '#^/admin/promo#', null],

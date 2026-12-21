@@ -184,5 +184,15 @@
     "likeA11y_one": "点赞，{{count}} 个赞",
     "likeA11y_other": "点赞，{{count}} 个赞"
   },
-  "actionBlock": "拉黑"
+  "actionBlock": "拉黑",
+  "poll": {
+    "pinned": "置顶 · Jacques 的小投票",
+    "hint": "点一个选项，看看大家怎么说。只显示总数。",
+    "votesFrom": "来自 {{countries}}的 {{votes}}",
+    "votes_other": "{{count}} 票",
+    "countries_other": "{{count}} 个国家",
+    "tellMore": "多说几句",
+    "footer": "只显示总数。你可以更改你的选择。",
+    "failed": "没能保存你的回答，请再试一次。"
+  }
 }

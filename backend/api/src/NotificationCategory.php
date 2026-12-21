@@ -161,6 +161,8 @@ final class NotificationCategory
             $type === 'daily_perfect_week' => '/(tabs)/passport',
             // A photo a moderator removed: the Photo rules page (2026-12-21).
             $type === 'daily_photo_removed' => '/photo-rules?source=notification',
+            // A player poll (Polls, 2026-12-21): Hi World, the poll on top.
+            $type === 'hilads_poll' => '/chat?scope=world&poll=1',
             // Finish your passport: the Profile edit screen (ProfileNudge).
             $type === 'profile_incomplete' => '/settings/profile?source=notification',
             // Confirm your email (EmailNudge): the Trip tab, where the code card is.

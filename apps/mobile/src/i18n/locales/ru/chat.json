@@ -232,5 +232,21 @@
     "likeA11y_many": "Нравится, {{count}} лайков",
     "likeA11y_other": "Нравится, {{count}} лайка"
   },
-  "actionBlock": "Заблокировать"
+  "actionBlock": "Заблокировать",
+  "poll": {
+    "pinned": "Закреплено · Короткий опрос от Jacques",
+    "hint": "Выбери ответ, чтобы увидеть, что сказали другие. Видны только общие цифры.",
+    "votesFrom": "{{votes}} из {{countries}}",
+    "votes_one": "{{count}} голос",
+    "votes_few": "{{count}} голоса",
+    "votes_many": "{{count}} голосов",
+    "votes_other": "{{count}} голоса",
+    "countries_one": "{{count}} страны",
+    "countries_few": "{{count}} стран",
+    "countries_many": "{{count}} стран",
+    "countries_other": "{{count}} страны",
+    "tellMore": "Расскажи подробнее",
+    "footer": "Видны только общие цифры. Ты можешь изменить свой голос.",
+    "failed": "Не удалось сохранить ответ. Попробуй ещё раз."
+  }
 }

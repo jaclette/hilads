@@ -200,5 +200,17 @@
     "likeA11y_one": "J’aime, {{count}} j’aime",
     "likeA11y_other": "J’aime, {{count}} j’aime"
   },
-  "actionBlock": "Bloquer"
+  "actionBlock": "Bloquer",
+  "poll": {
+    "pinned": "Épinglé · Petit sondage de Jacques",
+    "hint": "Touche une réponse pour voir ce que les autres ont dit. Seuls les totaux sont affichés.",
+    "votesFrom": "{{votes}} de {{countries}}",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "countries_one": "{{count}} pays",
+    "countries_other": "{{count}} pays",
+    "tellMore": "Dis-nous en plus",
+    "footer": "Seuls les totaux sont affichés. Tu peux changer ton vote.",
+    "failed": "Ta réponse n’a pas été enregistrée. Réessaie."
+  }
 }

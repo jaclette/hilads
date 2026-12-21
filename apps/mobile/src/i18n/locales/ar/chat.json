@@ -272,5 +272,25 @@
     "likeA11y_many": "إعجاب، {{count}} إعجابًا",
     "likeA11y_other": "إعجاب، {{count}} إعجاب"
   },
-  "actionBlock": "حظر"
+  "actionBlock": "حظر",
+  "poll": {
+    "pinned": "مثبّت · استطلاع سريع من Jacques",
+    "hint": "اختر إجابة لترى ما قاله الآخرون. تظهر المجاميع فقط.",
+    "votesFrom": "{{votes}} من {{countries}}",
+    "votes_zero": "{{count}} صوت",
+    "votes_one": "صوت واحد",
+    "votes_two": "صوتان",
+    "votes_few": "{{count}} أصوات",
+    "votes_many": "{{count}} صوتًا",
+    "votes_other": "{{count}} صوت",
+    "countries_zero": "{{count}} دولة",
+    "countries_one": "دولة واحدة",
+    "countries_two": "دولتين",
+    "countries_few": "{{count}} دول",
+    "countries_many": "{{count}} دولة",
+    "countries_other": "{{count}} دولة",
+    "tellMore": "أخبرنا المزيد",
+    "footer": "تظهر المجاميع فقط. يمكنك تغيير صوتك.",
+    "failed": "تعذّر حفظ إجابتك. حاول مرة أخرى."
+  }
 }

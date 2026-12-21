@@ -56,6 +56,8 @@ import { MuteButton } from '@/features/hi/MuteButton';
 import { openHi } from '@/features/hi/open';
 import type { HiHeader } from '@/api/channels';
 import { StackedFaces } from '@/features/members/StackedFaces';
+import { PollCard } from '@/features/hi/PollCard';
+import { fetchActivePoll, type Poll } from '@/api/polls';
 
 // ── EventBannerStrip - ephemeral overlay above the input ─────────────────────
 // Appears when a new event is broadcast via WS. Auto-dismissed after 10 s.
@@ -112,7 +114,7 @@ export default function ChatTab() {
   // Hi's question card (2026-12-01): ?question=<message id> opens the chat on today's question; &answer=1 also
   // starts the reply to it (the keyboard comes up, the question quoted above the composer).
   // ?scope=city|world: the chat was picked on Hi (a bubble, the card, search): no automatic switch to World.
-  const linkParams = useLocalSearchParams<{ question?: string; answer?: string; scope?: string; message?: string }>();
+  const linkParams = useLocalSearchParams<{ question?: string; answer?: string; scope?: string; message?: string; poll?: string }>();
 
   const router = useRouter();
   const { t, i18n } = useTranslation('chat');
@@ -313,6 +315,18 @@ export default function ChatTab() {
   const [pinCompact, setPinCompact] = useState(false);
   // A quick-start chip tapped: its text fills the composer.
   const [prefill, setPrefill] = useState<{ text: string; key: number } | null>(null);
+  // The player poll pinned at the top of Hi World (2026-12-21, Polls.php): signed-in players, while one is on.
+  // Fetched when World shows (and again on each return); slim while the keyboard is up or the feed is in history,
+  // unless the slim line was tapped.
+  const [poll, setPoll] = useState<Poll | null>(null);
+  const [pollOpen, setPollOpen] = useState(false);
+  const loadPoll = useCallback(() => {
+    if (!account) { setPoll(null); return; }
+    fetchActivePoll().then(setPoll).catch(() => {});
+  }, [account]);
+  useFocusEffect(useCallback(() => { if (channelScope === 'world') loadPoll(); }, [channelScope, loadPoll]));
+  // From the poll push (?poll=1): the card open on top.
+  useEffect(() => { if (linkParams.poll === '1') { setPollOpen(true); loadPoll(); } }, [linkParams.poll]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
@@ -991,6 +1005,13 @@ export default function ChatTab() {
         behavior="padding"
       >
         {/* Hi is a pure chat: no challenge pin, no quiet-city card (the question of the day keeps it going). */}
+        {channelScope === 'world' && poll && !loading && (
+          <View style={styles.pollWrap}>
+            <PollCard poll={poll} compact={keyboardUp || (awayFromLatest && !pollOpen)} onChange={setPoll}
+                      onExpand={() => { setPollOpen(true); flatListRef.current?.scrollToOffset({ offset: 0, animated: true }); }}
+                      onTellMore={() => setPrefill({ text: '', key: Date.now() })} />
+          </View>
+        )}
         {loading ? (
           <View style={styles.center}>
             <ActivityIndicator color={colors.primary} />
@@ -1224,6 +1245,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
                     paddingHorizontal: Space.md, borderRadius: Radius.button, borderWidth: Border, borderColor: c.red, backgroundColor: c.bg2 },
   errorBannerText:{ flex: 1, fontSize: FontSizes.xs, fontWeight: '600', color: c.red },
   center:         { flex: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.lg },
+  pollWrap:       { paddingTop: Space.sm, paddingBottom: Space.xs },
   listContent:    { paddingTop: 28, paddingBottom: 18 },
   loadingOlderWrap: { paddingVertical: Space.lg, alignItems: 'center' },
   beginningText:  { fontSize: FontSizes.xs, fontWeight: '600', color: c.muted },

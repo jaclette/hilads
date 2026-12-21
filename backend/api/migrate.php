@@ -6287,4 +6287,45 @@ if ($hasGen === false) {
     echo "  [ok] username_generated backfilled: " . $st->rowCount() . " accounts\n";
 }
 
+// Player polls (owner, 2026-12-21, Polls.php): one poll at a time pinned in Hi World (Admin › Polls), each answer on
+// the account with its time. The first poll ("What brought you to Hilads?") is added off, in 19 languages.
+// Reversal: DROP TABLE poll_answers, polls.
+run($pdo, "CREATE TABLE IF NOT EXISTS polls (
+    id                SERIAL PRIMARY KEY,
+    key               TEXT NOT NULL UNIQUE,
+    question          JSONB NOT NULL,
+    options           JSONB NOT NULL,
+    followup_question JSONB,
+    followup_options  JSONB,
+    push_title        JSONB,
+    push_body         JSONB,
+    active            BOOLEAN NOT NULL DEFAULT false,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    started_at        TIMESTAMPTZ,
+    ended_at          TIMESTAMPTZ,
+    pushed_at         TIMESTAMPTZ,
+    push_broadcast_id INTEGER
+)", 'polls');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_polls_one_active ON polls ((true)) WHERE active", 'uq_polls_one_active');
+run($pdo, "CREATE TABLE IF NOT EXISTS poll_answers (
+    poll_id           INTEGER NOT NULL REFERENCES polls(id) ON DELETE CASCADE,
+    user_id           TEXT NOT NULL,
+    option_key        TEXT NOT NULL,
+    first_answered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    answered_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    changes           INTEGER NOT NULL DEFAULT 0,
+    followup_key      TEXT,
+    followup_at       TIMESTAMPTZ,
+    PRIMARY KEY (poll_id, user_id)
+)", 'poll_answers');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_poll_answers_user ON poll_answers (user_id)", 'idx_poll_answers_user');
+$seed = json_decode((string) file_get_contents(__DIR__ . '/data/poll_what_brought_you.json'), true);
+if (is_array($seed)) {
+    $st = $pdo->prepare("INSERT INTO polls (key, question, options, followup_question, followup_options, push_title, push_body)
+                         VALUES (?, ?::jsonb, ?::jsonb, ?::jsonb, ?::jsonb, ?::jsonb, ?::jsonb) ON CONFLICT (key) DO NOTHING");
+    $j = static fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE);
+    $st->execute([$seed['key'], $j($seed['question']), $j($seed['options']), $j($seed['followup_question']), $j($seed['followup_options']), $j($seed['push_title']), $j($seed['push_body'])]);
+    echo $st->rowCount() ? "  [ok] poll what_brought_you added (off)\n" : "  [skip] poll what_brought_you already there\n";
+}
+
 echo "\nDone.\n";

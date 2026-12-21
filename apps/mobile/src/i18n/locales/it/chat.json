@@ -200,5 +200,17 @@
     "likeA11y_one": "Mi piace, {{count}} mi piace",
     "likeA11y_other": "Mi piace, {{count}} mi piace"
   },
-  "actionBlock": "Blocca"
+  "actionBlock": "Blocca",
+  "poll": {
+    "pinned": "In evidenza · Sondaggio veloce di Jacques",
+    "hint": "Tocca una risposta per vedere cosa hanno detto gli altri. Si vedono solo i totali.",
+    "votesFrom": "{{votes}} da {{countries}}",
+    "votes_one": "{{count}} voto",
+    "votes_other": "{{count}} voti",
+    "countries_one": "{{count}} paese",
+    "countries_other": "{{count}} paesi",
+    "tellMore": "Raccontaci di più",
+    "footer": "Si vedono solo i totali. Puoi cambiare il tuo voto.",
+    "failed": "Non è stato possibile salvare la risposta. Riprova."
+  }
 }

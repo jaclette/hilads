@@ -184,5 +184,15 @@
     "likeA11y_one": "按讚，{{count}} 個讚",
     "likeA11y_other": "按讚，{{count}} 個讚"
   },
-  "actionBlock": "封鎖"
+  "actionBlock": "封鎖",
+  "poll": {
+    "pinned": "置頂 · Jacques 的小投票",
+    "hint": "點一個選項，看看大家怎麼說。只顯示總數。",
+    "votesFrom": "來自 {{countries}}的 {{votes}}",
+    "votes_other": "{{count}} 票",
+    "countries_other": "{{count}} 個國家",
+    "tellMore": "多說幾句",
+    "footer": "只顯示總數。你可以更改你的選擇。",
+    "failed": "沒能儲存你的回答，請再試一次。"
+  }
 }
