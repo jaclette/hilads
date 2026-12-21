@@ -128,40 +128,49 @@ final class DailyVotes
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** The next vote's rank for a voter: one past the highest used. Pure. */
     /**
-     * Who voted for a proof, newest first, for its author: id, names, avatar
-     * and the voter's current city. Blocked people in either direction left out.
+     * Who liked a proof, newest first (2026-12-21: anyone may see it, not only its author):
+     * {total, items: [{id, username, displayName, photoUrl, city, country, isLocal, isMe, wave}]}.
+     * Left out: blocked people in either direction, deleted accounts, banned accounts. isMe marks
+     * the viewer's own like; wave is the viewer's wave state with that person ('none' for guests).
      */
-    public static function voters(string $proofId, array $blockedUserIds = []): array
+    public static function likers(string $proofId, ?string $viewerId = null, array $blockedUserIds = []): array
     {
         $stmt = Database::pdo()->prepare("
-            SELECT u.id, u.username, u.display_name, u.profile_photo_url, ch.name AS city_name, v.voter_is_local
+            SELECT u.id, u.username, u.display_name, u.profile_photo_url, v.voter_is_local,
+                   coalesce(u.current_city_id, u.last_seen_city_id, u.home_city_id) AS city_id
             FROM daily_votes v
-            JOIN users u          ON u.id = v.voter_user_id
-            LEFT JOIN channels ch ON ch.id = u.current_city_id
-            WHERE v.proof_id = ?
+            JOIN users u ON u.id = v.voter_user_id
+            WHERE v.proof_id = ? AND u.deleted_at IS NULL
+              AND NOT EXISTS (SELECT 1 FROM bans b WHERE (b.guest_id = u.guest_id OR b.user_id = u.id) AND (b.expires_at IS NULL OR b.expires_at > now()))
             ORDER BY v.created_at DESC
             LIMIT 500
         ");
         $stmt->execute([$proofId]);
-        $out = [];
-        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
-            if (in_array($r['id'], $blockedUserIds, true)) {
-                continue;
-            }
-            $out[] = [
-                'id'          => $r['id'],
+        $rows = array_values(array_filter($stmt->fetchAll(PDO::FETCH_ASSOC),
+            static fn($r) => !in_array((string) $r['id'], array_map('strval', $blockedUserIds), true)));
+        $ids   = array_map(static fn($r) => (string) $r['id'], $rows);
+        $waves = $viewerId !== null && $ids !== [] ? Waves::states($viewerId, $ids) : [];
+        $items = [];
+        foreach ($rows as $r) {
+            $id = (string) $r['id'];
+            $cityNum = preg_match('/^city_(\d+)$/', (string) $r['city_id'], $m) ? (int) $m[1] : null;
+            $items[] = [
+                'id'          => $id,
                 'username'    => $r['username'],
                 'displayName' => $r['display_name'],
                 'photoUrl'    => R2Uploader::thumbProxy($r['profile_photo_url']),
-                'city'        => $r['city_name'],
+                'city'        => $cityNum !== null ? (CityRepository::findById($cityNum)['name'] ?? null) : null,
+                'country'     => $cityNum !== null ? CityRepository::countryOf($cityNum) : null,
                 'isLocal'     => DailyProofRepository::bool($r['voter_is_local']),
+                'isMe'        => $viewerId !== null && $id === $viewerId,
+                'wave'        => $viewerId !== null && $id !== $viewerId ? ($waves[$id] ?? 'none') : 'none',
             ];
         }
-        return $out;
+        return ['total' => count($items), 'items' => $items];
     }
 
+    /** The next vote's rank for a voter: one past the highest used. Pure. */
     public static function nextSlot(array $usedSlots): int
     {
         return $usedSlots === [] ? 1 : max($usedSlots) + 1;

@@ -14431,14 +14431,18 @@ foreach (['POST' => true, 'DELETE' => false] as $pickVoteMethod => $pickVoteOn) 
     });
 }
 
-// GET /api/v1/daily/proofs/{id}/voters - who voted for my photo (its author only).
+// GET /api/v1/daily/proofs/{id}/voters - who liked a photo (2026-12-21: anyone may see it, guests too; was its author only).
+// {total, items}: older apps read items only. A photo I can't see (not approved and not mine, or its author blocked) is not found.
 $router->add('GET', '/api/v1/daily/proofs/{id}/voters', function (array $params) {
-    $user  = AuthService::requireAuth();
+    $user  = AuthService::currentUser();
+    enforceRateLimit('daily_voters', 120, 600);
     $proof = preg_match('/^[a-f0-9]{16}$/', $params['id']) ? DailyProofRepository::findById($params['id']) : null;
-    if ($proof === null || $proof['user_id'] !== $user['id']) {
+    $mine  = $proof !== null && $user !== null && $proof['user_id'] === $user['id'];
+    $blocked = array_map('strval', dailyBlocks($user)['user_ids'] ?? []);
+    if ($proof === null || (!$mine && ($proof['moderation_status'] ?? null) !== 'approved') || in_array((string) $proof['user_id'], $blocked, true)) {
         Response::json(['error' => 'Proof not found', 'code' => 'not_found'], 404);
     }
-    Response::json(['items' => DailyVotes::voters($proof['id'], dailyBlocks($user)['user_ids'] ?? [])]);
+    Response::json(DailyVotes::likers($proof['id'], $user['id'] ?? null, $blocked));
 });
 
 // POST /api/v1/daily/proofs/{id}/vote - vote for a proof (one per proof, no limit per challenge).
