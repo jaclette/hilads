@@ -16,7 +16,7 @@ final class AppReach
 {
     private const EXPO_PROJECT = '0555a464-8dda-484b-b0a2-d61b2ad2786c';
     /** The runtimes the live store builds are on (keep in step with apps/mobile/store-builds.json). */
-    private const LIVE_RUNTIMES = ['ios' => ['2.2.0', '2.2.2'], 'android' => ['2.2.2']];
+    private const LIVE_RUNTIMES = ['ios' => ['2.2.0', '2.2.2', '2.2.7'], 'android' => ['2.2.2', '2.2.7']];
     private const NOT_REPORTED = '(not reported)';
 
     /** ['rows' => [...], 'latest' => [platform => [runtime => [...]]], 'warnings' => [...]] or ['error' => ...]. */
