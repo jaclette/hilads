@@ -403,5 +403,15 @@
     "play": "Gioca la sfida di oggi",
     "todayEntry": "Nuovo qui? Cos'è Hilads?",
     "celebrationLink": "Cos'è Hilads?"
+  },
+  "photoRules": {
+    "title": "Regole delle foto",
+    "rule1": "Scatta tu la foto, oggi, per la sfida di oggi.",
+    "rule2": "Niente armi, violenza o cose pericolose o illegali.",
+    "rule3": "Niente nudità o contenuti sessuali.",
+    "rule4": "Niente odio, insulti o molestie.",
+    "rule5": "Non mostrare persone che non hanno accettato di comparire nella foto. Niente foto di bambini.",
+    "rule6": "Non mostrare dati privati: indirizzi, documenti, targhe, schermi.",
+    "footer": "Le foto che non rispettano queste regole vengono rimosse e perdono i punti. In caso di recidiva l'account può essere bloccato."
   }
 }

@@ -2967,7 +2967,7 @@ run($pdo, "ALTER TABLE daily_proofs ADD COLUMN IF NOT EXISTS is_seed BOOLEAN NOT
 // Replaced by uq_daily_proofs_challenge_user_v2 (Hilads suggestions, below): not re-created once that exists.
 run($pdo, "
     DO \$\$ BEGIN
-        IF NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'uq_daily_proofs_challenge_user_v2') THEN
+        IF NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname IN ('uq_daily_proofs_challenge_user_v2', 'uq_daily_proofs_challenge_user_v3')) THEN
             CREATE UNIQUE INDEX IF NOT EXISTS uq_daily_proofs_challenge_user ON daily_proofs (challenge_id, user_id) WHERE NOT is_seed;
         END IF;
     END \$\$
@@ -3256,8 +3256,19 @@ run($pdo, "
 // Reversal: DELETE FROM daily_proofs WHERE is_suggestion; restore the index; DROP COLUMN.
 run($pdo, "ALTER TABLE daily_proofs ADD COLUMN IF NOT EXISTS is_suggestion BOOLEAN NOT NULL DEFAULT false", 'daily_proofs.is_suggestion');
 run($pdo, "DROP INDEX IF EXISTS uq_daily_proofs_challenge_user", 'drop uq_daily_proofs_challenge_user');
-run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_daily_proofs_challenge_user_v2 ON daily_proofs (challenge_id, user_id) WHERE NOT is_seed AND NOT is_suggestion",
-    'uq_daily_proofs_challenge_user_v2');
+run($pdo, "
+    DO \$\$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'uq_daily_proofs_challenge_user_v3') THEN
+            CREATE UNIQUE INDEX IF NOT EXISTS uq_daily_proofs_challenge_user_v2 ON daily_proofs (challenge_id, user_id) WHERE NOT is_seed AND NOT is_suggestion;
+        END IF;
+    END \$\$
+", 'uq_daily_proofs_challenge_user_v2');
+// A photo a moderator removed no longer counts as played (owner, 2026-12-21): the player can post a new
+// one while the challenge is open, so the one-photo-per-challenge index leaves removed rows out (v3).
+// Reversal: delete the newer of any two rows per (challenge, user), then recreate v2 and drop v3.
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_daily_proofs_challenge_user_v3 ON daily_proofs (challenge_id, user_id)
+            WHERE NOT is_seed AND NOT is_suggestion AND moderation_status <> 'removed'", 'uq_daily_proofs_challenge_user_v3');
+run($pdo, "DROP INDEX IF EXISTS uq_daily_proofs_challenge_user_v2", 'drop uq_daily_proofs_challenge_user_v2');
 
 // The Today hero's short headline (SPEC 9.3, 45 characters): {en, fr, ...}; the
 // challenge text is shown when absent. Reversal: DROP COLUMN headline_i18n.

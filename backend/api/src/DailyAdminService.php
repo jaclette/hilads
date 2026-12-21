@@ -539,8 +539,13 @@ final class DailyAdminService
      * Admin removal: the proof stays for the record as 'removed' (never shown,
      * blocks a repost), its points are taken back and its channel cards deleted.
      */
-    public static function removeProof(string $proofId, ?string $reason = null): void
+    public static function removeProof(string $proofId, ?string $reason = null, ?string $reasonKey = null): void
     {
+        // A reason from the back office's list (PhotoRemovedNotify::REASONS): stored as its label, and the
+        // player is told (owner, 2026-12-21). A free-text reason (older forms) tells nobody.
+        if (PhotoRemovedNotify::isReason($reasonKey)) {
+            $reason = PhotoRemovedNotify::REASONS[$reasonKey] . ($reason !== null && trim($reason) !== '' ? ' - ' . trim($reason) : '');
+        }
         $before = DailyProofRepository::findById($proofId);
         if ($before === null) {
             throw new InvalidArgumentException('Proof not found.');
@@ -569,6 +574,9 @@ final class DailyAdminService
         DailyCards::hideProof($proofId, $before['city_id']);
         DailyPresence::forget($before['city_id'] ?? null, $before['challenge_id'] ?? null);
         self::audit('daily_proof.remove', 'daily_proof', $proofId, $before, DailyProofRepository::findById($proofId));
+        if ($before['moderation_status'] !== 'removed' && PhotoRemovedNotify::isReason($reasonKey)) {
+            PhotoRemovedNotify::onRemoved($before, (string) $reasonKey);
+        }
     }
 
     // ── Import ───────────────────────────────────────────────────────────────

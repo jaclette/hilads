@@ -10,6 +10,10 @@ admin_require_login();
 require_once __DIR__ . '/daily_common.php';
 
 $self = '/admin/daily/today';
+// The removal reason, from the list the player sees (PhotoRemovedNotify, 2026-12-21).
+$reasonSelect = '<select name="reason_key" required><option value="">Reason…</option>'
+    . implode('', array_map(static fn($k, $l) => '<option value="' . htmlspecialchars($k) . '">' . htmlspecialchars($l) . '</option>',
+        array_keys(PhotoRemovedNotify::REASONS), PhotoRemovedNotify::REASONS)) . '</select>';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
@@ -19,7 +23,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'approve'         => daily_action(fn() => DailyModerationService::approveProof($proof), 'Approved - it is live with its cards.', $self . '#queue'),
         'reject'          => daily_action(fn() => DailyModerationService::rejectProof($proof, (string) ($p['reason'] ?? '')), 'Rejected - the author sees your reason.', $self . '#queue'),
         'dismiss_reports' => daily_action(fn() => DailyModerationService::resolveReports($proof, 'dismissed'), 'Reports dismissed.', $self . '#queue'),
-        'remove_proof'    => daily_action(fn() => DailyAdminService::removeProof($proof, (string) ($p['reason'] ?? '')), 'Proof removed.', $self . '#latest'),
+        'remove_proof'    => daily_action(function () use ($proof, $p) {
+            if (!PhotoRemovedNotify::isReason($p['reason_key'] ?? null)) throw new InvalidArgumentException('Pick a reason for the removal (the player is told).');
+            DailyAdminService::removeProof($proof, (string) ($p['reason'] ?? ''), (string) $p['reason_key']);
+        }, 'Proof removed. The player is told why.', $self . '#latest'),
         'keep_comment'    => daily_action(fn() => PhotoComments::resolveReports((int) ($p['comment_id'] ?? 0), 'keep'), 'Comment kept (reports dismissed).', $self . '#comments'),
         'remove_comment'  => daily_action(fn() => PhotoComments::resolveReports((int) ($p['comment_id'] ?? 0), 'remove'), 'Comment removed.', $self . '#comments'),
         'remove_twist'    => daily_action(fn() => DailyAdminService::removeTwist((string) ($p['twist_id'] ?? '')), 'Twist removed.', $self . '#twists'),
@@ -157,7 +164,7 @@ daily_styles();
                         <button class="btn btn-secondary btn-sm" type="submit">Keep (dismiss reports)</button></form>
                     <form method="POST" action="<?= $self ?>" class="daily-inline" style="margin-top:6px"><?= csrf_input() ?>
                         <input type="hidden" name="action" value="remove_proof"><input type="hidden" name="proof_id" value="<?= dh($r['id']) ?>">
-                        <input type="text" name="reason" placeholder="Reason (the author sees it)">
+                        <?= $reasonSelect ?>
                         <button class="btn btn-danger btn-sm" type="submit">Remove</button></form>
                 </td>
             </tr>
@@ -203,7 +210,7 @@ daily_styles();
             <td class="td-actions" style="min-width:300px">
                 <form method="POST" action="<?= $self ?>" class="daily-inline" onsubmit="return confirm('Remove this proof and its cards?')"><?= csrf_input() ?>
                     <input type="hidden" name="action" value="remove_proof"><input type="hidden" name="proof_id" value="<?= dh($r['id']) ?>">
-                    <input type="text" name="reason" placeholder="Reason (the author sees it)">
+                    <?= $reasonSelect ?>
                     <button class="btn btn-danger btn-sm" type="submit">Remove</button></form>
             </td>
         </tr>

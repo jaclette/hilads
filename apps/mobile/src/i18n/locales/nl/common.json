@@ -401,5 +401,15 @@
     "play": "Speel de challenge van vandaag",
     "todayEntry": "Nieuw hier? Wat is Hilads?",
     "celebrationLink": "Wat is Hilads?"
+  },
+  "photoRules": {
+    "title": "Fotoregels",
+    "rule1": "Maak de foto zelf, vandaag, voor de challenge van vandaag.",
+    "rule2": "Geen wapens, geweld of iets gevaarlijks of illegaals.",
+    "rule3": "Geen naakt of seksuele inhoud.",
+    "rule4": "Geen haat, beledigingen of intimidatie.",
+    "rule5": "Laat geen mensen zien die niet hebben ingestemd om op de foto te staan. Geen foto's van kinderen.",
+    "rule6": "Laat geen privégegevens zien: adressen, documenten, kentekens, schermen.",
+    "footer": "Foto's die deze regels breken, worden verwijderd en verliezen hun punten. Bij herhaling kan het account worden geblokkeerd."
   }
 }

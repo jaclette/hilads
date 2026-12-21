@@ -13,8 +13,10 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
  * where you are, snap a photo, it goes on the map and gets votes (Language:
  * in today's proofs). "Open the camera" or "Remind me later".
  */
-export function HowItWorksSheet({ visible, placeTheme, onCamera, onLater, onClose }: {
+export function HowItWorksSheet({ visible, placeTheme, onCamera, onLater, onClose, onRules }: {
   visible: boolean; placeTheme: boolean; onCamera: () => void; onLater: () => void; onClose: () => void;
+  /** The Photo rules page (2026-12-21). */
+  onRules?: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -37,6 +39,7 @@ export function HowItWorksSheet({ visible, placeTheme, onCamera, onLater, onClos
       </View>
       <Button label={t('howItWorks.camera')} icon="camera-outline" onPress={onCamera} style={styles.cta} testID="how-camera" />
       <Button variant="link" label={t('howItWorks.later')} onPress={onLater} />
+      {onRules && <Button variant="link" label={t('photoRules.title', { ns: 'common' })} onPress={onRules} testID="how-rules" />}
     </Sheet>
   );
 }

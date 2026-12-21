@@ -292,7 +292,8 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
         ) : null}
       </View>
       <HowItWorksSheet visible={howOpen} placeTheme={placeTheme}
-                       onCamera={() => { howDone('camera'); onCta(); }} onLater={remindLater} onClose={() => howDone('dismissed')} />
+                       onCamera={() => { howDone('camera'); onCta(); }} onLater={remindLater} onClose={() => howDone('dismissed')}
+                       onRules={() => { setHowOpen(false); router.push('/photo-rules?source=how_it_works' as never); }} />
     </View>
   );
 }

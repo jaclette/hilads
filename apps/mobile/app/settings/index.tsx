@@ -100,6 +100,8 @@ export default function SettingsHub() {
             <RowGroup>
               <ListRow icon="help-circle-outline" tone={tone('only_here')} title={t('whatsHilads.title', { ns: 'common' })}
                        onPress={() => router.push('/whats-hilads?source=settings' as never)} />
+              <ListRow icon="camera-outline" tone={tone('night_out')} title={t('photoRules.title', { ns: 'common' })} divider
+                       onPress={() => router.push('/photo-rules?source=settings' as never)}/>
               <AppearanceRow divider tone={tone('local_find')} />
               <LanguageRow divider tone={tone('get_around')} />
               <DirectionsRow divider tone={tone('hidden_gem')} />
@@ -138,6 +140,8 @@ export default function SettingsHub() {
             <RowGroup>
               <ListRow icon="help-circle-outline" tone={tone('only_here')} title={t('whatsHilads.title', { ns: 'common' })}
                        onPress={() => router.push('/whats-hilads?source=settings' as never)} />
+              <ListRow icon="camera-outline" tone={tone('night_out')} title={t('photoRules.title', { ns: 'common' })} divider
+                       onPress={() => router.push('/photo-rules?source=settings' as never)}/>
               <AppearanceRow divider tone={tone('local_find')} />
               <LanguageRow divider tone={tone('get_around')} />
               <DirectionsRow divider tone={tone('hidden_gem')} />

@@ -19,11 +19,11 @@ $url    = fn (array $over = []): string => $self . '?' . http_build_query(array_
                                             fn ($v) => $v !== null && $v !== '' && $v !== 1));
 $canEdit = admin_can_edit('moderation');
 
-/** Take one photo out of the app (by its source), mark it seen and removed. */
-$remove = function (array $row) use ($pdo): void {
+/** Take one photo out of the app (by its source), mark it seen and removed. A Daily photo's player is told why. */
+$remove = function (array $row, string $reasonKey) use ($pdo): void {
     if ($row['removed_at'] !== null) return;
     if ($row['source'] === 'daily') {
-        DailyAdminService::removeProof($row['ref_id'], 'Removed by a moderator.');
+        DailyAdminService::removeProof($row['ref_id'], null, $reasonKey);
     } elseif ($row['source'] === 'chat') {
         // Same as Messages › Delete: the app shows its "deleted" placeholder.
         $pdo->prepare("UPDATE messages SET content = '', image_url = NULL, deleted_at = now() WHERE id = ? AND deleted_at IS NULL")->execute([$row['ref_id']]);
@@ -35,7 +35,8 @@ $remove = function (array $row) use ($pdo): void {
     }
     $pdo->prepare('UPDATE photo_watch SET removed_at = now(), seen_at = coalesce(seen_at, now()) WHERE id = ?')->execute([$row['id']]);
     AdminAuth::log('photo.remove', 'photo', (string) $row['id'],
-        ['source' => $row['source'], 'ref' => $row['ref_id'], 'author' => $row['author'], 'reports' => (int) $row['report_count'], 'url' => $row['url']], ['removed' => true]);
+        ['source' => $row['source'], 'ref' => $row['ref_id'], 'author' => $row['author'], 'reports' => (int) $row['report_count'], 'url' => $row['url']],
+        ['removed' => true, 'reason' => $reasonKey]);
 };
 
 /** Dismiss its reports; a photo the reports had hidden comes back. */
@@ -94,16 +95,19 @@ if ($method === 'POST') {
             $n = PhotoWatch::markSeen($ids);
             AdminAuth::log('photo.seen', 'photo', null, null, ['ids' => $ids, 'marked' => $n]);
             flash_set('success', $n === 1 ? '1 photo marked as checked.' : "{$n} photos marked as checked.");
+        } elseif ($do === 'remove' && !PhotoRemovedNotify::isReason($_POST['reason'] ?? null)) {
+            flash_set('error', 'Pick a reason for the removal first (above the list). The player is told.');
         } elseif ($do === 'remove' || $do === 'keep') {
+            $reasonKey = (string) ($_POST['reason'] ?? '');
             $done = 0;
             foreach ($ids as $id) {
                 $row = PhotoWatch::find($id);
                 if ($row === null) continue;
-                $do === 'remove' ? $remove($row) : $keep($row);
+                $do === 'remove' ? $remove($row, $reasonKey) : $keep($row);
                 $done++;
             }
             flash_set('success', ($do === 'remove' ? 'Removed ' : 'Kept ') . ($done === 1 ? '1 photo.' : "{$done} photos.")
-                . ($do === 'keep' ? ' Their reports are dismissed.' : ''));
+                . ($do === 'keep' ? ' Their reports are dismissed.' : ' Daily photo players are told why, and can post again while the challenge is open.'));
         }
     } catch (InvalidArgumentException $e) {
         flash_set('error', $e->getMessage());
@@ -189,6 +193,13 @@ $alertsOn = AppConfig::adminPhotoAlerts();
     <form method="POST" action="<?= ui_e($url()) ?>" data-bulk>
         <?= csrf_input() ?>
         <?php if ($canEdit): ?>
+        <div style="display:flex;align-items:center;gap:8px;margin:0 0 10px">
+            <label for="remove-reason" class="hint" style="margin:0">Reason for Remove (the player is told)</label>
+            <select id="remove-reason" name="reason" style="max-width:300px">
+                <option value="">Pick a reason…</option>
+                <?php foreach (PhotoRemovedNotify::REASONS as $k => $label): ?><option value="<?= ui_e($k) ?>"><?= ui_e($label) ?></option><?php endforeach; ?>
+            </select>
+        </div>
         <div class="bulk" hidden>
             <span><span class="bulk-count">0</span> selected</span>
             <button class="btn btn-sm" name="do" value="seen">Mark checked</button>

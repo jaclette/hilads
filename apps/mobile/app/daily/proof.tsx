@@ -1010,6 +1010,11 @@ function DailyProofScreenContent() {
             {...captionNext}
           />
           <Text style={[styles.counter, caption.length > CAPTION_MAX - 15 && styles.counterNear]}>{caption.length} / {CAPTION_MAX}</Text>
+          {/* Photo rules (2026-12-21): a small link, on its own page (the draft is kept). */}
+          <TouchableOpacity onPress={() => router.push('/photo-rules?source=caption' as never)} accessibilityRole="link" hitSlop={8}
+                            style={styles.rulesLink} testID="proof-photo-rules">
+            <Text style={styles.link}>{t('photoRules.title', { ns: 'common' })}</Text>
+          </TouchableOpacity>
 
           <Text style={styles.label}>{compare?.priceLabel ? t('proof.priceFor', { label: compare.priceLabel }) : t('proof.price')}</Text>
           <View style={styles.priceRow}>
@@ -1089,6 +1094,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   photoWrap:   { gap: Space.sm },
   photoActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Space.md },
   photo:       { width: '100%', aspectRatio: 1, borderRadius: 18, backgroundColor: c.bg3 },
+  rulesLink:   { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' },
   retake:      { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: 44, paddingHorizontal: Space.lg, borderRadius: Radius.full, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.bg2 },
   retakeText:  { fontSize: FontSizes.sm, fontWeight: '700', color: c.text },
   placeRow:    { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 52, paddingHorizontal: Space.lg, borderRadius: Radius.card, backgroundColor: c.bg2, borderWidth: 1.5, borderColor: c.line },

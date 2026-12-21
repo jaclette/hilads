@@ -363,9 +363,15 @@ final class DailyProofRepository
         return array_values(array_filter(array_map(static fn(string $id): ?array => $byId[$id] ?? null, $ids)));
     }
 
+    /**
+     * My proof for a challenge. A photo a moderator removed doesn't count (owner, 2026-12-21): the
+     * challenge reopens for me until its usual close (a new photo can be posted; the removed row stays
+     * for the record, outside the one-proof-per-challenge index).
+     */
     public static function findMine(string $challengeId, string $userId): ?array
     {
-        $stmt = Database::pdo()->prepare(self::SELECT . " WHERE p.challenge_id = ? AND p.user_id = ?");
+        $stmt = Database::pdo()->prepare(self::SELECT . " WHERE p.challenge_id = ? AND p.user_id = ? AND p.moderation_status <> 'removed'
+                                         ORDER BY p.created_at DESC LIMIT 1");
         $stmt->execute([$challengeId, $userId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;

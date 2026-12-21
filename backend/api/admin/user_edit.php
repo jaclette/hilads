@@ -258,6 +258,14 @@ admin_nav('/admin/users');
             <span class="info-value">
                 <?= $user['google_id'] ? 'Google' : ($user['email'] ? 'Email and password' : 'Nothing (guest)') ?>
             </span>
+            <?php
+            // Daily photos a moderator removed (2026-12-21): a count to watch, no automatic ban.
+            $rmSt = $pdo->prepare("SELECT count(*) FROM daily_proofs WHERE user_id = ? AND moderation_status = 'removed' AND NOT is_seed");
+            $rmSt->execute([$user['id']]);
+            $removedPhotos = (int) $rmSt->fetchColumn();
+            ?>
+            <span class="info-label">Removed photos</span>
+            <span class="info-value" style="<?= $removedPhotos > 0 ? 'color:var(--bad);font-weight:700' : '' ?>"><?= $removedPhotos ?></span>
             <?php if ($user['guest_id']): ?>
             <span class="info-label">Guest ID</span>
             <span class="info-value"><?= htmlspecialchars($user['guest_id'], ENT_QUOTES) ?></span>

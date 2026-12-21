@@ -105,7 +105,8 @@ $stmt = $pdo->prepare("
     SELECT u.id, u.display_name, u.username, u.email, u.google_id, u.profile_photo_url, u.profile_thumb_photo_url,
            u.home_city, u.guest_id, u.created_at, u.is_fake, u.is_demo, u.is_review, u.deleted_at, u.vibe, u.score_alltime,
            s.country AS su_country, s.city AS su_city, s.platform AS su_platform, s.app_version AS su_version,
-           u.last_seen_at, u.last_seen_platform, u.last_seen_app_version, u.last_seen_city_id, u.current_city_id
+           u.last_seen_at, u.last_seen_platform, u.last_seen_app_version, u.last_seen_city_id, u.current_city_id,
+           (SELECT count(*) FROM daily_proofs rp WHERE rp.user_id = u.id AND rp.moderation_status = 'removed' AND NOT rp.is_seed) AS removed_photos
     $baseQuery
     ORDER BY " . ($seenBefore !== null ? "(u.created_at > {$seenBefore} AND u.deleted_at IS NULL AND NOT u.is_review AND NOT u.is_demo AND NOT u.is_fake) DESC, " : '') . "$orderBy
     LIMIT :lim OFFSET :off
@@ -235,6 +236,9 @@ admin_nav('/admin/users');
                         if ($u['is_fake']) $tags[] = '<span class="badge b-violet">Seeded</span>';
                         if ($u['is_demo'] ?? false) $tags[] = '<span class="badge b-violet">Demo</span>';
                         if ($u['is_review'] ?? false) $tags[] = '<span class="badge b-mute">Store review</span>';
+                        // Daily photos a moderator removed (2026-12-21): shown, never an automatic ban.
+                        if ((int) ($u['removed_photos'] ?? 0) > 0) $tags[] = '<span class="badge b-bad" title="Daily photos removed by a moderator">'
+                            . (int) $u['removed_photos'] . ' removed photo' . ((int) $u['removed_photos'] === 1 ? '' : 's') . '</span>';
                         echo $tags ? implode(' ', $tags) : '<span class="badge b-ok">Active</span>'; ?></td>
                     <td><div class="row-actions" style="display:flex;gap:6px;justify-content:flex-end">
                         <?php if (!$isDeleted): ?>

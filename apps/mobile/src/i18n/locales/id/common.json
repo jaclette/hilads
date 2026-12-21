@@ -397,5 +397,15 @@
     "play": "Main tantangan hari ini",
     "todayEntry": "Baru di sini? Apa itu Hilads?",
     "celebrationLink": "Apa itu Hilads?"
+  },
+  "photoRules": {
+    "title": "Aturan foto",
+    "rule1": "Ambil fotonya sendiri, hari ini, untuk tantangan hari ini.",
+    "rule2": "Tanpa senjata, kekerasan, atau apa pun yang berbahaya atau ilegal.",
+    "rule3": "Tanpa ketelanjangan atau konten seksual.",
+    "rule4": "Tanpa kebencian, hinaan, atau pelecehan.",
+    "rule5": "Jangan tampilkan orang yang tidak setuju ada di foto. Tanpa foto anak-anak.",
+    "rule6": "Jangan tampilkan data pribadi: alamat, dokumen, pelat nomor, layar.",
+    "footer": "Foto yang melanggar aturan ini dihapus dan kehilangan poinnya. Pelanggaran berulang bisa membuat akun diblokir."
   }
 }

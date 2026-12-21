@@ -401,5 +401,15 @@
     "play": "Laruin ang challenge ngayon",
     "todayEntry": "Bago ka rito? Ano ang Hilads?",
     "celebrationLink": "Ano ang Hilads?"
+  },
+  "photoRules": {
+    "title": "Mga patakaran sa photo",
+    "rule1": "Ikaw mismo ang kumuha ng photo, ngayong araw, para sa challenge ngayon.",
+    "rule2": "Bawal ang armas, karahasan, o anumang delikado o ilegal.",
+    "rule3": "Bawal ang kahubaran o sekswal na content.",
+    "rule4": "Bawal ang pagkapoot, insulto, o harassment.",
+    "rule5": "Huwag ipakita ang mga taong hindi pumayag na makunan. Bawal ang photo ng mga bata.",
+    "rule6": "Huwag ipakita ang pribadong detalye: address, dokumento, plaka, screen.",
+    "footer": "Inaalis ang mga photo na lumalabag sa mga patakarang ito at nawawala ang points nila. Kapag paulit-ulit, puwedeng ma-block ang account."
   }
 }
