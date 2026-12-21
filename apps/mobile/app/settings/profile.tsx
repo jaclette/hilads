@@ -38,7 +38,8 @@ export default function SettingsProfile() {
   const { t } = useTranslation('me');
   const insets = useSafeAreaInsets();
   const { account, setAccount, city } = useApp();
-  // ?focus=about: the About me field opens ready to type; ?focus=photo: the photo picker opens at once.
+  // ?focus=about: the About me field opens ready to type; ?focus=photo: the photo picker opens at once;
+  // ?focus=username: the username field, ready to type (the Passport card's "Pick your username").
   // ?source=: where it was opened from (analytics; settings when none).
   const { focus, source: sourceParam } = useLocalSearchParams<{ focus?: string; source?: string }>();
   const source = sourceParam ?? 'settings';
@@ -169,6 +170,7 @@ export default function SettingsProfile() {
         <ModePicker value={mode} onChange={k => setMode(mode === k ? null : k)} heading={cityName ? t('hub.modeIn', { city: cityName }) : undefined} />
         <TextField label={t('fieldUsername')} prefix="@" value={username} onChangeText={onUsername} placeholder={t('usernamePlaceholder')}
                    autoCapitalize="none" autoCorrect={false} maxLength={20} right={right} testID="settings-username"
+                   autoFocus={focus === 'username'}
                    error={(uStatus === 'taken' || uStatus === 'invalid') ? uReason : null} />
         {uStatus === 'available' && <Text style={styles.ok}>{t('available', { username })}</Text>}
         <View style={styles.field}>

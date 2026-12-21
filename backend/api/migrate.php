@@ -6275,4 +6275,16 @@ if ($has->fetchColumn() === false) {
     echo "  [skip] December 19 places already done\n";
 }
 
+// Usernames still as the generator made them (owner, 2026-12-21): users.username_generated, true from sign-up while
+// the player keeps the guest nickname ("tinycrab63"); the Passport card asks to pick one. Backfilled once, when the
+// column is added, from the generator's pattern (adjective + noun + digits). Reversal: DROP COLUMN.
+require_once __DIR__ . '/src/NicknameGenerator.php';
+$hasGen = $pdo->query("SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'username_generated'")->fetchColumn();
+run($pdo, "ALTER TABLE users ADD COLUMN IF NOT EXISTS username_generated BOOLEAN NOT NULL DEFAULT false", 'users.username_generated');
+if ($hasGen === false) {
+    $st = $pdo->prepare("UPDATE users SET username_generated = true WHERE lower(username) ~ ? AND deleted_at IS NULL");
+    $st->execute([NicknameGenerator::sqlPattern()]);
+    echo "  [ok] username_generated backfilled: " . $st->rowCount() . " accounts\n";
+}
+
 echo "\nDone.\n";

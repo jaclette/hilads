@@ -5,7 +5,7 @@ import { track } from '@/services/analytics';
 
 /**
  * Profile completion (owner, 2026-12-19, docs/mockups/passport-incomplete.html). A profile is incomplete
- * without a photo or without a bio (username and Local/Exploring don't count). While it is, the Passport
+ * without a photo, without a bio, or with the generated username (2026-12-21; Local/Exploring don't count). While it is, the Passport
  * tab shows a card at the top and its icon a dot, until dismissed: the first close hides them for
  * DISMISS_DAYS, they come back once, the second close hides them for good. Both go the moment the
  * profile is complete. The first time it becomes complete, the Passport card shows "Passport complete"
@@ -46,6 +46,8 @@ function load(id: string | null) {
 }
 
 export interface ProfileCompletion {
+  /** A username of their own (not the generated "tinycrab63"); true for older servers. */
+  hasUsername: boolean;
   hasPhoto: boolean;
   hasBio: boolean;
   incomplete: boolean;
@@ -64,7 +66,8 @@ export function useProfileCompletion(): ProfileCompletion {
   const state = useSyncExternalStore(subscribe, snapshot, snapshot);
   const hasPhoto = !!account?.profile_photo_url;
   const hasBio = !!account?.about_me?.trim();
-  const incomplete = !!account && (!hasPhoto || !hasBio);
+  const hasUsername = !account?.username_generated;
+  const incomplete = !!account && (!hasPhoto || !hasBio || !hasUsername);
   const ready = state.loaded && state.id === id;
   const s = state.saved;
   // The moment the screen mounted: enough to tell whether a dismissal's 7 days are over.
@@ -73,11 +76,11 @@ export function useProfileCompletion(): ProfileCompletion {
   useEffect(() => { if (ready && incomplete && !s.sawIncomplete) save({ sawIncomplete: true }); }, [ready, incomplete, s.sawIncomplete]);
   const snoozed = s.dismissals >= 2 || (s.dismissals === 1 && s.dismissedAt !== null && now - s.dismissedAt < DISMISS_DAYS * 86_400_000);
   return {
-    hasPhoto, hasBio, incomplete,
+    hasUsername, hasPhoto, hasBio, incomplete,
     show: ready && incomplete && !snoozed,
     celebrate: ready && !incomplete && !!account && s.sawIncomplete && !s.celebrated,
     dismiss: () => {
-      track('profile_completion_dismissed', { photo: hasPhoto, bio: hasBio, times: s.dismissals + 1 });
+      track('profile_completion_dismissed', { username: hasUsername, photo: hasPhoto, bio: hasBio, times: s.dismissals + 1 });
       save({ dismissedAt: Date.now(), dismissals: s.dismissals + 1 });
     },
     celebrated: () => save({ celebrated: true }),

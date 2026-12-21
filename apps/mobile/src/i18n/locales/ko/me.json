@@ -958,7 +958,8 @@
     "why": "얼굴 사진과 몇 마디가 있으면 인사받기 쉬워요.",
     "addPhoto": "사진 추가",
     "writeWords": "몇 마디 쓰기",
-    "done": "여권 완성"
+    "done": "여권 완성",
+    "pickUsername": "사용자 이름 정하기"
   },
   "profileSaved": "프로필을 저장했어요"
 }

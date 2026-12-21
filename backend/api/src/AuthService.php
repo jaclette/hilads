@@ -611,6 +611,8 @@ class AuthService
                 'guest_id'      => $guestId,
                 'mode'          => 'exploring',
             ]);
+            // Still the generated name (the guest nickname): the Passport card asks to pick one (2026-12-21).
+            if (NicknameGenerator::isGenerated($user['username'] ?? null)) NicknameGenerator::markGenerated((string) $user['id'], true);
         } catch (\RuntimeException $e) {
             if ($e->getMessage() === 'email_already_exists') {
                 Response::json(['error' => 'An account with this email already exists', 'code' => 'email_taken'], 409);
@@ -833,6 +835,8 @@ class AuthService
             'guest_id'          => $user['guest_id']  ?? null,
             // Security audit H3: a contest counts this account's points once its email is confirmed.
             'email_verified'    => !empty($user['email_verified_at']),
+            // The username is still the generated one ("tinycrab63"): the Passport card's "Pick your username" (2026-12-21).
+            'username_generated' => !empty($user['username_generated']) && NicknameGenerator::isGenerated($user['username'] ?? null),
             // Sign-up without the code (2026-12-17): created on its address alone, not confirmed yet (a code before the
             // first photo); the confirmation email bounced (asked to correct it); the address was taken back by its owner.
             'email_pending'     => class_exists('EmailClaim') && EmailClaim::isPending($user),

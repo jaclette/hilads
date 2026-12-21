@@ -990,7 +990,8 @@
     "why": "Es más fácil saludar a alguien con cara y unas palabras.",
     "addPhoto": "Añade tu foto",
     "writeWords": "Escribe unas palabras",
-    "done": "Pasaporte completo"
+    "done": "Pasaporte completo",
+    "pickUsername": "Elige tu nombre de usuario"
   },
   "profileSaved": "Perfil guardado"
 }

@@ -1933,6 +1933,10 @@ $router->add('PUT', '/api/v1/profile', function () {
 
     try {
         $updated = UserRepository::update($user['id'], $fields);
+        // A username of their own now: no longer the generated one (2026-12-21).
+        if (isset($fields['username']) && strtolower($fields['username']) !== strtolower((string) ($user['username'] ?? '')) && !empty($user['username_generated'])) {
+            NicknameGenerator::markGenerated($user['id'], false);
+        }
     } catch (\RuntimeException $e) {
         if ($e->getMessage() === 'username_taken') Response::json(['error' => 'That username is taken'], 409);
         throw $e;

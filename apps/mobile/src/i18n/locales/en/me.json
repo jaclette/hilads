@@ -976,7 +976,8 @@
     "why": "Players with a face and a few words are easier to say hi to.",
     "addPhoto": "Add your photo",
     "writeWords": "Write a few words",
-    "done": "Passport complete"
+    "done": "Passport complete",
+    "pickUsername": "Pick your username"
   },
   "profileSaved": "Profile saved"
 }

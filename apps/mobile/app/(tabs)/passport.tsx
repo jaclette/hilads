@@ -78,7 +78,7 @@ export default function PassportScreen() {
   const [help, setHelp]   = useState(false);
   // Profile completion (2026-12-19): the card above the passport while the photo or the bio is missing.
   const completion = useProfileCompletion();
-  const editProfile = (source: ProfileEditSource, focus?: 'photo' | 'about') =>
+  const editProfile = (source: ProfileEditSource, focus?: 'photo' | 'about' | 'username') =>
     router.push({ pathname: '/settings/profile', params: { source, ...(focus ? { focus } : {}) } } as never);
   const [share, setShare] = useState<ShareContent | null>(null);
   // The tab: "?focus=week" opens Progress; else the one I opened last (this session, then the device), Stamps the first time.
@@ -232,7 +232,8 @@ export default function PassportScreen() {
       <ScrollView ref={scroller} contentContainerStyle={styles.scroll} stickyHeaderIndices={[1]}>
         <View style={styles.cardWrap}>
           {completion.show && (
-            <CompletionCard hasPhoto={completion.hasPhoto} hasBio={completion.hasBio}
+            <CompletionCard hasUsername={completion.hasUsername} hasPhoto={completion.hasPhoto} hasBio={completion.hasBio}
+                            onUsername={() => editProfile('completion_card', 'username')}
                             onPhoto={() => editProfile('completion_card', completion.hasPhoto ? undefined : 'photo')}
                             onBio={() => editProfile('completion_card', 'about')} onClose={completion.dismiss} />
           )}

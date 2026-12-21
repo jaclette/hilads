@@ -9,8 +9,8 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
  * the Passport tab while the profile has no photo or no bio. Two rows, checked when done: Add your photo (opens
  * the photo picker), Write a few words (opens About me, ready to type). The close hides it (useProfileCompletion).
  */
-export function CompletionCard({ hasPhoto, hasBio, onPhoto, onBio, onClose }: {
-  hasPhoto: boolean; hasBio: boolean; onPhoto: () => void; onBio: () => void; onClose: () => void;
+export function CompletionCard({ hasUsername = true, hasPhoto, hasBio, onUsername, onPhoto, onBio, onClose }: {
+  hasUsername?: boolean; hasPhoto: boolean; hasBio: boolean; onUsername?: () => void; onPhoto: () => void; onBio: () => void; onClose: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -30,8 +30,10 @@ export function CompletionCard({ hasPhoto, hasBio, onPhoto, onBio, onClose }: {
       <Pressable onPress={onClose} style={styles.close} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('close', { ns: 'common' })} testID="completion-close">
         <Ionicons name="close" size={16} color={colors.muted} />
       </Pressable>
-      <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={1.4}>{t(hasPhoto ? 'completion.titleBio' : 'completion.titlePhoto')}</Text>
+      <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={1.4}>{t(!hasPhoto ? 'completion.titlePhoto' : !hasBio ? 'completion.titleBio' : 'completion.pickUsername')}</Text>
       <Text style={styles.why} maxFontSizeMultiplier={1.5}>{t('completion.why')}</Text>
+      {/* Pick your username (2026-12-21): only while it's still the generated one, above photo and bio. */}
+      {!hasUsername && onUsername && row(false, t('completion.pickUsername'), onUsername, false, 'completion-username')}
       {row(hasPhoto, t('completion.addPhoto'), onPhoto, false, 'completion-photo')}
       {row(hasBio, t('completion.writeWords'), onBio, true, 'completion-bio')}
     </View>

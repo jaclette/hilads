@@ -599,6 +599,8 @@ export interface User {
   email?: string;
   /** Security audit H3: the address is confirmed (link or code). */
   email_verified?: boolean;
+  /** The username is still the generated one ("tinycrab63"): the Passport card's "Pick your username" (2026-12-21). */
+  username_generated?: boolean;
   /** Sign-up without the code (2026-12-17): created on its address alone, not confirmed yet (a code before the first photo). */
   email_pending?: boolean;
   /** The confirmation email bounced: the app asks the player to correct the address. */
