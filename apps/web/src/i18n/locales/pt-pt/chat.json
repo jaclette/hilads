@@ -62,6 +62,7 @@
   "hi": {
     "title": "Hi {{city}}",
     "titleWorld": "Hi World",
+    "cityLine": "O chat da tua cidade. Locais e visitantes, todos no mesmo sítio.",
     "here_one": "{{count}} aqui agora",
     "here_other": "{{count}} aqui agora",
     "members_one": "{{count}} membro",

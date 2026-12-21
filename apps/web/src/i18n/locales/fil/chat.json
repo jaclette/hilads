@@ -58,6 +58,7 @@
   "hi": {
     "title": "Hi {{city}}",
     "titleWorld": "Hi World",
+    "cityLine": "Ang chat ng lungsod mo. Mga lokal at bisita, nasa iisang lugar.",
     "here_one": "{{count}} narito ngayon",
     "here_other": "{{count}} narito ngayon",
     "members_one": "{{count}} member",

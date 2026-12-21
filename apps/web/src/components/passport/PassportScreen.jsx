@@ -12,7 +12,7 @@ import { THEME_KEYS, themeName } from '../map/spotsShared'
 import { themeIcon } from '../../lib/icons'
 import { shareLink } from '../../lib/shareLink'
 import Icon from '../Icon'
-import HeaderArt from '../HeaderArt'
+import { InkStamp } from '../TitleShapes'
 import { themeColor } from '../joy/Joy'
 import { RankMedal } from '../daily/dailyShared'
 import { useBackLayer } from '../../lib/backLayers'
@@ -93,12 +93,14 @@ export default function PassportScreen({ inbox = null, account, guestName, guest
   // The city changed: the ranks are per city.
   useEffect(() => { setProg(null) }, [cityKey]) // eslint-disable-line react-hooks/set-state-in-effect
 
+  // The stamp's city: the home city, else the one I'm in.
+  const stampCity = stats?.homeCity?.name ? shortCityName(stats.homeCity.name) : city
   const header = (
-    <div className="pp-header has-art">
-      <HeaderArt kind="passport" />
-      <div className="tab-heading">
-        <h1 className="pp-title">{t('passport.title')}</h1>
-      </div>
+    <div className="pp-header">
+      {/* The title is an ink stamp (owner, 2026-12-21, as the app): PASSPORT, then HILADS · the home city · the year. */}
+      <InkStamp label={t('passport.title')} title={t('passport.title').toLocaleUpperCase(i18n.language)}
+                line={['HILADS', stampCity, String(new Date().getFullYear())].filter(Boolean).join(' · ').toLocaleUpperCase(i18n.language)} />
+      <span className="hi-grow" />
       {inbox}
       <button type="button" className="v3-round" onClick={onSettings} aria-label={t('settings')}>
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

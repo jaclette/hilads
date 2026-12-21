@@ -14185,3 +14185,33 @@ div.tr-status { cursor: default; }
 .text-menu { z-index: 1100; }
 .text-menu-quote { margin: 0 0 var(--sp-4); color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 [data-hold-text] { pointer-events: auto; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; cursor: default; }
+
+/* ── Screen titles as objects (owner, 2026-12-21, docs/mockups/screen-titles.html, as the app) ── */
+.ts-bubble { flex: 0 1 auto; min-width: 0; margin: 0; padding-bottom: 4px; border-radius: 18px 18px 18px 6px; background: #B8461A; animation: ts-pop .38s cubic-bezier(.34, 1.56, .64, 1) both; }
+.ts-bubble--world { background: #094541; }
+.ts-bubble-in { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 clamp(10px, 3.5vw, 14px); border-radius: 18px 18px 18px 6px; background: #E8642A; color: #FFFFFF; min-width: 0; }
+.ts-bubble--world .ts-bubble-in { background: #0F6660; }
+.ts-bubble--lg .ts-bubble-in { height: 52px; padding: 0 16px; }
+.ts-bubble-text { flex: 1; min-width: 0; overflow: hidden; font-size: clamp(19px, 6vw, 24px); font-weight: 800; letter-spacing: -0.2px; }
+.ts-bubble--lg .ts-bubble-text { font-size: clamp(24px, 7.5vw, 30px); }
+.ts-flag { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+@keyframes ts-pop { from { transform: scale(.82); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ts-bubble { animation: none; } }
+.ts-hello { display: flex; flex-wrap: wrap; column-gap: 8px; height: 19px; line-height: 19px; margin: 0; overflow: hidden; white-space: nowrap; font-size: 13.5px; font-weight: 600; color: var(--muted2); }
+.ts-hello b { font-weight: 800; color: var(--text); }
+.ts-here { display: flex; align-items: center; gap: 5px; margin: 3px 0 0; font-size: 12px; font-weight: 700; color: var(--muted2); }
+.ts-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.ts-beside { flex: 1; min-width: 0; }
+.ts-under { display: flex; flex-direction: column; gap: 8px; padding: 0 0 4px; }
+.ts-city-line { margin: 0; font-size: 13.5px; line-height: 18px; color: var(--muted2); }
+.ts-stamp { flex: 0 1 auto; min-width: 0; margin: 4px 0; transform: rotate(-4deg); border: 2.5px solid var(--primary-text); border-radius: 12px; padding: 3px; color: var(--primary-text); }
+.ts-stamp-in { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1.5px solid var(--primary-text); border-radius: 8px; padding: 5px 12px; }
+.ts-stamp-title { display: block; min-width: 0; font-size: 23px; line-height: 1.1; font-weight: 800; letter-spacing: 3px; }
+.ts-stamp-line { display: block; min-width: 0; font-size: 9.5px; font-weight: 800; letter-spacing: 2px; margin-top: 4px; }
+
+/* A chat header with a bubble: tighter gaps so the bubble keeps its words on a phone. */
+.chat-top--art { gap: 6px; }
+.chat-top--art > .v3-round, .chat-top--art > button.v3-round { width: 40px; height: 40px; }
+.chat-top--art .ts-bubble-in { gap: 6px; }
+/* Narrow phones: no share button here (the app's chat header has none), the bubble keeps the city's name. */
+@media (max-width: 400px) { .chat-top--art .chat-top-share { display: none; } }

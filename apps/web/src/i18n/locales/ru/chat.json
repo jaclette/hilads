@@ -66,6 +66,7 @@
   "hi": {
     "title": "Hi {{city}}",
     "titleWorld": "Hi World",
+    "cityLine": "Чат твоего города. Местные и гости, все в одном месте.",
     "here_one": "сейчас здесь {{count}}",
     "here_few": "сейчас здесь {{count}}",
     "here_many": "сейчас здесь {{count}}",

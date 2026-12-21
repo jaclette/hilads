@@ -54,6 +54,7 @@
   "hi": {
     "title": "Hi {{city}}",
     "titleWorld": "Hi World",
+    "cityLine": "你所在城市的聊天。本地人和游客，都在这里。",
     "here_one": "{{count}} 人在线",
     "here_other": "{{count}} 人在线",
     "members_one": "{{count}} 位成员",

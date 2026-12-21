@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next'
 import i18n, { SUPPORTED, DEFAULT_LOCALE } from './i18n'
 import { localizeCityName, shortCityName } from './i18n/cityName'
 import { CityFlag, CityName } from './components/CityName'
-import HeaderArt from './components/HeaderArt'
+import { CityBubble, HelloLine, WorldBubble } from './components/TitleShapes'
+import { cityGreeting } from './i18n/greetings'
 import { track, trackDeferred, identifyUser, setAnalyticsContext, resetAnalytics } from './lib/analytics'
 import { useProfileCompletion } from './lib/profileCompletion'
 import FlashToast from './components/FlashToast'
@@ -5883,14 +5884,31 @@ export default function App() {
                     city, private messages; then the City / World switch.
                     Tapping the active city changes city; unread counts on the
                     other side. */}
-                <div className="chat-top has-art">
+                <div className="chat-top chat-top--art">
                   {/* A screen of the city since the UX audit (opened from Today): back returns there. */}
                   <BackButton onClick={goToTodayTab} />
-                  <HeaderArt kind="hi" />
-                  <div className="tab-heading">
-                    {/* "Hi Saigon 👋" with the live presence ("12 here now · 348 members"). */}
-                    <h1 className="chat-title">{channelScope === 'world' ? t('hi.titleWorld', { ns: 'chat' }) : t('hi.title', { ns: 'chat', city: city ? shortCityName(typeof city === 'string' ? city : city.name) : '' })}</h1>
-                    <p className="tab-subtitle">{(() => {
+                  {/* The title is a speech bubble (owner, 2026-12-21, as the app): teal with the globe for the World,
+                      the city's colour with its flag and a hello in its language for a city. */}
+                  {(() => {
+                    const cityLabel = city ? shortCityName(typeof city === 'string' ? city : city.name) : ''
+                    return channelScope === 'world'
+                      ? <WorldBubble label={t('hi.titleWorld', { ns: 'chat' })} />
+                      : <CityBubble label={t('hi.title', { ns: 'chat', city: cityLabel })} country={cityCountry} text={cityGreeting(cityCountry, cityLabel)} />
+                  })()}
+                  <span className="hi-grow" />
+                  {city && (
+                    <button type="button" className="v3-round chat-top-share" onClick={() => share(composeCityShare(city))} aria-label={t('shareCity', { ns: 'chat' })}>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" />
+                      </svg>
+                    </button>
+                  )}
+                  <MuteButton target={channelScope === 'world' ? 'world' : channelId ? `city_${channelId}` : null} guestId={account ? null : guest?.guestId} />
+                  <HiButton onClick={openHi} />
+                </div>
+                <div className="ts-under">
+                  {channelScope === 'world' ? <HelloLine /> : <p className="ts-city-line">{t('hi.cityLine', { ns: 'chat' })}</p>}
+                  <p className="tab-subtitle">{(() => {
                       const h = hiCounts[channelScope === 'world' ? 'world' : 'city'] || {}
                       const line = [
                         h.here > 0 ? t('hi.here', { ns: 'chat', count: h.here }) : null,
@@ -5912,16 +5930,6 @@ export default function App() {
                         </button>
                       )
                     })()}</p>
-                  </div>
-                  {city && (
-                    <button type="button" className="v3-round" onClick={() => share(composeCityShare(city))} aria-label={t('shareCity', { ns: 'chat' })}>
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" />
-                      </svg>
-                    </button>
-                  )}
-                  <MuteButton target={channelScope === 'world' ? 'world' : channelId ? `city_${channelId}` : null} guestId={account ? null : guest?.guestId} />
-                  <HiButton onClick={openHi} />
                 </div>
                 {city && (
                   <div className="chat-scope" role="tablist">

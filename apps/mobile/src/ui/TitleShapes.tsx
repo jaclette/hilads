@@ -55,10 +55,12 @@ export function HelloLine({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const styles = useThemedStyles(makeStyles);
   const [mine, ...rest] = helloLine();
   return (
-    <Text style={[styles.hello, size === 'sm' && styles.helloSm]} numberOfLines={1} maxFontSizeMultiplier={1.3}
-          accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Text style={styles.helloMine}>{mine}</Text>{rest.map(w => `   ${w}`).join('')}
-    </Text>
+    // Whole words only: the ones that don't fit on the line are left out, never cut.
+    <View style={styles.helloRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {[mine, ...rest].map((w, i) => (
+        <Text key={w} style={[styles.hello, size === 'sm' && styles.helloSm, i === 0 && styles.helloMine]} maxFontSizeMultiplier={1.2}>{w}</Text>
+      ))}
+    </View>
   );
 }
 
@@ -98,7 +100,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   bubbleText:   { flexShrink: 1, fontSize: 24, fontWeight: '800', color: '#FFFFFF' },
   bubbleTextLg: { fontSize: 30 },
   flagDisc:     { width: 26, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  hello:        { fontSize: 13.5, fontWeight: '600', color: c.muted },
+  helloRow:     { flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.sm, height: 20, overflow: 'hidden' },
+  hello:        { fontSize: 13.5, lineHeight: 20, fontWeight: '600', color: c.muted },
   helloSm:      { fontSize: 13 },
   helloMine:    { fontWeight: '800', color: c.text },
   hereRow:      { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },

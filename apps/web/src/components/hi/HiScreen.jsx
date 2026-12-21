@@ -6,6 +6,7 @@ import { track } from '../../lib/analytics'
 import { hasNewPeople, newPeopleIn, peopleCount, refreshHi, useHiCounts } from '../../lib/hiCounts'
 import { shortCityName } from '../../i18n/cityName'
 import { CityFlag } from '../CityName'
+import { HelloLine, HereNow, HiBubble } from '../TitleShapes'
 import BackButton from '../BackButton'
 import Icon from '../Icon'
 import MembersScreen, { MemberAvatar, MemberRow, WaveButton } from '../MembersScreen'
@@ -189,8 +190,12 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
     <div className="full-page hi-screen">
       <div className="page-header">
         <BackButton onClick={onBack} />
-        <span className="page-title">{t('hi.title')}</span>
-        <span className="hi-grow" />
+        {/* The title is a speech bubble "Hi!" with the players' hellos, "N here now" from 5 people (owner, 2026-12-21, as the app). */}
+        <HiBubble label={t('hi.title')} />
+        <div className="ts-beside">
+          <HelloLine />
+          {(people?.here ?? 0) >= 5 && <HereNow label={t('hi.here', { ns: 'chat', count: people.here })} />}
+        </div>
         {!searching && (<>
           <button type="button" className="v3-round" aria-label={t('hiHub.search')} onClick={() => { setSearching(true); track('hi_search_opened', { platform: 'web' }) }}>
             <Icon name="search-outline" size={20} />
