@@ -6421,4 +6421,12 @@ try {
     echo "  ERR removed_photos backfill: " . $e->getMessage() . "\n";
 }
 
+// Retention from our own data (2026-12-21): the Saigon days each account used Hilads (UserSignups::touch, on every
+// app open at most every 5 minutes). Admin › Dashboard's D1 / D7 read them. Reversal: DROP TABLE user_active_days.
+run($pdo, "CREATE TABLE IF NOT EXISTS user_active_days (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day     DATE NOT NULL,
+    PRIMARY KEY (user_id, day)
+)", 'user_active_days');
+
 echo "\nDone.\n";

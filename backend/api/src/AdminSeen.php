@@ -25,6 +25,8 @@ final class AdminSeen
         'teaser'   => ['TeaserAlerts::countSinceSeen', '/admin/launch-season?tab=teaser'],
         'arrivals' => ['ArrivalAlerts::countSinceSeen', '/admin/arrivals'],
         'polls'    => ['Polls::countSinceSeen', '/admin/polls'],
+        'messages' => ['AdminDashboard::messagesSince', '/admin/messages'],
+        'comments' => ['AdminDashboard::commentsSince', '/admin/comments'],
     ];
 
     public const MODES = ['every' => 'Every event', 'digest' => 'Daily digest', 'off' => 'Off'];

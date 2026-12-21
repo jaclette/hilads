@@ -180,6 +180,9 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/photos') {
     require __DIR__ . '/photos.php';
 
+} elseif ($uri === '/admin/comments') {
+    require __DIR__ . '/comments.php';
+
 } elseif ($uri === '/admin/photo-file') {
     require __DIR__ . '/photo_file.php';
 

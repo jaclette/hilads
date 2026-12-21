@@ -320,50 +320,84 @@ final class AdminDashboard
         }) ?? []);
     }
 
-    // ── Came back (our own data) ─────────────────────────────────────────────
+    // ── "New since my last visit" (the sidebar badges of Messages and Comments, 2026-12-21) ───────────────
+
+    /** City and World chat messages (text and photos) from real people since $seen, deleted ones out. */
+    public static function messagesSince(string $seen): int
+    {
+        $st = self::pdo()->prepare("SELECT count(*) FROM messages m JOIN channels ch ON ch.id = m.channel_id AND ch.type IN ('city', 'world')
+                                    WHERE m.type IN ('text', 'image') AND m.deleted_at IS NULL AND m.created_at > ?::timestamptz AND " . self::REAL_PERSON);
+        $st->execute([$seen]);
+        return (int) $st->fetchColumn();
+    }
+
+    /** Photo comments and Hi answers from real people since $seen, deleted ones out. */
+    public static function commentsSince(string $seen): int
+    {
+        $st = self::pdo()->prepare("SELECT
+            (SELECT count(*) FROM photo_comments c JOIN users u ON u.id = c.user_id
+              WHERE c.deleted_at IS NULL AND c.created_at > ?::timestamptz AND " . self::REAL_USER . " AND u.username IS DISTINCT FROM 'hilads')
+          + (SELECT count(*) FROM messages m JOIN messages qm ON qm.id = m.reply_to_id AND qm.type = 'system' AND qm.event = 'hi_question'
+              WHERE m.type = 'text' AND m.deleted_at IS NULL AND m.created_at > ?::timestamptz AND " . self::REAL_PERSON . ")");
+        $st->execute([$seen, $seen]);
+        return (int) $st->fetchColumn();
+    }
+
+    // ── Retention (our own data) ─────────────────────────────────────────────
 
     /**
-     * "Active players who came back": of the accounts created on a day, the share that did
-     * something (a photo, a like, a comment, a chat message) the next day (D1) or 7 days later (D7).
-     * Averaged over the last 7 complete sign-up days. Our own data can't see app opens.
+     * D1 / D7 retention of real accounts (2026-12-21; was PostHog, whose "people first seen" were mostly anonymous
+     * web visitors: 9,349 in 16 days, 146 of them accounts). Accounts only (guests have none), not deleted, and not
+     * test, internal, fake, demo or store-review accounts (AnalyticsService::internalIds, the @hilads account).
+     * Sign-up day d0 and "came back" in Saigon days. Came back = used Hilads that day: an app open
+     * (user_active_days, recorded from 2026-12-21), or, for earlier days, something done (city arrival, photo, like,
+     * comment, chat or private message). D1: back on d0 + 1, for the sign-ups of the last 7 complete days. D7: back
+     * on day 7 or later (an app open, the last seen time, or something done), for the sign-ups 8 to 21 days ago.
      */
     public static function cameBack(): array
     {
-        return self::safe('cameBack', fn () => Cache::remember('admin_dash_cameback', 600, function (): array {
+        return self::safe('cameBack', fn () => Cache::remember('admin_dash_retention_v2', 600, function (): array {
             $tz = self::TZ;
-            $st = self::pdo()->query("
+            $internal = array_keys(class_exists('AnalyticsService') ? AnalyticsService::internalIds() : []);
+            $st = self::pdo()->prepare("
                 WITH today AS (SELECT (now() AT TIME ZONE '{$tz}')::date AS d),
                 cohort AS (
-                    SELECT u.id, (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date AS d0
+                    SELECT u.id, (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date AS d0,
+                           (u.last_seen_at AT TIME ZONE '{$tz}')::date AS last_d
                     FROM users u, today
-                    WHERE u.created_at > extract(epoch FROM now() - interval '16 days') AND u.deleted_at IS NULL AND " . self::REAL_USER . "
-                      AND (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date BETWEEN today.d - 14 AND today.d - 2
+                    WHERE u.created_at > extract(epoch FROM now() - interval '23 days') AND u.deleted_at IS NULL AND " . self::REAL_USER . "
+                      AND u.username IS DISTINCT FROM 'hilads' AND NOT (u.id = ANY (?::text[]))
+                      AND (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date BETWEEN today.d - 21 AND today.d - 2
                 ),
                 act AS (
-                    SELECT user_id AS id, (created_at AT TIME ZONE '{$tz}')::date AS d FROM daily_proofs
-                        WHERE created_at > now() - interval '16 days' AND user_id IS NOT NULL AND NOT is_seed AND NOT is_demo
-                    UNION SELECT voter_user_id, (created_at AT TIME ZONE '{$tz}')::date FROM daily_votes
-                        WHERE created_at > now() - interval '16 days' AND voter_user_id IS NOT NULL
-                    UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM photo_comments
-                        WHERE created_at > now() - interval '16 days' AND user_id IS NOT NULL
+                    SELECT user_id AS id, day AS d FROM user_active_days WHERE day > (now() - interval '23 days')::date
                     UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM messages
-                        WHERE created_at > now() - interval '16 days' AND user_id IS NOT NULL AND type = 'text'
+                        WHERE created_at > now() - interval '23 days' AND user_id IS NOT NULL AND (type = 'text' OR type = 'image' OR (type = 'system' AND event = 'join'))
+                    UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM daily_proofs
+                        WHERE created_at > now() - interval '23 days' AND user_id IS NOT NULL AND NOT is_seed AND NOT is_demo
+                    UNION SELECT voter_user_id, (created_at AT TIME ZONE '{$tz}')::date FROM daily_votes
+                        WHERE created_at > now() - interval '23 days' AND voter_user_id IS NOT NULL
+                    UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM photo_comments
+                        WHERE created_at > now() - interval '23 days'
+                    UNION SELECT sender_id, (created_at AT TIME ZONE '{$tz}')::date FROM conversation_messages
+                        WHERE created_at > now() - interval '23 days' AND sender_id IS NOT NULL
                 )
                 SELECT
                     count(*) FILTER (WHERE c.d0 BETWEEN t.d - 8 AND t.d - 2) AS d1_base,
                     count(*) FILTER (WHERE c.d0 BETWEEN t.d - 8 AND t.d - 2
                                        AND EXISTS (SELECT 1 FROM act a WHERE a.id = c.id AND a.d = c.d0 + 1)) AS d1_back,
-                    count(*) FILTER (WHERE c.d0 BETWEEN t.d - 14 AND t.d - 8) AS d7_base,
-                    count(*) FILTER (WHERE c.d0 BETWEEN t.d - 14 AND t.d - 8
-                                       AND EXISTS (SELECT 1 FROM act a WHERE a.id = c.id AND a.d = c.d0 + 7)) AS d7_back
+                    count(*) FILTER (WHERE c.d0 BETWEEN t.d - 21 AND t.d - 8) AS d7_base,
+                    count(*) FILTER (WHERE c.d0 BETWEEN t.d - 21 AND t.d - 8
+                                       AND (c.last_d >= c.d0 + 7 OR EXISTS (SELECT 1 FROM act a WHERE a.id = c.id AND a.d >= c.d0 + 7))) AS d7_back
                 FROM cohort c, today t
             ");
+            $st->execute(['{' . implode(',', $internal) . '}']);
             $r = $st->fetch(PDO::FETCH_ASSOC);
             $pct = fn (int $back, int $base): ?int => $base > 0 ? (int) round(100 * $back / $base) : null;
             return [
                 'source' => 'own',
-                'd1' => $pct((int) $r['d1_back'], (int) $r['d1_base']), 'd1Base' => (int) $r['d1_base'],
-                'd7' => $pct((int) $r['d7_back'], (int) $r['d7_base']), 'd7Base' => (int) $r['d7_base'],
+                'd1' => $pct((int) $r['d1_back'], (int) $r['d1_base']), 'd1Base' => (int) $r['d1_base'], 'd1Back' => (int) $r['d1_back'],
+                'd7' => $pct((int) $r['d7_back'], (int) $r['d7_base']), 'd7Base' => (int) $r['d7_base'], 'd7Back' => (int) $r['d7_back'],
             ];
         }) ?? []);
     }

@@ -14,8 +14,8 @@ $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES);
 $n = fn ($v) => number_format((int) $v);
 
 $k       = AdminDashboard::kpis();
-$back    = AdminDashboard::retention() ?? AdminDashboard::cameBack();
-$own     = ($back['source'] ?? '') !== 'posthog';
+// Retention from our own database (2026-12-21): PostHog's "people first seen" were anonymous web visitors, not accounts.
+$back    = AdminDashboard::cameBack();
 $att     = AdminDashboard::attention();
 $today   = AdminDashboard::today();
 $week    = AdminDashboard::week(7);
@@ -24,8 +24,6 @@ $bars    = AdminDashboard::photosByDay(14);
 $errors  = AdminDashboard::errors(5);
 $arr     = AdminDashboard::arrivals();
 $conv    = AdminDashboard::conversations();
-$posthogError = isset($back['error']) && AdminDashboard::posthogConfigured() ? $back['error'] : null;
-if ($posthogError !== null) $back = AdminDashboard::cameBack();   // fall back to our own number
 
 /** "+3 vs yesterday" in green / red / grey. */
 $delta = function (int $now, int $before, string $what = 'yesterday') use ($n): string {
@@ -98,24 +96,21 @@ admin_nav('/admin');
         <?php endif; ?>
         <?php if (isset($conv['error'])): ?><div class="card kpi"><div class="label">Messages today</div><div class="tile-note"><?= $e($conv['error']) ?></div></div>
         <?php else: ?>
-        <a class="card kpi" href="/admin/messages" title="Messages written by real people today: city chats, the World chat, plan chats, private messages and photo comments. System lines (arrivals, photos, weather) and the question of the day aren't messages. Saigon day (UTC+7). Test, seed and review accounts and the @hilads account left out (your own messages as a player count).">
+        <a class="card kpi" href="/admin/messages" title="Messages written by real people today: city chats (Hi answers included), the World chat, plan chats, private messages (counted, never shown) and photo comments. Deleted messages, system lines (arrivals, new players, photos), waves and welcomes aren't counted. Saigon day: midnight to midnight UTC+7, the same window as the Messages and Comments pages. Test, seed and review accounts and the @hilads account left out (your own messages as a player count).">
             <div class="label">Messages today</div><div class="value num"><?= $n($conv['today']) ?></div><?= $delta($conv['today'], $conv['yesterday']) ?>
-            <div class="tile-note"><?= $n($conv['writers']) ?> <?= $conv['writers'] === 1 ? 'person' : 'people' ?> wrote</div></a>
+            <div class="tile-note"><?= $n($conv['writers']) ?> <?= $conv['writers'] === 1 ? 'person' : 'people' ?> wrote · Saigon day (UTC+7)</div>
+            <div class="tile-note"><?= $e(implode(' · ', array_map(fn ($k, $label) => $n($conv['split'][$k] ?? 0) . ' ' . $label,
+                ['city', 'world', 'plans', 'private', 'comments'], ['city', 'World', 'plans', 'private', 'comments']))) ?></div></a>
         <?php endif; ?>
-        <?php foreach (['d1' => ['next day', 'D1'], 'd7' => ['7 days later', 'D7']] as $key => [$when, $short]): ?>
-            <div class="card kpi" title="<?= $own
-                ? 'Of the accounts created on a day, the share that did something (photo, like, comment, chat message) ' . $when . '. Average of the last 7 complete sign-up days. Our own data: it cannot see people who only opened the app.'
-                : 'PostHog: of the people first seen on a day, the share who came back ' . $when . ' (any event). Average of the last 7 complete days.' ?>">
-                <div class="label"><?= $own ? 'Came back ' . $when : 'Retention ' . $short ?></div>
+        <?php foreach (['d1' => ['the day after sign-up', 'D1', 'sign-ups of the last 7 complete days'], 'd7' => ['on day 7 or later', 'D7', 'sign-ups 8 to 21 days ago']] as $key => [$when, $short, $cohort]): ?>
+            <div class="card kpi" title="<?= $e('Real accounts (no guests; no test, internal, fake, demo or store-review accounts) that used Hilads ' . $when . ', of the ' . $cohort . '. Used Hilads = opened the app (recorded from 21 Dec 2026), or, before that, did something: arrived in a city, posted, liked, commented, wrote. Our own database, Saigon days.') ?>">
+                <div class="label">Retention <?= $short ?></div>
                 <div class="value num"><?= isset($back['error']) ? '–' : ($back[$key] === null ? '–' : $back[$key] . ' %') ?></div>
                 <div class="tile-note"><?= isset($back['error']) ? $e($back['error'])
-                    : ($own ? 'Active players who came back · ' : 'PostHog · ') . $n($back[$key . 'Base'] ?? 0) . ' sign-ups' ?></div>
+                    : $n($back[$key . 'Back'] ?? 0) . ' of ' . $n($back[$key . 'Base'] ?? 0) . ' account' . (($back[$key . 'Base'] ?? 0) === 1 ? '' : 's') . ' · our database' ?></div>
             </div>
         <?php endforeach; ?>
     </div>
-    <?php if ($posthogError !== null): ?>
-        <div class="callout warn" style="margin:-4px 0 16px">PostHog didn't answer, so the came-back numbers are from our own data. <?= $e($posthogError) ?></div>
-    <?php endif; ?>
 
     <!-- Needs attention -->
     <section class="card" style="margin-bottom:16px">

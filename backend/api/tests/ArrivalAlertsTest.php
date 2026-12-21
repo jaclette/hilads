@@ -6,6 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../src/CityNames.php';
 require_once __DIR__ . '/../src/AdminSeen.php';
+require_once __DIR__ . '/../src/AdminDashboard.php';
 require_once __DIR__ . '/../src/ArrivalAlerts.php';
 
 /** The owner's arrival alerts (2026-12-10): push text, digest line, the shared "new since" helpers. Pure. */

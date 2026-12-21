@@ -179,16 +179,27 @@ final class UserSignups
         }
         try {
             $platform = Request::platform();
-            Database::pdo()->prepare("
+            $up = Database::pdo()->prepare("
                 UPDATE users SET last_seen_at = now(),
                        last_seen_platform    = CASE WHEN ?::text <> 'unknown' THEN ?::text ELSE last_seen_platform END,
                        last_seen_app_version = coalesce(?::text, CASE WHEN ?::text = 'web' THEN NULL ELSE last_seen_app_version END),
                        last_seen_country     = coalesce(?::text, last_seen_country),
                        last_seen_city_id     = coalesce(?::text, current_city_id, last_seen_city_id)
                 WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < now() - interval '5 minutes' OR ?::text IS NOT NULL)
-            ")->execute([$platform, $platform, self::appVersion(), $platform, Request::country(), $cityChannelId, $userId, $cityChannelId]);
+            ");
+            $up->execute([$platform, $platform, self::appVersion(), $platform, Request::country(), $cityChannelId, $userId, $cityChannelId]);
+            if ($up->rowCount() === 0) return;
         } catch (\Throwable $e) {
             error_log('[signups] touch skipped: ' . $e->getMessage());
+            return;
+        }
+        // The Saigon days the account used Hilads (2026-12-21): Admin's retention reads them (came back the next day,
+        // or on day 7 or later). One row a day; only when the note above was written (at most every 5 minutes).
+        try {
+            Database::pdo()->prepare("INSERT INTO user_active_days (user_id, day) VALUES (?, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)
+                                      ON CONFLICT DO NOTHING")->execute([$userId]);
+        } catch (\Throwable) {
+            // before the migration
         }
     }
 

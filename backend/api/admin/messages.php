@@ -30,8 +30,9 @@ $search  = trim($_GET['q'] ?? '');
 $typeF   = $_GET['type'] ?? 'all';
 $channel = trim($_GET['channel'] ?? '');
 
-// ── Date range (UTC+7). Back-compat: legacy ?date= → from=to=date. ────────────
-$today  = date('Y-m-d');
+// ── Date range: Saigon days (UTC+7), the Dashboard's window. Back-compat: legacy ?date= → from=to=date. ──
+// "Today" is the Saigon date (was the server's UTC date: from 00:00 to 07:00 Saigon it opened on the day before).
+$today  = (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d');
 $valid  = static fn($d): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $d) ? (string) $d : '';
 $legacy = $valid($_GET['date'] ?? '');
 $fromRaw = $valid($_GET['from'] ?? '');
@@ -51,6 +52,11 @@ $rangeLabel = $from === $to ? $from : "$from → $to";
 
 $PALETTE = ['#FF7A3C','#3b82f6','#22c55e','#a855f7','#eab308','#ec4899',
             '#14b8a6','#f97316','#8b5cf6','#06b6d4','#ef4444','#84cc16'];
+
+// The sidebar badge (new city and World messages since my last visit) resets when the page opens.
+AdminSeen::markSeen('messages', admin_actor());
+// The counts below are the Dashboard's: real people only (no test, seed, review or @hilads accounts), deleted messages out.
+$REAL = AdminDashboard::REAL_PERSON . ' AND m.deleted_at IS NULL';
 
 admin_head('Messages');
 admin_nav('/admin/messages');
@@ -288,6 +294,29 @@ admin_nav('/admin/messages');
 
     <?php include __DIR__ . '/_messages_search_form.php'; ?>
 
+    <?php
+    // The rest of what people wrote in the same window, as counts: private messages are never shown (owner, 2026-12-21:
+    // their text only through a report, under Reports), photo comments and Hi answers are on Comments.
+    $realU = "(%s IS NULL OR EXISTS (SELECT 1 FROM users u WHERE u.id = %s AND NOT coalesce(u.is_fake, false) AND NOT coalesce(u.is_demo, false)
+              AND NOT coalesce(u.is_review, false) AND u.username IS DISTINCT FROM 'hilads'))";
+    $other = ['private' => 0, 'comments' => 0];
+    try {
+        $st = $pdo->prepare("SELECT count(*) FROM conversation_messages cm WHERE cm.deleted_at IS NULL AND cm.created_at >= :ds::timestamptz AND cm.created_at < :de::timestamptz AND "
+                            . sprintf($realU, 'cm.sender_id', 'cm.sender_id'));
+        $st->execute([':ds' => $ds, ':de' => $de]);
+        $other['private'] = (int) $st->fetchColumn();
+        $st = $pdo->prepare("SELECT count(*) FROM photo_comments c WHERE c.deleted_at IS NULL AND c.hidden_at IS NULL AND c.created_at >= :ds::timestamptz AND c.created_at < :de::timestamptz AND "
+                            . sprintf($realU, 'c.user_id', 'c.user_id'));
+        $st->execute([':ds' => $ds, ':de' => $de]);
+        $other['comments'] = (int) $st->fetchColumn();
+    } catch (\Throwable) { /* older schema */ }
+    ?>
+    <div class="callout" style="margin:0 0 12px;font-size:13px">
+        Days are Saigon days, midnight to midnight (UTC+7): the Dashboard's window. Counts: real people, deleted messages out (as on the Dashboard).
+        Same range: <b><?= number_format($other['private']) ?></b> private message<?= $other['private'] === 1 ? '' : 's' ?> (counted only: Admin never shows their text; a reported one will be readable under Reports once private messages can be reported)
+        · <b><?= number_format($other['comments']) ?></b> photo comment<?= $other['comments'] === 1 ? '' : 's' ?> under <a href="/admin/comments?from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>">Comments</a>, with the Hi answers (also counted here, in their city chats).
+    </div>
+
     <!-- Range + view controls -->
     <form method="GET" action="/admin/messages" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <span style="color:var(--faint);font-size:13px;font-weight:600">From</span>
@@ -318,10 +347,10 @@ admin_nav('/admin/messages');
     // so it never appears in the per-city breakdown below. Surface it here so the
     // admin can open and moderate World messages.
     $wStmt = $pdo->prepare("
-        SELECT COUNT(*) AS cnt, MAX(created_at) AS last_at
-        FROM messages
-        WHERE channel_id = 'world' AND type IN ('text', 'image')
-          AND created_at >= :ds::timestamptz AND created_at < :de::timestamptz
+        SELECT COUNT(*) AS cnt, MAX(m.created_at) AS last_at
+        FROM messages m
+        WHERE m.channel_id = 'world' AND m.type IN ('text', 'image') AND {$REAL}
+          AND m.created_at >= :ds::timestamptz AND m.created_at < :de::timestamptz
     ");
     $wStmt->execute([':ds' => $ds, ':de' => $de]);
     $world     = $wStmt->fetch();
@@ -352,7 +381,7 @@ admin_nav('/admin/messages');
             FROM channels c
             JOIN messages m ON m.channel_id = c.id
             WHERE c.type = 'city'
-              AND m.type IN ('text', 'image')
+              AND m.type IN ('text', 'image') AND {$REAL}
               AND m.created_at >= :ds::timestamptz AND m.created_at < :de::timestamptz
             GROUP BY c.id, c.name, day
         ");
@@ -394,7 +423,7 @@ admin_nav('/admin/messages');
             FROM channels c
             JOIN messages m ON m.channel_id = c.id
             WHERE c.type = 'city'
-              AND m.type IN ('text', 'image')
+              AND m.type IN ('text', 'image') AND {$REAL}
               AND m.created_at >= :ds::timestamptz AND m.created_at < :de::timestamptz
             GROUP BY c.id, c.name
             ORDER BY cnt DESC, c.name ASC
@@ -454,7 +483,7 @@ admin_nav('/admin/messages');
         FROM channels c
         JOIN messages m ON m.channel_id = c.id
         WHERE c.type IN ('event','topic','challenge')
-          AND m.type IN ('text','image')
+          AND m.type IN ('text','image') AND {$REAL}
           AND m.created_at >= :ds::timestamptz AND m.created_at < :de::timestamptz
         GROUP BY c.id, c.type, c.name
         ORDER BY cnt DESC, c.name ASC

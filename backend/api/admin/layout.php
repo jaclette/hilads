@@ -163,6 +163,10 @@ function admin_badges(): array
             'arrivals'  => $n(fn () => class_exists('ArrivalAlerts') ? ArrivalAlerts::unseenCount() : 0),
             // Poll votes and second answers since Polls was last opened (2026-12-21). Internal people never.
             'polls'     => $n(fn () => class_exists('Polls') ? Polls::unseenCount() : 0),
+            // New city and World messages / photo comments and Hi answers since Messages / Comments were last opened
+            // (2026-12-21). Real people only, as on the Dashboard.
+            'messages'  => $n(fn () => AdminSeen::count('messages')),
+            'comments'  => $n(fn () => AdminSeen::count('comments')),
             // Open reports of every kind on the Reports page: players, chat messages (text), photo comments.
             'reports'   => $n(fn () => Database::pdo()->query("SELECT count(*) FROM user_reports WHERE status = 'open'")->fetchColumn())
                          + $n(fn () => Database::pdo()->query("SELECT count(DISTINCT r.message_id) FROM message_reports r JOIN messages m ON m.id = r.message_id AND m.type = 'text' WHERE r.status = 'open'")->fetchColumn())
@@ -335,7 +339,8 @@ function admin_menu(): array
         ['moderation', 'Moderation', [
             ['/admin/photos', 'Photos', 'image', '#^/admin/photos#', 'photos'],
             ['/admin/reports', 'Reports', 'flag', '#^/admin/reports#', 'reports'],
-            ['/admin/messages', 'Messages', 'message', '#^/admin/messages#', null],
+            ['/admin/messages', 'Messages', 'message', '#^/admin/messages#', 'messages'],
+            ['/admin/comments', 'Comments', 'message', '#^/admin/comments#', 'comments'],
             ['/admin/bans', 'Bans', 'ban', '#^/admin/bans#', null],
         ]],
         ['community', 'Community', [
