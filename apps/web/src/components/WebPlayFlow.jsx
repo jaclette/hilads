@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import AuthScreen from './AuthScreen'
 import Icon from './Icon'
+import { openPhotoRules } from '../lib/photoRules'
 import { uploadImage, postDailyProof, setMyCity, authSendVerifyEmail } from '../api'
 import { loadGuestKey } from '../lib/guestKey'
 import { track } from '../lib/analytics'
@@ -184,6 +185,7 @@ export default function WebPlayFlow({ account, cityName, channelId, guestId, gue
             </button>
             <input className="wpf-caption" type="text" maxLength={140} value={caption} placeholder={t('today.flow.captionPlaceholder')}
               onChange={(e) => setCaption(e.target.value)} disabled={step === 'publishing'} />
+            <button type="button" className="wpf-rules" onClick={() => openPhotoRules('caption')}>{t('photoRules.title', { ns: 'common' })}</button>
             {error && <p className="wpf-error" role="alert">{error}</p>}
             <button type="button" className="tl-cta" onClick={onPublishTap} disabled={step === 'publishing'}>
               {step === 'publishing' ? t('today.flow.publishing') : t('today.flow.publish')}

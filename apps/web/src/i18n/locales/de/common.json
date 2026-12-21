@@ -350,5 +350,15 @@
   "photoViewer": {
     "open": "Profilfoto von {{name}} öffnen",
     "label": "Profilfoto von {{name}}"
+  },
+  "photoRules": {
+    "title": "Foto-Regeln",
+    "rule1": "Mach das Foto selbst, heute, für die heutige Challenge.",
+    "rule2": "Keine Waffen, keine Gewalt, nichts Gefährliches oder Illegales.",
+    "rule3": "Keine Nacktheit oder sexuellen Inhalte.",
+    "rule4": "Kein Hass, keine Beleidigungen, keine Belästigung.",
+    "rule5": "Zeig keine Personen, die nicht zugestimmt haben, auf dem Foto zu sein. Keine Fotos von Kindern.",
+    "rule6": "Zeig keine privaten Daten: Adressen, Dokumente, Kennzeichen, Bildschirme.",
+    "footer": "Fotos, die gegen diese Regeln verstoßen, werden entfernt und verlieren ihre Punkte. Bei wiederholten Fällen kann das Konto gesperrt werden."
   }
 }

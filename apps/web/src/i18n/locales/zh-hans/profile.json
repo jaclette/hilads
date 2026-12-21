@@ -909,7 +909,8 @@
       "why": "有照片和几句介绍的玩家更容易被打招呼。",
       "addPhoto": "添加照片",
       "writeWords": "写几句话",
-      "done": "护照已完成"
+      "done": "护照已完成",
+      "pickUsername": "选一个你的用户名"
     }
   },
   "friendReq": {

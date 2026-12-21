@@ -350,5 +350,15 @@
   "photoViewer": {
     "open": "Mở ảnh đại diện của {{name}}",
     "label": "Ảnh đại diện của {{name}}"
+  },
+  "photoRules": {
+    "title": "Quy tắc ảnh",
+    "rule1": "Tự chụp ảnh, trong hôm nay, cho thử thách hôm nay.",
+    "rule2": "Không vũ khí, bạo lực hay bất cứ thứ gì nguy hiểm hoặc phạm pháp.",
+    "rule3": "Không khỏa thân hay nội dung tình dục.",
+    "rule4": "Không thù ghét, xúc phạm hay quấy rối.",
+    "rule5": "Không chụp người chưa đồng ý xuất hiện trong ảnh. Không chụp trẻ em.",
+    "rule6": "Không để lộ thông tin riêng tư: địa chỉ, giấy tờ, biển số xe, màn hình.",
+    "footer": "Ảnh vi phạm các quy tắc này sẽ bị gỡ và mất điểm. Vi phạm nhiều lần có thể khiến tài khoản bị khóa."
   }
 }

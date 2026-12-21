@@ -10,12 +10,22 @@ import i18n from '../../i18n'
 
 const DAY = 86400
 
-/** "2:14 PM" today, "Tue" this week, "Dec 3" earlier: the visit's time (viewedAt, seconds). */
-function when(ts, section) {
+/**
+ * A visit's time (viewedAt, seconds; 2026-12-21, as the app): "now" under a minute, "5 min ago", "3 h ago" today,
+ * "Yesterday 14:32", then the date ("Dec 18"; with the year when not this year).
+ */
+function when(ts) {
   const d = new Date(ts * 1000)
-  if (section === 'today') return d.toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })
-  if (section === 'week') return d.toLocaleDateString(i18n.language, { weekday: 'short' })
-  return d.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' })
+  const now = new Date()
+  const day = x => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate())
+  const days = Math.round((day(now) - day(d)) / 86_400_000)
+  const t = (k, o) => i18n.t(`time.${k}`, { ns: 'common', ...o })
+  if (days === 1) return `${t('yesterday')} ${d.toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })}`
+  if (days >= 2) return d.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) })
+  const secs = Math.max(0, Math.floor(Date.now() / 1000 - ts))
+  if (secs < 60) return t('nowShort')
+  if (secs < 3600) return t('mAgo', { count: Math.floor(secs / 60) })
+  return t('hAgo', { count: Math.floor(secs / 3600) })
 }
 
 function sectionOf(ts) {
@@ -106,7 +116,7 @@ export default function VisitorsScreen({ account, source = 'profile_row', onBack
                           <b>{name}</b>
                           {v.isNew && <span className="mb-new">{i18n.t('newTag', { ns: 'members' })}</span>}
                         </span>
-                        <small>{[v.cityName, when(v.viewedAt, k)].filter(Boolean).join(' · ')}</small>
+                        <small>{[v.cityName, when(v.viewedAt)].filter(Boolean).join(' · ')}</small>
                       </span>
                       {v.dm && onOpenChat ? (
                         <button type="button" className="mb-wave mb-wave--message" onClick={(e) => { e.stopPropagation(); onOpenChat(user) }}>

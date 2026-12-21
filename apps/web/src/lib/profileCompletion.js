@@ -38,15 +38,17 @@ export function useProfileCompletion(account) {
   const [now] = useState(() => Date.now())
   const hasPhoto = !!account?.profile_photo_url
   const hasBio = !!account?.about_me?.trim()
-  const incomplete = !!account && (!hasPhoto || !hasBio)
+  // The username still the generated one ("tinycrab63", 2026-12-21): /me sends username_generated.
+  const hasUsername = !account?.username_generated
+  const incomplete = !!account && (!hasPhoto || !hasBio || !hasUsername)
   useEffect(() => { if (incomplete && !s.sawIncomplete) save(id, { sawIncomplete: true }) }, [id, incomplete, s.sawIncomplete])
   const snoozed = s.dismissals >= 2 || (s.dismissals === 1 && s.dismissedAt !== null && now - s.dismissedAt < DISMISS_DAYS * 86400000)
   return {
-    hasPhoto, hasBio, incomplete,
+    hasUsername, hasPhoto, hasBio, incomplete,
     show: incomplete && !snoozed,
     celebrate: !!account && !incomplete && s.sawIncomplete && !s.celebrated,
     dismiss: () => {
-      track('profile_completion_dismissed', { photo: hasPhoto, bio: hasBio, times: s.dismissals + 1, platform_surface: 'web' })
+      track('profile_completion_dismissed', { username: hasUsername, photo: hasPhoto, bio: hasBio, times: s.dismissals + 1, platform_surface: 'web' })
       save(id, { dismissedAt: Date.now(), dismissals: s.dismissals + 1 })
     },
     celebrated: () => save(id, { celebrated: true }),

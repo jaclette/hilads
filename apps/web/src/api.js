@@ -1927,10 +1927,11 @@ export const markNotificationCategoriesRead = (categories) => postJson('/notific
 // ── V6 Ranks (GET /ranks) ────────────────────────────────────────────────────
 
 /** tab: photos | players | cities; period: today | yesterday | week | alltime; scope: city | world. */
-export async function fetchRanks(tab, { period = 'today', scope = 'world', cityId = null, offset = 0 } = {}) {
+export async function fetchRanks(tab, { period = 'today', scope = 'world', cityId = null, offset = 0, fresh = false } = {}) {
   const q = new URLSearchParams({ tab, period, scope })
   if (cityId) q.set('cityId', String(cityId))
   if (offset) q.set('offset', String(offset))   // photos: the next page
+  if (fresh) q.set('fresh', '1')                // skip the server's short cache (2026-12-21)
   const res = await fetch(`${BASE}/ranks?${q}`, { credentials: 'include' })
   if (!res.ok) throw new Error('ranks')
   return res.json()

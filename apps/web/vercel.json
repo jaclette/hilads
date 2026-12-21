@@ -140,8 +140,8 @@
     { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)",  "destination": "/api/prerender?type=home&locale=:locale" },
     { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/", "destination": "/api/prerender?type=home&locale=:locale" },
 
-    { "source": "/:screen(world|passport|trip|launch-season|contest|settings|map|conversations|chats|notifications|friend-requests|reset-password|verify-email|forgot-password|delete-account|leaderboard|design)", "destination": "/api/prerender?type=app" },
-    { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/:screen(world|passport|trip|launch-season|contest|settings|map|conversations|chats|notifications|friend-requests|reset-password|verify-email|forgot-password|delete-account|leaderboard|design)", "destination": "/api/prerender?type=app&locale=:locale" },
+    { "source": "/:screen(world|passport|trip|launch-season|contest|settings|map|conversations|chats|notifications|friend-requests|photo-rules|reset-password|verify-email|forgot-password|delete-account|leaderboard|design)", "destination": "/api/prerender?type=app" },
+    { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/:screen(world|passport|trip|launch-season|contest|settings|map|conversations|chats|notifications|friend-requests|photo-rules|reset-password|verify-email|forgot-password|delete-account|leaderboard|design)", "destination": "/api/prerender?type=app&locale=:locale" },
     { "source": "/:kind(t|c)/:id", "destination": "/api/prerender?type=app" },
     { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/:kind(t|c)/:id", "destination": "/api/prerender?type=app&locale=:locale" },
     { "source": "/:locale(fr|vi|es|it|pt-br|pt-pt|de|nl|zh-hans|zh-hant|ja|ko|fil|th|id|hi|ru|ar)/(.*)", "destination": "/api/prerender?type=notfound&locale=:locale" },

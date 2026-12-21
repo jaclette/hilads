@@ -57,6 +57,8 @@ import LandingPage from './components/LandingPage'
 import StoriesLanding from './components/StoriesLanding'
 import TodayLanding from './components/TodayLanding'
 import { openPhotoPicker, requestPlay, setPlayContext } from './lib/webPlay'
+import { openPhotoRules } from './lib/photoRules'
+import { prefetchHub } from './lib/hiHubStore'
 import { guessCity } from './lib/landingCity.mjs'
 import { campaignTags } from './lib/utm'
 import { FEATURED_CITY, MIN_LIVE_COUNT } from './config/featuredCity'
@@ -1570,6 +1572,12 @@ export default function App() {
   // Each layer closes the way its own back button does.
   const ready = status === 'ready'
   const onTodayTab = showToday && !showMap && !showProfileDrawer
+  // Hi opens at once (2026-12-21, as the app): Today preloads the hub 0.8 s after it shows.
+  useEffect(() => {
+    if (!onTodayTab || (!account && !guest?.guestId)) return
+    const id = setTimeout(() => prefetchHub({ owner: account?.id ?? `guest:${guest?.guestId ?? ''}`, guestId: account ? null : guest?.guestId, cityId: channelId }), 800)
+    return () => clearTimeout(id)
+  }, [onTodayTab, account?.id, guest?.guestId, channelId]) // eslint-disable-line react-hooks/exhaustive-deps
   useBackLayer(ready && !onTodayTab, () => goToTodayTab())
   useBackStack(ready ? dailyStack.length : 0, closeDaily)
   useBackLayer(showScopeSheet, () => setShowScopeSheet(false))
@@ -2072,6 +2080,7 @@ export default function App() {
       if (path === '/conversations' || path === '/chats') { setHiOpen({ view: 'chats' }); return }   // Hi: conversations in one place
       if (path === '/notifications')  { setShowNotifications(true); return }
       if (path === '/friend-requests') { setShowFriendRequests(true); return }
+      if (path === '/photo-rules') { openPhotoRules('notification'); return }
       const eventMatch = path.match(/^\/event\/(?:[a-z0-9-]+-)?([a-f0-9]{16})$/i)
       if (eventMatch) {
         const eid = eventMatch[1].toLowerCase()
@@ -5637,6 +5646,9 @@ export default function App() {
       openRanks({ tab: 'players', period: 'season', scope: 'world' })
     } else if (notif.type === 'daily_season_result') {
       openRanks({ tab: 'players', period: 'alltime', scope: 'world' })
+    } else if (notif.type === 'daily_photo_removed') {
+      // "Your photo was removed" (2026-12-21): the Photo rules.
+      openPhotoRules('notification')
     } else if (notif.type === 'daily_perfect_week') {
       goToMeTab()
     } else if (notif.type === 'email_unconfirmed') {

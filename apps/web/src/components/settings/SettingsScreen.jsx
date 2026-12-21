@@ -15,6 +15,7 @@ import Icon from '../Icon'
 import { useBackLayer } from '../../lib/backLayers'
 import { track } from '../../lib/analytics'
 import { flash } from '../FlashToast'
+import { openPhotoRules } from '../../lib/photoRules'
 
 /**
  * Settings (2026-12-01 redesign, web parity of the app's app/settings/*): a hub, then one screen per topic.
@@ -121,6 +122,7 @@ export default function SettingsScreen({ account, cityName, cityCountry, onBack,
             <SRow icon="navigate-outline" theme="hidden_gem" label={t('directions.setting', { ns: 'common' })} value={mapsApp ? MAPS_APP_NAMES[mapsApp] : t('directions.ask', { ns: 'common' })} onClick={() => setSheet('directions')} />
           )}
           <SRow icon="notifications-outline" theme="taste" label={t('settings.title', { ns: 'notifications' })} onClick={onOpenNotifSettings} />
+          <SRow icon="camera-outline" theme="local_find" label={t('photoRules.title', { ns: 'common' })} onClick={() => openPhotoRules('settings')} />
         </div>
 
         <p className="set-group">{t('hub.groupPrivacy')}</p>
@@ -306,7 +308,7 @@ function ProfileForm({ account, city, onSave, onDirty, focus = null, source = 's
         <div className="username-input-row">
           <span className="username-at">@</span>
           <input id="set-username" className="modal-input username-input" type="text" value={username} onChange={e => onUsername(e.target.value)}
-                 maxLength={20} placeholder={t('fields.usernamePlaceholder')} autoComplete="off" autoCapitalize="none" />
+                 maxLength={20} placeholder={t('fields.usernamePlaceholder')} autoComplete="off" autoCapitalize="none" autoFocus={focus === 'username'} />
         </div>
         {uStatus === 'checking' && <span className="username-hint username-hint--muted">{t('fields.checking')}</span>}
         {uStatus === 'available' && <span className="username-hint username-hint--ok">{t('fields.available', { username })}</span>}

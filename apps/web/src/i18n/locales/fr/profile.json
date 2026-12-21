@@ -939,7 +939,8 @@
       "why": "On dit plus facilement salut à quelqu’un qui a un visage et quelques mots.",
       "addPhoto": "Ajoute ta photo",
       "writeWords": "Écris quelques mots",
-      "done": "Passeport complet"
+      "done": "Passeport complet",
+      "pickUsername": "Choisis ton pseudo"
     }
   },
   "friendReq": {

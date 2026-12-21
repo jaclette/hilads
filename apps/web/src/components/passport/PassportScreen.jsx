@@ -157,7 +157,8 @@ export default function PassportScreen({ inbox = null, account, guestName, guest
       <div className="page-body pp-body pp-body--tabs">
         {/* Profile completion (2026-12-19): above the passport while the photo or the bio is missing. */}
         {completion.show && (
-          <CompletionCard hasPhoto={completion.hasPhoto} hasBio={completion.hasBio} onClose={completion.dismiss}
+          <CompletionCard hasUsername={completion.hasUsername} hasPhoto={completion.hasPhoto} hasBio={completion.hasBio} onClose={completion.dismiss}
+                          onUsername={() => onEditProfile('completion_card', 'username')}
                           onPhoto={() => onEditProfile('completion_card', completion.hasPhoto ? null : 'photo')}
                           onBio={() => onEditProfile('completion_card', 'about')} />
         )}
@@ -607,7 +608,7 @@ function PointsSheet({ onClose, onGo }) {
  * "Your passport is missing a photo" (2026-12-19, docs/mockups/passport-incomplete.html; the app's CompletionCard):
  * Add your photo (Profile edit, the file picker at once), Write a few words (About me focused), each checked when done.
  */
-function CompletionCard({ hasPhoto, hasBio, onPhoto, onBio, onClose }) {
+function CompletionCard({ hasUsername = true, hasPhoto, hasBio, onUsername, onPhoto, onBio, onClose }) {
   const { t } = usePp()
   const row = (done, label, onClick) => (
     <button type="button" className={`pp-done-row${done ? ' is-done' : ''}`} onClick={onClick} aria-pressed={done}>
@@ -619,8 +620,10 @@ function CompletionCard({ hasPhoto, hasBio, onPhoto, onBio, onClose }) {
   return (
     <section className="pp-done">
       <button type="button" className="pp-done-close" onClick={onClose} aria-label={i18n.t('a11y.close', { ns: 'common' })}><Icon name="close" size={16} /></button>
-      <h2 className="pp-done-title">{t(hasPhoto ? 'completion.titleBio' : 'completion.titlePhoto')}</h2>
+      <h2 className="pp-done-title">{t(!hasPhoto ? 'completion.titlePhoto' : !hasBio ? 'completion.titleBio' : 'completion.pickUsername')}</h2>
       <p className="pp-done-why">{t('completion.why')}</p>
+      {/* Pick your username (2026-12-21): only while it's still the generated one, above photo and bio. */}
+      {!hasUsername && onUsername && row(false, t('completion.pickUsername'), onUsername)}
       {row(hasPhoto, t('completion.addPhoto'), onPhoto)}
       {row(hasBio, t('completion.writeWords'), onBio)}
     </section>

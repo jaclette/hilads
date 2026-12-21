@@ -14157,3 +14157,20 @@ div.tr-status { cursor: default; }
 .translate-link { display: block; align-self: flex-start; background: none; border: 0; padding: 4px 0 0; margin: 0; font: inherit; font-size: var(--fs-xs, 12px); font-weight: 600; color: var(--muted); cursor: pointer; }
 .translate-link.ink { color: #fff; opacity: .85; }
 .translate-link.center { align-self: center; margin: 0 auto; }
+
+/* Photo rules (2026-12-21, the app's /photo-rules): over everything, the play flow included. */
+.photo-rules { z-index: 3100; }
+.pr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-16); }
+.pr-row { display: flex; align-items: center; gap: var(--sp-12); }
+.pr-icon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-tint); color: var(--text); }
+.pr-text { color: var(--text); font-size: var(--fs-md); line-height: 1.4; }
+.pr-footer { margin-top: var(--sp-24); color: var(--muted); font-size: var(--fs-sm); line-height: 1.45; }
+.wpf-rules { align-self: flex-start; background: none; border: 0; padding: var(--sp-4) 0; color: var(--muted); font-size: var(--fs-sm); text-decoration: underline; cursor: pointer; }
+
+/* Hi, first open with nothing kept (2026-12-21): the question card, then chat rows. */
+.hi-skel-card { height: 132px; }
+.hi-skel-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+.hi-skel-avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--surface2); }
+.hi-skel-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.hi-skel-lines span { height: 12px; border-radius: 6px; background: var(--surface2); width: 70%; }
+.hi-skel-lines span + span { width: 45%; }

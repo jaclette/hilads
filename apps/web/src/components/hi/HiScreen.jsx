@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fetchHiHub, fetchMembers } from '../../api'
+import { fetchMembers } from '../../api'
+import { loadHub, useKeptHub } from '../../lib/hiHubStore'
 import { track } from '../../lib/analytics'
 import { hasNewPeople, newPeopleIn, peopleCount, refreshHi, useHiCounts } from '../../lib/hiCounts'
 import { shortCityName } from '../../i18n/cityName'
@@ -59,13 +60,15 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
   // Search opens from the header's icon (2026-12-01): the field and its results take the place of Chats | People.
   const [searching, setSearching] = useState(false)
   const closeSearch = () => { setQuery(''); setSearching(false) }
-  const [hub, setHub] = useState(null)
+  // Kept (2026-12-21): the last loaded hub shows at once, refreshed in the background.
+  const owner = account?.id ?? `guest:${guestId ?? ''}`
+  const hub = useKeptHub({ owner, cityId: city?.channelId })
   const [failed, setFailed] = useState(false)
 
   const load = useCallback(() => {
     setFailed(false)
-    return fetchHiHub(account ? null : guestId, city?.channelId).then(setHub).catch(() => setFailed(true))
-  }, [account, guestId, city?.channelId])
+    return loadHub({ owner, guestId: account ? null : guestId, cityId: city?.channelId }).catch(() => setFailed(true))
+  }, [owner, account, guestId, city?.channelId])
   useEffect(() => { load(); refreshHi() }, [load])
   useEffect(() => { track('hi_opened', { view, unread: counts.count, dot: counts.dot, member: !!account, platform: 'web' }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -243,7 +246,11 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
         ) : hub ? chats : failed ? (
           <div className="mb-empty"><b>{tm('errorTitle')}</b><p>{tm('errorBody')}</p><button type="button" className="btn-secondary" onClick={load}>{tm('retry')}</button></div>
         ) : (
-          <div className="mb-list">{[0, 1, 2].map(i => <div key={i} className="mb-skeleton" aria-hidden="true" />)}</div>
+          // First open with nothing kept: the screen's shape (the question card, then chat rows).
+          <div className="mb-list hi-skeleton" aria-hidden="true">
+            <div className="mb-skeleton hi-skel-card" />
+            {[0, 1, 2, 3, 4].map(i => <div key={i} className="hi-skel-row"><span className="hi-skel-avatar" /><span className="hi-skel-lines"><span /><span /></span></div>)}
+          </div>
         )}
       </div>
     </div>

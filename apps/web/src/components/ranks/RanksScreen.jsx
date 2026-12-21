@@ -75,6 +75,19 @@ export default function RanksScreen({ header, initial }) {
     return () => { alive = false }
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Back on the page after 10 s or more (2026-12-21, as the app): the latest, uncached (a new photo shows at once).
+  useEffect(() => {
+    let hiddenAt = null
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return }
+      if (hiddenAt === null || Date.now() - hiddenAt < 10_000) return
+      hiddenAt = null
+      fetchRanks(tab, { period, scope: scopeNow, cityId, fresh: true }).then(d => setResp({ key, data: d })).catch(() => {})
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // The info line (today's photos: the time left to vote).
   const endsAt = tab === 'photos' && period === 'today' ? data?.endsAt ?? null : null
   const hours = endsAt ? Math.max(0, Math.floor((endsAt * 1000 - Date.now()) / 3600000)) : null
