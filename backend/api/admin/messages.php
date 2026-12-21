@@ -294,29 +294,6 @@ admin_nav('/admin/messages');
 
     <?php include __DIR__ . '/_messages_search_form.php'; ?>
 
-    <?php
-    // The rest of what people wrote in the same window, as counts: private messages are never shown (owner, 2026-12-21:
-    // their text only through a report, under Reports), photo comments and Hi answers are on Comments.
-    $realU = "(%s IS NULL OR EXISTS (SELECT 1 FROM users u WHERE u.id = %s AND NOT coalesce(u.is_fake, false) AND NOT coalesce(u.is_demo, false)
-              AND NOT coalesce(u.is_review, false) AND u.username IS DISTINCT FROM 'hilads'))";
-    $other = ['private' => 0, 'comments' => 0];
-    try {
-        $st = $pdo->prepare("SELECT count(*) FROM conversation_messages cm WHERE cm.deleted_at IS NULL AND cm.created_at >= :ds::timestamptz AND cm.created_at < :de::timestamptz AND "
-                            . sprintf($realU, 'cm.sender_id', 'cm.sender_id'));
-        $st->execute([':ds' => $ds, ':de' => $de]);
-        $other['private'] = (int) $st->fetchColumn();
-        $st = $pdo->prepare("SELECT count(*) FROM photo_comments c WHERE c.deleted_at IS NULL AND c.hidden_at IS NULL AND c.created_at >= :ds::timestamptz AND c.created_at < :de::timestamptz AND "
-                            . sprintf($realU, 'c.user_id', 'c.user_id'));
-        $st->execute([':ds' => $ds, ':de' => $de]);
-        $other['comments'] = (int) $st->fetchColumn();
-    } catch (\Throwable) { /* older schema */ }
-    ?>
-    <div class="callout" style="margin:0 0 12px;font-size:13px">
-        Days are Saigon days, midnight to midnight (UTC+7): the Dashboard's window. Counts: real people, deleted messages out (as on the Dashboard).
-        Same range: <b><?= number_format($other['private']) ?></b> private message<?= $other['private'] === 1 ? '' : 's' ?> (counted only: Admin never shows their text; a reported one will be readable under Reports once private messages can be reported)
-        · <b><?= number_format($other['comments']) ?></b> photo comment<?= $other['comments'] === 1 ? '' : 's' ?> under <a href="/admin/comments?from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>">Comments</a>, with the Hi answers (also counted here, in their city chats).
-    </div>
-
     <!-- Range + view controls -->
     <form method="GET" action="/admin/messages" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <span style="color:var(--faint);font-size:13px;font-weight:600">From</span>
@@ -341,6 +318,48 @@ admin_nav('/admin/messages');
             <a href="<?= $href ?>" class="btn btn-sm <?= $active ? 'btn-primary' : '' ?>"><?= $vlabel ?></a>
         <?php endforeach; ?>
     </div>
+
+    <?php
+    // What people wrote in the range, as tiles (owner, 2026-12-21): the same counts as the Dashboard's "Messages"
+    // (real people, deleted messages out), split so the four add up to it. Hi answers are city chat messages, counted
+    // once, in their own tile; "City and World chats" are every other chat message (with Hi plans and Hi now).
+    // Private messages: a count only, their text is never shown in Admin.
+    $realU = "(%s IS NULL OR EXISTS (SELECT 1 FROM users u WHERE u.id = %s AND NOT coalesce(u.is_fake, false) AND NOT coalesce(u.is_demo, false)
+              AND NOT coalesce(u.is_review, false) AND u.username IS DISTINCT FROM 'hilads'))";
+    $tiles = ['chats' => 0, 'comments' => 0, 'hi' => 0, 'private' => 0];
+    try {
+        $st = $pdo->prepare("SELECT count(*) AS n, count(*) FILTER (WHERE EXISTS (SELECT 1 FROM messages qm WHERE qm.id = m.reply_to_id AND qm.type = 'system' AND qm.event = 'hi_question')) AS hi
+                             FROM messages m JOIN channels ch ON ch.id = m.channel_id
+                             WHERE m.type IN ('text', 'image') AND {$REAL} AND m.created_at >= :ds::timestamptz AND m.created_at < :de::timestamptz");
+        $st->execute([':ds' => $ds, ':de' => $de]);
+        $c = $st->fetch(PDO::FETCH_ASSOC);
+        $tiles['hi']    = (int) $c['hi'];
+        $tiles['chats'] = (int) $c['n'] - $tiles['hi'];
+        $st = $pdo->prepare("SELECT count(*) FROM conversation_messages cm WHERE cm.deleted_at IS NULL AND cm.created_at >= :ds::timestamptz AND cm.created_at < :de::timestamptz AND "
+                            . sprintf($realU, 'cm.sender_id', 'cm.sender_id'));
+        $st->execute([':ds' => $ds, ':de' => $de]);
+        $tiles['private'] = (int) $st->fetchColumn();
+        $st = $pdo->prepare("SELECT count(*) FROM photo_comments c WHERE c.deleted_at IS NULL AND c.hidden_at IS NULL AND c.created_at >= :ds::timestamptz AND c.created_at < :de::timestamptz AND "
+                            . sprintf($realU, 'c.user_id', 'c.user_id'));
+        $st->execute([':ds' => $ds, ':de' => $de]);
+        $tiles['comments'] = (int) $st->fetchColumn();
+    } catch (\Throwable) { /* older schema */ }
+    $commentsHref = '/admin/comments?from=' . urlencode($from) . '&to=' . urlencode($to);
+    $nf = static fn (int $v): string => number_format($v);
+    ?>
+    <div class="grid kpis kpis-5" style="margin-bottom:6px">
+        <div class="card kpi kpi-total" title="City and World chats + photo comments + Hi answers + private messages: the Dashboard's Messages for the same days">
+            <div class="label">Total, as on the Dashboard</div><div class="value num"><?= $nf(array_sum($tiles)) ?></div></div>
+        <div class="card kpi" title="Messages and photos in city chats, the World chat, Hi plans and Hi now (Hi answers are in their own tile)">
+            <div class="label">City and World chats</div><div class="value num"><?= $nf($tiles['chats']) ?></div><div class="tile-note">shown below</div></div>
+        <div class="card kpi">
+            <div class="label">Photo comments</div><div class="value num"><?= $nf($tiles['comments']) ?></div><div class="tile-note"><a href="<?= htmlspecialchars($commentsHref, ENT_QUOTES) ?>">Open Comments</a></div></div>
+        <div class="card kpi" title="Replies to a city's question of the day">
+            <div class="label">Hi answers</div><div class="value num"><?= $nf($tiles['hi']) ?></div><div class="tile-note">in their city chats · <a href="<?= htmlspecialchars($commentsHref . '&kind=hi', ENT_QUOTES) ?>">Open Comments</a></div></div>
+        <div class="card kpi">
+            <div class="label">Private messages</div><div class="value num"><?= $nf($tiles['private']) ?></div><div class="tile-note">count only, text never shown</div></div>
+    </div>
+    <p style="color:var(--faint);font-size:13px;margin:0 0 16px">Days are Saigon days, midnight to midnight (UTC+7). Real people only, deleted messages left out.</p>
 
     <?php
     // 🌍 World channel card - a single global channel (type='world'), not a city,
