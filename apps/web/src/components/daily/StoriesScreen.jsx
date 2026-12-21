@@ -8,7 +8,8 @@ import AvatarWithFlag from '../AvatarWithFlag'
 import Icon from '../Icon'
 import { FlagSticker, themeColor } from '../joy/Joy'
 import { todayCities } from '../today/TodayCountries'
-import { AnswerChip, captionRepeatsAnswer } from './compareShared'
+import { AnswerChip, answerText, captionRepeatsAnswer } from './compareShared'
+import { useTextMenu } from '../TextMenu'
 import { shareLink } from '../../lib/shareLink'
 import { lastCountries, rememberCountries } from './countryOrder'
 import { LocalPassBadge, ReportProofSheet, getLastToday, personName, seedProofs, useCastVote, useDaily, useDc } from './dailyShared'
@@ -69,7 +70,9 @@ function Stories({ city: startCity = null, photo: startPhoto = null, source = 't
   const [reporting, setReporting] = useState(null)
   const [notice, setNotice] = useState(null)
   useEffect(() => { if (!notice) return undefined; const id = setTimeout(() => setNotice(null), 3000); return () => clearTimeout(id) }, [notice])
-  const paused = held || commentsOpen || composing || !!reporting
+  // The Translate + Copy sheet on the photo's text (2026-12-21): the story waits while it's open.
+  const [menuOpen, setMenuOpen] = useState(false)
+  const paused = held || commentsOpen || composing || !!reporting || menuOpen
   const reduce = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   // Start at the city asked for; the cities before it come at the end.
@@ -218,7 +221,7 @@ function Stories({ city: startCity = null, photo: startPhoto = null, source = 't
       </div>
 
       {composing && <div className="scb-dim" aria-hidden="true" />}
-      {proof && <Bottom proof={proof} onProfile={() => openProfile(proof.user.id, proof.user.username)}
+      {proof && <Bottom proof={proof} onMenu={setMenuOpen} onProfile={() => openProfile(proof.user.id, proof.user.username)}
                         onReport={proof.user.id === account?.id ? null : () => (account ? setReporting(proof) : needAccount('view_profile'))} />}
       <ReportProofSheet proof={reporting} onClose={() => setReporting(null)} onNotice={setNotice} />
       {notice && <p className="dc-viewer-notice dc-photos-notice" role="status">{notice}</p>}
@@ -270,9 +273,13 @@ function TapZone({ proof, onPrev, onNext, onHold }) {
 }
 
 /** The photo's player, answer, caption and heart. */
-function Bottom({ proof, onProfile, onReport }) {
+function Bottom({ proof, onProfile, onReport, onMenu }) {
   const { t, i18n } = useDc()
   const { state, canVote, voteLabel, error, press } = useCastVote(proof, 'stories')
+  // Long-press on the answer or the caption: Translate + Copy (2026-12-21, as the app).
+  const menu = useTextMenu('viewer', onMenu)
+  const mine = !!state?.isMine || !!proof.isMine
+  const answer = proof.answer && !proof.backHome ? proof.answer : null
   const name = personName(proof.user)
   const vote = () => {
     if (!state || state.isMine || (!canVote && !state.myVote)) return
@@ -288,9 +295,12 @@ function Bottom({ proof, onProfile, onReport }) {
           <AvatarWithFlag userId={proof.user.id} displayName={name} photoUrl={proof.user.photoUrl} size={38} />
           <span className="dc-photos-name">{proof.user.username ? `@${proof.user.username}` : name}{proof.user.localPass && <LocalPassBadge onDark />}</span>
         </button>
-        {proof.answer && !proof.backHome && <AnswerChip answer={proof.answer} onDark />}
-        {proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && <p className="dc-photos-caption">{proof.caption}</p>}
-        {proof.caption && !proof.suggestion && <TranslateLink text={proof.caption} mine={!!state?.isMine || !!proof.isMine} place="caption" ink />}
+        {answer && <AnswerChip answer={answer} onDark {...menu.holdProps(answerText(answer, i18n.language), 'answer')} />}
+        {/* The answer is what the player typed (a text answer): the same Translate as the caption. */}
+        {answer?.type === 'text' && !proof.suggestion && <TranslateLink text={String(answer.value)} mine={mine} place="photo_answer" ink />}
+        {proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && <p className="dc-photos-caption" {...menu.holdProps(proof.caption, 'caption')}>{proof.caption}</p>}
+        {proof.caption && !proof.suggestion && <TranslateLink text={proof.caption} mine={mine} place="caption" ink />}
+        {menu.sheet}
         {error && <p className="dc-photos-error" role="status">{error}</p>}
       </div>
       {proof.status === 'approved' && (

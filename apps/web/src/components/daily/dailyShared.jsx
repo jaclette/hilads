@@ -8,7 +8,8 @@ import { CityName } from '../CityName'
 import { track } from '../../lib/analytics'
 import Icon from '../Icon'
 import AvatarWithFlag from '../AvatarWithFlag'
-import { AnswerChip } from './compareShared'
+import { AnswerChip, answerText } from './compareShared'
+import { useTextMenu } from '../TextMenu'
 import { seedComments } from './comments'
 
 // Where I am, as Today last said ({id, name, country, source, presence} | null):
@@ -319,8 +320,14 @@ export function VoteButton({ proof, variant = 'tile', source = 'sheet_tile', onS
 export function ProofTile({ proof, onOpen }) {
   const { t } = useDc()
   const name = personName(proof.user)
+  // Long-press on the tile: Translate + Copy of its answer and caption (2026-12-21, as the app); a tap still opens it.
+  const { i18n } = useTranslation()
+  const menu = useTextMenu('tile')
+  const text = [proof.answer ? answerText(proof.answer, i18n.language) : null, proof.caption || null].filter(Boolean).join('\n')
   return (
-    <div className="dc-tile" role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => { if (e.key === 'Enter') onOpen() }}>
+    <div className="dc-tile" role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => { if (e.key === 'Enter') onOpen() }}
+         {...(text ? menu.holdProps(text, 'tile', { tile: true }) : {})}>
+      {menu.sheet}
       <div className="dc-tile-photo">
         <img src={thumbUrl(proof.thumbUrl || proof.photoUrl)} style={placeholderStyle(proof.thumbHash)} onError={thumbFallback(proof.photoUrl)} alt={proof.caption || ''} loading="lazy" />
         {proof.selfieUrl && <img loading="lazy" className="dp-mini" src={thumbUrl(proof.selfieThumbUrl ?? proof.selfieUrl)} style={placeholderStyle(proof.selfieThumbHash)} alt="" />}

@@ -11,7 +11,8 @@ import AvatarWithFlag from '../AvatarWithFlag'
 import Icon from '../Icon'
 import StoryCommentBar from './StoryCommentBar'
 import { FlagSticker, onFillOf, plain, themeColor } from '../joy/Joy'
-import { AnswerChip, captionRepeatsAnswer } from './compareShared'
+import { AnswerChip, answerText, captionRepeatsAnswer } from './compareShared'
+import { useTextMenu } from '../TextMenu'
 import { lastCountries, rankCountryProofs } from './countryOrder'
 import { flushSeen, markSeen } from './seen'
 import {
@@ -241,6 +242,10 @@ function PhotosScreenContent({ tab: initialTab = 'world', proofId = null, countr
 function Slide({ proof, hint, onProfile, onVoters, onReport }) {
   const { t, i18n } = useDc()
   const { state, canVote, voteLabel, error, press } = useCastVote(proof, 'photos')
+  // Long-press on the answer or the caption: Translate + Copy (2026-12-21, as the app).
+  const menu = useTextMenu('feed')
+  const mine = !!state?.isMine || !!proof.isMine
+  const answer = proof.answer && !proof.backHome ? proof.answer : null
   const [burst, setBurst] = useState(0)
   const lastTap = useRef(0)
   const handled = useRef(0)
@@ -295,9 +300,12 @@ function Slide({ proof, hint, onProfile, onVoters, onReport }) {
               )}
             </span>
           </button>
-          {proof.answer && !proof.backHome && <AnswerChip answer={proof.answer} onDark />}
-          {proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && <p className="dc-photos-caption">{proof.caption}</p>}
-        {proof.caption && !proof.suggestion && <TranslateLink text={proof.caption} mine={!!state?.isMine || !!proof.isMine} place="caption" ink />}
+          {answer && <AnswerChip answer={answer} onDark {...menu.holdProps(answerText(answer, i18n.language), 'answer')} />}
+        {/* The answer is what the player typed (a text answer): the same Translate as the caption. */}
+        {answer?.type === 'text' && !proof.suggestion && <TranslateLink text={String(answer.value)} mine={mine} place="photo_answer" ink />}
+          {proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && <p className="dc-photos-caption" {...menu.holdProps(proof.caption, 'caption')}>{proof.caption}</p>}
+        {proof.caption && !proof.suggestion && <TranslateLink text={proof.caption} mine={mine} place="caption" ink />}
+        {menu.sheet}
           {place && <p className="dc-photos-place"><Icon name="location" size={14} />{place}</p>}
           {error && <p className="dc-photos-error" role="status">{error}</p>}
           {hint && <p className="dc-photos-hint"><Icon name="chevron-down" size={16} />{t('feed.swipe')}</p>}

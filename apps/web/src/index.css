@@ -14174,3 +14174,8 @@ div.tr-status { cursor: default; }
 .hi-skel-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .hi-skel-lines span { height: 12px; border-radius: 6px; background: var(--surface2); width: 70%; }
 .hi-skel-lines span + span { width: 45%; }
+
+/* Translate + Copy on a photo's text (2026-12-21): over the full-screen viewers (z 1000). */
+.text-menu { z-index: 1100; }
+.text-menu-quote { margin: 0 0 var(--sp-4); color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+[data-hold-text] { pointer-events: auto; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; cursor: default; }

@@ -6,6 +6,7 @@ import { placeholderStyle } from '../../lib/thumbhash'
 import { CityFlag } from '../CityName'
 import Icon from '../Icon'
 import { answerText } from './compareShared'
+import { useTextMenu } from '../TextMenu'
 import PhotoTime from './PhotoTime'
 
 const SHOWN = 6
@@ -29,8 +30,11 @@ export function worldCities(groups, myCityId, myProof) {
  */
 export default function WorldPhotos({ cities, total, withAnswer, onOpen, onSeeAll }) {
   const { t, i18n } = useTranslation('challenge', { keyPrefix: 'dc' })
+  // Long-press on a card with an answer: Translate + Copy (2026-12-21, as the app); a tap still opens it.
+  const menu = useTextMenu('world')
   return (
     <section className="dch-block wp">
+      {menu.sheet}
       <div>
         <h2 className="dch-title">{t('worldSays.photosTitle')}</h2>
         {total > 0 && <p className="wp-sub">{t('worldSays.citiesPlayed', { count: total })}</p>}
@@ -41,6 +45,7 @@ export default function WorldPhotos({ cities, total, withAnswer, onOpen, onSeeAl
           const answer = withAnswer && c.photo?.answer && !c.photo.backHome ? answerText(c.photo.answer, i18n.language) : null
           return (
             <button key={c.city.id} type="button" className={`wp-card${c.mine ? ' wp-card--mine' : ''}`} onClick={() => onOpen(c)}
+                    {...(answer ? menu.holdProps(answer, 'answer', { tile: true }) : {})}
                     aria-label={[city, answer, c.mine ? t('worldSays.you') : null].filter(Boolean).join(', ')}>
               {c.photo?.photoUrl && (
                 <span className="wp-photo">

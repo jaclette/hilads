@@ -117,11 +117,11 @@ export function captionRepeatsAnswer(caption, answer, locale) {
   return c !== '' && c === norm(answerText(answer, locale))
 }
 
-export function AnswerChip({ answer, onDark = false }) {
+export function AnswerChip({ answer, onDark = false, ...rest }) {
   const { i18n } = useTranslation()
   if (!answer) return null
   return (
-    <span className={`dc-answer${onDark ? ' dc-answer--dark' : ''}`}>
+    <span className={`dc-answer${onDark ? ' dc-answer--dark' : ''}`} {...rest}>
       <Icon name="earth-outline" size={13} />{answerText(answer, i18n.language)}
     </span>
   )

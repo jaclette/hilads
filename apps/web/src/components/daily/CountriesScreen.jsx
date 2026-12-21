@@ -8,6 +8,7 @@ import AvatarWithFlag from '../AvatarWithFlag'
 import { FlagSticker } from '../joy/Joy'
 import { thumbFallback } from '../../lib/thumbFallback'
 import { answerText, captionRepeatsAnswer } from './compareShared'
+import { useTextMenu } from '../TextMenu'
 import { compareCountryGroups, lastCountries, rankCountryProofs } from './countryOrder'
 import {
   EarlyBadge, LocalPassBadge, RoleLabel, SheetSkeleton, VoteButton, getLastToday, personName, seedProofs,
@@ -138,16 +139,19 @@ function CompactTile({ proof, top, onOpen }) {
   const caption = answer && proof.caption && !captionRepeatsAnswer(proof.caption, answer, i18n.language) ? proof.caption : null
   const handle = proof.user.username ? `@${proof.user.username}` : personName(proof.user)
   const comments = proof.commentCount ?? 0
+  // Long-press on the title or the caption: Translate + Copy (2026-12-21, as the app).
+  const menu = useTextMenu('tile')
   return (
     <div className="dc-ctile">
+      {menu.sheet}
       <button type="button" className="dc-ctile-photo" onClick={onOpen} aria-label={[top ? t('countries.topPhoto') : null, title, handle].filter(Boolean).join(', ')}>
         <img src={thumbUrl(proof.thumbUrl || proof.photoUrl)} style={placeholderStyle(proof.thumbHash)} onError={thumbFallback(proof.photoUrl)} alt="" loading="lazy" />
         {proof.selfieUrl && <img loading="lazy" className="dp-mini" src={thumbUrl(proof.selfieThumbUrl ?? proof.selfieUrl)} style={placeholderStyle(proof.selfieThumbHash)} alt="" />}
         {top && <span className="dc-ctile-top">👑 {t('countries.topPhoto')}</span>}
       </button>
       <div className="dc-ctile-meta">
-        {title && <p className="dc-ctile-title">{title}</p>}
-        {caption && <p className="dc-ctile-caption">{caption}</p>}
+        {title && <p className="dc-ctile-title" {...menu.holdProps(title, answer ? 'answer' : 'caption')}>{title}</p>}
+        {caption && <p className="dc-ctile-caption" {...menu.holdProps(caption, 'caption')}>{caption}</p>}
         <div className="dc-ctile-name">
           {proof.user && <AvatarWithFlag userId={proof.user.id} displayName={personName(proof.user)} photoUrl={proof.user.photoUrl} size={20} />}
           <strong>{handle}</strong>
