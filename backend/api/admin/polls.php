@@ -53,9 +53,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     admin_redirect('/admin/polls' . ($id ? '?id=' . $id : ''));
 }
 
-$polls = $pdo->query("SELECT p.id, p.key, p.question, p.active, p.created_at, p.started_at, p.ended_at, p.pushed_at,
-                             (SELECT count(*) FROM poll_answers a WHERE a.poll_id = p.id) AS votes
+// Opening the page clears the "Polls" badge (AdminSeen); the answers newer than the last visit are marked below.
+$me = AdminAuth::user();
+$pollsSeenPrev = AdminSeen::markSeen('polls', (string) ($me['email'] ?? 'admin'));
+$pollsSeenTs = AdminSeen::epoch($pollsSeenPrev);
+$pollsNew = $pollsSeenPrev !== '' ? Polls::countSinceSeen($pollsSeenPrev) : 0;
+$saigon = static fn(int $ts): string => (new DateTimeImmutable('@' . $ts))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('M j, H:i');
+$plural = static fn(int $n, string $one, string $many): string => $n . ' ' . ($n === 1 ? $one : $many);
+
+$polls = $pdo->query("SELECT p.id, p.key, p.question, p.active, p.created_at, p.started_at, p.ended_at, p.pushed_at
                       FROM polls p ORDER BY p.id DESC")->fetchAll(PDO::FETCH_ASSOC);
+foreach ($polls as &$p) $p['votes'] = Polls::results(Polls::find((int) $p['id']))['total'];   // counted answers only
+unset($p);
 $sel = isset($_GET['id']) ? Polls::find((int) $_GET['id']) : (Polls::active() ?? ($polls ? Polls::find((int) $polls[0]['id']) : null));
 $audience = count(PushBroadcastService::resolveAudience('all', []));
 
@@ -115,7 +124,10 @@ admin_nav('/admin/polls');
   <?php if ($sel): $res = Polls::results($sel); ?>
   <section class="card card-pad" style="margin-bottom:16px">
     <h2 style="margin-top:0">“<?= $esc(Polls::text($sel['question'], 'en')) ?>” <?= $sel['active'] ? '<span class="badge b-ok">On</span>' : '<span class="badge b-mute">Off</span>' ?></h2>
-    <p class="muted" style="margin:0 0 8px">What players see: <?= $res['total'] ?> votes from <?= $res['countries'] ?> countries (every account that voted).</p>
+    <?php $latest = Polls::latestAnswer((int) $sel['id']); ?>
+    <p style="margin:0 0 4px"><?php if ($pollsSeenTs > 0): ?><b><?= $plural($pollsNew, 'new answer', 'new answers') ?></b> since your last visit (<?= $esc($saigon($pollsSeenTs)) ?> Saigon)<?= $pollsNew > 0 ? ', marked "new" under Answers per account' : '' ?>.<?php else: ?>From now on, the answers since your last visit are counted on "Polls" in the menu and marked here.<?php endif; ?>
+      Latest vote: <b><?= $latest ? $esc($saigon((int) (new DateTimeImmutable($latest))->getTimestamp())) . ' Saigon' : 'none yet' ?></b>.</p>
+    <p class="muted" style="margin:0 0 8px">What players see: <?= $plural($res['total'], 'vote', 'votes') ?> from <?= $plural($res['countries'], 'country', 'countries') ?>. Internal and test accounts (admins, testers, review, fake, demo, the usernames in ANALYTICS_INTERNAL_USERNAMES) never count, here or for players; their answers stay listed below, marked "test".</p>
     <?= $table($sel, 'option_key', 'total', 'Totals') ?>
     <?php if ($sel['followup_question']): ?>
       <?= $table($sel, 'followup_key', 'total', 'Second question: “' . Polls::text($sel['followup_question'], 'en') . '” (never shown to players)') ?>
@@ -150,11 +162,13 @@ admin_nav('/admin/polls');
 
   <section class="card" style="margin-bottom:16px">
     <div class="card-head"><h2>Answers per account</h2><span class="hint">Super admins only</span></div>
-    <?php if (AdminAuth::isSuper()): $ans = Polls::answers($sel['id']);
+    <?php if (AdminAuth::isSuper()): $ans = Polls::answers($sel['id']); $internal = Polls::internalSet();
+      $newSince = static fn(?string $t): bool => $pollsSeenTs > 0 && $t !== null && (new DateTimeImmutable($t))->getTimestamp() > $pollsSeenTs;
       $label = static function (?array $opts, ?string $key): string { foreach ($opts ?? [] as $o) if ($o['key'] === $key) return Polls::text($o['label'], 'en'); return (string) $key; }; ?>
       <div class="table-wrapper"><table class="data"><thead><tr><th>Account</th><th>Answer</th><th>Answered (UTC)</th><th>Second question</th><th>Country</th><th>Ad set</th></tr></thead><tbody>
       <?php foreach ($ans as $a): ?>
-        <tr><td><a href="/admin/users/<?= $esc($a['user_id']) ?>">@<?= $esc($a['username'] ?? $a['user_id']) ?></a></td>
+        <?php $test = isset($internal[(string) $a['user_id']]); $isNew = !$test && ($newSince($a['answered_at']) || $newSince($a['followup_at'])); ?>
+        <tr class="<?= $isNew ? 'new' : '' ?>"><td><a href="/admin/users/<?= $esc($a['user_id']) ?>">@<?= $esc($a['username'] ?? $a['user_id']) ?></a><?= $isNew ? ' <span class="badge b-brand">new</span>' : '' ?><?= $test ? ' <span class="badge b-mute">test</span>' : '' ?></td>
           <td><?= $esc($label($sel['options'], $a['option_key'])) ?><?= (int) $a['changes'] > 0 ? ' <span class="muted">(changed ' . (int) $a['changes'] . '×)</span>' : '' ?></td>
           <td class="muted"><?= $esc(substr((string) $a['answered_at'], 0, 16)) ?></td>
           <td><?= $a['followup_key'] ? $esc($label($sel['followup_options'], $a['followup_key'])) . ' <span class="muted">' . $esc(substr((string) $a['followup_at'], 0, 16)) . '</span>' : '<span class="muted">-</span>' ?></td>

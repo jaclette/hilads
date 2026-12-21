@@ -93,15 +93,18 @@ final class Polls
     public static function results(array $poll): array
     {
         $pdo = Database::pdo();
-        $st = $pdo->prepare("SELECT option_key, count(*) n FROM poll_answers WHERE poll_id = ? GROUP BY option_key");
-        $st->execute([$poll['id']]);
+        // Real players only: internal and test accounts (admins, testers, review, fake, demo, listed usernames) and
+        // deleted ones never count, here (what players see) or in Admin (2026-12-21).
+        $st = $pdo->prepare("SELECT a.option_key, count(*) n FROM poll_answers a JOIN users u ON u.id = a.user_id
+                             WHERE a.poll_id = ? AND " . self::COUNTED . " GROUP BY a.option_key");
+        $st->execute([$poll['id'], self::internalArray()]);
         $by = array_map('intval', $st->fetchAll(\PDO::FETCH_KEY_PAIR));
         $total = array_sum($by);
         // The voters' countries, most voters first (the card's flags show the first three; a count, never who).
         $c = $pdo->prepare("SELECT " . self::COUNTRY . " AS cc, count(*) n FROM poll_answers a JOIN users u ON u.id = a.user_id
-                            LEFT JOIN cities ci ON ci.channel_id = u.current_city_id WHERE a.poll_id = ?
+                            LEFT JOIN cities ci ON ci.channel_id = u.current_city_id WHERE a.poll_id = ? AND " . self::COUNTED . "
                             GROUP BY 1 HAVING " . self::COUNTRY . " IS NOT NULL ORDER BY 2 DESC, 1");
-        $c->execute([$poll['id']]);
+        $c->execute([$poll['id'], self::internalArray()]);
         $countries = $c->fetchAll(\PDO::FETCH_COLUMN);
         $options = [];
         foreach (self::optionKeys($poll['options']) as $k) {
@@ -109,6 +112,51 @@ final class Polls
             $options[] = ['key' => $k, 'votes' => $n, 'pct' => $total > 0 ? (int) round($n * 100 / $total) : 0];
         }
         return ['total' => $total, 'countries' => count($countries), 'flags' => array_slice($countries, 0, 3), 'options' => $options];
+    }
+
+    /** The answers that count (alias a = poll_answers, u = users); one parameter: internalArray(). */
+    private const COUNTED = "u.deleted_at IS NULL AND u.purged_at IS NULL AND NOT coalesce(u.is_fake, false) AND NOT coalesce(u.is_demo, false)
+                             AND NOT coalesce(u.is_review, false) AND NOT (a.user_id = ANY(?::text[]))";
+
+    /** Internal and test accounts (AnalyticsService::internalIds, the rule of every Admin count) as a text[] literal. */
+    public static function internalArray(): string
+    {
+        static $arr = null;
+        return $arr ??= '{' . implode(',', array_map(static fn($id) => '"' . str_replace(['"', '\\'], '', (string) $id) . '"',
+            array_keys(class_exists('AnalyticsService') ? AnalyticsService::internalIds() : []))) . '}';
+    }
+
+    /** Internal ids as a set (the per-account list marks them). */
+    public static function internalSet(): array
+    {
+        return class_exists('AnalyticsService') ? AnalyticsService::internalIds() : [];
+    }
+
+    /**
+     * The Polls badge (AdminSeen): votes received since the page was last opened. A vote or a changed vote counts
+     * once (answered_at), an answer to the second question once (followup_at). Counted answers only, any poll.
+     */
+    public static function countSinceSeen(string $seen): int
+    {
+        $st = Database::pdo()->prepare("SELECT coalesce(sum((a.answered_at > ?::timestamptz)::int + coalesce((a.followup_at > ?::timestamptz)::int, 0)), 0)
+                                        FROM poll_answers a JOIN users u ON u.id = a.user_id WHERE " . self::COUNTED);
+        $st->execute([$seen, $seen, self::internalArray()]);
+        return (int) $st->fetchColumn();
+    }
+
+    public static function unseenCount(): int
+    {
+        return class_exists('AdminSeen') ? AdminSeen::count('polls') : 0;
+    }
+
+    /** The latest counted vote or second answer of a poll (timestamptz text), null if none. */
+    public static function latestAnswer(int $pollId): ?string
+    {
+        $st = Database::pdo()->prepare("SELECT max(greatest(a.answered_at, coalesce(a.followup_at, a.answered_at)))
+                                        FROM poll_answers a JOIN users u ON u.id = a.user_id WHERE a.poll_id = ? AND " . self::COUNTED);
+        $st->execute([$pollId, self::internalArray()]);
+        $v = $st->fetchColumn();
+        return $v ? (string) $v : null;
     }
 
     /** The voter's country: their current city's, else home, else last seen. */
@@ -141,8 +189,6 @@ final class Polls
     /** The sign-up day (user_signups, else the account's creation, epoch seconds). */
     private const D0 = "coalesce(s.signed_up_at, to_timestamp(u.created_at))::date";
 
-    /** Only real accounts in the Admin numbers (no fake, demo, review or deleted ones). */
-    private const REAL = "u.deleted_at IS NULL AND u.purged_at IS NULL AND NOT coalesce(u.is_fake, false) AND NOT coalesce(u.is_demo, false) AND NOT coalesce(u.is_review, false)";
 
     /**
      * The Admin breakdowns of one question ('option_key' or 'followup_key'): rows of [group, option, n].
@@ -170,9 +216,9 @@ final class Polls
             FROM poll_answers a JOIN users u ON u.id = a.user_id
             LEFT JOIN cities ci ON ci.channel_id = u.current_city_id
             LEFT JOIN user_signups s ON s.user_id = u.id
-            WHERE a.poll_id = ? AND " . self::REAL . " AND $col IS NOT NULL
+            WHERE a.poll_id = ? AND " . self::COUNTED . " AND $col IS NOT NULL
             GROUP BY 1, 2 ORDER BY 1, 2");
-        $st->execute([$pollId]);
+        $st->execute([$pollId, self::internalArray()]);
         return $st->fetchAll(\PDO::FETCH_ASSOC);
     }
 

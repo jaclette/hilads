@@ -24,6 +24,7 @@ final class AdminSeen
     public const PAGES = [
         'teaser'   => ['TeaserAlerts::countSinceSeen', '/admin/launch-season?tab=teaser'],
         'arrivals' => ['ArrivalAlerts::countSinceSeen', '/admin/arrivals'],
+        'polls'    => ['Polls::countSinceSeen', '/admin/polls'],
     ];
 
     public const MODES = ['every' => 'Every event', 'digest' => 'Daily digest', 'off' => 'Off'];

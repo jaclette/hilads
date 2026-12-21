@@ -161,6 +161,8 @@ function admin_badges(): array
             // "New since last opened" (AdminSeen): teaser guesses, "I'm in" and emails; arrivals. Internal people never.
             'teaser'    => $n(fn () => class_exists('TeaserAlerts') ? TeaserAlerts::unseenCount() : 0),
             'arrivals'  => $n(fn () => class_exists('ArrivalAlerts') ? ArrivalAlerts::unseenCount() : 0),
+            // Poll votes and second answers since Polls was last opened (2026-12-21). Internal people never.
+            'polls'     => $n(fn () => class_exists('Polls') ? Polls::unseenCount() : 0),
             // Open reports of every kind on the Reports page: players, chat messages (text), photo comments.
             'reports'   => $n(fn () => Database::pdo()->query("SELECT count(*) FROM user_reports WHERE status = 'open'")->fetchColumn())
                          + $n(fn () => Database::pdo()->query("SELECT count(DISTINCT r.message_id) FROM message_reports r JOIN messages m ON m.id = r.message_id AND m.type = 'text' WHERE r.status = 'open'")->fetchColumn())
@@ -351,7 +353,7 @@ function admin_menu(): array
         ['growth', 'Growth', [
             ['/admin/arrivals', 'Arrivals', 'door', '#^/admin/arrivals#', 'arrivals'],
             ['/admin/push', 'Push', 'bell', '#^/admin/push#', null],
-            ['/admin/polls', 'Polls', 'question', '#^/admin/polls#', null],
+            ['/admin/polls', 'Polls', 'question', '#^/admin/polls#', 'polls'],
             ['/admin/email', 'Email', 'mail', '#^/admin/email#', null],
             ['/admin/worlds', 'Worlds studio', 'film', '#^/admin/worlds#', null],
             ['/admin/promo', 'Promo planner', 'calendar', '#^/admin/promo#', null],
