@@ -102,12 +102,16 @@ admin_nav('/admin');
             <div class="tile-note"><?= $e(implode(' · ', array_map(fn ($k, $label) => $n($conv['split'][$k] ?? 0) . ' ' . $label,
                 ['city', 'world', 'plans', 'private', 'comments'], ['city', 'World', 'plans', 'private', 'comments']))) ?></div></a>
         <?php endif; ?>
-        <?php foreach (['d1' => ['the day after sign-up', 'D1', 'sign-ups of the last 7 complete days'], 'd7' => ['on day 7 or later', 'D7', 'sign-ups 8 to 21 days ago']] as $key => [$when, $short, $cohort]): ?>
+        <?php // The definition, one line under each tile (owner, 2026-12-21).
+        $defs = ['d1' => 'Back exactly the next Saigon day (sign-up day not counted): opened the app or did something',
+                 'd7' => 'Back on any Saigon day from day 7 on: opened the app, did something, or last seen then'];
+        foreach (['d1' => ['the day after sign-up', 'D1', 'sign-ups of the last 7 complete days'], 'd7' => ['on day 7 or later', 'D7', 'sign-ups 8 to 21 days ago']] as $key => [$when, $short, $cohort]): ?>
             <div class="card kpi" title="<?= $e('Real accounts (no guests; no test, internal, fake, demo or store-review accounts) that used Hilads ' . $when . ', of the ' . $cohort . '. Used Hilads = opened the app (recorded from 21 Dec 2026), or, before that, did something: arrived in a city, posted, liked, commented, wrote. Our own database, Saigon days.') ?>">
                 <div class="label">Retention <?= $short ?></div>
                 <div class="value num"><?= isset($back['error']) ? '–' : ($back[$key] === null ? '–' : $back[$key] . ' %') ?></div>
                 <div class="tile-note"><?= isset($back['error']) ? $e($back['error'])
                     : $n($back[$key . 'Back'] ?? 0) . ' of ' . $n($back[$key . 'Base'] ?? 0) . ' account' . (($back[$key . 'Base'] ?? 0) === 1 ? '' : 's') . ' · our database' ?></div>
+                <div class="tile-note"><?= $e($defs[$key]) ?></div>
             </div>
         <?php endforeach; ?>
     </div>
