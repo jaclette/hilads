@@ -71,7 +71,8 @@
       },
       "package": "com.hilads.app",
       "softwareKeyboardLayoutMode": "resize",
-      "versionCode": 316,
+      "version": "2.2.8",
+      "versionCode": 317,
       "permissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
