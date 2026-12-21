@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Gutter, Space, Radius, Type, Border, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
-import { EmptyState, IconButton, ScreenHeader, Segmented, Tappable, Button } from '@/ui';
+import { EmptyState, IconButton, ScreenHeader, Segmented, Tappable, Button, SpeechBubble, BubbleText, HelloLine, HereNow } from '@/ui';
 import { type HiNearbyPlan } from '@/api/hi';
 import { loadHub, useKeptHub } from '@/features/hi/hubStore';
 import { toggleEventParticipation } from '@/api/events';
@@ -92,7 +92,15 @@ export default function HiScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      {/* The title is a speech bubble "Hi!" with the players' hellos, and "N here now" from 5 people (owner, 2026-12-21). */}
       <ScreenHeader title={t('hi.title')} testID="hi-screen"
+                    titleArt={<SpeechBubble tone="city" size="lg"><BubbleText size="lg">Hi!</BubbleText></SpeechBubble>}
+                    beside={
+                      <View>
+                        <HelloLine size="sm" />
+                        {(people?.here ?? 0) >= 5 && <HereNow label={t('hi.here', { ns: 'chat', count: people!.here })} />}
+                      </View>
+                    }
                     right={!searching ? (
                       <IconButton icon="search-outline" label={t('hiHub.search')} onPress={openSearch} testID="hi-search-open" />
                     ) : undefined} />

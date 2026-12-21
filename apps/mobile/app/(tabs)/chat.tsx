@@ -45,7 +45,8 @@ import { useDailyToday } from '@/hooks/useDaily';
 import { isDailyCard } from '@/lib/dailyEvents';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { Space, Border, FontSizes, Spacing, Radius, buildCityUrl, type ThemeColors } from '@/constants';
-import { Avatar, Banner, Button, EmptyState, IconButton, ListRow, Screen, ScreenHeader, Segmented, Sheet, SheetFlatList, SheetTitle } from '@/ui';
+import { Avatar, Banner, Button, EmptyState, IconButton, ListRow, Screen, ScreenHeader, Segmented, Sheet, SheetFlatList, SheetTitle, SpeechBubble, BubbleText, BubbleFlag, HelloLine } from '@/ui';
+import { cityGreeting } from '@/i18n/greetings';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { shareLink } from '@/lib/shareLink';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -951,6 +952,20 @@ export default function ChatTab() {
         {/* "Hi Saigon 👋" with the live presence ("12 here now · 348 members"), back, the DM inbox. */}
         <ScreenHeader
           title={channelScope === 'world' ? t('hi.titleWorld') : t('hi.title', { city: shortCityName(city.name) })}
+          // The title is a speech bubble (owner, 2026-12-21): teal with the globe for the World, the city's colour with its
+          // flag and a hello in its language for a city; under it, the hellos (World) or what the chat is (city).
+          titleArt={channelScope === 'world' ? (
+            <SpeechBubble tone="world">
+              <Ionicons name="globe-outline" size={22} color="#FFFFFF" />
+              <BubbleText>{t('hi.titleWorld')}</BubbleText>
+            </SpeechBubble>
+          ) : (
+            <SpeechBubble tone="city">
+              <BubbleFlag country={city.country} />
+              <BubbleText>{cityGreeting(city.country, shortCityName(city.name))}</BubbleText>
+            </SpeechBubble>
+          )}
+          below={channelScope === 'world' ? <HelloLine /> : <Text style={styles.cityLine} numberOfLines={2} maxFontSizeMultiplier={1.3}>{t('hi.cityLine')}</Text>}
           subtitle={hiCounts ? [
             (hiCounts.here ?? 0) > 0 ? t('hi.here', { count: hiCounts.here }) : null,
             (hiCounts.members ?? 0) > 0 ? t('hi.members', { count: hiCounts.members }) : null,
@@ -1228,6 +1243,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   // Replies under a shared Hi answer: indented, a thin line on their left (2026-12-20 mockup).
   thread: { marginLeft: 44, paddingLeft: 10, borderLeftWidth: 2, borderLeftColor: c.line, marginBottom: 6 },
   container:      { flex: 1, backgroundColor: c.bg },
+  cityLine:       { fontSize: 13.5, lineHeight: 18, color: c.muted },
   flex:           { flex: 1 },
   topFade:        { position: 'absolute', top: 0, left: 0, right: 0 },
   topFadeStrip:   { height: 3, backgroundColor: c.bg },

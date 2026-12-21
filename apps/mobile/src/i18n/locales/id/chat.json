@@ -149,6 +149,7 @@
   "hi": {
     "title": "Hi {{city}}",
     "titleWorld": "Hi World",
+    "cityLine": "Chat kotamu. Warga lokal dan pengunjung, semua di satu tempat.",
     "here_one": "{{count}} di sini sekarang",
     "here_other": "{{count}} di sini sekarang",
     "members_one": "{{count}} anggota",

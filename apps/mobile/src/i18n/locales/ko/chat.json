@@ -149,6 +149,7 @@
   "hi": {
     "title": "Hi {{city}}",
     "titleWorld": "Hi World",
+    "cityLine": "우리 도시 채팅. 현지인도 여행자도 모두 한곳에.",
     "here_one": "지금 {{count}}명",
     "here_other": "지금 {{count}}명",
     "members_one": "멤버 {{count}}명",

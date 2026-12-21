@@ -18,8 +18,15 @@ import { SeasonalHeaderDecor } from '@/features/event/SeasonalArt';
  * most on small screens (SPEC 9.1). `art` (tab only): the screen's line
  * drawing on the header's right, left of its buttons (decorative).
  */
-export function ScreenHeader({ title, subtitle, subtitleLead, onSubtitlePress, subtitleA11y, art, variant = 'back', right, onBack, compact = false, testID }: {
+export function ScreenHeader({ title, subtitle, subtitleLead, onSubtitlePress, subtitleA11y, art, variant = 'back', right, onBack, compact = false, testID,
+                               titleArt, beside, below }: {
   title: string;
+  /** The title shaped like the screen's object (a speech bubble, a stamp: TitleShapes). Screen readers get `title`. */
+  titleArt?: ReactNode;
+  /** With titleArt: next to it, between it and the buttons (the Hi screen's hellos and "N here now"). */
+  beside?: ReactNode;
+  /** With titleArt: lines under the title row, above the subtitle (a chat's hellos or its one-line description). */
+  below?: ReactNode;
   subtitle?: string;
   /** Before the subtitle (the Hi header's stacked faces); with onSubtitlePress the line becomes a button with a chevron. */
   subtitleLead?: ReactNode;
@@ -36,6 +43,47 @@ export function ScreenHeader({ title, subtitle, subtitleLead, onSubtitlePress, s
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('common');
+  // The plain title for screen readers, over the drawn one.
+  const artTitle = titleArt ? (
+    <View style={beside ? styles.artFixed : styles.artShrink} accessible accessibilityRole="header" accessibilityLabel={title} testID="header-title">
+      {titleArt}
+    </View>
+  ) : null;
+  const subtitleLine = !subtitle ? null : onSubtitlePress ? (
+    <Tappable onPress={onSubtitlePress} style={styles.subtitleBtn} hitSlop={{ top: 0, bottom: 10, left: 4, right: 8 }} accessibilityRole="button"
+              accessibilityLabel={subtitleA11y ?? subtitle} testID="header-subtitle">
+      {subtitleLead}
+      <Text style={[styles.subtitle, styles.subtitleLink]} numberOfLines={2} maxFontSizeMultiplier={1.4}>{subtitle}</Text>
+      <Ionicons name="chevron-forward" size={14} color={colors.primaryText} />
+    </Tappable>
+  ) : <Text style={styles.subtitle} numberOfLines={1} maxFontSizeMultiplier={1.4}>{subtitle}</Text>;
+  if (variant === 'tab' && artTitle) {
+    return (
+      <View style={styles.tabArt} testID={testID}>
+        {artTitle}
+        <View style={styles.artSlot} pointerEvents="none"><SeasonalHeaderDecor /></View>
+        {right}
+      </View>
+    );
+  }
+  if (variant === 'back' && artTitle) {
+    return (
+      <View style={styles.artWrap}>
+        <Pressable style={styles.artRow} testID={testID} onPress={Keyboard.dismiss} accessible={false}>
+          <IconButton icon="chevron-back" onPress={onBack ?? goBack} label={t('back')} testID="header-back" />
+          {artTitle}
+          {beside ? <View style={styles.beside}>{beside}</View> : <View style={styles.spacer} />}
+          {right}
+        </Pressable>
+        {(!!below || !!subtitleLine) && (
+          <View style={styles.under}>
+            {below}
+            {!!subtitleLine && <View style={styles.underLine}>{subtitleLine}</View>}
+          </View>
+        )}
+      </View>
+    );
+  }
   if (variant === 'tab') {
     return (
       <View style={styles.tab} testID={testID}>
@@ -59,14 +107,7 @@ export function ScreenHeader({ title, subtitle, subtitleLead, onSubtitlePress, s
           {/* A plain vertical stack: the title at its natural height (never flex: 1 here, which collapses it to
               zero in a column and let the line below draw over it), then the line 2 px below. Grows with the font. */}
           <Text style={[styles.titleStacked, compact && styles.titleCompact]} numberOfLines={1} maxFontSizeMultiplier={1.5} accessibilityRole="header" testID="header-title">{title}</Text>
-          {onSubtitlePress ? (
-            <Tappable onPress={onSubtitlePress} style={styles.subtitleBtn} hitSlop={{ top: 0, bottom: 10, left: 4, right: 8 }} accessibilityRole="button"
-                      accessibilityLabel={subtitleA11y ?? subtitle} testID="header-subtitle">
-              {subtitleLead}
-              <Text style={[styles.subtitle, styles.subtitleLink]} numberOfLines={2} maxFontSizeMultiplier={1.4}>{subtitle}</Text>
-              <Ionicons name="chevron-forward" size={14} color={colors.primaryText} />
-            </Tappable>
-          ) : <Text style={styles.subtitle} numberOfLines={1} maxFontSizeMultiplier={1.4}>{subtitle}</Text>}
+          {subtitleLine}
         </View>
       ) : title ? <Text style={[styles.title, compact && styles.titleCompact]} numberOfLines={2} maxFontSizeMultiplier={1.5} accessibilityRole="header" testID="header-title">{title}</Text>
              : <Text style={styles.spacer} testID="header-title"> </Text>}
@@ -90,4 +131,13 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   subtitle:     { fontSize: FontSizes.sm, lineHeight: 19, fontWeight: '500', color: c.muted },
   subtitleBtn:  { flexDirection: 'row', alignItems: 'center', gap: Space.xs, alignSelf: 'flex-start', maxWidth: '100%', minHeight: 24 },
   subtitleLink: { flexShrink: 1, fontWeight: '700', color: c.text },
+  // A drawn title (titleArt, 2026-12-21): the row, then the lines under it (docs/mockups/screen-titles.html).
+  artWrap:      { paddingHorizontal: Spacing.md, paddingTop: Space.sm, paddingBottom: Space.sm },
+  artRow:       { flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  artShrink:    { flexShrink: 1, minWidth: 0 },
+  artFixed:     { flexShrink: 0 },
+  beside:       { flex: 1, minWidth: 0 },
+  under:        { marginTop: Space.md, gap: Space.sm },
+  underLine:    { minHeight: 24, justifyContent: 'center' },
+  tabArt:       { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingHorizontal: Spacing.md, paddingTop: Space.lg, paddingBottom: Space.md, overflow: 'hidden' },
 });

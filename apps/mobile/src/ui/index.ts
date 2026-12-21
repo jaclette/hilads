@@ -18,6 +18,7 @@ export { ListRow, RowGroup } from './ListRow';
 export { ModeLabel } from './ModeLabel';
 export { Screen } from './Screen';
 export { ScreenHeader } from './ScreenHeader';
+export { SpeechBubble, BubbleText, BubbleFlag, HelloLine, HereNow, InkStamp } from './TitleShapes';
 export { SectionTitle } from './SectionTitle';
 export { Segmented } from './Segmented';
 export { ChipTabs } from './ChipTabs';

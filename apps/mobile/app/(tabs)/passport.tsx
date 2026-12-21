@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { BASE_URL, Space, Radius, Spacing, Type, buildCityUrl, sharePrefix, type ThemeColors } from '@/constants';
 import { HeaderInbox } from '@/features/shell/HeaderInbox';
-import { Avatar, AvatarSize, Button, Card, CityFlag, IconButton, ModeLabel, ScreenHeader, Segmented, Tappable } from '@/ui';
+import { Avatar, AvatarSize, Button, Card, CityFlag, IconButton, InkStamp, ModeLabel, ScreenHeader, Segmented, Tappable } from '@/ui';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import type { ShareContent } from '@/features/share/content';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
@@ -156,8 +156,13 @@ export default function PassportScreen() {
     if (tab === 'progress' || tab === 'mine') load(tab);
   }, [account, cacheKey, load, tab]));
 
+  // The stamp's city: the home city, else the one I'm in.
+  const stampCity = stats?.homeCity?.name ? shortCityName(stats.homeCity.name) : cityName;
   const header = (
+    // The title is an ink stamp (owner, 2026-12-21): "PASSPORT", then HILADS · the home city · the year.
     <ScreenHeader variant="tab" title={t('passport.title')} art="passport"
+                  titleArt={<InkStamp title={t('passport.title').toLocaleUpperCase(i18.language)}
+                                      line={['HILADS', stampCity, String(new Date().getFullYear())].filter(Boolean).join(' · ').toLocaleUpperCase(i18.language)} />}
                   right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: Space.sm }}>
                     <HeaderInbox />
                     <IconButton icon="settings-outline" iconSize={21} label={t('settings')} onPress={() => router.push('/settings' as never)} testID="passport-settings" />

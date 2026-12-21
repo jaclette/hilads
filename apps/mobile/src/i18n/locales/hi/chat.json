@@ -157,6 +157,7 @@
   "hi": {
     "title": "Hi {{city}}",
     "titleWorld": "Hi World",
+    "cityLine": "तुम्हारे शहर की चैट। स्थानीय लोग और मेहमान, सब एक ही जगह।",
     "here_one": "अभी {{count}} लोग यहाँ",
     "here_other": "अभी {{count}} लोग यहाँ",
     "members_one": "{{count}} सदस्य",
