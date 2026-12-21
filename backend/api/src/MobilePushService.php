@@ -364,6 +364,13 @@ class MobilePushService
                     continue;
                 }
                 self::logTicketErrors($decoded['data']);
+                // Small sends (an admin test, one person's push): the ticket ids, to read Expo's delivery
+                // receipts (getReceipts) when a push is accepted but never shows on the phone.
+                if (count($chunk) <= 25) {
+                    $ids = array_values(array_filter(array_map(static fn($t) => $t['id'] ?? null, $decoded['data'])));
+                    $type = (string) ($chunk[0]['message']['data']['type'] ?? '');
+                    if ($ids !== []) error_log("[push-flush] tickets $type: " . implode(',', $ids));
+                }
 
                 $invalid = [];
                 foreach ($decoded['data'] as $i => $result) {
