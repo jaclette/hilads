@@ -82,7 +82,8 @@ final class FriendsAdminTest extends TestCase
         $this->assertSame(1, $by['accepted'] ?? 0);
         $this->assertSame(2, $by['pending'] ?? 0);
         $this->assertSame(1, count(array_filter($rq, fn ($r) => $r['acc_in'])));
-        $this->assertGreaterThanOrEqual(1, AdminFriends::countSinceSeen(gmdate('Y-m-d H:i:sP', time() - 600)));
+        // Badge: 3 requests sent + 1 friendship made (C-D: internal, not counted).
+        $this->assertGreaterThanOrEqual(4, AdminFriends::countSinceSeen(gmdate('Y-m-d H:i:sP', time() - 600)));
         $dash = AdminFriends::dashboard();
         $this->assertArrayNotHasKey('error', $dash);
     }

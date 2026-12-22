@@ -141,20 +141,47 @@ if ($error) echo '<div class="flash flash-error">' . ui_e($error) . '</div>';
             <p class="hint">The app records the screen from 22 Dec 2026 (an update); the web says "Web profile".</p></div>
     </div>
 
-    <h3 style="margin:0 0 6px">Latest friendships</h3>
-    <?php $list = array_slice($fs, 0, 100); if ($list === []): ?>
-        <?= ui_empty('No friendship', 'Nobody became friends in this range.') ?>
-    <?php else: ?>
-    <div class="table-wrapper"><table class="data">
-        <thead><tr><th>Player</th><th>Player</th><th>How</th><th>When</th></tr></thead><tbody>
-        <?php foreach ($list as $f): $isNew = $seenTs > 0 && $f['ts'] > $seenTs; ?>
-            <tr><td><?= $who($f['a']) ?></td><td><?= $who($f['b']) ?></td>
-                <td><?= ui_e(AdminFriends::sourceLabel($f['source'])) ?>
-                    <div class="hint" style="margin:0"><?= $f['kind'] === 'jaclette' ? 'with @jaclette' : ($f['mix'] === 'new_new' ? 'both new' : 'with an older player') ?><?= $f['sameCity'] ? ' · same city' : ($f['sameCountry'] ? ' · same country' : '') ?></div></td>
-                <td title="<?= ui_e(ui_when($f['ts'])) ?>" style="white-space:nowrap"><?= ui_e($f['day']) ?> · <?= ui_e(ui_ago($f['ts'])) ?><?= $isNew ? ' <span class="badge b-info">new</span>' : '' ?></td></tr>
-        <?php endforeach; ?>
-        </tbody></table></div>
-    <?php endif; ?>
+    <?php
+    $since = $seenTs > 0 ? ' since your last visit (' . ui_when($seenTs) . ')' : '';
+    $newF = count(array_filter($fs, fn ($f) => $seenTs > 0 && $f['ts'] > $seenTs));
+    $newR = count(array_filter($rq, fn ($r) => $r['sent_in'] && $seenTs > 0 && $r['ts'] > $seenTs));
+    if ($seenTs > 0): ?>
+        <p class="hint" style="margin:0 0 12px"><b><?= $n($newR) ?></b> request<?= $newR === 1 ? '' : 's' ?> sent and <b><?= $n($newF) ?></b> friendship<?= $newF === 1 ? '' : 's' ?> made<?= ui_e($since) ?>, marked <span class="badge b-info">new</span> below.</p>
+    <?php endif;
+    $friendTable = function (array $list, string $title, string $empty) use ($who, $seenTs, $n): void { ?>
+        <h3 style="margin:16px 0 6px"><?= ui_e($title) ?> <span class="muted">· <?= $n(count($list)) ?></span></h3>
+        <?php if ($list === []): ?><p class="muted"><?= ui_e($empty) ?></p><?php return; endif; ?>
+        <div class="table-wrapper"><table class="data">
+            <thead><tr><th>Player</th><th>Player</th><th>How</th><th>When</th></tr></thead><tbody>
+            <?php foreach (array_slice($list, 0, 100) as $f): $isNew = $seenTs > 0 && $f['ts'] > $seenTs; ?>
+                <tr<?= $isNew ? ' style="background:var(--info-bg,#eef5ff)"' : '' ?>><td><?= $who($f['a']) ?></td><td><?= $who($f['b']) ?></td>
+                    <td><?= ui_e(AdminFriends::sourceLabel($f['source'])) ?>
+                        <div class="hint" style="margin:0"><?= $f['mix'] === 'new_new' ? 'both new' : 'with an older player' ?><?= $f['sameCity'] ? ' · same city' : ($f['sameCountry'] ? ' · same country' : '') ?></div></td>
+                    <td title="<?= ui_e(ui_when($f['ts'])) ?>" style="white-space:nowrap"><?= ui_e($f['day']) ?> · <?= ui_e(ui_ago($f['ts'])) ?><?= $isNew ? ' <span class="badge b-info">new</span>' : '' ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table></div>
+    <?php };
+    $requestTable = function (array $list, string $title, string $empty) use ($who, $seenTs, $n): void { ?>
+        <h3 style="margin:16px 0 6px"><?= ui_e($title) ?> <span class="muted">· <?= $n(count($list)) ?></span></h3>
+        <?php if ($list === []): ?><p class="muted"><?= ui_e($empty) ?></p><?php return; endif; ?>
+        <div class="table-wrapper"><table class="data">
+            <thead><tr><th>From</th><th>To</th><th>Now</th><th>Sent from</th><th>Sent</th></tr></thead><tbody>
+            <?php foreach (array_slice($list, 0, 100) as $r): $isNew = $seenTs > 0 && $r['ts'] > $seenTs;
+                $acceptedNew = $r['status'] === 'accepted' && $seenTs > 0 && (int) $r['updated_ts'] > $seenTs && !$isNew; ?>
+                <tr<?= $isNew || $acceptedNew ? ' style="background:var(--info-bg,#eef5ff)"' : '' ?>><td><?= $who($r['a']) ?></td><td><?= $who($r['b']) ?></td>
+                    <td><?= ui_e(['pending' => 'Pending', 'accepted' => 'Accepted', 'declined' => 'Declined', 'cancelled' => 'Cancelled'][$r['status']] ?? $r['status']) ?><?= $acceptedNew ? ' <span class="badge b-info">new</span>' : '' ?></td>
+                    <td><?= ui_e(AdminFriends::sourceLabel($r['source'])) ?></td>
+                    <td title="<?= ui_e(ui_when($r['ts'])) ?>" style="white-space:nowrap"><?= ui_e(ui_ago($r['ts'])) ?><?= $isNew ? ' <span class="badge b-info">new</span>' : '' ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table></div>
+    <?php };
+    $realReqList = array_values(array_filter($rq, fn ($r) => $r['kind'] === 'real' && $r['sent_in']));
+    $jacReqList  = array_values(array_filter($rq, fn ($r) => $r['kind'] === 'jaclette' && $r['sent_in']));
+    $friendTable($real, 'Latest friendships', 'Nobody became friends in this range.');
+    $requestTable($realReqList, 'Latest requests', 'No request sent in this range.');
+    $friendTable($jacF, 'With @jaclette: friendships', 'None in this range.');
+    $requestTable($jacReqList, 'With @jaclette: requests', 'None in this range.');
+    ?>
 </div>
 </div>
 <?php

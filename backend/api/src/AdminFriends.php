@@ -127,7 +127,10 @@ final class AdminFriends
         $pdo = Database::pdo();
         $src = self::hasSource() ? 'r.source' : 'NULL';
         $st = $pdo->prepare("
-            SELECT r.sender_id, r.receiver_id, r.status, {$src} AS source,
+            SELECT r.id, r.sender_id, r.receiver_id, r.status, {$src} AS source,
+                   EXTRACT(EPOCH FROM r.created_at)::bigint AS ts, EXTRACT(EPOCH FROM r.updated_at)::bigint AS updated_ts,
+                   us.username AS s_name, ur.username AS r_name, chs.name AS s_city, chr.name AS r_city,
+                   coalesce(ss.country, cs.country) AS s_cc, coalesce(sr.country, cr.country) AS r_cc,
                    (r.created_at AT TIME ZONE '{$tz}')::date::text AS sent_day,
                    CASE WHEN r.status = 'accepted' THEN (r.updated_at AT TIME ZONE '{$tz}')::date::text END AS acc_day,
                    r.created_at >= ?::timestamptz AND r.created_at < ?::timestamptz AS sent_in,
@@ -135,6 +138,9 @@ final class AdminFriends
             FROM friend_requests r
             JOIN users us ON us.id = r.sender_id AND us.deleted_at IS NULL
             JOIN users ur ON ur.id = r.receiver_id AND ur.deleted_at IS NULL
+            LEFT JOIN user_signups ss ON ss.user_id = r.sender_id LEFT JOIN user_signups sr ON sr.user_id = r.receiver_id
+            LEFT JOIN cities cs ON cs.channel_id = us.current_city_id LEFT JOIN cities cr ON cr.channel_id = ur.current_city_id
+            LEFT JOIN channels chs ON chs.id = us.current_city_id LEFT JOIN channels chr ON chr.id = ur.current_city_id
             WHERE (r.created_at >= ?::timestamptz AND r.created_at < ?::timestamptz)
                OR (r.status = 'accepted' AND r.updated_at >= ?::timestamptz AND r.updated_at < ?::timestamptz)
         ");
@@ -146,8 +152,12 @@ final class AdminFriends
             $r['sent_in'] = DailyProofRepository::bool($r['sent_in']);
             $r['acc_in'] = DailyProofRepository::bool($r['acc_in']);
             $r['source'] = $r['source'] ?: 'unknown';
+            $r['ts'] = (int) $r['ts'];
+            $r['a'] = ['id' => $r['sender_id'], 'username' => $r['s_name'], 'country' => $r['s_cc'], 'city' => $r['s_city']];
+            $r['b'] = ['id' => $r['receiver_id'], 'username' => $r['r_name'], 'country' => $r['r_cc'], 'city' => $r['r_city']];
             $out[] = $r;
         }
+        usort($out, fn ($x, $y) => $y['ts'] <=> $x['ts']);
         return $out;
     }
 
@@ -192,10 +202,15 @@ final class AdminFriends
         }
     }
 
-    /** The sidebar badge: real friendships (and @jaclette's) made since Friends was last opened. */
+    /**
+     * The sidebar badge (owner, 2026-12-22): friend requests sent plus friendships made (an accepted request, a
+     * mutual add, an invite) since Friends was last opened. Requests touching a test or internal account never;
+     * @jaclette's count (shown apart on the page).
+     */
     public static function countSinceSeen(string $seen): int
     {
-        return count(self::friendships($seen, '9999-12-31 00:00:00+00'));
+        $end = '9999-12-31 00:00:00+00';
+        return count(self::friendships($seen, $end)) + count(array_filter(self::requests($seen, $end), fn ($r) => $r['sent_in']));
     }
 
     /** Screen keys as the app sends them, in words. Unknown keys show as they are. */
