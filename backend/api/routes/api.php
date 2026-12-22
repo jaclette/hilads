@@ -2326,7 +2326,10 @@ $router->add('POST', '/api/v1/users/{userId}/friends', function (array $params) 
     }
 
     // Fresh request.
-    $request = FriendRequestRepository::create($viewer['id'], $targetId);
+    // The screen it was sent from (2026-12-22; older apps send none). Body is optional JSON.
+    $body    = Request::json();
+    $source  = FriendRequestRepository::cleanSource(is_array($body) ? ($body['source'] ?? null) : null);
+    $request = FriendRequestRepository::create($viewer['id'], $targetId, $source);
 
     $senderName = $viewer['display_name'] ?? 'Someone';
     NotificationRepository::create(
@@ -2349,7 +2352,7 @@ $router->add('POST', '/api/v1/users/{userId}/friends', function (array $params) 
         ]),
     ]);
 
-    AnalyticsService::capture('friend_request_sent', $viewer['id'], ['target_id' => $targetId]);
+    AnalyticsService::capture('friend_request_sent', $viewer['id'], ['target_id' => $targetId, 'source' => $source ?? 'unknown']);
 
     Response::json(['ok' => true, 'request' => $request], 201);
 });

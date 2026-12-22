@@ -6429,4 +6429,9 @@ run($pdo, "CREATE TABLE IF NOT EXISTS user_active_days (
     PRIMARY KEY (user_id, day)
 )", 'user_active_days');
 
+// Friends (2026-12-22): the screen a friend request was sent from (the app sends it from 2.2.x by OTA; older apps
+// and the web send nothing or 'web'). Admin › Community › Friends groups by it. Reversal: DROP COLUMN source.
+run($pdo, "ALTER TABLE friend_requests ADD COLUMN IF NOT EXISTS source TEXT", 'friend_requests.source');
+run($pdo, "CREATE INDEX IF NOT EXISTS user_friends_created_idx ON user_friends (created_at)", 'user_friends_created_idx');
+
 echo "\nDone.\n";

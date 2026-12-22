@@ -121,6 +121,7 @@ require_once __DIR__ . '/../src/PhotoCommentNotify.php';
 require_once __DIR__ . '/../src/PhotoRemovedNotify.php';
 require_once __DIR__ . '/../src/RemovedPhotos.php';
 require_once __DIR__ . '/../src/Polls.php';
+require_once __DIR__ . '/../src/AdminFriends.php';
 require_once __DIR__ . '/../src/DailyIndex.php';
 require_once __DIR__ . '/../src/DailyComparisons.php';
 require_once __DIR__ . '/../src/DailyDemo.php';

@@ -201,6 +201,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/EmailCode.php';
     require_once __DIR__ . '/../src/CountryNames.php';
     require_once __DIR__ . '/../src/AdminSeen.php';
+    require_once __DIR__ . '/../src/AdminFriends.php';
     require_once __DIR__ . '/../src/TeaserAlerts.php';
     require_once __DIR__ . '/../src/ArrivalAlerts.php';
     require_once __DIR__ . '/../src/PromoSeed.php';
@@ -441,6 +442,7 @@ require_once __DIR__ . '/../src/AppReach.php';
 require_once __DIR__ . '/../src/JoinPreview.php';
 require_once __DIR__ . '/../src/CountryNames.php';
 require_once __DIR__ . '/../src/AdminSeen.php';
+require_once __DIR__ . '/../src/AdminFriends.php';
 require_once __DIR__ . '/../src/TeaserAlerts.php';
 require_once __DIR__ . '/../src/ArrivalAlerts.php';
 require_once __DIR__ . '/../src/PromoSeed.php';

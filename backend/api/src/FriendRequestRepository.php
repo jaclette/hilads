@@ -17,9 +17,28 @@ class FriendRequestRepository
 {
     // ── Write ─────────────────────────────────────────────────────────────────
 
-    public static function create(string $senderId, string $receiverId): array
+    /**
+     * $source: the screen the request was sent from (2026-12-22, Admin › Friends), null from older apps. Saved only
+     * once migrate.php has added the column: before that the request is created without it.
+     */
+    public static function create(string $senderId, string $receiverId, ?string $source = null): array
     {
         $id = bin2hex(random_bytes(16));
+        if ($source !== null) {
+            try {
+                $stmt = Database::pdo()->prepare("
+                    INSERT INTO friend_requests (id, sender_id, receiver_id, status, source)
+                    VALUES (?, ?, ?, 'pending', ?)
+                    RETURNING id, sender_id, receiver_id, status,
+                              to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS created_at,
+                              to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS updated_at
+                ");
+                $stmt->execute([$id, $senderId, $receiverId, $source]);
+                return $stmt->fetch(\PDO::FETCH_ASSOC);
+            } catch (\PDOException $e) {
+                if (!str_contains($e->getMessage(), 'source')) throw $e;   // column not there yet: without it
+            }
+        }
         $stmt = Database::pdo()->prepare("
             INSERT INTO friend_requests (id, sender_id, receiver_id, status)
             VALUES (?, ?, ?, 'pending')
@@ -29,6 +48,14 @@ class FriendRequestRepository
         ");
         $stmt->execute([$id, $senderId, $receiverId]);
         return $stmt->fetch(\PDO::FETCH_ASSOC);
+    }
+
+    /** The screen a request comes from, as the app sends it: a short lower-case key, else null. */
+    public static function cleanSource(mixed $raw): ?string
+    {
+        if (!is_string($raw)) return null;
+        $v = strtolower(trim($raw));
+        return preg_match('/^[a-z][a-z0-9_]{0,39}$/', $v) ? $v : null;
     }
 
     public static function setStatus(string $id, string $status): void

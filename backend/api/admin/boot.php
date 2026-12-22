@@ -183,6 +183,9 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/comments') {
     require __DIR__ . '/comments.php';
 
+} elseif ($uri === '/admin/friends') {
+    require __DIR__ . '/friends.php';
+
 } elseif ($uri === '/admin/photo-file') {
     require __DIR__ . '/photo_file.php';
 

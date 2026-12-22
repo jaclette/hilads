@@ -1,0 +1,214 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Friends in the back office (owner, 2026-12-22): the Dashboard tile "New friendships today" and Community › Friends.
+ *
+ * - A friendship = a pair in user_friends (rows both ways, counted once), dated by when the pair was made: an
+ *   accepted request, a mutual add, or an invite (Invites::befriend, no request).
+ * - Real players only, the Retention tiles' rule: no test, internal, fake, demo or store-review accounts
+ *   (AnalyticsService::internalIds: the contest testers and ANALYTICS_INTERNAL_USERNAMES included), no account that
+ *   signed up as test_e2e, no @hilads. @jaclette is internal but counted apart ("with @jaclette"), never in the
+ *   headline numbers.
+ * - Days: Saigon days (UTC+7), as the other Dashboard tiles.
+ * - New player: signed up in the 7 days before the friendship. new-new = both are new; older = at least one isn't.
+ * - Screen: friend_requests.source, sent by the app from 2026-12-22 (OTA); 'unknown' before that and from older
+ *   apps, 'invite' for an invite (no request).
+ */
+final class AdminFriends
+{
+    private const TZ = 'Asia/Ho_Chi_Minh';
+    public const JACLETTE = 'jaclette';
+    public const NEW_DAYS = 7;
+
+    /** [excluded ids => true, @jaclette's id or null]. Cached for the request. */
+    public static function people(): array
+    {
+        static $out = null;
+        if ($out !== null) return $out;
+        $pdo = Database::pdo();
+        $ex = array_fill_keys(array_keys(AnalyticsService::internalIds()), true);
+        try {
+            foreach ($pdo->query("SELECT user_id FROM user_signups WHERE utm->>'utm_content' = 'test_e2e'")->fetchAll(PDO::FETCH_COLUMN) as $id) $ex[(string) $id] = true;
+        } catch (\Throwable) { /* no sign-up records */ }
+        $st = $pdo->prepare("SELECT id, lower(username) AS u FROM users WHERE lower(username) IN ('hilads', ?)");
+        $st->execute([self::JACLETTE]);
+        $jac = null;
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if ($r['u'] === self::JACLETTE) $jac = (string) $r['id'];
+            else $ex[(string) $r['id']] = true;
+        }
+        if ($jac !== null) unset($ex[$jac]);
+        return $out = [$ex, $jac];
+    }
+
+    /** friend_requests.source exists (migrate.php, 2026-12-22). */
+    private static function hasSource(): bool
+    {
+        static $has = null;
+        if ($has !== null) return $has;
+        $st = Database::pdo()->query("SELECT 1 FROM information_schema.columns WHERE table_name = 'friend_requests' AND column_name = 'source'");
+        return $has = (bool) $st->fetchColumn();
+    }
+
+    /** Saigon midnight of $date (Y-m-d) as a timestamptz literal. */
+    public static function dayStart(string $date): string
+    {
+        return $date . ' 00:00:00+07:00';
+    }
+
+    public static function today(): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone(self::TZ)))->format('Y-m-d');
+    }
+
+    /**
+     * The friendships made in [$ds, $de) (timestamptz literals), newest first, each classified:
+     * kind real | jaclette (pairs with an excluded account are dropped), mix new_new | older, source, the two players.
+     */
+    public static function friendships(string $ds, string $de): array
+    {
+        [$ex, $jac] = self::people();
+        $tz = self::TZ;
+        $src = self::hasSource() ? 'r.source' : 'NULL::text';
+        $st = Database::pdo()->prepare("
+            WITH f AS (
+                SELECT least(user_id, friend_id) AS a, greatest(user_id, friend_id) AS b, min(created_at) AS at
+                FROM user_friends WHERE created_at >= ?::timestamptz AND created_at < ?::timestamptz GROUP BY 1, 2
+            )
+            SELECT f.a, f.b, EXTRACT(EPOCH FROM f.at)::bigint AS ts, (f.at AT TIME ZONE '{$tz}')::date::text AS day,
+                   ua.username AS a_name, ub.username AS b_name, ua.created_at AS a_since, ub.created_at AS b_since,
+                   ua.deleted_at IS NOT NULL OR ub.deleted_at IS NOT NULL AS gone,
+                   coalesce(sa.country, ca.country) AS a_cc, coalesce(sb.country, cb.country) AS b_cc,
+                   cha.name AS a_city, chb.name AS b_city, ua.current_city_id AS a_cid, ub.current_city_id AS b_cid,
+                   (ua.invited_by_user_id = ub.id OR ub.invited_by_user_id = ua.id) AS invite,
+                   (SELECT {$src} FROM friend_requests r
+                     WHERE r.status = 'accepted' AND ((r.sender_id = f.a AND r.receiver_id = f.b) OR (r.sender_id = f.b AND r.receiver_id = f.a))
+                     ORDER BY r.updated_at DESC LIMIT 1) AS source,
+                   (SELECT 1 FROM friend_requests r
+                     WHERE r.status = 'accepted' AND ((r.sender_id = f.a AND r.receiver_id = f.b) OR (r.sender_id = f.b AND r.receiver_id = f.a))
+                     LIMIT 1) AS via_request
+            FROM f
+            JOIN users ua ON ua.id = f.a JOIN users ub ON ub.id = f.b
+            LEFT JOIN user_signups sa ON sa.user_id = f.a LEFT JOIN user_signups sb ON sb.user_id = f.b
+            LEFT JOIN cities ca ON ca.channel_id = ua.current_city_id LEFT JOIN cities cb ON cb.channel_id = ub.current_city_id
+            LEFT JOIN channels cha ON cha.id = ua.current_city_id LEFT JOIN channels chb ON chb.id = ub.current_city_id
+            ORDER BY f.at DESC
+        ");
+        $st->execute([$ds, $de]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if (isset($ex[$r['a']]) || isset($ex[$r['b']]) || $r['gone']) continue;
+            $ts = (int) $r['ts'];
+            $isNew = fn ($since): bool => $since !== null && (int) $since >= $ts - self::NEW_DAYS * 86400;
+            $kind = ($jac !== null && ($r['a'] === $jac || $r['b'] === $jac)) ? 'jaclette' : 'real';
+            $out[] = [
+                'ts' => $ts, 'day' => $r['day'], 'kind' => $kind,
+                'mix' => $isNew($r['a_since']) && $isNew($r['b_since']) ? 'new_new' : 'older',
+                'source' => $r['via_request'] ? ($r['source'] ?: 'unknown') : ($r['invite'] ? 'invite' : 'other'),
+                'sameCountry' => $r['a_cc'] !== null && $r['a_cc'] === $r['b_cc'],
+                'sameCity' => $r['a_cid'] !== null && $r['a_cid'] === $r['b_cid'],
+                'a' => ['id' => $r['a'], 'username' => $r['a_name'], 'country' => $r['a_cc'], 'city' => $r['a_city'], 'since' => (int) $r['a_since']],
+                'b' => ['id' => $r['b'], 'username' => $r['b_name'], 'country' => $r['b_cc'], 'city' => $r['b_city'], 'since' => (int) $r['b_since']],
+            ];
+        }
+        return $out;
+    }
+
+    /**
+     * Requests sent in [$ds, $de) between two real players (@jaclette's apart), with their state now, and the ones
+     * accepted in the range (by when they were accepted).
+     */
+    public static function requests(string $ds, string $de): array
+    {
+        [$ex, $jac] = self::people();
+        $tz = self::TZ;
+        $pdo = Database::pdo();
+        $src = self::hasSource() ? 'r.source' : 'NULL';
+        $st = $pdo->prepare("
+            SELECT r.sender_id, r.receiver_id, r.status, {$src} AS source,
+                   (r.created_at AT TIME ZONE '{$tz}')::date::text AS sent_day,
+                   CASE WHEN r.status = 'accepted' THEN (r.updated_at AT TIME ZONE '{$tz}')::date::text END AS acc_day,
+                   r.created_at >= ?::timestamptz AND r.created_at < ?::timestamptz AS sent_in,
+                   r.status = 'accepted' AND r.updated_at >= ?::timestamptz AND r.updated_at < ?::timestamptz AS acc_in
+            FROM friend_requests r
+            JOIN users us ON us.id = r.sender_id AND us.deleted_at IS NULL
+            JOIN users ur ON ur.id = r.receiver_id AND ur.deleted_at IS NULL
+            WHERE (r.created_at >= ?::timestamptz AND r.created_at < ?::timestamptz)
+               OR (r.status = 'accepted' AND r.updated_at >= ?::timestamptz AND r.updated_at < ?::timestamptz)
+        ");
+        $st->execute([$ds, $de, $ds, $de, $ds, $de, $ds, $de]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if (isset($ex[$r['sender_id']]) || isset($ex[$r['receiver_id']])) continue;
+            $r['kind'] = ($jac !== null && ($r['sender_id'] === $jac || $r['receiver_id'] === $jac)) ? 'jaclette' : 'real';
+            $r['sent_in'] = DailyProofRepository::bool($r['sent_in']);
+            $r['acc_in'] = DailyProofRepository::bool($r['acc_in']);
+            $r['source'] = $r['source'] ?: 'unknown';
+            $out[] = $r;
+        }
+        return $out;
+    }
+
+    /** Real players (not deleted) with at least one real friend now; @jaclette doesn't count as a friend. */
+    public static function playersWithFriend(): int
+    {
+        [$ex, $jac] = self::people();
+        $rows = Database::pdo()->query("
+            SELECT f.user_id, f.friend_id FROM user_friends f
+            JOIN users u ON u.id = f.user_id AND u.deleted_at IS NULL
+            JOIN users v ON v.id = f.friend_id AND v.deleted_at IS NULL
+        ")->fetchAll(PDO::FETCH_NUM);
+        $who = [];
+        foreach ($rows as [$u, $v]) {
+            if (isset($ex[$u]) || isset($ex[$v]) || $u === $jac || $v === $jac) continue;
+            $who[$u] = true;
+        }
+        return count($who);
+    }
+
+    /** The Dashboard tile: friendships today vs yesterday, requests sent and accepted today, players with a friend. */
+    public static function dashboard(): array
+    {
+        try {
+            return Cache::remember('admin_dash_friends', 120, function (): array {
+                $today = self::today();
+                $yest  = gmdate('Y-m-d', strtotime("{$today} 12:00:00 UTC") - 86400);
+                $tomorrow = gmdate('Y-m-d', strtotime("{$today} 12:00:00 UTC") + 86400);
+                $f = self::friendships(self::dayStart($yest), self::dayStart($tomorrow));
+                $count = fn (string $d): int => count(array_filter($f, fn ($x) => $x['kind'] === 'real' && $x['day'] === $d));
+                $r = array_filter(self::requests(self::dayStart($today), self::dayStart($tomorrow)), fn ($x) => $x['kind'] === 'real');
+                return [
+                    'today' => $count($today), 'yesterday' => $count($yest),
+                    'sent' => count(array_filter($r, fn ($x) => $x['sent_in'])),
+                    'accepted' => count(array_filter($r, fn ($x) => $x['acc_in'])),
+                    'withFriend' => self::playersWithFriend(),
+                ];
+            }) ?? ['error' => 'Could not load friendships.'];
+        } catch (\Throwable $e) {
+            error_log('[admin] friends tile: ' . $e->getMessage());
+            return ['error' => 'Could not load friendships.'];
+        }
+    }
+
+    /** The sidebar badge: real friendships (and @jaclette's) made since Friends was last opened. */
+    public static function countSinceSeen(string $seen): int
+    {
+        return count(self::friendships($seen, '9999-12-31 00:00:00+00'));
+    }
+
+    /** Screen keys as the app sends them, in words. Unknown keys show as they are. */
+    public static function sourceLabel(string $s): string
+    {
+        static $l = [
+            'unknown' => 'Not recorded (before 22 Dec or an older app)', 'invite' => 'Invite (friends at once)', 'other' => 'Other (no request)',
+            'web' => 'Web profile', 'likes' => 'Likes list', 'hi' => 'Hi', 'link' => 'Link or notification',
+            'tab_today' => 'Today', 'tab_world' => 'World', 'tab_map' => 'Map', 'tab_passport' => 'Passport', 'tab_index' => 'Today',
+            'chats' => 'Hi', 'members' => 'People list', 'friends' => 'Friends list', 'friend_requests' => 'Friend requests',
+            'notifications' => 'Notifications', 'daily_stories' => 'Photo stories', 'daily_photos' => 'Photos',
+            'profile' => 'Another profile', 'dm' => 'Private messages', 'profile_visitors' => 'Profile visitors',
+        ];
+        return $l[$s] ?? $s;
+    }
+}

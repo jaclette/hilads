@@ -68,7 +68,7 @@ final class AdminAuth
         ['#^/admin/daily/today#',                         'live'],
         ['#^/admin/daily/(spots|picks)#',                 'places'],
         ['#^/admin/(daily/promo|promo|worlds)#',          'studio'],
-        ['#^/admin/(users|cities|events|topics|api/cities)#', 'community'],
+        ['#^/admin/(users|cities|friends|events|topics|api/cities)#', 'community'],
         ['#^/admin/(daily|hi-questions)#',                'content'],
         ['#^/admin/(push|email|polls)#',                  'growth'],
         ['#^/admin/(scoring|launch-season)#',             'game'],

@@ -167,6 +167,8 @@ function admin_badges(): array
             // (2026-12-21). Real people only, as on the Dashboard.
             'messages'  => $n(fn () => AdminSeen::count('messages')),
             'comments'  => $n(fn () => AdminSeen::count('comments')),
+            // Friendships made since Friends was last opened (2026-12-22). Real players, @jaclette's too.
+            'friends'   => $n(fn () => AdminSeen::count('friends')),
             // Open reports of every kind on the Reports page: players, chat messages (text), photo comments.
             'reports'   => $n(fn () => Database::pdo()->query("SELECT count(*) FROM user_reports WHERE status = 'open'")->fetchColumn())
                          + $n(fn () => Database::pdo()->query("SELECT count(DISTINCT r.message_id) FROM message_reports r JOIN messages m ON m.id = r.message_id AND m.type = 'text' WHERE r.status = 'open'")->fetchColumn())
@@ -346,6 +348,7 @@ function admin_menu(): array
         ['community', 'Community', [
             ['/admin/users', 'Users', 'users', '#^/admin/users#', 'signups'],
             ['/admin/cities', 'Cities', 'city', '#^/admin/cities#', 'cities'],
+            ['/admin/friends', 'Friends', 'users', '#^/admin/friends#', 'friends'],
             ['/admin/events', 'Hi plan & Hi now', 'plan', '#^/admin/(events|topics)#', null],
             ['/admin/daily/spots', 'Places', 'pin', '#^/admin/daily/(spots|picks)#', null],
         ]],

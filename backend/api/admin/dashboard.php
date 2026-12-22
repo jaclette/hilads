@@ -24,6 +24,7 @@ $bars    = AdminDashboard::photosByDay(14);
 $errors  = AdminDashboard::errors(5);
 $arr     = AdminDashboard::arrivals();
 $conv    = AdminDashboard::conversations();
+$frd     = AdminFriends::dashboard();
 
 /** "+3 vs yesterday" in green / red / grey. */
 $delta = function (int $now, int $before, string $what = 'yesterday') use ($n): string {
@@ -101,6 +102,12 @@ admin_nav('/admin');
             <div class="tile-note"><?= $n($conv['writers']) ?> <?= $conv['writers'] === 1 ? 'person' : 'people' ?> wrote · Saigon day (UTC+7)</div>
             <div class="tile-note"><?= $e(implode(' · ', array_map(fn ($k, $label) => $n($conv['split'][$k] ?? 0) . ' ' . $label,
                 ['city', 'world', 'plans', 'private', 'comments'], ['city', 'World', 'plans', 'private', 'comments']))) ?></div></a>
+        <?php endif; ?>
+        <?php if (isset($frd['error'])): ?><div class="card kpi"><div class="label">New friendships today</div><div class="tile-note"><?= $e($frd['error']) ?></div></div>
+        <?php else: ?>
+        <a class="card kpi" href="/admin/friends" title="Friendships made today between real players: an accepted request, a mutual add or an invite. Requests sent and accepted today, and the players who have at least one friend now. Saigon day (midnight to midnight, UTC+7). Test, internal, fake, demo and store-review accounts left out, and @jaclette's (counted apart on the Friends page).">
+            <div class="label">New friendships today</div><div class="value num"><?= $n($frd['today']) ?></div><?= $delta($frd['today'], $frd['yesterday']) ?>
+            <div class="tile-note"><?= $n($frd['sent']) ?> request<?= $frd['sent'] === 1 ? '' : 's' ?> sent · <?= $n($frd['accepted']) ?> accepted · <?= $n($frd['withFriend']) ?> player<?= $frd['withFriend'] === 1 ? '' : 's' ?> with a friend</div></a>
         <?php endif; ?>
         <?php // The definition, one line under each tile (owner, 2026-12-21).
         $defs = ['d1' => 'Back exactly the next Saigon day (sign-up day not counted): opened the app or did something',
