@@ -1588,7 +1588,8 @@ export async function sendFriendRequest(userId) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify({}),
+    // The screen it comes from, for Admin › Friends (2026-12-22): on the web, always the profile.
+    body: JSON.stringify({ source: 'web' }),
   })
   if (!res.ok) throw new Error('Failed to send friend request')
   return res.json()  // { ok: true, friend?: true, request?: {...} }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LikeCount } from '@/features/daily/LikeCount';
 import { ActivityIndicator, Alert, PixelRatio, Pressable, ScrollView, Text, View, StyleSheet, useWindowDimensions, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -25,6 +25,7 @@ import { themeName } from '@/features/daily/themes';
 import { shortCityName } from '@/i18n/cityName';
 import { fetchPublicProfile, fetchUserEvents, fetchUserFriends, removeFriend } from '@/api/users';
 import { acceptFriendRequest, cancelFriendRequest, sendFriendRequest } from '@/api/friendRequests';
+import { takeProfileSource } from '@/lib/profileSource';
 import { fetchUserDaily } from '@/api/daily';
 import { fetchProfileCard, type Duel, type ProfileCard } from '@/api/profile';
 import { fetchReportStatus, type ExistingReport } from '@/api/reports';
@@ -98,6 +99,9 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
   const [friendState, setFriendState] = useState<FriendState>('none');
   const [pendingReqId, setPendingReqId] = useState<string | null>(null);
   const [friendBusy, setFriendBusy] = useState(false);
+  // The screen this profile was opened from, sent with a friend request (Admin › Friends, 2026-12-22).
+  const navigation = useNavigation();
+  const [source] = useState(() => { try { return takeProfileSource(navigation.getState() as never); } catch { return 'link'; } });
   const [menu, setMenu] = useState(false);
   const [report, setReport] = useState(false);
   const [existingReport, setExistingReport] = useState<ExistingReport | null>(null);
@@ -167,7 +171,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
       run(async () => { if (pendingReqId) await acceptFriendRequest(pendingReqId); setFriendState('friend'); setPendingReqId(null); });
     } else {
       run(async () => {
-        const r = await sendFriendRequest(user.id);
+        const r = await sendFriendRequest(user.id, source);
         if (r.friend) { setFriendState('friend'); setPendingReqId(null); }
         else if (r.request) { setFriendState('pending_out'); setPendingReqId(r.request.id); }
       });

@@ -16,8 +16,9 @@ export interface SendFriendRequestResult {
   request?: FriendRequest;
 }
 
-export async function sendFriendRequest(userId: string): Promise<SendFriendRequestResult> {
-  return api.post<SendFriendRequestResult>(`/users/${userId}/friends`, {});
+/** source: the screen the profile was opened from (lib/profileSource), kept for Admin › Friends. */
+export async function sendFriendRequest(userId: string, source?: string): Promise<SendFriendRequestResult> {
+  return api.post<SendFriendRequestResult>(`/users/${userId}/friends`, source ? { source } : {});
 }
 
 export async function acceptFriendRequest(requestId: string): Promise<void> {

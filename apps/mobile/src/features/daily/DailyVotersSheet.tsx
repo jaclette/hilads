@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { noteProfileSource } from '@/lib/profileSource';
 import { ActivityIndicator, Text, View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -99,6 +100,7 @@ function LikesSheet({ open }: { open: Open | null }) {
     const surface = open?.surface;
     closeLikes();
     track('likes_list_profile_opened', { surface, own: !!open?.own });
+    noteProfileSource('likes');
     setTimeout(() => {
       if (!canAccessProfile(account)) router.push('/auth-gate?reason=view_profile' as never);
       else router.push({ pathname: '/user/[id]', params: { id: userId, name } } as never);
