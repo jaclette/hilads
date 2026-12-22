@@ -38,7 +38,9 @@ export type ShareContent =
   | { type: 'spot'; id: string; photoUrl: string | null; theme: ThemeKey | null; name: string; city: City; by: string | null }
   | { type: 'today'; photoUrl: string | null; theme: ThemeKey | null; themeLabel?: string | null; date?: string; text: string; city: City;
       /** "Answer for Saigon with me on Hilads." (SPEC 9.16) instead of the challenge line. */
-      represent?: boolean }
+      represent?: boolean;
+      /** A day's winner's challenge (2026-12-22): "Challenge by @anh · 14 photos so far" under the challenge. */
+      byline?: string | null }
   /** My passport (V3 polish 6): my photo, @username, my city, my stamps there and my stats; links to Hilads. */
   | { type: 'passport'; photoUrl: string | null; theme: null; themeLabel?: null; text: string; city: City; username: string | null;
       stamps: DailyThemeKey[]; earned: boolean; stats: { cities: number; photos: number; likes: number };

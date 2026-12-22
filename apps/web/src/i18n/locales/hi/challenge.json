@@ -979,7 +979,8 @@
       "toPodium_other": "पोडियम तक {{count}} लाइक और",
       "subOff_one": "आपकी फ़ोटो पर {{count}} लाइक है। टॉप 3 को +{{points}} तक मिलते हैं।",
       "subOff_other": "आपकी फ़ोटो पर {{count}} लाइक हैं। टॉप 3 को +{{points}} तक मिलते हैं।"
-    }
+    },
+    "winnerBy": "चैलेंज: {{name}}"
   },
   "scoreWin": {
     "close": "बंद करें",

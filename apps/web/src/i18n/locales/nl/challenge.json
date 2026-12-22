@@ -979,7 +979,8 @@
       "toPodium_other": "Nog {{count}} likes tot het podium",
       "subOff_one": "Je foto heeft {{count}} like. De top 3 wint tot +{{points}}.",
       "subOff_other": "Je foto heeft {{count}} likes. De top 3 wint tot +{{points}}."
-    }
+    },
+    "winnerBy": "Challenge van {{name}}"
   },
   "scoreWin": {
     "close": "Sluiten",

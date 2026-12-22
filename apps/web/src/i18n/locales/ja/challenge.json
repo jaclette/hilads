@@ -942,7 +942,8 @@
       "toPodium_other": "表彰台まであといいね{{count}}件",
       "subOff_one": "あなたの写真はいいね{{count}}件。上位3人は最大+{{points}}。",
       "subOff_other": "あなたの写真はいいね{{count}}件。上位3人は最大+{{points}}。"
-    }
+    },
+    "winnerBy": "出題：{{name}}"
   },
   "scoreWin": {
     "close": "閉じる",

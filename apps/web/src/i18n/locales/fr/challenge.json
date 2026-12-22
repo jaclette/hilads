@@ -1008,7 +1008,8 @@
       "toPodium_other": "{{count}} likes pour monter sur le podium",
       "subOff_one": "Ta photo a {{count}} like. Le top 3 gagne jusqu'à +{{points}}.",
       "subOff_other": "Ta photo a {{count}} likes. Le top 3 gagne jusqu'à +{{points}}."
-    }
+    },
+    "winnerBy": "Défi de {{name}}"
   },
   "scoreWin": {
     "close": "Fermer",

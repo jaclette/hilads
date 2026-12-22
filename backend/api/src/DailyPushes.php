@@ -610,11 +610,14 @@ final class DailyPushes
         $users       = self::userRecipients();
         $withOutcome = 0;
         $author      = $challenge['proposed_by_user_id'] ?? null;
+        $byWinner    = $author !== null && class_exists('WinnerChallenge') && WinnerChallenge::isWinnerChallenge((string) $challenge['id']);
         foreach ($users as $u) {
             if ($u['id'] === $author) {
                 // V2-05: the author of today's challenge gets this instead of the usual morning push.
                 $rows[] = ['u:' . $u['id'], $u['id'], null, $date, 'proposal_day',
-                           self::morningSendAt($now, $u['tz']), $u['tz'], self::proposalDayMessage($date, $u['locale']) + ['locale' => $u['locale']]];
+                           self::morningSendAt($now, $u['tz']), $u['tz'],
+                           ($byWinner ? ['title' => WinnerText::get('push_won_title', $u['locale']), 'body' => WinnerText::get('push_live', $u['locale']),
+                                         'data' => self::data($date)] : self::proposalDayMessage($date, $u['locale'])) + ['locale' => $u['locale']]];
                 continue;
             }
             $loc          = self::morningLocale($challenge, $u['locale']);

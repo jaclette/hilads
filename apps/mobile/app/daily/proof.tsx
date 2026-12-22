@@ -20,6 +20,7 @@ import { useApp } from '@/context/AppContext';
 import { track } from '@/services/analytics';
 import { askDailyPush } from '@/services/push';
 import * as Sentry from '@sentry/react-native';
+import { ProposedBy } from '@/features/daily/DailyChannelCard';
 import { uploadFile } from '@/api/uploads';
 import { ConfirmEmailSheet, ConfirmLaterSheet, needsConfirm } from '@/features/contest/ConfirmEmailSheet';
 import { createDailyProof, dailyErrorCode, fetchDailyProof, fetchDailyToday, fetchDailyTodayCountries, fetchUserDaily, updateDailyProof } from '@/api/daily';
@@ -825,6 +826,10 @@ function DailyProofScreenContent() {
         <Text style={styles.navTitle}>{original ? t('proof.titleEdit') : t('proof.titleNew')}</Text>
       </View>
       {challenge && !loading && !closed && <Text style={styles.challenge} numberOfLines={3}>{challenge.text}</Text>}
+      {/* A day's winner's challenge: the credit in the photo flow too (2026-12-22). */}
+      {challenge && !loading && !closed && challenge.proposedBy?.kind === 'winner' && (
+        <View style={styles.credit}><ProposedBy credit={challenge.proposedBy} /></View>
+      )}
 
       {loading ? (
         <View style={styles.center}><ActivityIndicator color={colors.primary} /></View>
@@ -1087,6 +1092,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   nav:         { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Spacing.md, paddingVertical: Space.sm },
   navTitle:    { flex: 1, fontSize: FontSizes.md, fontWeight: '800', color: c.text },
   challenge:   { fontSize: FontSizes.sm, fontWeight: '700', color: c.muted, paddingHorizontal: Spacing.md, paddingBottom: Space.sm },
+  credit:      { paddingHorizontal: Spacing.md, paddingBottom: Space.sm },
   icon:        { width: 64, height: 64, borderRadius: Radius.full, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' },
   stepTitle:   { fontSize: FontSizes.lg, fontWeight: '800', color: c.text, textAlign: 'center' },
   cta:         { alignSelf: 'stretch' },

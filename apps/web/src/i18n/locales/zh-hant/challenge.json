@@ -942,7 +942,8 @@
       "toPodium_other": "再要 {{count}} 個讚就上頒獎台",
       "subOff_one": "你的照片有 {{count}} 個讚。前 3 名最多得 +{{points}}。",
       "subOff_other": "你的照片有 {{count}} 個讚。前 3 名最多得 +{{points}}。"
-    }
+    },
+    "winnerBy": "挑戰出題：{{name}}"
   },
   "scoreWin": {
     "close": "關閉",

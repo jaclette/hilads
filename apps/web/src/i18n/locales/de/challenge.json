@@ -979,7 +979,8 @@
       "toPodium_other": "Noch {{count}} Likes bis aufs Podium",
       "subOff_one": "Dein Foto hat {{count}} Like. Die Top 3 gewinnen bis zu +{{points}}.",
       "subOff_other": "Dein Foto hat {{count}} Likes. Die Top 3 gewinnen bis zu +{{points}}."
-    }
+    },
+    "winnerBy": "Challenge von {{name}}"
   },
   "scoreWin": {
     "close": "Schließen",

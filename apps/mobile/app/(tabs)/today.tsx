@@ -17,6 +17,8 @@ import { TodayWeek } from '@/features/today/TodayWeek';
 import { TodayCountries } from '@/features/today/TodayCountries';
 import { useTodayCountries } from '@/features/today/useTodayCountries';
 import { StampCelebration } from '@/features/today/StampCelebration';
+import { WinnerCard } from '@/features/winner/WinnerCard';
+import { WinnerCelebration } from '@/features/winner/WinnerCelebration';
 import { BrandLine } from '@/features/today/BrandLine';
 import { WhileAwayCard } from '@/features/notifications/WhileAwayCard';
 import { ResultsCard } from '@/features/ranks/ResultsCard';
@@ -88,6 +90,8 @@ function TodayContent() {
       >
         {/* Since you were away (one card at a time): unseen comments, likes and results, else
             yesterday's unread results on their own (never over the hero). */}
+        {/* The day's winner (2026-12-22): their right to set a challenge, or their challenge live today. */}
+        <WinnerCard today={daily.data} />
         <WhileAwayCard />
         <ResultsCard />
         {/* An install with no account (2026-12-21, owner): "Your guess is waiting", above the hero. */}
@@ -113,6 +117,7 @@ function TodayContent() {
         </View>
       </ScrollView>
       <StampCelebration progress={daily.data?.localPass} userId={account?.id ?? null} />
+      <WinnerCelebration />
     </SafeAreaView>
   );
 }

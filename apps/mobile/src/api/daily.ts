@@ -370,3 +370,34 @@ export type DailyPoints = {
 export async function fetchDailyPoints(): Promise<DailyPoints> {
   return api.get<DailyPoints>('/daily/points');
 }
+
+// ── The day's winner sets a challenge (2026-12-22) ──────────────────────────
+
+export type WinnerRight = {
+  id: string;
+  status: 'open' | 'redo' | 'sent' | 'approved';
+  place: 1 | 2;
+  winDate: string;
+  targetDate: string;
+  /** Unix seconds: the right ends (open / redo). */
+  deadline: number | null;
+  /** "Ask for another idea": the back office's message. */
+  message: string | null;
+  /** The sentence I sent (sent / approved). */
+  text: string | null;
+  /** The full-screen celebration hasn't been shown yet. */
+  celebrate: boolean;
+  photo: { id: string; thumbUrl: string | null; voteCount: number } | null;
+};
+export type WinnerLive = { date: string; challengeId: string; photos: number; countries: number };
+export type WinnerState = { right: WinnerRight | null; live: WinnerLive | null };
+
+export function fetchWinner(): Promise<WinnerState> {
+  return api.get<WinnerState>('/daily/winner');
+}
+export async function markWinnerSeen(id: string): Promise<void> {
+  await api.post('/daily/winner/seen', { id });
+}
+export function sendWinnerChallenge(input: { id: string; theme: string; text: string }): Promise<WinnerState> {
+  return api.post<WinnerState>('/daily/winner/challenge', input);
+}

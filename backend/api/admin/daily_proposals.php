@@ -36,11 +36,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'Template added.', $self . '#templates'),
         'delete_template' => daily_action(fn() => DailyProposals::deleteTemplate((int) ($p['template_id'] ?? 0)),
             'Template deleted.', $self . '#templates'),
+        // The day's winner sets a challenge (WinnerChallenge).
+        'winner_switch' => daily_action(fn() => AppConfig::saveSetting(WinnerChallenge::SETTING, ($p['on'] ?? '') === '1' ? '1' : '0', admin_actor()),
+            ($p['on'] ?? '') === '1' ? "On: the planned days' winners get the right at the close." : 'Off: no winner gets the right.', $self . '#winner'),
+        'winner_plan' => daily_action(fn() => WinnerChallenge::planDay((string) ($p['win_date'] ?? ''), (string) ($p['target_date'] ?? '')),
+            'Day planned.', $self . '#winner'),
+        'winner_unplan' => daily_action(fn() => WinnerChallenge::unplanDay((string) ($p['win_date'] ?? '')),
+            'Day removed.', $self . '#winner'),
+        'winner_approve' => (function () use ($p, $self): never {
+            try {
+                [$ch, $n, $moved] = WinnerChallenge::approve((string) ($p['id'] ?? ''), (string) ($p['text'] ?? ''), (string) ($p['theme'] ?? ''));
+                flash_set('success', 'Approved: in the calendar on ' . $ch['challenge_date'] . '. '
+                    . ($moved !== null ? "The planned challenge moved to {$moved}. " : '')
+                    . ($n > 0 ? "{$n} of 18 translations generated: read them below before it goes live." : 'No translations generated (no ANTHROPIC_API_KEY on Render, or the call failed): add them below.')
+                    . ' The player got a push.');
+                admin_redirect('/admin/daily/' . $ch['id'] . '#translations');
+            } catch (InvalidArgumentException $e) {
+                flash_set('error', $e->getMessage());
+                admin_redirect($self . '#winner');
+            }
+        })(),
+        'winner_again' => daily_action(fn() => WinnerChallenge::askAgain((string) ($p['id'] ?? ''), (string) ($p['message'] ?? '')),
+            'Sent: the player reads your message and can send another idea.', $self . '#winner'),
+        'winner_reject' => daily_action(fn() => WinnerChallenge::reject((string) ($p['id'] ?? ''), $reason($p)),
+            'Rejected: the player gets a push with your reason.', $self . '#winner'),
         default => admin_redirect($self),
     };
 }
 
 $pending   = DailyProposals::listPending();
+$winnerOn      = WinnerChallenge::enabled();
+$winnerDays    = WinnerChallenge::days();
+$winnerPending = WinnerChallenge::pending();
+$winnerRights  = WinnerChallenge::recentRights();
 $twists    = DailyTwistProposals::listPending();
 $reviewed  = DailyProposals::listReviewed();
 $templates = DailyProposals::templates();
@@ -62,6 +90,86 @@ daily_styles();
 <div class="admin-main">
     <?php daily_head('/admin/daily/proposals', 'Proposals', 'Challenges and Local twists suggested by players. Approve to schedule them, or reject with a reason.'); ?>
     <?= flash_html() ?>
+
+    <h3 id="winner" style="margin:6px 0 8px">The day's winner sets a challenge</h3>
+    <div class="form-card">
+        <form method="POST" action="<?= $self ?>" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <?= csrf_input() ?><input type="hidden" name="action" value="winner_switch">
+            <strong><?= $winnerOn ? 'On' : 'Off' ?></strong>
+            <span class="daily-muted">At the close of a planned day, its winner (most likes in the World ranking, ties to the earliest post; never test or internal accounts, banned accounts, removed photos, or a winner of the last 14 days) gets 24 h to send a challenge, then the runner-up 24 h. No points.</span>
+            <button class="btn btn-sm <?= $winnerOn ? 'btn-secondary' : 'btn-primary' ?>" type="submit" name="on" value="<?= $winnerOn ? '0' : '1' ?>"><?= $winnerOn ? 'Turn off' : 'Turn on' ?></button>
+        </form>
+        <div class="table-wrapper" style="margin-top:10px"><table>
+            <thead><tr><th>Winner of</th><th>Sets the challenge of</th><th></th></tr></thead>
+            <tbody>
+            <?php foreach ($winnerDays as $d): ?>
+                <tr>
+                    <td class="td-mono"><?= dh(date('D j M Y', strtotime($d['win_date'] . ' 12:00 UTC'))) ?></td>
+                    <td class="td-mono"><?= dh(date('D j M Y', strtotime($d['target_date'] . ' 12:00 UTC'))) ?></td>
+                    <td class="td-actions"><form method="POST" action="<?= $self ?>"><?= csrf_input() ?><input type="hidden" name="action" value="winner_unplan"><input type="hidden" name="win_date" value="<?= dh($d['win_date']) ?>"><button class="btn btn-secondary btn-sm" type="submit">Remove</button></form></td>
+                </tr>
+            <?php endforeach; ?>
+            <?php if ($winnerDays === []): ?><tr><td colspan="3" class="no-results">No day planned.</td></tr><?php endif; ?>
+            </tbody>
+        </table></div>
+        <form method="POST" action="<?= $self ?>" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px">
+            <?= csrf_input() ?><input type="hidden" name="action" value="winner_plan">
+            <label>Winner of <input type="date" name="win_date" required></label>
+            <label>sets the challenge of <input type="date" name="target_date" required></label>
+            <button class="btn btn-primary btn-sm" type="submit">Plan</button>
+        </form>
+    </div>
+
+    <h3 style="margin:14px 0 8px">Winners' challenges to review (<?= count($winnerPending) ?>)</h3>
+    <?php if ($winnerPending === []): ?><p class="daily-muted">Nothing waiting.</p><?php endif; ?>
+    <?php foreach ($winnerPending as $w): $proof = DailyProofRepository::findById((string) $w['proof_id']); $thumb = $proof !== null ? (DailyProofRepository::format($proof)['thumbUrl'] ?? null) : null; ?>
+        <div class="form-card" style="border:2px solid #B7862B">
+            <div style="display:flex;gap:12px;align-items:flex-start">
+                <?php if ($thumb): ?><img src="<?= dh($thumb) ?>" alt="" style="width:72px;height:90px;object-fit:cover;border-radius:10px"><?php endif; ?>
+                <p class="daily-muted" style="margin:0">
+                    @<?= dh($w['username'] ?: $w['display_name']) ?><?= $w['city_name'] ? ' · ' . dh($w['city_name']) : '' ?>
+                    · <?= (int) $w['place'] === 1 ? 'winner' : 'runner-up (the winner let it pass)' ?> of <?= dh($w['win_date']) ?>
+                    <?= $proof !== null ? ' · ♥ ' . (int) $proof['vote_count'] : '' ?>
+                    <br>For <strong><?= dh(date('l j F', strtotime($w['target_date'] . ' 12:00 UTC'))) ?></strong> · sent <?= dh(date('j M H:i', strtotime($w['created_at']))) ?>
+                </p>
+            </div>
+            <form method="POST" action="<?= $self ?>" style="margin-top:10px">
+                <?= csrf_input() ?><input type="hidden" name="action" value="winner_approve"><input type="hidden" name="id" value="<?= dh($w['id']) ?>">
+                <div class="form-group">
+                    <label>Challenge (English, edit the wording if needed)</label>
+                    <textarea name="text" rows="2" maxlength="<?= DailyProposals::TEXT_MAX ?>" class="dp-text" required><?= dh($w['text']) ?></textarea>
+                    <div class="daily-counter"></div>
+                </div>
+                <div class="form-group"><label>Theme</label><?= daily_theme_select($w['theme'], null) ?></div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">Approve for <?= dh($w['target_date']) ?></button>
+                    <span class="daily-muted">The planned challenge of that day moves to the next free day; translations are generated, you read them next.</span></div>
+            </form>
+            <form method="POST" action="<?= $self ?>" style="margin-top:10px">
+                <?= csrf_input() ?><input type="hidden" name="action" value="winner_again"><input type="hidden" name="id" value="<?= dh($w['id']) ?>">
+                <input type="text" name="message" maxlength="<?= WinnerChallenge::MESSAGE_MAX ?>" placeholder="Short message to the player (they can send another idea)" style="min-width:320px" required>
+                <button class="btn btn-secondary btn-sm" type="submit">Ask for another idea</button>
+            </form>
+            <form method="POST" action="<?= $self ?>" style="margin-top:8px">
+                <?= csrf_input() ?><input type="hidden" name="action" value="winner_reject"><input type="hidden" name="id" value="<?= dh($w['id']) ?>">
+                <?= daily_reason_fields($templates) ?>
+                <button class="btn btn-danger btn-sm" type="submit">Reject</button>
+            </form>
+        </div>
+    <?php endforeach; ?>
+    <?php if ($winnerRights !== []): ?>
+        <details style="margin:6px 0 14px"><summary class="daily-muted">Recent winners (<?= count($winnerRights) ?>)</summary>
+        <div class="table-wrapper"><table>
+            <thead><tr><th>Day</th><th>Place</th><th>Player</th><th>For</th><th>Status</th><th>Deadline (UTC)</th></tr></thead>
+            <tbody>
+            <?php foreach ($winnerRights as $r): ?>
+                <tr><td class="td-mono"><?= dh($r['win_date']) ?></td><td><?= (int) $r['place'] === 1 ? 'winner' : 'runner-up' ?></td>
+                    <td>@<?= dh($r['username']) ?></td><td class="td-mono"><?= dh($r['target_date']) ?></td>
+                    <td><?= dh($r['status']) ?><?= $r['message'] ? '<div class="daily-muted">' . dh($r['message']) . '</div>' : '' ?></td>
+                    <td class="td-mono"><?= dh(gmdate('j M H:i', strtotime($r['deadline_at']))) ?></td></tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table></div></details>
+    <?php endif; ?>
 
     <h3 style="margin:6px 0 8px">Challenge proposals (<?= count($pending) ?>)</h3>
     <?php if ($pending === []): ?><p class="daily-muted">Nothing waiting.</p><?php endif; ?>

@@ -117,7 +117,7 @@ final class DailyProposals
         }
 
         $pdo  = Database::pdo();
-        $stmt = $pdo->prepare("SELECT count(*) FROM daily_proposals WHERE user_id = ? AND status = 'pending'");
+        $stmt = $pdo->prepare("SELECT count(*) FROM daily_proposals p WHERE p.user_id = ? AND p.status = 'pending'" . self::playerOnly());
         $stmt->execute([$user['id']]);
         if ((int) $stmt->fetchColumn() >= self::MAX_PENDING) {
             throw new InvalidArgumentException('pending_exists');
@@ -148,7 +148,7 @@ final class DailyProposals
     public static function mine(string $userId): array
     {
         $pdo  = Database::pdo();
-        $stmt = $pdo->prepare(self::SELECT . " WHERE p.user_id = ? ORDER BY p.created_at DESC LIMIT 50");
+        $stmt = $pdo->prepare(self::SELECT . " WHERE p.user_id = ?" . self::playerOnly() . " ORDER BY p.created_at DESC LIMIT 50");
         $stmt->execute([$userId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
         $items = array_map([self::class, 'format'], $rows);
@@ -200,7 +200,7 @@ final class DailyProposals
     /** Pending challenge proposals, oldest first, with the author and a suggested date. */
     public static function listPending(int $limit = 100): array
     {
-        $stmt = Database::pdo()->prepare(self::SELECT . " WHERE p.status = 'pending' ORDER BY p.created_at LIMIT ?");
+        $stmt = Database::pdo()->prepare(self::SELECT . " WHERE p.status = 'pending'" . self::playerOnly() . " ORDER BY p.created_at LIMIT ?");
         $stmt->execute([$limit]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
         foreach ($rows as &$r) {
@@ -213,7 +213,7 @@ final class DailyProposals
     /** Recently reviewed challenge proposals, newest first. */
     public static function listReviewed(int $limit = 30): array
     {
-        $stmt = Database::pdo()->prepare(self::SELECT . " WHERE p.status <> 'pending' ORDER BY p.reviewed_at DESC NULLS LAST LIMIT ?");
+        $stmt = Database::pdo()->prepare(self::SELECT . " WHERE p.status <> 'pending'" . self::playerOnly() . " ORDER BY p.reviewed_at DESC NULLS LAST LIMIT ?");
         $stmt->execute([$limit]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -367,6 +367,23 @@ final class DailyProposals
 
     // ── Internals ────────────────────────────────────────────────────────────
 
+    /**
+     * Players' own proposals only (not a day's winner's challenge, WinnerChallenge: reviewed in its own section,
+     * never in "My proposals"). Empty before migrate.php added daily_proposals.kind.
+     */
+    public static function playerOnly(): string
+    {
+        static $has = null;
+        if ($has === null) {
+            try {
+                $has = (bool) Database::pdo()->query("SELECT 1 FROM information_schema.columns WHERE table_name = 'daily_proposals' AND column_name = 'kind'")->fetchColumn();
+            } catch (\Throwable) {
+                $has = false;
+            }
+        }
+        return $has ? " AND p.kind = 'player'" : '';
+    }
+
     private const SELECT = "
         SELECT p.*, u.username, u.display_name, ch.name AS city_name,
                dc.challenge_date::text AS challenge_date, dc.status AS challenge_status, dc.is_reserve
@@ -425,7 +442,7 @@ final class DailyProposals
     }
 
     /** Push the admin (ADMIN_TEST_USER_ID) that proposals are waiting, at most once every 30 minutes. Best effort. */
-    private static function alertAdmin(): void
+    public static function alertAdmin(): void
     {
         $adminId = trim((string) getenv('ADMIN_TEST_USER_ID'));
         if ($adminId === '' || !DbRateLimiter::allow('daily_proposal_alert', 1, self::ALERT_EVERY)) {

@@ -755,7 +755,7 @@ export interface DailyChallenge {
   /** The card's cover image (back office upload); null = the theme's default (features/today/covers). */
   coverUrl?: string | null;
   /** The user whose proposal became this challenge (V2-05), with their city then. */
-  proposedBy?: { user: DailyPerson; city: { id: number; name: string | null; country?: string | null } | null } | null;
+  proposedBy?: { user: DailyPerson; city: { id: number; name: string | null; country?: string | null } | null; kind?: 'player' | 'winner' } | null;
   /** The comparison question (SPEC 10.2), in the viewer's language; null = none. */
   compare?: DailyCompare | null;
   /** Its photos show on the Map tab (Back office › Daily, 2026-12-19); absent = true (an older API). */

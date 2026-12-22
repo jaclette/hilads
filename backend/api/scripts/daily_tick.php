@@ -45,6 +45,8 @@ foreach ([
     'AuthService', 'EmailVerification', 'DailyEmail',
     // "Finish your passport" (one bell row per account).
     'ProfileNudge', 'EmailNudge',
+    // The day's winner sets a challenge (the right at the close, the 24 h handover).
+    'AdminFriends', 'WinnerText', 'WinnerChallenge',
 ] as $class) {
     require_once __DIR__ . "/../src/{$class}.php";
 }

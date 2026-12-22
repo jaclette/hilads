@@ -57,6 +57,8 @@ final class DailyDrop
         $out['profileNudge'] = class_exists('ProfileNudge') ? ProfileNudge::sendDue($now) : ['status' => 'not_loaded'];
         // "Confirm your email": one bell row per unconfirmed account 24 h after sign-up. Never throws.
         $out['emailNudge'] = class_exists('EmailNudge') ? EmailNudge::sendDue($now) : ['status' => 'not_loaded'];
+        // The day's winner's right: unused after 24 h it passes to the runner-up, then lapses. Never throws.
+        $out['winner'] = class_exists('WinnerChallenge') ? WinnerChallenge::sweep($now) : ['status' => 'not_loaded'];
         // Push tokens of uninstalled apps, from Expo's delivery receipts (2026-12-21). Never throws.
         $out['receipts'] = MobilePushService::checkReceipts();
         // Removed photos (2026-12-21): earlier removals' files leave public storage a few at a time, and kept copies
@@ -101,6 +103,13 @@ final class DailyDrop
                 error_log("[daily-drop] close of {$yesterday} failed: " . $e->getMessage());
                 self::alertAdmin('Daily Challenge: results failed',
                     "Results and points of {$yesterday} failed: " . $e->getMessage() . " - re-run scripts/daily_close.php --date={$yesterday}");
+            }
+            // The day's winner sets a challenge (WinnerChallenge): the right goes to yesterday's winner, if planned. Never blocks.
+            try {
+                $steps['winner'] = class_exists('WinnerChallenge') ? WinnerChallenge::atClose($yesterday, $now) : 'not_loaded';
+            } catch (\Throwable $e) {
+                $steps['winner'] = ['status' => 'failed', 'error' => $e->getMessage()];
+                error_log("[daily-drop] winner of {$yesterday} failed: " . $e->getMessage());
             }
             // Heavy voters of yesterday, flagged for review (never blocked).
             try {
@@ -155,7 +164,8 @@ final class DailyDrop
                 $steps['reminders'] = DailyPushes::queueReminders((string) $challenge['challenge_date'], $now);
                 $steps['twistDigests'] = DailyPushes::queueTwistDigests($challenge, $now);
                 // V2-05: a proposed challenge pays its author when it goes live.
-                if (!empty($challenge['proposed_by_user_id'])) {
+                // A day's winner's challenge is a game reward only: no points (WinnerChallenge).
+                if (!empty($challenge['proposed_by_user_id']) && !(class_exists('WinnerChallenge') && WinnerChallenge::isWinnerChallenge((string) $challenge['id']))) {
                     $steps['proposalPoints'] = DailyPoints::awardProposal($challenge['proposed_by_user_id'], $challenge['id']);
                 }
             }

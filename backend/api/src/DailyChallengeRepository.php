@@ -674,8 +674,9 @@ final class DailyChallengeRepository
             return null;
         }
         if (!array_key_exists($challengeId, self::$credits)) {
+            $kind = DailyProposals::playerOnly() !== '' ? 'p.kind' : "'player'";
             $stmt = Database::pdo()->prepare("
-                SELECT u.id, u.username, u.display_name, u.profile_photo_url, p.city_id, ch.name AS city_name
+                SELECT u.id, u.username, u.display_name, u.profile_photo_url, p.city_id, ch.name AS city_name, {$kind} AS kind
                 FROM users u
                 LEFT JOIN daily_proposals p ON p.created_challenge_id = ?
                 LEFT JOIN channels ch       ON ch.id = p.city_id
@@ -687,6 +688,8 @@ final class DailyChallengeRepository
                 'user' => ['id' => $r['id'], 'username' => $r['username'], 'displayName' => $r['display_name'],
                            'photoUrl' => R2Uploader::thumbProxy($r['profile_photo_url'])],
                 'city' => $r['city_id'] !== null ? ['id' => (int) substr((string) $r['city_id'], 5), 'name' => $r['city_name'], 'country' => CityRepository::countryOf($r['city_id'])] : null,
+                // 'winner': the day's winner set it (WinnerChallenge): the apps say "Challenge by"; older apps ignore it.
+                'kind' => ($r['kind'] ?? 'player') === 'winner' ? 'winner' : 'player',
             ] : null;
         }
         return self::$credits[$challengeId];

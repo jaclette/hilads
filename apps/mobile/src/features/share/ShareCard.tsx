@@ -120,6 +120,7 @@ export const ShareCard = forwardRef<ViewInstance, { content: ShareContent; onRea
           </View>
         )}
         {content.type === 'spot' && content.by && <Text style={s.credit}>{t('share.photoBy', { user: content.by })}</Text>}
+        {content.type === 'today' && !!content.byline && <Text style={s.credit} numberOfLines={2}>{content.byline}</Text>}
         {content.type === 'today' && <Text style={s.cta}>{t('share.areYouIn')}</Text>}
         {content.type === 'index' && (
           <View style={s.lines}>

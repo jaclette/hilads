@@ -942,7 +942,8 @@
       "toPodium_other": "{{count}} suka lagi menuju podium",
       "subOff_one": "Fotomu punya {{count}} suka. Top 3 dapat hingga +{{points}}.",
       "subOff_other": "Fotomu punya {{count}} suka. Top 3 dapat hingga +{{points}}."
-    }
+    },
+    "winnerBy": "Tantangan dari {{name}}"
   },
   "scoreWin": {
     "close": "Tutup",

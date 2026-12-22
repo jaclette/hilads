@@ -1007,7 +1007,8 @@
       "toPodium_other": "{{count}} mi piace per salire sul podio",
       "subOff_one": "La tua foto ha {{count}} mi piace. I primi 3 vincono fino a +{{points}}.",
       "subOff_other": "La tua foto ha {{count}} mi piace. I primi 3 vincono fino a +{{points}}."
-    }
+    },
+    "winnerBy": "Sfida di {{name}}"
   },
   "scoreWin": {
     "close": "Chiudi",

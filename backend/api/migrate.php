@@ -6434,4 +6434,40 @@ run($pdo, "CREATE TABLE IF NOT EXISTS user_active_days (
 run($pdo, "ALTER TABLE friend_requests ADD COLUMN IF NOT EXISTS source TEXT", 'friend_requests.source');
 run($pdo, "CREATE INDEX IF NOT EXISTS user_friends_created_idx ON user_friends (created_at)", 'user_friends_created_idx');
 
+// The day's winner sets a challenge (2026-12-22, WinnerChallenge). Admin › Daily › Proposals: the switch (app_settings
+// winner_challenge, off by default) and the planned days; the rights given at the close; a winner's sentence is a
+// daily_proposals row of kind 'winner'. Reversal: DROP TABLE winner_rights, winner_days; DROP COLUMN kind, right_id.
+$winnerDaysNew = !$pdo->query("SELECT to_regclass('public.winner_days')")->fetchColumn();
+run($pdo, "CREATE TABLE IF NOT EXISTS winner_days (
+    win_date    DATE PRIMARY KEY,
+    target_date DATE NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+)", 'winner_days');
+if ($winnerDaysNew) {
+    // The owner's first test: the winner of Wed Dec 23 sets Sat Dec 26's challenge (the switch stays off until turned on).
+    run($pdo, "INSERT INTO winner_days (win_date, target_date) VALUES ('2026-12-23', '2026-12-26') ON CONFLICT DO NOTHING", 'winner_days first test');
+}
+run($pdo, "CREATE TABLE IF NOT EXISTS winner_rights (
+    id            TEXT PRIMARY KEY,
+    win_date      DATE NOT NULL,
+    challenge_id  TEXT NOT NULL,
+    proof_id      TEXT NOT NULL,
+    user_id       TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    place         INT  NOT NULL,
+    target_date   DATE NOT NULL,
+    status        TEXT NOT NULL DEFAULT 'open',
+    deadline_at   TIMESTAMPTZ NOT NULL,
+    celebrated_at TIMESTAMPTZ,
+    proposal_id   TEXT,
+    message       TEXT,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (win_date, place)
+)", 'winner_rights');
+run($pdo, "CREATE INDEX IF NOT EXISTS winner_rights_user_idx ON winner_rights (user_id, created_at DESC)", 'winner_rights_user_idx');
+run($pdo, "ALTER TABLE winner_days ENABLE ROW LEVEL SECURITY", 'winner_days rls');
+run($pdo, "ALTER TABLE winner_rights ENABLE ROW LEVEL SECURITY", 'winner_rights rls');
+run($pdo, "ALTER TABLE daily_proposals ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'player'", 'daily_proposals.kind');
+run($pdo, "ALTER TABLE daily_proposals ADD COLUMN IF NOT EXISTS right_id TEXT", 'daily_proposals.right_id');
+
 echo "\nDone.\n";

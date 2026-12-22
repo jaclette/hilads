@@ -942,7 +942,8 @@
       "toPodium_other": "시상대까지 좋아요 {{count}}개",
       "subOff_one": "내 사진 좋아요 {{count}}개. 상위 3명은 최대 +{{points}}.",
       "subOff_other": "내 사진 좋아요 {{count}}개. 상위 3명은 최대 +{{points}}."
-    }
+    },
+    "winnerBy": "출제: {{name}}"
   },
   "scoreWin": {
     "close": "닫기",

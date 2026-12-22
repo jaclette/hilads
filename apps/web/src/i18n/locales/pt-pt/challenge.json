@@ -1008,7 +1008,8 @@
       "toPodium_other": "{{count}} gostos para chegar ao pódio",
       "subOff_one": "A tua foto tem {{count}} gosto. O top 3 ganha até +{{points}}.",
       "subOff_other": "A tua foto tem {{count}} gostos. O top 3 ganha até +{{points}}."
-    }
+    },
+    "winnerBy": "Desafio de {{name}}"
   },
   "scoreWin": {
     "close": "Fechar",

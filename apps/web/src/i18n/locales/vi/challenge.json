@@ -942,7 +942,8 @@
       "toPodium_other": "Còn {{count}} lượt thích để lên bục",
       "subOff_one": "Ảnh của bạn có {{count}} lượt thích. Top 3 nhận tới +{{points}}.",
       "subOff_other": "Ảnh của bạn có {{count}} lượt thích. Top 3 nhận tới +{{points}}."
-    }
+    },
+    "winnerBy": "Thử thách của {{name}}"
   },
   "scoreWin": {
     "close": "Đóng",

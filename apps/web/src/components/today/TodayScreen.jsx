@@ -22,7 +22,7 @@ import { useCommentSummary } from '../daily/comments'
 import { ymd } from '../daily/CalendarScreen'
 import { coverImage, thumbUrl } from '../../lib/imageThumb'
 import { thumbFallback } from '../../lib/thumbFallback'
-import { Wordmark, themeColor } from '../joy/Joy'
+import { FlagSticker, Wordmark, themeColor } from '../joy/Joy'
 import { SeasonalDayIcon, SeasonalHeroDecor, SeasonalTeaser, isEventDay, setSeasonalEvent, useSeasonal, useSeasonalAttr, useSeasonalLive } from '../event/seasonal'
 
 const ROW = { display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-8)' }
@@ -188,6 +188,28 @@ function usePulseVisible(el) {
  * (the web opens the app modal: photos are posted from the app), then "You
  * played · See the world" once my photo is in. Tapping the photo opens the challenge.
  */
+/** "Challenge by @username" + flag + city on the hero (a day's winner's challenge); a guest gets the sign-up gate. */
+function WinnerBy({ credit }) {
+  const { t } = useDc()
+  const { account, openProfile, needAccount } = useDaily()
+  const u = credit.user ?? {}
+  const name = u.username ? `@${u.username}` : (u.displayName ?? '')
+  const city = credit.city?.name ? shortCityName(credit.city.name) : null
+  const go = (e) => {
+    e.stopPropagation()
+    if (!account) { needAccount('view_profile'); return }
+    openProfile(u.id, u.username ?? u.displayName ?? '')
+  }
+  return (
+    <button type="button" className="today-hero-by" onClick={go} onKeyDown={(e) => e.stopPropagation()}>
+      <Icon name="trophy" size={14} />
+      <span className="today-hero-by-name">{t('winnerBy', { name })}</span>
+      {credit.city?.country && <FlagSticker country={credit.city.country} size={16} />}
+      {city && <span className="today-hero-by-city">{city}</span>}
+    </button>
+  )
+}
+
 function Ticket({ data, countries, loading }) {
   const { t } = useDc()
   const seasonal = useSeasonalLive()
@@ -275,6 +297,8 @@ function Ticket({ data, countries, loading }) {
         </span>
       </div>
       <div className="today-hero-bottom cover-scrim">
+        {/* A day's winner set this challenge (2026-12-22, as the app): "Challenge by @username", flag and city; opens the profile. */}
+        {challenge.proposedBy?.kind === 'winner' && <WinnerBy credit={challenge.proposedBy} />}
         <div className="today-hero-titles">
           <p className="today-hero-headline">{headline}</p>
           {!!ask && <p className="today-hero-ask">{ask}</p>}

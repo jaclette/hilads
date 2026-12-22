@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Alert, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import { FlagBadge } from '@/ui/FlagBadge';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Space, FontSizes, Radius, type ThemeColors } from '@/constants';
@@ -50,7 +51,7 @@ type ChallengePayload = {
   /** The founder's translations by locale (English is text/context/twist). */
   translations?: Record<string, { text?: string; context?: string; twist?: string }>;
   /** The user whose proposal became this challenge (V2-05). */
-  proposedBy?: { user: DailyPerson; city: { id: number; name: string | null } | null } | null;
+  proposedBy?: { user: DailyPerson; city: { id: number; name: string | null; country?: string | null } | null; kind?: 'player' | 'winner' } | null;
 };
 type ProofPayload = {
   proofId: string; challengeId: string; date: string; challengeText: string;
@@ -236,8 +237,12 @@ function GroupCard({ message, reactions, time, longPress }: {
   );
 }
 
-/** "Proposed by <name> · <city>" (V2-05); the name opens the author's profile. ink: in the text colour (Today's card keeps orange for its button only). */
-export function ProposedBy({ credit, ink = false }: { credit: NonNullable<ChallengePayload['proposedBy']>; ink?: boolean }) {
+/**
+ * "Proposed by <name> · <city>" (V2-05); the name opens the author's profile. ink: in the text colour (Today's card
+ * keeps orange for its button only). A day's winner's challenge (kind 'winner', 2026-12-22): "Challenge by @username",
+ * flag and city; onPhoto: a pill over the cover (Today's hero).
+ */
+export function ProposedBy({ credit, ink = false, onPhoto = false }: { credit: NonNullable<ChallengePayload['proposedBy']>; ink?: boolean; onPhoto?: boolean }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('daily');
@@ -248,6 +253,22 @@ export function ProposedBy({ credit, ink = false }: { credit: NonNullable<Challe
     if (!canAccessProfile(account)) { router.push('/auth-gate?reason=view_profile' as never); return; }
     router.push(`/user/${credit.user.id}` as never);
   };
+  if (credit.kind === 'winner') {
+    const handle = credit.user.username ? `@${credit.user.username}` : name;
+    const city = credit.city?.name ? shortCityName(credit.city.name) : null;
+    return (
+      <TouchableOpacity onPress={open} hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }} accessibilityRole="button"
+                        accessibilityLabel={t('winner.challengeBy', { name: handle }) + (city ? `, ${city}` : '')}
+                        style={[styles.winnerBy, onPhoto && styles.winnerByOnPhoto]} testID="challenge-by">
+        <Ionicons name="trophy" size={14} color={onPhoto ? colors.white : colors.primaryText} />
+        <Text style={[styles.winnerByText, onPhoto && { color: colors.white }]} numberOfLines={1}>
+          {t('winner.challengeBy', { name: handle })}
+        </Text>
+        {!!credit.city?.country && <FlagBadge country={credit.city.country} size={14} />}
+        {!!city && <Text style={[styles.winnerByCity, onPhoto && { color: colors.onCaramelMuted }]} numberOfLines={1}>{city}</Text>}
+      </TouchableOpacity>
+    );
+  }
   return (
     <TouchableOpacity onPress={open} hitSlop={{ top: 14, bottom: 14, left: 6, right: 6 }} accessibilityRole="button" style={styles.proposedBy}>
       <Ionicons name="bulb-outline" size={14} color={ink ? colors.text : colors.primaryText} />
@@ -408,6 +429,11 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   stripMoreText: { color: c.white, fontSize: FontSizes.md, fontWeight: '800' },
   proposedBy:    { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   proposedByText:{ flexShrink: 1, fontSize: FontSizes.xs, fontWeight: '700', color: c.primaryText },
+  winnerBy:      { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: Space.xs, minHeight: 32, maxWidth: '100%',
+                   borderRadius: 999, paddingHorizontal: Space.sm, backgroundColor: c.goldTint, borderWidth: 1, borderColor: c.gold },
+  winnerByOnPhoto: { backgroundColor: c.photoPill, borderColor: c.onPhotoLine },
+  winnerByText:  { flexShrink: 1, fontSize: FontSizes.xs, fontWeight: '800', color: c.text },
+  winnerByCity:  { flexShrink: 1, fontSize: FontSizes.xs, fontWeight: '600', color: c.muted },
   top3:          { borderTopWidth: 1, borderTopColor: c.line, paddingTop: Space.sm, gap: Space.sm },
   top3Head:      { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   topVotesRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.xs },

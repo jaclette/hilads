@@ -1008,7 +1008,8 @@
       "toPodium_other": "{{count}} curtidas para chegar ao pódio",
       "subOff_one": "Sua foto tem {{count}} curtida. O top 3 ganha até +{{points}}.",
       "subOff_other": "Sua foto tem {{count}} curtidas. O top 3 ganha até +{{points}}."
-    }
+    },
+    "winnerBy": "Desafio de {{name}}"
   },
   "scoreWin": {
     "close": "Fechar",

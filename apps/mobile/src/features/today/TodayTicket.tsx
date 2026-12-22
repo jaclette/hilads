@@ -37,6 +37,7 @@ import { PlayedHero } from './PlayedHero';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { proofShare, todayShare, type ShareContent } from '@/features/share/content';
 import { isPlaceTheme, themeName } from '@/features/daily/themes';
+import { ProposedBy } from '@/features/daily/DailyChannelCard';
 
 /** Brand term: English in every locale (SPEC 9.11). */
 const DAILY_CHALLENGE = 'Daily Challenge';
@@ -276,6 +277,8 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
       <View style={styles.heroBottom} pointerEvents="box-none" onLayout={measure('bottom')}>
         {/* The shade behind the text only: the photo keeps its real brightness above it. */}
         <CoverScrim />
+        {/* A day's winner set this challenge (2026-12-22): "Challenge by @username", flag and city; opens their profile. */}
+        {challenge.proposedBy?.kind === 'winner' && <ProposedBy credit={challenge.proposedBy} onPhoto />}
         <View style={styles.titles} pointerEvents="none">
           {/* Never cut mid-word: no line cap; a long or large-text title grows the card, and a crowded
               hero drops the steps, then the ask, to make room (above). The display size stops growing at

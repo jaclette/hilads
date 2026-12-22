@@ -143,6 +143,12 @@ export type AnalyticsEvent =
   | 'likes_list_opened'         // { surface, own, count } who liked a photo (2026-12-21: any photo)
   | 'likes_list_profile_opened' // { surface, own } a profile opened from it
   | 'likes_list_wave'           // { surface, own } a wave sent from it (wave_sent carries source: likes)
+  // The day's winner sets a challenge (2026-12-22). winner_challenge_approved is the server's (Admin › Proposals).
+  | 'winner_screen_shown'       // { place, status } the full-screen celebration, once per right
+  | 'winner_form_opened'        // { place, status }
+  | 'winner_challenge_sent'     // { theme, length, place, again }
+  | 'winner_live_card_shown'    // { photos, countries } the author's live card on their day
+  | 'winner_share_tapped'       // { photos, countries }
   | 'privacy_profile_views_changed' // { on, source: settings | visitors_screen } "Show when I check a profile"
   | 'hi_opened_newcomers'       // { newcomers, dot } Hi opened from the header button showing the gold newcomers badge (2026-12-20)
   | 'welcome_sent'              // { source: hi_row | people_just_landed | people_list } a welcome to a new player (2026-12-20)

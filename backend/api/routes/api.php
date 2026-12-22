@@ -15093,6 +15093,40 @@ $router->add('DELETE', '/api/v1/daily/proposals/{id}', function (array $params) 
     Response::json(['ok' => true]);
 });
 
+// The day's winner sets a challenge (WinnerChallenge, 2026-12-22). GET: my right (open, sent, scheduled) and my
+// challenge live today; both null otherwise (older apps never call it).
+$router->add('GET', '/api/v1/daily/winner', function () {
+    $user = AuthService::requireAuth();
+    Response::json(WinnerChallenge::state($user['id']));
+});
+
+// POST /api/v1/daily/winner/seen {id} - the celebration was shown (once per right).
+$router->add('POST', '/api/v1/daily/winner/seen', function () {
+    $user = AuthService::requireAuth();
+    WinnerChallenge::seen($user['id'], (string) ((Request::json() ?? [])['id'] ?? ''));
+    Response::json(['ok' => true]);
+});
+
+// POST /api/v1/daily/winner/challenge {id, theme, text} - send my challenge (one sentence, 60 characters).
+$router->add('POST', '/api/v1/daily/winner/challenge', function () {
+    $user = AuthService::requireAuth('proposal');
+    if (BanRepository::isBanned($user['guest_id'] ?? null, Request::ip())) {
+        Response::json(['error' => 'You can no longer post here.', 'code' => 'banned'], 403);
+    }
+    if (!DbRateLimiter::allow('winner_challenge|' . $user['id'], 10, 3600)) {
+        Response::json(['error' => 'Too many tries - slow down.', 'code' => 'rate_limited'], 429);
+    }
+    try {
+        $state = WinnerChallenge::send($user, Request::json() ?? []);
+    } catch (InvalidArgumentException $e) {
+        $code = $e->getMessage();
+        $status = ['not_found' => 404, 'not_editable' => 409][$code] ?? 422;
+        Response::json(['error' => 'Could not send it.', 'code' => $code], $status);
+    }
+    apiLog('daily', 'winner challenge sent', ['user' => $user['id']]);
+    Response::json($state, 201);
+});
+
 // GET /api/v1/daily/places/nearby?lat=&lng= - the proof's place step (V3-02):
 // Hilads places within Places::NEARBY_RADIUS_M, nearest first (approved spots,
 // plus my own places in review). Places only, never a person; the position is

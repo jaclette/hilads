@@ -942,7 +942,8 @@
       "toPodium_other": "再要 {{count}} 个赞就上领奖台",
       "subOff_one": "你的照片有 {{count}} 个赞。前 3 名最多得 +{{points}}。",
       "subOff_other": "你的照片有 {{count}} 个赞。前 3 名最多得 +{{points}}。"
-    }
+    },
+    "winnerBy": "挑战出题：{{name}}"
   },
   "scoreWin": {
     "close": "关闭",
