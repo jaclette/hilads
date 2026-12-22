@@ -41,6 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ($p['on'] ?? '') === '1' ? "On: the planned days' winners get the right at the close." : 'Off: no winner gets the right.', $self . '#winner'),
         'winner_plan' => daily_action(fn() => WinnerChallenge::planDay((string) ($p['win_date'] ?? ''), (string) ($p['target_date'] ?? '')),
             'Day planned.', $self . '#winner'),
+        'winner_preview_add' => daily_action(fn() => 'Preview on for @' . WinnerChallenge::addPreview((string) ($p['username'] ?? ''), admin_actor())
+            . ": open Hilads on that phone (pull Today to refresh). Nothing is written to the results.", '', $self . '#winner-preview'),
+        'winner_preview_remove' => daily_action(fn() => WinnerChallenge::removePreview((string) ($p['user_id'] ?? ''), admin_actor()),
+            'Preview off for that account.', $self . '#winner-preview'),
         'winner_unplan' => daily_action(fn() => WinnerChallenge::unplanDay((string) ($p['win_date'] ?? '')),
             'Day removed.', $self . '#winner'),
         'winner_approve' => (function () use ($p, $self): never {
@@ -66,6 +70,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pending   = DailyProposals::listPending();
 $winnerOn      = WinnerChallenge::enabled();
+$winnerArmed   = WinnerChallenge::armed();
+$winnerPreview = WinnerChallenge::previews();
+$previewNames  = [];
+if ($winnerPreview !== []) {
+    $ids = array_keys($winnerPreview);
+    $st = Database::pdo()->prepare('SELECT id, username FROM users WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
+    $st->execute($ids);
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $u) $previewNames[$u['id']] = $u['username'];
+}
 $winnerDays    = WinnerChallenge::days();
 $winnerPending = WinnerChallenge::pending();
 $winnerRights  = WinnerChallenge::recentRights();
@@ -99,6 +112,28 @@ daily_styles();
             <span class="daily-muted">At the close of a planned day, its winner (most likes in the World ranking, ties to the earliest post; never test or internal accounts, banned accounts, removed photos, or a winner of the last 14 days) gets 24 h to send a challenge, then the runner-up 24 h. No points.</span>
             <button class="btn btn-sm <?= $winnerOn ? 'btn-secondary' : 'btn-primary' ?>" type="submit" name="on" value="<?= $winnerOn ? '0' : '1' ?>"><?= $winnerOn ? 'Turn off' : 'Turn on' ?></button>
         </form>
+        <?php
+            $a = $winnerArmed;
+            $ok = $a['migrated'] && $a['switch'] && $a['target'] !== null && $a['published'];
+            $closes = $a['closesAt'];
+            $saigon = $closes->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'));
+        ?>
+        <div id="winner-armed" style="margin-top:10px;padding:10px 12px;border-radius:10px;border:2px solid <?= $ok ? '#17864C' : '#C0264A' ?>">
+            <strong><?= $ok ? 'ARMED' : 'NOT ARMED' ?></strong> · tonight's close:
+            the challenge of <strong><?= dh(date('D j M', strtotime($a['date'] . ' 12:00 UTC'))) ?></strong>
+            closes <?= dh($closes->format('D j M H:i')) ?> UTC (<?= dh($saigon->format('H:i')) ?> Saigon).
+            <ul style="margin:6px 0 0 18px;padding:0">
+                <li><?= $a['migrated'] ? '✓ migrate run' : '✗ run php migrate.php on Render' ?></li>
+                <li><?= $a['switch'] ? '✓ switch on' : '✗ switch off (Turn on above)' ?></li>
+                <li><?= $a['target'] !== null ? '✓ planned: its winner sets ' . dh(date('D j M', strtotime($a['target'] . ' 12:00 UTC'))) : '✗ this day is not planned (Plan below)' ?></li>
+                <li><?= $a['published'] ? "✓ today's challenge is published" : "✗ no published challenge today" ?></li>
+                <?php if ($a['target'] !== null): ?>
+                    <li>Planned on <?= dh($a['target']) ?>: <?= $a['targetChallenge'] ? '"' . dh(mb_strimwidth((string) $a['targetChallenge']['text'], 0, 70, '…')) . '" (' . dh($a['targetChallenge']['status']) . '), moves to the next free day when you approve the winner\'s' : 'nothing yet' ?></li>
+                <?php endif; ?>
+                <li>If it closed now: <?= $a['leader'] ? '@' . dh($a['leader']['username']) . ' (♥ ' . (int) $a['leader']['votes'] . ')' : 'no eligible photo with a like yet' ?> (read only; internal/test accounts left out)</li>
+            </ul>
+            <div class="daily-muted" style="margin-top:6px">After the close: the winner appears in "Recent winners" below (status open) and gets the push.</div>
+        </div>
         <div class="table-wrapper" style="margin-top:10px"><table>
             <thead><tr><th>Winner of</th><th>Sets the challenge of</th><th></th></tr></thead>
             <tbody>
@@ -118,6 +153,24 @@ daily_styles();
             <label>sets the challenge of <input type="date" name="target_date" required></label>
             <button class="btn btn-primary btn-sm" type="submit">Plan</button>
         </form>
+    </div>
+
+    <div id="winner-preview" class="form-card">
+        <strong>Preview on a phone</strong>
+        <span class="daily-muted">The account sees the celebration, the gold card and the form (with its own best photo) as a winner would. Nothing goes to the results, the proposals or pushes. Re-add an account to see the celebration again.</span>
+        <form method="POST" action="<?= $self ?>" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+            <?= csrf_input() ?><input type="hidden" name="action" value="winner_preview_add">
+            <input type="text" name="username" placeholder="username" required>
+            <button class="btn btn-primary btn-sm" type="submit">Preview on</button>
+        </form>
+        <?php foreach ($winnerPreview as $uid => $st): ?>
+            <form method="POST" action="<?= $self ?>" style="display:flex;gap:8px;align-items:center;margin-top:6px">
+                <?= csrf_input() ?><input type="hidden" name="action" value="winner_preview_remove"><input type="hidden" name="user_id" value="<?= dh($uid) ?>">
+                @<?= dh($previewNames[$uid] ?? $uid) ?>
+                <span class="daily-muted"><?= !empty($st['text']) ? 'sent: "' . dh($st['text']) . '"' : (!empty($st['seen']) ? 'celebration seen' : 'celebration not seen yet') ?></span>
+                <button class="btn btn-secondary btn-sm" type="submit">Preview off</button>
+            </form>
+        <?php endforeach; ?>
     </div>
 
     <h3 style="margin:14px 0 8px">Winners' challenges to review (<?= count($winnerPending) ?>)</h3>

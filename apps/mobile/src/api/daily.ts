@@ -388,6 +388,8 @@ export type WinnerRight = {
   /** The full-screen celebration hasn't been shown yet. */
   celebrate: boolean;
   photo: { id: string; thumbUrl: string | null; voteCount: number } | null;
+  /** Admin › Proposals' preview on a tester's phone (id 'preview'): nothing is recorded, no events. */
+  preview?: boolean;
 };
 export type WinnerLive = { date: string; challengeId: string; photos: number; countries: number };
 export type WinnerState = { right: WinnerRight | null; live: WinnerLive | null };

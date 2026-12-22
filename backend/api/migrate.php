@@ -6444,8 +6444,8 @@ run($pdo, "CREATE TABLE IF NOT EXISTS winner_days (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 )", 'winner_days');
 if ($winnerDaysNew) {
-    // The owner's first test: the winner of Wed Dec 23 sets Sat Dec 26's challenge (the switch stays off until turned on).
-    run($pdo, "INSERT INTO winner_days (win_date, target_date) VALUES ('2026-12-23', '2026-12-26') ON CONFLICT DO NOTHING", 'winner_days first test');
+    // The owner's first test: the winner of Tue Dec 22 (closes Dec 23, 02:00 UTC) sets Sat Dec 26's challenge (the switch stays off until turned on).
+    run($pdo, "INSERT INTO winner_days (win_date, target_date) VALUES ('2026-12-22', '2026-12-26') ON CONFLICT DO NOTHING", 'winner_days first test');
 }
 run($pdo, "CREATE TABLE IF NOT EXISTS winner_rights (
     id            TEXT PRIMARY KEY,
@@ -6465,6 +6465,10 @@ run($pdo, "CREATE TABLE IF NOT EXISTS winner_rights (
     UNIQUE (win_date, place)
 )", 'winner_rights');
 run($pdo, "CREATE INDEX IF NOT EXISTS winner_rights_user_idx ON winner_rights (user_id, created_at DESC)", 'winner_rights_user_idx');
+// The first test moved to Dec 22 (owner, 2026-12-22): a database seeded with Dec 23 → Dec 26 before, nothing awarded yet.
+run($pdo, "UPDATE winner_days SET win_date = '2026-12-22' WHERE win_date = '2026-12-23' AND target_date = '2026-12-26'
+           AND NOT EXISTS (SELECT 1 FROM winner_days WHERE win_date = '2026-12-22')
+           AND NOT EXISTS (SELECT 1 FROM winner_rights WHERE win_date = '2026-12-23')", 'winner_days first test on Dec 22');
 run($pdo, "ALTER TABLE winner_days ENABLE ROW LEVEL SECURITY", 'winner_days rls');
 run($pdo, "ALTER TABLE winner_rights ENABLE ROW LEVEL SECURITY", 'winner_rights rls');
 run($pdo, "ALTER TABLE daily_proposals ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'player'", 'daily_proposals.kind');

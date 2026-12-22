@@ -54,6 +54,11 @@ final class WinnerChallenge
         if ($targetDate <= $winDate) {
             throw new InvalidArgumentException("The challenge must be for a day after the win.");
         }
+        $taken = Database::pdo()->prepare("SELECT win_date::text FROM winner_days WHERE target_date = ? AND win_date <> ?");
+        $taken->execute([$targetDate, $winDate]);
+        if (($other = $taken->fetchColumn()) !== false) {
+            throw new InvalidArgumentException("{$targetDate} is already the challenge of the winner of {$other}: remove that day first.");
+        }
         Database::pdo()->prepare("
             INSERT INTO winner_days (win_date, target_date) VALUES (?, ?)
             ON CONFLICT (win_date) DO UPDATE SET target_date = EXCLUDED.target_date
@@ -123,6 +128,149 @@ final class WinnerChallenge
         return $right !== null ? ['status' => 'awarded', 'user' => $right['user_id']] : ['status' => 'no_eligible_photo'];
     }
 
+    /**
+     * A tick after a missed close (the API deployed or the switch turned on after the drop): yesterday's planned day
+     * still gets its winner, the same day only. Idempotent (atClose answers 'already').
+     */
+    public static function catchUp(DateTimeImmutable $now): array
+    {
+        try {
+            $today = DailyClock::currentDate($now);
+            $yesterday = gmdate('Y-m-d', strtotime("{$today} 12:00:00 UTC") - 86400);
+            return self::atClose($yesterday, $now);
+        } catch (\Throwable $e) {
+            return ['status' => 'error'];
+        }
+    }
+
+    /**
+     * Admin's "Tonight's close" panel: is the current challenge day armed? {date, closesAt, target, switch, migrated,
+     * published, targetChallenge, leader, right}.
+     */
+    public static function armed(): array
+    {
+        $date = DailyClock::currentDate();
+        $out = ['date' => $date, 'closesAt' => DailyClock::dropAt(gmdate('Y-m-d', strtotime("{$date} 12:00:00 UTC") + 86400)),
+                'switch' => self::enabled(), 'migrated' => true, 'target' => null, 'published' => false,
+                'targetChallenge' => null, 'leader' => null, 'right' => null];
+        try {
+            $stmt = Database::pdo()->prepare("SELECT target_date::text FROM winner_days WHERE win_date = ?");
+            $stmt->execute([$date]);
+            $out['target'] = $stmt->fetchColumn() ?: null;
+        } catch (\Throwable) {
+            $out['migrated'] = false;
+            return $out;
+        }
+        $out['published'] = DailyChallengeRepository::findPublishedByDate($date) !== null;
+        if ($out['target'] !== null) {
+            $stmt = Database::pdo()->prepare("SELECT id, status, text_i18n->>'en' AS text FROM daily_challenges WHERE challenge_date = ?");
+            $stmt->execute([$out['target']]);
+            $out['targetChallenge'] = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        }
+        $c = self::candidate($date);
+        if ($c !== null) {
+            $u = Database::pdo()->prepare("SELECT username, display_name FROM users WHERE id = ?");
+            $u->execute([$c[1]['user_id']]);
+            $row = $u->fetch(PDO::FETCH_ASSOC) ?: [];
+            $out['leader'] = ['username' => $row['username'] ?? $row['display_name'] ?? '?', 'votes' => (int) $c[1]['vote_count']];
+        }
+        return $out;
+    }
+
+    // ── Preview (Admin › Daily › Proposals): the winner's screens on a tester's phone ────────────────────────────
+    // A fake right ('preview') for the listed accounts: the celebration, the gold card and the form, with their own
+    // best photo. Nothing goes to winner_rights, daily_proposals, results or pushes; the preview's state (seen,
+    // sent) lives in the app setting winner_preview: {userId: {seen?: bool, text?: string}}.
+
+    public const PREVIEW = 'winner_preview';
+    public const PREVIEW_ID = 'preview';
+
+    public static function previews(): array
+    {
+        $v = json_decode(AppConfig::settings()[self::PREVIEW] ?? '', true);
+        return is_array($v) ? $v : [];
+    }
+
+    private static function savePreviews(array $p, string $by): void
+    {
+        AppConfig::saveSetting(self::PREVIEW, json_encode((object) $p), $by);
+    }
+
+    /** Add (or reset) a preview account by username. */
+    public static function addPreview(string $username, string $by): string
+    {
+        $stmt = Database::pdo()->prepare("SELECT id, username FROM users WHERE lower(username) = lower(?) AND deleted_at IS NULL");
+        $stmt->execute([ltrim(trim($username), '@')]);
+        $u = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$u) {
+            throw new InvalidArgumentException('No account with that username.');
+        }
+        $p = self::previews();
+        $p[$u['id']] = [];
+        self::savePreviews($p, $by);
+        return (string) $u['username'];
+    }
+
+    public static function removePreview(string $userId, string $by): void
+    {
+        $p = self::previews();
+        unset($p[$userId]);
+        self::savePreviews($p, $by);
+    }
+
+    /** The preview right for this account, or null. */
+    private static function previewRight(string $userId): ?array
+    {
+        $p = self::previews();
+        if (!array_key_exists($userId, $p)) {
+            return null;
+        }
+        $me = is_array($p[$userId]) ? $p[$userId] : [];
+        $today = DailyClock::currentDate();
+        $stmt = Database::pdo()->prepare("SELECT target_date::text FROM winner_days WHERE target_date > ? ORDER BY target_date LIMIT 1");
+        try {
+            $stmt->execute([$today]);
+            $target = $stmt->fetchColumn() ?: null;
+        } catch (\Throwable) {
+            $target = null;
+        }
+        $target ??= gmdate('Y-m-d', strtotime("{$today} 12:00:00 UTC") + 4 * 86400);
+        $ph = Database::pdo()->prepare("
+            SELECT * FROM daily_proofs WHERE user_id = ? AND moderation_status = 'approved' AND NOT is_demo
+            ORDER BY vote_count DESC, created_at DESC LIMIT 1
+        ");
+        $ph->execute([$userId]);
+        $proof = $ph->fetch(PDO::FETCH_ASSOC) ?: null;
+        $sent = isset($me['text']) && is_string($me['text']);
+        return [
+            'id'         => self::PREVIEW_ID,
+            'status'     => $sent ? 'sent' : 'open',
+            'place'      => 1,
+            'winDate'    => $today,
+            'targetDate' => $target,
+            'deadline'   => time() + 22 * 3600,
+            'message'    => null,
+            'text'       => $sent ? $me['text'] : null,
+            'celebrate'  => empty($me['seen']) && !$sent,
+            'preview'    => true,
+            'photo'      => $proof !== null ? [
+                'id'        => $proof['id'],
+                'thumbUrl'  => DailyProofRepository::format($proof)['thumbUrl'] ?? null,
+                'voteCount' => (int) $proof['vote_count'],
+            ] : null,
+        ];
+    }
+
+    private static function previewUpdate(string $userId, array $set): void
+    {
+        $p = self::previews();
+        if (!array_key_exists($userId, $p)) {
+            return;
+        }
+        $p[$userId] = array_merge(is_array($p[$userId]) ? $p[$userId] : [], $set);
+        self::savePreviews($p, 'preview');
+    }
+
     /** Every Daily tick: a right past its deadline lapses; the winner's passes to the runner-up. Never throws. */
     public static function sweep(DateTimeImmutable $now): array
     {
@@ -154,8 +302,11 @@ final class WinnerChallenge
         }
     }
 
-    /** Give the right for $date's challenge to the first eligible photo. Returns the right row, or null. */
-    private static function award(string $date, string $target, int $place, DateTimeImmutable $deadline, array $alsoExcluded): ?array
+    /**
+     * Who would win $date's right now: [challenge row, proof row {id, user_id, vote_count, ...}] or null. Read only
+     * (Admin's "If it closed now" uses it too).
+     */
+    public static function candidate(string $date, array $alsoExcluded = []): ?array
     {
         $challenge = DailyChallengeRepository::findPublishedByDate($date);
         if ($challenge === null) {
@@ -180,9 +331,18 @@ final class WinnerChallenge
             $excluded[(string) $id] = true;
         }
         $p = self::pick($ranked, $excluded);
-        if ($p === null) {
+        return $p === null ? null : [$challenge, $p];
+    }
+
+    /** Give the right for $date's challenge to the first eligible photo. Returns the right row, or null. */
+    private static function award(string $date, string $target, int $place, DateTimeImmutable $deadline, array $alsoExcluded): ?array
+    {
+        $c = self::candidate($date, $alsoExcluded);
+        if ($c === null) {
             return null;
         }
+        [$challenge, $p] = $c;
+        $pdo = Database::pdo();
         $id = bin2hex(random_bytes(8));
         $ins = $pdo->prepare("
             INSERT INTO winner_rights (id, win_date, challenge_id, proof_id, user_id, place, target_date, status, deadline_at)
@@ -236,6 +396,9 @@ final class WinnerChallenge
         } catch (\Throwable) {
             return $out;   // before migrate
         }
+        if (!$r && ($preview = self::previewRight($userId)) !== null) {
+            $out['right'] = $preview;
+        }
         if ($r) {
             $proof = DailyProofRepository::findById((string) $r['proof_id']);
             $out['right'] = [
@@ -273,6 +436,10 @@ final class WinnerChallenge
     /** The celebration was shown (once per right). */
     public static function seen(string $userId, string $rightId): void
     {
+        if ($rightId === self::PREVIEW_ID) {
+            self::previewUpdate($userId, ['seen' => true]);
+            return;
+        }
         Database::pdo()->prepare("UPDATE winner_rights SET celebrated_at = COALESCE(celebrated_at, now()) WHERE id = ? AND user_id = ?")
             ->execute([$rightId, $userId]);
     }
@@ -286,6 +453,13 @@ final class WinnerChallenge
         }
         if (ModerationService::check($text) !== null) {
             throw new InvalidArgumentException('moderation_blocked');
+        }
+        if (($body['id'] ?? '') === self::PREVIEW_ID) {
+            if (self::previewRight($user['id']) === null) {
+                throw new InvalidArgumentException('not_found');
+            }
+            self::previewUpdate($user['id'], ['text' => $text, 'theme' => $theme]);
+            return self::state($user['id']);
         }
         $r = self::find((string) ($body['id'] ?? ''));
         if ($r === null || $r['user_id'] !== $user['id']) {

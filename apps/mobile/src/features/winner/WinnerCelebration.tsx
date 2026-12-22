@@ -47,7 +47,7 @@ export function WinnerCelebration() {
     if (!turn || !right || shown.current === right.id) return;
     shown.current = right.id;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    track('winner_screen_shown', { place: right.place, status: right.status });
+    if (!right.preview) track('winner_screen_shown', { place: right.place, status: right.status });
     markWinnerSeen(right.id).catch(() => {});
   }, [turn, right]);
 

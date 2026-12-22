@@ -59,6 +59,8 @@ final class DailyDrop
         $out['emailNudge'] = class_exists('EmailNudge') ? EmailNudge::sendDue($now) : ['status' => 'not_loaded'];
         // The day's winner's right: unused after 24 h it passes to the runner-up, then lapses. Never throws.
         $out['winner'] = class_exists('WinnerChallenge') ? WinnerChallenge::sweep($now) : ['status' => 'not_loaded'];
+        // A close missed by the drop (deployed or switched on after it): yesterday's planned day, the same day only.
+        $out['winner_catch_up'] = class_exists('WinnerChallenge') ? WinnerChallenge::catchUp($now) : ['status' => 'not_loaded'];
         // Push tokens of uninstalled apps, from Expo's delivery receipts (2026-12-21). Never throws.
         $out['receipts'] = MobilePushService::checkReceipts();
         // Removed photos (2026-12-21): earlier removals' files leave public storage a few at a time, and kept copies

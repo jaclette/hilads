@@ -134,6 +134,46 @@ final class WinnerChallengeTest extends TestCase
         $this->assertArrayHasKey($c['id'], array_flip(array_map('strval', $pdo->query("SELECT DISTINCT user_id FROM winner_rights WHERE win_date >= '2031-03-10'::date - 14")->fetchAll(PDO::FETCH_COLUMN))));
     }
 
+    public function testPreviewWritesNothingToTheResults(): void
+    {
+        if (E2E::base() === null) {
+            $this->markTestSkipped('HILADS_E2E_URL is not set (local stack only).');
+        }
+        $u = parse_url(E2E::localDatabaseUrl());
+        Database::setInstance(new PDO(sprintf('pgsql:host=%s;port=%d;dbname=%s', $u['host'], $u['port'], ltrim($u['path'], '/')),
+            urldecode($u['user']), urldecode($u['pass']), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]));
+        $this->settingBefore = AppConfig::settings()[WinnerChallenge::SETTING] ?? null;
+        $previewBefore = AppConfig::settings()[WinnerChallenge::PREVIEW] ?? null;
+        [$tp, $p] = E2E::member();
+        [$to] = E2E::member();
+        $this->users = [$p['id']];
+        $name = E2E::db("SELECT username FROM users WHERE id = '{$p['id']}'");
+        $rights = E2E::db("SELECT count(*) FROM winner_rights");
+        $props  = E2E::db("SELECT count(*) FROM daily_proposals");
+        try {
+            WinnerChallenge::addPreview('@' . $name, 'test');
+            $st = E2E::call('GET', '/api/v1/daily/winner', null, $tp)[1];
+            $this->assertSame('preview', $st['right']['id']);
+            $this->assertTrue($st['right']['preview']);
+            $this->assertTrue($st['right']['celebrate']);
+            $this->assertNull(E2E::call('GET', '/api/v1/daily/winner', null, $to)[1]['right'], 'only the listed account');
+            E2E::call('POST', '/api/v1/daily/winner/seen', ['id' => 'preview'], $tp);
+            $this->assertFalse(E2E::call('GET', '/api/v1/daily/winner', null, $tp)[1]['right']['celebrate']);
+            [$s] = E2E::call('POST', '/api/v1/daily/winner/challenge', ['id' => 'preview', 'theme' => 'taste', 'text' => str_repeat('x', 61)], $tp);
+            $this->assertSame(422, $s);
+            [$s, $st] = E2E::call('POST', '/api/v1/daily/winner/challenge', ['id' => 'preview', 'theme' => 'taste', 'text' => 'Your breakfast plate.'], $tp);
+            $this->assertSame(201, $s);
+            $this->assertSame('sent', $st['right']['status']);
+            [$s] = E2E::call('POST', '/api/v1/daily/winner/challenge', ['id' => 'preview', 'theme' => 'taste', 'text' => 'Nope.'], $to);
+            $this->assertSame(404, $s);
+            $this->assertSame($rights, E2E::db("SELECT count(*) FROM winner_rights"));
+            $this->assertSame($props, E2E::db("SELECT count(*) FROM daily_proposals"));
+            $this->assertArrayHasKey('switch', WinnerChallenge::armed());
+        } finally {
+            AppConfig::saveSetting(WinnerChallenge::PREVIEW, $previewBefore ?? '{}', 'test');
+        }
+    }
+
     protected function tearDown(): void
     {
         if ($this->challenges === [] && $this->users === []) {

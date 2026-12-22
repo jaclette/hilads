@@ -39,7 +39,7 @@ export default function WinnerChallengeScreen() {
     if (!account) { router.replace('/auth-gate?reason=create_challenge' as never); return; }
     if (tracked.current || !right) return;
     tracked.current = true;
-    track('winner_form_opened', { place: right.place, status: right.status });
+    if (!right.preview) track('winner_form_opened', { place: right.place, status: right.status });
   }, [account, router, right]);
 
   const length = [...text.trim()].length;
@@ -51,7 +51,7 @@ export default function WinnerChallengeScreen() {
     setError(null);
     try {
       const next = await sendWinnerChallenge({ id: right.id, theme, text: text.trim() });
-      track('winner_challenge_sent', { theme, length, place: right.place, again: right.status === 'redo' });
+      if (!right.preview) track('winner_challenge_sent', { theme, length, place: right.place, again: right.status === 'redo' });
       setWinnerState(next);
       setSent(true);
     } catch (err) {
