@@ -34,6 +34,7 @@ if ($cid !== '') {
 $chats = AdminHiladsInbox::chats();
 $hilads = WinnerAnnounce::hiladsId();
 
+admin_head('@hilads inbox');
 admin_nav('/admin/messages/hilads');
 ?>
 <div class="admin-main">
@@ -80,3 +81,4 @@ admin_nav('/admin/messages/hilads');
   </div>
   <?php endif; ?>
 </div>
+<?php admin_foot(); ?>
