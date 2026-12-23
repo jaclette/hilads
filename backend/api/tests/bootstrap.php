@@ -122,6 +122,8 @@ require_once __DIR__ . '/../src/PhotoRemovedNotify.php';
 require_once __DIR__ . '/../src/RemovedPhotos.php';
 require_once __DIR__ . '/../src/Polls.php';
 require_once __DIR__ . '/../src/AdminFriends.php';
+require_once __DIR__ . '/../src/AdminDashboard.php';
+require_once __DIR__ . '/../src/AdminSignups.php';
 require_once __DIR__ . '/../src/FriendRequestRepository.php';
 require_once __DIR__ . '/../src/FriendStreaks.php';
 require_once __DIR__ . '/../src/CountryNames.php';

@@ -25,6 +25,9 @@ $errors  = AdminDashboard::errors(5);
 $arr     = AdminDashboard::arrivals();
 $conv    = AdminDashboard::conversations();
 $frd     = AdminFriends::dashboard();
+// Sign-ups (2026-12-23): one source with Admin › Users (AdminSignups), for the tile and the block next to Arrivals.
+$sgn     = AdminSignups::dashboard();
+require_once __DIR__ . '/_signups.php';
 
 /** "+3 vs yesterday" in green / red / grey. */
 $delta = function (int $now, int $before, string $what = 'yesterday') use ($n): string {
@@ -32,17 +35,8 @@ $delta = function (int $now, int $before, string $what = 'yesterday') use ($n): 
     $cls = $d > 0 ? 'up' : ($d < 0 ? 'down' : '');
     return '<div class="delta ' . $cls . '">' . ($d === 0 ? 'same as ' . $what : ($d > 0 ? '+' : '−') . $n(abs($d)) . ' vs ' . $what) . '</div>';
 };
-/** A 7-day sparkline (inline SVG, today last), for the Arrivals and Conversations cards. */
-$spark = function (array $values, string $label) use ($e): string {
-    $max = max(1, ...$values);
-    $w = 160; $h = 36; $step = $w / max(1, count($values) - 1);
-    $pts = [];
-    foreach ($values as $i => $v) $pts[] = round($i * $step, 1) . ',' . round($h - 3 - ($h - 6) * $v / $max, 1);
-    $last = explode(',', end($pts));
-    return '<svg class="spark" viewBox="0 0 ' . $w . ' ' . $h . '" width="' . $w . '" height="' . $h . '" role="img" aria-label="' . $e($label) . '">'
-         . '<polyline points="' . implode(' ', $pts) . '" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
-         . '<circle cx="' . $last[0] . '" cy="' . $last[1] . '" r="3" fill="var(--brand)"/></svg>';
-};
+/** A 7-day line (today last), for the Arrivals and Conversations cards: the shared ui_spark (admin/ui.php). */
+$spark = fn (array $values, string $label): string => ui_spark($values, $label);
 $pct = fn (int $part, int $whole): string => $whole > 0 ? round(100 * $part / $whole) . ' %' : '–';
 $flag = static function (?string $cc): string {
     if (!$cc || !preg_match('/^[A-Za-z]{2}$/', $cc)) return '';
@@ -85,9 +79,12 @@ admin_nav('/admin');
             <div class="label">Players today</div><div class="value num"><?= $n($k['players']['today']) ?></div><?= $delta($k['players']['today'], $k['players']['yesterday']) ?></a>
         <a class="card kpi" href="/admin/cities" title="Cities with at least one photo on today's challenge">
             <div class="label">Cities that played</div><div class="value num"><?= $n($k['cities']['today']) ?></div><?= $delta($k['cities']['today'], $k['cities']['yesterday']) ?></a>
-        <a class="card kpi" href="/admin/users" title="Accounts created today (Saigon day); test accounts left out">
-            <div class="label">New sign-ups</div><div class="value num"><?= $n($k['signups']['today']) ?></div><?= $delta($k['signups']['today'], $k['signups']['yesterday']) ?>
-            <div class="tile-note"><?= $n($k['signups']['week']) ?> in 7 days</div></a>
+        <?php if (isset($sgn['error'])): ?><div class="card kpi"><div class="label">New sign-ups</div><div class="tile-note"><?= $e($sgn['error']) ?></div></div>
+        <?php else: ?>
+        <a class="card kpi" href="/admin/users" title="Accounts created today (Saigon day). Deleted, seeded, demo, store review, internal and test accounts left out: the same count as Admin › Users.">
+            <div class="label">New sign-ups</div><div class="value num"><?= $n($sgn['today']) ?></div><?= $delta($sgn['today'], $sgn['yesterday']) ?>
+            <div class="tile-note"><?= $n($sgn['week']) ?> in 7 days</div></a>
+        <?php endif; ?>
         <?php endif; ?>
         <?php if (isset($arr['error'])): ?><div class="card kpi"><div class="label">Arrivals today</div><div class="tile-note"><?= $e($arr['error']) ?></div></div>
         <?php else: ?>
@@ -145,6 +142,10 @@ admin_nav('/admin');
     </section>
 
     <div class="grid cols-1-1" style="margin-bottom:16px">
+        <!-- Sign-ups, then Arrivals (one column), next to Conversations -->
+        <div class="stack" style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <?php if (isset($sgn['error'])): ?><section class="card"><div class="card-head"><h2>Sign-ups</h2><span class="hint">accounts created</span><a class="link" href="/admin/users">Open</a></div><div class="card-body"><p class="muted"><?= $e($sgn['error']) ?></p></div></section>
+        <?php else: ?><?= signups_block($sgn['days'], $sgn, null, '', '/admin/users') ?><?php endif; ?>
         <!-- Arrivals -->
         <section class="card">
             <div class="card-head"><h2>Arrivals</h2><span class="hint" title="Saigon day (UTC+7)">people who opened Hilads in a city</span><a class="link" href="/admin/arrivals">Open</a></div>
@@ -173,6 +174,7 @@ admin_nav('/admin');
             <?php endif; ?>
             </div>
         </section>
+        </div>
 
         <!-- Conversations -->
         <section class="card">

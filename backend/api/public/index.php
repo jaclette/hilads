@@ -226,6 +226,7 @@ require_once __DIR__ . '/../src/HiQuestions.php';
     require_once __DIR__ . '/../src/Teasers.php';
     require_once __DIR__ . '/../src/AdminAuth.php';
     require_once __DIR__ . '/../src/AdminDashboard.php';
+    require_once __DIR__ . '/../src/AdminSignups.php';
     require_once __DIR__ . '/../admin/boot.php';
     exit;
 }

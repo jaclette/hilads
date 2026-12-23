@@ -395,7 +395,14 @@ details.help[open] > summary { border-color: var(--brand); }
 
 /* Dashboard: the Arrivals and Conversations cards. */
 .spark-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-.spark { flex: none; }
+.spark { flex: none; overflow: visible; }
+.spark .spark-dot { opacity: 0; transition: opacity .12s; }
+.spark .spark-pt:hover .spark-dot { opacity: 1; }
+.spark .spark-pt { cursor: default; }
+.spark-big { width: 100%; height: auto; max-width: 420px; }
+.spark-sum { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.spark-sum .big { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.1; }
+.delta-inline.up { color: var(--ok); } .delta-inline.down { color: var(--bad); }
 .mini-title { margin: 14px 0 6px; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); cursor: help; }
 table.funnel th { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
 

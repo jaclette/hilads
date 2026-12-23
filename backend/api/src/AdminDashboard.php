@@ -42,10 +42,10 @@ final class AdminDashboard
 
     // ── Today vs yesterday ───────────────────────────────────────────────────
 
-    /** Photos, players and cities on today's and yesterday's challenges, plus sign-ups. */
+    /** Photos, players and cities on today's and yesterday's challenges (sign-ups: AdminSignups, one source with Admin › Users). */
     public static function kpis(): array
     {
-        return self::safe('kpis', fn () => Cache::remember('admin_dash_kpis', 60, function (): array {
+        return self::safe('kpis', fn () => Cache::remember('admin_dash_kpis_v2', 60, function (): array {
             $today = DailyClock::currentDate();
             $yest  = self::shift($today, -1);
             $st = self::pdo()->prepare("
@@ -59,22 +59,12 @@ final class AdminDashboard
             $st->execute([$today, $yest]);
             $by = [];
             foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $by[$r['d']] = $r;
-            $sign = self::pdo()->prepare("
-                SELECT count(*) FILTER (WHERE (to_timestamp(u.created_at) AT TIME ZONE '" . self::TZ . "')::date = (now() AT TIME ZONE '" . self::TZ . "')::date) AS today,
-                       count(*) FILTER (WHERE (to_timestamp(u.created_at) AT TIME ZONE '" . self::TZ . "')::date = (now() AT TIME ZONE '" . self::TZ . "')::date - 1) AS yesterday,
-                       count(*) FILTER (WHERE u.created_at > extract(epoch FROM now() - interval '7 days')) AS week
-                FROM users u
-                WHERE u.created_at > extract(epoch FROM now() - interval '8 days') AND " . self::REAL_USER . "
-            ");
-            $sign->execute();
-            $s = $sign->fetch(PDO::FETCH_ASSOC);
             $pick = fn (string $d, string $k): int => (int) ($by[$d][$k] ?? 0);
             return [
                 'date' => $today,
                 'photos'  => ['today' => $pick($today, 'photos'),  'yesterday' => $pick($yest, 'photos')],
                 'players' => ['today' => $pick($today, 'players'), 'yesterday' => $pick($yest, 'players')],
                 'cities'  => ['today' => $pick($today, 'cities'),  'yesterday' => $pick($yest, 'cities')],
-                'signups' => ['today' => (int) $s['today'], 'yesterday' => (int) $s['yesterday'], 'week' => (int) $s['week']],
             ];
         }) ?? []);
     }

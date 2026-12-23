@@ -87,3 +87,37 @@ function ui_plans_head(string $current, string $title, string $sub, string $acti
             ['Hi now', '/admin/topics', null, $current === 'topics'],
         ], 'Kind') . '</div>';
 }
+
+/**
+ * The orange line of the Dashboard (Arrivals, Conversations, Sign-ups): one value per day, oldest first, a dot on
+ * the last one. $tips: a hover label per point (the browser's tooltip, e.g. "Tue 22 Dec · 12"). $mark: the index
+ * of a point to ring (the day picked on Admin › Users). Colours are tokens, so light and dark follow.
+ */
+function ui_spark(array $values, string $label, array $tips = [], ?int $mark = null, int $w = 160, int $h = 36): string
+{
+    $values = array_values(array_map('intval', $values));
+    if ($values === []) return '';
+    $max = max(1, ...$values);
+    $step = $w / max(1, count($values) - 1);
+    $pts = [];
+    foreach ($values as $i => $v) $pts[] = [round($i * $step, 1), round($h - 4 - ($h - 8) * $v / $max, 1)];
+    $last = end($pts);
+    $svg = '<svg class="spark" viewBox="-4 0 ' . ($w + 8) . ' ' . $h . '" width="' . ($w + 8) . '" height="' . $h . '" role="img" aria-label="' . ui_e($label) . '">'
+         . '<polyline points="' . implode(' ', array_map(fn ($p) => $p[0] . ',' . $p[1], $pts)) . '" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    if ($mark !== null && isset($pts[$mark])) {
+        [$mx, $my] = $pts[$mark];
+        $svg .= '<line x1="' . $mx . '" y1="2" x2="' . $mx . '" y2="' . ($h - 2) . '" stroke="var(--brand)" stroke-width="1" stroke-dasharray="2 2" opacity=".6"/>'
+              . '<circle cx="' . $mx . '" cy="' . $my . '" r="4" fill="var(--surface)" stroke="var(--brand)" stroke-width="2"/>';
+    }
+    if ($mark !== count($pts) - 1) $svg .= '<circle cx="' . $last[0] . '" cy="' . $last[1] . '" r="3" fill="var(--brand)"/>';
+    // Hover: a strip per point carries its tooltip (day and number) and shows the point's dot.
+    if ($tips !== []) {
+        foreach ($pts as $i => [$x, $y]) {
+            if (!isset($tips[$i])) continue;
+            $svg .= '<g class="spark-pt"><title>' . ui_e($tips[$i]) . '</title>'
+                  . '<rect x="' . round($x - $step / 2, 1) . '" y="0" width="' . round(max($step, 6), 1) . '" height="' . $h . '" fill="transparent"/>'
+                  . '<circle class="spark-dot" cx="' . $x . '" cy="' . $y . '" r="4" fill="var(--brand)"/></g>';
+        }
+    }
+    return $svg . '</svg>';
+}

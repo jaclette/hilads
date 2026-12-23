@@ -149,6 +149,27 @@ admin_nav('/admin/users');
         admin_can_edit('community') ? '<a href="/admin/users/create" class="btn btn-primary">Create an account</a>' : '');
     echo flash_html();
     ?>
+    <?php
+    // Sign-ups (2026-12-23): the Dashboard's orange line, one source with the "N users" below (AdminSignups).
+    // A period of several days: the line follows it. One day: the 14 days ending that day, the day ringed.
+    require_once __DIR__ . '/_signups.php';
+    try {
+        $suDay   = static fn (string $d): string => date('D j M', strtotime($d . ' 12:00:00 UTC'));
+        $suLine  = $from === $to ? AdminSignups::byDay(AdminSignups::shift($to, -13), $to, $platformF, $countryF)
+                                 : AdminSignups::byDay($from, $to, $platformF, $countryF);
+        $suSum   = AdminSignups::summary($platformF, $countryF);
+        $suTotal = $from === $to ? (int) ($suLine[$from] ?? 0) : array_sum($suLine);
+        $suWhat  = $platformF !== '' || $countryF !== '' ? ' (filtered)' : '';
+        $suPeriod = $from === $to
+            ? ($from === AdminSignups::today() ? '' : '<b class="num" style="color:var(--text)">' . number_format($suTotal) . '</b> on ' . ui_e($suDay($from)) . $suWhat)
+            : '<b class="num" style="color:var(--text)">' . number_format($suTotal) . '</b> from ' . ui_e($suDay($from)) . ' to ' . ui_e($suDay($to)) . $suWhat;
+        echo '<div style="margin-bottom:16px">' . signups_block($suLine, $suSum, $from === $to ? $from : null, $suPeriod) . '</div>';
+    } catch (\Throwable $ex) {
+        error_log('[admin] users sign-ups: ' . $ex->getMessage());
+        $suTotal = null;
+        echo '<div class="card" style="margin-bottom:16px"><div class="card-body"><p class="muted">Sign-ups could not be loaded.</p></div></div>';
+    }
+    ?>
     <form method="GET" action="/admin/users" class="toolbar">
         <?= ui_tabs([
             ['Active', $uq(['filter' => 'active']), null, $filter === 'active'],
@@ -164,6 +185,7 @@ admin_nav('/admin/users');
         </select>
         <input type="text" name="country" value="<?= ui_e($countryF) ?>" placeholder="Country (VN)" maxlength="2" style="width:110px" aria-label="Sign-up country">
         <input type="hidden" name="sort" value="<?= ui_e($sort) ?>"><input type="hidden" name="dir" value="<?= ui_e(strtolower($dir)) ?>">
+        <?php if ($from !== $today || $to !== $today): ?><input type="hidden" name="from" value="<?= ui_e($from) ?>"><input type="hidden" name="to" value="<?= ui_e($to) ?>"><?php endif; ?>
         <button type="submit" class="btn btn-sm">Search</button>
         <?php if ($search !== '' || $filter !== 'active' || $city !== '' || $platformF !== '' || $countryF !== ''): ?>
             <a href="/admin/users" class="btn btn-sm btn-ghost">Clear</a>
@@ -179,11 +201,16 @@ admin_nav('/admin/users');
         $noun        = 'users';
         $actionLabel = 'View users';
         $chartOnly   = true;
+        // The accounts of the Sign-ups line (AdminSignups), with the platform and country filters; its total
+        // (accounts without a city included) is the "N users" figure.
+        [$suWhere, $extraParams] = AdminSignups::where($platformF, $countryF);
+        $totalOverride = $suTotal ?? null;
+        $keepParams = ['platform' => $platformF, 'country' => $countryF, 'filter' => $filter === 'active' ? '' : $filter];
         $sumSql = "
             SELECT u.current_city_id AS id, p.name AS name, COUNT(*) AS cnt, MAX(u.created_at) AS last_at
             FROM users u
             JOIN channels p ON p.id = u.current_city_id AND p.type = 'city'
-            WHERE u.created_at >= :ds AND u.created_at < :de AND u.deleted_at IS NULL AND u.is_fake = false
+            WHERE u.created_at >= :ds AND u.created_at < :de AND {$suWhere}
             GROUP BY u.current_city_id, p.name
             ORDER BY cnt DESC, p.name ASC
         ";
@@ -192,7 +219,7 @@ admin_nav('/admin/users');
                    (to_timestamp(u.created_at) AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS day, COUNT(*) AS cnt
             FROM users u
             JOIN channels p ON p.id = u.current_city_id AND p.type = 'city'
-            WHERE u.created_at >= :ds AND u.created_at < :de AND u.deleted_at IS NULL AND u.is_fake = false
+            WHERE u.created_at >= :ds AND u.created_at < :de AND {$suWhere}
             GROUP BY u.current_city_id, p.name, day
         ";
         include __DIR__ . '/_city_activity.php';
