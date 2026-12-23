@@ -17,6 +17,7 @@ import { View, Text, TouchableOpacity, Pressable, StyleSheet, Animated, Platform
 import { ImagePreviewModal } from './ImagePreviewModal';
 import { MessageImage } from './MessageImage';
 import { ReactionPills } from './ReactionPills';
+import { openReactions, type ReactionsPlace } from './ReactionsSheet';
 import { DailyChannelCard } from '@/features/daily/DailyChannelCard';
 import { isDailyCard } from '@/lib/dailyEvents';
 import { ReactionBurstOverlay } from './ReactionBurstOverlay';
@@ -238,6 +239,8 @@ interface Props {
   questionTag?: boolean;
   isHighlighted?: boolean;                          // true = briefly flash orange highlight
   onReact?: (msg: Message, emoji: string) => void;  // called when a reaction pill is tapped
+  /** Where the reactions list says it was opened (events, topics: 'chat'); default world / city from worldScope. */
+  reactionsPlace?: ReactionsPlace;
   onResolveJoinRequest?: (requestId: string, action: 'accept' | 'reject') => void; // hangout join req
   // Reminder cards only - when true, the card auto-fades after a delay and calls
   // onAutoDismiss(id) so the parent removes it from the feed. reduceMotion skips
@@ -551,7 +554,7 @@ function FeedArrow({ onPress }: { onPress: () => void }) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, clockOnly = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, questionTag = true, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false, hiCard = null, threadChild = false, sharedLine = null }: Props) {
+function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, clockOnly = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, questionTag = true, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false, hiCard = null, threadChild = false, sharedLine = null, reactionsPlace }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const router = useRouter();
@@ -912,7 +915,8 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
               surface="city"
             />
             {message.reactions && message.reactions.length > 0 && onReact && (
-              <ReactionPills reactions={message.reactions} onReact={e => onReact(message, e)} isMine={isMine} />
+              <ReactionPills reactions={message.reactions} onReact={e => onReact(message, e)} isMine={isMine}
+                             onOpenList={message.id ? () => openReactions({ kind: 'chat', messageId: message.id!, place: reactionsPlace ?? (worldScope ? 'world' : 'city'), from: 'pill' }) : undefined} />
             )}
             {showTime && (
               <Text style={[styles.timestamp, isMine ? styles.timestampMine : styles.timestampOther]}>
@@ -1108,6 +1112,8 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
             return (
               <View style={[styles.hiCardFoot, isMine && styles.hiCardFootMine]}>
                 <TouchableOpacity style={styles.hiCardAction} onPress={() => onReact?.(message, '❤️')} accessibilityRole="button"
+                                  onLongPress={message.id && (message.reactions?.length ?? 0) > 0 ? () => openReactions({ kind: 'chat', messageId: message.id!, place: 'hi_answer', from: 'heart' }) : undefined}
+                                  delayLongPress={350}
                                   accessibilityLabel={t('hi.likeA11y', { count: heart?.count ?? 0 })} hitSlop={8}>
                   <Ionicons name={heart?.self ? 'heart' : 'heart-outline'} size={18} color={heart?.self ? colors.primary : colors.muted} />
                   {(heart?.count ?? 0) > 0 && <Text style={styles.hiCardActionText}>{heart!.count}</Text>}
@@ -1134,6 +1140,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
                 onReact(message, e);
               }}
               isMine={isMine}
+              onOpenList={message.id ? () => openReactions({ kind: 'chat', messageId: message.id!, place: reactionsPlace ?? (questionReply ? 'hi_answer' : worldScope ? 'world' : 'city'), from: 'pill' }) : undefined}
             />
           )}
           {message.id && (

@@ -93,5 +93,15 @@
     "winnerLive": "오늘의 챌린지는 <name>@{{name}}</name>님({{place}})이 정했어요: {{text}}",
     "winnerToday": "오늘"
   },
-  "actionBlock": "차단"
+  "actionBlock": "차단",
+  "reactions": {
+    "title_other": "반응 {{count}}개",
+    "loading": "반응",
+    "error": "불러오지 못했어요. 다시 시도해 주세요.",
+    "empty": "표시할 사람이 없어요.",
+    "guest": "게스트",
+    "you": "나",
+    "close": "닫기",
+    "see": "반응 보기"
+  }
 }

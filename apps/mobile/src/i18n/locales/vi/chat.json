@@ -198,5 +198,15 @@
     "tellMore": "Kể thêm cho chúng mình",
     "footer": "Chỉ hiện tổng số. Bạn có thể đổi lựa chọn.",
     "failed": "Chưa lưu được câu trả lời. Thử lại nhé."
+  },
+  "reactions": {
+    "title_other": "{{count}} cảm xúc",
+    "loading": "Cảm xúc",
+    "error": "Không tải được. Thử lại nhé.",
+    "empty": "Chưa có ai để hiển thị.",
+    "guest": "Khách",
+    "you": "Bạn",
+    "close": "Đóng",
+    "see": "Xem cảm xúc"
   }
 }

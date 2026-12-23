@@ -98,5 +98,16 @@
     "winnerLive": "De challenge van vandaag is gekozen door <name>@{{name}}</name>, {{place}}: {{text}}",
     "winnerToday": "Vandaag"
   },
-  "actionBlock": "Blokkeren"
+  "actionBlock": "Blokkeren",
+  "reactions": {
+    "title_one": "{{count}} reactie",
+    "title_other": "{{count}} reacties",
+    "loading": "Reacties",
+    "error": "Laden mislukt. Probeer het opnieuw.",
+    "empty": "Niemand om te tonen.",
+    "guest": "Gast",
+    "you": "Jij",
+    "close": "Sluiten",
+    "see": "Reacties bekijken"
+  }
 }

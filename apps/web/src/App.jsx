@@ -36,6 +36,7 @@ import { ProposeScreen, TwistScreen, ProposalsScreen } from './components/daily/
 import { DailyContext, VoteButton, LocalPassBadge, seedStates, useHere, useOriginal, OriginalToggle, getLastToday } from './components/daily/dailyShared'
 import { CommentButton, CommentPreview, PhotoCommentsHost, openPhotoComments } from './components/daily/PhotoCommentsSheet'
 import { LikesHost } from './components/daily/LikesSheet'
+import { ReactionsHost, openReactions, useLongPress } from './components/chat/ReactionsSheet'
 import { DualPhoto, selfieOf } from './components/daily/DualPhoto'
 import { bindCommentsSocket } from './components/daily/comments'
 import { themeColor } from './components/joy/Joy'
@@ -5434,6 +5435,7 @@ export default function App() {
             </Suspense>
             {/* Who liked a photo (the like counts in the stories). */}
             <LikesHost />
+            <ReactionsHost />
           </DailyContext.Provider>
         ) : (
           <TodayLanding
@@ -6449,17 +6451,19 @@ export default function App() {
                   </div>
                   {hiCard ? (
                     <div className={`msg-hi-card-foot${isMine ? ' msg-hi-card-foot--mine' : ''}`}>
-                      <button type="button" className={`msg-hi-card-action${heart?.self ? ' is-on' : ''}`} onClick={() => reactChannelMsg(item.id, '❤️')}
+                      <HiHeart className={`msg-hi-card-action${heart?.self ? ' is-on' : ''}`} onClick={() => reactChannelMsg(item.id, '❤️')}
+                              onOpenList={(item.reactions?.length ?? 0) > 0 ? () => openReactions({ kind: 'chat', messageId: item.id, place: 'hi_answer', from: 'heart' }) : null}
                               aria-label={t('hi.likeA11y', { ns: 'chat', count: heart?.count ?? 0 })}>
                         <Icon name={heart?.self ? 'heart' : 'heart-outline'} size={17} />{(heart?.count ?? 0) > 0 && <span>{heart.count}</span>}
-                      </button>
+                      </HiHeart>
                       <button type="button" className="msg-hi-card-action"
                               onClick={() => { setReplyingTo({ id: item.id, nickname: item.nickname, content: item.content ?? '', type: 'text' }); chatInputRef.current?.focus() }}>
                         <Icon name="chatbubble-outline" size={15} /><span>{threadCount > 0 ? t('hi.replyCount', { ns: 'chat', count: threadCount }) : t('hi.reply', { ns: 'chat' })}</span>
                       </button>
                     </div>
                   ) : (
-                    <ReactionPills reactions={item.reactions} isMine={isMine} onToggle={emoji => reactChannelMsg(item.id, emoji)} />
+                    <ReactionPills reactions={item.reactions} isMine={isMine} onToggle={emoji => reactChannelMsg(item.id, emoji)}
+                                   onOpenList={() => openReactions({ kind: 'chat', messageId: item.id, place: item.hiAnswer ? 'hi_answer' : activeEvent ? 'chat' : channelScope === 'world' ? 'world' : 'city', from: 'pill' })} />
                   )}
                   {item.hiAnswer && isMine && channelScope === 'city' && !activeEvent && !item.deletedAt && (
                     <button type="button" className="msg-hi-shared-line"
@@ -6507,6 +6511,7 @@ export default function App() {
                 chatInputRef.current?.focus()
               } : undefined}
               onDelete={ab?.isMine ? () => deleteMessageAction(ab.msg, 'channel') : undefined}
+              onSeeReactions={ab?.msg?.id ? () => openReactions({ kind: 'chat', messageId: ab.msg.id, place: activeEvent ? 'chat' : channelScope === 'world' ? 'world' : 'city', from: 'menu' }) : undefined}
             />
           )
         })()}
@@ -8159,6 +8164,14 @@ export default function App() {
     {/* Comments on a Daily photo, from anywhere (above every screen and viewer). */}
     <PhotoCommentsHost />
     <LikesHost />
+    {/* Who reacted to a chat message (a long press on a reaction pill, or the message menu). */}
+    <ReactionsHost />
     </DailyContext.Provider>
   )
+}
+
+/** The heart under a question-of-the-day answer: a tap likes, a long press (or right click) opens who reacted. */
+function HiHeart({ onOpenList, onClick, children, ...rest }) {
+  const { handlers, spent } = useLongPress(onOpenList)
+  return <button type="button" {...rest} {...handlers} onClick={(e) => { if (spent()) return; onClick?.(e) }}>{children}</button>
 }

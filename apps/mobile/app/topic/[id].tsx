@@ -380,7 +380,7 @@ export default function TopicChatScreen() {
                 ? formatDateLabel(item.createdAt)
                 : undefined;
             return (
-              <ChatMessage
+              <ChatMessage reactionsPlace="chat"
                 message={item}
                 myGuestId={identity?.guestId}
                 isGrouped={isGrouped}

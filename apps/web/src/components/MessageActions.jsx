@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import Icon from './Icon'
 import { reportChatPhoto } from '../api'
 import { canTranslate, openTranslate } from '../lib/translate'
+import { useLongPress } from './chat/ReactionsSheet'
 
 const REPORT_REASONS = ['inappropriate', 'person_without_consent', 'dangerous', 'spam', 'other']
 
@@ -23,20 +24,26 @@ const REPORT_REASONS = ['inappropriate', 'person_without_consent', 'dangerous', 
 
 export const REACTION_EMOJIS = ['❤️', '👍', '😂', '😮', '🔥']
 
-export function ReactionPills({ reactions, isMine, onToggle }) {
+/** onOpenList (2026-12-23): a long press (or a right click) on any pill opens who reacted; a tap still toggles. */
+export function ReactionPills({ reactions, isMine, onToggle, onOpenList }) {
   if (!reactions || reactions.length === 0) return null
   return (
     <div className={`reaction-pills${isMine ? ' mine' : ''}`}>
-      {reactions.map(r => (
-        <button
-          key={r.emoji}
-          className={`reaction-pill${r.self ? ' self' : ''}`}
-          onClick={(e) => { e.stopPropagation(); onToggle(r.emoji) }}
-        >
-          {r.emoji}{r.count > 1 && <span className="reaction-count">{r.count}</span>}
-        </button>
-      ))}
+      {reactions.map(r => <ReactionPill key={r.emoji} r={r} onToggle={onToggle} onOpenList={onOpenList} />)}
     </div>
+  )
+}
+
+function ReactionPill({ r, onToggle, onOpenList }) {
+  const { handlers, spent } = useLongPress(onOpenList)
+  return (
+    <button
+      className={`reaction-pill${r.self ? ' self' : ''}`}
+      {...handlers}
+      onClick={(e) => { e.stopPropagation(); if (spent()) return; onToggle(r.emoji) }}
+    >
+      {r.emoji}{r.count > 1 && <span className="reaction-count">{r.count}</span>}
+    </button>
   )
 }
 
@@ -62,7 +69,7 @@ export function ReplyPreview({ replyingTo, onCancel }) {
  * renders when its handler is provided (Reply/Edit/Delete). Copy is built in
  * (shown when the message has text). onReact(emoji) is required.
  */
-export function MessageActionBubble({ bubble, onClose, onReact, onReply, onEdit, onDelete }) {
+export function MessageActionBubble({ bubble, onClose, onReact, onReply, onEdit, onDelete, onSeeReactions }) {
   const { t, i18n } = useTranslation('chat')
   // Report a photo: the reasons sheet outlives the bubble (it closes first).
   const [reporting, setReporting] = useState(null)
@@ -95,6 +102,11 @@ export function MessageActionBubble({ bubble, onClose, onReact, onReply, onEdit,
         {onReply && (
           <button className="action-bubble-btn" onClick={() => { onClose(); onReply() }}>
             {t('actionReply', { defaultValue: 'Reply' })}
+          </button>
+        )}
+        {onSeeReactions && (msg.reactions?.length ?? 0) > 0 && (
+          <button className="action-bubble-btn" onClick={() => { onClose(); onSeeReactions() }}>
+            {t('reactions.see')}
           </button>
         )}
         {msg.content && (

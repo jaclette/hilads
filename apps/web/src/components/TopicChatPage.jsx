@@ -15,6 +15,7 @@ import LocationPicker from './LocationPicker'
 import MessageComposer from './MessageComposer'
 import useMentions from '../hooks/useMentions'
 import { splitContentByMentions } from '../lib/mentions'
+import { openReactions } from './chat/ReactionsSheet'
 import { ReactionPills, ReplyPreview, MessageActionBubble, CopyTranslateText } from './MessageActions'
 import { linkifyText, extractFirstUrl } from '../linkify.jsx'
 import LinkPreviewCard from './LinkPreviewCard'
@@ -657,7 +658,8 @@ export default function TopicChatPage({ topic, guest, nickname, account, onBack,
                       </>
                   }
                 </div>
-                <ReactionPills reactions={item.reactions} isMine={isMine} onToggle={emoji => reactTopicMsg(item.id, emoji)} />
+                <ReactionPills reactions={item.reactions} isMine={isMine} onToggle={emoji => reactTopicMsg(item.id, emoji)}
+                               onOpenList={() => openReactions({ kind: 'chat', messageId: item.id, place: 'chat', from: 'pill' })} />
               </div>
               {showTime && (
                 <span className={`msg-time${isMine ? ' msg-time--mine' : ''}`}>{formatTime(item.createdAt)}</span>

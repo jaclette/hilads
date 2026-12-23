@@ -51,6 +51,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { shareLink } from '@/lib/shareLink';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useEventFeature } from '@/features/event/seasonal';
+import { openReactions } from '@/features/chat/ReactionsSheet';
 import { NextPlanRow, PlanLine, QuestionCard, ScrollToLatest, UnreadMarker, WinnerNewsLine } from '@/features/chat/HiRows';
 import { HiButton } from '@/features/hi/HiButton';
 import { MuteButton } from '@/features/hi/MuteButton';
@@ -1176,6 +1177,7 @@ export default function ChatTab() {
           ? () => handleDelete(actionSheetMsg) : undefined}
         message={actionSheetMsg}
         onClose={() => setActionSheetMsg(null)}
+        onSeeReactions={actionSheetMsg?.id ? (() => { const m = actionSheetMsg; return () => openReactions({ kind: 'chat', messageId: m.id!, place: channelScope === 'world' ? 'world' : 'city', from: 'menu' }); })() : undefined}
       />
 
       <ArrivalsSheet

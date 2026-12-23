@@ -31,6 +31,7 @@ import { ProfileActionSheet } from '@/features/profile/ProfileActionSheet';
 import { canAccessProfile } from '@/lib/profileAccess';
 import { track } from '@/services/analytics';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
+import { openReactions } from '@/features/chat/ReactionsSheet';
 import { linkifyText, extractFirstUrl } from '@/lib/linkify';
 import { LinkPreviewCard } from '@/features/chat/LinkPreviewCard';
 import * as Clipboard from 'expo-clipboard';
@@ -322,6 +323,7 @@ function DmRow({ msg, isMine, isFirst, isLast, color, initial, dateLabel, onImag
               onReact(msg, e);
             }}
             isMine={isMine}
+            onOpenList={msg.id && !msg.id.startsWith('local-') ? () => openReactions({ kind: 'dm', messageId: msg.id!, place: 'dm', from: 'pill' }) : undefined}
           />
         )}
         {msg.id && <ReactionBurstOverlay messageId={msg.id} isMine={isMine} />}
@@ -757,6 +759,7 @@ function DMThread({ conversationId, displayName }: { conversationId: string; dis
       </View>
 
       <MessageActionSheet
+        onSeeReactions={actionSheetMsg?.id && !actionSheetMsg.id.startsWith('local-') ? (() => { const id = actionSheetMsg.id; return () => openReactions({ kind: 'dm', messageId: id, place: 'dm', from: 'menu' }); })() : undefined}
         visible={actionSheetMsg !== null}
         reactions={actionSheetMsg?.reactions ?? []}
         onReact={async (emoji) => {

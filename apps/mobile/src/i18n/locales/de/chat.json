@@ -209,5 +209,16 @@
     "tellMore": "Erzähl uns mehr",
     "footer": "Nur Gesamtzahlen werden gezeigt. Du kannst deine Stimme ändern.",
     "failed": "Deine Antwort konnte nicht gespeichert werden. Versuch es noch mal."
+  },
+  "reactions": {
+    "title_one": "{{count}} Reaktion",
+    "title_other": "{{count}} Reaktionen",
+    "loading": "Reaktionen",
+    "error": "Laden fehlgeschlagen. Versuch es noch mal.",
+    "empty": "Niemand zu zeigen.",
+    "guest": "Gast",
+    "you": "Du",
+    "close": "Schließen",
+    "see": "Reaktionen ansehen"
   }
 }

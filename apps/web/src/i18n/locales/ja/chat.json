@@ -93,5 +93,15 @@
     "winnerLive": "今日のチャレンジは <name>@{{name}}</name>（{{place}}）が決めました：{{text}}",
     "winnerToday": "今日"
   },
-  "actionBlock": "ブロック"
+  "actionBlock": "ブロック",
+  "reactions": {
+    "title_other": "{{count}}件のリアクション",
+    "loading": "リアクション",
+    "error": "読み込めませんでした。もう一度お試しください。",
+    "empty": "表示できる人がいません。",
+    "guest": "ゲスト",
+    "you": "あなた",
+    "close": "閉じる",
+    "see": "リアクションを見る"
+  }
 }

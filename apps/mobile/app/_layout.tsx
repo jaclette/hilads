@@ -44,6 +44,7 @@ import { ScopeProvider } from '@/context/ScopeContext';
 import { NotificationHandler } from '@/features/notifications/NotificationHandler';
 import { PhotoCommentsHost } from '@/features/daily/PhotoCommentsSheet';
 import { LikesHost } from '@/features/daily/DailyVotersSheet';
+import { ReactionsHost } from '@/features/chat/ReactionsSheet';
 import { FlashToast } from '@/ui/FlashToast';
 import { track } from '@/services/analytics';
 
@@ -286,6 +287,8 @@ function RootLayoutInner() {
           <PhotoCommentsHost />
           {/* Who liked a photo, from any like count (photo viewers mount their own). */}
           <LikesHost />
+          {/* Who reacted to a chat message (a long press on a reaction pill, or the message menu). */}
+          <ReactionsHost />
           {/* A short confirmation over any screen (flash: "Profile saved"). */}
           <FlashToast />
           {/* First-launch guests are auto-joined to their IP city or routed to

@@ -209,5 +209,16 @@
     "tellMore": "Kuwentuhan mo kami",
     "footer": "Kabuuan lang ang ipinapakita. Puwede mong palitan ang boto mo.",
     "failed": "Hindi na-save ang sagot mo. Subukan ulit."
+  },
+  "reactions": {
+    "title_one": "{{count}} reaksyon",
+    "title_other": "{{count}} reaksyon",
+    "loading": "Mga reaksyon",
+    "error": "Hindi ma-load. Subukan ulit.",
+    "empty": "Walang maipapakita rito.",
+    "guest": "Bisita",
+    "you": "Ikaw",
+    "close": "Isara",
+    "see": "Tingnan ang mga reaksyon"
   }
 }

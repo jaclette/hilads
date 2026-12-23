@@ -93,5 +93,15 @@
     "winnerLive": "Tantangan hari ini ditentukan oleh <name>@{{name}}</name>, {{place}}: {{text}}",
     "winnerToday": "Hari ini"
   },
-  "actionBlock": "Blokir"
+  "actionBlock": "Blokir",
+  "reactions": {
+    "title_other": "{{count}} reaksi",
+    "loading": "Reaksi",
+    "error": "Gagal memuat. Coba lagi.",
+    "empty": "Belum ada yang bisa ditampilkan.",
+    "guest": "Tamu",
+    "you": "Kamu",
+    "close": "Tutup",
+    "see": "Lihat reaksi"
+  }
 }

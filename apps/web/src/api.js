@@ -2528,6 +2528,11 @@ export async function fetchDailyLikers(id, guestId = null) {
   return { total: d.total ?? items.length, items: items.map(v => ({ ...v, wave: v.wave ?? 'none' })) }
 }
 
+/** Who reacted to a chat message (2026-12-23): kind 'chat' | 'dm'. {total, summary [{emoji, count}], items}. */
+export function fetchReactors(kind, messageId, guestId = null) {
+  return daily('GET', `/reactions/${kind}/${encodeURIComponent(messageId)}`, { params: { guestId } })
+}
+
 /** A day's players' photos by country (Today's stories and mosaic, "See all", the challenge's bubbles); `date` a past day, default today. */
 export function fetchDailyTodayCountries({ date, cityId, locale, answers } = {}) {
   return daily('GET', '/daily/today/countries', { params: { date, cityId: cityNum(cityId), locale, answers: answers ? 1 : undefined } })

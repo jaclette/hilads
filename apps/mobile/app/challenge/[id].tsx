@@ -1294,7 +1294,7 @@ export default function ChallengeChatScreen() {
                               ? 'taker'
                               : 'spectator';
                 return (
-                  <ChatMessage
+                  <ChatMessage reactionsPlace="chat"
                     message={item}
                     myGuestId={identity?.guestId}
                     isGrouped={isGrouped}

@@ -98,5 +98,16 @@
     "winnerLive": "Die heutige Challenge stellt <name>@{{name}}</name>, {{place}}: {{text}}",
     "winnerToday": "Heute"
   },
-  "actionBlock": "Blockieren"
+  "actionBlock": "Blockieren",
+  "reactions": {
+    "title_one": "{{count}} Reaktion",
+    "title_other": "{{count}} Reaktionen",
+    "loading": "Reaktionen",
+    "error": "Laden fehlgeschlagen. Versuch es noch mal.",
+    "empty": "Niemand zu zeigen.",
+    "guest": "Gast",
+    "you": "Du",
+    "close": "Schließen",
+    "see": "Reaktionen ansehen"
+  }
 }

@@ -36,10 +36,12 @@ interface Props {
   onDelete?: () => void;
   /** The long-pressed message: someone else's photo gets "Report photo". */
   message?:  Message | null;
+  /** Who reacted (ReactionsSheet), shown when the message has a reaction. */
+  onSeeReactions?: () => void;
   onClose:   () => void;
 }
 
-export function MessageActionSheet({ visible, reactions = [], onReact, onReply, onCopy, translateText, alwaysTranslate = false, onEdit, onDelete, message, onClose }: Props) {
+export function MessageActionSheet({ visible, reactions = [], onReact, onReply, onCopy, translateText, alwaysTranslate = false, onEdit, onDelete, message, onClose, onSeeReactions }: Props) {
   const { t } = useTranslation('chat');
   const { identity, account, addBlocked, removeBlocked } = useApp();
   // Report: a photo someone else posted, still there (not a draft being sent).
@@ -88,6 +90,8 @@ export function MessageActionSheet({ visible, reactions = [], onReact, onReply, 
 
       <View style={styles.actions}>
         {onReply && <Action icon="arrow-undo-outline" label={t('actionReply')} onPress={run(onReply)} />}
+        {/* Who reacted (2026-12-23): only when the message has a reaction; after this sheet has closed. */}
+        {onSeeReactions && reactions.length > 0 && <Action icon="people-outline" label={t('reactions.see')} onPress={run(() => setTimeout(onSeeReactions, 350))} />}
         {/* Copy - text messages only; callers pass undefined for images/locations. */}
         {onCopy && <Action icon="copy-outline" label={t('actionCopy')} onPress={run(onCopy)} />}
         {/* Translate - text in another language than the app's, not mine (src/lib/translate.ts). */}

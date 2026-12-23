@@ -217,5 +217,16 @@
     "tellMore": "Conta-nos mais",
     "footer": "Só aparecem os totais. Podes mudar o teu voto.",
     "failed": "Não foi possível guardar a tua resposta. Tenta de novo."
+  },
+  "reactions": {
+    "title_one": "{{count}} reação",
+    "title_other": "{{count}} reações",
+    "loading": "Reações",
+    "error": "Não foi possível carregar. Tenta novamente.",
+    "empty": "Ninguém para mostrar.",
+    "guest": "Convidado",
+    "you": "Tu",
+    "close": "Fechar",
+    "see": "Ver reações"
   }
 }

@@ -209,5 +209,16 @@
     "tellMore": "Vertel ons meer",
     "footer": "Alleen totalen worden getoond. Je kunt je stem wijzigen.",
     "failed": "Je antwoord kon niet worden opgeslagen. Probeer het opnieuw."
+  },
+  "reactions": {
+    "title_one": "{{count}} reactie",
+    "title_other": "{{count}} reacties",
+    "loading": "Reacties",
+    "error": "Laden mislukt. Probeer het opnieuw.",
+    "empty": "Niemand om te tonen.",
+    "guest": "Gast",
+    "you": "Jij",
+    "close": "Sluiten",
+    "see": "Reacties bekijken"
   }
 }

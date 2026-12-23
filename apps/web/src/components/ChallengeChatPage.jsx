@@ -32,6 +32,7 @@ import AttendeeAvatars from './AttendeeAvatars'
 import BackButton from './BackButton'
 import ChallengeProofBlock from './ChallengeProofBlock'
 import GroupSubmissionsGallery from './GroupSubmissionsGallery'
+import { openReactions } from './chat/ReactionsSheet'
 import { ReactionPills, ReplyPreview, MessageActionBubble, CopyTranslateText } from './MessageActions'
 import ChallengePostCreateModal from './ChallengePostCreateModal'
 import ChallengeChannelMembers from './ChallengeChannelMembers'
@@ -1377,7 +1378,8 @@ export default function ChallengeChatPage({
                         )}
                       </div>
                     </div>
-                    <ReactionPills reactions={m.reactions} isMine={isMine} onToggle={emoji => reactChallengeMsg(m.id, emoji)} />
+                    <ReactionPills reactions={m.reactions} isMine={isMine} onToggle={emoji => reactChallengeMsg(m.id, emoji)}
+                               onOpenList={() => openReactions({ kind: 'chat', messageId: m.id, place: 'chat', from: 'pill' })} />
                     <span className={`msg-time${isMine ? ' msg-time--mine' : ''}`}>{formatTime(m.createdAt)}</span>
                   </div>
                 )

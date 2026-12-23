@@ -98,5 +98,16 @@
     "winnerLive": "Ang challenge ngayong araw ay itinakda ni <name>@{{name}}</name>, {{place}}: {{text}}",
     "winnerToday": "Ngayon"
   },
-  "actionBlock": "I-block"
+  "actionBlock": "I-block",
+  "reactions": {
+    "title_one": "{{count}} reaksyon",
+    "title_other": "{{count}} reaksyon",
+    "loading": "Mga reaksyon",
+    "error": "Hindi ma-load. Subukan ulit.",
+    "empty": "Walang maipapakita rito.",
+    "guest": "Bisita",
+    "you": "Ikaw",
+    "close": "Isara",
+    "see": "Tingnan ang mga reaksyon"
+  }
 }

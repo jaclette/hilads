@@ -132,5 +132,18 @@
     "winnerLive": "Челлендж дня задаёт <name>@{{name}}</name>, {{place}}: {{text}}",
     "winnerToday": "Сегодня"
   },
-  "actionBlock": "Заблокировать"
+  "actionBlock": "Заблокировать",
+  "reactions": {
+    "title_one": "{{count}} реакция",
+    "title_few": "{{count}} реакции",
+    "title_many": "{{count}} реакций",
+    "title_other": "{{count}} реакции",
+    "loading": "Реакции",
+    "error": "Не удалось загрузить. Попробуй ещё раз.",
+    "empty": "Здесь пока никого.",
+    "guest": "Гость",
+    "you": "Ты",
+    "close": "Закрыть",
+    "see": "Посмотреть реакции"
+  }
 }

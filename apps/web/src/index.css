@@ -10630,6 +10630,13 @@ body.has-app-promo-banner .page-header {
 .dc-liker-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-12); min-height: 60px; padding: var(--sp-12) 0 var(--sp-12) var(--sp-16); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .dc-liker-you { padding: 1px var(--sp-8); border-radius: var(--r-chip); background: var(--primary-tint); color: var(--primary-on-tint); font-size: var(--fs-xs); font-weight: 700; }
 .dc-liker-city { display: inline-flex; align-items: center; gap: var(--sp-4); }
+/* Who reacted to a chat message (ReactionsSheet, 2026-12-23): the emoji counts that filter the list, and each row's emojis. */
+.rx-summary { display: flex; flex-wrap: wrap; gap: var(--sp-8); padding: 0 var(--sp-16) var(--sp-8); }
+.rx-chip { display: inline-flex; align-items: center; gap: var(--sp-4); min-height: 36px; padding: 0 var(--sp-12); border-radius: 999px; border: 1.5px solid var(--line); background: var(--overlay); color: var(--muted); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.rx-chip b { font-size: var(--fs-xs); font-weight: 700; }
+.rx-chip.is-on { background: var(--primary-tint); border-color: var(--primary); color: var(--primary-on-tint); }
+.rx-emojis { flex-shrink: 0; margin-left: auto; padding-right: var(--sp-16); font-size: 18px; letter-spacing: 2px; }
+.reaction-pill { -webkit-touch-callout: none; user-select: none; }
 .dc-viewer-notice { font-size: var(--fs-xs); color: #fff; margin: 0; }
 /* The photo feed's notice (a report sent): a dark pill above the comment bar. */
 .dc-photos-notice { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1200; padding: var(--sp-8) var(--sp-16); border-radius: var(--r-chip); background: rgba(0,0,0,0.75); max-width: calc(100% - 32px); text-align: center; }

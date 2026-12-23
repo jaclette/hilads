@@ -98,5 +98,16 @@
     "winnerLive": "Today's challenge is set by <name>@{{name}}</name>, {{place}}: {{text}}",
     "winnerToday": "Today"
   },
-  "actionBlock": "Block"
+  "actionBlock": "Block",
+  "reactions": {
+    "title_one": "{{count}} reaction",
+    "title_other": "{{count}} reactions",
+    "loading": "Reactions",
+    "error": "Couldn't load. Try again.",
+    "empty": "No one to show here.",
+    "guest": "Guest",
+    "you": "You",
+    "close": "Close",
+    "see": "See reactions"
+  }
 }

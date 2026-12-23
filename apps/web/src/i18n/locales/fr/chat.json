@@ -102,5 +102,16 @@
     "winnerLive": "Le défi du jour est choisi par <name>@{{name}}</name>, {{place}} : {{text}}",
     "winnerToday": "Aujourd’hui"
   },
-  "actionBlock": "Bloquer"
+  "actionBlock": "Bloquer",
+  "reactions": {
+    "title_one": "{{count}} réaction",
+    "title_other": "{{count}} réactions",
+    "loading": "Réactions",
+    "error": "Chargement impossible. Réessaie.",
+    "empty": "Personne à afficher ici.",
+    "guest": "Invité",
+    "you": "Toi",
+    "close": "Fermer",
+    "see": "Voir les réactions"
+  }
 }

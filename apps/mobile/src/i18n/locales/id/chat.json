@@ -198,5 +198,15 @@
     "tellMore": "Ceritain lebih banyak",
     "footer": "Hanya total yang ditampilkan. Kamu bisa ganti pilihanmu.",
     "failed": "Jawabanmu gagal disimpan. Coba lagi."
+  },
+  "reactions": {
+    "title_other": "{{count}} reaksi",
+    "loading": "Reaksi",
+    "error": "Gagal memuat. Coba lagi.",
+    "empty": "Belum ada yang bisa ditampilkan.",
+    "guest": "Tamu",
+    "you": "Kamu",
+    "close": "Tutup",
+    "see": "Lihat reaksi"
   }
 }

@@ -93,5 +93,15 @@
     "winnerLive": "Thử thách hôm nay do <name>@{{name}}</name>, {{place}} đặt: {{text}}",
     "winnerToday": "Hôm nay"
   },
-  "actionBlock": "Chặn"
+  "actionBlock": "Chặn",
+  "reactions": {
+    "title_other": "{{count}} cảm xúc",
+    "loading": "Cảm xúc",
+    "error": "Không tải được. Thử lại nhé.",
+    "empty": "Chưa có ai để hiển thị.",
+    "guest": "Khách",
+    "you": "Bạn",
+    "close": "Đóng",
+    "see": "Xem cảm xúc"
+  }
 }

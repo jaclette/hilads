@@ -14547,6 +14547,25 @@ $router->add('GET', '/api/v1/daily/proofs/{id}/voters', function (array $params)
     Response::json(DailyVotes::likers($proof['id'], $user['id'] ?? null, $blocked));
 });
 
+// GET /api/v1/reactions/{kind}/{messageId}[?guestId=] - who reacted to a chat message (2026-12-23, MessageReactors).
+// kind: chat (Hi World, city chats, question-of-the-day answers) | dm (a private chat I'm in). {total, summary, items}.
+$router->add('GET', '/api/v1/reactions/{kind}/{messageId}', function (array $params) {
+    $kind = $params['kind'] === 'dm' ? 'dm' : ($params['kind'] === 'chat' ? 'chat' : null);
+    $messageId = (string) ($params['messageId'] ?? '');
+    if ($kind === null || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $messageId)) {
+        Response::json(['error' => 'Not found', 'code' => 'not_found'], 404);
+    }
+    enforceRateLimit('message_reactors', 120, 600);
+    $user = AuthService::currentUser();
+    $guestId = isValidGuestId($_GET['guestId'] ?? null) ? (string) $_GET['guestId'] : null;
+    $out = MessageReactors::list($kind, $messageId, $user['id'] ?? null, $user === null ? $guestId : null,
+                                 viewerBlockSet($user['id'] ?? null, $user === null ? $guestId : null));
+    if ($out === null) {
+        Response::json(['error' => 'Not found', 'code' => 'not_found'], 404);
+    }
+    Response::json($out);
+});
+
 // POST /api/v1/daily/proofs/{id}/vote - vote for a proof (one per proof, no limit per challenge).
 // Voting twice for the same proof is a no-op.
 $router->add('POST', '/api/v1/daily/proofs/{id}/vote', function (array $params) {

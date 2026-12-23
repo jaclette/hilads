@@ -98,5 +98,16 @@
     "winnerLive": "आज का चैलेंज <name>@{{name}}</name>, {{place}} ने तय किया है: {{text}}",
     "winnerToday": "आज"
   },
-  "actionBlock": "ब्लॉक करें"
+  "actionBlock": "ब्लॉक करें",
+  "reactions": {
+    "title_one": "{{count}} प्रतिक्रिया",
+    "title_other": "{{count}} प्रतिक्रियाएँ",
+    "loading": "प्रतिक्रियाएँ",
+    "error": "लोड नहीं हो सका। फिर से कोशिश करें।",
+    "empty": "यहाँ दिखाने के लिए कोई नहीं।",
+    "guest": "मेहमान",
+    "you": "आप",
+    "close": "बंद करें",
+    "see": "प्रतिक्रियाएँ देखें"
+  }
 }

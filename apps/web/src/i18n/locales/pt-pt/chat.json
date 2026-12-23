@@ -102,5 +102,16 @@
     "winnerLive": "O desafio de hoje foi escolhido por <name>@{{name}}</name>, {{place}}: {{text}}",
     "winnerToday": "Hoje"
   },
-  "actionBlock": "Bloquear"
+  "actionBlock": "Bloquear",
+  "reactions": {
+    "title_one": "{{count}} reação",
+    "title_other": "{{count}} reações",
+    "loading": "Reações",
+    "error": "Não foi possível carregar. Tenta novamente.",
+    "empty": "Ninguém para mostrar.",
+    "guest": "Convidado",
+    "you": "Tu",
+    "close": "Fechar",
+    "see": "Ver reações"
+  }
 }

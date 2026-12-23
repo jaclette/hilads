@@ -217,5 +217,16 @@
     "tellMore": "Dis-nous en plus",
     "footer": "Seuls les totaux sont affichés. Tu peux changer ton vote.",
     "failed": "Ta réponse n’a pas été enregistrée. Réessaie."
+  },
+  "reactions": {
+    "title_one": "{{count}} réaction",
+    "title_other": "{{count}} réactions",
+    "loading": "Réactions",
+    "error": "Chargement impossible. Réessaie.",
+    "empty": "Personne à afficher ici.",
+    "guest": "Invité",
+    "you": "Toi",
+    "close": "Fermer",
+    "see": "Voir les réactions"
   }
 }

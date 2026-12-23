@@ -198,5 +198,15 @@
     "tellMore": "多說幾句",
     "footer": "只顯示總數。你可以更改你的選擇。",
     "failed": "沒能儲存你的回答，請再試一次。"
+  },
+  "reactions": {
+    "title_other": "{{count}} 個回應",
+    "loading": "回應",
+    "error": "載入失敗，請再試一次。",
+    "empty": "這裡還沒有人。",
+    "guest": "訪客",
+    "you": "你",
+    "close": "關閉",
+    "see": "查看回應"
   }
 }

@@ -166,5 +166,20 @@
     "winnerLive": "تحدّي اليوم من اختيار <name>@{{name}}</name>، {{place}}: {{text}}",
     "winnerToday": "اليوم"
   },
-  "actionBlock": "حظر"
+  "actionBlock": "حظر",
+  "reactions": {
+    "title_zero": "لا تفاعلات",
+    "title_one": "تفاعل واحد",
+    "title_two": "تفاعلان",
+    "title_few": "{{count}} تفاعلات",
+    "title_many": "{{count}} تفاعلًا",
+    "title_other": "{{count}} تفاعل",
+    "loading": "التفاعلات",
+    "error": "تعذّر التحميل. حاول مرة أخرى.",
+    "empty": "لا أحد لعرضه هنا.",
+    "guest": "زائر",
+    "you": "أنت",
+    "close": "إغلاق",
+    "see": "عرض التفاعلات"
+  }
 }

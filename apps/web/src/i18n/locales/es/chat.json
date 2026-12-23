@@ -102,5 +102,16 @@
     "winnerLive": "El reto de hoy lo eligió <name>@{{name}}</name>, {{place}}: {{text}}",
     "winnerToday": "Hoy"
   },
-  "actionBlock": "Bloquear"
+  "actionBlock": "Bloquear",
+  "reactions": {
+    "title_one": "{{count}} reacción",
+    "title_other": "{{count}} reacciones",
+    "loading": "Reacciones",
+    "error": "No se pudo cargar. Inténtalo de nuevo.",
+    "empty": "No hay nadie para mostrar.",
+    "guest": "Invitado",
+    "you": "Tú",
+    "close": "Cerrar",
+    "see": "Ver reacciones"
+  }
 }

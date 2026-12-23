@@ -93,5 +93,15 @@
     "winnerLive": "ชาเลนจ์วันนี้ตั้งโดย <name>@{{name}}</name>, {{place}}: {{text}}",
     "winnerToday": "วันนี้"
   },
-  "actionBlock": "บล็อก"
+  "actionBlock": "บล็อก",
+  "reactions": {
+    "title_other": "{{count}} รีแอ็กชัน",
+    "loading": "รีแอ็กชัน",
+    "error": "โหลดไม่สำเร็จ ลองอีกครั้ง",
+    "empty": "ยังไม่มีใครให้แสดง",
+    "guest": "ผู้เยี่ยมชม",
+    "you": "คุณ",
+    "close": "ปิด",
+    "see": "ดูรีแอ็กชัน"
+  }
 }

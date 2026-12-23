@@ -93,5 +93,15 @@
     "winnerLive": "今天的挑战由 <name>@{{name}}</name>（{{place}}）决定：{{text}}",
     "winnerToday": "今天"
   },
-  "actionBlock": "拉黑"
+  "actionBlock": "拉黑",
+  "reactions": {
+    "title_other": "{{count}} 个回应",
+    "loading": "回应",
+    "error": "加载失败，请重试。",
+    "empty": "这里还没有人。",
+    "guest": "访客",
+    "you": "你",
+    "close": "关闭",
+    "see": "查看回应"
+  }
 }

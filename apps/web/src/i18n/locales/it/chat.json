@@ -102,5 +102,16 @@
     "winnerLive": "La sfida di oggi è scelta da <name>@{{name}}</name>, {{place}}: {{text}}",
     "winnerToday": "Oggi"
   },
-  "actionBlock": "Blocca"
+  "actionBlock": "Blocca",
+  "reactions": {
+    "title_one": "{{count}} reazione",
+    "title_other": "{{count}} reazioni",
+    "loading": "Reazioni",
+    "error": "Impossibile caricare. Riprova.",
+    "empty": "Nessuno da mostrare.",
+    "guest": "Ospite",
+    "you": "Tu",
+    "close": "Chiudi",
+    "see": "Vedi reazioni"
+  }
 }

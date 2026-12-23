@@ -209,5 +209,16 @@
     "tellMore": "Tell us more",
     "footer": "Only totals are shown. You can change your vote.",
     "failed": "Couldn’t save your answer. Try again."
+  },
+  "reactions": {
+    "title_one": "{{count}} reaction",
+    "title_other": "{{count}} reactions",
+    "loading": "Reactions",
+    "error": "Couldn't load. Try again.",
+    "empty": "No one to show here.",
+    "guest": "Guest",
+    "you": "You",
+    "close": "Close",
+    "see": "See reactions"
   }
 }
