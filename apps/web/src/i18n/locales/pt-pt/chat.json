@@ -96,7 +96,11 @@
     "replies_one": "{{count}} resposta",
     "replies_other": "{{count}} respostas",
     "likeA11y_one": "Gosto, {{count}} gosto",
-    "likeA11y_other": "Gosto, {{count}} gostos"
+    "likeA11y_other": "Gosto, {{count}} gostos",
+    "winnerWin_one": "<name>@{{name}}</name>, de {{place}}, ganha o desafio de {{day}} com {{count}} gosto e escolhe o desafio de {{target}}.",
+    "winnerWin_other": "<name>@{{name}}</name>, de {{place}}, ganha o desafio de {{day}} com {{count}} gostos e escolhe o desafio de {{target}}.",
+    "winnerLive": "O desafio de hoje foi escolhido por <name>@{{name}}</name>, {{place}}: {{text}}",
+    "winnerToday": "Hoje"
   },
   "actionBlock": "Bloquear"
 }

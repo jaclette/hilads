@@ -400,6 +400,10 @@ export function fetchWinner(): Promise<WinnerState> {
 export async function markWinnerSeen(id: string): Promise<void> {
   await api.post('/daily/winner/seen', { id });
 }
+/** The form was opened, and from where (Admin › Proposals marks winners who never opened it). */
+export async function markWinnerFormOpened(id: string, from: string): Promise<void> {
+  await api.post('/daily/winner/opened', { id, from }).catch(() => {});
+}
 /** locale (2026-12-23): the language the winner wrote in, for the translations at approval. */
 export function sendWinnerChallenge(input: { id: string; theme: string; text: string; locale?: string }): Promise<WinnerState> {
   return api.post<WinnerState>('/daily/winner/challenge', input);

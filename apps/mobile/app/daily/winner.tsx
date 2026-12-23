@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18n from '@/i18n';
 import { Text, View, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Space, FontSizes, Radius, Spacing, type ThemeColors } from '@/constants';
 import { Button, Chip, EmptyState, Screen, ScreenHeader, TextField } from '@/ui';
 import { useThemedStyles } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { track } from '@/services/analytics';
-import { dailyErrorCode, sendWinnerChallenge } from '@/api/daily';
+import { dailyErrorCode, markWinnerFormOpened, sendWinnerChallenge } from '@/api/daily';
 import { THEME_KEYS, themeName } from '@/features/daily/themes';
 import { setWinnerState, useWinner } from '@/features/winner/useWinner';
 import { winnerDay } from '@/features/winner/WinnerCard';
@@ -32,6 +32,7 @@ export default function WinnerChallengeScreen() {
   const router = useRouter();
   const { account } = useApp();
   const state = useWinner(account?.id ?? null);
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const right = state?.right ?? null;
 
   const [text, setText]   = useState('');
@@ -68,8 +69,12 @@ export default function WinnerChallengeScreen() {
     if (!account) { router.replace('/auth-gate?reason=create_challenge' as never); return; }
     if (tracked.current || !right) return;
     tracked.current = true;
-    if (!right.preview) track('winner_form_opened', { place: right.place, status: right.status });
-  }, [account, router, right]);
+    if (!right.preview) {
+      const src = ['dm', 'card', 'celebration', 'push'].includes(String(from)) ? String(from) : 'other';
+      track('winner_form_opened', { place: right.place, status: right.status, from: src });
+      void markWinnerFormOpened(right.id, src);
+    }
+  }, [account, router, right, from]);
 
   const length = [...text.trim()].length;
   const canSend = !!right && length > 0 && length <= TEXT_MAX && theme !== null && !sending;

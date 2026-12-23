@@ -30,6 +30,7 @@ import { useApp } from '@/context/AppContext';
 import { ProfileActionSheet } from '@/features/profile/ProfileActionSheet';
 import { canAccessProfile } from '@/lib/profileAccess';
 import { track } from '@/services/analytics';
+import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 import { linkifyText, extractFirstUrl } from '@/lib/linkify';
 import { LinkPreviewCard } from '@/features/chat/LinkPreviewCard';
 import * as Clipboard from 'expo-clipboard';
@@ -300,6 +301,14 @@ function DmRow({ msg, isMine, isFirst, isLast, color, initial, dateLabel, onImag
                 const u = extractFirstUrl(msg.content);
                 return u ? <LinkPreviewCard url={u} isMine={isMine} /> : null;
               })()}
+              {msg.payload?.kind === 'winner_form' && !isMine && (
+                // @hilads's message to the day's winner: the form, one tap (WinnerAnnounce).
+                <Pressable style={styles.winnerFormBtn} accessibilityRole="button" testID="dm-winner-form"
+                           onPress={() => { track('winner_dm_button_tapped', {}); router.push('/daily/winner?from=dm' as never); }}>
+                  <CtaFill />
+                  <Text style={styles.winnerFormText}>{i18n.t('winner.write', { ns: 'daily' })}</Text>
+                </Pressable>
+              )}
             </View>
           </Pressable>
         )}
@@ -1081,6 +1090,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   bubbleFailed:    { borderWidth: Border, borderColor: c.red },
   bubbleText:      { fontSize: FontSizes.sm, fontWeight: '400', color: c.text, lineHeight: 20 },
   bubbleTextMine:  { color: c.white },
+  winnerFormBtn:   { ...ctaSurface(c), marginTop: Space.sm, minHeight: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Space.lg, overflow: 'hidden' },
+  winnerFormText:  { fontSize: FontSizes.sm, fontWeight: '800', color: c.onCtaFill },
   tombstone:       { fontStyle: 'italic', color: c.muted },
   edited:          { fontSize: FontSizes.xs, fontWeight: '400', color: c.muted },
   editedMine:      { color: c.onCaramelMuted },

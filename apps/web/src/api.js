@@ -190,7 +190,8 @@ export async function fetchChannelPlans(channelId) {
 
 // ── World channel (global companion channel) ────────────────────────────────
 export async function fetchWorldMessages({ beforeId, limit = 50, city = null } = {}) {
-  const params = new URLSearchParams({ limit: String(limit), chat: '1' })
+  // wn=1: the web draws @hilads's winner lines (event winner_news, 2026-12-23).
+  const params = new URLSearchParams({ limit: String(limit), chat: '1', wn: '1' })
   if (beforeId) params.set('before_id', beforeId)
   // My city's question of the day, shown in World (2026-12-20: World has no question of its own).
   if (city) params.set('city', String(city))

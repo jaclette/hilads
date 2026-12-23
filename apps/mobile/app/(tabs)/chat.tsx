@@ -51,7 +51,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { shareLink } from '@/lib/shareLink';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useEventFeature } from '@/features/event/seasonal';
-import { NextPlanRow, PlanLine, QuestionCard, ScrollToLatest, UnreadMarker } from '@/features/chat/HiRows';
+import { NextPlanRow, PlanLine, QuestionCard, ScrollToLatest, UnreadMarker, WinnerNewsLine } from '@/features/chat/HiRows';
 import { HiButton } from '@/features/hi/HiButton';
 import { MuteButton } from '@/features/hi/MuteButton';
 import { openHi } from '@/features/hi/open';
@@ -824,6 +824,7 @@ export default function ChatTab() {
       return <QuestionCard message={{ ...item, content: questionText(item, i18n.language) }} world={channelScope === 'world'}
                            onAnswer={() => { handleReply(item, 'question_card'); track('hi_question_answer', { scope: channelScope }); }} />;
     }
+    if (item.type === 'system' && item.event === 'winner_news') return <WinnerNewsLine message={item} />;
     if (item.type === 'system' && item.event === 'plan_created') {
       // The same person's same plan announced again right after (2026-12-02 critique): one line, the newest.
       // The next newer row the feed actually shows: past joins and earlier days' questions (never drawn).

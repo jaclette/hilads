@@ -88,7 +88,10 @@
     "replies_one": "{{count}} trả lời",
     "replies_other": "{{count}} trả lời",
     "likeA11y_one": "Thích, {{count}} lượt thích",
-    "likeA11y_other": "Thích, {{count}} lượt thích"
+    "likeA11y_other": "Thích, {{count}} lượt thích",
+    "winnerWin_other": "<name>@{{name}}</name> đến từ {{place}} thắng thử thách {{day}} với {{count}} lượt thích, và sẽ đặt thử thách {{target}}.",
+    "winnerLive": "Thử thách hôm nay do <name>@{{name}}</name>, {{place}} đặt: {{text}}",
+    "winnerToday": "Hôm nay"
   },
   "actionBlock": "Chặn"
 }

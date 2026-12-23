@@ -165,6 +165,8 @@ final class DailyDrop
                     error_log("[daily-drop] demo seed failed: " . $e->getMessage());
                 }
                 $steps['pushes'] = DailyPushes::queueMorning($challenge, $now);
+                // A day's winner set today's challenge: @hilads says so in World (WinnerAnnounce). Never blocks.
+                $steps['winnerNews'] = class_exists('WinnerAnnounce') ? WinnerAnnounce::live($challenge) : 'not_loaded';
                 $steps['reminders'] = DailyPushes::queueReminders((string) $challenge['challenge_date'], $now);
                 $steps['twistDigests'] = DailyPushes::queueTwistDigests($challenge, $now);
                 // V2-05: a proposed challenge pays its author when it goes live.

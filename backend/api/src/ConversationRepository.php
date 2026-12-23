@@ -357,6 +357,7 @@ class ConversationRepository
         $cols  = "cm.id, cm.conversation_id, cm.sender_id, cm.content, cm.type, cm.image_url,
                   cm.created_at, cm.edited_at, cm.deleted_at,
                   cm.reply_to_id, cm.reply_to_nickname, cm.reply_to_content, cm.reply_to_type,
+                  to_jsonb(cm)->'payload'                   AS payload,
                   COALESCE(u.display_name, 'Deleted user') AS sender_name,
                   u.profile_photo_url                       AS sender_photo";
 
@@ -387,12 +388,30 @@ class ConversationRepository
             $stmt->execute([$conversationId]);
         }
 
-        $rows    = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        $rows    = self::withPayload($stmt->fetchAll(\PDO::FETCH_ASSOC));
         $hasMore = count($rows) > $limit;
         if ($hasMore) {
             array_shift($rows); // drop the oldest probe row (index 0 after ASC sort)
         }
         return ['messages' => $rows, 'hasMore' => $hasMore];
+    }
+
+    /**
+     * A message's payload (2026-12-23: @hilads's winner message carries {kind: 'winner_form', rightId}, the apps draw its
+     * button), decoded; left out when there is none, so every other message reads as before.
+     */
+    public static function withPayload(array $rows): array
+    {
+        foreach ($rows as &$r) {
+            $p = isset($r['payload']) && is_string($r['payload']) ? json_decode($r['payload'], true) : null;
+            if (is_array($p)) {
+                $r['payload'] = $p;
+            } else {
+                unset($r['payload']);
+            }
+        }
+        unset($r);
+        return $rows;
     }
 
     public static function listMessages(string $conversationId, int $limit = 100): array
@@ -441,6 +460,7 @@ class ConversationRepository
                 cm.reply_to_nickname,
                 cm.reply_to_content,
                 cm.reply_to_type,
+                to_jsonb(cm)->'payload'                   AS payload,
                 COALESCE(u.display_name, 'Deleted user') AS sender_name,
                 u.profile_photo_url                       AS sender_photo
             FROM conversation_messages cm
@@ -448,7 +468,8 @@ class ConversationRepository
             WHERE cm.id = ?
         ");
         $stmt->execute([$id]);
-        return $stmt->fetch(\PDO::FETCH_ASSOC) ?: null;
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return $row ? self::withPayload([$row])[0] : null;
     }
 
     // ── Edit / soft-delete (DM messages) ──────────────────────────────────────

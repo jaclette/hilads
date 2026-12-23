@@ -183,7 +183,10 @@
     "replies_one": "ตอบกลับ {{count}}",
     "replies_other": "ตอบกลับ {{count}}",
     "likeA11y_one": "ถูกใจ, {{count}}",
-    "likeA11y_other": "ถูกใจ, {{count}}"
+    "likeA11y_other": "ถูกใจ, {{count}}",
+    "winnerWin_other": "<name>@{{name}}</name> จาก {{place}} ชนะชาเลนจ์ของ{{day}}ด้วย {{count}} ไลก์ และได้ตั้งชาเลนจ์ของ{{target}}",
+    "winnerLive": "ชาเลนจ์วันนี้ตั้งโดย <name>@{{name}}</name>, {{place}}: {{text}}",
+    "winnerToday": "วันนี้"
   },
   "actionBlock": "บล็อก",
   "poll": {

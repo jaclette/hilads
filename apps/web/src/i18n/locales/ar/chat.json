@@ -156,7 +156,15 @@
     "likeA11y_two": "إعجاب، إعجابان",
     "likeA11y_few": "إعجاب، {{count}} إعجابات",
     "likeA11y_many": "إعجاب، {{count}} إعجابًا",
-    "likeA11y_other": "إعجاب، {{count}} إعجاب"
+    "likeA11y_other": "إعجاب، {{count}} إعجاب",
+    "winnerWin_zero": "<name>@{{name}}</name> من {{place}} يفوز بتحدّي {{day}} بـ {{count}} إعجاب، ويختار تحدّي {{target}}.",
+    "winnerWin_one": "<name>@{{name}}</name> من {{place}} يفوز بتحدّي {{day}} بـ {{count}} إعجاب، ويختار تحدّي {{target}}.",
+    "winnerWin_two": "<name>@{{name}}</name> من {{place}} يفوز بتحدّي {{day}} بـ {{count}} إعجاب، ويختار تحدّي {{target}}.",
+    "winnerWin_few": "<name>@{{name}}</name> من {{place}} يفوز بتحدّي {{day}} بـ {{count}} إعجاب، ويختار تحدّي {{target}}.",
+    "winnerWin_many": "<name>@{{name}}</name> من {{place}} يفوز بتحدّي {{day}} بـ {{count}} إعجاب، ويختار تحدّي {{target}}.",
+    "winnerWin_other": "<name>@{{name}}</name> من {{place}} يفوز بتحدّي {{day}} بـ {{count}} إعجاب، ويختار تحدّي {{target}}.",
+    "winnerLive": "تحدّي اليوم من اختيار <name>@{{name}}</name>، {{place}}: {{text}}",
+    "winnerToday": "اليوم"
   },
   "actionBlock": "حظر"
 }

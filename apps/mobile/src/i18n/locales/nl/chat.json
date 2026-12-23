@@ -191,7 +191,11 @@
     "replies_one": "{{count}} reactie",
     "replies_other": "{{count}} reacties",
     "likeA11y_one": "Leuk, {{count}} like",
-    "likeA11y_other": "Leuk, {{count}} likes"
+    "likeA11y_other": "Leuk, {{count}} likes",
+    "winnerWin_one": "<name>@{{name}}</name> uit {{place}} wint de challenge van {{day}} met {{count}} like en kiest de challenge van {{target}}.",
+    "winnerWin_other": "<name>@{{name}}</name> uit {{place}} wint de challenge van {{day}} met {{count}} likes en kiest de challenge van {{target}}.",
+    "winnerLive": "De challenge van vandaag is gekozen door <name>@{{name}}</name>, {{place}}: {{text}}",
+    "winnerToday": "Vandaag"
   },
   "actionBlock": "Blokkeren",
   "poll": {

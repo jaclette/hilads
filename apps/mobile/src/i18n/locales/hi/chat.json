@@ -191,7 +191,11 @@
     "replies_one": "{{count}} जवाब",
     "replies_other": "{{count}} जवाब",
     "likeA11y_one": "लाइक, {{count}} लाइक",
-    "likeA11y_other": "लाइक, {{count}} लाइक"
+    "likeA11y_other": "लाइक, {{count}} लाइक",
+    "winnerWin_one": "{{place}} के <name>@{{name}}</name> ने {{count}} लाइक के साथ {{day}} का चैलेंज जीता, और {{target}} का चैलेंज तय करेंगे।",
+    "winnerWin_other": "{{place}} के <name>@{{name}}</name> ने {{count}} लाइक के साथ {{day}} का चैलेंज जीता, और {{target}} का चैलेंज तय करेंगे।",
+    "winnerLive": "आज का चैलेंज <name>@{{name}}</name>, {{place}} ने तय किया है: {{text}}",
+    "winnerToday": "आज"
   },
   "actionBlock": "ब्लॉक करें",
   "poll": {

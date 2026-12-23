@@ -88,7 +88,10 @@
     "replies_one": "{{count}} 条回复",
     "replies_other": "{{count}} 条回复",
     "likeA11y_one": "点赞，{{count}} 个赞",
-    "likeA11y_other": "点赞，{{count}} 个赞"
+    "likeA11y_other": "点赞，{{count}} 个赞",
+    "winnerWin_other": "来自 {{place}} 的 <name>@{{name}}</name> 以 {{count}} 个赞赢得{{day}}的挑战，并将决定{{target}}的挑战。",
+    "winnerLive": "今天的挑战由 <name>@{{name}}</name>（{{place}}）决定：{{text}}",
+    "winnerToday": "今天"
   },
   "actionBlock": "拉黑"
 }

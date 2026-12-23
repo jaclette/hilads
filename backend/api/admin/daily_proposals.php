@@ -41,6 +41,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ($p['on'] ?? '') === '1' ? "On: the planned days' winners get the right at the close." : 'Off: no winner gets the right.', $self . '#winner'),
         'winner_daily' => daily_action(fn() => WinnerChallenge::setDaily(($p['on'] ?? '') === '1' ? (string) ($p['until'] ?? '') : null, admin_actor()),
             ($p['on'] ?? '') === '1' ? 'Daily trial on: every day up to ' . (string) ($p['until'] ?? '') . ', its winner sets the challenge of 4 days later.' : 'Daily trial off.', $self . '#winner'),
+        // @hilads announces the winner (WinnerAnnounce): World posts, and the private message to the winner.
+        'winner_announce' => daily_action(function () use ($p): void {
+            AppConfig::saveSetting(WinnerAnnounce::WORLD_SETTING, ($p['world'] ?? '') === '1' ? '1' : '0', admin_actor());
+            AppConfig::saveSetting(WinnerAnnounce::DM_SETTING, ($p['dm'] ?? '') === '1' ? '1' : '0', admin_actor());
+        }, 'Saved: World announcements ' . (($p['world'] ?? '') === '1' ? 'on' : 'off') . ', private message ' . (($p['dm'] ?? '') === '1' ? 'on' : 'off') . '.', $self . '#winner'),
         'winner_plan' => daily_action(fn() => WinnerChallenge::planDay((string) ($p['win_date'] ?? ''), (string) ($p['target_date'] ?? '')),
             'Day planned.', $self . '#winner'),
         'winner_preview_add' => daily_action(fn() => 'Preview on for @' . WinnerChallenge::addPreview((string) ($p['username'] ?? ''), admin_actor())
@@ -119,6 +124,14 @@ daily_styles();
             <button class="btn btn-sm btn-primary" type="submit" name="on" value="1"><?= $winnerUntil !== null ? 'Save' : 'Turn on' ?></button>
             <?php if ($winnerUntil !== null): ?><button class="btn btn-sm btn-secondary" type="submit" name="on" value="0">Turn off</button><?php endif; ?>
         </form>
+        <form method="POST" action="<?= $self ?>" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px">
+            <?= csrf_input() ?><input type="hidden" name="action" value="winner_announce">
+            <strong>@hilads</strong>
+            <label class="check"><input type="checkbox" name="world" value="1"<?= WinnerAnnounce::worldOn() ? ' checked' : '' ?>> World announcements (the winner, then their day)</label>
+            <label class="check"><input type="checkbox" name="dm" value="1"<?= WinnerAnnounce::dmOn() ? ' checked' : '' ?>> Private message to the winner / runner-up</label>
+            <button class="btn btn-sm" type="submit">Save</button>
+            <a href="/admin/messages/hilads" class="daily-muted">Replies: @hilads inbox<?= ($hn = (int) (admin_badges()['hilads'] ?? 0)) > 0 ? " ({$hn} new)" : '' ?></a>
+        </form>
         <p class="daily-muted" style="margin:6px 0 0">Every challenge day up to the last day: its winner (same rule and exclusions) sets the challenge of 4 days later.
             24 h after the close, then the runner-up 8 h, then it is lost. One right per player in any 7 days (the next in the ranking gets it).
             Your planned challenge stays until you approve theirs, then goes back to the drafts. Nothing can be approved later than 12 h before the day goes live:
@@ -134,7 +147,8 @@ daily_styles();
                     <td class="td-mono"><?= dh(date('D j M', strtotime($l['winDate'] . ' 12:00 UTC'))) ?></td>
                     <td><?= $l['username'] ? '@' . dh($l['username']) : '–' ?><?= $l['runnerUp'] ? ' → @' . dh($l['runnerUp']) . ' (runner-up)' : '' ?></td>
                     <td class="td-mono"><?= $l['deadline'] ? dh(gmdate('D j M H:i', (int) $l['deadline'])) : '–' ?></td>
-                    <td><span class="badge <?= $cls ?>"><?= dh($lab) ?></span><?= $l['note'] !== '' ? '<div class="daily-muted">' . dh($l['note']) . '</div>' : '' ?></td>
+                    <td><span class="badge <?= $cls ?>"><?= dh($lab) ?></span><?= !empty($l['notOpened']) ? ' <span class="badge b-bad">form not opened after 12 h</span>' : '' ?><?= $l['note'] !== '' ? '<div class="daily-muted">' . dh($l['note']) . '</div>' : '' ?>
+                        <?php if (!empty($l['dm'])): $dm = $l['dm']; ?><div class="daily-muted">@hilads message: <?= $dm['sent'] ? ($dm['opened'] ? 'read' : 'sent, not read') : 'none' ?> · form: <?= $dm['form'] ? 'opened' . ($dm['formFrom'] ? ' (from ' . dh($dm['formFrom']) . ')' : '') : 'not opened' ?></div><?php endif; ?></td>
                     <td class="td-mono"><?= $l['target'] ? dh(date('D j M', strtotime($l['target'] . ' 12:00 UTC'))) : '–' ?></td>
                 </tr>
             <?php endforeach; ?>

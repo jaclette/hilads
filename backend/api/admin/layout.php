@@ -171,6 +171,8 @@ function admin_badges(): array
             'friends'   => $n(fn () => AdminSeen::count('friends')),
             // Hi question answers from real players since Hi questions was last opened (2026-12-23).
             'hi'        => $n(fn () => AdminSeen::count('hi')),
+            // Unread private messages to @hilads (Admin › Messages › @hilads, 2026-12-23).
+            'hilads'    => $n(fn () => class_exists('AdminHiladsInbox') ? AdminHiladsInbox::unreadCount() : 0),
             // Open reports of every kind on the Reports page: players, chat messages (text), photo comments.
             'reports'   => $n(fn () => Database::pdo()->query("SELECT count(*) FROM user_reports WHERE status = 'open'")->fetchColumn())
                          + $n(fn () => Database::pdo()->query("SELECT count(DISTINCT r.message_id) FROM message_reports r JOIN messages m ON m.id = r.message_id AND m.type = 'text' WHERE r.status = 'open'")->fetchColumn())
@@ -343,7 +345,8 @@ function admin_menu(): array
         ['moderation', 'Moderation', [
             ['/admin/photos', 'Photos', 'image', '#^/admin/photos#', 'photos'],
             ['/admin/reports', 'Reports', 'flag', '#^/admin/reports#', 'reports'],
-            ['/admin/messages', 'Messages', 'message', '#^/admin/messages#', 'messages'],
+            ['/admin/messages', 'Messages', 'message', '#^/admin/messages$#', 'messages'],
+            ['/admin/messages/hilads', '@hilads inbox', 'message', '#^/admin/messages/hilads#', 'hilads'],
             ['/admin/comments', 'Comments', 'message', '#^/admin/comments#', 'comments'],
             ['/admin/bans', 'Bans', 'ban', '#^/admin/bans#', null],
         ]],

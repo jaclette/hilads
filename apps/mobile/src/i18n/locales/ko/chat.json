@@ -183,7 +183,10 @@
     "replies_one": "답장 {{count}}개",
     "replies_other": "답장 {{count}}개",
     "likeA11y_one": "좋아요, {{count}}개",
-    "likeA11y_other": "좋아요, {{count}}개"
+    "likeA11y_other": "좋아요, {{count}}개",
+    "winnerWin_other": "{{place}}의 <name>@{{name}}</name>님이 좋아요 {{count}}개로 {{day}} 챌린지에서 우승하고, {{target}} 챌린지를 정해요.",
+    "winnerLive": "오늘의 챌린지는 <name>@{{name}}</name>님({{place}})이 정했어요: {{text}}",
+    "winnerToday": "오늘"
   },
   "actionBlock": "차단",
   "poll": {

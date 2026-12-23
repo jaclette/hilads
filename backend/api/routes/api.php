@@ -8068,6 +8068,10 @@ $router->add('POST', '/api/v1/conversations/{conversationId}/mark-read', functio
     }
 
     ConversationRepository::markRead($conversationId, $user['id']);
+    // @hilads's winner message read (WinnerAnnounce, Admin › Proposals): the first time only.
+    if (class_exists('WinnerAnnounce')) {
+        WinnerAnnounce::conversationRead($conversationId, $user['id']);
+    }
 
     Response::json(['ok' => true]);
 });
@@ -15199,6 +15203,14 @@ $router->add('GET', '/api/v1/daily/winner', function () {
 $router->add('POST', '/api/v1/daily/winner/seen', function () {
     $user = AuthService::requireAuth();
     WinnerChallenge::seen($user['id'], (string) ((Request::json() ?? [])['id'] ?? ''));
+    Response::json(['ok' => true]);
+});
+
+// POST /api/v1/daily/winner/opened {id, from} - the form was opened (the first time counts; Admin › Proposals).
+$router->add('POST', '/api/v1/daily/winner/opened', function () {
+    $user = AuthService::requireAuth();
+    $b = Request::json() ?? [];
+    WinnerChallenge::formOpened($user['id'], (string) ($b['id'] ?? ''), (string) ($b['from'] ?? 'other'));
     Response::json(['ok' => true]);
 });
 

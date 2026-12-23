@@ -92,7 +92,11 @@
     "replies_one": "{{count}} Antwort",
     "replies_other": "{{count}} Antworten",
     "likeA11y_one": "Gefällt mir, {{count}} Like",
-    "likeA11y_other": "Gefällt mir, {{count}} Likes"
+    "likeA11y_other": "Gefällt mir, {{count}} Likes",
+    "winnerWin_one": "<name>@{{name}}</name> aus {{place}} gewinnt die Challenge vom {{day}} mit {{count}} Like und stellt die Challenge vom {{target}}.",
+    "winnerWin_other": "<name>@{{name}}</name> aus {{place}} gewinnt die Challenge vom {{day}} mit {{count}} Likes und stellt die Challenge vom {{target}}.",
+    "winnerLive": "Die heutige Challenge stellt <name>@{{name}}</name>, {{place}}: {{text}}",
+    "winnerToday": "Heute"
   },
   "actionBlock": "Blockieren"
 }

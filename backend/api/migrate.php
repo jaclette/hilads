@@ -6544,4 +6544,14 @@ run($pdo, "ALTER TABLE daily_proposals ADD COLUMN IF NOT EXISTS locale TEXT", 'd
 run($pdo, "INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES ('winner_daily_until', '2026-12-31', now(), 'migrate')
            ON CONFLICT (key) DO NOTHING", 'winner_daily_until trial to Dec 31');
 
+// @hilads announces the day's winner (owner, 2026-12-23): a private message from @hilads can carry a button (payload:
+// {kind: 'winner_form', rightId}); the winner's right remembers that message, when it was opened, and when the form was
+// first opened and from where (Admin marks winners who haven't opened it 12 hours after the close).
+// Reversal: DROP COLUMN conversation_messages.payload, winner_rights.dm_message_id / dm_opened_at / form_opened_at / form_opened_from.
+run($pdo, "ALTER TABLE conversation_messages ADD COLUMN IF NOT EXISTS payload JSONB", 'conversation_messages.payload');
+run($pdo, "ALTER TABLE winner_rights ADD COLUMN IF NOT EXISTS dm_message_id TEXT", 'winner_rights.dm_message_id');
+run($pdo, "ALTER TABLE winner_rights ADD COLUMN IF NOT EXISTS dm_opened_at TIMESTAMPTZ", 'winner_rights.dm_opened_at');
+run($pdo, "ALTER TABLE winner_rights ADD COLUMN IF NOT EXISTS form_opened_at TIMESTAMPTZ", 'winner_rights.form_opened_at');
+run($pdo, "ALTER TABLE winner_rights ADD COLUMN IF NOT EXISTS form_opened_from TEXT", 'winner_rights.form_opened_from');
+
 echo "\nDone.\n";

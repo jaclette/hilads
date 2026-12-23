@@ -99,7 +99,7 @@ export function WinnerCard({ today }: { today: DailyToday | null | undefined }) 
 
   const hours = hoursLeft(right.deadline);
   return (
-    <Pressable style={styles.card} onPress={() => router.push('/daily/winner' as never)} accessibilityRole="button" testID="winner-card">
+    <Pressable style={styles.card} onPress={() => router.push('/daily/winner?from=card' as never)} accessibilityRole="button" testID="winner-card">
       <View style={styles.head}>
         <View style={styles.headText}>
           <Text style={styles.kicker}>{t(right.place === 1 ? 'winner.kicker' : 'winner.kickerRunnerUp')}</Text>
@@ -114,7 +114,7 @@ export function WinnerCard({ today }: { today: DailyToday | null | undefined }) 
       <Text style={styles.body}>
         {right.status === 'redo' ? t('winner.againBody') : t('winner.prize', { day: winnerDay(right.targetDate) })}
       </Text>
-      <Button label={t(right.status === 'redo' ? 'winner.writeAgain' : 'winner.write')} onPress={() => router.push('/daily/winner' as never)} />
+      <Button label={t(right.status === 'redo' ? 'winner.writeAgain' : 'winner.write')} onPress={() => router.push('/daily/winner?from=card' as never)} />
       <Text style={styles.left}>{t('winner.hoursLeft', { count: hours })}</Text>
     </Pressable>
   );

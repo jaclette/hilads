@@ -88,7 +88,10 @@
     "replies_one": "返信 {{count}}件",
     "replies_other": "返信 {{count}}件",
     "likeA11y_one": "いいね、{{count}}件",
-    "likeA11y_other": "いいね、{{count}}件"
+    "likeA11y_other": "いいね、{{count}}件",
+    "winnerWin_other": "{{place}} の <name>@{{name}}</name> が {{count}} いいねで{{day}}のチャレンジに優勝。{{target}}のチャレンジを決めます。",
+    "winnerLive": "今日のチャレンジは <name>@{{name}}</name>（{{place}}）が決めました：{{text}}",
+    "winnerToday": "今日"
   },
   "actionBlock": "ブロック"
 }

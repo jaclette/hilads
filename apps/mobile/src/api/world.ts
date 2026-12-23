@@ -11,7 +11,8 @@ export async function fetchWorldMessages(
 ): Promise<{ messages: Message[]; hasMore: boolean; hi?: HiHeader | null }> {
   // chat=1: the Hi chat's rows only and today's question; hi = the header's live counts.
   // city: my city's question of the day, shown in World (2026-12-20: World has no question of its own).
-  const q = new URLSearchParams({ limit: String(opts.limit ?? 50), chat: '1' });
+  // wn=1: this app draws @hilads's winner lines (event winner_news, 2026-12-23); older apps never get them.
+  const q = new URLSearchParams({ limit: String(opts.limit ?? 50), chat: '1', wn: '1' });
   if (opts.beforeId) q.set('before_id', opts.beforeId);
   if (opts.city) q.set('city', String(opts.city));
   const data = await api.get<{ messages: Message[]; hasMore?: boolean; hi?: HiHeader | null }>(`/world/messages?${q}`);

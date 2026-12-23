@@ -555,7 +555,12 @@ final class WinnerChallenge
             'body'  => WinnerText::get('push_won_body', $l),
             'data'  => ['deepLink' => '/today', 'type' => 'winner_won'],
         ]);
-        return self::find($id);
+        $right = self::find($id);
+        // @hilads announces it (World for the winner) and writes to them (WinnerAnnounce). Never blocks.
+        if ($right !== null && class_exists('WinnerAnnounce')) {
+            WinnerAnnounce::awarded($right);
+        }
+        return $right;
     }
 
     /** Accounts that never win: internal and test accounts (as Admin › Friends), @jaclette included. */
@@ -637,6 +642,26 @@ final class WinnerChallenge
         }
         Database::pdo()->prepare("UPDATE winner_rights SET celebrated_at = COALESCE(celebrated_at, now()) WHERE id = ? AND user_id = ?")
             ->execute([$rightId, $userId]);
+    }
+
+    /** The form was opened (the first time counts; from: dm | card | celebration | push | other). */
+    public static function formOpened(string $userId, string $rightId, string $from): void
+    {
+        if ($rightId === self::PREVIEW_ID) {
+            return;
+        }
+        $from = in_array($from, ['dm', 'card', 'celebration', 'push', 'other'], true) ? $from : 'other';
+        try {
+            $st = Database::pdo()->prepare("
+                UPDATE winner_rights SET form_opened_at = now(), form_opened_from = ? WHERE id = ? AND user_id = ? AND form_opened_at IS NULL
+            ");
+            $st->execute([$from, $rightId, $userId]);
+            if ($st->rowCount() > 0 && $from === 'dm') {
+                AnalyticsService::capture('winner_form_opened_from_dm', $userId, []);
+            }
+        } catch (\Throwable) {
+            // before migrate
+        }
     }
 
     /** Send my challenge. Throws InvalidArgumentException with a code. */
@@ -740,7 +765,8 @@ final class WinnerChallenge
                 continue;
             }
             $line = ['winDate' => $d, 'target' => $planned[$d] ?? ($daily ? self::plusDays($d, self::DAILY_OFFSET) : null),
-                     'place' => null, 'username' => null, 'runnerUp' => null, 'deadline' => null, 'status' => 'lost', 'note' => ''];
+                     'place' => null, 'username' => null, 'runnerUp' => null, 'deadline' => null, 'status' => 'lost', 'note' => '',
+                     'dm' => null, 'notOpened' => false];
             $one = $rights[$d][1] ?? null;
             $two = $rights[$d][2] ?? null;
             if ($d === $today) {
@@ -796,6 +822,16 @@ final class WinnerChallenge
                 'sent'     => 'Waiting for you (below).',
                 default    => '',
             };
+            // @hilads's message and the form (WinnerAnnounce): sent / read / form opened, and a mark when the right is
+            // still open 12 hours after it was given (the close, or the handover) and the form was never opened.
+            $line['dm'] = [
+                'sent'     => !empty($cur['dm_message_id']) && $cur['dm_message_id'] !== 'pending',
+                'opened'   => !empty($cur['dm_opened_at']),
+                'form'     => !empty($cur['form_opened_at']),
+                'formFrom' => $cur['form_opened_from'] ?? null,
+            ];
+            $line['notOpened'] = (string) $cur['status'] === 'open' && empty($cur['form_opened_at'])
+                && strtotime((string) $cur['created_at']) + 12 * 3600 <= time();
             $out[] = $line;
         }
         return $out;

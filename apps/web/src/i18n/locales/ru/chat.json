@@ -124,7 +124,13 @@
     "likeA11y_one": "Нравится, {{count}} лайк",
     "likeA11y_few": "Нравится, {{count}} лайка",
     "likeA11y_many": "Нравится, {{count}} лайков",
-    "likeA11y_other": "Нравится, {{count}} лайка"
+    "likeA11y_other": "Нравится, {{count}} лайка",
+    "winnerWin_one": "<name>@{{name}}</name> ({{place}}) выигрывает челлендж дня ({{day}}) с {{count}} лайком и задаёт челлендж на {{target}}.",
+    "winnerWin_few": "<name>@{{name}}</name> ({{place}}) выигрывает челлендж дня ({{day}}) с {{count}} лайками и задаёт челлендж на {{target}}.",
+    "winnerWin_many": "<name>@{{name}}</name> ({{place}}) выигрывает челлендж дня ({{day}}) с {{count}} лайками и задаёт челлендж на {{target}}.",
+    "winnerWin_other": "<name>@{{name}}</name> ({{place}}) выигрывает челлендж дня ({{day}}) с {{count}} лайками и задаёт челлендж на {{target}}.",
+    "winnerLive": "Челлендж дня задаёт <name>@{{name}}</name>, {{place}}: {{text}}",
+    "winnerToday": "Сегодня"
   },
   "actionBlock": "Заблокировать"
 }

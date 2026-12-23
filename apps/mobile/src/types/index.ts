@@ -711,6 +711,8 @@ export interface DmMessage {
   // Optimistic send state - absent on confirmed server messages
   localId?: string;
   status?: 'sending' | 'failed';
+  /** @hilads's message to the day's winner (2026-12-23): its button opens the form (/daily/winner?from=dm). */
+  payload?: { kind?: string; rightId?: string } | null;
 }
 
 // ── Friend requests ───────────────────────────────────────────────────────────

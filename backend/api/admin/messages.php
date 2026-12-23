@@ -241,6 +241,12 @@ admin_nav('/admin/messages');
     $rows = $stmt->fetchAll();
     ?>
     <?= ui_page_head('Moderation', 'Messages', 'Find a chat by its name, open it and delete any message. Reported messages are under <a href="/admin/reports?kind=messages">Reports</a>.') ?>
+    <?php $hiladsNew = class_exists('AdminHiladsInbox') ? AdminHiladsInbox::unreadCount() : 0; ?>
+    <div class="card card-pad" style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <strong>Private messages to @hilads</strong>
+        <?= $hiladsNew > 0 ? '<span class="badge b-info">' . $hiladsNew . ' new</span>' : '<span class="daily-muted">nothing new</span>' ?>
+        <a class="btn btn-sm" href="/admin/messages/hilads">Open and answer as @hilads</a>
+    </div>
 
     <?= flash_html() ?>
 
@@ -289,6 +295,12 @@ admin_nav('/admin/messages');
     // ── Default: per-city message activity over a date range ────────────────
     ?>
     <?= ui_page_head('Moderation', 'Messages', 'Find a chat by its name, or browse the busiest chats over a date range (cities, then Hi plans and Hi now). Open one to delete messages. Reported messages are under <a href="/admin/reports?kind=messages">Reports</a>.') ?>
+    <?php $hiladsNew = class_exists('AdminHiladsInbox') ? AdminHiladsInbox::unreadCount() : 0; ?>
+    <div class="card card-pad" style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <strong>Private messages to @hilads</strong>
+        <?= $hiladsNew > 0 ? '<span class="badge b-info">' . $hiladsNew . ' new</span>' : '<span class="daily-muted">nothing new</span>' ?>
+        <a class="btn btn-sm" href="/admin/messages/hilads">Open and answer as @hilads</a>
+    </div>
 
     <?= flash_html() ?>
 

@@ -5,6 +5,7 @@ import { fetchChannelPlans, fetchEventParticipants, toggleEventParticipation } f
 import Icon from '../Icon'
 import { CityFlag } from '../CityName'
 import { observeSeen } from '../../lib/questionEvents'
+import { countryToFlag } from '../../lib/countryFlag'
 
 /**
  * The Hi chat's own rows on the web (as the app's features/chat/HiRows): the question of the
@@ -37,6 +38,34 @@ export function PlanLine({ item, onOpen }) {
     <button type="button" className="hi-plan-line" disabled={!p.eventId} onClick={() => p.eventId && onOpen?.(p.eventId)}>
       <Icon name="calendar-outline" size={15} /> {t('hi.planCreated', { name: item.nickname, title: p.title ?? item.content ?? '', when })}
     </button>
+  )
+}
+
+/** Hilads's World lines about the day's winner (2026-12-23, WinnerAnnounce): the win (photo, likes, the day they set)
+ *  and, on that day, "Today's challenge is set by…" with a Today button. The name opens the profile. */
+export function WinnerNewsLine({ item, onProfile, onPhoto, onToday }) {
+  const { t } = useTranslation('chat')
+  const p = item.payload ?? {}
+  const lang = i18n.language
+  const name = p.user?.username || p.user?.displayName || ''
+  const place = [countryToFlag(p.country), p.city].filter(Boolean).join(' ') || '🌍'
+  const day = (ymd, opts) => { try { return ymd ? new Date(`${ymd}T12:00:00Z`).toLocaleDateString(lang, { ...opts, timeZone: 'UTC' }) : '' } catch { return ymd || '' } }
+  const text = p.kind === 'live'
+    ? t('hi.winnerLive', { name, place, text: p.textI18n?.[lang] ?? p.textI18n?.[String(lang).toLowerCase()] ?? p.textI18n?.en ?? '' })
+    : t('hi.winnerWin', { name, place, count: Number(p.likes ?? 0), day: day(p.winDate, { weekday: 'long' }), target: day(p.targetDate, { weekday: 'long', month: 'long', day: 'numeric' }) })
+  const parts = text.split(/<name>(.*?)<\/name>/)
+  return (
+    <div className={`hi-winner-news hi-winner-news--${p.kind}`}>
+      {p.kind === 'win' && p.thumbUrl
+        ? <button type="button" className="hi-winner-news__photo" onClick={() => onPhoto?.(p.proofId)} aria-label={parts.join('')}><img src={p.thumbUrl} alt="" loading="lazy" /></button>
+        : <span className="hi-winner-news__icon" aria-hidden="true"><Icon name="trophy" size={18} /></span>}
+      <div className="hi-winner-news__body">
+        <p>{parts.map((s, i) => i % 2 === 1
+          ? <button key={i} type="button" className="hi-winner-news__name" onClick={() => p.user?.id && onProfile?.(p.user.id, name)}>{s}</button>
+          : s)}</p>
+        {p.kind === 'live' && <button type="button" className="hi-winner-news__today" onClick={() => onToday?.()}>{t('hi.winnerToday')}</button>}
+      </div>
+    </div>
   )
 }
 

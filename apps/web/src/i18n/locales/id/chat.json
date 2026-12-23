@@ -88,7 +88,10 @@
     "replies_one": "{{count}} balasan",
     "replies_other": "{{count}} balasan",
     "likeA11y_one": "Suka, {{count}} suka",
-    "likeA11y_other": "Suka, {{count}} suka"
+    "likeA11y_other": "Suka, {{count}} suka",
+    "winnerWin_other": "<name>@{{name}}</name> dari {{place}} memenangkan tantangan {{day}} dengan {{count}} suka, dan menentukan tantangan {{target}}.",
+    "winnerLive": "Tantangan hari ini ditentukan oleh <name>@{{name}}</name>, {{place}}: {{text}}",
+    "winnerToday": "Hari ini"
   },
   "actionBlock": "Blokir"
 }

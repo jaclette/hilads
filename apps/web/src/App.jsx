@@ -24,7 +24,7 @@ import { openAppModal } from './components/AppModal'
 import TodayScreen, { preloadTodayHero } from './components/today/TodayScreen'
 import { LogoHat, SeasonalDayIcon, TabGhost, useEventFeature, useSeasonalLive } from './components/event/seasonal'
 import PassportScreen from './components/passport/PassportScreen'
-import { NextPlanRow, PlanLine, QuestionCard, ScrollToLatest } from './components/chat/HiRows'
+import { NextPlanRow, PlanLine, QuestionCard, ScrollToLatest, WinnerNewsLine } from './components/chat/HiRows'
 import SeasonResultGate from './components/SeasonResultGate'
 import { FriendsScreen, MyPhotosScreen, MySpotsScreen } from './components/passport/FriendsScreens'
 import InviteScreen from './components/passport/InviteScreen'
@@ -903,6 +903,7 @@ function toFeedItem(m, staggerDelay, lastJoinAtRef = null) {
   }
   // The Hi chat's own rows: the question of the day, a plan created.
   if (m.type === 'system' && m.event === 'hi_question') return { type: 'hi_question', id: m.id, content: m.content, payload: m.payload || {}, nickname: m.nickname, createdAt: m.createdAt }
+  if (m.type === 'system' && m.event === 'winner_news') return { type: 'winner_news', id: m.id, content: m.content, payload: m.payload || {}, nickname: m.nickname, createdAt: m.createdAt }
   if (m.type === 'system' && m.event === 'plan_created') return { type: 'plan_line', id: m.id, content: m.content, payload: m.payload || {}, nickname: m.nickname, createdAt: m.createdAt }
   // Guard: any other system message that slips through has no nickname - skip it rather than crash.
   if (m.type === 'system') {
@@ -6015,6 +6016,12 @@ export default function App() {
               return <QuestionCard key={item.id} item={{ ...item, content: questionText(item) }} world={channelScope === 'world'} country={cityCountry}
                                    onAnswer={() => replyToQuestion(item, 'question_card')}
                                    onSeen={() => questionSeen(item.id, channelScope === 'world' ? 'world_chat' : 'city_chat', account ? null : guest?.guestId)} />
+            }
+            if (item.type === 'winner_news') {
+              return <WinnerNewsLine key={item.id} item={item}
+                                     onProfile={(id, nick) => { track('winner_news_profile', { kind: item.payload?.kind }); openProfile(id, nick, 'winner_news') }}
+                                     onPhoto={(proofId) => { track('winner_news_photo', {}); openDaily('photos', { proofId, source: 'winner_news' }) }}
+                                     onToday={() => { track('winner_news_today', {}); goToTodayTab() }} />
             }
             if (item.type === 'plan_line') {
               // The same person's same plan announced again right after (2026-12-02 critique): one line, the newest.

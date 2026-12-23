@@ -15,6 +15,9 @@ import { api } from '@/api/client';
 import { track } from '@/services/analytics';
 import type { EventParticipant, HiladsEvent, Message } from '@/types';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
+import { Image } from 'expo-image';
+import { countryToFlag } from '@/lib/countryFlag';
+import { winnerDay } from '@/features/winner/WinnerCard';
 
 /**
  * The Hi chat's own rows (docs/mockups/hilads_hi_chat_mockup.html): the question of the day
@@ -64,6 +67,59 @@ export function PlanLine({ message }: { message: Message }) {
       {/* A quiet event line (2026-12-02 critique): no fill, wraps at whole words (three lines at most at large text). */}
       <Text style={styles.planLineText} numberOfLines={3} maxFontSizeMultiplier={1.5}>{text}</Text>
     </Pressable>
+  );
+}
+
+type WinnerNews = {
+  kind?: 'win' | 'live'; user?: { id?: string; username?: string | null; displayName?: string | null };
+  city?: string | null; country?: string | null; likes?: number; winDate?: string; targetDate?: string; date?: string;
+  proofId?: string; thumbUrl?: string | null; textI18n?: Record<string, string>;
+};
+
+/** Hilads's World lines about the day's winner (2026-12-23, WinnerAnnounce): the win (photo, likes, the day they
+ *  set) and, on that day, "Today's challenge is set by…" with a Today button. The name opens the profile. */
+export function WinnerNewsLine({ message }: { message: Message }) {
+  const styles = useThemedStyles(makeStyles);
+  const { t, i18n } = useTranslation('chat');
+  const router = useRouter();
+  const { colors } = useTheme();
+  const p = (message.payload ?? {}) as WinnerNews;
+  const name = p.user?.username || p.user?.displayName || '';
+  const flag = countryToFlag(p.country);
+  const place = [flag, p.city].filter(Boolean).join(' ') || '🌍';
+  const lang = i18n.language;
+  const weekday = (ymd?: string) => { try { return ymd ? new Date(`${ymd}T12:00:00Z`).toLocaleDateString(lang, { weekday: 'long', timeZone: 'UTC' }) : ''; } catch { return ymd ?? ''; } };
+  const text = p.kind === 'live'
+    ? t('hi.winnerLive', { name, place, text: p.textI18n?.[lang] ?? p.textI18n?.[lang.toLowerCase()] ?? p.textI18n?.en ?? '' })
+    : t('hi.winnerWin', { name, place, count: Number(p.likes ?? 0), day: weekday(p.winDate), target: p.targetDate ? winnerDay(p.targetDate) : '' });
+  const parts = text.split(/<name>(.*?)<\/name>/);
+  const openProfile = () => { if (p.user?.id) { track('winner_news_profile', { kind: p.kind }); router.push({ pathname: '/user/[id]', params: { id: p.user.id } }); } };
+  const plain = parts.join('');
+  return (
+    <View style={styles.winnerNews} testID={`winner-news-${p.kind}`}>
+      {p.kind === 'win' && p.thumbUrl ? (
+        <Pressable onPress={() => { track('winner_news_photo', {}); router.push(`/daily/photos?source=winner_news&proof=${encodeURIComponent(p.proofId ?? '')}` as never); }}
+                   accessibilityRole="imagebutton" accessibilityLabel={plain} hitSlop={4}>
+          <Image source={{ uri: p.thumbUrl }} style={styles.winnerNewsPhoto} contentFit="cover" />
+        </Pressable>
+      ) : (
+        <View style={styles.winnerNewsIcon}><Ionicons name="trophy" size={18} color={colors.primaryOnTint} /></View>
+      )}
+      <View style={styles.winnerNewsBody}>
+        <Text style={styles.winnerNewsText} maxFontSizeMultiplier={1.5}>
+          {parts.map((s, i) => i % 2 === 1
+            ? <Text key={i} style={styles.winnerNewsName} onPress={openProfile} accessibilityRole="link">{s}</Text>
+            : s)}
+        </Text>
+        {p.kind === 'live' && (
+          <Pressable style={styles.winnerNewsBtn} accessibilityRole="button" accessibilityLabel={t('hi.winnerToday')}
+                     onPress={() => { track('winner_news_today', {}); router.navigate('/(tabs)/today' as never); }}>
+            <CtaFill />
+            <Text style={styles.winnerNewsBtnText}>{t('hi.winnerToday')}</Text>
+          </Pressable>
+        )}
+      </View>
+    </View>
   );
 }
 
@@ -173,6 +229,14 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   questionCount: { ...Type.caption, fontSize: 13, fontWeight: '700', color: '#FFFFFF', flex: 1 },
   answerBtn: { backgroundColor: '#FFFFFF', borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 44, justifyContent: 'center' },
   answerText:    { ...Type.label, fontSize: 15, color: '#8A3A12' },
+  winnerNews:      { flexDirection: 'row', alignItems: 'flex-start', gap: Space.sm, marginHorizontal: Space.md, marginVertical: Space.xs, padding: Space.sm, borderRadius: Radius.card, backgroundColor: c.primaryTint, borderWidth: 1, borderColor: c.ticketLine },
+  winnerNewsPhoto: { width: 56, height: 56, borderRadius: Radius.inner, backgroundColor: c.bg3 },
+  winnerNewsIcon:  { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg },
+  winnerNewsBody:  { flex: 1, gap: Space.xs },
+  winnerNewsText:  { ...Type.caption, fontSize: 14, lineHeight: 19, color: c.text },
+  winnerNewsName:  { fontWeight: '800', color: c.primaryOnTint },
+  winnerNewsBtn:   { ...ctaSurface(c), alignSelf: 'flex-start', borderBottomWidth: 2, borderRadius: Radius.control, paddingHorizontal: Space.md, minHeight: 36, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  winnerNewsBtnText: { ...Type.caption, fontWeight: '900', color: c.onCtaFill },
   planLine:      { alignSelf: 'center', maxWidth: '92%', paddingHorizontal: Space.md, paddingVertical: Space.xs, marginVertical: Space.xs, minHeight: 44, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   planLineText:  { ...Type.caption, fontWeight: '600', color: c.muted, textAlign: 'center', flexShrink: 1 },
   marker:        { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginVertical: Space.sm, paddingHorizontal: Space.sm },

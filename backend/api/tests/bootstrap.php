@@ -134,6 +134,8 @@ require_once __DIR__ . '/../src/FriendCountries.php';
 require_once __DIR__ . '/../src/WinnerText.php';
 require_once __DIR__ . '/../src/WinnerTranslate.php';
 require_once __DIR__ . '/../src/WinnerChallenge.php';
+require_once __DIR__ . '/../src/WinnerAnnounce.php';
+require_once __DIR__ . '/../src/AdminHiladsInbox.php';
 require_once __DIR__ . '/../src/DailyIndex.php';
 require_once __DIR__ . '/../src/DailyComparisons.php';
 require_once __DIR__ . '/../src/DailyDemo.php';

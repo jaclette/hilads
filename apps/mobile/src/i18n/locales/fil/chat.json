@@ -191,7 +191,11 @@
     "replies_one": "{{count}} sagot",
     "replies_other": "{{count}} sagot",
     "likeA11y_one": "Like, {{count}} like",
-    "likeA11y_other": "Like, {{count}} likes"
+    "likeA11y_other": "Like, {{count}} likes",
+    "winnerWin_one": "Nanalo si <name>@{{name}}</name> mula {{place}} sa challenge ng {{day}} na may {{count}} like, at siya ang magtatakda ng challenge sa {{target}}.",
+    "winnerWin_other": "Nanalo si <name>@{{name}}</name> mula {{place}} sa challenge ng {{day}} na may {{count}} like, at siya ang magtatakda ng challenge sa {{target}}.",
+    "winnerLive": "Ang challenge ngayong araw ay itinakda ni <name>@{{name}}</name>, {{place}}: {{text}}",
+    "winnerToday": "Ngayon"
   },
   "actionBlock": "I-block",
   "poll": {

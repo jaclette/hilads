@@ -158,7 +158,18 @@ class MessageRepository
     /** The Hi chat (2026-11): only conversation rows; challenge cards and arrival / system lines are not shown. */
     public const CHAT_FILTER = " AND (type IN ('text', 'image') OR (type = 'system' AND event IN ('hi_question', 'plan_created')))";
     /** Older apps never get the Hi chat's own rows (they would render them as unknown system lines). */
-    public const LEGACY_FILTER = " AND NOT (type = 'system' AND event IN ('hi_question', 'plan_created'))";
+    public const LEGACY_FILTER = " AND NOT (type = 'system' AND event IN ('hi_question', 'plan_created', 'winner_news'))";
+
+    /**
+     * The Hi chat's rows; @hilads's winner news (event 'winner_news', WinnerAnnounce, 2026-12-23) only for apps that
+     * draw them (?wn=1): an app without it would show an unknown line.
+     */
+    public static function chatFilter(): string
+    {
+        return ($_GET['wn'] ?? '') === '1'
+            ? " AND (type IN ('text', 'image') OR (type = 'system' AND event IN ('hi_question', 'plan_created', 'winner_news')))"
+            : self::CHAT_FILTER;
+    }
 
     public static function getByChannel(int|string $channelId, ?string $beforeId = null, int $limit = self::DEFAULT_LIMIT, bool $excludeJoins = false, bool $chatOnly = false): array
     {
@@ -171,7 +182,7 @@ class MessageRepository
         // separately (getRecentJoins) for the arrivals bar. No-op for
         // event/topic channels (they have no join rows).
         $joinFilter = $excludeJoins ? " AND NOT (type = 'system' AND event = 'join')" : '';
-        $joinFilter .= $chatOnly ? self::CHAT_FILTER : self::LEGACY_FILTER;
+        $joinFilter .= $chatOnly ? self::chatFilter() : self::LEGACY_FILTER;
 
         // Fetch messages with a pure index scan - no JOIN inside the LIMIT subquery.
         // The LEFT JOIN to users for retroactive userId resolution is done as a separate

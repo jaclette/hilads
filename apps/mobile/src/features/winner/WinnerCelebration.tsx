@@ -53,7 +53,7 @@ export function WinnerCelebration() {
 
   if (!wants || !turn || !right) return null;
   const close = () => { setClosed(right.id); void refreshWinner(); };
-  const write = () => { close(); router.push('/daily/winner' as never); };
+  const write = () => { close(); router.push('/daily/winner?from=celebration' as never); };
   const [when, time] = untilLabel(right.deadline, i18n.language).split('|');
   const later = when === 'tomorrow' ? t('winner.laterTomorrow', { time }) : when === 'today' ? t('winner.laterToday', { time }) : t('winner.later');
 

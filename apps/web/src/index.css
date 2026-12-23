@@ -12567,6 +12567,14 @@ html[data-event="halloween"] { --header-art: #FFA552; --header-art-opacity: 0.28
 .msg-question-tag { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 4px; padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 /* A quiet event line (2026-12-02 critique): no fill, muted, wraps at whole words. */
 .hi-plan-line { align-self: center; display: block; margin: 6px auto; max-width: 92%; min-height: 44px; background: none; border: none; padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--muted); overflow-wrap: normal; }
+.hi-winner-news { display: flex; align-items: flex-start; gap: 10px; margin: 6px 16px; padding: 10px; border-radius: 20px; background: var(--primary-tint); border: 1px solid var(--line); }
+.hi-winner-news__photo { flex: none; width: 56px; height: 56px; padding: 0; border: none; border-radius: 12px; overflow: hidden; background: var(--bg2); cursor: pointer; }
+.hi-winner-news__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hi-winner-news__icon { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); color: var(--primary-on-tint); }
+.hi-winner-news__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.hi-winner-news__body p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text); }
+.hi-winner-news__name { display: inline; padding: 0; border: none; background: none; font: inherit; font-weight: 800; color: var(--primary-on-tint); cursor: pointer; }
+.hi-winner-news__today { align-self: flex-start; min-height: 36px; padding: 0 16px; border: none; border-radius: var(--r-button); background: var(--cta-fill); color: var(--on-cta-fill); box-shadow: var(--cta-lip); font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
 .hi-unread { display: flex; align-items: center; gap: 8px; margin: 10px 8px; color: var(--red, #C0392B); font-size: 12px; font-weight: 800; }
 .hi-unread::before, .hi-unread::after { content: ''; flex: 1; height: 1px; background: currentColor; }
 .hi-latest { position: absolute; right: 16px; bottom: 90px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg2); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.12); z-index: 3; }
