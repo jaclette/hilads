@@ -12,6 +12,8 @@ import type { HiChannel, HiNewcomer, HiRowPerson } from '@/api/hi';
 import { useWave } from '@/features/members/wave';
 import { welcomedOne } from './counts';
 import { CITY_CARD, WORLD_CARD, type QuestionAction } from './HiQuestionCard';
+import { useApp } from '@/context/AppContext';
+import { questionSeen } from './questionEvents';
 
 /**
  * Hi › Chats v2 (owner, 2026-12-19, docs/mockups/hi-chats.html): "Say hi to someone" (New chat, then people only),
@@ -127,7 +129,13 @@ function SayHi({ person }: { person: HiNewcomer }) {
 export function QuestionBars({ channels, onOpen }: { channels: HiChannel[]; onOpen: (c: HiChannel, a: QuestionAction) => void }) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('common');
+  const { account, identity } = useApp();
   const withQ = channels.filter(c => !!c.question);
+  // The bars are on screen (2026-12-23): each question "seen" in the Hi bar, once per day (questionEvents).
+  const seenKey = withQ.map(c => c.question!.id).join(',');
+  useEffect(() => {
+    withQ.forEach(c => questionSeen(c.question!.id, 'hi_bar', account ? null : identity?.guestId));
+  }, [seenKey]); // eslint-disable-line react-hooks/exhaustive-deps
   if (withQ.length === 0) return null;
   return (
     <View style={styles.bars} testID="hi-question">

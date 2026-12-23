@@ -302,9 +302,9 @@ function Slide({ proof, hint, onProfile, onLeave, onReport }) {
           </button>
           {answer && <AnswerChip answer={answer} onDark {...menu.holdProps(answerText(answer, i18n.language), 'answer')} />}
         {/* The answer is what the player typed (a text answer): the same Translate as the caption. */}
-        {answer?.type === 'text' && !proof.suggestion && <TranslateLink text={String(answer.value)} mine={mine} place="photo_answer" ink />}
+        {answer?.type === 'text' && !proof.suggestion && <TranslateLink text={String(answer.value)} mine={mine} place="photo_answer" ink messageId={proof.id} />}
           {proof.caption && !captionRepeatsAnswer(proof.caption, proof.backHome ? null : proof.answer, i18n.language) && <p className="dc-photos-caption" {...menu.holdProps(proof.caption, 'caption')}>{proof.caption}</p>}
-        {proof.caption && !proof.suggestion && <TranslateLink text={proof.caption} mine={mine} place="caption" ink />}
+        {proof.caption && !proof.suggestion && <TranslateLink text={proof.caption} mine={mine} place="caption" ink messageId={proof.id} />}
         {menu.sheet}
           {place && <p className="dc-photos-place"><Icon name="location" size={14} />{place}</p>}
           {error && <p className="dc-photos-error" role="status">{error}</p>}

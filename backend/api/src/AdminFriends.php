@@ -222,7 +222,7 @@ final class AdminFriends
             'tab_today' => 'Today', 'tab_world' => 'World', 'tab_map' => 'Map', 'tab_passport' => 'Passport', 'tab_index' => 'Today',
             'chats' => 'Hi', 'members' => 'People list', 'friends' => 'Friends list', 'friend_requests' => 'Friend requests',
             'notifications' => 'Notifications', 'daily_stories' => 'Photo stories', 'daily_photos' => 'Photos',
-            'profile' => 'Another profile', 'dm' => 'Private messages', 'profile_visitors' => 'Profile visitors',
+            'profile' => 'Another profile', 'dm' => 'Private messages', 'profile_visitors' => 'Profile visitors', 'hi_answer' => 'Hi answer', 'channel' => 'A chat',
         ];
         return $l[$s] ?? $s;
     }

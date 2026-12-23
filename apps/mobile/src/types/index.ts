@@ -599,6 +599,8 @@ export interface User {
   email?: string;
   /** Security audit H3: the address is confirmed (link or code). */
   email_verified?: boolean;
+  /** The challenge day (YYYY-MM-DD, UTC+7 from the 09:00 drop) the account was created (2026-12-23): "first day" on a Hi answer. */
+  signup_day?: string | null;
   /** The username is still the generated one ("tinycrab63"): the Passport card's "Pick your username" (2026-12-21). */
   username_generated?: boolean;
   /** Sign-up without the code (2026-12-17): created on its address alone, not confirmed yet (a code before the first photo). */

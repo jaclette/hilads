@@ -28,6 +28,7 @@ final class AdminSeen
         'messages' => ['AdminDashboard::messagesSince', '/admin/messages'],
         'comments' => ['AdminDashboard::commentsSince', '/admin/comments'],
         'friends'  => ['AdminFriends::countSinceSeen', '/admin/friends'],
+        'hi'       => ['AdminHiAnswers::countSinceSeen', '/admin/hi-questions'],
     ];
 
     public const MODES = ['every' => 'Every event', 'digest' => 'Daily digest', 'off' => 'Off'];

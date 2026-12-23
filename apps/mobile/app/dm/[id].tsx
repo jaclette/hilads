@@ -812,7 +812,7 @@ export default function DMThreadScreen() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { t } = useTranslation('dm');
-  const { id, name, conv } = useLocalSearchParams<{ id: string; name?: string; conv?: string }>();
+  const { id, name, conv, source } = useLocalSearchParams<{ id: string; name?: string; conv?: string; source?: string }>();
   const { account, identity, addBlocked, removeBlocked } = useApp();
 
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -867,12 +867,12 @@ export default function DMThreadScreen() {
     // User-profile flow: id is a userId - find or create the DM thread.
     setOtherUserId(id);  // route param IS the userId in this flow
     console.log('[DM] opening DM → targetUserId:', id, '| name:', displayName);
-    findOrCreateDM(id)
+    findOrCreateDM(id, source === 'hi_answer' ? source : undefined)
       .then(({ conversation }) => {
         if (!cancelled) {
           console.log('[DM] conversationId resolved:', conversation.id);
           setConversationId(conversation.id);
-          track('dm_opened', { conversationId: conversation.id, source: 'profile' });
+          track('dm_opened', { conversationId: conversation.id, source: 'profile', from: source === 'hi_answer' ? 'hi_answer' : null });
         }
       })
       .catch((err) => {

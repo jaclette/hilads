@@ -193,6 +193,8 @@ export type AnalyticsEvent =
   | 'tab_pressed'
   | 'city_chat_opened'          // { source, mentions }: Hi from Today (no longer a tab)
   | 'hi_question_answer'        // { scope }: Answer on the Hi question of the day
+  | 'hi_question_seen'          // { place: hi_bar | city_chat | world_chat, day, city_id, city, country, question_id } once per player, day and place (2026-12-23)
+  | 'hi_answer_started'         // { place, entry: hi_bar | question_card | reply_menu | link | other, first, day, city_id… } the reply box opened on the question
   // V6
   | 'ranks_viewed'
   | 'ranks_ghost_tapped'

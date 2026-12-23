@@ -55,6 +55,21 @@ $by   = ['city' => [], 'world' => []];
 foreach ($rows as $r) $by[$r['scope']][] = $r;
 $today = DailyClock::currentDate();
 
+// Opening the page clears the menu badge (new answers from real players); answers newer than the last visit are marked.
+$seenTs  = AdminSeen::epoch(AdminSeen::markSeen('hi', admin_actor()));
+$answers = [];
+$perDay  = [];
+$statsError = null;
+try {
+    $answers = AdminHiAnswers::answers($today);
+    $perDay  = AdminHiAnswers::days(14);
+} catch (\Throwable $e) {
+    $statsError = $e->getMessage();
+}
+$flag = static fn (?string $cc): string => $cc && preg_match('/^[A-Za-z]{2}$/', $cc)
+    ? mb_chr(0x1F1E6 + ord(strtoupper($cc)[0]) - 65) . mb_chr(0x1F1E6 + ord(strtoupper($cc)[1]) - 65) : '';
+$dash = static fn ($v): string => $v === null ? '<span class="faint">–</span>' : number_format((int) $v);
+
 admin_head('Hi questions');
 admin_nav('/admin/hi-questions');
 ?>
@@ -68,6 +83,48 @@ admin_nav('/admin/hi-questions');
       <button class="btn btn-sm">Save</button>
     </form>
   </div>
+  <section class="card" style="margin-bottom:16px">
+    <div class="card-head"><h2>Today's answers</h2>
+      <span class="hint"><?= $esc($today) ?> · real players only (no test, internal, fake, demo, review or banned accounts, not @hilads or @jaclette) · latest first · “Open” opens the answer in the app (on your phone), to like it and reply</span></div>
+    <?php if ($statsError): ?><div class="card-body"><div class="flash flash-error"><?= $esc($statsError) ?></div></div>
+    <?php elseif ($answers === []): ?><div class="card-body"><?= ui_empty('No answer yet today', 'Answers from real players to today\'s question show here as they come.') ?></div>
+    <?php else: ?>
+    <div class="table-wrapper"><table class="data"><thead><tr><th>Player</th><th>City</th><th>Answer</th><th style="width:60px">Likes</th><th style="width:70px">Replies</th><th style="width:80px">First day</th><th style="width:90px"></th></tr></thead><tbody>
+      <?php foreach ($answers as $a): $new = $seenTs > 0 && $a['at'] > $seenTs; ?>
+        <tr>
+          <td><a href="/admin/users/<?= rawurlencode($a['userId']) ?>/edit"><b>@<?= $esc($a['username'] ?? '?') ?></b></a><?= $new ? ' <span class="badge b-info">new</span>' : '' ?>
+            <div class="hint" style="margin:0"><?= ui_ago($a['at']) ?></div></td>
+          <td><span style="font-size:15px"><?= $flag($a['country']) ?></span> <?= $esc($a['city']) ?></td>
+          <td style="max-width:420px;white-space:normal"><?= $a['photo'] ? '<a href="' . $esc($a['photo']) . '" target="_blank" rel="noopener">Photo</a> ' : '' ?><?= $esc($a['text']) ?></td>
+          <td class="num"><?= (int) $a['likes'] ?></td>
+          <td class="num"><?= (int) $a['replies'] ?></td>
+          <td><?= $a['firstDay'] ? '<b>Yes</b>' : 'No' ?></td>
+          <td><a class="btn btn-sm" href="<?= $esc($a['link']) ?>">Open</a></td>
+        </tr>
+      <?php endforeach; ?>
+    </tbody></table></div>
+    <?php endif; ?>
+  </section>
+  <?php if (!$statsError): ?>
+  <section class="card" style="margin-bottom:16px">
+    <div class="card-head"><h2>Per day</h2>
+      <span class="hint">Challenge days (UTC+7, from the 09:00 drop) · real players · saw = the question on screen (Hi bar, a city chat or World), started = the reply box opened, both recorded from 2026-12-23 (“–” before, and only from the app update that sends them) · rate = answered / saw · replies and likes received on that day's answers</span></div>
+    <div class="table-wrapper"><table class="data"><thead><tr><th>Day</th><th class="num">Saw</th><th class="num">Started</th><th class="num">Answered</th><th class="num">Rate</th><th class="num">Answers</th><th class="num">Replies</th><th class="num">Likes</th></tr></thead><tbody>
+      <?php foreach ($perDay as $d): ?>
+        <tr>
+          <td><?= $esc($d['day']) ?><?= $d['day'] === $today ? ' <span class="faint">today</span>' : '' ?></td>
+          <td class="num"><?= $dash($d['saw']) ?></td>
+          <td class="num"><?= $dash($d['started']) ?></td>
+          <td class="num"><?= number_format($d['answered']) ?></td>
+          <td class="num"><?= $d['rate'] === null ? '<span class="faint">–</span>' : $d['rate'] . '%' ?></td>
+          <td class="num"><?= number_format($d['answers']) ?></td>
+          <td class="num"><?= number_format($d['replies']) ?></td>
+          <td class="num"><?= number_format($d['likes']) ?></td>
+        </tr>
+      <?php endforeach; ?>
+    </tbody></table></div>
+  </section>
+  <?php endif; ?>
   <?php foreach (['city' => 'City chats', 'world' => 'World'] as $scope => $title): ?>
   <section class="card" style="margin-bottom:16px">
     <div class="card-head"><h2><?= $esc($title) ?></h2>

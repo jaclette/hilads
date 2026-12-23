@@ -424,7 +424,7 @@ function Row({ c, first, flash, onProfile, onMenu, onLike, onRetry, onDiscard, e
           </p>
         )}
         {edit === null && !c.pending && (
-          <TranslateLink text={c.body.replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={!!c.isMine} place="comment" />
+          <TranslateLink text={c.body.replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={!!c.isMine} place="comment" messageId={c.id} />
         )}
         {c.pending === 'failed' && (
           <p className="pc-failed">

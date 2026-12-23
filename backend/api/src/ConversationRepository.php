@@ -10,7 +10,8 @@ class ConversationRepository
      * Find an existing DM between two users, or create one.
      * Guaranteed unique per pair (order-independent).
      */
-    public static function findOrCreateDirect(string $userA, string $userB): array
+    /** $source: where the chat was started from (2026-12-23, e.g. 'hi_answer'), saved when it is created. */
+    public static function findOrCreateDirect(string $userA, string $userB, ?string $source = null): array
     {
         $pdo = Database::pdo();
 
@@ -31,7 +32,16 @@ class ConversationRepository
         }
 
         $id = bin2hex(random_bytes(16));
-        $pdo->prepare("INSERT INTO conversations (id) VALUES (?)")->execute([$id]);
+        if ($source !== null) {
+            try {
+                $pdo->prepare("INSERT INTO conversations (id, source) VALUES (?, ?)")->execute([$id, $source]);
+            } catch (\PDOException $e) {
+                if (!str_contains($e->getMessage(), 'source')) throw $e;   // column not there yet: without it
+                $pdo->prepare("INSERT INTO conversations (id) VALUES (?)")->execute([$id]);
+            }
+        } else {
+            $pdo->prepare("INSERT INTO conversations (id) VALUES (?)")->execute([$id]);
+        }
         $pdo->prepare("
             INSERT INTO conversation_participants (conversation_id, user_id) VALUES (?, ?), (?, ?)
         ")->execute([$id, $userA, $id, $userB]);

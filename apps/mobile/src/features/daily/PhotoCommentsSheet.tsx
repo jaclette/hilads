@@ -558,7 +558,7 @@ function CommentRow({ c, first, flash, live, onProfile, onLongPress, onLike, onR
             </Text>
           )}
           {edit === null && !c.pending && (
-            <TranslateLink text={c.body.replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={c.isMine} place="comment" style={styles.translate} />
+            <TranslateLink text={c.body.replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={c.isMine} place="comment" messageId={String(c.id)} style={styles.translate} />
           )}
           {c.pending === 'failed' && (
             <View style={styles.failedRow}>

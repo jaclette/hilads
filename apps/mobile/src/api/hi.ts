@@ -128,3 +128,9 @@ export const setChatMute = (target: string, muted: boolean, guestId?: string | n
 
 export const markPlanRead = (channelId: string, guestId?: string | null) =>
   api.post(`/events/${channelId}/mark-read`, guestId ? { guestId } : {});
+
+/** The question of the day on screen ('seen') or its reply box opened ('started', 2026-12-23): the server counts the
+ *  first of the day per place (and entry) and gives back the question's day and city for the analytics event. */
+export interface HiQuestionEventResult { first: boolean; day?: string; cityId?: string | null; city?: string | null; country?: string | null }
+export const postHiQuestionEvent = (body: { questionId: string; kind: 'seen' | 'started'; place: string; entry?: string }, guestId?: string | null) =>
+  api.post<HiQuestionEventResult>('/hi/question/event', { ...body, ...(guestId ? { guestId } : {}) });

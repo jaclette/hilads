@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { fetchMembers } from '../../api'
 import { loadHub, useKeptHub } from '../../lib/hiHubStore'
 import { track } from '../../lib/analytics'
+import { questionSeen } from '../../lib/questionEvents'
 import { hasNewPeople, newPeopleIn, peopleCount, refreshHi, useHiCounts } from '../../lib/hiCounts'
 import { shortCityName } from '../../i18n/cityName'
 import { CityFlag } from '../CityName'
@@ -104,7 +105,7 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
                  onNew={() => { track('hi_bubble_tap', { type: 'new', platform: 'web' }); if (!account) { onNeedAccount('send_dm'); return } setView('people') }}
                  onPerson={b => { track('hi_bubble_tap', { type: 'person', dm: b.dm, platform: 'web' }); if (!account) { onNeedAccount('send_dm'); return } onOpenDm(b.id) }} />
 
-      <QuestionBars channels={groups} t={t}
+      <QuestionBars channels={groups} t={t} guestId={account ? null : guestId}
                     onOpen={(c, action) => {
                       track('hi_question_answer_tap', { scope: c.kind, state: action, entry: 'bar', platform: 'web' })
                       onOpenChannel(c.kind, c.question ? { id: c.question.id, answer: action === 'answer' } : null)
@@ -282,8 +283,11 @@ function PeopleRow({ people, t, onNew, onPerson }) {
 }
 
 /** Today's questions: one bar per chat that has one (city, then World); the bar and its button do the same. */
-function QuestionBars({ channels, t, onOpen }) {
+function QuestionBars({ channels, t, onOpen, guestId }) {
   const withQ = channels.filter(c => c.question)
+  // The bars are on screen (2026-12-23): each question "seen" in the Hi bar, once per day (lib/questionEvents).
+  const seenKey = withQ.map(c => c.question.id).join(',')
+  useEffect(() => { withQ.forEach(c => questionSeen(c.question.id, 'hi_bar', guestId)) }, [seenKey]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!withQ.length) return null
   return (
     <div className="hi-qbars">

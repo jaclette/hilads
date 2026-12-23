@@ -428,7 +428,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
           )}
           <View style={[styles.barRow, stackBar && styles.barStack]}>
             <Button icon="chatbubble-outline" label={t('p2.message')} style={styles.barBtn}
-                    onPress={() => router.push({ pathname: '/dm/[id]', params: { id: user.id, name: user.displayName } })} />
+                    onPress={() => router.push({ pathname: '/dm/[id]', params: { id: user.id, name: user.displayName, ...(source === 'hi_answer' ? { source } : {}) } })} />
             <Button variant="secondary" style={styles.barBtn} disabled={friendBusy}
                     icon={friendState === 'friend' ? 'checkmark-circle-outline' : friendState === 'pending_out' ? 'time-outline' : 'person-add-outline'}
                     label={friendState === 'friend' ? t('p2.friendsState') : friendState === 'pending_out' ? t('p2.requested')

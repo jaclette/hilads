@@ -4875,6 +4875,25 @@ $router->add('POST', '/api/v1/hi/people-seen', function () {
     Response::json(['ok' => true]);
 });
 
+// POST /api/v1/hi/question/event {questionId, kind: seen|started, place: hi_bar|city_chat|world_chat, entry?, guestId?}
+// → {first, day, cityId, city, country}: the question of the day on screen, or its reply box opened (2026-12-23,
+// HiQuestionEvents). The first of the day per place (and entry) counts; the app sends its analytics event on first.
+$router->add('POST', '/api/v1/hi/question/event', function () {
+    $body = Request::json() ?? [];
+    [$userId, $guestId] = hiCaller($body);
+    $ik = WorldRepository::identityKey($userId, $guestId);
+    if ($ik === null) Response::json(['error' => 'identity required'], 401);
+    $qid = is_string($body['questionId'] ?? null) ? $body['questionId'] : '';
+    try {
+        $r = HiQuestionEvents::record($ik, $userId, (string) ($body['kind'] ?? ''), (string) ($body['place'] ?? ''), (string) ($body['entry'] ?? ''), $qid);
+    } catch (\Throwable $e) {
+        error_log('[hi] question event: ' . $e->getMessage());
+        $r = null;
+    }
+    if ($r === null) Response::json(['first' => false]);
+    Response::json($r);
+});
+
 // ── Player polls (2026-12-21, Polls.php): pinned in Hi World for signed-in players while one is on ─────────────
 // GET /api/v1/polls/active?lang= → {poll: {id, question, options, myVote, followup, results}|null}; results only once
 // I voted (totals, never who voted what). Guests get null.
@@ -7644,7 +7663,9 @@ $router->add('POST', '/api/v1/conversations/direct', function () {
         Response::json(['error' => 'User not found'], 404);
     }
 
-    $conversation = ConversationRepository::findOrCreateDirect($user['id'], $targetUserId);
+    // Where the chat was started from (2026-12-23: 'hi_answer' from a Hi answer), kept on a new conversation only.
+    $source = FriendRequestRepository::cleanSource($body['source'] ?? null);
+    $conversation = ConversationRepository::findOrCreateDirect($user['id'], $targetUserId, $source);
 
     Response::json([
         'conversation' => $conversation,

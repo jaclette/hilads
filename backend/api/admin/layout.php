@@ -169,6 +169,8 @@ function admin_badges(): array
             'comments'  => $n(fn () => AdminSeen::count('comments')),
             // Friendships made since Friends was last opened (2026-12-22). Real players, @jaclette's too.
             'friends'   => $n(fn () => AdminSeen::count('friends')),
+            // Hi question answers from real players since Hi questions was last opened (2026-12-23).
+            'hi'        => $n(fn () => AdminSeen::count('hi')),
             // Open reports of every kind on the Reports page: players, chat messages (text), photo comments.
             'reports'   => $n(fn () => Database::pdo()->query("SELECT count(*) FROM user_reports WHERE status = 'open'")->fetchColumn())
                          + $n(fn () => Database::pdo()->query("SELECT count(DISTINCT r.message_id) FROM message_reports r JOIN messages m ON m.id = r.message_id AND m.type = 'text' WHERE r.status = 'open'")->fetchColumn())
@@ -336,7 +338,7 @@ function admin_menu(): array
             ['/admin', 'Dashboard', 'home', '#^/admin/?$#', null],
             ['/admin/daily', 'Daily challenges', 'calendar', '#^/admin/daily(?!/(specials|events|spots|picks|promo))#', 'proposals'],
             ['/admin/daily/specials', 'Special days & events', 'star', '#^/admin/daily/(specials|events)#', null],
-            ['/admin/hi-questions', 'Hi questions', 'question', '#^/admin/hi-questions#', null],
+            ['/admin/hi-questions', 'Hi questions', 'question', '#^/admin/hi-questions#', 'hi'],
         ]],
         ['moderation', 'Moderation', [
             ['/admin/photos', 'Photos', 'image', '#^/admin/photos#', 'photos'],

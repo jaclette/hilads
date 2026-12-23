@@ -1583,13 +1583,13 @@ export async function fetchUserFriends(userId, { page = 1, limit = 20 } = {}) {
 
 // Send a friend request. Backend mutual-add returns { ok: true, friend: true }
 // when both users had pending requests to each other (auto-accepted).
-export async function sendFriendRequest(userId) {
+export async function sendFriendRequest(userId, source = 'web') {
   const res = await fetch(`${BASE}/users/${encodeURIComponent(userId)}/friends`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     // The screen it comes from, for Admin › Friends (2026-12-22): on the web, always the profile.
-    body: JSON.stringify({ source: 'web' }),
+    body: JSON.stringify({ source }),
   })
   if (!res.ok) throw new Error('Failed to send friend request')
   return res.json()  // { ok: true, friend?: true, request?: {...} }
@@ -1772,12 +1772,13 @@ export async function fetchConversationsUnread() {
   return res.json() // { has_unread: bool }
 }
 
-export async function createOrGetDirectConversation(targetUserId) {
+// source (2026-12-23): where the chat was started from ('hi_answer'), kept on a new conversation only.
+export async function createOrGetDirectConversation(targetUserId, source) {
   const res = await fetch(`${BASE}/conversations/direct`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    body: JSON.stringify({ targetUserId }),
+    body: JSON.stringify(source ? { targetUserId, source } : { targetUserId }),
   })
   const data = await res.json()
   if (!res.ok) throw new Error(data.error || 'Failed to open conversation')
@@ -2840,6 +2841,9 @@ export async function fetchHiHub(guestId, cityId) {
 }
 /** target: 'city_<n>' | 'world' | 'event:<channelId>' | 'dm:<conversationId>' */
 export const setChatMute = (target, muted, guestId) => postJson('/hi/mute', { target, muted, ...(guestId ? { guestId } : {}) })
+// The question of the day on screen ('seen') or its reply box opened ('started', 2026-12-23): {first, day, cityId, city, country}.
+export const postHiQuestionEvent = (body, guestId) => postJson('/hi/question/event', { ...body, ...(guestId ? { guestId } : {}) })
+  .then(r => (r && r.ok ? r.json() : null)).catch(() => null)
 /** New people (2026-12-20): the scope's Just landed row has been on screen (accounts only). */
 export const markPeopleSeen = (scope, cityId) =>
   postJson('/hi/people-seen', { scope, ...(scope === 'city' ? { cityId: Number(String(cityId).replace(/^city_/, '')) } : {}) })

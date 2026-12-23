@@ -6516,4 +6516,24 @@ run($pdo, "CREATE TABLE IF NOT EXISTS plus_interest (
 )", 'plus_interest');
 foreach (['friend_stamps', 'friend_country_suggestions', 'plus_interest'] as $t) run($pdo, "ALTER TABLE {$t} ENABLE ROW LEVEL SECURITY", "{$t} rls");
 
+// Hi question of the day, "seen" and "answer started" (owner, 2026-12-23, HiQuestionEvents): one row per identity,
+// challenge day, kind, place and entry. Admin › Hi questions counts them. Private chats remember where they started
+// (conversations.source, e.g. hi_answer), as friend requests do. Reversal: DROP TABLE hi_question_events;
+// ALTER TABLE conversations DROP COLUMN source.
+run($pdo, "CREATE TABLE IF NOT EXISTS hi_question_events (
+    identity_key TEXT NOT NULL,
+    user_id      TEXT REFERENCES users(id) ON DELETE CASCADE,
+    day          DATE NOT NULL,
+    kind         TEXT NOT NULL CHECK (kind IN ('seen', 'started')),
+    place        TEXT NOT NULL,
+    entry        TEXT NOT NULL DEFAULT '',
+    question_id  TEXT,
+    city_id      TEXT,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (identity_key, day, kind, place, entry)
+)", 'hi_question_events');
+run($pdo, "CREATE INDEX IF NOT EXISTS hi_question_events_day_idx ON hi_question_events (day, kind)", 'hi_question_events_day_idx');
+run($pdo, "ALTER TABLE hi_question_events ENABLE ROW LEVEL SECURITY", 'hi_question_events rls');
+run($pdo, "ALTER TABLE conversations ADD COLUMN IF NOT EXISTS source TEXT", 'conversations.source');
+
 echo "\nDone.\n";

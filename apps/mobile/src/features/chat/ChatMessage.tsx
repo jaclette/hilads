@@ -47,6 +47,7 @@ import { fetchShowcaseItem, type ShowcaseItem } from '@/api/challenges';
 import { ShowcasePreviewSheet } from '@/features/challenges/ShowcasePreviewSheet';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 import { openUrl } from '@/lib/openUrl';
+import { noteProfileSource } from '@/lib/profileSource';
 
 // ── Location message helpers ──────────────────────────────────────────────────
 // Messages starting with '📍' are location shares sent by the LocationPicker.
@@ -422,7 +423,9 @@ const MODE_EMOJI: Record<string, string> = {
 
 // ── SenderMeta ────────────────────────────────────────────────────────────────
 
-function SenderMeta({ nickname, color, initial, userId, guestId, primaryBadge, contextBadge, vibe, mode, roleBadge, isMine, worldScope, thumbAvatarUrl, country, localPass = false, localPassTier = null }: {
+function SenderMeta({ nickname, color, initial, userId, guestId, primaryBadge, contextBadge, vibe, mode, roleBadge, isMine, worldScope, thumbAvatarUrl, country, localPass = false, localPassTier = null, fromAnswer = false }: {
+  /** A Hi answer, or a reply under one (2026-12-23): the profile opened from it says so (friend request, private chat). */
+  fromAnswer?:  boolean;
   localPass?:   boolean;
   localPassTier?: number | null;
   nickname:     string;
@@ -468,6 +471,7 @@ function SenderMeta({ nickname, color, initial, userId, guestId, primaryBadge, c
         router.push('/auth-gate');
         return;
       }
+      if (fromAnswer) noteProfileSource('hi_answer');
       router.push({ pathname: '/user/[id]', params: { id: userId } });
     } else if (guestId) {
       // Ghost profiles are always viewable - route to the guest screen, not the
@@ -802,6 +806,8 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
   }
 
   const isMine  = Boolean(myGuestId && message.guestId === myGuestId);
+  // A Hi answer (city or World), or a reply under one (2026-12-23): its author's profile opens "from a Hi answer".
+  const fromAnswer = !!message.hiAnswer || questionReply || threadChild || !!message.threadOf;
   const c1      = avatarColor(message.nickname ?? '?');
   const initial = (message.nickname?.[0] ?? '?').toUpperCase();
   const isSending = message.status === 'sending';
@@ -830,6 +836,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
           ]}>
             {!isGrouped && (
               <SenderMeta
+                fromAnswer={fromAnswer}
                 nickname={message.nickname ?? '?'}
                 color={c1}
                 initial={initial}
@@ -878,6 +885,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
         ]}>
           {!isGrouped && (
             <SenderMeta
+              fromAnswer={fromAnswer}
               nickname={message.nickname ?? '?'}
               color={c1}
               initial={initial}
@@ -955,6 +963,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
         {/* ── Avatar + author - web: .msg-meta ── */}
         {!isGrouped && (
           <SenderMeta
+            fromAnswer={fromAnswer}
             nickname={message.nickname ?? '?'}
             color={c1}
             initial={initial}
@@ -1053,7 +1062,8 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
                 </Text>
                 {/* A question-of-the-day answer (city chat, or the World card): "Translate" under it (src/lib/translate.ts). */}
                 {(hiCard || (questionReply && !!message.replyTo)) && (
-                  <TranslateLink text={bubbleContent.replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={isMine} place="answer" style={styles.answerTranslate} />
+                  <TranslateLink text={bubbleContent.replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={isMine} place="answer" style={styles.answerTranslate}
+                                 messageId={message.id ?? null} hiAnswer />
                 )}
                 {sharedLink ? (() => {
                   const isCampaign = sharedLink.kind === 'challenge' && !!sharedLink.campaign;

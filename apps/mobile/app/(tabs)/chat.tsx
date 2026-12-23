@@ -59,6 +59,7 @@ import type { HiHeader } from '@/api/channels';
 import { StackedFaces } from '@/features/members/StackedFaces';
 import { PollCard } from '@/features/hi/PollCard';
 import { fetchActivePoll, type Poll } from '@/api/polls';
+import { answerStarted, isFirstDay, questionSeen, type AnswerEntry } from '@/features/hi/questionEvents';
 
 // ── EventBannerStrip - ephemeral overlay above the input ─────────────────────
 // Appears when a new event is broadcast via WS. Auto-dismissed after 10 s.
@@ -685,9 +686,11 @@ export default function ChatTab() {
     setActionSheetMsg(msg);
   }, []);
 
-  const handleReply = useCallback((msg: Message) => {
+  // entry (2026-12-23): where the reply box was opened from, for "answer started" on the question of the day.
+  const handleReply = useCallback((msg: Message, entry: AnswerEntry = 'other') => {
     if (!msg.id) return; // id-less system rows can't be replied to
     const question = msg.type === 'system' && msg.event === 'hi_question';
+    if (question) answerStarted(msg.id, channelScope === 'world' ? 'world_chat' : 'city_chat', entry, account ? null : identity?.guestId);
     setReplyingTo({
       id:       msg.id,
       nickname: msg.nickname,
@@ -696,7 +699,7 @@ export default function ChatTab() {
       // Hi questions shared in World (2026-12-20): an answer goes to World too, said before sending.
       note:     question ? t('hi.sharedNote') : undefined,
     });
-  }, [i18n.language, t]);
+  }, [i18n.language, t, channelScope, account, identity]);
 
   // Owner check mirrors backend MessageRepository::findOwned: a registered
   // user owns by userId, a guest owns by guestId.
@@ -749,11 +752,15 @@ export default function ChatTab() {
     setReplyingTo(null);
     if (reply) {
       const to = allRef.current.find(m => m.id === reply.id);
-      if (to?.type === 'system' && to.event === 'hi_question') track('hi_answer_posted', { source: channelScope });
+      if (to?.type === 'system' && to.event === 'hi_question') {
+        // first_day (2026-12-23): the account was created on the question's challenge day.
+        const day = ((to.payload ?? {}) as { date?: string }).date ?? null;
+        track('hi_answer_posted', { source: channelScope, first_day: isFirstDay(account?.signup_day, day), day });
+      }
       else if (to?.hiAnswer || to?.threadOf) track('hi_answer_reply', { where: channelScope });
     }
     sendText(text, reply ? { id: reply.id, nickname: reply.nickname, content: reply.content, type: reply.type } : reply, mentions);
-  }, [sendText, channelScope]);
+  }, [sendText, channelScope, account]);
 
   const handleReact = useCallback(async (msg: Message, emoji: string) => {
     if (!msg.id || !identity) return;
@@ -788,7 +795,7 @@ export default function ChatTab() {
     const msg = allMessages.find(m => m.id === qid);
     if (!msg) return;   // not loaded yet: runs again when the messages arrive
     linkedQuestion.current = qid + (linkParams.answer ?? '');
-    if (linkParams.answer === '1') handleReply(msg);
+    if (linkParams.answer === '1') handleReply(msg, 'hi_bar');
     setTimeout(() => scrollToMessage(qid), 300);
   }, [linkParams.question, linkParams.answer, allMessages, handleReply, scrollToMessage]);
 
@@ -797,6 +804,17 @@ export default function ChatTab() {
     () => new Set(allMessages.filter(m => m.type === 'system' && m.event === 'hi_question' && m.id).map(m => m.id as string)), [allMessages]);
   const newestQuestionId = useMemo(
     () => allMessages.find(m => m.type === 'system' && m.event === 'hi_question')?.id ?? null, [allMessages]);
+  // The question card really on screen (2026-12-23): half of it visible counts as "seen" (questionEvents, once a day).
+  const seenCtx = useRef({ newest: null as string | null, place: 'city_chat' as 'city_chat' | 'world_chat', guestId: null as string | null });
+  seenCtx.current = { newest: newestQuestionId, place: channelScope === 'world' ? 'world_chat' : 'city_chat', guestId: account ? null : identity?.guestId ?? null };
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: { item: Message }[] }) => {
+    const ctx = seenCtx.current;
+    for (const v of viewableItems) {
+      const m = v.item;
+      if (m?.type === 'system' && m.event === 'hi_question' && m.id && m.id === ctx.newest) questionSeen(m.id, ctx.place, ctx.guestId);
+    }
+  }).current;
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 50 }).current;
   const renderMessage = useCallback(({ item, index }: { item: Message; index: number }) => {
     // The Hi chat's own rows: the question of the day, a plan created, the unread marker.
     if ((item.type as string) === 'unread_marker') return <UnreadMarker count={Number(item.content ?? 0)} />;
@@ -804,7 +822,7 @@ export default function ChatTab() {
       // Only today's (the newest) question is a card; earlier days' questions are not shown.
       if (item.id !== newestQuestionId) return null;
       return <QuestionCard message={{ ...item, content: questionText(item, i18n.language) }} world={channelScope === 'world'}
-                           onAnswer={() => { handleReply(item); track('hi_question_answer', { scope: channelScope }); }} />;
+                           onAnswer={() => { handleReply(item, 'question_card'); track('hi_question_answer', { scope: channelScope }); }} />;
     }
     if (item.type === 'system' && item.event === 'plan_created') {
       // The same person's same plan announced again right after (2026-12-02 critique): one line, the newest.
@@ -1043,6 +1061,8 @@ export default function ChatTab() {
             // dm, event): no crash, no jump if the message isn't laid out.
             onScrollToIndexFailed={() => {}}
             renderItem={renderMessage}
+            onViewableItemsChanged={onViewableItemsChanged}
+            viewabilityConfig={viewabilityConfig}
             inverted
             // Virtualization budget: render fewer rows per batch / keep a smaller
             // window mounted so a busy feed doesn't mount dozens of heavy bubbles.
@@ -1145,7 +1165,7 @@ export default function ChatTab() {
         visible={actionSheetMsg !== null}
         reactions={actionSheetMsg?.reactions ?? []}
         onReact={emoji => { if (actionSheetMsg) handleReact(actionSheetMsg, emoji); }}
-        onReply={actionSheetMsg ? () => handleReply(actionSheetMsg) : undefined}
+        onReply={actionSheetMsg ? () => handleReply(actionSheetMsg, 'reply_menu') : undefined}
         onCopy={actionSheetMsg?.content ? () => { Clipboard.setStringAsync(actionSheetMsg.content!).catch(() => {}); } : undefined}
         translateText={actionSheetMsg?.content}
         // Edit is text-only (no image/location edits); Delete works for any owned bubble.

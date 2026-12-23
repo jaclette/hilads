@@ -50,7 +50,7 @@ function Bio({ text, tp, mine }) {
   )
 }
 
-export default function PublicProfileScreen({ userId, account, onBack, onSendDm, onOpenPhotos, onEditAbout, preview = false }) {
+export default function PublicProfileScreen({ userId, account, onBack, onSendDm, onOpenPhotos, onEditAbout, preview = false, source = null }) {
   const { t } = useTranslation('publicProfile')
   const tp = (k, o) => t(`p2.${k}`, o)
   const isSelf = account?.id === userId
@@ -103,7 +103,7 @@ export default function PublicProfileScreen({ userId, account, onBack, onSendDm,
     else if (friendState === 'pending_out') { if (window.confirm(t('actions.cancelRequest') + '?')) run(async () => { if (reqId) await cancelFriendRequest(reqId); setFriendState('none'); setReqId(null) }) }
     else if (friendState === 'pending_in') run(async () => { if (reqId) await acceptFriendRequest(reqId); setFriendState('friend'); setReqId(null) })
     else run(async () => {
-      const r = await sendFriendRequest(user.id)
+      const r = await sendFriendRequest(user.id, source === 'hi_answer' ? 'hi_answer' : 'web')
       if (r.friend) { setFriendState('friend'); setReqId(null) } else if (r.request) { setFriendState('pending_out'); setReqId(r.request.id) }
     })
   }

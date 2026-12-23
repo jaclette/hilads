@@ -12,6 +12,7 @@ import { track, trackDeferred, identifyUser, setAnalyticsContext, resetAnalytics
 import { useProfileCompletion } from './lib/profileCompletion'
 import FlashToast from './components/FlashToast'
 import { requestFeatureLocation } from './lib/gpsFeature'
+import { answerStarted, isFirstDay, questionSeen } from './lib/questionEvents'
 import { createGuestSession, resolveLocation, reverseGeocodeCountry, fetchMessages, fetchLeanMessages, sendMessage, fetchChannels, fetchMessageBadges, joinChannel, uploadImage, sendImageMessage, fetchEvents, fetchCityEvents, fetchCityTopics, fetchNowFeed, fetchUpcomingEvents, createTopic, fetchCityMembers, fetchCityAmbassadors, fetchEventMessages, sendEventMessage, sendEventImageMessage, fetchEventParticipants, fetchEventGoingList, toggleEventParticipation, authMe, authLogout, deleteAccount, createOrGetDirectConversation, fetchConversations, fetchConversationsUnread, markEventRead, fetchCityBySlug, fetchEventById, fetchTopicById, fetchChallengeById, fetchShowcaseItem, createChallenge, fetchCityChallenges, fetchEventInspiration, fetchUnreadCount, fetchMyEvents, deleteEvent, fetchUserEvents, fetchUserFriends, authForgotPassword, authValidateResetToken, authResetPassword, toggleChannelReaction, fetchCanCreateEvent, EventLimitReachedError, fetchHangoutParticipants, updateTopic, deleteTopic, setCurrentCity, editChannelMessage, deleteChannelMessage, editDmMessage, deleteDmMessage, fetchWorldMessages, sendWorldMessage, toggleWorldReaction, fetchWorldActivity, fetchWorldArrivals, markChannelRead, fetchUnread, fetchDailyProofStates, prefetchDailyToday , onHiHeader, markPlanRead } from './api'
 import EventLimitReachedScreen from './components/EventLimitReachedScreen'
 import Lightbox from './components/Lightbox'
@@ -1314,9 +1315,10 @@ export default function App() {
 
   // Central access rule: guest users cannot view registered profiles.
   // Use this everywhere instead of calling setViewingProfile directly.
-  function openProfile(userId, nickname = '') {
+  // source (2026-12-23): 'hi_answer' when opened from a Hi answer (its friend request and private chat say so).
+  function openProfile(userId, nickname = '', source = null) {
     if (!account) { setGuestGate({ reason: 'view_profile' }); return }
-    setViewingProfile({ userId, nickname })
+    setViewingProfile({ userId, nickname, ...(source ? { source } : {}) })
     track('viewed_profile', { profile_id: userId })
   }
 
@@ -2621,7 +2623,7 @@ export default function App() {
     if (!item) return   // not loaded yet: runs again when the feed arrives
     setPendingQuestion(null)
     if (pendingQuestion.answer) {
-      replyToQuestion(item)
+      replyToQuestion(item, 'hi_bar')
       setTimeout(() => chatInputRef.current?.focus(), 80)
     }
     setTimeout(() => scrollToMessage(item.id), 300)
@@ -2655,8 +2657,12 @@ export default function App() {
     return out
   })()
   const questionText = (it) => it?.payload?.questionI18n?.[i18n.language] ?? it?.content ?? ''
-  const replyToQuestion = (it) => setReplyingTo({ id: it.id, nickname: it.nickname || 'Hilads', content: questionText(it), type: 'text',
-    note: t('hi.sharedNote', { ns: 'chat' }) })
+  // entry (2026-12-23): where the reply box was opened from, for "answer started" (lib/questionEvents).
+  const replyToQuestion = (it, entry = 'other') => {
+    answerStarted(it.id, channelScopeRef.current === 'world' ? 'world_chat' : 'city_chat', entry, account ? null : guest?.guestId)
+    setReplyingTo({ id: it.id, nickname: it.nickname || 'Hilads', content: questionText(it), type: 'text',
+      note: t('hi.sharedNote', { ns: 'chat' }) })
+  }
 
   function scrollToMessage(id) {
     const el = msgRefsMap.current.get(id)
@@ -3896,7 +3902,8 @@ export default function App() {
     setReplyingTo(null)
     if (currentReply) {
       const to = feed.find(f => f.id === currentReply.id)
-      if (to?.type === 'hi_question') track('hi_answer_posted', { source: channelScopeRef.current === 'world' ? 'world' : 'city', platform_surface: 'web' })
+      if (to?.type === 'hi_question') track('hi_answer_posted', { source: channelScopeRef.current === 'world' ? 'world' : 'city', platform_surface: 'web',
+        first_day: isFirstDay(account?.signup_day, to.payload?.date ?? null), day: to.payload?.date ?? null })
       else if (to?.hiAnswer || to?.threadOf) track('hi_answer_reply', { where: channelScopeRef.current === 'world' ? 'world' : 'city', platform_surface: 'web' })
     }
 
@@ -6006,7 +6013,8 @@ export default function App() {
               // Only today's (the newest) question is a card; earlier days' are not shown.
               if (item.id !== feed.findLast(f => f.type === 'hi_question')?.id) return null
               return <QuestionCard key={item.id} item={{ ...item, content: questionText(item) }} world={channelScope === 'world'} country={cityCountry}
-                                   onAnswer={() => replyToQuestion(item)} />
+                                   onAnswer={() => replyToQuestion(item, 'question_card')}
+                                   onSeen={() => questionSeen(item.id, channelScope === 'world' ? 'world_chat' : 'city_chat', account ? null : guest?.guestId)} />
             }
             if (item.type === 'plan_line') {
               // The same person's same plan announced again right after (2026-12-02 critique): one line, the newest.
@@ -6271,7 +6279,7 @@ export default function App() {
                     <div
                       className={`msg-meta${isMine ? ' msg-meta--mine' : ''}${(item.userId || item.guestId) ? ' msg-meta--tappable' : ''}`}
                       onClick={
-                        item.userId    ? () => openProfile(item.userId, item.nickname)
+                        item.userId    ? () => openProfile(item.userId, item.nickname, (item.hiAnswer || item._thread || item.threadOf || (item.replyTo && questionIds.has(item.replyTo.id))) ? 'hi_answer' : null)
                         : item.guestId ? () => setGuestProfile({ guestId: item.guestId, nickname: item.nickname ?? '' })
                         : undefined
                       }
@@ -6404,7 +6412,7 @@ export default function App() {
                               </span>
                               {/* A question-of-the-day answer (city chat, or the World card): "Translate" under it. */}
                               {(hiCard || (item.replyTo && questionIds.has(item.replyTo.id))) && (
-                                <TranslateLink text={(textItem.content ?? '').replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={isMine} place="answer" />
+                                <TranslateLink text={(textItem.content ?? '').replace(/@[A-Za-z0-9_]{1,30}/g, ' ')} mine={isMine} place="answer" messageId={textItem.id} hiAnswer />
                               )}
                               {shared ? (() => {
                                 const isCampaign = shared.kind === 'challenge' && shared.campaign
@@ -7457,6 +7465,7 @@ export default function App() {
       {viewingProfile && (
         <PublicProfileScreen
           userId={viewingProfile.userId}
+          source={viewingProfile.source ?? null}
           account={account}
           guest={guest}
           onOpenLeaderboard={openLeaderboardFromProfile}
@@ -7470,7 +7479,7 @@ export default function App() {
           onEditAbout={account ? () => { setViewingProfile(null); goToMeTab(); setSettingsProfile({ source: 'own_profile', focus: 'about' }); setShowSettings(true) } : undefined}
           onSendDm={account ? async (targetUserId) => {
             try {
-              const { conversation, otherUser } = await createOrGetDirectConversation(targetUserId)
+              const { conversation, otherUser } = await createOrGetDirectConversation(targetUserId, viewingProfile?.source === 'hi_answer' ? 'hi_answer' : undefined)
               setViewingProfile(null)
               setShowPeopleDrawer(false)
               setShowConversations(true)

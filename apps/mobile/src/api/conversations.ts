@@ -11,10 +11,12 @@ export async function deleteConversation(conversationId: string): Promise<void> 
   await api.delete(`/conversations/${conversationId}`);
 }
 
+/** source (2026-12-23): where the chat was started from ('hi_answer'), kept on a new conversation only. */
 export async function findOrCreateDM(
   targetUserId: string,
+  source?: string,
 ): Promise<{ conversation: Conversation; otherUser: { id: string; display_name: string; profile_photo_url?: string } }> {
-  return api.post('/conversations/direct', { targetUserId });
+  return api.post('/conversations/direct', source ? { targetUserId, source } : { targetUserId });
 }
 
 export async function fetchDmMessages(
