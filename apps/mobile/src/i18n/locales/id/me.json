@@ -182,7 +182,8 @@
     "earlyPlayer": "Pemain awal · bergabung sebelum {{season}}",
     "guessedIt": "Tebakan benar · {{season}}",
     "edit": "Ubah",
-    "editA11y": "Ubah profilmu"
+    "editA11y": "Ubah profilmu",
+    "tabFriends": "Teman"
   },
   "points": {
     "title": "Cara dapat poin",

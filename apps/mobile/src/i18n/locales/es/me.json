@@ -202,7 +202,8 @@
     "earlyPlayer": "Jugador de la primera hora · llegó antes de {{season}}",
     "guessedIt": "Acertó · {{season}}",
     "edit": "Editar",
-    "editA11y": "Editar tu perfil"
+    "editA11y": "Editar tu perfil",
+    "tabFriends": "Amigos"
   },
   "points": {
     "title": "Cómo ganar puntos",

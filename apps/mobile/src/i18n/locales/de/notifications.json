@@ -47,7 +47,9 @@
     "friendArrivalLabel": "Freunde landen",
     "friendArrivalSub": "Wenn ein Freund in einer Stadt ankommt",
     "dailyLabel": "Neue Daily Challenge",
-    "dailySub": "Die neue Challenge jeden Morgen"
+    "dailySub": "Die neue Challenge jeden Morgen",
+    "friendPhotoLabel": "Fotos und Serien deiner Freunde",
+    "friendPhotoSub": "Wenn ein Freund postet oder dich anstupst, eine Serie heute Abend endet oder du einen Länderstempel bekommst"
   },
   "away": {
     "title": "Während du weg warst",

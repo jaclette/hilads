@@ -25,6 +25,8 @@ export interface NotificationPreferences {
   results_push?:        boolean;
   rank_push?:           boolean;
   stamp_push?:          boolean;
+  /** Friends today (2026-12-23): a friend posted, a nudge, streaks ending tonight, a country stamp. */
+  friend_photo_push?:   boolean;
   reminder_push?:       boolean;
   quiet_start?:         number | null;   // minutes of the day, local time
   quiet_end?:           number | null;

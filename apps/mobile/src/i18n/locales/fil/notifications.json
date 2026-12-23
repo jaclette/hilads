@@ -47,7 +47,9 @@
     "friendArrivalLabel": "Friends na dumating",
     "friendArrivalSub": "Kapag dumating ang friend mo sa isang city",
     "dailyLabel": "Bagong Daily Challenge",
-    "dailySub": "Ang bagong challenge tuwing umaga"
+    "dailySub": "Ang bagong challenge tuwing umaga",
+    "friendPhotoLabel": "Photos at streak ng mga kaibigan",
+    "friendPhotoSub": "Kapag nag-post o nagpaalala ang kaibigan, matatapos ang streak ngayong gabi, o may country stamp ka"
   },
   "away": {
     "title": "Habang wala ka",

@@ -927,7 +927,8 @@
     },
     "scope": {
       "city": "Mijn stad",
-      "world": "Wereld"
+      "world": "Wereld",
+      "friends": "Vrienden"
     },
     "timeLeftMin": "Nog minder dan een uur om te stemmen",
     "bestPerCity": "Beste foto per stad",
@@ -1006,7 +1007,16 @@
     "seasonEndsAt": "Het seizoen eindigt {{date}}",
     "preSeason": "Voorseizoen · eerste seizoen {{date}}",
     "hintPoints": "Punten: speel de Daily Challenge en haal de top 3.",
-    "hintPreSeason": "Voorseizoen: punten tellen al, medailles komen met het eerste seizoen."
+    "hintPreSeason": "Voorseizoen: punten tellen al, medailles komen met het eerste seizoen.",
+    "friends": {
+      "first": "Je bent 1e onder je vrienden.",
+      "photoBehind_one": "Je bent {{rank}} onder je vrienden. {{count}} like om {{name}} in te halen.",
+      "photoBehind_other": "Je bent {{rank}} onder je vrienden. {{count}} likes om {{name}} in te halen.",
+      "pointsBehind_one": "Je bent {{rank}} onder je vrienden. {{count}} punt om {{name}} in te halen.",
+      "pointsBehind_other": "Je bent {{rank}} onder je vrienden. {{count}} punten om {{name}} in te halen.",
+      "noneTitle": "Voeg vrienden toe voor je eigen ranglijst",
+      "noneBody": "Jij en je vrienden, met de cijfers van de Wereld."
+    }
   },
   "rivals": {
     "title": "Jij vs {{city}}",

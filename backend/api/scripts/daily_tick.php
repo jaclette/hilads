@@ -47,6 +47,8 @@ foreach ([
     'ProfileNudge', 'EmailNudge',
     // The day's winner sets a challenge (the right at the close, the 24 h handover).
     'AdminFriends', 'WinnerText', 'WinnerChallenge',
+    // Friends' streaks (needs the friends lists' rules).
+    'FriendRequestRepository', 'BlockRepository', 'CityRepository', 'FriendStreaks', 'CountryNames', 'CountryNamesI18n', 'FriendCountries',
 ] as $class) {
     require_once __DIR__ . "/../src/{$class}.php";
 }

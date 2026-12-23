@@ -47,7 +47,9 @@
     "friendArrivalLabel": "친구 도착",
     "friendArrivalSub": "친구가 도시에 도착할 때",
     "dailyLabel": "새 Daily Challenge",
-    "dailySub": "매일 아침 새 챌린지"
+    "dailySub": "매일 아침 새 챌린지",
+    "friendPhotoLabel": "친구의 사진과 연속 기록",
+    "friendPhotoSub": "친구가 올리거나 콕 찌를 때, 연속 기록이 오늘 밤 끝날 때, 나라 스탬프를 받을 때"
   },
   "away": {
     "title": "자리 비운 사이에",

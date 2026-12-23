@@ -5,7 +5,8 @@ import type { Season } from './daily';
 /** The Ranks tab (V6): GET /ranks. */
 export type RanksTab = 'photos' | 'players' | 'cities';
 export type RanksPeriod = 'today' | 'yesterday' | 'week' | 'season' | 'alltime';
-export type RanksScope = 'city' | 'world';
+/** friends (2026-12-23): me and my friends, the World's numbers (Photos and Players; signed in). */
+export type RanksScope = 'city' | 'world' | 'friends';
 
 export interface RankCity { id: number; name: string; country: string | null }
 export interface PlayerEntry {
@@ -18,11 +19,15 @@ export interface CityEntry {
   rank: number; prevRank: number | null; city: RankCity; photos: number; players: number; likes: number;
   gap?: number; next?: { name: string; country: string | null };
 }
-interface Base { tab: RanksTab; period: RanksPeriod; scope: RanksScope; cityId: number | null; date: string; season?: Season }
+interface Base { tab: RanksTab; period: RanksPeriod; scope: RanksScope; cityId: number | null; date: string; season?: Season;
+  /** scope friends: how many friends (0 = the "Add friends" card). */
+  friends?: number }
 export type PlayersRanks = Base & { entries: PlayerEntry[]; me: PlayerEntry | null; total: number; played?: boolean };
 export type CitiesRanks  = Base & { entries: CityEntry[]; mine: CityEntry | null; total: number };
 /** My best photo of the period: its rank and the likes it needs to pass the one above (null at #1). */
-export interface MyBestPhoto { rank: number; proofId: string; votes: number; comments: number; gap: number | null }
+export interface MyBestPhoto { rank: number; proofId: string; votes: number; comments: number; gap: number | null;
+  /** scope friends: the friend whose photo is above mine. */
+  next?: { displayName: string | null; username: string | null } }
 /** A page of the photos ranking (likes, then the earliest posted); rank comes from the server. */
 export type PhotosRanks  = Base & {
   /** prevRank (week): the rank in yesterday's standing, null = new on the board. */

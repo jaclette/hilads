@@ -47,7 +47,9 @@
     "friendArrivalLabel": "友だちの到着",
     "friendArrivalSub": "友だちが街に着いたとき",
     "dailyLabel": "新しいDaily Challenge",
-    "dailySub": "毎朝の新しいチャレンジ"
+    "dailySub": "毎朝の新しいチャレンジ",
+    "friendPhotoLabel": "友だちの写真と連続記録",
+    "friendPhotoSub": "友だちの投稿やつつき、今夜終わる連続記録、国のスタンプ"
   },
   "away": {
     "title": "留守中のできごと",

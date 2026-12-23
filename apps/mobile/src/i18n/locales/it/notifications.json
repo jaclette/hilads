@@ -47,7 +47,9 @@
     "friendArrivalLabel": "Amici in arrivo",
     "friendArrivalSub": "Quando un amico arriva in una città",
     "dailyLabel": "Nuova Daily Challenge",
-    "dailySub": "La nuova sfida ogni mattina"
+    "dailySub": "La nuova sfida ogni mattina",
+    "friendPhotoLabel": "Foto e serie dei tuoi amici",
+    "friendPhotoSub": "Quando un amico pubblica o ti sollecita, una serie finisce stasera o ottieni un timbro paese"
   },
   "away": {
     "title": "Mentre eri via",

@@ -11,6 +11,7 @@ import { isGpsCity } from '@/lib/gpsCityCorrection';
 import { seedProofs, seedVotesLeft } from '@/features/daily/votes';
 import { setSeasonalEvent } from '@/features/event/seasonal';
 import type { DailyArchiveItem, DailyCalendar, DailyProof, DailySheet, DailyToday } from '@/types';
+import { refreshFriendsToday } from '@/features/friends/today';
 
 // Daily Challenge data hooks. Same plain useState/useEffect pattern as the rest
 // of the app (no query library). Today's data refreshes on screen focus, when
@@ -202,6 +203,8 @@ function loadToday(e: TodayEntry, force: boolean): Promise<void> {
 /** Fetch Today again everywhere it is shown (closing the post's success screen: my photo is in). */
 export function refreshToday(): void {
   todayStores.forEach(e => { e.fetchedAt = 0; if (e.listeners.size) void loadToday(e, true); });
+  // My photo is in: the friends bar shows it, and my friends' photos open side by side (2026-12-23).
+  void refreshFriendsToday();
 }
 
 // The app back in the foreground, a push about new content, or a drop announced (realtime): every city

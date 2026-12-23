@@ -192,7 +192,8 @@
     "earlyPlayer": "Früher Spieler · dabei vor {{season}}",
     "guessedIt": "Richtig getippt · {{season}}",
     "edit": "Bearbeiten",
-    "editA11y": "Dein Profil bearbeiten"
+    "editA11y": "Dein Profil bearbeiten",
+    "tabFriends": "Freunde"
   },
   "points": {
     "title": "So sammelst du Punkte",

@@ -47,7 +47,9 @@
     "friendArrivalLabel": "Amis qui arrivent",
     "friendArrivalSub": "Quand un ami arrive dans une ville",
     "dailyLabel": "Nouveau Daily Challenge",
-    "dailySub": "Le nouveau défi chaque matin"
+    "dailySub": "Le nouveau défi chaque matin",
+    "friendPhotoLabel": "Photos et séries de tes amis",
+    "friendPhotoSub": "Quand un ami poste ou te relance, quand une série finit ce soir, ou un nouveau tampon pays"
   },
   "away": {
     "title": "Pendant ton absence",

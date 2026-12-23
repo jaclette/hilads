@@ -182,7 +182,8 @@
     "earlyPlayer": "ผู้เล่นรุ่นแรก · เข้าร่วมก่อน {{season}}",
     "guessedIt": "ทายถูก · {{season}}",
     "edit": "แก้ไข",
-    "editA11y": "แก้ไขโปรไฟล์"
+    "editA11y": "แก้ไขโปรไฟล์",
+    "tabFriends": "เพื่อน"
   },
   "points": {
     "title": "วิธีได้คะแนน",

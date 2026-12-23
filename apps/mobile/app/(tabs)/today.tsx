@@ -18,6 +18,8 @@ import { TodayCountries } from '@/features/today/TodayCountries';
 import { useTodayCountries } from '@/features/today/useTodayCountries';
 import { StampCelebration } from '@/features/today/StampCelebration';
 import { WinnerCard } from '@/features/winner/WinnerCard';
+import { TodayFriends } from '@/features/friends/TodayFriends';
+import { refreshFriendsToday } from '@/features/friends/today';
 import { WinnerCelebration } from '@/features/winner/WinnerCelebration';
 import { BrandLine } from '@/features/today/BrandLine';
 import { WhileAwayCard } from '@/features/notifications/WhileAwayCard';
@@ -73,7 +75,7 @@ function TodayContent() {
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     setRefreshKey(k => k + 1);
-    await daily.reload();
+    await Promise.all([daily.reload(), account ? refreshFriendsToday() : null]);
     setRefreshing(false);
   }, [daily]);
 
@@ -91,6 +93,8 @@ function TodayContent() {
         {/* Since you were away (one card at a time): unseen comments, likes and results, else
             yesterday's unread results on their own (never over the hero). */}
         {/* The day's winner (2026-12-22): their right to set a challenge, or their challenge live today. */}
+        {/* Friends today (2026-12-23): who posted, the streaks for two; no friend yet, three suggestions. */}
+        <TodayFriends signedIn={!!account} />
         <WinnerCard today={daily.data} />
         <WhileAwayCard />
         <ResultsCard />

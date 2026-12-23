@@ -1131,7 +1131,8 @@
     },
     "scope": {
       "city": "مدينتي",
-      "world": "العالم"
+      "world": "العالم",
+      "friends": "الأصدقاء"
     },
     "timeLeftMin": "بقي أقل من ساعة للتصويت",
     "bestPerCity": "أفضل صورة في كل مدينة",
@@ -1258,7 +1259,24 @@
     "seasonEndsAt": "ينتهي الموسم {{date}}",
     "preSeason": "ما قبل الموسم · الموسم الأول {{date}}",
     "hintPoints": "النقاط: العب Daily Challenge وادخل أفضل 3.",
-    "hintPreSeason": "ما قبل الموسم: النقاط تُحتسب من الآن، والميداليات تبدأ مع الموسم الأول."
+    "hintPreSeason": "ما قبل الموسم: النقاط تُحتسب من الآن، والميداليات تبدأ مع الموسم الأول.",
+    "friends": {
+      "first": "أنت الأول بين أصدقائك.",
+      "photoBehind_zero": "ترتيبك بين أصدقائك: {{rank}}. إعجابات لتتجاوز {{name}}: {{count}}.",
+      "photoBehind_one": "ترتيبك بين أصدقائك: {{rank}}. إعجابات لتتجاوز {{name}}: {{count}}.",
+      "photoBehind_two": "ترتيبك بين أصدقائك: {{rank}}. إعجابات لتتجاوز {{name}}: {{count}}.",
+      "photoBehind_few": "ترتيبك بين أصدقائك: {{rank}}. إعجابات لتتجاوز {{name}}: {{count}}.",
+      "photoBehind_many": "ترتيبك بين أصدقائك: {{rank}}. إعجابات لتتجاوز {{name}}: {{count}}.",
+      "photoBehind_other": "ترتيبك بين أصدقائك: {{rank}}. إعجابات لتتجاوز {{name}}: {{count}}.",
+      "pointsBehind_zero": "ترتيبك بين أصدقائك: {{rank}}. نقاط لتتجاوز {{name}}: {{count}}.",
+      "pointsBehind_one": "ترتيبك بين أصدقائك: {{rank}}. نقاط لتتجاوز {{name}}: {{count}}.",
+      "pointsBehind_two": "ترتيبك بين أصدقائك: {{rank}}. نقاط لتتجاوز {{name}}: {{count}}.",
+      "pointsBehind_few": "ترتيبك بين أصدقائك: {{rank}}. نقاط لتتجاوز {{name}}: {{count}}.",
+      "pointsBehind_many": "ترتيبك بين أصدقائك: {{rank}}. نقاط لتتجاوز {{name}}: {{count}}.",
+      "pointsBehind_other": "ترتيبك بين أصدقائك: {{rank}}. نقاط لتتجاوز {{name}}: {{count}}.",
+      "noneTitle": "أضف أصدقاء ليكون لك ترتيبك الخاص",
+      "noneBody": "أنت وأصدقاؤك، بأرقام العالم."
+    }
   },
   "rivals": {
     "title": "أنت ضد {{city}}",

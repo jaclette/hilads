@@ -29,6 +29,7 @@ const GROUPS: { category: NotifCategory; toggles: Toggle[] }[] = [
     { label: 'mention', keys: ['mention_push'] },
     { label: 'like', keys: ['like_push'] },
     { label: 'friend', keys: ['friend_request_push'] },
+    { label: 'friendPhoto', keys: ['friend_photo_push'] },
     { label: 'vibe', keys: ['vibe_received_push'] },
     { label: 'profileView', keys: ['profile_view_push'] },
   ] },

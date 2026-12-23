@@ -881,7 +881,8 @@
     },
     "scope": {
       "city": "Kotaku",
-      "world": "Dunia"
+      "world": "Dunia",
+      "friends": "Teman"
     },
     "timeLeftMin": "Sisa kurang dari satu jam untuk vote",
     "bestPerCity": "Foto terbaik tiap kota",
@@ -956,7 +957,14 @@
     "seasonEndsAt": "Musim berakhir {{date}}",
     "preSeason": "Pra-musim · musim pertama {{date}}",
     "hintPoints": "Poin: main Daily Challenge dan masuk 3 besar.",
-    "hintPreSeason": "Pra-musim: poin sudah dihitung, medali mulai di musim pertama."
+    "hintPreSeason": "Pra-musim: poin sudah dihitung, medali mulai di musim pertama.",
+    "friends": {
+      "first": "Kamu peringkat 1 di antara temanmu.",
+      "photoBehind_other": "Kamu peringkat {{rank}} di antara temanmu. {{count}} like lagi untuk menyalip {{name}}.",
+      "pointsBehind_other": "Kamu peringkat {{rank}} di antara temanmu. {{count}} poin lagi untuk menyalip {{name}}.",
+      "noneTitle": "Tambah teman untuk punya peringkat sendiri",
+      "noneBody": "Kamu dan temanmu, dengan angka Dunia."
+    }
   },
   "rivals": {
     "title": "Kamu vs {{city}}",

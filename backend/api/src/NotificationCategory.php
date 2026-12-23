@@ -29,6 +29,8 @@ final class NotificationCategory
                 'friend_request_received', 'friend_request_accepted', 'friend_added',
                 'vibe_received', 'profile_view', 'rating_received', 'wave', 'wave_back', 'welcome',
                 'hi_answer_like', 'hi_answer_reply',
+                // Friends today and streaks (2026-12-23), the friends' country stamps.
+                'friend_posted', 'friend_posted_group', 'friend_nudge', 'friend_streaks_ending', 'friend_stamp',
             ], true) => self::SOCIAL,
             in_array($type, ['new_event', 'event_join', 'event_message', 'join_request', 'join_request_accepted',
                              'topic_message', 'new_topic'], true) => self::PLANS,
@@ -91,6 +93,11 @@ final class NotificationCategory
             'daily_friend_joined' => isset($data['friendId']) ? "friend_joined:{$data['friendId']}" : null,
             'daily_friend_signed_up' => isset($data['friendId']) ? "friend_signed_up:{$data['friendId']}" : null,
             'daily_crew_bonus'    => isset($data['season']) ? "crew:{$data['season']}" : null,
+            'friend_posted'       => isset($data['actorId'], $data['date']) ? "fposted:{$data['actorId']}:{$data['date']}" : null,
+            'friend_posted_group' => isset($data['date']) ? "fposted_group:{$data['date']}" : null,
+            'friend_nudge'        => isset($data['actorId'], $data['date']) ? "fnudge:{$data['actorId']}:{$data['date']}" : null,
+            'friend_streaks_ending' => isset($data['date']) ? "fending:{$data['date']}" : null,
+            'friend_stamp'        => isset($data['country']) ? "fstamp:{$data['country']}" : null,
             'profile_incomplete'  => 'profile_incomplete',
             'email_unconfirmed'   => 'email_unconfirmed',
             default         => null,
@@ -177,6 +184,10 @@ final class NotificationCategory
                 => '/channel?' . $q(['scope' => ($data['scope'] ?? 'world') === 'city' ? 'city' : 'world', 'message' => $data['messageId'] ?? null,
                     'reply' => $data['replyId'] ?? null]),
             $type === 'friend_request_received'                   => '/friend-requests',
+            // Friends today (2026-12-23): Today (the friends bar), also for apps older than the friend screen;
+            // the app opens a friend's photo itself (NotificationHandler: friend_posted).
+            in_array($type, ['friend_posted', 'friend_posted_group', 'friend_nudge', 'friend_streaks_ending'], true) => '/(tabs)/today',
+            $type === 'friend_stamp'                              => '/(tabs)/passport?tab=friends',
             in_array($type, ['friend_request_accepted', 'friend_added', 'profile_view'], true)
                 => !empty($data['accepterUserId'] ?? $data['viewerId'] ?? $data['senderUserId'] ?? null)
                     ? '/user/' . ($data['accepterUserId'] ?? $data['viewerId'] ?? $data['senderUserId']) : null,

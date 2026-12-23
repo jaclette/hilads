@@ -47,7 +47,9 @@
     "friendArrivalLabel": "Amigos que llegan",
     "friendArrivalSub": "Cuando un amigo llega a una ciudad",
     "dailyLabel": "Nuevo Daily Challenge",
-    "dailySub": "El reto nuevo cada mañana"
+    "dailySub": "El reto nuevo cada mañana",
+    "friendPhotoLabel": "Fotos y rachas de tus amigos",
+    "friendPhotoSub": "Cuando un amigo publica o te avisa, una racha termina esta noche o consigues un sello de país"
   },
   "away": {
     "title": "Mientras no estabas",

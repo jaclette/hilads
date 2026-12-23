@@ -39,6 +39,8 @@ import i18n from '@/i18n';
 import { ordinal } from '@/lib/ordinal';
 import { breakableHandle } from '@/lib/handleBreak';
 import { openAvatar } from '@/features/profile/avatarViewer';
+import { useFriendsToday } from '@/features/friends/today';
+import { NudgeButton } from '@/features/friends/NudgeButton';
 
 type FriendState = 'none' | 'pending_out' | 'pending_in' | 'friend';
 
@@ -86,6 +88,9 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { account, identity, addBlocked, removeBlocked } = useApp();
+  // Friends today (2026-12-23): a friend who hasn't posted today gets a Nudge here, with their streak at stake.
+  const friendsToday = useFriendsToday(!!account && !preview).data;
+  const todayFriend = friendsToday?.friends.find(f => f.user.id === userId && !f.posted) ?? null;
   const isSelf = account?.id === userId;
   const showActions = !preview && !isSelf && !!account;
 
@@ -232,7 +237,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={{ paddingBottom: showActions ? 96 + insets.bottom : Space.xl + insets.bottom }} scrollEventThrottle={32}
+      <ScrollView contentContainerStyle={{ paddingBottom: showActions ? (todayFriend ? 150 : 96) + insets.bottom : Space.xl + insets.bottom }} scrollEventThrottle={32}
                   onScroll={e => { const y = e.nativeEvent.contentOffset.y > 110; if (y !== scrolled) setScrolled(y); }}>
         {/* Cover: the wavy orange band, then the avatar over its edge. */}
         <LinearGradient colors={[colors.peekTop, colors.peekMid, colors.peekBottom]} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
@@ -412,14 +417,24 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
 
       {/* Message (primary) and the friendship. */}
       {showActions && user && (
-        <View style={[styles.bar, stackBar && styles.barStack, { paddingBottom: Space.md + insets.bottom }]}>
-          <Button icon="chatbubble-outline" label={t('p2.message')} style={styles.barBtn}
-                  onPress={() => router.push({ pathname: '/dm/[id]', params: { id: user.id, name: user.displayName } })} />
-          <Button variant="secondary" style={styles.barBtn} disabled={friendBusy}
-                  icon={friendState === 'friend' ? 'checkmark-circle-outline' : friendState === 'pending_out' ? 'time-outline' : 'person-add-outline'}
-                  label={friendState === 'friend' ? t('p2.friendsState') : friendState === 'pending_out' ? t('p2.requested')
-                    : friendState === 'pending_in' ? t('p2.accept') : t('p2.addFriend')}
-                  onPress={friendPress} />
+        <View style={[styles.bar, styles.barColumn, { paddingBottom: Space.md + insets.bottom }]}>
+          {todayFriend && (todayFriend.canNudge || todayFriend.nudged) && (
+            <View style={styles.nudgeRow} testID="profile-nudge">
+              <Text style={styles.nudgeLine} numberOfLines={2}>
+                {todayFriend.streak > 0 ? t('friendsToday.notYetAtStake', { ns: 'misc', count: todayFriend.streak }) : t('friendsToday.notYet', { ns: 'misc' })}
+              </Text>
+              <NudgeButton friend={todayFriend} where="profile" big />
+            </View>
+          )}
+          <View style={[styles.barRow, stackBar && styles.barStack]}>
+            <Button icon="chatbubble-outline" label={t('p2.message')} style={styles.barBtn}
+                    onPress={() => router.push({ pathname: '/dm/[id]', params: { id: user.id, name: user.displayName } })} />
+            <Button variant="secondary" style={styles.barBtn} disabled={friendBusy}
+                    icon={friendState === 'friend' ? 'checkmark-circle-outline' : friendState === 'pending_out' ? 'time-outline' : 'person-add-outline'}
+                    label={friendState === 'friend' ? t('p2.friendsState') : friendState === 'pending_out' ? t('p2.requested')
+                      : friendState === 'pending_in' ? t('p2.accept') : t('p2.addFriend')}
+                    onPress={friendPress} />
+          </View>
         </View>
       )}
       {!user && !failed && <View style={styles.loading}><ActivityIndicator color={colors.primary} /></View>}
@@ -581,5 +596,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
                  backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.line },
   barBtn:      { flex: 1 },
   barStack:    { flexDirection: 'column', alignItems: 'stretch' },
+  barRow:      { flexDirection: 'row', gap: Space.sm },
+  barColumn:   { flexDirection: 'column', alignItems: 'stretch' },
+  nudgeRow:    { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  nudgeLine:   { flex: 1, fontSize: 14, fontWeight: '700', color: c.primaryText },
   skel:        { backgroundColor: c.bg3, borderRadius: 8 },
 });

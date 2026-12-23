@@ -47,7 +47,9 @@
     "friendArrivalLabel": "وصول الأصدقاء",
     "friendArrivalSub": "عندما يصل صديق إلى مدينة",
     "dailyLabel": "Daily Challenge جديد",
-    "dailySub": "التحدي الجديد كل صباح"
+    "dailySub": "التحدي الجديد كل صباح",
+    "friendPhotoLabel": "صور الأصدقاء وسلاسلهم",
+    "friendPhotoSub": "عندما ينشر صديق أو يذكّرك، أو تنتهي سلسلة الليلة، أو تحصل على ختم دولة"
   },
   "away": {
     "title": "أثناء غيابك",

@@ -968,7 +968,8 @@
     },
     "scope": {
       "city": "Minha cidade",
-      "world": "Mundo"
+      "world": "Mundo",
+      "friends": "Amigos"
     },
     "timeLeftMin": "Falta menos de uma hora pra votar",
     "bestPerCity": "Melhor foto por cidade",
@@ -1051,7 +1052,16 @@
     "seasonEndsAt": "A temporada termina {{date}}",
     "preSeason": "Pré-temporada · primeira temporada {{date}}",
     "hintPoints": "Pontos: jogue o Daily Challenge e entre no top 3.",
-    "hintPreSeason": "Pré-temporada: os pontos já contam, as medalhas chegam com a primeira temporada."
+    "hintPreSeason": "Pré-temporada: os pontos já contam, as medalhas chegam com a primeira temporada.",
+    "friends": {
+      "first": "Você é o 1º entre seus amigos.",
+      "photoBehind_one": "Você é {{rank}} entre seus amigos. {{count}} curtida para passar {{name}}.",
+      "photoBehind_other": "Você é {{rank}} entre seus amigos. {{count}} curtidas para passar {{name}}.",
+      "pointsBehind_one": "Você é {{rank}} entre seus amigos. {{count}} ponto para passar {{name}}.",
+      "pointsBehind_other": "Você é {{rank}} entre seus amigos. {{count}} pontos para passar {{name}}.",
+      "noneTitle": "Adicione amigos para ter seu próprio ranking",
+      "noneBody": "Você e seus amigos, com os números do Mundo."
+    }
   },
   "rivals": {
     "title": "Você vs {{city}}",

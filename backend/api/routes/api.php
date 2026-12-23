@@ -2407,6 +2407,48 @@ $router->add('GET', '/api/v1/me/friends', function () {
     Response::json(FriendRequestRepository::mine($viewer['id']));
 });
 
+// GET /api/v1/me/friends/today - the friends bar on Today (2026-12-23, docs/mockups/friends-today.html): who posted,
+// the streaks for two, a friend's photo once I posted too, three suggestions when I have no friend yet.
+$router->add('GET', '/api/v1/me/friends/today', function () {
+    $viewer = AuthService::requireAuth();
+    Response::json(FriendStreaks::today($viewer));
+});
+
+// GET /api/v1/me/friends/countries - the Passport's Friends tab (2026-12-23): stamps, "Find one", the Plus box.
+$router->add('GET', '/api/v1/me/friends/countries', function () {
+    $viewer = AuthService::requireAuth();
+    Response::json(FriendCountries::view($viewer));
+});
+
+// GET /api/v1/me/friends/countries/{cc}/suggestion - "Find a friend in [country]": one free suggestion a day.
+$router->add('GET', '/api/v1/me/friends/countries/{cc}/suggestion', function (array $params) {
+    $viewer = AuthService::requireAuth();
+    $cc = (string) ($params['cc'] ?? '');
+    if (!preg_match('/^[A-Za-z]{2}$/', $cc)) Response::json(['error' => 'Invalid country'], 400);
+    Response::json(FriendCountries::suggestion($viewer, $cc));
+});
+
+// POST /api/v1/me/plus-interest {kind: shown|chip|button, country?} - the Plus interest test (no price, no payment).
+$router->add('POST', '/api/v1/me/plus-interest', function () {
+    $viewer = AuthService::requireAuth();
+    enforceRateLimit('plus_interest', 60, 3600, $viewer['id']);
+    $body = json_decode((string) file_get_contents('php://input'), true) ?: [];
+    FriendCountries::recordPlus($viewer['id'], (string) ($body['kind'] ?? ''), isset($body['country']) ? (string) $body['country'] : null);
+    Response::json(['ok' => true]);
+});
+
+// POST /api/v1/friends/{userId}/nudge - "[name] is waiting for your photo": one per friend per day.
+$router->add('POST', '/api/v1/friends/{userId}/nudge', function (array $params) {
+    $viewer = AuthService::requireAuth();
+    $id = $params['userId'] ?? '';
+    if (!preg_match('/^[a-f0-9]{32}$/', $id)) Response::json(['error' => 'Invalid userId'], 400);
+    enforceRateLimit('friend_nudge', 60, 86400, $viewer['id']);
+    [$ok, $code] = FriendStreaks::nudge($viewer, $id);
+    if (!$ok) Response::json(['error' => 'Cannot nudge', 'code' => $code], $code === 'not_friends' ? 404 : 409);
+    AnalyticsService::capture('friend_nudge_sent', $viewer['id'], ['friend_id' => $id]);
+    Response::json(['ok' => true]);
+});
+
 // POST /api/v1/friend-requests/{id}/accept - receiver accepts a pending request.
 $router->add('POST', '/api/v1/friend-requests/{id}/accept', function (array $params) {
     $viewer = AuthService::requireAuth();
@@ -12454,9 +12496,15 @@ $router->add('GET', '/api/v1/ranks', function () {
     $user   = AuthService::currentUser();
     $tab    = in_array($_GET['tab'] ?? '', ['players', 'cities', 'photos'], true) ? $_GET['tab'] : 'photos';
     $period = in_array($_GET['period'] ?? '', Ranks::PERIODS, true) ? $_GET['period'] : 'today';
-    $scope  = ($_GET['scope'] ?? 'world') === 'city' ? 'city' : 'world';
+    $scope  = in_array($_GET['scope'] ?? 'world', ['city', 'friends'], true) ? $_GET['scope'] : 'world';
     $today  = DailyClock::currentDate();
     $cityId = null;
+    // The friends ranking (2026-12-23): me and my friends, the World's numbers. Signed in, Photos and Players only.
+    $friendIds = null;
+    if ($scope === 'friends') {
+        if ($user === null || $tab === 'cities') $scope = 'world';
+        else $friendIds = [$user['id'], ...FriendStreaks::friendIds($user['id'])];
+    }
     if ($scope === 'city' && $tab !== 'cities') {
         $cityId = dailyCityParam($user);
         if ($cityId === null) $scope = 'world';
@@ -12467,7 +12515,8 @@ $router->add('GET', '/api/v1/ranks', function () {
 
     if ($tab === 'players') {
         if ($period === 'yesterday') $period = 'today';
-        $out = $base + Ranks::players($period, $cityId, $user['id'] ?? null, $today);
+        $out = $base + Ranks::players($period, $cityId, $user['id'] ?? null, $today, 50, $friendIds);
+        if ($friendIds !== null) $out['friends'] = count($friendIds) - 1;
         if ($period === 'today') {
             // Whether I've played today (the podium's empty places: play, or invite a friend).
             $challenge = DailyChallengeRepository::findPublishedByDate($today);
@@ -12492,6 +12541,10 @@ $router->add('GET', '/api/v1/ranks', function () {
     // The ranking (likes, then the earliest posted), a page at a time: each
     // photo keeps its rank in the whole ranking (a hidden author's photo leaves a gap, not a shift).
     $rows   = Ranks::photoRows($period, $cityId, $today);
+    if ($friendIds !== null) {
+        $keep = array_fill_keys($friendIds, true);
+        $rows = array_values(array_filter($rows, static fn($r) => isset($keep[$r['user_id']])));
+    }
     $limit  = max(1, min(50, (int) ($_GET['limit'] ?? 30)));
     $offset = max(0, (int) ($_GET['offset'] ?? 0));
     $page   = array_slice($rows, $offset, $limit);
@@ -12511,7 +12564,20 @@ $router->add('GET', '/api/v1/ranks', function () {
         // My best photo of the period (the "You" bar), and today: whether I've played (the podium's empty places).
         'me'         => $user !== null ? Ranks::myBestPhoto($rows, $user['id']) : null,
     ];
-    if ($period === 'yesterday' && $cityId === null) {
+    if ($friendIds !== null) {
+        $out['friends'] = count($friendIds) - 1;
+        // "N likes to pass [name]": the name of the photo above mine, among friends.
+        if (($out['me']['rank'] ?? 1) > 1) {
+            $above = $rows[$out['me']['rank'] - 2] ?? null;
+            if ($above !== null) {
+                $st = Database::pdo()->prepare("SELECT username, display_name FROM users WHERE id = ?");
+                $st->execute([$above['user_id']]);
+                $u = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+                $out['me']['next'] = ['displayName' => $u['display_name'] ?? null, 'username' => $u['username'] ?? null];
+            }
+        }
+    }
+    if ($period === 'yesterday' && $cityId === null && $friendIds === null) {
         $best = Ranks::cityBestIds(Ranks::dates('yesterday', $today)[0]);
         $out['cityBest'] = array_map(static fn(array $p) => ['proof' => $p], $format(array_values($best)));
     }
@@ -12522,8 +12588,8 @@ $router->add('GET', '/api/v1/ranks', function () {
         // No liked photo yet: today's photos (newest first, "Be the first to vote"), and when there's none at all,
         // yesterday's podium so the screen is never empty.
         if ($rows === [] && $offset === 0) {
-            $out['unliked'] = $format(Ranks::unlikedToday($cityId, $today));
-            if ($out['unliked'] === []) {
+            $out['unliked'] = $format(Ranks::unlikedToday($cityId, $today, 30, $friendIds));
+            if ($out['unliked'] === [] && $friendIds === null) {
                 $out['yesterdayTop'] = [];
                 foreach ($format(array_column(array_slice(Ranks::photoRows('yesterday', $cityId, $today), 0, 3), 'id')) as $i => $p) {
                     $out['yesterdayTop'][] = ['rank' => $i + 1, 'proof' => $p];
@@ -15389,6 +15455,13 @@ $router->add('POST', '/api/v1/daily/proofs', function () {
         } catch (\Throwable $e) {
             error_log('[daily] new photo push failed: ' . $e->getMessage());
         }
+    }
+    // My friends hear it (2026-12-23): "[name] just posted today's challenge", their streak line. Never blocks.
+    try {
+        FriendStreaks::notifyPosted($proof);
+        FriendCountries::afterPost($proof);
+    } catch (\Throwable $e) {
+        error_log('[daily] friend posted push failed: ' . $e->getMessage());
     }
     // Back office › Photos and the admin's push (the selfie too: it is published with the photo).
     PhotoWatch::published('daily', $proof['id'], (string) $proof['photo_url'], $user, $proof['city_name'] ?? null);

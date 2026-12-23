@@ -47,7 +47,9 @@
     "friendArrivalLabel": "Vrienden die landen",
     "friendArrivalSub": "Als een vriend in een stad aankomt",
     "dailyLabel": "Nieuwe Daily Challenge",
-    "dailySub": "De nieuwe challenge elke ochtend"
+    "dailySub": "De nieuwe challenge elke ochtend",
+    "friendPhotoLabel": "Foto's en reeksen van vrienden",
+    "friendPhotoSub": "Als een vriend post of je port, een reeks vanavond eindigt of je een landenstempel krijgt"
   },
   "away": {
     "title": "Terwijl je weg was",

@@ -194,6 +194,8 @@ class NotificationRepository
             'daily_season_ending', 'daily_season_result', 'daily_perfect_week',
             'daily_friend_joined', 'daily_crew_bonus', 'daily_friend_signed_up' => 'rank_push',
             'daily_local_pass'                                          => 'stamp_push',
+            // Friends today and streaks (2026-12-23): one switch, "Friends' photos and streaks".
+            'friend_posted', 'friend_posted_group', 'friend_nudge', 'friend_streaks_ending', 'friend_stamp' => 'friend_photo_push',
             default                                                     => null,
         };
     }
@@ -225,6 +227,7 @@ class NotificationRepository
             'rank_push'            => true,
             'stamp_push'           => true,
             'reminder_push'        => true,
+            'friend_photo_push'    => true,
         ];
     }
 

@@ -182,7 +182,8 @@
     "earlyPlayer": "早期玩家 · 在 {{season}} 之前加入",
     "guessedIt": "猜中了 · {{season}}",
     "edit": "编辑",
-    "editA11y": "编辑个人资料"
+    "editA11y": "编辑个人资料",
+    "tabFriends": "好友"
   },
   "points": {
     "title": "怎么赚积分",

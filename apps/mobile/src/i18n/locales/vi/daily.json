@@ -881,7 +881,8 @@
     },
     "scope": {
       "city": "Thành phố của tôi",
-      "world": "Thế giới"
+      "world": "Thế giới",
+      "friends": "Bạn bè"
     },
     "timeLeftMin": "Còn chưa tới một giờ để bình chọn",
     "bestPerCity": "Ảnh đỉnh nhất mỗi thành phố",
@@ -956,7 +957,14 @@
     "seasonEndsAt": "Mùa giải kết thúc {{date}}",
     "preSeason": "Tiền mùa giải · mùa đầu tiên {{date}}",
     "hintPoints": "Điểm: chơi Daily Challenge và vào top 3.",
-    "hintPreSeason": "Tiền mùa giải: điểm đã được tính, huy chương bắt đầu từ mùa đầu tiên."
+    "hintPreSeason": "Tiền mùa giải: điểm đã được tính, huy chương bắt đầu từ mùa đầu tiên.",
+    "friends": {
+      "first": "Bạn đứng thứ 1 trong nhóm bạn bè.",
+      "photoBehind_other": "Bạn đứng thứ {{rank}} trong nhóm bạn bè. Còn {{count}} lượt thích để vượt {{name}}.",
+      "pointsBehind_other": "Bạn đứng thứ {{rank}} trong nhóm bạn bè. Còn {{count}} điểm để vượt {{name}}.",
+      "noneTitle": "Thêm bạn bè để có bảng xếp hạng riêng",
+      "noneBody": "Bạn và bạn bè, với các con số của Thế giới."
+    }
   },
   "rivals": {
     "title": "Bạn vs {{city}}",

@@ -881,7 +881,8 @@
     },
     "scope": {
       "city": "我的城市",
-      "world": "全球"
+      "world": "全球",
+      "friends": "好友"
     },
     "timeLeftMin": "投票还剩不到一小时",
     "bestPerCity": "每座城市的最佳照片",
@@ -956,7 +957,14 @@
     "seasonEndsAt": "赛季结束于 {{date}}",
     "preSeason": "季前赛 · 首个赛季 {{date}}",
     "hintPoints": "积分：参加 Daily Challenge，进入前三。",
-    "hintPreSeason": "季前赛：积分已经开始计算，奖牌从首个赛季开始。"
+    "hintPreSeason": "季前赛：积分已经开始计算，奖牌从首个赛季开始。",
+    "friends": {
+      "first": "你在好友中排第 1。",
+      "photoBehind_other": "你在好友中排第 {{rank}}。再获得 {{count}} 个赞就能超过 {{name}}。",
+      "pointsBehind_other": "你在好友中排第 {{rank}}。再获得 {{count}} 分就能超过 {{name}}。",
+      "noneTitle": "添加好友，拥有自己的排行榜",
+      "noneBody": "你和好友，用世界榜的数据。"
+    }
   },
   "rivals": {
     "title": "你 vs {{city}}",

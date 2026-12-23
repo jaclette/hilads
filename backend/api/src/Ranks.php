@@ -140,10 +140,29 @@ final class Ranks
     }
 
     /** The players ranking for the API: entries (top $limit) and me (rank, gap to the one above). */
-    public static function players(string $period, ?string $cityId, ?string $viewerId, string $today, int $limit = 50): array
+    public static function players(string $period, ?string $cityId, ?string $viewerId, string $today, int $limit = 50, ?array $only = null): array
     {
         $rows  = self::playerRows($period, $cityId, $today);
+        // The friends ranking (2026-12-23): the same rows and order, limited to me and my friends, ranked among us.
+        // I'm always in it (0 points at the bottom when I have none yet).
+        if ($only !== null) {
+            $keep = array_fill_keys($only, true);
+            $rows = array_values(array_filter($rows, static fn($r) => isset($keep[$r['id']])));
+            if ($viewerId !== null && !in_array($viewerId, array_column($rows, 'id'), true)) {
+                $st = Database::pdo()->prepare("
+                    SELECT u.id, u.display_name, u.username, u.profile_thumb_photo_url AS thumb, u.home_city_id, u.current_city_id,
+                           ch.name AS city_name, c.country AS city_country, 0 AS points, 0 AS prev_points, 0 AS podiums, 0 AS days
+                    FROM users u LEFT JOIN channels ch ON ch.id = u.current_city_id LEFT JOIN cities c ON c.channel_id = u.current_city_id
+                    WHERE u.id = ?");
+                $st->execute([$viewerId]);
+                if ($me = $st->fetch(PDO::FETCH_ASSOC)) $rows[] = $me;
+            }
+        }
         $ranks = self::rankBy($rows, 'id', 'points');
+        // Friends: I'm in it even at 0 points, after everyone who has some.
+        if ($only !== null && $viewerId !== null && !isset($ranks[$viewerId]) && in_array($viewerId, array_column($rows, 'id'), true)) {
+            $ranks[$viewerId] = count($ranks) + 1;
+        }
         $prevRows = $rows;
         usort($prevRows, static fn($a, $b) => [(int) $b['prev_points'], $a['id']] <=> [(int) $a['prev_points'], $b['id']]);
         $prev = $period === 'today' ? [] : self::rankBy($prevRows, 'id', 'prev_points');
@@ -304,11 +323,17 @@ final class Ranks
      * Today's photos nobody has liked yet (the ranking only holds liked ones), newest first: the World tab shows
      * them under "Be the first to vote" while the ranking is empty. Same filters as photoRows.
      */
-    public static function unlikedToday(?string $cityId, string $today, int $limit = 30): array
+    public static function unlikedToday(?string $cityId, string $today, int $limit = 30, ?array $userIds = null): array
     {
         $args = [$today];
         $where = '';
         if ($cityId !== null) { $where = ' AND p.city_id = ?'; $args[] = $cityId; }
+        // Friends ranking: only these players' photos.
+        if ($userIds !== null) {
+            if ($userIds === []) return [];
+            $where .= ' AND p.user_id IN (' . implode(',', array_fill(0, count($userIds), '?')) . ')';
+            array_push($args, ...array_values(array_map('strval', $userIds)));
+        }
         $args[] = $limit;
         $stmt = Database::pdo()->prepare("
             SELECT p.id FROM daily_proofs p

@@ -31,9 +31,13 @@ import type { DailyProof } from '@/types';
 import { medalColor, Movement, Podium, RaceBar, RankRow, YouBar, YOU_BAR_CLEARANCE, type PodiumGhost, type PodiumItem } from '@/features/ranks/parts';
 import { IndexCarousel } from '@/features/index/IndexCarousel';
 import { RivalsBlock } from '@/features/ranks/RivalsBlock';
+import { NoFriendCard } from '@/features/friends/TodayFriends';
+import { useFriendsToday } from '@/features/friends/today';
 import { seasonEnd, seasonStart } from '@/features/scoring/points';
 import i18n from '@/i18n';
 import { ordinal } from '@/lib/ordinal';
+
+const nameOf = (u: { displayName: string | null; username: string | null }) => (u.username ? `@${u.username}` : u.displayName ?? '');
 
 // The ranking's scope for this app session (World at launch).
 let sessionScope: RanksScope = 'world';
@@ -87,7 +91,8 @@ function RanksContent() {
   const myCityId = city?.channelId ? Number(String(city.channelId).replace('city_', '')) || null : null;
   const cityId = Number(params.cityId) || myCityId;
   // Cities rank the cities of the world: no city scope there.
-  const scopeNow: RanksScope = cityId && tab !== 'cities' ? scope : 'world';
+  // Friends (2026-12-23): signed in, Photos and Players; the city needs a city.
+  const scopeNow: RanksScope = tab === 'cities' ? 'world' : scope === 'friends' ? (account ? 'friends' : 'world') : cityId ? scope : 'world';
   const key = `${tab}|${period}|${scopeNow}|${cityId}`;
   // A view seen before shows its last answer at once (stale-while-revalidate), refreshed below.
   const data = resp?.key === key ? resp.data : ranksCache.get(key) ?? null;
@@ -98,7 +103,7 @@ function RanksContent() {
     if (tb) setTab(tb);
     const pd = (['today', 'yesterday', 'week', 'season', 'alltime'] as RanksPeriod[]).find(x => x === params.period);
     if (pd) setPeriod(pd);
-    if (params.scope === 'city' || params.scope === 'world') setScope(params.scope);
+    if (params.scope === 'city' || params.scope === 'world' || params.scope === 'friends') setScope(params.scope);
   }, [params.tab, params.period, params.scope, setScope]);
   // A period the segment doesn't have (Players: today / week from an old link) → the segment's first.
   useEffect(() => { if (!PERIODS[tab].includes(period)) setPeriod(PERIODS[tab][0]); }, [tab, period]);
@@ -118,6 +123,15 @@ function RanksContent() {
     }
   }, [tab, period, scopeNow, cityId, key]);
   useEffect(() => { load(); track('ranks_viewed', { tab, period, scope: scopeNow }); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The friends ranking opened (once per answer): how many friends it has.
+  const friendsSeen = useRef<string | null>(null);
+  useEffect(() => {
+    if (scopeNow !== 'friends' || !data || friendsSeen.current === key) return;
+    friendsSeen.current = key;
+    track('friends_ranking_opened', { friends: data.friends ?? 0, tab, period });
+  }, [scopeNow, data, key, tab, period]);
+  // No friend yet: the Today suggestions (the same store).
+  const friendsToday = useFriendsToday(scopeNow === 'friends').data;
   // The tab kept on screen (frozen while away): back on it after 10 s, back in the foreground, or a
   // push about new content: fetch again, the ranking stays shown meanwhile (stale-while-revalidate).
   const loadRef = useRef(load);
@@ -173,6 +187,13 @@ function RanksContent() {
   const barColor = period === 'today' && dayChallenge ? themeColor(dayChallenge.special ? 'special' : dayChallenge.theme?.key).fill : colors.muted;
   const loadMorePhotos = useCallback((offset: number) => fetchRanks('photos', { period, scope: scopeNow, cityId, offset }), [period, scopeNow, cityId]);
 
+  const scopeOptions = [{ key: 'world', label: t('ranks.scope.world'), icon: 'globe-outline' },
+                        ...(city && myCityId ? [{ key: 'city' as const, label: shortCityName(city.name), flag: city.country }] : []),
+                        ...(account ? [{ key: 'friends' as const, label: t('ranks.scope.friends'), icon: 'people-outline' as const }] : [])];
+  const scopeToggle = tab !== 'cities' && scopeOptions.length > 1
+    ? <ScopeToggle<RanksScope> testID="ranks-scope" value={scopeNow} onChange={v => { setScope(v); track('ranks_scope', { scope: v, tab }); }}
+                               options={scopeOptions as never} />
+    : null;
   const header = (
     <View style={styles.controls}>
       <Segmented<RanksTab> value={tab} onChange={v => pick(setTab, v)} options={[
@@ -188,12 +209,11 @@ function RanksContent() {
       </View>
       {/* One row (critique 2026-11-29: four control rows were three too many): the scope toggle
           (World | my city), the info line (time left, the season), "How it works" as a "?". */}
+      {/* Three choices (World | my city | Friends, 2026-12-23) take the whole width: the toggle gets its own
+          row and the time left keeps a readable line below. */}
+      {scopeToggle !== null && scopeOptions.length > 2 && scopeToggle}
       <View style={styles.infoBar}>
-        {tab !== 'cities' && city && myCityId && (
-          <ScopeToggle<RanksScope> testID="ranks-scope" value={scope} onChange={v => { setScope(v); track('ranks_scope', { scope: v, tab }); }}
-                                   options={[{ key: 'world', label: t('ranks.scope.world'), icon: 'globe-outline' },
-                                             { key: 'city', label: shortCityName(city.name), flag: city.country }]} />
-        )}
+        {scopeToggle !== null && scopeOptions.length <= 2 && scopeToggle}
         {!!info && (
           <View style={styles.infoRow}>
             <Ionicons name="hourglass-outline" size={IconSize.sm} color={colors.muted} accessibilityElementsHidden importantForAccessibility="no" />
@@ -222,12 +242,22 @@ function RanksContent() {
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <View style={styles.header} testID="ranks-screen"><AppHeader /></View>
       <View style={styles.flex}>
-        {tab === 'photos' && <PhotosView data={data as PhotosRanks | null} header={header} failed={failed} refreshing={refreshing} onRefresh={onRefresh} period={period} ghost={ghost}
+        {scopeNow === 'friends' && data && data.friends === 0 ? (
+          <ScrollView contentContainerStyle={styles.listPad}>
+            {header}
+            <View style={styles.noFriends}>
+              <NoFriendCard suggestions={friendsToday?.suggestions ?? []} where="ranks"
+                            title={t('ranks.friends.noneTitle')} body={t('ranks.friends.noneBody')} />
+            </View>
+          </ScrollView>
+        ) : <>
+        {tab === 'photos' && <PhotosView data={data as PhotosRanks | null} header={header} failed={failed} refreshing={refreshing} onRefresh={onRefresh} period={period} ghost={scopeNow === 'friends' ? undefined : ghost} friends={scopeNow === 'friends'}
                                          loadMore={loadMorePhotos} list={list} focusMe={focusMe} onFocused={() => setFocusMe(false)} />}
-        {tab === 'players' && <PlayersView data={data as PlayersRanks | null} header={header} failed={failed} refreshing={refreshing} onRefresh={onRefresh} ghost={ghost}
+        {tab === 'players' && <PlayersView data={data as PlayersRanks | null} header={header} failed={failed} refreshing={refreshing} onRefresh={onRefresh} ghost={scopeNow === 'friends' ? undefined : ghost} friends={scopeNow === 'friends'}
                                            period={period} list={list} onOpen={id => { if (canAccessProfile(account)) router.push(`/user/${id}` as never); }} />}
         {tab === 'cities' && <CitiesView data={data as CitiesRanks | null} header={header} failed={failed} refreshing={refreshing} onRefresh={onRefresh} ghost={ghost} barColor={barColor}
                                          period={period} list={list} myCityId={cityId} />}
+        </>}
       </View>
       <ShareSheet content={share} source="ranks_ghost" onClose={() => setShare(null)} />
     </SafeAreaView>
@@ -348,15 +378,17 @@ function useOpenPhoto() {
 
 // ── Photos ──────────────────────────────────────────────────────────────────
 
-function PhotosView({ data, header, failed, refreshing, onRefresh, period, ghost, loadMore, list, focusMe = false, onFocused }: {
-  data: PhotosRanks | null; header: React.ReactNode; failed: boolean; refreshing: boolean; onRefresh: () => void; period: RanksPeriod; ghost: PodiumGhost;
+function PhotosView({ data, header, failed, refreshing, onRefresh, period, ghost, loadMore, list, focusMe = false, onFocused, friends = false }: {
+  data: PhotosRanks | null; header: React.ReactNode; failed: boolean; refreshing: boolean; onRefresh: () => void; period: RanksPeriod; ghost?: PodiumGhost;
+  /** The friends ranking: "You're 2nd among friends. N likes to pass [name]." */
+  friends?: boolean;
   loadMore: (offset: number) => Promise<PhotosRanks>; list: React.RefObject<FlatList<unknown> | null>;
   /** Open on my photo (scrolled to its row) with a confetti burst, once the data is here. */
   focusMe?: boolean; onFocused?: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
-  const { t } = useTranslation('daily');
+  const { t, i18n } = useTranslation('daily');
   const open = useOpenPhoto();
   // Later pages, appended as the list scrolls (each photo keeps the rank the server gave it).
   const [more, setMore] = useState<{ base: PhotosRanks; items: PhotosRanks['items']; next: number | null } | null>(null);
@@ -397,7 +429,10 @@ function PhotosView({ data, header, failed, refreshing, onRefresh, period, ghost
   const me = data?.me ?? null;
   // One clear line: on top, one step from the crown, or how far to the next place.
   // Without a rank: "Play today to get on the board" while I haven't played today; otherwise no bar until I have a rank.
-  const youText = me
+  const youText = me && friends
+    ? me.rank === 1 ? t('ranks.friends.first')
+      : t('ranks.friends.photoBehind', { rank: ordinal(me.rank, i18n.language), count: me.gap ?? 1, name: me.next ? nameOf(me.next) : ordinal(me.rank - 1, i18n.language) })
+    : me
     ? me.rank === 1 ? t('ranks.you.lead')
       : me.rank === 2 ? t('ranks.you.photoCrown', { count: me.gap ?? 1 })
       : t('ranks.you.photoClimb', { rank: me.rank, count: me.gap ?? 1, next: me.rank - 1 })
@@ -559,15 +594,16 @@ const AVATAR_ROW = 24;
 
 // ── Players ─────────────────────────────────────────────────────────────────
 
-function PlayersView({ data, header, failed, refreshing, onRefresh, period, list, onOpen, ghost }: {
-  data: PlayersRanks | null; header: React.ReactNode; failed: boolean; refreshing: boolean; onRefresh: () => void; period: RanksPeriod; ghost: PodiumGhost;
+function PlayersView({ data, header, failed, refreshing, onRefresh, period, list, onOpen, ghost, friends = false }: {
+  data: PlayersRanks | null; header: React.ReactNode; failed: boolean; refreshing: boolean; onRefresh: () => void; period: RanksPeriod; ghost?: PodiumGhost;
+  /** The friends ranking: "You're 2nd among friends. N points to pass [name]." */
+  friends?: boolean;
   list: React.RefObject<FlatList<unknown> | null>; onOpen: (userId: string) => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('daily');
   const entries = data?.entries ?? [];
-  const nameOf = (u: { displayName: string | null; username: string | null }) => (u.username ? `@${u.username}` : u.displayName ?? '');
   const pts = (n: number) => t('ranks.pts', { count: n });
   const podium: PodiumItem[] = entries.slice(0, 3).map(e => ({
     key: e.user.id, rank: e.rank, label: nameOf(e.user), value: e.points, format: pts, onPress: () => onOpen(e.user.id),
@@ -577,7 +613,10 @@ function PlayersView({ data, header, failed, refreshing, onRefresh, period, list
   const me = data?.me ?? null;
   // This season: "You're 2nd this season, 15 pts behind @kitty_3" (gap = the points to pass them).
   const behind = Math.max(0, (me?.gap ?? 1) - 1);
-  const youText = me
+  const youText = me && friends
+    ? me.rank === 1 ? t('ranks.friends.first')
+      : t('ranks.friends.pointsBehind', { rank: ordinal(me.rank, i18n.language), count: Math.max(1, me.gap ?? 1), name: me.next ? nameOf(me.next) : ordinal(me.rank - 1, i18n.language) })
+    : me
     ? period === 'season'
       ? me.rank === 1 ? t('ranks.you.seasonLead')
         : behind > 0 ? t('ranks.you.seasonBehind', { rank: me.rank, count: behind, name: me.next ? nameOf(me.next) : ordinal(me.rank - 1, i18n.language) })
@@ -724,6 +763,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   chipText:     { ...Type.caption, fontWeight: '700', color: c.muted },
   chipTextOn:   { fontWeight: '800', color: c.onSelected },
   listPad:      { paddingBottom: 32 },
+  noFriends:    { paddingHorizontal: Gutter, paddingTop: Space.md },
   indexFoot:    { marginTop: Space.xl, paddingHorizontal: Gutter, gap: Space.xl },
   // Rows sit Space.sm in, with Space.sm inside: their content lines up on the gutter.
   rowPad:       { paddingHorizontal: Space.sm },

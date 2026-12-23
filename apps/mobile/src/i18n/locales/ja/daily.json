@@ -881,7 +881,8 @@
     },
     "scope": {
       "city": "自分の街",
-      "world": "世界"
+      "world": "世界",
+      "friends": "友だち"
     },
     "timeLeftMin": "投票はあと1時間もないよ",
     "bestPerCity": "街ごとのベストフォト",
@@ -956,7 +957,14 @@
     "seasonEndsAt": "シーズンは{{date}}に終了",
     "preSeason": "プレシーズン · 最初のシーズン {{date}}",
     "hintPoints": "ポイント：Daily Challenge に参加して、トップ3入り。",
-    "hintPreSeason": "プレシーズン：ポイントはもう加算中。メダルは最初のシーズンから。"
+    "hintPreSeason": "プレシーズン：ポイントはもう加算中。メダルは最初のシーズンから。",
+    "friends": {
+      "first": "友だちの中で1位です。",
+      "photoBehind_other": "友だちの中で{{rank}}位。あと{{count}}いいねで{{name}}さんを抜けます。",
+      "pointsBehind_other": "友だちの中で{{rank}}位。あと{{count}}ポイントで{{name}}さんを抜けます。",
+      "noneTitle": "友だちを追加して自分だけのランキングを",
+      "noneBody": "あなたと友だち、ワールドと同じ数字で。"
+    }
   },
   "rivals": {
     "title": "あなた vs {{city}}",

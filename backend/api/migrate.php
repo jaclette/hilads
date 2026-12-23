@@ -6474,4 +6474,46 @@ run($pdo, "ALTER TABLE winner_rights ENABLE ROW LEVEL SECURITY", 'winner_rights 
 run($pdo, "ALTER TABLE daily_proposals ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'player'", 'daily_proposals.kind');
 run($pdo, "ALTER TABLE daily_proposals ADD COLUMN IF NOT EXISTS right_id TEXT", 'daily_proposals.right_id');
 
+// Friends today and streaks for two (owner, 2026-12-23, docs/mockups/friends-today.html): one nudge per friend per day,
+// and one switch for the friends' pushes (a friend posted, a nudge, "N streaks end tonight", a country stamp).
+// Reversal: DROP TABLE friend_nudges; ALTER TABLE notification_preferences DROP COLUMN friend_photo_push.
+run($pdo, "CREATE TABLE IF NOT EXISTS friend_nudges (
+    sender_id   TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    receiver_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day         DATE NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (sender_id, receiver_id, day)
+)", 'friend_nudges');
+run($pdo, "CREATE INDEX IF NOT EXISTS friend_nudges_day_idx ON friend_nudges (day)", 'friend_nudges_day_idx');
+run($pdo, "ALTER TABLE friend_nudges ENABLE ROW LEVEL SECURITY", 'friend_nudges rls');
+run($pdo, "ALTER TABLE notification_preferences ADD COLUMN IF NOT EXISTS friend_photo_push BOOLEAN NOT NULL DEFAULT TRUE", 'notification_preferences.friend_photo_push');
+
+// Friends' countries as Passport stamps (owner, 2026-12-23, docs/mockups/friends-ranking-countries.html): stamps kept
+// for good, one free suggestion a day per country, and the Plus interest test (shown / chip / button / sheet).
+// Reversal: DROP TABLE friend_stamps, friend_country_suggestions, plus_interest; DELETE FROM app_settings WHERE key = 'plus_box'.
+run($pdo, "CREATE TABLE IF NOT EXISTS friend_stamps (
+    user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    country    TEXT NOT NULL,
+    friend_id  TEXT REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, country)
+)", 'friend_stamps');
+run($pdo, "CREATE TABLE IF NOT EXISTS friend_country_suggestions (
+    user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    country      TEXT NOT NULL,
+    day          DATE NOT NULL,
+    suggested_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, country, day)
+)", 'friend_country_suggestions');
+run($pdo, "CREATE TABLE IF NOT EXISTS plus_interest (
+    user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind       TEXT NOT NULL CHECK (kind IN ('shown', 'chip', 'button', 'sheet')),
+    country    TEXT NOT NULL DEFAULT '',
+    day        DATE NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, kind, country, day)
+)", 'plus_interest');
+foreach (['friend_stamps', 'friend_country_suggestions', 'plus_interest'] as $t) run($pdo, "ALTER TABLE {$t} ENABLE ROW LEVEL SECURITY", "{$t} rls");
+
 echo "\nDone.\n";

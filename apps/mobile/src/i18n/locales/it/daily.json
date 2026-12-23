@@ -968,7 +968,8 @@
     },
     "scope": {
       "city": "La mia città",
-      "world": "Mondo"
+      "world": "Mondo",
+      "friends": "Amici"
     },
     "timeLeftMin": "Manca meno di un'ora per votare",
     "bestPerCity": "Foto migliore per città",
@@ -1051,7 +1052,16 @@
     "seasonEndsAt": "La stagione finisce {{date}}",
     "preSeason": "Pre-stagione · prima stagione {{date}}",
     "hintPoints": "Punti: gioca la Daily Challenge ed entra nella top 3.",
-    "hintPreSeason": "Pre-stagione: i punti contano già, le medaglie arrivano con la prima stagione."
+    "hintPreSeason": "Pre-stagione: i punti contano già, le medaglie arrivano con la prima stagione.",
+    "friends": {
+      "first": "Sei 1° tra i tuoi amici.",
+      "photoBehind_one": "Sei {{rank}} tra i tuoi amici. {{count}} like per superare {{name}}.",
+      "photoBehind_other": "Sei {{rank}} tra i tuoi amici. {{count}} like per superare {{name}}.",
+      "pointsBehind_one": "Sei {{rank}} tra i tuoi amici. {{count}} punto per superare {{name}}.",
+      "pointsBehind_other": "Sei {{rank}} tra i tuoi amici. {{count}} punti per superare {{name}}.",
+      "noneTitle": "Aggiungi amici per avere la tua classifica",
+      "noneBody": "Tu e i tuoi amici, con i numeri del Mondo."
+    }
   },
   "rivals": {
     "title": "Tu vs {{city}}",

@@ -31,11 +31,12 @@ import { useProfileCompletion, type ProfileEditSource } from '@/features/profile
 import { StampsTab } from '@/features/passport/StampsTab';
 import { ProgressTab } from '@/features/passport/ProgressTab';
 import { MineTab, type MineCounts } from '@/features/passport/MineTab';
+import { FriendsTab } from '@/features/passport/FriendsTab';
 import { PointsHelpSheet } from '@/features/passport/PointsHelpSheet';
 import type { DailyLocalPassProgress, DailyProof, DailyUserStats } from '@/types';
 import { themeName } from '@/features/daily/themes';
 
-type Tab = 'stamps' | 'progress' | 'mine';
+type Tab = 'stamps' | 'friends' | 'progress' | 'mine';
 const TAB_KEY = 'hilads.passport.tab';
 interface ProgressData { season: number | null; alltime: number | null; crew: Crew | null }
 
@@ -69,7 +70,7 @@ export default function PassportScreen() {
     router.push(`/friends?tab=${tab}&from=passport` as never);
   };
   const reduceMotion = useReducedMotion();
-  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const { focus, tab: tabParam } = useLocalSearchParams<{ focus?: string; tab?: string }>();
   const scroller = useRef<ScrollViewInstance>(null);
   const contentY = useRef(0);
   const focused = useRef(false);
@@ -89,14 +90,16 @@ export default function PassportScreen() {
     router.push({ pathname: '/settings/profile', params: { source, ...(focus ? { focus } : {}) } } as never);
   const [share, setShare] = useState<ShareContent | null>(null);
   // The tab: "?focus=week" opens Progress; else the one I opened last (this session, then the device), Stamps the first time.
-  const [tab, setTab] = useState<Tab | null>(focus === 'week' ? 'progress' : lastTab);
+  const [tab, setTab] = useState<Tab | null>(focus === 'week' ? 'progress' : tabParam === 'friends' ? 'friends' : lastTab);
   useEffect(() => {
     if (tab !== null) return;
-    AsyncStorage.getItem(TAB_KEY).then(v => setTab(v === 'progress' || v === 'mine' ? v : 'stamps')).catch(() => setTab('stamps'));
+    AsyncStorage.getItem(TAB_KEY).then(v => setTab(v === 'progress' || v === 'mine' || v === 'friends' ? v : 'stamps')).catch(() => setTab('stamps'));
   }, [tab]);
   // A deep link while the screen is already open: switch to Progress (and scroll once it's laid out).
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { if (focus === 'week') { setTab('progress'); focused.current = false; } }, [focus]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { if (tabParam === 'friends') setTab('friends'); }, [tabParam]);
   const choose = (k: Tab) => {
     setTab(k); lastTab = k;
     AsyncStorage.setItem(TAB_KEY, k).catch(() => {});
@@ -293,7 +296,8 @@ export default function PassportScreen() {
         </View>
         {/* Sticks to the top once the card scrolls away. */}
         <View style={styles.tabs}>
-          <Segmented options={[{ key: 'stamps' as const, label: t('passport.tabStamps') }, { key: 'progress' as const, label: t('passport.tabProgress') },
+          <Segmented options={[{ key: 'stamps' as const, label: t('passport.tabStamps') }, { key: 'friends' as const, label: t('passport.tabFriends') },
+                               { key: 'progress' as const, label: t('passport.tabProgress') },
                                { key: 'mine' as const, label: t('passport.tabMine') }]}
                      value={tab ?? 'stamps'} onChange={choose} />
         </View>
@@ -301,6 +305,8 @@ export default function PassportScreen() {
           {!ready || tab === null ? <PassportSkeleton /> : tab === 'stamps' ? (
             <StampsTab progress={progress} specials={stats?.specialStamps ?? []} pioneers={stats?.pioneerOf ?? []}
                        todayTheme={todayTheme} tomorrow={tomorrow} currentCity={cityNum} canPlay={canPlay} onStamp={openStamp} onPlay={play} />
+          ) : tab === 'friends' ? (
+            <FriendsTab userId={account.id} />
           ) : tab === 'progress' ? (
             <ProgressTab stats={stats} streak={streak} season={progressData?.season ?? null} alltime={progressData?.alltime ?? null} crew={progressData?.crew ?? null}
                          cityName={cityName} canPlay={canPlay} onPlay={play} onSeason={() => ranks('season')} onAllTime={() => ranks('alltime')}

@@ -1029,7 +1029,8 @@
     },
     "scope": {
       "city": "Мой город",
-      "world": "Мир"
+      "world": "Мир",
+      "friends": "Друзья"
     },
     "timeLeftMin": "До конца голосования меньше часа",
     "bestPerCity": "Лучшее фото каждого города",
@@ -1132,7 +1133,20 @@
     "seasonEndsAt": "Сезон закончится {{date}}",
     "preSeason": "Предсезонье · первый сезон {{date}}",
     "hintPoints": "Очки: играй в Daily Challenge и попади в топ-3.",
-    "hintPreSeason": "Предсезонье: очки уже считаются, медали появятся с первым сезоном."
+    "hintPreSeason": "Предсезонье: очки уже считаются, медали появятся с первым сезоном.",
+    "friends": {
+      "first": "Ты 1-й среди друзей.",
+      "photoBehind_one": "Ты {{rank}} среди друзей. {{count}} лайк, чтобы обогнать {{name}}.",
+      "photoBehind_few": "Ты {{rank}} среди друзей. {{count}} лайка, чтобы обогнать {{name}}.",
+      "photoBehind_many": "Ты {{rank}} среди друзей. {{count}} лайков, чтобы обогнать {{name}}.",
+      "photoBehind_other": "Ты {{rank}} среди друзей. {{count}} лайка, чтобы обогнать {{name}}.",
+      "pointsBehind_one": "Ты {{rank}} среди друзей. {{count}} очко, чтобы обогнать {{name}}.",
+      "pointsBehind_few": "Ты {{rank}} среди друзей. {{count}} очка, чтобы обогнать {{name}}.",
+      "pointsBehind_many": "Ты {{rank}} среди друзей. {{count}} очков, чтобы обогнать {{name}}.",
+      "pointsBehind_other": "Ты {{rank}} среди друзей. {{count}} очка, чтобы обогнать {{name}}.",
+      "noneTitle": "Добавь друзей, чтобы у тебя был свой рейтинг",
+      "noneBody": "Ты и твои друзья, с цифрами Мира."
+    }
   },
   "rivals": {
     "title": "Ты vs {{city}}",

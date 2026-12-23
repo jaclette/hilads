@@ -47,7 +47,9 @@
     "friendArrivalLabel": "Friends landing",
     "friendArrivalSub": "When a friend arrives in a city",
     "dailyLabel": "Daily Challenge drop",
-    "dailySub": "The new challenge every morning"
+    "dailySub": "The new challenge every morning",
+    "friendPhotoLabel": "Friends' photos and streaks",
+    "friendPhotoSub": "When a friend posts or nudges you, a streak ends tonight, or you get a country stamp"
   },
   "away": {
     "title": "While you were away",

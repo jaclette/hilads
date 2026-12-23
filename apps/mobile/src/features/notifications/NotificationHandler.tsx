@@ -473,6 +473,17 @@ function resolvePushRoute(data: NotifData): string | null {
       if (data.topicId) return `/topic/${data.topicId}`;
       return serverLink(data) ?? '/notifications';
 
+    // Friends today (2026-12-23): a friend's photo (side by side once I posted, else "post yours to see theirs").
+    case 'friend_posted':
+    case 'friend_posted_group':
+    case 'friend_nudge':
+    case 'friend_streaks_ending': {
+      track('friend_posted_push_opened', { type: data.type });
+      const actor = (data as { actorId?: string }).actorId;
+      if (data.type === 'friend_posted' && typeof actor === 'string' && /^[a-f0-9]{32}$/.test(actor)) return `/friend-today/${actor}?source=push`;
+      return '/(tabs)/today';
+    }
+
     case 'daily_digest': {
       // The digest can arrive the day after (cap reached) → its own date.
       const date = (data as { date?: string }).date;

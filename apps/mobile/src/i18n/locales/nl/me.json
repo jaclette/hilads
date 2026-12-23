@@ -192,7 +192,8 @@
     "earlyPlayer": "Vroege speler · erbij vóór {{season}}",
     "guessedIt": "Goed geraden · {{season}}",
     "edit": "Bewerken",
-    "editA11y": "Je profiel bewerken"
+    "editA11y": "Je profiel bewerken",
+    "tabFriends": "Vrienden"
   },
   "points": {
     "title": "Zo verdien je punten",

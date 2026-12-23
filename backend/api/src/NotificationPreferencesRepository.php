@@ -44,6 +44,7 @@ class NotificationPreferencesRepository
             'results_push'         => true,   // yesterday's results in the bell
             'rank_push'            => true,   // my rank changes
             'stamp_push'           => true,   // stamps, Local Pass
+            'friend_photo_push'    => true,   // friends today: a friend posted, a nudge, streaks ending, a country stamp
             'reminder_push'        => true,   // the evening reminder (and the city streak at risk)
             // Quiet hours, minutes in the user's local time (null = off): no push between them.
             'quiet_start'          => null,

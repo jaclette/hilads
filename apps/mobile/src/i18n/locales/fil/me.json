@@ -192,7 +192,8 @@
     "earlyPlayer": "Maagang player · sumali bago ang {{season}}",
     "guessedIt": "Tama ang hula · {{season}}",
     "edit": "I-edit",
-    "editA11y": "I-edit ang profile mo"
+    "editA11y": "I-edit ang profile mo",
+    "tabFriends": "Kaibigan"
   },
   "points": {
     "title": "Paano makakuha ng points",

@@ -47,7 +47,9 @@
     "friendArrivalLabel": "好友落地",
     "friendArrivalSub": "好友到达某个城市时",
     "dailyLabel": "新的 Daily Challenge",
-    "dailySub": "每天早上的新挑战"
+    "dailySub": "每天早上的新挑战",
+    "friendPhotoLabel": "好友的照片和连续记录",
+    "friendPhotoSub": "好友发布或提醒你、连续记录今晚结束、或你获得国家印章时"
   },
   "away": {
     "title": "你不在的时候",

@@ -7,13 +7,13 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { CityFlag } from './CityName';
 
 /**
- * A compact two-way toggle with a sliding thumb (globe icon "World" | flag "Saigon"), sized to its labels
+ * A compact two- or three-way toggle (World | Saigon | Friends, 2026-12-23) with a sliding thumb (globe icon "World" | flag "Saigon"), sized to its labels
  * (not the full width), a selection haptic on change; no slide with reduce motion.
  */
 export type ToggleOption<K extends string> = { key: K; label: string; emoji?: string; icon?: ComponentProps<typeof Ionicons>['name']; flag?: string | null };
 
 export function ScopeToggle<K extends string>({ options, value, onChange, testID }: {
-  options: [ToggleOption<K>, ToggleOption<K>]; value: K; onChange: (k: K) => void; testID?: string;
+  options: [ToggleOption<K>, ToggleOption<K>, ...ToggleOption<K>[]]; value: K; onChange: (k: K) => void; testID?: string;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -39,7 +39,7 @@ export function ScopeToggle<K extends string>({ options, value, onChange, testID
   };
   return (
     <View style={styles.wrap} accessibilityRole="tablist" testID={testID}>
-      {boxes.length === 2 && <Animated.View pointerEvents="none" style={[styles.thumb, { left: x, width: w }]} />}
+      {boxes.filter(Boolean).length === options.length && <Animated.View pointerEvents="none" style={[styles.thumb, { left: x, width: w }]} />}
       {options.map((o, i) => {
         const on = o.key === value;
         return (

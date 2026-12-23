@@ -182,7 +182,8 @@
     "earlyPlayer": "얼리 플레이어 · {{season}} 전에 합류",
     "guessedIt": "정답 예측 · {{season}}",
     "edit": "편집",
-    "editA11y": "프로필 편집"
+    "editA11y": "프로필 편집",
+    "tabFriends": "친구"
   },
   "points": {
     "title": "포인트 받는 법",

@@ -202,7 +202,8 @@
     "earlyPlayer": "Joueur de la première heure · arrivé avant {{season}}",
     "guessedIt": "Pronostic gagnant · {{season}}",
     "edit": "Modifier",
-    "editA11y": "Modifier ton profil"
+    "editA11y": "Modifier ton profil",
+    "tabFriends": "Amis"
   },
   "points": {
     "title": "Comment gagner des points",

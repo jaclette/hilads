@@ -182,7 +182,8 @@
     "earlyPlayer": "Người chơi sớm · tham gia trước {{season}}",
     "guessedIt": "Đoán đúng · {{season}}",
     "edit": "Sửa",
-    "editA11y": "Sửa hồ sơ"
+    "editA11y": "Sửa hồ sơ",
+    "tabFriends": "Bạn bè"
   },
   "points": {
     "title": "Cách kiếm điểm",

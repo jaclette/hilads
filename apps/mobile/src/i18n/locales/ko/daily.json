@@ -881,7 +881,8 @@
     },
     "scope": {
       "city": "우리 도시",
-      "world": "전 세계"
+      "world": "전 세계",
+      "friends": "친구"
     },
     "timeLeftMin": "투표 마감까지 1시간도 안 남았어요",
     "bestPerCity": "도시별 베스트 사진",
@@ -956,7 +957,14 @@
     "seasonEndsAt": "시즌은 {{date}}에 끝나요",
     "preSeason": "프리시즌 · 첫 시즌 {{date}}",
     "hintPoints": "포인트: Daily Challenge에 참여하고 톱 3에 들어요.",
-    "hintPreSeason": "프리시즌: 포인트는 이미 쌓여요. 메달은 첫 시즌부터예요."
+    "hintPreSeason": "프리시즌: 포인트는 이미 쌓여요. 메달은 첫 시즌부터예요.",
+    "friends": {
+      "first": "친구 중 1위예요.",
+      "photoBehind_other": "친구 중 {{rank}}위예요. 좋아요 {{count}}개면 {{name}}님을 넘어요.",
+      "pointsBehind_other": "친구 중 {{rank}}위예요. {{count}}점이면 {{name}}님을 넘어요.",
+      "noneTitle": "친구를 추가하고 나만의 순위를 만들어요",
+      "noneBody": "나와 친구들, 월드와 같은 숫자로."
+    }
   },
   "rivals": {
     "title": "나 vs {{city}}",

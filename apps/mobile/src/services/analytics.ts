@@ -103,6 +103,22 @@ export type AnalyticsEvent =
   | 'friends_request_cancelled'     // { where }
   | 'friends_list_opened'           // { tab: friends | requests | sent, from }
   | 'friends_say_hi'                // { where }: the confirmation's Say hi
+  // Friends today and streaks (2026-12-23).
+  | 'friends_bar_shown'             // { friends, posted }
+  | 'friends_bubble_tapped'         // { friend_posted, me_posted, streak }
+  | 'friends_side_by_side_opened'   // { streak, source }
+  | 'friends_share_tapped'          // { streak }
+  | 'friend_nudge_sent'             // { where, streak }
+  | 'friend_posted_push_opened'     // { type }
+  | 'friend_suggestion_add_tapped'  // { where, reason }
+  // Friends ranking and friends' country stamps (2026-12-23).
+  | 'friends_ranking_opened'        // { friends, tab, period }
+  | 'passport_friends_opened'       // { stamps, countries }
+  | 'friend_stamp_empty_tapped'     // { country }
+  | 'plus_shown'                    // { where }
+  | 'plus_chip_tapped'              // { country }
+  | 'plus_button_tapped'            // {}
+  | 'friend_stamp_new'              // { country }
   | 'daily_proof_photo_taken'
   | 'daily_proof_retake'
   | 'daily_proof_settings_opened'

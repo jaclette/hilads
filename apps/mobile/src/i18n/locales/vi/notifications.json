@@ -47,7 +47,9 @@
     "friendArrivalLabel": "Bạn bè tới nơi",
     "friendArrivalSub": "Khi bạn bè tới một thành phố",
     "dailyLabel": "Daily Challenge mới",
-    "dailySub": "Thử thách mới mỗi sáng"
+    "dailySub": "Thử thách mới mỗi sáng",
+    "friendPhotoLabel": "Ảnh và chuỗi của bạn bè",
+    "friendPhotoSub": "Khi bạn bè đăng ảnh hoặc nhắc bạn, khi chuỗi sắp kết thúc tối nay, hoặc khi bạn nhận con dấu quốc gia"
   },
   "away": {
     "title": "Trong lúc bạn vắng",

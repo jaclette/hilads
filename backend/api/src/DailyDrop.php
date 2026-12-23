@@ -61,6 +61,8 @@ final class DailyDrop
         $out['winner'] = class_exists('WinnerChallenge') ? WinnerChallenge::sweep($now) : ['status' => 'not_loaded'];
         // A close missed by the drop (deployed or switched on after it): yesterday's planned day, the same day only.
         $out['winner_catch_up'] = class_exists('WinnerChallenge') ? WinnerChallenge::catchUp($now) : ['status' => 'not_loaded'];
+        // Friends' streaks (2026-12-23): "N streaks end tonight", two hours before the close, once a day. Never throws.
+        $out['friendStreaks'] = class_exists('FriendStreaks') ? FriendStreaks::sendEndingDue($now) : ['status' => 'not_loaded'];
         // Push tokens of uninstalled apps, from Expo's delivery receipts (2026-12-21). Never throws.
         $out['receipts'] = MobilePushService::checkReceipts();
         // Removed photos (2026-12-21): earlier removals' files leave public storage a few at a time, and kept copies

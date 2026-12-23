@@ -7,6 +7,24 @@ declare(strict_types=1);
 
 admin_require_login();
 
+// The Plus interest box (2026-12-23): shown in the Passport's Friends tab only while this is on (off by default).
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['plus_box'])) {
+    csrf_verify();
+    try {
+        $on = $_POST['plus_box'] === '1' ? '1' : '0';
+        $before = FriendCountries::plusOn();
+        Database::pdo()->prepare("INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES ('plus_box', ?, now(), ?)
+                                  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by")
+            ->execute([$on, admin_actor()]);
+        AdminAuth::log('app_settings.save', 'app_settings', 'plus_box', ['plus_box' => $before], ['plus_box' => $on === '1']);
+        flash_set('success', $on === '1' ? 'The Plus box is shown in the app.' : 'The Plus box is hidden.');
+    } catch (\Throwable $e) {
+        flash_set('error', $e->getMessage());
+    }
+    header('Location: /admin/friends');
+    exit;
+}
+
 $self  = '/admin/friends';
 $tz    = 'Asia/Ho_Chi_Minh';
 $view  = ($_GET['view'] ?? '') === 'daily' ? 'daily' : 'sum';
@@ -34,6 +52,15 @@ try {
     $error = 'Could not load the friendships.';
     $fs = $rq = [];
     $withFriend = 0;
+}
+// Friends today and streaks (2026-12-23): right now, whatever the range.
+try {
+    $streaks = class_exists('FriendStreaks') ? FriendStreaks::adminStats() : null;
+    $stampStats = class_exists('FriendCountries') ? FriendCountries::adminStats() : null;
+} catch (\Throwable $e) {
+    error_log('[admin/friends] streaks: ' . $e->getMessage());
+    $streaks = null;
+    $stampStats = null;
 }
 $real    = array_values(array_filter($fs, fn ($f) => $f['kind'] === 'real'));
 $jacF    = array_values(array_filter($fs, fn ($f) => $f['kind'] === 'jaclette'));
@@ -107,6 +134,42 @@ if ($error) echo '<div class="flash flash-error">' . ui_e($error) . '</div>';
         <div class="card kpi"><div class="label">Players with a friend</div><div class="value num"><?= $n($withFriend) ?></div>
             <div class="tile-note">now, all time (a friend with @jaclette only doesn't count)</div></div>
     </div>
+
+    <?php if ($streaks): ?>
+    <h3 style="margin:0 0 8px">Streaks today (<?= ui_e($streaks['date']) ?>)</h3>
+    <div class="grid kpis" style="margin-bottom:16px">
+        <div class="card kpi"><div class="label">Active streaks</div><div class="value num"><?= $n($streaks['activeStreaks']) ?></div>
+            <div class="tile-note">pairs of friends who both posted every challenge day since a missed one (1 day or more)</div></div>
+        <div class="card kpi"><div class="label">Longest streak</div><div class="value num"><?= $n($streaks['longest']) ?></div>
+            <div class="tile-note">days, between two real players</div></div>
+        <div class="card kpi"><div class="label">Nudges sent today</div><div class="value num"><?= $n($streaks['nudgesToday']) ?></div>
+            <div class="tile-note">all accounts</div></div>
+        <div class="card kpi"><div class="label">A friend posted today</div><div class="value num"><?= $streaks['withFriends'] ? round(100 * $streaks['friendPostedToday'] / $streaks['withFriends']) : 0 ?>%</div>
+            <div class="tile-note"><?= $n($streaks['friendPostedToday']) ?> of <?= $n($streaks['withFriends']) ?> players with a friend</div></div>
+    </div>
+    <?php endif; ?>
+
+    <?php if (!empty($stampStats)): $pl = $stampStats['plus']; $rate = fn (int $a, int $b): string => $b ? round(100 * $a / $b) . '%' : '–'; ?>
+    <h3 style="margin:0 0 8px">Country stamps and Plus</h3>
+    <div class="grid kpis" style="margin-bottom:12px">
+        <div class="card kpi"><div class="label">Players with a stamp</div><div class="value num"><?= $n($stampStats['withStamp']) ?></div>
+            <div class="tile-note">a friend in a country, both posted the same day</div></div>
+        <div class="card kpi"><div class="label">Stamps per player</div><div class="value num"><?= ui_e((string) $stampStats['avgStamps']) ?></div>
+            <div class="tile-note">average, among players with one</div></div>
+        <div class="card kpi"><div class="label">Most wanted countries</div>
+            <div class="tile-note" style="margin-top:6px"><?php if (!$stampStats['wanted']): ?>none yet<?php else: foreach ($stampStats['wanted'] as $cc => $c): ?><?= ui_e($flag((string) $cc) . $cc) ?> <?= $n($c) ?> &nbsp; <?php endforeach; endif; ?></div>
+            <div class="tile-note">"Find a friend in…" sheets opened and Plus chips, one per player, country and day</div></div>
+        <div class="card kpi"><div class="label">Plus funnel</div><div class="value num"><?= $n($pl['saw']) ?> → <?= $n($pl['chip']) ?> → <?= $n($pl['button']) ?></div>
+            <div class="tile-note">saw → tapped a country (<?= $rate($pl['chip'], $pl['saw']) ?>) → "Tell me when Plus opens" (<?= $rate($pl['button'], $pl['saw']) ?>)</div></div>
+    </div>
+    <form method="POST" action="/admin/friends" class="toolbar" style="margin-bottom:16px">
+        <?= csrf_input() ?>
+        <span class="hint" style="margin:0">Plus box in the app (an interest test: no price, no payment):</span>
+        <b><?= $pl['on'] ? 'Shown' : 'Hidden' ?></b>
+        <input type="hidden" name="plus_box" value="<?= $pl['on'] ? '0' : '1' ?>">
+        <button class="btn btn-sm <?= $pl['on'] ? '' : 'btn-primary' ?>" type="submit"><?= $pl['on'] ? 'Hide it' : 'Show it' ?></button>
+    </form>
+    <?php endif; ?>
 
     <?php if ($view === 'daily'): $max = max(1, ...array_map(fn ($d) => max($d['f'], $d['sent']), array_values($days))); ?>
     <div class="table-wrapper" style="margin-bottom:16px"><table class="data">

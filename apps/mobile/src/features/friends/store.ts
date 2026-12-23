@@ -7,6 +7,7 @@ import {
 } from '@/api/friendRequests';
 import { socket } from '@/lib/socket';
 import { track } from '@/services/analytics';
+import { clearFriendsToday, refreshFriendsToday } from './today';
 
 /**
  * Friends and friend requests, one shared store (2026-12-23, docs/mockups/friend-requests.html): the Hi People card,
@@ -101,11 +102,12 @@ export async function cancelRequest(id: string, where: FriendsWhere): Promise<bo
 export function useFriendsSync(enabled: boolean, userId: string | null): void {
   useEffect(() => {
     me = userId;
+    clearFriendsToday();
     if (!enabled) { set(EMPTY); setJust(null); return; }
     refreshFriends();
     const sub = AppState.addEventListener('change', s => { if (s === 'active') refreshFriends(); });
     let soon: ReturnType<typeof setTimeout> | null = null;
-    const later = () => { if (soon) clearTimeout(soon); soon = setTimeout(refreshFriends, 400); };
+    const later = () => { if (soon) clearTimeout(soon); soon = setTimeout(() => { refreshFriends(); void refreshFriendsToday(); }, 400); };
     const offs = ['friendRequestReceived', 'friendRequestAccepted', 'friendRequestCancelled', 'friendRequestDeclined'].map(e => socket.on(e, later));
     return () => { sub.remove(); if (soon) clearTimeout(soon); offs.forEach(off => off()); };
   }, [enabled, userId]);

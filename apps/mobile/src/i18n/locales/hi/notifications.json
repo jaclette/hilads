@@ -47,7 +47,9 @@
     "friendArrivalLabel": "दोस्तों का पहुंचना",
     "friendArrivalSub": "जब कोई दोस्त किसी शहर पहुंचे",
     "dailyLabel": "नया Daily Challenge",
-    "dailySub": "हर सुबह नया चैलेंज"
+    "dailySub": "हर सुबह नया चैलेंज",
+    "friendPhotoLabel": "दोस्तों की फ़ोटो और स्ट्रीक",
+    "friendPhotoSub": "जब कोई दोस्त पोस्ट करे या याद दिलाए, स्ट्रीक आज रात ख़त्म हो, या तुम्हें देश स्टैम्प मिले"
   },
   "away": {
     "title": "आपकी गैरमौजूदगी में",

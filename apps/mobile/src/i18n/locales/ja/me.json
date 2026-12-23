@@ -182,7 +182,8 @@
     "earlyPlayer": "アーリープレイヤー · {{season}} 開始前から参加",
     "guessedIt": "予想的中 · {{season}}",
     "edit": "編集",
-    "editA11y": "プロフィールを編集"
+    "editA11y": "プロフィールを編集",
+    "tabFriends": "友だち"
   },
   "points": {
     "title": "ポイントのもらい方",

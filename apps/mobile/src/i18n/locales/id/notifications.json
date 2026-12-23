@@ -47,7 +47,9 @@
     "friendArrivalLabel": "Teman yang tiba",
     "friendArrivalSub": "Saat temanmu tiba di sebuah kota",
     "dailyLabel": "Daily Challenge baru",
-    "dailySub": "Tantangan baru tiap pagi"
+    "dailySub": "Tantangan baru tiap pagi",
+    "friendPhotoLabel": "Foto dan streak teman",
+    "friendPhotoSub": "Saat teman posting atau mencolekmu, streak berakhir malam ini, atau kamu dapat stempel negara"
   },
   "away": {
     "title": "Selama kamu pergi",

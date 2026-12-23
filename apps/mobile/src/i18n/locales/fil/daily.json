@@ -927,7 +927,8 @@
     },
     "scope": {
       "city": "City ko",
-      "world": "Mundo"
+      "world": "Mundo",
+      "friends": "Kaibigan"
     },
     "timeLeftMin": "Wala nang isang oras para mag-vote",
     "bestPerCity": "Best photo kada city",
@@ -1006,7 +1007,16 @@
     "seasonEndsAt": "Matatapos ang season sa {{date}}",
     "preSeason": "Pre-season · unang season {{date}}",
     "hintPoints": "Puntos: laruin ang Daily Challenge at pumasok sa top 3.",
-    "hintPreSeason": "Pre-season: bilang na ang puntos, may medalya simula sa unang season."
+    "hintPreSeason": "Pre-season: bilang na ang puntos, may medalya simula sa unang season.",
+    "friends": {
+      "first": "Ikaw ang 1st sa mga kaibigan mo.",
+      "photoBehind_one": "Ikaw ang {{rank}} sa mga kaibigan mo. {{count}} like para malampasan si {{name}}.",
+      "photoBehind_other": "Ikaw ang {{rank}} sa mga kaibigan mo. {{count}} like para malampasan si {{name}}.",
+      "pointsBehind_one": "Ikaw ang {{rank}} sa mga kaibigan mo. {{count}} point para malampasan si {{name}}.",
+      "pointsBehind_other": "Ikaw ang {{rank}} sa mga kaibigan mo. {{count}} points para malampasan si {{name}}.",
+      "noneTitle": "Magdagdag ng kaibigan para sa sarili mong ranking",
+      "noneBody": "Ikaw at ang mga kaibigan mo, gamit ang numero ng Mundo."
+    }
   },
   "rivals": {
     "title": "Ikaw vs {{city}}",
