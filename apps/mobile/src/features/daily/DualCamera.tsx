@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Platform, StyleSheet, Text, TouchableOpacity, View, type GestureResponderEvent } from 'react-native';
+import { ActivityIndicator, AppState, Linking, Modal, Platform, StyleSheet, Text, TouchableOpacity, View, type GestureResponderEvent } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
@@ -13,6 +13,7 @@ import { Space, FontSizes, Radius, Spacing, type ThemeColors } from '@/constants
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
 import { useModalStatusBar } from '@/lib/useModalStatusBar';
 import { Button, DualPhoto, IconButton } from '@/ui';
+import type { AnalyticsEvent } from '@/services/analytics';
 
 /**
  * The Daily photo camera, BeReal style (docs/dual-photo-audit.md). Android:
@@ -26,6 +27,12 @@ import { Button, DualPhoto, IconButton } from '@/ui';
  * "Dual" on the viewfinder turns the selfie off (one photo, as before); the
  * choice is remembered. No front camera, a switch that fails or never gets
  * ready: the photo goes alone, with a short notice, never a crash.
+ *
+ * A camera that is slow to open (2026-12-23 audit, docs in the commit): no automatic
+ * restart any more (the old 2.5 s watchdog cut a slow first opening short, twice, then
+ * left a black screen). "Starting the camera…" after 3 s, "Try again" after 7 s, which
+ * restarts it in place. The selfie's front camera gives up after 15 s; two failures in a
+ * row on a phone turn Dual off there, said once (the person can turn it back on).
  */
 
 export interface DualShot { main: string; selfie: string | null }
@@ -55,21 +62,30 @@ const DUAL_KEY = 'hilads_dual_photo';
 export async function dualPreferred(): Promise<boolean> {
   return (await AsyncStorage.getItem(DUAL_KEY).catch(() => null)) !== '0';
 }
+const FRONT_FAILS_KEY = 'hilads_dual_front_fails';
 const COUNTDOWN_FROM = 3;
-// Long enough for the watchdog's two restarts below (2 × (2.5 s + the gap)) and an opening.
-const FRONT_TIMEOUT_MS = 9000;
+// The selfie's front camera, then the photo goes alone ("Try again" restarts this wait).
+const FRONT_TIMEOUT_MS = 15000;
+// Front camera failures in a row on this phone that turn Dual off (said once).
+const FRONT_FAILS_OFF = 2;
 // A selfie shot that fails (the front camera still settling) is tried again, this many times.
 const SELFIE_RETRIES = 2;
 const SELFIE_RETRY_MS = 500;
-// A preview not ready by then is restarted (a black viewfinder), at most twice per camera.
-const WATCHDOG_MS = 2500;
-const WATCHDOG_MAX = 2;
+// A preview not ready: "Starting the camera…" after SLOW_MS, the "Try again" button after STUCK_MS.
+const SLOW_MS = 3000;
+const STUCK_MS = 7000;
 // Android: the gap between closing a camera and opening the next one, so the first has let go.
 const REOPEN_GAP_MS = 300;
 
 type Phase = 'main' | 'selfie' | 'review';
 
-export function DualCamera({ visible, initial, selfieFor = null, night = false, onRetakeMain, onCapture, onClose }: {
+/** The camera's events, for the caller to measure (the Daily photo flow adds its own props). */
+export type DualCameraEvent = Extract<AnalyticsEvent,
+  | 'daily_proof_camera_permission_asked' | 'daily_proof_camera_permission' | 'daily_proof_settings_opened'
+  | 'daily_proof_viewfinder_ready' | 'daily_proof_camera_slow' | 'daily_proof_camera_error' | 'daily_proof_camera_retry'
+  | 'daily_proof_dual_ready' | 'daily_proof_dual_failed'>;
+
+export function DualCamera({ visible, initial, selfieFor = null, night = false, onRetakeMain, onCapture, onClose, onEvent }: {
   visible: boolean;
   /** iOS hybrid / Add your face: the photo is taken (system camera, or already there); open on its selfie. */
   selfieFor?: string | null;
@@ -81,6 +97,7 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
   initial?: DualShot | null;
   onCapture: (shot: DualShot) => void;
   onClose: () => void;
+  onEvent?: (name: DualCameraEvent, extra?: Record<string, string | number | boolean | null>) => void;
 }) {
   const { t } = useTranslation('daily');
   const { t: tc } = useTranslation('common');
@@ -88,8 +105,17 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
   const shown = useModalStatusBar(visible, !!permission?.granted);
+  // Refused for good ("Don't allow" twice): the system shows no dialog any more, so the button opens Settings.
+  const blocked = !!permission && !permission.granted && permission.canAskAgain === false;
+  const askPermission = async () => {
+    if (blocked) { onEvent?.('daily_proof_settings_opened'); Linking.openSettings().catch(() => {}); return; }
+    onEvent?.('daily_proof_camera_permission_asked');
+    const r = await requestPermission().catch(() => null);
+    onEvent?.('daily_proof_camera_permission',
+      { result: !r ? null : r.granted ? 'allowed' : r.canAskAgain === false ? 'refused_permanently' : 'refused' });
+  };
   const camera = useRef<CameraView>(null);
 
   const [dual, setDual] = useState(true);
@@ -114,6 +140,11 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
   // front one), and two countdowns took two shots at once, the second one failing.
   const counting = useRef(false);
   const shooting = useRef(false);
+  const readyRef = useRef(false);   // the current camera reported ready (events once per opening)
+  const askedAt = useRef(Date.now());   // when the current camera was asked for (the ready event's ms)
+  const phaseRef = useRef<Phase>('main');
+  phaseRef.current = phase;
+  const unready = () => { readyRef.current = false; setReady(false); };
 
   useEffect(() => {
     AsyncStorage.getItem(DUAL_KEY).then(v => { if (v === '0') setDual(false); }).catch(() => {});
@@ -130,7 +161,7 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
   // Each opening starts over (or on the shots to review again).
   const onShow = () => {
     clearTimers();
-    setReady(false); setTaking(false); setCount(null); setNotice(null); setWink(false); setLit(false);
+    unready(); setTaking(false); setCount(null); setNotice(null); setWink(false); setLit(false);
     setScreenFlash(night || isNight());
     setZoom(0);
     if (initial) { setMain(initial.main); setSelfie(initial.selfie); setPhase('review'); }
@@ -152,6 +183,7 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
     setDual(next);
     Haptics.selectionAsync().catch(() => {});
     AsyncStorage.setItem(DUAL_KEY, next ? '1' : '0').catch(() => {});
+    if (next) AsyncStorage.removeItem(FRONT_FAILS_KEY).catch(() => {});   // turned back on: two fresh tries
     // Off on the selfie screen: no selfie this time (the photo goes alone).
     if (!next && phase === 'selfie') { clearTimers(); setCount(null); setSelfie(null); setNotice(null); setPhase('review'); }
   };
@@ -162,15 +194,19 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
   const flashStyle = useAnimatedStyle(() => ({ opacity: flashOpacity.value }));
   const numStyle = useAnimatedStyle(() => ({ transform: [{ scale: numScale.value }] }));
 
+  const lastError = useRef<string | null>(null);
   const shoot = async (): Promise<string | null> => {
     if (!camera.current || shooting.current) return null;
     shooting.current = true;
     setTaking(true);
+    lastError.current = null;
     try {
       const pic = await camera.current.takePictureAsync({ quality: 0.9, skipProcessing: false });
+      if (!pic?.uri) lastError.current = 'no uri';
       return pic?.uri ?? null;
     } catch (e) {
       console.warn('[dual-camera] capture failed:', String(e));
+      lastError.current = String(e).slice(0, 200);
       return null;
     } finally {
       shooting.current = false;
@@ -178,25 +214,49 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
     }
   };
 
+  /**
+   * The selfie can't be taken (no front camera, one that never opens or won't shoot): the photo goes alone.
+   * Two in a row on this phone turn Dual off here, said once (Dual on the viewfinder turns it back on).
+   */
+  const frontGaveUp = async (reason: 'timeout' | 'mount' | 'capture', message: string | null = null) => {
+    clearTimers();
+    setCount(null);
+    const fails = Number(await AsyncStorage.getItem(FRONT_FAILS_KEY).catch(() => null) ?? 0) + 1;
+    AsyncStorage.setItem(FRONT_FAILS_KEY, String(fails)).catch(() => {});
+    const off = fails >= FRONT_FAILS_OFF;
+    onEvent?.('daily_proof_dual_failed', { reason, message, fails, turned_off: off });
+    if (off) { setDual(false); AsyncStorage.setItem(DUAL_KEY, '0').catch(() => {}); }
+    setNotice(t(off ? 'dual.frontOff' : 'dual.frontFailed'));
+    setPhase('review');
+  };
+  const armFrontTimer = () => {
+    if (frontTimer.current) clearTimeout(frontTimer.current);
+    frontTimer.current = setTimeout(() => { frontTimer.current = null; frontGaveUp('timeout'); }, FRONT_TIMEOUT_MS);
+  };
+
   /** Go to the selfie: the flash, the front camera, then the countdown once it's ready. */
   const toSelfie = () => {
     clearTimers();
-    setReady(false);
+    unready();
     setCount(null);
+    setNotice(null);
     setPhase('selfie');
     if (!reduced) flashOpacity.value = withSequence(withTiming(1, { duration: 80 }), withTiming(0, { duration: 320 }));
-    // A front camera that never gets ready (none, or a failed switch): the photo goes alone.
-    frontTimer.current = setTimeout(() => {
-      setNotice(t('dual.frontFailed'));
-      setPhase('review');
-    }, FRONT_TIMEOUT_MS);
+    armFrontTimer();
   };
 
   const takeMain = async () => {
     if (!ready || taking) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     const uri = await shoot();
-    if (!uri) return;
+    if (!uri) {
+      // The shot didn't work (a camera that closed under it): said, with "Try again" to restart it.
+      onEvent?.('daily_proof_camera_error', { phase: 'main', stage: 'capture', message: lastError.current });
+      setNotice(t('dual.shotFailed'));
+      setStuck(true);
+      return;
+    }
+    setNotice(null);
     setMain(uri);
     if (dual) toSelfie();
     else { setSelfie(null); setPhase('review'); }
@@ -227,15 +287,28 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
       setLit(false);
     }
     setWink(false);
-    if (uri) { setSelfie(uri); setNotice(null); }
-    else setNotice(t('dual.frontFailed'));
-    setPhase('review');
+    if (uri) {
+      setSelfie(uri); setNotice(null); setPhase('review');
+      AsyncStorage.removeItem(FRONT_FAILS_KEY).catch(() => {});
+    } else frontGaveUp('capture', lastError.current);
   };
 
   // The countdown starts when the front camera is ready: 3, 2, 1, snap.
   const onReady = () => {
+    if (!readyRef.current) {
+      readyRef.current = true;
+      const ms = Date.now() - askedAt.current;
+      onEvent?.('daily_proof_viewfinder_ready', { ms, phase, facing, attempt });
+      if (phase === 'selfie') onEvent?.('daily_proof_dual_ready', { ms, attempt });
+    }
     setReady(true);
-    if (phase !== 'selfie' || counting.current) return;
+    setStuck(false); setSlow(false);
+    if (phase === 'main' && notice === t('dual.shotFailed')) setNotice(null);
+    if (phase !== 'selfie') return;
+    startCountdown();
+  };
+  const startCountdown = () => {
+    if (counting.current) return;
     counting.current = true;
     if (frontTimer.current) { clearTimeout(frontTimer.current); frontTimer.current = null; }
     const step = (n: number) => {
@@ -254,22 +327,58 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
   // Opening the other camera. Android (CameraX) switches on the same view, as the chat's camera
   // does: a new view per camera opened before the old one let go of the hardware, and the preview
   // stayed black now and then. iOS keeps a view per camera (its ready event comes with a new view).
-  // Either way, a preview not ready in time is restarted (a short gap first on Android).
+  // A preview not ready: "Starting the camera…" after 3 s, "Try again" after 7 s (never restarted
+  // on its own: a slow first opening on Android takes seconds, and a restart started it over).
   const [attempt, setAttempt] = useState(0);
   const [gap, setGap] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [stuck, setStuck] = useState(false);
   const viewing = shown && !!permission?.granted && phase !== 'review';
-  useEffect(() => { setAttempt(0); }, [facing]);
   useEffect(() => {
-    if (!viewing || ready || gap || attempt >= WATCHDOG_MAX) return;
-    const id = setTimeout(() => {
-      console.warn('[dual-camera] preview not ready, restarting it:', facing, attempt + 1);
-      if (Platform.OS === 'android') {
-        setGap(true);
-        setTimeout(() => { setGap(false); setAttempt(a => a + 1); }, REOPEN_GAP_MS);
-      } else setAttempt(a => a + 1);
-    }, WATCHDOG_MS);
-    return () => clearTimeout(id);
-  }, [viewing, ready, gap, attempt, facing]);
+    if (!viewing || ready || gap) { setSlow(false); if (!viewing) setStuck(false); return; }
+    askedAt.current = Date.now();
+    setSlow(false); setStuck(false);
+    const a = setTimeout(() => { setSlow(true); onEvent?.('daily_proof_camera_slow', { phase, facing, attempt }); }, SLOW_MS);
+    const b = setTimeout(() => {
+      setStuck(true);
+      onEvent?.('daily_proof_camera_error', { phase, stage: 'timeout', message: `not ready after ${STUCK_MS / 1000} s`, attempt });
+    }, STUCK_MS);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [viewing, ready, gap, attempt, facing]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** "Try again": the camera restarts in place (a short gap first on Android, so the old one lets go). */
+  const retry = () => {
+    onEvent?.('daily_proof_camera_retry', { phase, attempt: attempt + 1 });
+    Haptics.selectionAsync().catch(() => {});
+    unready(); setStuck(false); setSlow(false);
+    if (phase === 'selfie') armFrontTimer();
+    if (Platform.OS === 'android') {
+      setGap(true);
+      setTimeout(() => { setGap(false); setAttempt(a => a + 1); }, REOPEN_GAP_MS);
+    } else setAttempt(a => a + 1);
+  };
+  // Leaving the app on the camera: no selfie countdown in the background (it shot a camera that had
+  // closed). Back: the permission read again (back from Settings), the countdown and its wait start over.
+  useEffect(() => {
+    if (!shown) return;
+    const sub = AppState.addEventListener('change', st => {
+      if (st === 'background') {
+        if (phaseRef.current === 'selfie' && !shooting.current) {
+          if (tick.current) clearTimeout(tick.current);
+          if (frontTimer.current) clearTimeout(frontTimer.current);
+          tick.current = frontTimer.current = null;
+          counting.current = false;
+          setCount(null);
+        }
+      } else if (st === 'active') {
+        getPermission().catch(() => {});
+        if (phaseRef.current === 'selfie' && !counting.current && !shooting.current) {
+          armFrontTimer();
+          if (readyRef.current) startCountdown();
+        }
+      }
+    });
+    return () => sub.remove();
+  }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
   const cameraKey = Platform.OS === 'ios' ? `${facing}-${attempt}` : `cam-${attempt}`;
 
   if (!permission) return null;
@@ -281,7 +390,7 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
           <View style={[styles.center, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
             <View style={styles.permIcon}><Ionicons name="camera-outline" size={34} color={colors.primaryOnTint} /></View>
             <Text style={styles.permText}>{tc('composer.cameraPermBody')}</Text>
-            <Button label={tc('camera.grant')} onPress={requestPermission} style={styles.stretch} />
+            <Button label={blocked ? tc('openSettings') : tc('camera.grant')} onPress={askPermission} style={styles.stretch} />
             <Button variant="secondary" label={tc('cancel')} onPress={onClose} style={styles.stretch} />
           </View>
         ) : phase === 'review' && main ? (
@@ -297,7 +406,7 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
                 {!!selfie && <Chip icon="close-circle-outline" label={t('dual.removeSelfie')} onPress={() => setSelfie(null)} />}
                 <Chip icon="refresh" label={t('dual.retakeAll')} onPress={() => {
                   if (onRetakeMain) { onRetakeMain(); return; }
-                  setMain(null); setSelfie(null); setNotice(null); setReady(false); setPhase('main');
+                  setMain(null); setSelfie(null); setNotice(null); unready(); setPhase('main');
                 }} />
               </View>
               <Button icon="checkmark" label={tc('camera.usePhoto')} onPress={() => onCapture({ main, selfie })} testID="camera-use" />
@@ -314,7 +423,12 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
               flash={phase === 'main' ? flash : 'off'}
               zoom={phase === 'main' ? zoom : 0}
               onCameraReady={onReady}
-              onMountError={() => { if (phase === 'selfie') { clearTimers(); setNotice(t('dual.frontFailed')); setPhase('review'); } }}
+              onMountError={e => {
+                const message = e?.message ?? null;
+                onEvent?.('daily_proof_camera_error', { phase, stage: 'mount', message, attempt });
+                if (phase === 'selfie') frontGaveUp('mount', message);
+                else setStuck(true);   // the photo's camera: "Try again" at once
+              }}
             />}
             {/* Pinch to zoom on the photo's viewfinder. */}
             {phase === 'main' && (
@@ -324,6 +438,20 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
             {phase === 'selfie' && main && (
               <View style={[styles.mainThumb, { top: top + 60 }]} pointerEvents="none">
                 <DualPhoto main={{ uri: main }} style={StyleSheet.absoluteFill} />
+              </View>
+            )}
+            {/* Not ready yet: "Starting the camera…", then "Try again" (restarts it in place). Never a black screen. */}
+            {!ready && (slow || stuck) && (
+              <View style={styles.starting} pointerEvents="box-none">
+                {!stuck && <ActivityIndicator color={colors.white} />}
+                <Text style={styles.startingText}>{t('dual.starting')}</Text>
+                {stuck && <Button icon="refresh" label={tc('retry')} onPress={retry} testID="camera-retry" />}
+              </View>
+            )}
+            {phase === 'main' && !!notice && <Text style={[styles.notice, { top: top + 60 }]}>{notice}</Text>}
+            {phase === 'main' && ready && stuck && (
+              <View style={[styles.retryAbove, { bottom: 130 + insets.bottom }]} pointerEvents="box-none">
+                <Button icon="refresh" label={tc('retry')} onPress={retry} />
               </View>
             )}
             <View style={[styles.topBar, { top }]} pointerEvents="box-none">
@@ -368,7 +496,7 @@ export function DualCamera({ visible, initial, selfieFor = null, night = false, 
                 {taking ? <ActivityIndicator color={colors.white} /> : <View style={styles.shutterInner} />}
               </TouchableOpacity>
               {phase === 'main' ? (
-                <TouchableOpacity style={styles.round} onPress={() => { setReady(false); setBackFacing(f => (f === 'back' ? 'front' : 'back')); }}
+                <TouchableOpacity style={styles.round} onPress={() => { unready(); setBackFacing(f => (f === 'back' ? 'front' : 'back')); }}
                                   disabled={taking} accessibilityRole="button" accessibilityLabel={tc('camera.flip')}>
                   <Ionicons name="camera-reverse-outline" size={28} color={colors.white} />
                 </TouchableOpacity>
@@ -422,6 +550,10 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   nowYou:    { fontSize: FontSizes.xl, fontWeight: '800', color: c.white, textShadowColor: c.photoBlurShade, textShadowRadius: 6 },
   count:     { fontSize: 96, lineHeight: 110, fontWeight: '800', color: c.white, textShadowColor: c.photoBlurShade, textShadowRadius: 10 },
   closeTop:  { position: 'absolute', left: Spacing.md },
+  starting:  { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', gap: Space.md, paddingHorizontal: Spacing.xl },
+  startingText: { color: c.white, fontSize: FontSizes.body, fontWeight: '700', textAlign: 'center', backgroundColor: c.photoButton,
+                  borderRadius: Radius.md, overflow: 'hidden', paddingVertical: Space.sm, paddingHorizontal: Space.md },
+  retryAbove: { position: 'absolute', left: Spacing.xl, right: Spacing.xl },
   notice:    { position: 'absolute', left: Spacing.md, right: Spacing.md, textAlign: 'center', color: c.white, fontSize: FontSizes.sm, fontWeight: '700',
                backgroundColor: c.photoButton, borderRadius: Radius.md, overflow: 'hidden', paddingVertical: Space.sm, paddingHorizontal: Space.md },
   reviewBar: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: Space.md, paddingHorizontal: Space.xl, paddingTop: Space.lg, backgroundColor: c.photoBlurShade },

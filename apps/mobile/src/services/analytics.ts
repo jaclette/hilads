@@ -90,6 +90,12 @@ export type AnalyticsEvent =
   | 'daily_proof_camera_permission_asked'
   | 'daily_proof_camera_permission'
   | 'daily_proof_camera_closed'
+  | 'daily_proof_viewfinder_ready'   // { ms, phase, facing, attempt } the dual camera's preview opened, ms since it was asked for
+  | 'daily_proof_camera_slow'       // { phase, facing } not ready after 3 s: "Starting the camera…" shown
+  | 'daily_proof_camera_error'      // { phase, stage: mount | capture | timeout, message }
+  | 'daily_proof_camera_retry'      // { phase, attempt } "Try again" tapped
+  | 'daily_proof_dual_ready'        // { ms } the selfie's front camera opened
+  | 'daily_proof_dual_failed'       // { reason: timeout | mount | capture, turned_off }
   | 'daily_proof_photo_taken'
   | 'daily_proof_retake'
   | 'daily_proof_settings_opened'

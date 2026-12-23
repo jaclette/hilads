@@ -33,7 +33,7 @@ import { StickerStep } from '@/features/event/StickerStep';
 import { EventStampThunk, isEventStampId } from '@/features/event/EventStamp';
 import { AndroidCameraCapture, type CameraEvent } from '@/features/chat/AndroidCameraCapture';
 import { clearDraft, keepFile, loadDraft, saveDraft } from '@/features/proof/draft';
-import { fetchAppConfig } from '@/api/appConfig';
+import { fetchAppConfig, lastKnownDualPhoto } from '@/api/appConfig';
 import { PlaceStep, type PlaceChoice, type Position } from '@/features/proof/PlaceStep';
 import { distance } from '@/features/today/format';
 import { defaultCurrency } from '@/features/daily/currency';
@@ -314,7 +314,10 @@ function DailyProofScreenContent() {
           Promise.race([fetchAppConfig().catch(() => null), new Promise<null>(r => setTimeout(() => r(null), 3000))]),
         ]);
         if (!alive) return;
-        setDualEnabled(config?.dualPhoto === true);
+        // No answer in 3 s: the switch as last read (UpdateGate reads it at launch), not "off".
+        const dualOn = config ? config.dualPhoto === true : (await lastKnownDualPhoto()) === true;
+        if (!alive) return;
+        setDualEnabled(dualOn);
         setToday(d);
         setSeasonalEvent(d.event);
         // Already posted today: "new proof" edits that one instead.
@@ -1053,6 +1056,7 @@ function DailyProofScreenContent() {
 
       {dualEnabled && (
         <DualCamera visible={cameraOpen} selfieFor={selfieFor} onCapture={gotShot} onClose={() => { measure('daily_proof_camera_closed', { camera: 'dual' }); setCameraOpen(false); }}
+                    onEvent={(name, extra) => measure(name, { camera: 'dual', ...extra })}
                     onRetakeMain={Platform.OS === 'ios' ? () => { setCameraOpen(false); setTimeout(takePhoto, 400); } : undefined}
                     night={today?.challenge?.theme?.key === 'night_out' || !!today?.challenge?.special?.id?.startsWith('halloween')} />
       )}
