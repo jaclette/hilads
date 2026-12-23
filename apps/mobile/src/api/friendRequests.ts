@@ -47,3 +47,41 @@ export async function fetchIncomingFriendRequestCount(): Promise<number> {
   const data = await api.get<{ count: number }>('/friend-requests/incoming-count');
   return data.count ?? 0;
 }
+
+// ── Friends screen (2026-12-23): GET /me/friends, everything in one call ─────
+
+export interface FriendPerson {
+  id: string;
+  username: string | null;
+  displayName: string;
+  photo: string | null;
+  country: string | null;
+  cityName: string | null;
+}
+export interface Friend extends FriendPerson { lastActiveAt: number | null }
+export interface FriendReq { id: string; createdAt: number; user: FriendPerson }
+export interface MyFriends {
+  friends:  Friend[];
+  incoming: FriendReq[];
+  outgoing: FriendReq[];
+}
+
+export async function fetchMyFriends(userId?: string | null): Promise<MyFriends> {
+  try {
+    const d = await api.get<Partial<MyFriends>>('/me/friends');
+    return { friends: d.friends ?? [], incoming: d.incoming ?? [], outgoing: d.outgoing ?? [] };
+  } catch (e) {
+    // An API without /me/friends yet (the update before the server): the older calls, without cities.
+    if (!userId) throw e;
+    const person = (id: string, name: string | null | undefined, photo: string | null | undefined): FriendPerson =>
+      ({ id, username: null, displayName: name ?? '?', photo: photo ?? null, country: null, cityName: null });
+    const req = (r: FriendRequest): FriendReq => ({ id: r.id, createdAt: Math.floor(Date.parse(r.created_at) / 1000) || 0,
+      user: person(r.other_user_id ?? '', r.other_display_name, r.other_photo_url) });
+    const [inc, out, fr] = await Promise.all([
+      fetchIncomingFriendRequests(), fetchOutgoingFriendRequests(),
+      api.get<{ friends: { id: string; displayName: string; avatarUrl?: string | null; thumbAvatarUrl?: string | null }[] }>(`/users/${userId}/friends?limit=50`),
+    ]);
+    return { incoming: inc.map(req), outgoing: out.map(req),
+             friends: (fr.friends ?? []).map(f => ({ ...person(f.id, f.displayName, f.thumbAvatarUrl ?? f.avatarUrl), lastActiveAt: null })) };
+  }
+}

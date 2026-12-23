@@ -28,5 +28,30 @@
     "unblockFailBody": "Probeer het opnieuw.",
     "emptyTitle": "Je hebt niemand geblokkeerd",
     "emptySub": "Geblokkeerde gebruikers zien jouw content niet, en jij niet die van hen."
+  },
+  "friends": {
+    "sentN": "Verstuurd · {{count}}",
+    "seeAllN": "Alles bekijken ({{count}})",
+    "seeAll": "Alles bekijken",
+    "yourFriends": "Je vrienden",
+    "requestsN_one": "{{count}} vriendschapsverzoek",
+    "requestsN_other": "{{count}} vriendschapsverzoeken",
+    "youreFriends": "Jullie zijn vrienden",
+    "youreFriendsWith": "Jij en {{name}} zijn nu vrienden",
+    "sayHi": "Zeg hoi",
+    "filter": "Vrienden",
+    "emptyFilter": "Nog geen vriendschapsverzoeken. Ze verschijnen hier.",
+    "tabFriends": "Vrienden",
+    "tabRequests": "Verzoeken",
+    "tabSent": "Verstuurd",
+    "cancelRequest": "Verzoek intrekken",
+    "active": "Actief {{when}}",
+    "ago": {
+      "now": "zojuist",
+      "min": "{{count}} min geleden",
+      "h": "{{count}} u geleden",
+      "d_one": "{{count}} dag geleden",
+      "d_other": "{{count}} dagen geleden"
+    }
   }
 }

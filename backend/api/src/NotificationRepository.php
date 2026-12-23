@@ -506,10 +506,14 @@ class NotificationRepository
      * Returns {items, nextCursor}.
      */
     public static function inbox(string $userId, array $categories = [], ?string $cursor = null, int $limit = 30,
-                                 bool $unseenOnly = false, array $blockedUserIds = []): array
+                                 bool $unseenOnly = false, array $blockedUserIds = [], array $types = []): array
     {
         $where = ['user_id = ?', self::bellExclusionSql()];
         $args  = [$userId];
+        if ($types !== []) {
+            $where[] = 'type IN (' . implode(',', array_fill(0, count($types), '?')) . ')';
+            array_push($args, ...$types);
+        }
         $categories = array_values(array_intersect($categories, NotificationCategory::ALL));
         if ($categories !== []) {
             $where[] = 'category IN (' . implode(',', array_fill(0, count($categories), '?')) . ')';

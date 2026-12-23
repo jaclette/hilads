@@ -19,11 +19,14 @@ import * as Haptics from 'expo-haptics';
 import { useApp } from '@/context/AppContext';
 import { canAccessProfile } from '@/lib/profileAccess';
 import {
-  deleteNotifications, fetchInbox, markNotificationCategoriesRead, markNotificationsRead, markNotificationsSeen,
+  deleteNotifications, fetchInbox, markNotificationCategoriesRead, markNotificationsRead, markNotificationsSeen, markNotificationTypesRead,
   markNotificationsUnread, NOTIF_CATEGORIES, type InboxItem, type NotifCategory,
 } from '@/api/notifications';
 import { Space, FontSizes, Radius, type ThemeColors } from '@/constants';
-import { Button, IconButton, Screen, ScreenHeader } from '@/ui';
+import { Avatar, Button, IconButton, Screen, ScreenHeader } from '@/ui';
+import { thumbUrl } from '@/lib/imageThumb';
+import { track } from '@/services/analytics';
+import { pendingCount, useFriends } from '@/features/friends/store';
 import { tint } from '@/ui/joy';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { InboxRow } from '@/features/notifications/InboxRow';
@@ -33,15 +36,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { patchNotifCounts, refreshNotifCounts, useNotifCounts } from '@/features/notifications/counts';
 import { PushOffBanner } from '@/features/notifications/PushOffBanner';
 
-type Filter = 'all' | NotifCategory;
+type Filter = 'all' | 'friends' | NotifCategory;
+/** The Friends filter (2026-12-23): requests and accepts, whatever their category. */
+const FRIEND_TYPES = ['friend_request_received', 'friend_request_accepted'];
 const SECTIONS: SectionKey[] = ['new', 'today', 'yesterday', 'week', 'earlier'];
-const EMPTY_ICON: Record<Filter, React.ComponentProps<typeof Ionicons>['name']> = { all: 'notifications-outline', ...CATEGORY_ICON };
+const EMPTY_ICON: Record<Filter, React.ComponentProps<typeof Ionicons>['name']> = { all: 'notifications-outline', friends: 'people-outline', ...CATEGORY_ICON };
 
 export default function NotificationsScreen() {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('notifications');
   const { t: tc } = useTranslation('common');
+  const { t: tm } = useTranslation('misc');
   const router = useRouter();
   // ?only=<item ids>: just the items the "While you were away" card stood for (its "+3"), until "All".
   const params = useLocalSearchParams<{ only?: string }>();
@@ -64,7 +70,8 @@ export default function NotificationsScreen() {
   const known = useRef(new Set<number>());   // ids already shown: new ones slide in
   const fresh = useRef(new Set<number>());
 
-  const categories = filter === 'all' ? undefined : [filter];
+  const categories = filter === 'all' || filter === 'friends' ? undefined : [filter];
+  const types = filter === 'friends' ? FRIEND_TYPES : undefined;
   // The filter shown now: an answer for another one (a chip tapped while loading) is dropped.
   const current = useRef(filter);
   current.current = filter;
@@ -73,7 +80,7 @@ export default function NotificationsScreen() {
     if (mode === 'more') setLoadingMore(true);
     const asked = filter;
     try {
-      const page = await fetchInbox({ categories, cursor: mode === 'more' ? cursor : null, limit: 30 });
+      const page = await fetchInbox({ categories, types, cursor: mode === 'more' ? cursor : null, limit: 30 });
       if (current.current !== asked) return;
       if (mode !== 'first') page.items.forEach(i => { if (!known.current.has(i.id)) fresh.current.add(i.id); });
       page.items.forEach(i => known.current.add(i.id));
@@ -178,6 +185,7 @@ export default function NotificationsScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     if (!reduced) sweep.value = withSequence(withTiming(-1, { duration: 0 }), withTiming(1, { duration: 650, easing: Easing.out(Easing.cubic) }));
     setItems(prev => prev?.map(i => ({ ...i, read: true })) ?? prev);
+    if (filter === 'friends') { markNotificationTypesRead(FRIEND_TYPES).then(refreshNotifCounts); return; }
     patchNotifCounts(c => ({ ...c, total: filter === 'all' ? 0 : Math.max(0, c.total - (c.unread[filter] ?? 0)),
       unread: filter === 'all' ? { social: 0, game: 0, plans: 0, city: 0, hilads: 0 } : { ...c.unread, [filter]: 0 } }));
     (filter === 'all' ? markNotificationsRead() : markNotificationCategoriesRead([filter])).then(refreshNotifCounts);
@@ -194,8 +202,12 @@ export default function NotificationsScreen() {
   }, [items, only]);
 
   // The counts come from their own call: the list itself also says whether something is unread (critique fix 5).
-  const anyUnread = (filter === 'all' ? counts.total > 0 : (counts.unread[filter] ?? 0) > 0) || !!items?.some(i => !i.read);
-  const chips: Filter[] = ['all', ...NOTIF_CATEGORIES];
+  const anyUnread = (filter === 'all' ? counts.total > 0 : filter === 'friends' ? false : (counts.unread[filter] ?? 0) > 0) || !!items?.some(i => !i.read);
+  const chips: Filter[] = ['all', 'friends', ...NOTIF_CATEGORIES];
+  const friends = useFriends();
+  const pendingFriends = pendingCount(friends);
+  // A declined request's row leaves for good (its notification deleted, no undo).
+  const gone = useCallback((item: InboxItem) => { setItems(prev => prev?.filter(i => i.id !== item.id) ?? prev); deleteNotifications(item.ids).then(refreshNotifCounts); }, []);
 
   return (
     <Screen>
@@ -215,13 +227,13 @@ export default function NotificationsScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           {chips.map(f => {
             const on = filter === f;
-            const n = f === 'all' ? counts.total : counts.unread[f] ?? 0;
+            const n = f === 'all' ? counts.total : f === 'friends' ? pendingFriends : counts.unread[f] ?? 0;
             return (
               <Pressable key={f} onPress={() => { Haptics.selectionAsync().catch(() => {}); setOnly(null); setFilter(f); }} accessibilityRole="tab"
                          accessibilityState={{ selected: on }} testID={`inbox-chip-${f}`}
                          style={[styles.chip, on && styles.chipOn]}>
-                {f !== 'all' && <Ionicons name={CATEGORY_ICON[f]} size={16} color={on ? colors.onSelected : colors.muted} />}
-                <Text style={[styles.chipText, on && styles.chipTextOn]}>{f === 'all' ? t('inbox.all') : t(`inbox.cat.${f}`)}</Text>
+                {f !== 'all' && <Ionicons name={f === 'friends' ? 'people-outline' : CATEGORY_ICON[f]} size={16} color={on ? colors.onSelected : colors.muted} />}
+                <Text style={[styles.chipText, on && styles.chipTextOn]}>{f === 'all' ? t('inbox.all') : f === 'friends' ? tm('friends.filter') : t(`inbox.cat.${f}`)}</Text>
                 {n > 0 && (
                   <View style={[styles.chipCount, on && styles.chipCountOn]}>
                     <Text style={[styles.chipCountText, on && styles.chipTextOn]}>{n > 99 ? '99+' : n}</Text>
@@ -234,6 +246,24 @@ export default function NotificationsScreen() {
       </View>
 
       <PushOffBanner />
+      {/* While requests are pending (2026-12-23): "N friend requests · first names · See all", always on top. */}
+      {pendingFriends > 0 && (
+        <Pressable style={styles.friendStrip} accessibilityRole="button" testID="inbox-friends-strip"
+                   onPress={() => { track('friends_entry_tapped', { entry: 'notifications', what: 'strip' }); router.push('/friends?tab=requests&from=notifications' as never); }}>
+          <View style={styles.stripFaces}>
+            {friends.incoming.slice(0, 2).map((r, i) => (
+              <View key={r.id} style={[styles.stripFace, { marginLeft: i ? -10 : 0, borderColor: colors.primaryTint }]}>
+                <Avatar uri={r.user.photo ? thumbUrl(r.user.photo) : null} name={r.user.displayName} size={30} fallback="color" />
+              </View>
+            ))}
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.stripTitle} numberOfLines={1}>{tm('friends.requestsN', { count: pendingFriends })}</Text>
+            <Text style={styles.stripNames} numberOfLines={1}>{friends.incoming.slice(0, 3).map(r => r.user.displayName).join(', ')}</Text>
+          </View>
+          <Text style={styles.stripLink} maxFontSizeMultiplier={1.3}>{tm('friends.seeAll')}</Text>
+        </Pressable>
+      )}
       {only && (
         <View style={styles.onlyBar}>
           <Text style={styles.onlyText} numberOfLines={1}>{t('away.title')}</Text>
@@ -251,7 +281,7 @@ export default function NotificationsScreen() {
             stickySectionHeadersEnabled={false}
             renderSectionHeader={({ section }) => <Text style={styles.section}>{t(`inbox.sec.${section.key}`)}</Text>}
             renderItem={({ item }) => {
-              const row = <InboxRow item={item} onPress={open} onToggleRead={toggleRead} onDelete={remove} />;
+              const row = <InboxRow item={item} onPress={open} onToggleRead={toggleRead} onDelete={remove} onGone={gone} />;
               if (!fresh.current.has(item.id) || reduced) return row;
               fresh.current.delete(item.id);
               return <Animated.View entering={FadeInDown.springify().damping(14)}>{row}</Animated.View>;
@@ -271,7 +301,7 @@ export default function NotificationsScreen() {
                 <View style={styles.emptyBubble}>
                   <Ionicons name={EMPTY_ICON[filter]} size={40} color={colors.primaryOnTint} />
                 </View>
-                <Text style={styles.emptyText}>{t(`inbox.empty.${filter}`)}</Text>
+                <Text style={styles.emptyText}>{filter === 'friends' ? tm('friends.emptyFilter') : t(`inbox.empty.${filter}`)}</Text>
               </View>
             )}
           />
@@ -313,6 +343,13 @@ function Skeleton() {
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   flex:          { flex: 1 },
+  friendStrip:   { flexDirection: 'row', alignItems: 'center', gap: Space.md, marginHorizontal: Space.lg, marginBottom: Space.sm, paddingVertical: Space.sm,
+                   paddingLeft: Space.md, paddingRight: Space.lg, minHeight: 56, borderRadius: Radius.card, backgroundColor: c.primaryTint },
+  stripFaces:    { flexDirection: 'row' },
+  stripFace:     { borderWidth: 2, borderRadius: 17 },
+  stripTitle:    { fontSize: FontSizes.sm, lineHeight: 19, fontWeight: '800', color: c.primaryOnTint },
+  stripNames:    { fontSize: FontSizes.xs, lineHeight: 16, fontWeight: '600', color: c.primaryOnTint },
+  stripLink:     { fontSize: FontSizes.sm, fontWeight: '800', color: c.primaryOnTint },
   headerRight:   { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   markAll:       { fontSize: FontSizes.sm, fontWeight: '800', color: c.primaryText },
   chips:         { paddingHorizontal: Space.lg, paddingBottom: Space.md, gap: Space.sm },

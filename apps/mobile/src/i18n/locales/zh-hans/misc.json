@@ -28,5 +28,28 @@
     "unblockFailBody": "再试一次吧。",
     "emptyTitle": "你还没有屏蔽任何人",
     "emptySub": "你屏蔽的人看不到你的内容，你也看不到他们的。"
+  },
+  "friends": {
+    "sentN": "已发送 · {{count}}",
+    "seeAllN": "查看全部（{{count}}）",
+    "seeAll": "查看全部",
+    "yourFriends": "你的好友",
+    "requestsN_other": "{{count}} 个好友请求",
+    "youreFriends": "你们已是好友",
+    "youreFriendsWith": "你和 {{name}} 已成为好友",
+    "sayHi": "打个招呼",
+    "filter": "好友",
+    "emptyFilter": "还没有好友请求，收到后会显示在这里。",
+    "tabFriends": "好友",
+    "tabRequests": "请求",
+    "tabSent": "已发送",
+    "cancelRequest": "取消请求",
+    "active": "{{when}}活跃",
+    "ago": {
+      "now": "刚刚",
+      "min": "{{count}} 分钟前",
+      "h": "{{count}} 小时前",
+      "d_other": "{{count}} 天前"
+    }
   }
 }

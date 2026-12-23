@@ -230,7 +230,9 @@
     "photos_other": "fotos",
     "likes_one": "curtida",
     "likes_many": "curtidas",
-    "likes_other": "curtidas"
+    "likes_other": "curtidas",
+    "friends_one": "amigo",
+    "friends_other": "amigos"
   },
   "week": {
     "title": "Semana perfeita 🔥",

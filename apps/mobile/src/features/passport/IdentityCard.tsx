@@ -20,7 +20,7 @@ import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
  * "HILADS PASSPORT" and Share, the photo, @username, "Local of <city>", "Since <month year>",
  * photos / likes / cities, then one decorative machine-readable line (hidden from screen readers).
  */
-export function IdentityCard({ name, photo, local, cityName, country, since, early = null, guessedIt = null, stats, mrz, onShare, onEdit, completeMark = false, onCompleteShown, compact = false }: {
+export function IdentityCard({ name, photo, local, cityName, country, since, early = null, guessedIt = null, stats, friends = null, mrz, onShare, onEdit, completeMark = false, onCompleteShown, compact = false }: {
   name: string;
   photo: string | null;
   local: boolean;
@@ -33,6 +33,8 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
   /** "Guessed it · {season}" (2026-12-10): my teaser guess was the answer. */
   guessedIt?: string | null;
   stats: { photos: number | null; likes: number | null; cities: number | null } | null;
+  /** The fourth tile (2026-12-23): my friends, "+N" while requests wait; it opens the Friends screen. */
+  friends?: { n: number | null; pending: number; onPress: () => void } | null;
   /** The decorative line's username and city (raw); no line when either can't be written in Latin capitals. */
   mrz: { username: string | null; city: string | null };
   onShare: () => void;
@@ -139,10 +141,22 @@ export function IdentityCard({ name, photo, local, cityName, country, since, ear
           {cells.map(([k, n]) => (
             <View key={k} style={[styles.stat, { backgroundColor: mode === 'dark' ? tint(ink.hex, 0.08) : colors.bg }]} accessible
                   accessibilityLabel={`${n ?? 0} ${t(`passportStats.${k}`, { count: n ?? 0 })}`}>
-              <Text style={[styles.statN, { color: ink.text }]} maxFontSizeMultiplier={1.4}>{n ?? '–'}</Text>
-              <Text style={[styles.statLabel, { color: ink.muted }]} numberOfLines={1} maxFontSizeMultiplier={1.4}>{t(`passportStats.${k}`, { count: n ?? 0 })}</Text>
+              <Text style={[styles.statN, { color: ink.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.4}>{n ?? '–'}</Text>
+              <Text style={[styles.statLabel, { color: ink.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.4}>{t(`passportStats.${k}`, { count: n ?? 0 })}</Text>
             </View>
           ))}
+          {friends && (
+            <Tappable onPress={friends.onPress} style={[styles.stat, { backgroundColor: mode === 'dark' ? tint(ink.hex, 0.08) : colors.bg }]} accessibilityRole="button"
+                      accessibilityLabel={`${friends.n ?? 0} ${t('passportStats.friends', { count: friends.n ?? 0 })}${friends.pending ? `, +${friends.pending}` : ''}`} testID="passport-friends-tile">
+              <View style={styles.statTop}>
+                <Text style={[styles.statN, { color: ink.text, flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={1.4}>{friends.n ?? '–'}</Text>
+                {friends.pending > 0 && (
+                  <Text style={[styles.statPlus, { color: colors.onCta, backgroundColor: colors.cta }]} maxFontSizeMultiplier={1.2}>+{friends.pending}</Text>
+                )}
+              </View>
+              <Text style={[styles.statLabel, { color: ink.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.4}>{t('passportStats.friends', { count: friends.n ?? 0 })}</Text>
+            </Tappable>
+          )}
         </View>
       )}
       {completeMark && (
@@ -221,7 +235,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   early:     { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Space.xs, paddingVertical: Space.xs, paddingHorizontal: Space.sm, borderRadius: Radius.full, maxWidth: '100%' },
   earlyText: { ...Type.caption, fontWeight: '700', flexShrink: 1 },
   stats:     { flexDirection: 'row', gap: Space.sm },
-  stat:      { flex: 1, alignItems: 'center', paddingVertical: Space.sm, borderRadius: Radius.card, gap: 2 },
+  stat:      { flex: 1, minWidth: 0, alignItems: 'center', paddingVertical: Space.sm, paddingHorizontal: 2, borderRadius: Radius.card, gap: 2 },
+  statTop:   { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: '100%' },
+  statPlus:  { fontSize: 11, lineHeight: 15, fontWeight: '800', paddingHorizontal: 5, borderRadius: 8, overflow: 'hidden' },
   statN:     { ...Type.title },
   statLabel: { ...Type.caption },
   mrzClip:   { overflow: 'hidden' },

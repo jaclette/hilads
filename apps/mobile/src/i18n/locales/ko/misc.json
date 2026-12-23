@@ -28,5 +28,28 @@
     "unblockFailBody": "다시 시도해 주세요.",
     "emptyTitle": "차단한 사람이 없어요",
     "emptySub": "차단한 사용자는 내 콘텐츠를 볼 수 없고, 나도 그 사람의 콘텐츠를 볼 수 없어요."
+  },
+  "friends": {
+    "sentN": "보낸 요청 · {{count}}",
+    "seeAllN": "모두 보기 ({{count}})",
+    "seeAll": "모두 보기",
+    "yourFriends": "내 친구",
+    "requestsN_other": "친구 요청 {{count}}개",
+    "youreFriends": "친구가 되었어요",
+    "youreFriendsWith": "{{name}}님과 친구가 되었어요",
+    "sayHi": "인사하기",
+    "filter": "친구",
+    "emptyFilter": "아직 친구 요청이 없어요. 오면 여기에 표시돼요.",
+    "tabFriends": "친구",
+    "tabRequests": "요청",
+    "tabSent": "보낸 요청",
+    "cancelRequest": "요청 취소",
+    "active": "{{when}} 활동",
+    "ago": {
+      "now": "방금",
+      "min": "{{count}}분 전",
+      "h": "{{count}}시간 전",
+      "d_other": "{{count}}일 전"
+    }
   }
 }

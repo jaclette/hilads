@@ -230,7 +230,9 @@
     "photos_other": "fotos",
     "likes_one": "me gusta",
     "likes_many": "me gusta",
-    "likes_other": "me gusta"
+    "likes_other": "me gusta",
+    "friends_one": "amigo",
+    "friends_other": "amigos"
   },
   "week": {
     "title": "Semana perfecta 🔥",

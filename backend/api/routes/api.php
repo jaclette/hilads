@@ -2400,6 +2400,13 @@ $router->add('GET', '/api/v1/friend-requests/incoming-count', function () {
     Response::json(['count' => FriendRequestRepository::incomingPendingCount($viewer['id'])]);
 });
 
+// GET /api/v1/me/friends - the Friends screen in one call (2026-12-23): my friends (flag, city, last activity),
+// the requests I received and the ones I sent, and their counts. Blocked, banned and deleted accounts left out.
+$router->add('GET', '/api/v1/me/friends', function () {
+    $viewer = AuthService::requireAuth();
+    Response::json(FriendRequestRepository::mine($viewer['id']));
+});
+
 // POST /api/v1/friend-requests/{id}/accept - receiver accepts a pending request.
 $router->add('POST', '/api/v1/friend-requests/{id}/accept', function (array $params) {
     $viewer = AuthService::requireAuth();
@@ -2447,8 +2454,7 @@ $router->add('POST', '/api/v1/friend-requests/{id}/accept', function (array $par
 });
 
 // POST /api/v1/friend-requests/{id}/decline - receiver declines a pending request.
-// Per spec: NO notification to sender (avoids awkwardness). WS event still
-// fires so an open profile screen on the sender's side returns to "Add friend".
+// Per spec: NO notification to sender (avoids awkwardness), and since 2026-12-23 no WS event either.
 $router->add('POST', '/api/v1/friend-requests/{id}/decline', function (array $params) {
     $viewer = AuthService::requireAuth();
     $id     = $params['id'] ?? '';
@@ -2468,7 +2474,7 @@ $router->add('POST', '/api/v1/friend-requests/{id}/decline', function (array $pa
     }
 
     FriendRequestRepository::setStatus($id, 'declined');
-    broadcastUserEventToWs($req['sender_id'], 'friendRequestDeclined', ['requestId' => $id]);
+    // No event to the sender (2026-12-23): a decline tells them nothing, their request still reads as sent.
 
     AnalyticsService::capture('friend_request_declined', $viewer['id'], [
         'request_id' => $id,
@@ -2493,7 +2499,7 @@ $router->add('DELETE', '/api/v1/friend-requests/{id}', function (array $params) 
     if ($req['sender_id'] !== $viewer['id']) {
         Response::json(['error' => 'Forbidden'], 403);
     }
-    if ($req['status'] !== 'pending') {
+    if (!in_array($req['status'], ['pending', 'declined'], true)) {
         Response::json(['error' => 'Request is no longer pending'], 409);
     }
 
@@ -8116,6 +8122,8 @@ $router->add('GET', '/api/v1/notifications/inbox', function () {
             max(1, min(50, (int) ($_GET['limit'] ?? 30))),
             ($_GET['unseen'] ?? '') === '1',
             $blocks['user_ids'] ?? [],
+            // ?types=a,b: only these types (the app's Friends filter, 2026-12-23).
+            array_values(array_filter(explode(',', (string) ($_GET['types'] ?? '')), static fn($x) => preg_match('/^[a-z_]{1,40}$/', $x) === 1)),
         );
         Response::json($page);
     });

@@ -18,6 +18,8 @@ import { HiChats } from '@/features/hi/HiChats';
 import { HiSearch } from '@/features/hi/HiSearch';
 import { newcomersOf, refreshHi, useHiCounts } from '@/features/hi/counts';
 import { lastHiView, rememberHiView, type HiView } from '@/features/hi/session';
+import { pendingCount, useFriends } from '@/features/friends/store';
+import { FriendRequestsCard, FriendsRow } from '@/features/friends/FriendsUI';
 
 /**
  * Hi (docs/mockups/hilads_hi_hub_mockup.html): one place for conversations and people, opened by the
@@ -33,6 +35,7 @@ export default function HiScreen() {
   const router = useRouter();
   const { account, identity, city } = useApp();
   const counts = useHiCounts();
+  const friendsState = useFriends();
   const params = useLocalSearchParams<{ view?: string; scope?: string }>();
 
   const [view, setViewRaw] = useState<HiView>(() =>
@@ -131,7 +134,7 @@ export default function HiScreen() {
           <Segmented
             options={[
               { key: 'chats' as const, label: t('hiHub.chats'), badge: counts.count },
-              { key: 'people' as const, label: t('hiHub.peopleTab') },
+              { key: 'people' as const, label: t('hiHub.peopleTab'), badge: account ? pendingCount(friendsState) : 0 },
             ]}
             value={view}
             onChange={setView} />
@@ -142,7 +145,18 @@ export default function HiScreen() {
         <HiSearch query={query} hub={hub} onPick={setQuery} />
       ) : view === 'people' ? (
         <MembersView key={peopleScope} world={peopleScope === 'world'} cityId={peopleScope === 'world' ? null : String(city?.channelId ?? '')}
-                     cityName={cityName} country={city?.country ?? null} query="" top={scopeSwitch} />
+                     cityName={cityName} country={city?.country ?? null} query="" top={(
+                       <>
+                         {/* Friends (2026-12-23): the requests card while one is pending, then "Your friends · N". */}
+                         {account && (
+                           <View style={styles.friends}>
+                             <FriendRequestsCard where="hi" />
+                             <FriendsRow where="hi" />
+                           </View>
+                         )}
+                         {scopeSwitch}
+                       </>
+                     )} />
       ) : (
         <ScrollView contentContainerStyle={styles.list}
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
@@ -194,6 +208,7 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
                  borderRadius: Radius.control, borderWidth: Border, borderColor: c.line, backgroundColor: c.bg2 },
   searchInput: { flex: 1, ...Type.body, color: c.text, paddingVertical: 0 },
   scope:       { marginTop: Space.sm },
+  friends:     { gap: Space.sm, marginTop: Space.sm },
   guest:       { ...Type.caption, fontWeight: '700', color: c.primaryOnTint, backgroundColor: c.primaryTint, borderRadius: Radius.control,
                  paddingHorizontal: Space.md, paddingVertical: Space.sm, overflow: 'hidden' },
   gate:        { padding: Space.md, gap: Space.sm, borderRadius: Radius.card, backgroundColor: c.bg2 },

@@ -28,5 +28,34 @@
     "unblockFailBody": "Попробуй ещё раз.",
     "emptyTitle": "Заблокированных пока нет",
     "emptySub": "Заблокированные не увидят твой контент, а ты — их."
+  },
+  "friends": {
+    "sentN": "Отправлено · {{count}}",
+    "seeAllN": "Смотреть все ({{count}})",
+    "seeAll": "Смотреть все",
+    "yourFriends": "Твои друзья",
+    "requestsN_one": "{{count}} запрос в друзья",
+    "requestsN_few": "{{count}} запроса в друзья",
+    "requestsN_many": "{{count}} запросов в друзья",
+    "requestsN_other": "{{count}} запроса в друзья",
+    "youreFriends": "Вы друзья",
+    "youreFriendsWith": "Теперь вы с {{name}} друзья",
+    "sayHi": "Поздороваться",
+    "filter": "Друзья",
+    "emptyFilter": "Пока нет запросов в друзья. Они появятся здесь.",
+    "tabFriends": "Друзья",
+    "tabRequests": "Запросы",
+    "tabSent": "Отправлено",
+    "cancelRequest": "Отменить запрос",
+    "active": "В сети {{when}}",
+    "ago": {
+      "now": "только что",
+      "min": "{{count}} мин назад",
+      "h": "{{count}} ч назад",
+      "d_one": "{{count}} день назад",
+      "d_few": "{{count}} дня назад",
+      "d_many": "{{count}} дней назад",
+      "d_other": "{{count}} дня назад"
+    }
   }
 }

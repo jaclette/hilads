@@ -15,6 +15,8 @@ import { relativeTime } from './NotifRow';
 import { rowText } from './inboxText';
 import { CATEGORY_ICON, categoryColor } from './categories';
 import { WaveButton } from '@/features/members/WaveButton';
+import { acceptRequest, declineRequest, useFriends } from '@/features/friends/store';
+import { AcceptButton } from '@/features/friends/FriendsUI';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 /** Game rows get a drawn icon instead of an avatar (critique fix 3, 2026-12-03: icons, not emoji). */
@@ -32,11 +34,13 @@ export const GAME_ICON: Record<string, IconName> = { daily_result: 'trophy-outli
  * comments, the time, and the photo on the right. Unread: the shared peach
  * ground and a peach dot (one look for every category). Swipe right: read / unread; swipe left: delete.
  */
-export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, onDelete }: {
+export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, onDelete, onGone }: {
   item: InboxItem;
   onPress: (item: InboxItem) => void;
   onToggleRead: (item: InboxItem) => void;
   onDelete: (item: InboxItem) => void;
+  /** The row leaves for good, no undo (a friend request declined right in it). */
+  onGone?: (item: InboxItem) => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors, theme } = useTheme();
@@ -114,13 +118,51 @@ export const InboxRow = memo(function InboxRow({ item, onPress, onToggleRead, on
         {(item.type === 'wave' || item.type === 'wave_back' || item.type === 'welcome') && item.actors[0]?.id ? (
           <WaveButton user={{ id: item.actors[0].id, displayName: item.actors[0].name }} initial={item.type === 'wave_back' ? 'mutual' : 'received'} source="notification" />
         ) : null}
+        {/* "X wants to be friends": Accept and decline right in the row, then "You're friends" (2026-12-23). */}
+        {item.type === 'friend_request_received' ? <FriendRowAction item={item} onGone={onGone} /> : null}
         {unread && <View style={styles.dot} />}
       </Pressable>
     </ReanimatedSwipeable>
   );
 });
 
+/** A friend request's row: Accept + decline while it's pending, "You're friends" once accepted, nothing otherwise. */
+function FriendRowAction({ item, onGone }: { item: InboxItem; onGone?: (item: InboxItem) => void }) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const tm = useTranslation('misc').t;
+  const friends = useFriends();
+  const requestId = typeof item.data?.requestId === 'string' ? item.data.requestId : null;
+  const actorId = item.actors[0]?.id ?? null;
+  if (!friends.loaded) return null;
+  const pending = requestId ? friends.incoming.find(r => r.id === requestId) : null;
+  if (pending) {
+    return (
+      <View style={styles.friendActions}>
+        <AcceptButton onPress={() => acceptRequest(pending.id, 'notification_row')} />
+        <Pressable style={styles.friendDecline} hitSlop={6} accessibilityRole="button" accessibilityLabel={tm('friendReq.decline')} testID="inbox-friend-decline"
+                   onPress={() => declineRequest(pending.id, 'notification_row').then(ok => { if (ok) onGone?.(item); })}>
+          <Ionicons name="close" size={18} color={colors.muted} />
+        </Pressable>
+      </View>
+    );
+  }
+  if (actorId && friends.friends.some(f => f.id === actorId)) {
+    return (
+      <View style={styles.friendsNow} testID="inbox-friends-now">
+        <Ionicons name="checkmark" size={14} color={colors.primaryOnTint} />
+        <Text style={styles.friendsNowText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{tm('friends.youreFriends')}</Text>
+      </View>
+    );
+  }
+  return null;
+}
+
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
+  friendActions:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  friendDecline:  { width: 38, height: 38, borderRadius: 19, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.bg2, alignItems: 'center', justifyContent: 'center' },
+  friendsNow:     { flexDirection: 'row', alignItems: 'center', gap: 4, height: 32, paddingHorizontal: Space.md, borderRadius: 16, backgroundColor: c.primaryTint },
+  friendsNowText: { fontSize: FontSizes.xs, fontWeight: '800', color: c.primaryOnTint },
   row:        { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingVertical: Space.md, paddingLeft: Space.lg, paddingRight: Space.xl, backgroundColor: c.bg },
   // Unread: one look for every category, the shared peach (critique fix 2, 2026-12-03); the category stays in the corner icon.
   rowUnread:  { backgroundColor: c.primaryTint },

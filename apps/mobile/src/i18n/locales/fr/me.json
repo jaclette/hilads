@@ -230,7 +230,9 @@
     "photos_other": "photos",
     "likes_one": "j'aime",
     "likes_many": "j'aime",
-    "likes_other": "j'aime"
+    "likes_other": "j'aime",
+    "friends_one": "ami",
+    "friends_other": "amis"
   },
   "week": {
     "title": "Semaine parfaite 🔥",

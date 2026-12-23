@@ -217,7 +217,9 @@
     "photos_one": "foto",
     "photos_other": "foto's",
     "likes_one": "like",
-    "likes_other": "likes"
+    "likes_other": "likes",
+    "friends_one": "vriend",
+    "friends_other": "vrienden"
   },
   "week": {
     "title": "Perfecte week 🔥",

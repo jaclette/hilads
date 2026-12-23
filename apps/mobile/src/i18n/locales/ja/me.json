@@ -204,7 +204,8 @@
   "passportStats": {
     "cities_other": "街",
     "photos_other": "写真",
-    "likes_other": "いいね"
+    "likes_other": "いいね",
+    "friends_other": "友だち"
   },
   "week": {
     "title": "パーフェクトウィーク 🔥",

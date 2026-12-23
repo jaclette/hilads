@@ -204,7 +204,8 @@
   "passportStats": {
     "cities_other": "thành phố",
     "photos_other": "ảnh",
-    "likes_other": "lượt thích"
+    "likes_other": "lượt thích",
+    "friends_other": "bạn bè"
   },
   "week": {
     "title": "Tuần hoàn hảo 🔥",

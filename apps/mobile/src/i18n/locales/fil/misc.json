@@ -28,5 +28,30 @@
     "unblockFailBody": "Subukan ulit.",
     "emptyTitle": "Wala ka pang bina-block",
     "emptySub": "Hindi makikita ng mga naka-block na user ang content mo, at hindi mo rin makikita ang sa kanila."
+  },
+  "friends": {
+    "sentN": "Naipadala · {{count}}",
+    "seeAllN": "Tingnan lahat ({{count}})",
+    "seeAll": "Tingnan lahat",
+    "yourFriends": "Mga kaibigan mo",
+    "requestsN_one": "{{count}} friend request",
+    "requestsN_other": "{{count}} friend request",
+    "youreFriends": "Magkaibigan na kayo",
+    "youreFriendsWith": "Magkaibigan na kayo ni {{name}}",
+    "sayHi": "Mag-hi",
+    "filter": "Mga kaibigan",
+    "emptyFilter": "Wala pang friend request. Lalabas sila rito.",
+    "tabFriends": "Mga kaibigan",
+    "tabRequests": "Mga request",
+    "tabSent": "Naipadala",
+    "cancelRequest": "I-cancel ang request",
+    "active": "Aktibo {{when}}",
+    "ago": {
+      "now": "ngayon lang",
+      "min": "{{count}} min ang nakalipas",
+      "h": "{{count}} oras ang nakalipas",
+      "d_one": "{{count}} araw ang nakalipas",
+      "d_other": "{{count}} araw ang nakalipas"
+    }
   }
 }

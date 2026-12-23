@@ -96,6 +96,13 @@ export type AnalyticsEvent =
   | 'daily_proof_camera_retry'      // { phase, attempt } "Try again" tapped
   | 'daily_proof_dual_ready'        // { ms } the selfie's front camera opened
   | 'daily_proof_dual_failed'       // { reason: timeout | mount | capture, turned_off }
+  // Friends (2026-12-23, docs/mockups/friend-requests.html)
+  | 'friends_entry_tapped'          // { entry: hi | notifications | passport, what: requests | sent | friends | tile | row | strip }
+  | 'friends_request_accepted'      // { where: hi | notifications | notification_row | passport | friends_screen | push | profile }
+  | 'friends_request_declined'      // { where }
+  | 'friends_request_cancelled'     // { where }
+  | 'friends_list_opened'           // { tab: friends | requests | sent, from }
+  | 'friends_say_hi'                // { where }: the confirmation's Say hi
   | 'daily_proof_photo_taken'
   | 'daily_proof_retake'
   | 'daily_proof_settings_opened'

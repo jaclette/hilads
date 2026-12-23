@@ -253,7 +253,11 @@
     "likes_one": "лайк",
     "likes_few": "лайка",
     "likes_many": "лайков",
-    "likes_other": "лайка"
+    "likes_other": "лайка",
+    "friends_one": "друг",
+    "friends_few": "друга",
+    "friends_many": "друзей",
+    "friends_other": "друга"
   },
   "week": {
     "title": "Идеальная неделя 🔥",

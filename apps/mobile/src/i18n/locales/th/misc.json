@@ -28,5 +28,28 @@
     "unblockFailBody": "ลองอีกครั้งนะ",
     "emptyTitle": "คุณยังไม่ได้บล็อกใคร",
     "emptySub": "ผู้ใช้ที่ถูกบล็อกจะไม่เห็นเนื้อหาของคุณ และคุณจะไม่เห็นของพวกเขา"
+  },
+  "friends": {
+    "sentN": "ส่งแล้ว · {{count}}",
+    "seeAllN": "ดูทั้งหมด ({{count}})",
+    "seeAll": "ดูทั้งหมด",
+    "yourFriends": "เพื่อนของคุณ",
+    "requestsN_other": "คำขอเป็นเพื่อน {{count}} รายการ",
+    "youreFriends": "เป็นเพื่อนกันแล้ว",
+    "youreFriendsWith": "คุณกับ {{name}} เป็นเพื่อนกันแล้ว",
+    "sayHi": "ทักทาย",
+    "filter": "เพื่อน",
+    "emptyFilter": "ยังไม่มีคำขอเป็นเพื่อน จะแสดงที่นี่",
+    "tabFriends": "เพื่อน",
+    "tabRequests": "คำขอ",
+    "tabSent": "ส่งแล้ว",
+    "cancelRequest": "ยกเลิกคำขอ",
+    "active": "ใช้งาน{{when}}",
+    "ago": {
+      "now": "เมื่อสักครู่",
+      "min": "{{count}} นาทีที่แล้ว",
+      "h": "{{count}} ชม. ที่แล้ว",
+      "d_other": "{{count}} วันที่แล้ว"
+    }
   }
 }

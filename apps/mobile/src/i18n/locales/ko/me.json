@@ -204,7 +204,8 @@
   "passportStats": {
     "cities_other": "개 도시",
     "photos_other": "장",
-    "likes_other": "좋아요"
+    "likes_other": "좋아요",
+    "friends_other": "친구"
   },
   "week": {
     "title": "퍼펙트 위크 🔥",

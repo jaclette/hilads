@@ -28,5 +28,30 @@
     "unblockFailBody": "Bitte versuch es noch mal.",
     "emptyTitle": "Du hast niemanden blockiert",
     "emptySub": "Blockierte Nutzer sehen deine Inhalte nicht, und du siehst ihre nicht."
+  },
+  "friends": {
+    "sentN": "Gesendet · {{count}}",
+    "seeAllN": "Alle ansehen ({{count}})",
+    "seeAll": "Alle ansehen",
+    "yourFriends": "Deine Freunde",
+    "requestsN_one": "{{count}} Freundschaftsanfrage",
+    "requestsN_other": "{{count}} Freundschaftsanfragen",
+    "youreFriends": "Ihr seid Freunde",
+    "youreFriendsWith": "Du und {{name}} seid jetzt Freunde",
+    "sayHi": "Hallo sagen",
+    "filter": "Freunde",
+    "emptyFilter": "Noch keine Freundschaftsanfragen. Sie erscheinen hier.",
+    "tabFriends": "Freunde",
+    "tabRequests": "Anfragen",
+    "tabSent": "Gesendet",
+    "cancelRequest": "Anfrage zurückziehen",
+    "active": "Aktiv {{when}}",
+    "ago": {
+      "now": "gerade eben",
+      "min": "vor {{count}} Min.",
+      "h": "vor {{count}} Std.",
+      "d_one": "vor {{count}} Tag",
+      "d_other": "vor {{count}} Tagen"
+    }
   }
 }

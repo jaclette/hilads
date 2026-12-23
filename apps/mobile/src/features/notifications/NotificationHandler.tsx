@@ -17,6 +17,7 @@ import { Linking } from 'react-native';
 import { useApp } from '@/context/AppContext';
 import { setupNotificationChannel, setupNotificationCategories } from '@/services/push';
 import { acceptFriendRequest, declineFriendRequest } from '@/api/friendRequests';
+import { refreshFriends } from '@/features/friends/store';
 import { resolveHangoutJoinRequest } from '@/api/topics';
 import { acceptInvitation, ignoreInvitation, acceptChallenge } from '@/api/challenges';
 import { sendWave } from '@/api/members';
@@ -186,7 +187,8 @@ function handleNotificationAction(data: NotifData, action: string): string | nul
 
   if (data.type === 'friend_request_received' && data.requestId) {
     const p = action === 'accept' ? acceptFriendRequest(data.requestId) : declineFriendRequest(data.requestId);
-    p.catch(err => console.warn('[push-action] friend request failed:', String(err)));
+    p.then(() => { track(action === 'accept' ? 'friends_request_accepted' : 'friends_request_declined', { where: 'push' }); refreshFriends(); })
+     .catch(err => console.warn('[push-action] friend request failed:', String(err)));
     return null; // friend request resolves in-place; no navigation
   }
 

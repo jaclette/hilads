@@ -204,7 +204,8 @@
   "passportStats": {
     "cities_other": "kota",
     "photos_other": "foto",
-    "likes_other": "suka"
+    "likes_other": "suka",
+    "friends_other": "teman"
   },
   "week": {
     "title": "Minggu sempurna 🔥",

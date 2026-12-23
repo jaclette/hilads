@@ -25,6 +25,7 @@ import { themeName } from '@/features/daily/themes';
 import { shortCityName } from '@/i18n/cityName';
 import { fetchPublicProfile, fetchUserEvents, fetchUserFriends, removeFriend } from '@/api/users';
 import { acceptFriendRequest, cancelFriendRequest, sendFriendRequest } from '@/api/friendRequests';
+import { refreshFriends } from '@/features/friends/store';
 import { takeProfileSource } from '@/lib/profileSource';
 import { fetchUserDaily } from '@/api/daily';
 import { fetchProfileCard, type Duel, type ProfileCard } from '@/api/profile';
@@ -157,23 +158,24 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
     if (friendState === 'friend') {
       Alert.alert(t('unfriendTitle'), t('unfriendBody', { name: handle }), [
         { text: t('cancel', { ns: 'common' }), style: 'cancel' },
-        { text: t('unfriendConfirm'), style: 'destructive', onPress: () => run(async () => { await removeFriend(user.id); setFriendState('none'); }) },
+        { text: t('unfriendConfirm'), style: 'destructive', onPress: () => run(async () => { await removeFriend(user.id); setFriendState('none'); refreshFriends(); }) },
       ]);
     } else if (friendState === 'pending_out') {
       Alert.alert(t('cancelReqTitle'), t('cancelReqBody', { name: handle }), [
         { text: t('keep'), style: 'cancel' },
         { text: t('cancelReqConfirm'), style: 'destructive', onPress: () => run(async () => {
-          if (pendingReqId) await cancelFriendRequest(pendingReqId);
-          setFriendState('none'); setPendingReqId(null);
+          if (pendingReqId) { await cancelFriendRequest(pendingReqId); track('friends_request_cancelled', { where: 'profile' }); }
+          setFriendState('none'); setPendingReqId(null); refreshFriends();
         }) },
       ]);
     } else if (friendState === 'pending_in') {
-      run(async () => { if (pendingReqId) await acceptFriendRequest(pendingReqId); setFriendState('friend'); setPendingReqId(null); });
+      run(async () => { if (pendingReqId) { await acceptFriendRequest(pendingReqId); track('friends_request_accepted', { where: 'profile' }); } setFriendState('friend'); setPendingReqId(null); refreshFriends(); });
     } else {
       run(async () => {
         const r = await sendFriendRequest(user.id, source);
         if (r.friend) { setFriendState('friend'); setPendingReqId(null); }
         else if (r.request) { setFriendState('pending_out'); setPendingReqId(r.request.id); }
+        refreshFriends();
       });
     }
   };

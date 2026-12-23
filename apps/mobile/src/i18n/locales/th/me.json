@@ -204,7 +204,8 @@
   "passportStats": {
     "cities_other": "เมือง",
     "photos_other": "รูป",
-    "likes_other": "ไลก์"
+    "likes_other": "ไลก์",
+    "friends_other": "เพื่อน"
   },
   "week": {
     "title": "สัปดาห์สมบูรณ์แบบ 🔥",

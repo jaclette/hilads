@@ -28,5 +28,28 @@
     "unblockFailBody": "請再試一次。",
     "emptyTitle": "你還沒封鎖任何人",
     "emptySub": "被封鎖的使用者看不到你的內容，你也看不到他們的。"
+  },
+  "friends": {
+    "sentN": "已送出 · {{count}}",
+    "seeAllN": "查看全部（{{count}}）",
+    "seeAll": "查看全部",
+    "yourFriends": "你的好友",
+    "requestsN_other": "{{count}} 個好友邀請",
+    "youreFriends": "你們已是好友",
+    "youreFriendsWith": "你和 {{name}} 已成為好友",
+    "sayHi": "打個招呼",
+    "filter": "好友",
+    "emptyFilter": "還沒有好友邀請，收到後會顯示在這裡。",
+    "tabFriends": "好友",
+    "tabRequests": "邀請",
+    "tabSent": "已送出",
+    "cancelRequest": "取消邀請",
+    "active": "{{when}}活躍",
+    "ago": {
+      "now": "剛剛",
+      "min": "{{count}} 分鐘前",
+      "h": "{{count}} 小時前",
+      "d_other": "{{count}} 天前"
+    }
   }
 }

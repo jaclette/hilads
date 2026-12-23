@@ -28,5 +28,30 @@
     "unblockFailBody": "फिर से कोशिश करें।",
     "emptyTitle": "आपने किसी को ब्लॉक नहीं किया है",
     "emptySub": "ब्लॉक किए गए यूज़र्स आपका कंटेंट नहीं देखेंगे, और आप उनका नहीं देखेंगे।"
+  },
+  "friends": {
+    "sentN": "भेजे गए · {{count}}",
+    "seeAllN": "सब देखें ({{count}})",
+    "seeAll": "सब देखें",
+    "yourFriends": "तुम्हारे दोस्त",
+    "requestsN_one": "{{count}} फ़्रेंड रिक्वेस्ट",
+    "requestsN_other": "{{count}} फ़्रेंड रिक्वेस्ट",
+    "youreFriends": "तुम दोस्त हो",
+    "youreFriendsWith": "तुम और {{name}} अब दोस्त हो",
+    "sayHi": "हाय बोलो",
+    "filter": "दोस्त",
+    "emptyFilter": "अभी कोई फ़्रेंड रिक्वेस्ट नहीं। आएँगी तो यहाँ दिखेंगी।",
+    "tabFriends": "दोस्त",
+    "tabRequests": "रिक्वेस्ट",
+    "tabSent": "भेजे गए",
+    "cancelRequest": "रिक्वेस्ट रद्द करो",
+    "active": "{{when}} सक्रिय",
+    "ago": {
+      "now": "अभी-अभी",
+      "min": "{{count}} मिनट पहले",
+      "h": "{{count}} घंटे पहले",
+      "d_one": "{{count}} दिन पहले",
+      "d_other": "{{count}} दिन पहले"
+    }
   }
 }

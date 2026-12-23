@@ -289,7 +289,13 @@
     "likes_two": "إعجابان",
     "likes_few": "إعجابات",
     "likes_many": "إعجابًا",
-    "likes_other": "إعجاب"
+    "likes_other": "إعجاب",
+    "friends_zero": "صديق",
+    "friends_one": "صديق",
+    "friends_two": "صديقان",
+    "friends_few": "أصدقاء",
+    "friends_many": "صديقًا",
+    "friends_other": "صديق"
   },
   "week": {
     "title": "أسبوع مثالي 🔥",

@@ -204,7 +204,8 @@
   "passportStats": {
     "cities_other": "座城市",
     "photos_other": "张照片",
-    "likes_other": "个赞"
+    "likes_other": "个赞",
+    "friends_other": "位好友"
   },
   "week": {
     "title": "完美一周 🔥",

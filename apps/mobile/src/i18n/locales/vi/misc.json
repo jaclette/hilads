@@ -28,5 +28,28 @@
     "unblockFailBody": "Thử lại nhé.",
     "emptyTitle": "Bạn chưa chặn ai",
     "emptySub": "Người bị chặn sẽ không thấy nội dung của bạn, và bạn cũng không thấy của họ."
+  },
+  "friends": {
+    "sentN": "Đã gửi · {{count}}",
+    "seeAllN": "Xem tất cả ({{count}})",
+    "seeAll": "Xem tất cả",
+    "yourFriends": "Bạn bè của bạn",
+    "requestsN_other": "{{count}} lời mời kết bạn",
+    "youreFriends": "Đã là bạn bè",
+    "youreFriendsWith": "Bạn và {{name}} đã là bạn bè",
+    "sayHi": "Chào một câu",
+    "filter": "Bạn bè",
+    "emptyFilter": "Chưa có lời mời kết bạn nào. Chúng sẽ hiện ở đây.",
+    "tabFriends": "Bạn bè",
+    "tabRequests": "Lời mời",
+    "tabSent": "Đã gửi",
+    "cancelRequest": "Hủy lời mời",
+    "active": "Hoạt động {{when}}",
+    "ago": {
+      "now": "vừa xong",
+      "min": "{{count}} phút trước",
+      "h": "{{count}} giờ trước",
+      "d_other": "{{count}} ngày trước"
+    }
   }
 }

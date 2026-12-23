@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { pendingCount, useFriends } from '@/features/friends/store';
 import { ScrollView, Text, View, StyleSheet } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -61,6 +62,12 @@ export default function PassportScreen() {
   const { colors } = useTheme();
   const { t, i18n: i18 } = useTranslation('me');
   const router = useRouter();
+  // Friends (2026-12-23): the shared store, for the fourth tile and the requests row.
+  const friendsState = useFriends();
+  const openFriends = (tab: 'friends' | 'requests', what: 'tile' | 'row') => {
+    track('friends_entry_tapped', { entry: 'passport', what });
+    router.push(`/friends?tab=${tab}&from=passport` as never);
+  };
   const reduceMotion = useReducedMotion();
   const { focus } = useLocalSearchParams<{ focus?: string }>();
   const scroller = useRef<ScrollViewInstance>(null);
@@ -222,7 +229,7 @@ export default function PassportScreen() {
       photos: best, local: account.mode === 'local', link, ask: true, tier: page?.levels?.tierKey ?? null,   // the viewer's line ("How many can you get in your city?"): on, 2026-12-03
     });
   };
-  const mineCounts: MineCounts = { photos: stats ? (stats.photos ?? stats.completed ?? 0) : null, spots: mine?.spots ?? null, friends: mine?.friends ?? null,
+  const mineCounts: MineCounts = { photos: stats ? (stats.photos ?? stats.completed ?? 0) : null, spots: mine?.spots ?? null, friends: friendsState.loaded ? friendsState.friends.length : mine?.friends ?? null,
                                    proposals: mine?.proposals ?? null, inReview: mine?.inReview ?? 0 };
   // "?focus=week" (How it works › Perfect week): scroll to the Perfect week once laid out.
   const onWeekLayout = (y: number) => {
@@ -253,6 +260,8 @@ export default function PassportScreen() {
             guessedIt={stats?.guessedIt?.season ?? null}
             stats={stats ? { photos: stats.photos ?? stats.completed, likes: stats.likesReceived ?? null, cities: stats.citiesPlayed ?? null }
               : ready ? null : { photos: null, likes: null, cities: null }}
+            friends={{ n: friendsState.loaded ? friendsState.friends.length : (mine?.friends ?? null), pending: pendingCount(friendsState),
+                       onPress: () => openFriends(pendingCount(friendsState) > 0 ? 'requests' : 'friends', 'tile') }}
             mrz={{ username: account.username ?? null, city: cardCity }}
             onShare={sharePassport}
             onEdit={from => editProfile(from === 'avatar' ? 'passport_avatar' : 'passport_edit_button')}
@@ -260,6 +269,16 @@ export default function PassportScreen() {
             onCompleteShown={completion.celebrated}
             compact={tab === 'progress' || tab === 'mine'}
           />
+          {/* Friend requests (2026-12-23): above the visitors, only while some wait. */}
+          {pendingCount(friendsState) > 0 && (
+            <Tappable style={styles.visitors} onPress={() => openFriends('requests', 'row')} accessibilityRole="button" testID="passport-friend-requests">
+              <Ionicons name="person-add-outline" size={20} color={colors.primaryOnTint} />
+              <Text style={styles.visitorsText} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                {t('friends.requestsN', { ns: 'misc', count: pendingCount(friendsState) })}
+              </Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.primaryOnTint} />
+            </Tappable>
+          )}
           {/* Profile visitors (2026-12-20): near the stats, only when someone came this week. */}
           {(stats?.profileVisitorsWeek ?? 0) > 0 && (
             <Tappable style={styles.visitors} onPress={() => router.push('/profile-visitors?source=profile_row' as never)} accessibilityRole="button"

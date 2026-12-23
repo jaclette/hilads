@@ -1,5 +1,7 @@
 import '@/polyfills'; // must be first - polyfills WeakRef for Hermes + old arch
 import '@/i18n';       // init i18next (sync, device-locale default) before any render
+import { useFriendsSync } from '@/features/friends/store';
+import { JustFriendsBanner } from '@/features/friends/FriendsUI';
 import { useNotifCountsSync } from '@/features/notifications/counts';
 import { useHiCountsSync } from '@/features/hi/counts';
 import * as Sentry from '@sentry/react-native';
@@ -174,6 +176,7 @@ function RootLayoutInner() {
   usePresence();              // sync online users list to AppContext
   useGlobalNotifications();        // always-on notification badge updates
   useNotifCountsSync(!!account && !booting);   // V6: unread counts per category (bell, cards, tab badges)
+  useFriendsSync(!!account && !booting, account?.id ?? null);       // friends + requests: one store for every badge (2026-12-23)
   useHiCountsSync(account ? null : identity?.guestId ?? null, city?.channelId ?? null, !booting && (!!account || !!identity?.guestId));   // the header Hi icon (members and guests)
   useEventChatNotifications();     // always-on unread event chat badge + preview updates
   useGlobalDmNotifications();      // always-on unread DM badge + global conversation rooms
@@ -323,6 +326,8 @@ function RootLayoutInner() {
       <ScoreCelebrationLaunchGate />
       {/* Scoring v2: the season's results, once a month. */}
       <SeasonResultGate />
+      {/* "You're friends with @x · Say hi" after an accept, wherever it happened (2026-12-23). */}
+      <JustFriendsBanner />
     </>
   );
 }

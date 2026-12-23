@@ -28,5 +28,28 @@
     "unblockFailBody": "Coba lagi ya.",
     "emptyTitle": "Kamu belum memblokir siapa pun",
     "emptySub": "Pengguna yang diblokir nggak bisa lihat kontenmu, dan kamu juga nggak lihat konten mereka."
+  },
+  "friends": {
+    "sentN": "Terkirim · {{count}}",
+    "seeAllN": "Lihat semua ({{count}})",
+    "seeAll": "Lihat semua",
+    "yourFriends": "Temanmu",
+    "requestsN_other": "{{count}} permintaan pertemanan",
+    "youreFriends": "Kalian sudah berteman",
+    "youreFriendsWith": "Kamu dan {{name}} sekarang berteman",
+    "sayHi": "Sapa",
+    "filter": "Teman",
+    "emptyFilter": "Belum ada permintaan pertemanan. Nanti muncul di sini.",
+    "tabFriends": "Teman",
+    "tabRequests": "Permintaan",
+    "tabSent": "Terkirim",
+    "cancelRequest": "Batalkan permintaan",
+    "active": "Aktif {{when}}",
+    "ago": {
+      "now": "baru saja",
+      "min": "{{count}} mnt lalu",
+      "h": "{{count}} jam lalu",
+      "d_other": "{{count}} hari lalu"
+    }
   }
 }

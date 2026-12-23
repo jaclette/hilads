@@ -83,10 +83,12 @@ export interface NotifCounts {
   badges: { chat: number; passport: number; ranks: number };
 }
 
-export async function fetchInbox(opts: { categories?: NotifCategory[]; cursor?: string | null; limit?: number; unseen?: boolean } = {}):
+export async function fetchInbox(opts: { categories?: NotifCategory[]; types?: string[]; cursor?: string | null; limit?: number; unseen?: boolean } = {}):
   Promise<{ items: InboxItem[]; nextCursor: string | null }> {
   const q = new URLSearchParams();
   if (opts.categories?.length) q.set('categories', opts.categories.join(','));
+  // Only these types (the Friends filter, 2026-12-23; an older API ignores it).
+  if (opts.types?.length) q.set('types', opts.types.join(','));
   if (opts.cursor) q.set('cursor', opts.cursor);
   if (opts.limit) q.set('limit', String(opts.limit));
   if (opts.unseen) q.set('unseen', '1');

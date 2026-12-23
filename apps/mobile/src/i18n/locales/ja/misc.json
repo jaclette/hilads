@@ -28,5 +28,28 @@
     "unblockFailBody": "もう一度お試しください。",
     "emptyTitle": "まだ誰もブロックしていません",
     "emptySub": "ブロックしたユーザーはあなたのコンテンツを見られず、あなたも相手のコンテンツを見られません。"
+  },
+  "friends": {
+    "sentN": "送信済み · {{count}}",
+    "seeAllN": "すべて見る（{{count}}）",
+    "seeAll": "すべて見る",
+    "yourFriends": "友だち",
+    "requestsN_other": "友だちリクエスト {{count}} 件",
+    "youreFriends": "友だちになりました",
+    "youreFriendsWith": "{{name}} と友だちになりました",
+    "sayHi": "あいさつする",
+    "filter": "友だち",
+    "emptyFilter": "まだ友だちリクエストはありません。届くとここに表示されます。",
+    "tabFriends": "友だち",
+    "tabRequests": "リクエスト",
+    "tabSent": "送信済み",
+    "cancelRequest": "リクエストを取り消す",
+    "active": "{{when}}にアクティブ",
+    "ago": {
+      "now": "たった今",
+      "min": "{{count}}分前",
+      "h": "{{count}}時間前",
+      "d_other": "{{count}}日前"
+    }
   }
 }

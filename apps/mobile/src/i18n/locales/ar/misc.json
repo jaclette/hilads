@@ -28,5 +28,38 @@
     "unblockFailBody": "حاول مرة أخرى.",
     "emptyTitle": "لم تحظر أحدًا",
     "emptySub": "لن يرى المستخدمون المحظورون محتواك، ولن ترى محتواهم."
+  },
+  "friends": {
+    "sentN": "المُرسلة · {{count}}",
+    "seeAllN": "عرض الكل ({{count}})",
+    "seeAll": "عرض الكل",
+    "yourFriends": "أصدقاؤك",
+    "requestsN_zero": "لا طلبات صداقة",
+    "requestsN_one": "طلب صداقة واحد",
+    "requestsN_two": "طلبا صداقة",
+    "requestsN_few": "{{count}} طلبات صداقة",
+    "requestsN_many": "{{count}} طلب صداقة",
+    "requestsN_other": "{{count}} طلب صداقة",
+    "youreFriends": "أصبحتما صديقين",
+    "youreFriendsWith": "أصبحت أنت و{{name}} صديقين",
+    "sayHi": "قل مرحبًا",
+    "filter": "الأصدقاء",
+    "emptyFilter": "لا توجد طلبات صداقة بعد. ستظهر هنا.",
+    "tabFriends": "الأصدقاء",
+    "tabRequests": "الطلبات",
+    "tabSent": "المُرسلة",
+    "cancelRequest": "إلغاء الطلب",
+    "active": "نشط {{when}}",
+    "ago": {
+      "now": "الآن",
+      "min": "منذ {{count}} د",
+      "h": "منذ {{count}} س",
+      "d_zero": "اليوم",
+      "d_one": "منذ يوم",
+      "d_two": "منذ يومين",
+      "d_few": "منذ {{count}} أيام",
+      "d_many": "منذ {{count}} يومًا",
+      "d_other": "منذ {{count}} يوم"
+    }
   }
 }
