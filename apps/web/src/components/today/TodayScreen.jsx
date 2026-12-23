@@ -106,6 +106,8 @@ export default function TodayScreen({ header, onOpenContest, onBannerAction }) {
         <WhileAwayCard account={account} openTrip={onOpenContest} />
         <ResultsCard account={account} />
         <Ticket data={data} countries={countries} loading={loading} />
+        {/* The daily winner trial (2026-12-23, as the app): "Today's winner sets the challenge of [day]", for everyone. */}
+        <WinnerTrialLine target={data?.challenge?.winnerSets} />
         {/* The campaign, while one runs: always here, the full postcard or the slim strip. */}
         <LaunchSeasonCard onOpen={onOpenContest} account={account} onAction={bannerAct} posted={!!data?.myProof} />
         {/* A seasonal event's countdown (teaser days). */}
@@ -188,6 +190,23 @@ function usePulseVisible(el) {
  * (the web opens the app modal: photos are posted from the app), then "You
  * played · See the world" once my photo is in. Tapping the photo opens the challenge.
  */
+/** The daily winner trial's line under the hero (the server sends the day; nothing otherwise). */
+function WinnerTrialLine({ target }) {
+  const { t, i18n } = useDc()
+  const shown = useRef(null)
+  useEffect(() => {
+    if (!target || shown.current === target) return
+    shown.current = target
+    track('winner_trial_line_shown', { target, platform_surface: 'web' })
+  }, [target])
+  if (!target) return null
+  let day = target
+  try { day = new Date(`${target}T12:00:00Z`).toLocaleDateString(i18n.language, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) } catch { /* the date as is */ }
+  return (
+    <p className="today-winner-trial"><Icon name="trophy-outline" size={15} />{t('winnerSets', { day })}</p>
+  )
+}
+
 /** "Challenge by @username" + flag + city on the hero (a day's winner's challenge); a guest gets the sign-up gate. */
 function WinnerBy({ credit }) {
   const { t } = useDc()

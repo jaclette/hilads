@@ -1173,7 +1173,7 @@
     "liveKicker": "Thử thách của bạn đang diễn ra",
     "seeAll": "Xem tất cả",
     "share": "Chia sẻ",
-    "challengeBy": "Thử thách của {{name}}",
+    "challengeBy": "Do {{name}} đặt",
     "errors": {
       "invalid_text": "Một câu, tối đa 60 ký tự.",
       "invalid_theme": "Hãy chọn một chủ đề.",
@@ -1185,6 +1185,12 @@
     },
     "hoursLeft_other": "Còn {{count}} giờ để gửi",
     "photosSoFar_other": "{{count}} ảnh đến giờ",
-    "fromCountries_other": "từ {{count}} quốc gia"
+    "fromCountries_other": "từ {{count}} quốc gia",
+    "trialLine": "Người thắng hôm nay sẽ đặt thử thách cho {{day}}",
+    "ownLanguage": "Viết bằng ngôn ngữ của bạn: Hilads sẽ dịch cho mọi người.",
+    "examplesLabel": "Ý tưởng",
+    "example1": "Khung cảnh từ cửa sổ của bạn lúc này",
+    "example2": "Một thứ màu đỏ trên phố của bạn",
+    "example3": "Hôm nay trong đĩa của bạn có gì"
   }
 }

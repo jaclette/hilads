@@ -1226,7 +1226,7 @@
     "liveKicker": "तुम्हारा चैलेंज लाइव है",
     "seeAll": "सब देखो",
     "share": "शेयर करो",
-    "challengeBy": "चैलेंज: {{name}}",
+    "challengeBy": "{{name}} ने तय किया",
     "errors": {
       "invalid_text": "एक वाक्य, ज़्यादा से ज़्यादा 60 अक्षर।",
       "invalid_theme": "एक थीम चुनो।",
@@ -1241,6 +1241,12 @@
     "photosSoFar_one": "अब तक {{count}} फ़ोटो",
     "photosSoFar_other": "अब तक {{count}} फ़ोटो",
     "fromCountries_one": "{{count}} देश से",
-    "fromCountries_other": "{{count}} देशों से"
+    "fromCountries_other": "{{count}} देशों से",
+    "trialLine": "आज का विजेता {{day}} का चैलेंज तय करेगा",
+    "ownLanguage": "अपनी भाषा में लिखें: Hilads इसे सबके लिए अनुवाद करेगा।",
+    "examplesLabel": "आइडिया",
+    "example1": "अभी आपकी खिड़की से नज़ारा",
+    "example2": "आपकी गली में कुछ लाल",
+    "example3": "आज आपकी थाली में क्या है"
   }
 }

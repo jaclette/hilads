@@ -1173,7 +1173,7 @@
     "liveKicker": "Tantanganmu sedang berlangsung",
     "seeAll": "Lihat semua",
     "share": "Bagikan",
-    "challengeBy": "Tantangan dari {{name}}",
+    "challengeBy": "Ditentukan oleh {{name}}",
     "errors": {
       "invalid_text": "Satu kalimat, maksimal 60 karakter.",
       "invalid_theme": "Pilih tema.",
@@ -1185,6 +1185,12 @@
     },
     "hoursLeft_other": "Sisa {{count}} jam untuk mengirim",
     "photosSoFar_other": "{{count}} foto sejauh ini",
-    "fromCountries_other": "dari {{count}} negara"
+    "fromCountries_other": "dari {{count}} negara",
+    "trialLine": "Pemenang hari ini menentukan tantangan {{day}}",
+    "ownLanguage": "Tulis dalam bahasamu sendiri: Hilads menerjemahkannya untuk semua orang.",
+    "examplesLabel": "Ide",
+    "example1": "Pemandangan dari jendelamu sekarang",
+    "example2": "Sesuatu yang merah di jalanmu",
+    "example3": "Isi piringmu hari ini"
   }
 }

@@ -981,7 +981,8 @@
       "subOff_one": "Your photo has {{count}} like. The top 3 win up to +{{points}}.",
       "subOff_other": "Your photo has {{count}} likes. The top 3 win up to +{{points}}."
     },
-    "winnerBy": "Challenge by {{name}}"
+    "winnerBy": "Set by {{name}}",
+    "winnerSets": "Today's winner sets the challenge of {{day}}"
   },
   "scoreWin": {
     "close": "Close",

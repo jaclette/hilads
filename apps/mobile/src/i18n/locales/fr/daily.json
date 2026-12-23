@@ -1272,7 +1272,7 @@
     "liveKicker": "Ton défi est en ligne",
     "seeAll": "Tout voir",
     "share": "Partager",
-    "challengeBy": "Défi de {{name}}",
+    "challengeBy": "Choisi par {{name}}",
     "errors": {
       "invalid_text": "Une phrase, 60 caractères maximum.",
       "invalid_theme": "Choisis un thème.",
@@ -1290,6 +1290,12 @@
     "photosSoFar_other": "{{count}} photos pour l'instant",
     "fromCountries_one": "depuis {{count}} pays",
     "fromCountries_many": "depuis {{count}} pays",
-    "fromCountries_other": "depuis {{count}} pays"
+    "fromCountries_other": "depuis {{count}} pays",
+    "trialLine": "Le gagnant du jour choisit le défi du {{day}}",
+    "ownLanguage": "Écris-le dans ta langue : Hilads le traduit pour tout le monde.",
+    "examplesLabel": "Idées",
+    "example1": "La vue de ta fenêtre en ce moment",
+    "example2": "Quelque chose de rouge dans ta rue",
+    "example3": "Ce qu'il y a dans ton assiette aujourd'hui"
   }
 }

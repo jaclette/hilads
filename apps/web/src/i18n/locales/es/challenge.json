@@ -1009,7 +1009,8 @@
       "subOff_one": "Tu foto tiene {{count}} me gusta. El top 3 gana hasta +{{points}}.",
       "subOff_other": "Tu foto tiene {{count}} me gusta. El top 3 gana hasta +{{points}}."
     },
-    "winnerBy": "Reto de {{name}}"
+    "winnerBy": "Elegido por {{name}}",
+    "winnerSets": "El ganador de hoy elige el reto del {{day}}"
   },
   "scoreWin": {
     "close": "Cerrar",

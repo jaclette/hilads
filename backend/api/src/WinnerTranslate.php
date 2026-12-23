@@ -17,13 +17,18 @@ final class WinnerTranslate
 {
     public const MODEL = 'claude-opus-5-5';
 
-    public static function translate(string $english): array
+    /**
+     * $from: the language it was written in (the player's, daily trial 2026-12-23). From English: the 18 others; from
+     * another language: every other one, English included.
+     */
+    public static function translate(string $english, string $from = 'en'): array
     {
         $key = trim((string) getenv('ANTHROPIC_API_KEY'));
         if ($key === '' || !class_exists(Client::class)) {
             return [];
         }
-        $locales = DailyI18n::others();
+        $from = in_array($from, DailyI18n::LOCALES, true) ? $from : 'en';
+        $locales = array_values(array_filter(DailyI18n::LOCALES, static fn(string $l) => $l !== $from));
         $schema  = ['type' => 'object', 'additionalProperties' => false, 'required' => $locales,
                     'properties' => array_fill_keys($locales, ['type' => 'string'])];
         $prompt = "Translate this photo challenge from the Hilads app into each language below. It is one short sentence "
@@ -31,6 +36,7 @@ final class WinnerTranslate
             . "would say it; address the player informally (tu, du, tú...). Keep the brand name Hilads in Latin letters. "
             . "Keep the meaning exact; add nothing.\n\nLanguages (keys): " . implode(', ', $locales)
             . " (pt-br Brazilian, pt-pt European Portuguese, zh-hans Simplified, zh-hant Traditional Chinese, fil Filipino).\n\n"
+            . ($from !== 'en' ? "It is written in the language with key {$from}.\n\n" : '')
             . "Challenge: " . $english;
 
         $client  = new Client(apiKey: $key);

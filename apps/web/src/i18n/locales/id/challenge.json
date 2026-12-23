@@ -943,7 +943,8 @@
       "subOff_one": "Fotomu punya {{count}} suka. Top 3 dapat hingga +{{points}}.",
       "subOff_other": "Fotomu punya {{count}} suka. Top 3 dapat hingga +{{points}}."
     },
-    "winnerBy": "Tantangan dari {{name}}"
+    "winnerBy": "Ditentukan oleh {{name}}",
+    "winnerSets": "Pemenang hari ini menentukan tantangan {{day}}"
   },
   "scoreWin": {
     "close": "Tutup",

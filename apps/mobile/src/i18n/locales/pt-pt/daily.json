@@ -1272,7 +1272,7 @@
     "liveKicker": "O teu desafio está no ar",
     "seeAll": "Ver todas",
     "share": "Partilhar",
-    "challengeBy": "Desafio de {{name}}",
+    "challengeBy": "Escolhido por {{name}}",
     "errors": {
       "invalid_text": "Uma frase, 60 caracteres no máximo.",
       "invalid_theme": "Escolhe um tema.",
@@ -1290,6 +1290,12 @@
     "photosSoFar_other": "{{count}} fotos até agora",
     "fromCountries_one": "de {{count}} país",
     "fromCountries_many": "de {{count}} países",
-    "fromCountries_other": "de {{count}} países"
+    "fromCountries_other": "de {{count}} países",
+    "trialLine": "Quem ganhar hoje escolhe o desafio de {{day}}",
+    "ownLanguage": "Escreve na tua língua: o Hilads traduz para todos.",
+    "examplesLabel": "Ideias",
+    "example1": "A vista da tua janela agora",
+    "example2": "Algo vermelho na tua rua",
+    "example3": "O que tens no prato hoje"
   }
 }

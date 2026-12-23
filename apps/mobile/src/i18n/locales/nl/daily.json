@@ -1226,7 +1226,7 @@
     "liveKicker": "Je challenge is live",
     "seeAll": "Alles bekijken",
     "share": "Delen",
-    "challengeBy": "Challenge van {{name}}",
+    "challengeBy": "Gekozen door {{name}}",
     "errors": {
       "invalid_text": "Eén zin, maximaal 60 tekens.",
       "invalid_theme": "Kies een thema.",
@@ -1241,6 +1241,12 @@
     "photosSoFar_one": "Tot nu toe {{count}} foto",
     "photosSoFar_other": "Tot nu toe {{count}} foto's",
     "fromCountries_one": "uit {{count}} land",
-    "fromCountries_other": "uit {{count}} landen"
+    "fromCountries_other": "uit {{count}} landen",
+    "trialLine": "De winnaar van vandaag kiest de challenge van {{day}}",
+    "ownLanguage": "Schrijf hem in je eigen taal: Hilads vertaalt hem voor iedereen.",
+    "examplesLabel": "Ideeën",
+    "example1": "Het uitzicht uit je raam nu",
+    "example2": "Iets roods in je straat",
+    "example3": "Wat er vandaag op je bord ligt"
   }
 }

@@ -1534,7 +1534,7 @@
     "liveKicker": "تحدّيك مباشر الآن",
     "seeAll": "عرض الكل",
     "share": "مشاركة",
-    "challengeBy": "تحدٍّ من {{name}}",
+    "challengeBy": "من اختيار {{name}}",
     "errors": {
       "invalid_text": "جملة واحدة، 60 حرفًا كحد أقصى.",
       "invalid_theme": "اختر موضوعًا.",
@@ -1561,6 +1561,12 @@
     "fromCountries_two": "من دولتين",
     "fromCountries_few": "من {{count}} دول",
     "fromCountries_many": "من {{count}} دولة",
-    "fromCountries_other": "من {{count}} دولة"
+    "fromCountries_other": "من {{count}} دولة",
+    "trialLine": "فائز اليوم يختار تحدّي {{day}}",
+    "ownLanguage": "اكتبه بلغتك: Hilads يترجمه للجميع.",
+    "examplesLabel": "أفكار",
+    "example1": "المنظر من نافذتك الآن",
+    "example2": "شيء أحمر في شارعك",
+    "example3": "ما في طبقك اليوم"
   }
 }

@@ -6536,4 +6536,12 @@ run($pdo, "CREATE INDEX IF NOT EXISTS hi_question_events_day_idx ON hi_question_
 run($pdo, "ALTER TABLE hi_question_events ENABLE ROW LEVEL SECURITY", 'hi_question_events rls');
 run($pdo, "ALTER TABLE conversations ADD COLUMN IF NOT EXISTS source TEXT", 'conversations.source');
 
+// Winner sets the challenge: daily trial (owner, 2026-12-23). The 6-hours reminder once per right, the player's language
+// (their challenge is translated from it), and the trial's end date (the last challenge day whose winner gets a right),
+// set once to Dec 31: Admin › Daily › Proposals changes it. Reversal: DROP COLUMN reminded_at, locale; DELETE the setting.
+run($pdo, "ALTER TABLE winner_rights ADD COLUMN IF NOT EXISTS reminded_at TIMESTAMPTZ", 'winner_rights.reminded_at');
+run($pdo, "ALTER TABLE daily_proposals ADD COLUMN IF NOT EXISTS locale TEXT", 'daily_proposals.locale');
+run($pdo, "INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES ('winner_daily_until', '2026-12-31', now(), 'migrate')
+           ON CONFLICT (key) DO NOTHING", 'winner_daily_until trial to Dec 31');
+
 echo "\nDone.\n";

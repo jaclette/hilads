@@ -1173,7 +1173,7 @@
     "liveKicker": "네 챌린지가 진행 중이야",
     "seeAll": "모두 보기",
     "share": "공유",
-    "challengeBy": "출제: {{name}}",
+    "challengeBy": "{{name}} 님이 출제",
     "errors": {
       "invalid_text": "한 문장, 최대 60자.",
       "invalid_theme": "테마를 골라 줘.",
@@ -1185,6 +1185,12 @@
     },
     "hoursLeft_other": "보낼 시간 {{count}}시간 남음",
     "photosSoFar_other": "지금까지 사진 {{count}}장",
-    "fromCountries_other": "{{count}}개국에서"
+    "fromCountries_other": "{{count}}개국에서",
+    "trialLine": "오늘의 우승자가 {{day}} 챌린지를 정해요",
+    "ownLanguage": "내 언어로 써도 돼요: Hilads가 모두를 위해 번역해요.",
+    "examplesLabel": "아이디어",
+    "example1": "지금 창밖 풍경",
+    "example2": "우리 동네 거리의 빨간 것",
+    "example3": "오늘 내 접시 위의 음식"
   }
 }

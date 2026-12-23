@@ -1173,7 +1173,7 @@
     "liveKicker": "你的挑战正在进行",
     "seeAll": "查看全部",
     "share": "分享",
-    "challengeBy": "挑战出题：{{name}}",
+    "challengeBy": "由 {{name}} 出题",
     "errors": {
       "invalid_text": "一句话，最多 60 个字符。",
       "invalid_theme": "选一个主题。",
@@ -1185,6 +1185,12 @@
     },
     "hoursLeft_other": "还剩 {{count}} 小时可以发送",
     "photosSoFar_other": "目前 {{count}} 张照片",
-    "fromCountries_other": "来自 {{count}} 个国家"
+    "fromCountries_other": "来自 {{count}} 个国家",
+    "trialLine": "今天的赢家将决定 {{day}} 的挑战",
+    "ownLanguage": "用你自己的语言写：Hilads 会为所有人翻译。",
+    "examplesLabel": "灵感",
+    "example1": "此刻你窗外的风景",
+    "example2": "你街上的一样红色东西",
+    "example3": "你今天盘子里的食物"
   }
 }

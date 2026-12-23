@@ -19,6 +19,13 @@ declare(strict_types=1);
  * - A game reward only: no points (DailyDrop skips awardProposal for it), never bought.
  * Pushes (Daily pushes switch respected): won, scheduled, another idea, rejected, and the morning of the day
  * (DailyPushes queues proposal_day, worded "Your challenge is live today." for a winner's challenge).
+ *
+ * Daily trial (owner, 2026-12-23): with winner_daily_until set (a date, Admin), every challenge day D up to it gets a
+ * winner without planning: their challenge is for D+3 (DAILY_OFFSET). During the trial: the runner-up gets 12 hours, a
+ * player gets at most one right in any 7 days, a refusal never adds time, the planned challenge of D+3 goes back to
+ * the drafts when the winner's is approved, and nothing can be approved later than 12 hours before D+3 goes live
+ * (reviewCutoff): a proposal still waiting then lapses ('expired') and the planned challenge runs. Every right gets a
+ * reminder push 6 hours before its deadline. A day whose D+3 already has a winner's challenge gets no right.
  */
 final class WinnerChallenge
 {
@@ -27,12 +34,89 @@ final class WinnerChallenge
     public const COOLDOWN_DAYS = 14;
     public const TEXT_MAX      = 60;
     public const MESSAGE_MAX   = 200;
+    public const DAILY_UNTIL   = 'winner_daily_until';
+    public const DAILY_OFFSET  = 3;
+    public const DAILY_RUNNER_UP_HOURS = 12;
+    public const DAILY_COOLDOWN_DAYS   = 7;
+    public const REVIEW_CUTOFF_HOURS   = 12;
+    public const REMIND_HOURS          = 6;
 
     // ── Settings ─────────────────────────────────────────────────────────────
 
     public static function enabled(): bool
     {
         return (AppConfig::settings()[self::SETTING] ?? '0') === '1';
+    }
+
+    /** The daily trial's end date (the last challenge day whose winner gets a right), or null when it is off. */
+    public static function dailyUntil(): ?string
+    {
+        $v = trim((string) (AppConfig::settings()[self::DAILY_UNTIL] ?? ''));
+        return DailyClock::isValidDate($v) ? $v : null;
+    }
+
+    /** Is $winDate a day of the daily trial? */
+    public static function dailyActive(string $winDate): bool
+    {
+        $until = self::dailyUntil();
+        return $until !== null && $winDate <= $until;
+    }
+
+    /** Turn the daily trial on until $until (Y-m-d), or off (null). */
+    public static function setDaily(?string $until, string $by): void
+    {
+        if ($until !== null && !DailyClock::isValidDate($until)) {
+            throw new InvalidArgumentException('Give an end date.');
+        }
+        AppConfig::saveSetting(self::DAILY_UNTIL, $until ?? '', $by);
+        DailyAdminService::audit('winner_daily.set', 'app_setting', self::DAILY_UNTIL, null, ['until' => $until]);
+    }
+
+    /** D + n days (Y-m-d). */
+    public static function plusDays(string $date, int $n): string
+    {
+        return gmdate('Y-m-d', strtotime("{$date} 12:00:00 UTC") + $n * 86400);
+    }
+
+    /** The last moment the winner's challenge for $target can be approved: 12 hours before it goes live. */
+    public static function reviewCutoff(string $target): DateTimeImmutable
+    {
+        return DailyClock::dropAt($target)->modify('-' . self::REVIEW_CUTOFF_HOURS . ' hours');
+    }
+
+    /** "Today's winner sets the challenge of [day]" (Today, during the trial): the target of $date, or null. */
+    public static function trialTarget(string $date): ?string
+    {
+        static $memo = [];
+        if (array_key_exists($date, $memo)) {
+            return $memo[$date];
+        }
+        if (!self::dailyActive($date)) {
+            return $memo[$date] = null;
+        }
+        try {
+            $stmt = Database::pdo()->prepare("SELECT target_date::text FROM winner_days WHERE win_date = ?");
+            $stmt->execute([$date]);
+            $planned = $stmt->fetchColumn();
+            if ($planned !== false) {
+                return $memo[$date] = (string) $planned;
+            }
+            $target = self::plusDays($date, self::DAILY_OFFSET);
+            return $memo[$date] = self::targetTaken($target, $date) ? null : $target;
+        } catch (\Throwable) {
+            return $memo[$date] = null;
+        }
+    }
+
+    /** Is $target already the challenge day of another day's winner? */
+    private static function targetTaken(string $target, string $winDate): bool
+    {
+        $stmt = Database::pdo()->prepare("
+            SELECT 1 FROM winner_days WHERE target_date = ? AND win_date <> ?
+            UNION ALL SELECT 1 FROM winner_rights WHERE target_date = ? AND win_date <> ? LIMIT 1
+        ");
+        $stmt->execute([$target, $winDate, $target, $winDate]);
+        return $stmt->fetchColumn() !== false;
     }
 
     /** The planned days, newest first: [{win_date, target_date}]. */
@@ -107,13 +191,23 @@ final class WinnerChallenge
     /** After $date's results (DailyDrop): give its winner the right, if the feature is on and the day is planned. */
     public static function atClose(string $date, DateTimeImmutable $now): array
     {
-        if (!self::enabled()) {
+        $daily = self::dailyActive($date);
+        if (!self::enabled() && !$daily) {
             return ['status' => 'off'];
         }
         $pdo  = Database::pdo();
         $stmt = $pdo->prepare("SELECT target_date::text FROM winner_days WHERE win_date = ?");
         $stmt->execute([$date]);
         $target = $stmt->fetchColumn();
+        if ($target === false && $daily) {
+            // The daily trial: D+3, unless another day's winner already has it.
+            $target = self::plusDays($date, self::DAILY_OFFSET);
+            if (self::targetTaken($target, $date)) {
+                return ['status' => 'target_taken', 'target' => $target];
+            }
+            $pdo->prepare("INSERT INTO winner_days (win_date, target_date) VALUES (?, ?) ON CONFLICT (win_date) DO NOTHING")
+                ->execute([$date, $target]);
+        }
         if ($target === false) {
             return ['status' => 'not_planned'];
         }
@@ -124,6 +218,12 @@ final class WinnerChallenge
         }
         $closedAt = DailyClock::dropAt((new DateTimeImmutable($date, new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d'));
         $deadline = max($closedAt, $now)->modify('+' . self::HOURS . ' hours');
+        if ($daily) {
+            $deadline = min($deadline, self::reviewCutoff((string) $target));
+        }
+        if ($deadline <= $now) {
+            return ['status' => 'too_late'];
+        }
         $right = self::award($date, (string) $target, 1, $deadline, []);
         return $right !== null ? ['status' => 'awarded', 'user' => $right['user_id']] : ['status' => 'no_eligible_photo'];
     }
@@ -151,12 +251,15 @@ final class WinnerChallenge
     {
         $date = DailyClock::currentDate();
         $out = ['date' => $date, 'closesAt' => DailyClock::dropAt(gmdate('Y-m-d', strtotime("{$date} 12:00:00 UTC") + 86400)),
-                'switch' => self::enabled(), 'migrated' => true, 'target' => null, 'published' => false,
+                'switch' => self::enabled(), 'daily' => self::dailyActive($date), 'migrated' => true, 'target' => null, 'published' => false,
                 'targetChallenge' => null, 'leader' => null, 'right' => null];
         try {
             $stmt = Database::pdo()->prepare("SELECT target_date::text FROM winner_days WHERE win_date = ?");
             $stmt->execute([$date]);
             $out['target'] = $stmt->fetchColumn() ?: null;
+            if ($out['target'] === null && $out['daily']) {
+                $out['target'] = self::trialTarget($date);
+            }
         } catch (\Throwable) {
             $out['migrated'] = false;
             return $out;
@@ -271,8 +374,17 @@ final class WinnerChallenge
         self::savePreviews($p, 'preview');
     }
 
-    /** Every Daily tick: a right past its deadline lapses; the winner's passes to the runner-up. Never throws. */
+    /**
+     * Every Daily tick: a right past its deadline lapses; the winner's passes to the runner-up. A right 6 hours from
+     * its deadline gets its reminder. A proposal still waiting at its review cutoff lapses ('expired'). Never throws.
+     */
     public static function sweep(DateTimeImmutable $now): array
+    {
+        $out = ['reminded' => self::remind($now), 'expired' => self::expire($now)];
+        return $out + self::lapse($now);
+    }
+
+    private static function lapse(DateTimeImmutable $now): array
     {
         try {
             $stmt = Database::pdo()->prepare("
@@ -287,10 +399,17 @@ final class WinnerChallenge
                     continue;
                 }
                 $done++;
-                if ((int) $r['place'] === 1 && self::enabled()) {
-                    $deadline = (new DateTimeImmutable((string) $r['deadline_at']))->modify('+' . self::HOURS . ' hours');
-                    self::award((string) $r['win_date'], (string) $r['target_date'], 2, max($deadline, $now->modify('+12 hours')),
-                                [(string) $r['user_id'] => true]);
+                $win = (string) $r['win_date'];
+                $daily = self::dailyActive($win);
+                if ((int) $r['place'] === 1 && (self::enabled() || $daily)) {
+                    $hours = $daily ? self::DAILY_RUNNER_UP_HOURS : self::HOURS;
+                    $deadline = max((new DateTimeImmutable((string) $r['deadline_at']))->modify("+{$hours} hours"), $now->modify('+12 hours'));
+                    if ($daily) {
+                        $deadline = min($deadline, self::reviewCutoff((string) $r['target_date']));
+                    }
+                    if ($deadline > $now) {
+                        self::award($win, (string) $r['target_date'], 2, $deadline, [(string) $r['user_id'] => true]);
+                    }
                 }
             }
             return ['lapsed' => $done];
@@ -299,6 +418,78 @@ final class WinnerChallenge
                 error_log('[winner] sweep failed: ' . $e->getMessage());
             }
             return ['status' => 'error'];
+        }
+    }
+
+    /** The push 6 hours before a right's deadline, once per right (not for a right given less than 6 hours before). */
+    private static function remind(DateTimeImmutable $now): int
+    {
+        try {
+            $stmt = Database::pdo()->prepare("
+                SELECT * FROM winner_rights
+                WHERE status IN ('open', 'redo') AND reminded_at IS NULL AND deadline_at > ? AND deadline_at <= ?::timestamptz + make_interval(hours => ?)
+                  AND created_at < deadline_at - make_interval(hours => ?)
+            ");
+            $stmt->execute([$now->format('Y-m-d H:i:sP'), $now->format('Y-m-d H:i:sP'), self::REMIND_HOURS, self::REMIND_HOURS]);
+            $n = 0;
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $upd = Database::pdo()->prepare("UPDATE winner_rights SET reminded_at = now() WHERE id = ? AND reminded_at IS NULL");
+                $upd->execute([$r['id']]);
+                if ($upd->rowCount() === 0) {
+                    continue;
+                }
+                $n++;
+                $target = (string) $r['target_date'];
+                self::push('winner_remind', (string) $r['user_id'], static fn(string $l): array => [
+                    'title' => WinnerText::get('push_remind_title', $l),
+                    'body'  => WinnerText::get('push_remind_body', $l, ['date' => WinnerText::date($target, $l)]),
+                    'data'  => ['deepLink' => '/today', 'type' => 'winner_remind'],
+                ]);
+            }
+            return $n;
+        } catch (\Throwable $e) {
+            if (!str_contains($e->getMessage(), 'reminded_at') && !str_contains($e->getMessage(), 'winner_rights')) {
+                error_log('[winner] reminders failed: ' . $e->getMessage());
+            }
+            return 0;
+        }
+    }
+
+    /** A winner's proposal not approved 12 hours before its day: it lapses, the planned challenge runs. */
+    private static function expire(DateTimeImmutable $now): int
+    {
+        try {
+            $stmt = Database::pdo()->prepare("
+                SELECT r.id, r.proposal_id, r.target_date::text AS target_date FROM winner_rights r
+                WHERE r.status = 'sent' AND r.target_date <= ?::date + 2
+            ");
+            $stmt->execute([$now->format('Y-m-d')]);
+            $n = 0;
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                if (self::reviewCutoff((string) $r['target_date']) > $now) {
+                    continue;
+                }
+                $upd = Database::pdo()->prepare("UPDATE winner_rights SET status = 'expired', updated_at = now() WHERE id = ? AND status = 'sent'");
+                $upd->execute([$r['id']]);
+                if ($upd->rowCount() === 0) {
+                    continue;
+                }
+                $n++;
+                if ($r['proposal_id'] !== null) {
+                    Database::pdo()->prepare("
+                        UPDATE daily_proposals SET status = 'rejected', moderation_status = 'rejected', rejection_reason = 'Not reviewed in time',
+                               reviewed_at = now(), updated_at = now()
+                        WHERE id = ? AND status = 'pending'
+                    ")->execute([$r['proposal_id']]);
+                }
+                DailyAdminService::audit('winner_right.expire', 'winner_right', (string) $r['id'], null, ['target_date' => $r['target_date']]);
+            }
+            return $n;
+        } catch (\Throwable $e) {
+            if (!str_contains($e->getMessage(), 'winner_rights')) {
+                error_log('[winner] expire failed: ' . $e->getMessage());
+            }
+            return 0;
         }
     }
 
@@ -325,8 +516,11 @@ final class WinnerChallenge
         $ranked = DailyResults::rankProofs($stmt->fetchAll(PDO::FETCH_ASSOC));
 
         $excluded = $alsoExcluded + self::neverWins();
+        // A player who got the right on a day of the window (in the daily trial: any 7 days) gives it to the next one.
+        // (daily: a right on D-6..D-1 blocks D; planned days keep the 14 days before as they were).
+        $back = self::dailyActive($date) ? self::DAILY_COOLDOWN_DAYS - 1 : self::COOLDOWN_DAYS;
         $cool = $pdo->prepare("SELECT DISTINCT user_id FROM winner_rights WHERE win_date >= ?::date - ?::int AND win_date <> ?");
-        $cool->execute([$date, self::COOLDOWN_DAYS, $date]);
+        $cool->execute([$date, $back, $date]);
         foreach ($cool->fetchAll(PDO::FETCH_COLUMN) as $id) {
             $excluded[(string) $id] = true;
         }
@@ -475,6 +669,13 @@ final class WinnerChallenge
             INSERT INTO daily_proposals (id, user_id, city_id, text, why, theme, twist_text, kind, right_id)
             VALUES (?, ?, ?, ?, NULL, ?, NULL, 'winner', ?)
         ")->execute([$id, $user['id'], $proof['city_id'] ?? null, $text, $theme, $r['id']]);
+        // The language they wrote in (their app's), for the translations at approval. Older apps send none: English.
+        $locale = is_string($body['locale'] ?? null) ? strtolower((string) $body['locale']) : '';
+        if (in_array($locale, DailyI18n::LOCALES, true)) {
+            try {
+                $pdo->prepare("UPDATE daily_proposals SET locale = ? WHERE id = ?")->execute([$locale, $id]);
+            } catch (\Throwable) { /* before migrate */ }
+        }
         $pdo->prepare("UPDATE winner_rights SET status = 'sent', proposal_id = ?, updated_at = now() WHERE id = ?")->execute([$id, $r['id']]);
         DailyProposals::alertAdmin();
         return self::state($user['id']);
@@ -487,7 +688,7 @@ final class WinnerChallenge
     {
         try {
             $stmt = Database::pdo()->query("
-                SELECT p.id, p.text, p.theme, p.created_at, u.username, u.display_name, ch.name AS city_name,
+                SELECT p.id, p.text, p.theme, p.created_at, u.username, u.display_name, ch.name AS city_name, to_jsonb(p)->>'locale' AS locale,
                        r.id AS right_id, r.win_date::text AS win_date, r.target_date::text AS target_date, r.place, r.proof_id
                 FROM daily_proposals p
                 JOIN winner_rights r ON r.id = p.right_id
@@ -500,6 +701,178 @@ final class WinnerChallenge
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    /** The trial started with the first daily close (Dec 23's, the first day after the planned test). */
+    public const TRIAL_FROM = '2026-12-22';
+
+    /**
+     * Admin's one line per challenge day (newest first): the winner, the deadline, the status and the day it is for.
+     * status: waiting | sent | approved | refused | runner_up (passed to the runner-up, who has it now) | lost | skipped
+     * | today (not closed yet). {winDate, target, place, username, runnerUp, deadline, status, note}.
+     */
+    public static function dayLines(int $days = 14): array
+    {
+        $today = DailyClock::currentDate();
+        $from  = self::plusDays($today, -$days);
+        try {
+            $st = Database::pdo()->prepare("
+                SELECT r.*, u.username, p.status AS proposal_status FROM winner_rights r
+                JOIN users u ON u.id = r.user_id LEFT JOIN daily_proposals p ON p.id = r.proposal_id
+                WHERE r.win_date >= ? ORDER BY r.win_date DESC, r.place
+            ");
+            $st->execute([$from]);
+            $rights = [];
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $rights[(string) $r['win_date']][(int) $r['place']] = $r;
+            }
+            $st = Database::pdo()->prepare("SELECT win_date::text, target_date::text FROM winner_days WHERE win_date >= ?");
+            $st->execute([$from]);
+            $planned = $st->fetchAll(PDO::FETCH_KEY_PAIR);
+        } catch (\Throwable) {
+            return [];
+        }
+        $out = [];
+        for ($d = $today; $d >= $from; $d = self::plusDays($d, -1)) {
+            $daily = self::dailyActive($d) && $d > self::TRIAL_FROM;
+            if (!isset($planned[$d]) && !isset($rights[$d]) && !$daily) {
+                continue;
+            }
+            $line = ['winDate' => $d, 'target' => $planned[$d] ?? ($daily ? self::plusDays($d, self::DAILY_OFFSET) : null),
+                     'place' => null, 'username' => null, 'runnerUp' => null, 'deadline' => null, 'status' => 'lost', 'note' => ''];
+            $one = $rights[$d][1] ?? null;
+            $two = $rights[$d][2] ?? null;
+            if ($d === $today) {
+                $line['status'] = 'today';
+                $c = self::candidate($d);
+                if ($c !== null) {
+                    $u = Database::pdo()->prepare("SELECT username FROM users WHERE id = ?");
+                    $u->execute([$c[1]['user_id']]);
+                    $line['note'] = 'Leading now: @' . ($u->fetchColumn() ?: '?') . ' (' . (int) $c[1]['vote_count'] . ' likes)';
+                }
+                if (!isset($planned[$d]) && $line['target'] !== null && self::targetTaken($line['target'], $d)) {
+                    $line['status'] = 'skipped';
+                    $line['note'] = $line['target'] . ' is already another winner\'s day: no right for this one.';
+                }
+                $out[] = $line;
+                continue;
+            }
+            if ($one === null) {
+                $line['status'] = isset($planned[$d]) ? 'lost' : 'skipped';
+                $line['note'] = isset($planned[$d]) ? 'No eligible photo.' : ($line['target'] !== null && self::targetTaken($line['target'], $d)
+                    ? $line['target'] . ' was already another winner\'s day.' : 'No right given (switch off at the close, or no eligible photo).');
+                if (!isset($planned[$d])) {
+                    $line['target'] = null;
+                }
+                $out[] = $line;
+                continue;
+            }
+            $line['username'] = $one['username'];
+            $line['target'] = (string) $one['target_date'];
+            $cur = $two ?? $one;
+            if ($two !== null) {
+                $line['runnerUp'] = $two['username'];
+            }
+            $line['place'] = (int) $cur['place'];
+            $line['deadline'] = DailyProofRepository::ts($cur['deadline_at']);
+            $line['status'] = match ((string) $cur['status']) {
+                'open'     => 'waiting',
+                'sent'     => 'sent',
+                'approved' => 'approved',
+                'redo'     => 'refused',
+                'rejected' => 'refused',
+                'expired'  => 'lost',
+                default    => 'lost',   // lapsed
+            };
+            if ($two !== null && in_array($line['status'], ['waiting', 'sent', 'refused'], true)) {
+                $line['status'] = 'runner_up';
+            }
+            $line['note'] = match ((string) $cur['status']) {
+                'redo'     => 'Refused, can send another before the deadline.',
+                'rejected' => 'Refused for good.',
+                'expired'  => 'Not approved in time: your challenge ran.',
+                'lapsed'   => $two === null && (int) $cur['place'] === 1 ? 'Sent nothing; no runner-up.' : 'Sent nothing in time.',
+                'sent'     => 'Waiting for you (below).',
+                default    => '',
+            };
+            $out[] = $line;
+        }
+        return $out;
+    }
+
+    /**
+     * The trial's numbers (Admin): rights given, how many sent a proposal and how fast, photos on player-set days
+     * against the others, and whether each winner was active on the day their challenge ran.
+     */
+    public static function trialStats(): array
+    {
+        $from = self::TRIAL_FROM;
+        $today = DailyClock::currentDate();
+        $out = ['rights' => 0, 'players' => 0, 'sent' => 0, 'medianHours' => null, 'avgHours' => null,
+                'playerDays' => 0, 'playerPhotos' => null, 'myDays' => 0, 'myPhotos' => null, 'ran' => []];
+        try {
+            $pdo = Database::pdo();
+            $st = $pdo->prepare("
+                SELECT r.id, r.user_id, r.created_at, (SELECT min(p.created_at) FROM daily_proposals p WHERE p.right_id = r.id) AS first_sent
+                FROM winner_rights r WHERE r.win_date >= ?
+            ");
+            $st->execute([$from]);
+            $hours = [];
+            $players = [];
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $out['rights']++;
+                $players[$r['user_id']] = true;
+                if ($r['first_sent'] !== null) {
+                    $out['sent']++;
+                    $hours[] = (strtotime((string) $r['first_sent']) - strtotime((string) $r['created_at'])) / 3600;
+                }
+            }
+            $out['players'] = count($players);
+            if ($hours !== []) {
+                sort($hours);
+                $n = count($hours);
+                $out['avgHours'] = round(array_sum($hours) / $n, 1);
+                $out['medianHours'] = round($n % 2 ? $hours[intdiv($n, 2)] : ($hours[$n / 2 - 1] + $hours[$n / 2]) / 2, 1);
+            }
+            // Photos per day since the trial began, player-set days against the others (finished days only).
+            $st = $pdo->prepare("
+                SELECT c.id, c.challenge_date::text AS d,
+                       EXISTS (SELECT 1 FROM daily_proposals pr WHERE pr.created_challenge_id = c.id AND pr.kind = 'winner') AS by_winner,
+                       (SELECT count(*) FROM daily_proofs p WHERE p.challenge_id = c.id AND p.moderation_status = 'approved'
+                          AND NOT p.is_demo AND NOT p.is_seed AND NOT p.is_suggestion) AS photos
+                FROM daily_challenges c WHERE c.status = 'published' AND c.challenge_date > ? AND c.challenge_date < ?
+            ");
+            $st->execute([$from, $today]);
+            $mine = $theirs = [];
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $c) {
+                if ($c['by_winner'] === true || $c['by_winner'] === 't' || $c['by_winner'] === 1) $theirs[] = (int) $c['photos'];
+                else $mine[] = (int) $c['photos'];
+            }
+            $out['playerDays'] = count($theirs);
+            $out['myDays'] = count($mine);
+            $out['playerPhotos'] = $theirs !== [] ? round(array_sum($theirs) / count($theirs), 1) : null;
+            $out['myPhotos'] = $mine !== [] ? round(array_sum($mine) / count($mine), 1) : null;
+            // The winners whose challenge ran (or runs today): active that day = a photo, a like or a comment on it.
+            $st = $pdo->prepare("
+                SELECT c.challenge_date::text AS d, u.username,
+                       EXISTS (SELECT 1 FROM daily_proofs p WHERE p.challenge_id = c.id AND p.user_id = pr.user_id) AS posted,
+                       EXISTS (SELECT 1 FROM daily_votes v WHERE v.challenge_id = c.id AND v.voter_user_id = pr.user_id) AS liked,
+                       EXISTS (SELECT 1 FROM photo_comments m JOIN daily_proofs p ON p.id = m.photo_id
+                               WHERE p.challenge_id = c.id AND m.user_id = pr.user_id) AS commented
+                FROM daily_proposals pr JOIN daily_challenges c ON c.id = pr.created_challenge_id JOIN users u ON u.id = pr.user_id
+                WHERE pr.kind = 'winner' AND c.status = 'published' AND c.challenge_date > ?
+                ORDER BY c.challenge_date DESC
+            ");
+            $st->execute([$from]);
+            $b = static fn($v) => $v === true || $v === 't' || $v === 1 || $v === '1';
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $out['ran'][] = ['date' => $r['d'], 'username' => $r['username'], 'posted' => $b($r['posted']),
+                                 'liked' => $b($r['liked']), 'commented' => $b($r['commented'])];
+            }
+        } catch (\Throwable $e) {
+            error_log('[winner] stats: ' . $e->getMessage());
+        }
+        return $out;
     }
 
     /** The rights of the last days (open, sent, lapsed...) for the back office. */
@@ -530,6 +903,10 @@ final class WinnerChallenge
         }
         $theme = DailyThemes::normalize($theme) ?? $p['theme'];
         $target = (string) $p['target_date'];
+        $daily  = self::dailyActive((string) $p['win_date']);
+        if ($daily && self::reviewCutoff($target) <= new DateTimeImmutable('now')) {
+            throw new InvalidArgumentException("Too late: {$target} goes live in less than " . self::REVIEW_CUTOFF_HOURS . " hours, so your planned challenge runs.");
+        }
 
         $pdo   = Database::pdo();
         $movedTo = null;
@@ -540,10 +917,37 @@ final class WinnerChallenge
             if ($planned['status'] === 'published') {
                 throw new InvalidArgumentException("The challenge of {$target} is already live.");
             }
-            $movedTo = self::nextFreeDayAfter($target);
-            DailyAdminService::moveChallenge((string) $planned['id'], $movedTo);
+            if ($daily) {
+                // The daily trial: the planned challenge goes back to the drafts (undated), not to another day.
+                $before = DailyAdminService::find((string) $planned['id']);
+                $pdo->prepare("UPDATE daily_challenges SET challenge_date = NULL, status = 'draft', updated_at = now() WHERE id = ?")
+                    ->execute([$planned['id']]);
+                DailyAdminService::audit('daily_challenge.to_drafts', 'daily_challenge', (string) $planned['id'], $before,
+                                         ['reason' => 'winner_challenge', 'date' => $target]);
+                $movedTo = 'drafts';
+            } else {
+                $movedTo = self::nextFreeDayAfter($target);
+                DailyAdminService::moveChallenge((string) $planned['id'], $movedTo);
+            }
         }
-        $challenge = DailyAdminService::createChallenge(['text' => $text, 'date' => $target, 'status' => 'scheduled', 'theme' => $theme]);
+        // Translations first (Claude, WinnerTranslate): written in the player's language and approved as sent, the
+        // English comes from the translation too, and their own words stay theirs. A failure never blocks: English only.
+        $lang = (string) ($p['locale'] ?? '');
+        $fromPlayer = $lang !== '' && $lang !== 'en' && $text === trim((string) preg_replace('/\s+/u', ' ', (string) $p['text']));
+        $tr = [];
+        try {
+            $tr = WinnerTranslate::translate($text, $fromPlayer ? $lang : 'en');
+        } catch (\Throwable $e) {
+            error_log("[winner] translations of {$proposalId} failed: " . $e->getMessage());
+        }
+        $english = $text;
+        if ($fromPlayer) {
+            $english = ($tr['en'] ?? '') !== '' ? $tr['en'] : $text;
+            $tr[$lang] = $text;
+        }
+        unset($tr['en']);
+
+        $challenge = DailyAdminService::createChallenge(['text' => $english, 'date' => $target, 'status' => 'scheduled', 'theme' => $theme]);
         $pdo->prepare("UPDATE daily_challenges SET proposed_by_user_id = ? WHERE id = ?")->execute([$p['user_id'], $challenge['id']]);
         $pdo->prepare("
             UPDATE daily_proposals SET status = 'approved', moderation_status = 'approved', created_challenge_id = ?, reviewed_at = now(), updated_at = now()
@@ -553,14 +957,13 @@ final class WinnerChallenge
         DailyAdminService::audit('winner_challenge.approve', 'daily_proposal', $proposalId, $p, ['challenge' => $challenge['id'], 'moved_to' => $movedTo]);
 
         $translated = 0;
-        try {
-            $tr = WinnerTranslate::translate($text);
-            if ($tr !== []) {
+        if ($tr !== [] && !($fromPlayer && count($tr) === 1 && $english === $text)) {
+            try {
                 DailyAdminService::setChallengeTranslations((string) $challenge['id'], $tr, []);
                 $translated = count($tr);
+            } catch (\Throwable $e) {
+                error_log("[winner] translations of {$challenge['id']} failed: " . $e->getMessage());
             }
-        } catch (\Throwable $e) {
-            error_log("[winner] translations of {$challenge['id']} failed: " . $e->getMessage());
         }
         AnalyticsService::capture('winner_challenge_approved', (string) $p['user_id'],
                                   ['target_date' => $target, 'theme' => $theme, 'edited' => $text !== $p['text'], 'translated' => $translated]);
@@ -585,9 +988,10 @@ final class WinnerChallenge
             UPDATE daily_proposals SET status = 'rejected', moderation_status = 'rejected', rejection_reason = ?, reviewed_at = now(), updated_at = now()
             WHERE id = ?
         ")->execute([$message, $proposalId]);
+        // The daily trial: a refusal adds no time (they can send another one while their deadline allows).
+        $extend = self::dailyActive((string) $p['win_date']) ? 'deadline_at' : "GREATEST(deadline_at, now() + interval '" . self::HOURS . " hours')";
         $pdo->prepare("
-            UPDATE winner_rights SET status = 'redo', message = ?, proposal_id = NULL,
-                   deadline_at = GREATEST(deadline_at, now() + interval '" . self::HOURS . " hours'), updated_at = now()
+            UPDATE winner_rights SET status = 'redo', message = ?, proposal_id = NULL, deadline_at = {$extend}, updated_at = now()
             WHERE id = ?
         ")->execute([$message, $p['right_id']]);
         DailyAdminService::audit('winner_challenge.ask_again', 'daily_proposal', $proposalId, $p, ['message' => $message]);
@@ -649,7 +1053,7 @@ final class WinnerChallenge
     private static function pendingProposal(string $id): array
     {
         $stmt = Database::pdo()->prepare("
-            SELECT p.*, r.id AS right_id, r.target_date::text AS target_date
+            SELECT p.*, r.id AS right_id, r.target_date::text AS target_date, r.win_date::text AS win_date
             FROM daily_proposals p JOIN winner_rights r ON r.id = p.right_id
             WHERE p.id = ? AND p.kind = 'winner'
         ");

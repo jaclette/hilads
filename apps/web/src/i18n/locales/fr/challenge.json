@@ -1009,7 +1009,8 @@
       "subOff_one": "Ta photo a {{count}} like. Le top 3 gagne jusqu'à +{{points}}.",
       "subOff_other": "Ta photo a {{count}} likes. Le top 3 gagne jusqu'à +{{points}}."
     },
-    "winnerBy": "Défi de {{name}}"
+    "winnerBy": "Choisi par {{name}}",
+    "winnerSets": "Le gagnant du jour choisit le défi du {{day}}"
   },
   "scoreWin": {
     "close": "Fermer",

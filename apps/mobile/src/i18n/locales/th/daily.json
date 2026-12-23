@@ -1173,7 +1173,7 @@
     "liveKicker": "ชาเลนจ์ของคุณเริ่มแล้ว",
     "seeAll": "ดูทั้งหมด",
     "share": "แชร์",
-    "challengeBy": "ชาเลนจ์โดย {{name}}",
+    "challengeBy": "ตั้งโดย {{name}}",
     "errors": {
       "invalid_text": "หนึ่งประโยค ไม่เกิน 60 ตัวอักษร",
       "invalid_theme": "เลือกธีม",
@@ -1185,6 +1185,12 @@
     },
     "hoursLeft_other": "เหลือเวลาส่ง {{count}} ชั่วโมง",
     "photosSoFar_other": "ตอนนี้ {{count}} รูป",
-    "fromCountries_other": "จาก {{count}} ประเทศ"
+    "fromCountries_other": "จาก {{count}} ประเทศ",
+    "trialLine": "ผู้ชนะวันนี้จะตั้งชาเลนจ์ของ{{day}}",
+    "ownLanguage": "เขียนเป็นภาษาของคุณได้เลย: Hilads จะแปลให้ทุกคน",
+    "examplesLabel": "ไอเดีย",
+    "example1": "วิวจากหน้าต่างของคุณตอนนี้",
+    "example2": "ของสีแดงบนถนนแถวบ้านคุณ",
+    "example3": "อาหารในจานของคุณวันนี้"
   }
 }

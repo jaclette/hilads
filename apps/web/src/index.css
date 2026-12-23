@@ -14256,3 +14256,7 @@ div.tr-status { cursor: default; }
 .chat-top--art .ts-bubble-in { gap: 6px; }
 /* Narrow phones: no share button here (the app's chat header has none), the bubble keeps the city's name. */
 @media (max-width: 400px) { .chat-top--art .chat-top-share { display: none; } }
+
+/* The daily winner trial (2026-12-23): "Today's winner sets the challenge of [day]" under Today's hero. */
+.today-winner-trial { display: flex; align-items: center; justify-content: center; gap: 6px; margin: var(--sp-8, 8px) 0 0; padding: 0 var(--sp-16, 16px);
+  font-size: var(--fs-sm, 14px); font-weight: 700; color: var(--primary-text); text-align: center; }

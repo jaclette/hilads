@@ -943,7 +943,8 @@
       "subOff_one": "รูปของคุณมี {{count}} ไลก์ 3 อันดับแรกได้สูงสุด +{{points}}",
       "subOff_other": "รูปของคุณมี {{count}} ไลก์ 3 อันดับแรกได้สูงสุด +{{points}}"
     },
-    "winnerBy": "ชาเลนจ์โดย {{name}}"
+    "winnerBy": "ตั้งโดย {{name}}",
+    "winnerSets": "ผู้ชนะวันนี้จะตั้งชาเลนจ์ของ{{day}}"
   },
   "scoreWin": {
     "close": "ปิด",

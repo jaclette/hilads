@@ -758,6 +758,8 @@ export interface DailyChallenge {
   coverUrl?: string | null;
   /** The user whose proposal became this challenge (V2-05), with their city then. */
   proposedBy?: { user: DailyPerson; city: { id: number; name: string | null; country?: string | null } | null; kind?: 'player' | 'winner' } | null;
+  /** The daily winner trial (2026-12-23): today's winner sets the challenge of this day (Y-m-d); null otherwise. */
+  winnerSets?: string | null;
   /** The comparison question (SPEC 10.2), in the viewer's language; null = none. */
   compare?: DailyCompare | null;
   /** Its photos show on the Map tab (Back office › Daily, 2026-12-19); absent = true (an older API). */

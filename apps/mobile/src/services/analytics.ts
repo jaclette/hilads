@@ -175,6 +175,8 @@ export type AnalyticsEvent =
   // The day's winner sets a challenge (2026-12-22). winner_challenge_approved is the server's (Admin › Proposals).
   | 'winner_screen_shown'       // { place, status } the full-screen celebration, once per right
   | 'winner_form_opened'        // { place, status }
+  | 'winner_example_tapped'     // { example }  (2026-12-23)
+  | 'winner_trial_line_shown'   // { target }  (2026-12-23)
   | 'winner_challenge_sent'     // { theme, length, place, again }
   | 'winner_live_card_shown'    // { photos, countries } the author's live card on their day
   | 'winner_share_tapped'       // { photos, countries }

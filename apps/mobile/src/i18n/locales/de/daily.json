@@ -1226,7 +1226,7 @@
     "liveKicker": "Deine Challenge läuft",
     "seeAll": "Alle ansehen",
     "share": "Teilen",
-    "challengeBy": "Challenge von {{name}}",
+    "challengeBy": "Gestellt von {{name}}",
     "errors": {
       "invalid_text": "Ein Satz, höchstens 60 Zeichen.",
       "invalid_theme": "Wähle ein Thema.",
@@ -1241,6 +1241,12 @@
     "photosSoFar_one": "Bisher {{count}} Foto",
     "photosSoFar_other": "Bisher {{count}} Fotos",
     "fromCountries_one": "aus {{count}} Land",
-    "fromCountries_other": "aus {{count}} Ländern"
+    "fromCountries_other": "aus {{count}} Ländern",
+    "trialLine": "Der Tagessieger von heute stellt die Challenge für {{day}}",
+    "ownLanguage": "Schreib sie in deiner Sprache: Hilads übersetzt sie für alle.",
+    "examplesLabel": "Ideen",
+    "example1": "Der Blick aus deinem Fenster gerade",
+    "example2": "Etwas Rotes in deiner Straße",
+    "example3": "Was heute auf deinem Teller liegt"
   }
 }

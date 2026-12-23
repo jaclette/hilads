@@ -648,6 +648,9 @@ final class DailyChallengeRepository
             // special's, else the theme's uploaded default; null = the image bundled in the apps.
             'coverUrl' => ($row['cover_url'] ?? null) ?: ($special['coverUrl'] ?? null) ?: (DailyThemes::covers()[$themeKey] ?? null),
             'proposedBy' => self::credit($row['id'], $row['proposed_by_user_id'] ?? null),
+            // The daily trial (WinnerChallenge, 2026-12-23): "Today's winner sets the challenge of [day]" on Today, the
+            // day's own target (Y-m-d) while it is live; null otherwise (older apps ignore it).
+            'winnerSets' => DailyClock::isActive($date, $now) && class_exists('WinnerChallenge') ? WinnerChallenge::trialTarget($date) : null,
             // SPEC 10.2: the comparison question {type, question, unit, original, maxLength}, or null.
             'compare'  => DailyCompare::payload($row, $locale),
             // Its photos show on the Map tab (Back office › Daily, "Shows on the map"); true before the migration.

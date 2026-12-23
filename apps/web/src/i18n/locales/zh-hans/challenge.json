@@ -943,7 +943,8 @@
       "subOff_one": "你的照片有 {{count}} 个赞。前 3 名最多得 +{{points}}。",
       "subOff_other": "你的照片有 {{count}} 个赞。前 3 名最多得 +{{points}}。"
     },
-    "winnerBy": "挑战出题：{{name}}"
+    "winnerBy": "由 {{name}} 出题",
+    "winnerSets": "今天的赢家将决定 {{day}} 的挑战"
   },
   "scoreWin": {
     "close": "关闭",

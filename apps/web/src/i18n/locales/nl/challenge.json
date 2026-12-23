@@ -980,7 +980,8 @@
       "subOff_one": "Je foto heeft {{count}} like. De top 3 wint tot +{{points}}.",
       "subOff_other": "Je foto heeft {{count}} likes. De top 3 wint tot +{{points}}."
     },
-    "winnerBy": "Challenge van {{name}}"
+    "winnerBy": "Gekozen door {{name}}",
+    "winnerSets": "De winnaar van vandaag kiest de challenge van {{day}}"
   },
   "scoreWin": {
     "close": "Sluiten",

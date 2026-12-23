@@ -943,7 +943,8 @@
       "subOff_one": "Ảnh của bạn có {{count}} lượt thích. Top 3 nhận tới +{{points}}.",
       "subOff_other": "Ảnh của bạn có {{count}} lượt thích. Top 3 nhận tới +{{points}}."
     },
-    "winnerBy": "Thử thách của {{name}}"
+    "winnerBy": "Do {{name}} đặt",
+    "winnerSets": "Người thắng hôm nay sẽ đặt thử thách cho {{day}}"
   },
   "scoreWin": {
     "close": "Đóng",

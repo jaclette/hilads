@@ -943,7 +943,8 @@
       "subOff_one": "내 사진 좋아요 {{count}}개. 상위 3명은 최대 +{{points}}.",
       "subOff_other": "내 사진 좋아요 {{count}}개. 상위 3명은 최대 +{{points}}."
     },
-    "winnerBy": "출제: {{name}}"
+    "winnerBy": "{{name}} 님이 출제",
+    "winnerSets": "오늘의 우승자가 {{day}} 챌린지를 정해요"
   },
   "scoreWin": {
     "close": "닫기",

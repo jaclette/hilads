@@ -1226,7 +1226,7 @@
     "liveKicker": "Live na ang challenge mo",
     "seeAll": "Tingnan lahat",
     "share": "I-share",
-    "challengeBy": "Challenge ni {{name}}",
+    "challengeBy": "Itinakda ni {{name}}",
     "errors": {
       "invalid_text": "Isang pangungusap, hanggang 60 character.",
       "invalid_theme": "Pumili ng tema.",
@@ -1241,6 +1241,12 @@
     "photosSoFar_one": "{{count}} litrato sa ngayon",
     "photosSoFar_other": "{{count}} litrato sa ngayon",
     "fromCountries_one": "mula sa {{count}} bansa",
-    "fromCountries_other": "mula sa {{count}} bansa"
+    "fromCountries_other": "mula sa {{count}} bansa",
+    "trialLine": "Ang mananalo ngayon ang magtatakda ng challenge sa {{day}}",
+    "ownLanguage": "Isulat sa sarili mong wika: isasalin ito ng Hilads para sa lahat.",
+    "examplesLabel": "Mga ideya",
+    "example1": "Ang tanaw mula sa bintana mo ngayon",
+    "example2": "Isang pulang bagay sa kalye mo",
+    "example3": "Ano ang nasa plato mo ngayon"
   }
 }

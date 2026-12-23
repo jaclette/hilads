@@ -980,7 +980,8 @@
       "subOff_one": "Dein Foto hat {{count}} Like. Die Top 3 gewinnen bis zu +{{points}}.",
       "subOff_other": "Dein Foto hat {{count}} Likes. Die Top 3 gewinnen bis zu +{{points}}."
     },
-    "winnerBy": "Challenge von {{name}}"
+    "winnerBy": "Gestellt von {{name}}",
+    "winnerSets": "Der Tagessieger von heute stellt die Challenge für {{day}}"
   },
   "scoreWin": {
     "close": "Schließen",

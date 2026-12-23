@@ -980,7 +980,8 @@
       "subOff_one": "आपकी फ़ोटो पर {{count}} लाइक है। टॉप 3 को +{{points}} तक मिलते हैं।",
       "subOff_other": "आपकी फ़ोटो पर {{count}} लाइक हैं। टॉप 3 को +{{points}} तक मिलते हैं।"
     },
-    "winnerBy": "चैलेंज: {{name}}"
+    "winnerBy": "{{name}} ने तय किया",
+    "winnerSets": "आज का विजेता {{day}} का चैलेंज तय करेगा"
   },
   "scoreWin": {
     "close": "बंद करें",

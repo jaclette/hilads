@@ -1168,7 +1168,8 @@
       "subOff_few": "صورتك لديها {{count}} إعجابات. أفضل 3 يربحون حتى +{{points}}.",
       "subOff_many": "صورتك لديها {{count}} إعجابات. أفضل 3 يربحون حتى +{{points}}."
     },
-    "winnerBy": "تحدٍّ من {{name}}"
+    "winnerBy": "من اختيار {{name}}",
+    "winnerSets": "فائز اليوم يختار تحدّي {{day}}"
   },
   "scoreWin": {
     "close": "إغلاق",

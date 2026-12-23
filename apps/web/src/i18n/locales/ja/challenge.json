@@ -943,7 +943,8 @@
       "subOff_one": "あなたの写真はいいね{{count}}件。上位3人は最大+{{points}}。",
       "subOff_other": "あなたの写真はいいね{{count}}件。上位3人は最大+{{points}}。"
     },
-    "winnerBy": "出題：{{name}}"
+    "winnerBy": "{{name}} が出題",
+    "winnerSets": "今日の優勝者が {{day}} のチャレンジを決めます"
   },
   "scoreWin": {
     "close": "閉じる",

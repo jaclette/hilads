@@ -1173,7 +1173,7 @@
     "liveKicker": "你的挑戰正在進行",
     "seeAll": "查看全部",
     "share": "分享",
-    "challengeBy": "挑戰出題：{{name}}",
+    "challengeBy": "由 {{name}} 出題",
     "errors": {
       "invalid_text": "一句話，最多 60 個字元。",
       "invalid_theme": "選一個主題。",
@@ -1185,6 +1185,12 @@
     },
     "hoursLeft_other": "還剩 {{count}} 小時可以傳送",
     "photosSoFar_other": "目前 {{count}} 張照片",
-    "fromCountries_other": "來自 {{count}} 個國家"
+    "fromCountries_other": "來自 {{count}} 個國家",
+    "trialLine": "今天的贏家將決定 {{day}} 的挑戰",
+    "ownLanguage": "用你自己的語言寫：Hilads 會為所有人翻譯。",
+    "examplesLabel": "靈感",
+    "example1": "此刻你窗外的風景",
+    "example2": "你街上的一樣紅色東西",
+    "example3": "你今天盤子裡的食物"
   }
 }

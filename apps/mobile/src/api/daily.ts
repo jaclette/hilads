@@ -400,6 +400,7 @@ export function fetchWinner(): Promise<WinnerState> {
 export async function markWinnerSeen(id: string): Promise<void> {
   await api.post('/daily/winner/seen', { id });
 }
-export function sendWinnerChallenge(input: { id: string; theme: string; text: string }): Promise<WinnerState> {
+/** locale (2026-12-23): the language the winner wrote in, for the translations at approval. */
+export function sendWinnerChallenge(input: { id: string; theme: string; text: string; locale?: string }): Promise<WinnerState> {
   return api.post<WinnerState>('/daily/winner/challenge', input);
 }

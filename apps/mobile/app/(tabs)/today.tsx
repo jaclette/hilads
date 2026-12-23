@@ -18,6 +18,7 @@ import { TodayCountries } from '@/features/today/TodayCountries';
 import { useTodayCountries } from '@/features/today/useTodayCountries';
 import { StampCelebration } from '@/features/today/StampCelebration';
 import { WinnerCard } from '@/features/winner/WinnerCard';
+import { WinnerTrialLine } from '@/features/winner/WinnerTrialLine';
 import { TodayFriends } from '@/features/friends/TodayFriends';
 import { refreshFriendsToday } from '@/features/friends/today';
 import { WinnerCelebration } from '@/features/winner/WinnerCelebration';
@@ -102,6 +103,8 @@ function TodayContent() {
         <GuestReminderCard />
         <View onLayout={e => { ticketBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
           <TodayTicket data={daily.data} countries={countries} loading={daily.loading} error={daily.error} secondsLeft={daily.secondsLeft} visible={ticketVisible} onReload={daily.reload} />
+          {/* The daily winner trial (2026-12-23): "Today's winner sets the challenge of [day]", for everyone. */}
+          <WinnerTrialLine target={daily.data?.challenge?.winnerSets} />
         </View>
         {/* What's Hilads? (2026-12-19): a quiet link for a guest, or an account that hasn't played (no photo today, no streak). */}
         {(!account || (!!daily.data && !daily.data.myProof && !daily.data.hasProof && !(daily.data.streak ?? 0))) && <WhatsHiladsLink />}

@@ -1272,7 +1272,7 @@
     "liveKicker": "Tu reto está en marcha",
     "seeAll": "Ver todas",
     "share": "Compartir",
-    "challengeBy": "Reto de {{name}}",
+    "challengeBy": "Elegido por {{name}}",
     "errors": {
       "invalid_text": "Una frase, 60 caracteres como máximo.",
       "invalid_theme": "Elige un tema.",
@@ -1290,6 +1290,12 @@
     "photosSoFar_other": "{{count}} fotos por ahora",
     "fromCountries_one": "desde {{count}} país",
     "fromCountries_many": "desde {{count}} países",
-    "fromCountries_other": "desde {{count}} países"
+    "fromCountries_other": "desde {{count}} países",
+    "trialLine": "El ganador de hoy elige el reto del {{day}}",
+    "ownLanguage": "Escríbelo en tu idioma: Hilads lo traduce para todos.",
+    "examplesLabel": "Ideas",
+    "example1": "La vista desde tu ventana ahora mismo",
+    "example2": "Algo rojo en tu calle",
+    "example3": "Lo que hay en tu plato hoy"
   }
 }

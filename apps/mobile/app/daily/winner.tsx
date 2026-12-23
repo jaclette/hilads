@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import i18n from '@/i18n';
 import { Text, View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +21,11 @@ const TEXT_MAX = 60;
 /**
  * The day's winner writes the challenge everyone plays on the planned day (2026-12-22): a theme, one sentence of 60
  * characters, a guidance line. Hilads reviews, translates and schedules it; the player is told by push.
+ * 2026-12-23 (daily trial): three example ideas (a tap writes one), "write it in your own language" (the app's
+ * language goes with it, the server translates from it), and the draft kept on the phone per right until it is sent.
  */
+const draftKey = (rightId: string) => `winner_draft_${rightId}`;
+const EXAMPLES = ['example1', 'example2', 'example3'] as const;
 export default function WinnerChallengeScreen() {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('daily');
@@ -33,6 +39,29 @@ export default function WinnerChallengeScreen() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent]   = useState(false);
+
+  // The draft, per right: back on the form after leaving it, the text and theme are still there.
+  const draftLoaded = useRef<string | null>(null);
+  useEffect(() => {
+    if (!right || right.preview || draftLoaded.current === right.id) return;
+    draftLoaded.current = right.id;
+    AsyncStorage.getItem(draftKey(right.id)).then(raw => {
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw) as { text?: string; theme?: DailyThemeKey | null };
+        if (typeof d.text === 'string') setText(cur => cur || d.text!);
+        if (d.theme) setTheme(cur => cur ?? d.theme!);
+      } catch { /* a broken draft: start empty */ }
+    }).catch(() => {});
+  }, [right]);
+  useEffect(() => {
+    if (!right || right.preview || draftLoaded.current !== right.id) return;
+    const id = setTimeout(() => {
+      if (text.trim() === '' && theme === null) void AsyncStorage.removeItem(draftKey(right.id));
+      else void AsyncStorage.setItem(draftKey(right.id), JSON.stringify({ text, theme }));
+    }, 400);
+    return () => clearTimeout(id);
+  }, [right, text, theme]);
 
   const tracked = useRef(false);
   useEffect(() => {
@@ -50,7 +79,8 @@ export default function WinnerChallengeScreen() {
     setSending(true);
     setError(null);
     try {
-      const next = await sendWinnerChallenge({ id: right.id, theme, text: text.trim() });
+      const next = await sendWinnerChallenge({ id: right.id, theme, text: text.trim(), locale: i18n.language });
+      void AsyncStorage.removeItem(draftKey(right.id));
       if (!right.preview) track('winner_challenge_sent', { theme, length, place: right.place, again: right.status === 'redo' });
       setWinnerState(next);
       setSent(true);
@@ -110,6 +140,14 @@ export default function WinnerChallengeScreen() {
         <Text style={[styles.counter, length > TEXT_MAX && styles.counterOver, length > 50 && length <= TEXT_MAX && styles.counterNear]}>
           {length} / {TEXT_MAX}
         </Text>
+        <Text style={styles.label}>{t('winner.examplesLabel')}</Text>
+        <View style={styles.themes}>
+          {EXAMPLES.map(k => (
+            <Chip key={k} variant="filter" label={t(`winner.${k}`)} selected={text.trim() === t(`winner.${k}`)}
+                  onPress={() => { setText(t(`winner.${k}`)); if (!right.preview) track('winner_example_tapped', { example: k }); }} />
+          ))}
+        </View>
+        <Text style={styles.guide}>{t('winner.ownLanguage')}</Text>
         <Text style={styles.guide}>{t('winner.guidance')}</Text>
 
         {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text></View>}

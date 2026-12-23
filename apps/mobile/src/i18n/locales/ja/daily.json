@@ -1173,7 +1173,7 @@
     "liveKicker": "あなたのチャレンジが公開中",
     "seeAll": "すべて見る",
     "share": "シェア",
-    "challengeBy": "出題：{{name}}",
+    "challengeBy": "{{name}} が出題",
     "errors": {
       "invalid_text": "1文、60文字まで。",
       "invalid_theme": "テーマを選んでね。",
@@ -1185,6 +1185,12 @@
     },
     "hoursLeft_other": "送信まであと{{count}}時間",
     "photosSoFar_other": "今のところ{{count}}枚",
-    "fromCountries_other": "{{count}}か国から"
+    "fromCountries_other": "{{count}}か国から",
+    "trialLine": "今日の優勝者が {{day}} のチャレンジを決めます",
+    "ownLanguage": "自分の言語で書いてOK：Hilads がみんなのために翻訳します。",
+    "examplesLabel": "アイデア",
+    "example1": "今、窓から見える景色",
+    "example2": "近所にある赤いもの",
+    "example3": "今日のあなたのお皿"
   }
 }
