@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'winner_switch' => daily_action(fn() => AppConfig::saveSetting(WinnerChallenge::SETTING, ($p['on'] ?? '') === '1' ? '1' : '0', admin_actor()),
             ($p['on'] ?? '') === '1' ? "On: the planned days' winners get the right at the close." : 'Off: no winner gets the right.', $self . '#winner'),
         'winner_daily' => daily_action(fn() => WinnerChallenge::setDaily(($p['on'] ?? '') === '1' ? (string) ($p['until'] ?? '') : null, admin_actor()),
-            ($p['on'] ?? '') === '1' ? 'Daily trial on: every day up to ' . (string) ($p['until'] ?? '') . ', its winner sets the challenge of 3 days later.' : 'Daily trial off.', $self . '#winner'),
+            ($p['on'] ?? '') === '1' ? 'Daily trial on: every day up to ' . (string) ($p['until'] ?? '') . ', its winner sets the challenge of 4 days later.' : 'Daily trial off.', $self . '#winner'),
         'winner_plan' => daily_action(fn() => WinnerChallenge::planDay((string) ($p['win_date'] ?? ''), (string) ($p['target_date'] ?? '')),
             'Day planned.', $self . '#winner'),
         'winner_preview_add' => daily_action(fn() => 'Preview on for @' . WinnerChallenge::addPreview((string) ($p['username'] ?? ''), admin_actor())
@@ -119,8 +119,8 @@ daily_styles();
             <button class="btn btn-sm btn-primary" type="submit" name="on" value="1"><?= $winnerUntil !== null ? 'Save' : 'Turn on' ?></button>
             <?php if ($winnerUntil !== null): ?><button class="btn btn-sm btn-secondary" type="submit" name="on" value="0">Turn off</button><?php endif; ?>
         </form>
-        <p class="daily-muted" style="margin:6px 0 0">Every challenge day up to the last day: its winner (same rule and exclusions) sets the challenge of 3 days later.
-            24 h after the close, then the runner-up 12 h, then it is lost. One right per player in any 7 days (the next in the ranking gets it).
+        <p class="daily-muted" style="margin:6px 0 0">Every challenge day up to the last day: its winner (same rule and exclusions) sets the challenge of 4 days later.
+            24 h after the close, then the runner-up 8 h, then it is lost. One right per player in any 7 days (the next in the ranking gets it).
             Your planned challenge stays until you approve theirs, then goes back to the drafts. Nothing can be approved later than 12 h before the day goes live:
             a proposal still waiting then lapses and your challenge runs. A refusal adds no time. A reminder push 6 h before each deadline. No points.
             The planned days below still work on their own (the switch next).</p>
@@ -171,7 +171,7 @@ daily_styles();
             <ul style="margin:6px 0 0 18px;padding:0">
                 <li><?= $a['migrated'] ? '✓ migrate run' : '✗ run php migrate.php on Render' ?></li>
                 <li><?= $a['daily'] ? '✓ daily trial on' : ($a['switch'] ? '✓ switch on' : '✗ switch off (Turn on above)') ?></li>
-                <li><?= $a['target'] !== null ? '✓ planned: its winner sets ' . dh(date('D j M', strtotime($a['target'] . ' 12:00 UTC'))) : ($a['daily'] ? '✗ 3 days later is already another winner\'s day: no right tonight' : '✗ this day is not planned (Plan below)') ?></li>
+                <li><?= $a['target'] !== null ? '✓ planned: its winner sets ' . dh(date('D j M', strtotime($a['target'] . ' 12:00 UTC'))) : ($a['daily'] ? '✗ 4 days later is already another winner\'s day: no right tonight' : '✗ this day is not planned (Plan below)') ?></li>
                 <li><?= $a['published'] ? "✓ today's challenge is published" : "✗ no published challenge today" ?></li>
                 <?php if ($a['target'] !== null): ?>
                     <li>Planned on <?= dh($a['target']) ?>: <?= $a['targetChallenge'] ? '"' . dh(mb_strimwidth((string) $a['targetChallenge']['text'], 0, 70, '…')) . '" (' . dh($a['targetChallenge']['status']) . '), ' . ($a['daily'] ? 'goes back to the drafts' : 'moves to the next free day') . ' when you approve the winner\'s' : 'nothing yet' ?></li>

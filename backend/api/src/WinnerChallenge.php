@@ -21,11 +21,11 @@ declare(strict_types=1);
  * (DailyPushes queues proposal_day, worded "Your challenge is live today." for a winner's challenge).
  *
  * Daily trial (owner, 2026-12-23): with winner_daily_until set (a date, Admin), every challenge day D up to it gets a
- * winner without planning: their challenge is for D+3 (DAILY_OFFSET). During the trial: the runner-up gets 12 hours, a
- * player gets at most one right in any 7 days, a refusal never adds time, the planned challenge of D+3 goes back to
- * the drafts when the winner's is approved, and nothing can be approved later than 12 hours before D+3 goes live
+ * winner without planning: their challenge is for D+4 (DAILY_OFFSET, D+3 until the owner changed it on 2026-12-23). During the trial: the runner-up gets 8 hours, a
+ * player gets at most one right in any 7 days, a refusal never adds time, the planned challenge of D+4 goes back to
+ * the drafts when the winner's is approved, and nothing can be approved later than 12 hours before D+4 goes live
  * (reviewCutoff): a proposal still waiting then lapses ('expired') and the planned challenge runs. Every right gets a
- * reminder push 6 hours before its deadline. A day whose D+3 already has a winner's challenge gets no right.
+ * reminder push 6 hours before its deadline. A day whose D+4 already has a winner's challenge gets no right.
  */
 final class WinnerChallenge
 {
@@ -35,8 +35,8 @@ final class WinnerChallenge
     public const TEXT_MAX      = 60;
     public const MESSAGE_MAX   = 200;
     public const DAILY_UNTIL   = 'winner_daily_until';
-    public const DAILY_OFFSET  = 3;
-    public const DAILY_RUNNER_UP_HOURS = 12;
+    public const DAILY_OFFSET  = 4;
+    public const DAILY_RUNNER_UP_HOURS = 8;
     public const DAILY_COOLDOWN_DAYS   = 7;
     public const REVIEW_CUTOFF_HOURS   = 12;
     public const REMIND_HOURS          = 6;
@@ -200,7 +200,7 @@ final class WinnerChallenge
         $stmt->execute([$date]);
         $target = $stmt->fetchColumn();
         if ($target === false && $daily) {
-            // The daily trial: D+3, unless another day's winner already has it.
+            // The daily trial: D+4, unless another day's winner already has it.
             $target = self::plusDays($date, self::DAILY_OFFSET);
             if (self::targetTaken($target, $date)) {
                 return ['status' => 'target_taken', 'target' => $target];
@@ -403,7 +403,8 @@ final class WinnerChallenge
                 $daily = self::dailyActive($win);
                 if ((int) $r['place'] === 1 && (self::enabled() || $daily)) {
                     $hours = $daily ? self::DAILY_RUNNER_UP_HOURS : self::HOURS;
-                    $deadline = max((new DateTimeImmutable((string) $r['deadline_at']))->modify("+{$hours} hours"), $now->modify('+12 hours'));
+                    // The runner-up's hours from the winner's deadline, or from now if this tick comes late (daily: 8, planned: at least 12).
+                    $deadline = max((new DateTimeImmutable((string) $r['deadline_at']))->modify("+{$hours} hours"), $now->modify('+' . ($daily ? $hours : 12) . ' hours'));
                     if ($daily) {
                         $deadline = min($deadline, self::reviewCutoff((string) $r['target_date']));
                     }
