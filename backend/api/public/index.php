@@ -111,6 +111,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/DailyAdminService.php';
     require_once __DIR__ . '/../src/DbRateLimiter.php';
     require_once __DIR__ . '/../src/Reports.php';
+    require_once __DIR__ . '/../src/PushReach.php';
     require_once __DIR__ . '/../src/EmailVerification.php';
     require_once __DIR__ . '/../src/EmailClaim.php';
     require_once __DIR__ . '/../src/DailyEmail.php';
@@ -486,6 +487,7 @@ require_once __DIR__ . '/../src/WsTicket.php';
 require_once __DIR__ . '/../src/InternalGate.php';
 require_once __DIR__ . '/../src/Uploads.php';
 require_once __DIR__ . '/../src/Reports.php';
+require_once __DIR__ . '/../src/PushReach.php';
 require_once __DIR__ . '/../src/EmailVerification.php';
 require_once __DIR__ . '/../src/EmailClaim.php';
 require_once __DIR__ . '/../src/DailyEmail.php';

@@ -132,6 +132,7 @@ export type AnalyticsEvent =
   | 'how_it_works_choice'
   | 'daily_proof_posted'
   | 'daily_push_permission'
+  | 'push_ask_shown' | 'push_ask_accepted' | 'push_ask_refused' | 'push_ask_system_shown' | 'push_ask_granted' | 'push_ask_denied' | 'push_ask_settings_opened'
   | 'daily_notification_opened'
   // Sharing (SPEC 9.14): { content_type, source } + share_completed { channel, activity? }; link_opened { content_type, utm_source }.
   // Share card redo: share_opened (the panel), share_template_selected { template, method }, share_target { channel, template },

@@ -417,5 +417,16 @@
   "photoPicker": {
     "failTitle": "Impossibile aprire le tue foto",
     "failBody": "Qualcosa è andato storto. Riprova."
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "Vuoi sapere quando a qualcuno piace la tua foto?",
+    "firstLikeTitle": "A {{name}} è piaciuta la tua foto. Ti avvisiamo la prossima volta?",
+    "yes": "Sì, avvisami",
+    "notNow": "Non ora",
+    "openSettings": "Apri le impostazioni",
+    "blockedNote": "Le notifiche di Hilads sono disattivate nelle impostazioni del telefono.",
+    "day2Title": "Non perderti la sfida di domani",
+    "day2Body": "Ricevi una notifica quando esce e quando a qualcuno piace la tua foto.",
+    "day2Yes": "Attiva le notifiche"
   }
 }

@@ -415,5 +415,16 @@
   "photoPicker": {
     "failTitle": "Couldn't open your photos",
     "failBody": "Something got in the way. Try again."
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "Want to know when someone likes your photo?",
+    "firstLikeTitle": "{{name}} liked your photo. Get told next time?",
+    "yes": "Yes, tell me",
+    "notNow": "Not now",
+    "openSettings": "Open settings",
+    "blockedNote": "Notifications are off for Hilads in your phone's settings.",
+    "day2Title": "Don't miss tomorrow's challenge",
+    "day2Body": "Get a notification when it drops, and when someone likes your photo.",
+    "day2Yes": "Turn on notifications"
   }
 }

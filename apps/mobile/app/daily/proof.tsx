@@ -18,7 +18,7 @@ import { Space, FontSizes, Radius, Spacing, type ThemeColors } from '@/constants
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { track } from '@/services/analytics';
-import { askDailyPush } from '@/services/push';
+import { askPush } from '@/features/pushAsk/pushAsk';
 import * as Sentry from '@sentry/react-native';
 import { ProposedBy } from '@/features/daily/DailyChannelCard';
 import { uploadFile } from '@/api/uploads';
@@ -790,7 +790,8 @@ function DailyProofScreenContent() {
       if (!done) {
         await AsyncStorage.setItem(FIRST_PROOF_KEY, '1').catch(() => {});
         await new Promise(r => setTimeout(r, 700));
-        await askDailyPush('first_proof', identity?.guestId);
+        // Our own card first (2026-12-24): "Want to know when someone likes your photo?", the system ask on a yes.
+        await askPush(account?.id, 'first_photo');
       }
     } catch { /* the push ask never breaks leaving */ } finally { release(); }
   }

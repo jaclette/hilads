@@ -411,5 +411,16 @@
   "photoPicker": {
     "failTitle": "无法打开你的照片",
     "failBody": "出了点问题，请重试。"
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "想知道有人点赞你的照片吗？",
+    "firstLikeTitle": "{{name}} 点赞了你的照片。下次要通知你吗？",
+    "yes": "好，通知我",
+    "notNow": "以后再说",
+    "openSettings": "打开设置",
+    "blockedNote": "Hilads 的通知已在手机设置中关闭。",
+    "day2Title": "别错过明天的挑战",
+    "day2Body": "挑战发布时、有人点赞你的照片时，都会收到通知。",
+    "day2Yes": "开启通知"
   }
 }

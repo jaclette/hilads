@@ -417,5 +417,16 @@
   "photoPicker": {
     "failTitle": "Não foi possível abrir as tuas fotos",
     "failBody": "Algo correu mal. Tenta novamente."
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "Queres saber quando alguém gosta da tua foto?",
+    "firstLikeTitle": "{{name}} gostou da tua foto. Queres ser avisado da próxima vez?",
+    "yes": "Sim, avisa-me",
+    "notNow": "Agora não",
+    "openSettings": "Abrir definições",
+    "blockedNote": "As notificações do Hilads estão desligadas nas definições do teu telemóvel.",
+    "day2Title": "Não percas o desafio de amanhã",
+    "day2Body": "Recebe uma notificação quando sair e quando alguém gostar da tua foto.",
+    "day2Yes": "Ativar notificações"
   }
 }

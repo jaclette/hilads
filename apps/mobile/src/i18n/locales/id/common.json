@@ -411,5 +411,16 @@
   "photoPicker": {
     "failTitle": "Tidak bisa membuka fotomu",
     "failBody": "Ada yang salah. Coba lagi."
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "Mau tahu saat ada yang menyukai fotomu?",
+    "firstLikeTitle": "{{name}} menyukai fotomu. Mau diberi tahu lain kali?",
+    "yes": "Ya, beri tahu aku",
+    "notNow": "Nanti saja",
+    "openSettings": "Buka pengaturan",
+    "blockedNote": "Notifikasi Hilads dimatikan di pengaturan ponselmu.",
+    "day2Title": "Jangan lewatkan tantangan besok",
+    "day2Body": "Dapatkan notifikasi saat tantangan rilis, dan saat ada yang menyukai fotomu.",
+    "day2Yes": "Nyalakan notifikasi"
   }
 }

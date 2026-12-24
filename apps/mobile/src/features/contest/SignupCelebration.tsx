@@ -31,7 +31,7 @@ type UStatus = 'idle' | 'short' | 'checking' | 'available' | 'taken' | 'invalid'
  * button opens the camera, 2026-12-24: then celebration_camera_opened / _photo_taken / _left_without_photo in daily/proof),
  * celebration_share_tapped, celebration_closed {acted}; "What's Hilads?" is counted by whats_hilads_shown {source: celebration}.
  */
-export function SignupCelebration({ visible, guess, bonus, answerDate, startDate, invitePoints, onClose, onPlay, onShare, onWhatsHilads }: {
+export function SignupCelebration({ visible, guess, bonus, answerDate, startDate, invitePoints, challenge, onClose, onPlay, onShare, onWhatsHilads }: {
   visible: boolean;
   /** The guessed country's name, or null (no guess). */
   guess: string | null;
@@ -43,6 +43,8 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
   /** "What's Hilads?" (2026-12-19): the game explained, for a newcomer the contest brought (opens /whats-hilads). */
   onWhatsHilads?: () => void;
   onPlay: () => void;
+  /** Today's challenge (2026-12-24, owner): read right above the button, before the camera opens. Null: not loaded. */
+  challenge?: string | null;
   /** The invite bonus's points per friend while it is on and open (Admin), else null (no card). */
   invitePoints?: number | null;
   onShare?: () => void;
@@ -78,7 +80,7 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
     drop.value = reduced ? 1 : withDelay(150, withTiming(1, { duration: 550, easing: Easing.bezier(0.2, 1.5, 0.4, 1) }));
     // What the system already knows: allowed, refused for good (then Settings), or still askable. Android 13+ says
     // 'denied' before it has ever asked (2026-12-18: all 5 taps on new Android installs went to Settings), so only
-    // a 'denied' that can't be asked again is a refusal, as askDailyPush does.
+    // a 'denied' that can't be asked again is a refusal, as features/pushAsk does.
     Notifications.getPermissionsAsync()
       .then(p => setPush(p.status === 'granted' ? 'on' : p.status === 'denied' && p.canAskAgain === false ? 'off' : 'ask'))
       .catch(() => setPush('ask'));
@@ -231,6 +233,12 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
                 <Text style={styles.nextText}>{t('trip.celebrate.playText', { date: startDate })}</Text>
               </View>
             </View>
+            {!!challenge && (
+              <View style={styles.challenge} testID="celebration-challenge">
+                <Text style={styles.challengeLabel}>{t('trip.celebrate.todayChallenge')}</Text>
+                <Text style={styles.challengeText}>{challenge}</Text>
+              </View>
+            )}
             <Button label={t('trip.celebrate.takePhoto')} icon="camera" testID="celebration-play"
                     onPress={() => { acted.current = true; track('celebration_play_tapped'); track('celebration_closed', { acted: true }); onPlay(); }} />
           </Card>
@@ -293,5 +301,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   nextHead:  { flexDirection: 'row', alignItems: 'flex-start', gap: Space.md },
   nextIcon:  { width: 40, height: 40, borderRadius: 12, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' },
   nextTitle: { ...Type.label, color: c.text },
+  challenge:      { gap: 2, paddingVertical: Space.sm, paddingHorizontal: Space.md, borderRadius: Radius.inner, backgroundColor: c.primaryTint },
+  challengeLabel: { ...Type.caption, fontWeight: '700', color: c.primaryOnTint },
+  challengeText:  { ...Type.body, fontWeight: '700', color: c.text },
   nextText:  { ...Type.caption, fontWeight: '500', lineHeight: 18, color: c.muted, marginTop: 2 },
 });

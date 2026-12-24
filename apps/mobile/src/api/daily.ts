@@ -72,11 +72,6 @@ export async function fetchDailyRates(): Promise<DailyRates> {
   return api.get<DailyRates>('/daily/rates');
 }
 
-/** "Remind me later" (Today's how-it-works sheet): today's evening reminder for me, within the push cap. */
-export async function remindMeLater(): Promise<{ queued: boolean }> {
-  return api.post<{ queued: boolean }>('/daily/remind-me', {});
-}
-
 /** Today's stories row and mosaic in one call: a day's players' photos grouped by country (`date`: a past day, default today). */
 export async function fetchDailyTodayCountries(
   opts: { cityId?: string | number | null; guestId?: string | null; date?: string | null; answers?: boolean } = {},

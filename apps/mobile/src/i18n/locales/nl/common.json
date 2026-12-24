@@ -415,5 +415,16 @@
   "photoPicker": {
     "failTitle": "Je foto's konden niet worden geopend",
     "failBody": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "Wil je weten wanneer iemand je foto leuk vindt?",
+    "firstLikeTitle": "{{name}} vond je foto leuk. Wil je het de volgende keer horen?",
+    "yes": "Ja, laat het me weten",
+    "notNow": "Niet nu",
+    "openSettings": "Instellingen openen",
+    "blockedNote": "Meldingen van Hilads staan uit in de instellingen van je telefoon.",
+    "day2Title": "Mis de challenge van morgen niet",
+    "day2Body": "Krijg een melding als hij online komt en als iemand je foto leuk vindt.",
+    "day2Yes": "Meldingen aanzetten"
   }
 }

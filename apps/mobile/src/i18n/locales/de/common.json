@@ -415,5 +415,16 @@
   "photoPicker": {
     "failTitle": "Deine Fotos konnten nicht geöffnet werden",
     "failBody": "Etwas ist dazwischengekommen. Versuch es noch mal."
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "Willst du wissen, wenn jemandem dein Foto gefällt?",
+    "firstLikeTitle": "{{name}} gefällt dein Foto. Sollen wir dir nächstes Mal Bescheid geben?",
+    "yes": "Ja, sag mir Bescheid",
+    "notNow": "Nicht jetzt",
+    "openSettings": "Einstellungen öffnen",
+    "blockedNote": "Mitteilungen für Hilads sind in den Einstellungen deines Handys aus.",
+    "day2Title": "Verpass nicht die Challenge von morgen",
+    "day2Body": "Erhalte eine Mitteilung, wenn sie startet und wenn jemandem dein Foto gefällt.",
+    "day2Yes": "Mitteilungen aktivieren"
   }
 }

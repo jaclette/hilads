@@ -13,6 +13,8 @@ import { useDailyToday } from '@/hooks/useDaily';
 import { prefetchHub } from '@/features/hi/hubStore';
 import { AppHeader } from '@/features/shell/AppHeader';
 import { TodayTicket } from '@/features/today/TodayTicket';
+import { FirstLikeAsk } from '@/features/pushAsk/PushAskHost';
+import { PushAskTodayCard } from '@/features/pushAsk/PushAskTodayCard';
 import { TodayWeek } from '@/features/today/TodayWeek';
 import { TodayCountries } from '@/features/today/TodayCountries';
 import { useTodayCountries } from '@/features/today/useTodayCountries';
@@ -106,6 +108,8 @@ function TodayContent() {
           {/* The daily winner trial (2026-12-23): "Today's winner sets the challenge of [day]", for everyone. */}
           <WinnerTrialLine target={daily.data?.challenge?.winnerSets} />
         </View>
+        {/* Notifications off, from the day after sign-up (2026-12-24): our own small ask, dismissible. */}
+        <PushAskTodayCard today={daily.data?.challenge?.date ?? null} />
         {/* What's Hilads? (2026-12-19): a quiet link for a guest, or an account that hasn't played (no photo today, no streak). */}
         {(!account || (!!daily.data && !daily.data.myProof && !daily.data.hasProof && !(daily.data.streak ?? 0))) && <WhatsHiladsLink />}
         {/* The campaign, while one runs: right here, the full postcard or the slim strip (LaunchSeasonCard). */}
@@ -125,6 +129,7 @@ function TodayContent() {
       </ScrollView>
       <StampCelebration progress={daily.data?.localPass} userId={account?.id ?? null} />
       <WinnerCelebration />
+      <FirstLikeAsk />
     </SafeAreaView>
   );
 }

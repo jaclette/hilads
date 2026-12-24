@@ -411,5 +411,16 @@
   "photoPicker": {
     "failTitle": "Không mở được ảnh của bạn",
     "failBody": "Có lỗi xảy ra. Thử lại nhé."
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "Bạn muốn biết khi có người thích ảnh của bạn?",
+    "firstLikeTitle": "{{name}} đã thích ảnh của bạn. Lần sau báo cho bạn nhé?",
+    "yes": "Có, báo cho tôi",
+    "notNow": "Để sau",
+    "openSettings": "Mở cài đặt",
+    "blockedNote": "Thông báo của Hilads đang tắt trong cài đặt điện thoại.",
+    "day2Title": "Đừng bỏ lỡ thử thách ngày mai",
+    "day2Body": "Nhận thông báo khi thử thách ra mắt, và khi có người thích ảnh của bạn.",
+    "day2Yes": "Bật thông báo"
   }
 }

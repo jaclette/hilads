@@ -417,5 +417,16 @@
   "photoPicker": {
     "failTitle": "Impossible d'ouvrir tes photos",
     "failBody": "Un souci est survenu. Réessaie."
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "Tu veux savoir quand quelqu'un aime ta photo ?",
+    "firstLikeTitle": "{{name}} a aimé ta photo. On te prévient la prochaine fois ?",
+    "yes": "Oui, préviens-moi",
+    "notNow": "Pas maintenant",
+    "openSettings": "Ouvrir les réglages",
+    "blockedNote": "Les notifications de Hilads sont coupées dans les réglages de ton téléphone.",
+    "day2Title": "Ne rate pas le défi de demain",
+    "day2Body": "Reçois une notification quand il sort, et quand quelqu'un aime ta photo.",
+    "day2Yes": "Activer les notifications"
   }
 }

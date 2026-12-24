@@ -122,3 +122,9 @@ export async function markNotificationTypesRead(types: string[]): Promise<void> 
 export async function markNotificationCategoriesRead(categories: NotifCategory[]): Promise<void> {
   await api.post('/notifications/mark-read', { categories }).catch(() => {});
 }
+
+/** The first like anyone gave one of my photos (2026-12-24, the "Get told next time?" card), or null. */
+export async function fetchFirstLike(): Promise<{ name: string; at: string } | null> {
+  const data = await api.get<{ firstLike: { name: string; at: string } | null }>('/me/first-like');
+  return data.firstLike ?? null;
+}

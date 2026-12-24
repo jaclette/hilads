@@ -411,5 +411,16 @@
   "photoPicker": {
     "failTitle": "사진을 열 수 없어요",
     "failBody": "문제가 생겼어요. 다시 시도해 주세요."
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "누군가 내 사진을 좋아하면 알고 싶나요?",
+    "firstLikeTitle": "{{name}}님이 내 사진을 좋아해요. 다음에도 알려 드릴까요?",
+    "yes": "네, 알려 주세요",
+    "notNow": "나중에",
+    "openSettings": "설정 열기",
+    "blockedNote": "휴대폰 설정에서 Hilads 알림이 꺼져 있어요.",
+    "day2Title": "내일의 챌린지를 놓치지 마세요",
+    "day2Body": "챌린지가 열릴 때, 누군가 내 사진을 좋아할 때 알림을 받아요.",
+    "day2Yes": "알림 켜기"
   }
 }

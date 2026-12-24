@@ -9,6 +9,7 @@ import * as Haptics from 'expo-haptics';
 import { Space, Gutter, Radius, Type, type ThemeColors } from '@/constants';
 import { useTheme, useThemedStyles } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
+import { useDailyToday } from '@/hooks/useDaily';
 import { Button } from '@/ui';
 import { track } from '@/services/analytics';
 import { dayMonth, guessContest, type ContestOverview } from './contest';
@@ -48,7 +49,10 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { t, i18n } = useTranslation('me');
-  const { account } = useApp();
+  const { account, city } = useApp();
+  // Today's challenge, for the celebration after sign-up (read above its camera button, 2026-12-24); the same
+  // shared entry as the Today tab (one request for both).
+  const today = useDailyToday(city?.channelId);
   const s = data.season!;
   const tz = data.teaser!;
   const notify = useTripNotify(data);
@@ -299,6 +303,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
                        guess={tz.options.find(o => o.key === tz.myGuess)?.label ?? null}
                        bonus={gb?.banked ? gb.points : null}
                        onClose={() => { celebrateSeason = null; rerender(n => n + 1); }}
+                       challenge={celebrating ? (today.data?.challenge?.isActive ? (today.data.challenge.headline || today.data.challenge.text) : null) : null}
                        onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/daily/proof?from=celebration' as never); }}
                        invitePoints={ib?.open ? ib.points : null}
                        onShare={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/invite' as never); }}

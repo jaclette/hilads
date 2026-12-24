@@ -624,6 +624,39 @@ admin_nav('/admin/push');
         </table>
     <?php endif; ?>
 
+    <?php
+    // Push reach (owner, 2026-12-24): accounts with a device token against all accounts, per platform, per sign-up day.
+    $reach = PushReach::adminTable(30);
+    $reachCell = static function (?array $c): string {
+        if ($c === null || $c[0] === 0) return '<span style="color:var(--muted)">-</span>';
+        return (int) $c[1] . ' / ' . (int) $c[0] . ' <span style="color:var(--muted)">(' . round($c[1] * 100 / $c[0]) . '%)</span>';
+    };
+    $reachPlatforms = ['android' => 'Android', 'ios' => 'iPhone', 'web' => 'Web'];
+    ?>
+    <h2 id="reach" style="margin-top:32px;margin-bottom:6px;color:var(--muted);font-size:18px">Push reach</h2>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:13px">Accounts with a device token / all accounts, real accounts only
+        (no test, internal, fake, demo, review or deleted accounts). By sign-up day (Saigon day), the token as of now.</p>
+    <table class="admin-table" style="width:100%">
+        <thead><tr><th>Sign-up day</th><?php foreach ($reachPlatforms as $label): ?><th style="text-align:right"><?= htmlspecialchars($label) ?></th><?php endforeach; ?><th style="text-align:right">All</th></tr></thead>
+        <tbody>
+            <?php
+            $sumRow = static function (array $byP): array {
+                $a = 0; $t = 0;
+                foreach ($byP as $c) { $a += $c[0]; $t += $c[1]; }
+                return [$a, $t];
+            };
+            ?>
+            <tr style="font-weight:600"><td>All accounts, now</td>
+                <?php foreach (array_keys($reachPlatforms) as $p): ?><td style="text-align:right"><?= $reachCell($reach['now'][$p] ?? null) ?></td><?php endforeach; ?>
+                <td style="text-align:right"><?= $reachCell($sumRow($reach['now'])) ?></td></tr>
+            <?php foreach ($reach['days'] as $day => $byP): ?>
+                <tr><td><?= htmlspecialchars((string) $day) ?></td>
+                    <?php foreach (array_keys($reachPlatforms) as $p): ?><td style="text-align:right"><?= $reachCell($byP[$p] ?? null) ?></td><?php endforeach; ?>
+                    <td style="text-align:right"><?= $reachCell($sumRow($byP)) ?></td></tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+
     <h2 style="margin-top:32px;margin-bottom:12px;color:var(--muted);font-size:18px">Recent broadcasts</h2>
     <table class="admin-table" style="width:100%">
         <thead>

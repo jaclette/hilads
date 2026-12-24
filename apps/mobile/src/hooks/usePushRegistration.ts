@@ -33,7 +33,7 @@ export function usePushRegistration(): void {
     // Registration key: the account when signed in (so a different login
     // re-registers), else the guest device. Never prompts (AUDIT Q9): sign-in
     // and sign-up no longer trigger the system dialog; the ask happens in
-    // context (askDailyPush / promptPushAfterAction), which registers the token
+    // context (features/pushAsk / promptPushAfterAction), which registers the token
     // then.
     const key = accountId ? `user:${accountId}` : (guestId ? `guest:${guestId}` : null);
 

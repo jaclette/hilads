@@ -415,5 +415,16 @@
   "photoPicker": {
     "failTitle": "Hindi mabuksan ang mga litrato mo",
     "failBody": "May nangyaring mali. Subukan ulit."
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "Gusto mo bang malaman kapag may nag-like ng photo mo?",
+    "firstLikeTitle": "Ni-like ni {{name}} ang photo mo. Sabihan ka namin sa susunod?",
+    "yes": "Oo, sabihan mo ako",
+    "notNow": "Hindi muna",
+    "openSettings": "Buksan ang settings",
+    "blockedNote": "Naka-off ang notifications ng Hilads sa settings ng phone mo.",
+    "day2Title": "Huwag palampasin ang challenge bukas",
+    "day2Body": "Makakuha ng notification paglabas nito, at kapag may nag-like ng photo mo.",
+    "day2Yes": "I-on ang notifications"
   }
 }

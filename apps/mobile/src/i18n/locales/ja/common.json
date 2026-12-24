@@ -411,5 +411,16 @@
   "photoPicker": {
     "failTitle": "写真を開けませんでした",
     "failBody": "問題が発生しました。もう一度お試しください。"
+  },
+  "pushAsk": {
+    "firstPhotoTitle": "写真に「いいね」が付いたら知りたい？",
+    "firstLikeTitle": "{{name}}さんがあなたの写真に「いいね」しました。次回からお知らせしますか？",
+    "yes": "はい、知らせて",
+    "notNow": "今はしない",
+    "openSettings": "設定を開く",
+    "blockedNote": "スマホの設定で Hilads の通知がオフになっています。",
+    "day2Title": "明日のチャレンジを見逃さないで",
+    "day2Body": "チャレンジが始まったときと、写真に「いいね」が付いたときにお知らせします。",
+    "day2Yes": "通知をオンにする"
   }
 }

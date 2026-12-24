@@ -11617,6 +11617,15 @@ $router->add('GET', '/api/v1/me/scores', function () {
 // Frequency: one popin per app open at most, gated client-side. The
 // watermark guarantees the same delta is never celebrated twice across
 // devices either: device A acks → device B's next GET returns 0.
+// GET /api/v1/me/first-like (2026-12-24): the first like anyone gave one of my photos, for the app's
+// "[name] liked your photo. Get told next time?" card. {firstLike: {name, at} | null}.
+$router->add('GET', '/api/v1/me/first-like', function () {
+    $user = AuthService::requireAuth();
+    enforceRateLimit('first_like', 60, 600);
+    $blocks = viewerBlockSet($user['id'], null);
+    Response::json(['firstLike' => PushReach::firstLike($user['id'], $blocks['user_ids'] ?? [])]);
+});
+
 $router->add('GET', '/api/v1/me/score-celebration', function () {
     $authUser = AuthService::requireAuth();
     $callerId = $authUser['id'];
