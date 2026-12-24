@@ -281,7 +281,15 @@ function resolvePushRoute(data: NotifData): string | null {
     // A like or a reply on my Hi answer shared in World (2026-12-20): the chat where it happened, on the answer.
     case 'hi_answer_like':
     case 'hi_answer_reply':
+    // A reaction on my answer (the new question format, 2026-12-24): there too.
+    case 'hi_answer_react':
       return `/channel?scope=${data.scope === 'city' ? 'city' : 'world'}${typeof data.messageId === 'string' ? `&message=${encodeURIComponent(data.messageId)}` : ''}`;
+
+    // "Mexico and Indonesia answered today's question": the question screen, on the others' answers.
+    case 'hi_world_answered': {
+      const cid = typeof data.channelId === 'string' ? data.channelId.replace(/^city_/, '') : '';
+      return cid ? `/hi-question?cityId=${cid}&entry=push` : '/channel?scope=city';
+    }
 
     case 'mention':
       // Route to the exact channel the mention happened in.

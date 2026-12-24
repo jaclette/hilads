@@ -1118,6 +1118,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
                   <Ionicons name={heart?.self ? 'heart' : 'heart-outline'} size={18} color={heart?.self ? colors.primary : colors.muted} />
                   {(heart?.count ?? 0) > 0 && <Text style={styles.hiCardActionText}>{heart!.count}</Text>}
                 </TouchableOpacity>
+                <HiReactLine a={message.hiAnswer} style={styles.hiCardActionText} t={t} />
                 <TouchableOpacity style={styles.hiCardAction} onPress={hiCard.onReply} accessibilityRole="button" hitSlop={8}>
                   <Ionicons name="chatbubble-outline" size={16} color={colors.muted} />
                   <Text style={styles.hiCardActionText}>{hiCard.replies > 0 ? t('hi.replyCount', { count: hiCard.replies }) : t('hi.reply')}</Text>
@@ -1125,6 +1126,10 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
               </View>
             );
           })()}
+          {!hiCard && !isDeleted && !!message.hiAnswer?.hiReactions
+            && message.hiAnswer.hiReactions.same + message.hiAnswer.hiReactions.noway + message.hiAnswer.hiReactions.want > 0 && (
+            <View style={[styles.hiCardFoot, isMine && styles.hiCardFootMine]}><HiReactLine a={message.hiAnswer} style={styles.hiCardActionText} t={t} /></View>
+          )}
           {sharedLine && !isDeleted && (
             <TouchableOpacity style={[styles.sharedLine, isMine && styles.hiCardFootMine]} onPress={sharedLine.onPress} accessibilityRole="button">
               <Ionicons name="globe-outline" size={13} color={colors.muted} />
@@ -1267,3 +1272,13 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   imageOther: { borderRadius: 18, borderTopLeftRadius: 6 },
   imageMine:  { borderRadius: 18, borderTopRightRadius: 6 },
 });
+
+/** The new question format's reactions on an answer (2026-12-24), next to the heart: "Same here 2 · No way! 1". */
+function HiReactLine({ a, style, t }: { a?: import('@/types').HiAnswer; style: object; t: (k: string, o?: Record<string, unknown>) => string }) {
+  const r = a?.hiReactions;
+  if (!r) return null;
+  const parts = ([['same', 'hiq.react.same'], ['noway', 'hiq.react.noway'], ['want', 'hiq.react.want']] as const)
+    .filter(([k]) => r[k] > 0).map(([k, key]) => `${t(key)} ${r[k]}`);
+  if (parts.length === 0) return null;
+  return <Text style={style} numberOfLines={1}>{parts.join(' · ')}</Text>;
+}

@@ -500,6 +500,13 @@ export interface HiAnswer {
   country: string | null;
   cityId: number | null;
   replies: number;
+  /** The new question format (2026-12-24): the question's type, the quick answer chosen (its label in every language)
+   *  and the answer's Same here / No way! / I want that counts; absent from an older server or an old question. */
+  kind?: 'comparable' | 'tip' | null;
+  choice?: string | null;
+  choiceLabel?: Record<string, string> | null;
+  hiReactions?: { same: number; noway: number; want: number };
+  myHiReaction?: 'same' | 'noway' | 'want' | null;
 }
 
 export interface Reaction {

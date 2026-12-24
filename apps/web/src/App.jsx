@@ -25,6 +25,7 @@ import TodayScreen, { preloadTodayHero } from './components/today/TodayScreen'
 import { LogoHat, SeasonalDayIcon, TabGhost, useEventFeature, useSeasonalLive } from './components/event/seasonal'
 import PassportScreen from './components/passport/PassportScreen'
 import { NextPlanRow, PlanLine, QuestionCard, ScrollToLatest, WinnerNewsLine } from './components/chat/HiRows'
+import HiQuestionScreen from './components/hi/HiQuestionScreen'
 import SeasonResultGate from './components/SeasonResultGate'
 import { FriendsScreen, MyPhotosScreen, MySpotsScreen } from './components/passport/FriendsScreens'
 import InviteScreen from './components/passport/InviteScreen'
@@ -1183,6 +1184,7 @@ export default function App() {
   const [showEmoji, setShowEmoji] = useState(false)
   const [sending, setSending] = useState(false)
   const [replyingTo, setReplyingTo] = useState(null)   // { id, nickname, content, type }
+  const [hiQ, setHiQ] = useState(null)                 // the new question format's page: { cityId, entry }
   // Hi's question card (2026-12-01): the chat opens at today's question; Answer also starts the reply (keyboard up).
   const [pendingQuestion, setPendingQuestion] = useState(null)   // { id, answer }
   // The Hi chat (2026-11-23): the header's live counts, scroll-to-latest.
@@ -2659,9 +2661,21 @@ export default function App() {
     return out
   })()
   const questionText = (it) => it?.payload?.questionI18n?.[i18n.language] ?? it?.content ?? ''
+  // The new question format's reactions on an answer (2026-12-24), next to the heart: "Same here 2 · No way! 1".
+  const hiReactLine = (a, tt) => {
+    const r = a?.hiReactions
+    if (!r) return ''
+    return ['same', 'noway', 'want'].filter(k => r[k] > 0).map(k => `${tt(`hiq.react.${k}`, { ns: 'chat' })} ${r[k]}`).join(' · ')
+  }
   // entry (2026-12-23): where the reply box was opened from, for "answer started" (lib/questionEvents).
   const replyToQuestion = (it, entry = 'other') => {
     answerStarted(it.id, channelScopeRef.current === 'world' ? 'world_chat' : 'city_chat', entry, account ? null : guest?.guestId)
+    // The new question format (2026-12-24): a question with a type opens its own page; without one (Admin's switch
+    // off) the reply box as before.
+    if (typeof it?.payload?.kind === 'string') {
+      const cid = it.payload.cityId ?? String(city?.channelId ?? '').replace(/^city_/, '')
+      if (cid) { setHiQ({ cityId: Number(cid), entry }); return }
+    }
     setReplyingTo({ id: it.id, nickname: it.nickname || 'Hilads', content: questionText(it), type: 'text',
       note: t('hi.sharedNote', { ns: 'chat' }) })
   }
@@ -6432,6 +6446,7 @@ export default function App() {
                               aria-label={t('hi.likeA11y', { ns: 'chat', count: heart?.count ?? 0 })}>
                         <Icon name={heart?.self ? 'heart' : 'heart-outline'} size={17} />{(heart?.count ?? 0) > 0 && <span>{heart.count}</span>}
                       </HiHeart>
+                      {hiReactLine(item.hiAnswer, t) && <span className="msg-hi-card-action">{hiReactLine(item.hiAnswer, t)}</span>}
                       <button type="button" className="msg-hi-card-action"
                               onClick={() => { setReplyingTo({ id: item.id, nickname: item.nickname, content: item.content ?? '', type: 'text' }); chatInputRef.current?.focus() }}>
                         <Icon name="chatbubble-outline" size={15} /><span>{threadCount > 0 ? t('hi.replyCount', { ns: 'chat', count: threadCount }) : t('hi.reply', { ns: 'chat' })}</span>
@@ -6440,6 +6455,9 @@ export default function App() {
                   ) : (
                     <ReactionPills reactions={item.reactions} isMine={isMine} onToggle={emoji => reactChannelMsg(item.id, emoji)}
                                    onOpenList={() => openReactions({ kind: 'chat', messageId: item.id, place: item.hiAnswer ? 'hi_answer' : activeEvent ? 'chat' : channelScope === 'world' ? 'world' : 'city', from: 'pill' })} />
+                  )}
+                  {!hiCard && !item.deletedAt && hiReactLine(item.hiAnswer, t) && (
+                    <div className={`msg-hi-card-foot${isMine ? ' msg-hi-card-foot--mine' : ''}`}><span className="msg-hi-card-action">{hiReactLine(item.hiAnswer, t)}</span></div>
                   )}
                   {item.hiAnswer && isMine && channelScope === 'city' && !activeEvent && !item.deletedAt && (
                     <button type="button" className="msg-hi-shared-line"
@@ -7578,6 +7596,12 @@ export default function App() {
       {showProfileDrawer && passportSub === 'contest-prize' && (
         <ContestPrize account={account} onBack={() => setPassportSub(null)} onOpenHome={() => goToTripTab()}
           onSignUp={() => setGateAuth({ tab: 'signup', action: 'passport' })} />
+      )}
+      {hiQ && (
+        <HiQuestionScreen cityId={hiQ.cityId} entry={hiQ.entry} account={account} guest={guest}
+          cityName={city ? shortCityName(city) : ''}
+          onSignUp={() => setGateAuth({ tab: 'signup', action: 'hi_question' })}
+          onClose={() => setHiQ(null)} />
       )}
       {showProfileDrawer && passportSub === 'invite' && account && (
         <InviteScreen account={account} onBack={() => setPassportSub(null)}

@@ -208,5 +208,42 @@
     "you": "Bạn",
     "close": "Đóng",
     "see": "Xem cảm xúc"
+  },
+  "hiq": {
+    "kicker": "Câu hỏi hôm nay · {{city}}",
+    "wordsPlaceholder": "Thêm vài chữ nếu muốn (không bắt buộc)",
+    "tipPlaceholder": "Mẹo của bạn, như kể cho một người bạn",
+    "send": "Trả lời cho {{city}}",
+    "teaserLine": "Trả lời cho {{city}} và xem thế giới làm thế nào.",
+    "in": "Đã gửi câu trả lời: {{answer}}",
+    "reactLine": "Thả cảm xúc cho một câu trả lời. Sẽ có người thả cho bạn.",
+    "first": "Bạn là người đầu tiên hôm nay. Chúng mình sẽ báo khi thế giới trả lời.",
+    "ownCountryOnly": "Đến giờ mới có {{country}} trả lời.",
+    "react": {
+      "same": "Ở đây cũng vậy",
+      "noway": "Không thể nào!",
+      "want": "Mình muốn thế"
+    },
+    "readAll": "Đọc các câu trả lời",
+    "skip": "Bỏ qua",
+    "change": "Đổi câu trả lời",
+    "world": "Thế giới",
+    "boardHint": "Chạm vào một quốc gia để đọc câu trả lời.",
+    "you": "Bạn, {{country}}",
+    "oneAnswer": "1 câu trả lời",
+    "sentenceMost": "Phần lớn câu trả lời từ {{country}}: {{answer}}.",
+    "sentenceOne": "Một câu trả lời từ {{country}}: {{answer}}.",
+    "sentenceYou": "Bạn trả lời: {{answer}}.",
+    "share": "Chia sẻ bảng",
+    "allAnswers": "Câu trả lời hôm nay",
+    "all": "Tất cả",
+    "noAnswers": "Chưa có câu trả lời nào.",
+    "error": "Có lỗi xảy ra. Thử lại nhé.",
+    "moderation": "Nội dung bị gắn cờ. Hãy nói theo cách khác.",
+    "closed": "Câu hỏi này đã đóng. Câu mới sẽ có vào ngày mai.",
+    "close": "Đóng",
+    "teaser_other": "Cùng câu hỏi ở {{count}} quốc gia hôm nay",
+    "seeBoard_other": "Xem bảng của {{count}} quốc gia",
+    "boardKicker_other": "Hôm nay · {{count}} quốc gia đã trả lời"
   }
 }

@@ -265,6 +265,7 @@ function RootLayoutInner() {
             />
             {/* The guest welcome (2026-12-24): full screen, closed by its X, "Maybe later" or Android back (counted as closes). */}
             <Stack.Screen name="guest-welcome" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
+            <Stack.Screen name="hi-question" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             {/* The sign-up sheet (SPEC 9.9): the screen behind stays visible. */}
             <Stack.Screen
               name="auth-gate"

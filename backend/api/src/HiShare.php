@@ -99,6 +99,13 @@ final class HiShare
         } catch (\Throwable $e) {
             error_log('[hi-share] decorate: ' . $e->getMessage());
         }
+        // The new question format (2026-12-24): the quick answer chosen and the three reactions of each answer.
+        $deco = [];
+        try {
+            if ($answers !== [] && class_exists('HiAnswers')) $deco = HiAnswers::decorations($answers, AuthService::currentUser()['id'] ?? null);
+        } catch (\Throwable $e) {
+            error_log('[hi-share] decorations: ' . $e->getMessage());
+        }
         foreach ($messages as &$m) {
             $t = $m['worldThread'] ?? null;
             unset($m['worldThread']);
@@ -114,12 +121,18 @@ final class HiShare
             $m['hiAnswer'] = [
                 'questionId'   => $m['replyTo']['id'] ?? null,
                 'question'     => $text,
-                'questionI18n' => $template !== null ? HiQuestionsI18n::all($template, $cityName) : (object) [],
+                'questionI18n' => !empty($payload['questionI18n']) ? $payload['questionI18n'] : ($template !== null ? HiQuestionsI18n::all($template, $cityName) : (object) []),
                 'city'         => $cityName,
                 'country'      => $city['country'] ?? null,
                 'cityId'       => $cityNum,
                 'replies'      => (int) ($replies[$m['id']] ?? 0),
             ];
+            if (isset($deco[$m['id']])) {
+                $d = $deco[$m['id']];
+                $c = HiAnswers::choice($payload, $d['choice']);
+                $m['hiAnswer'] += ['kind' => $payload['kind'] ?? null, 'choice' => $d['choice'], 'choiceLabel' => $c['label'] ?? null,
+                                   'hiReactions' => $d['reactions'], 'myHiReaction' => $d['myReaction']];
+            }
         }
         unset($m);
     }

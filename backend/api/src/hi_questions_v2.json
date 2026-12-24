@@ -1,0 +1,1160 @@
+{
+ "questions": [
+  {
+   "slug": "dinner",
+   "kind": "comparable",
+   "text": "In {city}, what time do you eat dinner?",
+   "i18n": {
+    "fr": "À {city}, à quelle heure dînes-tu ?",
+    "vi": "Ở {city}, bạn ăn tối lúc mấy giờ?",
+    "es": "En {city}, ¿a qué hora cenas?",
+    "it": "A {city}, a che ora ceni?",
+    "pt-br": "Em {city}, que horas você janta?",
+    "pt-pt": "Em {city}, a que horas jantas?",
+    "de": "In {city}: Wann isst du zu Abend?",
+    "nl": "In {city}: hoe laat eet jij 's avonds?",
+    "zh-hans": "在{city}，你几点吃晚饭？",
+    "zh-hant": "在{city}，你幾點吃晚餐？",
+    "ja": "{city}では、晩ごはんは何時に食べる？",
+    "ko": "{city}에서 저녁은 몇 시에 먹나요?",
+    "fil": "Sa {city}, anong oras ka naghahapunan?",
+    "th": "ที่{city} คุณกินข้าวเย็นกี่โมง?",
+    "id": "Di {city}, jam berapa kamu makan malam?",
+    "hi": "{city} में आप रात का खाना कितने बजे खाते हैं?",
+    "ru": "В {city} во сколько ты ужинаешь?",
+    "ar": "في {city}، متى تتناول العشاء؟"
+   },
+   "choices": [
+    {
+     "key": "before7",
+     "en": "Before 7 pm",
+     "i18n": {
+      "fr": "Avant 19 h",
+      "vi": "Trước 7 giờ tối",
+      "es": "Antes de las 19:00",
+      "it": "Prima delle 19",
+      "pt-br": "Antes das 19h",
+      "pt-pt": "Antes das 19h",
+      "de": "Vor 19 Uhr",
+      "nl": "Voor 19.00 uur",
+      "zh-hans": "晚上7点前",
+      "zh-hant": "晚上7點前",
+      "ja": "19時より前",
+      "ko": "저녁 7시 전",
+      "fil": "Bago mag-7 pm",
+      "th": "ก่อน 1 ทุ่ม",
+      "id": "Sebelum jam 7 malam",
+      "hi": "शाम 7 बजे से पहले",
+      "ru": "До 19:00",
+      "ar": "قبل 7 مساءً"
+     }
+    },
+    {
+     "key": "7pm",
+     "en": "7 pm",
+     "i18n": {
+      "fr": "19 h",
+      "vi": "7 giờ tối",
+      "es": "19:00",
+      "it": "19:00",
+      "pt-br": "19h",
+      "pt-pt": "19h",
+      "de": "19 Uhr",
+      "nl": "19.00 uur",
+      "zh-hans": "晚上7点",
+      "zh-hant": "晚上7點",
+      "ja": "19時",
+      "ko": "저녁 7시",
+      "fil": "7 pm",
+      "th": "1 ทุ่ม",
+      "id": "Jam 7 malam",
+      "hi": "शाम 7 बजे",
+      "ru": "19:00",
+      "ar": "7 مساءً"
+     }
+    },
+    {
+     "key": "8pm",
+     "en": "8 pm",
+     "i18n": {
+      "fr": "20 h",
+      "vi": "8 giờ tối",
+      "es": "20:00",
+      "it": "20:00",
+      "pt-br": "20h",
+      "pt-pt": "20h",
+      "de": "20 Uhr",
+      "nl": "20.00 uur",
+      "zh-hans": "晚上8点",
+      "zh-hant": "晚上8點",
+      "ja": "20時",
+      "ko": "저녁 8시",
+      "fil": "8 pm",
+      "th": "2 ทุ่ม",
+      "id": "Jam 8 malam",
+      "hi": "रात 8 बजे",
+      "ru": "20:00",
+      "ar": "8 مساءً"
+     }
+    },
+    {
+     "key": "9pm",
+     "en": "9 pm",
+     "i18n": {
+      "fr": "21 h",
+      "vi": "9 giờ tối",
+      "es": "21:00",
+      "it": "21:00",
+      "pt-br": "21h",
+      "pt-pt": "21h",
+      "de": "21 Uhr",
+      "nl": "21.00 uur",
+      "zh-hans": "晚上9点",
+      "zh-hant": "晚上9點",
+      "ja": "21時",
+      "ko": "저녁 9시",
+      "fil": "9 pm",
+      "th": "3 ทุ่ม",
+      "id": "Jam 9 malam",
+      "hi": "रात 9 बजे",
+      "ru": "21:00",
+      "ar": "9 مساءً"
+     }
+    },
+    {
+     "key": "10pm",
+     "en": "10 pm or later",
+     "i18n": {
+      "fr": "22 h ou plus tard",
+      "vi": "10 giờ tối trở đi",
+      "es": "22:00 o más tarde",
+      "it": "22:00 o più tardi",
+      "pt-br": "22h ou mais tarde",
+      "pt-pt": "22h ou mais tarde",
+      "de": "22 Uhr oder später",
+      "nl": "22.00 uur of later",
+      "zh-hans": "晚上10点或更晚",
+      "zh-hant": "晚上10點或更晚",
+      "ja": "22時以降",
+      "ko": "밤 10시 이후",
+      "fil": "10 pm o mas huli",
+      "th": "4 ทุ่มหรือดึกกว่า",
+      "id": "Jam 10 malam atau lebih",
+      "hi": "रात 10 बजे या बाद में",
+      "ru": "22:00 или позже",
+      "ar": "10 مساءً أو بعد"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "greet",
+   "kind": "comparable",
+   "text": "In {city}, how do you greet a friend?",
+   "i18n": {
+    "fr": "À {city}, comment salues-tu un ami ?",
+    "vi": "Ở {city}, bạn chào bạn bè thế nào?",
+    "es": "En {city}, ¿cómo saludas a un amigo?",
+    "it": "A {city}, come saluti un amico?",
+    "pt-br": "Em {city}, como você cumprimenta um amigo?",
+    "pt-pt": "Em {city}, como cumprimentas um amigo?",
+    "de": "In {city}: Wie begrüßt du einen Freund?",
+    "nl": "In {city}: hoe begroet jij een vriend?",
+    "zh-hans": "在{city}，你怎么跟朋友打招呼？",
+    "zh-hant": "在{city}，你怎麼跟朋友打招呼？",
+    "ja": "{city}では、友だちにどうあいさつする？",
+    "ko": "{city}에서 친구에게 어떻게 인사하나요?",
+    "fil": "Sa {city}, paano mo binabati ang kaibigan?",
+    "th": "ที่{city} คุณทักทายเพื่อนยังไง?",
+    "id": "Di {city}, bagaimana kamu menyapa teman?",
+    "hi": "{city} में आप किसी दोस्त का अभिवादन कैसे करते हैं?",
+    "ru": "В {city} как ты здороваешься с другом?",
+    "ar": "في {city}، كيف تحيّي صديقًا؟"
+   },
+   "choices": [
+    {
+     "key": "wave",
+     "en": "A wave",
+     "i18n": {
+      "fr": "Un signe de la main",
+      "vi": "Vẫy tay",
+      "es": "Con la mano",
+      "it": "Un cenno con la mano",
+      "pt-br": "Um aceno",
+      "pt-pt": "Um aceno",
+      "de": "Winken",
+      "nl": "Zwaaien",
+      "zh-hans": "挥手",
+      "zh-hant": "揮手",
+      "ja": "手を振る",
+      "ko": "손 흔들기",
+      "fil": "Kaway",
+      "th": "โบกมือ",
+      "id": "Melambai",
+      "hi": "हाथ हिलाकर",
+      "ru": "Машу рукой",
+      "ar": "تلويحة باليد"
+     }
+    },
+    {
+     "key": "handshake",
+     "en": "A handshake",
+     "i18n": {
+      "fr": "Une poignée de main",
+      "vi": "Bắt tay",
+      "es": "Un apretón de manos",
+      "it": "Una stretta di mano",
+      "pt-br": "Um aperto de mão",
+      "pt-pt": "Um aperto de mão",
+      "de": "Händeschütteln",
+      "nl": "Een hand geven",
+      "zh-hans": "握手",
+      "zh-hant": "握手",
+      "ja": "握手",
+      "ko": "악수",
+      "fil": "Kamay",
+      "th": "จับมือ",
+      "id": "Berjabat tangan",
+      "hi": "हाथ मिलाकर",
+      "ru": "Рукопожатие",
+      "ar": "مصافحة"
+     }
+    },
+    {
+     "key": "hug",
+     "en": "A hug",
+     "i18n": {
+      "fr": "Un câlin",
+      "vi": "Ôm",
+      "es": "Un abrazo",
+      "it": "Un abbraccio",
+      "pt-br": "Um abraço",
+      "pt-pt": "Um abraço",
+      "de": "Umarmung",
+      "nl": "Een knuffel",
+      "zh-hans": "拥抱",
+      "zh-hant": "擁抱",
+      "ja": "ハグ",
+      "ko": "포옹",
+      "fil": "Yakap",
+      "th": "กอด",
+      "id": "Pelukan",
+      "hi": "गले लगाकर",
+      "ru": "Объятие",
+      "ar": "عناق"
+     }
+    },
+    {
+     "key": "kiss1",
+     "en": "One kiss",
+     "i18n": {
+      "fr": "Une bise",
+      "vi": "Hôn má một cái",
+      "es": "Un beso",
+      "it": "Un bacio",
+      "pt-br": "Um beijo",
+      "pt-pt": "Um beijinho",
+      "de": "Ein Küsschen",
+      "nl": "Eén kus",
+      "zh-hans": "亲一下脸颊",
+      "zh-hant": "親一下臉頰",
+      "ja": "頬にキス1回",
+      "ko": "볼 뽀뽀 한 번",
+      "fil": "Isang beso",
+      "th": "หอมแก้มหนึ่งครั้ง",
+      "id": "Satu cium pipi",
+      "hi": "एक बार गाल पर चूमकर",
+      "ru": "Один поцелуй",
+      "ar": "قبلة واحدة"
+     }
+    },
+    {
+     "key": "kiss2",
+     "en": "Two kisses or more",
+     "i18n": {
+      "fr": "Deux bises ou plus",
+      "vi": "Hôn má hai cái trở lên",
+      "es": "Dos besos o más",
+      "it": "Due baci o più",
+      "pt-br": "Dois beijos ou mais",
+      "pt-pt": "Dois beijinhos ou mais",
+      "de": "Zwei Küsschen oder mehr",
+      "nl": "Twee kussen of meer",
+      "zh-hans": "亲两下或更多",
+      "zh-hant": "親兩下或更多",
+      "ja": "頬にキス2回以上",
+      "ko": "볼 뽀뽀 두 번 이상",
+      "fil": "Dalawang beso o higit pa",
+      "th": "หอมแก้มสองครั้งขึ้นไป",
+      "id": "Dua cium pipi atau lebih",
+      "hi": "दो या ज़्यादा बार गाल पर चूमकर",
+      "ru": "Два поцелуя или больше",
+      "ar": "قبلتان أو أكثر"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "spicy",
+   "kind": "comparable",
+   "text": "In {city}, how spicy is your everyday food?",
+   "i18n": {
+    "fr": "À {city}, ta cuisine de tous les jours est-elle épicée ?",
+    "vi": "Ở {city}, món ăn hằng ngày của bạn cay cỡ nào?",
+    "es": "En {city}, ¿qué tan picante es tu comida de todos los días?",
+    "it": "A {city}, quanto è piccante il tuo cibo di tutti i giorni?",
+    "pt-br": "Em {city}, quão apimentada é sua comida do dia a dia?",
+    "pt-pt": "Em {city}, quão picante é a tua comida do dia a dia?",
+    "de": "In {city}: Wie scharf ist dein Essen im Alltag?",
+    "nl": "In {city}: hoe pittig is je eten van elke dag?",
+    "zh-hans": "在{city}，你平时吃的有多辣？",
+    "zh-hant": "在{city}，你平常吃的有多辣？",
+    "ja": "{city}では、普段の料理はどのくらい辛い？",
+    "ko": "{city}에서 평소 먹는 음식은 얼마나 매운가요?",
+    "fil": "Sa {city}, gaano kaanghang ang pang-araw-araw mong pagkain?",
+    "th": "ที่{city} อาหารประจำวันของคุณเผ็ดแค่ไหน?",
+    "id": "Di {city}, seberapa pedas makanan sehari-harimu?",
+    "hi": "{city} में आपका रोज़ का खाना कितना तीखा होता है?",
+    "ru": "В {city} насколько острая твоя обычная еда?",
+    "ar": "في {city}، ما مدى حرارة طعامك اليومي؟"
+   },
+   "choices": [
+    {
+     "key": "none",
+     "en": "Not at all",
+     "i18n": {
+      "fr": "Pas du tout",
+      "vi": "Không cay",
+      "es": "Nada",
+      "it": "Per niente",
+      "pt-br": "Nada",
+      "pt-pt": "Nada",
+      "de": "Gar nicht",
+      "nl": "Helemaal niet",
+      "zh-hans": "一点也不辣",
+      "zh-hant": "一點也不辣",
+      "ja": "まったく辛くない",
+      "ko": "전혀 안 매워요",
+      "fil": "Hindi talaga",
+      "th": "ไม่เผ็ดเลย",
+      "id": "Tidak pedas",
+      "hi": "बिल्कुल नहीं",
+      "ru": "Совсем не острая",
+      "ar": "ليس حارًا أبدًا"
+     }
+    },
+    {
+     "key": "little",
+     "en": "A little",
+     "i18n": {
+      "fr": "Un peu",
+      "vi": "Hơi cay",
+      "es": "Un poco",
+      "it": "Un po'",
+      "pt-br": "Um pouco",
+      "pt-pt": "Um pouco",
+      "de": "Ein bisschen",
+      "nl": "Een beetje",
+      "zh-hans": "微辣",
+      "zh-hant": "小辣",
+      "ja": "少し",
+      "ko": "조금",
+      "fil": "Kaunti",
+      "th": "เผ็ดนิดหน่อย",
+      "id": "Sedikit",
+      "hi": "थोड़ा",
+      "ru": "Чуть-чуть",
+      "ar": "قليلًا"
+     }
+    },
+    {
+     "key": "medium",
+     "en": "Medium",
+     "i18n": {
+      "fr": "Moyennement",
+      "vi": "Vừa",
+      "es": "Medio",
+      "it": "Medio",
+      "pt-br": "Médio",
+      "pt-pt": "Médio",
+      "de": "Mittel",
+      "nl": "Gemiddeld",
+      "zh-hans": "中辣",
+      "zh-hant": "中辣",
+      "ja": "中くらい",
+      "ko": "보통",
+      "fil": "Katamtaman",
+      "th": "เผ็ดกลาง",
+      "id": "Sedang",
+      "hi": "मध्यम",
+      "ru": "Средне",
+      "ar": "متوسط"
+     }
+    },
+    {
+     "key": "very",
+     "en": "Very",
+     "i18n": {
+      "fr": "Très",
+      "vi": "Rất cay",
+      "es": "Mucho",
+      "it": "Molto",
+      "pt-br": "Muito",
+      "pt-pt": "Muito",
+      "de": "Sehr",
+      "nl": "Heel pittig",
+      "zh-hans": "很辣",
+      "zh-hant": "很辣",
+      "ja": "かなり",
+      "ko": "많이",
+      "fil": "Sobra",
+      "th": "เผ็ดมาก",
+      "id": "Pedas sekali",
+      "hi": "बहुत",
+      "ru": "Очень",
+      "ar": "حار جدًا"
+     }
+    },
+    {
+     "key": "fire",
+     "en": "Fire",
+     "i18n": {
+      "fr": "Ça brûle",
+      "vi": "Cay xé lưỡi",
+      "es": "Fuego",
+      "it": "Fuoco",
+      "pt-br": "Fogo",
+      "pt-pt": "Fogo",
+      "de": "Feuer",
+      "nl": "Vuur",
+      "zh-hans": "辣到冒火",
+      "zh-hant": "辣到噴火",
+      "ja": "激辛",
+      "ko": "불맛",
+      "fil": "Apoy",
+      "th": "เผ็ดไฟลุก",
+      "id": "Level api",
+      "hi": "आग जैसा",
+      "ru": "Огонь",
+      "ar": "نار"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "shoes",
+   "kind": "comparable",
+   "text": "At home in {city}, do you take your shoes off?",
+   "i18n": {
+    "fr": "Chez toi à {city}, enlèves-tu tes chaussures ?",
+    "vi": "Ở nhà tại {city}, bạn có cởi giày không?",
+    "es": "En casa, en {city}, ¿te quitas los zapatos?",
+    "it": "A casa, a {city}, ti togli le scarpe?",
+    "pt-br": "Em casa, em {city}, você tira os sapatos?",
+    "pt-pt": "Em casa, em {city}, tiras os sapatos?",
+    "de": "Zu Hause in {city}: Ziehst du die Schuhe aus?",
+    "nl": "Thuis in {city}: doe je je schoenen uit?",
+    "zh-hans": "在{city}的家里，你会脱鞋吗？",
+    "zh-hant": "在{city}的家裡，你會脫鞋嗎？",
+    "ja": "{city}の家では、靴を脱ぐ？",
+    "ko": "{city}의 집에서 신발을 벗나요?",
+    "fil": "Sa bahay sa {city}, hinuhubad mo ba ang sapatos mo?",
+    "th": "ที่บ้านใน{city} คุณถอดรองเท้าไหม?",
+    "id": "Di rumah di {city}, apakah kamu melepas sepatu?",
+    "hi": "{city} में घर पर, क्या आप जूते उतारते हैं?",
+    "ru": "Дома в {city} ты снимаешь обувь?",
+    "ar": "في البيت في {city}، هل تخلع حذاءك؟"
+   },
+   "choices": [
+    {
+     "key": "always",
+     "en": "Always",
+     "i18n": {
+      "fr": "Toujours",
+      "vi": "Luôn luôn",
+      "es": "Siempre",
+      "it": "Sempre",
+      "pt-br": "Sempre",
+      "pt-pt": "Sempre",
+      "de": "Immer",
+      "nl": "Altijd",
+      "zh-hans": "总是",
+      "zh-hant": "總是",
+      "ja": "いつも",
+      "ko": "항상",
+      "fil": "Palagi",
+      "th": "ทุกครั้ง",
+      "id": "Selalu",
+      "hi": "हमेशा",
+      "ru": "Всегда",
+      "ar": "دائمًا"
+     }
+    },
+    {
+     "key": "usually",
+     "en": "Usually",
+     "i18n": {
+      "fr": "Souvent",
+      "vi": "Thường xuyên",
+      "es": "Casi siempre",
+      "it": "Di solito",
+      "pt-br": "Quase sempre",
+      "pt-pt": "Quase sempre",
+      "de": "Meistens",
+      "nl": "Meestal",
+      "zh-hans": "通常",
+      "zh-hant": "通常",
+      "ja": "たいてい",
+      "ko": "대체로",
+      "fil": "Kadalasan",
+      "th": "ส่วนใหญ่",
+      "id": "Biasanya",
+      "hi": "अक्सर",
+      "ru": "Обычно",
+      "ar": "عادةً"
+     }
+    },
+    {
+     "key": "sometimes",
+     "en": "Sometimes",
+     "i18n": {
+      "fr": "Parfois",
+      "vi": "Thỉnh thoảng",
+      "es": "A veces",
+      "it": "A volte",
+      "pt-br": "Às vezes",
+      "pt-pt": "Às vezes",
+      "de": "Manchmal",
+      "nl": "Soms",
+      "zh-hans": "有时",
+      "zh-hant": "有時",
+      "ja": "ときどき",
+      "ko": "가끔",
+      "fil": "Minsan",
+      "th": "บางครั้ง",
+      "id": "Kadang-kadang",
+      "hi": "कभी-कभी",
+      "ru": "Иногда",
+      "ar": "أحيانًا"
+     }
+    },
+    {
+     "key": "rarely",
+     "en": "Rarely",
+     "i18n": {
+      "fr": "Rarement",
+      "vi": "Hiếm khi",
+      "es": "Casi nunca",
+      "it": "Raramente",
+      "pt-br": "Raramente",
+      "pt-pt": "Raramente",
+      "de": "Selten",
+      "nl": "Zelden",
+      "zh-hans": "很少",
+      "zh-hant": "很少",
+      "ja": "めったに",
+      "ko": "거의 안 해요",
+      "fil": "Bihira",
+      "th": "นาน ๆ ที",
+      "id": "Jarang",
+      "hi": "शायद ही कभी",
+      "ru": "Редко",
+      "ar": "نادرًا"
+     }
+    },
+    {
+     "key": "never",
+     "en": "Never",
+     "i18n": {
+      "fr": "Jamais",
+      "vi": "Không bao giờ",
+      "es": "Nunca",
+      "it": "Mai",
+      "pt-br": "Nunca",
+      "pt-pt": "Nunca",
+      "de": "Nie",
+      "nl": "Nooit",
+      "zh-hans": "从不",
+      "zh-hant": "從不",
+      "ja": "脱がない",
+      "ko": "전혀 안 해요",
+      "fil": "Hindi kailanman",
+      "th": "ไม่เคย",
+      "id": "Tidak pernah",
+      "hi": "कभी नहीं",
+      "ru": "Никогда",
+      "ar": "أبدًا"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "commute",
+   "kind": "comparable",
+   "text": "In {city}, how do you get to work or school?",
+   "i18n": {
+    "fr": "À {city}, comment vas-tu au travail ou à l'école ?",
+    "vi": "Ở {city}, bạn đi làm hoặc đi học bằng gì?",
+    "es": "En {city}, ¿cómo vas al trabajo o a clase?",
+    "it": "A {city}, come vai al lavoro o a scuola?",
+    "pt-br": "Em {city}, como você vai para o trabalho ou a escola?",
+    "pt-pt": "Em {city}, como vais para o trabalho ou para a escola?",
+    "de": "In {city}: Wie kommst du zur Arbeit oder zur Schule?",
+    "nl": "In {city}: hoe ga je naar je werk of school?",
+    "zh-hans": "在{city}，你怎么去上班或上学？",
+    "zh-hant": "在{city}，你怎麼去上班或上學？",
+    "ja": "{city}では、通勤・通学はどうしてる？",
+    "ko": "{city}에서 출근이나 등교는 어떻게 하나요?",
+    "fil": "Sa {city}, paano ka pumapasok sa trabaho o eskwela?",
+    "th": "ที่{city} คุณไปทำงานหรือไปเรียนยังไง?",
+    "id": "Di {city}, bagaimana kamu pergi kerja atau sekolah?",
+    "hi": "{city} में आप काम या स्कूल कैसे जाते हैं?",
+    "ru": "В {city} как ты добираешься на работу или учёбу?",
+    "ar": "في {city}، كيف تذهب إلى العمل أو الدراسة؟"
+   },
+   "choices": [
+    {
+     "key": "foot",
+     "en": "On foot",
+     "i18n": {
+      "fr": "À pied",
+      "vi": "Đi bộ",
+      "es": "A pie",
+      "it": "A piedi",
+      "pt-br": "A pé",
+      "pt-pt": "A pé",
+      "de": "Zu Fuß",
+      "nl": "Te voet",
+      "zh-hans": "步行",
+      "zh-hant": "走路",
+      "ja": "徒歩",
+      "ko": "걸어서",
+      "fil": "Naglalakad",
+      "th": "เดิน",
+      "id": "Jalan kaki",
+      "hi": "पैदल",
+      "ru": "Пешком",
+      "ar": "مشيًا"
+     }
+    },
+    {
+     "key": "bike",
+     "en": "Bike",
+     "i18n": {
+      "fr": "À vélo",
+      "vi": "Xe đạp",
+      "es": "En bici",
+      "it": "In bici",
+      "pt-br": "De bicicleta",
+      "pt-pt": "De bicicleta",
+      "de": "Mit dem Rad",
+      "nl": "Met de fiets",
+      "zh-hans": "自行车",
+      "zh-hant": "腳踏車",
+      "ja": "自転車",
+      "ko": "자전거",
+      "fil": "Bisikleta",
+      "th": "จักรยาน",
+      "id": "Sepeda",
+      "hi": "साइकिल",
+      "ru": "На велосипеде",
+      "ar": "بالدراجة"
+     }
+    },
+    {
+     "key": "scooter",
+     "en": "Scooter or motorbike",
+     "i18n": {
+      "fr": "En scooter ou à moto",
+      "vi": "Xe máy",
+      "es": "En moto o scooter",
+      "it": "In scooter o moto",
+      "pt-br": "De moto ou scooter",
+      "pt-pt": "De mota ou scooter",
+      "de": "Mit Roller oder Motorrad",
+      "nl": "Met de scooter of motor",
+      "zh-hans": "电动车或摩托车",
+      "zh-hant": "機車",
+      "ja": "スクーター・バイク",
+      "ko": "스쿠터나 오토바이",
+      "fil": "Scooter o motor",
+      "th": "สกู๊ตเตอร์หรือมอเตอร์ไซค์",
+      "id": "Motor atau skuter",
+      "hi": "स्कूटर या मोटरसाइकिल",
+      "ru": "На скутере или мотоцикле",
+      "ar": "بالسكوتر أو الدراجة النارية"
+     }
+    },
+    {
+     "key": "transit",
+     "en": "Bus, metro or train",
+     "i18n": {
+      "fr": "En bus, métro ou train",
+      "vi": "Xe buýt, metro hoặc tàu",
+      "es": "En bus, metro o tren",
+      "it": "In bus, metro o treno",
+      "pt-br": "De ônibus, metrô ou trem",
+      "pt-pt": "De autocarro, metro ou comboio",
+      "de": "Mit Bus, U-Bahn oder Zug",
+      "nl": "Met bus, metro of trein",
+      "zh-hans": "公交、地铁或火车",
+      "zh-hant": "公車、捷運或火車",
+      "ja": "バス・地下鉄・電車",
+      "ko": "버스, 지하철, 기차",
+      "fil": "Bus, metro o tren",
+      "th": "รถเมล์ รถไฟฟ้า หรือรถไฟ",
+      "id": "Bus, MRT atau kereta",
+      "hi": "बस, मेट्रो या ट्रेन",
+      "ru": "На автобусе, метро или поезде",
+      "ar": "بالحافلة أو المترو أو القطار"
+     }
+    },
+    {
+     "key": "car",
+     "en": "Car",
+     "i18n": {
+      "fr": "En voiture",
+      "vi": "Ô tô",
+      "es": "En coche",
+      "it": "In auto",
+      "pt-br": "De carro",
+      "pt-pt": "De carro",
+      "de": "Mit dem Auto",
+      "nl": "Met de auto",
+      "zh-hans": "开车",
+      "zh-hant": "開車",
+      "ja": "車",
+      "ko": "자동차",
+      "fil": "Kotse",
+      "th": "รถยนต์",
+      "id": "Mobil",
+      "hi": "कार",
+      "ru": "На машине",
+      "ar": "بالسيارة"
+     }
+    },
+    {
+     "key": "home",
+     "en": "I work from home",
+     "i18n": {
+      "fr": "Je travaille de chez moi",
+      "vi": "Tôi làm việc ở nhà",
+      "es": "Trabajo desde casa",
+      "it": "Lavoro da casa",
+      "pt-br": "Trabalho de casa",
+      "pt-pt": "Trabalho a partir de casa",
+      "de": "Ich arbeite von zu Hause",
+      "nl": "Ik werk thuis",
+      "zh-hans": "我在家工作",
+      "zh-hant": "我在家工作",
+      "ja": "在宅で働いている",
+      "ko": "재택근무해요",
+      "fil": "Sa bahay ako nagtatrabaho",
+      "th": "ฉันทำงานที่บ้าน",
+      "id": "Aku kerja dari rumah",
+      "hi": "मैं घर से काम करता/करती हूँ",
+      "ru": "Работаю из дома",
+      "ar": "أعمل من البيت"
+     },
+     "sort": false
+    }
+   ]
+  },
+  {
+   "slug": "tip",
+   "kind": "comparable",
+   "text": "In {city}, how much do you tip at a restaurant?",
+   "i18n": {
+    "fr": "À {city}, combien laisses-tu de pourboire au restaurant ?",
+    "vi": "Ở {city}, bạn để lại bao nhiêu tiền tip ở nhà hàng?",
+    "es": "En {city}, ¿cuánta propina dejas en un restaurante?",
+    "it": "A {city}, quanta mancia lasci al ristorante?",
+    "pt-br": "Em {city}, quanto você dá de gorjeta no restaurante?",
+    "pt-pt": "Em {city}, quanto dás de gorjeta num restaurante?",
+    "de": "In {city}: Wie viel Trinkgeld gibst du im Restaurant?",
+    "nl": "In {city}: hoeveel fooi geef je in een restaurant?",
+    "zh-hans": "在{city}，你在餐厅给多少小费？",
+    "zh-hant": "在{city}，你在餐廳給多少小費？",
+    "ja": "{city}では、レストランでチップはいくら払う？",
+    "ko": "{city}에서 식당 팁은 얼마나 주나요?",
+    "fil": "Sa {city}, magkano ang tip mo sa restawran?",
+    "th": "ที่{city} คุณให้ทิปที่ร้านอาหารเท่าไหร่?",
+    "id": "Di {city}, berapa tip yang kamu beri di restoran?",
+    "hi": "{city} में आप रेस्टोरेंट में कितनी टिप देते हैं?",
+    "ru": "В {city} сколько ты оставляешь чаевых в ресторане?",
+    "ar": "في {city}، كم تترك بقشيشًا في المطعم؟"
+   },
+   "choices": [
+    {
+     "key": "none",
+     "en": "Nothing",
+     "i18n": {
+      "fr": "Rien",
+      "vi": "Không tip",
+      "es": "Nada",
+      "it": "Niente",
+      "pt-br": "Nada",
+      "pt-pt": "Nada",
+      "de": "Nichts",
+      "nl": "Niets",
+      "zh-hans": "不给",
+      "zh-hant": "不給",
+      "ja": "払わない",
+      "ko": "안 줘요",
+      "fil": "Wala",
+      "th": "ไม่ให้",
+      "id": "Tidak ada",
+      "hi": "कुछ नहीं",
+      "ru": "Ничего",
+      "ar": "لا شيء"
+     }
+    },
+    {
+     "key": "round",
+     "en": "Round up",
+     "i18n": {
+      "fr": "J'arrondis",
+      "vi": "Làm tròn",
+      "es": "Redondeo",
+      "it": "Arrotondo",
+      "pt-br": "Arredondo",
+      "pt-pt": "Arredondo",
+      "de": "Ich runde auf",
+      "nl": "Ik rond af",
+      "zh-hans": "凑个整",
+      "zh-hant": "湊個整數",
+      "ja": "端数を切り上げる",
+      "ko": "잔돈 정도",
+      "fil": "Binibilog ko",
+      "th": "ปัดเศษขึ้น",
+      "id": "Membulatkan",
+      "hi": "राउंड ऑफ़ कर देते हैं",
+      "ru": "Округляю",
+      "ar": "أقرّب المبلغ"
+     }
+    },
+    {
+     "key": "p10",
+     "en": "About 10%",
+     "i18n": {
+      "fr": "Environ 10 %",
+      "vi": "Khoảng 10%",
+      "es": "Un 10 %",
+      "it": "Circa il 10%",
+      "pt-br": "Uns 10%",
+      "pt-pt": "Cerca de 10%",
+      "de": "Etwa 10 %",
+      "nl": "Ongeveer 10%",
+      "zh-hans": "约10%",
+      "zh-hant": "約10%",
+      "ja": "約10%",
+      "ko": "약 10%",
+      "fil": "Mga 10%",
+      "th": "ประมาณ 10%",
+      "id": "Sekitar 10%",
+      "hi": "लगभग 10%",
+      "ru": "Около 10%",
+      "ar": "نحو 10٪"
+     }
+    },
+    {
+     "key": "p15",
+     "en": "About 15%",
+     "i18n": {
+      "fr": "Environ 15 %",
+      "vi": "Khoảng 15%",
+      "es": "Un 15 %",
+      "it": "Circa il 15%",
+      "pt-br": "Uns 15%",
+      "pt-pt": "Cerca de 15%",
+      "de": "Etwa 15 %",
+      "nl": "Ongeveer 15%",
+      "zh-hans": "约15%",
+      "zh-hant": "約15%",
+      "ja": "約15%",
+      "ko": "약 15%",
+      "fil": "Mga 15%",
+      "th": "ประมาณ 15%",
+      "id": "Sekitar 15%",
+      "hi": "लगभग 15%",
+      "ru": "Около 15%",
+      "ar": "نحو 15٪"
+     }
+    },
+    {
+     "key": "p20",
+     "en": "20% or more",
+     "i18n": {
+      "fr": "20 % ou plus",
+      "vi": "20% trở lên",
+      "es": "20 % o más",
+      "it": "20% o più",
+      "pt-br": "20% ou mais",
+      "pt-pt": "20% ou mais",
+      "de": "20 % oder mehr",
+      "nl": "20% of meer",
+      "zh-hans": "20%或更多",
+      "zh-hant": "20%或更多",
+      "ja": "20%以上",
+      "ko": "20% 이상",
+      "fil": "20% o higit pa",
+      "th": "20% ขึ้นไป",
+      "id": "20% atau lebih",
+      "hi": "20% या ज़्यादा",
+      "ru": "20% или больше",
+      "ar": "20٪ أو أكثر"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "pay",
+   "kind": "comparable",
+   "text": "In {city}, how do you usually pay for a coffee?",
+   "i18n": {
+    "fr": "À {city}, comment paies-tu ton café d'habitude ?",
+    "vi": "Ở {city}, bạn thường trả tiền cà phê bằng gì?",
+    "es": "En {city}, ¿cómo sueles pagar un café?",
+    "it": "A {city}, come paghi di solito un caffè?",
+    "pt-br": "Em {city}, como você costuma pagar um café?",
+    "pt-pt": "Em {city}, como costumas pagar um café?",
+    "de": "In {city}: Wie bezahlst du meistens einen Kaffee?",
+    "nl": "In {city}: hoe betaal je meestal een koffie?",
+    "zh-hans": "在{city}，你通常怎么付咖啡钱？",
+    "zh-hant": "在{city}，你通常怎麼付咖啡錢？",
+    "ja": "{city}では、コーヒー代はふだんどう払う？",
+    "ko": "{city}에서 커피값은 보통 어떻게 내나요?",
+    "fil": "Sa {city}, paano ka karaniwang nagbabayad ng kape?",
+    "th": "ที่{city} ปกติคุณจ่ายค่ากาแฟยังไง?",
+    "id": "Di {city}, biasanya kamu bayar kopi pakai apa?",
+    "hi": "{city} में आप आमतौर पर कॉफ़ी का भुगतान कैसे करते हैं?",
+    "ru": "В {city} как ты обычно платишь за кофе?",
+    "ar": "في {city}، كيف تدفع ثمن القهوة عادةً؟"
+   },
+   "choices": [
+    {
+     "key": "cash",
+     "en": "Cash",
+     "i18n": {
+      "fr": "En espèces",
+      "vi": "Tiền mặt",
+      "es": "En efectivo",
+      "it": "In contanti",
+      "pt-br": "Dinheiro",
+      "pt-pt": "Em dinheiro",
+      "de": "Bar",
+      "nl": "Contant",
+      "zh-hans": "现金",
+      "zh-hant": "現金",
+      "ja": "現金",
+      "ko": "현금",
+      "fil": "Cash",
+      "th": "เงินสด",
+      "id": "Tunai",
+      "hi": "नकद",
+      "ru": "Наличными",
+      "ar": "نقدًا"
+     }
+    },
+    {
+     "key": "card",
+     "en": "Card",
+     "i18n": {
+      "fr": "Par carte",
+      "vi": "Thẻ",
+      "es": "Con tarjeta",
+      "it": "Con la carta",
+      "pt-br": "Cartão",
+      "pt-pt": "Com cartão",
+      "de": "Mit Karte",
+      "nl": "Met de pas",
+      "zh-hans": "刷卡",
+      "zh-hant": "刷卡",
+      "ja": "カード",
+      "ko": "카드",
+      "fil": "Card",
+      "th": "บัตร",
+      "id": "Kartu",
+      "hi": "कार्ड",
+      "ru": "Картой",
+      "ar": "بالبطاقة"
+     }
+    },
+    {
+     "key": "phone",
+     "en": "Phone",
+     "i18n": {
+      "fr": "Avec mon téléphone",
+      "vi": "Điện thoại",
+      "es": "Con el móvil",
+      "it": "Con il telefono",
+      "pt-br": "Celular",
+      "pt-pt": "Com o telemóvel",
+      "de": "Mit dem Handy",
+      "nl": "Met mijn telefoon",
+      "zh-hans": "手机支付",
+      "zh-hant": "手機支付",
+      "ja": "スマホ",
+      "ko": "휴대폰",
+      "fil": "Telepono",
+      "th": "โทรศัพท์",
+      "id": "HP",
+      "hi": "फ़ोन",
+      "ru": "Телефоном",
+      "ar": "بالهاتف"
+     }
+    },
+    {
+     "key": "qr",
+     "en": "QR code",
+     "i18n": {
+      "fr": "Par QR code",
+      "vi": "Mã QR",
+      "es": "Con código QR",
+      "it": "Con il codice QR",
+      "pt-br": "QR code",
+      "pt-pt": "Com código QR",
+      "de": "Mit QR-Code",
+      "nl": "Met een QR-code",
+      "zh-hans": "扫二维码",
+      "zh-hant": "掃 QR code",
+      "ja": "QRコード",
+      "ko": "QR 코드",
+      "fil": "QR code",
+      "th": "สแกน QR",
+      "id": "Kode QR",
+      "hi": "QR कोड",
+      "ru": "По QR-коду",
+      "ar": "برمز QR"
+     }
+    }
+   ]
+  },
+  {
+   "slug": "bedtime",
+   "kind": "comparable",
+   "reserve": true,
+   "text": "In {city}, what time do you go to bed on a weeknight?",
+   "i18n": {},
+   "choices": [
+    {
+     "key": "before10",
+     "en": "Before 10 pm",
+     "i18n": {}
+    },
+    {
+     "key": "10pm",
+     "en": "10 pm",
+     "i18n": {}
+    },
+    {
+     "key": "11pm",
+     "en": "11 pm",
+     "i18n": {}
+    },
+    {
+     "key": "midnight",
+     "en": "Midnight",
+     "i18n": {}
+    },
+    {
+     "key": "after1",
+     "en": "After 1 am",
+     "i18n": {}
+    }
+   ]
+  },
+  {
+   "slug": "lunch",
+   "kind": "comparable",
+   "reserve": true,
+   "text": "In {city}, what time do you have lunch?",
+   "i18n": {},
+   "choices": [
+    {
+     "key": "beforenoon",
+     "en": "Before noon",
+     "i18n": {}
+    },
+    {
+     "key": "noon",
+     "en": "Noon",
+     "i18n": {}
+    },
+    {
+     "key": "1pm",
+     "en": "1 pm",
+     "i18n": {}
+    },
+    {
+     "key": "2pm",
+     "en": "2 pm",
+     "i18n": {}
+    },
+    {
+     "key": "3pm",
+     "en": "3 pm or later",
+     "i18n": {}
+    }
+   ]
+  }
+ ],
+ "schedule": [
+  {
+   "day": "2026-12-26",
+   "slug": "dinner"
+  },
+  {
+   "day": "2026-12-27",
+   "tip": "Where would you take a friend visiting {city} for one day?"
+  },
+  {
+   "day": "2026-12-28",
+   "slug": "greet"
+  },
+  {
+   "day": "2026-12-29",
+   "tip": "What's one dish everyone should try in {city}?"
+  },
+  {
+   "day": "2026-12-30",
+   "slug": "spicy"
+  },
+  {
+   "day": "2026-12-31",
+   "tip": "What's a local habit in {city} visitors don't expect?"
+  },
+  {
+   "day": "2027-01-01",
+   "slug": "shoes"
+  },
+  {
+   "day": "2027-01-02",
+   "tip": "What should a newcomer to {city} know on day one?"
+  },
+  {
+   "day": "2027-01-03",
+   "slug": "commute"
+  },
+  {
+   "day": "2027-01-04",
+   "tip": "Where's the best view in {city}?"
+  },
+  {
+   "day": "2027-01-05",
+   "slug": "tip"
+  },
+  {
+   "day": "2027-01-06",
+   "tip": "What's your favorite quiet place in {city}?"
+  },
+  {
+   "day": "2027-01-07",
+   "slug": "pay"
+  },
+  {
+   "day": "2027-01-08",
+   "tip": "Favorite dessert in {city}?"
+  }
+ ]
+}

@@ -103,5 +103,42 @@
     "you": "你",
     "close": "关闭",
     "see": "查看回应"
+  },
+  "hiq": {
+    "kicker": "今日问题 · {{city}}",
+    "wordsPlaceholder": "想说点什么可以加上（可选）",
+    "tipPlaceholder": "你的推荐，就像告诉朋友一样",
+    "send": "为{{city}}回答",
+    "teaserLine": "为{{city}}回答，看看世界各地怎么做。",
+    "in": "你的回答已发出：{{answer}}",
+    "reactLine": "回应一个回答。也会有人回应你的。",
+    "first": "你是今天第一个回答的。世界回答时我们会告诉你。",
+    "ownCountryOnly": "目前只有{{country}}回答了。",
+    "react": {
+      "same": "我这儿也是",
+      "noway": "不会吧！",
+      "want": "我也想要"
+    },
+    "readAll": "看看回答",
+    "skip": "跳过",
+    "change": "修改我的回答",
+    "world": "世界",
+    "boardHint": "点一个国家看看它的回答。",
+    "you": "你，{{country}}",
+    "oneAnswer": "1 个回答",
+    "sentenceMost": "{{country}}的大多数回答是：{{answer}}。",
+    "sentenceOne": "{{country}}的一个回答是：{{answer}}。",
+    "sentenceYou": "你的回答是：{{answer}}。",
+    "share": "分享榜单",
+    "allAnswers": "今天的回答",
+    "all": "全部",
+    "noAnswers": "这里还没有回答。",
+    "error": "出了点问题，请重试。",
+    "moderation": "内容被标记了，换个说法吧。",
+    "closed": "这个问题已结束，新问题明天就来。",
+    "close": "关闭",
+    "teaser_other": "今天 {{count}} 个国家在回答同一个问题",
+    "seeBoard_other": "查看 {{count}} 个国家的榜单",
+    "boardKicker_other": "今天 · {{count}} 个国家已回答"
   }
 }

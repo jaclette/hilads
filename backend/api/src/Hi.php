@@ -317,11 +317,12 @@ final class Hi
     {
         if (!HiQuestions::enabled()) return null;   // switched off: the card shows the latest message
         $pdo = Database::pdo();
-        $st  = $pdo->prepare("SELECT id, content FROM messages WHERE channel_id = ? AND type = 'system' AND event = 'hi_question'
+        $st  = $pdo->prepare("SELECT id, content, payload FROM messages WHERE channel_id = ? AND type = 'system' AND event = 'hi_question'
                                 AND payload->>'date' = ? AND deleted_at IS NULL LIMIT 1");
         $st->execute([$dbKey, DailyClock::currentDate()]);
         $q = $st->fetch(PDO::FETCH_ASSOC);
         if (!$q) return null;
+        $qp = is_array($q['payload']) ? $q['payload'] : (json_decode((string) $q['payload'], true) ?: []);
         $st = $pdo->prepare("
             SELECT m.user_id, m.guest_id, m.nickname, m.content, coalesce(u.profile_thumb_photo_url, u.profile_photo_url) AS photo, u.username,
                    u.current_city_id, m.country
@@ -347,7 +348,9 @@ final class Hi
         [$sample, $cities] = self::sample($rows);
         return ['id' => (string) $q['id'], 'text' => (string) $q['content'], 'answers' => $answers, 'preview' => $preview, 'mine' => $mine,
                 // The question in every app language (2026-12-20); {} for one written in Admin.
-                'textI18n' => (object) (HiQuestionsI18n::forText([], (string) $q['content'])),
+                // The new format (2026-12-24): its own translations and its type (the app opens the question screen).
+                'textI18n' => (object) ($qp['questionI18n'] ?? HiQuestionsI18n::forText($qp, (string) $q['content'])),
+                'kind' => $qp['kind'] ?? null,
                 'sample' => $sample, 'cities' => $cities];
     }
 

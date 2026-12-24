@@ -103,5 +103,42 @@
     "you": "あなた",
     "close": "閉じる",
     "see": "リアクションを見る"
+  },
+  "hiq": {
+    "kicker": "今日の質問 · {{city}}",
+    "wordsPlaceholder": "ひとことあれば（任意）",
+    "tipPlaceholder": "友だちに教えるみたいに、あなたのおすすめを",
+    "send": "{{city}}代表で答える",
+    "teaserLine": "{{city}}代表で答えて、世界がどうしているか見てみよう。",
+    "in": "回答しました：{{answer}}",
+    "reactLine": "ひとつの回答にリアクションしよう。あなたの回答にも誰かがリアクションします。",
+    "first": "今日の一番乗りです。世界が答えたらお知らせします。",
+    "ownCountryOnly": "今のところ回答は{{country}}からだけです。",
+    "react": {
+      "same": "うちも同じ",
+      "noway": "うそでしょ！",
+      "want": "それいいな"
+    },
+    "readAll": "回答を読む",
+    "skip": "スキップ",
+    "change": "回答を変える",
+    "world": "世界",
+    "boardHint": "国をタップすると回答が読めます。",
+    "you": "あなた、{{country}}",
+    "oneAnswer": "回答1件",
+    "sentenceMost": "{{country}}の回答の多くは{{answer}}。",
+    "sentenceOne": "{{country}}の回答1件は{{answer}}。",
+    "sentenceYou": "あなたの回答は{{answer}}。",
+    "share": "ボードをシェア",
+    "allAnswers": "今日の回答",
+    "all": "すべて",
+    "noAnswers": "まだ回答がありません。",
+    "error": "問題が発生しました。もう一度お試しください。",
+    "moderation": "この内容は報告されました。別の言い方にしてね。",
+    "closed": "この質問は終了しました。次の日に新しい質問が届きます。",
+    "close": "閉じる",
+    "teaser_other": "今日は{{count}}か国で同じ質問",
+    "seeBoard_other": "{{count}}か国のボードを見る",
+    "boardKicker_other": "今日 · {{count}}か国が回答"
   }
 }

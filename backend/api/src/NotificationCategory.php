@@ -28,7 +28,7 @@ final class NotificationCategory
                 'mention', 'city_here', 'photo_comment', 'photo_mention', 'daily_vote',
                 'friend_request_received', 'friend_request_accepted', 'friend_added',
                 'vibe_received', 'profile_view', 'rating_received', 'wave', 'wave_back', 'welcome',
-                'hi_answer_like', 'hi_answer_reply',
+                'hi_answer_like', 'hi_answer_reply', 'hi_answer_react', 'hi_world_answered',
                 // Friends today and streaks (2026-12-23), the friends' country stamps.
                 'friend_posted', 'friend_posted_group', 'friend_nudge', 'friend_streaks_ending', 'friend_stamp',
             ], true) => self::SOCIAL,
@@ -48,7 +48,7 @@ final class NotificationCategory
         $types = [
             'mention', 'city_here', 'photo_comment', 'photo_mention', 'daily_vote', 'friend_request_received',
             'friend_request_accepted', 'friend_added', 'vibe_received', 'profile_view', 'rating_received', 'wave', 'wave_back', 'welcome',
-            'hi_answer_like', 'hi_answer_reply', 'new_event', 'event_join', 'event_message', 'join_request', 'join_request_accepted', 'topic_message',
+            'hi_answer_like', 'hi_answer_reply', 'hi_answer_react', 'hi_world_answered', 'new_event', 'event_join', 'event_message', 'join_request', 'join_request_accepted', 'topic_message',
             'new_topic', 'city_join', 'world_arrival', 'channel_message', 'admin_announcement', 'daily_admin',
             'new_challenge',
         ];
@@ -76,6 +76,9 @@ final class NotificationCategory
             // Hi answers shared in World (2026-12-20): one like per person and answer; every reply.
             'hi_answer_like'  => isset($data['messageId'], $data['actorId']) ? "hilike:{$data['messageId']}:{$data['actorId']}" : null,
             'hi_answer_reply' => isset($data['replyId']) ? "hireply:{$data['replyId']}" : null,
+            // The Hi question's reactions (2026-12-24): one per person and answer; the world-answered push once a day.
+            'hi_answer_react'   => isset($data['messageId'], $data['actorId']) ? "hireact:{$data['messageId']}:{$data['actorId']}" : null,
+            'hi_world_answered' => "hiworld:" . ($data['day'] ?? $day),
             'photo_comment', 'photo_mention' => isset($data['commentId']) ? "comment:{$data['commentId']}" : null,
             'profile_view'  => isset($data['viewerId']) ? "view:{$data['viewerId']}:{$day}" : null,
             // One wave (or wave back) per person and day: the waves table has the same rule.
@@ -111,6 +114,8 @@ final class NotificationCategory
             'daily_vote'                 => isset($data['proofId']) ? "vote:{$data['proofId']}" : null,
             'hi_answer_like'             => isset($data['messageId']) ? "hilike:{$data['messageId']}" : null,
             'hi_answer_reply'            => isset($data['messageId']) ? "hireply:{$data['messageId']}" : null,
+            // After the day's 3rd reaction push, the rest fold into one bell row ("N more people reacted").
+            'hi_answer_react'            => !empty($data['more']) ? "hireactmore:{$data['more']}" : null,
             'photo_comment'              => isset($data['proofId']) ? "comment:{$data['proofId']}" : null,
             'city_join', 'world_arrival' => 'arrival:' . ($data['channelId'] ?? mb_strtolower((string) ($data['cityName'] ?? ''))),
             'profile_view'               => 'views',
@@ -180,9 +185,11 @@ final class NotificationCategory
             in_array($type, ['daily_friend_signed_up', 'daily_friend_joined', 'daily_crew_bonus'], true) => '/invite',
             in_array($type, ['channel_message', 'city_join', 'city_here'], true) => '/(tabs)/chat',
             // A like or a reply on my shared answer: the chat where it happened, on the answer.
-            in_array($type, ['hi_answer_like', 'hi_answer_reply'], true)
+            in_array($type, ['hi_answer_like', 'hi_answer_reply', 'hi_answer_react'], true)
                 => '/channel?' . $q(['scope' => ($data['scope'] ?? 'world') === 'city' ? 'city' : 'world', 'message' => $data['messageId'] ?? null,
                     'reply' => $data['replyId'] ?? null]),
+            // "Mexico and Indonesia answered": the city chat (the app opens the question screen itself).
+            $type === 'hi_world_answered'                         => '/channel?scope=city',
             $type === 'friend_request_received'                   => '/friend-requests',
             // Friends today (2026-12-23): Today (the friends bar), also for apps older than the friend screen;
             // the app opens a friend's photo itself (NotificationHandler: friend_posted).

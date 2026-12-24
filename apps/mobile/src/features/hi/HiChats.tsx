@@ -43,7 +43,8 @@ export function HiChats({ hub, onPeople, onPeopleWorld, onSeeNewcomers, onJoinPl
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('common');
   const router = useRouter();
-  const { account } = useApp();
+  const { account, city } = useApp();
+  const myCityId = city?.channelId ?? null;
   const { setScope } = useScope();
   const p = hub.people;
 
@@ -58,6 +59,11 @@ export function HiChats({ hub, onPeople, onPeopleWorld, onSeeNewcomers, onJoinPl
     setScope(c.kind);
     track('hi_question_answer_tap', { scope: c.kind, state: action, entry: 'bar' });
     const q = c.question;
+    // The new question format: Answer (and See answers once answered) opens the question screen.
+    if (q?.kind && (action === 'answer' || action === 'see_answers')) {
+      router.push({ pathname: '/hi-question', params: { cityId: String(c.kind === 'city' ? c.channelId : myCityId ?? '').replace(/^city_/, ''), entry: 'hi_bar' } } as never);
+      return;
+    }
     router.push((q && action !== 'open_chat'
       ? { pathname: '/channel', params: action === 'answer' ? { scope: c.kind, question: q.id, answer: '1' } : { scope: c.kind, question: q.id } }
       : { pathname: '/channel', params: { scope: c.kind } }) as never);

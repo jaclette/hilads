@@ -4875,6 +4875,123 @@ $router->add('POST', '/api/v1/hi/people-seen', function () {
     Response::json(['ok' => true]);
 });
 
+// ── The Hi question, new format (2026-12-24, HiAnswers) ───────────────────────────────────────────────────────
+// GET /api/v1/hi/question?cityId=&guestId= → the question screen: {question, mine, countries, teaserFrom, react?, board?,
+// sentence?}; {question: null} when the city's question of today is in the old format (Admin switch off).
+$router->add('GET', '/api/v1/hi/question', function () {
+    [$userId, $guestId, $city] = hiCaller();
+    if ($city === null) Response::json(['error' => 'cityId required'], 422);
+    if (!HiAnswers::ready() || !HiQuestions::newFormat()) Response::json(['question' => null]);
+    try {
+        if (CityRepository::findById($city) === null) Response::json(['error' => 'Channel not found'], 404);
+        HiQuestions::ensure($city, CityNames::short(CityRepository::findById($city)['name'] ?? null));
+        $r = HiAnswers::screen($city, $userId, $guestId);
+    } catch (\Throwable $e) {
+        error_log('[hi-answers] screen: ' . $e->getMessage());
+        $r = null;
+    }
+    Response::json($r ?? ['question' => null]);
+});
+
+// POST /api/v1/hi/answer {cityId, questionId (the question message), choice?, words?, guestId, nickname, locale?}
+// → the screen as GET returns it. One answer per player and day: a second one changes the first (the same chat
+// message is edited, in the city and in World). Comparable: a quick answer is required, the words optional; a tip:
+// the words. The chat text is the quick answer in the poster's language, then the words.
+$router->add('POST', '/api/v1/hi/answer', function () {
+    if (Request::isBot()) Response::json(['error' => 'forbidden'], 403);
+    $body = Request::json() ?? [];
+    $viewer  = AuthService::currentUser();
+    $userId  = $viewer['id'] ?? null;
+    $guestId = $body['guestId'] ?? null;
+    if (!isValidGuestId($guestId)) Response::json(['error' => 'guestId is required'], 400);
+    $nickname = mb_substr(trim(strip_tags((string) ($body['nickname'] ?? ''))), 0, 20);
+    if ($nickname === '') Response::json(['error' => 'nickname is required'], 400);
+    if (!HiAnswers::ready()) Response::json(['error' => 'unavailable'], 503);
+    $q = HiAnswers::questionMessage(is_string($body['questionId'] ?? null) ? $body['questionId'] : '');
+    if ($q === null || empty($q['payload']['kind'])) Response::json(['error' => 'This question is closed.', 'code' => 'closed'], 409);
+    enforceRateLimit('hi_answer', 20, 300, $guestId);
+    $clientIp = Request::ip();
+    if (BanRepository::isBanned($guestId, $clientIp)) Response::json(['error' => 'You can no longer post in this city.', 'code' => 'banned'], 403);
+
+    $kind  = (string) $q['payload']['kind'];
+    $words = trim(mb_substr((string) ($body['words'] ?? ''), 0, 500));
+    $choice = HiAnswers::choice($q['payload'], is_string($body['choice'] ?? null) ? $body['choice'] : null);
+    if ($kind === 'comparable' && $choice === null) Response::json(['error' => 'Pick an answer.', 'code' => 'choice'], 422);
+    if ($kind !== 'comparable' && $words === '') Response::json(['error' => 'content is required'], 422);
+    if ($words !== '' && ($hit = ModerationService::check($words)) !== null) {
+        error_log("[moderation] hi answer blocked reason={$hit['reason']}");
+        Response::json(['error' => 'Your message was flagged by moderation - please rephrase.', 'code' => 'moderation_blocked'], 422);
+    }
+    $locale  = is_string($body['locale'] ?? null) && preg_match('/^[a-z]{2}(-[a-z]{2,4})?$/', $body['locale']) ? $body['locale'] : 'en';
+    $content = HiAnswers::content($choice, $words, $locale);
+    $choiceKey = $choice['key'] ?? null;
+
+    $mine = HiAnswers::mine($userId, $userId === null ? $guestId : null);
+    if ($mine !== null) {
+        // A change: the same message, edited where it shows (its city, World).
+        $editedAt = MessageRepository::edit((string) $mine['message_id'], $content);
+        HiAnswers::change((int) $mine['id'], $choiceKey);
+        broadcastMessageEditedToWs((int) $mine['city_id'], (string) $mine['message_id'], $content, $editedAt);
+        if (HiShare::shared((string) $mine['message_id'])) broadcastMessageEditedToWs(WorldRepository::WORLD_ID, (string) $mine['message_id'], $content, $editedAt);
+        Response::json(HiAnswers::screen((int) $mine['city_id'], $userId, $guestId) ?? ['question' => null]);
+    }
+
+    $channelId = $q['city_id'];
+    $replySnap = resolveReplySnapshot($q['id']);
+    $hiShare   = HiShare::target($q['id']);
+    $message = MessageRepository::add($channelId, $guestId, $nickname, $content, $userId,
+        $replySnap['id'] ?? null, $replySnap['nickname'] ?? null, $replySnap['content'] ?? null, $replySnap['type'] ?? 'text', []);
+    if (!empty($message['id']) && $clientIp !== 'unknown') {
+        try {
+            Database::pdo()->prepare("UPDATE messages SET ip_address = ?, ip_hash = ?, geo_city = ?, country = ? WHERE id = ?")
+                ->execute([$clientIp, Invites::ipHash($clientIp), Request::city(), Request::country(), $message['id']]);
+        } catch (\Throwable $e) {
+            error_log('[bans] ip stamp skipped: ' . $e->getMessage());
+        }
+    }
+    try {
+        HiAnswers::record($q, (string) $message['id'], $userId, $guestId, $choiceKey);
+    } catch (\Throwable $e) {
+        error_log('[hi-answers] record: ' . $e->getMessage());
+    }
+    $message = enrichBroadcastMessage($message, $viewer);
+    $message['localPass'] = !empty($userId) && DailyLocalPass::holdersIn([$userId], 'city_' . $channelId) !== [];
+    $message['localPassTier'] = !empty($userId) ? (DailyStampLevels::tiersIn([$userId], 'city_' . $channelId)[$userId] ?? null) : null;
+    if ($hiShare !== null && !empty($message['id'])) {
+        $message = hiShareAfterPost($message, $hiShare, $viewer, $nickname, 'city', $content);
+    }
+    broadcastMessageToWs($channelId, $message);
+    HiAnswers::notifyWorldAnswered();
+    Response::json(HiAnswers::screen($channelId, $userId, $guestId) ?? ['question' => null]);
+});
+
+// POST /api/v1/hi/answers/{messageId}/react {kind: same|noway|want|null} → {reactions, myReaction}. Accounts only;
+// one reaction per player and answer, changeable; never on my own answer.
+$router->add('POST', '/api/v1/hi/answers/{messageId}/react', function (array $params) {
+    $viewer = AuthService::requireAuth();
+    $messageId = strtolower(trim((string) ($params['messageId'] ?? '')));
+    if (!preg_match('/^[a-f0-9]{16}$/', $messageId)) Response::json(['error' => 'Invalid messageId'], 400);
+    $body = Request::json() ?? [];
+    $kind = $body['kind'] ?? null;
+    if ($kind !== null && !in_array($kind, HiAnswers::KINDS, true)) Response::json(['error' => 'Invalid kind'], 422);
+    enforceRateLimit('hi_react', 60, 300, (string) $viewer['id']);
+    try {
+        $name = (string) ($viewer['display_name'] ?? $viewer['username'] ?? 'Someone');
+        Response::json(HiAnswers::react($messageId, (string) $viewer['id'], $kind, $name));
+    } catch (RuntimeException $e) {
+        Response::json(['error' => $e->getMessage()], $e->getMessage() === 'own' ? 422 : 404);
+    }
+});
+
+// GET /api/v1/hi/answers?country=XX&guestId= → {answers}: today's real answers ("Read the answers", the country filter).
+$router->add('GET', '/api/v1/hi/answers', function () {
+    [$userId, $guestId] = hiCaller();
+    if (!HiAnswers::ready()) Response::json(['answers' => []]);
+    $c = $_GET['country'] ?? null;
+    $c = is_string($c) && preg_match('/^[A-Za-z]{2}$/', $c) ? strtoupper($c) : null;
+    Response::json(['answers' => HiAnswers::list($c, $userId, $guestId)]);
+});
+
 // POST /api/v1/hi/question/event {questionId, kind: seen|started, place: hi_bar|city_chat|world_chat, entry?, guestId?}
 // → {first, day, cityId, city, country}: the question of the day on screen, or its reply box opened (2026-12-23,
 // HiQuestionEvents). The first of the day per place (and entry) counts; the app sends its analytics event on first.
@@ -7501,6 +7618,18 @@ $router->add('POST', '/api/v1/channels/{channelId}/messages', function (array $p
     $message['localPassTier'] = !empty($msgSender['id']) ? (DailyStampLevels::tiersIn([$msgSender['id']], 'city_' . $channelId)[$msgSender['id']] ?? null) : null;
     if (!empty($hiShare) && !empty($message['id'])) {
         $message = hiShareAfterPost($message, $hiShare, $msgSender ?? null, $nickname, 'city', (string) $content);
+    }
+    // The Hi question, new format: an answer posted from the chat (an older app, a tip) is recorded too; the first counts.
+    if (!empty($hiShare) && ($hiShare['thread'] ?? null) === null && !empty($message['id']) && HiAnswers::ready()) {
+        try {
+            $hiQ = HiAnswers::questionMessage((string) ($replySnap['id'] ?? ''));
+            if ($hiQ !== null && !empty($hiQ['payload']['kind']) && HiAnswers::mine($msgSenderUserId, $msgSenderUserId === null ? $guestId : null) === null) {
+                HiAnswers::record($hiQ, (string) $message['id'], $msgSenderUserId, $guestId, null);
+                HiAnswers::notifyWorldAnswered();
+            }
+        } catch (\Throwable $e) {
+            error_log('[hi-answers] chat answer: ' . $e->getMessage());
+        }
     }
     broadcastMessageToWs($channelId, $message);
 

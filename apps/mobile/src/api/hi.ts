@@ -75,6 +75,8 @@ export interface HiQuestion {
   sample?: { name: string | null; text: string; mine: boolean; city: string | null; country: string | null }[];
   /** How many cities answered (World's footer). */
   cities?: number;
+  /** The new question format (2026-12-24): comparable or tip; absent = the old question (reply in the chat). */
+  kind?: 'comparable' | 'tip' | null;
 }
 
 export interface HiWave { userId: string; name: string; photoUrl: string | null; at: number }

@@ -208,5 +208,42 @@
     "you": "Kamu",
     "close": "Tutup",
     "see": "Lihat reaksi"
+  },
+  "hiq": {
+    "kicker": "Pertanyaan hari ini · {{city}}",
+    "wordsPlaceholder": "Tambahkan beberapa kata kalau mau (opsional)",
+    "tipPlaceholder": "Tipmu, seperti ke teman",
+    "send": "Jawab untuk {{city}}",
+    "teaserLine": "Jawab untuk {{city}} dan lihat cara dunia melakukannya.",
+    "in": "Jawabanmu sudah masuk: {{answer}}",
+    "reactLine": "Beri reaksi ke satu jawaban. Nanti ada yang bereaksi ke jawabanmu.",
+    "first": "Kamu yang pertama hari ini. Kami kabari saat dunia menjawab.",
+    "ownCountryOnly": "Sejauh ini baru {{country}} yang menjawab.",
+    "react": {
+      "same": "Di sini juga",
+      "noway": "Masa sih!",
+      "want": "Aku mau itu"
+    },
+    "readAll": "Baca jawaban",
+    "skip": "Lewati",
+    "change": "Ubah jawabanku",
+    "world": "Dunia",
+    "boardHint": "Ketuk negara untuk membaca jawabannya.",
+    "you": "Kamu, {{country}}",
+    "oneAnswer": "1 jawaban",
+    "sentenceMost": "Sebagian besar jawaban dari {{country}}: {{answer}}.",
+    "sentenceOne": "Satu jawaban dari {{country}}: {{answer}}.",
+    "sentenceYou": "Jawabanmu: {{answer}}.",
+    "share": "Bagikan papan",
+    "allAnswers": "Jawaban hari ini",
+    "all": "Semua",
+    "noAnswers": "Belum ada jawaban di sini.",
+    "error": "Ada yang salah. Coba lagi.",
+    "moderation": "Ini ditandai. Katakan dengan cara lain.",
+    "closed": "Pertanyaan ini sudah ditutup. Yang baru datang besok.",
+    "close": "Tutup",
+    "teaser_other": "Pertanyaan yang sama di {{count}} negara hari ini",
+    "seeBoard_other": "Lihat papan {{count}} negara",
+    "boardKicker_other": "Hari ini · {{count}} negara menjawab"
   }
 }

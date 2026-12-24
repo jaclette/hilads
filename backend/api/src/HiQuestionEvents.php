@@ -15,8 +15,9 @@ declare(strict_types=1);
  */
 final class HiQuestionEvents
 {
-    public const KINDS   = ['seen', 'started'];
-    public const PLACES  = ['hi_bar', 'city_chat', 'world_chat'];
+    // New question format (2026-12-24): the react step shown or skipped, the board opened or shared.
+    public const KINDS   = ['seen', 'started', 'react_shown', 'react_skipped', 'board_opened', 'board_shared'];
+    public const PLACES  = ['hi_bar', 'city_chat', 'world_chat', 'question_screen'];
     public const ENTRIES = ['hi_bar', 'question_card', 'reply_menu', 'link', 'other'];
 
     /**
@@ -26,7 +27,7 @@ final class HiQuestionEvents
     public static function record(string $identityKey, ?string $userId, string $kind, string $place, string $entry, string $questionId): ?array
     {
         if (!in_array($kind, self::KINDS, true) || !in_array($place, self::PLACES, true)) return null;
-        if ($kind === 'seen') $entry = '';
+        if ($kind !== 'started') $entry = '';
         elseif (!in_array($entry, self::ENTRIES, true)) $entry = 'other';
         $q = self::question($questionId);
         if ($q === null) return null;

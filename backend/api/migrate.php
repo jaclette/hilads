@@ -6598,4 +6598,79 @@ run($pdo, "
 ", 'contest_counter_choices');
 run($pdo, "ALTER TABLE contest_counter_choices ENABLE ROW LEVEL SECURITY", 'contest_counter_choices rls');
 
+// The Hi question, new format (owner, 2026-12-24, docs/mockups/hi-question-world.html): a question has a type
+// (comparable: quick answers defined with it, their order = the board's sort, sort:false = shown outside it; tip: free
+// text), its translations and a scheduled day. hi_answers: one answer per player per day (the chat message it posted,
+// the quick answer, the city and country). hi_answer_reactions: "Same here" / "No way!" / "I want that", one per
+// player per answer. app_settings hi_new_format: Admin's switch (on by default; off = the question as before).
+// Reversal: DROP TABLE hi_answer_reactions, hi_answers; ALTER TABLE hi_questions DROP COLUMN kind, choices, i18n, day, slug.
+run($pdo, "ALTER TABLE hi_questions ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'tip', ADD COLUMN IF NOT EXISTS choices JSONB,
+           ADD COLUMN IF NOT EXISTS i18n JSONB, ADD COLUMN IF NOT EXISTS day DATE, ADD COLUMN IF NOT EXISTS slug TEXT", 'hi_questions kind/choices/i18n/day/slug');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_hi_questions_day ON hi_questions (scope, day) WHERE day IS NOT NULL", 'uq_hi_questions_day');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_hi_questions_slug ON hi_questions (slug) WHERE slug IS NOT NULL", 'uq_hi_questions_slug');
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS hi_answers (
+        id                BIGSERIAL   PRIMARY KEY,
+        day               DATE        NOT NULL,
+        question_id       INT         REFERENCES hi_questions(id) ON DELETE SET NULL,
+        question_msg_id   TEXT        NOT NULL,
+        message_id        TEXT        NOT NULL UNIQUE REFERENCES messages(id) ON DELETE CASCADE,
+        user_id           TEXT        REFERENCES users(id) ON DELETE CASCADE,
+        guest_id          TEXT,
+        city_id           INT         NOT NULL,
+        country           TEXT,
+        choice_key        TEXT,
+        was_alone         BOOLEAN     NOT NULL DEFAULT false,
+        world_notified_at TIMESTAMPTZ,
+        created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+", 'hi_answers');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_hi_answers_user_day ON hi_answers (day, user_id) WHERE user_id IS NOT NULL", 'uq_hi_answers_user_day');
+run($pdo, "CREATE UNIQUE INDEX IF NOT EXISTS uq_hi_answers_guest_day ON hi_answers (day, guest_id) WHERE user_id IS NULL AND guest_id IS NOT NULL", 'uq_hi_answers_guest_day');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_hi_answers_day ON hi_answers (day, question_id)", 'idx_hi_answers_day');
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS hi_answer_reactions (
+        message_id TEXT        NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+        user_id    TEXT        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        kind       TEXT        NOT NULL CHECK (kind IN ('same', 'noway', 'want')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (message_id, user_id)
+    )
+", 'hi_answer_reactions');
+run($pdo, "ALTER TABLE hi_answers ENABLE ROW LEVEL SECURITY", 'hi_answers rls');
+run($pdo, "ALTER TABLE hi_answer_reactions ENABLE ROW LEVEL SECURITY", 'hi_answer_reactions rls');
+run($pdo, "ALTER TABLE hi_question_events DROP CONSTRAINT IF EXISTS hi_question_events_kind_check", 'hi_question_events kind check off');
+run($pdo, "ALTER TABLE hi_question_events ADD CONSTRAINT hi_question_events_kind_check CHECK (kind IN ('seen', 'started', 'react_shown', 'react_skipped', 'board_opened', 'board_shared'))", 'hi_question_events kinds');
+// The owner's schedule (2026-12-24): src/hi_questions_v2.json, from 26 December, a comparable question then a local tip,
+// day by day; the reserve questions stored inactive and unscheduled. Kept once (slug); Admin edits them afterwards.
+try {
+    $seed = json_decode((string) file_get_contents(__DIR__ . '/src/hi_questions_v2.json'), true);
+    $byslug = [];
+    foreach ($seed['questions'] ?? [] as $q) $byslug[$q['slug']] = $q;
+    $ins = $pdo->prepare("INSERT INTO hi_questions (scope, text, active, position, kind, choices, i18n, day, slug)
+                          VALUES ('city', ?, ?, 0, ?, ?::jsonb, ?::jsonb, ?::date, ?) ON CONFLICT DO NOTHING");
+    $n = 0;
+    $scheduled = [];
+    foreach ($seed['schedule'] ?? [] as $row) {
+        if (isset($row['slug'])) {
+            $q = $byslug[$row['slug']];
+            $scheduled[$row['slug']] = true;
+            $ins->execute([$q['text'], 'true', 'comparable', json_encode($q['choices'], JSON_UNESCAPED_UNICODE), json_encode($q['i18n'], JSON_UNESCAPED_UNICODE), $row['day'], $q['slug']]);
+        } else {
+            $ins->execute([$row['tip'], 'true', 'tip', null, null, $row['day'], 'tip-' . $row['day']]);
+        }
+        $n += $ins->rowCount();
+    }
+    foreach ($byslug as $slug => $q) {
+        if (isset($scheduled[$slug])) continue;
+        $ins->execute([$q['text'], 'false', 'comparable', json_encode($q['choices'], JSON_UNESCAPED_UNICODE), json_encode($q['i18n'] ?: (object) [], JSON_UNESCAPED_UNICODE), null, $slug]);
+        $n += $ins->rowCount();
+    }
+    echo "  OK  hi questions schedule: {$n} new row(s)\n";
+} catch (Throwable $e) {
+    echo '  ERR hi questions schedule: ' . $e->getMessage() . "\n";
+}
+
 echo "\nDone.\n";

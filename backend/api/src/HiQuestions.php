@@ -78,8 +78,14 @@ final class HiQuestions
     {
         $list = [];
         try {
-            $stmt = Database::pdo()->prepare("SELECT text FROM hi_questions WHERE scope = ? AND active ORDER BY position, id");
-            $stmt->execute([$scope]);
+            // Scheduled questions (a day set, 2026-12-24) are not in the rotation.
+            try {
+                $stmt = Database::pdo()->prepare("SELECT text FROM hi_questions WHERE scope = ? AND active AND day IS NULL ORDER BY position, id");
+                $stmt->execute([$scope]);
+            } catch (\Throwable) {
+                $stmt = Database::pdo()->prepare("SELECT text FROM hi_questions WHERE scope = ? AND active ORDER BY position, id");
+                $stmt->execute([$scope]);
+            }
             $list = $stmt->fetchAll(PDO::FETCH_COLUMN);
         } catch (\Throwable) {
             // before the migration: the defaults
@@ -87,6 +93,47 @@ final class HiQuestions
         if ($list === []) $list = $scope === 'world' ? self::WORLD : self::CITY;
         $day = (int) floor(strtotime($date . ' 00:00:00 UTC') / 86400);
         return (string) $list[$day % count($list)];
+    }
+
+    /** Admin › Hi questions › "New question format" (2026-12-24): on by default; off = the question as before. */
+    public static function newFormat(): bool
+    {
+        return (AppConfig::settings()['hi_new_format'] ?? '1') !== '0';
+    }
+
+    /** The city question scheduled for a day (new format only): {id, kind, text, choices, i18n} or null. */
+    public static function scheduled(string $date): ?array
+    {
+        if (!self::newFormat()) return null;
+        try {
+            $st = Database::pdo()->prepare("SELECT id, kind, text, choices, i18n FROM hi_questions WHERE scope = 'city' AND active AND day = ?::date LIMIT 1");
+            $st->execute([$date]);
+            $r = $st->fetch(PDO::FETCH_ASSOC);
+        } catch (\Throwable) {
+            return null;   // before the migration
+        }
+        if (!$r) return null;
+        $r['choices'] = json_decode((string) ($r['choices'] ?? ''), true) ?: [];
+        $r['i18n'] = json_decode((string) ($r['i18n'] ?? ''), true) ?: [];
+        if ($r['kind'] === 'comparable' && count($r['choices']) < 2) $r['kind'] = 'tip';
+        return $r;
+    }
+
+    /**
+     * A scheduled question's payload part (posted once with the question): its id, its type and, for a comparable
+     * one, the quick answers {key, label: {locale: text}, sort} and the question in every language with the city.
+     */
+    public static function formatPayload(array $q, ?string $cityName): array
+    {
+        $out = ['questionId' => (int) $q['id'], 'kind' => $q['kind']];
+        if ($q['kind'] !== 'comparable') return $out;
+        $out['choices'] = array_map(static fn(array $c): array => [
+            'key' => (string) $c['key'], 'label' => ['en' => (string) $c['en']] + (array) ($c['i18n'] ?? []), 'sort' => ($c['sort'] ?? true) !== false,
+        ], $q['choices']);
+        $i18n = ['en' => self::render((string) $q['text'], $cityName)];
+        foreach ((array) $q['i18n'] as $loc => $t) $i18n[$loc] = self::render((string) $t, $cityName);
+        $out['questionI18n'] = $i18n;
+        return $out;
     }
 
     /** The question with the channel's city in it. */
@@ -150,13 +197,15 @@ final class HiQuestions
             $stmt  = Database::pdo()->prepare("SELECT 1 FROM messages WHERE channel_id = ? AND type = 'system' AND event = 'hi_question' AND payload->>'date' = ? LIMIT 1");
             $stmt->execute([$dbKey, $date]);
             if ($stmt->fetchColumn() !== false) return;
-            $template = self::textFor($scope, $date);
+            $sched = $scope === 'city' ? self::scheduled($date) : null;
+            $template = $sched !== null ? (string) $sched['text'] : self::textFor($scope, $date);
             $text = self::render($template, $cityName);
+            $extra = $sched !== null ? self::formatPayload($sched, $cityName) : [];
             Database::pdo()->prepare("
                 INSERT INTO messages (id, channel_id, type, event, content, nickname, user_id, payload, created_at)
                 VALUES (?, ?, 'system', 'hi_question', ?, 'Hilads', (SELECT id FROM users WHERE is_admin ORDER BY created_at LIMIT 1), ?::jsonb, ?::timestamptz)
                 ON CONFLICT DO NOTHING
-            ")->execute([bin2hex(random_bytes(8)), $dbKey, $text, json_encode(['date' => $date, 'scope' => $scope, 'text' => $text, 'template' => $template]),
+            ")->execute([bin2hex(random_bytes(8)), $dbKey, $text, json_encode(['date' => $date, 'scope' => $scope, 'text' => $text, 'template' => $template] + $extra, JSON_UNESCAPED_UNICODE),
                          // Dated at the day's drop: the question opens the day's conversation.
                          DailyClock::window($date)[0]->format(DATE_ATOM)]);
         } catch (\Throwable $e) {

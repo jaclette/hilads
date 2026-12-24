@@ -103,5 +103,42 @@
     "you": "나",
     "close": "닫기",
     "see": "반응 보기"
+  },
+  "hiq": {
+    "kicker": "오늘의 질문 · {{city}}",
+    "wordsPlaceholder": "원하면 한마디 덧붙여요 (선택)",
+    "tipPlaceholder": "친구에게 알려주듯 나만의 팁을",
+    "send": "{{city}} 대표로 답하기",
+    "teaserLine": "{{city}} 대표로 답하고 세계는 어떻게 하는지 봐요.",
+    "in": "답변 완료: {{answer}}",
+    "reactLine": "답변 하나에 반응해요. 누군가 내 답변에도 반응할 거예요.",
+    "first": "오늘 첫 번째예요. 세계가 답하면 알려 드릴게요.",
+    "ownCountryOnly": "지금까지 {{country}}에서만 답했어요.",
+    "react": {
+      "same": "여기도 그래요",
+      "noway": "말도 안 돼!",
+      "want": "나도 그러고 싶어"
+    },
+    "readAll": "답변 읽기",
+    "skip": "건너뛰기",
+    "change": "내 답변 바꾸기",
+    "world": "세계",
+    "boardHint": "나라를 누르면 답변을 볼 수 있어요.",
+    "you": "나, {{country}}",
+    "oneAnswer": "답변 1개",
+    "sentenceMost": "{{country}}의 답변은 대부분 {{answer}}.",
+    "sentenceOne": "{{country}}의 답변 하나는 {{answer}}.",
+    "sentenceYou": "내 답변은 {{answer}}.",
+    "share": "보드 공유하기",
+    "allAnswers": "오늘의 답변",
+    "all": "전체",
+    "noAnswers": "아직 답변이 없어요.",
+    "error": "문제가 생겼어요. 다시 시도해 주세요.",
+    "moderation": "신고된 내용이에요. 다르게 말해 주세요.",
+    "closed": "이 질문은 마감됐어요. 다음 날 새 질문이 와요.",
+    "close": "닫기",
+    "teaser_other": "오늘 {{count}}개 나라에서 같은 질문",
+    "seeBoard_other": "{{count}}개 나라 보드 보기",
+    "boardKicker_other": "오늘 · {{count}}개 나라가 답했어요"
   }
 }

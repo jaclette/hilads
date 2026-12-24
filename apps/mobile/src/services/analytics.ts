@@ -314,6 +314,16 @@ export type AnalyticsEvent =
   | 'hi_bubble_tap'             // { type: new | city | world | person | see_all, here?: bool }
   | 'hi_question_swipe'         // { to: city | world, via: swipe | dot }
   | 'hi_question_answer_tap'    // { scope, state: answer | see_answers | open_chat | preview }
+  // The Hi question, new format (2026-12-24, app/hi-question.tsx)
+  | 'hi_q_seen'                 // { kind, answered, entry }
+  | 'hi_q_choice_tapped'        // { choice }
+  | 'hi_q_answer_sent'          // { kind, words, changed, choice }
+  | 'hi_q_react_shown'          // { kind, answers, first, own_country_only }
+  | 'hi_q_reaction_sent'        // { kind, changed, same_country }
+  | 'hi_q_react_skipped'        // { kind }
+  | 'hi_q_board_opened'         // { countries }
+  | 'hi_q_country_opened'       // { country }
+  | 'hi_q_board_shared'         // { countries }
   | 'hi_people_scope'           // { scope }
   | 'hi_city_opened'            // { source, unread, mentions }: the city chat opened from Hi
   | 'hi_world_opened'           // { source, unread, mentions }

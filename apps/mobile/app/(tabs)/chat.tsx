@@ -692,6 +692,15 @@ export default function ChatTab() {
     if (!msg.id) return; // id-less system rows can't be replied to
     const question = msg.type === 'system' && msg.event === 'hi_question';
     if (question) answerStarted(msg.id, channelScope === 'world' ? 'world_chat' : 'city_chat', entry, account ? null : identity?.guestId);
+    // The new question format (2026-12-24): a question with a type opens its own screen (quick answers, react, board).
+    // Posted with Admin's switch off, it has none: the reply box as before.
+    if (question && typeof (msg.payload as { kind?: unknown } | null | undefined)?.kind === 'string') {
+      const m = /^city_(\d+)$/.exec(String(msg.channelId ?? ''));
+      const pc = (msg.payload as { cityId?: number } | null | undefined)?.cityId;
+      const qCity = pc ? String(pc) : m ? m[1] : String(city?.channelId ?? '').replace(/^city_/, '');
+      router.push({ pathname: '/hi-question', params: { cityId: qCity, entry } } as never);
+      return;
+    }
     setReplyingTo({
       id:       msg.id,
       nickname: msg.nickname,
@@ -700,7 +709,7 @@ export default function ChatTab() {
       // Hi questions shared in World (2026-12-20): an answer goes to World too, said before sending.
       note:     question ? t('hi.sharedNote') : undefined,
     });
-  }, [i18n.language, t, channelScope, account, identity]);
+  }, [i18n.language, t, channelScope, account, identity, city, router]);
 
   // Owner check mirrors backend MessageRepository::findOwned: a registered
   // user owns by userId, a guest owns by guestId.

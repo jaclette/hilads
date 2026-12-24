@@ -156,7 +156,7 @@ class NotificationRepository
             'new_challenge'                                             => 'new_challenge_push',
             'mention'                                                   => 'mention_push',
             // Hi answers shared in World: a like or a reply, gated like @mentions (on by default).
-            'hi_answer_like', 'hi_answer_reply'                         => 'mention_push',
+            'hi_answer_like', 'hi_answer_reply', 'hi_answer_react', 'hi_world_answered' => 'mention_push',
             'channel_message'                                           => 'channel_message_push',
             // @here is a "mention everyone" - gate it by mention_push (default
             // ON), NOT channel_message_push (default OFF, so it reached almost

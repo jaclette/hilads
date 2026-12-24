@@ -2850,6 +2850,17 @@ export const setChatMute = (target, muted, guestId) => postJson('/hi/mute', { ta
 // The question of the day on screen ('seen') or its reply box opened ('started', 2026-12-23): {first, day, cityId, city, country}.
 export const postHiQuestionEvent = (body, guestId) => postJson('/hi/question/event', { ...body, ...(guestId ? { guestId } : {}) })
   .then(r => (r && r.ok ? r.json() : null)).catch(() => null)
+// The Hi question, new format (2026-12-24, backend HiAnswers; as the app's src/api/hiQuestion.ts).
+const gq = (g) => (g ? `&guestId=${encodeURIComponent(g)}` : '')
+async function hiJson(res) {
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw Object.assign(new Error(body?.error || 'hi'), { status: res.status, code: body?.code })
+  return body
+}
+export const fetchHiQuestion = (cityId, guestId) => fetch(`${BASE}/hi/question?cityId=${cityId}${gq(guestId)}`, { credentials: 'include' }).then(hiJson)
+export const postHiAnswer = (body) => fetch(`${BASE}/hi/answer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(body) }).then(hiJson)
+export const postHiReaction = (messageId, kind) => fetch(`${BASE}/hi/answers/${messageId}/react`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ kind }) }).then(hiJson)
+export const fetchHiAnswers = (country, guestId) => fetch(`${BASE}/hi/answers?${country ? `country=${country}` : ''}${gq(guestId)}`, { credentials: 'include' }).then(hiJson)
 /** New people (2026-12-20): the scope's Just landed row has been on screen (accounts only). */
 export const markPeopleSeen = (scope, cityId) =>
   postJson('/hi/people-seen', { scope, ...(scope === 'city' ? { cityId: Number(String(cityId).replace(/^city_/, '')) } : {}) })
