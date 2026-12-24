@@ -4594,27 +4594,7 @@ export default function App() {
     handleJoin(null)
   }
 
-  // Play on the Today landing: the photo picker opens in this tap, the guest + city join start meanwhile.
-  function playFromLanding() {
-    track('play_today_clicked', { city: landingCity?.city ?? null, city_status: landingCityStatus, ...campaignTags() })
-    if (!landingCity && landingCityStatus === 'detecting') {
-      // Still finding the city (a slow IP lookup, 3 s at most): the photo picker opens now, the join
-      // waits for the city (locPromiseRef); none found → the picker opens after the photo.
-      openPhotoPicker()
-      requestPlay('landing')
-      setTodayLanding(false)
-      handleJoin(null, null, { featured: true })
-      return
-    }
-    if (!landingCity) {
-      // No city (all detection failed): the picker first.
-      playAfterPickRef.current = true
-      openLandingCityPicker()
-      return
-    }
-    startTodayPlay(landingCity, true)
-  }
-
+  // Play on the Today landing now sends to the app (TodayLanding, 2026-12-24); a city picked after a Play still plays here.
   function startTodayPlay(loc, withPicker) {
     if (withPicker) openPhotoPicker()
     requestPlay('landing')
@@ -5441,15 +5421,11 @@ export default function App() {
           <TodayLanding
             city={landingCity}
             cityStatus={landingCityStatus}
-            account={account}
-            onPlay={playFromLanding}
             onChangeCity={openLandingCityPicker}
             onSeeAll={(p) => {
               track('see_all_answers_clicked', { from_photo: !!p, ...campaignTags() })
               setLandingStories({ city: p?.city?.id ?? null, photo: p?.id ?? null })
             }}
-            onEmailSignedIn={(user) => completeWebAuth(user, false)}
-            onSignIn={() => { setObAuthInitialTab('login'); setObShowAuth(true) }}
           />
         )) : (
         <StoriesLanding

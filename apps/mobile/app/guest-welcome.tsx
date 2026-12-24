@@ -27,6 +27,8 @@ const SPOTS = [
 ];
 const BUBBLES = [{ x: 186, y: 10, r: -3 }, { x: 40, y: 68, r: 5 }];
 const AREA_H = 290;
+/** "N people already said I'm in" from this many (a smaller number reads as an empty room). */
+const SAID_IN_FROM = 10;
 
 export default function GuestWelcomeScreen() {
   const { t } = useTranslation('common');
@@ -120,12 +122,17 @@ export default function GuestWelcomeScreen() {
               </Text>
             </View>
           </View>
-          {trip.count !== null && (
+          {/* Before the start (owner, 2026-12-24): no bar, no "of 500": the "I'm in" count only (it doesn't move the counter). */}
+          {!trip.started && (trip.saidIn ?? 0) >= SAID_IN_FROM && (
+            <Text style={styles.tripCount} maxFontSizeMultiplier={1.4}>{t('guestWelcome.tripSaidIn', { count: trip.saidIn! })}</Text>
+          )}
+          {/* From the start: the unlock counter (players with their approved photo), the bar and "N of 500 players have posted". */}
+          {trip.started && trip.count !== null && (
             <>
               <View style={styles.bar}><View style={[styles.barFill, { width: `${Math.round((trip.reached ? 1 : pct) * 100)}%` }]} /></View>
               <Text style={styles.tripCount} maxFontSizeMultiplier={1.4}>
                 {trip.reached ? t('guestWelcome.tripReached', { goal: trip.goal })
-                              : t('guestWelcome.tripCount', { count: trip.count, goal: trip.goal })}
+                              : t('guestWelcome.tripPosted', { count: trip.count, goal: trip.goal })}
               </Text>
             </>
           )}

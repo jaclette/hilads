@@ -1,23 +1,23 @@
 import { useEffect, useState } from 'react'
-import { useTranslation, Trans } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import Logo from './Logo'
 import Icon from './Icon'
 import { CityFlag } from './CityName'
 import { QrCode } from './AppModal'
 import { StoreButtons } from './WebPlayFlow'
-import { fetchTodayLanding, emailOnlySignup } from '../api'
+import { fetchTodayLanding } from '../api'
 import { mediumUrl } from '../lib/imageThumb'
 import { shortCityName } from '../i18n/cityName'
 import { track } from '../lib/analytics'
 import { campaignTags } from '../lib/utm'
-import { storeForAgent, getLink } from '../lib/storeLinks.mjs'
+import { storeForAgent, storeLink, getLink } from '../lib/storeLinks.mjs'
 import './todayLanding.css'
 
 /**
  * The first screen of a new visitor on / (2026-12-05: no account and no saved guest; organic, SEO and ads).
  * It keeps the ad's promise: today's challenge, today's photos from different cities, and one tap to play.
- * A visitor not ready to play leaves a way back: the app (daily notification) or "Email me tomorrow's challenge".
- * Nothing is created before Play (the guest) or the email (an email-only account).
+ * Play sends to the app (owner, 2026-12-24, like /join): the store on a phone, the app screen with its QR code on a
+ * computer. No account is created on the web any more, and "Email me tomorrow's challenge" is gone with it.
  * Always light, peach (#FCF3EC) and Lexend, like the ad; Lexend is loaded here only.
  */
 
@@ -44,7 +44,7 @@ function deadlineLabel(t, lang, endsAt) {
   return sameDay ? t('today.openUntil', { time }) : t('today.openUntilTomorrow', { time })
 }
 
-export default function TodayLanding({ city, cityStatus, account, onPlay, onChangeCity, onSeeAll, onEmailSignedIn, onSignIn }) {
+export default function TodayLanding({ city, cityStatus, onChangeCity, onSeeAll }) {
   const { t, i18n } = useTranslation('landing')
   useLexend()
   const [data, setData] = useState(null)
@@ -63,8 +63,16 @@ export default function TodayLanding({ city, cityStatus, account, onPlay, onChan
   const text = data?.challenge?.text ?? null
   const deadline = deadlineLabel(t, i18n.language, data?.endsAt)
 
+  // Play: the store on a phone, else the app screen (its QR code), as /join does.
+  const play = () => {
+    const store = typeof navigator !== 'undefined' ? storeForAgent(navigator.userAgent) : null
+    track('landing_play_app', { store: store ?? 'qr', ...campaignTags() })
+    if (store) window.location.href = storeLink(store, { action: 'play', surface: 'today_landing', medium: 'web_landing' })
+    else setLater(true)
+  }
+
   if (later) {
-    return <LaterScreen account={account} onBack={() => setLater(false)} onEmailSignedIn={onEmailSignedIn} onSignIn={onSignIn} endsAt={data?.endsAt} />
+    return <LaterScreen onBack={() => setLater(false)} />
   }
 
   return (
@@ -97,7 +105,7 @@ export default function TodayLanding({ city, cityStatus, account, onPlay, onChan
         </section>
 
         <section className="tl-actions">
-          <button type="button" className="tl-cta" onClick={onPlay}>
+          <button type="button" className="tl-cta" onClick={play}>
             <Icon name="camera-outline" size={22} />{t('today.playCta')}
           </button>
           <p className="tl-city">
@@ -117,30 +125,10 @@ export default function TodayLanding({ city, cityStatus, account, onPlay, onChan
   )
 }
 
-/** "Not now? Get tomorrow's challenge": the app (store or QR) with its daily notification, or the email. */
-function LaterScreen({ account, onBack, onEmailSignedIn, onSignIn, endsAt }) {
-  const { t, i18n } = useTranslation('landing')
+/** "Not now? Get tomorrow's challenge": the app (store or QR) and its daily notification. */
+function LaterScreen({ onBack }) {
+  const { t } = useTranslation('landing')
   const store = typeof navigator !== 'undefined' ? storeForAgent(navigator.userAgent) : null
-  const [email, setEmail] = useState('')
-  const [state, setState] = useState(account?.email ? 'done' : 'idle') // idle | sending | done | taken | invalid | error
-  let time = null
-  try { time = endsAt ? new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', minute: '2-digit' }).format(new Date(endsAt * 1000)) : null } catch { time = null }
-
-  async function submit(e) {
-    e.preventDefault()
-    const v = email.trim()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { setState('invalid'); return }
-    setState('sending')
-    try {
-      const { user } = await emailOnlySignup(v, null)
-      track('later_email_submitted', { ok: true, ...campaignTags() })
-      onEmailSignedIn?.(user)
-      setState('done')
-    } catch (err) {
-      track('later_email_submitted', { ok: false, code: err?.code ?? null, ...campaignTags() })
-      setState(err?.code === 'email_taken' ? 'taken' : err?.code === 'invalid_email' ? 'invalid' : 'error')
-    }
-  }
 
   return (
     <div className="tl" data-theme="light">
@@ -162,29 +150,6 @@ function LaterScreen({ account, onBack, onEmailSignedIn, onSignIn, endsAt }) {
           )}
         </section>
 
-        <p className="tl-or"><span>{t('today.laterOr')}</span></p>
-
-        <section className="tl-later-block">
-          <p className="tl-later-head"><Icon name="mail-outline" size={20} />{t('today.emailLabel')}</p>
-          {state === 'done' ? (
-            <p className="tl-done" role="status">{time ? t('today.emailDone', { time }) : t('today.emailDoneNoTime')}</p>
-          ) : (
-            <form className="tl-email" onSubmit={submit} noValidate>
-              <input type="email" inputMode="email" autoComplete="email" className="tl-input" value={email}
-                placeholder={t('today.emailPlaceholder')} aria-label={t('today.emailLabel')}
-                onChange={(e) => { setEmail(e.target.value); if (state !== 'sending') setState('idle') }} />
-              <button type="submit" className="tl-cta tl-cta--md" disabled={state === 'sending'}>{t('today.emailSend')}</button>
-              {state === 'invalid' && <p className="tl-error" role="alert">{t('today.emailInvalid')}</p>}
-              {state === 'error' && <p className="tl-error" role="alert">{t('today.errorGeneric')}</p>}
-              {state === 'taken' && (
-                <p className="tl-error" role="alert">{t('today.emailTaken')} <button type="button" className="tl-link" onClick={onSignIn}>{t('today.logIn')}</button></p>
-              )}
-              <p className="tl-terms">
-                <Trans t={t} i18nKey="today.emailTerms" components={{ terms: <a href="/terms" target="_blank" rel="noopener noreferrer" />, privacy: <a href="/privacy" target="_blank" rel="noopener noreferrer" /> }} />
-              </p>
-            </form>
-          )}
-        </section>
       </div>
     </div>
   )

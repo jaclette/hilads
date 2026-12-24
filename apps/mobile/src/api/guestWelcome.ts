@@ -7,8 +7,8 @@ export interface GuestWelcomeData {
   faces: { photoUrl: string | null; country: string | null; locale: string }[];
   /** The countries that posted today. */
   countries: number;
-  /** The Trip tab's count in its phase (guesses during the teaser, "I'm in" before the start, players on board after). */
-  trip: { count: number | null; goal: number | null; phase: string; started: boolean; reached: boolean; startDate: string } | null;
+  /** Before the start: saidIn ("N people already said I'm in"), count null. From the start: count = the unlock counter. */
+  trip: { count: number | null; saidIn?: number | null; goal: number | null; phase: string; started: boolean; reached: boolean; startDate: string } | null;
 }
 
 export type GuestWelcomeKind = 'shown' | 'tapped' | 'closed' | 'stopped' | 'created';

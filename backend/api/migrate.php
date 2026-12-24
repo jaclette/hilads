@@ -6584,4 +6584,18 @@ run($pdo, "CREATE INDEX IF NOT EXISTS idx_guest_welcome_events_at ON guest_welco
 run($pdo, "ALTER TABLE next_step_completions ENABLE ROW LEVEL SECURITY", 'next_step_completions rls');
 run($pdo, "ALTER TABLE guest_welcome_events ENABLE ROW LEVEL SECURITY", 'guest_welcome_events rls');
 
+// The players' goal counter (owner, 2026-12-24, ContestCounter): Admin's "counts / doesn't count" for a second
+// account on a phone (default: doesn't count). Reversal: DROP TABLE contest_counter_choices.
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS contest_counter_choices (
+        season_id  INT         NOT NULL,
+        user_id    TEXT        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        counts     BOOLEAN     NOT NULL,
+        decided_by TEXT,
+        decided_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (season_id, user_id)
+    )
+", 'contest_counter_choices');
+run($pdo, "ALTER TABLE contest_counter_choices ENABLE ROW LEVEL SECURITY", 'contest_counter_choices rls');
+
 echo "\nDone.\n";

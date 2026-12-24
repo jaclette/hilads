@@ -90,9 +90,7 @@ class GuestWelcome
     }
 
     /**
-     * The trip's count: before the start (the guessing teaser included) the "I'm in" count, the number /join and the
-     * Trip tab show before the start (ContestNotify::count, Contest::signedUp's source; the teaser's guess total counts
-     * guesses, not players), from the start the players on board (Contest::standings' counter, the Trip tab's).
+     * The trip band's numbers: before the start the "I'm in" count (saidIn), from the start the unlock counter (count).
      */
     private static function trip(): ?array
     {
@@ -103,15 +101,44 @@ class GuestWelcome
             $phase = Contest::phase($s);
             if (in_array($phase, ['ended', 'archived', 'over', 'draft'], true)) return null;
             $goal = ($s['prize_threshold_players'] ?? null) !== null && (int) $s['prize_threshold_players'] > 0 ? (int) $s['prize_threshold_players'] : null;
-            $count = match (true) {
-                $phase === 'teaser', $phase === 'upcoming' => class_exists('ContestNotify') ? ContestNotify::count((int) $s['id']) : null,
-                default               => (int) (Contest::standings($s)['counter']['players'] ?? 0),
-            };
-            return ['count' => $count, 'goal' => $goal, 'phase' => $phase, 'started' => !in_array($phase, ['teaser', 'upcoming'], true),
+            $started = !in_array($phase, ['teaser', 'upcoming'], true);
+            // Before the start (owner, 2026-12-24): no bar and no "of 500", only "N people already said I'm in"
+            // (saidIn: real accounts and guests only; it doesn't move the unlock counter). count stays null so
+            // the app of the morning of 2026-12-24 (which read count as "of 500") hides its bar too.
+            // From the start: count = the unlock counter (Contest::standings, ContestCounter's rules).
+            $saidIn = !$started ? self::saidIn((int) $s['id']) : null;
+            $count = $started ? (int) (Contest::standings($s)['counter']['players'] ?? 0) : null;
+            return ['count' => $count, 'saidIn' => $saidIn, 'goal' => $goal, 'phase' => $phase, 'started' => $started,
                     'reached' => $goal !== null && $count !== null && $count >= $goal, 'startDate' => (string) $s['start_date']];
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    /**
+     * "N people already said I'm in": the season's "I'm in" (ContestNotify's accounts and guests) without deleted, review,
+     * demo, fake (seeded), admin or hidden accounts, testers, @hilads / @jaclette, test sign-ups (test_e2e) and banned
+     * accounts or guests; a guest who has since made an account counts once (as the account, when it is real).
+     */
+    public static function saidIn(int $seasonId): int
+    {
+        $st = Database::pdo()->prepare("
+            SELECT (SELECT count(*) FROM contest_interest ci JOIN users u ON u.id = ci.user_id
+                     WHERE ci.season_id = :s AND u.deleted_at IS NULL
+                       AND NOT (u.is_review OR u.is_demo OR u.is_fake OR u.is_admin OR u.hidden_from_rankings)
+                       AND lower(coalesce(u.username, '')) NOT IN ('hilads', 'jaclette')
+                       AND NOT EXISTS (SELECT 1 FROM contest_testers t WHERE t.user_id = u.id)
+                       AND NOT EXISTS (SELECT 1 FROM user_signups e WHERE e.user_id = u.id AND e.utm->>'utm_content' = 'test_e2e')
+                       AND NOT EXISTS (SELECT 1 FROM bans b WHERE (b.user_id = u.id OR (u.guest_id IS NOT NULL AND b.guest_id = u.guest_id))
+                                       AND (b.expires_at IS NULL OR b.expires_at > now())))
+                 + (SELECT count(*) FROM contest_interest_guest g
+                     WHERE g.season_id = :s AND coalesce(g.utm->>'utm_content', '') <> 'test_e2e'
+                       AND (g.guest_id IS NULL OR NOT EXISTS (SELECT 1 FROM users u WHERE u.guest_id = g.guest_id))
+                       AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.guest_id IS NOT NULL AND b.guest_id = g.guest_id
+                                       AND (b.expires_at IS NULL OR b.expires_at > now())))
+        ");
+        $st->execute(['s' => $seasonId]);
+        return (int) $st->fetchColumn();
     }
 
     /** One event (kind in KINDS) for Admin, from a guest (or the account it just became, for 'created'). */

@@ -358,9 +358,9 @@ final class Contest
         Cache::forget(self::cacheKey($seasonId));
     }
 
-    private static function cacheKey(int $seasonId): string
+    public static function cacheKey(int $seasonId): string
     {
-        return "contest_standings_v3_{$seasonId}";
+        return "contest_standings_v4_{$seasonId}";
     }
 
     /** SQL shared by the standings and the admin: the accounts that never count. */
@@ -701,7 +701,7 @@ final class Contest
 
         $threshold = (int) $season['prize_threshold_photos'];
         $finalMin  = (int) ($season['final_week_min_photos'] ?? 0);
-        $qualified = 0;
+        $metGoal = [];
         foreach ($rows as &$r) {
             $r['finalPoints']     += $r['headstart'];
             $r['prevFinalPoints'] += $r['headstart'];
@@ -712,7 +712,7 @@ final class Contest
             $r['seasonPoints']       += $r['invite'];
             $r['prevSeasonPoints']   += $r['invite'];
             $r['seasonBy']['friends'] += $r['invite'];
-            if (!$r['disqualified'] && $r['photos'] >= $threshold) $qualified++;
+            if (!$r['disqualified'] && $r['photos'] >= $threshold) $metGoal[] = (string) $r['userId'];
             // The final week: final_week_min_photos approved photos before it (0 = everyone in the race).
             $r['finalEligible'] = !$r['disqualified'] && self::meetsFinalMin($r['seasonPhotos'], $finalMin);
         }
@@ -748,9 +748,19 @@ final class Contest
         // one (null), everyone in the race is on board and the prize is unconditional (reached).
         $goal = ($season['prize_threshold_players'] ?? null) !== null && (int) $season['prize_threshold_players'] > 0 ? (int) $season['prize_threshold_players'] : null;
         $inRace = array_filter($rows, static fn(array $r): bool => !$r['disqualified']);
+        // The players' goal counter (2026-12-24, owner): banned, test sign-ups, the team and a second account on a phone
+        // don't count (ContestCounter); nobody is disqualified for it.
+        $notCounted = [];
+        if ($metGoal && class_exists('ContestCounter')) {
+            try {
+                $cc = ContestCounter::load((int) $season['id'], $metGoal);
+                $notCounted = ContestCounter::reasons($cc['players'], $cc['banned'], $cc['test'], $cc['choices']);
+            } catch (\Throwable) {}
+        }
+        $qualified = count($metGoal) - count(array_intersect_key($notCounted, array_flip($metGoal)));
         $onBoard = $goal === null ? count($inRace) : $qualified;
         // The latest players on board (the stacked avatars): photos only, newest first.
-        $recent = array_filter($inRace, static fn(array $r): bool => !empty($r['thumb']) && ($goal === null || $r['photos'] >= $threshold));
+        $recent = array_filter($inRace, static fn(array $r): bool => !empty($r['thumb']) && ($goal === null || ($r['photos'] >= $threshold && !isset($notCounted[$r['userId']]))));
         usort($recent, static fn(array $a, array $b): int => strcmp($b['joinedAt'], $a['joinedAt']));
         $recent = array_map(static fn(array $r): array => ['userId' => $r['userId'], 'name' => $r['username'] ?? $r['displayName'],
             'photoUrl' => class_exists('R2Uploader') ? R2Uploader::thumbProxy($r['thumb']) : $r['thumb']], array_slice($recent, 0, 5));

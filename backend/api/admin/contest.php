@@ -12,7 +12,7 @@ admin_require_login();
 
 $pdo  = Database::pdo();
 $esc  = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES);
-$tabs = ['seasons' => 'Seasons', 'dashboard' => 'Overview', 'teaser' => 'Teaser', 'participants' => 'Participants',
+$tabs = ['seasons' => 'Seasons', 'dashboard' => 'Overview', 'teaser' => 'Teaser', 'participants' => 'Participants', 'goal' => "Players' goal",
          'signals' => 'Fair play signals', 'winner' => 'Winner & export', 'rules' => 'Rules', 'log' => 'History'];
 $tab  = isset($tabs[$_GET['tab'] ?? '']) ? (string) $_GET['tab'] : 'dashboard';
 $seasons = Contest::seasons();
@@ -69,7 +69,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $do   = (string) ($_POST['do'] ?? '');
     $back = $url($tab, array_filter(['user' => $_POST['user'] ?? null, 'q' => $_POST['q'] ?? null]));
     try {
-        if ($do === 'teaser_spend') {
+        if ($do === 'counter_choice') {
+            // The players' goal (2026-12-24): a second account on a phone counts or not (ContestCounter). Nobody is disqualified.
+            $uid = (string) ($_POST['user_id'] ?? '');
+            if ($season === null || !preg_match('/^[A-Za-z0-9_-]{6,64}$/', $uid)) throw new InvalidArgumentException('Unknown account.');
+            $counts = ($_POST['counts'] ?? '') === '1';
+            ContestCounter::setChoice((int) $season['id'], $uid, $counts, admin_actor());
+            AdminAuth::log('contest.counter_choice', 'user', $uid, null, ['season' => (int) $season['id'], 'counts' => $counts]);
+            flash_set('success', $counts ? 'This account now counts toward the players\' goal.' : 'This account no longer counts toward the players\' goal.');
+            $back = $url('goal', array_filter(['from' => $_POST['from'] ?? null]));
+        } elseif ($do === 'teaser_spend') {
             // Ad spend per source for one day (2026-12-12): the funnel's cost per guess, install and account.
             $me = class_exists('AdminAuth') ? AdminAuth::user() : null;
             $day = (string) ($_POST['day'] ?? '');
@@ -1318,6 +1327,62 @@ admin_nav('/admin/launch-season');
   </tbody></table></div>
   <?= ui_pager($gp, $per, count($gReal), static fn(int $n) => $url('teaser', ['gp' => $n])) ?>
   <?php endif; ?>
+
+<?php elseif ($tab === 'goal'): ?>
+  <?php
+  // The players' goal (owner, 2026-12-24): the unlock counter as it would be today had the season started on a date
+  // (default December 17), with the counter's exclusions (ContestCounter), and the phone pairs with their choice.
+  $from = DailyClock::isValidDate((string) ($_GET['from'] ?? '')) ? (string) $_GET['from'] : '2026-12-17';
+  try { $pj = ContestCounter::projection($season, $from); $pjErr = null; } catch (\Throwable $ex) { $pj = null; $pjErr = $ex->getMessage(); }
+  $reasonLabels = ['banned' => 'Banned', 'test_signup' => 'Test sign-ups (test_e2e)', 'team' => '@hilads / @jaclette', 'second_on_phone' => 'Second account on a phone'];
+  ?>
+  <div class="card" style="padding:16px 18px;margin:0 0 16px;max-width:820px">
+    <h2 style="margin:0 0 6px;font-size:17px">The unlock counter, as it would be today</h2>
+    <p class="ls-muted" style="margin:0 0 12px">As if the season had started on the date below: every account the contest would take (not deleted, review, demo, fake, hidden from rankings or a tester; sign-up country outside <?= $esc(implode(', ', (array) ($season['excluded_countries'] ?? [])) ?: 'none') ?>), its approved photos on challenges from that date to today, then the counter's rules: banned accounts, test sign-ups, @hilads and @jaclette, and a second account on a phone don't count. A confirmed email is not required. The real counter also needs the player to have joined the contest; nobody has to join here.</p>
+    <form method="GET" action="/admin/launch-season" class="ls-inline" style="margin-bottom:12px">
+      <input type="hidden" name="tab" value="goal"><input type="hidden" name="season" value="<?= (int) $sid ?>">
+      <label class="ls-muted">Started on <input type="date" name="from" value="<?= $esc($from) ?>"></label>
+      <button class="btn btn-secondary" type="submit">Show</button>
+    </form>
+    <?php if ($pj === null): ?><p class="ls-muted"><?= $esc($pjErr) ?></p><?php else: ?>
+      <table class="admin-table" style="width:100%;max-width:640px">
+        <tbody>
+          <tr><td>Would count toward the <?= (int) $pj['goal'] ?></td><td style="text-align:right;font-size:20px"><strong><?= (int) $pj['counted'] ?></strong></td></tr>
+          <tr><td>One photo short (<?= (int) $pj['threshold'] - 1 ?> approved photo<?= $pj['threshold'] - 1 === 1 ? '' : 's' ?>)</td><td style="text-align:right"><?= (int) $pj['short'] ?></td></tr>
+          <tr><td>Met the photo rule (<?= (int) $pj['threshold'] ?> approved photo<?= $pj['threshold'] === 1 ? '' : 's' ?>), before the exclusions</td><td style="text-align:right"><?= (int) $pj['met'] ?></td></tr>
+          <?php foreach ($reasonLabels as $k => $l): ?>
+            <tr><td style="padding-left:18px" class="ls-muted">− <?= $esc($l) ?></td><td style="text-align:right" class="ls-muted"><?= (int) ($pj['excluded'][$k] ?? 0) ?></td></tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+      <p class="ls-muted" style="margin:8px 0 0"><?= $esc($pj['from']) ?> → <?= $esc($pj['to']) ?> (challenge days).</p>
+    <?php endif; ?>
+  </div>
+
+  <div class="card" style="padding:16px 18px;margin:0 0 16px;max-width:820px">
+    <h2 style="margin:0 0 6px;font-size:17px">Two accounts on one phone</h2>
+    <p class="ls-muted" style="margin:0 0 12px">Accounts that would count, grouped by the phone they were first installed on. The oldest account counts; a later one doesn't, until you choose “Counts”. Nobody is disqualified. Your choice also applies to the real counter of this season.</p>
+    <?php if ($pj === null || !$pj['pairs']): ?><p class="ls-muted">No phone with two counted accounts.</p><?php else: ?>
+      <table class="admin-table" style="width:100%">
+        <thead><tr><th>Counts</th><th>Later account(s)</th><th></th></tr></thead>
+        <tbody>
+        <?php foreach ($pj['pairs'] as $pair): foreach ($pair['others'] as $o): $c = ($pj['choices'][$o] ?? false) === true; ?>
+          <tr>
+            <td><?= $esc($pj['names'][$pair['first']] ?? $pair['first']) ?></td>
+            <td><?= $esc($pj['names'][$o] ?? $o) ?> · <?= $c ? '<strong>counts</strong>' : "doesn't count" ?></td>
+            <td style="text-align:right">
+              <form method="POST" action="<?= $esc($url('goal', ['from' => $from])) ?>" class="ls-inline">
+                <?= csrf_input() ?><input type="hidden" name="do" value="counter_choice"><input type="hidden" name="from" value="<?= $esc($from) ?>">
+                <input type="hidden" name="user_id" value="<?= $esc($o) ?>"><input type="hidden" name="counts" value="<?= $c ? '0' : '1' ?>">
+                <button class="btn btn-secondary" type="submit"><?= $c ? "Doesn't count" : 'Counts' ?></button>
+              </form>
+            </td>
+          </tr>
+        <?php endforeach; endforeach; ?>
+        </tbody>
+      </table>
+    <?php endif; ?>
+  </div>
 
 <?php elseif ($tab === 'participants'): ?>
   <?php
