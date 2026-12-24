@@ -985,7 +985,8 @@
     "promoShort": "Nas publicações do Hilads",
     "photoLocationShort": "Onde as fotos aparecem no mapa",
     "currentCityShort": "Onde jogas agora",
-    "backHomeShort": "A tua cidade natal"
+    "backHomeShort": "A tua cidade natal",
+    "rate": "Avaliar o Hilads"
   },
   "aboutPublic": "Visível para todos no teu perfil.",
   "errAboutFlagged": "O teu \"Sobre mim\" foi assinalado. Reescreve-o.",

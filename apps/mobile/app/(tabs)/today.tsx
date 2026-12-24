@@ -14,6 +14,7 @@ import { AppHeader } from '@/features/shell/AppHeader';
 import { TodayTicket } from '@/features/today/TodayTicket';
 import { FirstLikeAsk } from '@/features/pushAsk/PushAskHost';
 import { NextStepCard } from '@/features/nextStep/NextStepCard';
+import { LikesCard } from '@/features/review/LikesCard';
 import { PushAskTodayCard } from '@/features/pushAsk/PushAskTodayCard';
 import { TodayWeek } from '@/features/today/TodayWeek';
 import { TodayCountries } from '@/features/today/TodayCountries';
@@ -98,6 +99,8 @@ function TodayContent() {
         {/* The day's winner (2026-12-22): their right to set a challenge, or their challenge live today. */}
         {/* Friends today (2026-12-23): who posted, the streaks for two; no friend yet, three suggestions. */}
         {/* Your next step (2026-12-24): accounts only, above the friends bar and the day's challenge. */}
+        {/* Rate Hilads (2026-12-24): "N people loved your photo", the happy moment for the store's own review window. */}
+        {!!account && <LikesCard photoRemoved={daily.data?.myProof?.status === 'removed' || daily.data?.myProof?.status === 'rejected'} />}
         {!!account && <NextStepCard />}
         <TodayFriends signedIn={!!account} />
         <WinnerCard today={daily.data} />

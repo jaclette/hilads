@@ -971,7 +971,8 @@
     "promoShort": "Hilads की पोस्ट में",
     "photoLocationShort": "नई फ़ोटो मैप पर कहाँ दिखें",
     "currentCityShort": "अभी आप कहाँ खेलते हैं",
-    "backHomeShort": "आपका घर वाला शहर"
+    "backHomeShort": "आपका घर वाला शहर",
+    "rate": "Hilads को रेट करो"
   },
   "aboutPublic": "तुम्हारी प्रोफ़ाइल पर सबको दिखेगा।",
   "errAboutFlagged": "तुम्हारा \"मेरे बारे में\" फ़्लैग हुआ है। कृपया दोबारा लिखो।",

@@ -6673,4 +6673,23 @@ try {
     echo '  ERR hi questions schedule: ' . $e->getMessage() . "\n";
 }
 
+// Rate Hilads (owner, 2026-12-24, StoreReview): likes_card_seen = the last like a Today likes card showed (one card
+// per batch of new likes); review_requests = each time the app called the store's own review window (the stores never
+// say whether it appeared or what was rated). Reversal: DROP TABLE review_requests, likes_card_seen.
+run($pdo, "CREATE TABLE IF NOT EXISTS likes_card_seen (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    vote_id BIGINT NOT NULL,
+    seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
+)", 'likes_card_seen');
+run($pdo, "CREATE TABLE IF NOT EXISTS review_requests (
+    id         BIGSERIAL PRIMARY KEY,
+    user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    moment     TEXT NOT NULL CHECK (moment IN ('likes_card', 'won_day', 'friend_streak')),
+    platform   TEXT NOT NULL DEFAULT 'other',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+)", 'review_requests');
+run($pdo, "CREATE INDEX IF NOT EXISTS review_requests_user_idx ON review_requests (user_id, created_at DESC)", 'review_requests_user_idx');
+run($pdo, "ALTER TABLE likes_card_seen ENABLE ROW LEVEL SECURITY", 'likes_card_seen rls');
+run($pdo, "ALTER TABLE review_requests ENABLE ROW LEVEL SECURITY", 'review_requests rls');
+
 echo "\nDone.\n";

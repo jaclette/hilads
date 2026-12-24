@@ -952,7 +952,8 @@
     "promoShort": "出現在 Hilads 的貼文裡",
     "photoLocationShort": "新照片在地圖上的位置",
     "currentCityShort": "你現在玩的城市",
-    "backHomeShort": "你的家鄉城市"
+    "backHomeShort": "你的家鄉城市",
+    "rate": "為 Hilads 評分"
   },
   "aboutPublic": "所有人都能在你的個人頁面看到。",
   "errAboutFlagged": "你的「關於我」被標記了，請換個說法。",

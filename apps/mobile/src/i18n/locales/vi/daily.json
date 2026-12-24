@@ -1192,5 +1192,11 @@
     "example1": "Khung cảnh từ cửa sổ của bạn lúc này",
     "example2": "Một thứ màu đỏ trên phố của bạn",
     "example3": "Hôm nay trong đĩa của bạn có gì"
+  },
+  "likesCard": {
+    "title_other": "{{count}} người đã thích ảnh của bạn",
+    "from1": "Từ {{a}}",
+    "from2": "Từ {{a}} và {{b}}",
+    "from3": "Từ {{a}}, {{b}} và {{c}}"
   }
 }

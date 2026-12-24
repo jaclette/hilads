@@ -1248,5 +1248,12 @@
     "example1": "Ang tanaw mula sa bintana mo ngayon",
     "example2": "Isang pulang bagay sa kalye mo",
     "example3": "Ano ang nasa plato mo ngayon"
+  },
+  "likesCard": {
+    "title_one": "{{count}} tao ang nagustuhan ang litrato mo",
+    "title_other": "{{count}} tao ang nagustuhan ang litrato mo",
+    "from1": "Mula sa {{a}}",
+    "from2": "Mula sa {{a}} at {{b}}",
+    "from3": "Mula sa {{a}}, {{b}} at {{c}}"
   }
 }

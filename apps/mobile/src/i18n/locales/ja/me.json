@@ -952,7 +952,8 @@
     "promoShort": "Hiladsの投稿に掲載",
     "photoLocationShort": "新しい写真の地図上の位置",
     "currentCityShort": "今プレイしている都市",
-    "backHomeShort": "あなたのホームシティ"
+    "backHomeShort": "あなたのホームシティ",
+    "rate": "Hiladsを評価する"
   },
   "aboutPublic": "プロフィールで全員に表示されます。",
   "errAboutFlagged": "自己紹介が不適切と判定されました。書き直してください。",

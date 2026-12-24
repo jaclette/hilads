@@ -985,7 +985,8 @@
     "promoShort": "Nei post di Hilads",
     "photoLocationShort": "Dove appaiono le foto sulla mappa",
     "currentCityShort": "Dove giochi ora",
-    "backHomeShort": "La tua città"
+    "backHomeShort": "La tua città",
+    "rate": "Valuta Hilads"
   },
   "aboutPublic": "Visibile a tutti sul tuo profilo.",
   "errAboutFlagged": "Il tuo «Su di me» è stato segnalato. Riformulalo.",

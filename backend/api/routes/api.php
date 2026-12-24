@@ -11747,6 +11747,40 @@ $router->add('GET', '/api/v1/me/scores', function () {
 // watermark guarantees the same delta is never celebrated twice across
 // devices either: device A acks → device B's next GET returns 0.
 // GET /api/v1/me/next-step (2026-12-24): the three steps of "Your next step" (NextSteps::state).
+// ── Rate Hilads (2026-12-24, StoreReview) ──────────────────────────────────────────────────────────────────────
+// GET /api/v1/me/likes-card → {card: {batch, proofId, count, countries, faces, thumb, review} | null}: likes on my
+// photos since the card last showed. POST /api/v1/me/likes-card/seen {batch}: it was on screen.
+$router->add('GET', '/api/v1/me/likes-card', function () {
+    $user = AuthService::requireAuth();
+    try {
+        Response::json(['card' => StoreReview::likesCard((string) $user['id'])]);
+    } catch (\Throwable $e) {
+        error_log('[store-review] likes card: ' . $e->getMessage());
+        Response::json(['card' => null]);
+    }
+});
+$router->add('POST', '/api/v1/me/likes-card/seen', function () {
+    $user = AuthService::requireAuth();
+    $batch = (int) ((Request::json() ?? [])['batch'] ?? 0);
+    if ($batch > 0) StoreReview::markSeen((string) $user['id'], $batch);
+    Response::json(['ok' => true]);
+});
+// POST /api/v1/me/review-request {moment: likes_card|won_day|friend_streak, platform, proofId?} → {ok}: may the app
+// call the store's review window now; counted when ok (the stores never say what happened next).
+$router->add('POST', '/api/v1/me/review-request', function () {
+    $user = AuthService::requireAuth();
+    enforceRateLimit('review_request', 5, 3600);
+    $b = Request::json() ?? [];
+    try {
+        $ok = StoreReview::request((string) $user['id'], (string) ($b['moment'] ?? ''), (string) ($b['platform'] ?? ''),
+            is_string($b['proofId'] ?? null) ? $b['proofId'] : null);
+    } catch (\Throwable $e) {
+        error_log('[store-review] request: ' . $e->getMessage());
+        $ok = false;
+    }
+    Response::json(['ok' => $ok]);
+});
+
 $router->add('GET', '/api/v1/me/next-step', function () {
     $user = AuthService::requireAuth();
     Response::json(NextSteps::state($user['id']));

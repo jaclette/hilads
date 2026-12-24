@@ -1248,5 +1248,12 @@
     "example1": "Het uitzicht uit je raam nu",
     "example2": "Iets roods in je straat",
     "example3": "Wat er vandaag op je bord ligt"
+  },
+  "likesCard": {
+    "title_one": "{{count}} persoon vond je foto geweldig",
+    "title_other": "{{count}} mensen vonden je foto geweldig",
+    "from1": "Uit {{a}}",
+    "from2": "Uit {{a}} en {{b}}",
+    "from3": "Uit {{a}}, {{b}} en {{c}}"
   }
 }

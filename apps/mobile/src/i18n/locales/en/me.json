@@ -971,7 +971,8 @@
     "promoShort": "In Hilads' social posts",
     "photoLocationShort": "Where new photos show on the map",
     "currentCityShort": "Where you play now",
-    "backHomeShort": "Your home city"
+    "backHomeShort": "Your home city",
+    "rate": "Rate Hilads"
   },
   "aboutPublic": "Visible to everyone on your profile.",
   "errAboutFlagged": "Your About me was flagged. Please rephrase it.",

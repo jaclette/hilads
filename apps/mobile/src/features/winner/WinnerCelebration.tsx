@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Text, View, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { requestStoreReview } from '@/features/review/review';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
@@ -52,7 +53,8 @@ export function WinnerCelebration() {
   }, [turn, right]);
 
   if (!wants || !turn || !right) return null;
-  const close = () => { setClosed(right.id); void refreshWinner(); };
+  // After their own celebration, the store's review window may follow (features/review, 2026-12-24).
+  const close = () => { setClosed(right.id); void refreshWinner(); if (!right.preview) setTimeout(() => void requestStoreReview('won_day'), 1200); };
   const write = () => { close(); router.push('/daily/winner?from=celebration' as never); };
   const [when, time] = untilLabel(right.deadline, i18n.language).split('|');
   const later = when === 'tomorrow' ? t('winner.laterTomorrow', { time }) : when === 'today' ? t('winner.laterToday', { time }) : t('winner.later');

@@ -331,6 +331,25 @@ admin_nav('/admin');
     </section>
 
     <?php
+    // Rate Hilads (owner, 2026-12-24): the store review window asked for, per Saigon day and moment.
+    try { $rv = StoreReview::adminDays(14); } catch (\Throwable $ex) { $rv = ['error' => $ex->getMessage()]; }
+    ?>
+    <section class="card" id="store-review">
+        <div class="card-head"><h2>Store review requests</h2><span class="hint" title="Each time the app called the App Store's or Google Play's own review window. Real accounts signed up at least a day ago, 2 photos or more, at most once in 60 days and 3 times in all.">rate Hilads</span></div>
+        <div class="card-body">
+            <p class="muted" style="margin:0 0 12px">These are requests only. The stores never tell us whether their window appeared (Apple shows it at most 3 times a year per person and may skip it; Google has its own quota) nor whether or what someone rated. Read the reviews themselves in App Store Connect and the Play Console. A review never gives points or anything else.</p>
+        <?php if (isset($rv['error'])): ?><p class="muted"><?= $e($rv['error']) ?></p>
+        <?php elseif (!$rv): ?><p class="muted">No request yet. They start with the app store build that carries the review window (the app update already counts the likes card).</p>
+        <?php else: ?>
+            <table class="admin-table" style="width:100%">
+                <thead><tr><th>Day</th><th style="text-align:right">Likes card</th><th style="text-align:right">Won the day</th><th style="text-align:right">3-day friend streak</th><th style="text-align:right">iPhone</th><th style="text-align:right">Android</th></tr></thead>
+                <tbody><?php foreach ($rv as $r): ?><tr><td><?= $e($r['day']) ?></td><td style="text-align:right"><?= $n($r['likes_card']) ?></td><td style="text-align:right"><?= $n($r['won_day']) ?></td><td style="text-align:right"><?= $n($r['friend_streak']) ?></td><td style="text-align:right"><?= $n($r['ios']) ?></td><td style="text-align:right"><?= $n($r['android']) ?></td></tr><?php endforeach; ?></tbody>
+            </table>
+        <?php endif; ?>
+        </div>
+    </section>
+
+    <?php
     // "Your next step" (owner, 2026-12-24): real accounts by their next step, and the steps finished from the card per day.
     try { $ns = NextSteps::adminSummary(14); } catch (\Throwable $ex) { $ns = ['error' => $ex->getMessage()]; }
     $nsLabels = [1 => '1 · First photo', 2 => '2 · Profile', 3 => '3 · Invite', 4 => 'All done'];

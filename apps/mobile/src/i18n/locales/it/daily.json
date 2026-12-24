@@ -1297,5 +1297,12 @@
     "example1": "La vista dalla tua finestra adesso",
     "example2": "Qualcosa di rosso nella tua via",
     "example3": "Cosa c'è nel tuo piatto oggi"
+  },
+  "likesCard": {
+    "title_one": "{{count}} persona ha adorato la tua foto",
+    "title_other": "{{count}} persone hanno adorato la tua foto",
+    "from1": "Da {{a}}",
+    "from2": "Da {{a}} e {{b}}",
+    "from3": "Da {{a}}, {{b}} e {{c}}"
   }
 }

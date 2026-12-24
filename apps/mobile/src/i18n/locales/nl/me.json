@@ -971,7 +971,8 @@
     "promoShort": "In posts van Hilads",
     "photoLocationShort": "Waar nieuwe foto's op de kaart staan",
     "currentCityShort": "Waar je nu speelt",
-    "backHomeShort": "Je thuisstad"
+    "backHomeShort": "Je thuisstad",
+    "rate": "Hilads beoordelen"
   },
   "aboutPublic": "Zichtbaar voor iedereen op je profiel.",
   "errAboutFlagged": "Je \"Over mij\" is gemarkeerd. Herformuleer het.",

@@ -1115,7 +1115,8 @@
     "promoShort": "في منشورات Hilads",
     "photoLocationShort": "أين تظهر الصور الجديدة على الخريطة",
     "currentCityShort": "حيث تلعب الآن",
-    "backHomeShort": "مدينتك الأم"
+    "backHomeShort": "مدينتك الأم",
+    "rate": "قيّم Hilads"
   },
   "aboutPublic": "يراه الجميع في ملفك الشخصي.",
   "errAboutFlagged": "تم الإبلاغ عن نص \"نبذة عني\". يُرجى إعادة صياغته.",

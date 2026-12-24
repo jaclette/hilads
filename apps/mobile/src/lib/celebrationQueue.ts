@@ -32,6 +32,9 @@ export function holdScreen(id: string): () => void {
   return () => { if (holds.delete(id)) emit(); };
 }
 
+/** Something holds the screen now (a sheet, a modal, the away card): the store review window waits. */
+export function screenHeld(): boolean { return holds.size > 0; }
+
 const shown = new Set<string>();   // on screen: keeps its turn through its own sheets (share)
 
 /**

@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { Space, FontSizes, Radius, Spacing, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
+import { blockReview } from '@/features/review/review';
 import { track } from '@/services/analytics';
 import { askPush } from '@/features/pushAsk/pushAsk';
 import { nextStepDone } from '@/features/nextStep/nextStep';
@@ -415,6 +416,7 @@ function DailyProofScreenContent() {
     const result = cam?.granted ? 'allowed' : !willAsk ? 'refused_permanently' : cam?.canAskAgain === false && Platform.OS === 'android' ? 'refused_permanently' : 'refused';
     measure('daily_proof_camera_permission', { camera: 'system', result, asked: willAsk });
     if (cam?.granted) return true;
+    blockReview('refusal');
     Alert.alert(t('proof.permCameraTitle'), t('proof.permCameraBody'), [
       { text: t('cancel'), style: 'cancel' },
       { text: t('openSettings', { ns: 'common' }), onPress: () => { measure('daily_proof_settings_opened', { camera: 'system' }); Linking.openSettings().catch(() => {}); } },

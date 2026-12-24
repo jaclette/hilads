@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 import { Text, StyleSheet, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { submitReport, DuplicateReportError } from '@/api/reports';
+import { blockReview } from '@/features/review/review';
 import { formatDateLabel } from '@/lib/messageTime';
 import { FontSizes, type ThemeColors } from '@/constants';
 import { useThemedStyles } from '@/context/ThemeContext';
@@ -35,6 +36,7 @@ export function ReportModal({ visible, reporterGuestId, targetUserId, targetGues
     if (!canSubmit) return;
     setLoading(true);
     try {
+      blockReview('report');
       await submitReport({
         reason: reason.trim(),
         guestId: reporterGuestId,

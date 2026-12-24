@@ -1192,5 +1192,11 @@
     "example1": "Pemandangan dari jendelamu sekarang",
     "example2": "Sesuatu yang merah di jalanmu",
     "example3": "Isi piringmu hari ini"
+  },
+  "likesCard": {
+    "title_other": "{{count}} orang suka fotomu",
+    "from1": "Dari {{a}}",
+    "from2": "Dari {{a}} dan {{b}}",
+    "from3": "Dari {{a}}, {{b}} dan {{c}}"
   }
 }

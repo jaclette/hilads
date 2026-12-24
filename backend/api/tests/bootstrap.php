@@ -130,6 +130,7 @@ require_once __DIR__ . '/../src/AdminHiAnswers.php';
 require_once __DIR__ . '/../src/HiQuestionEvents.php';
 require_once __DIR__ . '/../src/HiAnswersI18n.php';
 require_once __DIR__ . '/../src/HiAnswers.php';
+require_once __DIR__ . '/../src/StoreReview.php';
 require_once __DIR__ . '/../src/AdminDashboard.php';
 require_once __DIR__ . '/../src/AdminSignups.php';
 require_once __DIR__ . '/../src/FriendRequestRepository.php';

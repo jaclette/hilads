@@ -11,6 +11,7 @@ import { thumbUrl } from '@/lib/imageThumb';
 import { track } from '@/services/analytics';
 import type { FriendToday, Suggestion } from '@/api/friendsToday';
 import { addSuggestion, useFriendsToday, useSuggestionSent } from './today';
+import { requestStoreReview } from '@/features/review/review';
 
 /**
  * Friends today (2026-12-23, docs/mockups/friends-today.html), under Today's header: "Your friends today",
@@ -18,6 +19,8 @@ import { addSuggestion, useFriendsToday, useSuggestionSent } from './today';
  * "N streaks are waiting for you". No friend yet: "Add a friend to start a streak" and three suggestions.
  * Hidden for a guest and when the server doesn't answer (older backend).
  */
+let streakAsked: string | null = null;
+
 export function TodayFriends({ signedIn }: { signedIn: boolean }) {
   const { data } = useFriendsToday(signedIn);
   const shown = useRef<string | null>(null);
@@ -25,6 +28,15 @@ export function TodayFriends({ signedIn }: { signedIn: boolean }) {
     if (!data || shown.current === data.date) return;
     shown.current = data.date;
     track('friends_bar_shown', { friends: data.friends.length, posted: data.posted });
+  }, [data]);
+  // A 3-day streak with a friend reached today (both posted): the store's review window may follow, two seconds after
+  // the bar shows it (there is no streak celebration of ours to wait for). Once per day (features/review, 2026-12-24).
+  useEffect(() => {
+    if (!data?.me.posted || streakAsked === data.date) return;
+    if (!data.friends.some(f => f.posted && f.streak === 3)) return;
+    streakAsked = data.date;
+    const id = setTimeout(() => void requestStoreReview('friend_streak'), 2000);
+    return () => clearTimeout(id);
   }, [data]);
   if (!signedIn || !data) return null;
   if (data.friends.length === 0) return data.suggestions.length ? <NoFriendCard suggestions={data.suggestions} where="today" /> : null;

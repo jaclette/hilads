@@ -1,4 +1,5 @@
 import { inboxLink } from './inboxLink';
+import { useLikesCardShowing } from '@/features/review/LikesCard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
 import Animated, { FadeInDown, FadeOutUp, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -108,7 +109,10 @@ export function WhileAwayCard() {
   const { unseen } = useNotifCounts();
   const reduced = useReducedMotion();
   const pending = (unseen.social ?? 0) + (unseen.game ?? 0);
-  const [items, setItems] = useState<InboxItem[] | null>(null);
+  const [allItems, setItems] = useState<InboxItem[] | null>(null);
+  // The likes card (features/review) says the likes itself: they leave this card while it shows.
+  const likesCard = useLikesCardShowing();
+  const items = useMemo(() => (allItems && likesCard ? allItems.filter(i => i.type !== 'daily_vote') : allItems), [allItems, likesCard]);
   // My rank changed in the campaign's race (raceSignals): a line here until it's seen.
   const contest = useContestOverview();
   const { change } = useRaceSignals(contest?.season?.id ?? null);

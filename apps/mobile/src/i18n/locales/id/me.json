@@ -952,7 +952,8 @@
     "promoShort": "Di postingan Hilads",
     "photoLocationShort": "Lokasi foto baru di peta",
     "currentCityShort": "Tempat kamu main sekarang",
-    "backHomeShort": "Kota asalmu"
+    "backHomeShort": "Kota asalmu",
+    "rate": "Beri nilai Hilads"
   },
   "aboutPublic": "Terlihat oleh semua orang di profilmu.",
   "errAboutFlagged": "\"Tentang aku\" kamu ditandai. Tolong tulis ulang.",

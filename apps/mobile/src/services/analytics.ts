@@ -315,6 +315,11 @@ export type AnalyticsEvent =
   | 'hi_question_swipe'         // { to: city | world, via: swipe | dot }
   | 'hi_question_answer_tap'    // { scope, state: answer | see_answers | open_chat | preview }
   // The Hi question, new format (2026-12-24, app/hi-question.tsx)
+  // Rate Hilads (2026-12-24, features/review)
+  | 'likes_card_shown'          // { likes, countries, n_countries }
+  | 'likes_card_tapped'         // { likes }
+  | 'review_requested'          // { moment: likes_card | won_day | friend_streak } the store's window was called
+  | 'rate_settings_tapped'      // {} Settings › Rate Hilads (the store page)
   | 'hi_q_seen'                 // { kind, answered, entry }
   | 'hi_q_choice_tapped'        // { choice }
   | 'hi_q_answer_sent'          // { kind, words, changed, choice }

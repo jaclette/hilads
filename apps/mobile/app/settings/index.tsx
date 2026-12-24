@@ -16,6 +16,7 @@ import { Alert, ScrollView, Text, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { openStorePage } from '@/features/review/review';
 import { useApp } from '@/context/AppContext';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { saveIdentity } from '@/lib/identity';
@@ -102,6 +103,8 @@ export default function SettingsHub() {
                        onPress={() => router.push('/whats-hilads?source=settings' as never)} />
               <ListRow icon="camera-outline" tone={tone('night_out')} title={t('photoRules.title', { ns: 'common' })} divider
                        onPress={() => router.push('/photo-rules?source=settings' as never)}/>
+              {/* Rate Hilads (2026-12-24): the store page, never the in-app window. */}
+              <ListRow icon="star-outline" tone={tone('taste')} title={t('hub.rate')} divider onPress={openStorePage} />
               <AppearanceRow divider tone={tone('local_find')} />
               <LanguageRow divider tone={tone('get_around')} />
               <DirectionsRow divider tone={tone('hidden_gem')} />
@@ -142,6 +145,8 @@ export default function SettingsHub() {
                        onPress={() => router.push('/whats-hilads?source=settings' as never)} />
               <ListRow icon="camera-outline" tone={tone('night_out')} title={t('photoRules.title', { ns: 'common' })} divider
                        onPress={() => router.push('/photo-rules?source=settings' as never)}/>
+              {/* Rate Hilads (2026-12-24): the store page, never the in-app window. */}
+              <ListRow icon="star-outline" tone={tone('taste')} title={t('hub.rate')} divider onPress={openStorePage} />
               <AppearanceRow divider tone={tone('local_find')} />
               <LanguageRow divider tone={tone('get_around')} />
               <DirectionsRow divider tone={tone('hidden_gem')} />

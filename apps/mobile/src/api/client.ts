@@ -28,6 +28,10 @@ interface FetchOptions extends RequestInit {
   onHeaders?: (headers: Headers) => void;
 }
 
+/** Set by features/review (kept as a hook so the client imports nothing of it). */
+let reviewBlocker: ((r: 'error') => void) | null = null;
+export function setReviewBlocker(fn: (r: 'error') => void) { reviewBlocker = fn; }
+
 export class ApiError extends Error {
   constructor(public status: number, message: string, public body: any = null) {
     super(message);
@@ -166,6 +170,8 @@ async function requestOnce<T = unknown>(
   const body = await res.json().catch(() => ({}));
 
   if (!res.ok) {
+    // A server error this session: no store review request (features/review, 2026-12-24).
+    if (res.status >= 500) reviewBlocker?.('error');
     throw new ApiError(res.status, body?.error ?? `HTTP ${res.status}`, body);
   }
 

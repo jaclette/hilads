@@ -24,6 +24,7 @@ import { sendWave } from '@/api/members';
 import { track } from '@/services/analytics';
 import { parseSharedHiladsLink, sharedLinkRoute } from '@/lib/sharedLink';
 import { isContentPush, requestFresh } from '@/lib/freshness';
+import { blockReview, notePushOpened } from '@/features/review/review';
 
 // ── Cold-start notification - resolved at module load ─────────────────────────
 // Start this promise immediately when the module is first imported, BEFORE any
@@ -562,6 +563,8 @@ export function NotificationHandler() {
     // background→foreground taps correctly see booting=false and navigate directly.
     const sub = Notifications.addNotificationResponseReceivedListener(response => {
       const data  = response.notification.request.content.data as NotifData;
+      notePushOpened();
+      if (data.type === 'daily_photo_removed') blockReview('removed_photo');
       // Tapped from the background: the lists behind the screen it opens fetch again too (Today's
       // photos, the sheets, the ranks), so going back never shows the old list.
       if (isContentPush(data.type)) requestFresh('push');

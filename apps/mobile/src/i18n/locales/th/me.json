@@ -952,7 +952,8 @@
     "promoShort": "ในโพสต์ของ Hilads",
     "photoLocationShort": "ตำแหน่งรูปใหม่บนแผนที่",
     "currentCityShort": "ที่ที่คุณเล่นตอนนี้",
-    "backHomeShort": "เมืองบ้านเกิดของคุณ"
+    "backHomeShort": "เมืองบ้านเกิดของคุณ",
+    "rate": "ให้คะแนน Hilads"
   },
   "aboutPublic": "ทุกคนจะเห็นในโปรไฟล์ของคุณ",
   "errAboutFlagged": "ข้อความ \"เกี่ยวกับฉัน\" ถูกตั้งค่าสถานะ โปรดเขียนใหม่",

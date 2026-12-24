@@ -1043,7 +1043,8 @@
     "promoShort": "В постах Hilads",
     "photoLocationShort": "Где новые фото видны на карте",
     "currentCityShort": "Где ты играешь сейчас",
-    "backHomeShort": "Твой родной город"
+    "backHomeShort": "Твой родной город",
+    "rate": "Оценить Hilads"
   },
   "aboutPublic": "Видно всем в твоём профиле.",
   "errAboutFlagged": "Твой текст «О себе» отклонён модерацией. Перефразируй его.",

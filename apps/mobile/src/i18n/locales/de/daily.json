@@ -1248,5 +1248,12 @@
     "example1": "Der Blick aus deinem Fenster gerade",
     "example2": "Etwas Rotes in deiner Straße",
     "example3": "Was heute auf deinem Teller liegt"
+  },
+  "likesCard": {
+    "title_one": "{{count}} Person liebt dein Foto",
+    "title_other": "{{count}} Leute lieben dein Foto",
+    "from1": "Aus {{a}}",
+    "from2": "Aus {{a}} und {{b}}",
+    "from3": "Aus {{a}}, {{b}} und {{c}}"
   }
 }
