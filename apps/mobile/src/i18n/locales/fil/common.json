@@ -446,5 +446,23 @@
     "listTitle": "Ang mga unang hakbang mo",
     "listDone": "Tapos",
     "listLeft": "Gagawin"
+  },
+  "guestWelcome": {
+    "close": "Isara",
+    "title": "Pasok ka, kumakaway ang mundo",
+    "lineGuessed_one": "Laruin ang daily photo kasama ang {{count}} bansa. Naka-save na ang hula mo.",
+    "lineGuessed_other": "Laruin ang daily photo kasama ang {{count}} bansa. Naka-save na ang hula mo.",
+    "lineGuess_one": "Laruin ang daily photo kasama ang {{count}} bansa. Hulaan kung saan pupunta ang trip.",
+    "lineGuess_other": "Laruin ang daily photo kasama ang {{count}} bansa. Hulaan kung saan pupunta ang trip.",
+    "worldGuessed": "Laruin ang daily photo kasama ang buong mundo. Naka-save na ang hula mo.",
+    "worldGuess": "Laruin ang daily photo kasama ang buong mundo. Hulaan kung saan pupunta ang trip.",
+    "tripLabel": "Ang Trip Contest",
+    "tripStarts": "Magsisimula sa {{date}}. Maghanda na.",
+    "tripOn": "Nagsimula na. Sumali sa laro.",
+    "tripCount": "{{count}} sa {{goal}} players ang pasok. Mau-unlock ang trip sa {{goal}}.",
+    "tripReached": "Pasok na ang {{goal}} players. Tuloy ang trip.",
+    "cta": "Sali ako",
+    "note": "Gagawa ng libreng account mo sa 20 segundo. Walang code na ita-type.",
+    "later": "Mamaya na lang"
   }
 }

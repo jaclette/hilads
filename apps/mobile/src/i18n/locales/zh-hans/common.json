@@ -442,5 +442,21 @@
     "listTitle": "你的第一步",
     "listDone": "已完成",
     "listLeft": "待完成"
+  },
+  "guestWelcome": {
+    "close": "关闭",
+    "title": "快进来，全世界在跟你打招呼",
+    "lineGuessed_other": "和 {{count}} 个国家的玩家一起玩每日照片。你的竞猜已保存。",
+    "lineGuess_other": "和 {{count}} 个国家的玩家一起玩每日照片。猜猜旅行去哪里。",
+    "worldGuessed": "和全世界的玩家一起玩每日照片。你的竞猜已保存。",
+    "worldGuess": "和全世界的玩家一起玩每日照片。猜猜旅行去哪里。",
+    "tripLabel": "旅行大赛",
+    "tripStarts": "{{date}}开始，现在就做好准备。",
+    "tripOn": "已经开始，快加入游戏。",
+    "tripCount": "已有 {{count}}/{{goal}} 名玩家加入。满 {{goal}} 名即解锁旅行。",
+    "tripReached": "{{goal}} 名玩家已加入，旅行成行！",
+    "cta": "我要加入",
+    "note": "20 秒创建免费账号，无需输入验证码。",
+    "later": "以后再说"
   }
 }

@@ -446,5 +446,23 @@
     "listTitle": "Je eerste stappen",
     "listDone": "Gedaan",
     "listLeft": "Te doen"
+  },
+  "guestWelcome": {
+    "close": "Sluiten",
+    "title": "Kom binnen, de wereld zegt hoi",
+    "lineGuessed_one": "Speel de foto van de dag met {{count}} land. Je gok is al opgeslagen.",
+    "lineGuessed_other": "Speel de foto van de dag met {{count}} landen. Je gok is al opgeslagen.",
+    "lineGuess_one": "Speel de foto van de dag met {{count}} land. Raad waar de reis heen gaat.",
+    "lineGuess_other": "Speel de foto van de dag met {{count}} landen. Raad waar de reis heen gaat.",
+    "worldGuessed": "Speel de foto van de dag met de hele wereld. Je gok is al opgeslagen.",
+    "worldGuess": "Speel de foto van de dag met de hele wereld. Raad waar de reis heen gaat.",
+    "tripLabel": "De Reiswedstrijd",
+    "tripStarts": "Start op {{date}}. Maak je nu klaar.",
+    "tripOn": "Het is begonnen. Doe mee.",
+    "tripCount": "{{count}} van de {{goal}} spelers doen mee. De reis gaat door vanaf {{goal}}.",
+    "tripReached": "{{goal}} spelers doen mee. De reis gaat door.",
+    "cta": "Ik doe mee",
+    "note": "Maakt je gratis account in 20 seconden. Geen code nodig.",
+    "later": "Misschien later"
   }
 }

@@ -11634,6 +11634,27 @@ $router->add('POST', '/api/v1/me/next-step', function () {
     Response::json(NextSteps::state($user['id']));
 });
 
+// GET /api/v1/guest-welcome (2026-12-24): the returning guest's full screen (GuestWelcome::payload): Admin's switch, five
+// faces of today's players, the countries that posted today, the trip's count. Guests only; an account gets {enabled:false}.
+$router->add('GET', '/api/v1/guest-welcome', function () {
+    enforceRateLimit('guest_welcome', 30, 600);
+    if (AuthService::currentUser() !== null) Response::json(['enabled' => false, 'faces' => [], 'countries' => 0, 'trip' => null]);
+    Response::json(GuestWelcome::payload(GuestIdentity::current()));
+});
+
+// POST /api/v1/guest-welcome/event {kind, launch?, guessed?}: shown / tapped / closed / stopped from a guest,
+// created from the account it just became (signed in). For Admin › Dashboard.
+$router->add('POST', '/api/v1/guest-welcome/event', function () {
+    enforceRateLimit('guest_welcome_event', 30, 600);
+    $body = Request::json() ?? [];
+    $kind = (string) ($body['kind'] ?? '');
+    if (!in_array($kind, GuestWelcome::KINDS, true)) Response::json(['error' => 'unknown kind'], 422);
+    $user = AuthService::currentUser();
+    if (($kind === 'created') !== ($user !== null)) Response::json(['error' => $kind === 'created' ? 'sign in first' : 'guests only'], 422);
+    GuestWelcome::record($kind, GuestIdentity::current(), $user['id'] ?? null, $body);
+    Response::json(['ok' => true]);
+});
+
 // GET /api/v1/me/first-like (2026-12-24): the first like anyone gave one of my photos, for the app's
 // "[name] liked your photo. Get told next time?" card. {firstLike: {name, at} | null}.
 $router->add('GET', '/api/v1/me/first-like', function () {

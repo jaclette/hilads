@@ -448,5 +448,25 @@
     "listTitle": "Tus primeros pasos",
     "listDone": "Hecho",
     "listLeft": "Por hacer"
+  },
+  "guestWelcome": {
+    "close": "Cerrar",
+    "title": "Pasa, el mundo te saluda",
+    "lineGuessed_one": "Juega la foto del día con {{count}} país. Tu apuesta ya está guardada.",
+    "lineGuessed_many": "Juega la foto del día con {{count}} países. Tu apuesta ya está guardada.",
+    "lineGuessed_other": "Juega la foto del día con {{count}} países. Tu apuesta ya está guardada.",
+    "lineGuess_one": "Juega la foto del día con {{count}} país. Adivina adónde va el viaje.",
+    "lineGuess_many": "Juega la foto del día con {{count}} países. Adivina adónde va el viaje.",
+    "lineGuess_other": "Juega la foto del día con {{count}} países. Adivina adónde va el viaje.",
+    "worldGuessed": "Juega la foto del día con el mundo entero. Tu apuesta ya está guardada.",
+    "worldGuess": "Juega la foto del día con el mundo entero. Adivina adónde va el viaje.",
+    "tripLabel": "El concurso del Viaje",
+    "tripStarts": "Empieza el {{date}}. Prepárate ya.",
+    "tripOn": "Ya empezó. Únete al juego.",
+    "tripCount": "{{count}} de {{goal}} jugadores dentro. El viaje se desbloquea con {{goal}}.",
+    "tripReached": "Ya hay {{goal}} jugadores. El viaje va.",
+    "cta": "Me apunto",
+    "note": "Crea tu cuenta gratis en 20 segundos. Sin código que escribir.",
+    "later": "Quizás luego"
   }
 }

@@ -448,5 +448,25 @@
     "listTitle": "I tuoi primi passi",
     "listDone": "Fatto",
     "listLeft": "Da fare"
+  },
+  "guestWelcome": {
+    "close": "Chiudi",
+    "title": "Entra, il mondo ti saluta",
+    "lineGuessed_one": "Gioca la foto del giorno con {{count}} paese. Il tuo pronostico è già salvato.",
+    "lineGuessed_many": "Gioca la foto del giorno con {{count}} paesi. Il tuo pronostico è già salvato.",
+    "lineGuessed_other": "Gioca la foto del giorno con {{count}} paesi. Il tuo pronostico è già salvato.",
+    "lineGuess_one": "Gioca la foto del giorno con {{count}} paese. Indovina dove va il viaggio.",
+    "lineGuess_many": "Gioca la foto del giorno con {{count}} paesi. Indovina dove va il viaggio.",
+    "lineGuess_other": "Gioca la foto del giorno con {{count}} paesi. Indovina dove va il viaggio.",
+    "worldGuessed": "Gioca la foto del giorno con tutto il mondo. Il tuo pronostico è già salvato.",
+    "worldGuess": "Gioca la foto del giorno con tutto il mondo. Indovina dove va il viaggio.",
+    "tripLabel": "Il concorso Viaggio",
+    "tripStarts": "Si parte il {{date}}. Preparati ora.",
+    "tripOn": "Si gioca. Entra nel gioco.",
+    "tripCount": "{{count}} giocatori su {{goal}}. Il viaggio si sblocca a {{goal}}.",
+    "tripReached": "{{goal}} giocatori ci sono. Il viaggio si fa.",
+    "cta": "Ci sto",
+    "note": "Crea il tuo account gratuito in 20 secondi. Nessun codice da digitare.",
+    "later": "Magari dopo"
   }
 }

@@ -46,6 +46,7 @@ import { PhotoCommentsHost } from '@/features/daily/PhotoCommentsSheet';
 import { LikesHost } from '@/features/daily/DailyVotersSheet';
 import { PushAskHost } from '@/features/pushAsk/PushAskHost';
 import { NextStepWatcher } from '@/features/nextStep/NextStepCard';
+import { GuestWelcomeHost } from '@/features/guestWelcome/GuestWelcomeHost';
 import { ReactionsHost } from '@/features/chat/ReactionsSheet';
 import { FlashToast } from '@/ui/FlashToast';
 import { track } from '@/services/analytics';
@@ -262,6 +263,8 @@ function RootLayoutInner() {
               name="forgot-password"
               options={{ animation: 'slide_from_bottom', presentation: 'modal' }}
             />
+            {/* The guest welcome (2026-12-24): full screen, closed by its X, "Maybe later" or Android back (counted as closes). */}
+            <Stack.Screen name="guest-welcome" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
             {/* The sign-up sheet (SPEC 9.9): the screen behind stays visible. */}
             <Stack.Screen
               name="auth-gate"
@@ -291,6 +294,7 @@ function RootLayoutInner() {
           <LikesHost />
           <PushAskHost />
           <NextStepWatcher />
+          <GuestWelcomeHost ready={!booting && !bootError && stackMounted && firstRunDecided && !firstRunActive && !redirect} />
           {/* Who reacted to a chat message (a long press on a reaction pill, or the message menu). */}
           <ReactionsHost />
           {/* A short confirmation over any screen (flash: "Profile saved"). */}

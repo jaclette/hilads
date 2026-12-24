@@ -442,5 +442,21 @@
     "listTitle": "你的第一步",
     "listDone": "已完成",
     "listLeft": "待完成"
+  },
+  "guestWelcome": {
+    "close": "關閉",
+    "title": "快進來，全世界在跟你打招呼",
+    "lineGuessed_other": "和 {{count}} 個國家的玩家一起玩每日照片。你的猜測已儲存。",
+    "lineGuess_other": "和 {{count}} 個國家的玩家一起玩每日照片。猜猜旅行去哪裡。",
+    "worldGuessed": "和全世界的玩家一起玩每日照片。你的猜測已儲存。",
+    "worldGuess": "和全世界的玩家一起玩每日照片。猜猜旅行去哪裡。",
+    "tripLabel": "旅行大賽",
+    "tripStarts": "{{date}}開始，現在就做好準備。",
+    "tripOn": "已經開始，快加入遊戲。",
+    "tripCount": "已有 {{count}}/{{goal}} 名玩家加入。滿 {{goal}} 名即解鎖旅行。",
+    "tripReached": "{{goal}} 名玩家已加入，旅行成行！",
+    "cta": "我要加入",
+    "note": "20 秒建立免費帳號，無需輸入驗證碼。",
+    "later": "以後再說"
   }
 }

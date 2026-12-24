@@ -10,6 +10,14 @@ declare(strict_types=1);
 admin_require_login();
 require_once __DIR__ . '/daily_common.php';
 
+// The guest welcome's switch (owner, 2026-12-24): on by default; off = no app shows the screen (GET /guest-welcome says so).
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'guest_welcome_switch') {
+    csrf_verify();
+    GuestWelcome::setEnabled(($_POST['on'] ?? '') === '1', admin_actor());
+    header('Location: /admin/dashboard#guest-welcome', true, 303);
+    exit;
+}
+
 $e = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES);
 $n = fn ($v) => number_format((int) $v);
 
@@ -294,6 +302,30 @@ admin_nav('/admin');
             <?php endforeach; ?>
             </div>
             <?php if ($week['reserve'] === 0): ?><div class="callout bad" style="margin-top:12px">The reserve is empty: a day with nothing planned will publish nothing. <a href="/admin/daily/reserve">Add reserve challenges</a>.</div><?php endif; ?>
+        <?php endif; ?>
+        </div>
+    </section>
+
+    <?php
+    // The guest welcome (owner, 2026-12-24): per Saigon day, guests who saw the screen, tapped "I'm in", made an account from it.
+    $gwOn = GuestWelcome::enabled();
+    try { $gw = GuestWelcome::adminDays(14); } catch (\Throwable $ex) { $gw = ['error' => $ex->getMessage()]; }
+    ?>
+    <section class="card" id="guest-welcome">
+        <div class="card-head"><h2>Guest welcome</h2><span class="hint" title="The full screen a returning guest sees (from the second launch, once a day, never after three closes). Distinct guests per Saigon day.">returning guests → sign-up</span></div>
+        <div class="card-body">
+            <form method="POST" action="/admin/dashboard" style="margin:0 0 12px">
+                <?= csrf_input() ?><input type="hidden" name="action" value="guest_welcome_switch"><input type="hidden" name="on" value="<?= $gwOn ? '0' : '1' ?>">
+                <span style="margin-right:10px"><?= $gwOn ? '<strong>On</strong>: guests see it.' : '<strong>Off</strong>: no guest sees it.' ?></span>
+                <button type="submit" class="btn btn-secondary"><?= $gwOn ? 'Turn off' : 'Turn on' ?></button>
+            </form>
+        <?php if (isset($gw['error'])): ?><p class="muted"><?= $e($gw['error']) ?></p>
+        <?php elseif (!$gw): ?><p class="muted">Nobody has seen it yet.</p>
+        <?php else: ?>
+            <table class="admin-table" style="width:100%">
+                <thead><tr><th>Day</th><th style="text-align:right">Saw it</th><th style="text-align:right">Tapped “I'm in”</th><th style="text-align:right">Made an account</th></tr></thead>
+                <tbody><?php foreach ($gw as $r): ?><tr><td><?= $e($r['day']) ?></td><td style="text-align:right"><?= $n($r['shown']) ?></td><td style="text-align:right"><?= $n($r['tapped']) ?></td><td style="text-align:right"><?= $n($r['created']) ?></td></tr><?php endforeach; ?></tbody>
+            </table>
         <?php endif; ?>
         </div>
     </section>

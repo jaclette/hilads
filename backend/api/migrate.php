@@ -6566,4 +6566,19 @@ run($pdo, "
     )
 ", 'next_step_completions');
 
+// The guest welcome (owner, 2026-12-24): the full screen for a returning guest; one row per shown / "I'm in" tapped / closed /
+// stopped (three closes) / account created from it, for Admin › Dashboard. Reversal: DROP TABLE guest_welcome_events.
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS guest_welcome_events (
+        id         BIGSERIAL   PRIMARY KEY,
+        guest_id   TEXT,
+        user_id    TEXT        REFERENCES users(id) ON DELETE SET NULL,
+        kind       TEXT        NOT NULL CHECK (kind IN ('shown', 'tapped', 'closed', 'stopped', 'created')),
+        launch     INT,
+        guessed    BOOLEAN,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+", 'guest_welcome_events');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_guest_welcome_events_at ON guest_welcome_events (created_at)", 'idx_guest_welcome_events_at');
+
 echo "\nDone.\n";

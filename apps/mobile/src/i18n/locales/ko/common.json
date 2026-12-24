@@ -442,5 +442,21 @@
     "listTitle": "첫 단계",
     "listDone": "완료",
     "listLeft": "할 일"
+  },
+  "guestWelcome": {
+    "close": "닫기",
+    "title": "어서 와요, 세계가 인사해요",
+    "lineGuessed_other": "{{count}}개국 플레이어와 함께 오늘의 사진을 즐겨요. 예측은 이미 저장됐어요.",
+    "lineGuess_other": "{{count}}개국 플레이어와 함께 오늘의 사진을 즐겨요. 여행이 어디로 갈지 맞혀 보세요.",
+    "worldGuessed": "전 세계 플레이어와 함께 오늘의 사진을 즐겨요. 예측은 이미 저장됐어요.",
+    "worldGuess": "전 세계 플레이어와 함께 오늘의 사진을 즐겨요. 여행이 어디로 갈지 맞혀 보세요.",
+    "tripLabel": "여행 콘테스트",
+    "tripStarts": "{{date}} 시작. 지금 준비하세요.",
+    "tripOn": "시작됐어요. 게임에 참여하세요.",
+    "tripCount": "{{goal}}명 중 {{count}}명 참여. {{goal}}명이 모이면 여행이 열려요.",
+    "tripReached": "{{goal}}명이 모였어요. 여행이 확정됐어요.",
+    "cta": "참여할래요",
+    "note": "20초 만에 무료 계정을 만들어요. 코드 입력 없이.",
+    "later": "나중에"
   }
 }

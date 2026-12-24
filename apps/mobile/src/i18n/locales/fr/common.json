@@ -448,5 +448,25 @@
     "listTitle": "Tes premières étapes",
     "listDone": "Fait",
     "listLeft": "À faire"
+  },
+  "guestWelcome": {
+    "close": "Fermer",
+    "title": "Entre, le monde te dit salut",
+    "lineGuessed_one": "Joue la photo du jour avec {{count}} pays. Ton pronostic est déjà enregistré.",
+    "lineGuessed_many": "Joue la photo du jour avec {{count}} pays. Ton pronostic est déjà enregistré.",
+    "lineGuessed_other": "Joue la photo du jour avec {{count}} pays. Ton pronostic est déjà enregistré.",
+    "lineGuess_one": "Joue la photo du jour avec {{count}} pays. Devine où part le voyage.",
+    "lineGuess_many": "Joue la photo du jour avec {{count}} pays. Devine où part le voyage.",
+    "lineGuess_other": "Joue la photo du jour avec {{count}} pays. Devine où part le voyage.",
+    "worldGuessed": "Joue la photo du jour avec le monde entier. Ton pronostic est déjà enregistré.",
+    "worldGuess": "Joue la photo du jour avec le monde entier. Devine où part le voyage.",
+    "tripLabel": "Le concours Voyage",
+    "tripStarts": "Ça commence le {{date}}. Prépare-toi dès maintenant.",
+    "tripOn": "C'est parti. Rejoins le jeu.",
+    "tripCount": "{{count}} joueurs sur {{goal}} inscrits. Le voyage se débloque à {{goal}}.",
+    "tripReached": "{{goal}} joueurs sont là. Le voyage est confirmé.",
+    "cta": "J'en suis",
+    "note": "Crée ton compte gratuit en 20 secondes. Aucun code à taper.",
+    "later": "Plus tard"
   }
 }

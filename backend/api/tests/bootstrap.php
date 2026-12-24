@@ -95,6 +95,7 @@ require_once __DIR__ . '/../src/PhotoWatch.php';
 require_once __DIR__ . '/../src/DailyVotes.php';
 require_once __DIR__ . '/../src/PushReach.php';
 require_once __DIR__ . '/../src/NextSteps.php';
+require_once __DIR__ . '/../src/GuestWelcome.php';
 require_once __DIR__ . '/../src/DailyResults.php';
 require_once __DIR__ . '/../src/DailyPoints.php';
 require_once __DIR__ . '/../src/DailyPromo.php';

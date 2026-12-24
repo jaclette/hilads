@@ -446,5 +446,23 @@
     "listTitle": "Your first steps",
     "listDone": "Done",
     "listLeft": "To do"
+  },
+  "guestWelcome": {
+    "close": "Close",
+    "title": "Come on in, the world says hi",
+    "lineGuessed_one": "Play the daily photo with {{count}} country. Your guess is already saved.",
+    "lineGuessed_other": "Play the daily photo with {{count}} countries. Your guess is already saved.",
+    "lineGuess_one": "Play the daily photo with {{count}} country. Guess where the trip goes.",
+    "lineGuess_other": "Play the daily photo with {{count}} countries. Guess where the trip goes.",
+    "worldGuessed": "Play the daily photo with the world. Your guess is already saved.",
+    "worldGuess": "Play the daily photo with the world. Guess where the trip goes.",
+    "tripLabel": "The Trip Contest",
+    "tripStarts": "Starts {{date}}. Get ready now.",
+    "tripOn": "It's on. Join the game.",
+    "tripCount": "{{count}} of {{goal}} players in. The trip unlocks at {{goal}}.",
+    "tripReached": "{{goal}} players are in. The trip is on.",
+    "cta": "I'm in",
+    "note": "Creates your free account in 20 seconds. No code to type.",
+    "later": "Maybe later"
   }
 }

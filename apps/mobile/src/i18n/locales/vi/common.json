@@ -442,5 +442,21 @@
     "listTitle": "Những bước đầu tiên",
     "listDone": "Xong",
     "listLeft": "Chưa làm"
+  },
+  "guestWelcome": {
+    "close": "Đóng",
+    "title": "Vào đi, cả thế giới chào bạn",
+    "lineGuessed_other": "Chơi ảnh mỗi ngày cùng {{count}} quốc gia. Dự đoán của bạn đã được lưu.",
+    "lineGuess_other": "Chơi ảnh mỗi ngày cùng {{count}} quốc gia. Đoán xem chuyến đi sẽ tới đâu.",
+    "worldGuessed": "Chơi ảnh mỗi ngày cùng cả thế giới. Dự đoán của bạn đã được lưu.",
+    "worldGuess": "Chơi ảnh mỗi ngày cùng cả thế giới. Đoán xem chuyến đi sẽ tới đâu.",
+    "tripLabel": "Cuộc thi Chuyến đi",
+    "tripStarts": "Bắt đầu ngày {{date}}. Chuẩn bị ngay nhé.",
+    "tripOn": "Đã bắt đầu. Vào chơi thôi.",
+    "tripCount": "{{count}}/{{goal}} người chơi đã vào. Chuyến đi mở khóa khi đủ {{goal}}.",
+    "tripReached": "Đã đủ {{goal}} người chơi. Chuyến đi chắc chắn diễn ra.",
+    "cta": "Tham gia",
+    "note": "Tạo tài khoản miễn phí trong 20 giây. Không cần nhập mã.",
+    "later": "Để sau"
   }
 }

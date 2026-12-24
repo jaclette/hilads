@@ -446,5 +446,23 @@
     "listTitle": "Deine ersten Schritte",
     "listDone": "Erledigt",
     "listLeft": "Offen"
+  },
+  "guestWelcome": {
+    "close": "Schließen",
+    "title": "Komm rein, die Welt sagt Hallo",
+    "lineGuessed_one": "Spiel das Foto des Tages mit {{count}} Land. Dein Tipp ist schon gespeichert.",
+    "lineGuessed_other": "Spiel das Foto des Tages mit {{count}} Ländern. Dein Tipp ist schon gespeichert.",
+    "lineGuess_one": "Spiel das Foto des Tages mit {{count}} Land. Errate, wohin die Reise geht.",
+    "lineGuess_other": "Spiel das Foto des Tages mit {{count}} Ländern. Errate, wohin die Reise geht.",
+    "worldGuessed": "Spiel das Foto des Tages mit der ganzen Welt. Dein Tipp ist schon gespeichert.",
+    "worldGuess": "Spiel das Foto des Tages mit der ganzen Welt. Errate, wohin die Reise geht.",
+    "tripLabel": "Der Reise-Wettbewerb",
+    "tripStarts": "Start am {{date}}. Mach dich jetzt bereit.",
+    "tripOn": "Es läuft. Spiel mit.",
+    "tripCount": "{{count}} von {{goal}} Spielern sind dabei. Die Reise wird ab {{goal}} freigeschaltet.",
+    "tripReached": "{{goal}} Spieler sind dabei. Die Reise findet statt.",
+    "cta": "Ich bin dabei",
+    "note": "Erstellt dein kostenloses Konto in 20 Sekunden. Kein Code nötig.",
+    "later": "Vielleicht später"
   }
 }

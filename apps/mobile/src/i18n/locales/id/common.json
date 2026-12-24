@@ -442,5 +442,21 @@
     "listTitle": "Langkah pertamamu",
     "listDone": "Selesai",
     "listLeft": "Belum"
+  },
+  "guestWelcome": {
+    "close": "Tutup",
+    "title": "Ayo masuk, dunia menyapamu",
+    "lineGuessed_other": "Main foto harian bersama {{count}} negara. Tebakanmu sudah tersimpan.",
+    "lineGuess_other": "Main foto harian bersama {{count}} negara. Tebak ke mana perjalanannya.",
+    "worldGuessed": "Main foto harian bersama seluruh dunia. Tebakanmu sudah tersimpan.",
+    "worldGuess": "Main foto harian bersama seluruh dunia. Tebak ke mana perjalanannya.",
+    "tripLabel": "Kontes Perjalanan",
+    "tripStarts": "Mulai {{date}}. Bersiaplah sekarang.",
+    "tripOn": "Sudah dimulai. Ayo ikut main.",
+    "tripCount": "{{count}} dari {{goal}} pemain sudah ikut. Perjalanan terbuka di {{goal}}.",
+    "tripReached": "{{goal}} pemain sudah ikut. Perjalanan jadi.",
+    "cta": "Aku ikut",
+    "note": "Membuat akun gratismu dalam 20 detik. Tanpa kode.",
+    "later": "Nanti saja"
   }
 }

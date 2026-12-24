@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 
-export type AccountRequestSource = 'reminder' | 'push';
+export type AccountRequestSource = 'reminder' | 'push' | 'welcome';
 
 let pending: AccountRequestSource | null = null;
 const subs = new Set<() => void>();

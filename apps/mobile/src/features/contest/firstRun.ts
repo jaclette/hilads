@@ -23,6 +23,9 @@ const emit = () => subs.forEach(f => f());
 /** Boot found no city on this phone: a new install (or one that never got past the city question). */
 export function markNewInstall(): void { newInstall = true; }
 
+/** This launch is a new install's (boot found no city): its first launch. */
+export function isNewInstall(): boolean { return newInstall; }
+
 export function firstRunMode(): FirstRunMode | null { return mode; }
 
 /** The sheet was closed (account made or not): the first run is over, the city picker may come. */

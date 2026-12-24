@@ -264,6 +264,7 @@ export type AnalyticsEvent =
   // Profile completion (2026-12-19): the Profile edit screen opened {source, focus}, a first photo / bio saved {source}, the Passport card closed {photo, bio, times}.
   | 'profile_edit_opened' | 'profile_photo_added' | 'profile_bio_added' | 'profile_completion_dismissed' | 'profile_home_city_set'
   | 'next_step_shown' | 'next_step_tapped' | 'next_step_completed' | 'next_step_closed' | 'next_step_all_done'
+  | 'guest_welcome_shown' | 'guest_welcome_tapped' | 'guest_welcome_closed' | 'guest_welcome_stopped' | 'guest_welcome_account_created'
   | 'map_area_tapped'        // a neighborhood photo area on the Map (props: count)
   | 'map_area_legend_dismissed' // the Map's one-time neighbourhood circles legend, closed
   | 'map_list_sorted'

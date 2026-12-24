@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { GuestReminderCard } from '@/features/contest/GuestReminderCard';
 import { RefreshControl, ScrollView, Text, View, StyleSheet, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -104,8 +103,7 @@ function TodayContent() {
         <WinnerCard today={daily.data} />
         <WhileAwayCard />
         <ResultsCard />
-        {/* An install with no account (2026-12-21, owner): "Your guess is waiting", above the hero. */}
-        <GuestReminderCard />
+        {/* The guest reminder card left on 2026-12-24 (1 tap for 84 views): the guest welcome screen replaces it (features/guestWelcome). */}
         <View onLayout={e => { ticketBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
           <TodayTicket data={daily.data} countries={countries} loading={daily.loading} error={daily.error} secondsLeft={daily.secondsLeft} visible={ticketVisible} onReload={daily.reload} />
           {/* The daily winner trial (2026-12-23): "Today's winner sets the challenge of [day]", for everyone. */}

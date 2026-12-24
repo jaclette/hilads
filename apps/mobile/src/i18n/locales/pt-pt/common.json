@@ -448,5 +448,25 @@
     "listTitle": "Os teus primeiros passos",
     "listDone": "Feito",
     "listLeft": "Por fazer"
+  },
+  "guestWelcome": {
+    "close": "Fechar",
+    "title": "Entra, o mundo diz-te olá",
+    "lineGuessed_one": "Joga a foto do dia com {{count}} país. O teu palpite já está guardado.",
+    "lineGuessed_many": "Joga a foto do dia com {{count}} países. O teu palpite já está guardado.",
+    "lineGuessed_other": "Joga a foto do dia com {{count}} países. O teu palpite já está guardado.",
+    "lineGuess_one": "Joga a foto do dia com {{count}} país. Adivinha para onde vai a viagem.",
+    "lineGuess_many": "Joga a foto do dia com {{count}} países. Adivinha para onde vai a viagem.",
+    "lineGuess_other": "Joga a foto do dia com {{count}} países. Adivinha para onde vai a viagem.",
+    "worldGuessed": "Joga a foto do dia com o mundo inteiro. O teu palpite já está guardado.",
+    "worldGuess": "Joga a foto do dia com o mundo inteiro. Adivinha para onde vai a viagem.",
+    "tripLabel": "O concurso da Viagem",
+    "tripStarts": "Começa a {{date}}. Prepara-te já.",
+    "tripOn": "Já começou. Entra no jogo.",
+    "tripCount": "{{count}} de {{goal}} jogadores dentro. A viagem desbloqueia com {{goal}}.",
+    "tripReached": "Já estão {{goal}} jogadores dentro. A viagem vai acontecer.",
+    "cta": "Estou dentro",
+    "note": "Cria a tua conta grátis em 20 segundos. Sem código para escrever.",
+    "later": "Talvez mais tarde"
   }
 }
