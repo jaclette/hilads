@@ -98,7 +98,7 @@ class GuestWelcome
     {
         if (!class_exists('Contest')) return null;
         try {
-            $s = Contest::joinSeason();
+            $s = Contest::visibleFor(null);   // the season the Trip tab shows a guest
             if ($s === null) return null;
             $phase = Contest::phase($s);
             if (in_array($phase, ['ended', 'archived', 'over', 'draft'], true)) return null;
