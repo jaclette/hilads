@@ -163,6 +163,28 @@ final class UserSignups
         } catch (\Throwable $e) {
             error_log('[signups] record skipped: ' . $e->getMessage());
         }
+        self::saveLocale($user['id'], $body);
+    }
+
+    /**
+     * The new account in the app's language (2026-12-24): the sign-up's locale (every app sends its language), else
+     * the X-App-Locale header. users.locale stayed at its 'en' default before, so pushes, the bell and emails came in
+     * English to Spanish and French phones. A tag we don't support leaves it as it is.
+     */
+    public static function saveLocale(string $userId, array $body): void
+    {
+        $raw = is_string($body['locale'] ?? null) ? self::language($body['locale']) : null;
+        $locale = $raw !== null && (DailyI18n::normalize($raw) !== 'en' || str_starts_with(strtolower($raw), 'en'))
+            ? DailyI18n::normalize($raw) : DailyI18n::appHeader();
+        if ($locale === null) {
+            return;
+        }
+        try {
+            Database::pdo()->prepare("UPDATE users SET locale = ? WHERE id = ? AND locale IS DISTINCT FROM ?")
+                ->execute([$locale, $userId, $locale]);
+        } catch (\Throwable $e) {
+            error_log('[signups] locale not saved: ' . $e->getMessage());
+        }
     }
 
     /**

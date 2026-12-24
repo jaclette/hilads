@@ -24,6 +24,19 @@ final class DailyI18nTest extends TestCase
         $this->assertCount(18, DailyI18n::others());
     }
 
+    /** X-App-Locale (2026-12-24): one of our languages, or null (absent, or a language we don't support). */
+    public function testAppHeader(): void
+    {
+        $cases = ['es' => 'es', 'fr' => 'fr', 'pt-br' => 'pt-br', 'zh-hant' => 'zh-hant', 'en' => 'en', 'EN' => 'en',
+                  'sv' => null, '' => null, 'xx-yy' => null];
+        foreach ($cases as $in => $out) {
+            $_SERVER['HTTP_X_APP_LOCALE'] = $in;
+            $this->assertSame($out, DailyI18n::appHeader(), "'$in'");
+        }
+        unset($_SERVER['HTTP_X_APP_LOCALE']);
+        $this->assertNull(DailyI18n::appHeader());
+    }
+
     public function testPickAndLocalize(): void
     {
         $map = ['en' => 'Eat', 'fr' => 'Mange', 'vi' => '  ', '_src' => 'Eat'];

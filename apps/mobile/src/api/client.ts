@@ -3,6 +3,7 @@ import { API_URL } from '@/constants';
 import { appHeaders } from '@/lib/appVersion';
 import { installId } from '@/lib/installId';
 import { guestKeyHeaders } from '@/lib/guestKey';
+import i18n from '@/i18n';
 
 // ── Token store ───────────────────────────────────────────────────────────────
 // React Native fetch doesn't handle cookies automatically.
@@ -91,6 +92,9 @@ async function requestOnce<T = unknown>(
     ...appHeaders(),
     // Themes v2 keys (hidden_gem, taste...): without it the API answers with the v1 keys.
     'X-Themes': '2',
+    // The app's language (the phone's, or the one picked in Settings), 2026-12-24: the API answers in it everywhere and
+    // saves it on the account, so pushes, the bell and emails come in it too.
+    ...(i18n.language ? { 'X-App-Locale': i18n.language } : {}),
     // ...and the keys since (get_around): without it the API answers an older Wednesday key.
     'X-Themes-Rev': '4',
     // V4: this build asks the comparison question, so the API requires the answer on new proofs.

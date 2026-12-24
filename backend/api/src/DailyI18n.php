@@ -76,8 +76,25 @@ final class DailyI18n
         if (isset($_GET['locale']) && is_string($_GET['locale'])) {
             return self::$current = self::normalize($_GET['locale']);
         }
+        // The app's language on every request (X-App-Locale, 2026-12-24): a guest and an account read their app's language
+        // everywhere, not only where the call passes ?locale=. Older apps don't send it.
+        if (($h = self::appHeader()) !== null) {
+            return self::$current = $h;
+        }
         $user = class_exists('AuthService') ? AuthService::currentUser() : null;
         return self::$current = self::normalize($user['locale'] ?? null);
+    }
+
+    /** The app's language from the X-App-Locale header (one of LOCALES), or null when absent or not one we support. */
+    public static function appHeader(): ?string
+    {
+        $raw = strtolower(str_replace('_', '-', trim((string) ($_SERVER['HTTP_X_APP_LOCALE'] ?? ''))));
+        if ($raw === '' || strlen($raw) > 20) {
+            return null;
+        }
+        $l = self::normalize($raw);
+        // normalize() turns an unknown tag into 'en': only a real English tag counts as English.
+        return $l !== 'en' || str_starts_with($raw, 'en') ? $l : null;
     }
 
     /** Force the request locale (tests, jobs rendering for one recipient). */

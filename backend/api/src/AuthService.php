@@ -288,6 +288,17 @@ class AuthService
                         ->prepare("UPDATE user_sessions SET expires_at = now() + INTERVAL '30 days' WHERE id IN (?, ?)")
                         ->execute(self::sessionKeys($token));
                 }
+                // The account follows the app's language (2026-12-24): the phone's, or the one the player picked in the app.
+                // One write, only when it changed. Older apps don't send the header.
+                $appLocale = class_exists('DailyI18n') ? DailyI18n::appHeader() : null;
+                if ($appLocale !== null && ($row['locale'] ?? null) !== $appLocale) {
+                    try {
+                        Database::pdo()->prepare("UPDATE users SET locale = ? WHERE id = ?")->execute([$appLocale, $row['id']]);
+                        $row['locale'] = $appLocale;
+                    } catch (\Throwable $e) {
+                        error_log('[auth] locale sync failed: ' . $e->getMessage());
+                    }
+                }
                 self::$cached = $row;
                 return self::$cached;
             }
