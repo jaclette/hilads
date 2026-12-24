@@ -299,7 +299,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
                        guess={tz.options.find(o => o.key === tz.myGuess)?.label ?? null}
                        bonus={gb?.banked ? gb.points : null}
                        onClose={() => { celebrateSeason = null; rerender(n => n + 1); }}
-                       onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/(tabs)/today' as never); }}
+                       onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/daily/proof?from=celebration' as never); }}
                        invitePoints={ib?.open ? ib.points : null}
                        onShare={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/invite' as never); }}
                        onWhatsHilads={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/whats-hilads?source=celebration' as never); }} />

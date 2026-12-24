@@ -27,7 +27,8 @@ type UStatus = 'idle' | 'short' | 'checking' | 'available' | 'taken' | 'invalid'
  * one next step: today's challenge as practice (contest points start on the season's first day).
  * Then (2026-12-17, owner) the invite bonus: "Invite your crew", +N contest points per friend whose first photo is approved
  * (Admin's value), shown only while the bonus is on and open; its button opens the invite screen (its card and channels).
- * Events: celebration_shown, celebration_username_changed, celebration_notify_tapped {result}, celebration_play_tapped,
+ * Events: celebration_shown, celebration_username_changed, celebration_notify_tapped {result}, celebration_play_tapped (its
+ * button opens the camera, 2026-12-24: then celebration_camera_opened / _photo_taken / _left_without_photo in daily/proof),
  * celebration_share_tapped, celebration_closed {acted}; "What's Hilads?" is counted by whats_hilads_shown {source: celebration}.
  */
 export function SignupCelebration({ visible, guess, bonus, answerDate, startDate, invitePoints, onClose, onPlay, onShare, onWhatsHilads }: {
@@ -230,7 +231,7 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
                 <Text style={styles.nextText}>{t('trip.celebrate.playText', { date: startDate })}</Text>
               </View>
             </View>
-            <Button label={t('trip.celebrate.playNow')} icon="arrow-forward" testID="celebration-play"
+            <Button label={t('trip.celebrate.takePhoto')} icon="camera" testID="celebration-play"
                     onPress={() => { acted.current = true; track('celebration_play_tapped'); track('celebration_closed', { acted: true }); onPlay(); }} />
           </Card>
           {!!onWhatsHilads && (
