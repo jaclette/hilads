@@ -11,6 +11,7 @@ import { themeIcon } from '../../lib/icons'
 import Icon from '../Icon'
 import { useScoringPoints } from '../passport/ScoringCards'
 import WhileAwayCard from '../notifications/WhileAwayCard'
+import LikesCard from '../notifications/LikesCard'
 import { ResultsCard } from '../ranks/ResultsCard'
 import TodayCountries, { todayCities, useTodayCountries } from './TodayCountries'
 import {
@@ -103,6 +104,8 @@ export default function TodayScreen({ header, onOpenContest, onBannerAction }) {
       <div className="page-body today-body">
         {/* Since you were away (one card at a time): unseen comments, likes and results, else
             yesterday's unread results on their own (never over the hero). */}
+        {/* Rate Hilads (2026-12-24, as the app): "N people loved your photo", with their countries and faces. */}
+        <LikesCard account={account} />
         <WhileAwayCard account={account} openTrip={onOpenContest} />
         <ResultsCard account={account} />
         <Ticket data={data} countries={countries} loading={loading} />

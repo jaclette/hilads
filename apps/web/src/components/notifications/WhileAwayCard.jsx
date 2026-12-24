@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { fetchInbox, markNotificationsRead, markNotificationsSeen } from '../../api'
 import AvatarWithFlag from '../AvatarWithFlag'
 import Icon from '../Icon'
+import { useLikesCardShowing } from './LikesCard'
 import { patchNotifCounts, refreshNotifCounts, useNotifCounts } from '../../lib/notifCounts'
 import { track } from '../../lib/analytics'
 import { useDaily } from '../daily/dailyShared'
@@ -26,7 +27,10 @@ export default function WhileAwayCard({ account, openTrip }) {
   const { openNotification, openNotifications } = useDaily()
   const { unseen } = useNotifCounts()
   const pending = (unseen.social ?? 0) + (unseen.game ?? 0)
-  const [items, setItems] = useState(null)
+  const [allItems, setItems] = useState(null)
+  // The likes card says the likes itself (2026-12-24): they leave this card while it shows.
+  const likesCard = useLikesCardShowing()
+  const items = useMemo(() => (allItems && likesCard ? allItems.filter(i => i.type !== 'daily_vote') : allItems), [allItems, likesCard])
   const [leaving, setLeaving] = useState(false)
   // My rank changed in the campaign's race (raceSignals): a line here until it's seen.
   const seasonId = useRaceSeasonId()

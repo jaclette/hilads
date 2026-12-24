@@ -194,5 +194,12 @@
     "previous_many": "💬 Nag-comment si {{name}} at {{n}} iba pa sa photo ni {{owner}}",
     "previous_many_one": "💬 Nag-comment si {{name}} at 1 iba pa sa photo ni {{owner}}",
     "previous_self": "💬 Sumagot si {{name}} sa sarili niyang photo"
+  },
+  "likesCard": {
+    "title_one": "{{count}} tao ang nagustuhan ang litrato mo",
+    "title_other": "{{count}} tao ang nagustuhan ang litrato mo",
+    "from1": "Mula sa {{a}}",
+    "from2": "Mula sa {{a}} at {{b}}",
+    "from3": "Mula sa {{a}}, {{b}} at {{c}}"
   }
 }

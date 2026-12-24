@@ -191,5 +191,11 @@
     "previous_many": "💬 {{name}} và {{n}} người khác đã bình luận ảnh của {{owner}}",
     "previous_many_one": "💬 {{name}} và 1 người khác đã bình luận ảnh của {{owner}}",
     "previous_self": "💬 {{name}} đã trả lời dưới ảnh của mình"
+  },
+  "likesCard": {
+    "title_other": "{{count}} người đã thích ảnh của bạn",
+    "from1": "Từ {{a}}",
+    "from2": "Từ {{a}} và {{b}}",
+    "from3": "Từ {{a}}, {{b}} và {{c}}"
   }
 }

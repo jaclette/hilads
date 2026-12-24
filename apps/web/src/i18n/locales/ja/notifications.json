@@ -191,5 +191,11 @@
     "previous_many": "💬 {{name}}さんほか{{n}}人が{{owner}}さんの写真にコメントしました",
     "previous_many_one": "💬 {{name}}さんほか1人が{{owner}}さんの写真にコメントしました",
     "previous_self": "💬 {{name}}さんが自分の写真に返信しました"
+  },
+  "likesCard": {
+    "title_other": "{{count}}人があなたの写真を気に入りました",
+    "from1": "{{a}}から",
+    "from2": "{{a}}と{{b}}から",
+    "from3": "{{a}}、{{b}}、{{c}}から"
   }
 }

@@ -196,5 +196,12 @@
     "previous_many": "💬 {{name}} e mais {{n}} pessoas comentaram a foto de {{owner}}",
     "previous_many_one": "💬 {{name}} e mais 1 pessoa comentaram a foto de {{owner}}",
     "previous_self": "💬 {{name}} respondeu na própria foto"
+  },
+  "likesCard": {
+    "title_one": "{{count}} pessoa adorou a tua foto",
+    "title_other": "{{count}} pessoas adoraram a tua foto",
+    "from1": "De {{a}}",
+    "from2": "De {{a}} e {{b}}",
+    "from3": "De {{a}}, {{b}} e {{c}}"
   }
 }

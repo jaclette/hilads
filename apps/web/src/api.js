@@ -1922,6 +1922,14 @@ export async function fetchNotifCounts() {
 }
 
 export const markNotificationsSeen = (body) => postJson('/notifications/seen', body)
+
+// Rate Hilads (2026-12-24): the Today likes card (likes on my photos since it last showed), null = none.
+export async function fetchLikesCard() {
+  const res = await fetch(`${BASE}/me/likes-card`, { credentials: 'include' })
+  if (!res.ok) return null
+  return (await res.json().catch(() => null))?.card ?? null
+}
+export const markLikesCardSeen = (batch) => postJson('/me/likes-card/seen', { batch })
 export const markNotificationsUnread = (ids) => postJson('/notifications/mark-unread', { ids })
 export const deleteNotifications = (ids) => postJson('/notifications/delete', { ids })
 export const markNotificationTypesRead = (types) => postJson('/notifications/mark-read', { types })

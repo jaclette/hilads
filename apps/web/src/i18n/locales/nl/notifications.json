@@ -194,5 +194,12 @@
     "previous_many": "💬 {{name}} en {{n}} anderen reageerden op de foto van {{owner}}",
     "previous_many_one": "💬 {{name}} en 1 ander reageerden op de foto van {{owner}}",
     "previous_self": "💬 {{name}} reageerde op de eigen foto"
+  },
+  "likesCard": {
+    "title_one": "{{count}} persoon vond je foto geweldig",
+    "title_other": "{{count}} mensen vonden je foto geweldig",
+    "from1": "Uit {{a}}",
+    "from2": "Uit {{a}} en {{b}}",
+    "from3": "Uit {{a}}, {{b}} en {{c}}"
   }
 }

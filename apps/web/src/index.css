@@ -14275,3 +14275,15 @@ div.tr-status { cursor: default; }
 /* The daily winner trial (2026-12-23): "Today's winner sets the challenge of [day]" under Today's hero. */
 .today-winner-trial { display: flex; align-items: center; justify-content: center; gap: 6px; margin: var(--sp-8, 8px) 0 0; padding: 0 var(--sp-16, 16px);
   font-size: var(--fs-sm, 14px); font-weight: 700; color: var(--primary-text); text-align: center; }
+
+/* Rate Hilads (2026-12-24): the Today likes card, "N people loved your photo" (as the app). */
+.likes-card { display: flex; align-items: center; gap: var(--sp-12); width: 100%; min-height: 72px; padding: var(--sp-16); margin-bottom: var(--sp-16);
+  border-radius: 18px; background: var(--primary-tint); border: 1px solid var(--ticket-line, var(--line)); color: inherit; text-align: left; cursor: pointer;
+  animation: n6-drop 0.45s cubic-bezier(.34,1.56,.64,1); }
+.likes-card-faces { position: relative; height: 36px; flex-shrink: 0; }
+.likes-card-face { position: absolute; top: 0; display: flex; border-radius: 50%; border: 2px solid var(--primary-tint); }
+.likes-card-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.likes-card-title { font-size: var(--fs-sm); line-height: 20px; font-weight: 800; color: var(--primary-on-tint); }
+.likes-card-from { font-size: var(--fs-xs); line-height: 16px; font-weight: 600; color: var(--primary-on-tint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.likes-card-heart { flex-shrink: 0; color: var(--primary); }
+@media (prefers-reduced-motion: reduce) { .likes-card { animation: none; } }

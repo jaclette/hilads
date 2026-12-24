@@ -191,5 +191,11 @@
     "previous_many": "💬 {{name}} dan {{n}} lainnya mengomentari foto {{owner}}",
     "previous_many_one": "💬 {{name}} dan 1 lainnya mengomentari foto {{owner}}",
     "previous_self": "💬 {{name}} membalas di fotonya sendiri"
+  },
+  "likesCard": {
+    "title_other": "{{count}} orang suka fotomu",
+    "from1": "Dari {{a}}",
+    "from2": "Dari {{a}} dan {{b}}",
+    "from3": "Dari {{a}}, {{b}} dan {{c}}"
   }
 }

@@ -191,5 +191,11 @@
     "previous_many": "💬 {{name}} 和另外 {{n}} 人在 {{owner}} 的照片留言了",
     "previous_many_one": "💬 {{name}} 和另外 1 人在 {{owner}} 的照片留言了",
     "previous_self": "💬 {{name}} 在自己的照片下回覆了"
+  },
+  "likesCard": {
+    "title_other": "{{count}} 人喜歡你的照片",
+    "from1": "來自{{a}}",
+    "from2": "來自{{a}}和{{b}}",
+    "from3": "來自{{a}}、{{b}}和{{c}}"
   }
 }

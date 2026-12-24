@@ -226,5 +226,16 @@
     "previous_many": "💬 علّق {{name}} و{{n}} آخرون على صورة {{owner}}",
     "previous_many_one": "💬 علّق {{name}} وشخص آخر على صورة {{owner}}",
     "previous_self": "💬 ردّ {{name}} على صورته"
+  },
+  "likesCard": {
+    "title_zero": "أحبّ {{count}} شخصًا صورتك",
+    "title_one": "أحبّ {{count}} شخصًا صورتك",
+    "title_two": "أحبّ {{count}} شخصًا صورتك",
+    "title_few": "أحبّ {{count}} شخصًا صورتك",
+    "title_many": "أحبّ {{count}} شخصًا صورتك",
+    "title_other": "أحبّ {{count}} شخصًا صورتك",
+    "from1": "من {{a}}",
+    "from2": "من {{a}} و{{b}}",
+    "from3": "من {{a}} و{{b}} و{{c}}"
   }
 }

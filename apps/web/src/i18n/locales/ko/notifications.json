@@ -191,5 +191,11 @@
     "previous_many": "💬 {{name}}님 외 {{n}}명이 {{owner}}님의 사진에 댓글을 남겼어요",
     "previous_many_one": "💬 {{name}}님 외 1명이 {{owner}}님의 사진에 댓글을 남겼어요",
     "previous_self": "💬 {{name}}님이 자기 사진에 답글을 남겼어요"
+  },
+  "likesCard": {
+    "title_other": "{{count}}명이 내 사진을 좋아해요",
+    "from1": "{{a}}에서",
+    "from2": "{{a}}, {{b}}에서",
+    "from3": "{{a}}, {{b}}, {{c}}에서"
   }
 }
