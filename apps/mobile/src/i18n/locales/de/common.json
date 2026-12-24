@@ -411,5 +411,9 @@
     "rule5": "Zeig keine Personen, die nicht zugestimmt haben, auf dem Foto zu sein. Keine Fotos von Kindern.",
     "rule6": "Zeig keine privaten Daten: Adressen, Dokumente, Kennzeichen, Bildschirme.",
     "footer": "Fotos, die gegen diese Regeln verstoßen, werden entfernt und verlieren ihre Punkte. Bei wiederholten Fällen kann das Konto gesperrt werden."
+  },
+  "photoPicker": {
+    "failTitle": "Deine Fotos konnten nicht geöffnet werden",
+    "failBody": "Etwas ist dazwischengekommen. Versuch es noch mal."
   }
 }

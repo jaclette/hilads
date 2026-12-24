@@ -413,5 +413,9 @@
     "rule5": "Ne montre pas de personnes qui n'ont pas accepté d'être sur la photo. Pas de photos d'enfants.",
     "rule6": "Ne montre pas d'informations privées : adresses, documents, plaques, écrans.",
     "footer": "Les photos qui ne respectent pas ces règles sont retirées et perdent leurs points. En cas de récidive, le compte peut être bloqué."
+  },
+  "photoPicker": {
+    "failTitle": "Impossible d'ouvrir tes photos",
+    "failBody": "Un souci est survenu. Réessaie."
   }
 }

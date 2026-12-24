@@ -407,5 +407,9 @@
     "rule5": "Không chụp người chưa đồng ý xuất hiện trong ảnh. Không chụp trẻ em.",
     "rule6": "Không để lộ thông tin riêng tư: địa chỉ, giấy tờ, biển số xe, màn hình.",
     "footer": "Ảnh vi phạm các quy tắc này sẽ bị gỡ và mất điểm. Vi phạm nhiều lần có thể khiến tài khoản bị khóa."
+  },
+  "photoPicker": {
+    "failTitle": "Không mở được ảnh của bạn",
+    "failBody": "Có lỗi xảy ra. Thử lại nhé."
   }
 }

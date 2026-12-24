@@ -407,5 +407,9 @@
     "rule5": "Jangan tampilkan orang yang tidak setuju ada di foto. Tanpa foto anak-anak.",
     "rule6": "Jangan tampilkan data pribadi: alamat, dokumen, pelat nomor, layar.",
     "footer": "Foto yang melanggar aturan ini dihapus dan kehilangan poinnya. Pelanggaran berulang bisa membuat akun diblokir."
+  },
+  "photoPicker": {
+    "failTitle": "Tidak bisa membuka fotomu",
+    "failBody": "Ada yang salah. Coba lagi."
   }
 }

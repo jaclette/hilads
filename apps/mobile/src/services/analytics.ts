@@ -183,6 +183,10 @@ export type AnalyticsEvent =
   | 'winner_news_today'         // World "set by" line: Today tapped
   | 'reactions_list_opened'       // who reacted to a chat message { place, from, message_id, count } (2026-12-23)
   | 'reactions_list_profile_opened' // a row of that list { place, message_id }
+  | 'photo_picker_opened'          // the photo library { place: profile|chat|dm, attempt } (2026-12-24)
+  | 'photo_picker_picked'
+  | 'photo_picker_cancelled'
+  | 'photo_picker_failed'          // { place, attempt, error }
   | 'winner_challenge_sent'     // { theme, length, place, again }
   | 'winner_live_card_shown'    // { photos, countries } the author's live card on their day
   | 'winner_share_tapped'       // { photos, countries }

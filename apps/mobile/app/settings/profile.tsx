@@ -28,6 +28,7 @@ import { useUnsavedGuard } from '@/features/settings/SettingsParts';
 import type { ModeKey } from '@/types';
 import { track } from '@/services/analytics';
 import { flash } from '@/ui/FlashToast';
+import { pickFromLibrary } from '@/lib/photoPicker';
 
 type UStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
 const asMode = (m: string | null | undefined): ModeKey | null => (m === 'local' || m === 'exploring' ? m : null);
@@ -45,6 +46,8 @@ export default function SettingsProfile() {
   const source = sourceParam ?? 'settings';
   const router = useRouter();
   const opened = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
   useEffect(() => {
     if (opened.current || !account) return;
     opened.current = true;
@@ -80,9 +83,10 @@ export default function SettingsProfile() {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== 'granted') { Alert.alert(t('photoPermTitle'), t('photoPermBody')); return; }
     }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.85 });
-    if (result.canceled || !result.assets[0]) return;
-    const asset = result.assets[0];
+    // Waits for this screen's slide-in to finish (?focus=photo opens it at once), one at a time, never after I left.
+    const asset = await pickFromLibrary({ place: 'profile', options: { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.85 },
+                                          stillThere: () => mounted.current });
+    if (!asset) return;
     setPendingPhoto(asset.uri);
     setUploading(true);
     try {

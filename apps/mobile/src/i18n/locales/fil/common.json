@@ -411,5 +411,9 @@
     "rule5": "Huwag ipakita ang mga taong hindi pumayag na makunan. Bawal ang photo ng mga bata.",
     "rule6": "Huwag ipakita ang pribadong detalye: address, dokumento, plaka, screen.",
     "footer": "Inaalis ang mga photo na lumalabag sa mga patakarang ito at nawawala ang points nila. Kapag paulit-ulit, puwedeng ma-block ang account."
+  },
+  "photoPicker": {
+    "failTitle": "Hindi mabuksan ang mga litrato mo",
+    "failBody": "May nangyaring mali. Subukan ulit."
   }
 }

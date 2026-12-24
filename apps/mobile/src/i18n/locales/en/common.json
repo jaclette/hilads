@@ -411,5 +411,9 @@
     "rule5": "Don't show people who haven't agreed to be in the photo. No photos of children.",
     "rule6": "Don't show private details: addresses, documents, plates, screens.",
     "footer": "Photos that break these rules are removed and lose their points. Repeated cases can lead to the account being blocked."
+  },
+  "photoPicker": {
+    "failTitle": "Couldn't open your photos",
+    "failBody": "Something got in the way. Try again."
   }
 }

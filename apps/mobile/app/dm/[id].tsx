@@ -32,6 +32,7 @@ import { canAccessProfile } from '@/lib/profileAccess';
 import { track } from '@/services/analytics';
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 import { openReactions } from '@/features/chat/ReactionsSheet';
+import { pickFromLibrary } from '@/lib/photoPicker';
 import { linkifyText, extractFirstUrl } from '@/lib/linkify';
 import { LinkPreviewCard } from '@/features/chat/LinkPreviewCard';
 import * as Clipboard from 'expo-clipboard';
@@ -447,8 +448,8 @@ function DMThread({ conversationId, displayName }: { conversationId: string; dis
         return;
       }
     }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
-    if (!result.canceled && result.assets[0]?.uri) await sendImageUri(result.assets[0].uri);
+    const asset = await pickFromLibrary({ place: 'dm', options: { mediaTypes: ['images'], quality: 0.8 } });
+    if (asset?.uri) await sendImageUri(asset.uri);
   }
 
   async function openCamera() {
@@ -503,7 +504,7 @@ function DMThread({ conversationId, displayName }: { conversationId: string; dis
     if (busy) return;
     Alert.alert(t('composer.sendPhotoTitle', { ns: 'common' }), undefined, [
       { text: t('composer.takePhoto', { ns: 'common' }),     onPress: () => requestIdleCallback(() => openCamera()) },
-      { text: t('composer.chooseLibrary', { ns: 'common' }), onPress: () => requestIdleCallback(() => openLibrary()) },
+      { text: t('composer.chooseLibrary', { ns: 'common' }), onPress: () => { openLibrary(); } },   // the picker waits for this dialog to close
       { text: t('cancel', { ns: 'common' }), style: 'cancel' },
     ]);
   }

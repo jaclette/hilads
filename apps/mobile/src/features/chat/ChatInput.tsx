@@ -19,6 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
+import { pickFromLibrary } from '@/lib/photoPicker';
 import { requestFeatureLocation } from '@/lib/geoFeature';
 import { Space, FontSizes, Border, Radius, Spacing, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
@@ -321,8 +322,8 @@ export function ChatInput({ sending, onSendText, onSendImage, placeholder, pulse
         return;
       }
     }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
-    if (!result.canceled && result.assets[0]?.uri) await launchWithUri(result.assets[0].uri);
+    const asset = await pickFromLibrary({ place: 'chat', options: { mediaTypes: ['images'], quality: 0.8 } });
+    if (asset?.uri) await launchWithUri(asset.uri);
   }
 
   // ── Android: open in-app camera modal (bypasses ActivityResultLauncher) ──────
@@ -388,7 +389,7 @@ export function ChatInput({ sending, onSendText, onSendImage, placeholder, pulse
   function handlePickImage() {
     Alert.alert(t('composer.sendPhotoTitle'), undefined, [
       { text: t('composer.takePhoto'),     onPress: () => setTimeout(openCamera, 0) },
-      { text: t('composer.chooseLibrary'), onPress: () => setTimeout(openLibrary, 0) },
+      { text: t('composer.chooseLibrary'), onPress: () => { openLibrary(); } },   // the picker waits for this dialog to close
       { text: t('cancel'), style: 'cancel' },
     ]);
   }
