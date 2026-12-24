@@ -917,15 +917,6 @@
       "sub": "Poin kontes, hingga {{cap}} teman (maks. {{max}} poin)",
       "crewLine": "Teman ke-{{cap}}",
       "notFinal": "Poin undangan dihitung di peringkat sebelum minggu final, untuk teman yang foto pertamanya disetujui paling lambat {{date}}."
-    },
-    "reminder": {
-      "title": "Tebakanmu menunggu",
-      "titleGuess": "Tebak tujuannya",
-      "bodyBonus": "Buat akunmu sebelum {{date}} dan mulai dengan {{n}} poin untuk perjalanan ini. Cuma 20 detik.",
-      "body": "Buat akunmu. Cuma 20 detik.",
-      "cta": "Buat akun saya",
-      "ctaGuess": "Tebak sekarang",
-      "notNow": "Nanti saja"
     }
   },
   "hub": {

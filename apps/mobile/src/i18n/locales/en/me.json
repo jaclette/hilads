@@ -936,15 +936,6 @@
       "sub": "Contest points, up to {{cap}} friends ({{max}} points max)",
       "crewLine": "Your {{cap, ordinal}} friend",
       "notFinal": "Invite points count in the ranking before the final week, for friends whose first photo is approved by {{date}}."
-    },
-    "reminder": {
-      "title": "Your guess is waiting",
-      "titleGuess": "Guess the destination",
-      "bodyBonus": "Create your account before {{date}} and start with {{n}} points toward the trip. It takes 20 seconds.",
-      "body": "Create your account. It takes 20 seconds.",
-      "cta": "Create my account",
-      "ctaGuess": "Make my guess",
-      "notNow": "Not now"
     }
   },
   "hub": {

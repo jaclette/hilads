@@ -936,15 +936,6 @@
       "sub": "Wedstrijdpunten, tot {{cap}} vrienden (max. {{max}} punten)",
       "crewLine": "Je {{cap, ordinal}} vriend",
       "notFinal": "Uitnodigingspunten tellen in de ranglijst voor de finaleweek, voor vrienden van wie de eerste foto uiterlijk {{date}} is goedgekeurd."
-    },
-    "reminder": {
-      "title": "Je gok wacht op je",
-      "titleGuess": "Raad de bestemming",
-      "bodyBonus": "Maak je account aan vóór {{date}} en begin met {{n}} punten voor de reis. Het duurt 20 seconden.",
-      "body": "Maak je account aan. Het duurt 20 seconden.",
-      "cta": "Account aanmaken",
-      "ctaGuess": "Mijn gok doen",
-      "notNow": "Niet nu"
     }
   },
   "hub": {

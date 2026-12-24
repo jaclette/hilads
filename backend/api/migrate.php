@@ -6580,5 +6580,8 @@ run($pdo, "
     )
 ", 'guest_welcome_events');
 run($pdo, "CREATE INDEX IF NOT EXISTS idx_guest_welcome_events_at ON guest_welcome_events (created_at)", 'idx_guest_welcome_events_at');
+// RLS like every public table (security audit; the loop above runs before these two tables are created).
+run($pdo, "ALTER TABLE next_step_completions ENABLE ROW LEVEL SECURITY", 'next_step_completions rls');
+run($pdo, "ALTER TABLE guest_welcome_events ENABLE ROW LEVEL SECURITY", 'guest_welcome_events rls');
 
 echo "\nDone.\n";

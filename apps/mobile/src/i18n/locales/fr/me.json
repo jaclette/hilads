@@ -950,15 +950,6 @@
       "sub": "Points de concours, jusqu'à {{cap}} amis ({{max}} points max)",
       "crewLine": "Ton {{cap, ordinal}} ami",
       "notFinal": "Les points de parrainage comptent dans le classement avant la semaine finale, pour les amis dont la première photo est validée d'ici le {{date}}."
-    },
-    "reminder": {
-      "title": "Ton pronostic t'attend",
-      "titleGuess": "Devine la destination",
-      "bodyBonus": "Crée ton compte avant le {{date}} et commence avec {{n}} points pour le voyage. Ça prend 20 secondes.",
-      "body": "Crée ton compte. Ça prend 20 secondes.",
-      "cta": "Créer mon compte",
-      "ctaGuess": "Faire mon pronostic",
-      "notNow": "Pas maintenant"
     }
   },
   "hub": {

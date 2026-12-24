@@ -936,15 +936,6 @@
       "sub": "Wettbewerbspunkte, bis zu {{cap}} Freunde (max. {{max}} Punkte)",
       "crewLine": "Dein {{cap, ordinal}} Freund",
       "notFinal": "Einladungspunkte zählen in der Rangliste vor der Finalwoche, für Freunde, deren erstes Foto bis zum {{date}} freigegeben wird."
-    },
-    "reminder": {
-      "title": "Dein Tipp wartet",
-      "titleGuess": "Errate das Reiseziel",
-      "bodyBonus": "Erstelle dein Konto vor dem {{date}} und starte mit {{n}} Punkten für die Reise. Dauert 20 Sekunden.",
-      "body": "Erstelle dein Konto. Dauert 20 Sekunden.",
-      "cta": "Mein Konto erstellen",
-      "ctaGuess": "Meinen Tipp abgeben",
-      "notNow": "Nicht jetzt"
     }
   },
   "hub": {
