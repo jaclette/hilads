@@ -15,6 +15,7 @@ import { checkUsernameAvailability, updateProfile } from '@/api/auth';
 import { requestAndRegisterPush } from '@/services/push';
 import { track } from '@/services/analytics';
 import { holdScreen } from '@/lib/celebrationQueue';
+import { nextStepAfterCelebration } from '@/features/nextStep/nextStep';
 import { holdPlacedBanner } from '@/components/PlacedCityBanner';
 
 type Push = 'checking' | 'ask' | 'on' | 'off';
@@ -76,6 +77,7 @@ export function SignupCelebration({ visible, guess, bonus, answerDate, startDate
     acted.current = false;
     setEditing(false); setSaveError(null);
     track('celebration_shown', { bonus: bonus ?? 0, guess: !!guess });
+    nextStepAfterCelebration();   // the camera is offered here: Today's next-step card skips step 1 this session
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     drop.value = reduced ? 1 : withDelay(150, withTiming(1, { duration: 550, easing: Easing.bezier(0.2, 1.5, 0.4, 1) }));
     // What the system already knows: allowed, refused for good (then Settings), or still askable. Android 13+ says

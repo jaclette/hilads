@@ -428,5 +428,25 @@
     "day2Title": "Ne rate pas le défi de demain",
     "day2Body": "Reçois une notification quand il sort, et quand quelqu'un aime ta photo.",
     "day2Yes": "Activer les notifications"
+  },
+  "nextStep": {
+    "label": "Ta prochaine étape · {{n}} sur 3",
+    "close": "Fermer",
+    "s1Title": "Poste ta première photo",
+    "s1Line": "Une photo du défi du jour et tu entres dans le jeu.",
+    "s1Button": "Prends la photo du jour",
+    "s2Title": "Ajoute ton visage et ta ville",
+    "s2Line": "Ceux qui ont aimé ta photo viennent voir qui tu es.",
+    "s2Button": "Compléter mon profil",
+    "s3Title": "Invite un ami",
+    "s3Line": "Invite un ami à jouer avec toi",
+    "s3Button": "Inviter un ami",
+    "next2": "Ensuite : ajoute ton visage et ta ville",
+    "next3": "Ensuite : invite un ami",
+    "doneTitle": "Les trois sont faites. Tu es prêt.",
+    "doneLine": "Cette carte disparaît à ta prochaine ouverture de l'app.",
+    "listTitle": "Tes premières étapes",
+    "listDone": "Fait",
+    "listLeft": "À faire"
   }
 }

@@ -422,5 +422,25 @@
     "day2Title": "Đừng bỏ lỡ thử thách ngày mai",
     "day2Body": "Nhận thông báo khi thử thách ra mắt, và khi có người thích ảnh của bạn.",
     "day2Yes": "Bật thông báo"
+  },
+  "nextStep": {
+    "label": "Bước tiếp theo · {{n}}/3",
+    "close": "Đóng",
+    "s1Title": "Đăng tấm ảnh đầu tiên",
+    "s1Line": "Một tấm ảnh cho thử thách hôm nay là bạn đã vào cuộc.",
+    "s1Button": "Chụp ảnh hôm nay",
+    "s2Title": "Thêm ảnh của bạn và thành phố",
+    "s2Line": "Những người thích ảnh của bạn sẽ ghé xem bạn là ai.",
+    "s2Button": "Hoàn thiện hồ sơ",
+    "s3Title": "Mời một người bạn",
+    "s3Line": "Mời một người bạn chơi cùng bạn",
+    "s3Button": "Mời một người bạn",
+    "next2": "Tiếp theo: thêm ảnh của bạn và thành phố",
+    "next3": "Tiếp theo: mời một người bạn",
+    "doneTitle": "Đã xong cả ba. Bạn đã sẵn sàng.",
+    "doneLine": "Thẻ này sẽ biến mất ở lần mở app tới.",
+    "listTitle": "Những bước đầu tiên",
+    "listDone": "Xong",
+    "listLeft": "Chưa làm"
   }
 }

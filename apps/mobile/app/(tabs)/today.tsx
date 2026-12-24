@@ -14,6 +14,7 @@ import { prefetchHub } from '@/features/hi/hubStore';
 import { AppHeader } from '@/features/shell/AppHeader';
 import { TodayTicket } from '@/features/today/TodayTicket';
 import { FirstLikeAsk } from '@/features/pushAsk/PushAskHost';
+import { NextStepCard } from '@/features/nextStep/NextStepCard';
 import { PushAskTodayCard } from '@/features/pushAsk/PushAskTodayCard';
 import { TodayWeek } from '@/features/today/TodayWeek';
 import { TodayCountries } from '@/features/today/TodayCountries';
@@ -97,6 +98,8 @@ function TodayContent() {
             yesterday's unread results on their own (never over the hero). */}
         {/* The day's winner (2026-12-22): their right to set a challenge, or their challenge live today. */}
         {/* Friends today (2026-12-23): who posted, the streaks for two; no friend yet, three suggestions. */}
+        {/* Your next step (2026-12-24): accounts only, above the friends bar and the day's challenge. */}
+        {!!account && <NextStepCard />}
         <TodayFriends signedIn={!!account} />
         <WinnerCard today={daily.data} />
         <WhileAwayCard />

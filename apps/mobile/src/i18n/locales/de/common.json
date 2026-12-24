@@ -426,5 +426,25 @@
     "day2Title": "Verpass nicht die Challenge von morgen",
     "day2Body": "Erhalte eine Mitteilung, wenn sie startet und wenn jemandem dein Foto gefällt.",
     "day2Yes": "Mitteilungen aktivieren"
+  },
+  "nextStep": {
+    "label": "Dein nächster Schritt · {{n}} von 3",
+    "close": "Schließen",
+    "s1Title": "Poste dein erstes Foto",
+    "s1Line": "Ein Foto zur Challenge von heute und du bist im Spiel.",
+    "s1Button": "Mach das Foto von heute",
+    "s2Title": "Füg dein Gesicht und deine Stadt hinzu",
+    "s2Line": "Wem dein Foto gefällt, der schaut, wer du bist.",
+    "s2Button": "Profil vervollständigen",
+    "s3Title": "Lade einen Freund ein",
+    "s3Line": "Lade einen Freund ein, mit dir zu spielen",
+    "s3Button": "Freund einladen",
+    "next2": "Danach: füg dein Gesicht und deine Stadt hinzu",
+    "next3": "Danach: lade einen Freund ein",
+    "doneTitle": "Alle drei erledigt. Du bist startklar.",
+    "doneLine": "Diese Karte verschwindet, wenn du die App das nächste Mal öffnest.",
+    "listTitle": "Deine ersten Schritte",
+    "listDone": "Erledigt",
+    "listLeft": "Offen"
   }
 }

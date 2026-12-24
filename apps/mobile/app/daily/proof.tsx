@@ -19,6 +19,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { track } from '@/services/analytics';
 import { askPush } from '@/features/pushAsk/pushAsk';
+import { nextStepDone } from '@/features/nextStep/nextStep';
 import * as Sentry from '@sentry/react-native';
 import { ProposedBy } from '@/features/daily/DailyChannelCard';
 import { uploadFile } from '@/api/uploads';
@@ -724,6 +725,7 @@ function DailyProofScreenContent() {
       if (nudge) AsyncStorage.setItem(PROPOSE_NUDGE_KEY, String(Date.now())).catch(() => {});
       const body = spot?.inReview ? `${t('proof.sentBody')}\n\n${t('place.newOnMapLater')}` : t('proof.sentBody');
       setSent({ proof: saved, body, next, nudge, cityFirst });
+      nextStepDone(1);   // Your next step: a first photo (sent once; nothing when a photo was already there)
       if (!original && needsConfirm(account) && account) void maybeAskConfirm(account.id);
       // Event mode: a first photo on the event's special day earns its limited-edition stamp (the thunk).
       if (!original && stampEvent && challenge?.special && isEventStampId(challenge.special.id)) setStampThunk(true);

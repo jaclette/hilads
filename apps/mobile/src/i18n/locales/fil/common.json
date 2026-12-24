@@ -426,5 +426,25 @@
     "day2Title": "Huwag palampasin ang challenge bukas",
     "day2Body": "Makakuha ng notification paglabas nito, at kapag may nag-like ng photo mo.",
     "day2Yes": "I-on ang notifications"
+  },
+  "nextStep": {
+    "label": "Ang susunod mong hakbang · {{n}} sa 3",
+    "close": "Isara",
+    "s1Title": "I-post ang una mong photo",
+    "s1Line": "Isang photo ng challenge ngayon at kasali ka na sa laro.",
+    "s1Button": "Kunan ang larawan ngayong araw",
+    "s2Title": "Idagdag ang mukha at lungsod mo",
+    "s2Line": "Ang mga nag-like ng photo mo ay titingin kung sino ka.",
+    "s2Button": "Tapusin ang profile ko",
+    "s3Title": "Mag-imbita ng kaibigan",
+    "s3Line": "Imbitahan ang isang kaibigan na maglaro kasama mo",
+    "s3Button": "Mag-imbita ng kaibigan",
+    "next2": "Susunod: idagdag ang mukha at lungsod mo",
+    "next3": "Susunod: mag-imbita ng kaibigan",
+    "doneTitle": "Tapos na ang tatlo. Handa ka na.",
+    "doneLine": "Mawawala ang card na ito sa susunod na pagbukas mo ng app.",
+    "listTitle": "Ang mga unang hakbang mo",
+    "listDone": "Tapos",
+    "listLeft": "Gagawin"
   }
 }

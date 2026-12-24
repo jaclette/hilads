@@ -27,6 +27,7 @@ import { fetchCrew, type Crew } from '@/features/invites/invite';
 import { track } from '@/services/analytics';
 import { IdentityCard } from '@/features/passport/IdentityCard';
 import { CompletionCard } from '@/features/profile/CompletionCard';
+import { NextStepsList } from '@/features/nextStep/NextStepCard';
 import { useProfileCompletion, type ProfileEditSource } from '@/features/profile/completion';
 import { StampsTab } from '@/features/passport/StampsTab';
 import { ProgressTab } from '@/features/passport/ProgressTab';
@@ -272,6 +273,8 @@ export default function PassportScreen() {
             onCompleteShown={completion.celebrated}
             compact={tab === 'progress' || tab === 'mine'}
           />
+          {/* Your next steps (2026-12-24): the three, done or to do, while one is left (the Today card can be closed). */}
+          <NextStepsList />
           {/* Friend requests (2026-12-23): above the visitors, only while some wait. */}
           {pendingCount(friendsState) > 0 && (
             <Tappable style={styles.visitors} onPress={() => openFriends('requests', 'row')} accessibilityRole="button" testID="passport-friend-requests">

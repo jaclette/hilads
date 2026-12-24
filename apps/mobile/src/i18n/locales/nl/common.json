@@ -426,5 +426,25 @@
     "day2Title": "Mis de challenge van morgen niet",
     "day2Body": "Krijg een melding als hij online komt en als iemand je foto leuk vindt.",
     "day2Yes": "Meldingen aanzetten"
+  },
+  "nextStep": {
+    "label": "Je volgende stap · {{n}} van 3",
+    "close": "Sluiten",
+    "s1Title": "Plaats je eerste foto",
+    "s1Line": "Eén foto van de challenge van vandaag en je doet mee.",
+    "s1Button": "Maak de foto van vandaag",
+    "s2Title": "Voeg je gezicht en je stad toe",
+    "s2Line": "Wie je foto leuk vond, komt kijken wie je bent.",
+    "s2Button": "Mijn profiel afmaken",
+    "s3Title": "Nodig een vriend uit",
+    "s3Line": "Nodig een vriend uit om met je te spelen",
+    "s3Button": "Vriend uitnodigen",
+    "next2": "Daarna: voeg je gezicht en je stad toe",
+    "next3": "Daarna: nodig een vriend uit",
+    "doneTitle": "Alle drie gedaan. Je bent klaar.",
+    "doneLine": "Deze kaart verdwijnt als je de app weer opent.",
+    "listTitle": "Je eerste stappen",
+    "listDone": "Gedaan",
+    "listLeft": "Te doen"
   }
 }

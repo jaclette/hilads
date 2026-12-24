@@ -6554,4 +6554,16 @@ run($pdo, "ALTER TABLE winner_rights ADD COLUMN IF NOT EXISTS dm_opened_at TIMES
 run($pdo, "ALTER TABLE winner_rights ADD COLUMN IF NOT EXISTS form_opened_at TIMESTAMPTZ", 'winner_rights.form_opened_at');
 run($pdo, "ALTER TABLE winner_rights ADD COLUMN IF NOT EXISTS form_opened_from TEXT", 'winner_rights.form_opened_from');
 
+// "Your next step" on Today (owner, 2026-12-24): when a player finished each of the three steps (1 first photo,
+// 2 profile, 3 invite sent) and whether from the card, once per step. Reversal: DROP TABLE next_step_completions.
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS next_step_completions (
+        user_id    TEXT        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        step       SMALLINT    NOT NULL CHECK (step BETWEEN 1 AND 3),
+        from_card  BOOLEAN     NOT NULL DEFAULT false,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (user_id, step)
+    )
+", 'next_step_completions');
+
 echo "\nDone.\n";

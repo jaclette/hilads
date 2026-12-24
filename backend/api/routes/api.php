@@ -11617,6 +11617,23 @@ $router->add('GET', '/api/v1/me/scores', function () {
 // Frequency: one popin per app open at most, gated client-side. The
 // watermark guarantees the same delta is never celebrated twice across
 // devices either: device A acks → device B's next GET returns 0.
+// GET /api/v1/me/next-step (2026-12-24): the three steps of "Your next step" (NextSteps::state).
+$router->add('GET', '/api/v1/me/next-step', function () {
+    $user = AuthService::requireAuth();
+    Response::json(NextSteps::state($user['id']));
+});
+
+// POST /api/v1/me/next-step {step: 1|2|3, fromCard: bool}: a step finished (kept once); returns the steps.
+$router->add('POST', '/api/v1/me/next-step', function () {
+    $user = AuthService::requireAuth();
+    enforceRateLimit('next_step', 30, 600);
+    $body = Request::json() ?? [];
+    $step = (int) ($body['step'] ?? 0);
+    if ($step < 1 || $step > 3) Response::json(['error' => 'step must be 1, 2 or 3'], 422);
+    NextSteps::complete($user['id'], $step, ($body['fromCard'] ?? false) === true);
+    Response::json(NextSteps::state($user['id']));
+});
+
 // GET /api/v1/me/first-like (2026-12-24): the first like anyone gave one of my photos, for the app's
 // "[name] liked your photo. Get told next time?" card. {firstLike: {name, at} | null}.
 $router->add('GET', '/api/v1/me/first-like', function () {

@@ -12,6 +12,7 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { Avatar, BrandMark, Button, Card, Screen, ScreenHeader } from '@/ui';
 import { fetchCrew, type Crew, type CrewFriend } from '@/features/invites/invite';
+import { nextStepDone } from '@/features/nextStep/nextStep';
 import { directChannels, shareTo, type ShareChannel } from '@/features/share/targets';
 import { track } from '@/services/analytics';
 import { InviteProgress } from '@/features/contest/InviteProgress';
@@ -72,7 +73,7 @@ export default function InviteScreen() {
         file = await captureRef(card.current, { format: 'jpg', quality: 0.92, result: 'tmpfile' }).catch(() => null);
       }
       const r = await shareTo(channel, { file, url: crew.link, text: t('invite.shareLine') });
-      if (r.done) track('share_completed', { content_type: 'invite', channel, activity: r.activity ?? null });
+      if (r.done) { track('share_completed', { content_type: 'invite', channel, activity: r.activity ?? null }); nextStepDone(3); }
       if (channel === 'copy_link') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         setCopied(true);

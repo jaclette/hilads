@@ -428,5 +428,25 @@
     "day2Title": "No te pierdas el reto de mañana",
     "day2Body": "Recibe una notificación cuando salga y cuando a alguien le guste tu foto.",
     "day2Yes": "Activar notificaciones"
+  },
+  "nextStep": {
+    "label": "Tu próximo paso · {{n}} de 3",
+    "close": "Cerrar",
+    "s1Title": "Publica tu primera foto",
+    "s1Line": "Una foto del reto de hoy y ya estás en el juego.",
+    "s1Button": "Saca la foto de hoy",
+    "s2Title": "Añade tu cara y tu ciudad",
+    "s2Line": "Quienes dieron like a tu foto vienen a ver quién eres.",
+    "s2Button": "Completar mi perfil",
+    "s3Title": "Invita a un amigo",
+    "s3Line": "Invita a un amigo a jugar contigo",
+    "s3Button": "Invitar a un amigo",
+    "next2": "Después: añade tu cara y tu ciudad",
+    "next3": "Después: invita a un amigo",
+    "doneTitle": "Los tres hechos. Ya estás listo.",
+    "doneLine": "Esta tarjeta desaparece la próxima vez que abras la app.",
+    "listTitle": "Tus primeros pasos",
+    "listDone": "Hecho",
+    "listLeft": "Por hacer"
   }
 }

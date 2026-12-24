@@ -45,6 +45,7 @@ import { NotificationHandler } from '@/features/notifications/NotificationHandle
 import { PhotoCommentsHost } from '@/features/daily/PhotoCommentsSheet';
 import { LikesHost } from '@/features/daily/DailyVotersSheet';
 import { PushAskHost } from '@/features/pushAsk/PushAskHost';
+import { NextStepWatcher } from '@/features/nextStep/NextStepCard';
 import { ReactionsHost } from '@/features/chat/ReactionsSheet';
 import { FlashToast } from '@/ui/FlashToast';
 import { track } from '@/services/analytics';
@@ -289,6 +290,7 @@ function RootLayoutInner() {
           {/* Who liked a photo, from any like count (photo viewers mount their own). */}
           <LikesHost />
           <PushAskHost />
+          <NextStepWatcher />
           {/* Who reacted to a chat message (a long press on a reaction pill, or the message menu). */}
           <ReactionsHost />
           {/* A short confirmation over any screen (flash: "Profile saved"). */}

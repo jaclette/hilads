@@ -428,5 +428,25 @@
     "day2Title": "Non perderti la sfida di domani",
     "day2Body": "Ricevi una notifica quando esce e quando a qualcuno piace la tua foto.",
     "day2Yes": "Attiva le notifiche"
+  },
+  "nextStep": {
+    "label": "Il tuo prossimo passo · {{n}} di 3",
+    "close": "Chiudi",
+    "s1Title": "Pubblica la tua prima foto",
+    "s1Line": "Una foto della sfida di oggi e sei in gioco.",
+    "s1Button": "Scatta la foto di oggi",
+    "s2Title": "Aggiungi il tuo volto e la tua città",
+    "s2Line": "Chi ha messo like alla tua foto viene a vedere chi sei.",
+    "s2Button": "Completa il profilo",
+    "s3Title": "Invita un amico",
+    "s3Line": "Invita un amico a giocare con te",
+    "s3Button": "Invita un amico",
+    "next2": "Poi: aggiungi il tuo volto e la tua città",
+    "next3": "Poi: invita un amico",
+    "doneTitle": "Tutti e tre fatti. Sei pronto.",
+    "doneLine": "Questa scheda sparisce la prossima volta che apri l'app.",
+    "listTitle": "I tuoi primi passi",
+    "listDone": "Fatto",
+    "listLeft": "Da fare"
   }
 }

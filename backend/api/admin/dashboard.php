@@ -298,6 +298,33 @@ admin_nav('/admin');
         </div>
     </section>
 
+    <?php
+    // "Your next step" (owner, 2026-12-24): real accounts by their next step, and the steps finished from the card per day.
+    try { $ns = NextSteps::adminSummary(14); } catch (\Throwable $ex) { $ns = ['error' => $ex->getMessage()]; }
+    $nsLabels = [1 => '1 · First photo', 2 => '2 · Profile', 3 => '3 · Invite', 4 => 'All done'];
+    ?>
+    <section class="card" id="next-step">
+        <div class="card-head"><h2>Your next step</h2><span class="hint" title="Real accounts only (no test, internal, fake, demo, review or deleted accounts). Saigon days.">the Today card's three steps</span></div>
+        <div class="card-body">
+        <?php if (isset($ns['error'])): ?><p class="muted"><?= $e($ns['error']) ?></p><?php else: ?>
+            <table class="admin-table" style="width:100%;margin-bottom:12px">
+                <thead><tr><th>Accounts at each step</th><?php foreach ($nsLabels as $l): ?><th style="text-align:right"><?= $e($l) ?></th><?php endforeach; ?></tr></thead>
+                <tbody><tr><td>Now</td><?php foreach (array_keys($nsLabels) as $k): ?><td style="text-align:right"><?= $n($ns['at'][$k] ?? 0) ?></td><?php endforeach; ?></tr></tbody>
+            </table>
+            <table class="admin-table" style="width:100%">
+                <thead><tr><th>Completed from the card</th><th style="text-align:right">1 · First photo</th><th style="text-align:right">2 · Profile</th><th style="text-align:right">3 · Invite</th></tr></thead>
+                <tbody>
+                <?php if ($ns['perDay'] === []): ?>
+                    <tr><td colspan="4" class="muted">None yet in the last 14 days.</td></tr>
+                <?php else: foreach ($ns['perDay'] as $day => $c): ?>
+                    <tr><td><?= $e((string) $day) ?></td><?php foreach ([1, 2, 3] as $k): ?><td style="text-align:right"><?= $n($c[$k] ?? 0) ?></td><?php endforeach; ?></tr>
+                <?php endforeach; endif; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
+        </div>
+    </section>
+
     <div class="grid cols-2-1">
         <!-- Photos, 14 days -->
         <section class="card">

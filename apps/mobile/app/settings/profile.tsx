@@ -22,10 +22,11 @@ import { uploadFile } from '@/api/uploads';
 import { thumbUrl } from '@/lib/imageThumb';
 import { shortCityName } from '@/i18n/cityName';
 import { Space, Spacing, Type, type ThemeColors } from '@/constants';
-import { Avatar, Button, Screen, ScreenHeader, Tappable, TextField } from '@/ui';
+import { Avatar, Button, CityFlag, ListRow, RowGroup, Screen, ScreenHeader, Tappable, TextField } from '@/ui';
+import { HomeCityPicker } from '@/features/compare/HomeCityPicker';
 import { ModePicker } from '@/features/profile/ModePicker';
 import { useUnsavedGuard } from '@/features/settings/SettingsParts';
-import type { ModeKey } from '@/types';
+import type { HomeCityRef, ModeKey } from '@/types';
 import { track } from '@/services/analytics';
 import { flash } from '@/ui/FlashToast';
 import { pickFromLibrary } from '@/lib/photoPicker';
@@ -40,12 +41,26 @@ export default function SettingsProfile() {
   const insets = useSafeAreaInsets();
   const { account, setAccount, city } = useApp();
   // ?focus=about: the About me field opens ready to type; ?focus=photo: the photo picker opens at once;
-  // ?focus=username: the username field, ready to type (the Passport card's "Pick your username").
+  // ?focus=username: the username field, ready to type (the Passport card's "Pick your username");
+  // ?focus=home: the home city picker opens at once (Your next step, 2026-12-24).
   // ?source=: where it was opened from (analytics; settings when none).
   const { focus, source: sourceParam } = useLocalSearchParams<{ focus?: string; source?: string }>();
   const source = sourceParam ?? 'settings';
   const router = useRouter();
   const opened = useRef(false);
+  // The home city (2026-12-24, part of a finished profile): Back home's city, saved at once as in Settings › My cities.
+  const [homeOpen, setHomeOpen] = useState(false);
+  const home = account?.home_city_ref ?? null;
+  const saveHome = async (ref: HomeCityRef | null) => {
+    setHomeOpen(false);
+    try {
+      const { user } = await updateProfile({ home_city_ref: ref });
+      setAccount(user);
+      track('profile_home_city_set', { source, cleared: ref === null });
+    } catch {
+      Alert.alert(t('hub.saveFailed'));
+    }
+  };
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
   useEffect(() => {
@@ -53,6 +68,7 @@ export default function SettingsProfile() {
     opened.current = true;
     track('profile_edit_opened', { source, focus: focus ?? null });
     if (focus === 'photo') pickPhoto();
+    if (focus === 'home') setHomeOpen(true);
   }, [account]); // eslint-disable-line react-hooks/exhaustive-deps
   /** Saved: back where I came from, with a short confirmation. */
   const done = () => {
@@ -177,6 +193,11 @@ export default function SettingsProfile() {
                    autoFocus={focus === 'username'}
                    error={(uStatus === 'taken' || uStatus === 'invalid') ? uReason : null} />
         {uStatus === 'available' && <Text style={styles.ok}>{t('available', { username })}</Text>}
+        <RowGroup>
+          <ListRow icon="home-outline" title={t('fieldHomeCity')} value={home ? shortCityName(home.name) : t('backHomePlaceholder')}
+                   leading={home ? <CityFlag country={home.country} size={16} /> : undefined}
+                   onPress={() => setHomeOpen(true)} />
+        </RowGroup>
         <View style={styles.field}>
           <TextField label={t('fieldAbout')} value={about} onChangeText={setAbout} placeholder={t('aboutPlaceholder')}
                      maxLength={150} multiline numberOfLines={3} autoFocus={focus === 'about'} testID="settings-about" />
@@ -189,6 +210,7 @@ export default function SettingsProfile() {
         <Button label={t('saveProfile')} onPress={save}
                 disabled={!dirty || uploading} loading={saving} testID="settings-save" />
       </KeyboardAwareScrollView>
+      <HomeCityPicker visible={homeOpen} selected={home} onPick={saveHome} onClear={() => saveHome(null)} onClose={() => setHomeOpen(false)} />
     </Screen>
   );
 }

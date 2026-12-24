@@ -426,5 +426,25 @@
     "day2Title": "Don't miss tomorrow's challenge",
     "day2Body": "Get a notification when it drops, and when someone likes your photo.",
     "day2Yes": "Turn on notifications"
+  },
+  "nextStep": {
+    "label": "Your next step · {{n}} of 3",
+    "close": "Close",
+    "s1Title": "Post your first photo",
+    "s1Line": "One photo of today's challenge and you are in the game.",
+    "s1Button": "Take today's photo",
+    "s2Title": "Add your face and your city",
+    "s2Line": "Players who liked your photo come to see who you are.",
+    "s2Button": "Finish my profile",
+    "s3Title": "Invite a friend",
+    "s3Line": "Invite a friend to play with you",
+    "s3Button": "Invite a friend",
+    "next2": "Next: add your face and your city",
+    "next3": "Next: invite a friend",
+    "doneTitle": "All three done. You are set.",
+    "doneLine": "This card goes away the next time you open the app.",
+    "listTitle": "Your first steps",
+    "listDone": "Done",
+    "listLeft": "To do"
   }
 }

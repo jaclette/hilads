@@ -422,5 +422,25 @@
     "day2Title": "Jangan lewatkan tantangan besok",
     "day2Body": "Dapatkan notifikasi saat tantangan rilis, dan saat ada yang menyukai fotomu.",
     "day2Yes": "Nyalakan notifikasi"
+  },
+  "nextStep": {
+    "label": "Langkah berikutnya · {{n}} dari 3",
+    "close": "Tutup",
+    "s1Title": "Unggah foto pertamamu",
+    "s1Line": "Satu foto untuk tantangan hari ini dan kamu sudah ikut bermain.",
+    "s1Button": "Ambil foto hari ini",
+    "s2Title": "Tambahkan wajah dan kotamu",
+    "s2Line": "Pemain yang menyukai fotomu datang melihat siapa kamu.",
+    "s2Button": "Lengkapi profilku",
+    "s3Title": "Ajak teman",
+    "s3Line": "Ajak teman bermain bersamamu",
+    "s3Button": "Ajak teman",
+    "next2": "Berikutnya: tambahkan wajah dan kotamu",
+    "next3": "Berikutnya: ajak teman",
+    "doneTitle": "Ketiganya selesai. Kamu siap.",
+    "doneLine": "Kartu ini hilang saat kamu membuka aplikasi lagi.",
+    "listTitle": "Langkah pertamamu",
+    "listDone": "Selesai",
+    "listLeft": "Belum"
   }
 }
