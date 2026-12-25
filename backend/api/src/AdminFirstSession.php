@@ -304,17 +304,52 @@ final class AdminFirstSession
                    AND properties.\$lib = 'posthog-react-native' AND properties.app_update_id IS NOT NULL AND toString(properties.app_update_id) <> 'embedded'
                  GROUP BY upd, os HAVING phones >= 3 AND first >= toDateTime('{$from} 00:00:00') ORDER BY first LIMIT 300", 'admin first session marks', 30);
             if ($code === 200) {
+                $names = self::updateNames();
                 $byDay = [];
                 foreach ($json['results'] ?? [] as [$upd, $os, $first, $phones]) {
-                    $d = self::saigonDay((string) $first);
-                    $byDay[$d][] = $os . ' ' . substr((string) $upd, 0, 8);
+                    $byDay[self::saigonDay((string) $first)][] = ['id' => (string) $upd, 'os' => (string) $os, 'phones' => (int) $phones, 'info' => $names[strtolower((string) $upd)] ?? null];
                 }
-                foreach ($byDay as $d => $l) $marks[] = ['day' => $d, 'kind' => 'app', 'label' => count($l) . ' app update' . (count($l) === 1 ? '' : 's') . ' (' . implode(', ', array_slice($l, 0, 3)) . (count($l) > 3 ? ', …' : '') . ')'];
+                foreach ($byDay as $d => $l) {
+                    $msgs = array_values(array_unique(array_filter(array_map(fn ($u) => $u['info']['message'] ?? null, $l))));
+                    $label = $msgs ? 'App update: ' . implode('; ', array_slice($msgs, 0, 2)) . (count($msgs) > 2 ? ' (+' . (count($msgs) - 2) . ')' : '')
+                                   : count($l) . ' app update' . (count($l) === 1 ? '' : 's') . ' (' . implode(', ', array_slice(array_map(fn ($u) => $u['os'] . ' ' . substr($u['id'], 0, 8), $l), 0, 3)) . (count($l) > 3 ? ', …' : '') . ')';
+                    $detail = implode("\n", array_map(fn ($u) => $u['os'] . ($u['info'] ? ' ' . $u['info']['runtime'] : '') . ' · ' . substr($u['id'], 0, 8) . ' · ' . $u['phones'] . ' phones'
+                                                    . ($u['info'] && count($msgs) > 1 ? ' · ' . $u['info']['message'] : ''), $l));
+                    $commit = null;
+                    foreach ($l as $u) if (!empty($u['info']['commit'])) { $commit = $u['info']['commit']; break; }
+                    $marks[] = ['day' => $d, 'kind' => 'app', 'label' => $label, 'detail' => $detail, 'href' => $commit ? self::REPO_COMMIT . $commit : null];
+                }
             }
         }
-        foreach (self::deploys($from) as $dep) $marks[] = ['day' => $dep['day'], 'kind' => 'render', 'label' => 'Render deploy ' . substr($dep['commit'], 0, 9)];
+        foreach (self::deploys($from) as $dep) {
+            $marks[] = ['day' => $dep['day'], 'kind' => 'render', 'label' => 'Render deploy: ' . ($dep['message'] ?? substr($dep['commit'], 0, 9)),
+                        'detail' => 'Commit ' . substr($dep['commit'], 0, 12), 'href' => self::REPO_COMMIT . $dep['commit']];
+        }
         usort($marks, fn ($a, $b) => strcmp($a['day'], $b['day']));
         return $marks;
+    }
+
+    /** Where a commit opens (the mark details). */
+    public const REPO_COMMIT = 'https://github.com/jaclette/hilads/commit/';
+
+    /**
+     * The app updates' names, from data/app-updates.jsonl (one line per platform update: id, message, runtime, commit;
+     * scripts/publish-update.sh appends to it at each publish, so a new name shows after the next Render deploy).
+     * [lower-case update id => {message, runtime, commit}].
+     */
+    public static function updateNames(): array
+    {
+        static $out = null;
+        if ($out !== null) return $out;
+        $out = [];
+        $f = __DIR__ . '/../data/app-updates.jsonl';
+        if (!is_file($f)) return $out;
+        foreach (file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            $r = json_decode($line, true);
+            if (!is_array($r) || empty($r['update_id'])) continue;
+            $out[strtolower((string) $r['update_id'])] = ['message' => (string) ($r['message'] ?? ''), 'runtime' => (string) ($r['runtime'] ?? ''), 'commit' => $r['commit'] ?? null];
+        }
+        return $out;
     }
 
     /** Render deploys since $from: [{day, commit}]. Records the running one first. */
@@ -343,15 +378,18 @@ final class AdminFirstSession
                 $at = (string) ($dp['finishedAt'] ?? $dp['createdAt'] ?? '');
                 $c = (string) ($dp['commit']['id'] ?? '');
                 if ($at === '' || $c === '') continue;
-                $rows[] = ['commit' => $c, 'day' => self::saigonDay($at)];
+                $msg = trim(strtok((string) ($dp['commit']['message'] ?? ''), "\n") ?: '');
+                $rows[] = ['commit' => $c, 'day' => self::saigonDay($at), 'message' => $msg !== '' ? mb_substr($msg, 0, 90) : null];
             }
         }
         $seen = [];
         $out = [];
+        $msgs = [];
+        foreach ($rows as $r) if (!empty($r['message'])) $msgs[$r['commit']] = $r['message'];
         foreach ($rows as $r) {
             if ($r['day'] < $from || isset($seen[$r['commit']])) continue;
             $seen[$r['commit']] = true;
-            $out[] = $r;
+            $out[] = $r + ['message' => $msgs[$r['commit']] ?? null];
         }
         return $out;
     }

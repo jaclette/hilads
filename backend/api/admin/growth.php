@@ -65,7 +65,7 @@ $xs = array_keys($rows);
 $col = fn (string $k) => array_map(fn ($r) => $r[$k], $rows);
 // Marks on a week chart go to the week's Monday.
 $cm = $week ? array_map(fn ($m) => ['day' => AdminGrowth::weekOf($m['day'])] + $m, $marks) : $marks;
-$C = fn (string $t, array $s, array $o = []) => admin_chart($t, $xs, $s, $o + ['marks' => $cm, 'height' => 230]);
+$C = fn (string $t, array $s, array $o = []) => admin_chart($t, $xs, $s, $o + ['marks' => $cm, 'height' => 230, 'week' => $week]);
 $ret = $week ? array_map(fn ($r) => $r['ret'], $G['weeks']) : $G['returns'];
 $rate = fn (string $k) => array_map(fn ($r) => $r[$k . 'n'] > 0 ? $r[$k] / $r[$k . 'n'] : null, $ret);
 $grey = array_fill_keys(array_keys(array_filter($ret, fn ($r) => $r['n'] < AdminGrowth::FEW)), true);
@@ -128,7 +128,8 @@ echo $C('f. Players who liked, commented or waved', ['Liked' => $col('likers'), 
 echo $C('g. Friendships', ['Pairs of friends in total' => $col('pairs'), 'Players with at least one friend' => $col('withFriend')], ['link' => ['/admin/friends', 'Friends']]);
 echo $C('h. Countries and cities with at least one photo', ['Countries' => $col('countries'), 'Cities' => $col('cities')], ['link' => ['/admin/photos', 'Photos']]);
 echo $C('i. Returns of each ' . ($week ? "week's" : "day's") . ' sign-ups', ['Back the next day' => $rate('d1'), 'Back within 7 days' => $rate('d7')],
-        ['max' => 1.0, 'unit' => '%', 'grey' => $grey, 'link' => ['/admin/first-session', 'First session'], 'note' => 'Back: active on the next Saigon day, or on one of the 7 days after the sign-up day. A day not over yet is left out. Grey: under 10 accounts.']);
+        ['max' => 1.0, 'unit' => '%', 'grey' => $grey, 'greyNote' => 'under 10 sign-ups',
+         'counts' => ['Back the next day' => array_map(fn ($r) => $r['d1n'] ? [$r['d1'], $r['d1n']] : null, $ret), 'Back within 7 days' => array_map(fn ($r) => $r['d7n'] ? [$r['d7'], $r['d7n']] : null, $ret)], 'link' => ['/admin/first-session', 'First session'], 'note' => 'Back: active on the next Saigon day, or on one of the 7 days after the sign-up day. A day not over yet is left out. Grey: under 10 accounts.']);
 $srcNames = array_keys($G['sourceTotals']);
 $top = array_slice($srcNames, 0, 5);
 $stack = [];
@@ -142,7 +143,7 @@ echo $C('j. New accounts per ad source', $stack ?: ['None' => []], ['stack' => a
         'note' => 'From the sign-up\'s link (utm source · campaign). "Without source": no link recorded. Over the range: ' . ui_e(implode(' · ', array_map(fn ($s, $v) => "{$s} {$v}", array_keys($G['sourceTotals']), $G['sourceTotals']))) . '.']);
 ?>
 
-<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px">Ad marks</h3>
+<div class="card" id="ad-marks" style="margin-bottom:16px"><h3 style="margin:0 0 8px">Ad marks</h3>
     <p class="hint" style="margin:0 0 8px">Admin can't see Meta: add the day an ad set was changed, it shows as M on every chart (Growth, Waves, Comments).</p>
     <?php if (isset($_GET['markerr'])): ?><div class="flash flash-error">A mark needs a date and a note.</div><?php endif; ?>
     <form class="toolbar" method="POST" action="<?= ui_e($back) ?>" style="flex-wrap:wrap"><?= csrf_input() ?>

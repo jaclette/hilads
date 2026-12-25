@@ -84,7 +84,8 @@ $C = fn (string $t, array $sr, array $o = []) => admin_chart($t, $dl, $sr, $o + 
 <?php if ($view === 'daily'): ?>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:0 12px">
     <?= $C('a. Waves sent and returned', ['Waves sent' => $col('sent'), 'First waves returned' => $col('returned')]) ?>
-    <?= $C('a. Return rate (first waves of the day)', ['Return rate' => $col('rate')], ['max' => 1.0, 'unit' => '%', 'grey' => array_fill_keys(array_keys(array_filter($S['days'], fn ($x) => $x['first'] < AdminWaves::FEW)), true), 'note' => 'Grey: under 10 first waves that day.']) ?>
+    <?= $C('a. Return rate (first waves of the day)', ['Return rate' => $col('rate')], ['max' => 1.0, 'unit' => '%', 'grey' => array_fill_keys(array_keys(array_filter($S['days'], fn ($x) => $x['first'] < AdminWaves::FEW)), true), 'greyNote' => 'under 10 first waves',
+        'counts' => ['Return rate' => array_map(fn ($x) => $x['first'] ? [$x['returned'], $x['first']] : null, $S['days'])], 'note' => 'Grey: under 10 first waves that day.']) ?>
     <?= $C('b. Senders and receivers', ['Distinct senders' => $col('senders'), 'Distinct receivers' => $col('receivers')]) ?>
     <?= $C('c. Mutual pairs, friend requests, friendships', ['Mutual pairs' => $col('mutual'), 'Friend requests sent' => $col('requests'), 'Friendships created' => $col('friends')], ['link' => ['/admin/friends', 'Friends']]) ?>
     <?= $C('d. Median time to the wave back', ['Minutes' => array_map(fn ($x) => $x['medWait'] === null ? null : $x['medWait'] / 60, $S['days'])], ['unit' => 'min']) ?>

@@ -26,6 +26,7 @@ $T  = $S['total'];
 
 $col = fn (string $k) => array_map(fn ($x) => $x[$k], $S['days']);
 $share = fn (string $part, string $whole) => array_map(fn ($x) => $x[$whole] > 0 ? $x[$part] / $x[$whole] : null, $S['days']);
+$cnt = fn (string $part, string $whole) => array_map(fn ($x) => $x[$whole] > 0 ? [$x[$part], $x[$whole]] : null, $S['days']);
 ?>
 <div class="card" style="margin-bottom:16px">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
@@ -48,10 +49,10 @@ $share = fn (string $part, string $whole) => array_map(fn ($x) => $x[$whole] > 0
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:0 12px;margin-bottom:4px">
         <?= $C('a. Comments per day', ['First comments' => $col('first'), 'Replies' => $col('replies')]) ?>
         <?= $C('b. Players per day', ['Commenters' => $col('commenters'), 'Likers' => $col('likers'), 'Opened a photo' => $col('openers')]) ?>
-        <?= $C("c. The day's photos with a comment", ['Any comment' => $share('commented', 'photos'), 'From someone else' => $share('byOthers', 'photos')], ['max' => 1.0, 'unit' => '%']) ?>
-        <?= $C('d. Comments that got a reply', ['Got a reply' => $share('gotReply', 'comments')], ['max' => 1.0, 'unit' => '%']) ?>
+        <?= $C("c. The day's photos with a comment", ['Any comment' => $share('commented', 'photos'), 'From someone else' => $share('byOthers', 'photos')], ['max' => 1.0, 'unit' => '%', 'counts' => ['Any comment' => $cnt('commented', 'photos'), 'From someone else' => $cnt('byOthers', 'photos')]]) ?>
+        <?= $C('d. Comments that got a reply', ['Got a reply' => $share('gotReply', 'comments')], ['max' => 1.0, 'unit' => '%', 'counts' => ['Got a reply' => $cnt('gotReply', 'comments')]]) ?>
         <?= $C('d. Median wait for the first reply', ['Minutes' => array_map(fn ($x) => $x['medReply'] === null ? null : $x['medReply'] / 60, $S['days'])], ['unit' => 'min']) ?>
-        <?= $C('e. Share written by the 3 most active commenters', ['Top 3' => $col('top3')], ['max' => 1.0, 'unit' => '%']) ?>
+        <?= $C('e. Share written by the 3 most active commenters', ['Top 3' => $col('top3')], ['max' => 1.0, 'unit' => '%', 'counts' => ['Top 3' => $cnt('top3n', 'comments')]]) ?>
     </div>
     <p class="hint" style="margin:0 0 12px">Over the range shown above (one day chosen: the 30 days ending on it). Dashed: A = app update, R = Render deploy, M = an ad change (entered on Growth). A day without comments or photos leaves a gap in a share's line.</p>
 

@@ -82,19 +82,12 @@ echo ui_page_head('Growth', 'Screens', 'Where players go in the app. Real player
     <p style="margin:0 0 6px"><a href="<?= ui_e($q(['screen' => null])) ?>">← All screens</a></p>
     <h3 style="margin:0 0 4px"><?= ui_e(AdminScreens::label($screen)) ?> <span class="hint"><?= ui_e($screen) ?></span></h3>
     <p class="hint" style="margin:0 0 10px"><?= $dr ? $n($dr['players']) . ' players' . $few($dr['players']) . ' · ' . $n($dr['visits']) . ' visits · median ' . $secs($dr['med']) . ' · ' . $pc($dr['share']) . ' of active players' : 'No visit in this period.' ?></p>
-    <?php $marks = AdminFirstSession::marks($p['from']); $byDay = []; foreach ($marks as $m) $byDay[$m['day']][] = $m;
+    <?php require_once __DIR__ . '/_chart.php';
           $days = []; for ($d = $p['from']; $d <= $p['to']; $d = AdminSignups::shift($d, 1)) $days[$d] = $detail['days'][$d] ?? ['players' => 0, 'visits' => 0];
-          $mx = max(1, ...array_map(fn ($x) => $x['players'], array_values($days))); ?>
-    <div style="display:flex;align-items:flex-end;gap:3px;height:140px;border-bottom:1px solid var(--line);padding-top:22px">
-    <?php foreach ($days as $d => $x): $dm = $byDay[$d] ?? []; ?>
-        <div style="flex:1;height:100%;position:relative;display:flex;flex-direction:column;justify-content:flex-end" title="<?= ui_e("{$d}: {$x['players']} players, {$x['visits']} visits" . ($dm ? "\n" . implode("\n", array_column($dm, 'label')) : '')) ?>">
-            <?php foreach ($dm as $m): ?><div style="position:absolute;top:-18px;bottom:0;left:<?= $m['kind'] === 'app' ? '30' : '70' ?>%;border-left:2px dashed <?= $m['kind'] === 'app' ? 'var(--accent,#e86520)' : 'var(--muted,#888)' ?>"></div><?php endforeach; ?>
-            <?php if ($dm): ?><div style="position:absolute;top:-20px;left:0;font-size:10px"><?= implode('', array_map(fn ($m) => $m['kind'] === 'app' ? 'A' : 'R', $dm)) ?></div><?php endif; ?>
-            <div style="height:<?= max(2, round(100 * $x['players'] / $mx)) ?>%;background:var(--accent,#e86520);border-radius:3px 3px 0 0"></div>
-        </div>
-    <?php endforeach; ?>
-    </div>
-    <div class="hint" style="display:flex;justify-content:space-between"><span><?= ui_e($p['from']) ?></span><span>players per day · A = app update · R = Render deploy</span><span><?= ui_e($p['to']) ?></span></div>
+          echo admin_chart('Players per day', array_keys($days), ['Players' => array_map(fn ($x) => $x['players'], $days), 'Visits' => array_map(fn ($x) => $x['visits'], $days)], [
+              'bars' => ['Players'], 'solid' => true, 'hidden' => ['Visits'], 'marks' => admin_chart_marks($p['from']), 'height' => 170, 'bare' => true,
+              'note' => 'Players per day · A = app update · R = Render deploy · M = an ad change.',
+          ]); ?>
 
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px">
         <?php foreach (['from' => 'Came from', 'next' => 'Went next'] as $k => $title): ?>

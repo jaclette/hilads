@@ -33,6 +33,7 @@ function admin_head(string $title): void
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="' . admin_asset('admin.css') . '">
 <script src="' . admin_asset('admin.js') . '" defer></script>
+<script src="' . admin_asset('charts.js') . '" defer></script>
 <script>
 // Shared searchable-city picker (user_create.php / user_edit.php). `cities` = [{name, country}].
 function initCityPickers(cities) {

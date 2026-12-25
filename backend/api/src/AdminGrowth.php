@@ -94,7 +94,8 @@ final class AdminGrowth
     public static function adMarks(string $from): array
     {
         $out = [];
-        foreach (self::adMarksAll() as $m) if (($m['day'] ?? '') >= $from) $out[] = ['day' => (string) $m['day'], 'kind' => 'ad', 'label' => 'Ad: ' . (string) ($m['note'] ?? '')];
+        foreach (self::adMarksAll() as $m) if (($m['day'] ?? '') >= $from) $out[] = ['day' => (string) $m['day'], 'kind' => 'ad', 'label' => 'Ad change: ' . (string) ($m['note'] ?? ''),
+                                                               'detail' => 'Added by ' . (string) ($m['by'] ?? '?'), 'href' => '/admin/growth#ad-marks'];
         return $out;
     }
 

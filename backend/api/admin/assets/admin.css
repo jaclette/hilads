@@ -413,3 +413,27 @@ table.funnel th { font-size: var(--fs-xs); font-weight: 600; color: var(--muted)
   .kpis.kpis-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpis-5 > .kpi-total { grid-column: 1 / -1; }
 }
+
+/* Charts (admin/_chart.php + assets/charts.js, 2026-12-25): hover a day, a box with its values, pinned on click. */
+.achart { position: relative; }
+.ac-svg { width: 100%; height: auto; display: block; cursor: crosshair; touch-action: pan-y; }
+.ac-cur { stroke: var(--text); stroke-width: 1; opacity: .45; pointer-events: none; }
+.ac-pt { transition: r .08s; }
+.ac-pt.on { r: 5; stroke: var(--surface); stroke-width: 2; }
+.ac-bar.on { opacity: 1; stroke: var(--text); stroke-width: 1; }
+.ac-mark { cursor: pointer; }
+.ac-leg { margin-right: 14px; white-space: nowrap; }
+.ac-tip { position: absolute; z-index: 20; min-width: 180px; max-width: 320px; padding: 8px 10px; pointer-events: none;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg); font-size: var(--fs-xs); line-height: 1.45; }
+.ac-tip.pinned { pointer-events: auto; border-color: var(--text); }
+.ac-tip .ac-date { font-weight: 600; margin-bottom: 4px; }
+.ac-tip .ac-row { display: flex; align-items: center; gap: 6px; }
+.ac-tip .ac-sw { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+.ac-tip .ac-n { flex: 1; color: var(--muted); }
+.ac-tip .ac-v { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.ac-tip .ac-mk { margin-top: 4px; padding-left: 6px; border-left: 2px dashed var(--muted); }
+.ac-tip .ac-mk.ac-app { border-color: var(--brand); }
+.ac-tip .ac-mk.ac-ad { border-color: var(--violet); }
+.ac-tip .ac-detail { color: var(--muted); padding-left: 8px; word-break: break-word; }
+.ac-tip .ac-note { margin-top: 4px; color: var(--faint); }

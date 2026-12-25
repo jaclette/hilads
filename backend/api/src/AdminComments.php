@@ -175,6 +175,9 @@ final class AdminComments
         foreach ($days as $d => &$x) {
             $x['commenters'] = count($byDayUser[$d] ?? []);
             $x['top3'] = self::topShare($byDayUser[$d] ?? []);
+            $u = $byDayUser[$d] ?? [];
+            rsort($u);
+            $x['top3n'] = array_sum(array_slice($u, 0, 3));   // the comments behind top3 (the chart's hover box)
             $x['medReply'] = self::median($byDayWait[$d] ?? []);
         }
         unset($x);

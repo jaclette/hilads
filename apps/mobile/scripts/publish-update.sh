@@ -178,6 +178,14 @@ print(json.dumps({"at": datetime.datetime.now(datetime.timezone.utc).strftime("%
                   "group": group or None, "update_id": uid or None, "bundle_bytes": int(b), "bundle_gzip_bytes": int(gz),
                   "assets_kb": int(akb), "critical": crit == "1", "message": msg}, ensure_ascii=False))' \
     "$p" "$rt" "$group" "$uid" "$bytes" "$gz" "$assets_kb" "$CRITICAL" "$MSG" >> scripts/update-history.jsonl
+  # The update's name for the Admin chart marks ("App update: …"): the backend reads ../../backend/api/data/app-updates.jsonl
+  # (committed with update-history.jsonl; a new name shows after the next Render deploy).
+  [ -n "$uid" ] && python3 -c '
+import json, sys, datetime
+p, rt, group, uid, msg, commit = sys.argv[1:]
+print(json.dumps({"at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "platform": p, "runtime": rt,
+                  "group": group or None, "update_id": uid, "message": msg, "commit": commit or None}, ensure_ascii=False))' \
+    "$p" "$rt" "$group" "$uid" "$MSG" "$(git rev-parse HEAD 2>/dev/null)" >> ../../backend/api/data/app-updates.jsonl
 done < "$WORK/targets"
 
 # ── 4. Check with Expo what phones get now ───────────────────────────────────

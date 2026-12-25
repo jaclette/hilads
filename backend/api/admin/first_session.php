@@ -36,7 +36,8 @@ try {
     $rows   = AdminFirstSession::funnel($acc, $ev, $days);
     $tile   = AdminFirstSession::tile();
     $hours  = AdminFirstSession::hours($acc);
-    $marks  = AdminFirstSession::marks($from);
+    require_once __DIR__ . '/_chart.php';
+    $marks  = admin_chart_marks($from);
     $regs   = AdminFirstSession::regularsByDay($days);
     $contest = AdminFirstSession::contest();
     $alert  = AdminFirstSession::alertState();
@@ -89,26 +90,21 @@ if ($w && $w['state'] === 'red'): ?>
 <div class="card" style="margin-bottom:16px">
     <h3 style="margin:0 0 8px">Day-one rate, 30 days</h3>
     <p class="hint" style="margin:0 0 10px">Accounts created that day that posted within 24 hours (today: posted so far). Marks: app updates (first day phones ran them, 3 phones or more) and Render deploys<?= getenv('RENDER_API_KEY') ? '' : ' (recorded from 2026-12-25 on; set RENDER_API_KEY and RENDER_SERVICE_ID in Render for the earlier ones)' ?>.</p>
-    <?php $chart = array_reverse($rows); $byDayMarks = []; foreach ($marks as $m) $byDayMarks[$m['day']][] = $m; ?>
-    <div style="display:flex;align-items:flex-end;gap:3px;height:180px;border-bottom:1px solid var(--line);padding-top:24px;position:relative">
-    <?php foreach ($chart as $r): $rate = $r['created'] ? ($r['day'] === $today ? $r['posted'] : $r['within24h']) / $r['created'] : null; $dm = $byDayMarks[$r['day']] ?? []; ?>
-        <div style="flex:1;height:100%;position:relative;display:flex;flex-direction:column;justify-content:flex-end" title="<?= ui_e($r['day'] . ': ' . $pc($rate) . ' (' . ($r['day'] === $today ? $r['posted'] : $r['within24h']) . '/' . $r['created'] . ')' . ($dm ? "\n" . implode("\n", array_column($dm, 'label')) : '')) ?>">
-            <?php foreach ($dm as $i => $m): ?><div style="position:absolute;top:<?= -20 + 0 * $i ?>px;bottom:0;left:<?= $m['kind'] === 'app' ? '30' : '70' ?>%;border-left:2px dashed <?= $m['kind'] === 'app' ? 'var(--accent,#e86520)' : 'var(--muted,#888)' ?>"></div><?php endforeach; ?>
-            <?php if ($dm): ?><div style="position:absolute;top:-22px;left:0;font-size:10px;white-space:nowrap"><?= implode('', array_map(fn ($m) => $m['kind'] === 'app' ? 'A' : 'R', $dm)) ?></div><?php endif; ?>
-            <div style="height:<?= $rate === null ? 0 : max(2, round(100 * $rate)) ?>%;background:<?= $r['created'] < AdminFirstSession::MIN_ACCOUNTS ? 'var(--line-strong,#bbb)' : 'var(--accent,#e86520)' ?>;border-radius:3px 3px 0 0"></div>
-        </div>
-    <?php endforeach; ?>
-    <?php $cn = count($chart); $line = function (array $avg) use ($chart, $cn): string {
-        $pts = [];
-        foreach ($chart as $i => $r) { $v = $avg[$r['day']] ?? null; if ($v !== null) $pts[] = round(($i + 0.5) * 100 / $cn, 2) . ',' . round(100 - 100 * $v, 2); }
-        return implode(' ', $pts);
-    }; ?>
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;height:calc(100% - 24px);width:100%;pointer-events:none" aria-hidden="true">
-        <polyline fill="none" stroke="var(--info)" stroke-width="2" vector-effect="non-scaling-stroke" points="<?= $line($avg3) ?>"/>
-        <polyline fill="none" stroke="var(--text)" stroke-width="2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke" points="<?= $line($avg7) ?>"/>
-    </svg>
-    </div>
-    <div style="display:flex;justify-content:space-between" class="hint"><span><?= ui_e($from) ?></span><span>Line: 3-day average · dashed: 7-day average (accounts pooled) · A = app update · R = Render deploy · grey bar = under <?= AdminFirstSession::MIN_ACCOUNTS ?> accounts</span><span><?= ui_e($today) ?></span></div>
+    <?php require_once __DIR__ . '/_chart.php';
+          $chart = array_reverse($rows); $fsDays = array_column($chart, 'day'); $fsRate = $fsCnt = $fsGrey = [];
+          foreach ($chart as $r) {
+              $part = $r['day'] === $today ? $r['posted'] : $r['within24h'];
+              $fsRate[$r['day']] = $r['created'] ? $part / $r['created'] : null;
+              $fsCnt[$r['day']] = $r['created'] ? [$part, $r['created']] : null;
+              if ($r['created'] < AdminFirstSession::MIN_ACCOUNTS) $fsGrey[$r['day']] = true;
+          }
+          echo admin_chart('Day-one rate', $fsDays, ['Posted within 24 hours' => $fsRate, '3-day average' => $avg3, '7-day average' => $avg7], [
+              'max' => 1.0, 'unit' => '%', 'bars' => ['Posted within 24 hours'], 'solid' => true, 'dashed' => ['7-day average'],
+              'colors' => ['Posted within 24 hours' => 'var(--brand)', '3-day average' => 'var(--info)', '7-day average' => 'var(--text)'],
+              'counts' => ['Posted within 24 hours' => $fsCnt], 'grey' => $fsGrey, 'greyNote' => 'under ' . AdminFirstSession::MIN_ACCOUNTS . ' accounts',
+              'marks' => $marks, 'height' => 200, 'bare' => true,
+              'note' => 'Today: posted so far. Bar: the day\'s accounts · line: 3-day average · dashed: 7-day average (accounts pooled) · A = app update · R = Render deploy · grey bar = under ' . AdminFirstSession::MIN_ACCOUNTS . ' accounts.',
+          ]); ?>
     <?php if ($marks): ?><details style="margin-top:8px"><summary class="hint">The marks</summary><ul style="margin:6px 0 0 18px">
         <?php foreach ($marks as $m): ?><li><?= ui_e($m['day'] . ' · ' . $m['label']) ?></li><?php endforeach; ?></ul></details><?php endif; ?>
 </div>
