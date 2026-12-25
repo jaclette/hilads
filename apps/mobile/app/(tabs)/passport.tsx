@@ -28,6 +28,7 @@ import { track } from '@/services/analytics';
 import { IdentityCard } from '@/features/passport/IdentityCard';
 import { CompletionCard } from '@/features/profile/CompletionCard';
 import { NextStepsList } from '@/features/nextStep/NextStepCard';
+import { STEPS, stepDone, useNextStep } from '@/features/nextStep/nextStep';
 import { useProfileCompletion, type ProfileEditSource } from '@/features/profile/completion';
 import { StampsTab } from '@/features/passport/StampsTab';
 import { ProgressTab } from '@/features/passport/ProgressTab';
@@ -87,6 +88,8 @@ export default function PassportScreen() {
   const [help, setHelp]   = useState(false);
   // Profile completion (2026-12-19): the card above the passport while the photo or the bio is missing.
   const completion = useProfileCompletion();
+  const steps = useNextStep().state;
+  const firstStepsLeft = !!steps && !STEPS.every(n => stepDone(steps, n));
   const editProfile = (source: ProfileEditSource, focus?: 'photo' | 'about' | 'username') =>
     router.push({ pathname: '/settings/profile', params: { source, ...(focus ? { focus } : {}) } } as never);
   const [share, setShare] = useState<ShareContent | null>(null);
@@ -247,7 +250,9 @@ export default function PassportScreen() {
       {header}
       <ScrollView ref={scroller} contentContainerStyle={styles.scroll} stickyHeaderIndices={[1]}>
         <View style={styles.cardWrap}>
-          {completion.show && (
+          {/* One to-do list for a new account (owner, 2026-12-25): "Your first steps" while one is left (it has the photo,
+              the profile and a friend); "Your passport is missing a photo" only after. */}
+          {completion.show && !firstStepsLeft && (
             <CompletionCard hasUsername={completion.hasUsername} hasPhoto={completion.hasPhoto} hasBio={completion.hasBio}
                             onUsername={() => editProfile('completion_card', 'username')}
                             onPhoto={() => editProfile('completion_card', completion.hasPhoto ? undefined : 'photo')}

@@ -60,12 +60,13 @@ function WelcomeScreen({ from }: { from: WelcomeEntry }) {
   const { account, city } = useApp();
   const daily = useDailyToday(city?.channelId, { countdown: true });
   const [show, setShow] = useState<Showcase | null>(null);
+  const [loaded, setLoaded] = useState(false);   // before the server has the route (older backend): no spinner forever
   const [push, setPush] = useState<Push>('checking');
   const done = useRef(false);
 
   useEffect(() => {
     track('welcome_shown', { entry: from });
-    api.get<{ showcase: Showcase | null }>('/daily/welcome-showcase').then(r => setShow(r?.showcase ?? null)).catch(() => {});
+    api.get<{ showcase: Showcase | null }>('/daily/welcome-showcase').then(r => setShow(r?.showcase ?? null)).catch(() => {}).finally(() => setLoaded(true));
     Notifications.getPermissionsAsync()
       .then(p => setPush(p.status === 'granted' ? 'on' : p.status === 'denied' && p.canAskAgain === false ? 'off' : 'ask'))
       .catch(() => setPush('ask'));
@@ -142,13 +143,14 @@ function WelcomeScreen({ from }: { from: WelcomeEntry }) {
                      accessibilityRole="button" testID="welcome-world" style={({ pressed }) => [styles.line, pressed && styles.pressed]}
                      accessibilityLabel={[show && !show.today ? t('welcomeAfter.worldYesterday') : t('welcomeAfter.world'), counts].filter(Boolean).join('. ')}>
             <View style={styles.fan}>
+              {!show && loaded && <Ionicons name="earth-outline" size={44} color={colors.primary} style={{ marginTop: 22, marginLeft: 26 }} />}
               {(show?.photos ?? []).slice(0, 3).map((p, i) => (
                 <View key={i} style={[styles.fanPhoto, { left: i * 23, top: i === 1 ? 2 : 10, transform: [{ rotate: `${[-10, 3, 12][i]}deg` }], zIndex: i + 1 }]}>
                   {p.thumb ? <Image source={{ uri: p.thumb }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
                   {!!p.country && <View style={styles.fanFlag}><FlagSticker country={p.country} size={14} /></View>}
                 </View>
               ))}
-              {!show && <ActivityIndicator color={colors.primary} style={{ marginTop: 34 }} />}
+              {!show && !loaded && <ActivityIndicator color={colors.primary} style={{ marginTop: 34 }} />}
             </View>
             <View style={styles.flex}>
               <Text style={styles.lineTitle}>{show && !show.today ? t('welcomeAfter.worldYesterday') : t('welcomeAfter.world')}</Text>
