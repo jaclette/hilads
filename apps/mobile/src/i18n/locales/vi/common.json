@@ -481,5 +481,6 @@
     "leftM_other": "Còn {{count}} phút để chơi",
     "photos_other": "{{count}} ảnh",
     "countries_other": "{{count}} quốc gia"
-  }
+  },
+  "gettingLatestVersion": "Đang tải phiên bản mới nhất…"
 }

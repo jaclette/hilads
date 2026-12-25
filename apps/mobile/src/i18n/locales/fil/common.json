@@ -492,5 +492,6 @@
     "photos_other": "{{count}} photo",
     "countries_one": "{{count}} bansa",
     "countries_other": "{{count}} bansa"
-  }
+  },
+  "gettingLatestVersion": "Kinukuha ang pinakabagong bersyon…"
 }

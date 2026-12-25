@@ -481,5 +481,6 @@
     "leftM_other": "還剩 {{count}} 分鐘",
     "photos_other": "{{count}} 張照片",
     "countries_other": "{{count}} 個國家"
-  }
+  },
+  "gettingLatestVersion": "正在取得最新版本…"
 }

@@ -52,6 +52,13 @@ async function readJson<T>(key: string, fallback: T): Promise<T> {
   try { const v = await AsyncStorage.getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
 }
 
+/** The first read of this start, shared (2.3.1's update check needs "first launch of this install" before it is written). */
+let facts: Promise<{ prev: string | null }> | null = null;
+export function launchFacts(): Promise<{ prev: string | null }> {
+  facts ??= AsyncStorage.getItem(K_LAST_UPDATE).then(prev => ({ prev }), () => ({ prev: null }));
+  return facts;
+}
+
 /** Called once from the root layout. Fire and forget. */
 export function startLaunchMetrics(): void {
   if (started || __DEV__ || !Updates.isEnabled) return;
@@ -62,7 +69,7 @@ export function startLaunchMetrics(): void {
 async function run(): Promise<void> {
   const updateId = runningUpdate();
   const [prev, via, jsStarts, since] = await Promise.all([
-    AsyncStorage.getItem(K_LAST_UPDATE).catch(() => null),
+    launchFacts().then(f => f.prev),
     AsyncStorage.getItem(K_VIA).catch(() => null),
     readJson<number[]>(K_JS_STARTS, []),
     AsyncStorage.getItem(K_SINCE).catch(() => null),

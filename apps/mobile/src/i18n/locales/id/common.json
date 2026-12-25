@@ -481,5 +481,6 @@
     "leftM_other": "{{count}} menit lagi untuk main",
     "photos_other": "{{count}} foto",
     "countries_other": "{{count}} negara"
-  }
+  },
+  "gettingLatestVersion": "Mengambil versi terbaru…"
 }

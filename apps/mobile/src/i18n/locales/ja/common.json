@@ -481,5 +481,6 @@
     "leftM_other": "残り{{count}}分",
     "photos_other": "{{count}}枚の写真",
     "countries_other": "{{count}}か国"
-  }
+  },
+  "gettingLatestVersion": "最新バージョンを取得しています…"
 }

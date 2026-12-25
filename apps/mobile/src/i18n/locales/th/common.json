@@ -481,5 +481,6 @@
     "leftM_other": "เหลือ {{count}} นาที",
     "photos_other": "{{count}} รูป",
     "countries_other": "{{count}} ประเทศ"
-  }
+  },
+  "gettingLatestVersion": "กำลังดาวน์โหลดเวอร์ชันล่าสุด…"
 }

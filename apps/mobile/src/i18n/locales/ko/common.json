@@ -481,5 +481,6 @@
     "leftM_other": "{{count}}분 남음",
     "photos_other": "사진 {{count}}장",
     "countries_other": "{{count}}개국"
-  }
+  },
+  "gettingLatestVersion": "최신 버전을 받는 중…"
 }

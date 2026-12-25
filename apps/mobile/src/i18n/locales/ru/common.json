@@ -536,5 +536,6 @@
     "countries_few": "{{count}} стран",
     "countries_many": "{{count}} стран",
     "countries_other": "{{count}} стран"
-  }
+  },
+  "gettingLatestVersion": "Загружаем последнюю версию…"
 }

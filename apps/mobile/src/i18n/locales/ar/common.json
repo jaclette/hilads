@@ -580,5 +580,6 @@
     "countries_few": "{{count}} دول",
     "countries_many": "{{count}} دول",
     "countries_other": "{{count}} دول"
-  }
+  },
+  "gettingLatestVersion": "جارٍ تنزيل أحدث إصدار…"
 }

@@ -178,6 +178,9 @@ export const Colors = {
  * code (src/ui/joy.tsx) reads it here; themed styles use colors.highlightBg/Text.
  */
 export const Highlight = { bg: '#FFD2C2', text: '#8A3418' } as const;
+/** The native splash's ground (app.json expo.splash.backgroundColor): the copy our code shows must match it exactly,
+ *  in every theme (2.3.1, components/SplashLoader.tsx). */
+export const SplashGround = { bg: '#0f0f0f', loader: '#FFFFFF', track: 'rgba(255,255,255,0.18)', text: '#FFFFFF', muted: 'rgba(255,255,255,0.72)' } as const;
 
 export type ThemeColors = Record<keyof typeof Colors, string>;
 

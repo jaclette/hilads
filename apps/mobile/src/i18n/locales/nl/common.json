@@ -492,5 +492,6 @@
     "photos_other": "{{count}} foto's",
     "countries_one": "{{count}} land",
     "countries_other": "{{count}} landen"
-  }
+  },
+  "gettingLatestVersion": "De nieuwste versie wordt opgehaald…"
 }

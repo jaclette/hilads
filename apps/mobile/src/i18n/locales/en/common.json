@@ -492,5 +492,6 @@
     "photos_other": "{{count}} photos",
     "countries_one": "{{count}} country",
     "countries_other": "{{count}} countries"
-  }
+  },
+  "gettingLatestVersion": "Getting the latest version…"
 }

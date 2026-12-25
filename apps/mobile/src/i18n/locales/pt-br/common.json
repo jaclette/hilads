@@ -501,5 +501,6 @@
     "countries_one": "{{count}} país",
     "countries_many": "{{count}} países",
     "countries_other": "{{count}} países"
-  }
+  },
+  "gettingLatestVersion": "Baixando a versão mais recente…"
 }

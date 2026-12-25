@@ -27,6 +27,8 @@ export type AnalyticsEvent =
   | 'update_applied'                // { from, to, via: launch | resume } the code changed since the last launch
   | 'first_screen_shown'            // { screen, native_ms, boot_ms, total_ms }
   | 'launch_abandoned'              // { phase: check | download | other, waited_ms, at } a native start that never reached our code
+  | 'update_gate_restart'           // { first_launch, critical, ms } 2.3.1: the update screen restarted into the update
+  | 'update_gate_gave_up'           // { first_launch, critical, ms } 2.3.1: 10 s passed, the player goes on with the code they have
   | 'likes_thanks_tapped'           // { others } "Say thanks to…" in the photo viewer opened by the likes card
   | 'translate_open'
   | 'text_menu_opened'

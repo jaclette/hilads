@@ -1,7 +1,9 @@
 import '@/polyfills'; // must be first - polyfills WeakRef for Hermes + old arch
 import { WelcomeAfterSignup } from '@/features/onboarding/WelcomeAfterSignup';
 import { useUpdateOnResume } from '@/lib/updateOnResume';
-import { startLaunchMetrics } from '@/lib/launchMetrics';
+import { launchFacts, startLaunchMetrics } from '@/lib/launchMetrics';
+import { checksFromJs, startLaunchUpdate, useLaunchUpdate } from '@/lib/launchUpdate';
+import { LatestVersionScreen, SplashLoader } from '@/components/SplashLoader';
 import '@/i18n';       // init i18next (sync, device-locale default) before any render
 import { useFriendsSync } from '@/features/friends/store';
 import { JustFriendsBanner } from '@/features/friends/FriendsUI';
@@ -89,6 +91,16 @@ function RootLayoutInner() {
   useEffect(() => { void captureInstallReferrer(); }, []);
   // Launch measurement (2026-12-25): events only, nothing waits on it (src/lib/launchMetrics.ts).
   useEffect(() => { startLaunchMetrics(); }, []);
+  // 2.3.1 (2026-12-25): builds that check for an update from our code (src/lib/launchUpdate.ts) hide the native splash
+  // at our first frame: our copy of it, with a moving loader, takes over. Older builds keep the native splash until
+  // the boot ends, as before.
+  const jsCheck = checksFromJs();
+  const gate = useLaunchUpdate();
+  useEffect(() => {
+    if (!jsCheck) return;
+    SplashScreen.hideAsync();
+    void launchFacts().then(f => startLaunchUpdate(f.prev === null));
+  }, [jsCheck]);
 
   // Reconcile the account's theme when it loads. A saved theme is the
   // cross-device source of truth → apply it (setTheme refreshes the local cache).
@@ -237,7 +249,11 @@ function RootLayoutInner() {
     <>
       <NotificationHandler />
 
-      {booting || bootError ? (
+      {jsCheck && gate.phase !== 'idle' ? (
+        <LatestVersionScreen progress={gate.phase === 'downloading' ? gate.progress : null} />
+      ) : jsCheck && booting && !bootError ? (
+        <SplashLoader onRetry={retry} />
+      ) : booting || bootError ? (
         <BootScreen error={bootError} onRetry={bootError ? retry : undefined} />
       ) : (
         <>
