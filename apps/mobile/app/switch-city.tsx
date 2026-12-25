@@ -277,7 +277,7 @@ export default function SwitchCityScreen() {
     if (!isFirstTime && router.canGoBack()) { router.back(); return; }
     // Opened with replace (first launch, sign-in, boot with no city): land on
     // Today, the home (V3-11). replace - back shouldn't return here.
-    router.navigate('/(tabs)/today' as never);
+    router.dismissTo('/(tabs)/today' as never);
   }
 
   // Section label - "Top cities right now" when any city has activity, else "Cities"
@@ -298,7 +298,7 @@ export default function SwitchCityScreen() {
     // history → back; else Today (no city yet: back to the city question).
     if (router.canGoBack()) { router.back(); return; }
     if (!activeCity) setJoined(false);
-    router.navigate('/(tabs)/today' as never);
+    router.dismissTo('/(tabs)/today' as never);
   };
 
   return (

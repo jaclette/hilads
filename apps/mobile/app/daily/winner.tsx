@@ -102,7 +102,7 @@ export default function WinnerChallengeScreen() {
       <Screen>
         <View style={styles.center}>
           <EmptyState icon="trophy-outline" title={t('winner.sentTitle')} body={t('winner.sentBody')}
-                      action={<Button label={t('winner.backToday')} onPress={() => router.navigate('/(tabs)/today' as never)} style={styles.stretch} />} />
+                      action={<Button label={t('winner.backToday')} onPress={() => router.dismissTo('/(tabs)/today' as never)} style={styles.stretch} />} />
         </View>
       </Screen>
     );

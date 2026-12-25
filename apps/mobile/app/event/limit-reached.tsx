@@ -79,7 +79,7 @@ export default function EventLimitReachedScreen() {
       </ScrollView>
 
       <View style={styles.footer}>
-        <Button label={t('limit.backToNow')} onPress={() => router.navigate('/(tabs)/events')} />
+        <Button label={t('limit.backToNow')} onPress={() => router.dismissTo('/(tabs)/events')} />
       </View>
     </Screen>
   );

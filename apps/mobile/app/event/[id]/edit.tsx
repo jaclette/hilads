@@ -120,7 +120,7 @@ export default function EditEventScreen() {
               await deleteEvent(event.id, guestId);
               // Event and its detail screen are gone - replace to the city channel
               // so back-gesture doesn't return to a 404.
-              router.navigate('/(tabs)/chat' as never);
+              router.dismissTo('/(tabs)/chat' as never);
             } catch (e: unknown) {
               setError(e instanceof Error ? e.message : t('errDelete'));
               setDeleting(false);

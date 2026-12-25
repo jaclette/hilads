@@ -43,11 +43,11 @@ export default function CityDeepLink() {
             );
           }
         }
-        router.navigate('/(tabs)/chat');
+        router.dismissTo('/(tabs)/chat');
       })
       .catch(() => {
         // Unknown slug - fall back to the chat tab (user's current city).
-        router.navigate('/(tabs)/chat');
+        router.dismissTo('/(tabs)/chat');
       });
   }, [joined, slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
