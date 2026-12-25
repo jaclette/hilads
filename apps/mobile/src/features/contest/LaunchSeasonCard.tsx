@@ -8,6 +8,7 @@ import { useDailyToday } from '@/hooks/useDaily';
 import { track } from '@/services/analytics';
 import type { ContestBanner, ContestSeason } from './contest';
 import { ACTION_ICON, bannerText, type BannerProgress } from './bannerText';
+import { hasCardContent, settledOpacity } from './cardContent';
 import { useTripNotify } from './useTripNotify';
 import { useCountryGate } from './CountryGate';
 import { reloadContestOverview, useContestOverview } from './useContestTab';
@@ -92,16 +93,17 @@ export function LaunchSeasonCard() {
   const height = useRef(new Animated.Value(size === 'full' ? fullH : SLIM_H)).current;
   const fade = useRef(new Animated.Value(1)).current;
   const shown = useRef<Size>(size);
+  // 2026-12-25 (a guest's empty orange block): the content's fade could stop at 0. Another run of this effect (the
+  // reduce-motion answer arriving, a new height) called height.setValue, which stopped the fade too (Animated.parallel
+  // stops together). Now the height and the fade run apart, and whatever stops the fade, the content is shown.
   useEffect(() => {
     const to = size === 'full' ? fullH : SLIM_H;
-    if (shown.current === size) { height.setValue(to); return; }
+    if (shown.current === size) { height.setValue(to); fade.setValue(settledOpacity()); return; }
     shown.current = size;
-    if (still) { height.setValue(to); return; }
+    if (still) { height.setValue(to); fade.setValue(settledOpacity()); return; }
     fade.setValue(0);
-    Animated.parallel([
-      Animated.timing(height, { toValue: to, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
-      Animated.timing(fade, { toValue: 1, duration: 320, delay: 80, useNativeDriver: false }),
-    ]).start();
+    Animated.timing(height, { toValue: to, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    Animated.timing(fade, { toValue: 1, duration: 320, delay: 80, useNativeDriver: false }).start(() => fade.setValue(settledOpacity()));
   }, [size, fullH, still, height, fade]);
 
   // The teaser's entrances hidden in Admin (2026-12-14): the server sends no banner then; this guards a cached answer.
@@ -112,6 +114,8 @@ export function LaunchSeasonCard() {
   if ((b.state === 'teaser' || b.state === 'teaserGuessed') && (notify.notified || justIn)) b = { ...b, state: 'teaserIn', title: 'youreIn', action: 'invite', params: {} };
   if (b.action === 'post' && daily.data?.myProof) b = { ...b, action: 'ranking' };
   const text = bannerText(b, s, t, i18n.language, now);
+  // Nothing to say (a missing string, an unknown state): no card at all, never an empty block.
+  if (!hasCardContent(text)) return null;
   const neutral = b.tone === 'neutral';
   // The guessing teaser: the "?" art, never the prize's photo or drawing (2026-12-09).
   const teaser = b.tone === 'teaser';
