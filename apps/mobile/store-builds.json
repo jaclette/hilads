@@ -6,7 +6,8 @@
     { "version": "2.2.4", "build": "168", "runtime": "2.2.2" },
     { "version": "2.2.7", "build": "169", "runtime": "2.2.7", "note": "built 2026-12-20 (in-app browser for Translate), not in the store yet" },
     { "version": "2.2.9", "build": "170", "runtime": "2.2.7", "note": "built 2026-12-22 (owner), live in the App Store (owner, 2026-12-24)" },
-    { "version": "2.3.0", "build": "171", "runtime": "2.3.0", "note": "built 2026-12-24 for TestFlight, not in the store yet; new runtime: expo-store-review (the store review window)" }
+    { "version": "2.3.0", "build": "171", "runtime": "2.3.0", "note": "built 2026-12-24 for TestFlight, not in the store yet; new runtime: expo-store-review (the store review window)" },
+    { "version": "2.3.1", "build": "172", "runtime": "2.3.0", "note": "built 2026-12-25 from b0ebfebef (fixes embedded: old first-photo path, challenge first, Today mounted once), not in the store yet; same runtime as 2.3.0, no native change" }
   ],
   "android": [
     { "version": "2.2.2", "build": "309", "runtime": "2.2.2" },
@@ -18,6 +19,7 @@
     { "version": "2.2.8", "build": "317", "runtime": "2.2.7", "note": "built 2026-12-21 for Play (version name 2.2.8, same runtime as 2.2.7, no native change)" },
     { "version": "2.2.9", "build": "318", "runtime": "2.2.7", "note": "built 2026-12-22 (owner), not in Play yet; same runtime as 2.2.7, no native change" },
     { "version": "2.3.0", "build": "319", "runtime": "2.3.0", "note": "built 2026-12-24 for the internal testing track, not in Play yet; new runtime: expo-store-review (the store review window)" },
+    { "version": "2.3.1", "build": "320", "runtime": "2.3.0", "note": "built 2026-12-25 from b0ebfebef (fixes embedded: old first-photo path, challenge first, Today mounted once), not in Play yet; same runtime as 2.3.0, no native change" },
     { "version": "2.2.0", "build": "304", "runtime": "2.2.0", "skip": "SDK 53 binary: SDK 58 updates crash it; Expo serves it rollBackToEmbedded (below the 2.2.2 minimum)" }
   ]
 }
