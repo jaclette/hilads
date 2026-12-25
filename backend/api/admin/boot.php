@@ -203,6 +203,8 @@ if ($uri === '/admin' || $uri === '/admin/') {
 
 } elseif ($uri === '/admin/first-session') {
     require __DIR__ . '/first_session.php';
+} elseif ($uri === '/admin/screens') {
+    require __DIR__ . '/screens.php';
 } elseif ($uri === '/admin/polls') {
     require __DIR__ . '/polls.php';
 

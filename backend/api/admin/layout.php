@@ -368,6 +368,7 @@ function admin_menu(): array
         ['growth', 'Growth', [
             ['/admin/arrivals', 'Arrivals', 'door', '#^/admin/arrivals#', 'arrivals'],
             ['/admin/first-session', 'First session', 'users', '#^/admin/first-session#', 'firstsession'],
+            ['/admin/screens', 'Screens', 'list', '#^/admin/screens#', null],
             ['/admin/push', 'Push', 'bell', '#^/admin/push#', null],
             ['/admin/polls', 'Polls', 'question', '#^/admin/polls#', 'polls'],
             ['/admin/email', 'Email', 'mail', '#^/admin/email#', null],
