@@ -107,6 +107,9 @@ final class Hi
      */
     public static function channelState(string $identityKey, ?string $userId, ?string $guestId, string $channel): array
     {
+        // Shared answers counted once, where written, read once seen in either chat (HiUnread, 2026-12-25).
+        $new = HiUnread::state($identityKey, $userId, $guestId, $channel);
+        if ($new !== null) return $new;
         $mention = $userId !== null ? json_encode([['userId' => $userId]]) : json_encode([['guestId' => (string) $guestId]]);
         $stmt = Database::pdo()->prepare("
             SELECT count(*) AS unread,
@@ -547,16 +550,19 @@ final class Hi
             $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
-    /** Pure: the icon's number and dot from each part (unit-tested). */
+    /** Pure: the icon's number (the Hi screen's numbers added up) and dot from each part (unit-tested). */
     public static function tally(array $dms, array $plans, ?array $city, array $world, ?int $cityChannel, array $muted): array
     {
-        $dmN = count(array_filter($dms, static fn($d) => $d['unread'] > 0 && !isset($muted['dm:' . $d['conversationId']])));
-        $plN = count(array_filter($plans, static fn($p) => $p['unread'] > 0 && !isset($muted['event:' . $p['channelId']])));
+        $dmsOn   = array_values(array_filter($dms, static fn($d) => $d['unread'] > 0 && !isset($muted['dm:' . $d['conversationId']])));
+        $plansOn = array_values(array_filter($plans, static fn($p) => $p['unread'] > 0 && !isset($muted['event:' . $p['channelId']])));
+        $dmN = count($dmsOn);
+        $plN = count($plansOn);
         $cityOn  = $city !== null && !isset($muted['city_' . $cityChannel]);
         $worldOn = !isset($muted['world']);
-        $chN = ($cityOn && $city['mentions'] > 0 ? 1 : 0) + ($worldOn && $world['mentions'] > 0 ? 1 : 0);
         return [
-            'count' => $dmN + $plN + $chN,
+            // The sum of the numbers the Hi screen shows (owner, 2026-12-25; was one per conversation, so the icon and
+            // the rows disagreed): each DM's and plan's unread, the mentions in my city and World.
+            'count' => HiUnread::iconCount($dmsOn, $plansOn, $cityOn ? (int) $city['mentions'] : 0, $worldOn ? (int) $world['mentions'] : 0),
             'dot'   => ($cityOn && $city['unread'] > 0) || ($worldOn && $world['unread'] > 0),
             'dms'   => $dmN, 'plans' => $plN,
             'city'  => $city !== null ? $city + ['muted' => !$cityOn] : null,

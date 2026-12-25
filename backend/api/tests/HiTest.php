@@ -20,10 +20,11 @@ final class HiTest extends TestCase
         $this->assertFalse($t['dot']);
     }
 
-    public function testNumberCountsConversationsNotMessages(): void
+    public function testNumberIsTheSumOfTheHiScreenNumbers(): void
     {
+        // 2026-12-25 (owner): the icon is the sum of what the Hi screen shows (was one per conversation).
         $t = Hi::tally([$this->dm('a', 5), $this->dm('b', 0)], [$this->plan('p', 4)], ['unread' => 9, 'mentions' => 2], ['unread' => 0, 'mentions' => 0], 20, []);
-        $this->assertSame(3, $t['count']);   // one DM + one plan + the city (mentioned)
+        $this->assertSame(11, $t['count']);   // 5 in the DM + 4 in the plan + 2 mentions in the city
         $this->assertTrue($t['dot']);
     }
 

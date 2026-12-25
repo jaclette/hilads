@@ -157,6 +157,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/ProfileViews.php';
     require_once __DIR__ . '/../src/HiQuestionsI18n.php';
     require_once __DIR__ . '/../src/HiShare.php';
+    require_once __DIR__ . '/../src/HiUnread.php';
     require_once __DIR__ . '/../src/HiAnswersI18n.php';
     require_once __DIR__ . '/../src/HiAnswers.php';
     require_once __DIR__ . '/../src/StoreReview.php';
@@ -417,6 +418,7 @@ require_once __DIR__ . '/../src/PeopleSeen.php';
 require_once __DIR__ . '/../src/ProfileViews.php';
 require_once __DIR__ . '/../src/HiQuestionsI18n.php';
 require_once __DIR__ . '/../src/HiShare.php';
+require_once __DIR__ . '/../src/HiUnread.php';
 require_once __DIR__ . '/../src/HiAnswersI18n.php';
 require_once __DIR__ . '/../src/HiAnswers.php';
 require_once __DIR__ . '/../src/StoreReview.php';

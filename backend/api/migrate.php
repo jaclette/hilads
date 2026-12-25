@@ -6692,4 +6692,13 @@ run($pdo, "CREATE INDEX IF NOT EXISTS review_requests_user_idx ON review_request
 run($pdo, "ALTER TABLE likes_card_seen ENABLE ROW LEVEL SECURITY", 'likes_card_seen rls');
 run($pdo, "ALTER TABLE review_requests ENABLE ROW LEVEL SECURITY", 'review_requests rls');
 
+// Hi unread, once and where written (owner, 2026-12-25, HiUnread): written_in = 'world' for a shared answer or reply
+// typed in World (stored in its city chat), NULL = written in the chat that stores it. Backfill: replies typed in World,
+// from their reply notification (scope 'world'); answers have no record of it and stay NULL.
+// Reversal: ALTER TABLE messages DROP COLUMN written_in;
+run($pdo, "ALTER TABLE messages ADD COLUMN IF NOT EXISTS written_in TEXT", 'messages.written_in');
+run($pdo, "UPDATE messages m SET written_in = 'world' FROM notifications n
+           WHERE n.type = 'hi_answer_reply' AND n.data->>'scope' = 'world' AND n.data->>'replyId' = m.id
+             AND m.world_thread IS NOT NULL AND m.written_in IS NULL", 'messages.written_in backfill (replies typed in World)');
+
 echo "\nDone.\n";

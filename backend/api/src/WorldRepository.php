@@ -48,8 +48,12 @@ class WorldRepository
      * yet → everything counts (epoch fallback). Curated system messages don't
      * inflate the badge. Rides idx_messages_channel_type_time.
      */
+    /** The oldest unread message per channel, from the last unreadCounts() call (HiUnread only). */
+    public static array $first = [];
+
     public static function unreadCounts(string $identityKey, ?string $guestId, ?string $userId, array $channelIds): array
     {
+        self::$first = [];
         $out  = [];
         $stmt = Database::pdo()->prepare("
             SELECT COUNT(*) AS n
@@ -67,6 +71,9 @@ class WorldRepository
               )
         ");
         foreach ($channelIds as $cid) {
+            // The same rules as the Hi screen (HiUnread, 2026-12-25): shared answers once, where written.
+            $hi = HiUnread::state($identityKey, $userId ?: null, $userId ? null : ($guestId ?: null), self::dbKey($cid));
+            if ($hi !== null) { $out[(string) $cid] = $hi['unread']; self::$first[(string) $cid] = $hi['firstUnreadId']; continue; }
             $stmt->execute([
                 ':cid' => self::dbKey($cid), ':ik' => $identityKey,
                 ':gid' => $guestId ?: null,  ':uid' => $userId ?: null,

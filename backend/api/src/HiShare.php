@@ -57,8 +57,14 @@ final class HiShare
     }
 
     /** Marks a just-posted text row as shared (an answer: its own thread; a reply: the answer's). */
-    public static function mark(string $messageId, array $target): void
+    public static function mark(string $messageId, array $target, string $where = 'city'): void
     {
+        // written_in (2026-12-25): 'world' for a row typed in World, so it counts unread there, not in its city chat.
+        if (class_exists('HiUnread') && HiUnread::ready()) {
+            Database::pdo()->prepare("UPDATE messages SET world_thread = ?, world_day = ?::date, written_in = ? WHERE id = ?")
+                ->execute([$target['thread'] ?? $messageId, $target['day'], $where === 'world' ? 'world' : null, $messageId]);
+            return;
+        }
         Database::pdo()->prepare("UPDATE messages SET world_thread = ?, world_day = ?::date WHERE id = ?")
             ->execute([$target['thread'] ?? $messageId, $target['day'], $messageId]);
     }

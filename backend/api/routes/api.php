@@ -260,8 +260,9 @@ function broadcastDmMessageDeletedToWs(string $conversationId, string $messageId
 function hiShareAfterPost(array $message, array $target, ?array $sender, string $nickname, string $where, string $content): array
 {
     try {
-        HiShare::mark((string) $message['id'], $target);
-        $rows = [$message + ['worldThread' => $target['thread'] ?? (string) $message['id']]];
+        HiShare::mark((string) $message['id'], $target, $where);
+        // writtenIn: where it was typed; the app's live badge counts it on that tab only (2026-12-25).
+        $rows = [$message + ['worldThread' => $target['thread'] ?? (string) $message['id'], 'writtenIn' => $where === 'world' ? 'world' : 'city']];
         HiShare::decorate($rows);
         $message = $rows[0];
         broadcastMessageToWs(WorldRepository::WORLD_ID, $message);
@@ -4838,7 +4839,9 @@ $router->add('GET', '/api/v1/unread', function () {
         Response::json(['unread' => []]);
     }
     $norm   = array_map(fn($c) => is_numeric($c) ? (int) $c : (string) $c, $channels);
-    Response::json(['unread' => WorldRepository::unreadCounts($ik, $guestId, $userId, $norm)]);
+    $unread = WorldRepository::unreadCounts($ik, $guestId, $userId, $norm);
+    // first: the oldest unread message per chat, where the chat opens (2026-12-25; older apps ignore it).
+    Response::json(['unread' => $unread, 'first' => (object) WorldRepository::$first]);
 });
 
 // ── Hi: one place for conversations and people (2026-11-30, src/Hi.php) ──────

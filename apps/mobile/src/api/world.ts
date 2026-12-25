@@ -74,6 +74,22 @@ export async function markChannelRead(channelId: string, guestId: string): Promi
 }
 
 // Batch unread counts. channelIds = [cityChannelId, 'world']. → { [id]: count }
+/**
+ * Unread counts and, from a 2026-12-25 server, the oldest unread message per chat (where it opens). Same rules as the
+ * Hi screen: a shared answer counts once, where it was written.
+ */
+export async function fetchUnreadState(channelIds: string[], guestId: string): Promise<{ unread: Record<string, number>; first: Record<string, string | null> }> {
+  const q = new URLSearchParams();
+  for (const c of channelIds) q.append('channels[]', String(c));
+  if (guestId) q.set('guestId', guestId);
+  try {
+    const data = await api.get<{ unread?: Record<string, number>; first?: Record<string, string | null> }>(`/unread?${q}`);
+    return { unread: data.unread ?? {}, first: data.first ?? {} };
+  } catch {
+    return { unread: {}, first: {} };
+  }
+}
+
 export async function fetchUnread(channelIds: string[], guestId: string): Promise<Record<string, number>> {
   const q = new URLSearchParams();
   for (const c of channelIds) q.append('channels[]', String(c));

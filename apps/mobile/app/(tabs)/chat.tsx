@@ -30,7 +30,8 @@ import { canAccessProfile } from '@/lib/profileAccess';
 import { localizeCityName, shortCityName } from '@/i18n/cityName';
 import { useMessages } from '@/hooks/useMessages';
 import { fetchMessages, sendMessage, sendImageMessage, toggleChannelReaction } from '@/api/channels';
-import { fetchWorldMessages, sendWorldMessage, toggleWorldReaction, fetchWorldArrivals, markChannelRead, fetchUnread, type WorldArrival } from '@/api/world';
+import { fetchWorldMessages, sendWorldMessage, toggleWorldReaction, fetchWorldArrivals, markChannelRead, fetchUnreadState, type WorldArrival } from '@/api/world';
+import { liveBadgeTab, markerIndex } from '@/features/hi/unread';
 import { fetchCityEvents, fetchCanCreateEvent } from '@/api/events';
 import type { HiladsEvent , Message, ReplyRef, MentionRef } from '@/types';
 import { socket } from '@/lib/socket';
@@ -131,6 +132,9 @@ export default function ChatTab() {
   // The Hi chat (2026-11-23 rebuild): the header's live counts, the unread marker, scroll-to-latest.
   const [hiCounts, setHiCounts] = useState<HiHeader | null>(null);
   const [unreadMark, setUnreadMark] = useState(0);
+  // The first unread message (the server's), where the marker goes and the chat opens.
+  const [markerAt, setMarkerAt] = useState<string | null>(null);
+  const firstUnread = useRef<{ city: string | null; world: string | null }>({ city: null, world: null });
   const [awayFromLatest, setAwayFromLatest] = useState(false);
   const [newBelow, setNewBelow] = useState(0);
 
@@ -388,8 +392,12 @@ export default function ChatTab() {
   useEffect(() => {
     if (firstScope.current) { firstScope.current = false; return; }
     const scope = channelScope;
-    // Where the unread ones start, until the next switch.
+    // Where the unread ones start, until the next switch (and the chat scrolls there).
     setUnreadMark(scope === 'world' ? worldUnread : cityUnread);
+    const startAt = (scope === 'world' ? worldUnread : cityUnread) > 0 ? (scope === 'world' ? firstUnread.current.world : firstUnread.current.city) : null;
+    setMarkerAt(startAt);
+    if (startAt) pendingScroll.current = startAt;
+    if (scope === 'world') firstUnread.current.world = null; else firstUnread.current.city = null;
     setHiCounts(null);
     if (scope === 'world') {
       track('world_channel_viewed');
@@ -414,9 +422,27 @@ export default function ChatTab() {
   // watched is seen), so the header icon's dot clears (2026-11-30). The other scope keeps its unread.
   useFocusEffect(useCallback(() => {
     const target = channelScope === 'world' ? 'world' : channelId;
-    if (identity?.guestId && target) markChannelRead(String(target), identity.guestId);
+    // Opened (from Hi, a badge, a push): the unread state first, so the marker and the scroll land on the first unread
+    // message, then this chat is marked read (2026-12-25; the read used to land first and wipe it).
+    const gid = identity?.guestId;
+    if (gid && channelId) {
+      fetchUnreadState([channelId, 'world'], gid).then(({ unread: u, first }) => {
+        setCityUnread(Math.min(u[String(channelId)] ?? 0, 999));
+        setWorldUnread(Math.min(u.world ?? 0, 999));
+        setUnreadMark(m => m || Math.min((channelScope === 'world' ? u.world : u[String(channelId)]) ?? 0, 999));
+        // Where each chat's unread starts (2026-12-25): the marker goes there and the chat opens scrolled to it.
+        firstUnread.current = { city: first[String(channelId)] ?? null, world: first.world ?? null };
+        const here = channelScope === 'world' ? firstUnread.current.world : firstUnread.current.city;
+        if (here && !pendingScroll.current) { setMarkerAt(here); pendingScroll.current = here; }
+      }).catch(() => {}).finally(() => {
+        if (target) markChannelRead(String(target), gid);
+        // This tab is now read: its count and start go (the marker on screen stays until the next open).
+        if (channelScope === 'world') { setWorldUnread(0); firstUnread.current.world = null; }
+        else { setCityUnread(0); firstUnread.current.city = null; }
+      });
+    } else if (gid && target) markChannelRead(String(target), gid);
     return () => { if (identity?.guestId && target) markChannelRead(String(target), identity.guestId); };
-  }, [channelScope, channelId, identity?.guestId]));
+  }, [channelScope, channelId, identity?.guestId])); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep World pills (online / arrivals) fresh - the aggregate is server-cached,
   // so a single fetch on entry can be stale. Re-poll every 30s while viewing World.
@@ -433,11 +459,7 @@ export default function ChatTab() {
   useEffect(() => {
     if (!sessionId || !identity?.guestId || !channelId) return;
     socket.joinWorld(sessionId);
-    fetchUnread([channelId, 'world'], identity.guestId).then(u => {
-      setCityUnread(Math.min(u[String(channelId)] ?? 0, 999));
-      setWorldUnread(Math.min(u.world ?? 0, 999));
-      setUnreadMark(m => m || Math.min((channelScope === 'world' ? u.world : u[String(channelId)]) ?? 0, 999));
-    }).catch(() => {});
+    // Badges are seeded each time the chat is opened (below, before it is marked read).
   }, [sessionId, identity?.guestId, channelId]);
 
   // Unread badge for the channel the user is NOT currently viewing (useMessages
@@ -452,8 +474,11 @@ export default function ChatTab() {
       // absent type as text or the World/City unread badges never bump for chat.
       const isChat = m.type == null || m.type === 'text' || m.type === 'image';
       if (!isChat || mine) return;
-      if (cid === 'world' && channelScope !== 'world') setWorldUnread(u => Math.min(u + 1, 999));
-      else if (channelScope === 'world' && (cid === String(channelId) || cid === `city_${channelId}`)) setCityUnread(u => Math.min(u + 1, 999));
+      // A shared answer or reply reaches both rooms: it counts once, on the tab where it was written (2026-12-25).
+      const room = cid === 'world' ? 'world' : (cid === String(channelId) || cid === `city_${channelId}`) ? 'city' : null;
+      const tab = room ? liveBadgeTab(room, m) : null;
+      if (tab === 'world' && channelScope !== 'world') setWorldUnread(u => Math.min(u + 1, 999));
+      else if (tab === 'city' && channelScope === 'world') setCityUnread(u => Math.min(u + 1, 999));
     });
   }, [channelScope, channelId, identity?.guestId, account?.id]);
 
@@ -611,13 +636,18 @@ export default function ChatTab() {
       && !m.deletedAt
     );
     const sorted = chat.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt));
-    // The unread marker above the newest unread ones (a local row, never sent).
-    if (unreadMark > 0 && unreadMark < sorted.length) {
+    // The unread marker right below the first unread message as drawn (the server's, 2026-12-25), else above the
+    // newest unread ones by count (an older server). A local row, never sent.
+    const byId = markerIndex(sorted, markerAt);
+    if (byId > 0) {
+      sorted.splice(byId, 0, { type: 'unread_marker', localId: 'unread-marker', content: String(unreadMark || 1),
+                               createdAt: sorted[byId - 1]?.createdAt } as unknown as Message);
+    } else if (!markerAt && unreadMark > 0 && unreadMark < sorted.length) {
       sorted.splice(unreadMark, 0, { type: 'unread_marker', localId: 'unread-marker', content: String(unreadMark),
                                      createdAt: sorted[unreadMark - 1]?.createdAt } as unknown as Message);
     }
     return sorted;
-  }, [messages, unreadMark]);
+  }, [messages, unreadMark, markerAt]);
   const allRef = useRef<Message[]>([]);
   allRef.current = allMessages;
 
@@ -1019,8 +1049,9 @@ export default function ChatTab() {
         <View style={styles.inset}>
           <Segmented
             options={[
-              { key: 'city' as const, label: shortCityName(city.name), flag: city.country, badge: cityUnread, picker: true },
-              { key: 'world' as const, label: t('world.tab'), icon: 'globe-outline', badge: worldUnread },
+              // Something new on the other tab: a dot on it (2026-12-25; was a number that could count a shared answer twice).
+              { key: 'city' as const, label: shortCityName(city.name), flag: city.country, dot: channelScope === 'world' && cityUnread > 0, picker: true },
+              { key: 'world' as const, label: t('world.tab'), icon: 'globe-outline', dot: channelScope !== 'world' && worldUnread > 0 },
             ]}
             value={channelScope === 'world' ? 'world' : 'city'}
             onChange={k => (k === 'world' ? switchScope('world') : channelScope === 'world' ? switchScope('city') : router.push('/switch-city' as never))}

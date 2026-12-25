@@ -569,6 +569,9 @@ export interface Message {
   hiAnswer?: HiAnswer;
   /** A reply under a shared answer: that answer's id (it shows under the answer, in both chats). */
   threadOf?: string;
+  /** Shared rows: the answer's id (its own for an answer); writtenIn: where it was typed (live broadcasts, 2026-12-25). */
+  worldThread?: string;
+  writtenIn?: 'world' | 'city';
   replyTo?: ReplyRef;             // snapshot of the message this is a reply to
   mentions?: MentionRef[];        // @mentions resolved to current usernames by the backend
   reactions?: Reaction[];         // emoji reactions (empty array = none)
