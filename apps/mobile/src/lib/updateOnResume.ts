@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import * as Updates from 'expo-updates';
 import { track } from '@/services/analytics';
+import { isCritical, markApplyViaResume } from '@/lib/launchMetrics';
 
 /**
  * Updates on resume (2026-12-25): an update is only applied at a full start, and Android keeps the app alive in the
@@ -26,11 +27,25 @@ export function useUpdateOnResume(): void {
       busy = true;
       (async () => {
         try {
-          const check = await Updates.checkForUpdateAsync();
+          const t0 = Date.now();
+          let check: Awaited<ReturnType<typeof Updates.checkForUpdateAsync>>;
+          try { check = await Updates.checkForUpdateAsync(); } catch (e) {
+            track('update_check_started', { source: 'resume', result: 'error', check_ms: Date.now() - t0 });
+            throw e;
+          }
+          track('update_check_started', { source: 'resume', result: check.isAvailable ? 'available' : 'none', check_ms: Date.now() - t0,
+            critical: check.isAvailable ? isCritical(check.manifest) : null });
           if (!check.isAvailable) return;
-          const got = await Updates.fetchUpdateAsync();
+          const t1 = Date.now();
+          let got: Awaited<ReturnType<typeof Updates.fetchUpdateAsync>>;
+          try { got = await Updates.fetchUpdateAsync(); } catch (e) {
+            track('update_downloaded', { source: 'resume', result: 'error', ms: Date.now() - t1 });
+            throw e;
+          }
+          track('update_downloaded', { source: 'resume', result: got.isNew ? 'downloaded' : 'nothing', ms: Date.now() - t1 });
           if (!got.isNew) return;
           track('app_update_on_resume', { away_min: Math.round(away / 60000) });
+          await markApplyViaResume();
           await Updates.reloadAsync();
         } catch { /* offline: the next start applies it */ } finally { busy = false; }
       })();

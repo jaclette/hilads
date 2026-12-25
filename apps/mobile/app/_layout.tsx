@@ -1,6 +1,7 @@
 import '@/polyfills'; // must be first - polyfills WeakRef for Hermes + old arch
 import { WelcomeAfterSignup } from '@/features/onboarding/WelcomeAfterSignup';
 import { useUpdateOnResume } from '@/lib/updateOnResume';
+import { startLaunchMetrics } from '@/lib/launchMetrics';
 import '@/i18n';       // init i18next (sync, device-locale default) before any render
 import { useFriendsSync } from '@/features/friends/store';
 import { JustFriendsBanner } from '@/features/friends/FriendsUI';
@@ -86,6 +87,8 @@ function RootLayoutInner() {
 
   // Android: an invite code carried through the Play Store (install referrer), once per install.
   useEffect(() => { void captureInstallReferrer(); }, []);
+  // Launch measurement (2026-12-25): events only, nothing waits on it (src/lib/launchMetrics.ts).
+  useEffect(() => { startLaunchMetrics(); }, []);
 
   // Reconcile the account's theme when it loads. A saved theme is the
   // cross-device source of truth → apply it (setTheme refreshes the local cache).

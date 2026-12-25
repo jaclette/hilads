@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useSegments } from 'expo-router';
 import { trackScreen } from '@/services/analytics';
+import { noteFirstScreen } from '@/lib/launchMetrics';
 
 /**
  * One `$screen` per route change, named by the route pattern without groups:
@@ -17,5 +18,6 @@ export function useScreenTracking(): void {
     const from = last.current;
     last.current = name;
     trackScreen(name, { from_screen: from });
+    noteFirstScreen(name);
   }, [name]);
 }

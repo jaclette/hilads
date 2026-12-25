@@ -21,6 +21,12 @@ export type AnalyticsEvent =
   | 'welcome_closed'                // { how: x | later, entry }
   | 'welcome_notify_tapped'         // { result }
   | 'app_update_on_resume'          // { away_min } back from the background, restarting into an update
+  | 'app_launched'                  // { native_ms, update_id, embedded, emergency, first_launch, critical, check_mode } once per start of our code
+  | 'update_check_started'          // { source: launch | resume, result: available | none | error, check_ms } sent once the result is known
+  | 'update_downloaded'             // { source, result: downloaded | nothing | rollback | error | cut, ms }
+  | 'update_applied'                // { from, to, via: launch | resume } the code changed since the last launch
+  | 'first_screen_shown'            // { screen, native_ms, boot_ms, total_ms }
+  | 'launch_abandoned'              // { phase: check | download | other, waited_ms, at } a native start that never reached our code
   | 'likes_thanks_tapped'           // { others } "Say thanks to…" in the photo viewer opened by the likes card
   | 'translate_open'
   | 'text_menu_opened'

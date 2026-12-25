@@ -2,7 +2,7 @@
 # The ONLY way to publish an app update (2026-12-14, after iPhones on the App Store build sat on runtime 2.2.0
 # for a week while every update went to 2.2.2 and nobody saw it).
 #
-#   scripts/publish-update.sh -m "What changed (commit)" [-p ios|android|all] [--dry-run]
+#   scripts/publish-update.sh -m "What changed (commit)" [-p ios|android|all] [--critical] [--dry-run]
 #
 # 1. Prints the builds live in the stores (store-builds.json) with their update runtime, checked against the
 #    local .ipa / .aab when present: stops on any mismatch, and when the runtime app.json would publish to is
@@ -26,17 +26,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MSG=""; PLATFORM="all"; DRY=0; NATIVE_OK=0
+MSG=""; PLATFORM="all"; DRY=0; NATIVE_OK=0; CRITICAL=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -m) MSG="$2"; shift 2 ;;
     -p) PLATFORM="$2"; shift 2 ;;
     --dry-run) DRY=1; shift ;;
     --native-ok) NATIVE_OK=1; shift ;;
+    --critical) CRITICAL=1; shift ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-[ -n "$MSG" ] || { echo 'Usage: scripts/publish-update.sh -m "message" [-p ios|android|all] [--dry-run]' >&2; exit 2; }
+[ -n "$MSG" ] || { echo 'Usage: scripts/publish-update.sh -m "message" [-p ios|android|all] [--critical] [--dry-run]' >&2; exit 2; }
 case "$PLATFORM" in ios|android|all) ;; *) echo "-p must be ios, android or all" >&2; exit 2 ;; esac
 
 PROJECT_ID=$(python3 -c "import json;print(json.load(open('app.json'))['expo']['extra']['eas']['projectId'])")
@@ -127,6 +128,7 @@ if [ -n "$NATIVE" ]; then
   [ "$NATIVE_OK" = 1 ] || { echo "   STOP (rule c): guard them with requireOptionalNativeModule, then rerun with --native-ok (or make a new store build and runtime)"; exit 1; }
 fi
 echo "== Will publish to:"; sed 's/^/   /' "$WORK/targets"
+echo "== Critical: $([ "$CRITICAL" = 1 ] && echo 'YES (extra.updateCritical = true: builds that read it make the player wait for it)' || echo no)"
 
 echo "== Before: what phones get now (rollback points)"
 while read -r p rt; do echo "   $p $rt: $(live_update "$p" "$rt")"; done < "$WORK/targets" | tee "$WORK/before"
@@ -149,15 +151,33 @@ if [ "$DRY" = 1 ]; then echo "== Dry run: nothing published"; exit 0; fi
 STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 while read -r p rt; do
   echo "== Publishing $p, runtime $rt"
-  python3 - "$p" "$rt" <<'EOF'
+  python3 - "$p" "$rt" "$CRITICAL" <<'EOF'
 import json, sys
-p, rt = sys.argv[1], sys.argv[2]
+p, rt, critical = sys.argv[1], sys.argv[2], sys.argv[3] == '1'
 a = json.load(open('app.json'))
 a['expo'].setdefault(p, {})['runtimeVersion'] = rt
+# --critical (2026-12-25): the app reads it in the update's manifest (extra.expoClient.extra.updateCritical).
+a['expo'].setdefault('extra', {})['updateCritical'] = critical
 open('app.json', 'w').write(json.dumps(a, indent=2, ensure_ascii=False) + '\n')
 EOF
-  npx eas update --channel production --environment production --platform "$p" --non-interactive --message "$MSG ($p $rt)"
+  npx eas update --channel production --environment production --platform "$p" --non-interactive --message "$MSG ($p $rt)" 2>&1 | tee "$WORK/eas-$p-$rt.log"
   restore
+  # The bundle size, recorded per publish (2026-12-25): eas update leaves its export in dist/. gzip -9 approximates
+  # what a phone downloads for the code; assets are only fetched when they changed.
+  hbc=$(ls dist/_expo/static/js/"$p"/*.hbc 2>/dev/null | head -1 || true)
+  bytes=0; gz=0
+  if [ -n "$hbc" ]; then bytes=$(stat -f%z "$hbc"); gz=$(gzip -9c "$hbc" | wc -c | tr -d ' '); fi
+  assets_kb=$(du -sk dist/assets 2>/dev/null | cut -f1 || echo 0)
+  group=$(grep "Update group ID" "$WORK/eas-$p-$rt.log" | awk '{print $4}' | tail -1 || true)
+  uid=$(grep -iE "^(ios|android) update ID" "$WORK/eas-$p-$rt.log" | awk '{print $4}' | tail -1 || true)
+  echo "   size: bundle $((bytes / 1024)) KB, gzip $((gz / 1024)) KB, assets $assets_kb KB"
+  python3 -c '
+import json, sys, datetime
+p, rt, group, uid, b, gz, akb, crit, msg = sys.argv[1:]
+print(json.dumps({"at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "platform": p, "runtime": rt,
+                  "group": group or None, "update_id": uid or None, "bundle_bytes": int(b), "bundle_gzip_bytes": int(gz),
+                  "assets_kb": int(akb), "critical": crit == "1", "message": msg}, ensure_ascii=False))' \
+    "$p" "$rt" "$group" "$uid" "$bytes" "$gz" "$assets_kb" "$CRITICAL" "$MSG" >> scripts/update-history.jsonl
 done < "$WORK/targets"
 
 # ── 4. Check with Expo what phones get now ───────────────────────────────────
