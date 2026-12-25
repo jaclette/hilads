@@ -13,6 +13,8 @@ import { answerPushAsk, canAskPush, markPushAskShown, pushBlocked } from './push
  * already said no for good); Not now or the cross closes it and counts as a refusal. One card a day, three refusals
  * at most, shared with the other moments (pushAsk.ts). `today`: the challenge day shown (YYYY-MM-DD).
  */
+const inflight = new Map<string, Promise<boolean>>();
+
 export function PushAskTodayCard({ today }: { today: string | null }) {
   const { t } = useTranslation('common');
   const styles = useThemedStyles(makeStyles);
@@ -27,9 +29,18 @@ export function PushAskTodayCard({ today }: { today: string | null }) {
     if (!day2 || !id || checked.current === `${id}|${today}`) return;
     checked.current = `${id}|${today}`;
     void (async () => {
-      if (!(await canAskPush(id, 'day2'))) return;
+      // One check per account and day for the whole app (2026-12-25): two Today screens mounted at launch both passed
+      // canAskPush before either wrote the day, so every card counted twice (18 "shown" for 9 people). The second waits
+      // for the first and then sees today's mark.
+      const k = `${id}|${today}`;
+      const prev = inflight.get(k);
+      if (prev) { if (await prev) { setBlocked(await pushBlocked()); setShow(true); } return; }
+      let done: (v: boolean) => void = () => {};
+      inflight.set(k, new Promise<boolean>(r => { done = r; }));
+      if (!(await canAskPush(id, 'day2'))) { done(false); return; }
       setBlocked(await pushBlocked());
       await markPushAskShown(id, 'day2');
+      done(true);
       setShow(true);
     })();
   }, [day2, id, today]);

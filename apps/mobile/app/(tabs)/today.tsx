@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View, StyleSheet, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -83,6 +83,27 @@ function TodayContent() {
     setRefreshing(false);
   }, [daily]);
 
+  // No photo today yet (or not loaded yet): the day's challenge comes first and every card goes below it (owner,
+  // 2026-12-25, after new players stopped posting with two cards above the challenge). Once posted, the cards lead.
+  const challengeFirst = !daily.data?.myProof;
+  const cards = (
+    <Fragment key="cards">
+      {!!account && <LikesCard photoRemoved={daily.data?.myProof?.status === 'removed' || daily.data?.myProof?.status === 'rejected'} />}
+      {!!account && <NextStepCard />}
+      <TodayFriends signedIn={!!account} />
+      <WinnerCard today={daily.data} />
+      <WhileAwayCard />
+      <ResultsCard />
+    </Fragment>
+  );
+  const ticketBlock = (
+      <View key="ticket" onLayout={e => { ticketBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
+        <TodayTicket data={daily.data} countries={countries} loading={daily.loading} error={daily.error} secondsLeft={daily.secondsLeft} visible={ticketVisible} onReload={daily.reload} />
+        {/* The daily winner trial (2026-12-23): "Today's winner sets the challenge of [day]", for everyone. */}
+        <WinnerTrialLine target={daily.data?.challenge?.winnerSets} />
+      </View>
+  );
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       {/* The header, fixed: the logo row, then the brand line (stays visible while scrolling). */}
@@ -100,18 +121,10 @@ function TodayContent() {
         {/* Friends today (2026-12-23): who posted, the streaks for two; no friend yet, three suggestions. */}
         {/* Your next step (2026-12-24): accounts only, above the friends bar and the day's challenge. */}
         {/* Rate Hilads (2026-12-24): "N people loved your photo", the happy moment for the store's own review window. */}
-        {!!account && <LikesCard photoRemoved={daily.data?.myProof?.status === 'removed' || daily.data?.myProof?.status === 'rejected'} />}
-        {!!account && <NextStepCard />}
-        <TodayFriends signedIn={!!account} />
-        <WinnerCard today={daily.data} />
-        <WhileAwayCard />
-        <ResultsCard />
         {/* The guest reminder card left on 2026-12-24 (1 tap for 84 views): the guest welcome screen replaces it (features/guestWelcome). */}
-        <View onLayout={e => { ticketBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
-          <TodayTicket data={daily.data} countries={countries} loading={daily.loading} error={daily.error} secondsLeft={daily.secondsLeft} visible={ticketVisible} onReload={daily.reload} />
-          {/* The daily winner trial (2026-12-23): "Today's winner sets the challenge of [day]", for everyone. */}
-          <WinnerTrialLine target={daily.data?.challenge?.winnerSets} />
-        </View>
+        {/* No photo today (2026-12-25, owner): the challenge first, its button visible without scrolling on a small phone,
+            the cards right after it. Keyed siblings: switching the order moves them, never remounts them. */}
+        {(challengeFirst ? [ticketBlock, cards] : [cards, ticketBlock])}
         {/* Notifications off, from the day after sign-up (2026-12-24): our own small ask, dismissible. */}
         <PushAskTodayCard today={daily.data?.challenge?.date ?? null} />
         {/* What's Hilads? (2026-12-19): a quiet link for a guest, or an account that hasn't played (no photo today, no streak). */}

@@ -28,6 +28,7 @@ const listeners = new Set<() => void>();
 export function useLikesCardShowing(): boolean {
   return useSyncExternalStore(l => { listeners.add(l); return () => listeners.delete(l); }, () => showing);
 }
+let handledBatch = 0;
 const setShowing = (v: boolean) => { if (showing !== v) { showing = v; listeners.forEach(l => l()); } };
 
 export function LikesCard({ photoRemoved }: { photoRemoved: boolean }) {
@@ -50,6 +51,10 @@ export function LikesCard({ photoRemoved }: { photoRemoved: boolean }) {
   useEffect(() => {
     if (!card) return;
     setShowing(true);
+    // Once per batch (2026-12-25): Today can mount twice at launch and both fetch before the first "seen" lands, so
+    // the same batch came back twice (56 "shown" for 23 people). The card may show again; it counts and asks once.
+    if (card.batch <= handledBatch) return;
+    handledBatch = card.batch;
     track('likes_card_shown', { likes: card.count, countries: card.countries.join(','), n_countries: card.countries.length });
     void api.post('/me/likes-card/seen', { batch: card.batch }).catch(() => {});
     // The store's window about two seconds after the card is on screen, never on another screen.
