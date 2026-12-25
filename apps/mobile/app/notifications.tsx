@@ -35,6 +35,7 @@ import { CATEGORY_ICON } from '@/features/notifications/categories';
 import { Ionicons } from '@expo/vector-icons';
 import { patchNotifCounts, refreshNotifCounts, useNotifCounts } from '@/features/notifications/counts';
 import { PushOffBanner } from '@/features/notifications/PushOffBanner';
+import { openRoute } from '@/lib/nav';
 
 type Filter = 'all' | 'friends' | NotifCategory;
 /** The Friends filter (2026-12-23): requests and accepts, whatever their category. */
@@ -137,7 +138,7 @@ export default function NotificationsScreen() {
     const link = inboxLink(item);
     if (!link) return;
     if (link.startsWith('/user/') && !canAccessProfile(account)) return;
-    router.push(link as never);
+    openRoute(link);
   };
   const toggleRead = (item: InboxItem) => {
     readLocally(item.ids, !item.read);

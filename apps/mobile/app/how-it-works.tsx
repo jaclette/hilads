@@ -11,6 +11,7 @@ import { PlayCard, BonusDivider, BonusCard } from '@/features/scoring/PointsCard
 import { useScoringPoints, seasonEnd, seasonStart } from '@/features/scoring/points';
 import { useDailyToday } from '@/hooks/useDaily';
 import { track } from '@/services/analytics';
+import { openRoute } from '@/lib/nav';
 
 /**
  * How Hilads works (docs/mockups/hilads_how_it_works_mockup.html), opened from World's
@@ -38,7 +39,7 @@ export default function HowItWorksScreen() {
   };
   const plus = (n: number) => t('rules.plus', { count: n });
 
-  const open = (to: string, card: string) => { track('how_it_works_card', { card }); router.push(to as never); };
+  const open = (to: string, card: string) => { track('how_it_works_card', { card }); openRoute(to); };
   const collect = [
     { emoji: '🔥', title: t('rules.collect.streakTitle'), text: t('rules.collect.streakText') },
     { emoji: '🛂', title: t('rules.collect.passTitle'), text: t('rules.collect.passText') },

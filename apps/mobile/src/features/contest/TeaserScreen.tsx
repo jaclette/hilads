@@ -266,7 +266,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
             {gb?.banked && startDate ? t('trip.account.doneBonus', { n: gb.points, date: startDate }) : t('trip.account.done', { date: answerDate })}</Text>
           <View style={styles.barRow}>
             <Button variant="secondary" label={t('trip.account.today')} size="sm" testID="teaser-see-today" style={styles.barBtn}
-                    onPress={() => { track('signup_done_today', { source: 'teaser' }); router.push('/(tabs)/today' as never); }} />
+                    onPress={() => { track('signup_done_today', { source: 'teaser' }); router.navigate('/(tabs)/today' as never); }} />
             <Button variant="secondary" icon="person-add-outline" label={t('trip.bn.act.inviteShort')} size="sm" testID="teaser-invite"
                     onPress={() => router.push('/invite' as never)} />
           </View>
@@ -304,7 +304,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
                        bonus={gb?.banked ? gb.points : null}
                        onClose={() => { celebrateSeason = null; rerender(n => n + 1); }}
                        challenge={celebrating ? (today.data?.challenge?.isActive ? (today.data.challenge.headline || today.data.challenge.text) : null) : null}
-                       onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/(tabs)/today' as never); }}
+                       onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.navigate('/(tabs)/today' as never); }}
                        invitePoints={ib?.open ? ib.points : null}
                        onShare={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/invite' as never); }}
                        onWhatsHilads={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/whats-hilads?source=celebration' as never); }} />

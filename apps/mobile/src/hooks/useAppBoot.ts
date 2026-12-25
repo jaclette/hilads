@@ -17,6 +17,7 @@ import { getColdStartNotificationRoute } from '@/features/notifications/Notifica
 import { track, identifyUser } from '@/services/analytics';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { City, GuestIdentity, User } from '@/types';
+import { openRoute } from '@/lib/nav';
 
 const FIRST_LAUNCH_TRACKED = 'hilads_first_launch_tracked';
 type FirstTrack = typeof track;
@@ -264,7 +265,7 @@ export function useAppBoot(): Result {
             const notifRoute = await getColdStartNotificationRoute();
             setBooting(false);
             if (notifRoute) {
-              setTimeout(() => router.push(notifRoute as Parameters<typeof router.push>[0]), 300);
+              setTimeout(() => openRoute(notifRoute), 300);
             }
           };
 

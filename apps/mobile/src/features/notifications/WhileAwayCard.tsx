@@ -22,6 +22,7 @@ import { holdScreen } from '@/lib/celebrationQueue';
 import { commentLine } from './commentLine';
 import { useContestOverview } from '@/features/contest/useContestTab';
 import { ackRankAway, useRaceSignals } from '@/features/contest/raceSignals';
+import { openRoute } from '@/lib/nav';
 
 type TFn = (key: string, opts?: Record<string, unknown>) => string;
 
@@ -215,7 +216,7 @@ export function WhileAwayCard() {
     leave(() => {
       if (!link || (link.startsWith('/user/') && !canAccessProfile(account))) { router.push('/notifications' as never); return; }
       // Results: yesterday's photos ranking, on my photo (with a little confetti).
-      router.push((main.type === 'daily_result' ? '/ranks?tab=photos&period=yesterday&focus=me' : link) as never);
+      openRoute(main.type === 'daily_result' ? '/ranks?tab=photos&period=yesterday&focus=me' : link);
     }, readIds);
   };
   const openMore = () => {

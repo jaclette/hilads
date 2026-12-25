@@ -207,7 +207,7 @@ export function NextPlanRow({ channelId, guestId, nickname }: { channelId: strin
         </View>
       </Pressable>
       {more > 0 && (
-        <Pressable onPress={() => router.push('/(tabs)/events' as never)} accessibilityRole="button" accessibilityLabel={t('hi.morePlans', { count: more })} hitSlop={6}>
+        <Pressable onPress={() => router.navigate('/(tabs)/events' as never)} accessibilityRole="button" accessibilityLabel={t('hi.morePlans', { count: more })} hitSlop={6}>
           <Text style={styles.planMore}>+{more}</Text>
         </Pressable>
       )}

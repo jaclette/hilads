@@ -165,7 +165,7 @@ function RootLayoutInner() {
     firstRunChecked.current = true;
     void startFirstRun(!!account).then(m => {
       setFirstRunDecided(true);
-      if (m) router.push('/(tabs)/trip' as never);
+      if (m) router.navigate('/(tabs)/trip' as never);   // navigate, never push: a push stacked a second tab bar
     });
   }, [booting, bootError, stackMounted]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

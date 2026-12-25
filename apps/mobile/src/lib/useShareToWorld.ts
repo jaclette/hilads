@@ -31,7 +31,7 @@ export function useShareToWorld() {
       // Chat tab is persistent + city-default; flag it to open in World scope on
       // focus so the freshly posted card is visible, then jump there.
       requestWorldScopeOpen();
-      router.replace('/(tabs)/chat');
+      router.navigate('/(tabs)/chat');
     } catch {
       Alert.alert(t('shareToWorldError', { defaultValue: 'Could not share to World. Try again.' }));
     } finally {

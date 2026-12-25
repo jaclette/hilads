@@ -35,7 +35,7 @@ export function useShareToCity() {
       // Tell the (already-mounted) city tab to reload on focus so the freshly
       // posted link card is visible without a manual refresh, then jump there.
       requestCityFeedRefresh();
-      router.replace('/(tabs)/chat');
+      router.navigate('/(tabs)/chat');
     } catch {
       Alert.alert(t('shareToCityError', { defaultValue: 'Could not share to your city. Try again.' }));
     } finally {

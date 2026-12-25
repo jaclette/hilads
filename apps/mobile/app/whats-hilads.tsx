@@ -9,6 +9,7 @@ import { useApp } from '@/context/AppContext';
 import { useScope } from '@/context/ScopeContext';
 import { Button, Screen, ScreenHeader, Tappable } from '@/ui';
 import { track } from '@/services/analytics';
+import { openRoute } from '@/lib/nav';
 
 type Icon = ComponentProps<typeof Ionicons>['name'];
 export type WhatsHiladsSource = 'celebration' | 'settings' | 'today' | 'link';
@@ -37,7 +38,7 @@ export default function WhatsHiladsScreen() {
 
   const go = (target: string, to: object | string) => {
     track('whats_hilads_tap', { target, source });
-    router.push(to as never);
+    openRoute(to as Parameters<typeof openRoute>[0]);
   };
   const meet: { key: string; icon: Icon; ground: string; onPress: () => void }[] = [
     { key: 'locals', icon: 'paper-plane-outline', ground: colors.primaryTint,

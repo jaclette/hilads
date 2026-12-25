@@ -25,6 +25,7 @@ import { track } from '@/services/analytics';
 import { parseSharedHiladsLink, sharedLinkRoute } from '@/lib/sharedLink';
 import { isContentPush, requestFresh } from '@/lib/freshness';
 import { blockReview, notePushOpened } from '@/features/review/review';
+import { openRoute } from '@/lib/nav';
 
 // ── Cold-start notification - resolved at module load ─────────────────────────
 // Start this promise immediately when the module is first imported, BEFORE any
@@ -576,7 +577,7 @@ export function NotificationHandler() {
         const actionRoute = handleNotificationAction(data, actionId);
         if (actionRoute) {
           if (bootingRef.current) pendingRoute.current = actionRoute;
-          else router.push(actionRoute as Parameters<typeof router.push>[0]);
+          else openRoute(actionRoute);
         }
         return;
       }
@@ -594,7 +595,7 @@ export function NotificationHandler() {
         pendingRoute.current = route;
       } else {
         console.log('[push-nav] navigating to:', route);
-        router.push(route as Parameters<typeof router.push>[0]);
+        openRoute(route);
       }
     });
 
@@ -608,7 +609,7 @@ export function NotificationHandler() {
       const route = pendingRoute.current;
       pendingRoute.current = null;
       setTimeout(() => {
-        router.push(route as Parameters<typeof router.push>[0]);
+        openRoute(route);
       }, 100);
     }
   }, [booting]);

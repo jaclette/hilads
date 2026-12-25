@@ -111,7 +111,7 @@ export default function ContestPrizeScreen() {
                   <Text style={styles.howTitle}>{t('contest.teaserTrainTitle')}</Text>
                 </View>
                 <Text style={styles.text}>{t('contest.teaserTraining', { time: shortLeft(target.at - now, t) })}</Text>
-                <Pressable onPress={() => router.push('/(tabs)/ranks' as never)} accessibilityRole="link" hitSlop={8} style={styles.link} testID="contest-teaser-ranks">
+                <Pressable onPress={() => router.navigate('/(tabs)/ranks' as never)} accessibilityRole="link" hitSlop={8} style={styles.link} testID="contest-teaser-ranks">
                   <Text style={styles.linkText}>{t('contest.teaserRanks')}</Text>
                   <Ionicons name="chevron-forward" size={IconSize.sm} color={colors.primaryText} />
                 </Pressable>

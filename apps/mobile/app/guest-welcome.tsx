@@ -74,7 +74,7 @@ export default function GuestWelcomeScreen() {
     // While the guessing teaser runs, the account sheet lives on Trip (with the guess first for a guest who has none).
     if (data.trip?.phase === 'teaser') {
       requestAccountSheet('welcome');
-      setTimeout(() => router.push('/(tabs)/trip' as never), 50);
+      setTimeout(() => router.navigate('/(tabs)/trip' as never), 50);
     } else {
       setTimeout(() => router.push('/auth-gate?reason=contest&returnTo=%2Ftrip' as never), 50);
     }

@@ -49,6 +49,7 @@ import { ShowcasePreviewSheet } from '@/features/challenges/ShowcasePreviewSheet
 import { CtaFill, ctaSurface } from '@/ui/CtaFill';
 import { openUrl } from '@/lib/openUrl';
 import { noteProfileSource } from '@/lib/profileSource';
+import { openRoute } from '@/lib/nav';
 
 // ── Location message helpers ──────────────────────────────────────────────────
 // Messages starting with '📍' are location shares sent by the LocationPicker.
@@ -1084,7 +1085,7 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
                       ) : null}
                       <TouchableOpacity
                         style={[styles.sharedLinkCta, isCampaign && styles.sharedLinkCtaCampaign]}
-                        onPress={() => router.push(sharedLinkRoute(sharedLink) as never)}
+                        onPress={() => openRoute(sharedLinkRoute(sharedLink))}
                         activeOpacity={0.85}
                         accessibilityRole="button"
                       >
