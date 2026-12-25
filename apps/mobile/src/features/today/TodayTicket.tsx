@@ -19,7 +19,6 @@ import { CoverScrim } from '@/ui/CoverScrim';
 import { themeColor } from '@/ui/joy';
 import { themeCover } from './covers';
 import { PulseButton, type PulseTone } from './PulseButton';
-import { HowItWorksSheet } from './HowItWorksSheet';
 import { todayCities } from './useTodayCountries';
 import { useSeasonalLive } from '@/features/event/seasonal';
 import { AmbientBats, PumpkinIcon, SeasonalHeroDecor } from '@/features/event/SeasonalArt';
@@ -41,7 +40,6 @@ import { ProposedBy } from '@/features/daily/DailyChannelCard';
 
 /** Brand term: English in every locale (SPEC 9.11). */
 const DAILY_CHALLENGE = 'Daily Challenge';
-const HOW_IT_WORKS_KEY = 'hilads_how_it_works_seen';
 /** Set after my first photo (app/daily/proof.tsx): the "how it works" steps fold away for good. */
 const FIRST_PROOF_KEY = 'hilads_daily_first_proof_done';
 
@@ -71,8 +69,6 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   const [showOriginal] = useOriginal();
   const tracked = useRef<string | null>(null);
   // How it works: the first "Answer for [city]" only (device), then straight to the camera.
-  const [howSeen, setHowSeen] = useState<boolean | null>(null);
-  const [howOpen, setHowOpen] = useState(false);
   // The three steps, until my first photo (this device).
   const [firstDone, setFirstDone] = useState<boolean | null>(null);
   // A crowded hero (a small phone, a long language, large text) sheds what it can spare so the
@@ -100,7 +96,6 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   // The played hero's share (my photo, or the challenge when I'm the only one so far).
   const [share, setShare] = useState<ShareContent | null>(null);
   useEffect(() => {
-    AsyncStorage.getItem(HOW_IT_WORKS_KEY).then(v => setHowSeen(v === '1')).catch(() => setHowSeen(true));
   }, []);
 
   const challenge = data?.challenge ?? null;
@@ -164,9 +159,9 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   const onCta = async () => {
     if (myProof) { openCompare('hero_played'); return; }
     if (!account) { router.push('/auth-gate?reason=daily_proof&returnTo=%2Fdaily%2Fproof' as never); return; }
-    // My city unknown: ask for the location first (the place step asks again where it needs a fix).
-    if (!here) await locateHere();
-    router.push('/daily/proof' as never);
+    // The challenge screen first, where the player reads the challenge before the camera (owner, 2026-12-25); its
+    // button asks How it works once, then the photo screen.
+    router.push('/daily/today?source=today_hero' as never);
   };
   const placeTheme = isPlaceTheme(challenge.theme?.key);
   const cityShort = here?.name ? shortCityName(here.name) : null;
@@ -177,31 +172,6 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
     ? themeName(challenge.theme.key, { special: challenge.special, city: scope === 'city' ? city?.name : null })
     : '';
   const props = { ...dailyTrackProps(data, account?.mode), place_theme: placeTheme };
-  // The first tap shows How it works instead of the camera (never again after). Signed in only: a
-  // guest goes straight to sign-up, whose screen says why ("Sign up to take today's challenge"),
-  // then to the camera; How it works never stacks a second step before auth (critique 2026-11-28).
-  const firstTap = () => {
-    if (howSeen !== false || !account) return false;
-    setHowOpen(true);
-    track('how_it_works_shown', props);
-    return true;
-  };
-  const howDone = (choice: 'camera' | 'later' | 'dismissed') => {
-    setHowOpen(false);
-    setHowSeen(true);
-    AsyncStorage.setItem(HOW_IT_WORKS_KEY, '1').catch(() => {});
-    track('how_it_works_choice', { ...props, choice });
-  };
-  const remindLater = async () => {
-    howDone('later');
-    if (!account) return;   // a guest has no reminder to schedule
-    // The reminder is a push: the system asks right after this tap (the old in-app pre-prompt left with
-    // features/pushAsk on 2026-12-24; the player just asked for a reminder, so the system request is in context).
-    if (!(await hasPushPermission())) await requestAndRegisterPush(identity?.guestId, { prompt: true }).catch(() => null);
-    const r = await remindMeLater().catch(() => null);
-    if (r?.queued) Alert.alert(t('howItWorks.laterDone'));
-  };
-
   // The hero's photo: a cover, never a player's photo (those are in the mosaic right under it):
   // the challenge's own, else its special day's, else its theme's uploaded default (all resolved
   // by the server in coverUrl), else the bundled theme cover.
@@ -291,13 +261,10 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
         {showSteps && <Steps compareType={challenge.compare?.type ?? null} price={!!challenge.compare?.priceLabel} />}
         {challenge.isActive ? (
           // White on the photo, breathing; straight to the camera (SPEC 9.3).
-          <PulseButton tone={HERO_CTA_TONE} label={ctaLabel} onPress={onCta} intercept={firstTap} visible={visible && !howOpen}
+          <PulseButton tone={HERO_CTA_TONE} label={ctaLabel} onPress={onCta} visible={visible}
                        fast={secondsLeft !== null && isFinalHours(secondsLeft)} />
         ) : null}
       </View>
-      <HowItWorksSheet visible={howOpen} placeTheme={placeTheme}
-                       onCamera={() => { howDone('camera'); onCta(); }} onLater={remindLater} onClose={() => howDone('dismissed')}
-                       onRules={() => { setHowOpen(false); router.push('/photo-rules?source=how_it_works' as never); }} />
     </View>
   );
 }

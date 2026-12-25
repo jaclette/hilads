@@ -24,6 +24,7 @@ import { dailyTrackProps } from '@/features/daily/track';
 import { OriginalToggle, useOriginal } from '@/features/daily/OriginalToggle';
 import { ProposedBy } from '@/features/daily/DailyChannelCard';
 import { themeName, isPlaceTheme } from '@/features/daily/themes';
+import { useHowItWorks } from '@/features/today/useHowItWorks';
 import { answerText } from '@/features/compare/format';
 import { WorldBubbles } from '@/features/challenge/WorldBubbles';
 import { answerChips } from '@/features/challenge/worldAnswers';
@@ -128,6 +129,8 @@ function Challenge({ date, openProofId, source, pushType, shareProof, commentPar
   const myProof = sheet?.myProof ?? null;
   const secondsLeft = useCountdown(challenge?.isActive ? challenge.endsAt : null, sheet?.serverTime);
   const isToday = date === getLastToday()?.challenge?.date;
+  // How it works, once, before the first camera (2026-12-25: Today's button opens this screen first).
+  const how = useHowItWorks({ source: 'challenge_screen' }, isPlaceTheme(challenge?.theme?.key));
 
   // "The world says": the day's countries (the same data as Today's mosaic).
   const [countries, setCountries] = useState<DailyTodayCountries | null>(null);
@@ -185,6 +188,8 @@ function Challenge({ date, openProofId, source, pushType, shareProof, commentPar
     track('challenge_cta_tapped', { played: !!myProof });
     if (myProof) { openProof(myProof, 'challenge_mine'); return; }
     if (!account) { router.push('/auth-gate?reason=daily_proof&returnTo=%2Fdaily%2Fproof' as never); return; }
+    // The first time: How it works before the camera (moved here from Today's button, 2026-12-25).
+    if (how.intercept()) return;
     router.push('/daily/proof' as never);
   };
   // A chip of "The world says": its photos in the viewer (from the sheet when there, else fetched).
@@ -422,6 +427,7 @@ function Challenge({ date, openProofId, source, pushType, shareProof, commentPar
       )}
 
       <ShareSheet content={inviteShare} source="sheet_after_answer" onClose={() => setInviteShare(null)} />
+      {how.sheet(() => router.push('/daily/proof' as never))}
     </View>
   );
 }
