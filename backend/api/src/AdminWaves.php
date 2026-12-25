@@ -192,14 +192,15 @@ final class AdminWaves
         return ['funnel' => $out, 'friendsNow' => $isFriend];
     }
 
-    /** New accounts of the range: who sent or received a wave within 24 h, and who was active the next Saigon day. */
+    /** New accounts of the range: who sent or received a wave within 24 h (the other player real too, as the page counts players), and who was active the next Saigon day. */
     private static function newPlayers(string $from, string $to, bool $noTeam): array
     {
         [$a, $b] = self::bounds($from, $to);
         $tz = self::TZ;
         $st = Database::pdo()->prepare("
             SELECT u.id, u.created_at,
-                   EXISTS (SELECT 1 FROM waves w WHERE (w.from_user_id = u.id OR w.to_user_id = u.id) AND w.created_at < to_timestamp(u.created_at + 86400)) AS waved,
+                   EXISTS (SELECT 1 FROM waves w JOIN users o ON o.id = CASE WHEN w.from_user_id = u.id THEN w.to_user_id ELSE w.from_user_id END
+                            WHERE (w.from_user_id = u.id OR w.to_user_id = u.id) AND w.created_at < to_timestamp(u.created_at + 86400) AND " . AdminComments::real('o', $noTeam) . ") AS waved,
                    (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date + 1 AS next_day,
                    EXISTS (SELECT 1 FROM user_active_days d WHERE d.user_id = u.id AND d.day = (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date + 1) AS back
               FROM users u
