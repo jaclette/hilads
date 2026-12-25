@@ -13,9 +13,10 @@ import { useDailyToday } from '@/hooks/useDaily';
 import { prefetchHub } from '@/features/hi/hubStore';
 import { AppHeader } from '@/features/shell/AppHeader';
 import { TodayTicket } from '@/features/today/TodayTicket';
-import { todayOrder, type TodayBlock } from '@/features/today/order';
+import { neverPosted, todayOrder, type TodayBlock } from '@/features/today/order';
 import { FirstLikeAsk } from '@/features/pushAsk/PushAskHost';
 import { NextStepCard } from '@/features/nextStep/NextStepCard';
+import { useNextStep } from '@/features/nextStep/nextStep';
 import { LikesCard } from '@/features/review/LikesCard';
 import { PushAskTodayCard } from '@/features/pushAsk/PushAskTodayCard';
 import { TodayWeek } from '@/features/today/TodayWeek';
@@ -85,18 +86,32 @@ function TodayContent() {
     setRefreshing(false);
   }, [daily]);
 
-  // No photo today yet (or not loaded yet), for every account: the day's challenge comes first, then the friends bar
-  // (reasons to post today), then past days (the likes card, While you were away, results). Once posted, the cards
-  // lead (owner, 2026-12-25; features/today/order.ts, tested). Every block is a keyed sibling: switching the order
-  // moves them, never remounts them.
+  // No photo today yet (or not loaded yet), for every account: the day's challenge comes first, then the friends bar,
+  // the day's photos, the trip card and What's Hilads, then the rest. Once posted, the cards lead (owner, 2026-12-25;
+  // features/today/order.ts, tested). Every block is a keyed sibling: switching the order moves them, never remounts them.
   const challengeFirst = !daily.data?.myProof;
+  // Never posted (no first photo yet): no next-step card (step 1 = the challenge button above) and no "Add a friend
+  // to start a streak" on Today, until the first photo (owner, 2026-12-25). The Passport's list stays complete.
+  const steps = useNextStep().state;
+  const firstTime = neverPosted(!!account, !!daily.data?.myProof, steps ? steps.photo : null);
+  const whats = !account || (!!daily.data && !daily.data.myProof && !daily.data.hasProof && !(daily.data.streak ?? 0));
   const blocks: Record<Exclude<TodayBlock, 'ticket'>, ReactNode> = {
     likes:    account ? <LikesCard key="likes" photoRemoved={daily.data?.myProof?.status === 'removed' || daily.data?.myProof?.status === 'rejected'} /> : null,
-    nextStep: account ? <NextStepCard key="nextStep" /> : null,
-    friends:  <TodayFriends key="friends" signedIn={!!account} />,
+    nextStep: account && !firstTime ? <NextStepCard key="nextStep" /> : null,
+    friends:  <TodayFriends key="friends" signedIn={!!account} suggestions={!firstTime} />,
     winner:   <WinnerCard key="winner" today={daily.data} />,
     away:     <WhileAwayCard key="away" />,
     results:  <ResultsCard key="results" />,
+    // Notifications off, from the day after sign-up (2026-12-24): our own small ask, dismissible.
+    push:     <PushAskTodayCard key="push" today={daily.data?.challenge?.date ?? null} />,
+    // What's Hilads? (2026-12-19): a quiet link for a guest, or an account that hasn't played (no photo today, no streak).
+    whats:    whats ? <WhatsHiladsLink key="whats" /> : null,
+    // The campaign: while one runs, the full postcard or the slim strip; once ended, its winner below the day's photos.
+    season:   <LaunchSeasonCard key="season" />,
+    // A seasonal event's countdown (teaser days).
+    teaser:   <SeasonalTeaser key="teaser" />,
+    // Around the world today: one card per city (the mosaic), "See all"; yesterday's best on an empty day.
+    countries: <TodayCountries key="countries" today={daily.data} data={countries} />,
   };
   const ticketBlock = (
       <View key="ticket" onLayout={e => { ticketBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
@@ -126,19 +141,7 @@ function TodayContent() {
         {/* The guest reminder card left on 2026-12-24 (1 tap for 84 views): the guest welcome screen replaces it (features/guestWelcome). */}
         {/* No photo today (2026-12-25, owner): the challenge first, its button visible without scrolling on a small phone,
             the cards right after it. Keyed siblings: switching the order moves them, never remounts them. */}
-        {todayOrder(!challengeFirst).map(b => (b === 'ticket' ? ticketBlock : blocks[b]))}
-        {/* Notifications off, from the day after sign-up (2026-12-24): our own small ask, dismissible. */}
-        <PushAskTodayCard today={daily.data?.challenge?.date ?? null} />
-        {/* What's Hilads? (2026-12-19): a quiet link for a guest, or an account that hasn't played (no photo today, no streak). */}
-        {(!account || (!!daily.data && !daily.data.myProof && !daily.data.hasProof && !(daily.data.streak ?? 0))) && <WhatsHiladsLink />}
-        {/* The campaign, while one runs: right here, the full postcard or the slim strip (LaunchSeasonCard). */}
-        {!contestOver && <LaunchSeasonCard />}
-        {/* A seasonal event's countdown (teaser days). */}
-        <SeasonalTeaser />
-        {/* Around the world today: one card per city (the mosaic), "See all"; yesterday's best on an empty day. */}
-        <TodayCountries today={daily.data} data={countries} />
-        {/* An ended campaign's winner, below the world's photos (owner decision, critique 2026-11-29). */}
-        {contestOver && <LaunchSeasonCard />}
+        {todayOrder(!challengeFirst, contestOver).map(b => (b === 'ticket' ? ticketBlock : blocks[b]))}
         {/* A quiet footer, set apart: your week (the streak, tomorrow's theme, the week strip, every past
             challenge). The city's chat lives in Hi now (the header icon, 2026-11-30). The hero and the
             world's photos above stay the screen's two beats. */}

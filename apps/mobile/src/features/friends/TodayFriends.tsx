@@ -21,7 +21,8 @@ import { requestStoreReview } from '@/features/review/review';
  */
 let streakAsked: string | null = null;
 
-export function TodayFriends({ signedIn }: { signedIn: boolean }) {
+/** suggestions false: no "Add a friend to start a streak" card for a player without friends (never posted, owner 2026-12-25). */
+export function TodayFriends({ signedIn, suggestions = true }: { signedIn: boolean; suggestions?: boolean }) {
   const { data } = useFriendsToday(signedIn);
   const shown = useRef<string | null>(null);
   useEffect(() => {
@@ -39,7 +40,7 @@ export function TodayFriends({ signedIn }: { signedIn: boolean }) {
     return () => clearTimeout(id);
   }, [data]);
   if (!signedIn || !data) return null;
-  if (data.friends.length === 0) return data.suggestions.length ? <NoFriendCard suggestions={data.suggestions} where="today" /> : null;
+  if (data.friends.length === 0) return suggestions && data.suggestions.length ? <NoFriendCard suggestions={data.suggestions} where="today" /> : null;
   return <FriendsBar />;
 }
 
