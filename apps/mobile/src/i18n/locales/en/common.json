@@ -466,5 +466,31 @@
     "cta": "I'm in",
     "note": "Creates your free account in 20 seconds. No code to type.",
     "later": "Maybe later"
+  },
+  "welcomeAfter": {
+    "youreIn": "You're in, {{name}}",
+    "title": "Welcome to the daily game",
+    "subtitle": "Same challenge everywhere, one photo each.",
+    "startHere": "Start here",
+    "post": "Post today's photo",
+    "world": "See what the world posted",
+    "worldYesterday": "See what the world posted yesterday",
+    "countsToday": "{{photos}} from {{countries}} today",
+    "countsYesterday": "{{photos}} from {{countries}}",
+    "face": "Add your face",
+    "faceSub": "Your passport still shows a {{initial}}",
+    "faceSubAn": "Your passport still shows an {{initial}}",
+    "bio": "Add a few words about you",
+    "bioSub": "One line so people know who says hi",
+    "passport": "Passport",
+    "later": "Maybe later",
+    "leftH_one": "{{count}} h left to play",
+    "leftH_other": "{{count}} h left to play",
+    "leftM_one": "{{count}} min left to play",
+    "leftM_other": "{{count}} min left to play",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "countries_one": "{{count}} country",
+    "countries_other": "{{count}} countries"
   }
 }

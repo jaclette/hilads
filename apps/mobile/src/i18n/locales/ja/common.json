@@ -459,5 +459,27 @@
     "cta": "参加する",
     "note": "20秒で無料アカウントを作成。コード入力は不要です。",
     "later": "あとで"
+  },
+  "welcomeAfter": {
+    "youreIn": "ようこそ、{{name}}さん",
+    "title": "デイリーゲームへようこそ",
+    "subtitle": "世界中で同じチャレンジ、ひとり1枚。",
+    "startHere": "ここから",
+    "post": "今日の写真を投稿",
+    "world": "世界の投稿を見る",
+    "worldYesterday": "昨日の世界の投稿を見る",
+    "countsToday": "今日 {{countries}}から{{photos}}",
+    "countsYesterday": "{{countries}}から{{photos}}",
+    "face": "顔写真を追加",
+    "faceSub": "パスポートはまだ「{{initial}}」のまま",
+    "faceSubAn": "パスポートはまだ「{{initial}}」のまま",
+    "bio": "自己紹介をひとこと",
+    "bioSub": "誰があいさつしているか分かるように",
+    "passport": "パスポート",
+    "later": "あとで",
+    "leftH_other": "残り{{count}}時間",
+    "leftM_other": "残り{{count}}分",
+    "photos_other": "{{count}}枚の写真",
+    "countries_other": "{{count}}か国"
   }
 }

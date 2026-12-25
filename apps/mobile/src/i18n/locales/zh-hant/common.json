@@ -459,5 +459,27 @@
     "cta": "我要加入",
     "note": "20 秒建立免費帳號，無需輸入驗證碼。",
     "later": "以後再說"
+  },
+  "welcomeAfter": {
+    "youreIn": "歡迎加入，{{name}}",
+    "title": "歡迎來到每日遊戲",
+    "subtitle": "全世界同一個挑戰，每人一張照片。",
+    "startHere": "從這裡開始",
+    "post": "發布今天的照片",
+    "world": "看看世界發了什麼",
+    "worldYesterday": "看看世界昨天發了什麼",
+    "countsToday": "今天來自 {{countries}} 的 {{photos}}",
+    "countsYesterday": "來自 {{countries}} 的 {{photos}}",
+    "face": "加上你的照片",
+    "faceSub": "你的護照上還只有一個 {{initial}}",
+    "faceSubAn": "你的護照上還只有一個 {{initial}}",
+    "bio": "寫幾句關於你的話",
+    "bioSub": "一句話，讓大家知道是誰在打招呼",
+    "passport": "護照",
+    "later": "以後再說",
+    "leftH_other": "還剩 {{count}} 小時",
+    "leftM_other": "還剩 {{count}} 分鐘",
+    "photos_other": "{{count}} 張照片",
+    "countries_other": "{{count}} 個國家"
   }
 }

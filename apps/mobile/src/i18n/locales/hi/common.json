@@ -466,5 +466,31 @@
     "cta": "मैं शामिल हूँ",
     "note": "20 सेकंड में आपका मुफ़्त अकाउंट बनाता है। कोई कोड नहीं।",
     "later": "शायद बाद में"
+  },
+  "welcomeAfter": {
+    "youreIn": "आप आ गए, {{name}}",
+    "title": "रोज़ के गेम में आपका स्वागत है",
+    "subtitle": "हर जगह एक ही चैलेंज, हर किसी की एक फ़ोटो।",
+    "startHere": "यहाँ से शुरू करें",
+    "post": "आज की फ़ोटो पोस्ट करें",
+    "world": "देखें दुनिया ने क्या पोस्ट किया",
+    "worldYesterday": "देखें दुनिया ने कल क्या पोस्ट किया",
+    "countsToday": "आज {{countries}} से {{photos}}",
+    "countsYesterday": "{{countries}} से {{photos}}",
+    "face": "अपना चेहरा जोड़ें",
+    "faceSub": "आपके पासपोर्ट पर अभी भी {{initial}} है",
+    "faceSubAn": "आपके पासपोर्ट पर अभी भी {{initial}} है",
+    "bio": "अपने बारे में कुछ शब्द लिखें",
+    "bioSub": "एक लाइन ताकि लोग जानें कौन हाय कह रहा है",
+    "passport": "पासपोर्ट",
+    "later": "बाद में",
+    "leftH_one": "खेलने के लिए {{count}} घंटा बाकी",
+    "leftH_other": "खेलने के लिए {{count}} घंटे बाकी",
+    "leftM_one": "खेलने के लिए {{count}} मिनट बाकी",
+    "leftM_other": "खेलने के लिए {{count}} मिनट बाकी",
+    "photos_one": "{{count}} फ़ोटो",
+    "photos_other": "{{count}} फ़ोटो",
+    "countries_one": "{{count}} देश",
+    "countries_other": "{{count}} देश"
   }
 }

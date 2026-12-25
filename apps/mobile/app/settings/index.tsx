@@ -135,7 +135,7 @@ export default function SettingsHub() {
               </View>
               <Text style={styles.guestTitle}>{t('makeItYours')}</Text>
               <Text style={styles.muted}>{t('upgradeSub')}</Text>
-              <Button label={t('createAccount')} onPress={() => router.push('/sign-up')} />
+              <Button label={t('createAccount')} onPress={() => router.push('/sign-up?from=settings' as never)} />
               <Button variant="secondary" label={t('signIn')} onPress={() => router.push('/sign-in')} />
             </Card>
             <ModePicker value={guestMode} onChange={pickGuestMode} />

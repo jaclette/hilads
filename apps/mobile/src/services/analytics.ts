@@ -16,6 +16,10 @@ import { runtimeInfo } from '@/lib/appVersion';
 
 export type AnalyticsEvent =
   | 'app_open'
+  | 'welcome_shown'                 // { entry: trip | guest_welcome | settings | passport | other } the welcome screen after sign-up
+  | 'welcome_line_tapped'           // { line: post | world | profile, entry }
+  | 'welcome_closed'                // { how: x | later, entry }
+  | 'welcome_notify_tapped'         // { result }
   | 'app_update_on_resume'          // { away_min } back from the background, restarting into an update
   | 'likes_thanks_tapped'           // { others } "Say thanks to…" in the photo viewer opened by the likes card
   | 'translate_open'

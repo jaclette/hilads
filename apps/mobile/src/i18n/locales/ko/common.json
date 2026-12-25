@@ -459,5 +459,27 @@
     "cta": "참여할래요",
     "note": "20초 만에 무료 계정을 만들어요. 코드 입력 없이.",
     "later": "나중에"
+  },
+  "welcomeAfter": {
+    "youreIn": "시작했어요, {{name}}님",
+    "title": "데일리 게임에 오신 걸 환영해요",
+    "subtitle": "전 세계 같은 챌린지, 한 사람당 사진 한 장.",
+    "startHere": "여기서 시작",
+    "post": "오늘의 사진 올리기",
+    "world": "세계가 올린 사진 보기",
+    "worldYesterday": "어제 세계가 올린 사진 보기",
+    "countsToday": "오늘 {{countries}}에서 {{photos}}",
+    "countsYesterday": "{{countries}}에서 {{photos}}",
+    "face": "얼굴 사진 추가",
+    "faceSub": "여권에 아직 {{initial}}만 있어요",
+    "faceSubAn": "여권에 아직 {{initial}}만 있어요",
+    "bio": "나에 대해 몇 마디 쓰기",
+    "bioSub": "누가 인사하는지 알 수 있게 한 줄",
+    "passport": "여권",
+    "later": "나중에",
+    "leftH_other": "{{count}}시간 남음",
+    "leftM_other": "{{count}}분 남음",
+    "photos_other": "사진 {{count}}장",
+    "countries_other": "{{count}}개국"
   }
 }

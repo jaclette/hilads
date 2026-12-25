@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { openWelcome } from '@/features/onboarding/WelcomeAfterSignup';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -26,10 +27,10 @@ export default function SignUpScreen() {
 
   const router = useRouter();
   const { t } = useTranslation('auth');
-  const { returnTo, action } = useLocalSearchParams<{ returnTo?: string; action?: string }>();
+  const { returnTo, action, from } = useLocalSearchParams<{ returnTo?: string; action?: string; from?: string }>();
   const safeReturn = safeReturnTo(typeof returnTo === 'string' ? returnTo : undefined);
   const {
-    setAccount, setJoined, setCity, setIdentity, setShowAccountWelcome,
+    setAccount, setJoined, setCity, setIdentity,
     identity, sessionId,
     joined,        // false when coming from the pre-join landing screen
     detectedCity,  // geo-resolved city waiting to be joined
@@ -103,7 +104,8 @@ export default function SignUpScreen() {
       clearPendingInvite();
       setWelcomeInviter(invite?.inviter ?? null);
       setAccount(user);
-      setShowAccountWelcome(true);   // one-time congrats screen (rendered in the root layout)
+      // The one welcome screen (2026-12-25, features/onboarding/WelcomeAfterSignup): replaces the old congrats screen.
+      openWelcome(from === 'settings' ? 'settings' : from === 'passport' ? 'passport' : 'other');
       identifyUser(user.id, { account_type: 'registered' });
       setAnalyticsContext({ is_guest: false, user_id: user.id, guest_id: null });
       track('user_authenticated');

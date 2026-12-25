@@ -466,5 +466,31 @@
     "cta": "Ich bin dabei",
     "note": "Erstellt dein kostenloses Konto in 20 Sekunden. Kein Code nötig.",
     "later": "Vielleicht später"
+  },
+  "welcomeAfter": {
+    "youreIn": "Du bist dabei, {{name}}",
+    "title": "Willkommen beim Spiel des Tages",
+    "subtitle": "Überall dieselbe Challenge, ein Foto pro Person.",
+    "startHere": "Hier starten",
+    "post": "Poste dein Foto von heute",
+    "world": "Sieh, was die Welt gepostet hat",
+    "worldYesterday": "Sieh, was die Welt gestern gepostet hat",
+    "countsToday": "{{photos}} aus {{countries}} heute",
+    "countsYesterday": "{{photos}} aus {{countries}}",
+    "face": "Zeig dein Gesicht",
+    "faceSub": "Dein Pass zeigt noch ein {{initial}}",
+    "faceSubAn": "Dein Pass zeigt noch ein {{initial}}",
+    "bio": "Schreib ein paar Worte über dich",
+    "bioSub": "Eine Zeile, damit man weiß, wer Hallo sagt",
+    "passport": "Pass",
+    "later": "Vielleicht später",
+    "leftH_one": "Noch {{count}} Std. zum Spielen",
+    "leftH_other": "Noch {{count}} Std. zum Spielen",
+    "leftM_one": "Noch {{count}} Min. zum Spielen",
+    "leftM_other": "Noch {{count}} Min. zum Spielen",
+    "photos_one": "{{count}} Foto",
+    "photos_other": "{{count}} Fotos",
+    "countries_one": "{{count}} Land",
+    "countries_other": "{{count}} Ländern"
   }
 }

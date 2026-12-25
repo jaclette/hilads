@@ -24,7 +24,7 @@ import { ShareSheet } from '@/features/share/ShareSheet';
 import { AccountSheet } from './AccountSheet';
 import { useAccountRequest, type AccountRequestSource } from './accountRequest';
 import { PendingEmailCard } from './ConfirmEmailSheet';
-import { SignupCelebration } from './SignupCelebration';
+import { openWelcome } from '@/features/onboarding/WelcomeAfterSignup';
 import { InviteProgress } from './InviteProgress';
 import { holdPlacedBanner } from '@/components/PlacedCityBanner';
 import { takeCarriedGuess } from './carriedGuess';
@@ -293,21 +293,15 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
     <AccountSheet visible={sheet} source={sheetFrom.current ?? 'teaser'} answerDate={answerDate} bonusPoints={gb?.open && tz.myGuess ? gb.points : null} onClose={() => { setSheet(false); endFirstRun(); sheetFrom.current = null; }}
                   onNotNow={() => { setSheet(false); endFirstRun(); imIn(); sheetFrom.current = null; }}
                   onDone={created => {
+                    const from = sheetFrom.current;
                     if (sheetFrom.current) track('guest_reminder_account_created', { source: sheetFrom.current, created });
                     sheetFrom.current = null;
                     setSheet(false); endFirstRun(); pendingInSeason = s.id; signedUpSeason = s.id;
-                    if (created) celebrateSeason = s.id; else setBurst(b => b + 1);
+                    // A new account: the one welcome screen (2026-12-25, replaces the celebration); signed in: confetti.
+                    if (created) openWelcome(from === 'welcome' ? 'guest_welcome' : 'trip'); else setBurst(b => b + 1);
                     rerender(n => n + 1);
                   }} />
-    <SignupCelebration visible={celebrating} answerDate={answerDate} startDate={startDate}
-                       guess={tz.options.find(o => o.key === tz.myGuess)?.label ?? null}
-                       bonus={gb?.banked ? gb.points : null}
-                       onClose={() => { celebrateSeason = null; rerender(n => n + 1); }}
-                       challenge={celebrating ? (today.data?.challenge?.isActive ? (today.data.challenge.headline || today.data.challenge.text) : null) : null}
-                       onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.navigate('/(tabs)/today' as never); }}
-                       invitePoints={ib?.open ? ib.points : null}
-                       onShare={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/invite' as never); }}
-                       onWhatsHilads={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/whats-hilads?source=celebration' as never); }} />
+
     </View>
   );
 }

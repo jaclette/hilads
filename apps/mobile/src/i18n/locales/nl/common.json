@@ -466,5 +466,31 @@
     "cta": "Ik doe mee",
     "note": "Maakt je gratis account in 20 seconden. Geen code nodig.",
     "later": "Misschien later"
+  },
+  "welcomeAfter": {
+    "youreIn": "Je bent erbij, {{name}}",
+    "title": "Welkom bij het spel van de dag",
+    "subtitle": "Overal dezelfde challenge, één foto per persoon.",
+    "startHere": "Begin hier",
+    "post": "Post je foto van vandaag",
+    "world": "Bekijk wat de wereld postte",
+    "worldYesterday": "Bekijk wat de wereld gisteren postte",
+    "countsToday": "{{photos}} uit {{countries}} vandaag",
+    "countsYesterday": "{{photos}} uit {{countries}}",
+    "face": "Voeg je gezicht toe",
+    "faceSub": "Je paspoort toont nog een {{initial}}",
+    "faceSubAn": "Je paspoort toont nog een {{initial}}",
+    "bio": "Schrijf een paar woorden over jezelf",
+    "bioSub": "Eén regel zodat men weet wie hallo zegt",
+    "passport": "Paspoort",
+    "later": "Misschien later",
+    "leftH_one": "Nog {{count}} u om te spelen",
+    "leftH_other": "Nog {{count}} u om te spelen",
+    "leftM_one": "Nog {{count}} min om te spelen",
+    "leftM_other": "Nog {{count}} min om te spelen",
+    "photos_one": "{{count}} foto",
+    "photos_other": "{{count}} foto's",
+    "countries_one": "{{count}} land",
+    "countries_other": "{{count}} landen"
   }
 }

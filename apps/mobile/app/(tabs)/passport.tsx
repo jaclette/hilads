@@ -189,7 +189,7 @@ export default function PassportScreen() {
           <Card style={styles.guest}>
             <Text style={styles.guestTitle}>{t('passport.guestTitle')}</Text>
             <Text style={styles.guestBody}>{t('passport.guestBody')}</Text>
-            <Button label={t('passport.signUp')} onPress={() => router.push('/sign-up' as never)} />
+            <Button label={t('passport.signUp')} onPress={() => router.push('/sign-up?from=passport' as never)} />
             <Button variant="link" label={t('passport.signIn')} onPress={() => router.push('/sign-in' as never)} style={styles.center} />
           </Card>
         </ScrollView>

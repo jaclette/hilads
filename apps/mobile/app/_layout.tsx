@@ -1,4 +1,5 @@
 import '@/polyfills'; // must be first - polyfills WeakRef for Hermes + old arch
+import { WelcomeAfterSignup } from '@/features/onboarding/WelcomeAfterSignup';
 import { useUpdateOnResume } from '@/lib/updateOnResume';
 import '@/i18n';       // init i18next (sync, device-locale default) before any render
 import { useFriendsSync } from '@/features/friends/store';
@@ -10,7 +11,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Linking, LogBox } from 'react-native';
 import { acceptEula, updateProfile } from '@/api/auth';
 import { EulaPromptModal } from '@/features/auth/EulaPromptModal';
-import { AccountWelcome } from '@/features/onboarding/AccountWelcome';
 import { captureInstallReferrer } from '@/features/invites/invite';
 import { startFirstRun, useFirstRunActive } from '@/features/contest/firstRun';
 import { ScoreCelebrationLaunchGate } from '@/features/challenge/ScoreCelebrationLaunchGate';
@@ -79,7 +79,7 @@ export const unstable_settings = { initialRouteName: '(tabs)' };
 // ── Inner layout (has access to AppContext) ───────────────────────────────────
 
 function RootLayoutInner() {
-  const { booting, bootError, joined, account, city, sessionId, identity, setAccount, showAccountWelcome, setShowAccountWelcome } = useApp();
+  const { booting, bootError, joined, account, city, sessionId, identity, setAccount } = useApp();
   const { colors, setTheme, theme } = useTheme();
   const [eulaSubmitting, setEulaSubmitting] = useState(false);
   const [eulaError, setEulaError] = useState<string | null>(null);
@@ -323,12 +323,8 @@ function RootLayoutInner() {
         onAccept={handleAcceptEula}
       />
 
-      {/* One-time congrats screen, shown right after signup (set in sign-up.tsx). */}
-      <AccountWelcome
-        visible={showAccountWelcome}
-        username={account?.username ?? account?.display_name ?? ''}
-        onClose={() => setShowAccountWelcome(false)}
-      />
+      {/* The one welcome screen right after an account is created, whatever the entry point (2026-12-25). */}
+      <WelcomeAfterSignup />
 
       {/* GROUP challenge result reveal (winning photo / present / absent + the
           viewer's points). Above the +points gate: a group resolve shows the

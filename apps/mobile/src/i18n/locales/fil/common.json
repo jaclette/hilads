@@ -466,5 +466,31 @@
     "cta": "Sali ako",
     "note": "Gagawa ng libreng account mo sa 20 segundo. Walang code na ita-type.",
     "later": "Mamaya na lang"
+  },
+  "welcomeAfter": {
+    "youreIn": "Pasok ka na, {{name}}",
+    "title": "Welcome sa daily game",
+    "subtitle": "Iisang challenge saanman, isang photo bawat isa.",
+    "startHere": "Dito magsimula",
+    "post": "I-post ang photo mo ngayon",
+    "world": "Tingnan ang ipinost ng mundo",
+    "worldYesterday": "Tingnan ang ipinost ng mundo kahapon",
+    "countsToday": "{{photos}} mula sa {{countries}} ngayon",
+    "countsYesterday": "{{photos}} mula sa {{countries}}",
+    "face": "Idagdag ang mukha mo",
+    "faceSub": "{{initial}} pa rin ang nasa passport mo",
+    "faceSubAn": "{{initial}} pa rin ang nasa passport mo",
+    "bio": "Magdagdag ng ilang salita tungkol sa iyo",
+    "bioSub": "Isang linya para alam nila kung sino ang bumabati",
+    "passport": "Passport",
+    "later": "Mamaya na lang",
+    "leftH_one": "{{count}} oras na lang para maglaro",
+    "leftH_other": "{{count}} oras na lang para maglaro",
+    "leftM_one": "{{count}} min na lang para maglaro",
+    "leftM_other": "{{count}} min na lang para maglaro",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photo",
+    "countries_one": "{{count}} bansa",
+    "countries_other": "{{count}} bansa"
   }
 }

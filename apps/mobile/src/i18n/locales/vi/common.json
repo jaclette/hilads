@@ -459,5 +459,27 @@
     "cta": "Tham gia",
     "note": "Tạo tài khoản miễn phí trong 20 giây. Không cần nhập mã.",
     "later": "Để sau"
+  },
+  "welcomeAfter": {
+    "youreIn": "Bạn đã vào, {{name}}",
+    "title": "Chào mừng đến với trò chơi mỗi ngày",
+    "subtitle": "Cùng một thử thách khắp nơi, mỗi người một ảnh.",
+    "startHere": "Bắt đầu ở đây",
+    "post": "Đăng ảnh hôm nay",
+    "world": "Xem thế giới đã đăng gì",
+    "worldYesterday": "Xem thế giới đã đăng gì hôm qua",
+    "countsToday": "{{photos}} từ {{countries}} hôm nay",
+    "countsYesterday": "{{photos}} từ {{countries}}",
+    "face": "Thêm ảnh khuôn mặt",
+    "faceSub": "Hộ chiếu của bạn vẫn chỉ có chữ {{initial}}",
+    "faceSubAn": "Hộ chiếu của bạn vẫn chỉ có chữ {{initial}}",
+    "bio": "Viết vài dòng về bạn",
+    "bioSub": "Một dòng để mọi người biết ai đang chào",
+    "passport": "Hộ chiếu",
+    "later": "Để sau",
+    "leftH_other": "Còn {{count}} giờ để chơi",
+    "leftM_other": "Còn {{count}} phút để chơi",
+    "photos_other": "{{count}} ảnh",
+    "countries_other": "{{count}} quốc gia"
   }
 }

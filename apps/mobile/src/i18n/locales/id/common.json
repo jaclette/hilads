@@ -459,5 +459,27 @@
     "cta": "Aku ikut",
     "note": "Membuat akun gratismu dalam 20 detik. Tanpa kode.",
     "later": "Nanti saja"
+  },
+  "welcomeAfter": {
+    "youreIn": "Kamu sudah masuk, {{name}}",
+    "title": "Selamat datang di game harian",
+    "subtitle": "Tantangan yang sama di mana-mana, satu foto per orang.",
+    "startHere": "Mulai di sini",
+    "post": "Posting foto hari ini",
+    "world": "Lihat apa yang diposting dunia",
+    "worldYesterday": "Lihat apa yang diposting dunia kemarin",
+    "countsToday": "{{photos}} dari {{countries}} hari ini",
+    "countsYesterday": "{{photos}} dari {{countries}}",
+    "face": "Tambahkan wajahmu",
+    "faceSub": "Paspormu masih menampilkan {{initial}}",
+    "faceSubAn": "Paspormu masih menampilkan {{initial}}",
+    "bio": "Tulis beberapa kata tentangmu",
+    "bioSub": "Satu baris supaya orang tahu siapa yang menyapa",
+    "passport": "Paspor",
+    "later": "Nanti saja",
+    "leftH_other": "{{count}} jam lagi untuk main",
+    "leftM_other": "{{count}} menit lagi untuk main",
+    "photos_other": "{{count}} foto",
+    "countries_other": "{{count}} negara"
   }
 }

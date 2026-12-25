@@ -11753,6 +11753,16 @@ $router->add('GET', '/api/v1/me/scores', function () {
 // ── Rate Hilads (2026-12-24, StoreReview) ──────────────────────────────────────────────────────────────────────
 // GET /api/v1/me/likes-card → {card: {batch, proofId, count, countries, faces, thumb, review} | null}: likes on my
 // photos since the card last showed. POST /api/v1/me/likes-card/seen {batch}: it was on screen.
+// The welcome screen after sign-up (2026-12-25, WelcomeShowcase): three real photos of the day and the counts.
+$router->add('GET', '/api/v1/daily/welcome-showcase', function () {
+    $viewer = AuthService::currentUser();
+    try {
+        Response::json(['showcase' => WelcomeShowcase::forViewer($viewer['id'] ?? null)]);
+    } catch (\Throwable $e) {
+        error_log('[welcome] showcase: ' . $e->getMessage());
+        Response::json(['showcase' => null]);
+    }
+});
 $router->add('GET', '/api/v1/me/likes-card', function () {
     $user = AuthService::requireAuth();
     try {
