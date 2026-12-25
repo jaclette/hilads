@@ -16,7 +16,7 @@ import { requestStoreReview } from '@/features/review/review';
 /**
  * Friends today (2026-12-23, docs/mockups/friends-today.html), under Today's header: "Your friends today",
  * my bubble ("Your turn", then my photo), each friend's (posted first, then the longest streak), and
- * "N streaks are waiting for you". No friend yet: "Add a friend to start a streak" and three suggestions.
+ * (no "streaks waiting" banner since 2026-12-25). No friend yet: "Add a friend to start a streak" and three suggestions.
  * Hidden for a guest and when the server doesn't answer (older backend).
  */
 let streakAsked: string | null = null;
@@ -93,13 +93,8 @@ function FriendsBar() {
           </Tappable>
         ))}
       </ScrollView>
-      {data.waiting > 0 && (
-        <View style={styles.waiting}>
-          <Text style={styles.waitingText}>
-            <Text style={styles.waitingBold}>{t('friendsToday.waiting', { count: data.waiting })}</Text> {t('friendsToday.waitingKeep')}
-          </Text>
-        </View>
-      )}
+      {/* "N streaks are waiting for you" left Today (owner, 2026-12-25): the bubbles already show the streaks and
+          "Your turn", and the evening push reminds. */}
     </View>
   );
 }
@@ -175,9 +170,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   sub:      { fontSize: 11, color: c.muted, minHeight: 16 },
   flame:    { flexDirection: 'row', alignItems: 'center', gap: 1, minHeight: 16 },
   flameN:   { fontSize: 13, fontWeight: '800', color: c.primaryText },
-  waiting:  { marginTop: Space.md, borderRadius: 14, backgroundColor: c.primaryTint, paddingVertical: 10, paddingHorizontal: 12 },
-  waitingText: { fontSize: 14, lineHeight: 19, color: c.primaryOnTint },
-  waitingBold: { fontWeight: '800' },
   invite:   { borderRadius: 22, backgroundColor: c.primaryTint, borderWidth: 1.5, borderColor: c.line, padding: 14 },
   inviteTitle: { fontSize: 16, fontWeight: '800', color: c.primaryOnTint },
   inviteBody:  { fontSize: 13, lineHeight: 18, color: c.muted, marginTop: 3, marginBottom: 12 },
