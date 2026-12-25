@@ -173,7 +173,7 @@ function admin_badges(): array
             'hi'        => $n(fn () => AdminSeen::count('hi')),
             // Unread private messages to @hilads (Admin › Messages › @hilads, 2026-12-23).
             'hilads'    => $n(fn () => class_exists('AdminHiladsInbox') ? AdminHiladsInbox::unreadCount() : 0),
-            // 1 while the Dashboard's day-one tile is red (2026-12-25, AdminFirstSession): the 3-hour rate under half the week's.
+            // 1 while First session's alert is on and not acknowledged (AdminFirstSession::badge), shown as a red sign.
             'firstsession' => $n(fn () => class_exists('AdminFirstSession') ? AdminFirstSession::badge() : 0),
             // Open reports of every kind on the Reports page: players, chat messages (text), photo comments.
             'reports'   => $n(fn () => Database::pdo()->query("SELECT count(*) FROM user_reports WHERE status = 'open'")->fetchColumn())
@@ -255,12 +255,12 @@ function admin_badges_refresh_script(): string
     document.querySelectorAll('.sidebar details.navgroup').forEach((g) => {
       let total = 0;
       g.querySelectorAll('a[data-badge]').forEach((a) => {
-        const k = a.dataset.badge, n = Number(counts[k] || 0), info = k === 'signups';
-        if (!info) total += n;
+        const k = a.dataset.badge, n = Number(counts[k] || 0), info = k === 'signups', alertSign = k === 'firstsession';
+        if (!info && !alertSign) total += n;
         let c = a.querySelector('.count');
         if (n > 0) {
-          if (!c) { c = document.createElement('span'); c.className = 'count' + (k === 'cities' ? ' quiet' : '') + (info ? ' info' : ''); c.setAttribute('aria-hidden', info ? 'true' : 'false'); a.appendChild(c); }
-          c.textContent = fmt(n, info);
+          if (!c) { c = document.createElement('span'); c.className = 'count' + (k === 'cities' ? ' quiet' : '') + (info ? ' info' : '') + (alertSign ? ' alert' : ''); c.setAttribute('aria-hidden', info ? 'true' : 'false'); a.appendChild(c); }
+          c.textContent = alertSign ? '!' : fmt(n, info);
         } else if (c) c.remove();
         a.setAttribute('href', n > 0 && links[k] ? links[k] : a.dataset.href);
       });
@@ -413,9 +413,12 @@ function admin_nav(string $current = ''): void
             $hasCurrent = $hasCurrent || $isCurrent;
             $n = $badgeKey ? (int) ($badges[$badgeKey] ?? 0) : 0;
             $info = $badgeKey === 'signups';
-            if (!$info) $groupCount += $n;
-            $count = $n > 0 ? '<span class="count' . ($badgeKey === 'cities' ? ' quiet' : '') . ($info ? ' info' : '') . '" aria-hidden="' . ($info ? 'true' : 'false') . '">'
-                   . ($n > 99 ? '99+' : ($info ? '+' . $n : $n)) . '</span>' : '';
+            // An alert, not a count (First session, 2026-12-25): a red warning sign, left out of the group's total.
+            $alertSign = $badgeKey === 'firstsession';
+            if (!$info && !$alertSign) $groupCount += $n;
+            $count = $n > 0 ? ($alertSign ? '<span class="count alert" role="img" aria-label="Alert" title="Alert: see the page">!</span>'
+                   : '<span class="count' . ($badgeKey === 'cities' ? ' quiet' : '') . ($info ? ' info' : '') . '" aria-hidden="' . ($info ? 'true' : 'false') . '">'
+                   . ($n > 99 ? '99+' : ($info ? '+' . $n : $n)) . '</span>') : '';
             $to = $badgeKey === 'cities' && $n > 0 ? '/admin/cities?view=auto'
                 : ($n > 0 && $badgeKey !== null && isset(AdminSeen::PAGES[$badgeKey]) ? AdminSeen::PAGES[$badgeKey][1] : $href);
             $a11y = $info && $n > 0 ? ' aria-label="' . $e($text . ', ' . ($n > 99 ? '99+ new sign-ups' : $n . ' new sign-up' . ($n === 1 ? '' : 's'))) . '"' : '';

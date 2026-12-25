@@ -128,7 +128,7 @@ final class AdminFirstSession
     /** The tile: {week, today, yesterday, today3h: {eligible, posted, rate}, week3h, state}. Cached 2 minutes. */
     public static function tile(): array
     {
-        return Cache::remember('admin_first_session_tile', 120, function (): array {
+        return Cache::remember('admin_first_session_tile_v2', 120, function (): array {
             $today = AdminSignups::today();
             $acc = self::accounts(AdminSignups::shift($today, -7), $today);
             $by = [];
@@ -144,14 +144,31 @@ final class AdminFirstSession
                 'today3h'   => ['eligible' => $t['old3h'], 'posted' => $t['old3hPosted3h'], 'rate' => self::rate($t['old3hPosted3h'], $t['old3h'])],
                 'week3h'    => $week3h,
                 'state'     => self::alert($t['old3h'], $t['old3hPosted3h'], $week3h),
+                // 2026-12-25: the alert reads the last WINDOW accounts, not the calendar day; 3- and 7-day averages.
+                'window'    => self::windowAlert($acc, time()),
+                'avg3'      => self::pooled($by, $today, 3),
+                'avg7'      => self::pooled($by, $today, 7),
             ];
         }) ?? ['error' => 'First session: not available.'];
     }
 
-    /** The menu badge: 1 while the tile is red. */
+    /** The menu badge (an alert sign, admin/layout.php): 1 while the last accounts' alert is red and not acknowledged. */
     public static function badge(): int
     {
-        try { return (self::tile()['state'] ?? '') === 'red' ? 1 : 0; } catch (\Throwable) { return 0; }
+        try { $a = self::alertState(); return $a['on'] && !$a['acked'] ? 1 : 0; } catch (\Throwable) { return 0; }
+    }
+
+    /** Pooled rate over the $n days ending on $today (today: posted so far; earlier days: within 24 h). */
+    private static function pooled(array $by, string $today, int $n): ?float
+    {
+        $part = $all = 0;
+        for ($i = 0; $i < $n; $i++) {
+            $d = AdminSignups::shift($today, -$i);
+            $t = self::tally($by[$d] ?? []);
+            $part += $i === 0 ? $t['posted'] : $t['within24h'];
+            $all += $t['n'];
+        }
+        return self::rate($part, $all);
     }
 
     /**
@@ -339,6 +356,196 @@ final class AdminFirstSession
         return $out;
     }
 
+    // ── 2026-12-25 (owner, three fixes): the alert on the last 20 accounts, the averages, since the last update ───
+
+    /** How many of the latest accounts old enough to judge (3 h) the alert reads. */
+    public const WINDOW = 20;
+
+    /**
+     * The alert on the latest accounts: the WINDOW newest accounts at least 3 h old (from the last 7 days), their
+     * 3-hour rate against the other accounts of the 7 days. 'grey' under MIN_ACCOUNTS accounts in the window or
+     * nothing to compare with, 'red' under half the reference, else 'ok'. $accounts: facts() rows, any order.
+     */
+    public static function windowAlert(array $accounts, int $now): array
+    {
+        $old = array_values(array_filter($accounts, fn ($a) => $a['old3h'] && $now - $a['created'] <= 7 * 86400));
+        usort($old, fn ($a, $b) => $b['created'] <=> $a['created']);
+        $win = array_slice($old, 0, self::WINDOW);
+        $rest = array_slice($old, self::WINDOW);
+        $wp = count(array_filter($win, fn ($a) => $a['within3h']));
+        $rp = count(array_filter($rest, fn ($a) => $a['within3h']));
+        $rate = self::rate($wp, count($win));
+        $ref = self::rate($rp, count($rest));
+        $state = count($win) < self::MIN_ACCOUNTS || $ref === null || count($rest) < self::MIN_ACCOUNTS ? 'grey' : ($rate < $ref / 2 ? 'red' : 'ok');
+        return ['n' => count($win), 'posted' => $wp, 'rate' => $rate, 'refN' => count($rest), 'refPosted' => $rp, 'ref' => $ref, 'state' => $state,
+                'since' => $win ? (int) end($win)['created'] : null];
+    }
+
+    /** "I've seen it" hides the badge until the figures change or the next Saigon day: this is what it remembers. */
+    public static function alertSignature(array $w, string $day): string
+    {
+        return $day . '|' . $w['posted'] . '/' . $w['n'];
+    }
+
+    /** Pooled day-one rate over the $n days ending on each day: [day => rate|null]. $rows: funnel() rows, newest first. */
+    public static function trailing(array $rows, int $n): array
+    {
+        $asc = array_reverse($rows);
+        $out = [];
+        $today = AdminSignups::today();
+        foreach ($asc as $i => $r) {
+            $part = $all = 0;
+            for ($j = max(0, $i - $n + 1); $j <= $i; $j++) {
+                $x = $asc[$j];
+                $part += $x['day'] === $today ? $x['posted'] : $x['within24h'];
+                $all += $x['created'];
+            }
+            $out[$r['day']] = self::rate($part, $all);
+        }
+        return $out;
+    }
+
+    /** The badge's state: red (and not acknowledged), for the menu. */
+    public static function alertState(): array
+    {
+        $t = self::tile();
+        $w = $t['window'] ?? null;
+        if (!$w) return ['on' => false, 'acked' => false, 'window' => null];
+        $sig = self::alertSignature($w, AdminSignups::today());
+        $acked = (string) (AppConfig::settings()['firstsession_alert_ack'] ?? '') === $sig;
+        return ['on' => $w['state'] === 'red', 'acked' => $acked, 'window' => $w, 'signature' => $sig];
+    }
+
+    public static function acknowledge(string $by): void
+    {
+        $s = self::alertState();
+        if (!$s['window']) return;
+        Database::pdo()->prepare("
+            INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES ('firstsession_alert_ack', ?, now(), ?)
+            ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by
+        ")->execute([$s['signature'], $by]);
+        AppConfig::forgetSettings();
+        if (function_exists('admin_badges_changed')) admin_badges_changed();
+    }
+
+    /**
+     * The latest app update that phones ran (3 phones or more): {at (unix), label}, from PostHog, cached 10 minutes.
+     * The page lets the owner pick another start; this is only the default.
+     */
+    public static function latestUpdate(): ?array
+    {
+        if (!AdminDashboard::posthogConfigured()) return null;
+        $r = Cache::remember('admin_first_session_latest_update', 600, function (): array {
+            [$code, $json] = AdminDashboard::posthogQuery("
+                SELECT toString(properties.app_update_id) AS upd, min(timestamp) AS first, uniq(person_id) AS phones, any(toString(properties.\$os)) AS os
+                  FROM events WHERE timestamp >= now() - INTERVAL 7 DAY AND event = 'Application Opened'
+                   AND properties.\$lib = 'posthog-react-native' AND toString(properties.app_update_id) NOT IN ('', 'embedded')
+                 GROUP BY upd HAVING phones >= 3 ORDER BY first DESC LIMIT 1", 'admin first session latest update', 30);
+            $row = $json['results'][0] ?? null;
+            if ($code !== 200 || !$row) return [];
+            return ['at' => (new DateTimeImmutable((string) $row[1]))->getTimestamp(), 'label' => $row[3] . ' ' . substr((string) $row[0], 0, 8)];
+        });
+        return $r ?: null;
+    }
+
+    /** One funnel row for the accounts created at or after $since (unix time). */
+    public static function since(array $accounts, array $events, int $since): array
+    {
+        $list = array_values(array_filter($accounts, fn ($a) => $a['created'] >= $since));
+        $t = self::tally($list);
+        $row = ['created' => $t['n'], 'posted' => $t['posted'], 'within3h' => $t['within3h'], 'within24h' => $t['within24h'],
+                'old3h' => $t['old3h'], 'old3hPosted3h' => $t['old3hPosted3h'], 'byPlatform' => self::split3h($list)];
+        foreach (array_keys(self::EVENT_STEPS) as $k) {
+            $row[$k] = isset($events['error']) ? null : count(array_filter($list, fn ($a) => (int) ($events[$a['id']]['s_' . $k] ?? 0) === 1));
+        }
+        return $row;
+    }
+
+    private static function split3h(array $list): array
+    {
+        $out = [];
+        foreach ($list as $a) {
+            $p = $a['platform'];
+            $out[$p] ??= ['n' => 0, 'posted' => 0, 'old3h' => 0, 'old3hPosted3h' => 0];
+            $out[$p]['n']++;
+            if ($a['posted']) $out[$p]['posted']++;
+            if ($a['old3h']) { $out[$p]['old3h']++; if ($a['within3h']) $out[$p]['old3hPosted3h']++; }
+        }
+        ksort($out);
+        return $out;
+    }
+
+    /** Today hour by hour with the event steps: [hour => {created, steps..., posted, within3h}]. */
+    public static function hoursFunnel(array $accounts, array $events): array
+    {
+        $out = self::hours($accounts);
+        foreach ($out as &$h) foreach (array_keys(self::EVENT_STEPS) as $k) $h[$k] = isset($events['error']) ? null : 0;
+        unset($h);
+        if (isset($events['error'])) return $out;
+        $today = AdminSignups::today();
+        $tz = new DateTimeZone(self::TZ);
+        foreach ($accounts as $a) {
+            if ($a['day'] !== $today) continue;
+            $hr = (int) (new DateTimeImmutable('@' . $a['created']))->setTimezone($tz)->format('G');
+            foreach (array_keys(self::EVENT_STEPS) as $k) if ((int) ($events[$a['id']]['s_' . $k] ?? 0) === 1) $out[$hr][$k]++;
+        }
+        return $out;
+    }
+
+    // ── Launch time (owner, 2026-12-25): tapping the icon to the first screen ─────────────────────────────────────
+
+    /** Native launch at or over this (ms) = the update wait ran out (fallbackToCacheTimeout 10 s). */
+    public const LAUNCH_CAP_MS = 9500;
+
+    /**
+     * Per Saigon day and platform, and per country over the last 7 days: launches, median and slowest 10% of the time
+     * to the first screen (native launch, app_launch_ms, plus our boot: Application Opened to the first $screen),
+     * launches stuck at the cap, launches with no screen, and launch_abandoned (sent from 2026-12-25's update on).
+     * Real players (AdminScreens' exclusions). Cached 10 minutes.
+     */
+    public static function launches(int $days = 14): array
+    {
+        if (!AdminDashboard::posthogConfigured()) return ['error' => 'PostHog is not configured.'];
+        return Cache::remember('admin_first_session_launches_' . $days, 600, function () use ($days): array {
+            $fromDay = AdminSignups::shift(AdminSignups::today(), -($days - 1));
+            $fromUtc = gmdate('Y-m-d H:i:s', AdminSignups::startOf($fromDay));
+            $ex = implode(',', array_map(fn ($id) => "'" . preg_replace('/[^A-Za-z0-9-]/', '', $id) . "'", AdminScreens::excludedPersons($fromUtc))) ?: "''";
+            $base = "WITH l AS (
+                SELECT person_id AS pid, event AS e, timestamp AS ts, toString(properties.\$os) AS os, toString(properties.\$geoip_country_code) AS cc,
+                       toFloat(properties.app_launch_ms) AS lm,
+                       leadInFrame(event) OVER w AS ne, leadInFrame(timestamp) OVER w AS nts
+                  FROM events
+                 WHERE timestamp >= toDateTime('{$fromUtc}') AND properties.\$lib = 'posthog-react-native' AND person_id NOT IN ({$ex})
+                   AND (event = 'Application Opened' OR (event = '\$screen' AND toString(properties.\$screen_name) NOT IN ('index', '')))
+                WINDOW w AS (PARTITION BY person_id ORDER BY timestamp ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING))";
+            $ok = "coalesce(ne, '') = '\$screen' AND coalesce(dateDiff('millisecond', ts, nts), 999999) <= 120000";
+            $agg = "toInt(count()) AS launches,
+                    toFloat(quantileIf(0.5)(lm + dateDiff('millisecond', ts, nts), {$ok} AND lm IS NOT NULL)) AS med,
+                    toFloat(quantileIf(0.9)(lm + dateDiff('millisecond', ts, nts), {$ok} AND lm IS NOT NULL)) AS p90,
+                    toInt(countIf(lm >= " . self::LAUNCH_CAP_MS . ")) AS capped,
+                    toInt(countIf(NOT ({$ok}))) AS no_screen";
+            $tz = self::TZ;
+            $q1 = "{$base} SELECT toString(toDate(toTimeZone(ts, '{$tz}'))) AS d, os, {$agg} FROM l WHERE e = 'Application Opened' AND os IN ('Android', 'iOS') GROUP BY d, os ORDER BY d DESC, os LIMIT 200";
+            $q2 = "{$base} SELECT if(cc = '', '?', cc) AS c, {$agg} FROM l WHERE e = 'Application Opened' AND ts >= now() - INTERVAL 7 DAY GROUP BY c ORDER BY launches DESC LIMIT 15";
+            $q3 = "SELECT toString(toDate(toTimeZone(timestamp, '{$tz}'))) AS d, toString(properties.\$os) AS os, toInt(count()) AS n
+                     FROM events WHERE event = 'launch_abandoned' AND timestamp >= toDateTime('{$fromUtc}') AND person_id NOT IN ({$ex})
+                    GROUP BY d, os LIMIT 200";
+            $out = ['days' => [], 'countries' => [], 'from' => $fromDay];
+            foreach ([[$q1, 'days'], [$q2, 'countries'], [$q3, 'abandoned']] as [$q, $k]) {
+                [$code, $json] = AdminDashboard::posthogQuery($q, 'admin first session launches', 60);
+                if ($code !== 200 || !isset($json['results'])) return ['error' => 'PostHog answered ' . $code . ' (' . AdminDashboard::posthogDiagnostic() . ')'];
+                $cols = $json['columns'] ?? [];
+                foreach ($json['results'] as $row) {
+                    $r = array_combine($cols, $row);
+                    if ($k === 'days') $out['days'][$r['d']][$r['os']] = $r;
+                    elseif ($k === 'countries') $out['countries'][] = $r;
+                    else $out['abandoned'][$r['d']][$r['os']] = (int) $r['n'];
+                }
+            }
+            return $out;
+        }) ?? ['error' => 'Launch times: not available.'];
+    }
+
     private static function saigonDay(string $ts): string
     {
         return (new DateTimeImmutable($ts))->setTimezone(new DateTimeZone(self::TZ))->format('Y-m-d');
@@ -354,8 +561,9 @@ final class AdminFirstSession
             'New players who post on day one: ' . $p($t['week']['rate']) . ' over 7 days (' . $t['week']['posted'] . '/' . $t['week']['n'] . '), '
                 . $p($t['today']['rate']) . ' today so far (' . $t['today']['posted'] . '/' . $t['today']['n'] . '), '
                 . $p($t['yesterday']['rate']) . ' yesterday (' . $t['yesterday']['posted'] . '/' . $t['yesterday']['n'] . ($t['yesterday']['open'] ? ', some still within 24 h' : '') . ').',
-            'Posted within 3 hours: ' . ($t['state'] === 'grey' ? 'too few to judge (' . $t['today3h']['eligible'] . ' accounts at least 3 h old today)'
-                : $p($t['today3h']['rate']) . ' today (' . $t['today3h']['posted'] . '/' . $t['today3h']['eligible'] . ') vs ' . $p($t['week3h']) . ' over 7 days' . ($t['state'] === 'red' ? ' (RED: under half)' : '')) . '.',
+            'Averages: ' . $p($t['avg3']) . ' over 3 days, ' . $p($t['avg7']) . ' over 7 days.',
+            'Posted within 3 hours, latest ' . self::WINDOW . ' accounts: ' . ($t['window']['state'] === 'grey' ? 'too few to judge (' . $t['window']['n'] . ' accounts at least 3 h old)'
+                : $p($t['window']['rate']) . ' (' . $t['window']['posted'] . '/' . $t['window']['n'] . ') vs ' . $p($t['window']['ref']) . ' for the rest of 7 days' . ($t['window']['state'] === 'red' ? ' (ALERT: under half)' : '')) . '.',
         ];
     }
 }

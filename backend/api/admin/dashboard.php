@@ -83,11 +83,12 @@ admin_nav('/admin');
     <!-- Today vs yesterday -->
     <div class="grid kpis" style="margin-bottom:16px">
         <?php if (isset($fs['error'])): ?><div class="card kpi"><div class="label">New players who post on day one</div><div class="tile-note"><?= $e($fs['error']) ?></div></div>
-        <?php else: $fpc = fn (?float $r): string => $r === null ? '–' : round($r * 100) . '%'; $fcol = $fs['state'] === 'red' ? 'color:var(--danger,#d33)' : ($fs['state'] === 'grey' ? 'color:var(--muted)' : ''); ?>
-        <a class="card kpi" href="/admin/first-session" title="Real accounts (as Admin › Users) that posted a photo within 24 hours of signing up. 7 days: accounts at least 24 h old. Saigon days (UTC+7). Red: today's 3-hour rate is under half the 7-day 3-hour rate, with at least 10 accounts.">
+        <?php else: $fpc = fn (?float $r): string => $r === null ? '–' : round($r * 100) . '%'; $fw = $fs['window']; $fcol = $fw['state'] === 'red' ? 'color:var(--bad)' : ($fw['state'] === 'grey' ? 'color:var(--muted)' : ''); ?>
+        <a class="card kpi" href="/admin/first-session" title="Real accounts (as Admin › Users) that posted a photo within 24 hours of signing up. 7 days: accounts at least 24 h old. Saigon days (UTC+7). Red: the latest 20 accounts at least 3 h old posted within 3 hours at under half the rate of the other accounts of the 7 days (10 accounts or more on each side).">
             <div class="label">New players who post on day one</div><div class="value num"><?= $fpc($fs['week']['rate']) ?></div>
             <div class="tile-note">7 days · today so far <?= $fpc($fs['today']['rate']) ?> (<?= $n($fs['today']['posted']) ?>/<?= $n($fs['today']['n']) ?>) · yesterday <?= $fpc($fs['yesterday']['rate']) ?></div>
-            <div class="tile-note" style="<?= $fcol ?>">Posted within 3 hours of signing up: <?= $fs['state'] === 'grey' ? 'too few to judge (' . $n($fs['today3h']['eligible']) . ' accounts 3 h old)' : $fpc($fs['today3h']['rate']) . ' (' . $n($fs['today3h']['posted']) . '/' . $n($fs['today3h']['eligible']) . ') vs ' . $fpc($fs['week3h']) . ' over 7 days' ?></div></a>
+            <div class="tile-note">Averages: 3 days <?= $fpc($fs['avg3'] ?? null) ?> · 7 days <?= $fpc($fs['avg7'] ?? null) ?></div>
+            <div class="tile-note" style="<?= $fcol ?>">Posted within 3 hours, latest <?= AdminFirstSession::WINDOW ?> accounts: <?= $fw['state'] === 'grey' ? 'too few to judge (' . $n($fw['n']) . ' accounts 3 h old)' : $fpc($fw['rate']) . ' (' . $n($fw['posted']) . '/' . $n($fw['n']) . ') vs ' . $fpc($fw['ref']) . ' for the rest of 7 days' ?></div></a>
         <?php endif; ?>
         <?php if (isset($ct['error'])): ?><div class="card kpi"><div class="label">Players who commented today</div><div class="tile-note"><?= $e($ct['error']) ?></div></div>
         <?php else: $ca = $ct['all']; $cb = $ct['noTeam']; ?>

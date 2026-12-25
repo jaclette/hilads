@@ -66,4 +66,37 @@ final class AdminFirstSessionTest extends TestCase
         $this->assertNull(AdminFirstSession::rate(0, 0));
         $this->assertSame(0.5, AdminFirstSession::rate(1, 2));
     }
+
+    public function testWindowAlertReadsTheLatestAccounts(): void
+    {
+        $now = 1_800_000_000;
+        $mk = fn (int $hoursAgo, bool $posted3h) => ['created' => $now - $hoursAgo * 3600] + AdminFirstSession::facts($now - $hoursAgo * 3600, $posted3h ? $now - $hoursAgo * 3600 + 600 : null, $now);
+        $acc = [];
+        for ($i = 0; $i < 20; $i++) $acc[] = $mk(4 + $i, $i < 2);          // the latest 20: 2 posted (10%)
+        for ($i = 0; $i < 20; $i++) $acc[] = $mk(40 + $i, $i < 8);         // the rest: 8 of 20 (40%)
+        $acc[] = $mk(1, false);                                             // under 3 h: not judged yet
+        $acc[] = $mk(24 * 8, true);                                         // older than 7 days: out
+        $w = AdminFirstSession::windowAlert($acc, $now);
+        $this->assertSame([20, 2, 20, 8, 'red'], [$w['n'], $w['posted'], $w['refN'], $w['refPosted'], $w['state']]);
+        $this->assertSame('2026-12-25|2/20', AdminFirstSession::alertSignature($w, '2026-12-25'));
+        // Fewer than 10 accounts in the window: no alert.
+        $few = array_slice($acc, 0, 8);
+        $this->assertSame('grey', AdminFirstSession::windowAlert($few, $now)['state']);
+        // At half the reference or more: ok.
+        $okAcc = $acc; for ($i = 2; $i < 4; $i++) $okAcc[$i] = $mk(4 + $i, true);
+        $this->assertSame('ok', AdminFirstSession::windowAlert($okAcc, $now)['state']);
+    }
+
+    public function testTrailingAveragesPoolAccounts(): void
+    {
+        $rows = [   // newest first, as funnel()
+            ['day' => '2026-12-03', 'created' => 10, 'posted' => 0, 'within24h' => 1],
+            ['day' => '2026-12-02', 'created' => 20, 'posted' => 0, 'within24h' => 8],
+            ['day' => '2026-12-01', 'created' => 10, 'posted' => 0, 'within24h' => 3],
+        ];
+        $t = AdminFirstSession::trailing($rows, 3);
+        $this->assertEqualsWithDelta(0.3, $t['2026-12-01'], 1e-9);
+        $this->assertEqualsWithDelta(11 / 30, $t['2026-12-02'], 1e-9);
+        $this->assertEqualsWithDelta(12 / 40, $t['2026-12-03'], 1e-9);
+    }
 }
