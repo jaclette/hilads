@@ -10,6 +10,13 @@ declare(strict_types=1);
 
 admin_require_login();
 
+// The daily report reads the photo comment lines (?format=report, plain text): AdminComments, the Dashboard tile's numbers.
+if (($_GET['format'] ?? '') === 'report') {
+    header('Content-Type: text/plain; charset=utf-8');
+    echo implode("\n", AdminComments::reportLines()) . "\n";
+    exit;
+}
+
 $pdo     = Database::pdo();
 $self    = '/admin/comments';
 $tz      = 'Asia/Ho_Chi_Minh';
@@ -27,7 +34,8 @@ $ds      = $from . ' 00:00:00+07:00';
 $de      = (new DateTime($to . ' 00:00:00', new DateTimeZone($tz)))->modify('+1 day')->format('Y-m-d H:i:s') . '+07:00';
 $range   = $from === $to ? $from : "{$from} → {$to}";
 $canEdit = admin_can_edit('moderation');
-$url     = fn (array $over = []): string => $self . '?' . http_build_query(array_filter($over + ['kind' => $kind, 'from' => $from, 'to' => $to, 'view' => $view, 'q' => $q, 'page' => $page],
+$team0   = ($_GET['team'] ?? '') === '0' ? '0' : null;   // the Stats block's "without the team"
+$url     = fn (array $over = []): string => $self . '?' . http_build_query(array_filter($over + ['kind' => $kind, 'from' => $from, 'to' => $to, 'view' => $view, 'q' => $q, 'page' => $page, 'team' => $team0],
                                             fn ($v) => $v !== null && $v !== '' && $v !== 1));
 
 if ($method === 'POST') {
@@ -143,6 +151,8 @@ echo flash_html();
         <a class="btn btn-sm <?= $view === 'daily' ? 'btn-primary' : '' ?>" href="<?= ui_e($url(['view' => 'daily', 'page' => 1])) ?>">Per day</a>
         <span class="hint" style="margin:0 0 0 8px"><b><?= number_format($total) ?></b> <?= $kind === 'photo' ? ($total === 1 ? 'comment' : 'comments') : ($total === 1 ? 'Hi answer' : 'Hi answers') ?> · <?= ui_e($range) ?> · Saigon days, midnight to midnight (UTC+7), the Dashboard's window · real people, deleted ones out<?= $listed > $total ? ' (' . number_format($listed - $total) . ' from test accounts listed, marked test, not counted)' : '' ?></span>
     </div>
+
+    <?php if ($kind === 'photo') require __DIR__ . '/_comment_stats.php'; ?>
 
     <?php if ($view === 'daily' && $byDay !== []): $max = max(1, ...array_values($byDay)); ?>
     <div class="table-wrapper" style="margin-bottom:16px"><table class="data">

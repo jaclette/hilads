@@ -137,6 +137,7 @@ require_once __DIR__ . '/../src/AdminDashboard.php';
 require_once __DIR__ . '/../src/AdminSignups.php';
 require_once __DIR__ . '/../src/AdminFirstSession.php';
 require_once __DIR__ . '/../src/AdminScreens.php';
+require_once __DIR__ . '/../src/AdminComments.php';
 require_once __DIR__ . '/../src/FriendRequestRepository.php';
 require_once __DIR__ . '/../src/FriendStreaks.php';
 require_once __DIR__ . '/../src/CountryNames.php';

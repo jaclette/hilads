@@ -37,6 +37,8 @@ $frd     = AdminFriends::dashboard();
 $sgn     = AdminSignups::dashboard();
 // New players who post on day one (2026-12-25): AdminFirstSession, one source with Growth › First session and the daily report.
 try { $fs = AdminFirstSession::tile(); } catch (\Throwable $ex) { $fs = ['error' => 'First session: ' . $ex->getMessage()]; }
+// Players who commented today (2026-12-25): AdminComments, one source with Moderation › Comments › Stats and the daily report.
+try { $ct = AdminComments::tile(); } catch (\Throwable $ex) { $ct = ['error' => 'Comments: ' . $ex->getMessage()]; }
 require_once __DIR__ . '/_signups.php';
 
 /** "+3 vs yesterday" in green / red / grey. */
@@ -86,6 +88,15 @@ admin_nav('/admin');
             <div class="label">New players who post on day one</div><div class="value num"><?= $fpc($fs['week']['rate']) ?></div>
             <div class="tile-note">7 days · today so far <?= $fpc($fs['today']['rate']) ?> (<?= $n($fs['today']['posted']) ?>/<?= $n($fs['today']['n']) ?>) · yesterday <?= $fpc($fs['yesterday']['rate']) ?></div>
             <div class="tile-note" style="<?= $fcol ?>">Posted within 3 hours of signing up: <?= $fs['state'] === 'grey' ? 'too few to judge (' . $n($fs['today3h']['eligible']) . ' accounts 3 h old)' : $fpc($fs['today3h']['rate']) . ' (' . $n($fs['today3h']['posted']) . '/' . $n($fs['today3h']['eligible']) . ') vs ' . $fpc($fs['week3h']) . ' over 7 days' ?></div></a>
+        <?php endif; ?>
+        <?php if (isset($ct['error'])): ?><div class="card kpi"><div class="label">Players who commented today</div><div class="tile-note"><?= $e($ct['error']) ?></div></div>
+        <?php else: $ca = $ct['all']; $cb = $ct['noTeam']; ?>
+        <a class="card kpi" href="/admin/comments?view=daily" title="Distinct real players who wrote at least one comment on a photo today (Saigon day), deleted comments out. 7-day average: the 7 days before today. Without the team: without @jaclette and the internal and tester accounts.">
+            <div class="label">Players who commented today</div><div class="value num"><?= $n($ca['today']) ?></div>
+            <?= $delta($ca['today'], $ca['yesterday']) ?>
+            <div class="tile-note">7-day average <?= number_format($ca['avg7'], 1) ?><?= $ca['vsAvg'] !== null ? ' (' . ($ca['vsAvg'] >= 0 ? '+' : '−') . round(abs($ca['vsAvg']) * 100) . '%)' : '' ?></div>
+            <div class="tile-note"><?= $n($ca['comments']) ?> comment<?= $ca['comments'] === 1 ? '' : 's' ?> today · <?= $ca['photos'] ? round(100 * $ca['commented'] / $ca['photos']) . '%' : '–' ?> of today's photos got one (<?= $n($ca['commented']) ?>/<?= $n($ca['photos']) ?>)</div>
+            <div class="tile-note">Without the team: <b><?= $n($cb['today']) ?></b> · yesterday <?= $n($cb['yesterday']) ?> · 7-day average <?= number_format($cb['avg7'], 1) ?></div></a>
         <?php endif; ?>
         <?php if (isset($k['error'])): ?>
             <div class="card kpi" style="grid-column:1/-1"><div class="label"><?= $e($k['error']) ?></div></div>
