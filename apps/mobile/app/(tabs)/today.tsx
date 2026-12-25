@@ -1,4 +1,5 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, Text, View, StyleSheet, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +13,7 @@ import { useDailyToday } from '@/hooks/useDaily';
 import { prefetchHub } from '@/features/hi/hubStore';
 import { AppHeader } from '@/features/shell/AppHeader';
 import { TodayTicket } from '@/features/today/TodayTicket';
+import { todayOrder, type TodayBlock } from '@/features/today/order';
 import { FirstLikeAsk } from '@/features/pushAsk/PushAskHost';
 import { NextStepCard } from '@/features/nextStep/NextStepCard';
 import { LikesCard } from '@/features/review/LikesCard';
@@ -83,19 +85,19 @@ function TodayContent() {
     setRefreshing(false);
   }, [daily]);
 
-  // No photo today yet (or not loaded yet): the day's challenge comes first and every card goes below it (owner,
-  // 2026-12-25, after new players stopped posting with two cards above the challenge). Once posted, the cards lead.
+  // No photo today yet (or not loaded yet), for every account: the day's challenge comes first, then the friends bar
+  // (reasons to post today), then past days (the likes card, While you were away, results). Once posted, the cards
+  // lead (owner, 2026-12-25; features/today/order.ts, tested). Every block is a keyed sibling: switching the order
+  // moves them, never remounts them.
   const challengeFirst = !daily.data?.myProof;
-  const cards = (
-    <Fragment key="cards">
-      {!!account && <LikesCard photoRemoved={daily.data?.myProof?.status === 'removed' || daily.data?.myProof?.status === 'rejected'} />}
-      {!!account && <NextStepCard />}
-      <TodayFriends signedIn={!!account} />
-      <WinnerCard today={daily.data} />
-      <WhileAwayCard />
-      <ResultsCard />
-    </Fragment>
-  );
+  const blocks: Record<Exclude<TodayBlock, 'ticket'>, ReactNode> = {
+    likes:    account ? <LikesCard key="likes" photoRemoved={daily.data?.myProof?.status === 'removed' || daily.data?.myProof?.status === 'rejected'} /> : null,
+    nextStep: account ? <NextStepCard key="nextStep" /> : null,
+    friends:  <TodayFriends key="friends" signedIn={!!account} />,
+    winner:   <WinnerCard key="winner" today={daily.data} />,
+    away:     <WhileAwayCard key="away" />,
+    results:  <ResultsCard key="results" />,
+  };
   const ticketBlock = (
       <View key="ticket" onLayout={e => { ticketBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
         <TodayTicket data={daily.data} countries={countries} loading={daily.loading} error={daily.error} secondsLeft={daily.secondsLeft} visible={ticketVisible} onReload={daily.reload} />
@@ -124,7 +126,7 @@ function TodayContent() {
         {/* The guest reminder card left on 2026-12-24 (1 tap for 84 views): the guest welcome screen replaces it (features/guestWelcome). */}
         {/* No photo today (2026-12-25, owner): the challenge first, its button visible without scrolling on a small phone,
             the cards right after it. Keyed siblings: switching the order moves them, never remounts them. */}
-        {(challengeFirst ? [ticketBlock, cards] : [cards, ticketBlock])}
+        {todayOrder(!challengeFirst).map(b => (b === 'ticket' ? ticketBlock : blocks[b]))}
         {/* Notifications off, from the day after sign-up (2026-12-24): our own small ask, dismissible. */}
         <PushAskTodayCard today={daily.data?.challenge?.date ?? null} />
         {/* What's Hilads? (2026-12-19): a quiet link for a guest, or an account that hasn't played (no photo today, no streak). */}

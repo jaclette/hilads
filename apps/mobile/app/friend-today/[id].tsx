@@ -174,7 +174,7 @@ function AlsoToday({ except }: { except: string }) {
                 : f.streak > 0 ? t('friendsToday.notYetAtStake', { count: f.streak }) : t('friendsToday.notYet')}
             </Text>
           </Text>
-          {f.posted ? (!f.isNew && <Flame n={f.streak} />) : <NudgeButton friend={f} where="also_today" />}
+          {f.posted ? (!f.isNew && f.streak > 0 && <Flame n={f.streak} />) : <NudgeButton friend={f} where="also_today" />}
         </Tappable>
       ))}
     </View>

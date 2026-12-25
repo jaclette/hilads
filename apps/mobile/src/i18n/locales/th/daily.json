@@ -1197,6 +1197,11 @@
     "title_other": "{{count}} คนชอบรูปของคุณ",
     "from1": "จาก{{a}}",
     "from2": "จาก{{a}}และ{{b}}",
-    "from3": "จาก{{a}} {{b}} และ{{c}}"
+    "from3": "จาก{{a}} {{b}} และ{{c}}",
+    "newToday_other": "รูปของคุณได้ไลก์ใหม่ {{count}} ครั้ง",
+    "newYesterday_other": "รูปเมื่อวานของคุณได้ไลก์ใหม่ {{count}} ครั้ง",
+    "newDay_other": "รูปวันที่ {{date}} ของคุณได้ไลก์ใหม่ {{count}} ครั้ง",
+    "thanksMany_other": "ขอบคุณ {{name}} และอีก {{count}} คน",
+    "thanks1": "ขอบคุณ {{name}}"
   }
 }

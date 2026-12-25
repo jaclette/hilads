@@ -65,10 +65,14 @@ final class StoreReview
             if (count($faces) < 5) $faces[] = ['id' => $r['voter_user_id'], 'name' => $r['name'] ?: $r['username'], 'photo' => $r['photo'], 'country' => $country];
         }
         arsort($countries);
-        $p = $pdo->prepare("SELECT photo_url FROM daily_proofs WHERE id = ?");
-        try { $p->execute([$proofId]); $thumb = $p->fetchColumn() ?: null; } catch (\Throwable) { $thumb = null; }
+        $p = $pdo->prepare("SELECT p.photo_url, c.challenge_date::text AS d FROM daily_proofs p JOIN daily_challenges c ON c.id = p.challenge_id WHERE p.id = ?");
+        try { $p->execute([$proofId]); $row = $p->fetch(PDO::FETCH_ASSOC) ?: []; } catch (\Throwable) { $row = []; }
+        // 2026-12-25 (owner): the card names the photo's day ("2 new likes on yesterday's photo") and the viewer it
+        // opens lists these likers first, marked new. Older apps ignore the two fields.
         return ['batch' => $batch, 'proofId' => $proofId, 'count' => count($likes), 'countries' => array_slice(array_keys($countries), 0, 3),
-                'faces' => $faces, 'thumb' => $thumb, 'review' => self::eligible($userId)];
+                'faces' => $faces, 'thumb' => $row['photo_url'] ?? null, 'review' => self::eligible($userId),
+                'date' => $row['d'] ?? null, 'today' => DailyClock::currentDate(),
+                'newIds' => array_values(array_unique(array_map(static fn($r) => (string) $r['voter_user_id'], $likes)))];
     }
 
     /** The card was on screen: this batch is done (the next card needs newer likes). */

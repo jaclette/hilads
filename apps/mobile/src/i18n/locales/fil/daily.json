@@ -1254,6 +1254,15 @@
     "title_other": "{{count}} tao ang nagustuhan ang litrato mo",
     "from1": "Mula sa {{a}}",
     "from2": "Mula sa {{a}} at {{b}}",
-    "from3": "Mula sa {{a}}, {{b}} at {{c}}"
+    "from3": "Mula sa {{a}}, {{b}} at {{c}}",
+    "newToday_one": "{{count}} bagong like sa photo mo",
+    "newToday_other": "{{count}} bagong like sa photo mo",
+    "newYesterday_one": "{{count}} bagong like sa photo mo kahapon",
+    "newYesterday_other": "{{count}} bagong like sa photo mo kahapon",
+    "newDay_one": "{{count}} bagong like sa photo mo noong {{date}}",
+    "newDay_other": "{{count}} bagong like sa photo mo noong {{date}}",
+    "thanksMany_one": "Pasalamatan si {{name}} at {{count}} pa",
+    "thanksMany_other": "Pasalamatan si {{name}} at {{count}} pa",
+    "thanks1": "Pasalamatan si {{name}}"
   }
 }

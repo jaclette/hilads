@@ -34,7 +34,7 @@ export const COMMENT_BAR_H = 60;
  * as in the comments sheet). Send posts to the photo's thread (the comments sheet's API), a "✓ Sent" toast, the count goes up, the keyboard closes. A reaction
  * posts that emoji at once, floating up, with a haptic. Guests go to sign-up first.
  */
-export function StoryCommentBar({ proof, onComposing }: { proof: DailyProof; onComposing: (composing: boolean) => void }) {
+export function StoryCommentBar({ proof, onComposing, focusKey = 0 }: { proof: DailyProof; onComposing: (composing: boolean) => void; focusKey?: number }) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('daily');
   const insets = useSafeAreaInsets();
@@ -73,6 +73,8 @@ export function StoryCommentBar({ proof, onComposing }: { proof: DailyProof; onC
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => { onComposing(focused); }, [focused]); // eslint-disable-line react-hooks/exhaustive-deps
+  // "Say thanks to…" (the likes card's viewer): the field opens with the keyboard, empty (the player writes it).
+  useEffect(() => { if (focusKey > 0) input.current?.focus(); }, [focusKey]);
   // Another photo: a fresh bar.
   useEffect(() => { setText(''); setMention(null); }, [proof.id]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); onComposing(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps

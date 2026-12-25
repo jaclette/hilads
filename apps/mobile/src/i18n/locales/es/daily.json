@@ -1303,6 +1303,15 @@
     "title_other": "A {{count}} personas les encantó tu foto",
     "from1": "Desde {{a}}",
     "from2": "Desde {{a}} y {{b}}",
-    "from3": "Desde {{a}}, {{b}} y {{c}}"
+    "from3": "Desde {{a}}, {{b}} y {{c}}",
+    "newToday_one": "{{count}} like nuevo en tu foto",
+    "newToday_other": "{{count}} likes nuevos en tu foto",
+    "newYesterday_one": "{{count}} like nuevo en tu foto de ayer",
+    "newYesterday_other": "{{count}} likes nuevos en tu foto de ayer",
+    "newDay_one": "{{count}} like nuevo en tu foto del {{date}}",
+    "newDay_other": "{{count}} likes nuevos en tu foto del {{date}}",
+    "thanksMany_one": "Dale las gracias a {{name}} y a {{count}} más",
+    "thanksMany_other": "Dale las gracias a {{name}} y a {{count}} más",
+    "thanks1": "Dale las gracias a {{name}}"
   }
 }

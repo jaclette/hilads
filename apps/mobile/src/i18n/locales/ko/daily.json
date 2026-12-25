@@ -1197,6 +1197,11 @@
     "title_other": "{{count}}명이 내 사진을 좋아해요",
     "from1": "{{a}}에서",
     "from2": "{{a}}, {{b}}에서",
-    "from3": "{{a}}, {{b}}, {{c}}에서"
+    "from3": "{{a}}, {{b}}, {{c}}에서",
+    "newToday_other": "내 사진에 새 좋아요 {{count}}개",
+    "newYesterday_other": "어제 사진에 새 좋아요 {{count}}개",
+    "newDay_other": "{{date}} 사진에 새 좋아요 {{count}}개",
+    "thanksMany_other": "{{name}}님 외 {{count}}명에게 고맙다고 말해 보세요",
+    "thanks1": "{{name}}님에게 고맙다고 말해 보세요"
   }
 }

@@ -1197,6 +1197,11 @@
     "title_other": "{{count}} 人喜欢你的照片",
     "from1": "来自{{a}}",
     "from2": "来自{{a}}和{{b}}",
-    "from3": "来自{{a}}、{{b}}和{{c}}"
+    "from3": "来自{{a}}、{{b}}和{{c}}",
+    "newToday_other": "你的照片收到 {{count}} 个新赞",
+    "newYesterday_other": "你昨天的照片收到 {{count}} 个新赞",
+    "newDay_other": "你 {{date}} 的照片收到 {{count}} 个新赞",
+    "thanksMany_other": "向 {{name}} 和另外 {{count}} 人说声谢谢",
+    "thanks1": "向 {{name}} 说声谢谢"
   }
 }

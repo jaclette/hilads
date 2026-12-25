@@ -1416,6 +1416,23 @@
     "title_other": "{{count}} людям понравилось твоё фото",
     "from1": "Страна: {{a}}",
     "from2": "Страны: {{a}} и {{b}}",
-    "from3": "Страны: {{a}}, {{b}} и {{c}}"
+    "from3": "Страны: {{a}}, {{b}} и {{c}}",
+    "newToday_one": "{{count}} новый лайк на твоём фото",
+    "newToday_few": "{{count}} новых лайка на твоём фото",
+    "newToday_many": "{{count}} новых лайков на твоём фото",
+    "newToday_other": "{{count}} новых лайков на твоём фото",
+    "newYesterday_one": "{{count}} новый лайк на твоём вчерашнем фото",
+    "newYesterday_few": "{{count}} новых лайка на твоём вчерашнем фото",
+    "newYesterday_many": "{{count}} новых лайков на твоём вчерашнем фото",
+    "newYesterday_other": "{{count}} новых лайков на твоём вчерашнем фото",
+    "newDay_one": "{{count}} новый лайк на твоём фото от {{date}}",
+    "newDay_few": "{{count}} новых лайка на твоём фото от {{date}}",
+    "newDay_many": "{{count}} новых лайков на твоём фото от {{date}}",
+    "newDay_other": "{{count}} новых лайков на твоём фото от {{date}}",
+    "thanksMany_one": "Скажи спасибо: {{name}} и ещё {{count}}",
+    "thanksMany_few": "Скажи спасибо: {{name}} и ещё {{count}}",
+    "thanksMany_many": "Скажи спасибо: {{name}} и ещё {{count}}",
+    "thanksMany_other": "Скажи спасибо: {{name}} и ещё {{count}}",
+    "thanks1": "Скажи спасибо: {{name}}"
   }
 }

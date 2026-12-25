@@ -35,7 +35,8 @@ import { COMMENT_BAR_H, StoryCommentBar } from '@/features/daily/StoryCommentBar
 import { commentsTargetOf, openPhotoComments, PhotoCommentsHost } from '@/features/daily/PhotoCommentsSheet';
 import { PhotoCredit } from '@/features/map/PhotoCredit';
 import { useCastVote } from '@/features/daily/DailyVoteButton';
-import { LikesHost, openLikes } from '@/features/daily/DailyVotersSheet';
+import { LikesHost, openLikes, setNewLikers } from '@/features/daily/DailyVotersSheet';
+import { takeHandedLikes } from '@/features/daily/openFeed';
 import { LikeCount } from '@/features/daily/LikeCount';
 import { LocalPassBadge } from '@/features/daily/LocalPassBadge';
 import { proofShare, type ShareContent } from '@/features/share/content';
@@ -82,13 +83,16 @@ function PhotosScreenContent() {
   const router = useRouter();
   const { account, identity, city } = useApp();
   const guestId = account ? null : identity?.guestId ?? null;
-  const { proof: pinnedId, source, tab: tabParam, country, list: listKey, share: shareParam, comment: commentParam, voters: votersParam } =
-    useLocalSearchParams<{ proof?: string; source?: string; tab?: string; country?: string; list?: string; share?: string; comment?: string; voters?: string }>();
+  const { proof: pinnedId, source, tab: tabParam, country, list: listKey, share: shareParam, comment: commentParam, voters: votersParam, likes: likesParam } =
+    useLocalSearchParams<{ proof?: string; source?: string; tab?: string; country?: string; list?: string; share?: string; comment?: string; voters?: string; likes?: string }>();
   // A handed list (openPhotoFeed: a ranking, a day's or a profile's photos…): played in its order,
   // opening on the tapped photo (the ones before it a scroll up), no tabs; with its challenge when
   // it isn't today's (Share).
   const [ranked] = useState<DailyProof[] | null>(() => takeHandedList(listKey));
   const [handedChallenge] = useState(() => takeHandedChallenge(listKey));
+  // From the likes card (2026-12-25): my photo, its new likers first in the likes list, and "Say thanks to…".
+  const [handedLikes] = useState(() => (likesParam === '1' ? takeHandedLikes(listKey) : null));
+  const [focusComment, setFocusComment] = useState(0);
   const rankedStart = ranked ? Math.max(0, ranked.findIndex(p => p.id === pinnedId)) : 0;
   const today = useDailyToday(city?.channelId).data;
   const here = useHere();
@@ -114,7 +118,8 @@ function PhotosScreenContent() {
 
   useEffect(() => {
     track('daily_photos_opened', { source: source ?? 'today', pinned: !!pinnedId, country: country ?? null });
-    return () => flushSeen();
+    if (handedLikes && pinnedId) setNewLikers(pinnedId, handedLikes.newIds);
+    return () => { flushSeen(); if (handedLikes) setNewLikers(null); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The push's photo leads; one from another day opens on its own challenge instead.
@@ -257,6 +262,8 @@ function PhotosScreenContent() {
             <Slide proof={item.proof} height={height} first={i === 0 && photoCount > 1}
                    insetBottom={insets.bottom + (item.proof.status === 'approved' ? COMMENT_BAR_H : 0)}
                    onProfile={openProfile} onVoted={onVoted} onZoom={setZooming}
+                   thanks={handedLikes?.thanks && item.proof.id === pinnedId && item.proof.status === 'approved' ? handedLikes.thanks : null}
+                   onThanks={() => { track('likes_thanks_tapped', { others: handedLikes?.thanks?.others ?? 0 }); setFocusComment(n => n + 1); }}
                    onShare={shareChallengeOf(item.proof) ? () => setShare(proofShare(item.proof, shareChallengeOf(item.proof)!)) : null} />
           ) : (
             <End height={height} empty={photoCount === 0} tab={tab} cityName={cityName}
@@ -268,7 +275,7 @@ function PhotosScreenContent() {
       {composing && <Pressable style={[StyleSheet.absoluteFill, styles.dim]} onPress={() => Keyboard.dismiss()} accessibilityRole="button" accessibilityLabel={t('back')} />}
       {barProof && height > 0 && (
         <View style={[StyleSheet.absoluteFill, zooming && styles.hidden]} pointerEvents={zooming ? 'none' : 'box-none'}>
-          <StoryCommentBar key={barProof.id} proof={barProof} onComposing={setComposing} />
+          <StoryCommentBar key={barProof.id} proof={barProof} onComposing={setComposing} focusKey={barProof.id === pinnedId ? focusComment : 0} />
         </View>
       )}
       {((proofs === null && !pinned) || height === 0) && (
@@ -330,10 +337,11 @@ function TabPill({ label, icon, country, on, onPress }: {
 }
 
 /** One photo, full screen: the photo (blurred around it), its player and answer, the heart and Share. */
-function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare, onZoom }: {
+function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare, onZoom, thanks = null, onThanks }: {
   proof: DailyProof; height: number; first: boolean; insetBottom: number;
   onProfile: (id: string) => void; onVoted: () => void; onShare: (() => void) | null;
   onZoom: (zooming: boolean) => void;
+  thanks?: { name: string; others: number } | null; onThanks?: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
@@ -446,6 +454,15 @@ function Slide({ proof, height, first, insetBottom, onProfile, onVoted, onShare,
               <Text style={styles.place} numberOfLines={1}>{title}</Text>
             </View>
           )}
+          {/* "Say thanks to [name] and N others" (the likes card, 2026-12-25): opens the comment field, nothing is sent. */}
+          {!!thanks && (
+            <TouchableOpacity style={styles.thanks} onPress={onThanks} accessibilityRole="button" testID="photos-thanks">
+              <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.white} />
+              <Text style={styles.thanksText} numberOfLines={1}>
+                {thanks.others > 0 ? t('likesCard.thanksMany', { name: thanks.name, count: thanks.others }) : t('likesCard.thanks1', { name: thanks.name })}
+              </Text>
+            </TouchableOpacity>
+          )}
           {first && (
             <View style={styles.hint}>
               <Ionicons name="chevron-up" size={16} color={colors.white} />
@@ -549,6 +566,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   caption:     { fontSize: FontSizes.md, fontWeight: '500', color: c.white },
   placeRow:    { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   place:       { flexShrink: 1, fontSize: FontSizes.sm, fontWeight: '700', color: c.white },
+  thanks:      { flexDirection: 'row', alignItems: 'center', gap: Space.xs, alignSelf: 'flex-start', marginTop: Space.sm, minHeight: 44,
+                 paddingHorizontal: Space.md, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.45)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
+  thanksText:  { fontSize: FontSizes.sm, fontWeight: '700', color: c.white, flexShrink: 1 },
   hint:        { flexDirection: 'row', alignItems: 'center', gap: Space.xs, alignSelf: 'center', marginTop: Space.xs },
   hintText:    { fontSize: FontSizes.xs, fontWeight: '700', color: c.onCaramelMuted },
   actions:     { alignItems: 'center', gap: 18, paddingBottom: Space.sm },

@@ -1197,6 +1197,11 @@
     "title_other": "{{count}} orang suka fotomu",
     "from1": "Dari {{a}}",
     "from2": "Dari {{a}} dan {{b}}",
-    "from3": "Dari {{a}}, {{b}} dan {{c}}"
+    "from3": "Dari {{a}}, {{b}} dan {{c}}",
+    "newToday_other": "{{count}} like baru di fotomu",
+    "newYesterday_other": "{{count}} like baru di fotomu kemarin",
+    "newDay_other": "{{count}} like baru di fotomu tanggal {{date}}",
+    "thanksMany_other": "Ucapkan terima kasih ke {{name}} dan {{count}} lainnya",
+    "thanks1": "Ucapkan terima kasih ke {{name}}"
   }
 }

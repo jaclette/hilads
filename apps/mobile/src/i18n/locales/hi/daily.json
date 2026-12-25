@@ -1254,6 +1254,15 @@
     "title_other": "{{count}} लोगों को तुम्हारी फ़ोटो बहुत पसंद आई",
     "from1": "{{a}} से",
     "from2": "{{a}} और {{b}} से",
-    "from3": "{{a}}, {{b}} और {{c}} से"
+    "from3": "{{a}}, {{b}} और {{c}} से",
+    "newToday_one": "आपकी फ़ोटो पर {{count}} नया लाइक",
+    "newToday_other": "आपकी फ़ोटो पर {{count}} नए लाइक",
+    "newYesterday_one": "आपकी कल की फ़ोटो पर {{count}} नया लाइक",
+    "newYesterday_other": "आपकी कल की फ़ोटो पर {{count}} नए लाइक",
+    "newDay_one": "आपकी {{date}} की फ़ोटो पर {{count}} नया लाइक",
+    "newDay_other": "आपकी {{date}} की फ़ोटो पर {{count}} नए लाइक",
+    "thanksMany_one": "{{name}} और {{count}} अन्य को धन्यवाद कहें",
+    "thanksMany_other": "{{name}} और {{count}} अन्य को धन्यवाद कहें",
+    "thanks1": "{{name}} को धन्यवाद कहें"
   }
 }

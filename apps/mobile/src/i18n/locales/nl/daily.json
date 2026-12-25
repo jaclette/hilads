@@ -1254,6 +1254,15 @@
     "title_other": "{{count}} mensen vonden je foto geweldig",
     "from1": "Uit {{a}}",
     "from2": "Uit {{a}} en {{b}}",
-    "from3": "Uit {{a}}, {{b}} en {{c}}"
+    "from3": "Uit {{a}}, {{b}} en {{c}}",
+    "newToday_one": "{{count}} nieuwe like op je foto",
+    "newToday_other": "{{count}} nieuwe likes op je foto",
+    "newYesterday_one": "{{count}} nieuwe like op je foto van gisteren",
+    "newYesterday_other": "{{count}} nieuwe likes op je foto van gisteren",
+    "newDay_one": "{{count}} nieuwe like op je foto van {{date}}",
+    "newDay_other": "{{count}} nieuwe likes op je foto van {{date}}",
+    "thanksMany_one": "Bedank {{name}} en {{count}} ander",
+    "thanksMany_other": "Bedank {{name}} en {{count}} anderen",
+    "thanks1": "Bedank {{name}}"
   }
 }

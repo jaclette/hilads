@@ -1303,6 +1303,15 @@
     "title_other": "{{count}} pessoas amaram sua foto",
     "from1": "De {{a}}",
     "from2": "De {{a}} e {{b}}",
-    "from3": "De {{a}}, {{b}} e {{c}}"
+    "from3": "De {{a}}, {{b}} e {{c}}",
+    "newToday_one": "{{count}} curtida nova na sua foto",
+    "newToday_other": "{{count}} curtidas novas na sua foto",
+    "newYesterday_one": "{{count}} curtida nova na sua foto de ontem",
+    "newYesterday_other": "{{count}} curtidas novas na sua foto de ontem",
+    "newDay_one": "{{count}} curtida nova na sua foto de {{date}}",
+    "newDay_other": "{{count}} curtidas novas na sua foto de {{date}}",
+    "thanksMany_one": "Agradeça a {{name}} e mais {{count}} pessoa",
+    "thanksMany_other": "Agradeça a {{name}} e mais {{count}} pessoas",
+    "thanks1": "Agradeça a {{name}}"
   }
 }

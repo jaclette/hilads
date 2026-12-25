@@ -33,6 +33,17 @@ let version = 0;
 const notify = () => { version++; listeners.forEach(l => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
+// The likes card's photo (2026-12-25): its new likers lead the list, marked new, while the viewer it opened is up.
+let newLikers: { proofId: string; ids: Set<string> } | null = null;
+export function setNewLikers(proofId: string | null, ids: string[] = []): void {
+  newLikers = proofId && ids.length ? { proofId, ids: new Set(ids) } : null;
+}
+/** New likers first (each group keeps its newest-first order). Pure; exported for tests. */
+export function newFirst<T extends { id: string }>(items: T[], ids: Set<string> | null): T[] {
+  if (!ids || ids.size === 0) return items;
+  return [...items.filter(v => ids.has(v.id)), ...items.filter(v => !ids.has(v.id))];
+}
+
 /** Open the list of who liked `proofId` (a count of 0 never calls it). */
 export function openLikes(proofId: string, surface: LikesSurface, own = false) {
   Haptics.selectionAsync().catch(() => {});
@@ -79,6 +90,8 @@ function LikesSheet({ open }: { open: Open | null }) {
   const [data, setData] = useState<DailyLikers | null>(null);
   const [failed, setFailed] = useState(false);
   const proofId = open?.proofId ?? null;
+  const fresh = proofId && newLikers?.proofId === proofId ? newLikers.ids : null;
+  const tMisc = useTranslation('misc').t;
 
   useEffect(() => {
     if (!open) return;
@@ -115,7 +128,7 @@ function LikesSheet({ open }: { open: Open | null }) {
         : data.items.length === 0 ? <Text style={styles.empty}>{t('vote.likersEmpty')}</Text>
         : (
           <SheetScrollView style={styles.list} testID="voters-list">
-            {data.items.map(v => {
+            {newFirst(data.items, fresh).map(v => {
               const name = v.username || v.displayName || '';
               const city = v.city ? shortCityName(v.city) : null;
               // Wave on people I haven't waved at (none, or they waved first); never on me, never for a guest.
@@ -123,12 +136,13 @@ function LikesSheet({ open }: { open: Open | null }) {
               return (
                 <View key={v.id} style={styles.row}>
                   <Tappable style={styles.open} onPress={() => openUser(v.id, name)} accessibilityRole="button"
-                            accessibilityLabel={[name, v.isMe ? t('vote.likedYou') : null, city].filter(Boolean).join(', ')} testID="voter-row">
+                            accessibilityLabel={[name, v.isMe ? t('vote.likedYou') : null, fresh?.has(v.id) ? tMisc('friendsToday.new') : null, city].filter(Boolean).join(', ')} testID="voter-row">
                     <Avatar uri={v.photoUrl} name={name} size={40} />
                     <View style={styles.text}>
                       <View style={styles.nameLine}>
                         <Text style={styles.name} numberOfLines={1}>{name}</Text>
                         {v.isMe && <Text style={styles.you} maxFontSizeMultiplier={1.2}>{t('vote.likedYou')}</Text>}
+                        {!!fresh?.has(v.id) && <Text style={styles.fresh} maxFontSizeMultiplier={1.2} testID="voter-new">{tMisc('friendsToday.new')}</Text>}
                       </View>
                       {(!!city || !!v.country) && (
                         <View style={styles.cityLine}>
@@ -163,6 +177,8 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   name:     { fontSize: FontSizes.sm, fontWeight: '700', color: c.text, flexShrink: 1 },
   you:      { ...Type.caption, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 1, borderRadius: 999,
               backgroundColor: c.primaryTint, color: c.primaryOnTint, fontSize: 11, fontWeight: '800' },
+  fresh:    { ...Type.caption, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 1, borderRadius: 999,
+              backgroundColor: c.primary, color: c.onPrimary, fontSize: 11, fontWeight: '800' },
   cityLine: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   city:     { fontSize: FontSizes.xs, color: c.muted, flexShrink: 1 },
 });

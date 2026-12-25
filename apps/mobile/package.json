@@ -12,7 +12,8 @@
     "eas-build-pre-install": "node scripts/check-node.js",
     "gen:notification-icon": "node scripts/gen-notification-icon.js",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "node --test 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@bacons/apple-targets": "^4.0.7",

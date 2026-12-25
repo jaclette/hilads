@@ -20,6 +20,7 @@ import { patchNotifCounts, refreshNotifCounts, useNotifCounts } from './counts';
 import { setAwayCardShowing } from './awayResults';
 import { holdScreen } from '@/lib/celebrationQueue';
 import { commentLine } from './commentLine';
+import { rowText } from './inboxText';
 import { useContestOverview } from '@/features/contest/useContestTab';
 import { ackRankAway, useRaceSignals } from '@/features/contest/raceSignals';
 import { openRoute } from '@/lib/nav';
@@ -57,7 +58,12 @@ function fragment(i: InboxItem, items: InboxItem[], t: TFn): string | null {
     case 'mention': return name ? t('away.mention', { name }) : null;
     case 'friend_request_received': return name ? t('away.friend', { name }) : null;
     case 'profile_view': return name ? t('away.view', { name }) : null;
-    default: return null;
+    // Every other type (a friend posted, accepted your request, waved back, a stamp, a liked answer, a rank…): the
+    // inbox's own sentence for it, never "Something new for you" (owner, 2026-12-25).
+    default: {
+      const line = rowText(i, t).parts.map(p => p.text).join('').trim();
+      return line || null;
+    }
   }
 }
 

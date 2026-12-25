@@ -16,6 +16,8 @@ import { runtimeInfo } from '@/lib/appVersion';
 
 export type AnalyticsEvent =
   | 'app_open'
+  | 'app_update_on_resume'          // { away_min } back from the background, restarting into an update
+  | 'likes_thanks_tapped'           // { others } "Say thanks to…" in the photo viewer opened by the likes card
   | 'translate_open'
   | 'text_menu_opened'
   | 'poll_shown'
@@ -317,7 +319,7 @@ export type AnalyticsEvent =
   // The Hi question, new format (2026-12-24, app/hi-question.tsx)
   // Rate Hilads (2026-12-24, features/review)
   | 'likes_card_shown'          // { likes, countries, n_countries }
-  | 'likes_card_tapped'         // { likes }
+  | 'likes_card_tapped'         // { likes, day: today or past }
   | 'review_requested'          // { moment: likes_card | won_day | friend_streak } the store's window was called
   | 'rate_settings_tapped'      // {} Settings › Rate Hilads (the store page)
   | 'hi_q_seen'                 // { kind, answered, entry }

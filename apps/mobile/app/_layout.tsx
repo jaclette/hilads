@@ -1,4 +1,5 @@
 import '@/polyfills'; // must be first - polyfills WeakRef for Hermes + old arch
+import { useUpdateOnResume } from '@/lib/updateOnResume';
 import '@/i18n';       // init i18next (sync, device-locale default) before any render
 import { useFriendsSync } from '@/features/friends/store';
 import { JustFriendsBanner } from '@/features/friends/FriendsUI';
@@ -151,6 +152,8 @@ function RootLayoutInner() {
     return () => sub.remove();
   }, []);
   const { retry, redirect, clearRedirect } = useAppBoot();
+  // Back after a while in the background: restart into a waiting update (Android keeps the app alive for days).
+  useUpdateOnResume();
   // The boot's landing (the city picker), once the Stack is mounted: the root
   // route has a nested state only then (see useAppBoot).
   const stackMounted = !!useRootNavigationState()?.routes?.[0]?.state;

@@ -1197,6 +1197,11 @@
     "title_other": "{{count}} người đã thích ảnh của bạn",
     "from1": "Từ {{a}}",
     "from2": "Từ {{a}} và {{b}}",
-    "from3": "Từ {{a}}, {{b}} và {{c}}"
+    "from3": "Từ {{a}}, {{b}} và {{c}}",
+    "newToday_other": "{{count}} lượt thích mới cho ảnh của bạn",
+    "newYesterday_other": "{{count}} lượt thích mới cho ảnh hôm qua của bạn",
+    "newDay_other": "{{count}} lượt thích mới cho ảnh ngày {{date}} của bạn",
+    "thanksMany_other": "Cảm ơn {{name}} và {{count}} người khác",
+    "thanks1": "Cảm ơn {{name}}"
   }
 }

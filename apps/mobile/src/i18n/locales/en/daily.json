@@ -1254,6 +1254,15 @@
     "title_other": "{{count}} people loved your photo",
     "from1": "From {{a}}",
     "from2": "From {{a}} and {{b}}",
-    "from3": "From {{a}}, {{b}} and {{c}}"
+    "from3": "From {{a}}, {{b}} and {{c}}",
+    "newToday_one": "{{count}} new like on your photo",
+    "newToday_other": "{{count}} new likes on your photo",
+    "newYesterday_one": "{{count}} new like on yesterday's photo",
+    "newYesterday_other": "{{count}} new likes on yesterday's photo",
+    "newDay_one": "{{count}} new like on your photo from {{date}}",
+    "newDay_other": "{{count}} new likes on your photo from {{date}}",
+    "thanksMany_one": "Say thanks to {{name}} and {{count}} other",
+    "thanksMany_other": "Say thanks to {{name}} and {{count}} others",
+    "thanks1": "Say thanks to {{name}}"
   }
 }

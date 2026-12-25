@@ -79,16 +79,17 @@ function FriendsBar() {
         {data.friends.map(f => (
           <Tappable key={f.user.id} style={styles.bubble} accessibilityRole="button" testID={`friends-today-${f.user.id}`}
                     accessibilityLabel={[f.user.displayName, f.posted ? t('friendsToday.a11yPosted') : t('friendsToday.a11yNotYet'),
-                      f.isNew ? t('friendsToday.new') : t('friendsToday.streak', { count: f.streak })].join(', ')}
+                      f.isNew ? t('friendsToday.new') : f.streak > 0 ? t('friendsToday.streak', { count: f.streak }) : null].filter(Boolean).join(', ')}
                     onPress={() => tap(f)}>
             <View style={[styles.ring, f.posted ? { borderColor: colors.ctaTop } : styles.ringOpen]}>
               <Avatar uri={f.user.photo ? thumbUrl(f.user.photo) : null} name={f.user.displayName} size={50} />
               {f.posted && <Check />}
             </View>
             <Text style={styles.name} numberOfLines={1}>{f.user.displayName}</Text>
+            {/* "new" for a new friendship, the flame only for a streak running (never a flame and 0, owner 2026-12-25). */}
             {f.isNew
               ? <Text style={styles.sub}>{t('friendsToday.new')}</Text>
-              : <Flame n={f.streak} />}
+              : f.streak > 0 ? <Flame n={f.streak} /> : <Text style={styles.sub}> </Text>}
           </Tappable>
         ))}
       </ScrollView>
