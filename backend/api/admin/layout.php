@@ -317,6 +317,7 @@ function admin_icon(string $name): string
         'clapper'  => '<path d="M4 9h16v11H4zM4 9l2-5 14 0-2 5M9 4l-2 5M15 4l-2 5"/>',
         'phone'    => '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
         'cog'      => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+        'chart'    => '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>',
         'list'     => '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
         'alert'    => '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
         'box'      => '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
@@ -356,6 +357,7 @@ function admin_menu(): array
             ['/admin/users', 'Users', 'users', '#^/admin/users#', 'signups'],
             ['/admin/cities', 'Cities', 'city', '#^/admin/cities#', 'cities'],
             ['/admin/friends', 'Friends', 'users', '#^/admin/friends#', 'friends'],
+            ['/admin/waves', 'Waves', 'users', '#^/admin/waves#', null],
             ['/admin/events', 'Hi plan & Hi now', 'plan', '#^/admin/(events|topics)#', null],
             ['/admin/daily/spots', 'Places', 'pin', '#^/admin/daily/(spots|picks)#', null],
         ]],
@@ -366,6 +368,7 @@ function admin_menu(): array
             ['/admin/game-settings', 'Settings', 'cog', '#^/admin/game-settings#', null],
         ]],
         ['growth', 'Growth', [
+            ['/admin/growth', 'Growth', 'chart', '#^/admin/growth#', null],
             ['/admin/arrivals', 'Arrivals', 'door', '#^/admin/arrivals#', 'arrivals'],
             ['/admin/first-session', 'First session', 'users', '#^/admin/first-session#', 'firstsession'],
             ['/admin/screens', 'Screens', 'list', '#^/admin/screens#', null],

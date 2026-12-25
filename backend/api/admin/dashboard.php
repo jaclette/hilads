@@ -39,6 +39,8 @@ $sgn     = AdminSignups::dashboard();
 try { $fs = AdminFirstSession::tile(); } catch (\Throwable $ex) { $fs = ['error' => 'First session: ' . $ex->getMessage()]; }
 // Players who commented today (2026-12-25): AdminComments, one source with Moderation › Comments › Stats and the daily report.
 try { $ct = AdminComments::tile(); } catch (\Throwable $ex) { $ct = ['error' => 'Comments: ' . $ex->getMessage()]; }
+// Waves returned today (2026-12-25): AdminWaves, one source with Community › Waves and the daily report.
+try { $wt = AdminWaves::tile(); } catch (\Throwable $ex) { $wt = ['error' => 'Waves: ' . $ex->getMessage()]; }
 require_once __DIR__ . '/_signups.php';
 
 /** "+3 vs yesterday" in green / red / grey. */
@@ -98,6 +100,15 @@ admin_nav('/admin');
             <div class="tile-note">7-day average <?= number_format($ca['avg7'], 1) ?><?= $ca['vsAvg'] !== null ? ' (' . ($ca['vsAvg'] >= 0 ? '+' : '−') . round(abs($ca['vsAvg']) * 100) . '%)' : '' ?></div>
             <div class="tile-note"><?= $n($ca['comments']) ?> comment<?= $ca['comments'] === 1 ? '' : 's' ?> today · <?= $ca['photos'] ? round(100 * $ca['commented'] / $ca['photos']) . '%' : '–' ?> of today's photos got one (<?= $n($ca['commented']) ?>/<?= $n($ca['photos']) ?>)</div>
             <div class="tile-note">Without the team: <b><?= $n($cb['today']) ?></b> · yesterday <?= $n($cb['yesterday']) ?> · 7-day average <?= number_format($cb['avg7'], 1) ?></div></a>
+        <?php endif; ?>
+        <?php if (isset($wt['error'])): ?><div class="card kpi"><div class="label">Waves returned today</div><div class="tile-note"><?= $e($wt['error']) ?></div></div>
+        <?php else: $wa = $wt['noTeam']; $wb = $wt['all']; $wpc = fn (?float $r): string => $r === null ? '–' : round($r * 100) . '%'; ?>
+        <a class="card kpi" href="/admin/waves?period=today" title="Mutual waves today (Saigon day): a player waved and the other waved back within 7 days; one per two players. Return rate: today's first waves already answered. Real players without the team (@jaclette, internal and tester accounts), as the Waves page's default.">
+            <div class="label">Waves returned today</div><div class="value num"><?= $n($wa['today']) ?></div>
+            <?= $delta($wa['today'], $wa['yesterday']) ?>
+            <div class="tile-note">7-day average <?= number_format($wa['avg7'], 1) ?> · return rate <?= $wpc($wa['rate']) ?> (<?= $n($wa['returned']) ?>/<?= $n($wa['first']) ?>)</div>
+            <div class="tile-note"><?= $n($wa['sent']) ?> wave<?= $wa['sent'] === 1 ? '' : 's' ?> sent today · <?= $n($wa['friends']) ?> of today's pairs are friends</div>
+            <div class="tile-note">With the team: <?= $n($wb['today']) ?> pairs · <?= $n($wb['sent']) ?> waves sent</div></a>
         <?php endif; ?>
         <?php if (isset($k['error'])): ?>
             <div class="card kpi" style="grid-column:1/-1"><div class="label"><?= $e($k['error']) ?></div></div>

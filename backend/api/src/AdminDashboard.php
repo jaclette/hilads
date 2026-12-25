@@ -336,6 +336,28 @@ final class AdminDashboard
     // ── Retention (our own data) ─────────────────────────────────────────────
 
     /**
+     * (user id, Saigon day) pairs of players who used Hilads that day: an app open (user_active_days, recorded from
+     * 2026-12-21), or something done (city arrival, photo, like, comment, chat or private message). One definition for
+     * the Dashboard's came-back numbers and Growth (active players, returns). $since: an SQL timestamptz expression.
+     */
+    public static function activitySql(string $since): string
+    {
+        $tz = self::TZ;
+        return "
+                    SELECT user_id AS id, day AS d FROM user_active_days WHERE day > ({$since})::date
+                    UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM messages
+                        WHERE created_at > {$since} AND user_id IS NOT NULL AND (type = 'text' OR type = 'image' OR (type = 'system' AND event = 'join'))
+                    UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM daily_proofs
+                        WHERE created_at > {$since} AND user_id IS NOT NULL AND NOT is_seed AND NOT is_demo
+                    UNION SELECT voter_user_id, (created_at AT TIME ZONE '{$tz}')::date FROM daily_votes
+                        WHERE created_at > {$since} AND voter_user_id IS NOT NULL
+                    UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM photo_comments
+                        WHERE created_at > {$since}
+                    UNION SELECT sender_id, (created_at AT TIME ZONE '{$tz}')::date FROM conversation_messages
+                        WHERE created_at > {$since} AND sender_id IS NOT NULL";
+    }
+
+    /**
      * D1 / D7 retention of real accounts (2026-12-21; was PostHog, whose "people first seen" were mostly anonymous
      * web visitors: 9,349 in 16 days, 146 of them accounts). Accounts only (guests have none), not deleted, and not
      * test, internal, fake, demo or store-review accounts (AnalyticsService::internalIds, the @hilads account).
@@ -359,19 +381,7 @@ final class AdminDashboard
                       AND u.username IS DISTINCT FROM 'hilads' AND NOT (u.id = ANY (?::text[]))
                       AND (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date BETWEEN today.d - 21 AND today.d - 2
                 ),
-                act AS (
-                    SELECT user_id AS id, day AS d FROM user_active_days WHERE day > (now() - interval '23 days')::date
-                    UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM messages
-                        WHERE created_at > now() - interval '23 days' AND user_id IS NOT NULL AND (type = 'text' OR type = 'image' OR (type = 'system' AND event = 'join'))
-                    UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM daily_proofs
-                        WHERE created_at > now() - interval '23 days' AND user_id IS NOT NULL AND NOT is_seed AND NOT is_demo
-                    UNION SELECT voter_user_id, (created_at AT TIME ZONE '{$tz}')::date FROM daily_votes
-                        WHERE created_at > now() - interval '23 days' AND voter_user_id IS NOT NULL
-                    UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM photo_comments
-                        WHERE created_at > now() - interval '23 days'
-                    UNION SELECT sender_id, (created_at AT TIME ZONE '{$tz}')::date FROM conversation_messages
-                        WHERE created_at > now() - interval '23 days' AND sender_id IS NOT NULL
-                )
+                act AS (" . self::activitySql("now() - interval '23 days'") . ")
                 SELECT
                     count(*) FILTER (WHERE c.d0 BETWEEN t.d - 8 AND t.d - 2) AS d1_base,
                     count(*) FILTER (WHERE c.d0 BETWEEN t.d - 8 AND t.d - 2

@@ -186,6 +186,12 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/comments') {
     require __DIR__ . '/comments.php';
 
+} elseif ($uri === '/admin/waves') {
+    require __DIR__ . '/waves.php';
+
+} elseif ($uri === '/admin/growth') {
+    require __DIR__ . '/growth.php';
+
 } elseif ($uri === '/admin/friends') {
     require __DIR__ . '/friends.php';
 

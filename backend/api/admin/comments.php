@@ -34,7 +34,7 @@ $ds      = $from . ' 00:00:00+07:00';
 $de      = (new DateTime($to . ' 00:00:00', new DateTimeZone($tz)))->modify('+1 day')->format('Y-m-d H:i:s') . '+07:00';
 $range   = $from === $to ? $from : "{$from} → {$to}";
 $canEdit = admin_can_edit('moderation');
-$team0   = ($_GET['team'] ?? '') === '0' ? '0' : null;   // the Stats block's "without the team"
+$team0   = ($_GET['team'] ?? '') === '1' ? '1' : null;   // the Stats block: without the team unless ?team=1
 $url     = fn (array $over = []): string => $self . '?' . http_build_query(array_filter($over + ['kind' => $kind, 'from' => $from, 'to' => $to, 'view' => $view, 'q' => $q, 'page' => $page, 'team' => $team0],
                                             fn ($v) => $v !== null && $v !== '' && $v !== 1));
 

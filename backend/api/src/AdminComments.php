@@ -117,7 +117,7 @@ final class AdminComments
     }
 
     /** [day => distinct players] for a table of player actions (user column, time column). */
-    private static function distinctByDay(string $table, string $userCol, string $timeCol, string $from, string $to, bool $noTeam): array
+    public static function distinctByDay(string $table, string $userCol, string $timeCol, string $from, string $to, bool $noTeam): array
     {
         $st = Database::pdo()->prepare("SELECT " . self::day("t.{$timeCol}") . " AS d, count(DISTINCT t.{$userCol}) AS n
               FROM {$table} t JOIN users u ON u.id = t.{$userCol}
@@ -129,7 +129,7 @@ final class AdminComments
     }
 
     /** [day => {photos, commented, byOthers}] for photos posted that day. */
-    private static function photosByDay(string $from, string $to, bool $noTeam): array
+    public static function photosByDay(string $from, string $to, bool $noTeam): array
     {
         $rc = self::real('uc', $noTeam);
         $st = Database::pdo()->prepare("

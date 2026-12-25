@@ -50,6 +50,8 @@ final class AdminAuthTest extends TestCase
         self::assertSame('danger', AdminAuth::area('/admin/scores/reset-all'));
         self::assertSame('danger', AdminAuth::area('/admin/cities/city_12/merge'));
         self::assertSame('community', AdminAuth::area('/admin/cities/city_12'));
+        self::assertSame('community', AdminAuth::area('/admin/waves'));
+        self::assertSame('growth', AdminAuth::area('/admin/growth'));
         self::assertSame('live', AdminAuth::area('/admin/daily/today'));
         self::assertSame('places', AdminAuth::area('/admin/daily/spots/abc'));
         self::assertSame('content', AdminAuth::area('/admin/daily/2026-11-25'));
