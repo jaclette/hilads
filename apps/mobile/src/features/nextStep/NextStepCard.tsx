@@ -15,13 +15,15 @@ import { firstMissing, nextStepDone, nextStepTapped, STEPS, stepDone, useNextSte
 
 const ICON: Record<StepNo, React.ComponentProps<typeof Ionicons>['name']> = { 1: 'camera-outline', 2: 'person-outline', 3: 'paper-plane-outline' };
 
-/** The step's action: the camera, the profile editor on its first missing field, the share sheet with my invite link. */
+/** The step's action: the challenge screen, the profile editor on its first missing field, the share sheet with my invite link. */
 export function useStepAction() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const run = async (step: StepNo, state: NextStepState | null, fromCard: boolean) => {
     if (fromCard) nextStepTapped(step);
-    if (step === 1) { router.push('/daily/proof' as never); return; }
+    // Step 1: the challenge screen first, where the player reads the challenge before the camera; never the camera
+    // directly (owner, 2026-12-25).
+    if (step === 1) { router.push('/daily/today?source=next_step' as never); return; }
     if (step === 2) {
       const f = state ? firstMissing(state) : null;
       router.push(`/settings/profile?source=next_step${f ? `&focus=${f}` : ''}` as never);

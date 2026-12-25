@@ -8,6 +8,7 @@ test('not posted today: the challenge is first, friends right under it, past day
   assert.equal(o[0], 'ticket');
   assert.equal(o[1], 'friends');
   for (const past of ['likes', 'away', 'results'] as const) assert.ok(o.indexOf(past) > o.indexOf('friends'), past);
+  assert.equal(o[o.length - 1], 'nextStep');
 });
 
 test('posted today: the likes card comes first and the challenge after the cards', () => {
