@@ -30,8 +30,6 @@ import { APP_BUILD_VERSION } from '@/lib/appVersion';
 import * as Haptics from 'expo-haptics';
 import { ApiError } from '@/api/client';
 import { requestFeatureLocation } from '@/lib/geoFeature';
-import { resolveLocation } from '@/api/channels';
-import { markGpsCity } from '@/lib/gpsCityCorrection';
 import { DualCamera, dualPreferred, type DualShot } from '@/features/daily/DualCamera';
 import { StickerStep } from '@/features/event/StickerStep';
 import { EventStampThunk, isEventStampId } from '@/features/event/EventStamp';
@@ -116,11 +114,8 @@ function DailyProofScreenContent() {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation('daily');
   const router = useRouter();
-  const { edit, from } = useLocalSearchParams<{ edit?: string; from?: string }>();
-  // Straight from the after-sign-up celebration (2026-12-24, owner): the camera opens at once (as for every new photo),
-  // its own events say how far the player got, and closing the camera without a photo goes back to Today.
-  const fromCelebration = from === 'celebration';
-  const { account, city, identity, setAccount, setDetectedCity } = useApp();
+  const { edit } = useLocalSearchParams<{ edit?: string }>();
+  const { account, city, identity, setAccount } = useApp();
   const seasonal = useSeasonalLive();
 
   const [today, setToday]       = useState<DailyToday | null>(null);
@@ -144,12 +139,9 @@ function DailyProofScreenContent() {
   /** The camera step's events (owner, 2026-12-21): platform, app version, first photo, seconds since the start. */
   const measure = (name: Parameters<typeof track>[0], extra: Record<string, string | number | boolean | null> = {}) => {
     if (flow.current.edit) return;
-    if (fromCelebration && name === 'daily_proof_camera_opened') track('celebration_camera_opened', { platform: Platform.OS });
-    if (fromCelebration && name === 'daily_proof_photo_taken') track('celebration_photo_taken', { platform: Platform.OS });
     track(name, {
       platform: Platform.OS, app_version: APP_BUILD_VERSION, first_photo: firstRef.current,
       secs: startedAt.current === null ? null : Math.round((Date.now() - startedAt.current) / 1000),
-      ...(fromCelebration ? { source: 'celebration' } : {}),
       ...extra,
     });
   };
@@ -430,12 +422,6 @@ function DailyProofScreenContent() {
                   closed: 'daily_proof_camera_closed' } as const)[name];
     measure(ev, { camera: 'in_app', ...extra });
   };
-  /** From the celebration, a camera closed before any photo: Today, its challenge button first (no empty photo step). */
-  const closedWithoutPhoto = () => {
-    if (!fromCelebration || flow.current.hasPhoto) return;
-    leaving.current = true;
-    router.dismissTo('/(tabs)/today' as never);
-  };
   /** A new shot over a photo already there (Retake). */
   const retakePhoto = () => { measure('daily_proof_retake'); takePhoto(); };
   const takePhoto = async () => {
@@ -446,7 +432,7 @@ function DailyProofScreenContent() {
       if (!(await cameraAllowed())) return;
       measure('daily_proof_camera_opened', { camera: 'system' });
       const pick = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.85, cameraType: ImagePicker.CameraType.back });
-      if (pick.canceled || !pick.assets?.[0]) { measure('daily_proof_camera_closed', { screen: 'camera', camera: 'system' }); closedWithoutPhoto(); return; }
+      if (pick.canceled || !pick.assets?.[0]) { measure('daily_proof_camera_closed', { screen: 'camera', camera: 'system' }); return; }
       measure('daily_proof_photo_taken', { camera: 'system' });
       const uri = pick.assets[0].uri;
       if (!(await dualPreferred())) {   // Dual turned off by the person: the photo alone
@@ -464,7 +450,7 @@ function DailyProofScreenContent() {
     if (!(await cameraAllowed())) return;
     measure('daily_proof_camera_opened', { camera: 'system' });
     const pick = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.85, cameraType: ImagePicker.CameraType.back });
-    if (pick.canceled || !pick.assets?.[0]) { measure('daily_proof_camera_closed', { screen: 'camera', camera: 'system' }); closedWithoutPhoto(); }
+    if (pick.canceled || !pick.assets?.[0]) measure('daily_proof_camera_closed', { screen: 'camera', camera: 'system' });
     if (!pick.canceled && pick.assets?.[0]) {
       measure('daily_proof_photo_taken', { camera: 'system' });
       setSelfie(null);   // a new photo from the single camera never keeps an earlier selfie
@@ -595,12 +581,9 @@ function DailyProofScreenContent() {
   useEffect(() => () => {
     const f = flow.current;
     if (proofPosted.current || f.edit) return;
-    const secs = startedAt.current === null ? null : Math.round((Date.now() - startedAt.current) / 1000);
     track('daily_proof_left', { step: f.step, furthest_step: furthest.current, has_photo: f.hasPhoto, uploaded: f.uploaded, sending: f.sending,
-                                platform: Platform.OS, app_version: APP_BUILD_VERSION, first_photo: firstRef.current, secs,
-                                ...(fromCelebration ? { source: 'celebration' } : {}) });
-    if (fromCelebration) track(f.hasPhoto ? 'celebration_left_with_photo' : 'celebration_left_without_photo',
-                               { furthest_step: furthest.current, platform: Platform.OS, secs });
+                                platform: Platform.OS, app_version: APP_BUILD_VERSION, first_photo: firstRef.current,
+                                secs: startedAt.current === null ? null : Math.round((Date.now() - startedAt.current) / 1000) });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -799,22 +782,6 @@ function DailyProofScreenContent() {
       }
     } catch { /* the push ask never breaks leaving */ } finally { release(); }
   }
-  // Where I am, asked after the post and only when the city is still unknown (2026-12-24, owner: never before the first
-  // photo; the photo goes out for the city we know, or none). Today's button used to ask before opening the camera.
-  async function askCityAfterPost() {
-    if (today?.here) return;
-    const release = holdScreen('city_after_post');
-    try {
-      const r = await requestFeatureLocation('challenge_proof');
-      track('city_after_post_asked', { result: r.ok && r.coords ? 'allowed' : 'refused' });
-      if (!r.ok || !r.coords) return;
-      const geo = await Location.reverseGeocodeAsync({ latitude: r.coords.lat, longitude: r.coords.lng }).catch(() => null);
-      const c = await resolveLocation(r.coords.lat, r.coords.lng, geo?.[0]?.isoCountryCode ?? null).catch(() => null);
-      if (!c?.channelId) return;
-      markGpsCity(c.channelId);
-      setDetectedCity(c);
-    } catch { /* never breaks leaving */ } finally { release(); }
-  }
   // Leaving after a post, once: Today (dismissTo: the whole photo flow is closed, never an empty
   // route behind it; from a cold-start deep link it replaces the screen), or a next screen
   // (Compare, the map, Propose) in its place.
@@ -830,7 +797,7 @@ function DailyProofScreenContent() {
     leaveTo.current = null;
     if (how === 'dismiss') router.dismissTo(to as never);
     else router.replace(to as never);
-    void askFirstProofPush().then(askCityAfterPost);
+    void askFirstProofPush();
   }, [left]); // eslint-disable-line react-hooks/exhaustive-deps
   const afterProof = (to: string) => leaveAfterPost(to, 'replace');
   // Close: back to Today, fetched again (my photo is in).
@@ -1093,7 +1060,7 @@ function DailyProofScreenContent() {
       <HomeCityPicker visible={homePicker} selected={home} onPick={pickHome} onClose={() => setHomePicker(false)} />
 
       {dualEnabled && (
-        <DualCamera visible={cameraOpen} selfieFor={selfieFor} onCapture={gotShot} onClose={() => { measure('daily_proof_camera_closed', { camera: 'dual' }); setCameraOpen(false); if (!selfieFor) closedWithoutPhoto(); }}
+        <DualCamera visible={cameraOpen} selfieFor={selfieFor} onCapture={gotShot} onClose={() => { measure('daily_proof_camera_closed', { camera: 'dual' }); setCameraOpen(false); }}
                     onEvent={(name, extra) => measure(name, { camera: 'dual', ...extra })}
                     onRetakeMain={Platform.OS === 'ios' ? () => { setCameraOpen(false); setTimeout(takePhoto, 400); } : undefined}
                     night={today?.challenge?.theme?.key === 'night_out' || !!today?.challenge?.special?.id?.startsWith('halloween')} />
@@ -1110,9 +1077,8 @@ function DailyProofScreenContent() {
       <AndroidCameraCapture
         visible={androidCamera}
         onCapture={uri => { setAndroidCamera(false); setSelfie(null); gotPhoto({ uri, mime: 'image/jpeg', remoteUrl: null }); afterCapture(); }}
-        onClose={() => { setAndroidCamera(false); closedWithoutPhoto(); }}
+        onClose={() => setAndroidCamera(false)}
         onEvent={onCameraEvent}
-        prompt={challenge && !closed ? (challenge.headline || challenge.text) : null}
       />
       {/* Publishing: the photo, the real progress and a cheerful line, full screen over the form. */}
       {publishing && photo && (

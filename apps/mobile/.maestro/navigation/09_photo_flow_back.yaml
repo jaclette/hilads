@@ -7,7 +7,14 @@ tags: [navigation, camera]
 - runFlow: ../subflows/start.yaml
 - tapOn:
     id: "today-play"
-# Straight to the camera (no How it works sheet since 2026-12-24).
+# First play ever: the how-it-works sheet comes first.
+- runFlow:
+    when:
+      visible:
+        id: "how-camera"
+    commands:
+      - tapOn:
+          id: "how-camera"
 - extendedWaitUntil:
     visible:
       id: "camera-shutter"

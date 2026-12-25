@@ -403,3 +403,9 @@ export async function markWinnerFormOpened(id: string, from: string): Promise<vo
 export function sendWinnerChallenge(input: { id: string; theme: string; text: string; locale?: string }): Promise<WinnerState> {
   return api.post<WinnerState>('/daily/winner/challenge', input);
 }
+
+/** "Remind me later" (Today's how-it-works sheet): today's evening reminder for me, within the push cap. Restored with
+ *  the old first-photo path (2026-12-25, revert of 04efb3ec6). */
+export async function remindMeLater(): Promise<{ queued: boolean }> {
+  return api.post<{ queued: boolean }>('/daily/remind-me', {});
+}

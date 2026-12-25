@@ -41,8 +41,6 @@ interface Props {
   onCapture: (uri: string) => void;
   onClose: () => void;
   onEvent?: (name: CameraEvent, props?: Record<string, string | number | boolean | null>) => void;
-  /** A line over the viewfinder, under the close button (the Daily photo: the day's challenge, 2026-12-24). */
-  prompt?: string | null;
 }
 
 // ── Compression settings ──────────────────────────────────────────────────────
@@ -53,7 +51,7 @@ const JPEG_QUALITY = 0.78;
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export function AndroidCameraCapture({ visible, onCapture, onClose: close, onEvent, prompt }: Props) {
+export function AndroidCameraCapture({ visible, onCapture, onClose: close, onEvent }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const { t } = useTranslation('common');
@@ -268,13 +266,6 @@ export function AndroidCameraCapture({ visible, onCapture, onClose: close, onEve
               </TouchableOpacity>
             </View>
 
-            {/* The challenge, so the player knows what to shoot without leaving the camera. */}
-            {!!prompt && (
-              <View style={[styles.prompt, { top: top + 60 }]} pointerEvents="none" testID="camera-prompt">
-                <Text style={styles.promptText} numberOfLines={3} maxFontSizeMultiplier={1.3}>{prompt}</Text>
-              </View>
-            )}
-
             {/* ── Bottom bar: shutter + flip, above the gesture / navigation bar ── */}
             <View style={[styles.bottomBar, { height: 120 + bottom, paddingBottom: 16 + bottom }]}>
 
@@ -333,9 +324,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   camera:    { flex: 1 },
   topBar:    { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
                paddingHorizontal: Spacing.md },
-  prompt:     { position: 'absolute', left: Spacing.md, right: Spacing.md, alignItems: 'center' },
-  promptText: { color: c.white, fontSize: FontSizes.body, fontWeight: '700', lineHeight: 22, textAlign: 'center', overflow: 'hidden',
-                paddingHorizontal: Space.lg, paddingVertical: Space.sm, borderRadius: Radius.lg, backgroundColor: c.photoControl },
   flashBtn:  { width: 48, height: 48, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: c.photoButton },
   bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 120, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around',
                paddingBottom: 16, backgroundColor: c.photoControl },

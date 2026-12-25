@@ -304,7 +304,7 @@ export function TeaserScreen({ data }: { data: ContestOverview }) {
                        bonus={gb?.banked ? gb.points : null}
                        onClose={() => { celebrateSeason = null; rerender(n => n + 1); }}
                        challenge={celebrating ? (today.data?.challenge?.isActive ? (today.data.challenge.headline || today.data.challenge.text) : null) : null}
-                       onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/daily/proof?from=celebration' as never); }}
+                       onPlay={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/(tabs)/today' as never); }}
                        invitePoints={ib?.open ? ib.points : null}
                        onShare={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/invite' as never); }}
                        onWhatsHilads={() => { celebrateSeason = null; rerender(n => n + 1); router.push('/whats-hilads?source=celebration' as never); }} />
