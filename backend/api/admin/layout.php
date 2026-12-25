@@ -173,6 +173,8 @@ function admin_badges(): array
             'hi'        => $n(fn () => AdminSeen::count('hi')),
             // Unread private messages to @hilads (Admin › Messages › @hilads, 2026-12-23).
             'hilads'    => $n(fn () => class_exists('AdminHiladsInbox') ? AdminHiladsInbox::unreadCount() : 0),
+            // 1 while the Dashboard's day-one tile is red (2026-12-25, AdminFirstSession): the 3-hour rate under half the week's.
+            'firstsession' => $n(fn () => class_exists('AdminFirstSession') ? AdminFirstSession::badge() : 0),
             // Open reports of every kind on the Reports page: players, chat messages (text), photo comments.
             'reports'   => $n(fn () => Database::pdo()->query("SELECT count(*) FROM user_reports WHERE status = 'open'")->fetchColumn())
                          + $n(fn () => Database::pdo()->query("SELECT count(DISTINCT r.message_id) FROM message_reports r JOIN messages m ON m.id = r.message_id AND m.type = 'text' WHERE r.status = 'open'")->fetchColumn())
@@ -365,6 +367,7 @@ function admin_menu(): array
         ]],
         ['growth', 'Growth', [
             ['/admin/arrivals', 'Arrivals', 'door', '#^/admin/arrivals#', 'arrivals'],
+            ['/admin/first-session', 'First session', 'users', '#^/admin/first-session#', 'firstsession'],
             ['/admin/push', 'Push', 'bell', '#^/admin/push#', null],
             ['/admin/polls', 'Polls', 'question', '#^/admin/polls#', 'polls'],
             ['/admin/email', 'Email', 'mail', '#^/admin/email#', null],

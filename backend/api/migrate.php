@@ -6701,4 +6701,9 @@ run($pdo, "UPDATE messages m SET written_in = 'world' FROM notifications n
            WHERE n.type = 'hi_answer_reply' AND n.data->>'scope' = 'world' AND n.data->>'replyId' = m.id
              AND m.world_thread IS NOT NULL AND m.written_in IS NULL", 'messages.written_in backfill (replies typed in World)');
 
+// First session's chart marks (2026-12-25, AdminFirstSession::deploys): each Render deploy's commit, the first time
+// the API ran it (RENDER_GIT_COMMIT). Reversal: DROP TABLE render_deploys;
+run($pdo, "CREATE TABLE IF NOT EXISTS render_deploys (git_commit TEXT PRIMARY KEY, first_seen TIMESTAMPTZ NOT NULL DEFAULT now())", 'render_deploys');
+run($pdo, "ALTER TABLE render_deploys ENABLE ROW LEVEL SECURITY", 'render_deploys rls');
+
 echo "\nDone.\n";

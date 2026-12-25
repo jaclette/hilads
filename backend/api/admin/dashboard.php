@@ -35,6 +35,8 @@ $conv    = AdminDashboard::conversations();
 $frd     = AdminFriends::dashboard();
 // Sign-ups (2026-12-23): one source with Admin › Users (AdminSignups), for the tile and the block next to Arrivals.
 $sgn     = AdminSignups::dashboard();
+// New players who post on day one (2026-12-25): AdminFirstSession, one source with Growth › First session and the daily report.
+try { $fs = AdminFirstSession::tile(); } catch (\Throwable $ex) { $fs = ['error' => 'First session: ' . $ex->getMessage()]; }
 require_once __DIR__ . '/_signups.php';
 
 /** "+3 vs yesterday" in green / red / grey. */
@@ -78,6 +80,13 @@ admin_nav('/admin');
 
     <!-- Today vs yesterday -->
     <div class="grid kpis" style="margin-bottom:16px">
+        <?php if (isset($fs['error'])): ?><div class="card kpi"><div class="label">New players who post on day one</div><div class="tile-note"><?= $e($fs['error']) ?></div></div>
+        <?php else: $fpc = fn (?float $r): string => $r === null ? '–' : round($r * 100) . '%'; $fcol = $fs['state'] === 'red' ? 'color:var(--danger,#d33)' : ($fs['state'] === 'grey' ? 'color:var(--muted)' : ''); ?>
+        <a class="card kpi" href="/admin/first-session" title="Real accounts (as Admin › Users) that posted a photo within 24 hours of signing up. 7 days: accounts at least 24 h old. Saigon days (UTC+7). Red: today's 3-hour rate is under half the 7-day 3-hour rate, with at least 10 accounts.">
+            <div class="label">New players who post on day one</div><div class="value num"><?= $fpc($fs['week']['rate']) ?></div>
+            <div class="tile-note">7 days · today so far <?= $fpc($fs['today']['rate']) ?> (<?= $n($fs['today']['posted']) ?>/<?= $n($fs['today']['n']) ?>) · yesterday <?= $fpc($fs['yesterday']['rate']) ?></div>
+            <div class="tile-note" style="<?= $fcol ?>">Posted within 3 hours of signing up: <?= $fs['state'] === 'grey' ? 'too few to judge (' . $n($fs['today3h']['eligible']) . ' accounts 3 h old)' : $fpc($fs['today3h']['rate']) . ' (' . $n($fs['today3h']['posted']) . '/' . $n($fs['today3h']['eligible']) . ') vs ' . $fpc($fs['week3h']) . ' over 7 days' ?></div></a>
+        <?php endif; ?>
         <?php if (isset($k['error'])): ?>
             <div class="card kpi" style="grid-column:1/-1"><div class="label"><?= $e($k['error']) ?></div></div>
         <?php else: ?>
