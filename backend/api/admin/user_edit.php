@@ -240,6 +240,7 @@ admin_nav('/admin/users');
     ?>
     <?= flash_html() ?>
     <?php require_once __DIR__ . '/_regulars.php'; echo regulars_calendar((string) $userId); ?>
+    <?php require_once __DIR__ . '/_user_flags.php'; echo user_flags_panel((string) $userId); ?>
 
     <?php if ($isDeleted): ?>
         <div class="callout warn" style="margin-bottom:20px">

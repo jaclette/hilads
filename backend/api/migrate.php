@@ -6731,4 +6731,25 @@ run($pdo, "ALTER TABLE welcome_messages ENABLE ROW LEVEL SECURITY", 'welcome_mes
 // Reversal: ALTER TABLE welcome_messages DROP COLUMN catchup;
 run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS catchup BOOLEAN NOT NULL DEFAULT false", 'welcome_messages.catchup');
 
+// @ynalogy (Manila) is a real player (owner, 2026-12-26; already decided 2026-12-21): her sign-up came from the
+// dec_mystery Instagram link, which carried utm_content=test_e2e, so every rule that reads the tag treated her as a test
+// account (rankings, winner choice, the contest counter, Admin "The team"). The tag is cleared (kept as
+// utm_content_was, ad source unchanged), once, with a log line. Idempotent.
+// Reversal: Admin › Users › @ynalogy › Flags › Test sign-up › Turn on.
+$yna = 'd8c6afbae43118159abd2b6dca0f0eac';
+$tagged = $pdo->prepare("SELECT 1 FROM user_signups WHERE user_id = ? AND utm->>'utm_content' = 'test_e2e'");
+$tagged->execute([$yna]);
+if ($tagged->fetchColumn()) {
+    foreach (['user_signups', 'contest_guesses'] as $t) {
+        $pdo->prepare("UPDATE $t SET utm = (utm - 'utm_content') || jsonb_build_object('utm_content_was', utm->>'utm_content')
+                       WHERE user_id = ? AND utm->>'utm_content' = 'test_e2e'")->execute([$yna]);
+    }
+    $pdo->prepare("UPDATE contest_bonuses SET utm_content = NULL WHERE user_id = ? AND utm_content = 'test_e2e'")->execute([$yna]);
+    $pdo->prepare("INSERT INTO admin_audit_log (admin_username, action, entity_type, entity_id, before, after)
+                   VALUES ('migrate (owner, 2026-12-26)', 'user_flag', 'user', ?, '{\"test_signup\": true}', '{\"test_signup\": false}')")->execute([$yna]);
+    echo "  ✓ @ynalogy: test sign-up tag cleared\n";
+} else {
+    echo "  · @ynalogy: no test sign-up tag\n";
+}
+
 echo "\nDone.\n";

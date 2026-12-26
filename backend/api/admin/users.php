@@ -115,7 +115,7 @@ $params[':off'] = $offset;
 
 $stmt = $pdo->prepare("
     SELECT u.id, u.display_name, u.username, u.email, u.google_id, u.profile_photo_url, u.profile_thumb_photo_url,
-           u.home_city, u.guest_id, u.created_at, u.is_fake, u.is_demo, u.is_review, u.deleted_at, u.vibe, u.score_alltime,
+           u.home_city, u.guest_id, u.created_at, u.is_fake, u.is_demo, u.is_review, u.hidden_from_rankings, u.deleted_at, u.vibe, u.score_alltime,
            s.country AS su_country, s.city AS su_city, s.platform AS su_platform, s.app_version AS su_version, s.utm::text AS su_utm,
            (SELECT min(extract(epoch FROM fp.created_at))::bigint FROM daily_proofs fp WHERE fp.user_id = u.id AND NOT fp.is_seed AND NOT fp.is_demo) AS first_photo_at,
            u.last_seen_at, u.last_seen_platform, u.last_seen_app_version, u.last_seen_city_id, u.current_city_id,
@@ -146,6 +146,8 @@ if (!empty($users)) {
     }
 }
 
+// Flags kept outside users (AccountFlags): tester, test sign-up.
+try { $flagsByUser = AccountFlags::forIds(array_column($users, 'id')); } catch (\Throwable) { $flagsByUser = []; }
 // The welcome message of these accounts (Welcome): sent, opened, replied, or not in the test group.
 $welcomeByUser = [];
 if (!empty($users)) {
@@ -333,6 +335,8 @@ admin_nav('/admin/users');
                         if ($u['is_fake']) $tags[] = '<span class="badge b-violet">Seeded</span>';
                         if ($u['is_demo'] ?? false) $tags[] = '<span class="badge b-violet">Demo</span>';
                         if ($u['is_review'] ?? false) $tags[] = '<span class="badge b-mute">Store review</span>';
+                        if ($u['hidden_from_rankings'] ?? false) $tags[] = '<span class="badge b-mute">Hidden from rankings</span>';
+                        foreach ($flagsByUser[$u['id']] ?? [] as $fl) $tags[] = '<span class="badge b-warn">' . ui_e(AccountFlags::LABELS[$fl]) . '</span>';
                         // Daily photos a moderator removed (2026-12-21): shown, never an automatic ban.
                         if ((int) ($u['removed_photos'] ?? 0) > 0) $tags[] = '<span class="badge b-bad" title="Daily photos removed by a moderator">'
                             . (int) $u['removed_photos'] . ' removed photo' . ((int) $u['removed_photos'] === 1 ? '' : 's') . '</span>';

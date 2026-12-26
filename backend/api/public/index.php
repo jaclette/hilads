@@ -110,6 +110,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/DailyProofRepository.php';
     require_once __DIR__ . '/../src/DailyChallengeRepository.php';
     require_once __DIR__ . '/../src/DailyAdminService.php';
+    require_once __DIR__ . '/../src/AccountFlags.php';
     require_once __DIR__ . '/../src/DbRateLimiter.php';
     require_once __DIR__ . '/../src/Reports.php';
     require_once __DIR__ . '/../src/PushReach.php';
@@ -398,6 +399,7 @@ require_once __DIR__ . '/../src/DailyRules.php';
 require_once __DIR__ . '/../src/DailyProofRepository.php';
 require_once __DIR__ . '/../src/DailyChallengeRepository.php';
 require_once __DIR__ . '/../src/DailyAdminService.php';
+require_once __DIR__ . '/../src/AccountFlags.php';
 require_once __DIR__ . '/../src/DailyCards.php';
 require_once __DIR__ . '/../src/DailyDemo.php';
 require_once __DIR__ . '/../src/DailyNotify.php';

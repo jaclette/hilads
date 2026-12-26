@@ -145,6 +145,10 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/users/create') {
     require __DIR__ . '/user_create.php';
 
+} elseif (preg_match('#^/admin/users/([^/]+)/flags$#', $uri, $m) && $method === 'POST') {
+    $userId = $m[1];
+    require __DIR__ . '/user_flags.php';
+
 } elseif (preg_match('#^/admin/users/([^/]+)/edit$#', $uri, $m)) {
     $userId = $m[1];
     require __DIR__ . '/user_edit.php';
