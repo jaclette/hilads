@@ -36,7 +36,7 @@ final class WelcomeTranslate
         $prompt = "Translate these texts of the Hilads app into each language below. They are the private welcome message that "
             . "Jacques, who makes Hilads, sends to each new player, and the labels of the button under it (short, like a button). "
             . "Write it as Jacques would say it to a friend: warm, simple, informal (tu in French, tú in Spanish, du in German, "
-            . "kamu in Indonesian, and so on), and gender-neutral where the language allows. Keep {name}, {challenge} and {city} "
+            . "kamu in Indonesian, and so on), and never a gendered word for the player where a standard neutral phrasing exists (Spanish \"te doy la bienvenida\", Italian \"ti do il benvenuto\", never invented forms such as \"bienvenide\", \"benvenutə\", \"bienvenid@\", \"bienvenidx\" or \"(a)\" endings). Keep {name}, {challenge} and {city} "
             . "exactly as they are, and keep the square brackets around the part with {city}: that part is removed when the "
             . "player has no city, so the sentence must read well both with it and without it. Keep 'Hilads' as it is. Use the app's own words: 'challenge' is défi in French, reto in "
             . "Spanish, tantangan in Indonesian (the everyday word for a challenge in the other languages). In French, \"I made Hilads to discover how people "
