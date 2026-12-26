@@ -88,7 +88,11 @@ final class AdminFriends
                      ORDER BY r.updated_at DESC LIMIT 1) AS source,
                    (SELECT 1 FROM friend_requests r
                      WHERE r.status = 'accepted' AND ((r.sender_id = f.a AND r.receiver_id = f.b) OR (r.sender_id = f.b AND r.receiver_id = f.a))
-                     LIMIT 1) AS via_request
+                     LIMIT 1) AS via_request,
+                   (SELECT r.sender_id || '|' || EXTRACT(EPOCH FROM r.created_at)::bigint FROM friend_requests r
+                     WHERE r.status = 'accepted' AND ((r.sender_id = f.a AND r.receiver_id = f.b) OR (r.sender_id = f.b AND r.receiver_id = f.a))
+                     ORDER BY r.updated_at DESC LIMIT 1) AS asked,
+                   ua.profile_photo_url AS a_photo, ub.profile_photo_url AS b_photo
             FROM f
             JOIN users ua ON ua.id = f.a JOIN users ub ON ub.id = f.b
             LEFT JOIN user_signups sa ON sa.user_id = f.a LEFT JOIN user_signups sb ON sb.user_id = f.b
@@ -103,14 +107,17 @@ final class AdminFriends
             $ts = (int) $r['ts'];
             $isNew = fn ($since): bool => $since !== null && (int) $since >= $ts - self::NEW_DAYS * 86400;
             $kind = ($jac !== null && ($r['a'] === $jac || $r['b'] === $jac)) ? 'jaclette' : 'real';
+            [$asker, $askedTs] = $r['asked'] ? explode('|', (string) $r['asked']) + [null, null] : [null, null];
             $out[] = [
                 'ts' => $ts, 'day' => $r['day'], 'kind' => $kind,
+                'asker' => $asker, 'askedTs' => $askedTs !== null ? (int) $askedTs : null,
+                'mix3' => $isNew($r['a_since']) && $isNew($r['b_since']) ? 'new_new' : (($isNew($r['a_since']) || $isNew($r['b_since'])) ? 'new_old' : 'old_old'),
                 'mix' => $isNew($r['a_since']) && $isNew($r['b_since']) ? 'new_new' : 'older',
                 'source' => $r['via_request'] ? ($r['source'] ?: 'unknown') : ($r['invite'] ? 'invite' : 'other'),
                 'sameCountry' => $r['a_cc'] !== null && $r['a_cc'] === $r['b_cc'],
                 'sameCity' => $r['a_cid'] !== null && $r['a_cid'] === $r['b_cid'],
-                'a' => ['id' => $r['a'], 'username' => $r['a_name'], 'country' => $r['a_cc'], 'city' => $r['a_city'], 'since' => (int) $r['a_since']],
-                'b' => ['id' => $r['b'], 'username' => $r['b_name'], 'country' => $r['b_cc'], 'city' => $r['b_city'], 'since' => (int) $r['b_since']],
+                'a' => ['id' => $r['a'], 'username' => $r['a_name'], 'country' => $r['a_cc'], 'city' => $r['a_city'], 'since' => (int) $r['a_since'], 'photo' => $r['a_photo']],
+                'b' => ['id' => $r['b'], 'username' => $r['b_name'], 'country' => $r['b_cc'], 'city' => $r['b_city'], 'since' => (int) $r['b_since'], 'photo' => $r['b_photo']],
             ];
         }
         return $out;
@@ -130,6 +137,10 @@ final class AdminFriends
             SELECT r.id, r.sender_id, r.receiver_id, r.status, {$src} AS source,
                    EXTRACT(EPOCH FROM r.created_at)::bigint AS ts, EXTRACT(EPOCH FROM r.updated_at)::bigint AS updated_ts,
                    us.username AS s_name, ur.username AS r_name, chs.name AS s_city, chr.name AS r_city,
+                   us.profile_photo_url AS s_photo, ur.profile_photo_url AS r_photo, us.created_at AS s_since, ur.created_at AS r_since,
+                   CASE WHEN ur.last_seen_at IS NULL THEN NULL ELSE EXTRACT(EPOCH FROM ur.last_seen_at::timestamptz)::bigint END AS r_seen_ts,
+                   EXISTS (SELECT 1 FROM mobile_push_tokens t WHERE t.user_id = r.receiver_id) AS r_token,
+                   EXISTS (SELECT 1 FROM notifications n WHERE n.user_id = r.receiver_id AND n.type = 'friend_request_received' AND n.data->>'requestId' = r.id::text) AS r_notified,
                    coalesce(ss.country, cs.country) AS s_cc, coalesce(sr.country, cr.country) AS r_cc,
                    (r.created_at AT TIME ZONE '{$tz}')::date::text AS sent_day,
                    CASE WHEN r.status = 'accepted' THEN (r.updated_at AT TIME ZONE '{$tz}')::date::text END AS acc_day,
@@ -153,8 +164,10 @@ final class AdminFriends
             $r['acc_in'] = DailyProofRepository::bool($r['acc_in']);
             $r['source'] = $r['source'] ?: 'unknown';
             $r['ts'] = (int) $r['ts'];
-            $r['a'] = ['id' => $r['sender_id'], 'username' => $r['s_name'], 'country' => $r['s_cc'], 'city' => $r['s_city']];
-            $r['b'] = ['id' => $r['receiver_id'], 'username' => $r['r_name'], 'country' => $r['r_cc'], 'city' => $r['r_city']];
+            $r['a'] = ['id' => $r['sender_id'], 'username' => $r['s_name'], 'country' => $r['s_cc'], 'city' => $r['s_city'], 'photo' => $r['s_photo'], 'since' => (int) $r['s_since']];
+            $r['b'] = ['id' => $r['receiver_id'], 'username' => $r['r_name'], 'country' => $r['r_cc'], 'city' => $r['r_city'], 'photo' => $r['r_photo'], 'since' => (int) $r['r_since']];
+            $r['r_token'] = DailyProofRepository::bool($r['r_token']);
+            $r['r_notified'] = DailyProofRepository::bool($r['r_notified']);
             $out[] = $r;
         }
         usort($out, fn ($x, $y) => $y['ts'] <=> $x['ts']);

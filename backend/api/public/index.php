@@ -100,6 +100,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/AdminPushes.php';
     require_once __DIR__ . '/../src/AdminNewPlayers.php';
     require_once __DIR__ . '/../src/AdminMessages.php';
+    require_once __DIR__ . '/../src/AdminFriendsStats.php';
     require_once __DIR__ . '/../src/NotificationCategory.php';
     require_once __DIR__ . '/../src/NotificationRepository.php';
     require_once __DIR__ . '/../src/PushService.php';
@@ -382,6 +383,7 @@ require_once __DIR__ . '/../src/PhotoReactions.php';
 require_once __DIR__ . '/../src/AdminPushes.php';
 require_once __DIR__ . '/../src/AdminNewPlayers.php';
 require_once __DIR__ . '/../src/AdminMessages.php';
+require_once __DIR__ . '/../src/AdminFriendsStats.php';
 require_once __DIR__ . '/../src/NotificationCategory.php';
 require_once __DIR__ . '/../src/NotificationRepository.php';
 require_once __DIR__ . '/../src/NotificationPreferencesRepository.php';

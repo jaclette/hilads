@@ -470,11 +470,11 @@ final class FriendStreaks
         $days = self::challengeDays($from, $today);
         $out = [];
         foreach ($since as $uid => $fs) {
-            $out[$uid] = ['posted' => isset($posts[$uid][$today]), 'streaks' => [], 'friendPosted' => false];
+            $out[$uid] = ['posted' => isset($posts[$uid][$today]), 'streaks' => [], 'friendPosted' => false, 'postedFriends' => []];
             foreach ($fs as $fid => $d) {
                 [$n] = self::streak($posts[$uid] ?? [], $posts[$fid] ?? [], $d, $today, $days);
                 $out[$uid]['streaks'][$fid] = $n;
-                if (isset($posts[$fid][$today])) $out[$uid]['friendPosted'] = true;
+                if (isset($posts[$fid][$today])) { $out[$uid]['friendPosted'] = true; $out[$uid]['postedFriends'][$fid] = true; }
             }
         }
         return $out;
@@ -484,15 +484,20 @@ final class FriendStreaks
     public static function adminStats(): array
     {
         $today = DailyClock::currentDate();
-        [$internal] = AdminFriends::people();
+        // The same players as "Players with a friend" (AdminFriends::playersWithFriend, 2026-12-26): real players with
+        // a real friend; a friendship with @jaclette or an internal account doesn't count.
+        [$internal, $jac] = AdminFriends::people();
         $pairs = self::allPairs($today);
         $active = 0; $longest = 0; $withFriends = 0; $friendPosted = 0;
+        $out = fn ($id): bool => isset($internal[$id]) || ($jac !== null && (string) $id === $jac);
         foreach ($pairs as $uid => $p) {
-            if (isset($internal[$uid])) continue;
+            if ($out($uid)) continue;
+            $real = array_filter(array_keys($p['streaks']), fn ($fid) => !$out($fid));
+            if ($real === []) continue;
             $withFriends++;
-            if ($p['friendPosted']) $friendPosted++;
+            if (array_filter(array_keys($p['postedFriends'] ?? []), fn ($fid) => !$out($fid))) $friendPosted++;
             foreach ($p['streaks'] as $fid => $n) {
-                if (isset($internal[$fid]) || strcmp((string) $uid, (string) $fid) > 0) continue;   // each pair once
+                if ($out($fid) || strcmp((string) $uid, (string) $fid) > 0) continue;   // each pair once
                 if ($n > 0) $active++;
                 $longest = max($longest, $n);
             }
