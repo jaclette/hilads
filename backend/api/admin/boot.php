@@ -121,6 +121,8 @@ if ($uri === '/admin' || $uri === '/admin/') {
 
 } elseif ($uri === '/admin/settings' || $uri === '/admin/settings/admins') {
     require __DIR__ . '/settings_admins.php';
+} elseif ($uri === '/admin/settings/notifications') {
+    require __DIR__ . '/settings_notifications.php';
 
 } elseif ($uri === '/admin/audit') {
     require __DIR__ . '/audit.php';

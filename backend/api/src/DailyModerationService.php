@@ -262,7 +262,7 @@ final class DailyModerationService
     public static function alertAdminQueue(?array $proof = null): void
     {
         $adminId = trim((string) getenv('ADMIN_TEST_USER_ID'));
-        if ($adminId === '' || self::autoApproveEnabled()) {
+        if ($adminId === '' || self::autoApproveEnabled() || !AdminPushes::allowed('review_queue')) {
             return;
         }
         if (!DbRateLimiter::allow('daily_queue_alert', 1, self::QUEUE_ALERT_EVERY)) {

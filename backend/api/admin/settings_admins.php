@@ -89,7 +89,7 @@ admin_nav('/admin/settings');
         <div>
             <div class="crumbs">System ›</div>
             <h1 class="page-title">Settings · Admins</h1>
-            <p class="sub">Who can use the back office. Everyone signs in with their own email; every change is in the <a href="/admin/audit">audit log</a> under their name.</p>
+            <p class="sub"><a href="/admin/settings/notifications">Admin notifications</a> · Who can use the back office. Everyone signs in with their own email; every change is in the <a href="/admin/audit">audit log</a> under their name.</p>
         </div>
     </div>
     <?= flash_html() ?>

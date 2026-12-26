@@ -136,6 +136,8 @@ require_once __DIR__ . '/../src/BotAccountService.php';
 require_once __DIR__ . '/../src/HiddenAccounts.php';
 require_once __DIR__ . '/../src/MessageButton.php';
 require_once __DIR__ . '/../src/PhotoReactions.php';
+require_once __DIR__ . '/../src/AdminPushes.php';
+require_once __DIR__ . '/../src/AdminNewPlayers.php';
 require_once __DIR__ . '/../src/AccountFlags.php';
 require_once __DIR__ . '/../src/WelcomeShowcase.php';
 require_once __DIR__ . '/../src/AdminDashboard.php';

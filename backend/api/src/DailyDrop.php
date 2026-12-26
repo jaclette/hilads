@@ -340,7 +340,7 @@ final class DailyDrop
     {
         error_log("[daily-drop] ADMIN ALERT: {$title} - {$body}");
         $adminId = trim((string) getenv('ADMIN_TEST_USER_ID'));
-        if ($adminId === '') {
+        if ($adminId === '' || !AdminPushes::allowed('daily_drop')) {
             return;
         }
         try {

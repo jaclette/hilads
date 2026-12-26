@@ -64,7 +64,7 @@ final class ArrivalAlerts
             if (TeaserAlerts::isInternal($userId, $guestId)) return;
             $push = AdminSeen::everyOrSwitch('arrivals', 'Arrivals', self::countBetween(AdminSeen::dayStart(AdminSeen::today()), time() + 1),
                 self::AUTO_DIGEST_AFTER, ['[Admin] Arrival', self::eventText($userId, $nickname, $cityName, $platform, MessageRepository::joinUtm()['utm_source'] ?? null)]);
-            if ($push !== null) AdminSeen::pushOwner($push[0], $push[1], AdminSeen::PAGES['arrivals'][1]);
+            if ($push !== null && AdminPushes::allowed('arrivals')) AdminSeen::pushOwner($push[0], $push[1], AdminSeen::PAGES['arrivals'][1]);
         } catch (\Throwable $e) {
             error_log('[arrival-alerts] ' . $e->getMessage());
         }
@@ -85,7 +85,7 @@ final class ArrivalAlerts
     public static function tick(?int $now = null): bool
     {
         $at = AdminSeen::digestDue('arrivals', self::DEFAULT_MODE, $now ?? time(), static fn(int $at): bool => self::countBetween($at - 86400, $at) > 0);
-        if ($at === null) return false;
+        if ($at === null || !AdminPushes::allowed('arrivals')) return false;
         AdminSeen::pushOwner('[Admin] Arrivals · last 24 h', self::digestText(self::digest($at)), AdminSeen::PAGES['arrivals'][1]);
         return true;
     }

@@ -15783,6 +15783,8 @@ $router->add('POST', '/api/v1/daily/proofs', function () {
     } catch (\Throwable $e) {
         error_log('[daily] friend posted push failed: ' . $e->getMessage());
     }
+    // The owner's "[Admin] First photo" push (AdminNewPlayers, 2026-12-26): a real player's first photo.
+    AdminNewPlayers::firstPhoto($proof);
     // Back office › Photos and the admin's push (the selfie too: it is published with the photo).
     PhotoWatch::published('daily', $proof['id'], (string) $proof['photo_url'], $user, $proof['city_name'] ?? null);
     if (!empty($proof['selfie_url'])) {
@@ -16040,6 +16042,12 @@ $router->add('GET', '/internal/daily-tick', function () {
         if (class_exists('Welcome')) Welcome::tick();
     } catch (\Throwable $e) {
         error_log('[daily-tick] welcome failed: ' . $e->getMessage());
+    }
+    // The owner's "[Admin] New player" pushes (AdminNewPlayers, 2026-12-26).
+    try {
+        AdminNewPlayers::tick();
+    } catch (\Throwable $e) {
+        error_log('[daily-tick] new players failed: ' . $e->getMessage());
     }
     Response::json($tick);
 });

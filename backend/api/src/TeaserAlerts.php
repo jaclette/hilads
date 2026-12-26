@@ -106,7 +106,9 @@ final class TeaserAlerts
 
     private static function queuePush(array $season, array $row): void
     {
-        if (self::mode() !== 'every') return;
+        // "[Admin] Teaser · New guess" is gone (owner, 2026-12-26): the guesses stay in Admin, no push.
+        return;
+        if (self::mode() !== 'every') return;   // @phpstan-ignore-line kept for a reversal
         $push = AdminSeen::everyOrSwitch('teaser', 'Teaser', self::countSince(self::dayStart(self::today())), self::AUTO_DIGEST_AFTER,
                                          ['[Admin] Teaser', self::eventText($season, $row)]);
         if ($push !== null) self::$pending[] = $push;
@@ -161,6 +163,7 @@ final class TeaserAlerts
      */
     public static function tick(?int $now = null): bool
     {
+        return false;   // no Teaser push any more, the digest included (owner, 2026-12-26)
         $at = AdminSeen::digestDue('teaser', 'every', $now ?? time(), static fn(int $at): bool => self::digest($at)['events'] > 0);
         if ($at === null) return false;
         self::pushOwner('[Admin] Teaser · last 24 h', self::digestText(self::digest($at)));

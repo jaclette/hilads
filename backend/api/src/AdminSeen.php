@@ -136,6 +136,14 @@ final class AdminSeen
     /** To the owner's devices only (the photo alerts' account and Android channel); the push opens $path. */
     public static function pushOwner(string $title, string $body, string $path): void
     {
+        $base = rtrim(getenv('API_PUBLIC_URL') ?: 'https://api.hilads.live', '/');
+        // type admin_photo: the apps open adminUrl in the browser for it (no app update needed).
+        self::pushOwnerData($title, $body, ['adminUrl' => $base . $path], 'admin_photo');
+    }
+
+    /** To the owner's devices with the push's own data and type (daily_new_photo: the app opens the photo). */
+    public static function pushOwnerData(string $title, string $body, array $data, string $type): void
+    {
         $ownerId = trim((string) getenv('ADMIN_TEST_USER_ID'));
         if ($ownerId === '') return;
         $st = Database::pdo()->prepare('SELECT token, platform, admin_channel FROM mobile_push_tokens WHERE user_id = ?');
@@ -144,11 +152,8 @@ final class AdminSeen
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $t) {
             if ($t['platform'] === 'android' && $t['admin_channel'] === PhotoWatch::ADMIN_CHANNEL) $own[] = $t['token']; else $plain[] = $t['token'];
         }
-        $base = rtrim(getenv('API_PUBLIC_URL') ?: 'https://api.hilads.live', '/');
-        // type admin_photo: the apps open adminUrl in the browser for it (no app update needed).
-        $data = ['adminUrl' => $base . $path];
-        MobilePushService::sendToTokens($own, $title, $body, $data, 'admin_photo', 'default', PhotoWatch::ADMIN_CHANNEL);
-        MobilePushService::sendToTokens($plain, $title, $body, $data, 'admin_photo');
+        MobilePushService::sendToTokens($own, $title, $body, $data, $type, 'default', PhotoWatch::ADMIN_CHANNEL);
+        MobilePushService::sendToTokens($plain, $title, $body, $data, $type);
     }
 
     public static function today(?int $now = null): string

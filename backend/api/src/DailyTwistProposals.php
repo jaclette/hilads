@@ -419,7 +419,7 @@ final class DailyTwistProposals
     private static function alertAdmin(string $date): void
     {
         $adminId = trim((string) getenv('ADMIN_TEST_USER_ID'));
-        if ($adminId === '' || !DbRateLimiter::allow('daily_twist_alert', 1, self::ALERT_EVERY)) {
+        if ($adminId === '' || !AdminPushes::allowed('twists') || !DbRateLimiter::allow('daily_twist_alert', 1, self::ALERT_EVERY)) {
             return;
         }
         try {

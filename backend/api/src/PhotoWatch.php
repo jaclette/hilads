@@ -53,7 +53,7 @@ final class PhotoWatch
     {
         $adminId = trim((string) getenv('ADMIN_TEST_USER_ID'));
         // Never about my own photos.
-        if ($adminId === '' || $adminId === $authorId || !AppConfig::adminPhotoAlerts()
+        if ($adminId === '' || $adminId === $authorId || !AdminPushes::allowed('photo_check')
             || !DbRateLimiter::allow('photo_watch_alert', 1, self::ALERT_EVERY)) {
             return;
         }

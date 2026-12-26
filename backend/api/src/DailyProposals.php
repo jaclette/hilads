@@ -445,7 +445,7 @@ final class DailyProposals
     public static function alertAdmin(): void
     {
         $adminId = trim((string) getenv('ADMIN_TEST_USER_ID'));
-        if ($adminId === '' || !DbRateLimiter::allow('daily_proposal_alert', 1, self::ALERT_EVERY)) {
+        if ($adminId === '' || !AdminPushes::allowed('proposals') || !DbRateLimiter::allow('daily_proposal_alert', 1, self::ALERT_EVERY)) {
             return;
         }
         try {

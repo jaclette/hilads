@@ -6732,6 +6732,11 @@ run($pdo, "ALTER TABLE welcome_messages ENABLE ROW LEVEL SECURITY", 'welcome_mes
 // Reversal: ALTER TABLE welcome_messages DROP COLUMN catchup;
 run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS catchup BOOLEAN NOT NULL DEFAULT false", 'welcome_messages.catchup');
 
+// The owner's "[Admin] New player" pushes (AdminNewPlayers, 2026-12-26): one row per account pushed about (claimed once).
+// Reversal: DROP TABLE admin_player_pushes;
+run($pdo, "CREATE TABLE IF NOT EXISTS admin_player_pushes (user_id TEXT PRIMARY KEY, grouped BOOLEAN NOT NULL DEFAULT false, pushed_at TIMESTAMPTZ NOT NULL DEFAULT now())", 'admin_player_pushes');
+run($pdo, "ALTER TABLE admin_player_pushes ENABLE ROW LEVEL SECURITY", 'admin_player_pushes rls');
+
 // Quick reactions on a Daily photo (owner, 2026-12-26, PhotoReactions): one of each per player per photo; they were comments.
 // Reversal: DROP TABLE photo_reactions;
 run($pdo, "
