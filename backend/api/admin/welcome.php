@@ -21,7 +21,9 @@ if ($method === 'POST') {
         flash_set('success', ($_POST['on'] ?? '') === '1' ? 'The welcome message is on.' : 'The welcome message is off.');
     } elseif ($do === 'english') {
         $failed = Welcome::saveEnglish(array_intersect_key($_POST, array_flip(Welcome::FIELDS)), admin_actor());
-        flash_set($failed ? 'error' : 'success', $failed ? 'Saved. Not translated (English shows there until a hand edit): ' . implode(', ', $failed) . '.' : 'Saved, and translated.');
+        $why = $failed ? Welcome::translateError() : null;
+        flash_set($failed ? 'error' : 'success', $failed ? 'Saved. Not translated (English shows there until a hand edit): ' . implode(', ', $failed) . '.'
+            . ($why ? ' Why: ' . $why : ' Some texts lost a placeholder or the [ ] around the city part.') . ' Press Save and translate again to retry.' : 'Saved, and translated.');
     } elseif ($do === 'locale') {
         $ok = Welcome::saveLocale((string) ($_POST['locale'] ?? ''), array_intersect_key($_POST, array_flip(Welcome::FIELDS)), admin_actor());
         flash_set($ok ? 'success' : 'error', $ok ? 'Saved.' : 'Not saved: keep {name}, {challenge}, {city} and the [ ] around the city part, as in the English.');

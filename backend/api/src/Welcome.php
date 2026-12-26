@@ -130,27 +130,42 @@ final class Welcome
     {
         $s = self::settings();
         $changed = [];
+        $need = [];   // field => [locale => true]: every language when its English changed, else the ones still without a text
         foreach (self::FIELDS as $k) {
             $t = trim((string) ($en[$k] ?? ''));
             if ($t === '') $t = self::DEFAULTS[$k];
-            if (($s['src'][$k] ?? null) !== $t) $changed[$k] = $t;
+            $new = ($s['src'][$k] ?? null) !== $t;
+            foreach (DailyI18n::LOCALES as $l) {
+                if ($l !== 'en' && ($new || trim((string) ($s['i18n'][$l][$k] ?? '')) === '')) $need[$k][$l] = true;
+            }
+            if (isset($need[$k])) $changed[$k] = $t;
             $s['en'][$k] = $t;
         }
         $failed = [];
         if ($changed) {
             $tr = class_exists('WelcomeTranslate') ? WelcomeTranslate::translate($changed) : [];
+            $done = array_fill_keys(array_keys($changed), true);
             foreach (DailyI18n::LOCALES as $l) {
                 if ($l === 'en') continue;
                 foreach ($changed as $k => $english) {
+                    if (!isset($need[$k][$l])) continue;   // a hand edit of an unchanged English stays
                     $t = (string) ($tr[$l][$k] ?? '');
-                    if (self::validTranslation($english, $t)) $s['i18n'][$l][$k] = $t;
-                    else { unset($s['i18n'][$l][$k]); $failed[$l] = true; }
+                    if (self::validTranslation($english, $t)) { $s['i18n'][$l][$k] = $t; continue; }
+                    // No usable translation: what is there stays (a hand edit is never erased), the next save tries again.
+                    $failed[$l] = true; $done[$k] = false;
                 }
             }
-            foreach ($changed as $k => $english) $s['src'][$k] = $english;
+            // A field counts as translated only when every language got it: otherwise the next save tries it again.
+            foreach ($changed as $k => $english) if ($done[$k]) $s['src'][$k] = $english; else unset($s['src'][$k]);
         }
         self::save($s, $by);
         return array_keys($failed);
+    }
+
+    /** Why the last translation gave nothing, or null. */
+    public static function translateError(): ?string
+    {
+        return class_exists('WelcomeTranslate') ? WelcomeTranslate::$error : 'The translation is not available.';
     }
 
     /** A hand edit of one language. Returns false when it lost a placeholder (nothing saved). */

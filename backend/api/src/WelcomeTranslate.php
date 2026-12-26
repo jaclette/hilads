@@ -14,11 +14,17 @@ use Anthropic\Messages\TextBlock;
  */
 final class WelcomeTranslate
 {
+    /** Why the last call gave nothing (shown in Admin), or null. */
+    public static ?string $error = null;
+
     /** @param array<string,string> $fields field => English */
     public static function translate(array $fields): array
     {
+        self::$error = null;
         $key = trim((string) getenv('ANTHROPIC_API_KEY'));
-        if ($key === '' || !class_exists(Client::class) || $fields === []) return [];
+        if ($key === '') { self::$error = 'ANTHROPIC_API_KEY is not set on the server.'; return []; }
+        if (!class_exists(Client::class)) { self::$error = 'The Anthropic SDK is not installed.'; return []; }
+        if ($fields === []) return [];
         $locales = array_values(array_filter(DailyI18n::LOCALES, static fn (string $l) => $l !== 'en'));
         $names = array_map('strval', array_keys($fields));
         $entry = ['type' => 'object', 'additionalProperties' => false, 'required' => $names, 'properties' => array_fill_keys($names, ['type' => 'string'])];
@@ -35,7 +41,7 @@ final class WelcomeTranslate
         try {
             $client = new Client(apiKey: $key);
             $message = $client->messages->create(
-                maxTokens: 32000,
+                maxTokens: 16000,
                 messages: [['role' => 'user', 'content' => $prompt]],
                 model: WinnerTranslate::MODEL,
                 outputConfig: OutputConfig::with(effort: 'low', format: JSONOutputFormat::with(schema: $schema)),
@@ -43,13 +49,14 @@ final class WelcomeTranslate
             );
         } catch (\Throwable $e) {
             error_log('[welcome-translate] ' . $e->getMessage());
+            self::$error = 'The translation call failed: ' . mb_substr($e->getMessage(), 0, 300);
             return [];
         }
-        if ($message->stopReason !== 'end_turn') return [];
+        if ($message->stopReason !== 'end_turn') { self::$error = 'The translation stopped early (' . $message->stopReason . ').'; return []; }
         $json = '';
         foreach ($message->content as $block) if ($block instanceof TextBlock) $json .= $block->text;
         $data = json_decode($json, true);
-        if (!is_array($data)) return [];
+        if (!is_array($data)) { self::$error = 'The translation came back unreadable.'; return []; }
         $out = [];
         foreach ($locales as $l) foreach ($names as $k) {
             $t = trim((string) ($data[$l][$k] ?? ''));
