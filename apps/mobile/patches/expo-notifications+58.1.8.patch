@@ -1,0 +1,39 @@
+diff --git a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
+index 769b552..ead891d 100644
+--- a/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
++++ b/node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
+@@ -153,14 +153,32 @@ open class ExpoNotificationBuilder(
+     )
+ 
+     if (notificationContent.containsImage()) {
+-      val bitmap = notificationContent.getImage(context)
+-      bitmap?.let { builder.setLargeIcon(it) }
++      // Hilads (2026-12-26): with the app open, a push with a picture showed text only (the picture was only the
++      // small icon). Show it as Android's big picture, like the system does when the app is closed; scaled down
++      // first so a large photo can't run out of memory.
++      val bitmap = notificationContent.getImage(context)?.let { hiladsScaleDown(it, 1600) }
++      bitmap?.let {
++        builder.setLargeIcon(it)
++        builder.setStyle(
++          NotificationCompat.BigPictureStyle()
++            .bigPicture(it)
++            .bigLargeIcon(null as Bitmap?)
++            .setSummaryText(notificationContent.text)
++        )
++      }
+     } else {
+       builder.setLargeIcon(largeIcon)
+     }
+     return builder.build()
+   }
+ 
++  private fun hiladsScaleDown(bitmap: Bitmap, maxSide: Int): Bitmap {
++    val side = max(bitmap.width, bitmap.height)
++    if (side <= maxSide) return bitmap
++    val scale = maxSide.toFloat() / side
++    return Bitmap.createScaledBitmap(bitmap, max(1, (bitmap.width * scale).toInt()), max(1, (bitmap.height * scale).toInt()), true)
++  }
++
+   private fun applySoundsAndVibrations(content: INotificationContent, builder: NotificationCompat.Builder) {
+     val shouldPlaySound = shouldPlaySound()
+     val shouldVibrate = shouldVibrate()
