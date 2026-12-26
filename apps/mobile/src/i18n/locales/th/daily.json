@@ -1203,5 +1203,24 @@
     "newDay_other": "รูปวันที่ {{date}} ของคุณได้ไลก์ใหม่ {{count}} ครั้ง",
     "thanksMany_other": "ขอบคุณ {{name}} และอีก {{count}} คน",
     "thanks1": "ขอบคุณ {{name}}"
+  },
+  "cardPlayed": {
+    "rank": "อันดับ {{rank}} ของโลก",
+    "newLikes_one": "+{{count}} ใหม่",
+    "newLikes_other": "+{{count}} ใหม่",
+    "toTop3_one": "อีก {{count}} ไลก์ถึงท็อป 3",
+    "toTop3_other": "อีก {{count}} ไลก์ถึงท็อป 3",
+    "lead": "{{city}} นำด้วย {{leader}} อดทนไว้เพื่อ +{{points}}",
+    "next": "{{city}} ตามมาด้วย {{next}} รักษาอันดับเพื่อ +{{points}}",
+    "hold": "รักษาอันดับเพื่อ +{{points}}",
+    "nextIn": "ถัดไปใน {{time}}",
+    "see": "ดูรูปของฉัน",
+    "share": "แชร์",
+    "likesA11y_one": "{{count}} ไลก์",
+    "likesA11y_other": "{{count}} ไลก์",
+    "commentsA11y_one": "{{count}} ความคิดเห็น",
+    "commentsA11y_other": "{{count}} ความคิดเห็น",
+    "likersA11y_one": "ดูว่าใครกดไลก์",
+    "likersA11y_other": "ดู {{count}} คนที่กดไลก์"
   }
 }

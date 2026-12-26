@@ -1264,5 +1264,24 @@
     "thanksMany_one": "Pasalamatan si {{name}} at {{count}} pa",
     "thanksMany_other": "Pasalamatan si {{name}} at {{count}} pa",
     "thanks1": "Pasalamatan si {{name}}"
+  },
+  "cardPlayed": {
+    "rank": "Ika-{{rank}} sa mundo",
+    "newLikes_one": "+{{count}} bago",
+    "newLikes_other": "+{{count}} bago",
+    "toTop3_one": "{{count}} like pa para sa top 3.",
+    "toTop3_other": "{{count}} like pa para sa top 3.",
+    "lead": "Nangunguna ang {{city}} sa {{leader}}. Kapit lang para sa +{{points}}.",
+    "next": "Kasunod ang {{city}} sa {{next}}. Hawakan ang puwesto para sa +{{points}}.",
+    "hold": "Hawakan ang puwesto para sa +{{points}}.",
+    "nextIn": "Susunod sa {{time}}",
+    "see": "Tingnan ang litrato ko",
+    "share": "I-share",
+    "likesA11y_one": "{{count}} like",
+    "likesA11y_other": "{{count}} like",
+    "commentsA11y_one": "{{count}} komento",
+    "commentsA11y_other": "{{count}} komento",
+    "likersA11y_one": "Tingnan kung sino ang nag-like",
+    "likersA11y_other": "Tingnan ang {{count}} taong nag-like"
   }
 }

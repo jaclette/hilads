@@ -1264,5 +1264,24 @@
     "thanksMany_one": "Say thanks to {{name}} and {{count}} other",
     "thanksMany_other": "Say thanks to {{name}} and {{count}} others",
     "thanks1": "Say thanks to {{name}}"
+  },
+  "cardPlayed": {
+    "rank": "{{rank}} in the world",
+    "newLikes_one": "+{{count}} new",
+    "newLikes_other": "+{{count}} new",
+    "toTop3_one": "{{count}} like to reach the top 3.",
+    "toTop3_other": "{{count}} likes to reach the top 3.",
+    "lead": "{{city}} leads with {{leader}}. Hold on for +{{points}}.",
+    "next": "{{city}} is next with {{next}}. Hold it for +{{points}}.",
+    "hold": "Hold it for +{{points}}.",
+    "nextIn": "Next in {{time}}",
+    "see": "See my photo",
+    "share": "Share",
+    "likesA11y_one": "{{count}} like",
+    "likesA11y_other": "{{count}} likes",
+    "commentsA11y_one": "{{count}} comment",
+    "commentsA11y_other": "{{count}} comments",
+    "likersA11y_one": "See who liked it",
+    "likersA11y_other": "See the {{count}} people who liked it"
   }
 }

@@ -1203,5 +1203,24 @@
     "newDay_other": "{{count}} like baru di fotomu tanggal {{date}}",
     "thanksMany_other": "Ucapkan terima kasih ke {{name}} dan {{count}} lainnya",
     "thanks1": "Ucapkan terima kasih ke {{name}}"
+  },
+  "cardPlayed": {
+    "rank": "Peringkat {{rank}} dunia",
+    "newLikes_one": "+{{count}} baru",
+    "newLikes_other": "+{{count}} baru",
+    "toTop3_one": "{{count}} like lagi ke top 3.",
+    "toTop3_other": "{{count}} like lagi ke top 3.",
+    "lead": "{{city}} memimpin dengan {{leader}}. Bertahan untuk +{{points}}.",
+    "next": "{{city}} menyusul dengan {{next}}. Pertahankan untuk +{{points}}.",
+    "hold": "Pertahankan untuk +{{points}}.",
+    "nextIn": "Berikutnya dalam {{time}}",
+    "see": "Lihat fotoku",
+    "share": "Bagikan",
+    "likesA11y_one": "{{count}} like",
+    "likesA11y_other": "{{count}} like",
+    "commentsA11y_one": "{{count}} komentar",
+    "commentsA11y_other": "{{count}} komentar",
+    "likersA11y_one": "Lihat siapa yang menyukai",
+    "likersA11y_other": "Lihat {{count}} orang yang menyukai"
   }
 }

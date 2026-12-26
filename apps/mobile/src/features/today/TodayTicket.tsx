@@ -214,8 +214,8 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
     };
     return (
       <>
-        <PlayedHero proof={myProof} standing={data?.myStanding ?? null} theme={challenge.special ? 'special' : challenge.theme?.key ?? null}
-                    themeLabel={themeLabel || DAILY_CHALLENGE} tone={tc} secondsLeft={secondsLeft ?? 0} formatTime={formatCountdown} onShare={onShare} />
+        <PlayedHero proof={myProof} standing={data?.myStanding ?? null} challenge={challenge}
+                    secondsLeft={secondsLeft ?? 0} formatTime={formatCountdown} onShare={onShare} />
         <ShareSheet content={share} source="today_hero" onClose={() => setShare(null)} />
       </>
     );

@@ -10,9 +10,9 @@
  * "While you were away" ('away', owner 2026-12-26): back at the very top, above the challenge, in one slim line; never
  * for an account that has never posted (today.tsx leaves it out), so for them nothing comes before the challenge.
  *
- * Once posted today (unchanged): the cards lead (the likes card first), the challenge (now my photo) follows, then the
- * notifications ask, What's Hilads, the running campaign, the seasonal countdown and the day's photos; an ended
- * campaign sits below the day's photos in both states.
+ * Once posted today (owner, 2026-12-26): the slim band, then the played card ('ticket': my result and my likes in one,
+ * the old likes card is gone from this state) with the winner's line, the friends bar, right after it the day's photos,
+ * then the trip card and the rest; an ended campaign sits below the day's photos in both states.
  * Pure (no imports), so it runs under `node --test` (order.test.ts).
  */
 export type TodayBlock =
@@ -22,8 +22,8 @@ export type TodayBlock =
 export function todayOrder(postedToday: boolean, campaignOver = false): TodayBlock[] {
   if (postedToday) {
     return campaignOver
-      ? ['likes', 'nextStep', 'friends', 'winner', 'away', 'results', 'ticket', 'push', 'whats', 'teaser', 'countries', 'season']
-      : ['likes', 'nextStep', 'friends', 'winner', 'away', 'results', 'ticket', 'push', 'whats', 'season', 'teaser', 'countries'];
+      ? ['away', 'ticket', 'friends', 'countries', 'winner', 'results', 'nextStep', 'push', 'whats', 'teaser', 'season', 'likes']
+      : ['away', 'ticket', 'friends', 'countries', 'season', 'winner', 'results', 'nextStep', 'push', 'whats', 'teaser', 'likes'];
   }
   return ['away', 'ticket', 'friends', 'countries', 'season', 'whats', 'likes', 'results', 'winner', 'nextStep', 'push', 'teaser'];
 }

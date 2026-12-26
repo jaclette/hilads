@@ -1264,5 +1264,24 @@
     "thanksMany_one": "{{name}} और {{count}} अन्य को धन्यवाद कहें",
     "thanksMany_other": "{{name}} और {{count}} अन्य को धन्यवाद कहें",
     "thanks1": "{{name}} को धन्यवाद कहें"
+  },
+  "cardPlayed": {
+    "rank": "दुनिया में {{rank}}",
+    "newLikes_one": "+{{count}} नया",
+    "newLikes_other": "+{{count}} नए",
+    "toTop3_one": "टॉप 3 तक {{count}} लाइक और।",
+    "toTop3_other": "टॉप 3 तक {{count}} लाइक और।",
+    "lead": "{{city}} {{leader}} के साथ आगे है। +{{points}} के लिए टिके रहो।",
+    "next": "{{city}} {{next}} के साथ पीछे है। +{{points}} के लिए जगह बनाए रखो।",
+    "hold": "+{{points}} के लिए जगह बनाए रखो।",
+    "nextIn": "अगला {{time}} में",
+    "see": "मेरी फ़ोटो देखो",
+    "share": "शेयर करो",
+    "likesA11y_one": "{{count}} लाइक",
+    "likesA11y_other": "{{count}} लाइक",
+    "commentsA11y_one": "{{count}} कमेंट",
+    "commentsA11y_other": "{{count}} कमेंट",
+    "likersA11y_one": "देखो किसने लाइक किया",
+    "likersA11y_other": "लाइक करने वाले {{count}} लोग देखो"
   }
 }

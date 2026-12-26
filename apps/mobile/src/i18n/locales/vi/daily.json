@@ -1203,5 +1203,24 @@
     "newDay_other": "{{count}} lượt thích mới cho ảnh ngày {{date}} của bạn",
     "thanksMany_other": "Cảm ơn {{name}} và {{count}} người khác",
     "thanks1": "Cảm ơn {{name}}"
+  },
+  "cardPlayed": {
+    "rank": "Hạng {{rank}} thế giới",
+    "newLikes_one": "+{{count}} mới",
+    "newLikes_other": "+{{count}} mới",
+    "toTop3_one": "Thêm {{count}} lượt thích để vào top 3.",
+    "toTop3_other": "Thêm {{count}} lượt thích để vào top 3.",
+    "lead": "{{city}} dẫn đầu với {{leader}}. Cố lên để được +{{points}}.",
+    "next": "{{city}} theo sau với {{next}}. Giữ hạng để được +{{points}}.",
+    "hold": "Giữ hạng để được +{{points}}.",
+    "nextIn": "Tiếp theo sau {{time}}",
+    "see": "Xem ảnh của mình",
+    "share": "Chia sẻ",
+    "likesA11y_one": "{{count}} lượt thích",
+    "likesA11y_other": "{{count}} lượt thích",
+    "commentsA11y_one": "{{count}} bình luận",
+    "commentsA11y_other": "{{count}} bình luận",
+    "likersA11y_one": "Xem ai đã thích",
+    "likersA11y_other": "Xem {{count}} người đã thích"
   }
 }

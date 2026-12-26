@@ -1313,5 +1313,24 @@
     "thanksMany_one": "Dis merci à {{name}} et {{count}} autre",
     "thanksMany_other": "Dis merci à {{name}} et {{count}} autres",
     "thanks1": "Dis merci à {{name}}"
+  },
+  "cardPlayed": {
+    "rank": "{{rank}} au monde",
+    "newLikes_one": "+{{count}} nouveau",
+    "newLikes_other": "+{{count}} nouveaux",
+    "toTop3_one": "Encore {{count}} like pour le top 3.",
+    "toTop3_other": "Encore {{count}} likes pour le top 3.",
+    "lead": "{{city}} mène avec {{leader}}. Tiens bon pour +{{points}}.",
+    "next": "{{city}} suit avec {{next}}. Garde ta place pour +{{points}}.",
+    "hold": "Garde ta place pour +{{points}}.",
+    "nextIn": "Prochain dans {{time}}",
+    "see": "Voir ma photo",
+    "share": "Partager",
+    "likesA11y_one": "{{count}} like",
+    "likesA11y_other": "{{count}} likes",
+    "commentsA11y_one": "{{count}} commentaire",
+    "commentsA11y_other": "{{count}} commentaires",
+    "likersA11y_one": "Voir qui a aimé",
+    "likersA11y_other": "Voir les {{count}} personnes qui ont aimé"
   }
 }

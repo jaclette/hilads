@@ -1,68 +1,154 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Text, View, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Radius, Space, Type, type ThemeColors } from '@/constants';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
-import { Button } from '@/ui';
+import { Avatar, Button, CityFlag, Tappable } from '@/ui';
 import { Photo } from '@/ui/Photo';
-import { ThemeIcon } from '@/ui/ThemeIcon';
 import { tint } from '@/ui/joy';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { api } from '@/api/client';
+import { fetchDailyLikers, type DailyVoter } from '@/api/daily';
 import { RankMedal } from '@/features/daily/RankMedal';
 import { DailyStatusChip } from '@/features/daily/DailyStatusChip';
-import type { DailyProof, DailyStanding } from '@/types';
+import { newFirst, openLikes, setNewLikers } from '@/features/daily/DailyVotersSheet';
+import { openPhotoFeed } from '@/features/daily/openFeed';
+import { requestStoreReview } from '@/features/review/review';
+import { setLikesCardShowing } from '@/features/review/LikesCard';
+import { ordinal } from '@/lib/ordinal';
+import { track } from '@/services/analytics';
+import type { DailyChallenge, DailyProof, DailyStanding } from '@/types';
+
+// The likes card's batch (GET /me/likes-card): the likes since my last visit. Only today's photo merges here.
+type LikesBatch = { batch: number; proofId: string; count: number; review: boolean; date?: string | null; today?: string | null;
+  newIds?: string[]; faces: { id: string; name: string | null; photo: string | null; country: string | null }[] };
+type Face = { id: string; name: string; photo: string | null; country: string | null; isNew: boolean };
+
+let handledBatch = 0;   // once per batch (Today can mount twice at launch)
 
 /**
- * Today, once I played (2026-12-03, docs/mockups/hilads_today_played_v2_mockup.html): the block talks about me,
- * briefly. My photo as a small tilted polaroid with a round "Played" stamp in the day's theme colour (it lands once,
- * the first time I see it, off with reduce motion), the theme and "+10 points", then one headline by state, from the
- * same order as the World podium (DailyStanding): on the podium ("2nd in the world right now", the leader or the next
- * one, what holding it pays), off it ("2 likes to reach the podium"), alone ("You're the first today"). One action:
- * Share my photo (Share the challenge when I'm alone). My photo in review or rejected: the same block, its status,
- * no points, no ranking. The grid under it stays the way to the world (the old "See the world" went to the same screen).
+ * Today, once I played (owner, 2026-12-26, docs/mockups/played-card.html): one compact card, the result and the likes.
+ * My photo small with the "Played" stamp, my rank, the heart with my likes, "+N new" since my last visit, the comments,
+ * up to four likers (the new ones first) and their flags; See my photo and Share; what it takes to climb and the next
+ * challenge's countdown. New likes or comments: the orange border; nothing new: a quiet one. The card or "See my photo"
+ * opens my photo in the viewer (the new likers first and marked, the comments, "Say thanks to …"); the faces open the
+ * likers. It took over the old "N new likes on your photo" card (features/review/LikesCard): its "seen" mark, the
+ * store's review window and the likes leaving "While you were away".
  */
-export function PlayedHero({ proof, standing, theme, themeLabel, tone, secondsLeft, formatTime, onShare }: {
+export function PlayedHero({ proof, standing, challenge, secondsLeft, formatTime, onShare }: {
   proof: DailyProof;
   standing: DailyStanding | null;
-  theme: string | null;
-  themeLabel: string;
-  /** The day's theme colour pair. */
-  tone: { fill: string; onFill: string; tone: string; textDark: string };
+  challenge: DailyChallenge;
   secondsLeft: number;
   formatTime: (s: number) => string;
   onShare: (what: 'photo' | 'challenge', state: string) => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { colors, theme: mode } = useTheme();
-  const { t } = useTranslation('daily');
+  const { t, i18n } = useTranslation('daily');
   const dark = mode === 'dark';
-  const ink = dark ? tone.textDark : tone.tone;
   const approved = proof.status === 'approved';
   const s = approved ? standing : null;
-
-  // One headline, by state.
   const alone = !!s && s.total <= 1;
   const state = !approved ? proof.status : !s ? 'unknown' : alone ? 'first' : s.onPodium ? `podium${s.rank}` : 'off';
+  const shareWhat: 'photo' | 'challenge' = approved && !alone ? 'photo' : 'challenge';
+  const likes = s?.likes ?? proof.voteCount ?? 0;
+  const comments = proof.commentCount ?? 0;
+  const onTodayNow = useSegments().join('/').includes('today');
+  const onToday = useRef(onTodayNow);
+  onToday.current = onTodayNow;
+
+  // New likes since my last visit: the likes card's batch, when it is about today's photo.
+  const [batch, setBatch] = useState<LikesBatch | null>(null);
+  useEffect(() => {
+    let alive = true;
+    api.get<{ card: LikesBatch | null }>('/me/likes-card').then(r => {
+      const c = r?.card;
+      if (alive && c && c.proofId === proof.id) setBatch(c);
+    }).catch(() => {});
+    return () => { alive = false; setLikesCardShowing(false); };
+  }, [proof.id]);
+  // New comments since my last visit (this phone): the count seen last time.
+  const [newComments, setNewComments] = useState(0);
+  useEffect(() => {
+    const key = `hilads.playedComments.${proof.id}`;
+    AsyncStorage.getItem(key).then(v => {
+      const seen = v === null ? 0 : Number(v) || 0;
+      setNewComments(Math.max(0, comments - seen));
+      AsyncStorage.setItem(key, String(comments)).catch(() => {});
+    }).catch(() => {});
+  }, [proof.id, comments]);
+  // The faces: the latest likers, the new ones first.
+  const [likers, setLikers] = useState<DailyVoter[] | null>(null);
+  useEffect(() => {
+    if (likes <= 0) { setLikers([]); return; }
+    let alive = true;
+    fetchDailyLikers(proof.id).then(r => { if (alive) setLikers(r.items.filter(v => !v.isMe)); }).catch(() => {});
+    return () => { alive = false; };
+  }, [proof.id, likes]);
+
+  const newIds = batch?.newIds ?? [];
+  const newCount = batch?.count ?? 0;
+  const faces: Face[] = likers
+    ? newFirst(likers, new Set(newIds)).slice(0, 4).map(v => ({ id: v.id, name: v.displayName || v.username, photo: v.photoUrl, country: v.country ?? null, isNew: newIds.includes(v.id) }))
+    : (batch?.faces ?? []).slice(0, 4).map(f => ({ id: f.id, name: f.name ?? '?', photo: f.photo, country: f.country, isNew: true }));
+  const flags = [...new Set(faces.map(f => f.country).filter((c): c is string => !!c))].slice(0, 3);
+  const fresh = newCount > 0 || newComments > 0;
+
+  // Shown: once per photo per visit; the batch once (seen, the old likes card's event, the store's review window).
+  const shownFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (shownFor.current === proof.id) return;
+    shownFor.current = proof.id;
+    track('today_played_card_shown', { rank: s?.rank ?? null, likes, new_likes: 0, state });
+  }, [proof.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!batch) return;
+    setLikesCardShowing(true);   // "While you were away" leaves these likes to this card
+    if (batch.batch <= handledBatch) return;
+    handledBatch = batch.batch;
+    track('likes_card_shown', { likes: batch.count, countries: flags.join(','), n_countries: flags.length, merged: true });
+    track('today_played_card_shown', { rank: s?.rank ?? null, likes, new_likes: batch.count, state, batch: true });
+    void api.post('/me/likes-card/seen', { batch: batch.batch }).catch(() => {});
+    if (!batch.review || batch.count < 3 || !approved) return;
+    const id = setTimeout(() => { if (onToday.current) void requestStoreReview('likes_card', batch.proofId); }, 2000);
+    return () => clearTimeout(id);
+  }, [batch]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The headline, and the line at the bottom: what it takes to climb.
   const podiumPoints = s ? [s.points.top1, s.points.top2, s.points.top3][s.rank - 1] ?? 0 : 0;
   let headline: string | null = null;
-  let sub: string | null = null;
+  let climb: string | null = null;
   if (s && alone) {
     headline = t('heroPlayed.first');
-    sub = t('heroPlayed.subFirst');
-  } else if (s && s.onPodium) {
-    headline = t(`heroPlayed.now${s.rank}`);
-    sub = s.rank > 1 && s.leader
-      ? (s.leader.city ? t('heroPlayed.subLead', { count: s.likes, city: s.leader.city, leader: s.leader.likes, points: podiumPoints })
-        : t('heroPlayed.subHold', { count: s.likes, points: podiumPoints }))
-      : s.next && s.next.city ? t('heroPlayed.subNext', { count: s.likes, city: s.next.city, next: s.next.likes, points: podiumPoints })
-      : t('heroPlayed.subHold', { count: s.likes, points: podiumPoints });
+    climb = t('heroPlayed.subFirst');
   } else if (s) {
-    headline = t('heroPlayed.toPodium', { count: s.toPodium });
-    sub = t('heroPlayed.subOff', { count: s.likes, points: s.points.top1 });
+    headline = s.onPodium ? t(`heroPlayed.now${s.rank}`) : t('cardPlayed.rank', { rank: ordinal(s.rank, i18n.language) });
+    climb = !s.onPodium ? t('cardPlayed.toTop3', { count: s.toPodium })
+      : s.rank > 1 && s.leader?.city ? t('cardPlayed.lead', { city: s.leader.city, leader: s.leader.likes, points: podiumPoints })
+      : s.next?.city ? t('cardPlayed.next', { city: s.next.city, next: s.next.likes, points: podiumPoints })
+      : t('cardPlayed.hold', { points: podiumPoints });
   }
-  const shareWhat: 'photo' | 'challenge' = approved && !alone ? 'photo' : 'challenge';
+
+  const opening = useRef(false);
+  const openPhoto = async (how: 'card' | 'button') => {
+    if (opening.current) return;
+    opening.current = true;
+    track(how === 'card' ? 'today_played_card_tapped' : 'today_played_see_photo', { rank: s?.rank ?? null, likes, new_likes: newCount });
+    if (newCount > 0) track('likes_card_tapped', { likes: newCount, day: 'today', merged: true });
+    const first = faces[0]?.name ?? null;
+    openPhotoFeed([proof], proof.id, newCount > 0 ? 'likes_card' : 'today_played', { challenge, likes: {
+      newIds, thanks: first && likes > 0 ? { name: first, others: Math.max(0, likes - 1) } : null } });
+    setTimeout(() => { opening.current = false; }, 800);
+  };
+  const openLikers = () => {
+    track('today_played_likers_opened', { likes, new_likes: newCount });
+    setNewLikers(proof.id, newIds);
+    openLikes(proof.id, 'today', true);
+  };
 
   // The stamp lands once per photo (scale + fade), then stays still; reduce motion: still from the start.
   const reduced = useReducedMotion();
@@ -79,64 +165,106 @@ export function PlayedHero({ proof, standing, theme, themeLabel, tone, secondsLe
     }).catch(() => {});
     return () => { alive = false; };
   }, [proof.id, reduced]); // eslint-disable-line react-hooks/exhaustive-deps
-  const stampStyle = { opacity: land, transform: [{ scale: land.interpolate({ inputRange: [0, 1], outputRange: [1.8, 1] }) }, { rotate: '-12deg' }] };
+  const stampStyle = { opacity: land, transform: [{ scale: land.interpolate({ inputRange: [0, 1], outputRange: [1.8, 1] }) }, { rotate: '-14deg' }] };
+  const ink = colors.primaryText;
+
+  const label = [headline, t('cardPlayed.likesA11y', { count: likes }), newCount > 0 ? t('cardPlayed.newLikes', { count: newCount }) : null,
+                 t('cardPlayed.commentsA11y', { count: comments })].filter(Boolean).join('. ');
 
   return (
-    <View style={styles.card} testID="today-hero-played">
+    <Tappable style={[styles.card, fresh && styles.cardFresh]} onPress={() => void openPhoto('card')} accessibilityRole="button"
+              accessibilityLabel={label} testID="today-hero-played">
       <View style={styles.top}>
-        <View style={styles.polaroid} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Photo thumb={proof.thumbUrl} full={proof.photoUrl} hash={proof.thumbHash} style={styles.photo} contentFit="cover" transition={150} />
-          <Animated.View style={[styles.stamp, { borderColor: ink, backgroundColor: dark ? tint(colors.bg2, 0.94) : 'rgba(255,255,255,0.94)' }, stampStyle]}>
-            <View style={[styles.stampInner, { borderColor: ink }]}>
-              <Ionicons name="checkmark" size={16} color={ink} />
-              <Text style={[styles.stampText, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} allowFontScaling={false}>
-                {t('heroPlayed.stamp').toUpperCase()}
-              </Text>
-            </View>
+        <View style={styles.photoWrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <View style={styles.polaroid}>
+            <Photo thumb={proof.thumbUrl} full={proof.photoUrl} hash={proof.thumbHash} style={styles.photo} contentFit="cover" transition={150} />
+          </View>
+          <Animated.View style={[styles.stamp, { borderColor: ink, backgroundColor: dark ? tint(colors.bg2, 0.94) : colors.bg }, stampStyle]}>
+            <Text style={[styles.stampText, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} allowFontScaling={false}>
+              {t('heroPlayed.stamp').toUpperCase()}
+            </Text>
           </Animated.View>
         </View>
         <View style={styles.body}>
-          <View style={styles.chips}>
-            <View style={[styles.tag, { backgroundColor: tone.fill }]}>
-              <ThemeIcon theme={theme} size={13} color={tone.onFill} />
-              <Text style={[styles.tagText, { color: tone.onFill }]} numberOfLines={1} maxFontSizeMultiplier={1.4}>{themeLabel}</Text>
-            </View>
-            {approved && s && <View style={styles.points}><Text style={[styles.pointsText, dark && { color: colors.gold }]} maxFontSizeMultiplier={1.4}>{t('heroPlayed.points', { points: s.points.proof })}</Text></View>}
-          </View>
           {!approved && <DailyStatusChip status={proof.status} />}
           {!!headline && (
             <View style={styles.headRow} accessibilityRole="header">
-              {s?.onPodium && !alone && <RankMedal rank={s.rank} podium size={24} />}
-              <Text style={styles.headline} maxFontSizeMultiplier={1.6}>{headline}</Text>
+              {s && !alone && <RankMedal rank={s.rank} podium size={28} />}
+              <Text style={styles.headline} maxFontSizeMultiplier={1.5} numberOfLines={2}>{headline}</Text>
             </View>
           )}
-          {!!sub && <Text style={styles.sub} maxFontSizeMultiplier={1.6}>{sub}</Text>}
+          {approved && (
+            <View style={styles.statsRow}>
+              <View style={styles.stat}>
+                <Ionicons name="heart" size={18} color={colors.primary} />
+                <Text style={styles.statBig} maxFontSizeMultiplier={1.4}>{likes}</Text>
+              </View>
+              {newCount > 0 && (
+                <View style={styles.newPill}><Text style={styles.newPillText} maxFontSizeMultiplier={1.3}>{t('cardPlayed.newLikes', { count: newCount })}</Text></View>
+              )}
+              <View style={styles.stat}>
+                <Ionicons name="chatbubble-outline" size={16} color={colors.muted} />
+                <Text style={styles.statSmall} maxFontSizeMultiplier={1.4}>{comments}</Text>
+              </View>
+            </View>
+          )}
+          {faces.length > 0 && (
+            <Tappable style={styles.facesRow} onPress={openLikers} accessibilityRole="button" testID="today-played-likers"
+                      accessibilityLabel={t('cardPlayed.likersA11y', { count: likes })} hitSlop={6}>
+              <View style={styles.faces}>
+                {faces.map((f, i) => (
+                  <View key={f.id} style={[styles.face, i > 0 && { marginLeft: -9 }, f.isNew && { borderColor: colors.primary }]}>
+                    <Avatar uri={f.photo} name={f.name} size={26} />
+                  </View>
+                ))}
+              </View>
+              <View style={styles.flags}>{flags.map(c => <CityFlag key={c} country={c} size={14} />)}</View>
+            </Tappable>
+          )}
         </View>
       </View>
-      <Button icon="share-outline" label={shareWhat === 'photo' ? t('heroPlayed.share') : t('heroPlayed.shareChallenge')}
-              onPress={() => onShare(shareWhat, state)} testID="today-hero-share" />
-      <Text style={styles.next} maxFontSizeMultiplier={1.6}>{t('heroPlayed.next', { time: formatTime(secondsLeft) })}</Text>
-    </View>
+      <View style={styles.actions}>
+        <View style={{ flex: 1 }}>
+          <Button variant="secondary" icon="chevron-forward" label={t('cardPlayed.see')} onPress={() => void openPhoto('button')} testID="today-played-see" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button icon="share-outline" label={t('cardPlayed.share')} onPress={() => onShare(shareWhat, state)} testID="today-hero-share" />
+        </View>
+      </View>
+      <View style={styles.foot}>
+        {!!climb && <Text style={styles.footText} maxFontSizeMultiplier={1.4}>{climb}</Text>}
+        <Text style={[styles.footText, styles.footTime]} maxFontSizeMultiplier={1.4}>{t('cardPlayed.nextIn', { time: formatTime(secondsLeft) })}</Text>
+      </View>
+    </Tappable>
   );
 }
 
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
-  card:      { backgroundColor: c.bg2, borderRadius: Radius.hero, padding: Space.lg, paddingTop: Space.lg + 2, gap: Space.md, borderWidth: 1, borderColor: c.line },
-  top:       { flexDirection: 'row', alignItems: 'center', gap: Space.lg, paddingLeft: Space.xs },
-  polaroid:  { backgroundColor: '#FFFFFF', paddingTop: 4, paddingHorizontal: 4, paddingBottom: 15, borderRadius: 5, transform: [{ rotate: '-5deg' }],
-               shadowColor: '#5A3418', shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 5 }, elevation: 4, marginBottom: Space.sm },
-  photo:     { width: 78, height: 78, borderRadius: 2, backgroundColor: c.bg3 },
-  stamp:     { position: 'absolute', left: -14, bottom: -16, width: 54, height: 54, borderRadius: 27, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
-  stampInner:{ width: 46, height: 46, borderRadius: 23, borderWidth: 1.2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  stampText: { fontSize: 8, fontWeight: '800', letterSpacing: 0.4 },
-  body:      { flex: 1, minWidth: 0, gap: Space.xs },
-  chips:     { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Space.xs },
-  tag:       { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.control, paddingHorizontal: Space.sm, paddingVertical: 3, maxWidth: '100%' },
-  tagText:   { ...Type.caption, fontSize: 13, fontWeight: '800', flexShrink: 1 },
-  points:    { borderRadius: Radius.control, paddingHorizontal: Space.sm, paddingVertical: 3, backgroundColor: c.goldTint },
-  pointsText:{ ...Type.caption, fontSize: 13, fontWeight: '800', color: c.onGold },
-  headRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.xs, marginTop: 2 },
-  headline:  { ...Type.title, fontSize: 19, lineHeight: 24, color: c.text, flexShrink: 1 },
-  sub:       { ...Type.caption, fontSize: 13, lineHeight: 18, color: c.muted },
-  next:      { ...Type.caption, fontSize: 13, color: c.muted, textAlign: 'center', marginTop: -Space.xs },
+  card:      { backgroundColor: c.bg2, borderRadius: Radius.hero, padding: Space.md + 2, gap: Space.md, borderWidth: 1.5, borderColor: c.line },
+  cardFresh: { borderWidth: 2, borderColor: c.primary },
+  top:       { flexDirection: 'row', alignItems: 'center', gap: Space.md + 2 },
+  photoWrap: { width: 76, height: 92, marginLeft: Space.xs, marginBottom: Space.xs },
+  polaroid:  { flex: 1, backgroundColor: '#FFFFFF', padding: 3, borderRadius: 10, transform: [{ rotate: '-4deg' }],
+               shadowColor: '#5A3418', shadowOpacity: 0.2, shadowRadius: 7, shadowOffset: { width: 0, height: 5 }, elevation: 4 },
+  photo:     { flex: 1, borderRadius: 7, backgroundColor: c.bg3 },
+  stamp:     { position: 'absolute', left: -10, bottom: -10, width: 46, height: 46, borderRadius: 23, borderWidth: 1.5, borderStyle: 'dashed',
+               alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  stampText: { fontSize: 8, fontWeight: '800', letterSpacing: 0.5 },
+  body:      { flex: 1, minWidth: 0, gap: Space.sm },
+  headRow:   { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  headline:  { ...Type.title, fontSize: 18, lineHeight: 22, color: c.text, flexShrink: 1 },
+  statsRow:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm, flexWrap: 'wrap' },
+  stat:      { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  statBig:   { ...Type.label, fontSize: 17, fontWeight: '800', color: c.text },
+  statSmall: { ...Type.label, fontSize: 15, fontWeight: '800', color: c.muted },
+  newPill:   { borderRadius: 999, backgroundColor: c.ctaBottom, paddingHorizontal: Space.sm + 2, paddingVertical: 4 },
+  newPillText: { ...Type.caption, fontSize: 12.5, fontWeight: '800', color: c.onCtaFill },
+  facesRow:  { flexDirection: 'row', alignItems: 'center', gap: Space.sm, alignSelf: 'flex-start' },
+  faces:     { flexDirection: 'row' },
+  face:      { borderRadius: 16, borderWidth: 2, borderColor: c.bg2 },
+  flags:     { flexDirection: 'row', gap: 3 },
+  actions:   { flexDirection: 'row', gap: Space.sm },
+  foot:      { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Space.sm },
+  footText:  { ...Type.caption, fontSize: 12.5, lineHeight: 17, color: c.muted, flexShrink: 1 },
+  footTime:  { flexShrink: 0 },
 });

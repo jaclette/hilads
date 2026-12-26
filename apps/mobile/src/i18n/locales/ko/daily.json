@@ -1203,5 +1203,24 @@
     "newDay_other": "{{date}} 사진에 새 좋아요 {{count}}개",
     "thanksMany_other": "{{name}}님 외 {{count}}명에게 고맙다고 말해 보세요",
     "thanks1": "{{name}}님에게 고맙다고 말해 보세요"
+  },
+  "cardPlayed": {
+    "rank": "세계 {{rank}}",
+    "newLikes_one": "+{{count}} 새로",
+    "newLikes_other": "+{{count}} 새로",
+    "toTop3_one": "톱 3까지 좋아요 {{count}}개 남았어요.",
+    "toTop3_other": "톱 3까지 좋아요 {{count}}개 남았어요.",
+    "lead": "{{city}}이(가) {{leader}}개로 1위예요. +{{points}}을 위해 버텨요.",
+    "next": "{{city}}이(가) {{next}}개로 뒤따라와요. 자리를 지켜 +{{points}}.",
+    "hold": "자리를 지켜 +{{points}}.",
+    "nextIn": "다음까지 {{time}}",
+    "see": "내 사진 보기",
+    "share": "공유",
+    "likesA11y_one": "좋아요 {{count}}개",
+    "likesA11y_other": "좋아요 {{count}}개",
+    "commentsA11y_one": "댓글 {{count}}개",
+    "commentsA11y_other": "댓글 {{count}}개",
+    "likersA11y_one": "좋아요 누른 사람 보기",
+    "likersA11y_other": "좋아요 누른 {{count}}명 보기"
   }
 }

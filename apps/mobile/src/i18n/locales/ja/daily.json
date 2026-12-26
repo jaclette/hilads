@@ -1203,5 +1203,24 @@
     "newDay_other": "{{date}}の写真に新しいいいねが{{count}}件",
     "thanksMany_other": "{{name}}さんとほか{{count}}人にお礼を言おう",
     "thanks1": "{{name}}さんにお礼を言おう"
+  },
+  "cardPlayed": {
+    "rank": "世界{{rank}}",
+    "newLikes_one": "+{{count}} 新着",
+    "newLikes_other": "+{{count}} 新着",
+    "toTop3_one": "トップ3まであと{{count}}いいね。",
+    "toTop3_other": "トップ3まであと{{count}}いいね。",
+    "lead": "{{city}}が{{leader}}でトップ。+{{points}}まで粘ろう。",
+    "next": "{{city}}が{{next}}で追っている。順位を守って+{{points}}。",
+    "hold": "順位を守って+{{points}}。",
+    "nextIn": "次まで{{time}}",
+    "see": "自分の写真を見る",
+    "share": "シェア",
+    "likesA11y_one": "{{count}}いいね",
+    "likesA11y_other": "{{count}}いいね",
+    "commentsA11y_one": "コメント{{count}}件",
+    "commentsA11y_other": "コメント{{count}}件",
+    "likersA11y_one": "いいねした人を見る",
+    "likersA11y_other": "いいねした{{count}}人を見る"
   }
 }

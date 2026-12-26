@@ -103,7 +103,8 @@ function TodayContent() {
   const heroRoom = awayShowing && viewportH > 0 && awayH > 0 ? viewportH - awayH - Space.xs - Space.lg - Space.md : null;
   const whats = !account || (!!daily.data && !daily.data.myProof && !daily.data.hasProof && !(daily.data.streak ?? 0));
   const blocks: Record<Exclude<TodayBlock, 'ticket'>, ReactNode> = {
-    likes:    account ? <LikesCard key="likes" photoRemoved={daily.data?.myProof?.status === 'removed' || daily.data?.myProof?.status === 'rejected'} /> : null,
+    // Once posted today the played card carries the likes (2026-12-26): this card only before I post.
+    likes:    account && challengeFirst ? <LikesCard key="likes" photoRemoved={daily.data?.myProof?.status === 'removed' || daily.data?.myProof?.status === 'rejected'} /> : null,
     nextStep: account && !firstTime ? <NextStepCard key="nextStep" /> : null,
     friends:  <TodayFriends key="friends" signedIn={!!account} suggestions={!firstTime} />,
     winner:   <WinnerCard key="winner" today={daily.data} />,

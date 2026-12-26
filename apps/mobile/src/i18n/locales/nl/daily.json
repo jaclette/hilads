@@ -1264,5 +1264,24 @@
     "thanksMany_one": "Bedank {{name}} en {{count}} ander",
     "thanksMany_other": "Bedank {{name}} en {{count}} anderen",
     "thanks1": "Bedank {{name}}"
+  },
+  "cardPlayed": {
+    "rank": "{{rank}} plek ter wereld",
+    "newLikes_one": "+{{count}} nieuw",
+    "newLikes_other": "+{{count}} nieuw",
+    "toTop3_one": "Nog {{count}} like voor de top 3.",
+    "toTop3_other": "Nog {{count}} likes voor de top 3.",
+    "lead": "{{city}} leidt met {{leader}}. Hou vol voor +{{points}}.",
+    "next": "{{city}} volgt met {{next}}. Hou je plek voor +{{points}}.",
+    "hold": "Hou je plek voor +{{points}}.",
+    "nextIn": "Volgende over {{time}}",
+    "see": "Mijn foto bekijken",
+    "share": "Delen",
+    "likesA11y_one": "{{count}} like",
+    "likesA11y_other": "{{count}} likes",
+    "commentsA11y_one": "{{count}} reactie",
+    "commentsA11y_other": "{{count}} reacties",
+    "likersA11y_one": "Zie wie het leuk vond",
+    "likersA11y_other": "Zie de {{count}} mensen die het leuk vonden"
   }
 }

@@ -34,6 +34,8 @@ export function useLikesCardShowing(): boolean {
 }
 let handledBatch = 0;
 const setShowing = (v: boolean) => { if (showing !== v) { showing = v; listeners.forEach(l => l()); } };
+/** Today's played card (features/today/PlayedHero) carries today's new likes itself since 2026-12-26. */
+export const setLikesCardShowing = setShowing;
 
 export function LikesCard({ photoRemoved }: { photoRemoved: boolean }) {
   const { t, i18n } = useTranslation('daily');

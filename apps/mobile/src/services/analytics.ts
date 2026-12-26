@@ -196,6 +196,10 @@ export type AnalyticsEvent =
   | 'welcome_button_tapped'     // { action: challenge | profile } @jaclette's welcome message (2026-12-26)
   | 'message_button_shown'      // { dest, kind, done } the action button under a welcome / @hilads message (2026-12-26)
   | 'message_button_tapped'     // { dest, kind, done }
+  | 'today_played_card_shown'   // { rank, likes, new_likes, state } Today's played card (2026-12-26)
+  | 'today_played_card_tapped'  // { rank, likes, new_likes }
+  | 'today_played_see_photo'    // { rank, likes, new_likes }
+  | 'today_played_likers_opened' // { likes, new_likes }
   | 'hi_unread_groups_shown'    // { groups, city, world } Hi shown with new messages in a group (2026-12-26)
   | 'hi_group_row_tapped'       // { scope, unread, count } a group row on Hi
   | 'hi_reply_card_shown'       // { kind: reply | mention, scope, more }

@@ -13,12 +13,16 @@ test('not posted today: While you were away, then the challenge, friends, the da
   }
 });
 
-test('posted today: unchanged, the likes card first and the challenge after the cards', () => {
-  const o = todayOrder(true);
-  assert.deepEqual(o, ['likes', 'nextStep', 'friends', 'winner', 'away', 'results', 'ticket', 'push', 'whats', 'season', 'teaser', 'countries']);
-  const over = todayOrder(true, true);
-  assert.equal(over[over.length - 1], 'season');
-  assert.ok(over.indexOf('season') > over.indexOf('countries'));
+test('posted today: the band, my card, the friends bar, then the day\'s photos; the trip card below them (2026-12-26)', () => {
+  for (const over of [false, true]) {
+    const o = todayOrder(true, over);
+    assert.deepEqual(o.slice(0, 4), ['away', 'ticket', 'friends', 'countries'], `campaign over: ${over}`);
+    assert.ok(o.indexOf('season') > o.indexOf('countries'));
+    for (const rest of ['winner', 'results', 'nextStep', 'push', 'whats', 'teaser', 'likes'] as const) {
+      assert.ok(o.indexOf(rest) > o.indexOf('countries'), rest);
+    }
+  }
+  assert.equal(todayOrder(true)[4], 'season');
 });
 
 test('every state holds the same blocks once each', () => {
@@ -37,14 +41,14 @@ test('never posted: an account with no first photo, or not known yet; never a gu
   assert.equal(neverPosted(false, false, false), false);
 });
 
-test('While you were away above the challenge; the likes card below it until I post, first once I have (2026-12-26)', () => {
+test('While you were away at the very top in both states; the likes card below the challenge until I post', () => {
   const o = todayOrder(false);
   assert.equal(o[0], 'away');
   assert.equal(o[1], 'ticket');
   assert.ok(o.indexOf('likes') > o.indexOf('ticket'));
   const p = todayOrder(true);
-  assert.equal(p[0], 'likes');
-  assert.ok(p.indexOf('away') < p.indexOf('ticket'));
+  assert.equal(p[0], 'away');
+  assert.equal(p[1], 'ticket');
 });
 
 test('the slim band leaves the challenge button on screen: the cover shrinks to what is left, never below its floor', () => {

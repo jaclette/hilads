@@ -1203,5 +1203,24 @@
     "newDay_other": "你 {{date}} 的照片收到 {{count}} 個新讚",
     "thanksMany_other": "向 {{name}} 和另外 {{count}} 人說聲謝謝",
     "thanks1": "向 {{name}} 說聲謝謝"
+  },
+  "cardPlayed": {
+    "rank": "世界第{{rank}}",
+    "newLikes_one": "+{{count}} 新",
+    "newLikes_other": "+{{count}} 新",
+    "toTop3_one": "再 {{count}} 個讚進前三。",
+    "toTop3_other": "再 {{count}} 個讚進前三。",
+    "lead": "{{city}}以 {{leader}} 領先。撐住拿 +{{points}}。",
+    "next": "{{city}}以 {{next}} 緊追在後。守住名次拿 +{{points}}。",
+    "hold": "守住名次拿 +{{points}}。",
+    "nextIn": "下一個還有 {{time}}",
+    "see": "看我的照片",
+    "share": "分享",
+    "likesA11y_one": "{{count}} 個讚",
+    "likesA11y_other": "{{count}} 個讚",
+    "commentsA11y_one": "{{count}} 則留言",
+    "commentsA11y_other": "{{count}} 則留言",
+    "likersA11y_one": "看誰按了讚",
+    "likersA11y_other": "看按讚的 {{count}} 個人"
   }
 }
