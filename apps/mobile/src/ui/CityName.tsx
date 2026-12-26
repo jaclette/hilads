@@ -4,17 +4,21 @@ import { Space, type ThemeColors } from '@/constants';
 import { useThemedStyles } from '@/context/ThemeContext';
 import { localizeCityName, shortCityName } from '@/i18n/cityName';
 import { FLAGS } from './flags';
+import { countryToFlag } from '@/lib/countryFlag';
 
 /**
  * A city's country flag: a bundled SVG (4:3, about 16 pt wide) with a hairline
  * border so white flags stay visible. It stands for the place, never for a
  * person's nationality, and is decorative: screen readers read the city name
- * next to it. Nothing for a missing or unknown code.
+ * next to it. A code with no bundled flag shows its emoji flag (2026-12-26: Togo had none), never an empty space.
  */
 export function CityFlag({ country, size = 16 }: { country: string | null | undefined; size?: number }) {
   const styles = useThemedStyles(makeStyles);
   const source = country ? FLAGS[country.toUpperCase()] : undefined;
-  if (!source) return null;
+  if (!source) {
+    const emoji = countryToFlag(country);
+    return emoji ? <Text style={{ fontSize: size * 0.8, lineHeight: size }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{emoji}</Text> : null;
+  }
   return (
     <View style={[styles.flag, { width: size, height: Math.round(size * 0.75) }]}
           accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

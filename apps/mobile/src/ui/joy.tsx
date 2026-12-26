@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
 import { Space, Spacing, FontSizes, Highlight } from '@/constants';
 import { FLAGS } from './flags';
+import { countryToFlag } from '@/lib/countryFlag';
 import { ThemeIcon } from './ThemeIcon';
 
 /**
@@ -61,7 +62,11 @@ export function tint(hex: string, alpha = 0.16): string {
 /** A city's flag as a round sticker: white border, soft shadow. Decorative. */
 export function FlagSticker({ country, size = 28, style }: { country: string | null | undefined; size?: number; style?: StyleProp<ViewStyle> }) {
   const source = country ? FLAGS[country.toUpperCase()] : undefined;
-  if (!source) return null;
+  if (!source) {
+    // No bundled flag (2026-12-26): its emoji flag, never an empty space.
+    const emoji = countryToFlag(country);
+    return emoji ? <Text style={[{ fontSize: size * 0.8, lineHeight: size }, style as StyleProp<TextStyle>]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{emoji}</Text> : null;
+  }
   const border = Math.max(2, Math.round(size / 14));
   return (
     <View style={[styles.sticker, { width: size, height: size, borderRadius: size / 2, borderWidth: border }, style]}

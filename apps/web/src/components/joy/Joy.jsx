@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { countryToFlag } from '../../lib/countryFlag'
 import Icon from '../Icon'
 import { themeIcon } from '../../lib/icons'
 
@@ -28,10 +30,13 @@ export const themeColor = (key) => THEME_COLORS[key] ?? THEME_COLORS.special
 export const onFillOf = (fill) => (fill === HIGHLIGHT.bg ? HIGHLIGHT.text : Object.values(THEME_COLORS).find(c => c.fill === fill)?.onFill ?? '#2A1C13')
 
 export function FlagSticker({ country, size = 28 }) {
+  const [failed, setFailed] = useState(false)
   if (!country) return null
+  // A flag that fails to load: its emoji flag (2026-12-26), never an empty circle.
+  if (failed) return <span aria-hidden="true" style={{ fontSize: Math.round(size * 0.8), lineHeight: 1 }}>{countryToFlag(country)}</span>
   return (
     <span className="joy-flag" style={{ width: size, height: size, borderWidth: Math.max(2, Math.round(size / 14)) }} aria-hidden="true">
-      <img src={`/flags/${country.toLowerCase()}.svg`} alt="" />
+      <img src={`/flags/${country.toLowerCase()}.svg`} alt="" onError={() => setFailed(true)} />
     </span>
   )
 }
