@@ -6727,5 +6727,8 @@ run($pdo, "CREATE TABLE IF NOT EXISTS welcome_messages (
 run($pdo, "CREATE INDEX IF NOT EXISTS welcome_messages_due_idx ON welcome_messages (due_at) WHERE sent_at IS NULL AND grp = 'send' AND skipped IS NULL", 'welcome_messages_due_idx');
 run($pdo, "CREATE INDEX IF NOT EXISTS welcome_messages_conv_idx ON welcome_messages (conversation_id)", 'welcome_messages_conv_idx');
 run($pdo, "ALTER TABLE welcome_messages ENABLE ROW LEVEL SECURITY", 'welcome_messages rls');
+// Earlier accounts sent the message once by hand from Admin (2026-12-26): kept out of the results comparison.
+// Reversal: ALTER TABLE welcome_messages DROP COLUMN catchup;
+run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS catchup BOOLEAN NOT NULL DEFAULT false", 'welcome_messages.catchup');
 
 echo "\nDone.\n";

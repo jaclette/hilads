@@ -24,6 +24,15 @@ if ($method === 'POST') {
         $why = $failed ? Welcome::translateError() : null;
         flash_set($failed ? 'error' : 'success', $failed ? 'Saved. Not translated (English shows there until a hand edit): ' . implode(', ', $failed) . '.'
             . ($why ? ' Why: ' . $why : ' Some texts lost a placeholder or the [ ] around the city part.') . ' Press Save and translate again to retry.' : 'Saved, and translated.');
+    } elseif ($do === 'catchup') {
+        if (!Welcome::settings()['enabled']) flash_set('error', 'Turn the welcome message on first.');
+        elseif (!Welcome::hasCatchup()) flash_set('error', 'Run migrate.php first.');
+        else {
+            $n = Welcome::catchUp();
+            AdminAuth::log('welcome.catchup', 'app_settings', Welcome::SETTINGS_KEY, null, ['queued' => $n, 'from' => Welcome::CATCHUP_FROM]);
+            flash_set('success', $n . ' earlier accounts will get it: the 5-minute job sends 50 at a time.');
+        }
+        admin_redirect($self);
     } elseif ($do === 'locale') {
         $ok = Welcome::saveLocale((string) ($_POST['locale'] ?? ''), array_intersect_key($_POST, array_flip(Welcome::FIELDS)), admin_actor());
         flash_set($ok ? 'success' : 'error', $ok ? 'Saved.' : 'Not saved: keep {name}, {challenge}, {city} and the [ ] around the city part, as in the English.');
@@ -34,6 +43,13 @@ if ($method === 'POST') {
 
 $S = Welcome::settings();
 $error = null;
+$catchN = null; $catchDone = null;
+try {
+    $catchN = Welcome::catchupCount();
+    if (Welcome::hasCatchup()) $catchDone = Database::pdo()->query("SELECT count(*) AS n, count(sent_at) AS sent, count(replied_at) AS replied FROM welcome_messages WHERE catchup")->fetch(PDO::FETCH_ASSOC);
+} catch (\Throwable $e) {
+    error_log('[admin welcome] catchup: ' . $e->getMessage());
+}
 try {
     $R = Welcome::results();
     $challenge = Welcome::challengeTitle('en');
@@ -72,6 +88,16 @@ echo '<div class="card card-pad" style="margin-bottom:16px;display:flex;align-it
     . '<span class="badge ' . ($S['enabled'] ? 'b-ok' : 'b-mute') . '">' . ($S['enabled'] ? 'On' : 'Off') . '</span><span class="hint">' . ui_e($test) . '</span>';
 if ($canEdit) echo '<form method="post" action="' . $self . '" style="margin-left:auto">' . csrf_input() . '<input type="hidden" name="do" value="toggle"><input type="hidden" name="on" value="' . ($S['enabled'] ? '0' : '1') . '">'
     . '<button class="btn ' . ($S['enabled'] ? '' : 'btn-primary') . '" type="submit">' . ($S['enabled'] ? 'Turn off' : 'Turn on') . '</button></form>';
+echo '</div>';
+
+// Earlier accounts, once (2026-12-26).
+$fromLabel = gmdate('j M', strtotime(Welcome::CATCHUP_FROM . ' 12:00:00 UTC'));
+echo '<div class="card card-pad" style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><b>Earlier accounts</b><br><span class="hint">'
+    . ($catchN === null ? 'Count not available.' : ui_e($catchN . ' accounts signed up from ' . $fromLabel . ' until you turned it on and never posted a photo. They get the "No photo yet" message, sent 50 every 5 minutes; kept out of the results below.'))
+    . ($catchDone && (int) $catchDone['n'] > 0 ? '<br>' . ui_e('Already queued: ' . (int) $catchDone['n'] . ' · sent ' . (int) $catchDone['sent'] . ' · replied ' . (int) $catchDone['replied'] . '.') : '')
+    . '</span></div>';
+if ($canEdit && $catchN) echo '<form method="post" action="' . $self . '" style="margin-left:auto">' . csrf_input() . '<input type="hidden" name="do" value="catchup">'
+    . '<button class="btn btn-primary" type="submit"' . ($S['enabled'] ? '' : ' disabled') . '>Send to these ' . (int) $catchN . '</button></form>';
 echo '</div>';
 
 // English.

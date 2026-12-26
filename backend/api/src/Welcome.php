@@ -234,20 +234,38 @@ final class Welcome
     /** Rows for the accounts created since it was switched on (the last 2 days), with their group or why they're out. */
     private static function enroll(array $s, ?string $only = null): void
     {
-        $pdo = Database::pdo();
         $since = max((int) $s['enabledAt'], time() - 2 * 86400);
-        $st = $pdo->prepare("
+        foreach (self::candidates($since, null, false, $only) as $u) {
+            $grp = $u['why'] !== null ? 'skip' : self::group(time(), $s['testUntil']);
+            // Without the catchup column (works before the migration too).
+            Database::pdo()->prepare("INSERT INTO welcome_messages (user_id, grp, due_at, skipped) VALUES (?, ?, to_timestamp(?), ?) ON CONFLICT DO NOTHING")
+                ->execute([(string) $u['id'], $grp, (int) $u['created_at'] + self::WAIT_S, $u['why']]);
+        }
+    }
+
+    /**
+     * Accounts created in [since, until) without a welcome row, each with why it may not get the message (null: it may).
+     * $noPhoto: only accounts that never posted a real photo.
+     */
+    private static function candidates(int $since, ?int $until, bool $noPhoto, ?string $only = null, int $limit = 200): array
+    {
+        $pdo = Database::pdo();
+        $args = [$since];
+        $sql = "
             SELECT u.id, u.created_at, u.username, u.email, u.google_id, coalesce(u.is_fake, false) AS fake, coalesce(u.is_demo, false) AS demo,
                    coalesce(u.is_review, false) AS review, coalesce(u.is_admin, false) AS admin, u.deleted_at,
                    EXISTS (SELECT 1 FROM contest_testers t WHERE t.user_id = u.id) AS tester,
                    EXISTS (SELECT 1 FROM user_signups us WHERE us.user_id = u.id AND us.utm->>'utm_content' = 'test_e2e') AS e2e
               FROM users u
-             WHERE u.created_at >= ? AND NOT EXISTS (SELECT 1 FROM welcome_messages w WHERE w.user_id = u.id)" . ($only !== null ? " AND u.id = ?" : '') . "
-             LIMIT 200");
-        $st->execute($only !== null ? [$since, $only] : [$since]);
+             WHERE u.created_at >= ? AND NOT EXISTS (SELECT 1 FROM welcome_messages w WHERE w.user_id = u.id)";
+        if ($until !== null) { $sql .= " AND u.created_at < ?"; $args[] = $until; }
+        if ($noPhoto) $sql .= " AND NOT EXISTS (SELECT 1 FROM daily_proofs p WHERE p.user_id = u.id AND NOT coalesce(p.is_seed, false) AND NOT coalesce(p.is_demo, false))";
+        if ($only !== null) { $sql .= " AND u.id = ?"; $args[] = $only; }
+        $st = $pdo->prepare($sql . " ORDER BY u.created_at LIMIT " . (int) $limit);
+        $st->execute($args);
         $internal = class_exists('AnalyticsService') ? AnalyticsService::internalIds() : [];
         $sender = self::senderId();
-        $ins = $pdo->prepare("INSERT INTO welcome_messages (user_id, grp, due_at, skipped) VALUES (?, ?, to_timestamp(?), ?) ON CONFLICT DO NOTHING");
+        $out = [];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $u) {
             $t = fn ($v) => $v === true || $v === 't' || $v === 1 || $v === '1';
             $why = match (true) {
@@ -259,9 +277,49 @@ final class Welcome
                 $t($u['tester']) || $t($u['e2e']) => 'test',
                 default => null,
             };
-            $grp = $why !== null ? 'skip' : self::group(time(), $s['testUntil']);
-            $ins->execute([(string) $u['id'], $grp, (int) $u['created_at'] + self::WAIT_S, $why]);
+            $out[] = ['id' => (string) $u['id'], 'created_at' => (int) $u['created_at'], 'why' => $why];
         }
+        return $out;
+    }
+
+    /** Earlier accounts (2026-12-26, Admin): signed up on CATCHUP_FROM or later, before the switch-on, never posted. */
+    public const CATCHUP_FROM = '2026-12-16';
+
+    private static function catchupRange(): array
+    {
+        $s = self::settings();
+        $since = (int) (new DateTimeImmutable(self::CATCHUP_FROM . ' 00:00:00', new DateTimeZone('Asia/Ho_Chi_Minh')))->getTimestamp();
+        return [$since, $s['enabledAt'] !== null ? (int) $s['enabledAt'] : time()];
+    }
+
+    /** The catchup column exists (after the migration). */
+    public static function hasCatchup(): bool
+    {
+        static $has = null;
+        return $has ??= (bool) Database::pdo()->query("SELECT 1 FROM information_schema.columns WHERE table_name = 'welcome_messages' AND column_name = 'catchup'")->fetchColumn();
+    }
+
+    /** How many earlier accounts would get it now. */
+    public static function catchupCount(): int
+    {
+        [$since, $until] = self::catchupRange();
+        return count(array_filter(self::candidates($since, $until, true, null, 5000), fn ($u) => $u['why'] === null));
+    }
+
+    /** Queue the message for every earlier account (the 5-minute job sends 50 a run). Returns how many were queued. */
+    public static function catchUp(): int
+    {
+        $s = self::settings();
+        if (!$s['enabled']) return 0;
+        [$since, $until] = self::catchupRange();
+        $ins = Database::pdo()->prepare("INSERT INTO welcome_messages (user_id, grp, due_at, catchup) VALUES (?, 'send', now(), true) ON CONFLICT DO NOTHING");
+        $n = 0;
+        foreach (self::candidates($since, $until, true, null, 5000) as $u) {
+            if ($u['why'] !== null) continue;   // left without a row: the rule may change later
+            $ins->execute([$u['id']]);
+            $n += $ins->rowCount();
+        }
+        return $n;
     }
 
     /** Send the message if it is due and the player may get it. */
@@ -404,7 +462,7 @@ final class Welcome
                    EXISTS (SELECT 1 FROM user_active_days a WHERE a.user_id = u.id AND a.day BETWEEN (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date + 1
                                                                                                    AND (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date + 7) AS d7
               FROM welcome_messages w JOIN users u ON u.id = w.user_id
-             WHERE w.grp IN ('send', 'hold') AND u.deleted_at IS NULL");
+             WHERE w.grp IN ('send', 'hold') AND u.deleted_at IS NULL " . (self::hasCatchup() ? " AND NOT w.catchup" : '') . "");
         $now = time();
         $today = (new DateTimeImmutable('now', new DateTimeZone($tz)))->format('Y-m-d');
         $b = fn ($v) => $v === true || $v === 't';
