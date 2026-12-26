@@ -8,7 +8,7 @@
     { "version": "2.2.9", "build": "170", "runtime": "2.2.7", "note": "built 2026-12-22 (owner), live in the App Store (owner, 2026-12-24)" },
     { "version": "2.3.0", "build": "171", "runtime": "2.3.0", "note": "built 2026-12-24 for TestFlight, not in the store yet; new runtime: expo-store-review (the store review window)" },
     { "version": "2.3.1", "build": "172", "runtime": "2.3.0", "note": "built 2026-12-25 from b0ebfebef (fixes embedded: old first-photo path, challenge first, Today mounted once), not in the store yet; same runtime as 2.3.0, no native change", "skip": "never submitted: rebuilt as 173 on 2026-12-25" },
-    { "version": "2.3.2", "build": "175", "runtime": "2.3.0", "note": "built 2026-12-26 from 123f834d0 (app.json 174, bumped to 175 by the build): embeds the welcome-message button and tag, the photo-button fix; same runtime as 2.3.0, no native change, Xcode 27.3; not in the store yet (owner submits)" },
+    { "version": "2.3.2", "build": "175", "runtime": "2.3.0", "note": "built 2026-12-26 from 123f834d0 (app.json 174, bumped to 175 by the build): embeds the welcome-message button and tag, the photo-button fix; same runtime as 2.3.0, no native change, Xcode 27.3; submitted by the owner 2026-12-26" },
     { "version": "2.3.1", "build": "173", "runtime": "2.3.0", "note": "built 2026-12-25 from 4995fd743: launch without the native wait (fallbackToCacheTimeout 0, native check only after a crash), our own check at every launch, the gate on a first launch or a critical update (10 s at most), splash copy with a loader; same runtime as 2.3.0, not in the store yet (owner submits)" }
   ],
   "android": [
@@ -22,7 +22,7 @@
     { "version": "2.2.9", "build": "318", "runtime": "2.2.7", "note": "built 2026-12-22 (owner), not in Play yet; same runtime as 2.2.7, no native change" },
     { "version": "2.3.0", "build": "319", "runtime": "2.3.0", "note": "built 2026-12-24 for the internal testing track, not in Play yet; new runtime: expo-store-review (the store review window)" },
     { "version": "2.3.1", "build": "320", "runtime": "2.3.0", "note": "built 2026-12-25 from b0ebfebef (fixes embedded: old first-photo path, challenge first, Today mounted once), not in Play yet; same runtime as 2.3.0, no native change", "skip": "never submitted: rebuilt as 321 on 2026-12-25" },
-    { "version": "2.3.2", "build": "323", "runtime": "2.3.0", "note": "built 2026-12-26 from 123f834d0 (app.json 322, bumped to 323 by the build): embeds the welcome-message button and tag, the photo-button fix; same runtime as 2.3.0, no native change; not in Play yet (owner submits)" },
+    { "version": "2.3.2", "build": "323", "runtime": "2.3.0", "note": "built 2026-12-26 from 123f834d0 (app.json 322, bumped to 323 by the build): embeds the welcome-message button and tag, the photo-button fix; same runtime as 2.3.0, no native change; submitted by the owner 2026-12-26" },
     { "version": "2.3.1", "build": "321", "runtime": "2.3.0", "note": "built 2026-12-25 from 4995fd743: launch without the native wait (fallbackToCacheTimeout 0, native check only after a crash), our own check at every launch, the gate on a first launch or a critical update (10 s at most), splash copy with a loader; same runtime as 2.3.0, not in the store yet (owner submits)" },
     { "version": "2.2.0", "build": "304", "runtime": "2.2.0", "skip": "SDK 53 binary: SDK 58 updates crash it; Expo serves it rollBackToEmbedded (below the 2.2.2 minimum)" }
   ]
