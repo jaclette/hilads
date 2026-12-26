@@ -181,7 +181,12 @@ final class AdminScreens
         return $w ? 'WHERE ' . implode(' AND ', $w) : '';
     }
 
-    /** One query for the whole page: rank / active / first / last / path rows (kind, a, b, c, players, visits, med, sessions, bounces). */
+    /**
+     * One query for the whole page: rank / active / first / last / path rows (kind, a, b, c, players, visits, med, sessions,
+     * bounces, tot, avg, p90, short, med1). tot = seconds in all, short = visits under 2 s, med1 = the median without the
+     * visits under 1 second. LIMIT: HogQL cuts a query without one at 100 rows (2026-12-26: 55 screens + 60 first / last
+     * + 10 paths lost rows, Today among them).
+     */
     public static function pageSql(string $visits, string $who, string $plat): string
     {
         $f = self::filterSql($who, $plat);
@@ -190,21 +195,43 @@ final class AdminScreens
           WITH v AS ({$visits})
           SELECT * FROM (
             SELECT 'rank' AS kind, s AS a, '' AS b, '' AS c, toInt(uniq(pid)) AS players, toInt(count()) AS visits,
-                   toFloat(quantile(0.5)(dur)) AS med, toInt(uniq(pid, sid)) AS sessions, toInt(countIf(dur < 3 AND last = 1)) AS bounces
+                   toFloat(quantile(0.5)(dur)) AS med, toInt(uniq(pid, sid)) AS sessions, toInt(countIf(dur < 3 AND last = 1)) AS bounces,
+                   toInt(sum(dur)) AS tot, toFloat(avg(dur)) AS av, toFloat(quantile(0.9)(dur)) AS p90, toInt(countIf(dur < 2)) AS short,
+                   toFloat(ifNull(quantileIf(0.5)(dur, dur >= 1), 0)) AS med1
               FROM v {$f} GROUP BY s
             UNION ALL
             SELECT 'active' AS kind, '' AS a, '' AS b, '' AS c, toInt(uniq(pid)) AS players, toInt(count()) AS visits,
-                   toFloat(quantile(0.5)(dur)) AS med, toInt(uniq(pid, sid)) AS sessions, toInt(0) AS bounces FROM v {$f}
+                   toFloat(quantile(0.5)(dur)) AS med, toInt(uniq(pid, sid)) AS sessions, toInt(0) AS bounces,
+                   toInt(sum(dur)) AS tot, toFloat(avg(dur)) AS av, toFloat(quantile(0.9)(dur)) AS p90, toInt(countIf(dur < 2)) AS short,
+                   toFloat(ifNull(quantileIf(0.5)(dur, dur >= 1), 0)) AS med1 FROM v {$f}
             UNION ALL
             SELECT 'first' AS kind, s AS a, '' AS b, '' AS c, toInt(uniq(pid)) AS players, toInt(count()) AS visits,
-                   toFloat(0) AS med, toInt(count()) AS sessions, toInt(0) AS bounces FROM v {$and} nth = 1 GROUP BY s
+                   toFloat(0) AS med, toInt(count()) AS sessions, toInt(0) AS bounces, toInt(0) AS tot, toFloat(0) AS av, toFloat(0) AS p90, toInt(0) AS short, toFloat(0) AS med1 FROM v {$and} nth = 1 GROUP BY s
             UNION ALL
             SELECT 'last' AS kind, s AS a, '' AS b, '' AS c, toInt(uniq(pid)) AS players, toInt(count()) AS visits,
-                   toFloat(0) AS med, toInt(count()) AS sessions, toInt(0) AS bounces FROM v {$and} last = 1 GROUP BY s
+                   toFloat(0) AS med, toInt(count()) AS sessions, toInt(0) AS bounces, toInt(0) AS tot, toFloat(0) AS av, toFloat(0) AS p90, toInt(0) AS short, toFloat(0) AS med1 FROM v {$and} last = 1 GROUP BY s
             UNION ALL
             SELECT * FROM (SELECT 'path' AS kind, s AS a, ns AS b, ns2 AS c, toInt(uniq(pid)) AS players, toInt(count()) AS visits,
-                   toFloat(0) AS med, toInt(count()) AS sessions, toInt(0) AS bounces FROM v {$and} ns2 <> '' GROUP BY s, ns, ns2 ORDER BY visits DESC LIMIT 10)
-          )";
+                   toFloat(0) AS med, toInt(count()) AS sessions, toInt(0) AS bounces, toInt(0) AS tot, toFloat(0) AS av, toFloat(0) AS p90, toInt(0) AS short, toFloat(0) AS med1 FROM v {$and} ns2 <> '' GROUP BY s, ns, ns2 ORDER BY visits DESC LIMIT 10)
+          ) LIMIT 10000";
+    }
+
+    /**
+     * Every screen at once: the screens before ('from', '' = the start of a session) and after ('to', '' = left the app),
+     * and the players per day ('day'). Rows (kind, s, k, n): n = visits, players for 'day'.
+     */
+    public static function flowSql(string $visits, string $who, string $plat): string
+    {
+        $f = self::filterSql($who, $plat);
+        return "
+          WITH v AS ({$visits})
+          SELECT * FROM (
+            SELECT 'from' AS kind, s, ps AS k, toInt(count()) AS n FROM v {$f} GROUP BY s, ps
+            UNION ALL
+            SELECT 'to' AS kind, s, ns AS k, toInt(count()) AS n FROM v {$f} GROUP BY s, ns
+            UNION ALL
+            SELECT 'day' AS kind, s, d AS k, toInt(uniq(pid)) AS n FROM v {$f} GROUP BY s, d
+          ) LIMIT 50000";
     }
 
     /** One screen: where players came from / went next, per day. Rows (kind, a, players, visits). */
@@ -220,7 +247,7 @@ final class AdminScreens
             SELECT 'next' AS kind, if(ns = '', '(left the app)', ns) AS a, toInt(uniq(pid)) AS players, toInt(count()) AS visits FROM v {$w} GROUP BY a
             UNION ALL
             SELECT 'day' AS kind, d AS a, toInt(uniq(pid)) AS players, toInt(count()) AS visits FROM v {$w} GROUP BY d
-          )";
+          ) LIMIT 10000";
     }
 
     /**
@@ -266,9 +293,11 @@ final class AdminScreens
     public static function shape(array $rows): array
     {
         $out = ['active' => ['players' => 0, 'visits' => 0, 'sessions' => 0], 'rank' => [], 'first' => [], 'last' => [], 'paths' => []];
-        foreach ($rows as [$kind, $a, $b, $c, $players, $visits, $med, $sessions, $bounces]) {
+        foreach ($rows as $row) {
+            [$kind, $a, $b, $c, $players, $visits, $med, $sessions, $bounces] = $row;
             $r = ['screen' => (string) $a, 'players' => (int) $players, 'visits' => (int) $visits, 'med' => $med === null ? null : (float) $med,
-                  'sessions' => (int) $sessions, 'bounces' => (int) $bounces];
+                  'sessions' => (int) $sessions, 'bounces' => (int) $bounces, 'tot' => (int) ($row[9] ?? 0), 'avg' => (float) ($row[10] ?? 0),
+                  'p90' => (float) ($row[11] ?? 0), 'short' => (int) ($row[12] ?? 0), 'med1' => (float) ($row[13] ?? 0)];
             match ($kind) {
                 'active' => $out['active'] = $r,
                 'rank'   => $out['rank'][$r['screen']] = $r,
@@ -280,8 +309,11 @@ final class AdminScreens
         }
         $act = max(1, $out['active']['players']);
         $ses = max(1, $out['active']['sessions']);
+        $tot = max(1, array_sum(array_column($out['rank'], 'tot')));
         foreach ($out['rank'] as &$r) {
             $r['share'] = $r['players'] / $act;
+            $r['timeShare'] = $r['tot'] / $tot;
+            $r['bounce'] = $r['visits'] ? $r['short'] / $r['visits'] : 0;
             $r['perPlayer'] = $r['players'] ? $r['visits'] / $r['players'] : 0;
             $r['exitRate'] = 0.0;
         }
@@ -305,7 +337,7 @@ final class AdminScreens
     /** Sorts ranking rows by a column (players, visits, perPlayer, med, share, change), highest first, or by screen name. */
     public static function sortRows(array $rows, string $col, string $dir = 'desc'): array
     {
-        $col = in_array($col, ['screen', 'players', 'visits', 'perPlayer', 'med', 'share', 'change'], true) ? $col : 'players';
+        $col = in_array($col, ['screen', 'players', 'visits', 'perPlayer', 'med', 'avg', 'p90', 'share', 'timeShare', 'bounce', 'change'], true) ? $col : 'players';
         usort($rows, function ($a, $b) use ($col) {
             $x = $a[$col] ?? null;
             $y = $b[$col] ?? null;
@@ -352,10 +384,13 @@ final class AdminScreens
 
     // ── Data ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /** Database ids (user ids and their guest ids) of the accounts Admin leaves out. */
-    public static function excludedIds(): array
+    /**
+     * Database ids (user ids and their guest ids) of the accounts Admin leaves out. $withTeam: the team stays in (only
+     * deleted, seeded, demo and store review accounts out), as Admin › Messages' "With the team".
+     */
+    public static function excludedIds(bool $withTeam = false): array
     {
-        [$where, $params] = AdminSignups::where();
+        [$where, $params] = $withTeam ? ['u.deleted_at IS NULL AND ' . AdminDashboard::REAL_USER, []] : AdminSignups::where();
         $ids = [];
         foreach (["SELECT u.id, u.guest_id FROM users u WHERE NOT ({$where})",
                   "SELECT l.user_id, l.guest_id FROM user_guest_links l JOIN users u ON u.id = l.user_id WHERE NOT ({$where})"] as $sql) {
@@ -381,22 +416,23 @@ final class AdminScreens
     }
 
     /** PostHog person ids to leave out (any of their ids excluded, or marked internal), active since $fromUtc. Cached. */
-    public static function excludedPersons(string $fromUtc): array
+    public static function excludedPersons(string $fromUtc, bool $withTeam = false): array
     {
-        $key = 'admin_screens_ex_' . substr($fromUtc, 0, 10);
-        return Cache::remember($key, 600, function () use ($fromUtc): array {
-            $ids = implode(',', array_map(self::lit(...), self::excludedIds())) ?: "''";
+        $key = 'admin_screens_ex_' . substr($fromUtc, 0, 10) . ($withTeam ? '_t' : '');
+        return Cache::remember($key, 600, function () use ($fromUtc, $withTeam): array {
+            $ids = implode(',', array_map(self::lit(...), self::excludedIds($withTeam))) ?: "''";
+            $internal = $withTeam ? '' : " OR toString(person.properties.\$internal_or_test_user) = 'true'";
             [$code, $json] = AdminDashboard::posthogQuery("
                 SELECT DISTINCT person_id FROM events
                  WHERE timestamp >= toDateTime('{$fromUtc}') - INTERVAL 1 DAY
-                   AND (distinct_id IN ({$ids}) OR toString(person.properties.\$internal_or_test_user) = 'true')", 'admin screens exclusions', 30);
+                   AND (distinct_id IN ({$ids}){$internal}) LIMIT 50000", 'admin screens exclusions', 30);
             if ($code !== 200 || !isset($json['results'])) throw new RuntimeException('PostHog answered ' . $code . ' (' . AdminDashboard::posthogDiagnostic() . ')');
             return ['ids' => array_map(fn ($r) => (string) $r[0], $json['results'])];
         })['ids'] ?? [];
     }
 
     /** Runs a HogQL query (cached CACHE_TTL): ['rows' => [...], 'at' => unix time of the read]. */
-    private static function run(string $key, string $hogql, string $name): array
+    public static function run(string $key, string $hogql, string $name): array
     {
         $res = Cache::remember('admin_screens_' . md5($key), self::CACHE_TTL, function () use ($hogql, $name): array {
             [$code, $json, $raw] = AdminDashboard::posthogQuery($hogql, $name, 60);
@@ -414,21 +450,55 @@ final class AdminScreens
     }
 
     /** The page's numbers for a range and filters: shape() + 'at'. */
-    public static function overview(string $from, string $to, string $who, string $plat): array
+    public static function overview(string $from, string $to, string $who, string $plat, bool $withTeam = false): array
     {
         [$a, $b] = self::utcBounds($from, $to);
-        $visits = self::visitsSql($a, $b, self::excludedPersons($a), self::created($from, $to));
-        $res = self::run("page|{$from}|{$to}|{$who}|{$plat}", self::pageSql($visits, $who, $plat), 'admin screens');
+        $visits = self::visitsSql($a, $b, self::excludedPersons($a, $withTeam), self::created($from, $to));
+        $t = $withTeam ? 't' : '';
+        $res = self::run("page2|{$from}|{$to}|{$who}|{$plat}|{$t}", self::pageSql($visits, $who, $plat), 'admin screens');
         return self::shape($res['rows']) + ['at' => $res['at']];
     }
 
-    /** One screen: from / next / per day, and its events with the shown-but-not-tapped pairs. */
-    public static function screen(string $screen, string $from, string $to, string $who, string $plat): array
+    /**
+     * Every screen's top 3 screens before and after (by visits, with their share), and its players per day:
+     * [screen => ['from' => [[screen, share]...], 'to' => [...], 'days' => [day => players]]]. '' = start / left the app.
+     */
+    public static function flow(string $from, string $to, string $who, string $plat, bool $withTeam = false): array
     {
         [$a, $b] = self::utcBounds($from, $to);
-        $ex = self::excludedPersons($a);
+        $visits = self::visitsSql($a, $b, self::excludedPersons($a, $withTeam), self::created($from, $to));
+        $t = $withTeam ? 't' : '';
+        $res = self::run("flow|{$from}|{$to}|{$who}|{$plat}|{$t}", self::flowSql($visits, $who, $plat), 'admin screens flow');
+        return self::shapeFlow($res['rows']);
+    }
+
+    /** flowSql rows => flow() (pure). */
+    public static function shapeFlow(array $rows): array
+    {
+        $raw = [];
+        foreach ($rows as [$kind, $s, $k, $n]) $raw[(string) $s][(string) $kind][(string) $k] = (int) $n;
+        $out = [];
+        foreach ($raw as $s => $x) {
+            $one = ['from' => [], 'to' => [], 'days' => $x['day'] ?? []];
+            foreach (['from', 'to'] as $kind) {
+                $m = $x[$kind] ?? [];
+                arsort($m);
+                $sum = max(1, array_sum($m));
+                foreach (array_slice($m, 0, 3, true) as $k => $n) $one[$kind][] = [(string) $k, $n / $sum];
+            }
+            ksort($one['days']);
+            $out[$s] = $one;
+        }
+        return $out;
+    }
+
+    /** One screen: from / next / per day, and its events with the shown-but-not-tapped pairs. */
+    public static function screen(string $screen, string $from, string $to, string $who, string $plat, bool $withTeam = false): array
+    {
+        [$a, $b] = self::utcBounds($from, $to);
+        $ex = self::excludedPersons($a, $withTeam);
         $created = self::created($from, $to);
-        $res = self::run("screen|{$screen}|{$from}|{$to}|{$who}|{$plat}", self::screenSql(self::visitsSql($a, $b, $ex, $created), $screen, $who, $plat), 'admin screen');
+        $res = self::run("screen|{$screen}|{$from}|{$to}|{$who}|{$plat}|" . ($withTeam ? 't' : ''), self::screenSql(self::visitsSql($a, $b, $ex, $created), $screen, $who, $plat), 'admin screen');
         $out = ['from' => [], 'next' => [], 'days' => [], 'events' => [], 'at' => $res['at']];
         foreach ($res['rows'] as [$kind, $k, $players, $visits]) {
             if ($kind === 'day') $out['days'][(string) $k] = ['players' => (int) $players, 'visits' => (int) $visits];
@@ -436,7 +506,7 @@ final class AdminScreens
         }
         foreach (['from', 'next'] as $k) usort($out[$k], fn ($x, $y) => $y['visits'] <=> $x['visits']);
         ksort($out['days']);
-        $ev = self::run("actions|{$screen}|{$from}|{$to}|{$who}|{$plat}", self::actionsSql($a, $b, $ex, $screen, $plat, $who, $created), 'admin screen actions');
+        $ev = self::run("actions|{$screen}|{$from}|{$to}|{$who}|{$plat}|" . ($withTeam ? 't' : ''), self::actionsSql($a, $b, $ex, $screen, $plat, $who, $created), 'admin screen actions');
         foreach ($ev['rows'] as [$name, , $players, $n]) $out['events'][(string) $name] = ['players' => (int) $players, 'n' => (int) $n];
         $out['pairs'] = self::shownPairs($out['events']);
         return $out;

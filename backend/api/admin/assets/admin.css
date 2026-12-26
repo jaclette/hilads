@@ -417,6 +417,18 @@ table.funnel th { font-size: var(--fs-xs); font-weight: 600; color: var(--muted)
   .kpis-5 > .kpi-total { grid-column: 1 / -1; }
 }
 
+/* Four tiles in a row (Screens, 2026-12-26); two by two on a narrow window, one under 380 px. */
+.kpis.kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .kpis.kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Screens (2026-12-26): a screen's trend line in the table; the spread of session lengths as one bar. */
+.spark { display: block; width: 84px; height: 22px; }
+.spark polyline { fill: none; stroke: var(--brand); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.spread { display: flex; height: 18px; border-radius: 6px; overflow: hidden; background: var(--line); }
+.spread > span { display: block; min-width: 2px; }
+.updown-up { color: var(--ok); }
+.updown-down { color: var(--bad); }
+
 /* Charts (admin/_chart.php + assets/charts.js, 2026-12-25): hover a day, a box with its values, pinned on click. */
 .achart { position: relative; }
 .ac-svg { width: 100%; height: auto; display: block; cursor: crosshair; touch-action: pan-y; }
@@ -604,7 +616,7 @@ table.funnel th { font-size: var(--fs-xs); font-weight: 600; color: var(--muted)
   .toasts { left: 12px; right: 12px; bottom: 12px; max-width: none; }
 }
 @media (max-width: 380px) {
-  .kpis, .kpis.kpis-5, .admin-main .kpis[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+  .kpis, .kpis.kpis-5, .kpis.kpis-4, .admin-main .kpis[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
   .stat-card { flex-basis: 100%; }
   .attention { grid-template-columns: minmax(0, 1fr); }
   .attention a { border-right: 0 !important; border-bottom: 1px solid var(--line); }

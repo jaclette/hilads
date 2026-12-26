@@ -73,4 +73,33 @@ final class AdminScreensTest extends TestCase
         $this->assertSame('', AdminScreens::filterSql("x' OR 1", 'nope'));
         $this->assertStringContainsString("s = 'daily/[date]'", AdminScreens::screenSql($v, "daily/[date]'", 'all', 'all'));
     }
+
+    public function testShapeTimeColumnsAndFlow(): void
+    {
+        $s = AdminScreens::shape([
+            ['active', '', '', '', 10, 100, 4.0, 40, 0, 1000, 10.0, 30.0, 25, 6.0],
+            ['rank', 'today', '', '', 9, 60, 3.0, 30, 0, 300, 5.0, 12.0, 20, 5.0],
+            ['rank', 'trip', '', '', 8, 40, 17.0, 10, 0, 700, 17.5, 40.0, 5, 21.0],
+        ]);
+        $this->assertEqualsWithDelta(0.3, $s['rank'][0]['timeShare'], 1e-9);
+        $this->assertEqualsWithDelta(20 / 60, $s['rank'][0]['bounce'], 1e-9);
+        $this->assertSame(6.0, $s['active']['med1']);
+        $this->assertSame(['trip', 'today'], array_column(AdminScreens::sortRows($s['rank'], 'timeShare'), 'screen'));
+        $f = AdminScreens::shapeFlow([
+            ['from', 'trip', 'today', 6], ['from', 'trip', '', 3], ['from', 'trip', 'chats', 1], ['from', 'trip', 'ranks', 1],
+            ['to', 'trip', '', 4], ['day', 'trip', '2026-12-26', 5], ['day', 'trip', '2026-12-25', 2],
+        ]);
+        $this->assertSame(['today', '', 'chats'], array_column($f['trip']['from'], 0));
+        $this->assertEqualsWithDelta(6 / 11, $f['trip']['from'][0][1], 1e-9);
+        $this->assertSame(['2026-12-25' => 2, '2026-12-26' => 5], $f['trip']['days']);
+    }
+
+    public function testEveryQueryHasAnExplicitLimit(): void
+    {
+        // HogQL adds LIMIT 100 to a query without one: the page's union of 126 rows lost Today (2026-12-26).
+        $v = AdminScreens::visitsSql('2026-12-19 17:00:00', '2026-12-26 17:00:00', [], []);
+        foreach ([AdminScreens::pageSql($v, 'all', 'all'), AdminScreens::flowSql($v, 'all', 'all'), AdminScreens::screenSql($v, 'today', 'all', 'all')] as $sql) {
+            $this->assertMatchesRegularExpression('/LIMIT \d{4,}\s*$/', trim($sql));
+        }
+    }
 }
