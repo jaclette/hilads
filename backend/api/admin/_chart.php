@@ -160,10 +160,11 @@ function admin_chart(string $title, array $days, array $series, array $opt = [])
     $link = isset($opt['link']) ? ' <a class="hint" style="margin-left:auto" href="' . $e($opt['link'][0]) . '">' . $e($opt['link'][1]) . ' ›</a>' : '';
     $note = isset($opt['note']) ? '<p class="hint" style="margin:4px 0 0">' . $opt['note'] . '</p>' : '';
     $chart = '<div class="achart" data-chart="' . $e(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)) . '">' . $svg . '<div class="ac-tip" hidden></div></div>';
-    if (!empty($opt['bare'])) return '<div class="hint" style="margin:2px 0 4px">' . $legend . '</div>' . $chart . $note;   // inside the page's own card
+    // ac-wrap / ac-legend: on a phone the legend goes under the chart (admin.css).
+    $legendDiv = '<div class="hint ac-legend" style="margin:2px 0 4px">' . $legend . '</div>';
+    if (!empty($opt['bare'])) return '<div class="ac-wrap">' . $legendDiv . $chart . $note . '</div>';   // inside the page's own card
     return '<div class="card" style="padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><h4 style="margin:0">' . $e($title) . '</h4>' . $link . '</div>'
-         . '<div class="hint" style="margin:2px 0 4px">' . $legend . '</div>'
-         . $chart . $note . '</div>';
+         . '<div class="ac-wrap">' . $legendDiv . $chart . $note . '</div></div>';
 }
 
 /** Marks for a chart from $from: app updates and Render deploys (AdminFirstSession) plus the ad marks entered by hand. */

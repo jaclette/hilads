@@ -36,6 +36,7 @@
       (c.byI[i] = c.byI[i] || []).push(n);
     });
     charts.push(c);
+    fit(c);
 
     function indexAt(clientX) {
       var r = c.svg.getBoundingClientRect();
@@ -64,6 +65,53 @@
       showTip(c, i, ev, true);
     });
   }
+
+  // A phone (2026-12-26): the 900-wide drawing at 330 px would shrink its labels to 4 px. The chart gets a fixed
+  // height, stretched to the width; texts and points are scaled back so labels read at 11 px and points stay round;
+  // the dates are thinned so they never overlap; the value labels sit inside, above their line.
+  function fit(c) {
+    var svg = c.svg, vb = svg.viewBox && svg.viewBox.baseVal;
+    if (!vb || !vb.width) return;
+    var W = vb.width, H = vb.height;
+    svg.style.height = ''; svg.removeAttribute('preserveAspectRatio');
+    var rw = svg.getBoundingClientRect().width;
+    var texts = svg.querySelectorAll('text'), dots = svg.querySelectorAll('circle');
+    if (!c.orig) {
+      c.orig = [];
+      texts.forEach(function (t) { c.orig.push([t, t.getAttribute('x'), t.getAttribute('y'), t.getAttribute('text-anchor')]); });
+    }
+    c.orig.forEach(function (o) { var t = o[0]; t.setAttribute('x', o[1]); t.setAttribute('y', o[2]); if (o[3]) t.setAttribute('text-anchor', o[3]); t.removeAttribute('transform'); t.style.display = ''; });
+    dots.forEach(function (d) { d.removeAttribute('transform'); });
+    if (!rw || rw >= 560) { c.el.classList.remove('rt-fit'); return; }
+    var th = Math.max(160, Math.min(220, Math.round(H * 0.85)));
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.style.height = th + 'px';
+    c.el.classList.add('rt-fit');
+    var sx = rw / W, sy = th / H, f = 1.1;
+    var dates = [];
+    texts.forEach(function (t) {
+      var x = +t.getAttribute('x'), y = +t.getAttribute('y'), fs = +(t.getAttribute('font-size') || 10);
+      var k = (fs >= 10 ? f : 1);
+      if (t.getAttribute('text-anchor') === 'end' && x < 80) { x = 2 / sx; t.setAttribute('x', x); t.setAttribute('text-anchor', 'start'); y = y - 5 / sy; t.setAttribute('y', y); }
+      t.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + (k / sx) + ' ' + (k / sy) + ') translate(' + (-x) + ' ' + (-y) + ')');
+      if (y >= H - 12) dates.push(t);
+    });
+    dates.sort(function (a, b) { return +a.getAttribute('x') - +b.getAttribute('x'); });
+    var lastX = -1e9;
+    dates.forEach(function (t, i) {
+      var px = +t.getAttribute('x') * sx;
+      var anchor = t.getAttribute('text-anchor');
+      var left = anchor === 'end' ? px - 40 : anchor === 'middle' ? px - 20 : px;
+      if (left - lastX < 8) { t.style.display = 'none'; return; }
+      lastX = left + 42;
+    });
+    dots.forEach(function (d) {
+      var cx = +d.getAttribute('cx'), cy = +d.getAttribute('cy');
+      d.setAttribute('transform', 'translate(' + cx + ' ' + cy + ') scale(' + (1 / sx) + ' ' + (1 / sy) + ') translate(' + (-cx) + ' ' + (-cy) + ')');
+    });
+  }
+  var rz;
+  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { charts.forEach(fit); }, 150); });
 
   function select(c, key) {
     var i = c.d.keys.indexOf(key);
@@ -107,6 +155,7 @@
     var tw = c.tip.offsetWidth, th = c.tip.offsetHeight;
     var left = x + 14;
     if (left + tw > box.width) left = Math.max(0, x - tw - 14);
+    if (left + tw > box.width) left = Math.max(0, box.width - tw);   // a phone: inside the chart, so inside the screen
     var top = Math.min(Math.max(0, y - th / 2), Math.max(0, box.height - th));
     c.tip.style.left = left + 'px';
     c.tip.style.top = top + 'px';

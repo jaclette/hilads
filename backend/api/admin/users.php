@@ -300,7 +300,7 @@ admin_nav('/admin/users');
     <?php if ($city !== ''): ?><p style="color:var(--faint);font-size:13px;margin:0 0 4px">Users in this city, registered <?= htmlspecialchars($rangeLabel, ENT_QUOTES) ?>:</p><?php endif; ?>
     <div class="card">
     <div class="table-wrapper">
-        <table class="data" data-sortable>
+        <table class="data" data-sortable data-card-first="<?= $showEmail ? '0,1,5,6,12' : '0,4,5,11' ?>">
             <thead><tr><th>Player</th><?= $showEmail ? '<th>Email</th>' : '' ?><th>Signs in with</th><?= $sortTh('country', 'Signed up from') ?><th>Platform</th><?= $sortTh('seen', 'Last seen') ?><th title="The first Daily photo, and how long after sign-up">First photo</th><th title="The welcome message from @jaclette">Welcome</th><th>Ad source</th><th>Home city</th><th>Roles</th><?= $sortTh('points', 'Points') ?><?= $sortTh('joined', 'Joined') ?><th>Status</th><th></th></tr></thead>
             <tbody>
             <?php if (empty($users)): ?>

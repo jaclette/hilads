@@ -260,7 +260,7 @@ $alertsOn = AppConfig::adminPhotoAlerts();
         </div>
         <?php endif; ?>
         <div class="table-wrapper">
-        <table class="data">
+        <table class="data" data-card-first="2,3,5,6">
             <thead><tr>
                 <?php if ($canEdit): ?><th style="width:36px"><input type="checkbox" class="sel-all" aria-label="Select all on this page"></th><?php endif; ?>
                 <th class="thumb-cell">Photo</th><th>Player</th><th>Where</th><th>Posted</th><th>Reports</th><th>Status</th><th></th>

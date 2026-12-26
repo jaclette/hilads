@@ -250,7 +250,7 @@ function daily_styles(): void
   .daily-stack .daily-inline input[type=text] { flex: 1 1 100%; }
   .form-card { max-width: 100%; }
   .admin-main { padding: 16px 12px; }
-  .btn, .btn-sm, button { min-height: 40px; }
+  .btn, .btn-sm, button { min-height: 44px; }
   .daily-inline input[type=text] { width: 100%; }
 }
 </style>';

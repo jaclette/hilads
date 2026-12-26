@@ -25,7 +25,7 @@ function admin_head(string $title): void
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow">
 <title>' . htmlspecialchars(admin_tab_title($title), ENT_QUOTES) . '</title>
 ' . admin_icon_links() . '<script>try{var t=localStorage.getItem("admin_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -437,10 +437,13 @@ function admin_nav(string $current = ''): void
            . ($groupCount > 0 ? '<span class="gcount">' . ($groupCount > 99 ? '99+' : $groupCount) . '</span>' : '')
            . '</summary><nav class="nav">' . $html . '</nav></details>';
     }
+    // On a phone (2026-12-26): my account and Sign out are in the drawer, the top bar keeps search, PROD and theme.
+    $u = AdminAuth::user();
+    echo '<div class="drawer-me"><a href="/admin/account">' . admin_icon('users') . '<span>' . $e($u['name']) . ' <small>' . $e(AdminAuth::ROLES[$u['role']] ?? $u['role']) . '</small></span></a>'
+       . '<form method="POST" action="/admin/logout" style="margin:0">' . csrf_input() . '<button type="submit">' . admin_icon('logout') . '<span>Sign out</span></button></form></div>';
     echo '</aside><div class="main">';
     echo admin_badges_refresh_script();
 
-    $u = AdminAuth::user();
     $initials = mb_strtoupper(mb_substr((string) $u['name'], 0, 1));
     $isProd = admin_is_prod();
     echo '<header class="topbar">'
