@@ -4250,7 +4250,7 @@ $router->add('POST', '/api/v1/channels/{channelId}/bootstrap', function (array $
         }
         $msgResult   = MessageRepository::getByChannel($channelId, $beforeId ?: null, $limit, true, $hiChat);
         $messages    = $msgResult['messages'];
-        if ($hiChat) { HiQuestions::decorate($messages); HiShare::decorate($messages); }
+        if ($hiChat) { HiQuestions::decorate($messages); HiShare::decorate($messages); HiWorldPhotos::decorate($messages, AuthService::currentUser()['id'] ?? null); }
         $hasMore     = $msgResult['hasMore'];
         if ($beforeId === null && !$hiChat) {
             $recentJoins = MessageRepository::getRecentJoins($channelId, 15);
@@ -4561,6 +4561,7 @@ $router->add('GET', '/api/v1/world/messages', function () {
     if ($hiChat) {
         HiQuestions::decorate($res['messages']);
         HiShare::decorate($res['messages']);
+        HiWorldPhotos::decorate($res['messages'], AuthService::currentUser()['id'] ?? null);
         // My city's question of the day (?city=<n>, 2026-12-20): World shows it with its Answer; first page only.
         $myCity = filter_var($_GET['city'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($myCity !== false && $myCity !== null && ($beforeId ?: null) === null && ($q = HiQuestions::forWorld($myCity)) !== null) {
@@ -5122,7 +5123,7 @@ $router->add('GET', '/api/v1/channels/{channelId}/messages', function (array $pa
         }
         $msgResult   = MessageRepository::getByChannel($channelId, $beforeId ?: null, $limit, true, $hiChat);
         $messages    = $msgResult['messages'];
-        if ($hiChat) { HiQuestions::decorate($messages); HiShare::decorate($messages); }
+        if ($hiChat) { HiQuestions::decorate($messages); HiShare::decorate($messages); HiWorldPhotos::decorate($messages, AuthService::currentUser()['id'] ?? null); }
         $hasMore     = $msgResult['hasMore'];
         if ($beforeId === null && !$hiChat) {
             $recentJoins = MessageRepository::getRecentJoins($channelId, 15);
@@ -14148,6 +14149,15 @@ $router->add('GET', '/api/v1/daily/today', function () {
             error_log('[daily] standing failed: ' . $e->getMessage());
         }
     }
+    // Share my photo in Hi World (2026-12-26, HiWorldPhotos): shared or not, the likes since, the people in Hi World.
+    $out['hiWorld'] = null;
+    if ($user !== null && ($out['myProof']['status'] ?? null) === 'approved') {
+        try {
+            $out['hiWorld'] = HiWorldPhotos::state($user, $out['myProof'] + ['challenge_id' => (string) ($out['challenge']['id'] ?? '')]);
+        } catch (\Throwable $e) {
+            error_log('[daily] hi world state failed: ' . $e->getMessage());
+        }
+    }
     // A seasonal event's look (Halloween...): its theme and phase on this challenge date, else null.
     try {
         $out['event'] = SeasonalEvents::forViewer(DailyClock::currentDate(), $user);
@@ -14649,6 +14659,27 @@ $router->add('GET', '/api/v1/daily/leaderboard', function () {
         exit;
     }
     Response::json($out, 200, $body);
+});
+
+// POST /api/v1/daily/proofs/{id}/hi-world - share my approved photo of today in Hi World (2026-12-26, HiWorldPhotos):
+// one World chat message, once per day, accounts only. No push: it follows the World chat's unread rules.
+$router->add('POST', '/api/v1/daily/proofs/{id}/hi-world', function (array $params) {
+    $user = AuthService::currentUser();
+    if ($user === null) Response::json(['error' => 'Sign in to share', 'code' => 'auth_required'], 401);
+    if (!preg_match('/^[a-f0-9]{16}$/', (string) $params['id'])) Response::json(['error' => 'Photo not found', 'code' => 'not_found'], 404);
+    [$status, $body] = HiWorldPhotos::share($user, (string) $params['id']);
+    if ($status === 201) {
+        $message = enrichBroadcastMessage($body['message'], $user);
+        // Everyone else gets the photo as a viewer, not as its owner (the app asks its own like state anyway).
+        $live = $message;
+        if (isset($live['dailyPhoto']['proof'])) $live['dailyPhoto']['proof'] = ['isMine' => false, 'myVote' => false] + $live['dailyPhoto']['proof'];
+        broadcastMessageToWs(WorldRepository::WORLD_ID, $live);
+        $body['message'] = $message;
+        AnalyticsService::defer('hi_world_photo_shared', (string) $user['id'], [
+            'user_id' => $user['id'], 'rank' => $body['message']['dailyPhoto']['rank'] ?? null, 'likes' => $body['message']['dailyPhoto']['proof']['voteCount'] ?? null,
+        ]);
+    }
+    Response::json($body, $status);
 });
 
 // GET /api/v1/daily/proofs?ids=a,b,c - up to 50 approved proofs in that order

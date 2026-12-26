@@ -112,6 +112,11 @@ class MessageRepository
         if ($editedAt  !== null) $msg['editedAt']  = $editedAt;
         // Shared in World (HiShare): the thread's answer id; HiShare::decorate turns it into hiAnswer / threadOf.
         if (!empty($row['world_thread'])) $msg['worldThread'] = (string) $row['world_thread'];
+        // A photo of the day shared in Hi World (HiWorldPhotos, 2026-12-26): its proof id; HiWorldPhotos::decorate draws it.
+        if (!empty($row['payload']) && ($row['type'] ?? 'text') === 'text') {
+            $pl = is_array($row['payload']) ? $row['payload'] : json_decode((string) $row['payload'], true);
+            if (is_array($pl) && !empty($pl['dailyPhoto'])) $msg['dailyPhotoId'] = (string) $pl['dailyPhoto'];
+        }
 
         // Preserve non-text types (e.g. 'join_request') so clients render the
         // styled card instead of dumping the JSON content as a text bubble.
@@ -194,6 +199,8 @@ class MessageRepository
         // The review, demo and test accounts (HiddenAccounts, 2026-12-26): their lines (arrivals, messages, photos) never
         // reach a real player; they still see their own.
         $joinFilter .= self::hiddenFilter();
+        // A shared photo of the day goes when the photo is removed or its player banned (HiWorldPhotos).
+        if (self::dbKey($channelId) === 'world' && class_exists('HiWorldPhotos') && HiWorldPhotos::ready()) $joinFilter .= HiWorldPhotos::filterSql();
 
         // Fetch messages with a pure index scan - no JOIN inside the LIMIT subquery.
         // The LEFT JOIN to users for retroactive userId resolution is done as a separate

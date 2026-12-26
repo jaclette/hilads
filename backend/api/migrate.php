@@ -6780,4 +6780,23 @@ if ($tagged->fetchColumn()) {
 }
 }
 
+// A player's photo of the day shared in Hi World (owner, 2026-12-26, HiWorldPhotos): one per player and challenge, the
+// rank and likes at that moment; and who read World each day (Saigon), for Admin › Messages › Stats.
+// Reversal: DROP TABLE hi_world_photos; DROP TABLE hi_world_readers;
+run($pdo, "CREATE TABLE IF NOT EXISTS hi_world_photos (
+    proof_id       TEXT PRIMARY KEY REFERENCES daily_proofs(id) ON DELETE CASCADE,
+    user_id        TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    challenge_id   TEXT NOT NULL,
+    message_id     TEXT NOT NULL,
+    rank_at_share  INT,
+    total_at_share INT,
+    likes_at_share INT NOT NULL DEFAULT 0,
+    shared_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (user_id, challenge_id))", 'hi_world_photos');
+run($pdo, "CREATE INDEX IF NOT EXISTS idx_hi_world_photos_shared ON hi_world_photos (shared_at)", 'idx_hi_world_photos_shared');
+run($pdo, "CREATE TABLE IF NOT EXISTS hi_world_readers (
+    day          DATE NOT NULL,
+    identity_key TEXT NOT NULL,
+    PRIMARY KEY (day, identity_key))", 'hi_world_readers');
+
 echo "\nDone.\n";

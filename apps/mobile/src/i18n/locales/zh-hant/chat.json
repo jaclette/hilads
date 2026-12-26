@@ -186,7 +186,11 @@
     "likeA11y_other": "按讚，{{count}} 個讚",
     "winnerWin_other": "來自 {{place}} 的 <name>@{{name}}</name> 以 {{count}} 個讚贏得{{day}}的挑戰，並將決定{{target}}的挑戰。",
     "winnerLive": "今天的挑戰由 <name>@{{name}}</name>（{{place}}）決定：{{text}}",
-    "winnerToday": "今天"
+    "winnerToday": "今天",
+    "photoCities_one": "查看今天參與的{{count}}座城市",
+    "photoCities_other": "查看今天參與的{{count}}座城市",
+    "photoRule": "在 Hi World，每人每天一張照片。",
+    "photoA11y": "{{name}}的照片，{{place}}"
   },
   "actionBlock": "封鎖",
   "poll": {

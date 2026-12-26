@@ -1331,6 +1331,17 @@
     "commentsA11y_one": "{{count}} comentário",
     "commentsA11y_other": "{{count}} comentários",
     "likersA11y_one": "Ver quem curtiu",
-    "likersA11y_other": "Ver as {{count}} pessoas que curtiram"
+    "likersA11y_other": "Ver as {{count}} pessoas que curtiram",
+    "hwTitle": "Ganhe mais curtidas",
+    "hwBehind_one": "Falta {{count}} curtida para alcançar {{city}}. Compartilhe sua foto com as {{people}} pessoas do Hi World.",
+    "hwBehind_other": "Faltam {{count}} curtidas para alcançar {{city}}. Compartilhe sua foto com as {{people}} pessoas do Hi World.",
+    "hwAhead": "Continue na frente. Compartilhe sua foto com as {{people}} pessoas do Hi World.",
+    "hwPlain": "Compartilhe sua foto com as {{people}} pessoas do Hi World.",
+    "hwButton": "Compartilhar no Hi World para mais curtidas",
+    "hwShared": "Compartilhada no Hi World",
+    "hwSharedLikes_one": "Compartilhada no Hi World · {{count}} curtida nova desde então",
+    "hwSharedLikes_other": "Compartilhada no Hi World · {{count}} curtidas novas desde então",
+    "hwOpen": "Abrir",
+    "hwFailed": "Não deu para compartilhar. Tente de novo."
   }
 }

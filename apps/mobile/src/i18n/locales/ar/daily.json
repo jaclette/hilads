@@ -1642,6 +1642,25 @@
     "likersA11y_zero": "شاهد الـ {{count}} الذين أعجبوا بها",
     "likersA11y_two": "شاهد الـ {{count}} الذين أعجبوا بها",
     "likersA11y_few": "شاهد الـ {{count}} الذين أعجبوا بها",
-    "likersA11y_many": "شاهد الـ {{count}} الذين أعجبوا بها"
+    "likersA11y_many": "شاهد الـ {{count}} الذين أعجبوا بها",
+    "hwTitle": "احصل على إعجابات أكثر",
+    "hwBehind_one": "ينقصك {{count}} إعجاب لتلحق بـ{{city}}. شارك صورتك مع {{people}} شخصًا في Hi World.",
+    "hwBehind_other": "ينقصك {{count}} إعجابات لتلحق بـ{{city}}. شارك صورتك مع {{people}} شخصًا في Hi World.",
+    "hwAhead": "ابقَ في المقدمة. شارك صورتك مع {{people}} شخصًا في Hi World.",
+    "hwPlain": "شارك صورتك مع {{people}} شخصًا في Hi World.",
+    "hwButton": "شارك في Hi World لتحصل على إعجابات أكثر",
+    "hwShared": "تمت المشاركة في Hi World",
+    "hwSharedLikes_one": "تمت المشاركة في Hi World · {{count}} إعجاب جديد منذ ذلك",
+    "hwSharedLikes_other": "تمت المشاركة في Hi World · {{count}} إعجابات جديدة منذ ذلك",
+    "hwOpen": "افتح",
+    "hwFailed": "تعذّرت المشاركة. حاول مرة أخرى.",
+    "hwBehind_zero": "ينقصك {{count}} إعجابات لتلحق بـ{{city}}. شارك صورتك مع {{people}} شخصًا في Hi World.",
+    "hwBehind_two": "ينقصك {{count}} إعجابات لتلحق بـ{{city}}. شارك صورتك مع {{people}} شخصًا في Hi World.",
+    "hwBehind_few": "ينقصك {{count}} إعجابات لتلحق بـ{{city}}. شارك صورتك مع {{people}} شخصًا في Hi World.",
+    "hwBehind_many": "ينقصك {{count}} إعجابات لتلحق بـ{{city}}. شارك صورتك مع {{people}} شخصًا في Hi World.",
+    "hwSharedLikes_zero": "تمت المشاركة في Hi World · {{count}} إعجابات جديدة منذ ذلك",
+    "hwSharedLikes_two": "تمت المشاركة في Hi World · {{count}} إعجابات جديدة منذ ذلك",
+    "hwSharedLikes_few": "تمت المشاركة في Hi World · {{count}} إعجابات جديدة منذ ذلك",
+    "hwSharedLikes_many": "تمت المشاركة في Hi World · {{count}} إعجابات جديدة منذ ذلك"
   }
 }

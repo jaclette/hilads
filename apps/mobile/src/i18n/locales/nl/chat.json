@@ -195,7 +195,11 @@
     "winnerWin_one": "<name>@{{name}}</name> uit {{place}} wint de challenge van {{day}} met {{count}} like en kiest de challenge van {{target}}.",
     "winnerWin_other": "<name>@{{name}}</name> uit {{place}} wint de challenge van {{day}} met {{count}} likes en kiest de challenge van {{target}}.",
     "winnerLive": "De challenge van vandaag is gekozen door <name>@{{name}}</name>, {{place}}: {{text}}",
-    "winnerToday": "Vandaag"
+    "winnerToday": "Vandaag",
+    "photoCities_one": "Bekijk de {{count}} stad die vandaag speelde",
+    "photoCities_other": "Bekijk de {{count}} steden die vandaag speelden",
+    "photoRule": "Eén foto per speler per dag in Hi World.",
+    "photoA11y": "Foto van {{name}}, {{place}}"
   },
   "actionBlock": "Blokkeren",
   "poll": {

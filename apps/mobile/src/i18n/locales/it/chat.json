@@ -203,7 +203,11 @@
     "winnerWin_one": "<name>@{{name}}</name> da {{place}} vince la sfida di {{day}} con {{count}} mi piace e sceglie la sfida di {{target}}.",
     "winnerWin_other": "<name>@{{name}}</name> da {{place}} vince la sfida di {{day}} con {{count}} mi piace e sceglie la sfida di {{target}}.",
     "winnerLive": "La sfida di oggi è scelta da <name>@{{name}}</name>, {{place}}: {{text}}",
-    "winnerToday": "Oggi"
+    "winnerToday": "Oggi",
+    "photoCities_one": "Vedi la {{count}} città che ha giocato oggi",
+    "photoCities_other": "Vedi le {{count}} città che hanno giocato oggi",
+    "photoRule": "Una foto per persona al giorno su Hi World.",
+    "photoA11y": "Foto di {{name}}, {{place}}"
   },
   "actionBlock": "Blocca",
   "poll": {

@@ -1282,6 +1282,17 @@
     "commentsA11y_one": "{{count}} reactie",
     "commentsA11y_other": "{{count}} reacties",
     "likersA11y_one": "Zie wie het leuk vond",
-    "likersA11y_other": "Zie de {{count}} mensen die het leuk vonden"
+    "likersA11y_other": "Zie de {{count}} mensen die het leuk vonden",
+    "hwTitle": "Krijg meer likes",
+    "hwBehind_one": "Je staat {{count}} like achter op {{city}}. Deel je foto met de {{people}} mensen in Hi World.",
+    "hwBehind_other": "Je staat {{count}} likes achter op {{city}}. Deel je foto met de {{people}} mensen in Hi World.",
+    "hwAhead": "Blijf voorop. Deel je foto met de {{people}} mensen in Hi World.",
+    "hwPlain": "Deel je foto met de {{people}} mensen in Hi World.",
+    "hwButton": "Deel in Hi World voor meer likes",
+    "hwShared": "Gedeeld in Hi World",
+    "hwSharedLikes_one": "Gedeeld in Hi World · sindsdien {{count}} nieuwe like",
+    "hwSharedLikes_other": "Gedeeld in Hi World · sindsdien {{count}} nieuwe likes",
+    "hwOpen": "Openen",
+    "hwFailed": "Delen is mislukt. Probeer het opnieuw."
   }
 }

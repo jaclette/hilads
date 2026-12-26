@@ -195,7 +195,11 @@
     "winnerWin_one": "<name>@{{name}}</name> aus {{place}} gewinnt die Challenge vom {{day}} mit {{count}} Like und stellt die Challenge vom {{target}}.",
     "winnerWin_other": "<name>@{{name}}</name> aus {{place}} gewinnt die Challenge vom {{day}} mit {{count}} Likes und stellt die Challenge vom {{target}}.",
     "winnerLive": "Die heutige Challenge stellt <name>@{{name}}</name>, {{place}}: {{text}}",
-    "winnerToday": "Heute"
+    "winnerToday": "Heute",
+    "photoCities_one": "Die {{count}} Stadt ansehen, die heute gespielt hat",
+    "photoCities_other": "Die {{count}} Städte ansehen, die heute gespielt haben",
+    "photoRule": "Ein Foto pro Person und Tag in Hi World.",
+    "photoA11y": "Foto von {{name}}, {{place}}"
   },
   "actionBlock": "Blockieren",
   "poll": {

@@ -1221,6 +1221,17 @@
     "commentsA11y_one": "{{count}} 則留言",
     "commentsA11y_other": "{{count}} 則留言",
     "likersA11y_one": "看誰按了讚",
-    "likersA11y_other": "看按讚的 {{count}} 個人"
+    "likersA11y_other": "看按讚的 {{count}} 個人",
+    "hwTitle": "獲得更多讚",
+    "hwBehind_one": "你比{{city}}少{{count}}個讚。把照片分享給 Hi World 的{{people}}個人吧。",
+    "hwBehind_other": "你比{{city}}少{{count}}個讚。把照片分享給 Hi World 的{{people}}個人吧。",
+    "hwAhead": "保持領先。把照片分享給 Hi World 的{{people}}個人吧。",
+    "hwPlain": "把照片分享給 Hi World 的{{people}}個人吧。",
+    "hwButton": "分享到 Hi World，獲得更多讚",
+    "hwShared": "已分享到 Hi World",
+    "hwSharedLikes_one": "已分享到 Hi World · 之後新增{{count}}個讚",
+    "hwSharedLikes_other": "已分享到 Hi World · 之後新增{{count}}個讚",
+    "hwOpen": "打開",
+    "hwFailed": "分享失敗，再試一次。"
   }
 }

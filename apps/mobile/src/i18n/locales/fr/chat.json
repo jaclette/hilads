@@ -203,7 +203,11 @@
     "winnerWin_one": "<name>@{{name}}</name> ({{place}}) remporte le défi de {{day}} avec {{count}} j’aime et choisit le défi du {{target}}.",
     "winnerWin_other": "<name>@{{name}}</name> ({{place}}) remporte le défi de {{day}} avec {{count}} j’aime et choisit le défi du {{target}}.",
     "winnerLive": "Le défi du jour est choisi par <name>@{{name}}</name>, {{place}} : {{text}}",
-    "winnerToday": "Aujourd’hui"
+    "winnerToday": "Aujourd’hui",
+    "photoCities_one": "Voir la {{count}} ville qui a joué aujourd'hui",
+    "photoCities_other": "Voir les {{count}} villes qui ont joué aujourd'hui",
+    "photoRule": "Une photo par joueur et par jour dans Hi World.",
+    "photoA11y": "Photo de {{name}}, {{place}}"
   },
   "actionBlock": "Bloquer",
   "poll": {

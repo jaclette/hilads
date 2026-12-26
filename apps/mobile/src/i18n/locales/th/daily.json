@@ -1221,6 +1221,17 @@
     "commentsA11y_one": "{{count}} ความคิดเห็น",
     "commentsA11y_other": "{{count}} ความคิดเห็น",
     "likersA11y_one": "ดูว่าใครกดไลก์",
-    "likersA11y_other": "ดู {{count}} คนที่กดไลก์"
+    "likersA11y_other": "ดู {{count}} คนที่กดไลก์",
+    "hwTitle": "รับไลก์เพิ่ม",
+    "hwBehind_one": "คุณตามหลัง{{city}}อยู่ {{count}} ไลก์ แชร์รูปให้ {{people}} คนใน Hi World ดูสิ",
+    "hwBehind_other": "คุณตามหลัง{{city}}อยู่ {{count}} ไลก์ แชร์รูปให้ {{people}} คนใน Hi World ดูสิ",
+    "hwAhead": "รักษาตำแหน่งไว้ แชร์รูปให้ {{people}} คนใน Hi World ดูสิ",
+    "hwPlain": "แชร์รูปให้ {{people}} คนใน Hi World ดูสิ",
+    "hwButton": "แชร์ใน Hi World เพื่อรับไลก์เพิ่ม",
+    "hwShared": "แชร์ใน Hi World แล้ว",
+    "hwSharedLikes_one": "แชร์ใน Hi World แล้ว · ได้ไลก์ใหม่ {{count}} ไลก์",
+    "hwSharedLikes_other": "แชร์ใน Hi World แล้ว · ได้ไลก์ใหม่ {{count}} ไลก์",
+    "hwOpen": "เปิด",
+    "hwFailed": "แชร์ไม่สำเร็จ ลองอีกครั้ง"
   }
 }

@@ -4,7 +4,7 @@ import type { MentionSuggestion } from './mentions';
 import { requestScoreCelebration } from '@/lib/celebrationQueue';
 import { requestFresh } from '@/lib/freshness';
 import type {
-  DailyBoard, DailyCompared, DailyRates, DailyTour,
+  DailyBoard, DailyCompared, DailyRates, DailyTour, HiWorldState, Message,
   NearbyPlace,
   DailyArchive,
   DailyCalendar,
@@ -246,6 +246,11 @@ export interface DailyVoteResult {
 }
 
 /** Vote for a proof (3 per challenge). Voting twice is a no-op. */
+/** Share my approved photo of today in Hi World (2026-12-26): one World message, once a day, accounts only. */
+export async function shareDailyProofInHiWorld(proofId: string): Promise<{ message: Message; state: HiWorldState }> {
+  return api.post<{ message: Message; state: HiWorldState }>(`/daily/proofs/${proofId}/hi-world`, {});
+}
+
 export async function voteDailyProof(proofId: string): Promise<DailyVoteResult> {
   return api.post<DailyVoteResult>(`/daily/proofs/${proofId}/vote`, {});
 }

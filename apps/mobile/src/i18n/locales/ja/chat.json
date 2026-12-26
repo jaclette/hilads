@@ -186,7 +186,11 @@
     "likeA11y_other": "いいね、{{count}}件",
     "winnerWin_other": "{{place}} の <name>@{{name}}</name> が {{count}} いいねで{{day}}のチャレンジに優勝。{{target}}のチャレンジを決めます。",
     "winnerLive": "今日のチャレンジは <name>@{{name}}</name>（{{place}}）が決めました：{{text}}",
-    "winnerToday": "今日"
+    "winnerToday": "今日",
+    "photoCities_one": "今日プレイした{{count}}都市を見る",
+    "photoCities_other": "今日プレイした{{count}}都市を見る",
+    "photoRule": "Hi Worldでは1人1日1枚まで。",
+    "photoA11y": "{{name}}の写真、{{place}}"
   },
   "actionBlock": "ブロック",
   "poll": {

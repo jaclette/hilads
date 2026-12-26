@@ -203,7 +203,11 @@
     "winnerWin_one": "<name>@{{name}}</name> de {{place}} gana el reto del {{day}} con {{count}} me gusta y elige el reto del {{target}}.",
     "winnerWin_other": "<name>@{{name}}</name> de {{place}} gana el reto del {{day}} con {{count}} me gusta y elige el reto del {{target}}.",
     "winnerLive": "El reto de hoy lo eligió <name>@{{name}}</name>, {{place}}: {{text}}",
-    "winnerToday": "Hoy"
+    "winnerToday": "Hoy",
+    "photoCities_one": "Ver la {{count}} ciudad que jugó hoy",
+    "photoCities_other": "Ver las {{count}} ciudades que jugaron hoy",
+    "photoRule": "Una foto por persona y día en Hi World.",
+    "photoA11y": "Foto de {{name}}, {{place}}"
   },
   "actionBlock": "Bloquear",
   "poll": {

@@ -1221,6 +1221,17 @@
     "commentsA11y_one": "댓글 {{count}}개",
     "commentsA11y_other": "댓글 {{count}}개",
     "likersA11y_one": "좋아요 누른 사람 보기",
-    "likersA11y_other": "좋아요 누른 {{count}}명 보기"
+    "likersA11y_other": "좋아요 누른 {{count}}명 보기",
+    "hwTitle": "좋아요 더 받기",
+    "hwBehind_one": "{{city}}까지 좋아요 {{count}}개 남았어요. Hi World의 {{people}}명에게 사진을 공유해 보세요.",
+    "hwBehind_other": "{{city}}까지 좋아요 {{count}}개 남았어요. Hi World의 {{people}}명에게 사진을 공유해 보세요.",
+    "hwAhead": "1위를 지키세요. Hi World의 {{people}}명에게 사진을 공유해 보세요.",
+    "hwPlain": "Hi World의 {{people}}명에게 사진을 공유해 보세요.",
+    "hwButton": "Hi World에 공유하고 좋아요 더 받기",
+    "hwShared": "Hi World에 공유됨",
+    "hwSharedLikes_one": "Hi World에 공유됨 · 이후 새 좋아요 {{count}}개",
+    "hwSharedLikes_other": "Hi World에 공유됨 · 이후 새 좋아요 {{count}}개",
+    "hwOpen": "열기",
+    "hwFailed": "공유하지 못했어요. 다시 시도해 주세요."
   }
 }

@@ -54,6 +54,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useEventFeature } from '@/features/event/seasonal';
 import { openReactions } from '@/features/chat/ReactionsSheet';
 import { NextPlanRow, PlanLine, QuestionCard, ScrollToLatest, UnreadMarker, WinnerNewsLine } from '@/features/chat/HiRows';
+import { HiWorldPhotoCard } from '@/features/chat/HiWorldPhotoCard';
 import { HiButton } from '@/features/hi/HiButton';
 import { MuteButton } from '@/features/hi/MuteButton';
 import { openHi } from '@/features/hi/open';
@@ -922,6 +923,9 @@ export default function ChatTab() {
       (!olderDated || !isSameDay(item.createdAt, olderDated.createdAt))
         ? formatDateLabel(item.createdAt)
         : undefined;
+    // A photo of the day shared in Hi World (2026-12-26): the photo card in place of the bubble, World only.
+    const photoMine = !!item.dailyPhoto && ((!!account?.id && item.userId === account.id) || (!!identity?.guestId && item.guestId === identity.guestId));
+    const photoCard = item.dailyPhoto && channelScope === 'world' && !item.deletedAt ? <HiWorldPhotoCard message={item} mine={photoMine} /> : null;
     const thread = item.hiAnswer && item.id ? threads.get(item.id) ?? [] : [];
     const replies = item.hiAnswer ? Math.max(item.hiAnswer.replies, thread.length) : 0;
     const mine = !!item.hiAnswer && ((!!account?.id && item.userId === account.id) || (!!identity?.guestId && item.guestId === identity.guestId));
@@ -931,6 +935,7 @@ export default function ChatTab() {
         message={item}
         myGuestId={identity?.guestId}
         worldScope={channelScope === 'world'}
+        photoCard={photoCard}
         hiCard={item.hiAnswer && channelScope === 'world' ? {
           label: t('hi.cardLabel', { city: item.hiAnswer.city ?? '' }),
           question: item.hiAnswer.questionI18n?.[i18n.language] ?? item.hiAnswer.question,

@@ -567,6 +567,9 @@ export interface Message {
   localPassTier?: number | null;  // its tier 1..5 (2026-12-03)
   /** Hi questions shared in World (2026-12-20): an answer to a city's question of the day, shown in both chats. */
   hiAnswer?: HiAnswer;
+  /** A player's photo of the day shared in Hi World (2026-12-26): drawn as the photo, Like / Comment act on the photo. */
+  dailyPhotoId?: string;
+  dailyPhoto?: HiWorldPhoto;
   /** A reply under a shared answer: that answer's id (it shows under the answer, in both chats). */
   threadOf?: string;
   /** Shared rows: the answer's id (its own for an answer); writtenIn: where it was typed (live broadcasts, 2026-12-25). */
@@ -1025,6 +1028,8 @@ export interface DailyToday {
   hasProof?: boolean;
   /** Where my approved photo stands in today's World podium (2026-12-03, Today's played hero); null otherwise. */
   myStanding?: DailyStanding | null;
+  /** Share my photo in Hi World (2026-12-26): shared or not, the likes since, the people in Hi World; null for guests. */
+  hiWorld?: HiWorldState | null;
   /** Tomorrow's theme as a teaser (never its text). */
   tomorrow?:  { date: string; theme: DailyTheme | null; special?: DailySpecial | null } | null;
   /** My Local Pass progress in this city (signed in, with a city). */
@@ -1397,4 +1402,22 @@ export interface DailyStanding {
   leader: { likes: number; city: string | null } | null;
   next: { likes: number; city: string | null } | null;
   points: { proof: number; top1: number; top2: number; top3: number };
+}
+
+/** GET /daily/today `hiWorld` (2026-12-26): my photo of today in Hi World. members = the World header's real count. */
+export interface HiWorldState {
+  shared:    boolean;
+  messageId: string | null;
+  sharedAt:  number | null;
+  newLikes:  number;
+  members:   number;
+}
+
+/** A Hi World message's photo (2026-12-26): the photo for this viewer, the rank when shared, the challenge's title. */
+export interface HiWorldPhoto {
+  proof:         DailyProof;
+  rank:          number | null;
+  total:         number | null;
+  challengeI18n: Record<string, string>;
+  citiesToday:   number;
 }

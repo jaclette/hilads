@@ -129,6 +129,12 @@ export const Colors = {
   flagLine:      'rgba(255, 255, 255, 0.28)', // hairline around a city flag (white flags stay visible)
   caramel:       '#C98A45',   // own messages, plan pins
   localBg:       '#12301F',   // "validated by a local" badge
+  // Share in Hi World (2026-12-26, docs/mockups/played-share-hi-world.html): the played card's green block and the band.
+  hiWorldBg:     '#1C5E52',
+  onHiWorld:     '#F1FAF7',
+  hiWorldTint:   '#13302B',
+  hiWorldLine:   '#2C6B5F',
+  hiWorldText:   '#86D9C5',   // green as text on the dark ground / tint
   localText:     '#7FD9A4',
   travelerBg:    '#17263A',   // Traveler label
   travelerText:  '#9DBDF0',
@@ -222,6 +228,11 @@ export const LightColors: ThemeColors = {
   flagLine:      'rgba(42, 28, 19, 0.22)',
   caramel:       '#9C5F22',
   localBg:       '#E3F0E8',
+  hiWorldBg:     '#17695A',   // white text 6.5:1
+  onHiWorld:     '#FFFFFF',
+  hiWorldTint:   '#E6F2EE',
+  hiWorldLine:   '#B9D9CF',
+  hiWorldText:   '#17695A',
   localText:     '#23603F',
   travelerBg:    '#E4ECF7',
   travelerText:  '#2F5E9E',

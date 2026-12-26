@@ -1331,6 +1331,17 @@
     "commentsA11y_one": "{{count}} commento",
     "commentsA11y_other": "{{count}} commenti",
     "likersA11y_one": "Vedi chi ha messo like",
-    "likersA11y_other": "Vedi le {{count}} persone che hanno messo like"
+    "likersA11y_other": "Vedi le {{count}} persone che hanno messo like",
+    "hwTitle": "Ottieni più like",
+    "hwBehind_one": "Ti manca {{count}} like per raggiungere {{city}}. Condividi la tua foto con le {{people}} persone di Hi World.",
+    "hwBehind_other": "Ti mancano {{count}} like per raggiungere {{city}}. Condividi la tua foto con le {{people}} persone di Hi World.",
+    "hwAhead": "Resta in testa. Condividi la tua foto con le {{people}} persone di Hi World.",
+    "hwPlain": "Condividi la tua foto con le {{people}} persone di Hi World.",
+    "hwButton": "Condividi su Hi World per più like",
+    "hwShared": "Condivisa su Hi World",
+    "hwSharedLikes_one": "Condivisa su Hi World · {{count}} nuovo like da allora",
+    "hwSharedLikes_other": "Condivisa su Hi World · {{count}} nuovi like da allora",
+    "hwOpen": "Apri",
+    "hwFailed": "Condivisione non riuscita. Riprova."
   }
 }

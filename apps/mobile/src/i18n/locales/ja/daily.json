@@ -1221,6 +1221,17 @@
     "commentsA11y_one": "コメント{{count}}件",
     "commentsA11y_other": "コメント{{count}}件",
     "likersA11y_one": "いいねした人を見る",
-    "likersA11y_other": "いいねした{{count}}人を見る"
+    "likersA11y_other": "いいねした{{count}}人を見る",
+    "hwTitle": "いいねをもっと集めよう",
+    "hwBehind_one": "{{city}}まであと{{count}}いいね。Hi Worldの{{people}}人に写真をシェアしよう。",
+    "hwBehind_other": "{{city}}まであと{{count}}いいね。Hi Worldの{{people}}人に写真をシェアしよう。",
+    "hwAhead": "首位をキープしよう。Hi Worldの{{people}}人に写真をシェアしよう。",
+    "hwPlain": "Hi Worldの{{people}}人に写真をシェアしよう。",
+    "hwButton": "Hi Worldでシェアしていいねを増やす",
+    "hwShared": "Hi Worldでシェア済み",
+    "hwSharedLikes_one": "Hi Worldでシェア済み · その後{{count}}件の新しいいいね",
+    "hwSharedLikes_other": "Hi Worldでシェア済み · その後{{count}}件の新しいいいね",
+    "hwOpen": "開く",
+    "hwFailed": "シェアできませんでした。もう一度試してね。"
   }
 }

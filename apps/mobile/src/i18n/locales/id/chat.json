@@ -186,7 +186,11 @@
     "likeA11y_other": "Suka, {{count}} suka",
     "winnerWin_other": "<name>@{{name}}</name> dari {{place}} memenangkan tantangan {{day}} dengan {{count}} suka, dan menentukan tantangan {{target}}.",
     "winnerLive": "Tantangan hari ini ditentukan oleh <name>@{{name}}</name>, {{place}}: {{text}}",
-    "winnerToday": "Hari ini"
+    "winnerToday": "Hari ini",
+    "photoCities_one": "Lihat {{count}} kota yang bermain hari ini",
+    "photoCities_other": "Lihat {{count}} kota yang bermain hari ini",
+    "photoRule": "Satu foto per pemain per hari di Hi World.",
+    "photoA11y": "Foto {{name}}, {{place}}"
   },
   "actionBlock": "Blokir",
   "poll": {

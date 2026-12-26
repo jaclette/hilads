@@ -186,7 +186,11 @@
     "likeA11y_other": "Thích, {{count}} lượt thích",
     "winnerWin_other": "<name>@{{name}}</name> đến từ {{place}} thắng thử thách {{day}} với {{count}} lượt thích, và sẽ đặt thử thách {{target}}.",
     "winnerLive": "Thử thách hôm nay do <name>@{{name}}</name>, {{place}} đặt: {{text}}",
-    "winnerToday": "Hôm nay"
+    "winnerToday": "Hôm nay",
+    "photoCities_one": "Xem {{count}} thành phố đã chơi hôm nay",
+    "photoCities_other": "Xem {{count}} thành phố đã chơi hôm nay",
+    "photoRule": "Mỗi người chơi một ảnh mỗi ngày trong Hi World.",
+    "photoA11y": "Ảnh của {{name}}, {{place}}"
   },
   "actionBlock": "Chặn",
   "poll": {

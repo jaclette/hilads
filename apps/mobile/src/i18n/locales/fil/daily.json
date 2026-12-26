@@ -1282,6 +1282,17 @@
     "commentsA11y_one": "{{count}} komento",
     "commentsA11y_other": "{{count}} komento",
     "likersA11y_one": "Tingnan kung sino ang nag-like",
-    "likersA11y_other": "Tingnan ang {{count}} taong nag-like"
+    "likersA11y_other": "Tingnan ang {{count}} taong nag-like",
+    "hwTitle": "Makakuha ng mas maraming like",
+    "hwBehind_one": "{{count}} like ka na lang sa likod ng {{city}}. I-share ang photo mo sa {{people}} tao sa Hi World.",
+    "hwBehind_other": "{{count}} like ka na lang sa likod ng {{city}}. I-share ang photo mo sa {{people}} tao sa Hi World.",
+    "hwAhead": "Manatili sa unahan. I-share ang photo mo sa {{people}} tao sa Hi World.",
+    "hwPlain": "I-share ang photo mo sa {{people}} tao sa Hi World.",
+    "hwButton": "I-share sa Hi World para sa mas maraming like",
+    "hwShared": "Na-share sa Hi World",
+    "hwSharedLikes_one": "Na-share sa Hi World · {{count}} bagong like mula noon",
+    "hwSharedLikes_other": "Na-share sa Hi World · {{count}} bagong like mula noon",
+    "hwOpen": "Buksan",
+    "hwFailed": "Hindi na-share. Subukan ulit."
   }
 }

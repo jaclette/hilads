@@ -195,7 +195,11 @@
     "winnerWin_one": "{{place}} के <name>@{{name}}</name> ने {{count}} लाइक के साथ {{day}} का चैलेंज जीता, और {{target}} का चैलेंज तय करेंगे।",
     "winnerWin_other": "{{place}} के <name>@{{name}}</name> ने {{count}} लाइक के साथ {{day}} का चैलेंज जीता, और {{target}} का चैलेंज तय करेंगे।",
     "winnerLive": "आज का चैलेंज <name>@{{name}}</name>, {{place}} ने तय किया है: {{text}}",
-    "winnerToday": "आज"
+    "winnerToday": "आज",
+    "photoCities_one": "आज खेलने वाला {{count}} शहर देखो",
+    "photoCities_other": "आज खेलने वाले {{count}} शहर देखो",
+    "photoRule": "Hi World में हर खिलाड़ी की दिन में एक फ़ोटो।",
+    "photoA11y": "{{name}} की फ़ोटो, {{place}}"
   },
   "actionBlock": "ब्लॉक करें",
   "poll": {

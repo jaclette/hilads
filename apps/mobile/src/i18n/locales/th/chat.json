@@ -186,7 +186,11 @@
     "likeA11y_other": "ถูกใจ, {{count}}",
     "winnerWin_other": "<name>@{{name}}</name> จาก {{place}} ชนะชาเลนจ์ของ{{day}}ด้วย {{count}} ไลก์ และได้ตั้งชาเลนจ์ของ{{target}}",
     "winnerLive": "ชาเลนจ์วันนี้ตั้งโดย <name>@{{name}}</name>, {{place}}: {{text}}",
-    "winnerToday": "วันนี้"
+    "winnerToday": "วันนี้",
+    "photoCities_one": "ดู {{count}} เมืองที่เล่นวันนี้",
+    "photoCities_other": "ดู {{count}} เมืองที่เล่นวันนี้",
+    "photoRule": "ใน Hi World ผู้เล่นแชร์ได้วันละหนึ่งรูป",
+    "photoA11y": "รูปของ {{name}}, {{place}}"
   },
   "actionBlock": "บล็อก",
   "poll": {

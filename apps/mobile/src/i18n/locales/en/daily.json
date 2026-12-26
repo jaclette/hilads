@@ -1282,6 +1282,17 @@
     "commentsA11y_one": "{{count}} comment",
     "commentsA11y_other": "{{count}} comments",
     "likersA11y_one": "See who liked it",
-    "likersA11y_other": "See the {{count}} people who liked it"
+    "likersA11y_other": "See the {{count}} people who liked it",
+    "hwTitle": "Get more likes",
+    "hwBehind_one": "You are {{count}} like behind {{city}}. Share your photo with the {{people}} people in Hi World.",
+    "hwBehind_other": "You are {{count}} likes behind {{city}}. Share your photo with the {{people}} people in Hi World.",
+    "hwAhead": "Stay ahead. Share your photo with the {{people}} people in Hi World.",
+    "hwPlain": "Share your photo with the {{people}} people in Hi World.",
+    "hwButton": "Share in Hi World for more likes",
+    "hwShared": "Shared in Hi World",
+    "hwSharedLikes_one": "Shared in Hi World · {{count}} new like since",
+    "hwSharedLikes_other": "Shared in Hi World · {{count}} new likes since",
+    "hwOpen": "Open",
+    "hwFailed": "Couldn't share it. Try again."
   }
 }

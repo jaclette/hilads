@@ -195,7 +195,11 @@
     "winnerWin_one": "<name>@{{name}}</name> from {{place}} wins {{day}}'s challenge with {{count}} like, and sets the challenge of {{target}}.",
     "winnerWin_other": "<name>@{{name}}</name> from {{place}} wins {{day}}'s challenge with {{count}} likes, and sets the challenge of {{target}}.",
     "winnerLive": "Today's challenge is set by <name>@{{name}}</name>, {{place}}: {{text}}",
-    "winnerToday": "Today"
+    "winnerToday": "Today",
+    "photoCities_one": "See the {{count}} city that played today",
+    "photoCities_other": "See the {{count}} cities that played today",
+    "photoRule": "One photo per player per day in Hi World.",
+    "photoA11y": "{{name}}'s photo, {{place}}"
   },
   "actionBlock": "Block",
   "poll": {

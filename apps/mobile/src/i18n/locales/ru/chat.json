@@ -237,7 +237,13 @@
     "winnerWin_many": "<name>@{{name}}</name> ({{place}}) выигрывает челлендж дня ({{day}}) с {{count}} лайками и задаёт челлендж на {{target}}.",
     "winnerWin_other": "<name>@{{name}}</name> ({{place}}) выигрывает челлендж дня ({{day}}) с {{count}} лайками и задаёт челлендж на {{target}}.",
     "winnerLive": "Челлендж дня задаёт <name>@{{name}}</name>, {{place}}: {{text}}",
-    "winnerToday": "Сегодня"
+    "winnerToday": "Сегодня",
+    "photoCities_one": "Города, которые сегодня играли: {{count}}",
+    "photoCities_other": "Города, которые сегодня играли: {{count}}",
+    "photoRule": "Одно фото в день от каждого игрока в Hi World.",
+    "photoA11y": "Фото {{name}}, {{place}}",
+    "photoCities_few": "Города, которые сегодня играли: {{count}}",
+    "photoCities_many": "Города, которые сегодня играли: {{count}}"
   },
   "actionBlock": "Заблокировать",
   "poll": {

@@ -1282,6 +1282,17 @@
     "commentsA11y_one": "{{count}} Kommentar",
     "commentsA11y_other": "{{count}} Kommentare",
     "likersA11y_one": "Sehen, wer es geliked hat",
-    "likersA11y_other": "Die {{count}} Leute sehen, die es geliked haben"
+    "likersA11y_other": "Die {{count}} Leute sehen, die es geliked haben",
+    "hwTitle": "Hol dir mehr Likes",
+    "hwBehind_one": "Dir fehlt {{count}} Like bis {{city}}. Teile dein Foto mit den {{people}} Leuten in Hi World.",
+    "hwBehind_other": "Dir fehlen {{count}} Likes bis {{city}}. Teile dein Foto mit den {{people}} Leuten in Hi World.",
+    "hwAhead": "Bleib vorne. Teile dein Foto mit den {{people}} Leuten in Hi World.",
+    "hwPlain": "Teile dein Foto mit den {{people}} Leuten in Hi World.",
+    "hwButton": "In Hi World teilen für mehr Likes",
+    "hwShared": "In Hi World geteilt",
+    "hwSharedLikes_one": "In Hi World geteilt · seitdem {{count}} neues Like",
+    "hwSharedLikes_other": "In Hi World geteilt · seitdem {{count}} neue Likes",
+    "hwOpen": "Öffnen",
+    "hwFailed": "Teilen hat nicht geklappt. Versuch es noch mal."
   }
 }

@@ -1462,6 +1462,21 @@
     "commentsA11y_few": "{{count}} комментария",
     "commentsA11y_many": "{{count}} комментариев",
     "likersA11y_few": "{{count}} человека, кто лайкнул",
-    "likersA11y_many": "{{count}} человек, кто лайкнул"
+    "likersA11y_many": "{{count}} человек, кто лайкнул",
+    "hwTitle": "Больше лайков",
+    "hwBehind_one": "До {{city}} тебе не хватает {{count}} лайка. Покажи фото {{people}} людям в Hi World.",
+    "hwBehind_other": "До {{city}} тебе не хватает {{count}} лайков. Покажи фото {{people}} людям в Hi World.",
+    "hwAhead": "Удержи лидерство. Покажи фото {{people}} людям в Hi World.",
+    "hwPlain": "Покажи фото {{people}} людям в Hi World.",
+    "hwButton": "Поделиться в Hi World ради лайков",
+    "hwShared": "Опубликовано в Hi World",
+    "hwSharedLikes_one": "Опубликовано в Hi World · с тех пор {{count}} новый лайк",
+    "hwSharedLikes_other": "Опубликовано в Hi World · с тех пор новых лайков: {{count}}",
+    "hwOpen": "Открыть",
+    "hwFailed": "Не получилось поделиться. Попробуй ещё раз.",
+    "hwBehind_few": "До {{city}} тебе не хватает {{count}} лайков. Покажи фото {{people}} людям в Hi World.",
+    "hwBehind_many": "До {{city}} тебе не хватает {{count}} лайков. Покажи фото {{people}} людям в Hi World.",
+    "hwSharedLikes_few": "Опубликовано в Hi World · с тех пор {{count}} новых лайка",
+    "hwSharedLikes_many": "Опубликовано в Hi World · с тех пор новых лайков: {{count}}"
   }
 }

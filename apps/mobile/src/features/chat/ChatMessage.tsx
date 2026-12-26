@@ -265,6 +265,8 @@ interface Props {
    * question in the reader's language; the footer: the likes (❤️) and Reply · n.
    */
   hiCard?:        { label: string; question: string; replies: number; onReply: () => void } | null;
+  /** A photo of the day shared in Hi World (2026-12-26): drawn in place of the bubble. */
+  photoCard?:     React.ReactNode;
   /** A reply under a shared answer, drawn indented under it: no quote of the answer. */
   threadChild?:   boolean;
   /** Under my own shared answer in the city chat: "Also shared in World · …", opening it in World. */
@@ -555,7 +557,7 @@ function FeedArrow({ onPress }: { onPress: () => void }) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, clockOnly = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, questionTag = true, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false, hiCard = null, threadChild = false, sharedLine = null, reactionsPlace }: Props) {
+function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, showTime = false, clockOnly = false, dateLabel, onPromptCta, onLongPress, onReplyQuotePress, questionReply = false, questionTag = true, isHighlighted, onReact, onResolveJoinRequest, autoDismiss = false, onAutoDismiss, reduceMotion = false, roleBadge = null, worldScope = false, dailyLive = false, hiCard = null, photoCard = null, threadChild = false, sharedLine = null, reactionsPlace }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useTheme();
   const router = useRouter();
@@ -999,6 +1001,8 @@ function ChatMessageInner({ message, myGuestId, isGrouped = false, index = 0, sh
               ]}>
                 <Text style={styles.tombstoneText}>{t('messageDeleted')}</Text>
               </View>
+            ) : photoCard ? (
+              photoCard
             ) : isLocationMessage(message.content) ? (
               <LocationBubble content={message.content!} isMine={isMine} />
             ) : (

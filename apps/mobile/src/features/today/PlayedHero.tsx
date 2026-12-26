@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Text, View, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useSegments } from 'expo-router';
+import { useRouter, useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Radius, Space, Type, type ThemeColors } from '@/constants';
@@ -11,7 +11,10 @@ import { Photo } from '@/ui/Photo';
 import { tint } from '@/ui/joy';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { api } from '@/api/client';
-import { fetchDailyLikers, type DailyVoter } from '@/api/daily';
+import { fetchDailyLikers, shareDailyProofInHiWorld, type DailyVoter } from '@/api/daily';
+import { ApiError } from '@/api/client';
+import { flash } from '@/ui/FlashToast';
+import { useScope } from '@/context/ScopeContext';
 import { RankMedal } from '@/features/daily/RankMedal';
 import { DailyStatusChip } from '@/features/daily/DailyStatusChip';
 import { newFirst, openLikes, setNewLikers } from '@/features/daily/DailyVotersSheet';
@@ -20,7 +23,7 @@ import { requestStoreReview } from '@/features/review/review';
 import { setLikesCardShowing } from '@/features/review/LikesCard';
 import { ordinal } from '@/lib/ordinal';
 import { track } from '@/services/analytics';
-import type { DailyChallenge, DailyProof, DailyStanding } from '@/types';
+import type { DailyChallenge, DailyProof, DailyStanding, HiWorldState } from '@/types';
 
 // The likes card's batch (GET /me/likes-card): the likes since my last visit. Only today's photo merges here.
 type LikesBatch = { batch: number; proofId: string; count: number; review: boolean; date?: string | null; today?: string | null;
@@ -38,9 +41,11 @@ let handledBatch = 0;   // once per batch (Today can mount twice at launch)
  * likers. It took over the old "N new likes on your photo" card (features/review/LikesCard): its "seen" mark, the
  * store's review window and the likes leaving "While you were away".
  */
-export function PlayedHero({ proof, standing, challenge, secondsLeft, formatTime, onShare }: {
+export function PlayedHero({ proof, standing, hiWorld = null, challenge, secondsLeft, formatTime, onShare }: {
   proof: DailyProof;
   standing: DailyStanding | null;
+  /** Share my photo in Hi World (2026-12-26): null for guests, an older server or a photo not approved. */
+  hiWorld?: HiWorldState | null;
   challenge: DailyChallenge;
   secondsLeft: number;
   formatTime: (s: number) => string;
@@ -133,6 +138,49 @@ export function PlayedHero({ proof, standing, challenge, secondsLeft, formatTime
       : t('cardPlayed.hold', { points: podiumPoints });
   }
 
+  // Share in Hi World (2026-12-26, docs/mockups/played-share-hi-world.html): until my photo of today is there, the
+  // card's last line is the green block; one tap shares (no form), then the card has its line back and a band under it.
+  const router = useRouter();
+  const { setScope } = useScope();
+  const [hw, setHw] = useState<HiWorldState | null>(hiWorld);
+  useEffect(() => { if (hiWorld) setHw(hiWorld); }, [hiWorld?.shared, hiWorld?.newLikes, hiWorld?.members]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [sharing, setSharing] = useState(false);
+  const offer = approved && !!hw && !hw.shared;
+  const people = (hw?.members ?? 0).toLocaleString(i18n.language);
+  const behind = s && !alone && s.rank > 1 && s.leader ? Math.max(0, s.leader.likes - s.likes) : 0;
+  const offerLine = !s || alone ? t('cardPlayed.hwPlain', { people })
+    : behind > 0 && s.leader?.city ? t('cardPlayed.hwBehind', { count: behind, city: s.leader.city, people })
+    : t('cardPlayed.hwAhead', { people });
+  const offerState = !s || alone ? 'plain' : behind > 0 ? 'behind' : 'ahead';
+  const shownOffer = useRef(false);
+  useEffect(() => {
+    if (!offer || shownOffer.current) return;
+    shownOffer.current = true;
+    track('hi_world_share_shown', { state: offerState, rank: s?.rank ?? null, likes });
+  }, [offer]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shareInHiWorld = async () => {
+    if (sharing) return;
+    setSharing(true);
+    track('hi_world_share_tapped', { state: offerState, rank: s?.rank ?? null, likes });
+    try {
+      const r = await shareDailyProofInHiWorld(proof.id);
+      setHw(r.state);
+      flash(t('cardPlayed.hwShared'));
+    } catch (e) {
+      const st = e instanceof ApiError ? (e.body?.state as HiWorldState | undefined) : undefined;
+      if (st) setHw(st);
+      else flash(t('cardPlayed.hwFailed'));
+    } finally {
+      setSharing(false);
+    }
+  };
+  const openShared = () => {
+    if (!hw?.messageId) return;
+    track('hi_world_share_opened', { new_likes: hw.newLikes });
+    setScope('world');
+    router.push({ pathname: '/channel', params: { scope: 'world', message: hw.messageId } } as never);
+  };
+
   const opening = useRef(false);
   const openPhoto = async (how: 'card' | 'button') => {
     if (opening.current) return;
@@ -171,7 +219,9 @@ export function PlayedHero({ proof, standing, challenge, secondsLeft, formatTime
   const label = [headline, t('cardPlayed.likesA11y', { count: likes }), newCount > 0 ? t('cardPlayed.newLikes', { count: newCount }) : null,
                  t('cardPlayed.commentsA11y', { count: comments })].filter(Boolean).join('. ');
 
+  const shared = approved && !!hw?.shared;
   return (
+    <View style={styles.wrap}>
     <Tappable style={[styles.card, fresh && styles.cardFresh]} onPress={() => void openPhoto('card')} accessibilityRole="button"
               accessibilityLabel={label} testID="today-hero-played">
       <View style={styles.top}>
@@ -231,11 +281,41 @@ export function PlayedHero({ proof, standing, challenge, secondsLeft, formatTime
           <Button icon="share-outline" label={t('cardPlayed.share')} onPress={() => onShare(shareWhat, state)} testID="today-hero-share" />
         </View>
       </View>
-      <View style={styles.foot}>
-        {!!climb && <Text style={styles.footText} maxFontSizeMultiplier={1.4}>{climb}</Text>}
+      {offer && (
+        <View style={styles.hw} testID="today-hi-world-offer">
+          <View style={styles.hwHead}>
+            <View style={styles.hwIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Ionicons name="globe-outline" size={20} color={colors.onHiWorld} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.hwTitle} maxFontSizeMultiplier={1.4} accessibilityRole="header">{t('cardPlayed.hwTitle')}</Text>
+              <Text style={styles.hwLine} maxFontSizeMultiplier={1.4}>{offerLine}</Text>
+            </View>
+          </View>
+          <Tappable style={[styles.hwBtn, sharing && { opacity: 0.6 }]} onPress={() => void shareInHiWorld()} disabled={sharing}
+                    accessibilityRole="button" accessibilityLabel={t('cardPlayed.hwButton')} accessibilityState={{ busy: sharing }}
+                    testID="today-hi-world-share">
+            <Ionicons name="paper-plane-outline" size={17} color={colors.hiWorldBg} />
+            <Text style={styles.hwBtnText} maxFontSizeMultiplier={1.3} numberOfLines={2}>{t('cardPlayed.hwButton')}</Text>
+          </Tappable>
+        </View>
+      )}
+      <View style={[styles.foot, offer && styles.footEnd]}>
+        {!offer && !!climb && <Text style={styles.footText} maxFontSizeMultiplier={1.4}>{climb}</Text>}
         <Text style={[styles.footText, styles.footTime]} maxFontSizeMultiplier={1.4}>{t('cardPlayed.nextIn', { time: formatTime(secondsLeft) })}</Text>
       </View>
     </Tappable>
+    {shared && (
+      <Tappable style={styles.band} onPress={openShared} disabled={!hw?.messageId} accessibilityRole="button" testID="today-hi-world-band"
+                accessibilityLabel={`${(hw?.newLikes ?? 0) > 0 ? t('cardPlayed.hwSharedLikes', { count: hw?.newLikes ?? 0 }) : t('cardPlayed.hwShared')}. ${t('cardPlayed.hwOpen')}`}>
+        <View style={styles.bandCheck}><Ionicons name="checkmark" size={16} color={colors.onHiWorld} /></View>
+        <Text style={styles.bandText} maxFontSizeMultiplier={1.4}>
+          {(hw?.newLikes ?? 0) > 0 ? t('cardPlayed.hwSharedLikes', { count: hw?.newLikes ?? 0 }) : t('cardPlayed.hwShared')}
+        </Text>
+        {!!hw?.messageId && <Text style={styles.bandOpen} maxFontSizeMultiplier={1.3}>{t('cardPlayed.hwOpen')}</Text>}
+      </Tappable>
+    )}
+    </View>
   );
 }
 
@@ -267,4 +347,19 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   foot:      { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Space.sm },
   footText:  { ...Type.caption, fontSize: 12.5, lineHeight: 17, color: c.muted, flexShrink: 1 },
   footTime:  { flexShrink: 0 },
+  footEnd:   { justifyContent: 'flex-end' },
+  wrap:      { gap: Space.sm },
+  hw:        { backgroundColor: c.hiWorldBg, borderRadius: Radius.lg, padding: Space.md, gap: Space.md },
+  hwHead:    { flexDirection: 'row', alignItems: 'flex-start', gap: Space.sm + 2 },
+  hwIcon:    { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' /* theme-fixed: a light veil on the green block, both themes */ },
+  hwTitle:   { ...Type.label, fontSize: 16, fontWeight: '800', color: c.onHiWorld },
+  hwLine:    { ...Type.caption, fontSize: 13.5, lineHeight: 18, color: c.onHiWorld, marginTop: 2 },
+  hwBtn:     { minHeight: 48, borderRadius: 999, backgroundColor: c.onHiWorld, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+               gap: Space.sm, paddingHorizontal: Space.md, paddingVertical: Space.sm },
+  hwBtnText: { ...Type.label, fontSize: 15, fontWeight: '800', color: c.hiWorldBg, flexShrink: 1, textAlign: 'center' },
+  band:      { flexDirection: 'row', alignItems: 'center', gap: Space.sm + 2, minHeight: 52, borderRadius: Radius.lg, borderWidth: 1,
+               borderColor: c.hiWorldLine, backgroundColor: c.hiWorldTint, paddingHorizontal: Space.md, paddingVertical: Space.sm },
+  bandCheck: { width: 26, height: 26, borderRadius: 13, backgroundColor: c.hiWorldBg, alignItems: 'center', justifyContent: 'center' },
+  bandText:  { ...Type.label, fontSize: 14, fontWeight: '700', color: c.text, flex: 1 },
+  bandOpen:  { ...Type.label, fontSize: 14, fontWeight: '800', color: c.hiWorldText },
 });

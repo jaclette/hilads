@@ -1282,6 +1282,17 @@
     "commentsA11y_one": "{{count}} कमेंट",
     "commentsA11y_other": "{{count}} कमेंट",
     "likersA11y_one": "देखो किसने लाइक किया",
-    "likersA11y_other": "लाइक करने वाले {{count}} लोग देखो"
+    "likersA11y_other": "लाइक करने वाले {{count}} लोग देखो",
+    "hwTitle": "ज़्यादा लाइक पाओ",
+    "hwBehind_one": "{{city}} से तुम {{count}} लाइक पीछे हो। अपनी फ़ोटो Hi World के {{people}} लोगों के साथ शेयर करो।",
+    "hwBehind_other": "{{city}} से तुम {{count}} लाइक पीछे हो। अपनी फ़ोटो Hi World के {{people}} लोगों के साथ शेयर करो।",
+    "hwAhead": "आगे बने रहो। अपनी फ़ोटो Hi World के {{people}} लोगों के साथ शेयर करो।",
+    "hwPlain": "अपनी फ़ोटो Hi World के {{people}} लोगों के साथ शेयर करो।",
+    "hwButton": "ज़्यादा लाइक के लिए Hi World में शेयर करो",
+    "hwShared": "Hi World में शेयर हुई",
+    "hwSharedLikes_one": "Hi World में शेयर हुई · तब से {{count}} नया लाइक",
+    "hwSharedLikes_other": "Hi World में शेयर हुई · तब से {{count}} नए लाइक",
+    "hwOpen": "खोलो",
+    "hwFailed": "शेयर नहीं हो पाया। फिर से कोशिश करो।"
   }
 }

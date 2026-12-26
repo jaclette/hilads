@@ -197,6 +197,13 @@ export type AnalyticsEvent =
   | 'message_button_shown'      // { dest, kind, done } the action button under a welcome / @hilads message (2026-12-26)
   | 'message_button_tapped'     // { dest, kind, done }
   | 'today_played_card_shown'   // { rank, likes, new_likes, state } Today's played card (2026-12-26)
+  | 'hi_world_share_shown'      // { state: behind | ahead | plain, rank, likes } Today's "Share in Hi World" block shown (2026-12-26)
+  | 'hi_world_share_tapped'     // { state, rank, likes } its button
+  | 'hi_world_share_opened'     // { new_likes } the "Shared in Hi World" band's Open
+  | 'hi_world_photo_liked'      // { on } Like on a photo in Hi World
+  | 'hi_world_photo_comment'    // Comment on a photo in Hi World
+  | 'hi_world_photo_opened'     // the photo opened full screen
+  | 'hi_world_photo_cities'     // "See the N cities that played today"
   | 'today_played_card_tapped'  // { rank, likes, new_likes }
   | 'today_played_see_photo'    // { rank, likes, new_likes }
   | 'today_played_likers_opened' // { likes, new_likes }

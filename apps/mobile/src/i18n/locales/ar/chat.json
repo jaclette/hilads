@@ -279,7 +279,15 @@
     "winnerWin_many": "<name>@{{name}}</name> من {{place}} يفوز بتحدّي {{day}} بـ {{count}} إعجاب، ويختار تحدّي {{target}}.",
     "winnerWin_other": "<name>@{{name}}</name> من {{place}} يفوز بتحدّي {{day}} بـ {{count}} إعجاب، ويختار تحدّي {{target}}.",
     "winnerLive": "تحدّي اليوم من اختيار <name>@{{name}}</name>، {{place}}: {{text}}",
-    "winnerToday": "اليوم"
+    "winnerToday": "اليوم",
+    "photoCities_one": "شاهد المدينة التي لعبت اليوم ({{count}})",
+    "photoCities_other": "شاهد المدن التي لعبت اليوم ({{count}})",
+    "photoRule": "صورة واحدة لكل لاعب في اليوم في Hi World.",
+    "photoA11y": "صورة {{name}}، {{place}}",
+    "photoCities_zero": "شاهد المدن التي لعبت اليوم ({{count}})",
+    "photoCities_two": "شاهد المدن التي لعبت اليوم ({{count}})",
+    "photoCities_few": "شاهد المدن التي لعبت اليوم ({{count}})",
+    "photoCities_many": "شاهد المدن التي لعبت اليوم ({{count}})"
   },
   "actionBlock": "حظر",
   "poll": {

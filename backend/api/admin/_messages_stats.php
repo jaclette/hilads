@@ -84,5 +84,26 @@ $wait = function (?int $s): string {
         </div>
     </div>
     <div style="margin-top:12px"><?= $C('Private messages per day', $PV['perDay'], ['bars' => array_keys($PV['perDay']), 'stack' => array_keys($PV['perDay']), 'note' => 'Welcome message: the automatic one from @jaclette. Sent by the team: every other message from a team account or @hilads.']) ?></div>
+
+    <?php try { $HW = HiWorldPhotos::ready() ? HiWorldPhotos::adminStats($from, $to, !$sTeam) : null; } catch (\Throwable $e) { error_log('[admin messages stats] hi world photos: ' . $e->getMessage()); $HW = null; } ?>
+    <h3 style="margin:20px 0 8px">Photos shared in Hi World <span class="hint">the played card's "Share in Hi World", since 2026-12-26</span></h3>
+    <?php if ($HW === null): ?>
+        <?= ui_empty('Not available yet.', 'Run migrate.php (hi_world_photos, hi_world_readers).') ?>
+    <?php else:
+        $hs = array_sum($HW['shared']); $hp = array_sum($HW['played']);
+        $hh = $HW['hour']; $per = fn (array $x) => $x['photos'] > 0 ? number_format($x['likes'] / $x['photos'], 1) : '–';
+        $rd = fn (?float $v) => $v === null ? '–' : number_format($v, 0); ?>
+    <div class="grid kpis kpis-4" style="margin-bottom:12px">
+        <div class="card kpi" title="Players who shared their photo of the day in Hi World, over the range's challenges"><div class="label">Shares</div><div class="value num"><?= $N($hs) ?></div><div class="tile-note">one per player and day</div></div>
+        <div class="card kpi" title="Of the players with an approved photo, the share who shared it"><div class="label">Played and shared</div><div class="value num"><?= $pct($hs, $hp) ?></div><div class="tile-note"><?= $N($hs) ?> of <?= $N($hp) ?> who played</div></div>
+        <div class="card kpi" title="Likes in the hour after sharing, per shared photo; against photos not shared on the same days, over the same hour of their life"><div class="label">Likes in the hour after</div><div class="value num"><?= $per($hh['shared']) ?> <span class="hint" style="font-size:13px">vs <?= $per($hh['not']) ?></span></div><div class="tile-note">shared (<?= $N($hh['shared']['photos']) ?>) vs not (<?= $N($hh['not']['photos']) ?>)</div></div>
+        <div class="card kpi" title="Accounts and guests who opened Hi World, per whole day, before the first share and since"><div class="label">Hi World readers a day</div><div class="value num"><?= $rd($HW['readersAfter']) ?> <span class="hint" style="font-size:13px">before <?= $rd($HW['readersBefore']) ?></span></div><div class="tile-note"><?= $HW['firstShare'] ? 'first share ' . ui_e($HW['firstShare']) : 'no share yet' ?></div></div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px">
+        <?= admin_chart('Shares per day, and players who played', $HW['days'], ['Played' => $HW['played'], 'Shared in Hi World' => $HW['shared']], ['height' => 170, 'bars' => ['Shared in Hi World'], 'note' => 'By challenge date. Played: players with an approved photo that day.']) ?>
+        <?= admin_chart('Hi World readers per day', $HW['days'], ['Readers' => $HW['readers']], ['height' => 170, 'note' => 'Accounts and guests who opened Hi World (its read mark), counted from ' . ($HW['readersSince'] ?? 'the deploy') . ' on; earlier days are 0 because nothing counted them. Before that, the app\'s world_channel_viewed event in PostHog.']) ?>
+    </div>
+    <p class="hint" style="margin:6px 0 0">Likes in the hour after: a shared photo's likes in the 60 minutes after it was shared; a photo not shared, of a day with at least one share, its likes in the 60 minutes starting as long after its approval as that day's shared photos were shared after theirs (the median). <?= ($hh['shared']['open'] + $hh['not']['open']) > 0 ? $N($hh['shared']['open'] + $hh['not']['open']) . ' photos are still inside their hour.' : '' ?> A small number of shares says little: read it once there are a few dozen.</p>
+    <?php endif; ?>
 <?php endif; ?>
 </div>
