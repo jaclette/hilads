@@ -221,6 +221,8 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/WinnerChallenge.php';
     require_once __DIR__ . '/../src/ConversationRepository.php';
     require_once __DIR__ . '/../src/WinnerAnnounce.php';
+    require_once __DIR__ . '/../src/Welcome.php';
+    require_once __DIR__ . '/../src/WelcomeTranslate.php';
     require_once __DIR__ . '/../src/AdminHiladsInbox.php';
     require_once __DIR__ . '/../src/TeaserAlerts.php';
     require_once __DIR__ . '/../src/ArrivalAlerts.php';
@@ -486,6 +488,8 @@ require_once __DIR__ . '/../src/WinnerTranslate.php';
 require_once __DIR__ . '/../src/HiQuestionTranslate.php';
 require_once __DIR__ . '/../src/WinnerChallenge.php';
 require_once __DIR__ . '/../src/WinnerAnnounce.php';
+require_once __DIR__ . '/../src/Welcome.php';
+require_once __DIR__ . '/../src/WelcomeTranslate.php';
 require_once __DIR__ . '/../src/AdminHiladsInbox.php';
 require_once __DIR__ . '/../src/MessageReactors.php';
 require_once __DIR__ . '/../src/TeaserAlerts.php';

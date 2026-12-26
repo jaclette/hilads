@@ -168,11 +168,13 @@ final class AdminWaves
                           AND v.viewed_at >= m.t AND v.viewed_at < m.t + interval '1 day') AS profile,
                   EXISTS (SELECT 1 FROM conversation_participants p1 JOIN conversation_participants p2 ON p2.conversation_id = p1.conversation_id AND p2.user_id = m.b
                             JOIN conversations c ON c.id = p1.conversation_id
-                           WHERE p1.user_id = m.a AND (c.created_at BETWEEN m.t AND m.t + interval '1 day'
-                              OR EXISTS (SELECT 1 FROM conversation_messages x WHERE x.conversation_id = c.id AND x.created_at BETWEEN m.t AND m.t + interval '1 day'))) AS chat,
+                           WHERE p1.user_id = m.a AND ((c.created_at BETWEEN m.t AND m.t + interval '1 day' AND c.source IS DISTINCT FROM 'welcome')
+                              OR EXISTS (SELECT 1 FROM conversation_messages x WHERE x.conversation_id = c.id AND x.created_at BETWEEN m.t AND m.t + interval '1 day'
+                                                                               AND x.payload->>'kind' IS DISTINCT FROM 'welcome'))) AS chat,
                   EXISTS (SELECT 1 FROM conversation_participants p1 JOIN conversation_participants p2 ON p2.conversation_id = p1.conversation_id AND p2.user_id = m.b
                             JOIN conversation_messages x ON x.conversation_id = p1.conversation_id
-                           WHERE p1.user_id = m.a AND x.sender_id IN (m.a, m.b) AND x.deleted_at IS NULL AND x.created_at BETWEEN m.t AND m.t + interval '1 day') AS message,
+                           WHERE p1.user_id = m.a AND x.sender_id IN (m.a, m.b) AND x.deleted_at IS NULL AND x.created_at BETWEEN m.t AND m.t + interval '1 day'
+                             AND x.payload->>'kind' IS DISTINCT FROM 'welcome') AS message,
                   EXISTS (SELECT 1 FROM friend_requests r WHERE ((r.sender_id = m.a AND r.receiver_id = m.b) OR (r.sender_id = m.b AND r.receiver_id = m.a))
                           AND r.created_at BETWEEN m.t AND m.t + interval '1 day') AS request,
                   EXISTS (SELECT 1 FROM user_friends f WHERE f.user_id = m.a AND f.friend_id = m.b AND f.created_at BETWEEN m.t AND m.t + interval '1 day') AS friends,

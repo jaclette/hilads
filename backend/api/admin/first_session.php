@@ -46,6 +46,8 @@ try {
     $avg7   = AdminFirstSession::trailing($rows, 7);
     $latest = AdminFirstSession::latestUpdate();
     $launch = AdminFirstSession::launches(14);
+    // @jaclette's welcome message (Welcome): its steps per sign-up day, from the database.
+    try { $wel = class_exists('Welcome') ? Welcome::byDay(AdminSignups::shift($today, -$days)) : []; } catch (\Throwable) { $wel = []; }
     // "Since": ?since=YYYY-MM-DDTHH:MM (UTC), default the latest app update that phones ran.
     $sinceIn = (string) ($_GET['since'] ?? '');
     $sinceTs = preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $sinceIn) ? (int) strtotime($sinceIn . ':00 UTC') : ($latest['at'] ?? null);
@@ -138,7 +140,7 @@ if ($w && $w['state'] === 'red'): ?>
     <div class="table-wrapper"><table class="data">
         <thead><tr><th>Day</th><th>Created</th>
             <?php foreach (AdminFirstSession::EVENT_STEPS as [$label]): ?><th><?= ui_e($label) ?> <span class="hint">event</span></th><?php endforeach; ?>
-            <th>Posted</th><th>Within 3 h</th><th>Within 24 h</th></tr></thead>
+            <th>Posted</th><th>Within 3 h</th><th>Within 24 h</th><th title="@jaclette's welcome message: sent, of the accounts drawn to get it (the others: without, for the test)">Welcome sent</th><th>Welcome opened</th><th>Welcome replied</th></tr></thead>
         <tbody>
         <?php foreach ($rows as $r): ?>
             <tr><td><?= ui_e($r['day']) ?></td><td class="num"><?= $n($r['created']) ?></td>
@@ -147,7 +149,11 @@ if ($w && $w['state'] === 'red'): ?>
                 <?php endforeach; ?>
                 <td class="num"><?= $n($r['posted']) ?> <span class="hint"><?= $of($r['posted'], $r['created']) ?></span></td>
                 <td class="num"><?= $n($r['within3h']) ?> <span class="hint"><?= $of($r['within3h'], $r['created']) ?></span></td>
-                <td class="num"><?= $n($r['within24h']) ?> <span class="hint"><?= $of($r['within24h'], $r['created']) ?></span><?= $r['open24h'] ? ' <span class="hint">open</span>' : '' ?></td></tr>
+                <td class="num"><?= $n($r['within24h']) ?> <span class="hint"><?= $of($r['within24h'], $r['created']) ?></span><?= $r['open24h'] ? ' <span class="hint">open</span>' : '' ?></td>
+                <?php $w = $wel[$r['day']] ?? null; ?>
+                <td class="num"><?= $w ? $n($w['sent']) . ' <span class="hint">of ' . $n($w['send']) . ($w['hold'] ? ' · ' . $n($w['hold']) . ' without' : '') . '</span>' : '–' ?></td>
+                <td class="num"><?= $w ? $n($w['opened']) . ' <span class="hint">' . $of($w['opened'], $w['sent']) . '</span>' : '–' ?></td>
+                <td class="num"><?= $w ? $n($w['replied']) . ' <span class="hint">' . $of($w['replied'], $w['sent']) . '</span>' : '–' ?></td></tr>
         <?php endforeach; ?>
         </tbody>
     </table></div>

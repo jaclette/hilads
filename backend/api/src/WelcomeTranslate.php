@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+use Anthropic\Client;
+use Anthropic\Messages\JSONOutputFormat;
+use Anthropic\Messages\OutputConfig;
+use Anthropic\Messages\TextBlock;
+
+/**
+ * Translations of the welcome message's templates (2026-12-26, Welcome, Admin › Messages › Welcome), in one call, with
+ * the Claude API (ANTHROPIC_API_KEY, as HiQuestionTranslate). Returns [locale => [field => text]], or [] without a key
+ * or on an error: the English then shows for those languages until a hand edit.
+ */
+final class WelcomeTranslate
+{
+    /** @param array<string,string> $fields field => English */
+    public static function translate(array $fields): array
+    {
+        $key = trim((string) getenv('ANTHROPIC_API_KEY'));
+        if ($key === '' || !class_exists(Client::class) || $fields === []) return [];
+        $locales = array_values(array_filter(DailyI18n::LOCALES, static fn (string $l) => $l !== 'en'));
+        $names = array_map('strval', array_keys($fields));
+        $entry = ['type' => 'object', 'additionalProperties' => false, 'required' => $names, 'properties' => array_fill_keys($names, ['type' => 'string'])];
+        $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => $locales, 'properties' => array_fill_keys($locales, $entry)];
+        $prompt = "Translate these texts of the Hilads app into each language below. They are the private welcome message that "
+            . "Jacques, who makes Hilads, sends to each new player, and the labels of the button under it (short, like a button). "
+            . "Write it as Jacques would say it to a friend: warm, simple, informal (tu in French, tú in Spanish, du in German, "
+            . "kamu in Indonesian, and so on), and gender-neutral where the language allows. Keep {name}, {challenge} and {city} "
+            . "exactly as they are, and keep the square brackets around the part with {city}: that part is removed when the "
+            . "player has no city, so the sentence must read well both with it and without it. Keep 'Hilads' as it is. Use the app's own words: 'challenge' is défi in French, reto in "
+            . "Spanish, tantangan in Indonesian (the everyday word for a challenge in the other languages). Keep the meaning exact; add nothing.\n\nLanguages (keys): " . implode(', ', $locales)
+            . " (pt-br Brazilian, pt-pt European Portuguese, zh-hans Simplified, zh-hant Traditional Chinese, fil Filipino).\n\nTexts (key: text):\n";
+        foreach ($fields as $k => $t) $prompt .= "{$k}: {$t}\n";
+        try {
+            $client = new Client(apiKey: $key);
+            $message = $client->messages->create(
+                maxTokens: 32000,
+                messages: [['role' => 'user', 'content' => $prompt]],
+                model: WinnerTranslate::MODEL,
+                outputConfig: OutputConfig::with(effort: 'low', format: JSONOutputFormat::with(schema: $schema)),
+                requestOptions: ['timeout' => 120.0, 'maxRetries' => 1],
+            );
+        } catch (\Throwable $e) {
+            error_log('[welcome-translate] ' . $e->getMessage());
+            return [];
+        }
+        if ($message->stopReason !== 'end_turn') return [];
+        $json = '';
+        foreach ($message->content as $block) if ($block instanceof TextBlock) $json .= $block->text;
+        $data = json_decode($json, true);
+        if (!is_array($data)) return [];
+        $out = [];
+        foreach ($locales as $l) foreach ($names as $k) {
+            $t = trim((string) ($data[$l][$k] ?? ''));
+            if ($t !== '') $out[$l][$k] = $t;
+        }
+        return $out;
+    }
+}

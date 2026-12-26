@@ -171,6 +171,9 @@ if ($uri === '/admin' || $uri === '/admin/') {
     $topicId = $m[1];
     require __DIR__ . '/topic_delete.php';
 
+} elseif ($uri === '/admin/messages/welcome') {
+    require __DIR__ . '/welcome.php';
+
 } elseif ($uri === '/admin/messages/hilads') {
     require __DIR__ . '/hilads_inbox.php';
 

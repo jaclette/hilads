@@ -223,6 +223,12 @@ final class UserSignups
         } catch (\Throwable) {
             // before the migration
         }
+        // @jaclette's welcome message, due at this app open (Welcome; off by default).
+        try {
+            if (class_exists('Welcome')) Welcome::onAppOpen($userId);
+        } catch (\Throwable $e) {
+            error_log('[welcome] app open: ' . $e->getMessage());
+        }
     }
 
     /** A row for each account without one, from what history holds. Returns the number of rows written. */

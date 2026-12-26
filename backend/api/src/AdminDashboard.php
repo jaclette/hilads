@@ -210,7 +210,7 @@ final class AdminDashboard
             $rows = $st->fetchAll(PDO::FETCH_ASSOC);
             $dm = $pdo->prepare("SELECT (cm.created_at AT TIME ZONE '{$tz}')::date::text AS d, count(*) AS n, array_agg(DISTINCT cm.sender_id) AS who
                                  FROM conversation_messages cm
-                                 WHERE cm.deleted_at IS NULL AND cm.created_at >= ?::timestamptz AND " . sprintf($realU, 'cm.sender_id', 'cm.sender_id') . "
+                                 WHERE cm.deleted_at IS NULL AND cm.created_at >= ?::timestamptz AND cm.payload->>'kind' IS DISTINCT FROM 'welcome' AND " . sprintf($realU, 'cm.sender_id', 'cm.sender_id') . "
                                  GROUP BY 1");
             $dm->execute([$from]);
             $pc = $pdo->prepare("SELECT (c.created_at AT TIME ZONE '{$tz}')::date::text AS d, count(*) AS n, array_agg(DISTINCT c.user_id) AS who
@@ -354,7 +354,7 @@ final class AdminDashboard
                     UNION SELECT user_id, (created_at AT TIME ZONE '{$tz}')::date FROM photo_comments
                         WHERE created_at > {$since}
                     UNION SELECT sender_id, (created_at AT TIME ZONE '{$tz}')::date FROM conversation_messages
-                        WHERE created_at > {$since} AND sender_id IS NOT NULL";
+                        WHERE created_at > {$since} AND sender_id IS NOT NULL AND payload->>'kind' IS DISTINCT FROM 'welcome'";
     }
 
     /**

@@ -1,0 +1,442 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * The welcome message from @jaclette (owner, 2026-12-26): an ordinary private message to each new account, in the
+ * player's app language, 20 minutes after the account is created (the cron), or at the player's next app open after
+ * those 20 minutes when that comes first.
+ *
+ * - Never during the first photo: at 20 minutes, a player without a photo who was in the app in the last 3 minutes
+ *   gets it after 3 quiet minutes or once the photo is posted, at the latest 80 minutes after sign-up.
+ * - Templates (Admin › Messages › Welcome, English + 18 translations, app_settings welcome_dm): no photo yet
+ *   (button: today's challenge), already posted (button: the profile editor), already posted with a profile photo
+ *   (no button). "[ ... {city} ... ]" is the part dropped without a city.
+ * - Once per account, never to a guest, a test, internal, review, seeded or banned account, nor when either side
+ *   blocked the other. Sent even when the player turned private-message pushes off (it is still a message).
+ * - The first two weeks after it is first switched on: one new account in two, at random (grp send / hold). Then all.
+ * - Its rows (welcome_messages) give Admin the two groups and First session its steps; the message carries
+ *   payload {kind: 'welcome'}, left out of every count of real players' messages.
+ * Off by default.
+ */
+final class Welcome
+{
+    public const SETTINGS_KEY = 'welcome_dm';
+    public const SENDER = 'jaclette';
+    public const WAIT_S = 20 * 60;          // after sign-up
+    public const QUIET_S = 3 * 60;          // no photo yet and in the app: wait for this much quiet
+    public const LATEST_S = 80 * 60;        // ... at the latest
+    public const TEST_DAYS = 14;
+    public const FIELDS = ['nophoto', 'posted', 'posted_face', 'btn_challenge', 'btn_profile'];
+    public const DEFAULTS = [
+        'nophoto'       => "Hey {name}, welcome! I'm Jacques, I make Hilads. Today's challenge is \"{challenge}\". I'd love to see how it looks[ in {city}]. One photo and you're in.",
+        'posted'        => "Hey {name}, welcome, and thanks for your first photo! I'm Jacques, I make Hilads. One small thing: add your face to your profile, so people know who is saying hi[ from {city}].",
+        'posted_face'   => "Hey {name}, welcome, and thanks for your first photo! I'm Jacques, I make Hilads. Tell me what you think of the game, I read everything.",
+        'btn_challenge' => "Open today's challenge",
+        'btn_profile'   => 'Edit my profile',
+    ];
+
+    // ── Pure (tests/WelcomeTest.php) ──────────────────────────────────────────────────────────────────────────────
+
+    /** The template for what the player has done: nophoto, posted, posted_face. */
+    public static function template(bool $hasPhoto, bool $hasFace): string
+    {
+        return !$hasPhoto ? 'nophoto' : ($hasFace ? 'posted_face' : 'posted');
+    }
+
+    /** The button under a template: [action, label field] or null. */
+    public static function button(string $template): ?array
+    {
+        return match ($template) { 'nophoto' => ['challenge', 'btn_challenge'], 'posted' => ['profile', 'btn_profile'], default => null };
+    }
+
+    /** Fill a template; without a city the "[...]" part goes, with one only its brackets. */
+    public static function render(string $tpl, string $name, string $challenge, string $city): string
+    {
+        $tpl = $city === '' ? (string) preg_replace('/\[[^\]]*\]/u', '', $tpl) : str_replace(['[', ']'], '', $tpl);
+        $out = strtr($tpl, ['{name}' => $name, '{challenge}' => $challenge, '{city}' => $city]);
+        return trim((string) preg_replace('/  +/u', ' ', $out));   // never the space French puts before ! ? : ;
+    }
+
+    /** A translation keeps the placeholders and the "[...{city}...]" part of its English. */
+    public static function validTranslation(string $english, string $t): bool
+    {
+        if (trim($t) === '') return false;
+        foreach (['{name}', '{challenge}', '{city}'] as $p) if (str_contains($english, $p) !== str_contains($t, $p)) return false;
+        $bracket = fn (string $s) => (bool) preg_match('/\[[^\]]*\{city\}[^\]]*\]/u', $s);
+        return $bracket($english) === $bracket($t);
+    }
+
+    /** 'send' (now), 'wait', or 'late' (send: the latest time passed), for an account. Times in unix seconds. */
+    public static function timing(int $now, int $created, ?int $lastSeen, bool $hasPhoto): string
+    {
+        if ($now < $created + self::WAIT_S) return 'wait';
+        if ($hasPhoto || $lastSeen === null || $now - $lastSeen >= self::QUIET_S) return 'send';
+        return $now >= $created + self::LATEST_S ? 'late' : 'wait';
+    }
+
+    /** The test group of a new account: during the test, one in two at random; after it, everyone. */
+    public static function group(int $now, ?int $testUntil, ?int $coin = null): string
+    {
+        if ($testUntil !== null && $now < $testUntil) return (($coin ?? random_int(0, 1)) === 1) ? 'send' : 'hold';
+        return 'send';
+    }
+
+    /** A rate shown only from 20 accounts in a group: [part, of, rate|null]. */
+    public static function rate(int $part, int $of): array
+    {
+        return [$part, $of, $of >= 20 ? $part / $of : null];
+    }
+
+    // ── Settings ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+    public static function settings(): array
+    {
+        $v = json_decode((string) (AppConfig::settings()[self::SETTINGS_KEY] ?? ''), true);
+        $v = is_array($v) ? $v : [];
+        $en = is_array($v['en'] ?? null) ? $v['en'] : [];
+        foreach (self::DEFAULTS as $k => $d) if (!isset($en[$k]) || trim((string) $en[$k]) === '') $en[$k] = $d;
+        return ['enabled' => !empty($v['enabled']), 'enabledAt' => isset($v['enabledAt']) ? (int) $v['enabledAt'] : null,
+                'testUntil' => isset($v['testUntil']) ? (int) $v['testUntil'] : null, 'en' => $en,
+                'i18n' => is_array($v['i18n'] ?? null) ? $v['i18n'] : [], 'src' => is_array($v['src'] ?? null) ? $v['src'] : []];
+    }
+
+    public static function save(array $s, string $by): void
+    {
+        Database::pdo()->prepare("
+            INSERT INTO app_settings (key, value, updated_at, updated_by) VALUES (?, ?, now(), ?)
+            ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by
+        ")->execute([self::SETTINGS_KEY, json_encode($s, JSON_UNESCAPED_UNICODE), $by]);
+        AppConfig::forgetSettings();
+    }
+
+    /** On, off. The first switch-on starts the two-week test. */
+    public static function setEnabled(bool $on, string $by): void
+    {
+        $s = self::settings();
+        $s['enabled'] = $on;
+        if ($on && $s['enabledAt'] === null) {
+            $s['enabledAt'] = time();
+            $s['testUntil'] = time() + self::TEST_DAYS * 86400;
+        }
+        self::save($s, $by);
+    }
+
+    /**
+     * Save the English; regenerate the translations of the fields whose English changed (a hand edit of another field
+     * stays). Returns the locales that could not be translated (the English then shows for them).
+     */
+    public static function saveEnglish(array $en, string $by): array
+    {
+        $s = self::settings();
+        $changed = [];
+        foreach (self::FIELDS as $k) {
+            $t = trim((string) ($en[$k] ?? ''));
+            if ($t === '') $t = self::DEFAULTS[$k];
+            if (($s['src'][$k] ?? null) !== $t) $changed[$k] = $t;
+            $s['en'][$k] = $t;
+        }
+        $failed = [];
+        if ($changed) {
+            $tr = class_exists('WelcomeTranslate') ? WelcomeTranslate::translate($changed) : [];
+            foreach (DailyI18n::LOCALES as $l) {
+                if ($l === 'en') continue;
+                foreach ($changed as $k => $english) {
+                    $t = (string) ($tr[$l][$k] ?? '');
+                    if (self::validTranslation($english, $t)) $s['i18n'][$l][$k] = $t;
+                    else { unset($s['i18n'][$l][$k]); $failed[$l] = true; }
+                }
+            }
+            foreach ($changed as $k => $english) $s['src'][$k] = $english;
+        }
+        self::save($s, $by);
+        return array_keys($failed);
+    }
+
+    /** A hand edit of one language. Returns false when it lost a placeholder (nothing saved). */
+    public static function saveLocale(string $locale, array $fields, string $by): bool
+    {
+        if (!in_array($locale, DailyI18n::LOCALES, true) || $locale === 'en') return false;
+        $s = self::settings();
+        foreach (self::FIELDS as $k) {
+            $t = trim((string) ($fields[$k] ?? ''));
+            if ($t === '') { unset($s['i18n'][$locale][$k]); continue; }
+            if (!self::validTranslation($s['en'][$k], $t)) return false;
+            $s['i18n'][$locale][$k] = $t;
+        }
+        self::save($s, $by);
+        return true;
+    }
+
+    /** A field in a language, English when it has none. */
+    public static function text(array $s, string $locale, string $field): string
+    {
+        $t = $locale === 'en' ? '' : trim((string) ($s['i18n'][$locale][$field] ?? ''));
+        return $t !== '' ? $t : (string) $s['en'][$field];
+    }
+
+    // ── Sending ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+    public static function senderId(): ?string
+    {
+        static $id = false;
+        if ($id === false) {
+            $st = Database::pdo()->prepare("SELECT id FROM users WHERE username = ? AND deleted_at IS NULL LIMIT 1");
+            $st->execute([self::SENDER]);
+            $id = ($v = $st->fetchColumn()) !== false ? (string) $v : null;
+        }
+        return $id;
+    }
+
+    /** The cron: new accounts get their row, the due ones their message. */
+    public static function tick(): void
+    {
+        $s = self::settings();
+        if (!$s['enabled']) return;
+        self::enroll($s);
+        $st = Database::pdo()->query("SELECT user_id FROM welcome_messages WHERE grp = 'send' AND sent_at IS NULL AND skipped IS NULL
+                                       AND due_at <= now() AND created_at > now() - interval '2 days' ORDER BY due_at LIMIT 50");
+        foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $uid) {
+            try { self::attempt((string) $uid, $s); } catch (\Throwable $e) { error_log('[welcome] ' . $uid . ': ' . $e->getMessage()); }
+        }
+    }
+
+    /** An app open (UserSignups::touch, at most every 5 minutes): a due message goes now. */
+    public static function onAppOpen(string $userId): void
+    {
+        $s = self::settings();
+        if (!$s['enabled']) return;
+        $st = Database::pdo()->prepare("SELECT 1 FROM users WHERE id = ? AND created_at > extract(epoch FROM now() - interval '2 days')
+                                           AND created_at <= extract(epoch FROM now()) - ?");
+        $st->execute([$userId, self::WAIT_S]);
+        if ($st->fetchColumn() === false) return;
+        self::enroll($s, $userId);
+        self::attempt($userId, $s, true);
+    }
+
+    /** Rows for the accounts created since it was switched on (the last 2 days), with their group or why they're out. */
+    private static function enroll(array $s, ?string $only = null): void
+    {
+        $pdo = Database::pdo();
+        $since = max((int) $s['enabledAt'], time() - 2 * 86400);
+        $st = $pdo->prepare("
+            SELECT u.id, u.created_at, u.username, u.email, u.google_id, coalesce(u.is_fake, false) AS fake, coalesce(u.is_demo, false) AS demo,
+                   coalesce(u.is_review, false) AS review, coalesce(u.is_admin, false) AS admin, u.deleted_at,
+                   EXISTS (SELECT 1 FROM contest_testers t WHERE t.user_id = u.id) AS tester,
+                   EXISTS (SELECT 1 FROM user_signups us WHERE us.user_id = u.id AND us.utm->>'utm_content' = 'test_e2e') AS e2e
+              FROM users u
+             WHERE u.created_at >= ? AND NOT EXISTS (SELECT 1 FROM welcome_messages w WHERE w.user_id = u.id)" . ($only !== null ? " AND u.id = ?" : '') . "
+             LIMIT 200");
+        $st->execute($only !== null ? [$since, $only] : [$since]);
+        $internal = class_exists('AnalyticsService') ? AnalyticsService::internalIds() : [];
+        $sender = self::senderId();
+        $ins = $pdo->prepare("INSERT INTO welcome_messages (user_id, grp, due_at, skipped) VALUES (?, ?, to_timestamp(?), ?) ON CONFLICT DO NOTHING");
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $u) {
+            $t = fn ($v) => $v === true || $v === 't' || $v === 1 || $v === '1';
+            $why = match (true) {
+                $u['deleted_at'] !== null => 'deleted',
+                ($u['email'] ?? null) === null && ($u['google_id'] ?? null) === null => 'guest',
+                $t($u['fake']) || $t($u['demo']) => 'seeded',
+                $t($u['review']) => 'review',
+                $t($u['admin']) || isset($internal[$u['id']]) || $u['username'] === 'hilads' || $u['id'] === $sender => 'internal',
+                $t($u['tester']) || $t($u['e2e']) => 'test',
+                default => null,
+            };
+            $grp = $why !== null ? 'skip' : self::group(time(), $s['testUntil']);
+            $ins->execute([(string) $u['id'], $grp, (int) $u['created_at'] + self::WAIT_S, $why]);
+        }
+    }
+
+    /** Send the message if it is due and the player may get it. */
+    private static function attempt(string $uid, array $s, bool $fromApp = false): void
+    {
+        $pdo = Database::pdo();
+        $sender = self::senderId();
+        if ($sender === null) return;
+        $st = $pdo->prepare("
+            SELECT w.grp, w.sent_at, w.skipped, u.created_at, u.display_name, u.username, u.locale, u.current_city_id, u.deleted_at,
+                   (u.profile_photo_url IS NOT NULL AND u.profile_photo_url <> '') AS face,
+                   extract(epoch FROM u.last_seen_at)::bigint AS seen,
+                   EXISTS (SELECT 1 FROM daily_proofs p WHERE p.user_id = u.id AND NOT coalesce(p.is_seed, false) AND NOT coalesce(p.is_demo, false)) AS photo
+              FROM welcome_messages w JOIN users u ON u.id = w.user_id WHERE w.user_id = ?");
+        $st->execute([$uid]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r || $r['grp'] !== 'send' || $r['sent_at'] !== null || $r['skipped'] !== null) return;
+        $b = fn ($v) => $v === true || $v === 't';
+        $skip = fn (string $why) => $pdo->prepare("UPDATE welcome_messages SET skipped = ? WHERE user_id = ? AND sent_at IS NULL")->execute([$why, $uid]);
+        if ($r['deleted_at'] !== null) { $skip('deleted'); return; }
+        if (class_exists('BanRepository') && BanRepository::isBanned(null, null, $uid)) { $skip('banned'); return; }
+        if (class_exists('BlockRepository') && BlockRepository::isBlockedBetween($uid, null, $sender, null)) { $skip('blocked'); return; }
+        // The app reports a visit at most every 5 minutes: an open is a visit right now, not one to wait out.
+        $seen = $fromApp ? null : ($r['seen'] !== null ? (int) $r['seen'] : null);
+        if (self::timing(time(), (int) $r['created_at'], $seen, $b($r['photo'])) === 'wait') return;
+
+        // Claim it (one message, even when the cron and an app open meet).
+        $claim = $pdo->prepare("UPDATE welcome_messages SET sent_at = now() WHERE user_id = ? AND sent_at IS NULL AND skipped IS NULL AND grp = 'send'");
+        $claim->execute([$uid]);
+        if ($claim->rowCount() === 0) return;
+
+        $locale = DailyI18n::normalize((string) ($r['locale'] ?? ''));
+        $tpl = self::template($b($r['photo']), $b($r['face']));
+        $name = trim((string) ($r['display_name'] ?: $r['username'] ?: ''));
+        $text = self::render(self::text($s, $locale, $tpl), $name, self::challengeTitle($locale), self::cityName((string) ($r['current_city_id'] ?? ''), $locale));
+        $button = self::button($tpl);
+        $payload = ['kind' => 'welcome', 'template' => $tpl, 'locale' => $locale];
+        if ($button !== null) $payload += ['action' => $button[0], 'label' => self::text($s, $locale, $button[1])];
+
+        $conv = ConversationRepository::findOrCreateDirect($sender, $uid, 'welcome');
+        $id = bin2hex(random_bytes(16));
+        $pdo->prepare("INSERT INTO conversation_messages (id, conversation_id, sender_id, content, type, payload) VALUES (?, ?, ?, ?, 'text', ?::jsonb)")
+            ->execute([$id, $conv['id'], $sender, $text, json_encode($payload, JSON_UNESCAPED_UNICODE)]);
+        ConversationRepository::touchUpdatedAt((string) $conv['id']);
+        $pdo->prepare("UPDATE welcome_messages SET template = ?, locale = ?, conversation_id = ?, message_id = ? WHERE user_id = ?")
+            ->execute([$tpl, $locale, $conv['id'], $id, $uid]);
+        if (class_exists('WinnerAnnounce')) WinnerAnnounce::broadcast((string) $conv['id'], ConversationRepository::findMessageById($id) ?? []);
+        $from = self::senderName($sender);
+        NotificationRepository::create($uid, 'dm_message', $from . ' sent you a message', mb_substr($text, 0, 100),
+            ['conversationId' => $conv['id'], 'senderName' => $from, 'senderUserId' => $sender]);
+        if (class_exists('AnalyticsService')) AnalyticsService::capture('welcome_sent', $uid, ['template' => $tpl, 'language' => $locale, 'from_app_open' => $fromApp]);
+    }
+
+    private static function senderName(string $id): string
+    {
+        $st = Database::pdo()->prepare("SELECT coalesce(nullif(display_name, ''), username) FROM users WHERE id = ?");
+        $st->execute([$id]);
+        return (string) ($st->fetchColumn() ?: 'Jacques');
+    }
+
+    /** Today's challenge title in a language (its headline, else its text), English when it has none. */
+    public static function challengeTitle(string $locale): string
+    {
+        $st = Database::pdo()->prepare("SELECT headline_i18n, text_i18n FROM daily_challenges WHERE challenge_date = ? AND status = 'published' LIMIT 1");
+        $st->execute([DailyClock::currentDate()]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r) return '';
+        foreach (['headline_i18n', 'text_i18n'] as $col) {
+            $m = json_decode((string) ($r[$col] ?? ''), true);
+            if (!is_array($m)) continue;
+            $t = trim((string) ($m[$locale] ?? '')) ?: trim((string) ($m['en'] ?? ''));
+            if ($t !== '') return $t;
+        }
+        return '';
+    }
+
+    /** The player's city in a language ('' without one). */
+    public static function cityName(string $cityId, string $locale): string
+    {
+        if (!preg_match('/^city_(\d+)$/', $cityId, $m) || !class_exists('CityRepository')) return '';
+        $c = CityRepository::findById((int) $m[1]);
+        return $c ? (string) (CityNames::short($c['name'] ?? null, $locale) ?: ($c['name'] ?? '')) : '';
+    }
+
+    // ── What the player did with it ───────────────────────────────────────────────────────────────────────────────
+
+    /** The player read the chat (POST .../read): the first time, the welcome counts as opened. */
+    public static function conversationRead(string $conversationId, string $userId): void
+    {
+        $st = Database::pdo()->prepare("UPDATE welcome_messages SET opened_at = now() WHERE conversation_id = ? AND user_id = ? AND sent_at IS NOT NULL AND opened_at IS NULL");
+        $st->execute([$conversationId, $userId]);
+        if ($st->rowCount() > 0 && class_exists('AnalyticsService')) AnalyticsService::capture('welcome_opened', $userId, []);
+    }
+
+    /** The player wrote in the chat: the first time, the welcome counts as replied. */
+    public static function replied(string $conversationId, string $userId): void
+    {
+        $st = Database::pdo()->prepare("UPDATE welcome_messages SET replied_at = now(), opened_at = coalesce(opened_at, now())
+                                         WHERE conversation_id = ? AND user_id = ? AND sent_at IS NOT NULL AND replied_at IS NULL");
+        $st->execute([$conversationId, $userId]);
+        if ($st->rowCount() > 0 && class_exists('AnalyticsService')) AnalyticsService::capture('welcome_replied', $userId, []);
+    }
+
+    /** The button was tapped (POST /api/v1/welcome/tapped): the first time. */
+    public static function tapped(string $userId, string $action): void
+    {
+        $st = Database::pdo()->prepare("UPDATE welcome_messages SET tapped_at = now() WHERE user_id = ? AND sent_at IS NOT NULL AND tapped_at IS NULL");
+        $st->execute([$userId]);
+        if (class_exists('AnalyticsService')) AnalyticsService::capture('welcome_button_tapped', $userId, ['action' => $action, 'first' => $st->rowCount() > 0]);
+    }
+
+    /** The welcome chats of the sender's list (Hi): [conversation id => true]. */
+    public static function conversationsOf(string $viewerId, array $conversationIds): array
+    {
+        if ($conversationIds === [] || $viewerId !== self::senderId()) return [];
+        try {
+            $st = Database::pdo()->prepare("SELECT conversation_id FROM welcome_messages WHERE conversation_id = ANY(string_to_array(?, ','))");
+            $st->execute([implode(',', $conversationIds)]);
+            return array_fill_keys(array_map('strval', $st->fetchAll(PDO::FETCH_COLUMN)), true);
+        } catch (\Throwable) {
+            return [];   // before the migration
+        }
+    }
+
+    // ── Admin ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Both groups side by side, for the accounts of the test (sign-up at least 24 h ago for the day-one figures, the
+     * next day over for "back the next day", 8 days old for "back within 7 days"). Saigon days.
+     */
+    public static function results(): array
+    {
+        $tz = 'Asia/Ho_Chi_Minh';
+        $st = Database::pdo()->query("
+            SELECT w.grp, w.sent_at IS NOT NULL AS sent, w.opened_at IS NOT NULL AS opened, w.tapped_at IS NOT NULL AS tapped, w.replied_at IS NOT NULL AS replied,
+                   u.created_at, (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date AS d0,
+                   (u.profile_photo_url IS NOT NULL AND u.profile_photo_url <> '') AS face,
+                   (SELECT min(p.created_at) FROM daily_proofs p WHERE p.user_id = u.id AND NOT coalesce(p.is_seed, false) AND NOT coalesce(p.is_demo, false)) AS first_photo,
+                   EXISTS (SELECT 1 FROM user_active_days a WHERE a.user_id = u.id AND a.day = (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date + 1) AS d1,
+                   EXISTS (SELECT 1 FROM user_active_days a WHERE a.user_id = u.id AND a.day BETWEEN (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date + 1
+                                                                                                   AND (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date + 7) AS d7
+              FROM welcome_messages w JOIN users u ON u.id = w.user_id
+             WHERE w.grp IN ('send', 'hold') AND u.deleted_at IS NULL");
+        $now = time();
+        $today = (new DateTimeImmutable('now', new DateTimeZone($tz)))->format('Y-m-d');
+        $b = fn ($v) => $v === true || $v === 't';
+        $out = [];
+        foreach (['send', 'hold'] as $g) $out[$g] = ['n' => 0, 'sent' => 0, 'opened' => 0, 'tapped' => 0, 'replied' => 0, 'day1Photo' => [0, 0], 'photo24h' => [0, 0],
+                                                      'face' => [0, 0], 'reply' => [0, 0], 'backNext' => [0, 0], 'back7' => [0, 0]];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $g = $r['grp'];
+            $o = &$out[$g];
+            $o['n']++;
+            foreach (['sent', 'opened', 'tapped', 'replied'] as $k) if ($b($r[$k])) $o[$k]++;
+            $created = (int) $r['created_at'];
+            $fp = $r['first_photo'] !== null ? strtotime((string) $r['first_photo']) : null;
+            $fpDay = $fp !== null ? (new DateTimeImmutable('@' . $fp))->setTimezone(new DateTimeZone($tz))->format('Y-m-d') : null;
+            if ($now - $created >= 86400) {
+                $o['day1Photo'][1]++; if ($fpDay === $r['d0']) $o['day1Photo'][0]++;
+                $o['photo24h'][1]++;  if ($fp !== null && $fp - $created <= 86400) $o['photo24h'][0]++;
+                $o['face'][1]++;      if ($b($r['face'])) $o['face'][0]++;
+                if ($g === 'send') { $o['reply'][1]++; if ($b($r['replied'])) $o['reply'][0]++; }
+            }
+            if ((string) $r['d0'] <= WelcomeDay::shift($today, -2)) { $o['backNext'][1]++; if ($b($r['d1'])) $o['backNext'][0]++; }
+            if ((string) $r['d0'] <= WelcomeDay::shift($today, -8)) { $o['back7'][1]++; if ($b($r['d7'])) $o['back7'][0]++; }
+            unset($o);
+        }
+        return $out;
+    }
+
+    /** Per sign-up day: in the test, sent, opened, replied (First session). [day => [...]] */
+    public static function byDay(string $from): array
+    {
+        $tz = 'Asia/Ho_Chi_Minh';
+        $st = Database::pdo()->prepare("
+            SELECT (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date::text AS d,
+                   count(*) FILTER (WHERE w.grp = 'send') AS send, count(*) FILTER (WHERE w.grp = 'hold') AS hold,
+                   count(w.sent_at) AS sent, count(w.opened_at) AS opened, count(w.replied_at) AS replied
+              FROM welcome_messages w JOIN users u ON u.id = w.user_id
+             WHERE w.grp IN ('send', 'hold') AND u.created_at >= extract(epoch FROM ?::timestamptz) GROUP BY 1");
+        $st->execute([$from . ' 00:00:00+07:00']);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[$r['d']] = array_map('intval', array_diff_key($r, ['d' => 0]));
+        return $out;
+    }
+}
+
+/** Y-m-d arithmetic for Welcome (AdminSignups is an Admin class; Welcome runs in the API too). */
+final class WelcomeDay
+{
+    public static function shift(string $day, int $days): string
+    {
+        return gmdate('Y-m-d', strtotime("{$day} 12:00:00 UTC") + 86400 * $days);
+    }
+}

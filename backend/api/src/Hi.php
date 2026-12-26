@@ -262,6 +262,8 @@ final class Hi
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $u) $info[$u['id']] = $u;
         }
 
+        // The sender's welcome chats (Welcome): a tag in the list, to find them.
+        $welcome = class_exists('Welcome') ? Welcome::conversationsOf($userId, array_map('strval', $ids)) : [];
         $out = [];
         foreach ($rows as $r) {
             $other = $r['other_user_id'];
@@ -276,7 +278,7 @@ final class Hi
                 'last'      => $r['last_message'] !== null ? ['content' => (string) $r['last_message'], 'mine' => $r['last_sender_id'] === $userId,
                                                               'at' => strtotime((string) $r['last_message_at']) ?: null] : null,
                 'unread'    => $unread[$r['id']] ?? 0,
-            ];
+            ] + (isset($welcome[(string) $r['id']]) ? ['tag' => 'Welcome'] : []);
         }
         return $out;
     }

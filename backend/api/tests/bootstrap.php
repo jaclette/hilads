@@ -150,6 +150,7 @@ require_once __DIR__ . '/../src/WinnerText.php';
 require_once __DIR__ . '/../src/WinnerTranslate.php';
 require_once __DIR__ . '/../src/WinnerChallenge.php';
 require_once __DIR__ . '/../src/WinnerAnnounce.php';
+require_once __DIR__ . '/../src/Welcome.php';
 require_once __DIR__ . '/../src/AdminHiladsInbox.php';
 require_once __DIR__ . '/../src/MessageReactors.php';
 require_once __DIR__ . '/../src/DailyIndex.php';

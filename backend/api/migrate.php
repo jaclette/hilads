@@ -6706,4 +6706,26 @@ run($pdo, "UPDATE messages m SET written_in = 'world' FROM notifications n
 run($pdo, "CREATE TABLE IF NOT EXISTS render_deploys (git_commit TEXT PRIMARY KEY, first_seen TIMESTAMPTZ NOT NULL DEFAULT now())", 'render_deploys');
 run($pdo, "ALTER TABLE render_deploys ENABLE ROW LEVEL SECURITY", 'render_deploys rls');
 
+// The welcome message from @jaclette (owner, 2026-12-26, Welcome): one row per new account while it is switched on, its
+// test group (send / hold, the first two weeks), when it is due, sent, opened, its button tapped, replied; or why it
+// was skipped. Reversal: DROP TABLE welcome_messages;
+run($pdo, "CREATE TABLE IF NOT EXISTS welcome_messages (
+    user_id         TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    grp             TEXT NOT NULL CHECK (grp IN ('send', 'hold', 'skip')),
+    due_at          TIMESTAMPTZ NOT NULL,
+    template        TEXT,
+    locale          TEXT,
+    conversation_id TEXT,
+    message_id      TEXT,
+    sent_at         TIMESTAMPTZ,
+    opened_at       TIMESTAMPTZ,
+    tapped_at       TIMESTAMPTZ,
+    replied_at      TIMESTAMPTZ,
+    skipped         TEXT,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+)", 'welcome_messages');
+run($pdo, "CREATE INDEX IF NOT EXISTS welcome_messages_due_idx ON welcome_messages (due_at) WHERE sent_at IS NULL AND grp = 'send' AND skipped IS NULL", 'welcome_messages_due_idx');
+run($pdo, "CREATE INDEX IF NOT EXISTS welcome_messages_conv_idx ON welcome_messages (conversation_id)", 'welcome_messages_conv_idx');
+run($pdo, "ALTER TABLE welcome_messages ENABLE ROW LEVEL SECURITY", 'welcome_messages rls');
+
 echo "\nDone.\n";

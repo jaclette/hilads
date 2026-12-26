@@ -817,6 +817,12 @@ $router->add('GET', '/internal/run-cron', function () {
         } catch (\Throwable $e) {
             error_log('[cron] teaser digest failed: ' . $e->getMessage());
         }
+        // ── The welcome message from @jaclette (Admin › Messages › Welcome, off by default) ──
+        try {
+            if (class_exists('Welcome')) Welcome::tick();
+        } catch (\Throwable $e) {
+            error_log('[cron] welcome failed: ' . $e->getMessage());
+        }
         // ── Arrival alerts: the owner's daily digest when chosen (Admin › Arrivals, off by default) ──
         try {
             if (class_exists('ArrivalAlerts')) ArrivalAlerts::tick();
@@ -8106,6 +8112,8 @@ $router->add('POST', '/api/v1/conversations/{conversationId}/messages', function
             ]
         );
     }
+    // A reply to @jaclette's welcome message (Welcome): the first one counts.
+    try { if (class_exists('Welcome')) Welcome::replied($conversationId, $user['id']); } catch (\Throwable) {}
 
     Response::json(['message' => $message], 201);
 });
@@ -8204,6 +8212,8 @@ $router->add('POST', '/api/v1/conversations/{conversationId}/mark-read', functio
     if (class_exists('WinnerAnnounce')) {
         WinnerAnnounce::conversationRead($conversationId, $user['id']);
     }
+    // @jaclette's welcome message read (Welcome, Admin › Messages › Welcome): the first time only.
+    try { if (class_exists('Welcome')) Welcome::conversationRead($conversationId, $user['id']); } catch (\Throwable) {}
 
     Response::json(['ok' => true]);
 });
@@ -15445,6 +15455,14 @@ $router->add('GET', '/api/v1/daily/winner', function () {
 $router->add('POST', '/api/v1/daily/winner/seen', function () {
     $user = AuthService::requireAuth();
     WinnerChallenge::seen($user['id'], (string) ((Request::json() ?? [])['id'] ?? ''));
+    Response::json(['ok' => true]);
+});
+
+// POST /api/v1/welcome/tapped {action} - the button under @jaclette's welcome message was tapped (Welcome).
+$router->add('POST', '/api/v1/welcome/tapped', function () {
+    $user = AuthService::requireAuth();
+    $action = (string) ((Request::json() ?? [])['action'] ?? '');
+    try { Welcome::tapped($user['id'], in_array($action, ['challenge', 'profile'], true) ? $action : 'other'); } catch (\Throwable) {}
     Response::json(['ok' => true]);
 });
 

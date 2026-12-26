@@ -351,6 +351,7 @@ function admin_menu(): array
             ['/admin/reports', 'Reports', 'flag', '#^/admin/reports#', 'reports'],
             ['/admin/messages', 'Messages', 'message', '#^/admin/messages$#', 'messages'],
             ['/admin/messages/hilads', '@hilads inbox', 'message', '#^/admin/messages/hilads#', 'hilads'],
+            ['/admin/messages/welcome', 'Welcome message', 'message', '#^/admin/messages/welcome#', null],
             ['/admin/comments', 'Comments', 'message', '#^/admin/comments#', 'comments'],
             ['/admin/bans', 'Bans', 'ban', '#^/admin/bans#', null],
         ]],
