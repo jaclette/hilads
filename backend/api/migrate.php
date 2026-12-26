@@ -6735,6 +6735,9 @@ run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS catchup BOOLEAN
 // The welcome button's action done after a tap (owner, 2026-12-26: Admin › Users "Done").
 // Reversal: ALTER TABLE welcome_messages DROP COLUMN done_at;
 run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS done_at TIMESTAMPTZ", 'welcome_messages.done_at');
+// The button added later to a message already sent (scripts/welcome_backfill_buttons.php): kept apart in the stats.
+// Reversal: ALTER TABLE welcome_messages DROP COLUMN button_backfilled_at;
+run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS button_backfilled_at TIMESTAMPTZ", 'welcome_messages.button_backfilled_at');
 
 // @ynalogy (Manila) is a real player (owner, 2026-12-26; already decided 2026-12-21): her sign-up came from the
 // dec_mystery Instagram link, which carried utm_content=test_e2e, so every rule that reads the tag treated her as a test

@@ -153,7 +153,7 @@ $welcomeByUser = [];
 if (!empty($users)) {
     try {
         $ids = array_column($users, 'id');
-        $wst = $pdo->prepare("SELECT user_id, grp, skipped, sent_at, opened_at, tapped_at, done_at, replied_at, due_at FROM welcome_messages
+        $wst = $pdo->prepare("SELECT user_id, grp, skipped, sent_at, opened_at, tapped_at, " . (Welcome::hasButtonCols() ? 'done_at, button_backfilled_at' : 'NULL AS done_at, NULL AS button_backfilled_at') . ", replied_at, due_at FROM welcome_messages
                               WHERE user_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")");
         $wst->execute($ids);
         foreach ($wst->fetchAll() as $w) $welcomeByUser[$w['user_id']] = $w;
@@ -173,6 +173,7 @@ $welcomeCell = static function (?array $w): string {
     if ($w['grp'] === 'hold') return '<span class="badge b-mute" title="The test group that got no message">Not in the test group</span>';
     $act = $w['done_at'] ? ' <span class="faint" style="font-size:12px" title="' . ui_e(ui_when(strtotime((string) $w['done_at']))) . '">tapped · done</span>'
          : ($w['tapped_at'] ? ' <span class="faint" style="font-size:12px" title="' . ui_e(ui_when(strtotime((string) $w['tapped_at']))) . '">tapped</span>' : '');
+    if ($act !== '' && !empty($w['button_backfilled_at'])) $act .= ' <span class="faint" style="font-size:11px" title="The button was added after the message was sent">(backfilled)</span>';
     if ($w['replied_at']) return '<span class="badge b-ok" title="' . ui_e(ui_when(strtotime((string) $w['replied_at']))) . '">Replied</span>' . $act;
     if ($w['opened_at']) return '<span class="badge b-info" title="' . ui_e(ui_when(strtotime((string) $w['opened_at']))) . '">Opened</span>' . $act;
     if ($w['sent_at']) return '<span class="badge b-mute" title="' . ui_e(ui_when(strtotime((string) $w['sent_at']))) . '">Sent</span>';

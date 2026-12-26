@@ -315,6 +315,13 @@ final class Welcome
     }
 
     /** The catchup column exists (after the migration). */
+    /** welcome_messages.done_at and button_backfilled_at exist (migrate 2026-12-26). */
+    public static function hasButtonCols(): bool
+    {
+        static $has = null;
+        return $has ??= (bool) Database::pdo()->query("SELECT 1 FROM information_schema.columns WHERE table_name = 'welcome_messages' AND column_name = 'button_backfilled_at'")->fetchColumn();
+    }
+
     public static function hasCatchup(): bool
     {
         static $has = null;
@@ -496,7 +503,7 @@ final class Welcome
     {
         $tz = 'Asia/Ho_Chi_Minh';
         $st = Database::pdo()->query("
-            SELECT w.grp, w.sent_at IS NOT NULL AS sent, w.opened_at IS NOT NULL AS opened, w.tapped_at IS NOT NULL AS tapped, w.done_at IS NOT NULL AS done, w.replied_at IS NOT NULL AS replied,
+            SELECT w.grp, w.sent_at IS NOT NULL AS sent, w.opened_at IS NOT NULL AS opened, w.tapped_at IS NOT NULL AS tapped, " . (self::hasButtonCols() ? 'w.done_at IS NOT NULL' : 'false') . " AS done, w.replied_at IS NOT NULL AS replied,
                    u.created_at, (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date AS d0,
                    (u.profile_photo_url IS NOT NULL AND u.profile_photo_url <> '') AS face,
                    (SELECT min(p.created_at) FROM daily_proofs p WHERE p.user_id = u.id AND NOT coalesce(p.is_seed, false) AND NOT coalesce(p.is_demo, false)) AS first_photo,
@@ -545,14 +552,18 @@ final class Welcome
         // The players who had never posted when it went out ('No photo yet'), new and earlier accounts apart; the ones
         // who had already posted on their own row (owner, 2026-12-26: the question is the first group).
         $grp = "CASE WHEN w.template IS DISTINCT FROM 'nophoto' THEN 'posted'" . (self::hasCatchup() ? " WHEN w.catchup THEN 'earlier'" : '') . " ELSE 'new' END";
+        // The messages whose button was added later (scripts/welcome_backfill_buttons.php): their taps on their own rows.
+        $bf = self::hasButtonCols();
+        if ($bf) $grp = "($grp) || CASE WHEN w.button_backfilled_at IS NOT NULL THEN '_bf' ELSE '' END";
+        $done = $bf ? 'w.done_at' : 'NULL::timestamptz';
         $st = Database::pdo()->query("
             SELECT g, count(*) AS sent, count(opened_at) AS read, count(photo) AS photo, count(*) FILTER (WHERE photo > opened_at) AS photo_after_read,
                    count(tapped_at) AS tapped, count(done_at) AS done, count(replied_at) AS replied
-              FROM (SELECT $grp AS g, w.opened_at, w.tapped_at, w.done_at, w.replied_at, " . self::PHOTO_AFTER . " AS photo
+              FROM (SELECT $grp AS g, w.opened_at, w.tapped_at, $done AS done_at, w.replied_at, " . self::PHOTO_AFTER . " AS photo
                       FROM welcome_messages w JOIN users u ON u.id = w.user_id WHERE w.sent_at IS NOT NULL AND u.deleted_at IS NULL) x
              GROUP BY g");
         $out = [];
-        foreach (['new', 'earlier', 'posted'] as $g) $out[$g] = ['sent' => 0, 'read' => 0, 'photo' => 0, 'photo_after_read' => 0, 'tapped' => 0, 'done' => 0, 'replied' => 0];
+        foreach (['new', 'earlier', 'posted', 'new_bf', 'earlier_bf', 'posted_bf'] as $g) $out[$g] = ['sent' => 0, 'read' => 0, 'photo' => 0, 'photo_after_read' => 0, 'tapped' => 0, 'done' => 0, 'replied' => 0];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[$r['g']] = array_map('intval', array_diff_key($r, ['g' => 0]));
         return $out;
     }

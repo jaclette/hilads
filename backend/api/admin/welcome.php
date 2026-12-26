@@ -111,15 +111,18 @@ if (isset($stats)) {
     echo '<div class="card card-pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Read, and posted after?</h3>'
         . '<p class="hint" style="margin:0 0 10px">The players who had never posted a photo when the message went out. Read: they opened the chat with you. Posted after it: their first Daily photo came after the message; after reading it: after opening the chat. Each message once per account. Under 20 sent, too few to judge.</p>'
         . '<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Sent</th><th>Read</th><th>Posted a photo after it</th><th>Posted after reading it</th><th>Tapped the button</th><th>Done after the tap</th><th>Replied</th></tr></thead><tbody>';
-    foreach (['new' => 'New accounts, no photo yet', 'earlier' => 'Earlier accounts, no photo yet (sent by hand)', 'posted' => 'Had already posted (for comparison)'] as $g => $label) {
+    $bfNote = ' <span class="badge b-mute" title="The button was added to these messages after they were sent">backfilled</span>';
+    foreach (['new' => 'New accounts, no photo yet', 'earlier' => 'Earlier accounts, no photo yet (sent by hand)', 'posted' => 'Had already posted (for comparison)',
+              'new_bf' => 'New accounts, no photo yet', 'earlier_bf' => 'Earlier accounts, no photo yet (sent by hand)', 'posted_bf' => 'Had already posted (for comparison)'] as $g => $label) {
         $r = $stats[$g];
         if ($g !== 'new' && $r['sent'] === 0) continue;
-        if ($g === 'posted') {   // a photo after it means a second photo here: not the question, so not shown
-            echo '<tr class="muted"><td>' . ui_e($label) . '</td><td>' . $r['sent'] . '</td><td>' . $r['read'] . $pc($r['read'], $r['sent']) . '</td><td>–</td><td>–</td>'
+        if (str_ends_with($g, '_bf')) $label .= "\x01";
+        if (str_starts_with($g, 'posted')) {   // a photo after it means a second photo here: not the question, so not shown
+            echo '<tr class="muted"><td>' . str_replace("\x01", '', ui_e($label)) . (str_contains($label, "\x01") ? $bfNote : '') . '</td><td>' . $r['sent'] . '</td><td>' . $r['read'] . $pc($r['read'], $r['sent']) . '</td><td>–</td><td>–</td>'
                 . '<td>' . $r['tapped'] . $pc($r['tapped'], $r['sent']) . '</td><td>' . $r['done'] . $pc($r['done'], $r['tapped']) . '</td><td>' . $r['replied'] . $pc($r['replied'], $r['sent']) . '</td></tr>';
             continue;
         }
-        echo '<tr><td><b>' . ui_e($label) . '</b>' . ($r['sent'] > 0 && $r['sent'] < 20 ? '<br><span class="hint">too few to judge</span>' : '') . '</td><td>' . $r['sent'] . '</td>'
+        echo '<tr><td><b>' . str_replace("\x01", '', ui_e($label)) . '</b>' . (str_contains($label, "\x01") ? $bfNote : '') . ($r['sent'] > 0 && $r['sent'] < 20 ? '<br><span class="hint">too few to judge</span>' : '') . '</td><td>' . $r['sent'] . '</td>'
             . '<td>' . $r['read'] . $pc($r['read'], $r['sent']) . '</td><td>' . $r['photo'] . $pc($r['photo'], $r['sent']) . '</td>'
             . '<td>' . $r['photo_after_read'] . $pc($r['photo_after_read'], $r['read']) . '</td>'
             . '<td>' . $r['tapped'] . $pc($r['tapped'], $r['sent']) . '</td><td>' . $r['done'] . $pc($r['done'], $r['tapped']) . '</td><td>' . $r['replied'] . $pc($r['replied'], $r['sent']) . '</td></tr>';
