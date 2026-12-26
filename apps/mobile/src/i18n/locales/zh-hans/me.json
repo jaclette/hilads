@@ -966,5 +966,15 @@
     "done": "护照已完成",
     "pickUsername": "选一个你的用户名"
   },
-  "profileSaved": "资料已保存"
+  "profileSaved": "资料已保存",
+  "feedback": {
+    "title": "发送反馈",
+    "intro": "有要修的地方、想法或 bug？用几句话告诉我们。团队会读每一条消息。",
+    "placeholder": "我们应该改进什么？",
+    "send": "发送",
+    "failed": "发送失败，请重试。",
+    "thanks": "谢谢！",
+    "thanksLine": "你的消息已送到团队。",
+    "back": "返回"
+  }
 }

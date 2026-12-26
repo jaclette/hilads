@@ -966,5 +966,15 @@
     "done": "護照已完成",
     "pickUsername": "選一個你的使用者名稱"
   },
-  "profileSaved": "資料已儲存"
+  "profileSaved": "資料已儲存",
+  "feedback": {
+    "title": "傳送意見",
+    "intro": "有要修正的地方、點子或 bug？用幾句話告訴我們。團隊會讀每一則訊息。",
+    "placeholder": "我們該改進什麼？",
+    "send": "傳送",
+    "failed": "傳送失敗，請再試一次。",
+    "thanks": "謝謝！",
+    "thanksLine": "你的訊息已送達團隊。",
+    "back": "返回"
+  }
 }

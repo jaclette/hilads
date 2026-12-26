@@ -105,6 +105,9 @@ export default function SettingsHub() {
                        onPress={() => router.push('/photo-rules?source=settings' as never)}/>
               {/* Rate Hilads (2026-12-24): the store page, never the in-app window. */}
               <ListRow icon="star-outline" tone={tone('taste')} title={t('hub.rate')} divider onPress={openStorePage} />
+              {/* Send feedback (2026-12-26): separate from rating, always here. */}
+              <ListRow icon="chatbubble-ellipses-outline" tone={tone('sip')} title={t('feedback.title')} divider
+                       onPress={() => router.push('/settings/feedback' as never)} />
               <AppearanceRow divider tone={tone('local_find')} />
               <LanguageRow divider tone={tone('get_around')} />
               <DirectionsRow divider tone={tone('hidden_gem')} />
@@ -147,6 +150,9 @@ export default function SettingsHub() {
                        onPress={() => router.push('/photo-rules?source=settings' as never)}/>
               {/* Rate Hilads (2026-12-24): the store page, never the in-app window. */}
               <ListRow icon="star-outline" tone={tone('taste')} title={t('hub.rate')} divider onPress={openStorePage} />
+              {/* Send feedback (2026-12-26): separate from rating, always here. */}
+              <ListRow icon="chatbubble-ellipses-outline" tone={tone('sip')} title={t('feedback.title')} divider
+                       onPress={() => router.push('/settings/feedback' as never)} />
               <AppearanceRow divider tone={tone('local_find')} />
               <LanguageRow divider tone={tone('get_around')} />
               <DirectionsRow divider tone={tone('hidden_gem')} />

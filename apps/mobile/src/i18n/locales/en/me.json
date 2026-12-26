@@ -985,5 +985,15 @@
     "done": "Passport complete",
     "pickUsername": "Pick your username"
   },
-  "profileSaved": "Profile saved"
+  "profileSaved": "Profile saved",
+  "feedback": {
+    "title": "Send feedback",
+    "intro": "Something to fix, an idea, a bug? Tell us in a few words. The team reads every message.",
+    "placeholder": "What should we improve?",
+    "send": "Send",
+    "failed": "Couldn't send. Try again.",
+    "thanks": "Thanks!",
+    "thanksLine": "Your message is with the team.",
+    "back": "Back"
+  }
 }

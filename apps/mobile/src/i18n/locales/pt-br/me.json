@@ -999,5 +999,15 @@
     "done": "Passaporte completo",
     "pickUsername": "Escolha seu nome de usuário"
   },
-  "profileSaved": "Perfil salvo"
+  "profileSaved": "Perfil salvo",
+  "feedback": {
+    "title": "Enviar feedback",
+    "intro": "Algo para corrigir, uma ideia, um bug? Conta pra gente em poucas palavras. A equipe lê todas as mensagens.",
+    "placeholder": "O que devemos melhorar?",
+    "send": "Enviar",
+    "failed": "Não foi possível enviar. Tente de novo.",
+    "thanks": "Valeu!",
+    "thanksLine": "Sua mensagem chegou à equipe.",
+    "back": "Voltar"
+  }
 }

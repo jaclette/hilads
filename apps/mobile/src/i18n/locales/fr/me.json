@@ -999,5 +999,15 @@
     "done": "Passeport complet",
     "pickUsername": "Choisis ton pseudo"
   },
-  "profileSaved": "Profil enregistré"
+  "profileSaved": "Profil enregistré",
+  "feedback": {
+    "title": "Envoyer un avis",
+    "intro": "Un truc à corriger, une idée, un bug ? Dis-le-nous en quelques mots. L'équipe lit chaque message.",
+    "placeholder": "Qu'est-ce qu'on devrait améliorer ?",
+    "send": "Envoyer",
+    "failed": "Impossible d'envoyer. Réessaie.",
+    "thanks": "Merci !",
+    "thanksLine": "Ton message est arrivé à l'équipe.",
+    "back": "Retour"
+  }
 }

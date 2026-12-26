@@ -357,6 +357,7 @@ export type AnalyticsEvent =
   | 'likes_card_tapped'         // { likes, day: today or past }
   | 'review_requested'          // { moment: likes_card | won_day | friend_streak } the store's window was called
   | 'rate_settings_tapped'      // {} Settings › Rate Hilads (the store page)
+  | 'feedback_sent'             // {length} Settings › Send feedback (2026-12-26)
   | 'hi_q_seen'                 // { kind, answered, entry }
   | 'hi_q_choice_tapped'        // { choice }
   | 'hi_q_answer_sent'          // { kind, words, changed, choice }

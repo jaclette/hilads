@@ -985,5 +985,15 @@
     "done": "Pass vollständig",
     "pickUsername": "Wähl deinen Nutzernamen"
   },
-  "profileSaved": "Profil gespeichert"
+  "profileSaved": "Profil gespeichert",
+  "feedback": {
+    "title": "Feedback senden",
+    "intro": "Etwas zu reparieren, eine Idee, ein Fehler? Sag es uns in ein paar Worten. Das Team liest jede Nachricht.",
+    "placeholder": "Was sollten wir verbessern?",
+    "send": "Senden",
+    "failed": "Senden fehlgeschlagen. Versuch es noch einmal.",
+    "thanks": "Danke!",
+    "thanksLine": "Deine Nachricht ist beim Team angekommen.",
+    "back": "Zurück"
+  }
 }

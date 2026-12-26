@@ -9,6 +9,7 @@ import { screenHeld } from '@/lib/celebrationQueue';
  * nothing of ours around it. The window comes with the next store build (expo-store-review): on the builds in the
  * stores today the native module is missing, so nothing is asked and nothing is counted.
  *
+ * Every happy moment is reported to the server, with why when the app won't ask (2026-12-26, Admin › Growth › Reviews).
  * Asked only when the server allows it (StoreReview: an account signed up at least a day ago, 2 photos or more,
  * not asked in 60 days, fewer than 3 times) and nothing went wrong in this session (an error, a removed photo, a
  * refused camera, a report), never over a sheet, the camera, the sign-up or a push being opened.
@@ -31,12 +32,23 @@ setReviewBlocker(r => blockReview(r));
 /** A push was just opened: not over it. */
 export function notePushOpened() { pushAt = Date.now(); }
 
+/**
+ * A happy moment where the app won't open the window: the server records why (Admin › Growth › Reviews, 2026-12-26).
+ * Never asks for anything; an older server would count it as a request, so Render goes out before this update.
+ */
+function reportSkip(moment: ReviewMoment, skip: string, proofId?: string | null) {
+  api.post('/me/review-request', { moment, platform: Platform.OS, skip, ...(proofId ? { proofId } : {}) }).catch(() => {});
+}
+
 /** The store window, if every condition holds. `proofId`: the likes card's photo (the server counts its likes). */
 export async function requestStoreReview(moment: ReviewMoment, proofId?: string | null): Promise<void> {
   try {
-    if (!native || blocked || askedThisSession) return;
-    if (Date.now() - pushAt < 60_000 || screenHeld()) return;
-    if (!(await native.isAvailableAsync())) return;
+    if (askedThisSession) return;
+    if (!native) return reportSkip(moment, 'no_window', proofId);
+    if (blocked) return reportSkip(moment, `blocked_${blocked}`, proofId);
+    if (Date.now() - pushAt < 60_000) return reportSkip(moment, 'push_opened', proofId);
+    if (screenHeld()) return reportSkip(moment, 'screen_busy', proofId);
+    if (!(await native.isAvailableAsync())) return reportSkip(moment, 'store_unavailable', proofId);
     const r = await api.post<{ ok: boolean }>('/me/review-request', { moment, platform: Platform.OS, ...(proofId ? { proofId } : {}) });
     if (!r?.ok || blocked || screenHeld()) return;
     askedThisSession = true;
@@ -49,6 +61,7 @@ const IOS_ID = '6768905591';
 /** Settings › Rate Hilads: the store page (the App Store's write-a-review page, the Play listing), never the window. */
 export function openStorePage() {
   track('rate_settings_tapped', {});
+  api.post('/me/review-event', { kind: 'settings' }).catch(() => {});
   const url = Platform.OS === 'ios'
     ? `itms-apps://itunes.apple.com/app/id${IOS_ID}?action=write-review`
     : 'market://details?id=com.hilads.app';

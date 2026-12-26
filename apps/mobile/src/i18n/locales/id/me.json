@@ -966,5 +966,15 @@
     "done": "Paspor lengkap",
     "pickUsername": "Pilih nama penggunamu"
   },
-  "profileSaved": "Profil disimpan"
+  "profileSaved": "Profil disimpan",
+  "feedback": {
+    "title": "Kirim masukan",
+    "intro": "Ada yang perlu diperbaiki, ide, atau bug? Ceritakan singkat saja. Tim membaca setiap pesan.",
+    "placeholder": "Apa yang harus kami perbaiki?",
+    "send": "Kirim",
+    "failed": "Gagal mengirim. Coba lagi.",
+    "thanks": "Terima kasih!",
+    "thanksLine": "Pesanmu sudah sampai ke tim.",
+    "back": "Kembali"
+  }
 }

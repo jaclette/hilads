@@ -966,5 +966,15 @@
     "done": "Hộ chiếu đã hoàn tất",
     "pickUsername": "Chọn tên người dùng của bạn"
   },
-  "profileSaved": "Đã lưu hồ sơ"
+  "profileSaved": "Đã lưu hồ sơ",
+  "feedback": {
+    "title": "Gửi góp ý",
+    "intro": "Có gì cần sửa, ý tưởng hay lỗi? Kể cho chúng mình vài chữ nhé. Cả nhóm đọc mọi tin nhắn.",
+    "placeholder": "Chúng mình nên cải thiện điều gì?",
+    "send": "Gửi",
+    "failed": "Không gửi được. Thử lại nhé.",
+    "thanks": "Cảm ơn bạn!",
+    "thanksLine": "Tin nhắn của bạn đã đến nhóm.",
+    "back": "Quay lại"
+  }
 }

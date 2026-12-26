@@ -985,5 +985,15 @@
     "done": "Paspoort compleet",
     "pickUsername": "Kies je gebruikersnaam"
   },
-  "profileSaved": "Profiel opgeslagen"
+  "profileSaved": "Profiel opgeslagen",
+  "feedback": {
+    "title": "Feedback sturen",
+    "intro": "Iets om te verbeteren, een idee, een bug? Vertel het ons in een paar woorden. Het team leest elk bericht.",
+    "placeholder": "Wat moeten we verbeteren?",
+    "send": "Versturen",
+    "failed": "Versturen mislukt. Probeer het opnieuw.",
+    "thanks": "Bedankt!",
+    "thanksLine": "Je bericht is bij het team.",
+    "back": "Terug"
+  }
 }

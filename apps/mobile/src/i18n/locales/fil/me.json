@@ -985,5 +985,15 @@
     "done": "Kumpleto na ang passport",
     "pickUsername": "Pumili ng username mo"
   },
-  "profileSaved": "Na-save ang profile"
+  "profileSaved": "Na-save ang profile",
+  "feedback": {
+    "title": "Magpadala ng feedback",
+    "intro": "May aayusin, may idea, may bug? Sabihin mo sa ilang salita. Binabasa ng team ang bawat mensahe.",
+    "placeholder": "Ano ang dapat naming pagbutihin?",
+    "send": "Ipadala",
+    "failed": "Hindi naipadala. Subukan ulit.",
+    "thanks": "Salamat!",
+    "thanksLine": "Natanggap na ng team ang mensahe mo.",
+    "back": "Bumalik"
+  }
 }
