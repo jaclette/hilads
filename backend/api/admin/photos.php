@@ -83,6 +83,19 @@ if ($method === 'POST') {
         }
         admin_redirect($url());
     }
+    // Off-topic (Daily stats, 2026-12-26): a Daily photo that doesn't answer its challenge. Nothing changes in the app
+    // and the player is not told; it only counts in Admin › Daily challenges › Stats.
+    if ($canEdit && preg_match('/^(offtopic|ontopic):(\d+)$/', $do, $m)) {
+        $row = PhotoWatch::find((int) $m[2]);
+        if ($row !== null && $row['source'] === 'daily' && AdminDailyStats::has('daily_proofs', 'off_topic_at')) {
+            $off = $m[1] === 'offtopic';
+            $pdo->prepare($off ? 'UPDATE daily_proofs SET off_topic_at = coalesce(off_topic_at, now()), off_topic_by = ? WHERE id = ?'
+                               : 'UPDATE daily_proofs SET off_topic_at = NULL, off_topic_by = ? WHERE id = ?')->execute([admin_actor(), $row['ref_id']]);
+            AdminAuth::log('photo.off_topic', 'daily_proof', (string) $row['ref_id'], ['off_topic' => !$off], ['off_topic' => $off]);
+            flash_set('success', $off ? 'Marked off-topic. It stays in the app; the player is not told.' : 'No longer off-topic.');
+        }
+        admin_redirect($url());
+    }
     // Removed tab (2026-12-21): Restore, Delete for good, and how long removed files are kept.
     if ($canEdit && preg_match('/^(restore|erase):(\d+)$/', $do, $m)) {
         $id = (int) $m[2];
@@ -185,6 +198,13 @@ if ($dailyIds !== [] && Spots::hasMapFlags()) {
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $m) {
         $mapState[$m['id']] = ['hidden' => DailyProofRepository::bool($m['map_hidden']), 'challenge' => DailyProofRepository::bool($m['on_map'])];
     }
+}
+// Off-topic marks of the Daily photos on this page (Daily stats, 2026-12-26).
+$offTopic = [];
+if ($dailyIds !== [] && AdminDailyStats::has('daily_proofs', 'off_topic_at')) {
+    $st = $pdo->prepare("SELECT id FROM daily_proofs WHERE id = ANY (string_to_array(?, ',')) AND off_topic_at IS NOT NULL");
+    $st->execute([implode(',', $dailyIds)]);
+    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) $offTopic[(string) $id] = true;
 }
 $sourceBadge = ['daily' => 'b-brand', 'chat' => 'b-info', 'avatar' => 'b-violet'];
 
@@ -298,7 +318,9 @@ $alertsOn = AppConfig::adminPhotoAlerts();
                     <td><span class="badge <?= $sourceBadge[$r['source']] ?? '' ?>"><?= ui_e(PhotoWatch::SOURCES[$r['source']] ?? $r['source']) ?></span>
                         <?php if ($r['place']): ?><div class="hint" style="margin-top:3px"><?= ui_e($r['place']) ?></div><?php endif; ?>
                         <?php $ms = $r['source'] === 'daily' ? ($mapState[$r['ref_id']] ?? null) : null;
-                              if ($ms !== null): ?><div class="hint" style="margin-top:3px"><?= $ms['hidden'] ? 'Hidden from the map' : ($ms['challenge'] ? 'On the map' : 'Not on the map (its challenge is off)') ?></div><?php endif; ?></td>
+                              if ($ms !== null): ?><div class="hint" style="margin-top:3px"><?= $ms['hidden'] ? 'Hidden from the map' : ($ms['challenge'] ? 'On the map' : 'Not on the map (its challenge is off)') ?></div><?php endif; ?>
+                        <?php $isOff = $r['source'] === 'daily' && isset($offTopic[(string) $r['ref_id']]);
+                              if ($isOff): ?><div style="margin-top:3px"><span class="badge b-warn">Off-topic</span></div><?php endif; ?></td>
                     <td title="<?= ui_e(ui_when((int) $r['created_ts'])) ?>"><?= ui_e(ui_ago((int) $r['created_ts'])) ?></td>
                     <td><?php if ((int) $r['report_count'] > 0): ?><span class="badge b-bad dot"><?= (int) $r['report_count'] ?></span>
                         <div class="reasons"><?= ui_e(str_replace(['_', ','], [' ', ', '], (string) $r['report_reasons'])) ?></div>
@@ -348,6 +370,10 @@ $alertsOn = AppConfig::adminPhotoAlerts();
                             <?php if ($ms !== null): ?>
                                 <button formnovalidate class="btn btn-sm" name="do" value="<?= $ms['hidden'] ? 'mapshow' : 'maphide' ?>:<?= (int) $r['id'] ?>"
                                         title="<?= $ms['hidden'] ? 'Show it on the Map tab again' : 'Take it off the Map tab (pins, counts, search). It stays on Today, World, Passport, votes and points.' ?>"><?= $ms['hidden'] ? 'Show on map' : 'Hide from map' ?></button>
+                            <?php endif; ?>
+                            <?php if ($r['source'] === 'daily' && AdminDailyStats::has('daily_proofs', 'off_topic_at')): ?>
+                                <button formnovalidate class="btn btn-sm" name="do" value="<?= $isOff ? 'ontopic' : 'offtopic' ?>:<?= (int) $r['id'] ?>"
+                                        title="<?= $isOff ? 'It answers the challenge after all' : 'Doesn\'t answer the challenge. It stays in the app, the player is not told; it only counts in Daily stats.' ?>"><?= $isOff ? 'On topic' : 'Off-topic' ?></button>
                             <?php endif; ?>
                             <button class="btn btn-sm btn-danger" name="do" value="remove:<?= (int) $r['id'] ?>"
                                     data-confirm="Remove this photo?" data-confirm-text="It disappears from the app at once<?= $r['source'] === 'daily' ? ' and loses its points' : '' ?>." data-confirm-button="Remove">Remove</button>

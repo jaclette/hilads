@@ -21,6 +21,31 @@ $rows   = DailyAdminService::listReserve();
 $unused = array_values(array_filter($rows, fn($r) => !DailyProofRepository::bool($r['used'])));
 $used   = array_values(array_filter($rows, fn($r) => DailyProofRepository::bool($r['used'])));
 
+// Ran before (Stats, 2026-12-26): a published challenge with the same English text, and how it did.
+$ranBefore = [];
+try {
+    $first = (string) (Database::pdo()->query("SELECT min(challenge_date)::text FROM daily_challenges WHERE status = 'published'")->fetchColumn() ?: DailyClock::currentDate());
+    $results = AdminDailyStats::results($first, DailyClock::currentDate());
+    if ($results !== []) {
+        $st = Database::pdo()->prepare("SELECT id, text_i18n->>'en' FROM daily_challenges WHERE id = ANY (string_to_array(?, ','))");
+        $st->execute([implode(',', array_keys($results))]);
+        foreach ($st->fetchAll(PDO::FETCH_NUM) as [$id, $text]) $ranBefore[AdminDailyStats::key((string) $text)][] = $results[$id] + ['id' => $id];
+    }
+} catch (\Throwable $e) {
+    error_log('[daily-reserve] results: ' . $e->getMessage());
+}
+$ran = function (array $r) use ($ranBefore): string {
+    $hits = array_filter($ranBefore[AdminDailyStats::key(daily_text($r['text_i18n']))] ?? [], fn ($x) => $x['id'] !== $r['id']);
+    $own = array_filter($ranBefore[AdminDailyStats::key(daily_text($r['text_i18n']))] ?? [], fn ($x) => $x['id'] === $r['id']);
+    $out = [];
+    foreach (array_merge($own, $hits) as $x) {
+        $out[] = '<a class="badge b-info" href="/admin/daily/stats?day=' . dh($x['date']) . '#day" title="Photos · players who posted ÷ players active that day">'
+            . ($x['id'] === $r['id'] ? 'Ran ' : 'Ran before ') . dh($x['date']) . ' · ' . (int) $x['photos'] . ' photos'
+            . ($x['participation'] !== null ? ' · ' . round($x['participation'] * 100) . '%' : '') . '</a>';
+    }
+    return $out ? '<br>' . implode(' ', $out) : '';
+};
+
 admin_head('Daily reserve');
 admin_nav('/admin/daily');
 daily_styles();
@@ -46,7 +71,7 @@ daily_styles();
             <tr>
                 <td><?= $i + 1 ?></td>
                 <td class="daily-muted"><?= $r['theme'] ? dh(DailyThemes::name($r['theme'])) : 'weekday default' ?></td>
-                <td><?= dh(daily_text($r['text_i18n'])) ?></td>
+                <td><?= dh(daily_text($r['text_i18n'])) ?><?= $ran($r) ?></td>
                 <td class="daily-muted"><?= dh(date('j M Y', strtotime($r['created_at']))) ?></td>
                 <td class="td-actions"><a class="btn btn-secondary btn-sm" href="/admin/daily/<?= dh($r['id']) ?>">Edit</a></td>
             </tr>
@@ -63,7 +88,7 @@ daily_styles();
             <tr>
                 <td class="td-mono"><?= dh($r['challenge_date']) ?></td>
                 <td class="daily-muted"><?= dh(daily_theme_label($r['theme'], $r['challenge_date'])) ?></td>
-                <td><?= dh(daily_text($r['text_i18n'])) ?></td>
+                <td><?= dh(daily_text($r['text_i18n'])) ?><?= $ran($r) ?></td>
                 <td class="td-actions"><a class="btn btn-secondary btn-sm" href="/admin/daily/<?= dh($r['id']) ?>">Open</a></td>
             </tr>
         <?php endforeach; ?>

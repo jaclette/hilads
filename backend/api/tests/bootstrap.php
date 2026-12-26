@@ -149,6 +149,7 @@ require_once __DIR__ . '/../src/AdminSignups.php';
 require_once __DIR__ . '/../src/AdminFirstSession.php';
 require_once __DIR__ . '/../src/AdminScreens.php';
 require_once __DIR__ . '/../src/AdminScreenTime.php';
+require_once __DIR__ . '/../src/AdminDailyStats.php';
 require_once __DIR__ . '/../src/AdminComments.php';
 require_once __DIR__ . '/../src/AdminWaves.php';
 require_once __DIR__ . '/../src/AdminGrowth.php';

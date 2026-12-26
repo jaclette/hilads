@@ -336,6 +336,9 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/daily/log') {
     require __DIR__ . '/daily_log.php';
 
+} elseif ($uri === '/admin/daily/stats') {
+    require __DIR__ . '/daily_stats.php';
+
 } elseif ($uri === '/admin/daily/new') {
     $dailyId = null;
     require __DIR__ . '/daily_edit.php';

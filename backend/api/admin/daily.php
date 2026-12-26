@@ -37,6 +37,9 @@ $unusedReserve = (int) Database::pdo()->query(
 )->fetchColumn();
 $gaps = DailyAdminService::gapsInNextDays(7);
 $proposalCounts = DailyTwistProposals::countsByDate($from, $to);
+// Past challenges' results (Stats, 2026-12-26): photos and participation, never blocking the calendar.
+$results = [];
+try { $results = AdminDailyStats::results($from, $today); } catch (\Throwable $e) { error_log('[daily] results: ' . $e->getMessage()); }
 
 admin_head('Daily Challenge');
 admin_nav('/admin/daily');
@@ -61,7 +64,7 @@ daily_styles();
     <div class="card" id="soon">
     <div class="table-wrapper">
         <table class="data">
-            <thead><tr><th>Date</th><th>Live (Saigon)</th><th>Status</th><th>Theme</th><th>Challenge</th><th>Languages</th><th>Local twists</th><th title="Its photos show on the Map tab">Map</th><th>Drop</th><th></th></tr></thead>
+            <thead><tr><th>Date</th><th>Live (Saigon)</th><th>Status</th><th>Theme</th><th>Challenge</th><th title="Approved photos · players who posted ÷ players active that day (Stats)">Played</th><th>Languages</th><th>Local twists</th><th title="Its photos show on the Map tab">Map</th><th>Drop</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($days as $day):
                 $c       = $day['challenge'];
@@ -81,6 +84,8 @@ daily_styles();
                         <?php endforeach; ?></td>
                     <td class="td-clip" style="max-width:420px"><?= $c ? dh(mb_strimwidth(daily_text($c['text_i18n']), 0, 90, '…')) : '<span class="daily-muted">-</span>' ?>
                         <?php if ($c && ($c['compare_type'] ?? null) === null): ?><br><span class="badge b-warn">no comparison question</span><?php endif; ?></td>
+                    <td style="white-space:nowrap"><?php $res = $c ? ($results[$c['id']] ?? null) : null;
+                        if ($res !== null): ?><a href="/admin/daily/stats?day=<?= dh($day['date']) ?>#day"><?= (int) $res['photos'] ?> photos</a><br><span class="daily-muted"><?= $res['participation'] === null ? '–' : round($res['participation'] * 100) . '% played' ?><?= $isToday ? ' so far' : '' ?></span><?php endif; ?></td>
                     <td><?php if ($c):
                             $tr = DailyI18n::translated(json_decode((string) $c['text_i18n'], true) ?: []); ?>
                             <span class="badge <?= count($tr) === 18 ? 'b-ok' : (count($tr) === 0 ? 'b-bad' : 'b-warn') ?>"><?= count($tr) + 1 ?>/19</span>

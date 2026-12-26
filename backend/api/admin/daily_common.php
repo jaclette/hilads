@@ -166,7 +166,7 @@ function daily_tabs(string $current): string
     $groups = [
         'challenges' => ['/admin/daily' => 'Calendar', '/admin/daily/today' => 'Today', '/admin/daily/reserve' => 'Reserve',
                          '/admin/daily/proposals' => 'Proposals', '/admin/daily/translations' => 'Translations',
-                         '/admin/daily/covers' => 'Covers', '/admin/daily/import' => 'Import', '/admin/daily/log' => 'History'],
+                         '/admin/daily/covers' => 'Covers', '/admin/daily/import' => 'Import', '/admin/daily/log' => 'History', '/admin/daily/stats' => 'Stats'],
         'specials'   => ['/admin/daily/specials' => 'Special days', '/admin/daily/events' => 'Seasonal events'],
         'places'     => ['/admin/daily/spots' => 'Spots', '/admin/daily/picks' => 'Hilads picks'],
         'promo'      => [],
