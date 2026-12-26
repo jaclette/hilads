@@ -9,7 +9,9 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { useDailyArchive } from '@/hooks/useDaily';
 import { fetchDailyTodayProofs } from '@/api/daily';
-import { THEME_KEYS, addDays, themeName, ymd } from '@/features/daily/themes';
+import { THEME_KEYS, addDays, themeName, ymd, isPlaceTheme } from '@/features/daily/themes';
+import { useHowItWorks } from '@/features/today/useHowItWorks';
+import { photoRoute } from '@/lib/photoEntry';
 import { shortCityName } from '@/i18n/cityName';
 import { thumbUrl } from '@/lib/imageThumb';
 import { track } from '@/services/analytics';
@@ -36,6 +38,9 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
   const { t, i18n } = useTranslation('daily');
   const router = useRouter();
   const { account } = useApp();
+  // Snap yours on today's card: the photo screen directly, How it works the first time (owner, 2026-12-26).
+  const how = useHowItWorks({ source: 'archive_snap' }, isPlaceTheme(today?.challenge?.theme?.key));
+  const snapToday = () => { track('archive_today_opened', { source: 'archive_snap' }); if (how.intercept()) return; router.push(photoRoute('archive_snap', !!account) as never); };
   const [theme, setTheme] = useState<DailyThemeKey | null>(null);
   const archive = useDailyArchive(cityId, theme, want, 14);
   const signedIn = !!account;
@@ -106,7 +111,10 @@ export function ArchiveCards({ want, cityId, today }: { want: 'world' | 'city'; 
 
       {showToday && today?.challenge && (
         <TodayCard today={today} best={best} played={playedToday} collection={signedIn ? archive.collection : null}
-                   onOpen={() => openToday(playedToday ? 'archive_world' : 'archive_snap')} />
+                   onOpen={() => (playedToday ? openToday('archive_world') : snapToday())} />
+      )}
+      {showToday && today?.challenge && !playedToday && (
+        how.sheet(() => router.push(photoRoute('archive_snap', true) as never))
       )}
     </View>
   );

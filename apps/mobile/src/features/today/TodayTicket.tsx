@@ -19,6 +19,8 @@ import { CoverScrim } from '@/ui/CoverScrim';
 import { themeColor } from '@/ui/joy';
 import { themeCover } from './covers';
 import { PulseButton, type PulseTone } from './PulseButton';
+import { useHowItWorks } from './useHowItWorks';
+import { photoRoute } from '@/lib/photoEntry';
 import { todayCities } from './useTodayCountries';
 import { useSeasonalLive } from '@/features/event/seasonal';
 import { AmbientBats, PumpkinIcon, SeasonalHeroDecor } from '@/features/event/SeasonalArt';
@@ -116,6 +118,8 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
     const off = onDraftChange(check);
     return () => { alive = false; off(); };
   }, [account?.id, challengeId]);
+  // How it works, the first time, before the photo screen (as before 24 December; owner, 2026-12-26).
+  const how = useHowItWorks({ ...dailyTrackProps(data, account?.mode), place_theme: isPlaceTheme(challenge?.theme?.key) }, isPlaceTheme(challenge?.theme?.key));
 
   if (loading && !data) {
     return <View style={[styles.ticket, styles.placeholder]}><ActivityIndicator color={colors.primary} /></View>;
@@ -158,10 +162,11 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   };
   const onCta = async () => {
     if (myProof) { openCompare('hero_played'); return; }
-    if (!account) { router.push('/auth-gate?reason=daily_proof&returnTo=%2Fdaily%2Fproof' as never); return; }
-    // The challenge screen first, where the player reads the challenge before the camera (owner, 2026-12-25); its
-    // button asks How it works once, then the photo screen.
-    router.push('/daily/today?source=today_hero' as never);
+    if (!account) { router.push(photoRoute('today_hero', false) as never); return; }
+    // The photo screen directly: the challenge is right here (owner, 2026-12-26; 001f7688a had sent it to the
+    // challenge screen first). My city unknown: ask for the location first (the place step asks again where it needs a fix).
+    if (!here) await locateHere();
+    router.push(photoRoute('today_hero', true) as never);
   };
   const placeTheme = isPlaceTheme(challenge.theme?.key);
   const cityShort = here?.name ? shortCityName(here.name) : null;
@@ -261,10 +266,11 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
         {showSteps && <Steps compareType={challenge.compare?.type ?? null} price={!!challenge.compare?.priceLabel} />}
         {challenge.isActive ? (
           // White on the photo, breathing; straight to the camera (SPEC 9.3).
-          <PulseButton tone={HERO_CTA_TONE} label={ctaLabel} onPress={onCta} visible={visible}
+          <PulseButton tone={HERO_CTA_TONE} label={ctaLabel} onPress={onCta} intercept={how.intercept} visible={visible && !how.open}
                        fast={secondsLeft !== null && isFinalHours(secondsLeft)} />
         ) : null}
       </View>
+      {how.sheet(() => { void onCta(); })}
     </View>
   );
 }

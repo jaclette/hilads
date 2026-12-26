@@ -9,7 +9,9 @@ import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { track } from '@/services/analytics';
 import { useDailyCalendar } from '@/hooks/useDaily';
-import { addDays, ymd, themeName } from '@/features/daily/themes';
+import { addDays, ymd, themeName, isPlaceTheme } from '@/features/daily/themes';
+import { useHowItWorks } from './useHowItWorks';
+import { photoRoute } from '@/lib/photoEntry';
 import { useSeasonal } from '@/features/event/seasonal';
 import { PumpkinIcon } from '@/features/event/SeasonalArt';
 import { Confetti, themeColor, tint } from '@/ui/joy';
@@ -44,6 +46,9 @@ export function TodayWeek({ today }: { today: DailyToday | null }) {
   const { t, i18n } = useTranslation('daily');
   const { account } = useApp();
   const router = useRouter();
+  // Snap yours: the photo screen directly, How it works the first time (owner, 2026-12-26).
+  const how = useHowItWorks({ source: 'week_button' }, isPlaceTheme(today?.challenge?.theme?.key));
+  const snap = () => { if (how.intercept()) return; router.push(photoRoute('week_button', !!account) as never); };
   const now = ymd(new Date());
   const cal = useDailyCalendar(addDays(now, -8), addDays(now, 8));
   const reduced = useReducedMotion();
@@ -98,6 +103,7 @@ export function TodayWeek({ today }: { today: DailyToday | null }) {
 
   return (
     <>
+      {how.sheet(() => router.push(photoRoute('week_button', true) as never))}
     <View style={styles.wrap} testID="today-week">
       <Confetti run={burst} count={18} />
       <View style={styles.head}>
@@ -147,7 +153,7 @@ export function TodayWeek({ today }: { today: DailyToday | null }) {
       {/* A real button (2026-12-01): today's challenge, until I've played it. */}
       {!!account && !today?.myProof && !!today?.challenge?.isActive && (
         <Button label={(streak ?? 0) > 0 ? t('week.keep') : t('all.snap')} icon="camera-outline" size="sm"
-                onPress={() => { track('today_week_play', { streak: streak ?? 0 }); router.push('/daily/today?source=week_button' as never); }}
+                onPress={() => { track('today_week_play', { streak: streak ?? 0 }); snap(); }}
                 testID="today-week-play" />
       )}
       {/* Locals of a live city only: tomorrow's Local Twist, until its deadline in their local time. */}

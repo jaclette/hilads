@@ -1,3 +1,4 @@
+import { photoRoute } from '@/lib/photoEntry';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -120,7 +121,7 @@ function WelcomeScreen({ from }: { from: WelcomeEntry }) {
           <Text style={styles.sub}>{t('welcomeAfter.subtitle')}</Text>
 
           {/* 1. Post today's photo: the challenge screen first. */}
-          <Pressable onPress={() => tap('post', () => router.push('/daily/today?source=welcome' as never))} accessibilityRole="button" testID="welcome-post"
+          <Pressable onPress={() => tap('post', () => router.push(photoRoute('welcome', true) as never))} accessibilityRole="button" testID="welcome-post"
                      style={({ pressed }) => [styles.lead, pressed && styles.pressed]}
                      accessibilityLabel={[t('welcomeAfter.startHere'), t('welcomeAfter.post'), leftLine].filter(Boolean).join('. ')}>
             <View style={styles.coverCard}>

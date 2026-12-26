@@ -1,3 +1,4 @@
+import { photoRoute } from '@/lib/photoEntry';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -23,7 +24,7 @@ export function useStepAction() {
     if (fromCard) nextStepTapped(step);
     // Step 1: the challenge screen first, where the player reads the challenge before the camera; never the camera
     // directly (owner, 2026-12-25).
-    if (step === 1) { router.push('/daily/today?source=next_step' as never); return; }
+    if (step === 1) { router.push(photoRoute('next_step', true) as never); return; }
     if (step === 2) {
       const f = state ? firstMissing(state) : null;
       router.push(`/settings/profile?source=next_step${f ? `&focus=${f}` : ''}` as never);

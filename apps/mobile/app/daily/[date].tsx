@@ -25,6 +25,7 @@ import { OriginalToggle, useOriginal } from '@/features/daily/OriginalToggle';
 import { ProposedBy } from '@/features/daily/DailyChannelCard';
 import { themeName, isPlaceTheme } from '@/features/daily/themes';
 import { useHowItWorks } from '@/features/today/useHowItWorks';
+import { photoRoute } from '@/lib/photoEntry';
 import { answerText } from '@/features/compare/format';
 import { WorldBubbles } from '@/features/challenge/WorldBubbles';
 import { answerChips } from '@/features/challenge/worldAnswers';
@@ -187,10 +188,10 @@ function Challenge({ date, openProofId, source, pushType, shareProof, commentPar
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     track('challenge_cta_tapped', { played: !!myProof });
     if (myProof) { openProof(myProof, 'challenge_mine'); return; }
-    if (!account) { router.push('/auth-gate?reason=daily_proof&returnTo=%2Fdaily%2Fproof' as never); return; }
-    // The first time: How it works before the camera (moved here from Today's button, 2026-12-25).
+    if (!account) { router.push(photoRoute('challenge_screen', false) as never); return; }
+    // The first time: How it works before the photo screen (owner, 2026-12-26: lib/photoEntry).
     if (how.intercept()) return;
-    router.push('/daily/proof' as never);
+    router.push(photoRoute('challenge_screen', true) as never);
   };
   // A chip of "The world says": its photos in the viewer (from the sheet when there, else fetched).
   const openAnswer = (ids: string[]) => {
@@ -427,7 +428,7 @@ function Challenge({ date, openProofId, source, pushType, shareProof, commentPar
       )}
 
       <ShareSheet content={inviteShare} source="sheet_after_answer" onClose={() => setInviteShare(null)} />
-      {how.sheet(() => router.push('/daily/proof' as never))}
+      {how.sheet(() => router.push(photoRoute('challenge_screen', true) as never))}
     </View>
   );
 }
