@@ -42,13 +42,18 @@ function regulars_top(array $rows, string $sort, bool $asc): array
     return array_slice($rows, 0, AdminRegulars::TOP, true);
 }
 
-function regulars_block(): string
+/**
+ * One part of the block, for its tab of Users (owner, 2026-12-26: the accounts come first, the rest in tabs):
+ * 'top' (Regulars), 'slipping' (Slipping away) or 'charts'. Each shows the period and the team switch.
+ */
+function regulars_block(string $part = 'top'): string
 {
     $P = regulars_params();
     $e = fn ($s) => ui_e((string) $s);
-    $base = ['rp' => $P['period'], 'rfrom' => $P['period'] === 'custom' ? $P['from'] : null, 'rto' => $P['period'] === 'custom' ? $P['to'] : null,
+    $tab = ['top' => 'regulars', 'slipping' => 'slipping', 'charts' => 'charts'][$part] ?? 'regulars';
+    $base = ['tab' => $tab, 'rp' => $P['period'], 'rfrom' => $P['period'] === 'custom' ? $P['from'] : null, 'rto' => $P['period'] === 'custom' ? $P['to'] : null,
              'rteam' => $P['noTeam'] ? null : '1', 'rsort' => $P['sort'] === 'active' ? null : $P['sort'], 'rdir' => $P['asc'] ? 'asc' : null];
-    $url = fn (array $over = [], string $path = '/admin/users') => $path . '?' . http_build_query(array_filter($over + $base, fn ($v) => $v !== null && $v !== '')) . ($path === '/admin/users' ? '#regulars' : '');
+    $url = fn (array $over = [], string $path = '/admin/users') => $path . '?' . http_build_query(array_filter($over + $base, fn ($v) => $v !== null && $v !== ''));
     try {
         $R = AdminRegulars::stats($P['from'], $P['to'], $P['noTeam']);
         if (isset($R['error'])) throw new \RuntimeException($R['error']);
@@ -64,7 +69,7 @@ function regulars_block(): string
 
     $h = '<div id="regulars">';
     // The period and the team switch.
-    $h .= '<form method="GET" action="/admin/users#regulars" class="toolbar" style="margin-bottom:8px">';
+    $h .= '<form method="GET" action="/admin/users" class="toolbar" style="margin-bottom:8px"><input type="hidden" name="tab" value="' . $e($tab) . '">';
     $h .= ui_tabs([
         ['7 days', $url(['rp' => '7', 'rfrom' => null, 'rto' => null]), null, $P['period'] === '7'],
         ['30 days', $url(['rp' => '30', 'rfrom' => null, 'rto' => null]), null, $P['period'] === '30'],
@@ -86,6 +91,7 @@ function regulars_block(): string
             . $e($label) . ($on ? ($P['asc'] ? ' ↑' : ' ↓') : '') . '</a></th>';
     };
     $top = regulars_top($R['rows'], $P['sort'], $P['asc']);
+    if ($part === 'top') {
     $h .= '<div class="card" style="margin-bottom:16px"><div class="card-head" style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Most regular players</h3>'
         . '<span class="hint">' . $e($day($R['from'])) . ' to ' . $e($day($R['to'])) . ' · ' . number_format($R['activeInPeriod']) . ' of ' . number_format($R['players'])
         . ' players active in the period · top ' . AdminRegulars::TOP . ' · computed ' . $e(date('H:i', (int) $R['at'])) . '</span>'
@@ -111,7 +117,9 @@ function regulars_block(): string
     }
     if (!$top) $h .= '<tr><td colspan="16" class="muted">No player active in this period.</td></tr>';
     $h .= '</tbody></table></div></div>';
+    }
 
+    if ($part === 'charts') {
     // The charts: every player of the same rules, at least the 28 days ending the period's last day.
     $days = $R['days'];
     $series = fn (callable $f) => array_combine($days, array_map($f, $days));
@@ -127,7 +135,7 @@ function regulars_block(): string
     $lostCounts = ['Share lost' => array_combine($weeks, array_map(fn ($w) => $R['lost'][$w], $weeks))];
     $weekMarks = array_map(fn ($m) => ['day' => AdminGrowth::weekOf($m['day'])] + $m, $marks);
     $grey = isset($R['lost'][$thisWeek]) ? [$thisWeek => true] : [];
-    $link = [$url(['rp' => 'custom', 'rfrom' => $days[0], 'rto' => end($days)]), 'The players behind it'];
+    $link = [$url(['tab' => 'regulars', 'rp' => 'custom', 'rfrom' => $days[0], 'rto' => end($days)]), 'The players behind it'];
     $h .= '<div class="grid-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;margin-bottom:16px">';
     $h .= admin_chart('Active days out of the last 7', $days, $b, ['stack' => $names, 'bars' => $names, 'marks' => $marks, 'height' => 220, 'link' => $link,
         'note' => 'Each day: the players active in the 7 days ending that day, by how many of those 7 days they were active.']);
@@ -135,9 +143,11 @@ function regulars_block(): string
         'note' => 'Active that day. New: signed up that day. Returning: also active in the 7 days before. Reactivated: not active in the 7 days before.']);
     $h .= admin_chart('Players lost per week', $weeks, $lostS + $lostShare, ['bars' => ['Lost'], 'week' => true, 'units' => ['Share lost' => '%'], 'hidden' => ['Share lost'],
         'counts' => $lostCounts, 'marks' => $weekMarks, 'grey' => $grey, 'greyNote' => 'this week is not over', 'height' => 220,
-        'link' => [$url() . '-slipping', 'Slipping away'], 'note' => 'Active the week before (Monday to Sunday) and not that week. The hover box: of the players active the week before.']);
+        'link' => [$url(['tab' => 'slipping']), 'Slipping away'], 'note' => 'Active the week before (Monday to Sunday) and not that week. The hover box: of the players active the week before.']);
     $h .= '</div>';
+    }
 
+    if ($part === 'slipping') {
     // Slipping away.
     $h .= '<div class="card" id="regulars-slipping" style="margin-bottom:16px"><div class="card-head" style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Slipping away</h3>'
         . '<span class="hint">Active on at least 3 days from ' . $e($day(AdminSignups::shift($R['today'], -20))) . ' to ' . $e($day(AdminSignups::shift($R['today'], -14)))
@@ -154,6 +164,7 @@ function regulars_block(): string
     }
     if (!$R['slipping']) $h .= '<tr><td colspan="10" class="muted">Nobody: every player active then came back since.</td></tr>';
     $h .= '</tbody></table></div></div>';
+    }
     return $h . '</div>';
 }
 
