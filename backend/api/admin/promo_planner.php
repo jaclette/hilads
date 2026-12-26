@@ -147,7 +147,7 @@ admin_nav('/admin/promo');
 ?>
 <style>
 .pp-facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
-.pp-today{border:2px solid var(--accent,#e86520)}
+.pp-today{border:2px solid var(--brand)}
 .pp-post{padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
 .pp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pp-row select,.pp-row input{width:auto}
@@ -155,18 +155,18 @@ admin_nav('/admin/promo');
 .pp-dot{display:inline-block;width:10px;height:10px;border-radius:50%}
 .pp-lab{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;margin-top:4px}
 .pp-post textarea,.pp-post .pp-more input{width:100%;font:inherit}
-.pp-out{white-space:pre-wrap;margin:0;padding:8px 10px;border-radius:8px;background:var(--bg-soft,rgba(127,127,127,.1));font:inherit;font-size:14px}
-.pp-link{display:block;padding:6px 10px;border-radius:8px;background:var(--bg-soft,rgba(127,127,127,.1));word-break:break-all}
-.pp-warn{margin:0;padding:0;list-style:none}.pp-warn li{color:#b45309;font-size:13px;font-weight:600}.pp-warn li::before{content:'⚠ '}
+.pp-out{white-space:pre-wrap;margin:0;padding:8px 10px;border-radius:8px;background:var(--surface-2);font:inherit;font-size:14px}
+.pp-link{display:block;padding:6px 10px;border-radius:8px;background:var(--surface-2);word-break:break-all}
+.pp-warn{margin:0;padding:0;list-style:none}.pp-warn li{color:var(--warn);font-size:13px;font-weight:600}.pp-warn li::before{content:'⚠ '}
 .pp-foot form{margin:0}
-.pp-count{margin-left:auto;font-weight:600;font-size:12px;color:var(--muted,#6b7280)}.pp-count.is-over{color:#b91c1c}
+.pp-count{margin-left:auto;font-weight:600;font-size:12px;color:var(--muted)}.pp-count.is-over{color:var(--bad)}
 .pp-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:16px}
-.pp-day{min-height:120px;padding:8px;border-radius:10px;background:var(--bg-soft,rgba(127,127,127,.08))}
-.pp-day.is-today{outline:2px solid var(--accent,#e86520)}
+.pp-day{min-height:120px;padding:8px;border-radius:10px;background:var(--surface-2)}
+.pp-day.is-today{outline:2px solid var(--brand)}
 .pp-day h3{font-size:13px;margin:0 0 6px}
-.pp-mini{display:block;margin-bottom:6px;font-size:13px;padding:6px;border-radius:8px;background:var(--card,#fff);color:inherit;text-decoration:none}
-.pp-mini.is-open{outline:2px solid var(--accent,#e86520)}
-.pp-chip{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(127,127,127,.18)}
+.pp-mini{display:block;margin-bottom:6px;font-size:13px;padding:6px;border-radius:8px;background:var(--surface);color:inherit;text-decoration:none}
+.pp-mini.is-open{outline:2px solid var(--brand)}
+.pp-chip{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--surface-2)}
 .pp-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 @media (max-width:1100px){.pp-week{grid-template-columns:1fr}}
 </style>
@@ -308,9 +308,9 @@ admin_nav('/admin/promo');
     say.textContent = 'Saving…';
     fetch(location.pathname, { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (!d.ok) { say.textContent = d.error || 'Not saved'; say.style.color = '#b91c1c'; return; }
+      .then(function (d) { if (!d.ok) { say.textContent = d.error || 'Not saved'; say.style.color = 'var(--bad)'; return; }
         say.style.color = ''; say.textContent = 'Saved'; apply(card, d); setTimeout(function () { say.textContent = ''; }, 1500); })
-      .catch(function () { say.textContent = 'Not saved (network)'; say.style.color = '#b91c1c'; });
+      .catch(function () { say.textContent = 'Not saved (network)'; say.style.color = 'var(--bad)'; });
   }
   // Week: a card opens its post under the calendar (one at a time); a link to #p-… opens it too.
   function open(id) {

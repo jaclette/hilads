@@ -110,7 +110,7 @@ admin_nav('/admin/challenges');
     ?>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <h1 class="page-title" style="margin-bottom:0">
-            <span class="badge" style="background:#ef444422;color:var(--bad);border:1px solid #ef444455">Challenges</span>
+            <span class="badge b-bad">Challenges</span>
             <?= htmlspecialchars($cityRow['name'] ?? '(untitled)', ENT_QUOTES) ?>
             <span style="color:var(--faint);font-size:14px;font-weight:400"><?= number_format(count($items)) ?> challenges · <?= htmlspecialchars($rangeLabel, ENT_QUOTES) ?></span>
         </h1>
@@ -149,13 +149,13 @@ admin_nav('/admin/challenges');
                     <td style="color:var(--faint);white-space:nowrap"><?= date('M d, H:i', (int) $it['created_ts']) ?></td>
                     <td class="td-clip" title="<?= htmlspecialchars($it['title'], ENT_QUOTES) ?>">
                         <?= $icon ?> <strong><?= htmlspecialchars($it['title'], ENT_QUOTES) ?></strong>
-                        <?php if ($intl): ?><span class="badge" style="background:#38bdf822;color:var(--info);border:1px solid #38bdf855;margin-left:4px">🌐</span><?php endif; ?>
+                        <?php if ($intl): ?><span class="badge b-info" style="margin-left:4px">🌐</span><?php endif; ?>
                         <?php if ($isGroup): ?>
-                            <span class="badge" style="background:#a78bfa22;color:var(--violet);border:1px solid #a78bfa55;margin-left:4px">GROUP</span>
-                            <span class="badge" style="background:#ffffff11;color:var(--muted);border:1px solid #ffffff22;margin-left:4px"><?= $usesProof ? '📸 photo' : '📍 meet' ?></span>
-                            <span class="badge" style="background:#ffffff11;color:var(--muted);border:1px solid #ffffff22;margin-left:4px">👥 <?= $pcount ?></span>
+                            <span class="badge b-violet" style="margin-left:4px">GROUP</span>
+                            <span class="badge b-mute" style="margin-left:4px"><?= $usesProof ? '📸 photo' : '📍 meet' ?></span>
+                            <span class="badge b-mute" style="margin-left:4px">👥 <?= $pcount ?></span>
                         <?php else: ?>
-                            <span class="badge" style="background:#ffffff0d;color:var(--faint);border:1px solid #ffffff14;margin-left:4px"><?= $usesProof ? '📸 photo' : '📍 meet' ?> · 1-1</span>
+                            <span class="badge b-mute" style="margin-left:4px"><?= $usesProof ? '📸 photo' : '📍 meet' ?> · 1-1</span>
                         <?php endif; ?>
                     </td>
                     <td style="color:var(--faint)"><?= htmlspecialchars($TYPE_LABEL[$it['challenge_type']] ?? ($it['challenge_type'] ?? '-'), ENT_QUOTES) ?></td>
@@ -164,7 +164,7 @@ admin_nav('/admin/challenges');
                         <?php if ($deleted): ?>
                             <span class="badge badge-deleted">Deleted</span>
                         <?php elseif ($it['status'] === 'validated'): ?>
-                            <span class="badge" style="background:#22c55e22;color:var(--ok);border:1px solid #22c55e33">✓ Validated</span>
+                            <span class="badge b-ok">✓ Validated</span>
                         <?php else: ?>
                             <span class="badge badge-active">Open</span>
                         <?php endif; ?>

@@ -220,7 +220,7 @@ admin_nav('/admin/hi-questions');
       <span class="hint">One question a day for every city chat, from its day. Comparable: 3 to 6 quick answers in order (the board's order); local tip: free text. A day with no question here uses the rotation below. A question without a day is kept in reserve. Changed text or answers are translated again on save (ANTHROPIC_API_KEY).</span></div>
     <div class="table-wrapper"><table class="data"><thead><tr><th style="width:110px">Day</th><th style="width:110px">Type</th><th>Question</th><th>Quick answers</th><th style="width:70px">Languages</th><th style="width:60px">On</th><th style="width:80px"></th></tr></thead><tbody>
       <?php foreach ($planned as $r): $cs = json_decode((string) ($r['choices'] ?? ''), true) ?: []; $tr = json_decode((string) ($r['i18n'] ?? ''), true) ?: []; ?>
-        <tr<?= $r['day'] === $today ? ' style="background:var(--tint, rgba(232,101,32,.08))"' : '' ?>>
+        <tr<?= $r['day'] === $today ? ' class="row-on"' : '' ?>>
           <td><?= $r['day'] ? $esc($r['day']) . ($r['day'] === $today ? ' <span class="faint">today</span>' : '') : '<span class="faint">reserve</span>' ?></td>
           <td><?= $r['kind'] === 'comparable' ? 'Comparable' : 'Local tip' ?></td>
           <td style="white-space:normal"><?= $esc($r['text']) ?></td>

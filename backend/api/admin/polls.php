@@ -104,7 +104,7 @@ admin_nav('/admin/polls');
     <div class="card-head"><h2>Polls</h2></div>
     <div class="table-wrapper"><table class="data"><thead><tr><th>Question</th><th style="width:90px">Answers</th><th style="width:200px">Dates</th><th style="width:230px">Switch</th></tr></thead><tbody>
     <?php foreach ($polls as $p): $q = json_decode((string) $p['question'], true); ?>
-      <tr<?= $sel && $sel['id'] === (int) $p['id'] ? ' style="background:var(--surface2, #f6f3f0)"' : '' ?>>
+      <tr<?= $sel && $sel['id'] === (int) $p['id'] ? ' class="row-on"' : '' ?>>
         <td><a href="/admin/polls?id=<?= (int) $p['id'] ?>"><?= $esc(Polls::text($q, 'en')) ?></a> <span class="muted">· <?= count($q ?? []) ?> languages</span></td>
         <td><?= (int) $p['votes'] ?></td>
         <td class="muted"><?= $p['started_at'] ? 'On since ' . $esc(substr((string) $p['started_at'], 0, 16)) : 'Never on' ?><?= $p['ended_at'] && !$p['active'] ? '<br>Off since ' . $esc(substr((string) $p['ended_at'], 0, 16)) : '' ?><?= $p['pushed_at'] ? '<br>Push sent ' . $esc(substr((string) $p['pushed_at'], 0, 16)) : '' ?></td>

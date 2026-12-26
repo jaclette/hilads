@@ -29,7 +29,7 @@ $highlight = DwStudio::settings()['countries_always_included'];
 </div>
 
 <?php if ($clip === null): ?>
-    <div class="worlds-warn" style="background:#2a0f0f;border-color:#7f1d1d;color:#f87171">🚩 <strong>No clip yet.</strong> Find one below ("Find another clip") before rendering.</div>
+    <div class="worlds-warn" style="background:var(--bad-soft);border-color:var(--bad);color:var(--bad)">🚩 <strong>No clip yet.</strong> Find one below ("Find another clip") before rendering.</div>
 <?php elseif (!empty($clip['ai_generated'])): ?>
     <div class="worlds-warn">🤖 <strong>AI-generated clip:</strong> turn on the AI label (TikTok "AI-generated content", Instagram "AI info") when you publish.</div>
 <?php endif; ?>
@@ -76,10 +76,10 @@ $highlight = DwStudio::settings()['countries_always_included'];
                     <?php endif; ?>
                     <label class="worlds-muted"><input type="checkbox" id="rx-ai"<?= !empty($clip['ai_generated']) ? ' checked' : '' ?>> AI-generated (the AI label is needed when publishing)</label>
                 <?php else: ?>
-                    <p style="color:#f87171">No clip.</p>
+                    <p style="color:var(--bad)">No clip.</p>
                 <?php endif; ?>
             </div>
-            <details id="rx-find"<?= $clip === null ? ' open' : '' ?> style="margin-top:10px"><summary style="cursor:pointer;color:#FF7A3C">Find another clip</summary>
+            <details id="rx-find"<?= $clip === null ? ' open' : '' ?> style="margin-top:10px"><summary style="cursor:pointer;color:var(--brand-text)">Find another clip</summary>
                 <div style="display:flex;gap:6px;margin:8px 0">
                     <input type="text" id="rx-query" value="<?= wh((string) ($c['clip_query'] ?? '')) ?>" placeholder="shocked face" style="flex:1">
                     <button type="button" class="btn btn-secondary btn-sm" id="rx-search">Search Pixabay</button>
@@ -163,7 +163,7 @@ $highlight = DwStudio::settings()['countries_always_included'];
 .rx-screen .sticker { position:absolute; left:40px; background:#FFC93C; border-radius:24px; padding:11px 24px 7px; box-shadow:0 7px 0 #C9940F; white-space:nowrap;
                       font:800 40px 'Baloo 2', 'Be Vietnam Pro', sans-serif; transform:rotate(-4deg); transform-origin:10% 100%; }
 .rx-screen .ask { position:absolute; left:48px; width:892px; height:62px; display:flex; align-items:center; justify-content:space-between; gap:14px;
-                  background:#fff; border-radius:24px; padding:0 10px 0 22px; box-sizing:border-box; box-shadow:0 5px 0 rgba(150,90,40,.16);
+                  background:#fff; border-radius:24px; padding:0 10px 0 22px; box-sizing:border-box; box-shadow:0 5px 0 rgba(150,90,40,.16);  /* theme-fixed: the video slide */
                   font-family:'Baloo 2', 'Be Vietnam Pro', sans-serif; font-weight:800; }
 .rx-screen .ask b { font-size:32px; white-space:nowrap; }
 .rx-screen .ask span { background:#C24E1C; color:#fff; font-size:30px; border-radius:18px; padding:8px 20px 3px; box-shadow:0 5px 0 #8A330F; white-space:nowrap; }
@@ -189,13 +189,13 @@ $highlight = DwStudio::settings()['countries_always_included'];
 .rx-screen .mark i { font-style:normal; font-weight:800; letter-spacing:2px; color:#C24E1C; }
 .rx-screen .safe { position:absolute; left:0; top:1600px; width:1080px; height:320px; background:repeating-linear-gradient(45deg, rgba(0,0,0,.04) 0 12px, transparent 12px 24px); }
 .rx-rows { width:100%; border-collapse:collapse; }
-.rx-rows th { text-align:left; color:#888; font-size:12px; font-weight:600; padding:2px 4px; }
+.rx-rows th { text-align:left; color:var(--faint); font-size:12px; font-weight:600; padding:2px 4px; }
 .rx-rows td { padding:2px 4px; }
-.rx-rows input { width:100%; background:#111; border:1px solid #333; color:#eee; padding:5px 6px; border-radius:5px; font-size:13px; }
+.rx-rows input { width:100%; background:var(--surface-2); border:1px solid var(--line); color:var(--text); padding:5px 6px; border-radius:5px; font-size:13px; }
 .rx-rows td:nth-child(1) { width:56px; } .rx-rows td:nth-child(2) { width:56px; } .rx-rows td:nth-child(4) { width:90px; } .rx-rows td:nth-child(5) { width:60px; } .rx-rows td:nth-child(6), .rx-rows td:nth-child(7) { width:26px; } .rx-rows td:nth-child(8) { width:28px; }
 .rx-rows input[type=checkbox] { width:auto; }
 .rx-options { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin:10px 0; }
-.rx-options .opt { background:#151515; border:1px solid #262626; border-radius:8px; padding:6px; font-size:12px; color:#aaa; }
+.rx-options .opt { background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:6px; font-size:12px; color:var(--muted); }
 .rx-options video { display:block; width:100%; height:auto; aspect-ratio:1080/640; object-fit:cover; border-radius:6px; background:#000; }
 </style>
 <script>
@@ -296,7 +296,7 @@ $highlight = DwStudio::settings()['countries_always_included'];
     const st = document.getElementById('rx-layout-state');
     st.textContent = 'saving…';
     try { await api({ action: 'update_field', package_id: pkgId, path: 'layout', value: b.dataset.layout }); location.reload(); }
-    catch (e) { st.textContent = e.message; st.style.color = '#f87171'; }
+    catch (e) { st.textContent = e.message; st.style.color = 'var(--bad)'; }
   }));
 
   // Classic / quiz: saved like a field, then the page reloads (the labels and PNGs follow the mode).
@@ -304,7 +304,7 @@ $highlight = DwStudio::settings()['countries_always_included'];
     const st = document.getElementById('rx-mode-state');
     st.textContent = 'saving…';
     try { await api({ action: 'update_field', package_id: pkgId, path: 'mode', value: b.dataset.mode }); location.reload(); }
-    catch (e) { st.textContent = e.message; st.style.color = '#f87171'; }
+    catch (e) { st.textContent = e.message; st.style.color = 'var(--bad)'; }
   }));
 
   // The rows table.

@@ -322,7 +322,7 @@ admin_nav('/admin/users');
     padding:4px 10px; border:1px solid var(--line); border-radius:5px;
     font-size:12px; color:var(--faint); cursor:pointer;
 }
-.interest-item:has(input:checked) { border-color:var(--brand); color:var(--brand-text); background:rgba(255,122,60,.08); }
+.interest-item:has(input:checked) { border-color:var(--brand); color:var(--brand-text); background:var(--brand-soft); }
 .interest-item input[type=checkbox] { display:none; }
 </style>
 

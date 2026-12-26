@@ -30,7 +30,7 @@ $num = static fn($v): string => $v === null || $v === '' ? '' : rtrim(rtrim(numb
 </div>
 
 <?php if ($clip === null): ?>
-    <div class="worlds-warn" style="background:#2a0f0f;border-color:#7f1d1d;color:#f87171">🚩 <strong>No clip yet.</strong> On the Mac: <code>cd tools/promo && npm run worlds -- <?= wh($day) ?> --clip &lt;file.mp4&gt;</code> (uploads our own clip, no credit on screen, then renders).</div>
+    <div class="worlds-warn" style="background:var(--bad-soft);border-color:var(--bad);color:var(--bad)">🚩 <strong>No clip yet.</strong> On the Mac: <code>cd tools/promo && npm run worlds -- <?= wh($day) ?> --clip &lt;file.mp4&gt;</code> (uploads our own clip, no credit on screen, then renders).</div>
 <?php elseif (!empty($clip['ai_generated'])): ?>
     <div class="worlds-warn">🤖 <strong>AI-generated clip:</strong> turn on the AI label when you publish.</div>
 <?php endif; ?>
@@ -73,7 +73,7 @@ $num = static fn($v): string => $v === null || $v === '' ? '' : rtrim(rtrim(numb
         <?php if ($clip !== null): ?>
             <p class="worlds-muted">Own footage (uploaded from the Mac)<?= trim((string) ($clip['credit'] ?? '')) !== '' ? ' · ' . wh($clip['credit']) : '' ?> · <?= !empty($clip['ai_generated']) ? 'AI-generated' : 'not AI-generated' ?> · no credit on screen.</p>
         <?php else: ?>
-            <p style="color:#f87171">No clip.</p>
+            <p style="color:var(--bad)">No clip.</p>
         <?php endif; ?>
         <p class="worlds-muted">Timings are seconds into the clip. One caption at a time, none past the freeze; the last caption stays through the punch-in. The freeze texts follow one another (never together), the first <?= wh(number_format(0.2, 1)) ?> s after the freeze; the mark comes under the last one.</p>
         <p class="worlds-muted">Zoom: x, y = the subject's point (fractions of the frame), scale 1 to <?= wh((string) DwMoment::MAX_ZOOM) ?> (phone footage stays sharp up to about ×2), target y = where the subject ends on the screen.</p>
@@ -144,7 +144,7 @@ $num = static fn($v): string => $v === null || $v === '' ? '' : rtrim(rtrim(numb
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const accent = (text, a) => {
     const at = a ? text.toLowerCase().indexOf(a.toLowerCase()) : -1;
-    return at < 0 ? esc(text) : esc(text.slice(0, at)) + `<span style="color:#FFC93C;font-size:1.15em">${esc(text.slice(at, at + a.length))}</span>` + esc(text.slice(at + a.length));
+    return at < 0 ? esc(text) : esc(text.slice(0, at)) + `<span style="color:#FFC93C;font-size:1.15em">${esc(text.slice(at, at + a.length))}</span>` + esc(text.slice(at + a.length));  // theme-fixed: the slide's gold highlight, as the video shows it
   };
   function model() {
     const caps = [];

@@ -173,7 +173,7 @@ echo flash_html();
             <tbody>
             <?php $lastDay = null; foreach ($rows as $r):
                 if ($view === 'daily' && $r['day'] !== $lastDay): $lastDay = $r['day']; ?>
-                <tr><td colspan="<?= $kind === 'photo' ? 6 : 5 ?>" style="background:var(--surface-2,#f6f6f6);font-weight:600"><?= ui_e($r['day']) ?> · <?= number_format($byDay[$r['day']] ?? 0) ?></td></tr>
+                <tr><td colspan="<?= $kind === 'photo' ? 6 : 5 ?>" style="background:var(--surface-2);font-weight:600"><?= ui_e($r['day']) ?> · <?= number_format($byDay[$r['day']] ?? 0) ?></td></tr>
             <?php endif;
                 $isNew = $seenTs > 0 && (int) $r['ts'] > $seenTs; ?>
                 <tr>

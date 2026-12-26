@@ -25,7 +25,7 @@ foreach ($cities as $r) { $maxCnt = max($maxCnt, (int) $r['cnt']); }
            onmouseover="this.style.opacity=0.8" onmouseout="this.style.opacity=1">
             <span style="width:150px;flex-shrink:0;color:var(--text);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><?php if (isset($isoFlag) && !empty($c['country'])) { $f = $isoFlag($c['country']); if ($f) echo $f . ' '; } ?><?= htmlspecialchars($c['name'] ?? '(untitled)', ENT_QUOTES) ?></span>
             <?php $fill = $barColors[$c['id']] ?? 'linear-gradient(90deg,#FF7A3C,#C24A38)'; ?>
-            <span style="flex:1;height:18px;background:rgba(255,255,255,0.05);border-radius:5px;overflow:hidden">
+            <span style="flex:1;height:18px;background:var(--surface-2);border-radius:5px;overflow:hidden">
                 <span style="display:block;height:100%;width:<?= $pct ?>%;background:<?= $fill ?>;border-radius:5px"></span>
             </span>
             <span style="width:46px;text-align:right;color:var(--text);font-weight:700;font-size:13px"><?= number_format($cnt) ?></span>

@@ -23,7 +23,7 @@ $stills = ['still_url' => 'PNG 01 (the question)', 'still2_url' => 'PNG 02 (the 
 </div>
 
 <?php if ($clip === null): ?>
-    <div class="worlds-warn" style="background:#2a0f0f;border-color:#7f1d1d;color:#f87171">🚩 <strong>No clip yet.</strong> On the Mac: <code>cd tools/promo && npm run worlds -- <?= wh($topic['date']) ?> --clip &lt;file.mp4&gt;</code> (uploads our own clip, no credit on screen, then renders).</div>
+    <div class="worlds-warn" style="background:var(--bad-soft);border-color:var(--bad);color:var(--bad)">🚩 <strong>No clip yet.</strong> On the Mac: <code>cd tools/promo && npm run worlds -- <?= wh($topic['date']) ?> --clip &lt;file.mp4&gt;</code> (uploads our own clip, no credit on screen, then renders).</div>
 <?php elseif (!empty($clip['ai_generated'])): ?>
     <div class="worlds-warn">🤖 <strong>AI-generated clip:</strong> turn on the AI label when you publish.</div>
 <?php endif; ?>
@@ -68,7 +68,7 @@ $stills = ['still_url' => 'PNG 01 (the question)', 'still2_url' => 'PNG 02 (the 
         <?php if ($clip !== null): ?>
             <p class="worlds-muted">Own footage (uploaded from the Mac)<?= trim((string) ($clip['credit'] ?? '')) !== '' ? ' · ' . wh($clip['credit']) : '' ?> · <?= !empty($clip['ai_generated']) ? 'AI-generated' : 'not AI-generated' ?> · no credit on screen · silent.</p>
         <?php else: ?>
-            <p style="color:#f87171">No clip.</p>
+            <p style="color:var(--bad)">No clip.</p>
         <?php endif; ?>
         <p class="worlds-muted">The preview is simplified: the video's layout, sizes and timing come from the Mac's render (tools/promo/src/Where.jsx).</p>
     </div>
@@ -121,7 +121,7 @@ $stills = ['still_url' => 'PNG 01 (the question)', 'still2_url' => 'PNG 02 (the 
   // The accent words in the brand yellow, as Where.jsx draws them.
   const accent = (text, a) => {
     const at = a ? text.toLowerCase().indexOf(a.toLowerCase()) : -1;
-    return at < 0 ? esc(text) : esc(text.slice(0, at)) + `<span style="color:#FFC93C;font-size:1.15em">${esc(text.slice(at, at + a.length))}</span>` + esc(text.slice(at + a.length));
+    return at < 0 ? esc(text) : esc(text.slice(0, at)) + `<span style="color:#FFC93C;font-size:1.15em">${esc(text.slice(at, at + a.length))}</span>` + esc(text.slice(at + a.length));  // theme-fixed: the slide's gold highlight, as the video shows it
   };
   function draw() {
     let choices = [];

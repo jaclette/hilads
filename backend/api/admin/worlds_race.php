@@ -57,7 +57,7 @@ $secs = DwRace::videoSeconds($c);
             <h3 style="margin-bottom:8px"><?= $y === $years[0] ? 'First year' : 'Final ranking' ?> · <?= (int) $y ?><?= (int) ($c['banner_year'] ?? 0) === $y ? ' · banner' : '' ?></h3>
             <?php foreach ($top as $i => [$country, $flag, $v]): ?>
                 <div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px">
-                    <span style="width:18px;text-align:right;color:#888"><?= $i + 1 ?></span><span><?= wh($flag) ?></span>
+                    <span style="width:18px;text-align:right;color:var(--faint)"><?= $i + 1 ?></span><span><?= wh($flag) ?></span>
                     <span style="width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><?= wh($country) ?></span>
                     <span style="flex:1"><span style="display:block;height:10px;border-radius:5px;background:#F2783A;width:<?= round(100 * $v / $max, 1) ?>%"></span></span>
                     <span style="width:64px;text-align:right;font-weight:700"><?= wh((string) ($c['value_prefix'] ?? '')) ?><?= wh(number_format($v, (int) ($c['decimals'] ?? 1))) ?><?= !empty($c['unit']) ? ' ' . wh($c['unit']) : '' ?></span>

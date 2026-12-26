@@ -555,7 +555,7 @@ admin_nav('/admin/launch-season');
 .ls-grid label { display:flex; flex-direction:column; gap:4px; color:var(--muted); font-size:12px; }
 .ls-grid input { background:var(--surface); border:1px solid var(--line); color:var(--text); padding:6px 8px; border-radius:5px; }
 .ls-bar { height:14px; background:var(--surface-2); border-radius:7px; overflow:hidden; max-width:520px; }
-.ls-bar i { display:block; height:100%; background:#FF7A3C; }
+.ls-bar i { display:block; height:100%; background:var(--brand); }
 .ls-muted { color:var(--faint); font-size:12px; }
 .ls-inline { display:inline-flex; gap:6px; align-items:center; margin:0; }
 .ls-inline input[type=text] { background:var(--surface); border:1px solid var(--line); color:var(--text); padding:4px 6px; border-radius:4px; width:180px; }
@@ -1020,7 +1020,7 @@ admin_nav('/admin/launch-season');
           var v = input.value.trim().replace(/^@/, '').toLowerCase();
           var hit = rows.filter(function (r) { return r.username.toLowerCase() === v; })[0];
           pick.textContent = hit ? '✓ @' + hit.username + ' — ' + line(hit) : (v.length >= 2 ? 'Pick an account from the list' : '');
-          pick.style.color = hit ? '#4ade80' : '';
+          pick.style.color = hit ? 'var(--ok)' : '';
           add.disabled = !hit;
         }
         input.addEventListener('input', function () {

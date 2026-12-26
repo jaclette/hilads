@@ -45,7 +45,7 @@ admin_nav('/admin/messages/hilads');
       <thead><tr><th>Player</th><th>Last message</th><th>When (UTC)</th><th>New</th><th></th></tr></thead>
       <tbody>
       <?php foreach ($chats as $c): ?>
-        <tr<?= $c['id'] === $cid ? ' style="background:var(--row-hover,#f6f1e8)"' : '' ?>>
+        <tr<?= $c['id'] === $cid ? ' class="row-on"' : '' ?>>
           <td>@<?= $esc($c['username'] ?: $c['display_name']) ?><?= $c['source'] === 'winner' ? ' <span class="badge b-warn">winner</span>' : '' ?></td>
           <td><?= $c['last_mine'] ? '<span class="daily-muted">You: </span>' : '' ?><?= $esc(mb_strimwidth((string) $c['last'], 0, 90, '…')) ?></td>
           <td class="td-mono"><?= $c['last_at'] ? $esc(gmdate('D j M H:i', (int) $c['last_at'])) : '–' ?></td>
@@ -64,7 +64,7 @@ admin_nav('/admin/messages/hilads');
       <?php if ($who['id']): ?> · <a href="/admin/users/<?= $esc($who['id']) ?>">profile</a><?php endif; ?></h3>
     <?php foreach ($messages as $m): $mine = $m['sender_id'] === $hilads; ?>
       <div style="margin:6px 0;display:flex;<?= $mine ? 'justify-content:flex-end' : '' ?>">
-        <div style="max-width:70%;padding:8px 12px;border-radius:12px;<?= $mine ? 'background:#FCE8DC' : 'background:#F1F1F1' ?>">
+        <div style="max-width:70%;padding:8px 12px;border-radius:12px;<?= $mine ? 'background:var(--brand-soft);color:var(--text)' : 'background:var(--surface-2);color:var(--text)' ?>">
           <div class="daily-muted" style="font-size:12px"><?= $mine ? '@hilads' : '@' . $esc($who['username'] ?: $who['display_name']) ?> · <?= $esc(gmdate('D j M H:i', strtotime((string) $m['created_at']))) ?> UTC</div>
           <?php if ($m['deleted_at']): ?><em class="daily-muted">deleted</em>
           <?php elseif ($m['type'] === 'image'): ?><a href="<?= $esc($m['image_url']) ?>" target="_blank" rel="noopener">photo</a>

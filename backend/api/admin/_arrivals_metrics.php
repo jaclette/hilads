@@ -115,7 +115,7 @@ function arrivals_bars(array $rows, int $total): string
         $share = $total > 0 ? round($n / $total * 100) : 0;
         $h .= '<div style="display:flex;align-items:center;gap:10px;padding:5px 0">'
             . '<span style="width:150px;flex:none;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' . $label . '</span>'
-            . '<span style="flex:1;height:14px;background:var(--surface-2);border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:' . $pct . '%;background:var(--accent, #FF7A3C);border-radius:4px"></span></span>'
+            . '<span style="flex:1;height:14px;background:var(--surface-2);border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:' . $pct . '%;background:var(--brand);border-radius:4px"></span></span>'
             . '<span style="width:84px;text-align:right;font-size:13px;font-weight:700">' . number_format($n) . ' <span style="color:var(--faint);font-weight:600">' . $share . '%</span></span></div>';
     }
     return $h;

@@ -179,7 +179,7 @@ admin_nav('/admin/campaigns');
 .scope-toggle { display:flex; gap:8px; }
 .scope-toggle label { flex:1; text-align:center; padding:10px; border:1px solid var(--line); border-radius:6px; cursor:pointer; color:var(--muted); }
 .scope-toggle input { display:none; }
-.scope-toggle label:has(input:checked) { background:rgba(255,122,60,.2); border-color:var(--brand); color:var(--brand-text); }
+.scope-toggle label:has(input:checked) { background:var(--brand-soft); border-color:var(--brand); color:var(--brand-text); }
 #target-city-group { display:none; }
 </style>
 

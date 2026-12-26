@@ -54,11 +54,11 @@ function prepare_html(string $body): string
 function email_wrap(string $innerHtml): string
 {
     $font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-    return '<div style="margin:0;padding:24px 12px;background:#f4f4f5;">'
-         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f5;">'
+    return '<div style="margin:0;padding:24px 12px;background:#f4f4f5;">'   // theme-fixed: the email as players receive it
+         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f5;">'   // theme-fixed: the email as players receive it
          . '<tr><td align="center">'
-         . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:12px;">'
-         . '<tr><td style="padding:32px;font-family:' . $font . ';font-size:16px;line-height:1.6;color:#1a1a1a;">'
+         . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:12px;">'   // theme-fixed: the email as players receive it
+         . '<tr><td style="padding:32px;font-family:' . $font . ';font-size:16px;line-height:1.6;color:#1a1a1a;">'   // theme-fixed: the email as players receive it
          . $innerHtml
          . '</td></tr></table>'
          . '</td></tr></table>'

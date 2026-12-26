@@ -190,7 +190,7 @@ document.getElementById('worlds-import').addEventListener('submit', async (e) =>
             const { report } = await res.json();
             const bad = report.filter((r) => !r.ok && !r.skipped);
             failed += bad.length;
-            li.style.color = bad.length ? '#f87171' : report.some((r) => r.skipped) ? '#fbbf24' : '#4ade80';
+            li.style.color = bad.length ? 'var(--bad)' : report.some((r) => r.skipped) ? 'var(--warn)' : 'var(--ok)';
             li.textContent = report.map((r) => r.ok
                 ? `${r.date}: ✓ ${r.text ? `text only (version ${r.version} updated, slides redrawn)` : `version ${r.version}`}`
                 : r.skipped ? `${r.date}: skipped: ${r.errors.join(' ')}` : `${r.date}: not imported: ${r.errors.join(' ')}`).join(' · ') || `${file.name}: nothing in it`;
@@ -204,7 +204,7 @@ document.getElementById('worlds-import').addEventListener('submit', async (e) =>
             }
         } catch (err) {
             failed++;
-            li.style.color = '#f87171';
+            li.style.color = 'var(--bad)';
             li.textContent = `${file.name}: failed (${err.message})`;
         }
     }

@@ -19,7 +19,7 @@ declare(strict_types=1);
 .dsc-seg:hover::after {
   content: attr(data-tip);
   position:absolute; bottom:140%; left:50%; transform:translateX(-50%);
-  background:#000; color:#fff; padding:4px 9px; border-radius:6px;
+  background:var(--text); color:var(--bg); padding:4px 9px; border-radius:6px;
   font-size:12px; font-weight:600; white-space:nowrap; z-index:30;
   pointer-events:none; border:1px solid var(--line-strong);
 }
@@ -51,7 +51,7 @@ declare(strict_types=1);
         ?>
         <div style="display:flex;align-items:center;gap:12px;padding:5px 0">
             <span style="width:90px;flex-shrink:0;color:var(--muted);font-size:12px;white-space:nowrap"><?= $cursor->format('D M d') ?></span>
-            <span style="flex:1;height:18px;background:rgba(255,255,255,0.05);border-radius:5px;display:flex">
+            <span style="flex:1;height:18px;background:var(--surface-2);border-radius:5px;display:flex">
                 <?php foreach ($cityColor as $cid => $col):
                     $cnt = $daily[$day][$cid] ?? 0;
                     if ($cnt <= 0) continue;

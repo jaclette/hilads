@@ -147,7 +147,7 @@ admin_nav('/admin/arrivals');
     ?>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <h1 class="page-title" style="margin-bottom:0">
-            <span class="badge" style="background:#3b82f622;color:var(--info);border:1px solid #3b82f655">City</span>
+            <span class="badge b-info">City</span>
             <?php $chFlag = $isoFlag($ch['country'] ?? ''); if ($chFlag) echo '<span style="margin-right:2px">' . $chFlag . '</span> '; ?><?= htmlspecialchars(people_city($ch['name'] ?? '') ?: '(untitled)', ENT_QUOTES) ?>
             <span style="color:var(--faint);font-size:14px;font-weight:400"><?= number_format($total) ?> arrivals · <?= htmlspecialchars($rangeLabel, ENT_QUOTES) ?></span>
         </h1>

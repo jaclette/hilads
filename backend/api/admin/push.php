@@ -700,7 +700,7 @@ admin_nav('/admin/push');
                     <td><?= htmlspecialchars($audienceText, ENT_QUOTES) ?></td>
                     <td style="text-align:right"><?= number_format((int)$r['recipient_count']) ?></td>
                     <td style="text-align:right;color:var(--ok)"><?= number_format((int)$r['delivered_count']) ?></td>
-                    <td style="text-align:right;color:<?= ((int)$r['failed_count']) > 0 ? '#f87171' : '#666' ?>"><?= number_format((int)$r['failed_count']) ?></td>
+                    <td style="text-align:right;color:<?= ((int)$r['failed_count']) > 0 ? 'var(--bad)' : 'var(--faint)' ?>"><?= number_format((int)$r['failed_count']) ?></td>
                     <td style="color:<?= $statusColor ?>"><?= htmlspecialchars((string)$r['status'], ENT_QUOTES) ?></td>
                 </tr>
             <?php endforeach; ?>
@@ -716,7 +716,7 @@ function bindCounter(inputId, counterId, max) {
     function refresh() {
         const len = input.value.length;
         counter.textContent = len + ' / ' + max;
-        counter.style.color = len > max * 0.9 ? '#fbbf24' : '#666';
+        counter.style.color = len > max * 0.9 ? 'var(--warn)' : 'var(--faint)';
     }
     input.addEventListener('input', refresh);
     refresh();
@@ -744,7 +744,7 @@ userSearch.addEventListener('input', () => {
         const data = await res.json();
         if (!data.users || data.users.length === 0) {
             userResult.textContent = 'no matches';
-            userResult.style.color = '#888';
+            userResult.style.color = 'var(--faint)';
             return;
         }
         // Auto-pick the first match. Show "X (n more)" so the admin sees there were others.

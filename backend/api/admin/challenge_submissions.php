@@ -60,7 +60,7 @@ admin_nav('/admin/challenges');
                     <div style="padding:10px 12px">
                         <div style="color:var(--text);font-weight:600;font-size:13px">
                             <?= htmlspecialchars($s['display_name'] ?? '(unknown)', ENT_QUOTES) ?>
-                            <?php if ($isWinner): ?><span class="badge" style="background:#22c55e22;color:var(--ok);border:1px solid #22c55e55;margin-left:4px">🏆 Winner</span><?php endif; ?>
+                            <?php if ($isWinner): ?><span class="badge b-ok" style="margin-left:4px">🏆 Winner</span><?php endif; ?>
                         </div>
                         <div class="td-mono" style="color:var(--faint);font-size:10px;margin:4px 0 8px"><?= htmlspecialchars((string) ($s['user_id'] ?? ''), ENT_QUOTES) ?></div>
                         <?php if (!$winnerUserId): ?>

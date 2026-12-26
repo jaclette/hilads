@@ -143,7 +143,7 @@ admin_nav('/admin/events');
 .weekdays-row { display:flex; gap:6px; flex-wrap:wrap; }
 .weekday-cb { display:none; }
 .weekday-label { display:inline-flex; align-items:center; justify-content:center; width:44px; height:32px; border:1px solid var(--line); border-radius:5px; font-size:12px; color:var(--faint); cursor:pointer; transition:all .15s; }
-.weekday-cb:checked + .weekday-label { background:rgba(255,122,60,.2); border-color:var(--brand); color:var(--brand-text); }
+.weekday-cb:checked + .weekday-label { background:var(--brand-soft); border-color:var(--brand); color:var(--brand-text); }
 .section-divider { border:none; border-top:1px solid var(--line); margin:20px 0; }
 #recurring-fields { display:none; }
 #oneshot-fields   { display:block; }

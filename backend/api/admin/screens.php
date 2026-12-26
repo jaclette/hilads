@@ -99,7 +99,7 @@ echo ui_page_head('Growth', 'Screens', 'Where players go in the app. Real player
         <div><h4 style="margin:0 0 6px">Shown, then acted on</h4>
             <p class="hint" style="margin:0 0 6px">Each "…_shown / _viewed / _seen" event and the most used event of the same name (tapped, opened…), by players. A guess from the names.</p>
             <table class="data"><tbody>
-            <?php foreach ($detail['pairs'] as $x): ?><tr><td><?= ui_e($x['shown']) ?><br><span class="hint"><?= ui_e($x['acted'] ?? 'no follow-up event') ?></span></td><td class="num"><?= $n($x['actedBy']) ?>/<?= $n($x['players']) ?></td><td class="num"><b<?= $x['rate'] < 0.1 && $x['players'] >= AdminScreens::FEW ? ' style="color:var(--danger,#d33)"' : '' ?>><?= $pc($x['rate']) ?></b></td></tr><?php endforeach; ?>
+            <?php foreach ($detail['pairs'] as $x): ?><tr><td><?= ui_e($x['shown']) ?><br><span class="hint"><?= ui_e($x['acted'] ?? 'no follow-up event') ?></span></td><td class="num"><?= $n($x['actedBy']) ?>/<?= $n($x['players']) ?></td><td class="num"><b<?= $x['rate'] < 0.1 && $x['players'] >= AdminScreens::FEW ? ' style="color:var(--bad)"' : '' ?>><?= $pc($x['rate']) ?></b></td></tr><?php endforeach; ?>
             <?php if (!$detail['pairs']): ?><tr><td class="hint">No "shown" event on this screen.</td></tr><?php endif; ?>
             </tbody></table></div>
     </div>

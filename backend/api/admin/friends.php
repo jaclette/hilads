@@ -217,7 +217,7 @@ if ($error) echo '<div class="flash flash-error">' . ui_e($error) . '</div>';
         <div class="table-wrapper"><table class="data">
             <thead><tr><th>Player</th><th>Player</th><th>How</th><th>When</th></tr></thead><tbody>
             <?php foreach (array_slice($list, 0, 100) as $f): $isNew = $seenTs > 0 && $f['ts'] > $seenTs; ?>
-                <tr<?= $isNew ? ' style="background:var(--info-bg,#eef5ff)"' : '' ?>><td><?= $who($f['a']) ?></td><td><?= $who($f['b']) ?></td>
+                <tr<?= $isNew ? ' class="row-on"' : '' ?>><td><?= $who($f['a']) ?></td><td><?= $who($f['b']) ?></td>
                     <td><?= ui_e(AdminFriends::sourceLabel($f['source'])) ?>
                         <div class="hint" style="margin:0"><?= $f['mix'] === 'new_new' ? 'both new' : 'with an older player' ?><?= $f['sameCity'] ? ' · same city' : ($f['sameCountry'] ? ' · same country' : '') ?></div></td>
                     <td title="<?= ui_e(ui_when($f['ts'])) ?>" style="white-space:nowrap"><?= ui_e($f['day']) ?> · <?= ui_e(ui_ago($f['ts'])) ?><?= $isNew ? ' <span class="badge b-info">new</span>' : '' ?></td></tr>
@@ -231,7 +231,7 @@ if ($error) echo '<div class="flash flash-error">' . ui_e($error) . '</div>';
             <thead><tr><th>From</th><th>To</th><th>Now</th><th>Sent from</th><th>Sent</th></tr></thead><tbody>
             <?php foreach (array_slice($list, 0, 100) as $r): $isNew = $seenTs > 0 && $r['ts'] > $seenTs;
                 $acceptedNew = $r['status'] === 'accepted' && $seenTs > 0 && (int) $r['updated_ts'] > $seenTs && !$isNew; ?>
-                <tr<?= $isNew || $acceptedNew ? ' style="background:var(--info-bg,#eef5ff)"' : '' ?>><td><?= $who($r['a']) ?></td><td><?= $who($r['b']) ?></td>
+                <tr<?= $isNew || $acceptedNew ? ' class="row-on"' : '' ?>><td><?= $who($r['a']) ?></td><td><?= $who($r['b']) ?></td>
                     <td><?= ui_e(['pending' => 'Pending', 'accepted' => 'Accepted', 'declined' => 'Declined', 'cancelled' => 'Cancelled'][$r['status']] ?? $r['status']) ?><?= $acceptedNew ? ' <span class="badge b-info">new</span>' : '' ?></td>
                     <td><?= ui_e(AdminFriends::sourceLabel($r['source'])) ?></td>
                     <td title="<?= ui_e(ui_when($r['ts'])) ?>" style="white-space:nowrap"><?= ui_e(ui_ago($r['ts'])) ?><?= $isNew ? ' <span class="badge b-info">new</span>' : '' ?></td></tr>

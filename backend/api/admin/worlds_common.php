@@ -61,7 +61,7 @@ function worlds_styles(): void
 .worlds-badge.is-clip { background:rgba(255,122,60,0.18); color:var(--brand-text); }
 .worlds-progress { margin-top:12px; }
 .worlds-progress-bar { height:8px; border-radius:4px; background:var(--surface-2); overflow:hidden; }
-.worlds-progress-bar span { display:block; height:100%; width:0; background:#FF7A3C; transition:width .3s ease; }
+.worlds-progress-bar span { display:block; height:100%; width:0; background:var(--brand); transition:width .3s ease; }
 .worlds-progress-label { margin-top:6px; font-size:12px; }
 .worlds-clip video { width:180px; height:180px; object-fit:cover; border-radius:10px; background:var(--surface-2); }
 .worlds-slide textarea { width:180px; height:90px; font:11px monospace; background:var(--surface-2); color:var(--text); border:1px solid var(--line); border-radius:6px; }

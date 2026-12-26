@@ -83,7 +83,7 @@ if ($w && $w['state'] === 'red'): ?>
         <div class="value num" style="<?= ($w['state'] ?? '') === 'red' ? 'color:var(--bad)' : (($w['state'] ?? '') === 'grey' ? 'color:var(--muted)' : '') ?>"><?= ($w['state'] ?? 'grey') === 'grey' ? '–' : $pc($w['rate']) ?></div>
         <div class="tile-note"><?= ($w['state'] ?? 'grey') === 'grey' ? 'too few to judge (' . $n($w['n'] ?? 0) . ' accounts at least 3 h old in 7 days)' : $n($w['posted']) . ' of ' . $n($w['n']) . ' · the other accounts of 7 days: ' . $pc($w['ref']) ?></div></div>
     <div class="card kpi"><div class="label">Within 3 hours, today</div>
-        <div class="value num" style="<?= ($tile['state'] ?? '') === 'red' ? 'color:var(--danger,#d33)' : (($tile['state'] ?? '') === 'grey' ? 'color:var(--muted)' : '') ?>"><?= ($tile['state'] ?? '') === 'grey' ? '–' : $pc($tile['today3h']['rate'] ?? null) ?></div>
+        <div class="value num" style="<?= ($tile['state'] ?? '') === 'red' ? 'color:var(--bad)' : (($tile['state'] ?? '') === 'grey' ? 'color:var(--muted)' : '') ?>"><?= ($tile['state'] ?? '') === 'grey' ? '–' : $pc($tile['today3h']['rate'] ?? null) ?></div>
         <div class="tile-note"><?= ($tile['state'] ?? '') === 'grey' ? 'too few to judge (' . $n($tile['today3h']['eligible'] ?? 0) . ' accounts at least 3 h old)' : $n($tile['today3h']['posted'] ?? 0) . ' of ' . $n($tile['today3h']['eligible'] ?? 0) . ' · 7 days: ' . $pc($tile['week3h'] ?? null) ?></div></div>
 </div>
 
@@ -228,7 +228,7 @@ if ($w && $w['state'] === 'red'): ?>
         <p class="hint" style="margin:0 0 6px">Real players, per day over 30 days (each day: the 7 days ending on it, challenge dates).</p>
         <?php $mx = max(1, ...array_values($regs)); ?>
         <div style="display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--line)">
-        <?php foreach ($regs as $d => $v): ?><div title="<?= ui_e("{$d}: {$v}") ?>" style="flex:1;height:<?= max(2, round(100 * $v / $mx)) ?>%;background:var(--accent,#e86520);border-radius:3px 3px 0 0"></div><?php endforeach; ?>
+        <?php foreach ($regs as $d => $v): ?><div title="<?= ui_e("{$d}: {$v}") ?>" style="flex:1;height:<?= max(2, round(100 * $v / $mx)) ?>%;background:var(--brand);border-radius:3px 3px 0 0"></div><?php endforeach; ?>
         </div>
         <div class="hint" style="display:flex;justify-content:space-between"><span><?= ui_e((string) array_key_first($regs)) ?></span><span>today: <b><?= $n(end($regs)) ?></b></span></div>
     </div>

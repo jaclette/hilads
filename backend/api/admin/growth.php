@@ -74,7 +74,7 @@ $spark = function (array $vals): string {
     $vals = array_values($vals);
     $c = count($vals); $max = max(1, ...$vals); $pts = [];
     foreach ($vals as $i => $v) $pts[] = round($c > 1 ? 100 * $i / ($c - 1) : 50, 1) . ',' . round(24 - 22 * $v / $max, 1);
-    return '<svg viewBox="0 0 100 26" preserveAspectRatio="none" style="width:100%;height:26px;display:block;margin-top:4px" aria-hidden="true"><polyline fill="none" stroke="var(--accent,#e86520)" stroke-width="1.5" vector-effect="non-scaling-stroke" points="' . implode(' ', $pts) . '"/></svg>';
+    return '<svg viewBox="0 0 100 26" preserveAspectRatio="none" style="width:100%;height:26px;display:block;margin-top:4px" aria-hidden="true"><polyline fill="none" stroke="var(--brand)" stroke-width="1.5" vector-effect="non-scaling-stroke" points="' . implode(' ', $pts) . '"/></svg>';
 };
 $delta = function (float $now, float $prev) {
     $c = AdminGrowth::change($now, $prev);

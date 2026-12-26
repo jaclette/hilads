@@ -297,7 +297,7 @@ $alertsOn = AppConfig::adminPhotoAlerts();
                     <?php if ($removed): ?>
                     <td class="thumb-cell"><?php if ($keptFile): ?><a href="<?= ui_e(RemovedPhotos::signedUrl((int) $r['id'], 'full')) ?>" target="_blank" rel="noopener noreferrer" title="Open the full photo (private copy)">
                         <img class="thumb" src="<?= ui_e(RemovedPhotos::signedUrl((int) $r['id'], 'thumb')) ?>" alt="" loading="lazy"></a>
-                        <?php else: ?><div class="thumb" style="display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.2;padding:4px;background:var(--surface-2,#f3f3f3);color:var(--muted,#888)"><?= ui_e(match ($k['state'] ?? '') {
+                        <?php else: ?><div class="thumb" style="display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.2;padding:4px;background:var(--surface-2);color:var(--muted)"><?= ui_e(match ($k['state'] ?? '') {
                             'missing' => 'File already gone', 'erased' => 'Deleted for good', 'pending' => 'Being moved…', 'external' => 'Not our file', default => 'Not kept' }) ?></div><?php endif; ?></td>
                     <?php else: ?>
                     <td class="thumb-cell"><a href="<?= ui_e($r['url']) ?>" target="_blank" rel="noopener" title="Open the full photo">
