@@ -40,5 +40,18 @@
   "viewProfile": "プロフィールを見る",
   "reportUser": "ユーザーを通報",
   "blockUser": "ユーザーをブロック",
-  "blocking": "ブロック中…"
+  "blocking": "ブロック中…",
+  "button": {
+    "today": "今日の写真を撮る",
+    "photo": "写真を撮る",
+    "profile_photo": "プロフィール写真を追加",
+    "winner_form": "明日のチャレンジを書く",
+    "friends": "友だちを見る",
+    "invite": "友だちを招待",
+    "photo_view": "写真を見る",
+    "trip": "Tripを開く",
+    "reply": "{{name}}にメッセージ",
+    "done": "完了",
+    "sentA11y": "ボタン付きで送信：{{label}}"
+  }
 }

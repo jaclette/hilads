@@ -40,5 +40,18 @@
   "viewProfile": "查看个人资料",
   "reportUser": "举报用户",
   "blockUser": "屏蔽用户",
-  "blocking": "屏蔽中…"
+  "blocking": "屏蔽中…",
+  "button": {
+    "today": "拍今天的照片",
+    "photo": "拍我的照片",
+    "profile_photo": "添加我的照片",
+    "winner_form": "写明天的挑战",
+    "friends": "看我的好友",
+    "invite": "邀请好友",
+    "photo_view": "查看照片",
+    "trip": "打开 Trip",
+    "reply": "给 {{name}} 发消息",
+    "done": "已完成",
+    "sentA11y": "附带按钮发送：{{label}}"
+  }
 }

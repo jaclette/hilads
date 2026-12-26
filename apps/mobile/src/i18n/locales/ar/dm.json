@@ -40,5 +40,18 @@
   "viewProfile": "عرض الملف الشخصي",
   "reportUser": "الإبلاغ عن المستخدم",
   "blockUser": "حظر المستخدم",
-  "blocking": "جارٍ الحظر…"
+  "blocking": "جارٍ الحظر…",
+  "button": {
+    "today": "التقط صورة اليوم",
+    "photo": "التقط صورتي",
+    "profile_photo": "أضف صورتي",
+    "winner_form": "اكتب تحدي الغد",
+    "friends": "شاهد أصدقائي",
+    "invite": "ادعُ أصدقاء",
+    "photo_view": "شاهد الصورة",
+    "trip": "افتح Trip",
+    "reply": "اكتب إلى {{name}}",
+    "done": "تم",
+    "sentA11y": "أُرسلت مع الزر: {{label}}"
+  }
 }

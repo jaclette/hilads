@@ -40,5 +40,18 @@
   "viewProfile": "프로필 보기",
   "reportUser": "사용자 신고",
   "blockUser": "사용자 차단",
-  "blocking": "차단하는 중…"
+  "blocking": "차단하는 중…",
+  "button": {
+    "today": "오늘의 사진 찍기",
+    "photo": "내 사진 찍기",
+    "profile_photo": "내 사진 추가",
+    "winner_form": "내일의 챌린지 쓰기",
+    "friends": "내 친구 보기",
+    "invite": "친구 초대",
+    "photo_view": "사진 보기",
+    "trip": "Trip 열기",
+    "reply": "{{name}}에게 보내기",
+    "done": "완료",
+    "sentA11y": "버튼과 함께 보냄: {{label}}"
+  }
 }

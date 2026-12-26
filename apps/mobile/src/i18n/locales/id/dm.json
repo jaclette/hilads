@@ -40,5 +40,18 @@
   "viewProfile": "Lihat profil",
   "reportUser": "Laporkan pengguna",
   "blockUser": "Blokir pengguna",
-  "blocking": "Memblokir…"
+  "blocking": "Memblokir…",
+  "button": {
+    "today": "Ambil foto hari ini",
+    "photo": "Ambil fotoku",
+    "profile_photo": "Tambahkan fotoku",
+    "winner_form": "Tulis tantangan besok",
+    "friends": "Lihat temanku",
+    "invite": "Undang teman",
+    "photo_view": "Lihat fotonya",
+    "trip": "Buka Trip",
+    "reply": "Tulis ke {{name}}",
+    "done": "Selesai",
+    "sentA11y": "Dikirim dengan tombol: {{label}}"
+  }
 }

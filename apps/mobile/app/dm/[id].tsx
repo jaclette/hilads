@@ -36,6 +36,7 @@ import { openReactions } from '@/features/chat/ReactionsSheet';
 import { pickFromLibrary } from '@/lib/photoPicker';
 import { linkifyText, extractFirstUrl } from '@/lib/linkify';
 import { LinkPreviewCard } from '@/features/chat/LinkPreviewCard';
+import { MessageActionButton } from '@/features/dm/MessageActionButton';
 import * as Clipboard from 'expo-clipboard';
 import { Space, Border, FontSizes, Spacing, Radius, type ThemeColors } from '@/constants';
 import { Avatar, Button, EmptyState, IconButton } from '@/ui';
@@ -50,6 +51,7 @@ import { ReactionPills } from '@/features/chat/ReactionPills';
 import { ReactionBurstOverlay } from '@/features/chat/ReactionBurstOverlay';
 import { reactionEmitter, EMOJI_TO_TYPE } from '@/lib/reactionEmitter';
 import type { DmMessage, ReplyRef } from '@/types';
+import type { TextInputInstance } from 'react-native';
 import { goBack } from '@/lib/nav';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { openUrl } from '@/lib/openUrl';
@@ -92,6 +94,8 @@ interface RowProps {
   onReplyQuotePress?: (replyToId: string) => void;
   isHighlighted?:     boolean;
   onReact?:           (msg: DmMessage, emoji: string) => void;
+  otherName?:         string;
+  onReply?:           () => void;   // the message button "Write to …": the cursor in the reply field
 }
 
 function parseDmLocation(content: string): { line1: string; place: string; lat?: number; lng?: number; addr: string } {
@@ -169,7 +173,7 @@ const makeDmLocStyles = (c: ThemeColors) => StyleSheet.create({
   tapHintMine: { color: c.onCaramelMuted },
 });
 
-function DmRow({ msg, isMine, isFirst, isLast, color, initial, dateLabel, onImagePress, onLongPress, onReplyQuotePress, isHighlighted, onReact }: RowProps) {
+function DmRow({ msg, isMine, isFirst, isLast, color, initial, dateLabel, onImagePress, onLongPress, onReplyQuotePress, isHighlighted, onReact, otherName, onReply }: RowProps) {
   const { colors } = useTheme();
   const dmReplyStyles = useThemedStyles(makeDmReplyStyles);
   const styles = useThemedStyles(makeStyles);
@@ -304,27 +308,8 @@ function DmRow({ msg, isMine, isFirst, isLast, color, initial, dateLabel, onImag
                 const u = extractFirstUrl(msg.content);
                 return u ? <LinkPreviewCard url={u} isMine={isMine} /> : null;
               })()}
-              {msg.payload?.kind === 'welcome' && !!msg.payload.action && !!msg.payload.label && !isMine && (
-                // @jaclette's welcome message (Welcome): today's challenge or the profile editor, one tap.
-                <Pressable style={styles.winnerFormBtn} accessibilityRole="button" testID="dm-welcome-button"
-                           onPress={() => {
-                             const action = msg.payload?.action;
-                             track('welcome_button_tapped', { action });
-                             api.post('/welcome/tapped', { action }).catch(() => {});
-                             router.push((action === 'profile' ? '/settings/profile' : '/daily/today?source=welcome_dm') as never);
-                           }}>
-                  <CtaFill />
-                  <Text style={styles.winnerFormText}>{msg.payload.label}</Text>
-                </Pressable>
-              )}
-              {msg.payload?.kind === 'winner_form' && !isMine && (
-                // @hilads's message to the day's winner: the form, one tap (WinnerAnnounce).
-                <Pressable style={styles.winnerFormBtn} accessibilityRole="button" testID="dm-winner-form"
-                           onPress={() => { track('winner_dm_button_tapped', {}); router.push('/daily/winner?from=dm' as never); }}>
-                  <CtaFill />
-                  <Text style={styles.winnerFormText}>{i18n.t('winner.write', { ns: 'daily' })}</Text>
-                </Pressable>
-              )}
+              {/* One action button under a message from @jaclette's welcome or @hilads (MessageButton, 2026-12-26). */}
+              <MessageActionButton msg={msg} isMine={isMine} otherName={otherName ?? ''} onReply={() => onReply?.()} />
             </View>
           </Pressable>
         )}
@@ -387,6 +372,7 @@ function DMThread({ conversationId, displayName }: { conversationId: string; dis
   const [actionSheetMsg,   setActionSheetMsg]   = useState<DmMessage | null>(null);
   const [editingMsg,       setEditingMsg]       = useState<{ id: string; content: string } | null>(null);
   const flatListRef = useRef<FlatList<DmMessage>>(null);
+  const inputRef  = useRef<TextInputInstance>(null);
   const lastSel   = useRef({ start: 0, end: 0 });
 
   const scrollToMessage = useCallback((id: string) => {
@@ -592,6 +578,8 @@ function DMThread({ conversationId, displayName }: { conversationId: string; dis
         onImagePress={setPreviewUri}
         isHighlighted={highlightedMsgId === item.id}
         onReplyQuotePress={scrollToMessage}
+        otherName={displayName}
+        onReply={() => inputRef.current?.focus()}
         onLongPress={(msg) => {
           if (!msg.id || msg.id.startsWith('local-')) return;
           setActionSheetMsg(msg);
@@ -607,7 +595,7 @@ function DMThread({ conversationId, displayName }: { conversationId: string; dis
         }}
       />
     );
-  }, [messages, account?.id, color, initial, highlightedMsgId, setMessageReactions, conversationId, scrollToMessage]);
+  }, [messages, account?.id, color, initial, highlightedMsgId, setMessageReactions, conversationId, scrollToMessage, displayName]);
 
   return (
     <KeyboardAvoidingView
@@ -742,6 +730,7 @@ function DMThread({ conversationId, displayName }: { conversationId: string; dis
           <Ionicons name="happy-outline" size={24} color={showEmoji ? colors.primaryOnTint : colors.muted} />
         </TouchableOpacity>
         <TextInput
+          ref={inputRef}
           style={styles.input}
           value={text}
           testID="dm-input"

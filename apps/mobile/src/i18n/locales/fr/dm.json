@@ -40,5 +40,18 @@
   "viewProfile": "Voir le profil",
   "reportUser": "Signaler l'utilisateur",
   "blockUser": "Bloquer l'utilisateur",
-  "blocking": "Blocage…"
+  "blocking": "Blocage…",
+  "button": {
+    "today": "Prendre la photo du jour",
+    "photo": "Prendre ma photo",
+    "profile_photo": "Ajouter ma photo",
+    "winner_form": "Écrire le défi de demain",
+    "friends": "Voir mes amis",
+    "invite": "Inviter des amis",
+    "photo_view": "Voir la photo",
+    "trip": "Ouvrir le Trip",
+    "reply": "Écrire à {{name}}",
+    "done": "Fait",
+    "sentA11y": "Envoyé avec le bouton : {{label}}"
+  }
 }

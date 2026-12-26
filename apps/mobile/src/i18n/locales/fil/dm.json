@@ -40,5 +40,18 @@
   "viewProfile": "Tingnan ang profile",
   "reportUser": "I-report ang user",
   "blockUser": "I-block ang user",
-  "blocking": "Bina-block…"
+  "blocking": "Bina-block…",
+  "button": {
+    "today": "Kunan ang litrato ngayon",
+    "photo": "Kunan ang litrato ko",
+    "profile_photo": "Idagdag ang litrato ko",
+    "winner_form": "Isulat ang challenge bukas",
+    "friends": "Tingnan ang mga kaibigan ko",
+    "invite": "Mag-imbita ng kaibigan",
+    "photo_view": "Tingnan ang litrato",
+    "trip": "Buksan ang Trip",
+    "reply": "Sumulat kay {{name}}",
+    "done": "Tapos na",
+    "sentA11y": "Ipinadala kasama ang button: {{label}}"
+  }
 }

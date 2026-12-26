@@ -40,5 +40,18 @@
   "viewProfile": "Profiel bekijken",
   "reportUser": "Gebruiker melden",
   "blockUser": "Gebruiker blokkeren",
-  "blocking": "Blokkeren…"
+  "blocking": "Blokkeren…",
+  "button": {
+    "today": "Maak de foto van vandaag",
+    "photo": "Mijn foto maken",
+    "profile_photo": "Mijn foto toevoegen",
+    "winner_form": "Schrijf de challenge van morgen",
+    "friends": "Mijn vrienden bekijken",
+    "invite": "Vrienden uitnodigen",
+    "photo_view": "De foto bekijken",
+    "trip": "De Trip openen",
+    "reply": "{{name}} schrijven",
+    "done": "Klaar",
+    "sentA11y": "Verstuurd met de knop: {{label}}"
+  }
 }

@@ -40,5 +40,18 @@
   "viewProfile": "查看個人資料",
   "reportUser": "檢舉使用者",
   "blockUser": "封鎖使用者",
-  "blocking": "封鎖中…"
+  "blocking": "封鎖中…",
+  "button": {
+    "today": "拍今天的照片",
+    "photo": "拍我的照片",
+    "profile_photo": "新增我的照片",
+    "winner_form": "寫明天的挑戰",
+    "friends": "看我的好友",
+    "invite": "邀請好友",
+    "photo_view": "查看照片",
+    "trip": "打開 Trip",
+    "reply": "傳訊息給 {{name}}",
+    "done": "已完成",
+    "sentA11y": "附帶按鈕傳送：{{label}}"
+  }
 }

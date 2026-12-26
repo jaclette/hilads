@@ -40,5 +40,18 @@
   "viewProfile": "Vedi il profilo",
   "reportUser": "Segnala l'utente",
   "blockUser": "Blocca l'utente",
-  "blocking": "Blocco in corso…"
+  "blocking": "Blocco in corso…",
+  "button": {
+    "today": "Scatta la foto di oggi",
+    "photo": "Scatta la mia foto",
+    "profile_photo": "Aggiungi la mia foto",
+    "winner_form": "Scrivi la sfida di domani",
+    "friends": "Vedi i miei amici",
+    "invite": "Invita amici",
+    "photo_view": "Vedi la foto",
+    "trip": "Apri il Trip",
+    "reply": "Scrivi a {{name}}",
+    "done": "Fatto",
+    "sentA11y": "Inviato con il pulsante: {{label}}"
+  }
 }

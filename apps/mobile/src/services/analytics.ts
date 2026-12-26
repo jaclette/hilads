@@ -194,6 +194,8 @@ export type AnalyticsEvent =
   | 'winner_trial_line_shown'   // { target }  (2026-12-23)
   | 'winner_dm_button_tapped'   // @hilads's message: Write my challenge (2026-12-23)
   | 'welcome_button_tapped'     // { action: challenge | profile } @jaclette's welcome message (2026-12-26)
+  | 'message_button_shown'      // { dest, kind, done } the action button under a welcome / @hilads message (2026-12-26)
+  | 'message_button_tapped'     // { dest, kind, done }
   | 'hi_unread_groups_shown'    // { groups, city, world } Hi shown with new messages in a group (2026-12-26)
   | 'hi_group_row_tapped'       // { scope, unread, count } a group row on Hi
   | 'hi_reply_card_shown'       // { kind: reply | mention, scope, more }

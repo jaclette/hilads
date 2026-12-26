@@ -40,5 +40,18 @@
   "viewProfile": "Xem hồ sơ",
   "reportUser": "Báo cáo người dùng",
   "blockUser": "Chặn người dùng",
-  "blocking": "Đang chặn…"
+  "blocking": "Đang chặn…",
+  "button": {
+    "today": "Chụp ảnh hôm nay",
+    "photo": "Chụp ảnh của mình",
+    "profile_photo": "Thêm ảnh của mình",
+    "winner_form": "Viết thử thách ngày mai",
+    "friends": "Xem bạn bè",
+    "invite": "Mời bạn bè",
+    "photo_view": "Xem ảnh",
+    "trip": "Mở Trip",
+    "reply": "Nhắn cho {{name}}",
+    "done": "Xong",
+    "sentA11y": "Đã gửi kèm nút: {{label}}"
+  }
 }
