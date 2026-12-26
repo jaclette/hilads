@@ -73,7 +73,7 @@ final class AdminHiladsInbox
     }
 
     /** Answer as @hilads: the message, the player's push ("Hilads sent you a message") and the open chat. */
-    public static function reply(string $conversationId, string $text, string $by): void
+    public static function reply(string $conversationId, string $text, string $by, ?array $button = null): void
     {
         $h = WinnerAnnounce::hiladsId();
         $text = trim($text);
@@ -87,12 +87,18 @@ final class AdminHiladsInbox
         $st->execute([$conversationId, $h]);
         $other = $st->fetchColumn() ?: null;
         $message = ConversationRepository::addMessage($conversationId, $h, $text);
+        if ($button !== null) {
+            // One action button under the message (MessageButton, 2026-12-26).
+            Database::pdo()->prepare("UPDATE conversation_messages SET payload = ?::jsonb WHERE id = ?")
+                ->execute([json_encode(['kind' => 'hilads', 'button' => $button]), $message['id']]);
+            $message = ConversationRepository::findMessageById((string) $message['id']) ?? $message;
+        }
         ConversationRepository::markRead($conversationId, $h);
         WinnerAnnounce::broadcast($conversationId, $message);
         if ($other !== null) {
             NotificationRepository::create((string) $other, 'dm_message', 'Hilads sent you a message', mb_substr($text, 0, 100),
                                            ['conversationId' => $conversationId, 'senderName' => 'Hilads', 'senderUserId' => $h]);
         }
-        DailyAdminService::audit('hilads_inbox.reply', 'conversation', $conversationId, null, ['by' => $by, 'length' => mb_strlen($text)]);
+        DailyAdminService::audit('hilads_inbox.reply', 'conversation', $conversationId, null, ['by' => $by, 'length' => mb_strlen($text), 'button' => $button['dest'] ?? null]);
     }
 }

@@ -46,7 +46,28 @@ final class Welcome
         return !$hasPhoto ? 'nophoto' : ($hasFace ? 'posted_face' : 'posted');
     }
 
-    /** The button under a template: [action, label field] or null. */
+    /** The button of each template by default (owner, 2026-12-26); Admin › Welcome message can change it (settings 'buttons'). */
+    public const BUTTONS = ['nophoto' => 'today', 'posted' => 'profile_photo', 'posted_face' => 'reply'];
+
+    /** The destination of a template's button (MessageButton), '' for none. */
+    public static function buttonDest(array $s, string $template): string
+    {
+        $d = $s['buttons'][$template] ?? (self::BUTTONS[$template] ?? '');
+        return is_string($d) && ($d === '' || isset(MessageButton::DESTS[$d])) ? $d : '';
+    }
+
+    /** Admin: the button of each template (a destination from MessageButton::DESTS, or '' for none). */
+    public static function saveButtons(array $in, string $by): void
+    {
+        $s = self::settings();
+        foreach (array_keys(self::BUTTONS) as $t) {
+            $d = (string) ($in[$t] ?? '');
+            $s['buttons'][$t] = isset(MessageButton::DESTS[$d]) ? $d : '';
+        }
+        self::save($s, $by);
+    }
+
+    /** The legacy button under a template, for the apps of 26 Dec morning: [action, label field] or null. */
     public static function button(string $template): ?array
     {
         return match ($template) { 'nophoto' => ['challenge', 'btn_challenge'], 'posted' => ['profile', 'btn_profile'], default => null };
@@ -100,7 +121,8 @@ final class Welcome
         foreach (self::DEFAULTS as $k => $d) if (!isset($en[$k]) || trim((string) $en[$k]) === '') $en[$k] = $d;
         return ['enabled' => !empty($v['enabled']), 'enabledAt' => isset($v['enabledAt']) ? (int) $v['enabledAt'] : null,
                 'testUntil' => isset($v['testUntil']) ? min((int) $v['testUntil'], self::NO_TEST_SINCE) : null, 'en' => $en,
-                'i18n' => is_array($v['i18n'] ?? null) ? $v['i18n'] : [], 'src' => is_array($v['src'] ?? null) ? $v['src'] : []];
+                'i18n' => is_array($v['i18n'] ?? null) ? $v['i18n'] : [], 'src' => is_array($v['src'] ?? null) ? $v['src'] : [],
+                'buttons' => is_array($v['buttons'] ?? null) ? $v['buttons'] : []];
     }
 
     public static function save(array $s, string $by): void
@@ -362,9 +384,14 @@ final class Welcome
         $tpl = self::template($b($r['photo']), $b($r['face']));
         $name = trim((string) ($r['display_name'] ?: $r['username'] ?: ''));
         $text = self::render(self::text($s, $locale, $tpl), $name, self::challengeTitle($locale), self::cityName((string) ($r['current_city_id'] ?? ''), $locale));
-        $button = self::button($tpl);
         $payload = ['kind' => 'welcome', 'template' => $tpl, 'locale' => $locale];
-        if ($button !== null) $payload += ['action' => $button[0], 'label' => self::text($s, $locale, $button[1])];
+        // The button (MessageButton): its destination; the apps write its label in the reader's language.
+        $dest = self::buttonDest($s, $tpl);
+        $btn = $dest !== '' ? MessageButton::make($dest) : null;
+        if ($btn !== null) $payload['button'] = $btn;
+        // The apps of 26 Dec morning read action + label (today's challenge, the profile editor).
+        $legacy = ['today' => ['challenge', 'btn_challenge'], 'photo' => ['challenge', 'btn_challenge'], 'profile_photo' => ['profile', 'btn_profile']][$dest] ?? null;
+        if ($legacy !== null) $payload += ['action' => $legacy[0], 'label' => self::text($s, $locale, $legacy[1])];
 
         $conv = ConversationRepository::findOrCreateDirect($sender, $uid, 'welcome');
         $id = bin2hex(random_bytes(16));
@@ -431,6 +458,14 @@ final class Welcome
     }
 
     /** The button was tapped (POST /api/v1/welcome/tapped): the first time. */
+    /** The action of the button was done after a tap (a photo posted, a profile photo set): the first time counts. */
+    public static function done(string $userId, string $dest): void
+    {
+        $st = Database::pdo()->prepare("UPDATE welcome_messages SET done_at = now() WHERE user_id = ? AND tapped_at IS NOT NULL AND done_at IS NULL");
+        $st->execute([$userId]);
+        if ($st->rowCount() > 0 && class_exists('AnalyticsService')) AnalyticsService::capture('welcome_button_done', $userId, ['dest' => $dest]);
+    }
+
     public static function tapped(string $userId, string $action): void
     {
         $st = Database::pdo()->prepare("UPDATE welcome_messages SET tapped_at = now() WHERE user_id = ? AND sent_at IS NOT NULL AND tapped_at IS NULL");
@@ -461,7 +496,7 @@ final class Welcome
     {
         $tz = 'Asia/Ho_Chi_Minh';
         $st = Database::pdo()->query("
-            SELECT w.grp, w.sent_at IS NOT NULL AS sent, w.opened_at IS NOT NULL AS opened, w.tapped_at IS NOT NULL AS tapped, w.replied_at IS NOT NULL AS replied,
+            SELECT w.grp, w.sent_at IS NOT NULL AS sent, w.opened_at IS NOT NULL AS opened, w.tapped_at IS NOT NULL AS tapped, w.done_at IS NOT NULL AS done, w.replied_at IS NOT NULL AS replied,
                    u.created_at, (to_timestamp(u.created_at) AT TIME ZONE '{$tz}')::date AS d0,
                    (u.profile_photo_url IS NOT NULL AND u.profile_photo_url <> '') AS face,
                    (SELECT min(p.created_at) FROM daily_proofs p WHERE p.user_id = u.id AND NOT coalesce(p.is_seed, false) AND NOT coalesce(p.is_demo, false)) AS first_photo,
@@ -474,13 +509,13 @@ final class Welcome
         $today = (new DateTimeImmutable('now', new DateTimeZone($tz)))->format('Y-m-d');
         $b = fn ($v) => $v === true || $v === 't';
         $out = [];
-        foreach (['send', 'hold'] as $g) $out[$g] = ['n' => 0, 'sent' => 0, 'opened' => 0, 'tapped' => 0, 'replied' => 0, 'day1Photo' => [0, 0], 'photo24h' => [0, 0],
+        foreach (['send', 'hold'] as $g) $out[$g] = ['n' => 0, 'sent' => 0, 'opened' => 0, 'tapped' => 0, 'done' => 0, 'replied' => 0, 'day1Photo' => [0, 0], 'photo24h' => [0, 0],
                                                       'face' => [0, 0], 'reply' => [0, 0], 'backNext' => [0, 0], 'back7' => [0, 0]];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $g = $r['grp'];
             $o = &$out[$g];
             $o['n']++;
-            foreach (['sent', 'opened', 'tapped', 'replied'] as $k) if ($b($r[$k])) $o[$k]++;
+            foreach (['sent', 'opened', 'tapped', 'done', 'replied'] as $k) if ($b($r[$k])) $o[$k]++;
             $created = (int) $r['created_at'];
             $fp = $r['first_photo'] !== null ? strtotime((string) $r['first_photo']) : null;
             $fpDay = $fp !== null ? (new DateTimeImmutable('@' . $fp))->setTimezone(new DateTimeZone($tz))->format('Y-m-d') : null;
@@ -512,12 +547,12 @@ final class Welcome
         $grp = "CASE WHEN w.template IS DISTINCT FROM 'nophoto' THEN 'posted'" . (self::hasCatchup() ? " WHEN w.catchup THEN 'earlier'" : '') . " ELSE 'new' END";
         $st = Database::pdo()->query("
             SELECT g, count(*) AS sent, count(opened_at) AS read, count(photo) AS photo, count(*) FILTER (WHERE photo > opened_at) AS photo_after_read,
-                   count(tapped_at) AS tapped, count(replied_at) AS replied
-              FROM (SELECT $grp AS g, w.opened_at, w.tapped_at, w.replied_at, " . self::PHOTO_AFTER . " AS photo
+                   count(tapped_at) AS tapped, count(done_at) AS done, count(replied_at) AS replied
+              FROM (SELECT $grp AS g, w.opened_at, w.tapped_at, w.done_at, w.replied_at, " . self::PHOTO_AFTER . " AS photo
                       FROM welcome_messages w JOIN users u ON u.id = w.user_id WHERE w.sent_at IS NOT NULL AND u.deleted_at IS NULL) x
              GROUP BY g");
         $out = [];
-        foreach (['new', 'earlier', 'posted'] as $g) $out[$g] = ['sent' => 0, 'read' => 0, 'photo' => 0, 'photo_after_read' => 0, 'tapped' => 0, 'replied' => 0];
+        foreach (['new', 'earlier', 'posted'] as $g) $out[$g] = ['sent' => 0, 'read' => 0, 'photo' => 0, 'photo_after_read' => 0, 'tapped' => 0, 'done' => 0, 'replied' => 0];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[$r['g']] = array_map('intval', array_diff_key($r, ['g' => 0]));
         return $out;
     }

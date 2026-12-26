@@ -15,7 +15,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
     $to = preg_match('/^[a-f0-9]{16,64}$/', (string) ($_POST['c'] ?? '')) ? (string) $_POST['c'] : '';
     try {
-        AdminHiladsInbox::reply($to, (string) ($_POST['text'] ?? ''), admin_actor());
+        $btnDest = (string) ($_POST['button'] ?? '');
+        $button = $btnDest !== '' ? MessageButton::make($btnDest, (string) ($_POST['proof_id'] ?? '')) : null;
+        if ($btnDest !== '' && $button === null) throw new InvalidArgumentException('That button needs a photo id (the photo\'s id, from Back office › Photos).');
+        AdminHiladsInbox::reply($to, (string) ($_POST['text'] ?? ''), admin_actor(), $button);
         flash_set('success', 'Sent as @hilads. The player gets a push.');
     } catch (InvalidArgumentException $e) {
         flash_set('error', $e->getMessage());
@@ -75,7 +78,10 @@ admin_nav('/admin/messages/hilads');
     <form method="post" action="<?= $self ?>" style="margin-top:12px">
       <?= csrf_input() ?><input type="hidden" name="c" value="<?= $esc($cid) ?>">
       <textarea name="text" rows="3" maxlength="<?= AdminHiladsInbox::TEXT_MAX ?>" style="width:100%" placeholder="Answer as @hilads" required></textarea>
-      <div class="form-actions"><button class="btn btn-primary" type="submit">Send as @hilads</button>
+      <div class="form-actions" style="flex-wrap:wrap">
+        <label class="daily-muted">Add a button <select name="button" onchange="this.form.querySelector('[name=proof_id]').style.display = this.value === 'photo_view' ? '' : 'none'"><?= MessageButton::options(MessageButton::HILADS_DESTS) ?></select></label>
+        <input type="text" name="proof_id" placeholder="Photo id" style="display:none;width:180px" aria-label="Photo id">
+        <button class="btn btn-primary" type="submit">Send as @hilads</button>
         <span class="daily-muted">The player sees it in their Hilads chat and gets a push.</span></div>
     </form>
   </div>

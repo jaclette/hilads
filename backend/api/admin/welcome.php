@@ -33,6 +33,9 @@ if ($method === 'POST') {
             flash_set('success', $n . ' earlier accounts will get it: the 5-minute job sends 50 at a time.');
         }
         admin_redirect($self);
+    } elseif ($do === 'buttons') {
+        Welcome::saveButtons(['nophoto' => $_POST['btn_nophoto'] ?? '', 'posted' => $_POST['btn_posted'] ?? '', 'posted_face' => $_POST['btn_posted_face'] ?? ''], admin_actor());
+        flash_set('success', 'Buttons saved: the next messages carry them.');
     } elseif ($do === 'locale') {
         $ok = Welcome::saveLocale((string) ($_POST['locale'] ?? ''), array_intersect_key($_POST, array_flip(Welcome::FIELDS)), admin_actor());
         flash_set($ok ? 'success' : 'error', $ok ? 'Saved.' : 'Not saved: keep {name}, {challenge}, {city} and the [ ] around the city part, as in the English.');
@@ -107,22 +110,32 @@ if (isset($stats)) {
     $pc = fn (int $part, int $of) => $of > 0 ? ' <span class="muted">' . round(100 * $part / $of) . '%</span>' : '';
     echo '<div class="card card-pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Read, and posted after?</h3>'
         . '<p class="hint" style="margin:0 0 10px">The players who had never posted a photo when the message went out. Read: they opened the chat with you. Posted after it: their first Daily photo came after the message; after reading it: after opening the chat. Each message once per account. Under 20 sent, too few to judge.</p>'
-        . '<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Sent</th><th>Read</th><th>Posted a photo after it</th><th>Posted after reading it</th><th>Tapped the button</th><th>Replied</th></tr></thead><tbody>';
+        . '<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Sent</th><th>Read</th><th>Posted a photo after it</th><th>Posted after reading it</th><th>Tapped the button</th><th>Done after the tap</th><th>Replied</th></tr></thead><tbody>';
     foreach (['new' => 'New accounts, no photo yet', 'earlier' => 'Earlier accounts, no photo yet (sent by hand)', 'posted' => 'Had already posted (for comparison)'] as $g => $label) {
         $r = $stats[$g];
         if ($g !== 'new' && $r['sent'] === 0) continue;
         if ($g === 'posted') {   // a photo after it means a second photo here: not the question, so not shown
             echo '<tr class="muted"><td>' . ui_e($label) . '</td><td>' . $r['sent'] . '</td><td>' . $r['read'] . $pc($r['read'], $r['sent']) . '</td><td>–</td><td>–</td>'
-                . '<td>' . $r['tapped'] . $pc($r['tapped'], $r['sent']) . '</td><td>' . $r['replied'] . $pc($r['replied'], $r['sent']) . '</td></tr>';
+                . '<td>' . $r['tapped'] . $pc($r['tapped'], $r['sent']) . '</td><td>' . $r['done'] . $pc($r['done'], $r['tapped']) . '</td><td>' . $r['replied'] . $pc($r['replied'], $r['sent']) . '</td></tr>';
             continue;
         }
         echo '<tr><td><b>' . ui_e($label) . '</b>' . ($r['sent'] > 0 && $r['sent'] < 20 ? '<br><span class="hint">too few to judge</span>' : '') . '</td><td>' . $r['sent'] . '</td>'
             . '<td>' . $r['read'] . $pc($r['read'], $r['sent']) . '</td><td>' . $r['photo'] . $pc($r['photo'], $r['sent']) . '</td>'
             . '<td>' . $r['photo_after_read'] . $pc($r['photo_after_read'], $r['read']) . '</td>'
-            . '<td>' . $r['tapped'] . $pc($r['tapped'], $r['sent']) . '</td><td>' . $r['replied'] . $pc($r['replied'], $r['sent']) . '</td></tr>';
+            . '<td>' . $r['tapped'] . $pc($r['tapped'], $r['sent']) . '</td><td>' . $r['done'] . $pc($r['done'], $r['tapped']) . '</td><td>' . $r['replied'] . $pc($r['replied'], $r['sent']) . '</td></tr>';
     }
     echo '</tbody></table></div><p class="hint" style="margin:8px 0 0">"Posted after reading it" is out of those who read it; the others out of those sent.</p></div>';
 }
+
+// The button under each message (MessageButton): one destination from a fixed list, the label in the reader's language.
+echo '<div class="card card-pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Buttons</h3><p class="hint" style="margin:0 0 10px">One button under the message, chosen from a fixed list (no links). The apps write its label in the player\'s language and show "Done" once it is done. Apps before 26 Dec only show the today and profile buttons.</p>'
+    . '<form method="post" action="' . $self . '">' . csrf_input() . '<input type="hidden" name="do" value="buttons">';
+foreach (['nophoto' => 'No photo yet', 'posted' => 'Posted, no profile photo', 'posted_face' => 'Posted, has a profile photo'] as $t => $lab) {
+    echo '<label style="display:block;margin-bottom:8px"><b>' . ui_e($lab) . '</b> <select name="btn_' . $t . '"' . ($canEdit ? '' : ' disabled') . '>'
+        . MessageButton::options(array_keys(MessageButton::DESTS), Welcome::buttonDest($S, $t)) . '</select></label>';
+}
+if ($canEdit) echo '<button class="btn" type="submit">Save the buttons</button>';
+echo '</form></div>';
 
 // English.
 echo '<div class="card card-pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">English</h3><p class="hint" style="margin:0 0 10px">{name} the player\'s name, {challenge} today\'s challenge in their language, {city} their city. The part in [ ] with {city} is dropped when the player has no city. Saving translates the fields you changed into the 18 other languages; your hand edits of the others stay.</p>';
@@ -162,7 +175,7 @@ if ($R !== null) {
         . '<p class="hint" style="margin:0 0 10px">New accounts since it was switched on, one in two at random. Day-one figures: accounts at least 24 h old; back the next day: once that day is over; back within 7 days: accounts 8 days old. Saigon days. Under 20 accounts in a group: too few to judge.</p>';
     echo '<div class="table-wrap"><table class="table"><thead><tr><th></th><th>With the message</th><th>Without</th></tr></thead><tbody>';
     echo '<tr><td>Accounts</td><td class="num">' . $R['send']['n'] . '</td><td class="num">' . $R['hold']['n'] . '</td></tr>';
-    echo '<tr><td>Sent · opened · button tapped · replied</td><td class="num">' . $R['send']['sent'] . ' · ' . $R['send']['opened'] . ' · ' . $R['send']['tapped'] . ' · ' . $R['send']['replied'] . '</td><td class="faint">–</td></tr>';
+    echo '<tr><td>Sent · opened · button tapped · done after the tap · replied</td><td class="num">' . $R['send']['sent'] . ' · ' . $R['send']['opened'] . ' · ' . $R['send']['tapped'] . ' · ' . $R['send']['done'] . ' · ' . $R['send']['replied'] . '</td><td class="faint">–</td></tr>';
     foreach (['day1Photo' => 'Posted on day one', 'photo24h' => 'Posted within 24 hours', 'face' => 'Profile photo set', 'reply' => 'Replied to my message', 'backNext' => 'Back the next day', 'back7' => 'Back within 7 days'] as $k => $label) {
         echo '<tr><td>' . ui_e($label) . '</td><td>' . $cell($R['send'][$k]) . '</td><td>' . ($k === 'reply' ? '<span class="faint">–</span>' : $cell($R['hold'][$k])) . '</td></tr>';
     }
@@ -170,7 +183,7 @@ if ($R !== null) {
 }
 
 // The latest accounts.
-echo '<div class="card card-pad"><h3 style="margin:0 0 8px">Latest accounts</h3><div class="table-wrap"><table class="table"><thead><tr><th>Player</th><th>Group</th><th>Due</th><th>Sent</th><th>Template</th><th>Language</th><th>Read</th><th>Photo after it</th><th>Replied</th></tr></thead><tbody>';
+echo '<div class="card card-pad"><h3 style="margin:0 0 8px">Latest accounts</h3><div class="table-wrap"><table class="table"><thead><tr><th>Player</th><th>Group</th><th>Due</th><th>Sent</th><th>Template</th><th>Language</th><th>Read</th><th>Photo after it</th><th>Button</th><th>Replied</th></tr></thead><tbody>';
 foreach ($recent as $w) {
     $ts = fn ($v) => $v ? strtotime((string) $v) : null;
     $grp = ['send' => '<span class="badge b-brand">gets it</span>', 'hold' => '<span class="badge b-mute">without</span>', 'skip' => '<span class="badge b-mute">left out: ' . ui_e((string) $w['skipped']) . '</span>'][$w['grp']] ?? '';
@@ -182,9 +195,10 @@ foreach ($recent as $w) {
         . '<td>' . ui_e((string) ($w['template'] ?? '–')) . '</td><td>' . ui_e((string) ($w['locale'] ?? '–')) . '</td>'
         . '<td>' . ($w['sent_at'] ? ($w['opened_at'] ? ui_e(gmdate('j M H:i', (int) $ts($w['opened_at']) + 7 * 3600)) : '<span class="muted">not yet</span>') : '–') . '</td>'
         . '<td>' . ($w['sent_at'] && ($w['template'] ?? '') === 'nophoto' ? (isset($photoAfter[$w['user_id']]) ? ui_e(gmdate('j M H:i', $photoAfter[$w['user_id']] + 7 * 3600)) : '<span class="muted">no</span>') : '–') . '</td>'
+        . '<td>' . ($w['done_at'] ?? null ? 'tapped · done' : ($w['tapped_at'] ?? null ? 'tapped' : '<span class="muted">–</span>')) . '</td>'
         . '<td>' . ui_e($day($ts($w['replied_at']))) . '</td></tr>';
 }
-if (!$recent) echo '<tr><td colspan="9" class="muted">No account yet: it starts with the accounts created after it is switched on.</td></tr>';
+if (!$recent) echo '<tr><td colspan="10" class="muted">No account yet: it starts with the accounts created after it is switched on.</td></tr>';
 echo '</tbody></table></div><p class="hint" style="margin:8px 0 0">Times: Saigon (UTC+7).</p></div>';
 echo '</div>';
 admin_foot();

@@ -8002,6 +8002,7 @@ $router->add('GET', '/api/v1/conversations/{conversationId}/messages', function 
     $res      = ConversationRepository::listMessagesPaged($conversationId, $beforeId ?: null, $limit);
     $messages = $res['messages'];
     MessageRepository::attachReactions($messages, null, $user['id'], 'conversation_message_reactions');
+    try { MessageButton::markDone($messages, $user['id']); } catch (\Throwable $e) { error_log('[button] ' . $e->getMessage()); }
 
     Response::json(['messages' => $messages, 'hasMore' => $res['hasMore']]);
 });
@@ -15462,7 +15463,17 @@ $router->add('POST', '/api/v1/daily/winner/seen', function () {
 $router->add('POST', '/api/v1/welcome/tapped', function () {
     $user = AuthService::requireAuth();
     $action = (string) ((Request::json() ?? [])['action'] ?? '');
-    try { Welcome::tapped($user['id'], in_array($action, ['challenge', 'profile'], true) ? $action : 'other'); } catch (\Throwable) {}
+    $dest = (string) ((Request::json() ?? [])['dest'] ?? '');
+    $what = isset(MessageButton::DESTS[$dest]) ? $dest : (in_array($action, ['challenge', 'profile'], true) ? $action : 'other');
+    try { Welcome::tapped($user['id'], $what); } catch (\Throwable) {}
+    Response::json(['ok' => true]);
+});
+
+// POST /api/v1/welcome/done {dest} - the button's action was done after a tap (a photo posted, a profile photo set).
+$router->add('POST', '/api/v1/welcome/done', function () {
+    $user = AuthService::requireAuth();
+    $dest = (string) ((Request::json() ?? [])['dest'] ?? '');
+    try { Welcome::done($user['id'], isset(MessageButton::DESTS[$dest]) ? $dest : 'other'); } catch (\Throwable) {}
     Response::json(['ok' => true]);
 });
 

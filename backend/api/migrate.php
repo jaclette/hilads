@@ -6732,6 +6732,10 @@ run($pdo, "ALTER TABLE welcome_messages ENABLE ROW LEVEL SECURITY", 'welcome_mes
 // Reversal: ALTER TABLE welcome_messages DROP COLUMN catchup;
 run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS catchup BOOLEAN NOT NULL DEFAULT false", 'welcome_messages.catchup');
 
+// The welcome button's action done after a tap (owner, 2026-12-26: Admin › Users "Done").
+// Reversal: ALTER TABLE welcome_messages DROP COLUMN done_at;
+run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS done_at TIMESTAMPTZ", 'welcome_messages.done_at');
+
 // @ynalogy (Manila) is a real player (owner, 2026-12-26; already decided 2026-12-21): her sign-up came from the
 // dec_mystery Instagram link, which carried utm_content=test_e2e, so every rule that reads the tag treated her as a test
 // account (rankings, winner choice, the contest counter, Admin "The team"). The tag is cleared (kept as

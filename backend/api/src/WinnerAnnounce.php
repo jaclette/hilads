@@ -187,7 +187,8 @@ final class WinnerAnnounce
         Database::pdo()->prepare("
             INSERT INTO conversation_messages (id, conversation_id, sender_id, content, type, payload)
             VALUES (?, ?, ?, ?, 'text', ?::jsonb)
-        ")->execute([$id, $conv['id'], $hilads, $text, json_encode(['kind' => 'winner_form', 'rightId' => $right['id']])]);
+        ")->execute([$id, $conv['id'], $hilads, $text, json_encode(['kind' => 'winner_form', 'rightId' => $right['id'],
+                         'button' => MessageButton::make('winner_form', null, (string) $right['id'])])]);
         ConversationRepository::touchUpdatedAt((string) $conv['id']);
         Database::pdo()->prepare("UPDATE winner_rights SET dm_message_id = ? WHERE id = ?")->execute([$id, $right['id']]);
         self::broadcast((string) $conv['id'], ConversationRepository::findMessageById($id) ?? []);
