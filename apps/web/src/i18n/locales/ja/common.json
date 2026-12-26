@@ -342,7 +342,17 @@
     "peopleCount_other": "{{count}}人",
     "tapToJoin": "タップして会話に参加",
     "groupA11y": "{{name}}、グループチャット",
-    "messageA11y": "{{name}}にメッセージ"
+    "messageA11y": "{{name}}にメッセージ",
+    "wroteOne": "{{a}}さんが書きました",
+    "wroteTwo": "{{a}}さんと{{b}}さんが書きました",
+    "wroteThree": "{{a}}さん、{{b}}さん、{{c}}さんが書きました",
+    "wroteMany_other": "{{a}}さんほか{{count}}人が書きました",
+    "repliedToYou": "{{name}}さんが{{chat}}であなたに返信しました",
+    "mentionedYou": "{{name}}さんが{{chat}}であなたをメンションしました",
+    "cardReply": "返信",
+    "cardOpen": "チャットを開く",
+    "cardMore_other": "ほか{{count}}件",
+    "cardClose": "閉じる"
   },
   "photoTime": {
     "a11y": "現地時間 {{time}} に投稿"

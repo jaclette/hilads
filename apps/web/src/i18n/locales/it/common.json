@@ -342,7 +342,19 @@
     "peopleCount_other": "{{count}} persone",
     "tapToJoin": "Tocca per unirti alla conversazione",
     "groupA11y": "{{name}}, chat di gruppo",
-    "messageA11y": "Scrivi a {{name}}"
+    "messageA11y": "Scrivi a {{name}}",
+    "wroteOne": "{{a}} ha scritto",
+    "wroteTwo": "{{a}} e {{b}} hanno scritto",
+    "wroteThree": "{{a}}, {{b}} e {{c}} hanno scritto",
+    "wroteMany_one": "{{a}} e {{count}} altra persona hanno scritto",
+    "wroteMany_other": "{{a}} e altre {{count}} persone hanno scritto",
+    "repliedToYou": "{{name}} ti ha risposto in {{chat}}",
+    "mentionedYou": "{{name}} ti ha menzionato in {{chat}}",
+    "cardReply": "Rispondi",
+    "cardOpen": "Apri la chat",
+    "cardMore_one": "e {{count}} altro",
+    "cardMore_other": "e altri {{count}}",
+    "cardClose": "Chiudi"
   },
   "photoTime": {
     "a11y": "Pubblicata alle {{time}}, ora locale"

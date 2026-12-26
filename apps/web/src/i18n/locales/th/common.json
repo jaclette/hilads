@@ -342,7 +342,17 @@
     "peopleCount_other": "{{count}} คน",
     "tapToJoin": "แตะเพื่อเข้าร่วมบทสนทนา",
     "groupA11y": "{{name}}, แชทกลุ่ม",
-    "messageA11y": "ส่งข้อความถึง {{name}}"
+    "messageA11y": "ส่งข้อความถึง {{name}}",
+    "wroteOne": "{{a}} เขียนมา",
+    "wroteTwo": "{{a}} และ {{b}} เขียนมา",
+    "wroteThree": "{{a}}, {{b}} และ {{c}} เขียนมา",
+    "wroteMany_other": "{{a}} และอีก {{count}} คนเขียนมา",
+    "repliedToYou": "{{name}} ตอบคุณใน {{chat}}",
+    "mentionedYou": "{{name}} พูดถึงคุณใน {{chat}}",
+    "cardReply": "ตอบกลับ",
+    "cardOpen": "เปิดแชท",
+    "cardMore_other": "และอีก {{count}} รายการ",
+    "cardClose": "ปิด"
   },
   "photoTime": {
     "a11y": "โพสต์เวลา {{time}} ตามเวลาท้องถิ่น"

@@ -342,7 +342,19 @@
     "peopleCount_other": "{{count}} people",
     "tapToJoin": "Tap to join the conversation",
     "groupA11y": "{{name}}, group chat",
-    "messageA11y": "Message {{name}}"
+    "messageA11y": "Message {{name}}",
+    "wroteOne": "{{a}} wrote",
+    "wroteTwo": "{{a}} and {{b}} wrote",
+    "wroteThree": "{{a}}, {{b}} and {{c}} wrote",
+    "wroteMany_one": "{{a}} and {{count}} other wrote",
+    "wroteMany_other": "{{a}} and {{count}} others wrote",
+    "repliedToYou": "{{name}} replied to you in {{chat}}",
+    "mentionedYou": "{{name}} mentioned you in {{chat}}",
+    "cardReply": "Reply",
+    "cardOpen": "Open the chat",
+    "cardMore_one": "and {{count}} more",
+    "cardMore_other": "and {{count}} more",
+    "cardClose": "Close"
   },
   "photoTime": {
     "a11y": "Posted at {{time}} local time"

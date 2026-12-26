@@ -342,7 +342,19 @@
     "peopleCount_other": "{{count}} लोग",
     "tapToJoin": "बातचीत में शामिल होने के लिए टैप करो",
     "groupA11y": "{{name}}, ग्रुप चैट",
-    "messageA11y": "{{name}} को मैसेज करो"
+    "messageA11y": "{{name}} को मैसेज करो",
+    "wroteOne": "{{a}} ने लिखा",
+    "wroteTwo": "{{a}} और {{b}} ने लिखा",
+    "wroteThree": "{{a}}, {{b}} और {{c}} ने लिखा",
+    "wroteMany_one": "{{a}} और {{count}} और ने लिखा",
+    "wroteMany_other": "{{a}} और {{count}} और लोगों ने लिखा",
+    "repliedToYou": "{{name}} ने {{chat}} में तुम्हें जवाब दिया",
+    "mentionedYou": "{{name}} ने {{chat}} में तुम्हारा ज़िक्र किया",
+    "cardReply": "जवाब दो",
+    "cardOpen": "चैट खोलो",
+    "cardMore_one": "और {{count}} और",
+    "cardMore_other": "और {{count}} और",
+    "cardClose": "बंद करो"
   },
   "photoTime": {
     "a11y": "स्थानीय समय {{time}} पर पोस्ट की गई"

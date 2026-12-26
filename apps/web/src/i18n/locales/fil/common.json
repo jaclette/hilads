@@ -342,7 +342,19 @@
     "peopleCount_other": "{{count}} tao",
     "tapToJoin": "I-tap para sumali sa usapan",
     "groupA11y": "{{name}}, group chat",
-    "messageA11y": "I-message si {{name}}"
+    "messageA11y": "I-message si {{name}}",
+    "wroteOne": "Sumulat si {{a}}",
+    "wroteTwo": "Sumulat sina {{a}} at {{b}}",
+    "wroteThree": "Sumulat sina {{a}}, {{b}} at {{c}}",
+    "wroteMany_one": "Sumulat si {{a}} at {{count}} pa",
+    "wroteMany_other": "Sumulat si {{a}} at {{count}} pa",
+    "repliedToYou": "Sinagot ka ni {{name}} sa {{chat}}",
+    "mentionedYou": "Binanggit ka ni {{name}} sa {{chat}}",
+    "cardReply": "Sumagot",
+    "cardOpen": "Buksan ang chat",
+    "cardMore_one": "at {{count}} pa",
+    "cardMore_other": "at {{count}} pa",
+    "cardClose": "Isara"
   },
   "photoTime": {
     "a11y": "Na-post nang {{time}} sa lokal na oras"

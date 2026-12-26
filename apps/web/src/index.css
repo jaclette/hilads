@@ -14143,6 +14143,54 @@ div.tr-status { cursor: default; }
 .hi-group-chev { flex: none; display: flex; color: #B8461A; }
 [data-theme="dark"] .hi-group-chev, [data-theme="dark"] .hi-group-icon { color: #FF9A6B; }
 [data-theme="dark"] .hi-group--world .hi-group-chev, [data-theme="dark"] .hi-group--world .hi-group-icon { color: #6FD3C6; }
+/* New messages made visible (2026-12-26, docs/mockups/hi-new-messages.html): edge, bold preview, coloured time + count,
+   who wrote. --hi-tone: the group's colour (city orange, World green; the lighter ones at night). */
+.hi-group { --hi-tone: #B8461A; border-left: 5px solid transparent; }
+.hi-group--world { --hi-tone: #0F6660; }
+[data-theme="dark"] .hi-group, [data-theme="dark"] .hi-reply { --hi-tone: #FF9A6B; }
+[data-theme="dark"] .hi-group--world, [data-theme="dark"] .hi-reply--world { --hi-tone: #6FD3C6; }
+.hi-group.is-new { border-left-color: var(--hi-tone); }
+.hi-group-head b { font-weight: 800; }
+.hi-group-nick { font-weight: 800; color: var(--text); }
+.hi-group-text { color: var(--muted); }
+.hi-group-text.is-new { color: var(--text); font-weight: 700; }
+.hi-group-people { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+.hi-writers { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-width: 0; }
+.hi-faces { display: flex; flex: none; }
+.hi-face { display: flex; border: 2px solid var(--primary-tint); border-radius: 50%; }
+.hi-group--world .hi-face { border-color: rgba(23, 140, 130, .14); }
+.hi-face + .hi-face { margin-left: -9px; }
+.hi-wrote { font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hi-group-meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; color: var(--muted); }
+.hi-group-time { font-size: 12px; color: var(--muted); }
+.hi-group.is-new .hi-group-time { color: var(--hi-tone); font-weight: 800; }
+.hi-group-count { min-width: 24px; height: 24px; line-height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 12px; background: var(--hi-tone); color: #fff;
+                  font-size: 13px; font-weight: 800; font-style: normal; text-align: center; }
+[data-theme="dark"] .hi-group-count { color: #1a1210; }
+.hi-meta.is-new small { color: #B8461A; font-weight: 800; }
+.hi-meta.is-new .hi-count { background: #B8461A; color: #fff; }
+[data-theme="dark"] .hi-meta.is-new small { color: #FF9A6B; }
+[data-theme="dark"] .hi-meta.is-new .hi-count { background: #FF9A6B; color: #1a1210; }
+.hi-reply { --hi-tone: #B8461A; margin: 4px 0 10px; border-radius: 22px; border: 2px solid var(--hi-tone); background: var(--primary-tint); padding: 12px 14px;
+            display: flex; flex-direction: column; gap: 10px; }
+.hi-reply--world { --hi-tone: #0F6660; background: rgba(23, 140, 130, .14); }
+.hi-reply-head { display: flex; align-items: center; gap: 8px; }
+.hi-reply-head b { flex: 1; font-size: 14.5px; font-weight: 800; color: var(--text); }
+.hi-reply-icon { width: 30px; height: 30px; border-radius: 10px; background: var(--surface); color: var(--hi-tone); display: flex; align-items: center; justify-content: center; flex: none; }
+.hi-reply-close { flex: none; width: 36px; height: 36px; border: 0; background: transparent; color: var(--muted); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.hi-reply-msg { display: flex; gap: 10px; }
+.hi-reply-body { flex: 1; min-width: 0; }
+.hi-reply-who { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.hi-reply-who b { font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hi-reply-who small { color: var(--muted); font-size: 12px; }
+.hi-reply-bubble { margin-top: 3px; display: inline-block; max-width: 100%; background: var(--surface); color: var(--text); border-radius: 4px 16px 16px 16px; padding: 8px 12px;
+                   font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; }
+.hi-reply-actions { display: flex; gap: 8px; }
+.hi-reply-btn { flex: 1; min-height: 44px; border-radius: 999px; border: 0; background: var(--hi-tone); color: #fff; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+[data-theme="dark"] .hi-reply-btn { color: #1a1210; }
+.hi-reply-btn--outline { background: transparent; border: 1.5px solid var(--hi-tone); color: var(--hi-tone); }
+[data-theme="dark"] .hi-reply-btn--outline { color: var(--hi-tone); }
+.hi-reply-more { align-self: center; border: 0; background: transparent; color: var(--hi-tone); font: inherit; font-size: 13px; font-weight: 800; min-height: 32px; cursor: pointer; }
 
 /* ── Profile completion (2026-12-19, docs/mockups/passport-incomplete.html; the app's CompletionCard) ── */
 .pp-id-edit { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; margin-left: auto; border: 1.5px solid var(--medal-gold); border-radius: 999px; background: transparent; color: var(--medal-gold); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchMembers } from '../../api'
 import { loadHub, useKeptHub } from '../../lib/hiHubStore'
@@ -51,7 +51,7 @@ const planWhen = (sec, lang) => {
 }
 
 export default function HiScreen({ account, guestId, guestName, city, initialView, initialScope, onBack, onOpenChannel, onOpenPlan, onJoinPlan,
-  onOpenDm, onOpenProfile, onNeedAccount, onPickCity }) {
+  onOpenDm, onOpenProfile, onNeedAccount, onPickCity, onOpenNotifications }) {
   const { t, i18n } = useTranslation('common')
   const tm = useTranslation('members').t
   const counts = useHiCounts()
@@ -94,8 +94,23 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
     ;(people?.bubbles?.fresh ?? []).forEach(f => add({ id: f.id, name: f.name, photoUrl: f.photoUrl, country: f.country, dm: false }))
     return out
   })()) : []
-  // City first, then World, always pinned on top of Conversations.
-  const groups = hub ? [...hub.channels].sort((a, b) => (a.kind === 'city' ? 0 : 1) - (b.kind === 'city' ? 0 : 1)) : []
+  // City first, then World, always pinned on top of Conversations; a group with new messages first (2026-12-26).
+  const fresh = (c) => !c.muted && c.unread > 0
+  const groups = hub ? [...hub.channels].sort((a, b) => (a.kind === 'city' ? 0 : 1) - (b.kind === 'city' ? 0 : 1))
+                                     .sort((a, b) => (fresh(a) ? 0 : 1) - (fresh(b) ? 0 : 1)) : []
+  // Hi shown with unread groups: which, and how many, once per visit.
+  const unreadShown = useRef(false)
+  useEffect(() => {
+    const on = (hub?.channels ?? []).filter(fresh)
+    if (unreadShown.current || on.length === 0) return
+    unreadShown.current = true
+    track('hi_unread_groups_shown', { groups: on.map(c => c.kind).join(','), city: on.find(c => c.kind === 'city')?.unread ?? 0,
+                                      world: on.find(c => c.kind === 'world')?.unread ?? 0, platform: 'web' })
+  }, [hub?.channels]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Someone replied to me or mentioned me: the card (2026-12-26).
+  const card = hub?.replyCard ?? null
+  const cardChannel = card ? (hub.channels.find(c => c.kind === card.scope) ?? null) : null
+  const cardChat = card ? (card.scope === 'world' ? t('hiHub.worldChat') : t('hiHub.cityChat', { city: shortCityName(cardChannel?.name ?? '') })) : ''
 
   const chats = hub && (
     <div className="hi-stack">
@@ -111,10 +126,19 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
                       onOpenChannel(c.kind, c.question ? { id: c.question.id, answer: action === 'answer' } : null)
                     }} />
 
+      {card && <ReplyCard key={card.id} card={card} chat={cardChat} country={cardChannel?.country ?? null} t={t} lang={lang}
+                          onReply={() => { track('hi_reply_card_reply', { kind: card.kind, scope: card.scope, platform: 'web' }); onOpenChannel(card.scope, { id: card.id, reply: true }) }}
+                          onOpen={() => { track('hi_reply_card_open', { kind: card.kind, scope: card.scope, platform: 'web' }); onOpenChannel(card.scope, null, card.id) }}
+                          onMore={() => { track('hi_reply_card_more', { more: card.more, platform: 'web' }); onOpenNotifications?.() }} />}
+
       <h3 className="hi-sec">{t('hiHub.conversations')}</h3>
       <div className="hi-card">
-        {groups.map(c => <GroupRow key={c.id} c={c} t={t}
-                                   onOpen={() => { track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', entry: 'pinned_row', unread: c.unread, mentions: c.mentions, platform: 'web' }); onOpenChannel(c.kind) }} />)}
+        {groups.map(c => <GroupRow key={c.id} c={c} t={t} lang={lang}
+                                   onOpen={() => {
+                                     track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', entry: 'pinned_row', unread: c.unread, mentions: c.mentions, platform: 'web' })
+                                     track('hi_group_row_tapped', { scope: c.kind, unread: fresh(c), count: c.muted ? 0 : c.unread, platform: 'web' })
+                                     onOpenChannel(c.kind)
+                                   }} />)}
         {convs.map(c => c.kind === 'plan' ? (
           <button type="button" key={`p${c.plan.channelId}`} className="hi-row" onClick={() => onOpenPlan(c.plan)}
                   aria-label={[t('hiHub.planTag'), c.plan.title, c.plan.repeat ? repeatWhen(c.plan.repeat, c.plan.nextAt ?? c.plan.startsAt, lang, t) : planWhen(c.plan.nextAt ?? c.plan.startsAt, lang)].filter(Boolean).join(', ')}>
@@ -134,7 +158,7 @@ export default function HiScreen({ account, guestId, guestName, city, initialVie
               <b className={c.dm.unread > 0 && !c.dm.muted ? 'is-unread' : ''}>{c.dm.name}</b>
               <small className={c.dm.unread > 0 && !c.dm.muted ? 'is-unread' : ''}>{c.dm.last ? (c.dm.last.mine ? t('hiHub.you', { text: c.dm.last.content }) : c.dm.last.content) : t('hiHub.noMessage')}</small>
             </span>
-            <Meta at={c.dm.last?.at} unread={c.dm.muted ? 0 : c.dm.unread} muted={c.dm.muted} t={t} lang={lang} />
+            <Meta at={c.dm.last?.at} unread={c.dm.muted ? 0 : c.dm.unread} muted={c.dm.muted} t={t} lang={lang} tone />
           </button>
         ) : (
           <div key={`w${c.wave.userId}`} className="hi-row">
@@ -311,26 +335,93 @@ function QuestionBars({ channels, t, onOpen, guestId }) {
   )
 }
 
-/** A group chat pinned on top of Conversations: tile, "{City} chat" + GROUP, "{n} people · latest", its unread marker. */
-function GroupRow({ c, t, onOpen }) {
+/**
+ * A group chat pinned on top of Conversations. With new messages (2026-12-26, docs/mockups/hi-new-messages.html): an
+ * edge in the group's colour, the latest message in bold, its time in that colour with the unread count under it,
+ * and who wrote since my last visit in place of "{n} people". Quiet otherwise.
+ */
+function GroupRow({ c, t, lang, onOpen }) {
   const world = c.kind === 'world'
   const title = world ? t('hiHub.worldChat') : t('hiHub.cityChat', { city: shortCityName(c.name ?? '') })
   const people = t('hiHub.peopleCount', { count: c.members ?? 0 })
   const latest = c.latest !== undefined ? c.latest : (c.line?.kind === 'latest' ? { nickname: c.line.nickname, text: c.line.text } : null)
-  const sub = !latest || c.opened === false ? t('hiHub.tapToJoin') : `${latest.nickname}: ${latest.image ? t('hiHub.photo') : latest.text}`
-  const unread = !c.muted && c.unread > 0
-  const state = c.muted ? t('hiHub.muted') : c.mentions > 0 ? t('hiHub.mentionsA11y', { count: c.mentions }) : unread ? t('hiHub.newMessages') : null
+  const join = !latest || c.opened === false
+  const text = latest ? (latest.image ? t('hiHub.photo') : latest.text) : ''
+  const fresh = !c.muted && c.unread > 0
+  const writers = fresh && c.writers?.list?.length ? c.writers : null
+  const wrote = writers ? writersLine(writers, t) : null
+  const state = c.muted ? t('hiHub.muted') : fresh ? t('hiHub.unreadA11y', { count: c.unread }) : null
   return (
-    <button type="button" className={`hi-row hi-group${world ? ' hi-group--world' : ''}`} onClick={onOpen}
-            aria-label={[t('hiHub.groupA11y', { name: title }), people, sub, state].filter(Boolean).join(', ')}>
+    <button type="button" className={`hi-row hi-group${world ? ' hi-group--world' : ''}${fresh ? ' is-new' : ''}`} onClick={onOpen}
+            aria-label={[t('hiHub.groupA11y', { name: title }), join ? t('hiHub.tapToJoin') : `${latest.nickname}: ${text}`, wrote ?? people, state,
+                         !c.muted && c.mentions > 0 ? t('hiHub.mentionsA11y', { count: c.mentions }) : null].filter(Boolean).join(', ')}>
       <span className="hi-group-icon" aria-hidden="true">{world ? <Icon name="globe-outline" size={24} /> : <CityFlag country={c.country} size={26} />}</span>
-      <span className="hi-row-body">
-        <span className="hi-group-head"><b className={unread ? 'is-unread' : ''}>{title}</b><em className="hi-group-pill">{t('hiHub.groupTag')}</em></span>
-        <small className={`hi-group-sub${unread ? ' is-unread' : ''}`}>{`${people} · ${sub}`}</small>
+      <span className="hi-row-body" aria-hidden="true">
+        <span className="hi-group-head"><b>{title}</b><em className="hi-group-pill">{t('hiHub.groupTag')}</em></span>
+        {join ? <small className="hi-group-sub">{t('hiHub.tapToJoin')}</small>
+          : <small className="hi-group-sub"><b className="hi-group-nick">{`${latest.nickname}:`}</b> <span className={fresh ? 'hi-group-text is-new' : 'hi-group-text'}>{text}</span></small>}
+        {writers ? (
+          <span className="hi-writers">
+            <span className="hi-faces">{writers.list.slice(0, 3).map(w => <span key={w.id} className="hi-face"><MemberAvatar photo={w.photoUrl} name={w.name} size={24} /></span>)}</span>
+            <span className="hi-wrote">{wrote}</span>
+          </span>
+        ) : <small className="hi-group-people">{people}</small>}
       </span>
-      {c.muted ? <Icon name="notifications-off-outline" size={18} /> : c.mentions > 0 ? <em className="hi-count">{c.mentions > 99 ? '99+' : c.mentions}</em> : unread ? <i className="hi-group-dot" /> : null}
-      <span className="hi-group-chev" aria-hidden="true"><Icon name="chevron-forward" size={20} /></span>
+      <span className="hi-group-meta" aria-hidden="true">
+        {latest?.at ? <small className="hi-group-time">{hiTime(latest.at, t, lang)}</small> : null}
+        {c.muted ? <Icon name="notifications-off-outline" size={18} /> : fresh ? <em className="hi-group-count">{c.unread > 99 ? '99+' : c.unread}</em> : null}
+      </span>
     </button>
+  )
+}
+
+/** "kitty_3, maikaso and azu wrote" / "kitty_3 and 4 others wrote". */
+function writersLine(w, t) {
+  const n = w.list.map(x => x.name)
+  if (w.total > 3 || n.length === 0) return t('hiHub.wroteMany', { a: n[0] ?? '', count: Math.max(1, w.total - 1) })
+  if (n.length === 1) return t('hiHub.wroteOne', { a: n[0] })
+  if (n.length === 2) return t('hiHub.wroteTwo', { a: n[0], b: n[1] })
+  return t('hiHub.wroteThree', { a: n[0], b: n[1], c: n[2] })
+}
+
+/** Closed reply cards: the newest one closed, by time (this browser). */
+const CARD_KEY = 'hi.replyCard.closedAt.v1'
+function cardClosedAt() { try { return Number(localStorage.getItem(CARD_KEY) || 0) } catch { return 0 } }
+
+/**
+ * Someone replied to me or mentioned me in my city or World chat (2026-12-26, panel 2): one card, the newest. It goes
+ * once the message is read (the server stops sending it) or when I close it.
+ */
+function ReplyCard({ card, chat, country, t, lang, onReply, onOpen, onMore }) {
+  const [closed, setClosed] = useState(() => cardClosedAt() >= card.at)
+  useEffect(() => { if (!closed) track('hi_reply_card_shown', { kind: card.kind, scope: card.scope, more: card.more, platform: 'web' }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  if (closed) return null
+  const world = card.scope === 'world'
+  const close = () => {
+    track('hi_reply_card_closed', { kind: card.kind, scope: card.scope, platform: 'web' })
+    try { localStorage.setItem(CARD_KEY, String(card.at)) } catch { /* private mode */ }
+    setClosed(true)
+  }
+  return (
+    <div className={`hi-reply${world ? ' hi-reply--world' : ''}`}>
+      <div className="hi-reply-head">
+        <span className="hi-reply-icon" aria-hidden="true">{world ? <Icon name="globe-outline" size={17} /> : <CityFlag country={country} size={18} />}</span>
+        <b>{t(card.kind === 'reply' ? 'hiHub.repliedToYou' : 'hiHub.mentionedYou', { name: card.from.name, chat })}</b>
+        <button type="button" className="hi-reply-close" aria-label={t('hiHub.cardClose')} onClick={close}><Icon name="close" size={20} /></button>
+      </div>
+      <div className="hi-reply-msg">
+        <MemberAvatar photo={card.from.photoUrl} name={card.from.name} size={36} />
+        <div className="hi-reply-body">
+          <div className="hi-reply-who"><b>{card.from.name}</b>{card.from.country ? <CityFlag country={card.from.country} size={13} /> : null}<small>{hiTime(card.at, t, lang)}</small></div>
+          <div className="hi-reply-bubble">{card.image ? t('hiHub.photo') : card.text}</div>
+        </div>
+      </div>
+      <div className="hi-reply-actions">
+        <button type="button" className="hi-reply-btn" onClick={onReply}>{t('hiHub.cardReply')}</button>
+        <button type="button" className="hi-reply-btn hi-reply-btn--outline" onClick={onOpen}>{t('hiHub.cardOpen')}</button>
+      </div>
+      {card.more > 0 && <button type="button" className="hi-reply-more" onClick={onMore}>{t('hiHub.cardMore', { count: card.more })}</button>}
+    </div>
   )
 }
 
@@ -349,9 +440,9 @@ function DateTile({ at, lang }) {
   )
 }
 
-function Meta({ at, unread, muted, t, lang }) {
+function Meta({ at, unread, muted, t, lang, tone }) {
   return (
-    <span className="hi-meta">
+    <span className={`hi-meta${tone && unread > 0 ? ' is-new' : ''}`}>
       {at ? <small>{hiTime(at, t, lang)}</small> : null}
       {muted ? <Icon name="notifications-off-outline" size={14} /> : unread > 0 ? <em className="hi-count">{unread > 99 ? '99+' : unread}</em> : null}
     </span>

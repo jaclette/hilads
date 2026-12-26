@@ -2626,7 +2626,11 @@ export default function App() {
     const item = feed.find(f => f.id === pendingQuestion.id)
     if (!item) return   // not loaded yet: runs again when the feed arrives
     setPendingQuestion(null)
-    if (pendingQuestion.answer) {
+    if (pendingQuestion.reply) {
+      // Hi's reply card (2026-12-26): the reply to that message ready.
+      setReplyingTo({ id: item.id, nickname: item.nickname, content: item.content ?? '', type: item.type ?? 'text' })
+      setTimeout(() => chatInputRef.current?.focus(), 80)
+    } else if (pendingQuestion.answer) {
       replyToQuestion(item, 'hi_bar')
       setTimeout(() => chatInputRef.current?.focus(), 80)
     }
@@ -7445,10 +7449,12 @@ export default function App() {
           initialView={hiOpen.view}
           initialScope={hiOpen.scope}
           onBack={() => setHiOpen(null)}
-          onOpenChannel={(kind, question) => {
+          onOpenChannel={(kind, question, messageId) => {
             setHiOpen(null); if (activeEventIdRef.current) handleBackToCity(); goToCityChannel(); switchScope(kind === 'world' ? 'world' : 'city')
             if (question) setPendingQuestion(question)
+            else if (messageId) setPendingScroll(messageId)   // Hi's reply card: Open the chat (2026-12-26)
           }}
+          onOpenNotifications={() => { setHiOpen(null); setShowNotifications(true) }}
           onOpenPlan={(p) => { setHiOpen(null); handleSelectEvent({ id: p.channelId, title: p.title, starts_at: p.startsAt, location: p.place }) }}
           onJoinPlan={(p) => {
             if (!account) { setGuestGate({ reason: 'join_plan' }); return }

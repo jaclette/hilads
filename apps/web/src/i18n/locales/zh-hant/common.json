@@ -342,7 +342,17 @@
     "peopleCount_other": "{{count}} 人",
     "tapToJoin": "點一下加入對話",
     "groupA11y": "{{name}}，群組聊天",
-    "messageA11y": "傳訊息給 {{name}}"
+    "messageA11y": "傳訊息給 {{name}}",
+    "wroteOne": "{{a}} 傳了訊息",
+    "wroteTwo": "{{a}} 和 {{b}} 傳了訊息",
+    "wroteThree": "{{a}}、{{b}} 和 {{c}} 傳了訊息",
+    "wroteMany_other": "{{a}} 和另外 {{count}} 人傳了訊息",
+    "repliedToYou": "{{name}} 在{{chat}}回覆了你",
+    "mentionedYou": "{{name}} 在{{chat}}提到了你",
+    "cardReply": "回覆",
+    "cardOpen": "打開聊天",
+    "cardMore_other": "還有 {{count}} 則",
+    "cardClose": "關閉"
   },
   "photoTime": {
     "a11y": "當地時間 {{time}} 發布"

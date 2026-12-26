@@ -342,7 +342,17 @@
     "peopleCount_other": "{{count}}명",
     "tapToJoin": "탭해서 대화에 참여하세요",
     "groupA11y": "{{name}}, 그룹 채팅",
-    "messageA11y": "{{name}}에게 메시지 보내기"
+    "messageA11y": "{{name}}에게 메시지 보내기",
+    "wroteOne": "{{a}} 님이 글을 남겼어요",
+    "wroteTwo": "{{a}} 님과 {{b}} 님이 글을 남겼어요",
+    "wroteThree": "{{a}}, {{b}}, {{c}} 님이 글을 남겼어요",
+    "wroteMany_other": "{{a}} 님 외 {{count}}명이 글을 남겼어요",
+    "repliedToYou": "{{name}} 님이 {{chat}}에서 답장했어요",
+    "mentionedYou": "{{name}} 님이 {{chat}}에서 나를 언급했어요",
+    "cardReply": "답장",
+    "cardOpen": "채팅 열기",
+    "cardMore_other": "외 {{count}}개",
+    "cardClose": "닫기"
   },
   "photoTime": {
     "a11y": "현지 시각 {{time}}에 게시"

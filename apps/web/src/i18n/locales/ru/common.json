@@ -364,7 +364,23 @@
     "peopleCount_other": "{{count}} человека",
     "tapToJoin": "Нажми, чтобы присоединиться к разговору",
     "groupA11y": "{{name}}, групповой чат",
-    "messageA11y": "Написать {{name}}"
+    "messageA11y": "Написать {{name}}",
+    "wroteOne": "Новое от {{a}}",
+    "wroteTwo": "Написали {{a}} и {{b}}",
+    "wroteThree": "Написали {{a}}, {{b}} и {{c}}",
+    "wroteMany_one": "Написали {{a}} и ещё {{count}} человек",
+    "wroteMany_few": "Написали {{a}} и ещё {{count}} человека",
+    "wroteMany_many": "Написали {{a}} и ещё {{count}} человек",
+    "wroteMany_other": "Написали {{a}} и ещё {{count}} человека",
+    "repliedToYou": "{{name}}: ответ тебе в чате «{{chat}}»",
+    "mentionedYou": "{{name}}: упоминание тебя в чате «{{chat}}»",
+    "cardReply": "Ответить",
+    "cardOpen": "Открыть чат",
+    "cardMore_one": "и ещё {{count}}",
+    "cardMore_few": "и ещё {{count}}",
+    "cardMore_many": "и ещё {{count}}",
+    "cardMore_other": "и ещё {{count}}",
+    "cardClose": "Закрыть"
   },
   "photoTime": {
     "a11y": "Опубликовано в {{time}} по местному времени"

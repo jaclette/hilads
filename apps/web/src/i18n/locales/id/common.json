@@ -342,7 +342,17 @@
     "peopleCount_other": "{{count}} orang",
     "tapToJoin": "Ketuk untuk ikut ngobrol",
     "groupA11y": "{{name}}, chat grup",
-    "messageA11y": "Kirim pesan ke {{name}}"
+    "messageA11y": "Kirim pesan ke {{name}}",
+    "wroteOne": "{{a}} menulis",
+    "wroteTwo": "{{a}} dan {{b}} menulis",
+    "wroteThree": "{{a}}, {{b}}, dan {{c}} menulis",
+    "wroteMany_other": "{{a}} dan {{count}} lainnya menulis",
+    "repliedToYou": "{{name}} membalasmu di {{chat}}",
+    "mentionedYou": "{{name}} menyebutmu di {{chat}}",
+    "cardReply": "Balas",
+    "cardOpen": "Buka chat",
+    "cardMore_other": "dan {{count}} lainnya",
+    "cardClose": "Tutup"
   },
   "photoTime": {
     "a11y": "Diposting pukul {{time}} waktu setempat"
