@@ -200,7 +200,9 @@ class FriendRequestRepository
         return "u.deleted_at IS NULL
             AND NOT EXISTS (SELECT 1 FROM bans b WHERE (b.user_id = u.id OR b.guest_id = u.guest_id) AND (b.expires_at IS NULL OR b.expires_at > now()))
             AND NOT EXISTS (SELECT 1 FROM blocks k WHERE (k.blocker_user_id = {$me} AND (k.blocked_user_id = u.id OR k.blocked_guest_id = u.guest_id))
-                                                     OR (k.blocked_user_id = {$me} AND k.blocker_user_id = u.id))";
+                                                     OR (k.blocked_user_id = {$me} AND k.blocker_user_id = u.id))"
+            // The other person is never a review, demo or test account (HiddenAccounts, 2026-12-26).
+            . (class_exists('HiddenAccounts') ? HiddenAccounts::sqlNot('u.id', null) : '');
     }
 
     /**

@@ -97,7 +97,7 @@ final class HiUnread
               AND (m.world_thread IS NULL OR $other IS NULL OR m.created_at > $other)
               AND NOT ((:uid3::text IS NOT NULL AND m.user_id = :uid4) OR (:gid3::text IS NOT NULL AND m.guest_id = :gid4))
               AND (m.user_id IS NULL OR NOT (m.user_id = ANY(:bu::text[])))
-              AND (m.guest_id IS NULL OR NOT (m.guest_id = ANY(:bg::text[])))";
+              AND (m.guest_id IS NULL OR NOT (m.guest_id = ANY(:bg::text[])))" . (class_exists('HiddenAccounts') ? HiddenAccounts::sqlNot('m.user_id', $userId) : '');
         $p = [':ik1' => $identityKey, ':ik2' => $identityKey, ':uid3' => $userId, ':uid4' => $userId, ':gid3' => $guestId, ':gid4' => $guestId,
               ':bu' => $bu, ':bg' => $bg];
         if (!$world) { $p[':cid'] = $channel; $p[':cid2'] = $channel; }

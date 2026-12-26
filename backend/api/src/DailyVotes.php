@@ -136,6 +136,7 @@ final class DailyVotes
      */
     public static function likers(string $proofId, ?string $viewerId = null, array $blockedUserIds = []): array
     {
+        $blockedUserIds = HiddenAccounts::withHidden($blockedUserIds, $viewerId);
         $stmt = Database::pdo()->prepare("
             SELECT u.id, u.username, u.display_name, u.profile_photo_url, v.voter_is_local,
                    coalesce(u.current_city_id, u.last_seen_city_id, u.home_city_id) AS city_id

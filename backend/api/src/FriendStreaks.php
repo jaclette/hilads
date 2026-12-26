@@ -260,7 +260,7 @@ final class FriendStreaks
      */
     public static function eligible(string $me, array $ids, string $extra = '', array $extraArgs = []): array
     {
-        $ids = array_values(array_unique(array_filter($ids, static fn($x) => $x !== $me)));
+        $ids = array_values(array_unique(array_filter($ids, static fn($x) => $x !== $me && !(class_exists('HiddenAccounts') && HiddenAccounts::is($x)))));
         if ($ids === []) return [];
         [$internal] = class_exists('AdminFriends') ? AdminFriends::people() : [[]];
         $ids = array_values(array_filter($ids, static fn($x) => !isset($internal[$x])));

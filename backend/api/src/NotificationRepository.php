@@ -65,6 +65,10 @@ class NotificationRepository
         if (BotAccountService::isBotActor($data)) {
             return [];
         }
+        // The review, demo and test accounts (HiddenAccounts, 2026-12-26): nothing they do reaches a real player.
+        if (class_exists('HiddenAccounts') && HiddenAccounts::is(HiddenAccounts::actorOf($data)) && !HiddenAccounts::is($userId)) {
+            return [];
+        }
 
         // Localize per recipient - covers the stored bell row AND both push
         // channels below, since they all read $title/$body from here. English /
@@ -440,7 +444,20 @@ class NotificationRepository
         // V6: worldwide arrivals only from friends ("New arrival in Omaha" for a
         // Saigon player was noise); older rows without the flag stay out too.
         return 'type NOT IN (' . implode(',', $quoted) . ")"
-            . " AND (type <> 'world_arrival' OR data->>'friend' = 'true')";
+            . " AND (type <> 'world_arrival' OR data->>'friend' = 'true')"
+            . self::hiddenActorSql();
+    }
+
+    /**
+     * The review, demo and test accounts (HiddenAccounts, 2026-12-26): rows they caused stay out of a player's bell,
+     * counts and "While you were away", the ones written before the gate in createUnchecked included. Applied to every
+     * reader (a hidden account's own bell just loses rows from other hidden accounts: nothing a real player made).
+     */
+    private static function hiddenActorSql(): string
+    {
+        if (!class_exists('HiddenAccounts') || !HiddenAccounts::ids()) return '';
+        $actor = "coalesce(data->>'actorId', data->>'senderUserId', data->>'voterId', data->>'viewerId', data->>'friendId', data->>'accepterUserId')";
+        return " AND NOT coalesce($actor = ANY('" . HiddenAccounts::pgArray() . "'::text[]), false)";
     }
 
     // ── Read ──────────────────────────────────────────────────────────────────
@@ -1023,7 +1040,8 @@ class NotificationRepository
         // generate the visible noise of an arrival - no feed "X just landed"
         // line, no WS broadcast, no city-wide push fan-out. Check both the
         // resolved user_id and the nickname so a guest-mode bot is caught too.
-        if (Request::isBot() || BotAccountService::isBotUserId($pushExcludeUserId) || BotAccountService::isBotNickname($arriverNickname)) {
+        if (Request::isBot() || BotAccountService::isBotUserId($pushExcludeUserId) || BotAccountService::isBotNickname($arriverNickname)
+            || (class_exists('HiddenAccounts') && HiddenAccounts::is($pushExcludeUserId))) {
             return;
         }
         $arriverKey = $arriverUserId !== null ? ('u:' . $arriverUserId) : ('g:' . $arriverGuestId);

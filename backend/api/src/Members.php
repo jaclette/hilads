@@ -69,6 +69,7 @@ final class Members
         AND coalesce(u.show_in_members, true)
         AND NOT coalesce(u.is_fake, false) AND NOT coalesce(u.is_demo, false) AND NOT coalesce(u.is_review, false)
         AND u.username IS DISTINCT FROM 'hilads'
+        AND NOT EXISTS (SELECT 1 FROM user_signups s WHERE s.user_id = u.id AND s.utm->>'utm_content' = 'test_e2e')
         AND NOT EXISTS (SELECT 1 FROM bans b WHERE b.guest_id = u.guest_id AND (b.expires_at IS NULL OR b.expires_at > now()))";
 
     /** The city a member last opened when they have no current city (World rows: "last in", else "No city yet"). */

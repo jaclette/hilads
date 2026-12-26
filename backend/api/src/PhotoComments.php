@@ -53,6 +53,7 @@ final class PhotoComments
      */
     public static function list(string $photoId, ?string $viewerId, array $blockedUserIds, ?int $before = null): array
     {
+        $blockedUserIds = HiddenAccounts::withHidden($blockedUserIds, $viewerId);
         [$notBlocked, $args] = self::notBlocked($blockedUserIds);
         $sql = self::SELECT . " WHERE c.photo_id = :photo AND " . self::VISIBLE . $notBlocked
              . ($before !== null ? " AND c.id < :before" : '')
@@ -72,6 +73,7 @@ final class PhotoComments
     /** The PREVIEW latest visible comments of each photo, oldest first, keyed by photo id. One query. */
     public static function latest(array $photoIds, ?string $viewerId, array $blockedUserIds): array
     {
+        $blockedUserIds = HiddenAccounts::withHidden($blockedUserIds, $viewerId);
         if ($photoIds === []) {
             return [];
         }
@@ -285,6 +287,7 @@ final class PhotoComments
      */
     public static function mentionSuggestions(array $photo, string $q, ?string $viewerId, array $blockedUserIds): array
     {
+        $blockedUserIds = HiddenAccounts::withHidden($blockedUserIds, $viewerId);
         $stmt = Database::pdo()->prepare("
             SELECT u.id, u.username, u.display_name, u.profile_thumb_photo_url, u.profile_photo_url
             FROM users u

@@ -249,7 +249,9 @@ class PresenceRepository
             LEFT JOIN users u ON u.guest_id = p.guest_id
             WHERE p.channel_id   = ?
               AND p.guest_id    <> 'bot'
-              AND p.last_seen_at > now() - interval '" . self::TTL . " seconds'
+              AND p.last_seen_at > now() - interval '" . self::TTL . " seconds'"
+              // The review, demo and test accounts (HiddenAccounts, 2026-12-26) are never someone online here.
+              . (class_exists('HiddenAccounts') ? HiddenAccounts::sqlNot('u.id', class_exists('AuthService') ? (AuthService::currentUser()['id'] ?? null) : null) : '') . "
             ORDER BY p.guest_id, p.last_seen_at DESC
         ");
         $stmt->execute([self::dbKey($channelId)]);

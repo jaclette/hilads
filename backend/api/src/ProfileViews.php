@@ -66,7 +66,8 @@ final class ProfileViews
     private static function notBlocked(string $userId): array
     {
         $blocks = BlockRepository::getBidirectional($userId, null);
-        $ids = $blocks['user_ids'] ?? [];
+        // + the review, demo and test accounts (HiddenAccounts, 2026-12-26): never a visitor a player sees.
+        $ids = HiddenAccounts::withHidden($blocks['user_ids'] ?? [], $userId);
         return $ids === [] ? ['', []] : [' AND u.id NOT IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids];
     }
 

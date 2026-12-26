@@ -171,6 +171,14 @@ class MessageRepository
             : self::CHAT_FILTER;
     }
 
+    /** " AND NOT (user_id hidden)" for this request's viewer, '' for a hidden viewer (HiddenAccounts). */
+    private static function hiddenFilter(): string
+    {
+        if (!class_exists('HiddenAccounts')) return '';
+        $viewer = class_exists('AuthService') ? (AuthService::currentUser()['id'] ?? null) : null;
+        return HiddenAccounts::sqlNot('user_id', $viewer);
+    }
+
     public static function getByChannel(int|string $channelId, ?string $beforeId = null, int $limit = self::DEFAULT_LIMIT, bool $excludeJoins = false, bool $chatOnly = false): array
     {
         $dbChan = self::dbKey($channelId);
@@ -183,6 +191,9 @@ class MessageRepository
         // event/topic channels (they have no join rows).
         $joinFilter = $excludeJoins ? " AND NOT (type = 'system' AND event = 'join')" : '';
         $joinFilter .= $chatOnly ? self::chatFilter() : self::LEGACY_FILTER;
+        // The review, demo and test accounts (HiddenAccounts, 2026-12-26): their lines (arrivals, messages, photos) never
+        // reach a real player; they still see their own.
+        $joinFilter .= self::hiddenFilter();
 
         // Fetch messages with a pure index scan - no JOIN inside the LIMIT subquery.
         // The LEFT JOIN to users for retroactive userId resolution is done as a separate
@@ -288,7 +299,7 @@ class MessageRepository
                    EXTRACT(EPOCH FROM edited_at)::INTEGER  AS edited_at,
                    EXTRACT(EPOCH FROM deleted_at)::INTEGER AS deleted_at
             FROM messages
-            WHERE channel_id = ? AND type = 'system' AND event = 'join'
+            WHERE channel_id = ? AND type = 'system' AND event = 'join'" . self::hiddenFilter() . "
             ORDER BY created_at DESC
             LIMIT ?
         ");

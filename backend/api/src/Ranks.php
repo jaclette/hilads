@@ -130,7 +130,7 @@ final class Ranks
                 JOIN users u          ON u.id = t.user_id
                 LEFT JOIN channels ch ON ch.id = u.current_city_id
                 LEFT JOIN cities c    ON c.channel_id = u.current_city_id
-                WHERE t.points > 0 AND u.deleted_at IS NULL AND NOT u.hidden_from_rankings AND NOT u.is_demo
+                WHERE t.points > 0 AND u.deleted_at IS NULL AND NOT u.hidden_from_rankings AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false)) AND u.id NOT IN (SELECT s.user_id FROM user_signups s WHERE s.utm->>'utm_content' = 'test_e2e' AND s.user_id IS NOT NULL)
                 ORDER BY t.points DESC, t.podiums DESC, t.days DESC, t.reached ASC, u.id ASC
                 LIMIT 2000
             ");
@@ -222,7 +222,7 @@ final class Ranks
                 JOIN users u             ON u.id = p.user_id
                 JOIN channels ch         ON ch.id = p.city_id
                 LEFT JOIN cities c       ON c.channel_id = p.city_id
-                WHERE p.moderation_status = 'approved' AND NOT p.is_demo AND NOT p.is_seed AND NOT p.is_suggestion AND NOT u.is_demo
+                WHERE p.moderation_status = 'approved' AND NOT p.is_demo AND NOT p.is_seed AND NOT p.is_suggestion AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false)) AND u.id NOT IN (SELECT s.user_id FROM user_signups s WHERE s.utm->>'utm_content' = 'test_e2e' AND s.user_id IS NOT NULL)
                   AND NOT u.hidden_from_rankings AND p.city_id IS NOT NULL {$where}
                 GROUP BY p.city_id, ch.name, c.country
                 ORDER BY photos DESC, likes DESC, players DESC, p.city_id
@@ -299,7 +299,7 @@ final class Ranks
                 FROM daily_proofs p
                 JOIN daily_challenges dc ON dc.id = p.challenge_id
                 JOIN users u             ON u.id = p.user_id
-                WHERE p.moderation_status = 'approved' AND NOT p.is_demo AND NOT p.is_seed AND NOT p.is_suggestion AND NOT u.is_demo
+                WHERE p.moderation_status = 'approved' AND NOT p.is_demo AND NOT p.is_seed AND NOT p.is_suggestion AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false)) AND u.id NOT IN (SELECT s.user_id FROM user_signups s WHERE s.utm->>'utm_content' = 'test_e2e' AND s.user_id IS NOT NULL)
                   AND NOT u.hidden_from_rankings " . ($period === 'today' ? '' : 'AND p.vote_count > 0') . " {$where}
                 ORDER BY p.vote_count DESC, p.created_at ASC, p.id
                 LIMIT 1000
@@ -339,7 +339,7 @@ final class Ranks
             SELECT p.id FROM daily_proofs p
             JOIN daily_challenges dc ON dc.id = p.challenge_id
             JOIN users u             ON u.id = p.user_id
-            WHERE p.moderation_status = 'approved' AND NOT p.is_demo AND NOT p.is_seed AND NOT p.is_suggestion AND NOT u.is_demo
+            WHERE p.moderation_status = 'approved' AND NOT p.is_demo AND NOT p.is_seed AND NOT p.is_suggestion AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false)) AND u.id NOT IN (SELECT s.user_id FROM user_signups s WHERE s.utm->>'utm_content' = 'test_e2e' AND s.user_id IS NOT NULL)
               AND NOT u.hidden_from_rankings AND p.vote_count = 0 AND dc.challenge_date = ?::date {$where}
             ORDER BY p.created_at DESC, p.id LIMIT ?
         ");
