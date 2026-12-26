@@ -146,8 +146,73 @@ function admin_upload_notification_image(?array $file): ?string
     // Upload the ORIGINAL image (no letterbox): the letterboxed 2:1 version shows
     // the whole picture but renders small in Android's collapsed notification.
     // The big center-cropped original reads better, so we keep it as-is.
+    // Android (FCM) drops a picture over 1 MB and shows the push as text only. A big file is made smaller here:
+    // at most 1600 px on the long side, JPEG (2026-12-26). Smaller files are kept as they are.
+    $path = $file['tmp_name'];
+    [$w, $h] = @getimagesize($path) ?: [0, 0];
+    if ($file['size'] > ADMIN_PUSH_IMAGE_MAX_BYTES || max($w, $h) > 2400) {
+        $small = admin_push_shrink_image($path, $mime);
+        if ($small === null) {
+            if ($file['size'] > ADMIN_PUSH_IMAGE_MAX_BYTES) throw new \RuntimeException('The picture is over 1 MB (Android shows nothing above that) and could not be made smaller here. Use a smaller file.');
+        } else {
+            $path = $small; $mime = 'image/jpeg';
+        }
+    }
     $filename = 'campaign-' . bin2hex(random_bytes(12)) . '.' . $allowed[$mime];
-    return \R2Uploader::put($file['tmp_name'], $filename, $mime);
+    return \R2Uploader::put($path, $filename, $mime);
+}
+
+/** Android's limit for a notification picture (FCM: "limited to 1MB in size"). */
+const ADMIN_PUSH_IMAGE_MAX_BYTES = 1048576;
+
+/** A JPEG copy at most 1600 px on its long side, under 1 MB, or null (no GD, unreadable). */
+function admin_push_shrink_image(string $srcPath, string $mime): ?string
+{
+    if (!extension_loaded('gd')) return null;
+    $src = match ($mime) {
+        'image/jpeg' => @imagecreatefromjpeg($srcPath),
+        'image/png'  => @imagecreatefrompng($srcPath),
+        'image/webp' => @imagecreatefromwebp($srcPath),
+        default      => null,
+    };
+    if (!$src) return null;
+    $sw = imagesx($src); $sh = imagesy($src);
+    $scale = min(1, 1600 / max($sw, $sh));
+    $dw = max(1, (int) round($sw * $scale)); $dh = max(1, (int) round($sh * $scale));
+    $dst = imagecreatetruecolor($dw, $dh);
+    imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));   // a transparent PNG gets white, not black
+    imagecopyresampled($dst, $src, 0, 0, 0, 0, $dw, $dh, $sw, $sh);
+    $tmp = tempnam(sys_get_temp_dir(), 'push_img');
+    foreach ([82, 70, 60] as $q) {
+        imagejpeg($dst, $tmp, $q);
+        clearstatcache(true, $tmp);
+        if (filesize($tmp) <= ADMIN_PUSH_IMAGE_MAX_BYTES) break;
+    }
+    imagedestroy($src); imagedestroy($dst);
+    return filesize($tmp) <= ADMIN_PUSH_IMAGE_MAX_BYTES ? $tmp : null;
+}
+
+/**
+ * Can the phones attach this picture? What Android and the iPhone extension need: https, answers 200 to a request
+ * from outside, a JPEG / PNG / WebP (GIF too on Android, not animated), 1 MB at most. Returns
+ * ['ok' => bool, 'why' => string, 'bytes' => ?int, 'type' => ?string].
+ */
+function admin_push_check_image(string $url): array
+{
+    if (!preg_match('#^https://[^\s/]+(/\S*)?$#i', $url)) return ['ok' => false, 'why' => 'the link must start with https://', 'bytes' => null, 'type' => null];
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [CURLOPT_NOBODY => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_TIMEOUT => 8,
+                            CURLOPT_RETURNTRANSFER => true, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS]);
+    curl_exec($ch);
+    $code  = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $type  = strtolower(trim(explode(';', (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE))[0]));
+    $bytes = curl_getinfo($ch, CURLINFO_CONTENT_LENGTH_DOWNLOAD);
+    $bytes = $bytes > 0 ? (int) $bytes : null;
+    curl_close($ch);
+    if ($code !== 200) return ['ok' => false, 'why' => $code ? "the link answers {$code}, not 200" : 'the link could not be reached', 'bytes' => $bytes, 'type' => $type ?: null];
+    if (!in_array($type, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) return ['ok' => false, 'why' => 'the link is not a picture (' . ($type ?: 'no type') . '); use JPEG, PNG or WebP', 'bytes' => $bytes, 'type' => $type ?: null];
+    if ($bytes !== null && $bytes > ADMIN_PUSH_IMAGE_MAX_BYTES) return ['ok' => false, 'why' => 'the picture is ' . round($bytes / 1048576, 1) . ' MB; Android shows nothing above 1 MB (upload the file instead: it is made smaller)', 'bytes' => $bytes, 'type' => $type];
+    return ['ok' => true, 'why' => '', 'bytes' => $bytes, 'type' => $type];
 }
 
 // ── POST handling ────────────────────────────────────────────────────────────
@@ -236,9 +301,6 @@ if ($method === 'POST') {
         // URL. Threaded into the push data as imageUrl; MobilePushService turns it
         // into richContent.
         $imageUrl  = trim((string) ($_POST['image_url'] ?? ''));
-        if ($imageUrl !== '' && !preg_match('#^https://\S+#i', $imageUrl)) {
-            $imageUrl = ''; // ignore non-https / malformed - degrade to a normal push
-        }
         $imageUploadError = null;
         try {
             // Letterboxes to 2:1 so the whole picture shows (no Android crop).
@@ -247,8 +309,17 @@ if ($method === 'POST') {
         } catch (\Throwable $e) {
             $imageUploadError = 'Campaign image upload failed: ' . $e->getMessage();
         }
+        // A picture that the phones can't attach blocks the send (2026-12-26): before, a bad link went out as a
+        // text-only push without a word.
+        $imageCheck = null;
+        if ($imageUploadError === null && $imageUrl !== '') {
+            $imageCheck = admin_push_check_image($imageUrl);
+            if (!$imageCheck['ok']) $imageUploadError = 'Not sent: the picture can\'t be attached, ' . $imageCheck['why'] . '. Fix it or clear the picture to send text only.';
+        }
         $pushExtra = $imageUrl !== '' ? ['imageUrl' => $imageUrl] : [];
-        $savedImageUrl = (string) ($_POST['image_url'] ?? '');
+        // The uploaded picture's link goes back into the form: a send after a test carries the same picture
+        // (the file field is empty again after the page reloads).
+        $savedImageUrl = $imageUrl;
 
         // Extract a typed id from a challenge/event/topic deep link and attach it
         // as challengeId/eventId/topicId. The native app routes on those ids in
@@ -351,7 +422,11 @@ if ($method === 'POST') {
                                 count($userIds),
                             );
                             $result = PushBroadcastService::dispatch($broadcastId, $userIds, $title, $body, $deepLink, $pushExtra);
-                            $flash = "Test push sent ({$result['delivered']} delivered, {$result['failed']} failed). Form kept - edit if needed, then send to your audience.";
+                            $flash = "Test push sent ({$result['delivered']} delivered, {$result['failed']} failed). "
+                                   . ($imageUrl !== ''
+                                       ? 'Picture attached: yes (' . ($imageCheck['type'] ?? 'image') . ($imageCheck['bytes'] ? ', ' . round($imageCheck['bytes'] / 1024) . ' KB' : '') . '). On Android it shows as a big picture when the app is not open on screen; expand the notification to see it whole.'
+                                       : 'Picture attached: no (no picture in the form).')
+                                   . ' Form kept, picture included - edit if needed, then send to your audience.';
                             // Intentionally KEEP the form populated after a test: the
                             // whole point of a test is to verify the content, then send
                             // the SAME content to the real audience without re-typing.
@@ -552,8 +627,46 @@ admin_nav('/admin/push');
                 <div class="hint" style="color:var(--faint);margin-bottom:8px">Upload a picture (JPEG / PNG / WebP, max 5 MB) — or paste a link below.</div>
                 <input type="text" name="image_url" placeholder="…or an https:// image URL"
                        value="<?= htmlspecialchars($savedImageUrl, ENT_QUOTES) ?>">
-                <div class="hint" style="color:var(--faint)">Turns the push into a rich, eye-catching notification (Android big-picture; iOS shows text only). Leave blank for a plain push.</div>
+                <div class="hint" style="color:var(--text)"><b>Android only for now.</b> Android shows the big picture when the app is not open on screen (with the app open: text only, until the next Android build). iPhone: the picture extension is in every build since July, not yet checked on an iPhone. JPEG, PNG or WebP; Android shows nothing above 1 MB, so a bigger upload is made smaller. A picture that can't be attached blocks the send.</div>
             </div>
+
+            <div class="form-group" id="push-preview" aria-label="Preview">
+                <label>Preview <span style="color:var(--faint);font-weight:400">(how it looks, roughly: each phone draws its own)</span></label>
+                <div class="pp-row">
+                    <div class="pp-col"><div class="pp-cap">Android · expanded</div>
+                        <div class="pp-android"><div class="pp-head"><span class="pp-ico">Hi</span> Hilads · now</div>
+                            <div class="pp-title" data-pp="title">Title</div><div class="pp-body" data-pp="body">Body</div>
+                            <div class="pp-pic" data-pp="pic" hidden><img alt=""></div></div></div>
+                    <div class="pp-col"><div class="pp-cap">iPhone · banner, then pressed</div>
+                        <div class="pp-ios"><div class="pp-ios-main"><span class="pp-ico">Hi</span><div style="min-width:0;flex:1"><div class="pp-head" style="margin:0">HILADS <span style="float:right">now</span></div>
+                            <div class="pp-title" data-pp="title">Title</div><div class="pp-body" data-pp="body">Body</div></div>
+                            <div class="pp-thumb" data-pp="thumb" hidden><img alt=""></div></div>
+                            <div class="pp-pic pp-ios-pic" data-pp="pic" hidden><img alt=""></div></div></div>
+                </div>
+                <div class="hint" data-pp="note">No picture: a plain push.</div>
+            </div>
+            <style>
+              #push-preview .pp-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 760px; }
+              #push-preview .pp-cap { font-size: var(--fs-xs); color: var(--muted); margin-bottom: 6px; }
+              #push-preview .pp-android, #push-preview .pp-ios { background: var(--surface-2); border: 1px solid var(--line); padding: 12px; color: var(--text); }
+              #push-preview .pp-android { border-radius: 18px; }
+              #push-preview .pp-ios { border-radius: 22px; }
+              #push-preview .pp-ios-main { display: flex; gap: 10px; align-items: flex-start; }
+              #push-preview .pp-head { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: flex; gap: 6px; align-items: center; }
+              #push-preview .pp-ico { flex: none; width: 20px; height: 20px; border-radius: 6px; background: #C9501A; color: #FFFFFF; font: 700 10px/20px var(--font); text-align: center; } /* theme-fixed: the app icon, white on the brand (as .btn-primary) */
+              #push-preview .pp-ios .pp-ico { width: 30px; height: 30px; border-radius: 8px; line-height: 30px; font-size: 12px; }
+              #push-preview .pp-title { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+              #push-preview .pp-body { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
+              #push-preview .pp-pic { margin-top: 10px; border-radius: 10px; overflow: hidden; aspect-ratio: 2 / 1; background: var(--line); }
+              #push-preview .pp-ios-pic { aspect-ratio: auto; max-height: 260px; }
+              #push-preview .pp-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+              #push-preview .pp-ios-pic img { object-fit: contain; height: auto; max-height: 260px; }
+              #push-preview .pp-thumb { flex: none; width: 38px; height: 38px; border-radius: 8px; overflow: hidden; background: var(--line); }
+              #push-preview .pp-thumb img { width: 100%; height: 100%; object-fit: cover; }
+              @media (max-width: 720px) { #push-preview .pp-row { gap: 8px; } #push-preview .pp-android, #push-preview .pp-ios { padding: 9px; }
+                #push-preview .pp-title { font-size: 12px; } #push-preview .pp-body { font-size: 11px; } #push-preview .pp-thumb { display: none !important; } #push-preview .pp-ios-main { gap: 7px; }
+                #push-preview .pp-ios .pp-ico { width: 22px; height: 22px; line-height: 22px; font-size: 10px; } #push-preview .pp-ios-pic, #push-preview .pp-ios-pic img { max-height: 180px; } }
+            </style>
 
             <div class="form-group">
                 <label>🕑 Schedule for later <span style="color:var(--faint);font-weight:400">(optional — leave blank to send now)</span></label>
@@ -723,6 +836,44 @@ function bindCounter(inputId, counterId, max) {
 }
 bindCounter('push-title', 'title-counter', <?= PUSH_TITLE_MAX ?>);
 bindCounter('push-body',  'body-counter',  <?= PUSH_BODY_MAX ?>);
+
+// ── Preview (2026-12-26): Android and iPhone side by side, from the title, body and picture in the form ──
+(function () {
+    const form = document.getElementById('push-form');
+    const box = document.getElementById('push-preview');
+    if (!form || !box) return;
+    const t = form.querySelector('input[name=title]'), b = form.querySelector('textarea[name=body]');
+    const f = form.querySelector('input[name=image_file]'), u = form.querySelector('input[name=image_url]');
+    const note = box.querySelector('[data-pp=note]');
+    let objUrl = null;
+    function setPic(src, why) {
+        box.querySelectorAll('[data-pp=pic], [data-pp=thumb]').forEach(el => { el.hidden = !src; if (src) el.querySelector('img').src = src; });
+        note.textContent = why;
+    }
+    function picture() {
+        if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+        const file = f && f.files && f.files[0];
+        if (file) {
+            objUrl = URL.createObjectURL(file);
+            const kb = Math.round(file.size / 1024);
+            setPic(objUrl, 'Picture: ' + file.name + ' (' + kb + ' KB). Android crops it to about 2:1 (the middle band of a tall photo).' + (file.size > 1048576 ? ' Over 1 MB: it is made smaller when sent.' : ''));
+            return;
+        }
+        const link = (u.value || '').trim();
+        if (link === '') { setPic(null, 'No picture: a plain push.'); return; }
+        if (!/^https:\/\//i.test(link)) { setPic(null, 'The link must start with https:// - this push would be blocked.'); return; }
+        setPic(link, 'Picture from the link. Android crops it to about 2:1. It is checked again when you send.');
+        box.querySelector('[data-pp=pic] img').onerror = () => setPic(null, 'This link does not load as a picture - the send would be blocked.');
+    }
+    function text() {
+        box.querySelectorAll('[data-pp=title]').forEach(el => el.textContent = t.value || 'Title');
+        box.querySelectorAll('[data-pp=body]').forEach(el => el.textContent = b.value || 'Body');
+    }
+    t.addEventListener('input', text); b.addEventListener('input', text);
+    if (f) f.addEventListener('change', picture);
+    u.addEventListener('input', picture);
+    text(); picture();
+})();
 
 // ── User search (debounced AJAX hitting /admin/push action=search_user) ──
 const userSearch = document.getElementById('user-search');
