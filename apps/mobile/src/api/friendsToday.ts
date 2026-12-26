@@ -1,4 +1,5 @@
 import { api } from './client';
+import type { DailyProof } from '@/types';
 
 /** Friends today and streaks (GET /me/friends/today, 2026-12-23). */
 export type FriendsTodayPerson = {
@@ -18,6 +19,8 @@ export type FriendToday = {
   canNudge: boolean;
   /** Only once I posted too (the server never sends it before). */
   proof: FriendsTodayProof | null;
+  /** Their public photo in the usual format, before I post too (2026-12-26: no lock); absent from older servers. */
+  photo?: DailyProof | null;
   /** Their photo is public (approved): Share is offered. */
   shareable: boolean;
 };

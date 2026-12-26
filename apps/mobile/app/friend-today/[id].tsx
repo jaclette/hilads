@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View, type ViewInstance } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type ViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -7,25 +7,32 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { captureRef } from 'react-native-view-shot';
 import { Radius, Space, Spacing, type ThemeColors } from '@/constants';
-import { Avatar, BrandMark, Button, CityFlag, CoverScrim, ScreenHeader, Tappable } from '@/ui';
+import { Avatar, BrandMark, Button, CityFlag, CoverScrim, DualPhoto, Photo, PhotoTime, ScreenHeader, Tappable } from '@/ui';
 import { useThemedStyles, useTheme } from '@/context/ThemeContext';
 import { useApp } from '@/context/AppContext';
 import { useDailyToday } from '@/hooks/useDaily';
 import { mediumUrl, thumbUrl } from '@/lib/imageThumb';
 import { shortCityName } from '@/i18n/cityName';
 import { track } from '@/services/analytics';
-import { proofUrl } from '@/features/share/content';
 import { shareTo } from '@/features/share/targets';
 import type { FriendToday, FriendsTodayProof } from '@/api/friendsToday';
 import { refreshFriendsToday, useFriendsToday } from '@/features/friends/today';
 import { Flame } from '@/features/friends/TodayFriends';
 import { NudgeButton } from '@/features/friends/NudgeButton';
+import { DailyVoteButton } from '@/features/daily/DailyVoteButton';
+import { CommentButton } from '@/features/daily/CommentButton';
+import { openPhotoFeed } from '@/features/daily/openFeed';
+import { selfieOf } from '@/features/daily/selfie';
+import { proofShare, proofUrl, type ShareContent } from '@/features/share/content';
+import { ShareSheet } from '@/features/share/ShareSheet';
+import { PROOF_ROUTE } from '@/lib/photoEntry';
+import type { DailyChallenge } from '@/types';
 
 /**
  * A friend's photo of the day (2026-12-23, docs/mockups/friends-today.html #2). Once I posted: the two photos
  * side by side, "N days together with [name]", Say hi, Share (only when their photo is public), and "Also today"
- * (my other friends: see both, or Nudge). Before I post: "Post yours to see theirs" (the server never sends their
- * photo before).
+ * (my other friends: see both, or Nudge). Before I post (2026-12-26, no lock): their photo full width with its caption,
+ * city and time, like, comment and share, "[name] posted. Your turn!", the streak we share, and "Post my photo".
  */
 export default function FriendTodayScreen() {
   const styles = useThemedStyles(makeStyles);
@@ -57,7 +64,7 @@ export default function FriendTodayScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           {data!.me.posted && friend.proof && data!.me.proof
             ? <SideBySide friend={friend} mine={data!.me.proof} label={label} />
-            : <PostToSee friend={friend} label={label} onPost={() => router.push('/daily/proof' as never)} />}
+            : <YourTurn friend={friend} label={label} challenge={challenge ?? null} onPost={() => router.push(PROOF_ROUTE as never)} />}
           <AlsoToday except={friend.user.id} />
         </ScrollView>
       )}
@@ -128,28 +135,63 @@ function Half({ proof, who, side }: { proof: FriendsTodayProof; who: string; sid
   );
 }
 
-function PostToSee({ friend, label, onPost }: { friend: FriendToday; label: string; onPost: () => void }) {
+function YourTurn({ friend, label, challenge, onPost }: { friend: FriendToday; label: string; challenge: DailyChallenge | null; onPost: () => void }) {
   const styles = useThemedStyles(makeStyles);
-  const { colors } = useTheme();
   const { t } = useTranslation('misc');
+  const [share, setShare] = useState<ShareContent | null>(null);
+  const photo = friend.photo ?? null;
+  const name = friend.user.displayName;
+  const open = () => { if (photo) openPhotoFeed([photo], photo.id, 'friend_today', { challenge }); };
+  const city = photo?.city?.name ? shortCityName(photo.city.name) : null;
   return (
-    <View style={styles.card} testID="post-to-see">
+    <View style={styles.card} testID="your-turn">
       {!!label && <Text style={styles.kicker} numberOfLines={2}>{label.toUpperCase()}</Text>}
-      <Text style={styles.together} accessibilityRole="header">{t('friendsToday.postToSee')}</Text>
-      <View style={[styles.pair, styles.locked]}>
-        <Avatar uri={friend.user.photo ? thumbUrl(friend.user.photo) : null} name={friend.user.displayName} size={72} />
-        <Ionicons name="lock-closed" size={22} color={colors.primaryOnTint} />
-        <Text style={styles.lockedText}>{t('friendsToday.postToSeeBody', { name: friend.user.displayName })}</Text>
-      </View>
-      {!friend.isNew && friend.streak > 0 && (
-        <Text style={styles.atStake}>{t('friendsToday.atStake', { count: friend.streak })}</Text>
+      <Text style={styles.together} accessibilityRole="header">{t('friendsToday.friendTurn', { name })}</Text>
+      {photo ? (
+        <>
+          <Pressable onPress={open} accessibilityRole="imagebutton" accessibilityLabel={photo.caption ?? name} testID="your-turn-photo">
+            <View style={styles.full}>
+              {photo.selfieUrl
+                ? <DualPhoto main={{ uri: mediumUrl(photo.photoUrl) ?? photo.photoUrl, hash: photo.thumbHash }} selfie={selfieOf(photo)} style={StyleSheet.absoluteFill} inset="small" interactive={false} />
+                : <Photo thumb={photo.thumbUrl} full={mediumUrl(photo.photoUrl) ?? photo.photoUrl} hash={photo.thumbHash} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />}
+              <PhotoTime time={photo.localTime} small />
+            </View>
+          </Pressable>
+          {!!photo.caption && <Text style={styles.caption}>{photo.caption}</Text>}
+          <View style={styles.meta}>
+            {!!city && <><CityFlag country={photo.city?.country ?? null} size={14} /><Text style={styles.metaText} numberOfLines={1}>{city}</Text></>}
+          </View>
+          <View style={styles.photoActions}>
+            <DailyVoteButton proofId={photo.id} date={photo.date} cityName={photo.city?.name ?? null} cityId={photo.city?.id ?? null} source="friend_today" />
+            <CommentButton variant="inline" target={{ proofId: photo.id, thumbUrl: photo.thumbUrl, selfieThumb: photo.selfieThumbUrl ?? null,
+              author: { id: friend.user.id, username: friend.user.username, displayName: name, photoUrl: friend.user.photo },
+              city: photo.city ? { name: photo.city.name, country: photo.city.country ?? null } : null }} />
+            {challenge && (
+              <Tappable style={styles.shareBtn} accessibilityRole="button" accessibilityLabel={t('friendsToday.share')} testID="your-turn-share"
+                        onPress={() => { track('friends_share_tapped', { streak: friend.streak, before_post: true }); setShare(proofShare(photo, challenge)); }}>
+                <Ionicons name="share-social-outline" size={20} color={styles.shareIcon.color} />
+              </Tappable>
+            )}
+          </View>
+        </>
+      ) : (
+        <View style={styles.waiting}>
+          <Avatar uri={friend.user.photo ? thumbUrl(friend.user.photo) : null} name={name} size={72} />
+          {/* null: their photo isn't public yet (being checked); absent: a server from before 2026-12-26. */}
+          {friend.photo === null && <Text style={styles.waitingText}>{t('friendsToday.photoPending', { name })}</Text>}
+        </View>
       )}
+      <Text style={styles.warm}>{t('friendsToday.addYoursBoth')}</Text>
+      <Text style={styles.atStake}>
+        {!friend.isNew && friend.streak > 0 ? t('friendsToday.streakTogether', { count: friend.streak }) : t('friendsToday.startStreak', { name })}
+      </Text>
       <Button icon="camera-outline" label={t('friendsToday.postMine')} onPress={onPost} testID="post-to-see-post" />
+      <ShareSheet content={share} source="friend_today" onClose={() => setShare(null)} />
     </View>
   );
 }
 
-/** My other friends today: posted ("see both") or not yet (days at stake, Nudge). */
+/** My other friends today: posted ("see both") or not yet (the streak we share, Nudge). */
 function AlsoToday({ except }: { except: string }) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation('misc');
@@ -171,7 +213,7 @@ function AlsoToday({ except }: { except: string }) {
             <Text style={styles.muted}>
               {f.posted
                 ? (data?.me.posted ? t('friendsToday.postedSeeBoth') : t('friendsToday.postedShort'))
-                : f.streak > 0 ? t('friendsToday.notYetAtStake', { count: f.streak }) : t('friendsToday.notYet')}
+                : f.streak > 0 ? t('friendsToday.notYetStreak', { count: f.streak }) : t('friendsToday.notYet')}
             </Text>
           </Text>
           {f.posted ? (!f.isNew && f.streak > 0 && <Flame n={f.streak} />) : <NudgeButton friend={f} where="also_today" />}
@@ -206,8 +248,16 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   markText:  { fontSize: 12, fontWeight: '700', color: c.muted },
   actions:   { flexDirection: 'row', gap: Space.sm },
   action:    { flex: 1 },
-  locked:    { borderRadius: 20, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 8, padding: 16 },
-  lockedText:{ fontSize: 14, lineHeight: 19, color: c.primaryOnTint, textAlign: 'center' },
+  full:      { width: '100%', aspectRatio: 4 / 5, borderRadius: 20, overflow: 'hidden', backgroundColor: c.line },
+  caption:   { fontSize: 15, lineHeight: 21, color: c.text },
+  meta:      { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  metaText:  { fontSize: 13, fontWeight: '700', color: c.muted, flexShrink: 1 },
+  photoActions: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  shareBtn:  { marginLeft: 'auto', minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  shareIcon: { color: c.text },
+  waiting:   { borderRadius: 20, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16 },
+  waitingText: { fontSize: 14, lineHeight: 19, color: c.primaryOnTint, textAlign: 'center' },
+  warm:      { fontSize: 15, lineHeight: 21, color: c.text },
   atStake:   { fontSize: 14, fontWeight: '700', color: c.primaryText },
   also:      { borderWidth: 1.5, borderColor: c.line, borderRadius: 20, backgroundColor: c.elevated, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4 },
   alsoTitle: { fontSize: 13, fontWeight: '800', color: c.muted, paddingBottom: 6 },

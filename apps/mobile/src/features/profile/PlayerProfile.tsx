@@ -421,7 +421,7 @@ export function PlayerProfile({ userId, preview = false }: { userId: string; pre
           {todayFriend && (todayFriend.canNudge || todayFriend.nudged) && (
             <View style={styles.nudgeRow} testID="profile-nudge">
               <Text style={styles.nudgeLine} numberOfLines={2}>
-                {todayFriend.streak > 0 ? t('friendsToday.notYetAtStake', { ns: 'misc', count: todayFriend.streak }) : t('friendsToday.notYet', { ns: 'misc' })}
+                {todayFriend.streak > 0 ? t('friendsToday.notYetStreak', { ns: 'misc', count: todayFriend.streak }) : t('friendsToday.notYet', { ns: 'misc' })}
               </Text>
               <NudgeButton friend={todayFriend} where="profile" big />
             </View>
