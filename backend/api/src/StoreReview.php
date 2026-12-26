@@ -23,7 +23,7 @@ final class StoreReview
     public const MAX_ASKS = 3;
 
     /** Real voters (u = the voter). */
-    private static function realVoter(): string
+    public static function realVoter(): string
     {
         return "u.deleted_at IS NULL AND NOT (coalesce(u.is_review, false) OR coalesce(u.is_demo, false) OR coalesce(u.is_fake, false)
                 OR coalesce(u.is_admin, false)) AND lower(coalesce(u.username, '')) NOT IN ('hilads', 'jaclette')
@@ -84,36 +84,125 @@ final class StoreReview
     }
 
     /** May the store's window be asked for this account now (everything but the moment's own condition)? */
+    /** The review rules hold for this account. */
     public static function eligible(string $userId): bool
     {
-        $st = Database::pdo()->prepare("
-            SELECT to_timestamp(u.created_at) < now() - interval '1 day' AND (to_timestamp(u.created_at) AT TIME ZONE 'UTC')::date < (now() AT TIME ZONE 'UTC')::date
-                   AND (SELECT count(*) FROM daily_proofs p WHERE p.user_id = u.id AND NOT coalesce(p.is_seed, false)
-                         AND p.moderation_status NOT IN ('removed', 'rejected')) >= :photos
-                   AND NOT EXISTS (SELECT 1 FROM review_requests r WHERE r.user_id = u.id AND r.created_at > now() - make_interval(days => :gap))
-                   AND (SELECT count(*) FROM review_requests r WHERE r.user_id = u.id) < :max
-              FROM users u WHERE u.id = :id AND " . self::realVoter());
-        $st->execute(['id' => $userId, 'photos' => self::MIN_PHOTOS, 'gap' => self::GAP_DAYS, 'max' => self::MAX_ASKS]);
-        return (bool) $st->fetchColumn();
+        return self::reason($userId) === null;
     }
 
     /**
-     * The app is about to call the store's window: true (and counted) when allowed. The likes moment needs 3 real
-     * likes on its photo; the others are checked by the app (its own celebration just closed).
+     * Why this account may not be asked now (null = it may): not_real (test, team, banned, deleted), new_account
+     * (signed up less than a day ago, or today), few_photos (under 2), cooldown (asked in the last 60 days), max_asks
+     * (asked 3 times already).
      */
-    public static function request(string $userId, string $moment, string $platform, ?string $proofId): bool
+    public static function reason(string $userId): ?string
     {
-        if (!in_array($moment, self::MOMENTS, true) || !self::eligible($userId)) return false;
-        if ($moment === 'likes_card') {
-            if ($proofId === null) return false;
-            $st = Database::pdo()->prepare("SELECT count(*) FROM daily_votes v JOIN daily_proofs p ON p.id = v.proof_id AND p.user_id = :me
-                                            JOIN users u ON u.id = v.voter_user_id WHERE v.proof_id = :p AND v.voter_user_id <> :me AND " . self::realVoter());
-            $st->execute(['me' => $userId, 'p' => $proofId]);
-            if ((int) $st->fetchColumn() < self::MIN_LIKES) return false;
+        $st = Database::pdo()->prepare("
+            SELECT (" . self::realVoter() . ") AS real,
+                   to_timestamp(u.created_at) < now() - interval '1 day' AND (to_timestamp(u.created_at) AT TIME ZONE 'UTC')::date < (now() AT TIME ZONE 'UTC')::date AS old_enough,
+                   (SELECT count(*) FROM daily_proofs p WHERE p.user_id = u.id AND NOT coalesce(p.is_seed, false)
+                     AND p.moderation_status NOT IN ('removed', 'rejected')) AS photos,
+                   EXISTS (SELECT 1 FROM review_requests r WHERE r.user_id = u.id AND r.created_at > now() - make_interval(days => :gap)) AS recent,
+                   (SELECT count(*) FROM review_requests r WHERE r.user_id = u.id) AS asks
+              FROM users u WHERE u.id = :id");
+        $st->execute(['id' => $userId, 'gap' => self::GAP_DAYS]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r || !DailyProofRepository::bool($r['real'])) return 'not_real';
+        if ((int) $r['asks'] >= self::MAX_ASKS) return 'max_asks';
+        if (DailyProofRepository::bool($r['recent'])) return 'cooldown';
+        if (!DailyProofRepository::bool($r['old_enough'])) return 'new_account';
+        if ((int) $r['photos'] < self::MIN_PHOTOS) return 'few_photos';
+        return null;
+    }
+
+    /** Why the app itself did not call the store window (it says so from the 26 Dec update on). */
+    public const APP_SKIPS = ['no_window', 'store_unavailable', 'blocked_error', 'blocked_removed_photo', 'blocked_refusal',
+                              'blocked_report', 'push_opened', 'screen_busy', 'not_called'];
+
+    /**
+     * The app reached a happy moment and asks here before calling the store's window: true (and counted) when allowed.
+     * The likes moment needs 3 real likes on the card's photo; the others are checked by the app (its own celebration
+     * just closed). With $skip the app says it won't call the window (and why): only recorded.
+     * Every call is a row of review_events (Admin › Growth › Reviews), when migrated.
+     */
+    public static function request(string $userId, string $moment, string $platform, ?string $proofId, ?string $skip = null): bool
+    {
+        if (!in_array($moment, self::MOMENTS, true)) return false;
+        $reason = self::reason($userId);
+        $outcome = $reason;
+        if ($skip !== null) {
+            $outcome = in_array($skip, self::APP_SKIPS, true) ? $skip : 'not_called';
+        } elseif ($reason === null && $moment === 'likes_card') {
+            if ($proofId === null) $outcome = 'few_likes';
+            else {
+                $st = Database::pdo()->prepare("SELECT count(*) FROM daily_votes v JOIN daily_proofs p ON p.id = v.proof_id AND p.user_id = :me
+                                                JOIN users u ON u.id = v.voter_user_id WHERE v.proof_id = :p AND v.voter_user_id <> :me AND " . self::realVoter());
+                $st->execute(['me' => $userId, 'p' => $proofId]);
+                if ((int) $st->fetchColumn() < self::MIN_LIKES) $outcome = 'few_likes';
+            }
         }
-        Database::pdo()->prepare("INSERT INTO review_requests (user_id, moment, platform) VALUES (?, ?, ?)")
-            ->execute([$userId, $moment, in_array($platform, ['ios', 'android'], true) ? $platform : 'other']);
+        $platform = in_array($platform, ['ios', 'android'], true) ? $platform : 'other';
+        $ok = $skip === null && $outcome === null;
+        if ($ok) {
+            Database::pdo()->prepare("INSERT INTO review_requests (user_id, moment, platform) VALUES (?, ?, ?)")->execute([$userId, $moment, $platform]);
+        }
+        self::logEvent($userId, 'check', $moment, $reason === null, $ok ? 'requested' : $outcome, $platform);
+        return $ok;
+    }
+
+    /** One row of review_events (kinds: check, settings), never failing the caller. */
+    public static function logEvent(?string $userId, string $kind, ?string $moment, ?bool $eligible, ?string $outcome, ?string $platform = null): void
+    {
+        try {
+            if (!self::tracked()) return;
+            $platform ??= Request::platform();
+            Database::pdo()->prepare("INSERT INTO review_events (user_id, kind, moment, eligible, outcome, platform, app_version, country)
+                                      VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+                ->execute([$userId, $kind, $moment, $eligible === null ? null : ($eligible ? 'true' : 'false'), $outcome,
+                           in_array($platform, ['ios', 'android', 'web'], true) ? $platform : 'other', self::appVersion(), self::country($userId)]);
+        } catch (\Throwable $e) {
+            error_log('[store-review] event: ' . $e->getMessage());
+        }
+    }
+
+    /** Settings › Send feedback: kept for Admin › Growth › Reviews. Never decides who is asked to rate. */
+    public static function feedback(?string $userId, string $text): bool
+    {
+        $text = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $text) ?? '');
+        if ($text === '' || !self::tracked()) return false;
+        Database::pdo()->prepare("INSERT INTO app_feedback (user_id, text, platform, app_version, country) VALUES (?, ?, ?, ?, ?)")
+            ->execute([$userId, mb_substr($text, 0, 2000), Request::platform(), self::appVersion(), self::country($userId)]);
         return true;
+    }
+
+    /** review_events and app_feedback exist (migrate.php ran). */
+    public static function tracked(): bool
+    {
+        static $ok = null;
+        if ($ok === null) {
+            try {
+                $ok = (bool) Database::pdo()->query("SELECT to_regclass('public.review_events') IS NOT NULL AND to_regclass('public.app_feedback') IS NOT NULL")->fetchColumn();
+            } catch (\Throwable) { $ok = false; }
+        }
+        return $ok;
+    }
+
+    private static function appVersion(): ?string
+    {
+        $v = trim((string) ($_SERVER['HTTP_X_APP_VERSION'] ?? ''));
+        return preg_match('/^\d+(\.\d+){0,3}$/', $v) ? $v : null;
+    }
+
+    /** The player's country: their current city, else home. */
+    private static function country(?string $userId): ?string
+    {
+        if ($userId === null) return null;
+        try {
+            $st = Database::pdo()->prepare("SELECT coalesce(current_city_id, home_city_id) FROM users WHERE id = ?");
+            $st->execute([$userId]);
+            if (preg_match('/^city_(\d+)$/', (string) $st->fetchColumn(), $m)) return CityRepository::findById((int) $m[1])['country'] ?? null;
+        } catch (\Throwable) {}
+        return null;
     }
 
     /** Admin › Dashboard: requests per Saigon day and moment, the last $days days. */

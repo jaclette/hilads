@@ -6887,4 +6887,47 @@ run($pdo, "INSERT INTO daily_challenge_tags (challenge_id, ask, setting)
     ) AS v(id, ask, setting) WHERE EXISTS (SELECT 1 FROM daily_challenges c WHERE c.id = v.id)
     ON CONFLICT (challenge_id) DO NOTHING", 'daily_challenge_tags: past challenges');
 
+// Rate Hilads tracking (owner, 2026-12-26, Admin › Growth › Reviews). review_events: kind 'check' = the app reached a
+// happy moment and asked the server (eligible = the rules held; outcome = 'requested', a rule's reason or the app's own
+// skip), kind 'settings' = Settings › Rate Hilads tapped. app_feedback = Settings › Send feedback. store_ratings = the
+// ratings count and average typed by hand from App Store Connect and Play Console. The stores never say whether their
+// window appeared or what was rated.
+// Reversal: DROP TABLE review_events, app_feedback, store_ratings;
+run($pdo, "CREATE TABLE IF NOT EXISTS review_events (
+    id          BIGSERIAL PRIMARY KEY,
+    user_id     TEXT REFERENCES users(id) ON DELETE CASCADE,
+    kind        TEXT NOT NULL CHECK (kind IN ('check', 'settings')),
+    moment      TEXT,
+    eligible    BOOLEAN,
+    outcome     TEXT,
+    platform    TEXT NOT NULL DEFAULT 'other',
+    app_version TEXT,
+    country     TEXT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+)", 'review_events');
+run($pdo, "CREATE INDEX IF NOT EXISTS review_events_created_idx ON review_events (created_at)", 'review_events_created_idx');
+run($pdo, "CREATE INDEX IF NOT EXISTS review_events_user_idx ON review_events (user_id, created_at DESC)", 'review_events_user_idx');
+run($pdo, "CREATE TABLE IF NOT EXISTS app_feedback (
+    id          BIGSERIAL PRIMARY KEY,
+    user_id     TEXT REFERENCES users(id) ON DELETE SET NULL,
+    text        TEXT NOT NULL,
+    platform    TEXT NOT NULL DEFAULT 'other',
+    app_version TEXT,
+    country     TEXT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+)", 'app_feedback');
+run($pdo, "CREATE INDEX IF NOT EXISTS app_feedback_created_idx ON app_feedback (created_at DESC)", 'app_feedback_created_idx');
+run($pdo, "CREATE TABLE IF NOT EXISTS store_ratings (
+    store      TEXT NOT NULL CHECK (store IN ('app_store', 'play')),
+    day        DATE NOT NULL,
+    ratings    INT NOT NULL CHECK (ratings >= 0),
+    average    NUMERIC(3,2) CHECK (average BETWEEN 1 AND 5),
+    entered_by TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (store, day)
+)", 'store_ratings');
+run($pdo, "ALTER TABLE review_events ENABLE ROW LEVEL SECURITY", 'review_events rls');
+run($pdo, "ALTER TABLE app_feedback ENABLE ROW LEVEL SECURITY", 'app_feedback rls');
+run($pdo, "ALTER TABLE store_ratings ENABLE ROW LEVEL SECURITY", 'store_ratings rls');
+
 echo "\nDone.\n";

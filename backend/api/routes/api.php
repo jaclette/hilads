@@ -11792,18 +11792,45 @@ $router->add('POST', '/api/v1/me/likes-card/seen', function () {
 });
 // POST /api/v1/me/review-request {moment: likes_card|won_day|friend_streak, platform, proofId?} → {ok}: may the app
 // call the store's review window now; counted when ok (the stores never say what happened next).
+// From the 26 Dec update the app also calls it when it won't open the window, with skip = why (no_window, blocked_…,
+// push_opened, screen_busy…): recorded only (Admin › Growth › Reviews), never counted as a request.
 $router->add('POST', '/api/v1/me/review-request', function () {
     $user = AuthService::requireAuth();
-    enforceRateLimit('review_request', 5, 3600);
     $b = Request::json() ?? [];
+    $skip = is_string($b['skip'] ?? null) && $b['skip'] !== '' ? $b['skip'] : null;
+    enforceRateLimit($skip === null ? 'review_request' : 'review_skip', $skip === null ? 5 : 30, 3600);
     try {
         $ok = StoreReview::request((string) $user['id'], (string) ($b['moment'] ?? ''), (string) ($b['platform'] ?? ''),
-            is_string($b['proofId'] ?? null) ? $b['proofId'] : null);
+            is_string($b['proofId'] ?? null) ? $b['proofId'] : null, $skip);
     } catch (\Throwable $e) {
         error_log('[store-review] request: ' . $e->getMessage());
         $ok = false;
     }
     Response::json(['ok' => $ok]);
+});
+// POST /api/v1/me/review-event {kind: 'settings'}: Settings › Rate Hilads was tapped (it opens the store page). Guests too.
+$router->add('POST', '/api/v1/me/review-event', function () {
+    enforceRateLimit('review_event', 20, 3600);
+    $kind = (string) ((Request::json() ?? [])['kind'] ?? '');
+    $u = AuthService::currentUser();
+    if ($kind === 'settings') StoreReview::logEvent(isset($u['id']) ? (string) $u['id'] : null, 'settings', 'settings', null, null);
+    Response::json(['ok' => true]);
+});
+// POST /api/v1/me/feedback {text}: Settings › Send feedback (guests too). Separate from rating: it never decides who
+// is asked to rate. Read in Admin › Growth › Reviews.
+$router->add('POST', '/api/v1/me/feedback', function () {
+    enforceRateLimit('app_feedback', 5, 3600);
+    $text = (string) ((Request::json() ?? [])['text'] ?? '');
+    if (trim($text) === '' || mb_strlen($text) > 2000) Response::json(['error' => 'Write between 1 and 2000 characters.'], 422);
+    $u = AuthService::currentUser();
+    try {
+        $ok = StoreReview::feedback(isset($u['id']) ? (string) $u['id'] : null, $text);
+    } catch (\Throwable $e) {
+        error_log('[feedback] ' . $e->getMessage());
+        $ok = false;
+    }
+    if (!$ok) Response::json(['error' => 'Could not send. Try again.'], 503);
+    Response::json(['ok' => true]);
 });
 
 $router->add('GET', '/api/v1/me/next-step', function () {

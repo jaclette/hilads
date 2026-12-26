@@ -376,6 +376,7 @@ function admin_menu(): array
             ['/admin/screens', 'Screens', 'list', '#^/admin/screens#', null],
             ['/admin/push', 'Push', 'bell', '#^/admin/push#', null],
             ['/admin/polls', 'Polls', 'question', '#^/admin/polls#', 'polls'],
+            ['/admin/reviews', 'Reviews', 'star', '#^/admin/reviews#', null],
             ['/admin/email', 'Email', 'mail', '#^/admin/email#', null],
             ['/admin/worlds', 'Worlds studio', 'film', '#^/admin/worlds#', null],
             ['/admin/promo', 'Promo planner', 'calendar', '#^/admin/promo#', null],

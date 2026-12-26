@@ -225,6 +225,9 @@ if ($uri === '/admin' || $uri === '/admin/') {
     require __DIR__ . '/first_session.php';
 } elseif ($uri === '/admin/screens') {
     require __DIR__ . '/screens.php';
+} elseif ($uri === '/admin/reviews') {
+    require __DIR__ . '/reviews.php';
+
 } elseif ($uri === '/admin/polls') {
     require __DIR__ . '/polls.php';
 
