@@ -16006,7 +16006,15 @@ $router->add('GET', '/internal/daily-tick', function () {
     }
     ignore_user_abort(true);
     set_time_limit(120);
-    Response::json(DailyDrop::tick());
+    $tick = DailyDrop::tick();
+    // @jaclette's welcome message (2026-12-26): here too, because cron-job.org calls this every 5 minutes and no
+    // longer calls /internal/run-cron. Idempotent (a row is claimed before sending), off unless switched on.
+    try {
+        if (class_exists('Welcome')) Welcome::tick();
+    } catch (\Throwable $e) {
+        error_log('[daily-tick] welcome failed: ' . $e->getMessage());
+    }
+    Response::json($tick);
 });
 
 // ── Daily promo (SPEC 10.13) ───────────────────────────────────────────────────
