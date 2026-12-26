@@ -8,7 +8,7 @@ declare(strict_types=1);
  * - A streak grows by one each challenge day (the Saigon day, DailyClock) on which both friends posted, and goes back
  *   to zero after a challenge day where one of them didn't. It starts counting on the day the friendship was accepted
  *   (user_friends.created_at), no backfill. Today counts once both posted; until then the streak through yesterday is
- *   "at stake". Computed on read from daily_proofs (removed and demo photos never count): nothing stored.
+ *   "the streak we share". Computed on read from daily_proofs (removed and demo photos never count): nothing stored.
  * - No points, nothing to do with the contest.
  * - Pushes: a friend posted (3 a day, then one grouped push), a nudge (one per friend per day), "N streaks end tonight"
  *   two hours before the close. All behind notification_preferences.friend_photo_push (on by default).
@@ -144,13 +144,18 @@ final class FriendStreaks
         $friends = [];
         foreach ($rows as $id => $r) {
             $st = $s['friends'][$id];
-            $proof = null; $shareable = false;
-            if ($st['posted'] && $mePosted && $ch) {
+            $proof = null; $shareable = false; $photo = null;
+            if ($st['posted'] && $ch) {
                 $p = DailyProofRepository::findMine((string) $ch['id'], $id);
-                if ($p !== null) {
+                // No lock any more (owner, 2026-12-26): a friend's public photo shows before I post too, in the usual
+                // photo format (`photo`: caption, city, time, likes, comments). `proof` keeps its old rule (only once I
+                // posted): older apps decide the side-by-side on it.
+                $approved = $p !== null && ($p['moderation_status'] ?? '') === 'approved';
+                if ($p !== null && $mePosted) {
                     $proof = self::proofView($p, $me);
-                    $shareable = ($p['moderation_status'] ?? '') === 'approved';
+                    $shareable = $approved;
                 }
+                if ($approved) $photo = DailyProofRepository::format($p, $me);
             }
             $friends[] = [
                 'user'      => self::person($r),
@@ -160,6 +165,7 @@ final class FriendStreaks
                 'nudged'    => isset($nudged[$id]),
                 'canNudge'  => !$st['posted'] && !isset($nudged[$id]) && !isset($blockers[$id]),
                 'proof'     => $proof,
+                'photo'     => $photo,
                 'shareable' => $shareable,
             ];
         }
@@ -522,61 +528,61 @@ final class FriendStreaks
 
     private const TEXT = [
         'en' => ['posted' => "{name} just posted today's challenge", 'posted_body_one' => 'Your 1-day streak is waiting for your photo.', 'posted_body_other' => 'Your {n}-day streak is waiting for your photo.',
-                 'group_other' => '{n} friends posted today', 'nudge' => '{name} is waiting for your photo.', 'nudge_body_one' => '1 day at stake.', 'nudge_body_other' => '{n} days at stake.',
+                 'group_other' => '{n} friends posted today', 'nudge' => '{name} is waiting for your photo.', 'nudge_body_one' => 'You\'re on a 1-day streak together.', 'nudge_body_other' => 'You\'re on a {n}-day streak together.',
                  'ending_one' => '1 streak ends tonight.', 'ending_other' => '{n} streaks end tonight.', 'stamp' => 'New stamp: {country}', 'stamp_body' => 'You and {name} both posted today.'],
         'fr' => ['posted' => "{name} vient de poster le défi du jour", 'posted_body_one' => "Ta série d'1 jour attend ta photo.", 'posted_body_other' => 'Ta série de {n} jours attend ta photo.',
-                 'group_one' => '{n} ami a posté aujourd’hui', 'group_other' => '{n} amis ont posté aujourd’hui', 'nudge' => '{name} attend ta photo.', 'nudge_body_one' => '1 jour en jeu.', 'nudge_body_other' => '{n} jours en jeu.',
+                 'group_one' => '{n} ami a posté aujourd’hui', 'group_other' => '{n} amis ont posté aujourd’hui', 'nudge' => '{name} attend ta photo.', 'nudge_body_one' => 'Vous avez une série d\'1 jour ensemble.', 'nudge_body_other' => 'Vous avez une série de {n} jours ensemble.',
                  'ending_one' => '1 série se termine ce soir.', 'ending_other' => '{n} séries se terminent ce soir.', 'stamp' => 'Nouveau tampon : {country}', 'stamp_body' => '{name} et toi avez posté le même jour.'],
         'es' => ['posted' => '{name} acaba de publicar el reto de hoy', 'posted_body_one' => 'Tu racha de 1 día espera tu foto.', 'posted_body_other' => 'Tu racha de {n} días espera tu foto.',
-                 'group_one' => '{n} amigo publicó hoy', 'group_other' => '{n} amigos publicaron hoy', 'nudge' => '{name} espera tu foto.', 'nudge_body_one' => '1 día en juego.', 'nudge_body_other' => '{n} días en juego.',
+                 'group_one' => '{n} amigo publicó hoy', 'group_other' => '{n} amigos publicaron hoy', 'nudge' => '{name} espera tu foto.', 'nudge_body_one' => 'Tienen una racha de 1 día juntos.', 'nudge_body_other' => 'Tienen una racha de {n} días juntos.',
                  'ending_one' => '1 racha termina esta noche.', 'ending_other' => '{n} rachas terminan esta noche.', 'stamp' => 'Nuevo sello: {country}', 'stamp_body' => 'Tú y {name} publicaron el mismo día.'],
         'it' => ['posted' => '{name} ha appena pubblicato la sfida di oggi', 'posted_body_one' => 'La tua serie di 1 giorno aspetta la tua foto.', 'posted_body_other' => 'La tua serie di {n} giorni aspetta la tua foto.',
-                 'group_one' => '{n} amico ha pubblicato oggi', 'group_other' => '{n} amici hanno pubblicato oggi', 'nudge' => '{name} aspetta la tua foto.', 'nudge_body_one' => '1 giorno in gioco.', 'nudge_body_other' => '{n} giorni in gioco.',
+                 'group_one' => '{n} amico ha pubblicato oggi', 'group_other' => '{n} amici hanno pubblicato oggi', 'nudge' => '{name} aspetta la tua foto.', 'nudge_body_one' => 'Avete una serie di 1 giorno insieme.', 'nudge_body_other' => 'Avete una serie di {n} giorni insieme.',
                  'ending_one' => '1 serie finisce stasera.', 'ending_other' => '{n} serie finiscono stasera.', 'stamp' => 'Nuovo timbro: {country}', 'stamp_body' => 'Tu e {name} avete pubblicato lo stesso giorno.'],
         'pt-br' => ['posted' => '{name} acabou de postar o desafio de hoje', 'posted_body_one' => 'Sua sequência de 1 dia está esperando sua foto.', 'posted_body_other' => 'Sua sequência de {n} dias está esperando sua foto.',
-                 'group_one' => '{n} amigo postou hoje', 'group_other' => '{n} amigos postaram hoje', 'nudge' => '{name} está esperando sua foto.', 'nudge_body_one' => '1 dia em jogo.', 'nudge_body_other' => '{n} dias em jogo.',
+                 'group_one' => '{n} amigo postou hoje', 'group_other' => '{n} amigos postaram hoje', 'nudge' => '{name} está esperando sua foto.', 'nudge_body_one' => 'Vocês estão numa sequência de 1 dia juntos.', 'nudge_body_other' => 'Vocês estão numa sequência de {n} dias juntos.',
                  'ending_one' => '1 sequência termina hoje à noite.', 'ending_other' => '{n} sequências terminam hoje à noite.', 'stamp' => 'Novo carimbo: {country}', 'stamp_body' => 'Você e {name} postaram no mesmo dia.'],
         'pt-pt' => ['posted' => '{name} acabou de publicar o desafio de hoje', 'posted_body_one' => 'A tua sequência de 1 dia está à espera da tua foto.', 'posted_body_other' => 'A tua sequência de {n} dias está à espera da tua foto.',
-                 'group_one' => '{n} amigo publicou hoje', 'group_other' => '{n} amigos publicaram hoje', 'nudge' => '{name} está à espera da tua foto.', 'nudge_body_one' => '1 dia em jogo.', 'nudge_body_other' => '{n} dias em jogo.',
+                 'group_one' => '{n} amigo publicou hoje', 'group_other' => '{n} amigos publicaram hoje', 'nudge' => '{name} está à espera da tua foto.', 'nudge_body_one' => 'Estão numa sequência de 1 dia juntos.', 'nudge_body_other' => 'Estão numa sequência de {n} dias juntos.',
                  'ending_one' => '1 sequência acaba esta noite.', 'ending_other' => '{n} sequências acabam esta noite.', 'stamp' => 'Novo carimbo: {country}', 'stamp_body' => 'Tu e {name} publicaram no mesmo dia.'],
         'de' => ['posted' => '{name} hat gerade die Challenge von heute gepostet', 'posted_body_one' => 'Deine 1-Tages-Serie wartet auf dein Foto.', 'posted_body_other' => 'Deine {n}-Tage-Serie wartet auf dein Foto.',
-                 'group_one' => '{n} Freund hat heute gepostet', 'group_other' => '{n} Freunde haben heute gepostet', 'nudge' => '{name} wartet auf dein Foto.', 'nudge_body_one' => '1 Tag steht auf dem Spiel.', 'nudge_body_other' => '{n} Tage stehen auf dem Spiel.',
+                 'group_one' => '{n} Freund hat heute gepostet', 'group_other' => '{n} Freunde haben heute gepostet', 'nudge' => '{name} wartet auf dein Foto.', 'nudge_body_one' => 'Ihr habt zusammen eine Serie von 1 Tag.', 'nudge_body_other' => 'Ihr habt zusammen eine Serie von {n} Tagen.',
                  'ending_one' => '1 Serie endet heute Abend.', 'ending_other' => '{n} Serien enden heute Abend.', 'stamp' => 'Neuer Stempel: {country}', 'stamp_body' => 'Du und {name} habt am selben Tag gepostet.'],
         'nl' => ['posted' => '{name} heeft net de challenge van vandaag gepost', 'posted_body_one' => 'Je reeks van 1 dag wacht op je foto.', 'posted_body_other' => 'Je reeks van {n} dagen wacht op je foto.',
-                 'group_one' => '{n} vriend postte vandaag', 'group_other' => '{n} vrienden postten vandaag', 'nudge' => '{name} wacht op je foto.', 'nudge_body_one' => '1 dag op het spel.', 'nudge_body_other' => '{n} dagen op het spel.',
+                 'group_one' => '{n} vriend postte vandaag', 'group_other' => '{n} vrienden postten vandaag', 'nudge' => '{name} wacht op je foto.', 'nudge_body_one' => 'Jullie zitten samen op een reeks van 1 dag.', 'nudge_body_other' => 'Jullie zitten samen op een reeks van {n} dagen.',
                  'ending_one' => '1 reeks eindigt vanavond.', 'ending_other' => '{n} reeksen eindigen vanavond.', 'stamp' => 'Nieuwe stempel: {country}', 'stamp_body' => 'Jij en {name} postten op dezelfde dag.'],
         'vi' => ['posted' => '{name} vừa đăng thử thách hôm nay', 'posted_body_other' => 'Chuỗi {n} ngày của bạn đang chờ ảnh của bạn.',
-                 'group_other' => '{n} người bạn đã đăng hôm nay', 'nudge' => '{name} đang chờ ảnh của bạn.', 'nudge_body_other' => 'Chuỗi {n} ngày đang bị đe dọa.',
+                 'group_other' => '{n} người bạn đã đăng hôm nay', 'nudge' => '{name} đang chờ ảnh của bạn.', 'nudge_body_other' => 'Hai bạn đang có chuỗi {n} ngày cùng nhau.',
                  'ending_other' => '{n} chuỗi sẽ kết thúc tối nay.', 'stamp' => 'Con dấu mới: {country}', 'stamp_body' => 'Bạn và {name} cùng đăng trong ngày.'],
         'zh-hans' => ['posted' => '{name} 刚刚发布了今日挑战', 'posted_body_other' => '你的 {n} 天连续记录在等你的照片。',
-                 'group_other' => '今天有 {n} 位好友发布了', 'nudge' => '{name} 在等你的照片。', 'nudge_body_other' => '{n} 天的连续记录岌岌可危。',
+                 'group_other' => '今天有 {n} 位好友发布了', 'nudge' => '{name} 在等你的照片。', 'nudge_body_other' => '你们已经一起连续 {n} 天了。',
                  'ending_other' => '今晚有 {n} 个连续记录将结束。', 'stamp' => '新印章：{country}', 'stamp_body' => '你和 {name} 在同一天发布了。'],
         'zh-hant' => ['posted' => '{name} 剛剛發布了今日挑戰', 'posted_body_other' => '你的 {n} 天連續紀錄在等你的照片。',
-                 'group_other' => '今天有 {n} 位好友發布了', 'nudge' => '{name} 在等你的照片。', 'nudge_body_other' => '{n} 天的連續紀錄岌岌可危。',
+                 'group_other' => '今天有 {n} 位好友發布了', 'nudge' => '{name} 在等你的照片。', 'nudge_body_other' => '你們已經一起連續 {n} 天了。',
                  'ending_other' => '今晚有 {n} 個連續紀錄將結束。', 'stamp' => '新印章：{country}', 'stamp_body' => '你和 {name} 在同一天發布了。'],
         'ja' => ['posted' => '{name}さんが今日のチャレンジを投稿しました', 'posted_body_other' => 'あなたの{n}日連続記録があなたの写真を待っています。',
-                 'group_other' => '今日は友だち{n}人が投稿しました', 'nudge' => '{name}さんがあなたの写真を待っています。', 'nudge_body_other' => '{n}日の連続記録がかかっています。',
+                 'group_other' => '今日は友だち{n}人が投稿しました', 'nudge' => '{name}さんがあなたの写真を待っています。', 'nudge_body_other' => 'ふたりで{n}日連続中です。',
                  'ending_other' => '今夜{n}つの連続記録が終わります。', 'stamp' => '新しいスタンプ：{country}', 'stamp_body' => 'あなたと{name}さんが同じ日に投稿しました。'],
         'ko' => ['posted' => '{name}님이 오늘의 챌린지를 올렸어요', 'posted_body_other' => '{n}일 연속 기록이 내 사진을 기다리고 있어요.',
-                 'group_other' => '오늘 친구 {n}명이 올렸어요', 'nudge' => '{name}님이 내 사진을 기다리고 있어요.', 'nudge_body_other' => '{n}일 연속 기록이 걸려 있어요.',
+                 'group_other' => '오늘 친구 {n}명이 올렸어요', 'nudge' => '{name}님이 내 사진을 기다리고 있어요.', 'nudge_body_other' => '함께 {n}일 연속 기록 중이에요.',
                  'ending_other' => '오늘 밤 연속 기록 {n}개가 끝나요.', 'stamp' => '새 스탬프: {country}', 'stamp_body' => '나와 {name}님이 같은 날 올렸어요.'],
         'fil' => ['posted' => 'Kaka-post lang ni {name} ng challenge ngayon', 'posted_body_one' => 'Naghihintay ng photo mo ang 1-day streak mo.', 'posted_body_other' => 'Naghihintay ng photo mo ang {n}-day streak mo.',
-                 'group_one' => '{n} kaibigan ang nag-post ngayon', 'group_other' => '{n} kaibigan ang nag-post ngayon', 'nudge' => 'Hinihintay ni {name} ang photo mo.', 'nudge_body_one' => '1 araw ang nakataya.', 'nudge_body_other' => '{n} araw ang nakataya.',
+                 'group_one' => '{n} kaibigan ang nag-post ngayon', 'group_other' => '{n} kaibigan ang nag-post ngayon', 'nudge' => 'Hinihintay ni {name} ang photo mo.', 'nudge_body_one' => 'Magkasama kayo sa 1-araw na streak.', 'nudge_body_other' => 'Magkasama kayo sa {n}-araw na streak.',
                  'ending_one' => '1 streak ang matatapos ngayong gabi.', 'ending_other' => '{n} streak ang matatapos ngayong gabi.', 'stamp' => 'Bagong stamp: {country}', 'stamp_body' => 'Pareho kayong nag-post ngayon ni {name}.'],
         'th' => ['posted' => '{name} เพิ่งโพสต์ชาเลนจ์วันนี้', 'posted_body_other' => 'สถิติต่อเนื่อง {n} วันของคุณกำลังรอรูปของคุณ',
-                 'group_other' => 'วันนี้เพื่อน {n} คนโพสต์แล้ว', 'nudge' => '{name} กำลังรอรูปของคุณ', 'nudge_body_other' => 'สถิติ {n} วันกำลังจะหลุด',
+                 'group_other' => 'วันนี้เพื่อน {n} คนโพสต์แล้ว', 'nudge' => '{name} กำลังรอรูปของคุณ', 'nudge_body_other' => 'คุณสองคนมีสถิติต่อเนื่องด้วยกัน {n} วัน',
                  'ending_other' => 'สถิติต่อเนื่อง {n} รายการจะจบคืนนี้', 'stamp' => 'ตราใหม่: {country}', 'stamp_body' => 'คุณกับ {name} โพสต์วันเดียวกัน'],
         'id' => ['posted' => '{name} baru saja memposting tantangan hari ini', 'posted_body_other' => 'Streak {n} harimu menunggu fotomu.',
-                 'group_other' => '{n} teman memposting hari ini', 'nudge' => '{name} menunggu fotomu.', 'nudge_body_other' => '{n} hari dipertaruhkan.',
+                 'group_other' => '{n} teman memposting hari ini', 'nudge' => '{name} menunggu fotomu.', 'nudge_body_other' => 'Kalian sedang punya streak {n} hari bersama.',
                  'ending_other' => '{n} streak berakhir malam ini.', 'stamp' => 'Stempel baru: {country}', 'stamp_body' => 'Kamu dan {name} memposting di hari yang sama.'],
         'hi' => ['posted' => '{name} ने अभी आज का चैलेंज पोस्ट किया', 'posted_body_one' => 'तुम्हारी 1 दिन की स्ट्रीक तुम्हारी फ़ोटो का इंतज़ार कर रही है।', 'posted_body_other' => 'तुम्हारी {n} दिन की स्ट्रीक तुम्हारी फ़ोटो का इंतज़ार कर रही है।',
-                 'group_one' => 'आज {n} दोस्त ने पोस्ट किया', 'group_other' => 'आज {n} दोस्तों ने पोस्ट किया', 'nudge' => '{name} तुम्हारी फ़ोटो का इंतज़ार कर रहे हैं।', 'nudge_body_one' => '1 दिन दांव पर है।', 'nudge_body_other' => '{n} दिन दांव पर हैं।',
+                 'group_one' => 'आज {n} दोस्त ने पोस्ट किया', 'group_other' => 'आज {n} दोस्तों ने पोस्ट किया', 'nudge' => '{name} तुम्हारी फ़ोटो का इंतज़ार कर रहे हैं।', 'nudge_body_one' => 'तुम दोनों साथ में 1 दिन की स्ट्रीक पर हो।', 'nudge_body_other' => 'तुम दोनों साथ में {n} दिन की स्ट्रीक पर हो।',
                  'ending_one' => 'आज रात 1 स्ट्रीक ख़त्म होगी।', 'ending_other' => 'आज रात {n} स्ट्रीक ख़त्म होंगी।', 'stamp' => 'नया स्टैम्प: {country}', 'stamp_body' => 'तुमने और {name} ने एक ही दिन पोस्ट किया।'],
         'ru' => ['posted' => '{name} только что выложил(а) челлендж дня', 'posted_body_one' => 'Твоя серия (1 день) ждёт твоё фото.', 'posted_body_other' => 'Твоя серия ({n} дн.) ждёт твоё фото.',
-                 'group_other' => 'Сегодня выложили друзей: {n}', 'nudge' => '{name} ждёт твоё фото.', 'nudge_body_other' => 'На кону дней: {n}.',
+                 'group_other' => 'Сегодня выложили друзей: {n}', 'nudge' => '{name} ждёт твоё фото.', 'nudge_body_other' => 'У вас общая серия, дней подряд: {n}.',
                  'ending_one' => 'Сегодня вечером закончится 1 серия.', 'ending_other' => 'Сегодня вечером закончатся серии: {n}.', 'stamp' => 'Новый штамп: {country}', 'stamp_body' => 'Вы с {name} выложили фото в один день.'],
         'ar' => ['posted' => '{name} نشر تحدي اليوم للتو', 'posted_body_other' => 'سلسلتك ({n} يوم) تنتظر صورتك.',
-                 'group_other' => 'عدد الأصدقاء الذين نشروا اليوم: {n}', 'nudge' => '{name} ينتظر صورتك.', 'nudge_body_other' => 'أيام على المحك: {n}.',
+                 'group_other' => 'عدد الأصدقاء الذين نشروا اليوم: {n}', 'nudge' => '{name} ينتظر صورتك.', 'nudge_body_other' => 'سلسلتكما معًا، أيام متتالية: {n}.',
                  'ending_other' => 'سلاسل تنتهي الليلة: {n}.', 'stamp' => 'ختم جديد: {country}', 'stamp_body' => 'نشرت أنت و{name} في اليوم نفسه.'],
     ];
 }

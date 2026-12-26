@@ -50,7 +50,7 @@ final class FriendStreaksTest extends TestCase
     {
         $this->assertSame(["yoseph just posted today's challenge", 'Your 4-day streak is waiting for your photo.'],
             FriendStreaks::text('friend_posted', 'en', ['actorName' => 'yoseph', 'n' => 4]));
-        $this->assertSame(['yoseph is waiting for your photo.', '1 day at stake.'], FriendStreaks::text('friend_nudge', 'en', ['actorName' => 'yoseph', 'n' => 1]));
+        $this->assertSame(['yoseph is waiting for your photo.', "You're on a 1-day streak together."], FriendStreaks::text('friend_nudge', 'en', ['actorName' => 'yoseph', 'n' => 1]));
         $this->assertSame(['3 streaks end tonight.', null], FriendStreaks::text('friend_streaks_ending', 'en', ['n' => 3]));
         $this->assertNotSame('', FriendStreaks::text('friend_posted', 'ja', ['actorName' => 'x', 'n' => 2])[0]);
     }
