@@ -366,7 +366,17 @@
     "done": "เรียบร้อย",
     "newTag": "ใหม่",
     "newPlayer": "ผู้เล่นใหม่",
-    "sayHiTo": "ทักทาย {{name}}"
+    "sayHiTo": "ทักทาย {{name}}",
+    "wroteOne": "{{a}} เขียนมา",
+    "wroteTwo": "{{a}} และ {{b}} เขียนมา",
+    "wroteThree": "{{a}}, {{b}} และ {{c}} เขียนมา",
+    "wroteMany_other": "{{a}} และอีก {{count}} คนเขียนมา",
+    "repliedToYou": "{{name}} ตอบคุณใน {{chat}}",
+    "mentionedYou": "{{name}} พูดถึงคุณใน {{chat}}",
+    "cardReply": "ตอบกลับ",
+    "cardOpen": "เปิดแชท",
+    "cardMore_other": "และอีก {{count}} รายการ",
+    "cardClose": "ปิด"
   },
   "photoTime": {
     "a11y": "โพสต์เวลา {{time}} ตามเวลาท้องถิ่น"

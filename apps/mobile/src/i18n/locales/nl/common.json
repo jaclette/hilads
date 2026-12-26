@@ -370,7 +370,19 @@
     "done": "Klaar",
     "newTag": "NIEUW",
     "newPlayer": "nieuwe speler",
-    "sayHiTo": "Zeg hi tegen {{name}}"
+    "sayHiTo": "Zeg hi tegen {{name}}",
+    "wroteOne": "{{a}} schreef",
+    "wroteTwo": "{{a}} en {{b}} schreven",
+    "wroteThree": "{{a}}, {{b}} en {{c}} schreven",
+    "wroteMany_one": "{{a}} en {{count}} ander schreven",
+    "wroteMany_other": "{{a}} en {{count}} anderen schreven",
+    "repliedToYou": "{{name}} reageerde op je in {{chat}}",
+    "mentionedYou": "{{name}} noemde je in {{chat}}",
+    "cardReply": "Reageren",
+    "cardOpen": "Chat openen",
+    "cardMore_one": "en nog {{count}}",
+    "cardMore_other": "en nog {{count}}",
+    "cardClose": "Sluiten"
   },
   "photoTime": {
     "a11y": "Geplaatst om {{time}} lokale tijd"

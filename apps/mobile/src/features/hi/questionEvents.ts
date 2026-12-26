@@ -11,7 +11,7 @@ import { track } from '@/services/analytics';
  * Fire and forget: nothing here may slow down or break the screen.
  */
 export type QuestionPlace = 'hi_bar' | 'city_chat' | 'world_chat';
-export type AnswerEntry = 'hi_bar' | 'question_card' | 'reply_menu' | 'link' | 'other';
+export type AnswerEntry = 'hi_bar' | 'question_card' | 'reply_menu' | 'link' | 'reply_card' | 'other';
 
 const sentSeen = new Set<string>();
 

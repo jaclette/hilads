@@ -370,7 +370,19 @@
     "done": "Done",
     "newTag": "NEW",
     "newPlayer": "new player",
-    "sayHiTo": "Say hi to {{name}}"
+    "sayHiTo": "Say hi to {{name}}",
+    "wroteOne": "{{a}} wrote",
+    "wroteTwo": "{{a}} and {{b}} wrote",
+    "wroteThree": "{{a}}, {{b}} and {{c}} wrote",
+    "wroteMany_one": "{{a}} and {{count}} other wrote",
+    "wroteMany_other": "{{a}} and {{count}} others wrote",
+    "repliedToYou": "{{name}} replied to you in {{chat}}",
+    "mentionedYou": "{{name}} mentioned you in {{chat}}",
+    "cardReply": "Reply",
+    "cardOpen": "Open the chat",
+    "cardMore_one": "and {{count}} more",
+    "cardMore_other": "and {{count}} more",
+    "cardClose": "Close"
   },
   "photoTime": {
     "a11y": "Posted at {{time}} local time"

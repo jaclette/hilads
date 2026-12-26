@@ -34,8 +34,20 @@ export interface HiChannel extends ChannelState {
   line: { kind: 'question'; text: string } | { kind: 'latest'; nickname: string; text: string } | null;
   /** Chats v2 (2026-12-19; absent from an older server): members of the chat's scope ("{n} people"), the latest message, whether I ever opened it. */
   members?: number;
-  latest?: { nickname: string; text: string; image: boolean } | null;
+  latest?: { nickname: string; text: string; image: boolean; at?: number } | null;
   opened?: boolean;
+  /** Who wrote since my last visit (2026-12-26): the three latest people and how many in all; only with something unread. */
+  writers?: { list: HiWriter[]; total: number } | null;
+}
+export interface HiWriter { id: string; name: string; photoUrl: string | null }
+
+/** The newest reply or mention to me in my city or World chat that I haven't read (2026-12-26): the card above the list. */
+export interface HiReplyCard {
+  id: string; kind: 'reply' | 'mention'; scope: 'city' | 'world'; at: number;
+  from: { id: string | null; name: string; photoUrl: string | null; country: string | null };
+  text: string; image: boolean;
+  /** The others waiting in both chats ("and N more"). */
+  more: number;
 }
 /** "Say hi to someone" (Chats v2): my DM partners latest first, then my city's people online or new, then the world's. */
 /** A new player in the Chats row (2026-12-20): `mine` = in my city. */
@@ -95,6 +107,8 @@ export interface HiHub {
               /** Newcomers first (2026-12-20): the ones I haven't welcomed, waved at or messaged, 8 at most, and how many in all. */
               newcomers?: { list: HiNewcomer[]; total: number } };
   channels: HiChannel[];
+  /** Absent from an older server. */
+  replyCard?: HiReplyCard | null;
   plans:    HiPlan[];
   nearby:   HiNearbyPlan[];
   dms:      HiDm[];

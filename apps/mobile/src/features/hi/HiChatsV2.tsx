@@ -14,6 +14,7 @@ import { welcomedOne } from './counts';
 import { CITY_CARD, WORLD_CARD, type QuestionAction } from './HiQuestionCard';
 import { useApp } from '@/context/AppContext';
 import { questionSeen } from './questionEvents';
+import { hiTime } from './time';
 
 /**
  * Hi › Chats v2 (owner, 2026-12-19, docs/mockups/hi-chats.html): "Say hi to someone" (New chat, then people only),
@@ -170,40 +171,87 @@ export function QuestionBars({ channels, onOpen }: { channels: HiChannel[]; onOp
 }
 
 /** A group chat pinned on top of Conversations: icon, "{City} chat" + GROUP, "{n} people · latest", its unread marker. */
+/**
+ * A group chat pinned on top of Conversations. With new messages (2026-12-26, docs/mockups/hi-new-messages.html):
+ * an edge in the group's colour, the latest message in bold, its time in the group's colour with the unread count
+ * under it, and who wrote since my last visit in place of "{n} people". Quiet otherwise.
+ */
 export function GroupRow({ c, first, onPress }: { c: HiChannel; first: boolean; onPress: () => void }) {
   const styles = useThemedStyles(makeStyles);
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
   const { t } = useTranslation('common');
   const world = c.kind === 'world';
-  const tone = world ? WORLD_CARD[1] : CITY_CARD[1];
+  const tone = groupTone(c.kind, theme);
   const title = world ? t('hiHub.worldChat') : t('hiHub.cityChat', { city: shortCityName(c.name ?? '') });
   const people = t('hiHub.peopleCount', { count: c.members ?? 0 });
   // The latest message, or "Tap to join" when the chat is silent or I never opened it (older server: its line).
   const latest = c.latest !== undefined ? c.latest : (c.line?.kind === 'latest' ? { nickname: c.line.nickname, text: c.line.text, image: false } : null);
   const join = !latest || c.opened === false;
-  const sub = join ? t('hiHub.tapToJoin') : `${latest!.nickname}: ${latest!.image ? t('hiHub.photo') : latest!.text}`;
-  const unread = !c.muted && c.unread > 0;
+  const fresh = !c.muted && c.unread > 0;
+  const writers = fresh && c.writers && c.writers.list.length > 0 ? c.writers : null;
+  const wrote = writers ? writersLine(writers, t) : null;
+  const text = latest ? (latest.image ? t('hiHub.photo') : latest.text) : '';
+  const at = latest?.at ?? null;
   return (
-    <Tappable style={[styles.group, { backgroundColor: world ? tint(WORLD_CARD[0], 0.14) : colors.primaryTint }, !first && styles.line]} onPress={onPress}
+    <Tappable style={[styles.group, { backgroundColor: world ? tint(WORLD_CARD[0], 0.14) : colors.primaryTint, borderLeftColor: fresh ? tone : 'transparent' },
+                      !first && styles.line]} onPress={onPress}
               accessibilityRole="button" testID={`hi-group-${c.kind}`}
-              accessibilityLabel={[t('hiHub.groupA11y', { name: title }), people, sub,
-                c.muted ? t('hiHub.muted') : c.mentions > 0 ? t('hiHub.mentionsA11y', { count: c.mentions }) : unread ? t('hiHub.newMessages') : null].filter(Boolean).join(', ')}>
+              accessibilityLabel={[t('hiHub.groupA11y', { name: title }), join ? t('hiHub.tapToJoin') : `${latest!.nickname}: ${text}`, wrote ?? people,
+                c.muted ? t('hiHub.muted') : fresh ? t('hiHub.unreadA11y', { count: c.unread }) : null,
+                !c.muted && c.mentions > 0 ? t('hiHub.mentionsA11y', { count: c.mentions }) : null].filter(Boolean).join(', ')}>
       <View style={styles.groupIcon}>
         {world ? <Ionicons name="globe-outline" size={24} color={tone} /> : <CityFlag country={c.country} size={26} />}
       </View>
       <View style={styles.groupBody}>
         <View style={styles.groupHead}>
-          <Text style={[styles.groupTitle, unread && styles.bold]} numberOfLines={1}>{title}</Text>
+          <Text style={[styles.groupTitle, styles.bold]} numberOfLines={1}>{title}</Text>
           <Text style={[styles.groupPill, { backgroundColor: tone }]} maxFontSizeMultiplier={1.2}>{t('hiHub.groupTag')}</Text>
         </View>
-        <Text style={[styles.groupSub, unread && styles.subUnread]} numberOfLines={1}>{`${people} · ${sub}`}</Text>
+        {join
+          ? <Text style={styles.groupSub} numberOfLines={1}>{t('hiHub.tapToJoin')}</Text>
+          : (
+            <Text style={styles.groupSub} numberOfLines={1}>
+              <Text style={styles.groupNick}>{`${latest!.nickname}: `}</Text>
+              <Text style={fresh ? styles.groupTextNew : styles.groupText}>{text}</Text>
+            </Text>
+          )}
+        {writers
+          ? (
+            <View style={styles.writers}>
+              <View style={styles.faces}>
+                {writers.list.slice(0, 3).map((w, k) => (
+                  <View key={w.id} style={[styles.faceRing, { borderColor: world ? tint(WORLD_CARD[0], 0.14) : colors.primaryTint }, k > 0 && styles.faceOver]}>
+                    <Avatar uri={w.photoUrl} name={w.name} size={24} />
+                  </View>
+                ))}
+              </View>
+              <Text style={styles.wrote} numberOfLines={1}>{wrote}</Text>
+            </View>
+          )
+          : <Text style={styles.people} numberOfLines={1}>{people}</Text>}
       </View>
-      {c.muted ? <Ionicons name="notifications-off-outline" size={IconSize.sm} color={colors.muted} />
-        : c.mentions > 0 ? <Text style={styles.count} maxFontSizeMultiplier={1.3}>{c.mentions > 99 ? '99+' : c.mentions}</Text>
-        : unread ? <View style={styles.dot} /> : null}
-      <Ionicons name="chevron-forward" size={20} color={tone} />
+      <View style={styles.groupMeta}>
+        {!!at && <Text style={[styles.groupTime, fresh && { color: tone, fontWeight: '800' }]} maxFontSizeMultiplier={1.3}>{hiTime(at)}</Text>}
+        {c.muted ? <Ionicons name="notifications-off-outline" size={IconSize.sm} color={colors.muted} />
+          : fresh ? <Text style={[styles.groupCount, { backgroundColor: tone }]} maxFontSizeMultiplier={1.3}>{c.unread > 99 ? '99+' : c.unread}</Text> : null}
+      </View>
     </Tappable>
   );
+}
+
+/** The group's colour: the city's orange or World's green, the lighter one at night so text stays readable. */
+export function groupTone(kind: 'city' | 'world', theme: string): string {
+  const pair = kind === 'world' ? WORLD_CARD : CITY_CARD;
+  return theme === 'dark' ? pair[0] : pair[1];
+}
+
+/** "kitty_3, maikaso and azu wrote" / "kitty_3 and 4 others wrote". */
+export function writersLine(w: { list: { name: string }[]; total: number }, t: (k: string, o?: Record<string, unknown>) => string): string {
+  const n = w.list.map(x => x.name);
+  if (w.total > 3 || n.length === 0) return t('hiHub.wroteMany', { a: n[0] ?? '', count: Math.max(1, w.total - 1) });
+  if (n.length === 1) return t('hiHub.wroteOne', { a: n[0] });
+  if (n.length === 2) return t('hiHub.wroteTwo', { a: n[0], b: n[1] });
+  return t('hiHub.wroteThree', { a: n[0], b: n[1], c: n[2] });
 }
 
 const WHITE = '#FFFFFF';
@@ -240,7 +288,21 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   barText:    { fontSize: 14, lineHeight: 18, fontWeight: '800', color: WHITE },
   barBtn:     { minHeight: 36, borderRadius: 999, backgroundColor: WHITE, paddingHorizontal: 13, justifyContent: 'center' },
   barBtnText: { fontSize: 13, fontWeight: '800' },
-  group:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 64, paddingVertical: Space.sm, paddingHorizontal: Space.md },
+  group:      { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 64, paddingVertical: Space.sm, paddingHorizontal: Space.md,
+                borderLeftWidth: 5 },
+  groupNick:  { fontWeight: '800', color: c.text },
+  groupText:  { color: c.muted },
+  groupTextNew: { fontWeight: '700', color: c.text },
+  people:     { ...Type.caption, fontSize: 12, color: c.muted },
+  writers:    { flexDirection: 'row', alignItems: 'center', gap: Space.xs, marginTop: 3, minWidth: 0 },
+  faces:      { flexDirection: 'row' },
+  faceRing:   { borderWidth: 2, borderRadius: 999 },
+  faceOver:   { marginLeft: -9 },
+  wrote:      { ...Type.caption, fontSize: 12.5, fontWeight: '700', color: c.text, flexShrink: 1 },
+  groupMeta:  { alignItems: 'flex-end', gap: 5 },
+  groupTime:  { ...Type.caption, fontSize: 12, color: c.muted },
+  groupCount: { ...Type.caption, fontSize: 13, fontWeight: '800', color: WHITE, minWidth: 24, height: 24, lineHeight: 24, borderRadius: 12,
+                textAlign: 'center', paddingHorizontal: 6, overflow: 'hidden' },
   line:       { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
   groupIcon:  { width: 44, height: 44, borderRadius: 12, backgroundColor: c.bg2, alignItems: 'center', justifyContent: 'center' },
   groupBody:  { flex: 1, minWidth: 0, gap: Space.xxs },

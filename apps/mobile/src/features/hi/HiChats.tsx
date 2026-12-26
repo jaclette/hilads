@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -17,7 +17,9 @@ import i18n from '@/i18n';
 import { hiTime, planWhen, repeatWhen } from './time';
 import { INK } from '@/ui/joy';
 import type { QuestionAction } from './HiQuestionCard';
-import { GroupRow, NewcomersRow, PeopleRow, QuestionBars } from './HiChatsV2';
+import { GroupRow, NewcomersRow, PeopleRow, QuestionBars, groupTone } from './HiChatsV2';
+import { HiReplyCard } from './HiReplyCard';
+import { shortCityName } from '@/i18n/cityName';
 import { canAccessProfile } from '@/lib/profileAccess';
 import { peopleCount } from './counts';
 
@@ -52,6 +54,7 @@ export function HiChats({ hub, onPeople, onPeopleWorld, onSeeNewcomers, onJoinPl
   const openChannel = (c: HiChannel) => {
     setScope(c.kind);
     track(c.kind === 'world' ? 'hi_world_opened' : 'hi_city_opened', { source: 'hi', entry: 'pinned_row', unread: c.unread, mentions: c.mentions });
+    track('hi_group_row_tapped', { scope: c.kind, unread: !c.muted && c.unread > 0, count: c.muted ? 0 : c.unread });
     router.push({ pathname: '/channel', params: { scope: c.kind } } as never);
   };
   // The question card (2026-12-01): the chat at today's question; Answer also starts the reply (keyboard up).
@@ -111,8 +114,40 @@ export function HiChats({ hub, onPeople, onPeopleWorld, onSeeNewcomers, onJoinPl
     if (!canAccessProfile(account)) { router.push('/auth-gate?reason=view_profile' as never); return; }
     router.push({ pathname: '/user/[id]', params: { id: n.id, name: n.name ?? '' } } as never);
   };
-  // City first, then World, always pinned on top of Conversations.
-  const groups = [...hub.channels].sort((a, b) => (a.kind === 'city' ? 0 : 1) - (b.kind === 'city' ? 0 : 1));
+  // City first, then World, always pinned on top of Conversations; a group with new messages first (2026-12-26).
+  const fresh = (c: HiChannel) => !c.muted && c.unread > 0;
+  const byKind = [...hub.channels].sort((a, b) => (a.kind === 'city' ? 0 : 1) - (b.kind === 'city' ? 0 : 1));
+  const groups = [...byKind].sort((a, b) => (fresh(a) ? 0 : 1) - (fresh(b) ? 0 : 1));
+  // Hi shown with unread groups (2026-12-26): which, and how many, once per visit.
+  const unreadShown = useRef(false);
+  useEffect(() => {
+    const on = hub.channels.filter(fresh);
+    if (unreadShown.current || on.length === 0) return;
+    unreadShown.current = true;
+    track('hi_unread_groups_shown', { groups: on.map(c => c.kind).join(','), city: on.find(c => c.kind === 'city')?.unread ?? 0,
+                                      world: on.find(c => c.kind === 'world')?.unread ?? 0 });
+  }, [hub.channels]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Someone replied to me or mentioned me (2026-12-26): the card, and where its buttons go.
+  const card = hub.replyCard ?? null;
+  const cardChannel = card ? hub.channels.find(c => c.kind === card.scope) ?? null : null;
+  const cardChat = card ? (card.scope === 'world' ? t('hiHub.worldChat') : t('hiHub.cityChat', { city: shortCityName(cardChannel?.name ?? '') })) : '';
+  const cardReply = () => {
+    if (!card) return;
+    track('hi_reply_card_reply', { kind: card.kind, scope: card.scope });
+    setScope(card.scope);
+    router.push({ pathname: '/channel', params: { scope: card.scope, question: card.id, answer: '1', from: 'reply_card' } } as never);
+  };
+  const cardOpen = () => {
+    if (!card) return;
+    track('hi_reply_card_open', { kind: card.kind, scope: card.scope });
+    setScope(card.scope);
+    router.push({ pathname: '/channel', params: { scope: card.scope, message: card.id } } as never);
+  };
+  const cardMore = () => {
+    if (!card) return;
+    track('hi_reply_card_more', { more: card.more });
+    router.push('/notifications' as never);
+  };
 
   return (
     <View style={styles.stack}>
@@ -134,6 +169,10 @@ export function HiChats({ hub, onPeople, onPeopleWorld, onSeeNewcomers, onJoinPl
 
       {/* 2. Today's questions, stacked: my city, then World (no carousel). */}
       <QuestionBars channels={groups} onOpen={openQuestion} />
+
+      {/* Someone replied to me or mentioned me: one card, the newest (2026-12-26). */}
+      {card && <HiReplyCard key={card.id} card={card} chatName={cardChat} cityCountry={cardChannel?.country ?? null}
+                            onReply={cardReply} onOpen={cardOpen} onMore={cardMore} />}
 
       {/* 3. Conversations: the two group chats pinned, then plans, private chats and waves, latest first. */}
       <Section title={t('hiHub.conversations')} />
@@ -259,19 +298,21 @@ function DmRow({ dm, first, onPress }: { dm: HiDm; first: boolean; onPress: () =
         </View>
         <Text style={[styles.rowSub, dm.unread > 0 && !dm.muted && styles.subUnread]} numberOfLines={1}>{last}</Text>
       </View>
-      <Meta at={dm.last?.at ?? null} unread={dm.muted ? 0 : dm.unread} muted={dm.muted} />
+      <Meta at={dm.last?.at ?? null} unread={dm.muted ? 0 : dm.unread} muted={dm.muted} tone />
     </Tappable>
   );
 }
 
-function Meta({ at, unread, muted }: { at: number | null; unread: number; muted: boolean }) {
+function Meta({ at, unread, muted, tone }: { at: number | null; unread: number; muted: boolean; tone?: boolean }) {
   const styles = useThemedStyles(makeStyles);
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
+  // A private chat with unread messages (2026-12-26): its time and count in the app's colour, as the group rows.
+  const accent = tone && unread > 0 ? groupTone('city', theme) : null;
   return (
     <View style={styles.meta}>
-      {!!at && <Text style={styles.time} maxFontSizeMultiplier={1.3}>{hiTime(at)}</Text>}
+      {!!at && <Text style={[styles.time, accent ? { color: accent, fontWeight: '800' } : null]} maxFontSizeMultiplier={1.3}>{hiTime(at)}</Text>}
       {muted ? <Ionicons name="notifications-off-outline" size={IconSize.sm} color={colors.muted} />
-        : unread > 0 ? <Text style={styles.count} maxFontSizeMultiplier={1.3}>{unread > 99 ? '99+' : unread}</Text> : null}
+        : unread > 0 ? <Text style={[styles.count, accent ? { backgroundColor: accent } : null]} maxFontSizeMultiplier={1.3}>{unread > 99 ? '99+' : unread}</Text> : null}
     </View>
   );
 }

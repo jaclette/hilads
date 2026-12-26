@@ -366,7 +366,17 @@
     "done": "Xong",
     "newTag": "MỚI",
     "newPlayer": "người chơi mới",
-    "sayHiTo": "Chào {{name}}"
+    "sayHiTo": "Chào {{name}}",
+    "wroteOne": "{{a}} đã viết",
+    "wroteTwo": "{{a}} và {{b}} đã viết",
+    "wroteThree": "{{a}}, {{b}} và {{c}} đã viết",
+    "wroteMany_other": "{{a}} và {{count}} người khác đã viết",
+    "repliedToYou": "{{name}} đã trả lời bạn trong {{chat}}",
+    "mentionedYou": "{{name}} đã nhắc đến bạn trong {{chat}}",
+    "cardReply": "Trả lời",
+    "cardOpen": "Mở chat",
+    "cardMore_other": "và {{count}} tin khác",
+    "cardClose": "Đóng"
   },
   "photoTime": {
     "a11y": "Đăng lúc {{time}} giờ địa phương"

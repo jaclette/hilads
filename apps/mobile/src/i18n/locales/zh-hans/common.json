@@ -366,7 +366,17 @@
     "done": "已打招呼",
     "newTag": "新",
     "newPlayer": "新玩家",
-    "sayHiTo": "向 {{name}} 打个招呼"
+    "sayHiTo": "向 {{name}} 打个招呼",
+    "wroteOne": "{{a}} 发了消息",
+    "wroteTwo": "{{a}} 和 {{b}} 发了消息",
+    "wroteThree": "{{a}}、{{b}} 和 {{c}} 发了消息",
+    "wroteMany_other": "{{a}} 和另外 {{count}} 人发了消息",
+    "repliedToYou": "{{name}} 在{{chat}}回复了你",
+    "mentionedYou": "{{name}} 在{{chat}}提到了你",
+    "cardReply": "回复",
+    "cardOpen": "打开聊天",
+    "cardMore_other": "还有 {{count}} 条",
+    "cardClose": "关闭"
   },
   "photoTime": {
     "a11y": "当地时间 {{time}} 发布"

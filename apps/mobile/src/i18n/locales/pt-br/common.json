@@ -372,7 +372,19 @@
     "done": "Feito",
     "newTag": "NOVO",
     "newPlayer": "jogador novo",
-    "sayHiTo": "Diga hi para {{name}}"
+    "sayHiTo": "Diga hi para {{name}}",
+    "wroteOne": "{{a}} escreveu",
+    "wroteTwo": "{{a}} e {{b}} escreveram",
+    "wroteThree": "{{a}}, {{b}} e {{c}} escreveram",
+    "wroteMany_one": "{{a}} e mais {{count}} pessoa escreveram",
+    "wroteMany_other": "{{a}} e mais {{count}} pessoas escreveram",
+    "repliedToYou": "{{name}} te respondeu no {{chat}}",
+    "mentionedYou": "{{name}} te mencionou no {{chat}}",
+    "cardReply": "Responder",
+    "cardOpen": "Abrir o chat",
+    "cardMore_one": "e mais {{count}}",
+    "cardMore_other": "e mais {{count}}",
+    "cardClose": "Fechar"
   },
   "photoTime": {
     "a11y": "Postada às {{time}}, horário local"

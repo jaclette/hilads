@@ -194,6 +194,13 @@ export type AnalyticsEvent =
   | 'winner_trial_line_shown'   // { target }  (2026-12-23)
   | 'winner_dm_button_tapped'   // @hilads's message: Write my challenge (2026-12-23)
   | 'welcome_button_tapped'     // { action: challenge | profile } @jaclette's welcome message (2026-12-26)
+  | 'hi_unread_groups_shown'    // { groups, city, world } Hi shown with new messages in a group (2026-12-26)
+  | 'hi_group_row_tapped'       // { scope, unread, count } a group row on Hi
+  | 'hi_reply_card_shown'       // { kind: reply | mention, scope, more }
+  | 'hi_reply_card_reply'       // { kind, scope } Reply: the chat on that message, the reply ready
+  | 'hi_reply_card_open'        // { kind, scope } Open the chat
+  | 'hi_reply_card_more'        // { more } and N more → notifications
+  | 'hi_reply_card_closed'      // { kind, scope }
   | 'winner_news_profile'       // World winner line: the name tapped { kind }
   | 'winner_news_photo'         // World winner line: the photo tapped
   | 'winner_news_today'         // World "set by" line: Today tapped

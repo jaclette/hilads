@@ -430,7 +430,27 @@
     "done": "تم",
     "newTag": "جديد",
     "newPlayer": "لاعب جديد",
-    "sayHiTo": "قل hi لـ {{name}}"
+    "sayHiTo": "قل hi لـ {{name}}",
+    "wroteOne": "كتب {{a}}",
+    "wroteTwo": "كتب {{a}} و{{b}}",
+    "wroteThree": "كتب {{a}} و{{b}} و{{c}}",
+    "wroteMany_zero": "كتب {{a}} و{{count}} آخرون",
+    "wroteMany_one": "كتب {{a}} وشخص آخر",
+    "wroteMany_two": "كتب {{a}} وشخصان آخران",
+    "wroteMany_few": "كتب {{a}} و{{count}} آخرون",
+    "wroteMany_many": "كتب {{a}} و{{count}} آخرين",
+    "wroteMany_other": "كتب {{a}} و{{count}} آخرين",
+    "repliedToYou": "ردّ عليك {{name}} في {{chat}}",
+    "mentionedYou": "ذكرك {{name}} في {{chat}}",
+    "cardReply": "ردّ",
+    "cardOpen": "افتح الدردشة",
+    "cardMore_zero": "و{{count}} أخرى",
+    "cardMore_one": "وواحدة أخرى",
+    "cardMore_two": "واثنتان أخريان",
+    "cardMore_few": "و{{count}} أخرى",
+    "cardMore_many": "و{{count}} أخرى",
+    "cardMore_other": "و{{count}} أخرى",
+    "cardClose": "إغلاق"
   },
   "photoTime": {
     "a11y": "نُشرت الساعة {{time}} بالتوقيت المحلي"

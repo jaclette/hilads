@@ -118,7 +118,7 @@ export default function ChatTab() {
   // Hi's question card (2026-12-01): ?question=<message id> opens the chat on today's question; &answer=1 also
   // starts the reply to it (the keyboard comes up, the question quoted above the composer).
   // ?scope=city|world: the chat was picked on Hi (a bubble, the card, search): no automatic switch to World.
-  const linkParams = useLocalSearchParams<{ question?: string; answer?: string; scope?: string; message?: string; poll?: string }>();
+  const linkParams = useLocalSearchParams<{ question?: string; answer?: string; scope?: string; message?: string; poll?: string; from?: string }>();
 
   const router = useRouter();
   const { t, i18n } = useTranslation('chat');
@@ -835,7 +835,8 @@ export default function ChatTab() {
     const msg = allMessages.find(m => m.id === qid);
     if (!msg) return;   // not loaded yet: runs again when the messages arrive
     linkedQuestion.current = qid + (linkParams.answer ?? '');
-    if (linkParams.answer === '1') handleReply(msg, 'hi_bar');
+    // Hi's reply card (2026-12-26) opens here on the message with the reply ready, as a question bar does.
+    if (linkParams.answer === '1') handleReply(msg, linkParams.from === 'reply_card' ? 'reply_card' : 'hi_bar');
     setTimeout(() => scrollToMessage(qid), 300);
   }, [linkParams.question, linkParams.answer, allMessages, handleReply, scrollToMessage]);
 
