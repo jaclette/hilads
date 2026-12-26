@@ -13,7 +13,8 @@ import { useDailyToday } from '@/hooks/useDaily';
 import { prefetchHub } from '@/features/hi/hubStore';
 import { AppHeader } from '@/features/shell/AppHeader';
 import { TodayTicket } from '@/features/today/TodayTicket';
-import { neverPosted, todayOrder, type TodayBlock } from '@/features/today/order';
+import { heroHeight, neverPosted, todayOrder, type TodayBlock } from '@/features/today/order';
+import { useAwayCardShowing } from '@/features/notifications/awayResults';
 import { FirstLikeAsk } from '@/features/pushAsk/PushAskHost';
 import { NextStepCard } from '@/features/nextStep/NextStepCard';
 import { useNextStep } from '@/features/nextStep/nextStep';
@@ -94,13 +95,22 @@ function TodayContent() {
   // to start a streak" on Today, until the first photo (owner, 2026-12-25). The Passport's list stays complete.
   const steps = useNextStep().state;
   const firstTime = neverPosted(!!account, !!daily.data?.myProof, steps ? steps.photo : null);
+  // The band above the challenge must not push its button below the fold on a small phone: the cover shrinks to the
+  // room left (features/today/order.ts heroHeight, tested), only while the band shows and nothing is posted today.
+  const [viewportH, setViewportH] = useState(0);
+  const [awayH, setAwayH] = useState(0);
+  const awayShowing = useAwayCardShowing() && !firstTime && challengeFirst;
+  const heroRoom = awayShowing && viewportH > 0 && awayH > 0 ? viewportH - awayH - Space.xs - Space.lg - Space.md : null;
   const whats = !account || (!!daily.data && !daily.data.myProof && !daily.data.hasProof && !(daily.data.streak ?? 0));
   const blocks: Record<Exclude<TodayBlock, 'ticket'>, ReactNode> = {
     likes:    account ? <LikesCard key="likes" photoRemoved={daily.data?.myProof?.status === 'removed' || daily.data?.myProof?.status === 'rejected'} /> : null,
     nextStep: account && !firstTime ? <NextStepCard key="nextStep" /> : null,
     friends:  <TodayFriends key="friends" signedIn={!!account} suggestions={!firstTime} />,
     winner:   <WinnerCard key="winner" today={daily.data} />,
-    away:     <WhileAwayCard key="away" />,
+    // While you were away (2026-12-26): at the very top, above the challenge; never for an account that has never posted.
+    away:     firstTime ? null : (
+      <View key="away" onLayout={e => setAwayH(Math.round(e.nativeEvent.layout.height))}><WhileAwayCard /></View>
+    ),
     results:  <ResultsCard key="results" />,
     // Notifications off, from the day after sign-up (2026-12-24): our own small ask, dismissible.
     push:     <PushAskTodayCard key="push" today={daily.data?.challenge?.date ?? null} />,
@@ -115,7 +125,8 @@ function TodayContent() {
   };
   const ticketBlock = (
       <View key="ticket" onLayout={e => { ticketBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
-        <TodayTicket data={daily.data} countries={countries} loading={daily.loading} error={daily.error} secondsLeft={daily.secondsLeft} visible={ticketVisible} onReload={daily.reload} />
+        <TodayTicket data={daily.data} countries={countries} loading={daily.loading} error={daily.error} secondsLeft={daily.secondsLeft} visible={ticketVisible} onReload={daily.reload}
+                     heroMax={heroRoom} />
         {/* The daily winner trial (2026-12-23): "Today's winner sets the challenge of [day]", for everyone. */}
         <WinnerTrialLine target={daily.data?.challenge?.winnerSets} />
       </View>
@@ -126,6 +137,7 @@ function TodayContent() {
       {/* The header, fixed: the logo row, then the brand line (stays visible while scrolling). */}
       <View style={styles.header} testID="today-screen"><AppHeader /><BrandLine /></View>
       <ScrollView
+        onLayout={e => setViewportH(Math.round(e.nativeEvent.layout.height))}
         contentContainerStyle={styles.content}
         onScroll={onScroll}
         scrollEventThrottle={100}

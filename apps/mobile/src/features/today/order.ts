@@ -7,6 +7,9 @@
  * Hilads?" ('whats'); then the rest: past days (the likes card, While you were away, results, the day's winner), the
  * next-step card, the notifications ask and a seasonal countdown.
  *
+ * "While you were away" ('away', owner 2026-12-26): back at the very top, above the challenge, in one slim line; never
+ * for an account that has never posted (today.tsx leaves it out), so for them nothing comes before the challenge.
+ *
  * Once posted today (unchanged): the cards lead (the likes card first), the challenge (now my photo) follows, then the
  * notifications ask, What's Hilads, the running campaign, the seasonal countdown and the day's photos; an ended
  * campaign sits below the day's photos in both states.
@@ -22,7 +25,7 @@ export function todayOrder(postedToday: boolean, campaignOver = false): TodayBlo
       ? ['likes', 'nextStep', 'friends', 'winner', 'away', 'results', 'ticket', 'push', 'whats', 'teaser', 'countries', 'season']
       : ['likes', 'nextStep', 'friends', 'winner', 'away', 'results', 'ticket', 'push', 'whats', 'season', 'teaser', 'countries'];
   }
-  return ['ticket', 'friends', 'countries', 'season', 'whats', 'likes', 'away', 'results', 'winner', 'nextStep', 'push', 'teaser'];
+  return ['away', 'ticket', 'friends', 'countries', 'season', 'whats', 'likes', 'results', 'winner', 'nextStep', 'push', 'teaser'];
 }
 
 /**
@@ -32,4 +35,16 @@ export function todayOrder(postedToday: boolean, campaignOver = false): TodayBlo
  */
 export function neverPosted(signedIn: boolean, postedToday: boolean, firstPhotoDone: boolean | null): boolean {
   return signedIn && !postedToday && firstPhotoDone !== true;
+}
+
+/**
+ * The challenge cover's height (2026-12-26): 4:5 of its width, or less when "While you were away" sits above it and the
+ * room left on screen is smaller, so its button stays visible without scrolling on a small phone. `room`: the
+ * scroll's height minus the band and the gaps (null: no band, or not measured yet). Never below HERO_MIN.
+ */
+export const HERO_MIN = 320;
+export function heroHeight(width: number, room: number | null): number {
+  const full = width * 5 / 4;
+  if (room === null) return full;
+  return Math.max(HERO_MIN, Math.min(full, Math.floor(room)));
 }

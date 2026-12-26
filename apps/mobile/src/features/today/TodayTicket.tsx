@@ -1,3 +1,4 @@
+import { heroHeight } from './order';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, View, StyleSheet, type LayoutChangeEvent } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -53,7 +54,9 @@ const FIRST_PROOF_KEY = 'hilads_daily_first_proof_done';
  * here: UX audit 2026-11); "Snap it for [city]" (straight to the camera), then "You played
  * · See the world" once my photo is in. Tapping the photo opens the challenge.
  */
-export function TodayTicket({ data, countries, loading, error = false, secondsLeft, visible = true, onReload }: {
+export function TodayTicket({ data, countries, loading, error = false, secondsLeft, visible = true, onReload, heroMax = null }: {
+  /** The room left for the cover under "While you were away" (2026-12-26): it shrinks to keep its button on screen; null = 4:5. */
+  heroMax?: number | null;
   data: DailyToday | null; loading: boolean; error?: boolean; secondsLeft: number | null;
   /** Today's cities (useTodayCountries), shared with the compare section. */
   countries: DailyTodayCountries | null;
@@ -219,7 +222,7 @@ export function TodayTicket({ data, countries, loading, error = false, secondsLe
   }
 
   return (
-    <View style={[styles.hero, heroWidth ? { minHeight: heroWidth * 5 / 4 } : styles.heroCover]} onLayout={measure('hero')}>
+    <View style={[styles.hero, heroWidth ? { minHeight: heroHeight(heroWidth, heroMax) } : styles.heroCover]} onLayout={measure('hero')}>
       {/* The whole photo opens the challenge sheet (twist, full question, answers). */}
       <Pressable style={StyleSheet.absoluteFill} onPress={openSheet} accessibilityRole="button" testID="today-hero"
                  accessibilityLabel={`${DAILY_CHALLENGE}${challenge.theme ? `, ${themeLabel}` : ''}: ${challenge.text}`}>
