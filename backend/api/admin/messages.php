@@ -54,7 +54,7 @@ $PALETTE = ['#FF7A3C','#3b82f6','#22c55e','#a855f7','#eab308','#ec4899',
             '#14b8a6','#f97316','#8b5cf6','#06b6d4','#ef4444','#84cc16'];
 
 // The sidebar badge (new city and World messages since my last visit) resets when the page opens.
-AdminSeen::markSeen('messages', admin_actor());
+$seenTs = AdminSeen::epoch(AdminSeen::markSeen('messages', admin_actor()));
 // The counts below are the Dashboard's: real people only (no test, seed, review or @hilads accounts), deleted messages out.
 $REAL = AdminDashboard::REAL_PERSON . ' AND m.deleted_at IS NULL';
 
@@ -292,18 +292,18 @@ admin_nav('/admin/messages');
     </div>
 
 <?php else:
-    // ── Default: per-city message activity over a date range ────────────────
+    // ── Default (owner, 2026-12-26): the feed of the latest public messages first; the numbers in the Stats tab. ──
+    $hiladsNew = class_exists('AdminHiladsInbox') ? AdminHiladsInbox::unreadCount() : 0;
+    $paneQs = fn (?string $pane) => '/admin/messages?' . http_build_query(array_filter(['pane' => $pane, 'from' => $from, 'to' => $to]));
     ?>
-    <?= ui_page_head('Moderation', 'Messages', 'Find a chat by its name, or browse the busiest chats over a date range (cities, then Hi plans and Hi now). Open one to delete messages. Reported messages are under <a href="/admin/reports?kind=messages">Reports</a>.') ?>
-    <?php $hiladsNew = class_exists('AdminHiladsInbox') ? AdminHiladsInbox::unreadCount() : 0; ?>
-    <div class="card card-pad" style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <strong>Private messages to @hilads</strong>
-        <?= $hiladsNew > 0 ? '<span class="badge b-info">' . $hiladsNew . ' new</span>' : '<span class="daily-muted">nothing new</span>' ?>
-        <a class="btn btn-sm" href="/admin/messages/hilads">Open and answer as @hilads</a>
-    </div>
-
+    <?= ui_page_head('Moderation', 'Messages', 'The latest public messages in every chat. Delete what breaks the rules. Reported ones are under <a href="/admin/reports?kind=messages">Reports</a> · <a href="/admin/messages/hilads">Private messages to @hilads</a>' . ($hiladsNew > 0 ? ' <span class="badge b-info">' . $hiladsNew . ' new</span>' : '')) ?>
     <?= flash_html() ?>
+    <?= ui_pane_tabs('Feed', $paneQs(null), $paneQs('stats')) ?>
+    <?php if (!ui_pane_stats()): include __DIR__ . '/_messages_feed.php'; else: ?>
 
+    <?php include __DIR__ . '/_messages_stats.php'; ?>
+
+    <h2 style="margin:20px 0 8px">Find a chat</h2>
     <?php include __DIR__ . '/_messages_search_form.php'; ?>
 
     <!-- Range + view controls -->
@@ -316,8 +316,8 @@ admin_nav('/admin/messages');
         <input type="date" name="to" value="<?= htmlspecialchars($to, ENT_QUOTES) ?>" max="<?= $today ?>"
                onchange="this.form.submit()" onclick="if(this.showPicker)this.showPicker()"
                style="background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 8px;font-size:13px">
-        <input type="hidden" name="view" value="<?= htmlspecialchars($view, ENT_QUOTES) ?>">
-        <a href="/admin/messages?from=<?= $today ?>&to=<?= $today ?>&view=<?= htmlspecialchars($view, ENT_QUOTES) ?>" class="btn btn-secondary btn-sm">Today</a>
+        <input type="hidden" name="view" value="<?= htmlspecialchars($view, ENT_QUOTES) ?>"><input type="hidden" name="pane" value="stats">
+        <a href="/admin/messages?pane=stats&from=<?= $today ?>&to=<?= $today ?>&view=<?= htmlspecialchars($view, ENT_QUOTES) ?>" class="btn btn-secondary btn-sm">Today</a>
     </form>
 
     <div style="display:flex;gap:8px;margin-bottom:16px">
@@ -325,7 +325,7 @@ admin_nav('/admin/messages');
         $viewOpts = ['sum' => 'Total', 'daily' => 'Per day'];
         foreach ($viewOpts as $vk => $vlabel):
             $active = $view === $vk;
-            $href = '/admin/messages?from=' . urlencode($from) . '&to=' . urlencode($to) . '&view=' . $vk;
+            $href = '/admin/messages?pane=stats&from=' . urlencode($from) . '&to=' . urlencode($to) . '&view=' . $vk;
         ?>
             <a href="<?= $href ?>" class="btn btn-sm <?= $active ? 'btn-primary' : '' ?>"><?= $vlabel ?></a>
         <?php endforeach; ?>
@@ -359,11 +359,13 @@ admin_nav('/admin/messages');
     $commentsHref = '/admin/comments?from=' . urlencode($from) . '&to=' . urlencode($to);
     $nf = static fn (int $v): string => number_format($v);
     ?>
+    <h2 style="margin:20px 0 4px">Everything written, as on the Dashboard</h2>
+    <p class="hint" style="margin:0 0 8px">These five add up to the Dashboard's "Messages" (real people, the team included, @hilads out). Each message is in one tile only: a Hi answer is counted in "Hi answers", not again in its chat.</p>
     <div class="grid kpis kpis-5" style="margin-bottom:6px">
-        <div class="card kpi kpi-total" title="City and World chats + photo comments + Hi answers + private messages: the Dashboard's Messages for the same days">
+        <div class="card kpi kpi-total" title="Chats + photo comments + Hi answers + private messages: the Dashboard's Messages for the same days">
             <div class="label">Total, as on the Dashboard</div><div class="value num"><?= $nf(array_sum($tiles)) ?></div></div>
-        <div class="card kpi" title="Messages and photos in city chats, the World chat, Hi plans and Hi now (Hi answers are in their own tile)">
-            <div class="label">City and World chats</div><div class="value num"><?= $nf($tiles['chats']) ?></div><div class="tile-note">shown below</div></div>
+        <div class="card kpi" title="Messages and photos in the World chat, city chats, Hi plans and Hi now, Hi answers left out (they have their own tile)">
+            <div class="label">Chat messages (World, cities, Hi plans, Hi now)</div><div class="value num"><?= $nf($tiles['chats']) ?></div><div class="tile-note">Hi answers not in it</div></div>
         <div class="card kpi">
             <div class="label">Photo comments</div><div class="value num"><?= $nf($tiles['comments']) ?></div><div class="tile-note"><a href="<?= htmlspecialchars($commentsHref, ENT_QUOTES) ?>">Open Comments</a></div></div>
         <div class="card kpi" title="Replies to a city's question of the day">
@@ -396,7 +398,7 @@ admin_nav('/admin/messages');
                     <strong style="margin-left:4px">World channel</strong>
                     <span style="color:var(--faint);font-size:12px;margin-left:6px">everyone, all cities</span>
                 </td>
-                <td style="width:120px"><strong style="color:var(--text);font-size:15px"><?= number_format((int) ($world['cnt'] ?? 0)) ?></strong> <span style="color:var(--faint);font-size:12px">msgs</span></td>
+                <td style="width:180px"><strong style="color:var(--text);font-size:15px"><?= number_format((int) ($world['cnt'] ?? 0)) ?></strong> <span style="color:var(--faint);font-size:12px">messages in the World chat</span></td>
                 <td style="width:150px;color:var(--faint);white-space:nowrap"><?= $worldLast ? date('M d, H:i', $worldLast) : '-' ?></td>
                 <td style="width:130px"><a href="<?= $worldHref ?>" class="btn btn-sm">Open</a></td>
             </tr>
@@ -434,7 +436,8 @@ admin_nav('/admin/messages');
         $maxDayTotal = $dayTotals ? max($dayTotals) : 0;
         $grandTotal  = array_sum($cityTotals);
         ?>
-        <p style="color:var(--faint);font-size:13px;margin:0 0 12px"><?= count($cityTotals) ?> cities · <?= number_format($grandTotal) ?> messages · <?= htmlspecialchars($rangeLabel, ENT_QUOTES) ?> (UTC+7)</p>
+        <h2 style="margin:20px 0 4px">City chats, per day</h2>
+        <p style="color:var(--faint);font-size:13px;margin:0 0 12px"><?= count($cityTotals) ?> cities · <?= number_format($grandTotal) ?> messages in city chats, Hi answers included (they are written in a city chat), the World chat apart · <?= htmlspecialchars($rangeLabel, ENT_QUOTES) ?> (UTC+7)</p>
 
         <?php if (empty($cityTotals)): ?>
             <p class="no-results" style="padding:30px 0">No city messages in this range.</p>
@@ -467,7 +470,8 @@ admin_nav('/admin/messages');
         $i = 0;
         foreach ($cities as $r) { $barColors[$r['id']] = $PALETTE[$i % count($PALETTE)]; $i++; }
         ?>
-        <p style="color:var(--faint);font-size:13px;margin:0 0 12px"><?= count($cities) ?> cities · <?= number_format($totalMsgs) ?> messages · <?= htmlspecialchars($rangeLabel, ENT_QUOTES) ?> (UTC+7)</p>
+        <h2 style="margin:20px 0 4px">City chats</h2>
+        <p style="color:var(--faint);font-size:13px;margin:0 0 12px"><?= count($cities) ?> cities · <?= number_format($totalMsgs) ?> messages in city chats, Hi answers included (they are written in a city chat), the World chat apart · <?= htmlspecialchars($rangeLabel, ENT_QUOTES) ?> (UTC+7)</p>
 
         <?php
         $chartLink = static fn(string $id): string =>
@@ -551,6 +555,7 @@ admin_nav('/admin/messages');
             </tbody>
         </table>
     </div>
+    <?php endif; /* Stats pane */ ?>
 <?php endif; ?>
 </div>
 <?php

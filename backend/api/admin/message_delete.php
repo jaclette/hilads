@@ -29,9 +29,13 @@ $back    = '/admin/messages?channel=' . urlencode((string) $channel)
          . '&view=' . urlencode((string) $view)
          . '&page=' . urlencode((string) $page);
 
+// From the feed (2026-12-26): back to the feed with its filters.
+$postedBack = (string) ($_POST['back'] ?? '');
+if (preg_match('#^/admin/messages(\?[^\r\n]*)?$#', $postedBack)) $back = $postedBack;
+
 if (!$row) {
     flash_set('error', 'Message not found.');
-    admin_redirect($channel !== '' ? $back : '/admin/messages');
+    admin_redirect($channel !== '' || $postedBack !== '' ? $back : '/admin/messages');
 }
 
 if (!empty($row['deleted_at'])) {

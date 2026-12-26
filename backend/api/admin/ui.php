@@ -121,3 +121,26 @@ function ui_spark(array $values, string $label, array $tips = [], ?int $mark = n
     }
     return $svg . '</svg>';
 }
+
+/**
+ * The working list first, the metrics in a "Stats" tab (owner, 2026-12-26): every Admin page that mixes a list and
+ * stats opens on the list; ?pane=stats shows the stats. Returns true when the Stats pane is open.
+ */
+function ui_pane_stats(): bool
+{
+    return ($_GET['pane'] ?? '') === 'stats';
+}
+
+/** The "List · Stats" switch under the page header: [label of the list, its href, the Stats href]. */
+function ui_pane_tabs(string $listLabel, string $listHref, string $statsHref): string
+{
+    $stats = ui_pane_stats();
+    return '<div style="margin:0 0 12px">' . ui_tabs([[$listLabel, $listHref, null, !$stats], ['Stats', $statsHref, null, $stats]], 'Page view') . '</div>';
+}
+
+/** Emoji-only text (no letter or digit in any script): 🔥, "😂😂", "❤️ !". */
+function ui_emoji_only(string $text): bool
+{
+    $t = trim($text);
+    return $t !== '' && !preg_match('/[\p{L}\p{N}]/u', $t);
+}

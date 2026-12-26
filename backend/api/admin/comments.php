@@ -35,7 +35,8 @@ $de      = (new DateTime($to . ' 00:00:00', new DateTimeZone($tz)))->modify('+1 
 $range   = $from === $to ? $from : "{$from} → {$to}";
 $canEdit = admin_can_edit('moderation');
 $team0   = ($_GET['team'] ?? '') === '1' ? '1' : null;   // the Stats block: without the team unless ?team=1
-$url     = fn (array $over = []): string => $self . '?' . http_build_query(array_filter($over + ['kind' => $kind, 'from' => $from, 'to' => $to, 'view' => $view, 'q' => $q, 'page' => $page, 'team' => $team0],
+$pane    = ui_pane_stats() ? 'stats' : null;   // the page opens on the list; the tiles, charts and tables in Stats
+$url     = fn (array $over = []): string => $self . '?' . http_build_query(array_filter($over + ['kind' => $kind, 'from' => $from, 'to' => $to, 'view' => $view, 'q' => $q, 'page' => $page, 'team' => $team0, 'pane' => $pane],
                                             fn ($v) => $v !== null && $v !== '' && $v !== 1));
 
 if ($method === 'POST') {
@@ -86,7 +87,7 @@ if ($kind === 'photo') {
     $real = sprintf($realU, 'c.user_id', 'c.user_id');
     $rowsSql = "SELECT c.id::text AS id, c.body AS text, EXTRACT(EPOCH FROM c.created_at)::BIGINT AS ts, (c.created_at AT TIME ZONE '{$tz}')::date::text AS day,
                        c.hidden_at, u.id AS user_id, u.username, u.display_name, NOT {$real} AS test, ch.name AS city,
-                       p.id AS photo_id, p.photo_url, p.moderation_status, NULL AS question
+                       p.id AS photo_id, p.photo_url, p.moderation_status, NULL AS question, (c.user_id = p.user_id) AS own
                 {$base} ORDER BY c.created_at DESC, c.id DESC";
     $dayExpr = "(c.created_at AT TIME ZONE '{$tz}')::date::text";
 } else {
@@ -98,7 +99,7 @@ if ($kind === 'photo') {
     $rowsSql = "SELECT m.id::text AS id, m.content AS text, EXTRACT(EPOCH FROM m.created_at)::BIGINT AS ts, (m.created_at AT TIME ZONE '{$tz}')::date::text AS day,
                        NULL AS hidden_at, m.user_id, coalesce(u.username, m.nickname) AS username, u.display_name, NOT {$real} AS test,
                        CASE WHEN ch.type = 'world' THEN 'World' ELSE ch.name END AS city,
-                       NULL AS photo_id, NULL AS photo_url, NULL AS moderation_status, qm.content AS question
+                       NULL AS photo_id, NULL AS photo_url, NULL AS moderation_status, qm.content AS question, false AS own
                 {$base} ORDER BY m.created_at DESC, m.id DESC";
     $dayExpr = "(m.created_at AT TIME ZONE '{$tz}')::date::text";
 }
@@ -129,6 +130,7 @@ admin_nav($self);
 echo '<div class="admin-main">';
 echo ui_page_head('Moderation', 'Comments', 'Comments on Daily photos and Hi answers (each city\'s question of the day), day by day. Delete what breaks the rules. Reported ones are under <a href="/admin/reports?kind=comments">Reports</a>.');
 echo flash_html();
+echo ui_pane_tabs('Comments', $url(['pane' => null, 'page' => 1]), $url(['pane' => 'stats', 'page' => 1]));
 ?>
 <div class="card">
     <form class="toolbar" method="GET" action="<?= $self ?>" style="flex-wrap:wrap">
@@ -146,6 +148,7 @@ echo flash_html();
         <button class="btn btn-sm" type="submit">Search</button>
         <?php if ($q !== ''): ?><a class="btn btn-sm btn-ghost" href="<?= ui_e($url(['q' => null, 'page' => 1])) ?>">Clear</a><?php endif; ?>
     </form>
+    <?php if ($pane === 'stats'): ?>
     <div style="display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap">
         <a class="btn btn-sm <?= $view === 'sum' ? 'btn-primary' : '' ?>" href="<?= ui_e($url(['view' => 'sum', 'page' => 1])) ?>">Total</a>
         <a class="btn btn-sm <?= $view === 'daily' ? 'btn-primary' : '' ?>" href="<?= ui_e($url(['view' => 'daily', 'page' => 1])) ?>">Per day</a>
@@ -163,6 +166,8 @@ echo flash_html();
         </tbody></table></div>
     <?php endif; ?>
 
+    <?php else: /* the list, newest first */ ?>
+    <p class="hint" style="margin:0 0 10px"><b><?= number_format($total) ?></b> <?= $kind === 'photo' ? ($total === 1 ? 'comment' : 'comments') : ($total === 1 ? 'Hi answer' : 'Hi answers') ?> · <?= ui_e($range) ?> (Saigon days) · newest first<?= $kind === 'photo' ? ' · <span class="badge b-mute">by the photo\'s author</span> written on their own photo · <span class="badge b-mute">emoji only</span> no word in it' : '' ?></p>
     <?php if ($rows === []): ?>
         <?= ui_empty($kind === 'photo' ? 'No photo comment' : 'No Hi answer', $q !== '' ? 'Nothing matches this search.' : 'Nothing written in this range.') ?>
     <?php else: ?>
@@ -182,7 +187,7 @@ echo flash_html();
                         <?php else: ?><a href="<?= ui_e('/admin/photos?tab=all&source=daily&q=' . rawurlencode((string) $r['photo_id'])) ?>" title="The photo in Moderation › Photos"><img class="thumb" src="<?= ui_e(R2Uploader::thumbProxy($r['photo_url']) ?? (string) $r['photo_url']) ?>" alt="" loading="lazy"></a><?php endif; ?></td>
                     <?php endif; ?>
                     <td><div class="who"><b><?php if ($r['user_id']): ?><a href="/admin/users/<?= rawurlencode((string) $r['user_id']) ?>/edit" style="color:var(--text)">@<?= ui_e($r['username'] ?? '') ?></a><?php else: ?><?= ui_e($r['username'] ?? 'guest') ?><?php endif; ?></b>
-                        <span><?= $r['user_id'] ? '' : 'guest' ?><?= DailyProofRepository::bool($r['test']) ? ' <span class="badge b-mute">test</span>' : '' ?><?= $isNew ? ' <span class="badge b-info">new</span>' : '' ?></span></div></td>
+                        <span><?= $r['user_id'] ? '' : 'guest' ?><?= DailyProofRepository::bool($r['test']) ? ' <span class="badge b-mute">test</span>' : '' ?><?= $isNew ? ' <span class="badge b-info">new</span>' : '' ?><?= DailyProofRepository::bool($r['own']) ? ' <span class="badge b-mute" title="Written by the photo\'s own author">by the author</span>' : '' ?><?= ui_emoji_only((string) $r['text']) ? ' <span class="badge b-mute" title="No word in it">emoji only</span>' : '' ?></span></div></td>
                     <td><?= ui_e((string) ($r['city'] ?? '–')) ?></td>
                     <td style="max-width:460px"><?= nl2br(ui_e((string) $r['text'])) ?>
                         <?php if ($r['hidden_at']): ?><div><span class="badge b-bad dot">Hidden by reports</span></div><?php endif; ?>
@@ -196,6 +201,7 @@ echo flash_html();
         </table></div>
     </form>
     <?= ui_pager($page, $perPage, $listed, fn (int $p) => $url(['page' => $p])) ?>
+    <?php endif; ?>
     <?php endif; ?>
 </div>
 </div>
