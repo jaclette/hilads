@@ -25,6 +25,7 @@ import i18n from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { useDMThread } from '@/hooks/useDMThread';
 import { findOrCreateDM, toggleDmReaction, fetchConversations } from '@/api/conversations';
+import { api } from '@/api/client';
 import { submitBlock } from '@/api/blocks';
 import { useApp } from '@/context/AppContext';
 import { ProfileActionSheet } from '@/features/profile/ProfileActionSheet';
@@ -303,6 +304,19 @@ function DmRow({ msg, isMine, isFirst, isLast, color, initial, dateLabel, onImag
                 const u = extractFirstUrl(msg.content);
                 return u ? <LinkPreviewCard url={u} isMine={isMine} /> : null;
               })()}
+              {msg.payload?.kind === 'welcome' && !!msg.payload.action && !!msg.payload.label && !isMine && (
+                // @jaclette's welcome message (Welcome): today's challenge or the profile editor, one tap.
+                <Pressable style={styles.winnerFormBtn} accessibilityRole="button" testID="dm-welcome-button"
+                           onPress={() => {
+                             const action = msg.payload?.action;
+                             track('welcome_button_tapped', { action });
+                             api.post('/welcome/tapped', { action }).catch(() => {});
+                             router.push((action === 'profile' ? '/settings/profile' : '/daily/today?source=welcome_dm') as never);
+                           }}>
+                  <CtaFill />
+                  <Text style={styles.winnerFormText}>{msg.payload.label}</Text>
+                </Pressable>
+              )}
               {msg.payload?.kind === 'winner_form' && !isMine && (
                 // @hilads's message to the day's winner: the form, one tap (WinnerAnnounce).
                 <Pressable style={styles.winnerFormBtn} accessibilityRole="button" testID="dm-winner-form"

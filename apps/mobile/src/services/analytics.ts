@@ -193,6 +193,7 @@ export type AnalyticsEvent =
   | 'winner_example_tapped'     // { example }  (2026-12-23)
   | 'winner_trial_line_shown'   // { target }  (2026-12-23)
   | 'winner_dm_button_tapped'   // @hilads's message: Write my challenge (2026-12-23)
+  | 'welcome_button_tapped'     // { action: challenge | profile } @jaclette's welcome message (2026-12-26)
   | 'winner_news_profile'       // World winner line: the name tapped { kind }
   | 'winner_news_photo'         // World winner line: the photo tapped
   | 'winner_news_today'         // World "set by" line: Today tapped

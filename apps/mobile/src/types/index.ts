@@ -722,7 +722,8 @@ export interface DmMessage {
   localId?: string;
   status?: 'sending' | 'failed';
   /** @hilads's message to the day's winner (2026-12-23): its button opens the form (/daily/winner?from=dm). */
-  payload?: { kind?: string; rightId?: string } | null;
+  /** @jaclette's welcome message (2026-12-26): kind 'welcome', its button (action challenge | profile) and label. */
+  payload?: { kind?: string; rightId?: string; action?: 'challenge' | 'profile'; label?: string } | null;
 }
 
 // ── Friend requests ───────────────────────────────────────────────────────────

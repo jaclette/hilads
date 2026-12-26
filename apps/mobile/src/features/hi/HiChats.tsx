@@ -253,7 +253,10 @@ function DmRow({ dm, first, onPress }: { dm: HiDm; first: boolean; onPress: () =
         {dm.online && <View style={styles.online} />}
       </View>
       <View style={styles.rowBody}>
-        <Text style={[styles.rowTitle, dm.unread > 0 && !dm.muted && styles.bold]} numberOfLines={1}>{dm.name}</Text>
+        <View style={styles.dmTitleLine}>
+          <Text style={[styles.rowTitle, styles.dmTitle, dm.unread > 0 && !dm.muted && styles.bold]} numberOfLines={1}>{dm.name}</Text>
+          {!!dm.tag && <Text style={styles.dmTag} numberOfLines={1} maxFontSizeMultiplier={1.3}>{dm.tag}</Text>}
+        </View>
         <Text style={[styles.rowSub, dm.unread > 0 && !dm.muted && styles.subUnread]} numberOfLines={1}>{last}</Text>
       </View>
       <Meta at={dm.last?.at ?? null} unread={dm.muted ? 0 : dm.unread} muted={dm.muted} />
@@ -302,6 +305,9 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   rowLine:     { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
   rowBody:     { flex: 1, minWidth: 0, gap: Space.xxs },
   rowTitle:    { ...Type.label, fontSize: 15, color: c.text },
+  dmTitleLine: { flexDirection: 'row', alignItems: 'center', gap: Space.xs, minWidth: 0 },
+  dmTitle:     { flexShrink: 1 },
+  dmTag:       { fontSize: 11, fontWeight: '700', color: c.primaryOnTint, backgroundColor: c.primaryTint, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1, overflow: 'hidden' },
   bold:        { fontWeight: '800' },
   rowSub:      { ...Type.caption, color: c.muted },
   subUnread:   { color: c.text, fontWeight: '700' },

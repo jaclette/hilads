@@ -57,6 +57,8 @@ export interface HiDm {
   conversationId: string; userId: string; name: string; photoUrl: string | null; online: boolean;
   last: { content: string; mine: boolean; at: number | null } | null;
   unread: number; muted: boolean;
+  /** A label for the sender's own list (2026-12-26: 'Welcome' on @jaclette's welcome chats); absent otherwise. */
+  tag?: string;
 }
 /** A person in the bubbles row: here now (green dot) or just landed this week. */
 export interface HiBubble { id: string; name: string | null; photoUrl: string | null; here: boolean; new: boolean;
