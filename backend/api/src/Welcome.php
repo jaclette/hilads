@@ -346,6 +346,13 @@ final class Welcome
         $seen = $fromApp ? null : ($r['seen'] !== null ? (int) $r['seen'] : null);
         if (self::timing(time(), (int) $r['created_at'], $seen, $b($r['photo'])) === 'wait') return;
 
+        // Never twice (2026-12-26): a welcome message already in our chat, whatever this table says, ends it here.
+        $dup = $pdo->prepare("SELECT 1 FROM conversation_messages m JOIN conversations c ON c.id = m.conversation_id
+                               WHERE m.sender_id = ? AND m.payload->>'kind' = 'welcome' AND c.id IN (
+                                     SELECT conversation_id FROM conversation_participants WHERE user_id = ?) LIMIT 1");
+        $dup->execute([$sender, $uid]);
+        if ($dup->fetchColumn() !== false) { $skip('already'); return; }
+
         // Claim it (one message, even when the cron and an app open meet).
         $claim = $pdo->prepare("UPDATE welcome_messages SET sent_at = now() WHERE user_id = ? AND sent_at IS NULL AND skipped IS NULL AND grp = 'send'");
         $claim->execute([$uid]);
@@ -487,6 +494,41 @@ final class Welcome
             if ((string) $r['d0'] <= WelcomeDay::shift($today, -8)) { $o['back7'][1]++; if ($b($r['d7'])) $o['back7'][0]++; }
             unset($o);
         }
+        return $out;
+    }
+
+    /** The first real photo after the message: SQL for one welcome row w (2026-12-26). */
+    private const PHOTO_AFTER = "(SELECT min(p.created_at) FROM daily_proofs p WHERE p.user_id = w.user_id AND p.created_at > w.sent_at
+                                    AND NOT coalesce(p.is_seed, false) AND NOT coalesce(p.is_demo, false))";
+
+    /**
+     * Did they read it, and post after it? (owner, 2026-12-26) For the messages sent, new accounts and earlier ones
+     * apart: sent, read (opened the chat), a photo after the message, a photo after reading it, button tapped, replied.
+     */
+    public static function readStats(): array
+    {
+        $grp = self::hasCatchup() ? "CASE WHEN w.catchup THEN 'earlier' ELSE 'new' END" : "'new'";
+        $st = Database::pdo()->query("
+            SELECT g, count(*) AS sent, count(opened_at) AS read, count(photo) AS photo, count(*) FILTER (WHERE photo > opened_at) AS photo_after_read,
+                   count(tapped_at) AS tapped, count(replied_at) AS replied
+              FROM (SELECT $grp AS g, w.opened_at, w.tapped_at, w.replied_at, " . self::PHOTO_AFTER . " AS photo
+                      FROM welcome_messages w JOIN users u ON u.id = w.user_id WHERE w.sent_at IS NOT NULL AND u.deleted_at IS NULL) x
+             GROUP BY g");
+        $out = [];
+        foreach (['new', 'earlier'] as $g) $out[$g] = ['sent' => 0, 'read' => 0, 'photo' => 0, 'photo_after_read' => 0, 'tapped' => 0, 'replied' => 0];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[$r['g']] = array_map('intval', array_diff_key($r, ['g' => 0]));
+        return $out;
+    }
+
+    /** The first real photo after each listed account's message: [user_id => unix time]. */
+    public static function photosAfter(array $userIds): array
+    {
+        if ($userIds === []) return [];
+        $st = Database::pdo()->prepare("SELECT w.user_id, extract(epoch FROM " . self::PHOTO_AFTER . ")::bigint AS at FROM welcome_messages w
+                                         WHERE w.sent_at IS NOT NULL AND w.user_id = ANY(?::text[])");
+        $st->execute(['{' . implode(',', array_map(fn ($v) => '"' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $v) . '"', $userIds)) . '}']);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) if ($r['at'] !== null) $out[(string) $r['user_id']] = (int) $r['at'];
         return $out;
     }
 

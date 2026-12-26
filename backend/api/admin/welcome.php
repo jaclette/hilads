@@ -53,11 +53,13 @@ try {
 try {
     $R = Welcome::results();
     $challenge = Welcome::challengeTitle('en');
-    $recent = Database::pdo()->query("SELECT w.*, u.username, u.display_name FROM welcome_messages w JOIN users u ON u.id = w.user_id ORDER BY w.created_at DESC LIMIT 30")->fetchAll(PDO::FETCH_ASSOC);
+    $recent = Database::pdo()->query("SELECT w.*, u.username, u.display_name FROM welcome_messages w JOIN users u ON u.id = w.user_id ORDER BY w.created_at DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC);
+    $stats = Welcome::readStats();
+    $photoAfter = Welcome::photosAfter(array_column($recent, 'user_id'));
 } catch (\Throwable $ex) {
     error_log('[welcome] ' . $ex->getMessage());
     $error = 'The results could not be loaded (has migrate.php run?): ' . $ex->getMessage();
-    $R = null; $recent = []; $challenge = '';
+    $R = null; $recent = []; $challenge = ''; $photoAfter = [];
 }
 $labels = ['nophoto' => 'No photo yet', 'posted' => 'Already posted', 'posted_face' => 'Already posted, with a profile photo', 'btn_challenge' => 'Button: today\'s challenge', 'btn_profile' => 'Button: profile editor'];
 $preview = function (string $locale, string $field) use ($S, $challenge): string {
@@ -99,6 +101,23 @@ echo '<div class="card card-pad" style="margin-bottom:16px;display:flex;align-it
 if ($canEdit && $catchN) echo '<form method="post" action="' . $self . '" style="margin-left:auto">' . csrf_input() . '<input type="hidden" name="do" value="catchup">'
     . '<button class="btn btn-primary" type="submit"' . ($S['enabled'] ? '' : ' disabled') . '>Send to these ' . (int) $catchN . '</button></form>';
 echo '</div>';
+
+// Did they read it, and post after? (2026-12-26)
+if (isset($stats)) {
+    $pc = fn (int $part, int $of) => $of > 0 ? ' <span class="muted">' . round(100 * $part / $of) . '%</span>' : '';
+    echo '<div class="card card-pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Read, and posted after?</h3>'
+        . '<p class="hint" style="margin:0 0 10px">Messages sent so far. Read: the player opened the chat with you. A photo after it: their first Daily photo posted after the message went out; after reading it: posted after opening the chat. Each message once per account. Under 20 sent, too few to judge.</p>'
+        . '<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Sent</th><th>Read</th><th>Posted a photo after it</th><th>Posted after reading it</th><th>Tapped the button</th><th>Replied</th></tr></thead><tbody>';
+    foreach (['new' => 'New accounts', 'earlier' => 'Earlier accounts (sent by hand)'] as $g => $label) {
+        $r = $stats[$g];
+        if ($g === 'earlier' && $r['sent'] === 0) continue;
+        echo '<tr><td><b>' . ui_e($label) . '</b>' . ($r['sent'] > 0 && $r['sent'] < 20 ? '<br><span class="hint">too few to judge</span>' : '') . '</td><td>' . $r['sent'] . '</td>'
+            . '<td>' . $r['read'] . $pc($r['read'], $r['sent']) . '</td><td>' . $r['photo'] . $pc($r['photo'], $r['sent']) . '</td>'
+            . '<td>' . $r['photo_after_read'] . $pc($r['photo_after_read'], $r['read']) . '</td>'
+            . '<td>' . $r['tapped'] . $pc($r['tapped'], $r['sent']) . '</td><td>' . $r['replied'] . $pc($r['replied'], $r['sent']) . '</td></tr>';
+    }
+    echo '</tbody></table></div><p class="hint" style="margin:8px 0 0">"Posted after reading it" is out of those who read it; the others out of those sent.</p></div>';
+}
 
 // English.
 echo '<div class="card card-pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">English</h3><p class="hint" style="margin:0 0 10px">{name} the player\'s name, {challenge} today\'s challenge in their language, {city} their city. The part in [ ] with {city} is dropped when the player has no city. Saving translates the fields you changed into the 18 other languages; your hand edits of the others stay.</p>';
@@ -146,18 +165,21 @@ if ($R !== null) {
 }
 
 // The latest accounts.
-echo '<div class="card card-pad"><h3 style="margin:0 0 8px">Latest accounts</h3><div class="table-wrap"><table class="table"><thead><tr><th>Player</th><th>Group</th><th>Due</th><th>Sent</th><th>Template</th><th>Language</th><th>Opened</th><th>Replied</th></tr></thead><tbody>';
+echo '<div class="card card-pad"><h3 style="margin:0 0 8px">Latest accounts</h3><div class="table-wrap"><table class="table"><thead><tr><th>Player</th><th>Group</th><th>Due</th><th>Sent</th><th>Template</th><th>Language</th><th>Read</th><th>Photo after it</th><th>Replied</th></tr></thead><tbody>';
 foreach ($recent as $w) {
     $ts = fn ($v) => $v ? strtotime((string) $v) : null;
     $grp = ['send' => '<span class="badge b-brand">gets it</span>', 'hold' => '<span class="badge b-mute">without</span>', 'skip' => '<span class="badge b-mute">left out: ' . ui_e((string) $w['skipped']) . '</span>'][$w['grp']] ?? '';
     if ($w['grp'] === 'send' && $w['skipped']) $grp .= ' <span class="badge b-warn">' . ui_e((string) $w['skipped']) . '</span>';
+    if (!empty($w['catchup'])) $grp .= ' <span class="badge b-mute">earlier account</span>';
     echo '<tr><td><a href="/admin/users/' . ui_e(urlencode((string) $w['user_id'])) . '/edit">' . ui_e($w['username'] ? '@' . $w['username'] : ($w['display_name'] ?: $w['user_id'])) . '</a></td><td>' . $grp . '</td>'
         . '<td title="' . ui_e((string) $w['due_at']) . '">' . ui_e(gmdate('j M H:i', (int) $ts($w['due_at']) + 7 * 3600)) . '</td>'
         . '<td>' . ($w['sent_at'] ? ui_e(gmdate('j M H:i', (int) $ts($w['sent_at']) + 7 * 3600)) : '–') . '</td>'
         . '<td>' . ui_e((string) ($w['template'] ?? '–')) . '</td><td>' . ui_e((string) ($w['locale'] ?? '–')) . '</td>'
-        . '<td>' . ui_e($day($ts($w['opened_at']))) . '</td><td>' . ui_e($day($ts($w['replied_at']))) . '</td></tr>';
+        . '<td>' . ($w['sent_at'] ? ($w['opened_at'] ? ui_e(gmdate('j M H:i', (int) $ts($w['opened_at']) + 7 * 3600)) : '<span class="muted">not yet</span>') : '–') . '</td>'
+        . '<td>' . ($w['sent_at'] ? (isset($photoAfter[$w['user_id']]) ? ui_e(gmdate('j M H:i', $photoAfter[$w['user_id']] + 7 * 3600)) : '<span class="muted">no</span>') : '–') . '</td>'
+        . '<td>' . ui_e($day($ts($w['replied_at']))) . '</td></tr>';
 }
-if (!$recent) echo '<tr><td colspan="8" class="muted">No account yet: it starts with the accounts created after it is switched on.</td></tr>';
+if (!$recent) echo '<tr><td colspan="9" class="muted">No account yet: it starts with the accounts created after it is switched on.</td></tr>';
 echo '</tbody></table></div><p class="hint" style="margin:8px 0 0">Times: Saigon (UTC+7).</p></div>';
 echo '</div>';
 admin_foot();
