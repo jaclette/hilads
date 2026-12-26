@@ -12,7 +12,9 @@ import { useApp } from '@/context/AppContext';
 import { useThemedStyles } from '@/context/ThemeContext';
 import { track } from '@/services/analytics';
 import type { DailyProof } from '@/types';
-import { fetchPhotoMentionSuggestions } from '@/api/daily';
+import { fetchDailyProofStates, fetchPhotoMentionSuggestions } from '@/api/daily';
+import { togglePhotoReaction, type PhotoReactionState } from '@/api/reactions';
+import { openReactions } from '@/features/chat/ReactionsSheet';
 import type { MentionSuggestion } from '@/api/mentions';
 import { MentionSuggestions } from '@/features/chat/MentionSuggestions';
 import { detectActiveMention } from '@/lib/mentions';
@@ -33,6 +35,10 @@ export const COMMENT_BAR_H = 60;
  * dim the photo. Typing "@" suggests who to mention (the photo's author and commenters first,
  * as in the comments sheet). Send posts to the photo's thread (the comments sheet's API), a "✓ Sent" toast, the count goes up, the keyboard closes. A reaction
  * posts that emoji at once, floating up, with a haptic. Guests go to sign-up first.
+ *
+ * Since 2026-12-26 (owner) the three are reactions, not comments: one of each per player per photo, tapping again
+ * removes it (the button shows mine), small counters above the bar open who reacted (the likes' sheet). Not on my own
+ * photo: there only the counters.
  */
 export function StoryCommentBar({ proof, onComposing, focusKey = 0 }: { proof: DailyProof; onComposing: (composing: boolean) => void; focusKey?: number }) {
   const styles = useThemedStyles(makeStyles);
@@ -46,6 +52,14 @@ export function StoryCommentBar({ proof, onComposing, focusKey = 0 }: { proof: D
   const [floats, setFloats] = useState<{ id: number; emoji: string; left: number }[]>([]);
   const input = useRef<TextInputInstance>(null);
   const seq = useRef(0);
+  const own = !!proof.isMine;
+  const [reactions, setReactions] = useState<PhotoReactionState | null>(null);
+  useEffect(() => {
+    let live = true;
+    setReactions(null);
+    fetchDailyProofStates([proof.id]).then(r => { const s = (r.items[proof.id] as { reactions?: PhotoReactionState } | undefined)?.reactions; if (live && s) setReactions(s); }).catch(() => {});
+    return () => { live = false; };
+  }, [proof.id]);
   // @ autocomplete, as in the comments sheet: the photo's author and its commenters first (server side).
   const cursor = useRef(0);
   const [mention, setMention] = useState<{ query: string; at: number } | null>(null);
@@ -123,8 +137,18 @@ export function StoryCommentBar({ proof, onComposing, focusKey = 0 }: { proof: D
       setFloats(f => [...f, { id, emoji, left: i }]);
       setTimeout(() => setFloats(f => f.filter(x => x.id !== id)), 1100);
     }
-    post(emoji, 'reaction');
+    // A reaction, not a comment (2026-12-26): toggled at once, the server's count after.
+    const wasMine = reactions?.mine.includes(emoji) ?? false;
+    setReactions(r => {
+      const base = r ?? { counts: {}, mine: [] };
+      return { counts: { ...base.counts, [emoji]: Math.max(0, (base.counts[emoji] ?? 0) + (wasMine ? -1 : 1)) },
+               mine: wasMine ? base.mine.filter(m => m !== emoji) : [...base.mine, emoji] };
+    });
+    track('photo_reaction_tapped', { emoji, on: !wasMine });
+    track('photo_comment_inline', { source: 'reaction', ok: true });   // the old chart keeps counting the taps
+    togglePhotoReaction(proof.id, emoji).then(setReactions).catch(() => say(t('comments.failed')));
   };
+  const counted = QUICK.filter(e => (reactions?.counts[e] ?? 0) > 0);
 
   return (
     <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }} style={styles.wrap} pointerEvents="box-none">
@@ -132,6 +156,16 @@ export function StoryCommentBar({ proof, onComposing, focusKey = 0 }: { proof: D
       {/* Typing "@lan": who to mention, right above the bar. */}
       {focused && mention !== null && suggestions.length > 0 && (
         <View style={styles.mentions}><MentionSuggestions suggestions={suggestions} onSelect={onSelectMention} /></View>
+      )}
+      {/* The reactions so far: small counters, a tap shows who (2026-12-26). */}
+      {!focused && counted.length > 0 && (
+        <Pressable style={styles.counters} hitSlop={6} accessibilityRole="button" testID="story-reactions"
+                   accessibilityLabel={counted.map(e => `${e} ${reactions?.counts[e] ?? 0}`).join(', ')}
+                   onPress={() => { track('photo_reactions_opened', { own }); openReactions({ kind: 'photo', messageId: proof.id, place: 'photo', from: 'pill' }); }}>
+          {counted.map(e => (
+            <View key={e} style={styles.counter}><Text style={styles.counterEmoji}>{e}</Text><Text style={styles.counterText}>{reactions?.counts[e] ?? 0}</Text></View>
+          ))}
+        </Pressable>
       )}
       <View style={[styles.row, { paddingBottom: insets.bottom + 8 }]}>
         <View style={styles.pill}>
@@ -160,9 +194,9 @@ export function StoryCommentBar({ proof, onComposing, focusKey = 0 }: { proof: D
             </Pressable>
           )}
         </View>
-        {!focused && QUICK.map((e, i) => (
-          <Pressable key={e} onPress={() => react(e, i)} hitSlop={4} style={styles.quick} accessibilityRole="button" accessibilityLabel={e}
-                     testID={`story-react-${i}`}>
+        {!focused && !own && QUICK.map((e, i) => (
+          <Pressable key={e} onPress={() => react(e, i)} hitSlop={4} style={[styles.quick, reactions?.mine.includes(e) && styles.quickOn]} accessibilityRole="button" accessibilityLabel={e}
+                     accessibilityState={{ selected: reactions?.mine.includes(e) ?? false }} testID={`story-react-${i}`}>
             <Text style={styles.quickText}>{e}</Text>
             {floats.filter(f => f.left === i).map(f => <Float key={f.id} emoji={f.emoji} />)}
           </Pressable>
@@ -197,6 +231,11 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   send:      { width: 32, height: 32, borderRadius: 16, ...ctaSurface(c), borderBottomWidth: 0, alignItems: 'center', justifyContent: 'center' },
   quick:     { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   quickText: { fontSize: FontSizes.xl },
+  quickOn:   { backgroundColor: 'rgba(255,255,255,0.24)', borderRadius: 22 },
+  counters:  { flexDirection: 'row', alignSelf: 'flex-start', gap: Space.xs, marginLeft: Space.md, marginBottom: Space.xs },
+  counter:   { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: Space.sm, paddingVertical: 3, borderRadius: Radius.full, backgroundColor: 'rgba(0,0,0,0.42)' },
+  counterEmoji: { fontSize: 13 },
+  counterText:  { fontSize: 12, fontWeight: '800', color: '#FFFFFF' },
   float:     { position: 'absolute', top: 0, fontSize: 30 },
   mentions:  { marginHorizontal: Space.md, marginBottom: Space.xs, borderRadius: Radius.card, overflow: 'hidden' },
   toast:     { alignSelf: 'center', marginBottom: Space.sm, paddingHorizontal: Space.lg, paddingVertical: Space.sm, borderRadius: Radius.full, backgroundColor: 'rgba(0,0,0,0.7)' },

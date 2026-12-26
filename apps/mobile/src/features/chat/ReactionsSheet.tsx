@@ -20,8 +20,11 @@ import { track } from '@/services/analytics';
  * none). Opened by a long press on a reaction pill, the heart under a question-of-the-day answer, or "See reactions"
  * in the message menu.
  */
-export type ReactionsPlace = 'world' | 'city' | 'hi_answer' | 'dm' | 'chat';
-type Open = { kind: 'chat' | 'dm'; messageId: string; place: ReactionsPlace; from: 'pill' | 'menu' | 'heart' };
+export type ReactionsPlace = 'world' | 'city' | 'hi_answer' | 'dm' | 'chat' | 'photo';
+// kind 'photo' (2026-12-26): a Daily photo's 🔥 😍 😂, messageId = the photo's id.
+type Open = { kind: 'chat' | 'dm' | 'photo'; messageId: string; place: ReactionsPlace; from: 'pill' | 'menu' | 'heart' };
+let hostSeq = 0;
+const hosts: number[] = [];
 
 let current: Open | null = null;
 let version = 0;
@@ -37,9 +40,21 @@ export function openReactions(o: Open) {
 export function closeReactions() { current = null; notify(); }
 
 /** Mounted once, at the root. */
+/** Mount once per layer that can open it (the root, and each native-modal photo viewer): the top one shows it. */
 export function ReactionsHost() {
+  const id = useMemo(() => ++hostSeq, []);
+  useEffect(() => {
+    hosts.push(id);
+    notify();
+    return () => {
+      const top = hosts[hosts.length - 1] === id;
+      hosts.splice(hosts.indexOf(id), 1);
+      if (top) current = null;
+      notify();
+    };
+  }, [id]);
   useSyncExternalStore(subscribe, () => version);
-  return <ReactionsSheet open={current} />;
+  return <ReactionsSheet open={current !== null && hosts[hosts.length - 1] === id ? current : null} />;
 }
 
 function ReactionsSheet({ open }: { open: Open | null }) {

@@ -2537,6 +2537,11 @@ export async function fetchDailyLikers(id, guestId = null) {
 }
 
 /** Who reacted to a chat message (2026-12-23): kind 'chat' | 'dm'. {total, summary [{emoji, count}], items}. */
+/** Toggle my 🔥 😍 😂 on a Daily photo (2026-12-26, PhotoReactions): {counts, mine}. */
+export async function togglePhotoReaction(proofId, emoji) {
+  return (await daily('POST', `/daily/proofs/${encodeURIComponent(proofId)}/reactions`, { body: { emoji } })).reactions
+}
+
 export function fetchReactors(kind, messageId, guestId = null) {
   return daily('GET', `/reactions/${kind}/${encodeURIComponent(messageId)}`, { params: { guestId } })
 }

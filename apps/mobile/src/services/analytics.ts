@@ -200,6 +200,8 @@ export type AnalyticsEvent =
   | 'today_played_card_tapped'  // { rank, likes, new_likes }
   | 'today_played_see_photo'    // { rank, likes, new_likes }
   | 'today_played_likers_opened' // { likes, new_likes }
+  | 'photo_reaction_tapped'     // { emoji, on } 🔥 😍 😂 on a photo, a reaction (2026-12-26)
+  | 'photo_reactions_opened'    // { own } who reacted
   | 'hi_unread_groups_shown'    // { groups, city, world } Hi shown with new messages in a group (2026-12-26)
   | 'hi_group_row_tapped'       // { scope, unread, count } a group row on Hi
   | 'hi_reply_card_shown'       // { kind: reply | mention, scope, more }

@@ -7,6 +7,12 @@ export type Reactor = {
 };
 export type Reactors = { total: number; summary: { emoji: string; count: number }[]; items: Reactor[] };
 
-export function fetchReactors(kind: 'chat' | 'dm', messageId: string, guestId?: string | null): Promise<Reactors> {
+/** A Daily photo's 🔥 😍 😂 (2026-12-26, PhotoReactions): the counts and mine. */
+export type PhotoReactionState = { counts: Record<string, number>; mine: string[] };
+export async function togglePhotoReaction(proofId: string, emoji: string): Promise<PhotoReactionState> {
+  return (await api.post<{ reactions: PhotoReactionState }>(`/daily/proofs/${encodeURIComponent(proofId)}/reactions`, { emoji })).reactions;
+}
+
+export function fetchReactors(kind: 'chat' | 'dm' | 'photo', messageId: string, guestId?: string | null): Promise<Reactors> {
   return api.get<Reactors>(`/reactions/${kind}/${encodeURIComponent(messageId)}`, { params: { guestId: guestId ?? undefined } });
 }

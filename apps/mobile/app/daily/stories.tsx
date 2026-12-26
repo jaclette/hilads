@@ -36,6 +36,7 @@ import { CommentButton } from '@/features/daily/CommentButton';
 import { askReportPhoto } from '@/features/daily/reportPhoto';
 import { commentsTargetOf, PhotoCommentsHost, useCommentsOpen } from '@/features/daily/PhotoCommentsSheet';
 import { COMMENT_BAR_H, StoryCommentBar } from '@/features/daily/StoryCommentBar';
+import { ReactionsHost } from '@/features/chat/ReactionsSheet';
 import { lastCountries, todayCities } from '@/features/today/useTodayCountries';
 import { cachedPileProof } from '@/features/today/TodayCountries';
 import { SeasonalScope } from '@/features/event/SeasonalArt';
@@ -287,6 +288,7 @@ function Stories() {
       <PhotoCommentsHost />
       {/* Who liked a photo: its own layer inside this native modal, as the comments. */}
       <LikesHost />
+      <ReactionsHost />
     </View>
     </GestureDetector>
   );

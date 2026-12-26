@@ -32,6 +32,7 @@ import { lastCountries } from '@/features/today/useTodayCountries';
 import { rankCountryProofs } from '@/features/daily/countryOrder';
 import { CommentButton } from '@/features/daily/CommentButton';
 import { COMMENT_BAR_H, StoryCommentBar } from '@/features/daily/StoryCommentBar';
+import { ReactionsHost } from '@/features/chat/ReactionsSheet';
 import { commentsTargetOf, openPhotoComments, PhotoCommentsHost } from '@/features/daily/PhotoCommentsSheet';
 import { PhotoCredit } from '@/features/map/PhotoCredit';
 import { useCastVote } from '@/features/daily/DailyVoteButton';
@@ -316,6 +317,7 @@ function PhotosScreenContent() {
       <Confetti run={confetti} count={36} />
       {/* Who liked a photo: its own layer inside this native modal, as the comments. */}
       <LikesHost />
+      <ReactionsHost />
       <ShareSheet content={share} source="photos" onClose={() => setShare(null)} />
       {/* A native full-screen modal: comments open in its own layer. */}
       <PhotoCommentsHost />

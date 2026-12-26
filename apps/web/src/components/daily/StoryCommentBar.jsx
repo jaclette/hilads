@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { fetchPhotoMentionSuggestions } from '../../api'
+import { fetchDailyProofStates, fetchPhotoMentionSuggestions, togglePhotoReaction } from '../../api'
+import { openReactions } from '../chat/ReactionsSheet'
 import { track } from '../../lib/analytics'
 import { thumbUrl } from '../../lib/imageThumb'
 import Icon from '../Icon'
@@ -59,6 +60,15 @@ export default function StoryCommentBar({ proof, onComposing }) {
     return () => { live = false; clearTimeout(id) }
   }, [mention, proof.id, account])
 
+  // 🔥 😍 😂 (2026-12-26): the photo's counts and mine; not on my own photo (only the counters there).
+  const own = !!proof.isMine
+  const [reactions, setReactions] = useState(null)
+  useEffect(() => {
+    let live = true
+    setReactions(null)
+    fetchDailyProofStates([proof.id]).then(r => { const s = r?.items?.[proof.id]?.reactions; if (live && s) setReactions(s) }).catch(() => {})
+    return () => { live = false }
+  }, [proof.id])
   const say = (msg) => { clearTimeout(timer.current); setNotice(msg); timer.current = setTimeout(() => setNotice(null), 1800) }
   const gate = () => { if (account) return false; input.current?.blur(); needAccount('daily_comment'); return true }
   const post = async (body, source) => {
@@ -86,8 +96,17 @@ export default function StoryCommentBar({ proof, onComposing }) {
       setFloats(f => [...f, { id, emoji, i }])
       setTimeout(() => setFloats(f => f.filter(x => x.id !== id)), 1100)
     }
-    post(emoji, 'reaction')
+    // A reaction, not a comment (owner, 2026-12-26): one of each per player per photo, again removes it.
+    const was = reactions?.mine.includes(emoji) ?? false
+    setReactions(r => {
+      const b = r ?? { counts: {}, mine: [] }
+      return { counts: { ...b.counts, [emoji]: Math.max(0, (b.counts[emoji] ?? 0) + (was ? -1 : 1)) }, mine: was ? b.mine.filter(m => m !== emoji) : [...b.mine, emoji] }
+    })
+    track('photo_reaction_tapped', { emoji, on: !was, platform_surface: 'web' })
+    track('photo_comment_inline', { source: 'reaction', ok: true, platform_surface: 'web' })
+    togglePhotoReaction(proof.id, emoji).then(r => r && setReactions(r)).catch(() => say(t('comments.failed')))
   }
+  const counted = QUICK.filter(e => (reactions?.counts[e] ?? 0) > 0)
   const onChange = (e) => {
     const v = e.target.value.slice(0, COMMENT_MAX)
     setText(v)
@@ -119,6 +138,12 @@ export default function StoryCommentBar({ proof, onComposing }) {
           ))}
         </div>
       )}
+      {!focused && counted.length > 0 && (
+        <button type="button" className="scb-counters" aria-label={counted.map(e => `${e} ${reactions.counts[e]}`).join(', ')}
+                onClick={() => { track('photo_reactions_opened', { own, platform_surface: 'web' }); openReactions({ kind: 'photo', messageId: proof.id, place: 'photo', from: 'pill' }) }}>
+          {counted.map(e => <span key={e} className="scb-counter">{e} <b>{reactions.counts[e]}</b></span>)}
+        </button>
+      )}
       <div className="scb-row">
         <label className="scb-pill">
           <input ref={input} value={text} onChange={onChange} maxLength={COMMENT_MAX} enterKeyHint="send"
@@ -126,8 +151,8 @@ export default function StoryCommentBar({ proof, onComposing }) {
                  onFocus={() => { if (!gate()) setFocused(true) }} onBlur={() => { setFocused(false); setMention(null) }} />
           {text.trim() && <button type="submit" className="scb-send" aria-label={t('comments.send')} onMouseDown={(e) => e.preventDefault()}><Icon name="paper-plane-outline" size={17} /></button>}
         </label>
-        {!focused && QUICK.map((e, i) => (
-          <button key={e} type="button" className="scb-quick" onClick={() => react(e, i)} aria-label={e}>
+        {!focused && !own && QUICK.map((e, i) => (
+          <button key={e} type="button" className={`scb-quick${reactions?.mine.includes(e) ? ' scb-quick--on' : ''}`} onClick={() => react(e, i)} aria-label={e} aria-pressed={reactions?.mine.includes(e) ?? false}>
             {e}
             {floats.filter(f => f.i === i).map(f => <span key={f.id} className="scb-float" aria-hidden="true">{f.emoji}</span>)}
           </button>
