@@ -595,7 +595,7 @@ final class Hi
                            'name' => $c['name'] ?? null, 'country' => $c['country'] ?? null, 'slug' => isset($c['name']) ? DailyRules::slug((string) $c['name']) : null,
                            'here' => PresenceRepository::getCount($cityChannel), 'question' => $q,
                            'line' => $q !== null ? ['kind' => 'question', 'text' => $q['text']] : self::line($cityChannel, CityNames::short($c['name'] ?? null))]
-                          + self::groupRow('city_' . $cityChannel, $ik) + ($tally['city'] ?? ['unread' => 0, 'mentions' => 0, 'muted' => false]);
+                          + self::groupRow('city_' . $cityChannel, $ik, $userId, $guestId) + ($tally['city'] ?? ['unread' => 0, 'mentions' => 0, 'muted' => false]);
         }
         $wa = WorldRepository::activity();
         HiQuestions::ensure('world', null);
@@ -603,7 +603,29 @@ final class Hi
         $channels[] = ['id' => 'world', 'kind' => 'world', 'channelId' => 'world', 'name' => null, 'country' => null,
                        'here' => (int) ($wa['online'] ?? 0), 'question' => $q,
                        'line' => $q !== null ? ['kind' => 'question', 'text' => $q['text']] : self::line('world', null)]
-                      + self::groupRow('world', $ik) + $tally['world'];
+                      + self::groupRow('world', $ik, $userId, $guestId) + $tally['world'];
+
+        // New messages made visible (2026-12-26, docs/mockups/hi-new-messages.html): who wrote since my last visit on a
+        // group row with something new, and the newest reply or mention to me for the card above the list.
+        $alert = null;
+        $found = [];
+        if ($ik !== null) {
+            foreach ($channels as &$ch) {
+                if (!empty($ch['muted']) || (int) ($ch['unread'] ?? 0) === 0) continue;
+                $ch['writers'] = HiUnread::writers($ik, $userId, $guestId, $ch['id']);
+                if ((int) ($ch['mentions'] ?? 0) === 0) continue;
+                $m = HiUnread::toMe($ik, $userId, $guestId, $ch['id']);
+                if ($m === null) continue;
+                $found[] = $m + ['scope' => $ch['kind']];
+            }
+            unset($ch);
+            // One card, the newest; "and N more" counts the others in both chats.
+            if ($found !== []) {
+                usort($found, static fn($a, $b) => $b['at'] <=> $a['at']);
+                $alert = $found[0] + ['more' => array_sum(array_column($found, 'count')) - 1];
+                unset($alert['count']);
+            }
+        }
 
         $people = ['here' => 0, 'new' => 0, 'avatars' => []];
         try {
@@ -636,6 +658,7 @@ final class Hi
             'counts'   => ['count' => $tally['count'], 'dot' => $tally['dot']],
             'people'   => $people,
             'channels' => $channels,
+            'replyCard' => $alert,
             'plans'    => array_map(static fn($p) => $p + ['muted' => isset($muted['event:' . $p['channelId']])], $plans),
             'nearby'   => ($plans === [] && $cityChannel !== null) ? self::nearbyPlans($cityChannel, $userId, $guestId) : [],
             'dms'      => array_map(static fn($d) => $d + ['muted' => isset($muted['dm:' . $d['conversationId']])], $dms),
@@ -699,12 +722,16 @@ final class Hi
      * A group chat's row (Chats v2): the latest message ("name: text", whatever the question line says) and whether I
      * ever opened the chat (a read position), for "Tap to join the conversation".
      */
-    private static function groupRow(string $key, ?string $ik): array
+    private static function groupRow(string $key, ?string $ik, ?string $userId = null, ?string $guestId = null): array
     {
         try {
-            $st = Database::pdo()->prepare("SELECT nickname, content, type FROM messages WHERE channel_id = ? AND type IN ('text', 'image') AND deleted_at IS NULL
+            // Never a blocked person's name or text (2026-12-26); latestAt: its time, for the row.
+            [$bu, $bg] = HiUnread::blocks($userId, $guestId);
+            $st = Database::pdo()->prepare("SELECT nickname, content, type, extract(epoch FROM created_at)::bigint AS at FROM messages
+                                             WHERE channel_id = ? AND type IN ('text', 'image') AND deleted_at IS NULL
+                                               AND (user_id IS NULL OR NOT (user_id = ANY(?::text[]))) AND (guest_id IS NULL OR NOT (guest_id = ANY(?::text[])))
                                             ORDER BY created_at DESC LIMIT 1");
-            $st->execute([$key]);
+            $st->execute([$key, $bu, $bg]);
             $m = $st->fetch(PDO::FETCH_ASSOC);
             $opened = false;
             if ($ik !== null) {
@@ -712,7 +739,7 @@ final class Hi
                 $st->execute([$ik, $key]);
                 $opened = (bool) $st->fetchColumn();
             }
-            return ['latest' => $m ? ['nickname' => $m['nickname'], 'text' => (string) $m['content'], 'image' => $m['type'] === 'image'] : null,
+            return ['latest' => $m ? ['nickname' => $m['nickname'], 'text' => (string) $m['content'], 'image' => $m['type'] === 'image', 'at' => (int) $m['at']] : null,
                     'opened' => $opened];
         } catch (\Throwable) {
             return ['latest' => null, 'opened' => false];
