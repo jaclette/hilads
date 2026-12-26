@@ -14619,9 +14619,12 @@ $router->add('GET', '/api/v1/daily/proofs/state', function () {
     // Comments (PhotoComments): the count and the 2 latest, for the chat card's preview.
     $counts  = PhotoComments::counts(array_keys($items));
     $latest  = PhotoComments::latest(array_keys($items), $user['id'] ?? null, $blocked);
+    $reactions = PhotoReactions::summary(array_keys($items), $user['id'] ?? null);
     foreach ($items as $id => &$state) {
         $state['commentCount']   = $counts[$id] ?? 0;
         $state['latestComments'] = $latest[$id] ?? [];
+        // 🔥 😍 😂 (2026-12-26): counts and mine; older apps ignore it.
+        $state['reactions']      = $reactions[$id] ?? null;
     }
     unset($state);
     Response::json([
@@ -14781,10 +14784,23 @@ $router->add('GET', '/api/v1/daily/proofs/{id}/voters', function (array $params)
     Response::json(DailyVotes::likers($proof['id'], $user['id'] ?? null, $blocked));
 });
 
+// POST /api/v1/daily/proofs/{id}/reactions {emoji} - toggle my 🔥 😍 😂 on a photo (PhotoReactions, 2026-12-26):
+// {reactions: {counts, mine}}. Never on my own photo (403 own_photo).
+$router->add('POST', '/api/v1/daily/proofs/{id}/reactions', function (array $params) {
+    $user = AuthService::requireAuth();
+    enforceRateLimit('photo_reaction', 120, 600);
+    $id = preg_match('/^[a-f0-9]{16}$/', $params['id']) ? $params['id'] : '';
+    $r = $id === '' ? 'not_found' : PhotoReactions::toggle($id, (string) $user['id'], (string) ((Request::json() ?? [])['emoji'] ?? ''));
+    if (is_string($r)) {
+        Response::json(['error' => $r, 'code' => $r], ['not_found' => 404, 'own_photo' => 403, 'invalid_emoji' => 422][$r] ?? 400);
+    }
+    Response::json(['reactions' => $r]);
+});
+
 // GET /api/v1/reactions/{kind}/{messageId}[?guestId=] - who reacted to a chat message (2026-12-23, MessageReactors).
 // kind: chat (Hi World, city chats, question-of-the-day answers) | dm (a private chat I'm in). {total, summary, items}.
 $router->add('GET', '/api/v1/reactions/{kind}/{messageId}', function (array $params) {
-    $kind = $params['kind'] === 'dm' ? 'dm' : ($params['kind'] === 'chat' ? 'chat' : null);
+    $kind = in_array($params['kind'], ['dm', 'chat', 'photo'], true) ? $params['kind'] : null;
     $messageId = (string) ($params['messageId'] ?? '');
     if ($kind === null || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $messageId)) {
         Response::json(['error' => 'Not found', 'code' => 'not_found'], 404);

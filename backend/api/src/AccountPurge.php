@@ -52,6 +52,7 @@ final class AccountPurge
         $step('photos', static function (PDO $pdo) use ($userId): void {
             $pdo->prepare("UPDATE daily_proofs SET moderation_status = 'removed', updated_at = now() WHERE user_id = ?")->execute([$userId]);
             $pdo->prepare("UPDATE photo_comments SET body = '', deleted_at = coalesce(deleted_at, now()) WHERE user_id = ?")->execute([$userId]);
+            if (PhotoReactions::exists()) $pdo->prepare("DELETE FROM photo_reactions WHERE user_id = ?")->execute([$userId]);
         });
         $step('public_messages', static function (PDO $pdo) use ($userId): void {
             $pdo->prepare("UPDATE messages SET nickname = ?, ip_address = NULL,

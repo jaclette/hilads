@@ -6732,6 +6732,19 @@ run($pdo, "ALTER TABLE welcome_messages ENABLE ROW LEVEL SECURITY", 'welcome_mes
 // Reversal: ALTER TABLE welcome_messages DROP COLUMN catchup;
 run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS catchup BOOLEAN NOT NULL DEFAULT false", 'welcome_messages.catchup');
 
+// Quick reactions on a Daily photo (owner, 2026-12-26, PhotoReactions): one of each per player per photo; they were comments.
+// Reversal: DROP TABLE photo_reactions;
+run($pdo, "
+    CREATE TABLE IF NOT EXISTS photo_reactions (
+        photo_id   TEXT        NOT NULL REFERENCES daily_proofs(id) ON DELETE CASCADE,
+        user_id    TEXT        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        emoji      TEXT        NOT NULL CHECK (emoji IN ('🔥', '😍', '😂')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        PRIMARY KEY (photo_id, user_id, emoji)
+    )", 'photo_reactions');
+run($pdo, "CREATE INDEX IF NOT EXISTS photo_reactions_user_idx ON photo_reactions (user_id)", 'photo_reactions_user_idx');
+run($pdo, "ALTER TABLE photo_reactions ENABLE ROW LEVEL SECURITY", 'photo_reactions rls');
+
 // The welcome button's action done after a tap (owner, 2026-12-26: Admin › Users "Done").
 // Reversal: ALTER TABLE welcome_messages DROP COLUMN done_at;
 run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS done_at TIMESTAMPTZ", 'welcome_messages.done_at');

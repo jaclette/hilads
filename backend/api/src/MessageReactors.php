@@ -23,7 +23,15 @@ final class MessageReactors
     public static function list(string $kind, string $messageId, ?string $viewerId, ?string $viewerGuestId, array $blocks): ?array
     {
         $pdo = Database::pdo();
-        if ($kind === 'dm') {
+        if ($kind === 'photo') {
+            // A Daily photo's quick reactions (PhotoReactions, 2026-12-26): anyone who can see the photo.
+            $st = $pdo->prepare("SELECT 1 FROM daily_proofs WHERE id = ? AND moderation_status = 'approved'");
+            $st->execute([$messageId]);
+            if ($st->fetchColumn() === false || !PhotoReactions::exists()) {
+                return null;
+            }
+            $st = $pdo->prepare("SELECT user_id, NULL AS guest_id, emoji, created_at FROM photo_reactions WHERE photo_id = ? ORDER BY created_at DESC LIMIT 2000");
+        } elseif ($kind === 'dm') {
             $st = $pdo->prepare("SELECT conversation_id FROM conversation_messages WHERE id = ? AND deleted_at IS NULL");
             $st->execute([$messageId]);
             $conv = $st->fetchColumn();
