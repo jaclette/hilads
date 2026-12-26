@@ -106,11 +106,16 @@ echo '</div>';
 if (isset($stats)) {
     $pc = fn (int $part, int $of) => $of > 0 ? ' <span class="muted">' . round(100 * $part / $of) . '%</span>' : '';
     echo '<div class="card card-pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Read, and posted after?</h3>'
-        . '<p class="hint" style="margin:0 0 10px">Messages sent so far. Read: the player opened the chat with you. A photo after it: their first Daily photo posted after the message went out; after reading it: posted after opening the chat. Each message once per account. Under 20 sent, too few to judge.</p>'
+        . '<p class="hint" style="margin:0 0 10px">The players who had never posted a photo when the message went out. Read: they opened the chat with you. Posted after it: their first Daily photo came after the message; after reading it: after opening the chat. Each message once per account. Under 20 sent, too few to judge.</p>'
         . '<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Sent</th><th>Read</th><th>Posted a photo after it</th><th>Posted after reading it</th><th>Tapped the button</th><th>Replied</th></tr></thead><tbody>';
-    foreach (['new' => 'New accounts', 'earlier' => 'Earlier accounts (sent by hand)'] as $g => $label) {
+    foreach (['new' => 'New accounts, no photo yet', 'earlier' => 'Earlier accounts, no photo yet (sent by hand)', 'posted' => 'Had already posted (for comparison)'] as $g => $label) {
         $r = $stats[$g];
-        if ($g === 'earlier' && $r['sent'] === 0) continue;
+        if ($g !== 'new' && $r['sent'] === 0) continue;
+        if ($g === 'posted') {   // a photo after it means a second photo here: not the question, so not shown
+            echo '<tr class="muted"><td>' . ui_e($label) . '</td><td>' . $r['sent'] . '</td><td>' . $r['read'] . $pc($r['read'], $r['sent']) . '</td><td>–</td><td>–</td>'
+                . '<td>' . $r['tapped'] . $pc($r['tapped'], $r['sent']) . '</td><td>' . $r['replied'] . $pc($r['replied'], $r['sent']) . '</td></tr>';
+            continue;
+        }
         echo '<tr><td><b>' . ui_e($label) . '</b>' . ($r['sent'] > 0 && $r['sent'] < 20 ? '<br><span class="hint">too few to judge</span>' : '') . '</td><td>' . $r['sent'] . '</td>'
             . '<td>' . $r['read'] . $pc($r['read'], $r['sent']) . '</td><td>' . $r['photo'] . $pc($r['photo'], $r['sent']) . '</td>'
             . '<td>' . $r['photo_after_read'] . $pc($r['photo_after_read'], $r['read']) . '</td>'
@@ -176,7 +181,7 @@ foreach ($recent as $w) {
         . '<td>' . ($w['sent_at'] ? ui_e(gmdate('j M H:i', (int) $ts($w['sent_at']) + 7 * 3600)) : '–') . '</td>'
         . '<td>' . ui_e((string) ($w['template'] ?? '–')) . '</td><td>' . ui_e((string) ($w['locale'] ?? '–')) . '</td>'
         . '<td>' . ($w['sent_at'] ? ($w['opened_at'] ? ui_e(gmdate('j M H:i', (int) $ts($w['opened_at']) + 7 * 3600)) : '<span class="muted">not yet</span>') : '–') . '</td>'
-        . '<td>' . ($w['sent_at'] ? (isset($photoAfter[$w['user_id']]) ? ui_e(gmdate('j M H:i', $photoAfter[$w['user_id']] + 7 * 3600)) : '<span class="muted">no</span>') : '–') . '</td>'
+        . '<td>' . ($w['sent_at'] && ($w['template'] ?? '') === 'nophoto' ? (isset($photoAfter[$w['user_id']]) ? ui_e(gmdate('j M H:i', $photoAfter[$w['user_id']] + 7 * 3600)) : '<span class="muted">no</span>') : '–') . '</td>'
         . '<td>' . ui_e($day($ts($w['replied_at']))) . '</td></tr>';
 }
 if (!$recent) echo '<tr><td colspan="9" class="muted">No account yet: it starts with the accounts created after it is switched on.</td></tr>';

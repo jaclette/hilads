@@ -507,7 +507,9 @@ final class Welcome
      */
     public static function readStats(): array
     {
-        $grp = self::hasCatchup() ? "CASE WHEN w.catchup THEN 'earlier' ELSE 'new' END" : "'new'";
+        // The players who had never posted when it went out ('No photo yet'), new and earlier accounts apart; the ones
+        // who had already posted on their own row (owner, 2026-12-26: the question is the first group).
+        $grp = "CASE WHEN w.template IS DISTINCT FROM 'nophoto' THEN 'posted'" . (self::hasCatchup() ? " WHEN w.catchup THEN 'earlier'" : '') . " ELSE 'new' END";
         $st = Database::pdo()->query("
             SELECT g, count(*) AS sent, count(opened_at) AS read, count(photo) AS photo, count(*) FILTER (WHERE photo > opened_at) AS photo_after_read,
                    count(tapped_at) AS tapped, count(replied_at) AS replied
@@ -515,7 +517,7 @@ final class Welcome
                       FROM welcome_messages w JOIN users u ON u.id = w.user_id WHERE w.sent_at IS NOT NULL AND u.deleted_at IS NULL) x
              GROUP BY g");
         $out = [];
-        foreach (['new', 'earlier'] as $g) $out[$g] = ['sent' => 0, 'read' => 0, 'photo' => 0, 'photo_after_read' => 0, 'tapped' => 0, 'replied' => 0];
+        foreach (['new', 'earlier', 'posted'] as $g) $out[$g] = ['sent' => 0, 'read' => 0, 'photo' => 0, 'photo_after_read' => 0, 'tapped' => 0, 'replied' => 0];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[$r['g']] = array_map('intval', array_diff_key($r, ['g' => 0]));
         return $out;
     }
