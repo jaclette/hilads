@@ -122,6 +122,9 @@ admin_nav('/admin/polls');
   </section>
 
   <?php if ($sel): $res = Polls::results($sel); ?>
+  <?php // The list first (owner, 2026-12-26): who answered what, then the push; the results and breakdowns in Stats. ?>
+  <?= ui_pane_tabs('Answers', '/admin/polls?' . http_build_query(['id' => $sel['id']]), '/admin/polls?' . http_build_query(['id' => $sel['id'], 'pane' => 'stats'])) ?>
+  <?php if (ui_pane_stats()): ?>
   <section class="card card-pad" style="margin-bottom:16px">
     <h2 style="margin-top:0">“<?= $esc(Polls::text($sel['question'], 'en')) ?>” <?= $sel['active'] ? '<span class="badge b-ok">On</span>' : '<span class="badge b-mute">Off</span>' ?></h2>
     <?php $latest = Polls::latestAnswer((int) $sel['id']); ?>
@@ -143,23 +146,7 @@ admin_nav('/admin/polls');
     <p class="muted" style="margin-top:12px">"Came back another day": seen, posted a photo, liked or wrote on a later day than the sign-up day.</p>
   </section>
 
-  <section class="card card-pad" style="margin-bottom:16px" id="push">
-    <h2 style="margin-top:0">Push</h2>
-    <?php if ($sel['push_title']): ?>
-      <p style="margin:0 0 4px"><b><?= $esc(Polls::text($sel['push_title'], 'en')) ?></b></p>
-      <p style="margin:0 0 8px"><?= $esc(Polls::text($sel['push_body'], 'en')) ?></p>
-      <p class="muted" style="margin:0 0 12px">Each account gets it in its language (<?= count($sel['push_title']) ?> languages, else English); it opens Hi World on the poll. Audience: <?= $audience ?> accounts (all accounts that kept Hilads announcements on). Nothing is sent until you press Send.<?= $sel['pushed_at'] ? ' <b>Already sent ' . $esc(substr((string) $sel['pushed_at'], 0, 16)) . ' UTC.</b>' : '' ?></p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-        <form method="post" style="margin:0"><?= csrf_input() ?><input type="hidden" name="do" value="push_test"><input type="hidden" name="id" value="<?= $sel['id'] ?>"><button class="btn btn-sm">Send a test to my account</button></form>
-        <form method="post" style="margin:0;display:flex;gap:8px;align-items:center"><?= csrf_input() ?><input type="hidden" name="do" value="push"><input type="hidden" name="id" value="<?= $sel['id'] ?>">
-          <input type="text" name="confirm" placeholder="Type SEND" style="width:110px" autocomplete="off">
-          <button class="btn btn-sm btn-primary"<?= $sel['active'] ? '' : ' disabled title="Turn the poll on first"' ?>>Send to <?= $audience ?> accounts</button></form>
-      </div>
-    <?php else: ?>
-      <p class="muted">This poll has no push text.</p>
-    <?php endif; ?>
-  </section>
-
+  <?php else: ?>
   <section class="card" style="margin-bottom:16px">
     <div class="card-head"><h2>Answers per account</h2><span class="hint">Super admins only</span></div>
     <?php if (AdminAuth::isSuper()): $ans = Polls::answers($sel['id']); $internal = Polls::internalSet();
@@ -180,6 +167,24 @@ admin_nav('/admin/polls');
       <div class="card-body muted">Only super admins see who answered what.</div>
     <?php endif; ?>
   </section>
+  <section class="card card-pad" style="margin-bottom:16px" id="push">
+    <h2 style="margin-top:0">Push</h2>
+    <?php if ($sel['push_title']): ?>
+      <p style="margin:0 0 4px"><b><?= $esc(Polls::text($sel['push_title'], 'en')) ?></b></p>
+      <p style="margin:0 0 8px"><?= $esc(Polls::text($sel['push_body'], 'en')) ?></p>
+      <p class="muted" style="margin:0 0 12px">Each account gets it in its language (<?= count($sel['push_title']) ?> languages, else English); it opens Hi World on the poll. Audience: <?= $audience ?> accounts (all accounts that kept Hilads announcements on). Nothing is sent until you press Send.<?= $sel['pushed_at'] ? ' <b>Already sent ' . $esc(substr((string) $sel['pushed_at'], 0, 16)) . ' UTC.</b>' : '' ?></p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <form method="post" style="margin:0"><?= csrf_input() ?><input type="hidden" name="do" value="push_test"><input type="hidden" name="id" value="<?= $sel['id'] ?>"><button class="btn btn-sm">Send a test to my account</button></form>
+        <form method="post" style="margin:0;display:flex;gap:8px;align-items:center"><?= csrf_input() ?><input type="hidden" name="do" value="push"><input type="hidden" name="id" value="<?= $sel['id'] ?>">
+          <input type="text" name="confirm" placeholder="Type SEND" style="width:110px" autocomplete="off">
+          <button class="btn btn-sm btn-primary"<?= $sel['active'] ? '' : ' disabled title="Turn the poll on first"' ?>>Send to <?= $audience ?> accounts</button></form>
+      </div>
+    <?php else: ?>
+      <p class="muted">This poll has no push text.</p>
+    <?php endif; ?>
+  </section>
+
+  <?php endif; ?>
   <?php endif; ?>
 
   <section class="card card-pad">

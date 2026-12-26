@@ -197,24 +197,12 @@ $help = '<h3>What lands here</h3><p>Every photo people publish: Daily photos (an
 admin_head('Photos');
 admin_nav($self);
 echo '<div class="admin-main">';
-echo ui_page_head('Moderation', 'Photos', 'Everything people publish, live at once. Check new photos, remove what breaks the rules, keep what was reported for nothing.',
+// The list first (owner, 2026-12-26): the "New photo to check" push switch is in Settings › Admin notifications.
+echo ui_page_head('Moderation', 'Photos', 'Everything people publish, live at once. Check new photos, remove what breaks the rules, keep what was reported for nothing. Push to your phone: ' . (AdminPushes::on('photo_check') ? 'on' : 'off') . ', in <a href="/admin/settings/notifications">Admin notifications</a>.',
     ui_help('How moderation works', $help));
 echo flash_html();
 $alertsOn = AppConfig::adminPhotoAlerts();
 ?>
-<div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px">
-    <div style="flex:1;min-width:220px">
-        <strong>Push me new photos to check</strong>
-        <div class="muted" style="font-size:13px">"[Admin] New photo to check · Berlin" on the admin account's phone, at most one every <?= (int) (PhotoWatch::ALERT_EVERY / 60) ?> minutes. Players never get it: they get "just played".</div>
-    </div>
-    <span class="badge <?= $alertsOn ? 'b-ok' : 'b-mute' ?>"><?= $alertsOn ? 'On' : 'Off' ?></span>
-    <?php if ($canEdit): ?>
-    <form method="POST" action="<?= ui_e($url()) ?>">
-        <?= csrf_input() ?>
-        <button class="btn btn-sm" type="submit" name="do" value="<?= $alertsOn ? 'alerts_off' : 'alerts_on' ?>"><?= $alertsOn ? 'Turn off' : 'Turn on' ?></button>
-    </form>
-    <?php endif; ?>
-</div>
 <?php if ($tab === 'removed'): ?>
 <div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px">
     <div style="flex:1;min-width:260px">

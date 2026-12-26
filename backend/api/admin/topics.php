@@ -24,7 +24,8 @@ $ds = $from . ' 00:00:00+07:00';
 $de = (new DateTime($to . ' 00:00:00', new DateTimeZone('Asia/Ho_Chi_Minh')))->modify('+1 day')->format('Y-m-d H:i:s') . '+07:00';
 $rangeLabel = $from === $to ? $from : "$from → $to";
 $PALETTE = ['#FF7A3C','#3b82f6','#22c55e','#a855f7','#eab308','#ec4899','#14b8a6','#f97316','#8b5cf6','#06b6d4','#ef4444','#84cc16'];
-$isDefault = ($search === '' && $filter === 'all' && $city === '');
+// The list first (owner, 2026-12-26): the per-city chart is the Stats tab, no longer the page's first view.
+$isDefault = ui_pane_stats() && ($search === '' && $filter === 'all' && $city === '');
 
 // Build WHERE
 $where  = ["ct.channel_id IS NOT NULL"];
@@ -108,6 +109,8 @@ admin_nav('/admin/topics');
         admin_can_edit('community') ? '<a href="/admin/topics/create" class="btn btn-primary">Start a Hi now</a>' : '') ?>
 
     <?= flash_html() ?>
+
+    <?= ui_pane_tabs('List', '/admin/topics', '/admin/topics?pane=stats') ?>
 
     <form method="GET" action="/admin/topics" class="toolbar">
         <input type="search" name="q" value="<?= htmlspecialchars($search, ENT_QUOTES) ?>" placeholder="Title, id or creator id">

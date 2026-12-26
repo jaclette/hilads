@@ -25,7 +25,8 @@ $de = (new DateTime($to . ' 00:00:00', new DateTimeZone('Asia/Ho_Chi_Minh')))->m
 $rangeLabel = $from === $to ? $from : "$from → $to";
 $PALETTE = ['#FF7A3C','#3b82f6','#22c55e','#a855f7','#eab308','#ec4899','#14b8a6','#f97316','#8b5cf6','#06b6d4','#ef4444','#84cc16'];
 // Default view (no search/filter/city) → the per-city diagram; otherwise the list.
-$isDefault = ($search === '' && $filter === 'all' && $city === '');
+// The list first (owner, 2026-12-26): the per-city chart is the Stats tab, no longer the page's first view.
+$isDefault = ui_pane_stats() && ($search === '' && $filter === 'all' && $city === '');
 
 // Build WHERE clauses
 $where  = ['c.type = \'event\''];
@@ -122,6 +123,8 @@ admin_nav('/admin/events');
         admin_can_edit('community') ? '<a href="/admin/events/create" class="btn btn-primary">Create a Hi plan</a>' : '') ?>
 
     <?= flash_html() ?>
+
+    <?= ui_pane_tabs('List', '/admin/events', '/admin/events?pane=stats') ?>
 
     <form method="GET" action="/admin/events" class="toolbar">
         <input type="search" name="q" value="<?= htmlspecialchars($search, ENT_QUOTES) ?>" placeholder="Title, id or creator id">

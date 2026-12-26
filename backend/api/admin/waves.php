@@ -27,7 +27,7 @@ else { $period = 'custom'; if ($to === '' || $to > $today) $to = $today; if ($to
 $view   = ($_GET['view'] ?? '') === 'sum' ? 'sum' : 'daily';
 $noTeam = ($_GET['team'] ?? '') !== '1';
 $url    = fn (array $over = []) => $self . '?' . http_build_query(array_filter($over + ['period' => $period, 'from' => $period === 'custom' ? $from : null, 'to' => $period === 'custom' ? $to : null,
-                                     'view' => $view === 'sum' ? 'sum' : null, 'team' => $noTeam ? null : '1'], fn ($v) => $v !== null && $v !== ''));
+                                     'view' => $view === 'sum' ? 'sum' : null, 'team' => $noTeam ? null : '1', 'pane' => ui_pane_stats() ? 'stats' : null], fn ($v) => $v !== null && $v !== ''));
 $n  = fn ($v) => number_format((int) $v);
 $pc = fn (?float $r): string => $r === null ? '–' : round($r * 100) . '%';
 $of = fn (int $p, int $w): string => $w > 0 ? round(100 * $p / $w) . '%' : '–';
@@ -57,12 +57,13 @@ $dl = array_keys($S['days']);
 $col = fn (string $k) => array_map(fn ($x) => $x[$k], $S['days']);
 $C = fn (string $t, array $sr, array $o = []) => admin_chart($t, $dl, $sr, $o + ['marks' => $marks, 'height' => 180]);
 ?>
+<?= ui_pane_tabs('Waves', $url(['pane' => null]), $url(['pane' => 'stats'])) ?>
 <div class="card" style="margin-bottom:16px">
     <form class="toolbar" method="GET" action="<?= $self ?>" style="flex-wrap:wrap">
         <a class="btn btn-sm <?= $period === 'today' ? 'btn-primary' : '' ?>" href="<?= ui_e($url(['period' => 'today', 'from' => null, 'to' => null])) ?>">Today</a>
         <a class="btn btn-sm <?= $period === 'yesterday' ? 'btn-primary' : '' ?>" href="<?= ui_e($url(['period' => 'yesterday', 'from' => null, 'to' => null])) ?>">Yesterday</a>
         <a class="btn btn-sm <?= $period === '7' ? 'btn-primary' : '' ?>" href="<?= ui_e($url(['period' => '7', 'from' => null, 'to' => null])) ?>">Last 7 days</a>
-        <input type="hidden" name="period" value="custom"><?php if ($view === 'sum'): ?><input type="hidden" name="view" value="sum"><?php endif; ?><?php if (!$noTeam): ?><input type="hidden" name="team" value="1"><?php endif; ?>
+        <input type="hidden" name="period" value="custom"><?php if (ui_pane_stats()): ?><input type="hidden" name="pane" value="stats"><?php endif; ?><?php if ($view === 'sum'): ?><input type="hidden" name="view" value="sum"><?php endif; ?><?php if (!$noTeam): ?><input type="hidden" name="team" value="1"><?php endif; ?>
         <input class="input" type="date" name="from" value="<?= ui_e($from) ?>" max="<?= $today ?>"><span class="hint" style="margin:0">to</span>
         <input class="input" type="date" name="to" value="<?= ui_e($to) ?>" max="<?= $today ?>"><button class="btn btn-sm" type="submit">Show</button>
         <span style="flex:1"></span>
@@ -73,6 +74,33 @@ $C = fn (string $t, array $sr, array $o = []) => admin_chart($t, $dl, $sr, $o + 
     </form>
     <p class="hint" style="margin:0"><?= ui_e($from === $to ? $from : "{$from} → {$to}") ?> · the team: <?= $team ? implode(', ', array_map(fn ($u) => '@' . ui_e($u), $team)) : 'nobody' ?>. A first wave is returned when the other player waves back within 7 days (its rate is counted on the first wave's day); a mutual pair is counted on the day of the wave back.</p>
 </div>
+
+<?php if (!ui_pane_stats()):
+    // The list first (owner, 2026-12-26): the waves of the range, newest first; the numbers in the Stats tab.
+    $P = $S['people'];
+    $who = fn (string $id) => '<a href="/admin/users/' . rawurlencode($id) . '/edit">' . $flag($P[$id]['cc'] ?? '') . '@' . ui_e($P[$id]['username'] ?? '?') . '</a>';
+    $lim = max(50, min(500, (int) ($_GET['limit'] ?? 50))); ?>
+<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px">Waves <span class="muted">· <?= $n($T['sent']) ?> in the range, newest first</span></h3>
+    <div class="table-wrapper"><table class="data"><thead><tr><th>When</th><th>From</th><th>City</th><th>To</th><th>City</th><th>Wave or wave back</th><th>Waved back</th><th>From the screen</th></tr></thead><tbody>
+    <?php foreach (array_slice($S['latest'], 0, $lim) as $w): ?><tr>
+        <td title="<?= ui_e(ui_when($w['ts'])) ?>" style="white-space:nowrap"><?= ui_e(ui_ago($w['ts'])) ?></td>
+        <td><?= $who($w['f']) ?></td><td><?= ui_e(isset($P[$w['f']]['city']) ? CityNames::short((string) $P[$w['f']]['city']) : '–') ?></td>
+        <td><?= $who($w['t']) ?></td><td><?= ui_e(isset($P[$w['t']]['city']) ? CityNames::short((string) $P[$w['t']]['city']) : '–') ?></td>
+        <td><?= $w['b'] ? 'Wave back' : 'First wave' ?></td>
+        <td><?= $w['b'] ? '–' : ($w['ret'] !== null ? 'Yes, after ' . ui_e($wait((float) ($w['ret'] - $w['ts']))) : 'Not yet') ?></td>
+        <td><?= ui_e($w['src']) ?></td></tr>
+    <?php endforeach; ?>
+    <?php if (!$S['latest']): ?><tr><td colspan="8" class="hint">No wave in this range.</td></tr><?php endif; ?>
+    </tbody></table></div>
+    <?php if (count($S['latest']) > $lim): ?><p style="margin:12px 0 0"><a class="btn" href="<?= ui_e($url(['limit' => $lim + 50])) ?>">Load more</a> <span class="hint"><?= $n($lim) ?> of <?= $n(count($S['latest'])) ?> shown</span></p><?php endif; ?>
+</div>
+<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px">Today's mutual pairs that are not friends</h3>
+    <div class="table-wrapper"><table class="data"><thead><tr><th>First wave</th><th>City</th><th>Waved back</th><th>City</th><th>When</th></tr></thead><tbody>
+    <?php foreach ($S['todayPairs'] as $m): ?><tr><td><?= $who($m['a']) ?></td><td><?= ui_e((string) ($P[$m['a']]['city'] ?? '–')) ?></td><td><?= $who($m['b']) ?></td><td><?= ui_e((string) ($P[$m['b']]['city'] ?? '–')) ?></td>
+        <td title="<?= ui_e(ui_when($m['at'])) ?>"><?= ui_e((new DateTimeImmutable('@' . $m['at']))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i')) ?> Saigon</td></tr><?php endforeach; ?>
+    <?php if (!$S['todayPairs']): ?><tr><td colspan="5" class="hint"><?= $to === $today ? 'None so far.' : 'The range does not include today.' ?></td></tr><?php endif; ?>
+    </tbody></table></div></div>
+<?php echo '</div>'; admin_foot(); return; endif; ?>
 
 <div class="grid kpis" style="margin-bottom:16px">
     <div class="card kpi"><div class="label">Waves sent</div><div class="value num"><?= $n($T['sent']) ?></div><div class="tile-note"><?= $n($T['first']) ?> first waves · <?= $n($T['senders']) ?> senders · <?= $n($T['receivers']) ?> receivers</div></div>
@@ -135,12 +163,6 @@ $C = fn (string $t, array $sr, array $o = []) => admin_chart($t, $dl, $sr, $o + 
         <?php if (!$S['topReceivers']): ?><tr><td colspan="4" class="hint">No wave.</td></tr><?php endif; ?></tbody></table></div>
 </div>
 
-<div class="card" style="margin-bottom:16px"><h3 style="margin:0 0 8px">Today's mutual pairs that are not friends</h3>
-    <div class="table-wrapper"><table class="data"><thead><tr><th>First wave</th><th>City</th><th>Waved back</th><th>City</th><th>When</th></tr></thead><tbody>
-    <?php foreach ($S['todayPairs'] as $m): ?><tr><td><?= $who($m['a']) ?></td><td><?= ui_e((string) ($P[$m['a']]['city'] ?? '–')) ?></td><td><?= $who($m['b']) ?></td><td><?= ui_e((string) ($P[$m['b']]['city'] ?? '–')) ?></td>
-        <td title="<?= ui_e(ui_when($m['at'])) ?>"><?= ui_e((new DateTimeImmutable('@' . $m['at']))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i')) ?> Saigon</td></tr><?php endforeach; ?>
-    <?php if (!$S['todayPairs']): ?><tr><td colspan="5" class="hint"><?= $to === $today ? 'None so far.' : 'The range does not include today.' ?></td></tr><?php endif; ?>
-    </tbody></table></div></div>
 <?php
 echo '</div>';
 admin_foot();

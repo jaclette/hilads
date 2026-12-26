@@ -24,7 +24,8 @@ declare(strict_types=1);
 $chartOnly = $chartOnly ?? false;
 $extraParams = $extraParams ?? [];
 // $keepParams: the host page's other filters, kept by the date form and the view links (Users: platform, country).
-$keepParams = array_filter($keepParams ?? [], static fn ($v) => $v !== '' && $v !== null);
+$keepParams = array_filter(($keepParams ?? []) + (function_exists('ui_pane_stats') && ui_pane_stats() ? ['pane' => 'stats'] : []), static fn ($v) => $v !== '' && $v !== null);
+// In a Stats tab (2026-12-26): the date form and the view links stay in it (pane=stats).
 $keepQs = $keepParams ? '&' . http_build_query($keepParams) : '';
 $totalOverride = $totalOverride ?? null;
 $totalLine = static function (int $cities, int $sum) use ($totalOverride, $noun): string {

@@ -276,7 +276,9 @@ final class AdminWaves
         $topR = array_slice(array_keys($recv), 0, 10);
         $today = AdminSignups::today();
         $todayPairs = array_values(array_filter($mut, fn ($m) => $m['day'] === $today && !($f['friendsNow'][$m['a'] . '|' . $m['b'] . '|' . $m['day']] ?? false)));
-        $who = self::people(array_merge($topS, $topR, array_column($todayPairs, 'a'), array_column($todayPairs, 'b')));
+        // The page's list (owner, 2026-12-26): the waves of the range, newest first (500 at most).
+        $latest = array_slice(array_reverse($in), 0, 500);
+        $who = self::people(array_merge($topS, $topR, array_column($todayPairs, 'a'), array_column($todayPairs, 'b'), array_column($latest, 'f'), array_column($latest, 't')));
         $old1 = array_filter($first, fn ($w) => $now - $w['ts'] >= 86400);
         $old7 = array_filter($first, fn ($w) => $now - $w['ts'] >= 7 * 86400);
         $tot = ['sent' => count($in), 'first' => count($first), 'returned' => count(array_filter($first, fn ($w) => $w['ret'] !== null)),
@@ -294,7 +296,7 @@ final class AdminWaves
                 'd7' => ['old' => count($old7), 'open' => count(array_filter($old7, fn ($w) => $w['ret'] === null))],
             ],
             'newPlayers' => self::newPlayers($from, $to, $noTeam),
-            'todayPairs' => $todayPairs, 'people' => $who,
+            'todayPairs' => $todayPairs, 'people' => $who, 'latest' => $latest,
         ];
     }
 

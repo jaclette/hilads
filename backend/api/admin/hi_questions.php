@@ -141,41 +141,9 @@ admin_nav('/admin/hi-questions');
 <div class="admin-main">
   <?= ui_page_head('Today', 'Hi questions', 'Once a day Hilads posts one question in every city chat (<code>{city}</code> becomes the city\'s name) and one in World. The list rotates by date; with no question here, the built-in ones are used.') ?>
   <?= flash_html() ?>
-  <div class="card card-pad" style="margin-bottom:16px">
-    <form method="post" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0">
-      <?= csrf_input() ?><input type="hidden" name="do" value="switch">
-      <label class="check"><input type="checkbox" name="enabled" value="1"<?= HiQuestions::enabled() ? ' checked' : '' ?>> Post the question of the day</label>
-      <button class="btn btn-sm">Save</button>
-    </form>
-    <form method="post" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 0">
-      <?= csrf_input() ?><input type="hidden" name="do" value="format">
-      <label class="check"><input type="checkbox" name="enabled" value="1"<?= HiQuestions::newFormat() ? ' checked' : '' ?>> New question format</label>
-      <button class="btn btn-sm">Save</button>
-      <span class="hint" style="margin:0">On: the day's scheduled question below (quick answers, react step, world board). Off: the question is posted and answered exactly as before, from the next question posted.</span>
-    </form>
-  </div>
-  <section class="card" style="margin-bottom:16px">
-    <div class="card-head"><h2>Today's answers</h2>
-      <span class="hint"><?= $esc($today) ?> · real players only (no test, internal, fake, demo, review or banned accounts, not @hilads or @jaclette) · latest first · “Open” opens the answer in the app (on your phone), to like it and reply</span></div>
-    <?php if ($statsError): ?><div class="card-body"><div class="flash flash-error"><?= $esc($statsError) ?></div></div>
-    <?php elseif ($answers === []): ?><div class="card-body"><?= ui_empty('No answer yet today', 'Answers from real players to today\'s question show here as they come.') ?></div>
-    <?php else: ?>
-    <div class="table-wrapper"><table class="data"><thead><tr><th>Player</th><th>City</th><th>Answer</th><th style="width:60px">Likes</th><th style="width:70px">Replies</th><th style="width:80px">First day</th><th style="width:90px"></th></tr></thead><tbody>
-      <?php foreach ($answers as $a): $new = $seenTs > 0 && $a['at'] > $seenTs; ?>
-        <tr>
-          <td><a href="/admin/users/<?= rawurlencode($a['userId']) ?>/edit"><b>@<?= $esc($a['username'] ?? '?') ?></b></a><?= $new ? ' <span class="badge b-info">new</span>' : '' ?>
-            <div class="hint" style="margin:0"><?= ui_ago($a['at']) ?></div></td>
-          <td><span style="font-size:15px"><?= $flag($a['country']) ?></span> <?= $esc($a['city']) ?></td>
-          <td style="max-width:420px;white-space:normal"><?= $a['photo'] ? '<a href="' . $esc($a['photo']) . '" target="_blank" rel="noopener">Photo</a> ' : '' ?><?= $esc($a['text']) ?></td>
-          <td class="num"><?= (int) $a['likes'] ?></td>
-          <td class="num"><?= (int) $a['replies'] ?></td>
-          <td><?= $a['firstDay'] ? '<b>Yes</b>' : 'No' ?></td>
-          <td><a class="btn btn-sm" href="<?= $esc($a['link']) ?>">Open</a></td>
-        </tr>
-      <?php endforeach; ?>
-    </tbody></table></div>
-    <?php endif; ?>
-  </section>
+  <?php // The list first (owner, 2026-12-26): today's answers, then the settings and the schedule; the per-day numbers in Stats. ?>
+  <?= ui_pane_tabs('Answers', '/admin/hi-questions', '/admin/hi-questions?pane=stats') ?>
+  <?php if (ui_pane_stats()): ?>
   <?php if (!$statsError): ?>
   <section class="card" style="margin-bottom:16px">
     <div class="card-head"><h2>Per day</h2>
@@ -215,6 +183,42 @@ admin_nav('/admin/hi-questions');
     <div class="card-body"><span class="hint" style="margin:0"><?= $esc($line('Comparable', $cmp['comparable'] ?? null)) ?> · <?= $esc($line('Local tip', $cmp['tip'] ?? null)) ?> · reactions, no reaction and back next day count real players only; back next day = the day's answerers with an account who opened Hilads the next day (Saigon day). Small numbers: don't conclude from a few days.</span></div>
   </section>
   <?php endif; ?>
+  <?php else: ?>
+  <section class="card" style="margin-bottom:16px">
+    <div class="card-head"><h2>Today's answers</h2>
+      <span class="hint"><?= $esc($today) ?> · real players only (no test, internal, fake, demo, review or banned accounts, not @hilads or @jaclette) · latest first · “Open” opens the answer in the app (on your phone), to like it and reply</span></div>
+    <?php if ($statsError): ?><div class="card-body"><div class="flash flash-error"><?= $esc($statsError) ?></div></div>
+    <?php elseif ($answers === []): ?><div class="card-body"><?= ui_empty('No answer yet today', 'Answers from real players to today\'s question show here as they come.') ?></div>
+    <?php else: ?>
+    <div class="table-wrapper"><table class="data"><thead><tr><th>Player</th><th>City</th><th>Answer</th><th style="width:60px">Likes</th><th style="width:70px">Replies</th><th style="width:80px">First day</th><th style="width:90px"></th></tr></thead><tbody>
+      <?php foreach ($answers as $a): $new = $seenTs > 0 && $a['at'] > $seenTs; ?>
+        <tr>
+          <td><a href="/admin/users/<?= rawurlencode($a['userId']) ?>/edit"><b>@<?= $esc($a['username'] ?? '?') ?></b></a><?= $new ? ' <span class="badge b-info">new</span>' : '' ?>
+            <div class="hint" style="margin:0"><?= ui_ago($a['at']) ?></div></td>
+          <td><span style="font-size:15px"><?= $flag($a['country']) ?></span> <?= $esc($a['city']) ?></td>
+          <td style="max-width:420px;white-space:normal"><?= $a['photo'] ? '<a href="' . $esc($a['photo']) . '" target="_blank" rel="noopener">Photo</a> ' : '' ?><?= $esc($a['text']) ?></td>
+          <td class="num"><?= (int) $a['likes'] ?></td>
+          <td class="num"><?= (int) $a['replies'] ?></td>
+          <td><?= $a['firstDay'] ? '<b>Yes</b>' : 'No' ?></td>
+          <td><a class="btn btn-sm" href="<?= $esc($a['link']) ?>">Open</a></td>
+        </tr>
+      <?php endforeach; ?>
+    </tbody></table></div>
+    <?php endif; ?>
+  </section>
+  <div class="card card-pad" style="margin-bottom:16px">
+    <form method="post" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0">
+      <?= csrf_input() ?><input type="hidden" name="do" value="switch">
+      <label class="check"><input type="checkbox" name="enabled" value="1"<?= HiQuestions::enabled() ? ' checked' : '' ?>> Post the question of the day</label>
+      <button class="btn btn-sm">Save</button>
+    </form>
+    <form method="post" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 0">
+      <?= csrf_input() ?><input type="hidden" name="do" value="format">
+      <label class="check"><input type="checkbox" name="enabled" value="1"<?= HiQuestions::newFormat() ? ' checked' : '' ?>> New question format</label>
+      <button class="btn btn-sm">Save</button>
+      <span class="hint" style="margin:0">On: the day's scheduled question below (quick answers, react step, world board). Off: the question is posted and answered exactly as before, from the next question posted.</span>
+    </form>
+  </div>
   <section class="card" style="margin-bottom:16px">
     <div class="card-head"><h2>Scheduled questions (new format)</h2>
       <span class="hint">One question a day for every city chat, from its day. Comparable: 3 to 6 quick answers in order (the board's order); local tip: free text. A day with no question here uses the rotation below. A question without a day is kept in reserve. Changed text or answers are translated again on save (ANTHROPIC_API_KEY).</span></div>
@@ -280,6 +284,7 @@ admin_nav('/admin/hi-questions');
     </tbody></table></div>
   </section>
   <?php endforeach; ?>
+  <?php endif; ?>
 </div>
 <?php
 admin_foot();

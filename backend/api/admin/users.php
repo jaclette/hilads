@@ -201,7 +201,7 @@ admin_nav('/admin/users');
         ['Accounts', '/admin/users', $newCount > 0 ? $newCount : null, $tab === 'accounts'],
         ['Regulars', '/admin/users?tab=regulars', null, $tab === 'regulars'],
         ['Slipping away', '/admin/users?tab=slipping', null, $tab === 'slipping'],
-        ['Charts', '/admin/users?tab=charts', null, $tab === 'charts'],
+        ['Stats', '/admin/users?tab=charts', null, $tab === 'charts'],
     ], 'Page') . '</div>';
     ?>
     <?php
@@ -226,7 +226,8 @@ admin_nav('/admin/users');
         echo '<div class="card" style="margin-bottom:16px"><div class="card-body"><p class="muted">Sign-ups could not be loaded.</p></div></div>';
     }
     $signupsHtml = ob_get_clean();
-    if ($tab === 'accounts') echo $signupsHtml;
+    // The list first (owner, 2026-12-26): the sign-ups chart is in Stats with the other charts.
+    if ($tab === 'charts') echo $signupsHtml;
     if ($tab !== 'accounts') {
         // Most regular players, Slipping away, the charts (2026-12-26): their own period and team switch (AdminRegulars).
         require_once __DIR__ . '/_regulars.php';

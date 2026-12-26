@@ -86,6 +86,8 @@ echo ui_page_head('Messages', 'Welcome message', 'A private message from @jaclet
 echo flash_html();
 if ($error) echo '<div class="flash flash-error">' . ui_e($error) . '</div>';
 
+// The list first (owner, 2026-12-26): the latest accounts right under the switch; the numbers in Stats.
+echo ui_pane_tabs('Latest accounts', $self, $self . '?pane=stats');
 // The switch.
 $test = $S['testUntil'] !== null ? ($S['testUntil'] > time() ? 'Test until ' . gmdate('j M', $S['testUntil'] + 7 * 3600) . ': one new account in two gets it, at random.' : 'Every new account gets it (no test since ' . gmdate('j M', $S['testUntil'] + 7 * 3600) . ').')
                                     : 'Switching it on sends it to every new account.';
@@ -95,16 +97,7 @@ if ($canEdit) echo '<form method="post" action="' . $self . '" style="margin-lef
     . '<button class="btn ' . ($S['enabled'] ? '' : 'btn-primary') . '" type="submit">' . ($S['enabled'] ? 'Turn off' : 'Turn on') . '</button></form>';
 echo '</div>';
 
-// Earlier accounts, once (2026-12-26).
-$fromLabel = gmdate('j M', strtotime(Welcome::CATCHUP_FROM . ' 12:00:00 UTC'));
-echo '<div class="card card-pad" style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><b>Earlier accounts</b><br><span class="hint">'
-    . ($catchN === null ? 'Count not available.' : ui_e($catchN . ' accounts signed up from ' . $fromLabel . ' until you turned it on and never posted a photo. They get the "No photo yet" message, sent 50 every 5 minutes; kept out of the results below.'))
-    . ($catchDone && (int) $catchDone['n'] > 0 ? '<br>' . ui_e('Already queued: ' . (int) $catchDone['n'] . ' · sent ' . (int) $catchDone['sent'] . ' · replied ' . (int) $catchDone['replied'] . '.') : '')
-    . '</span></div>';
-if ($canEdit && $catchN) echo '<form method="post" action="' . $self . '" style="margin-left:auto">' . csrf_input() . '<input type="hidden" name="do" value="catchup">'
-    . '<button class="btn btn-primary" type="submit"' . ($S['enabled'] ? '' : ' disabled') . '>Send to these ' . (int) $catchN . '</button></form>';
-echo '</div>';
-
+if (ui_pane_stats()) {
 // Did they read it, and post after? (2026-12-26)
 if (isset($stats)) {
     $pc = fn (int $part, int $of) => $of > 0 ? ' <span class="muted">' . round(100 * $part / $of) . '%</span>' : '';
@@ -129,6 +122,48 @@ if (isset($stats)) {
     }
     echo '</tbody></table></div><p class="hint" style="margin:8px 0 0">"Posted after reading it" is out of those who read it; the others out of those sent.</p></div>';
 }
+
+// The two groups.
+if ($R !== null) {
+    echo '<div class="card card-pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">The test: with and without the message</h3>'
+        . '<p class="hint" style="margin:0 0 10px">New accounts since it was switched on, one in two at random. Day-one figures: accounts at least 24 h old; back the next day: once that day is over; back within 7 days: accounts 8 days old. Saigon days. Under 20 accounts in a group: too few to judge.</p>';
+    echo '<div class="table-wrap"><table class="table"><thead><tr><th></th><th>With the message</th><th>Without</th></tr></thead><tbody>';
+    echo '<tr><td>Accounts</td><td class="num">' . $R['send']['n'] . '</td><td class="num">' . $R['hold']['n'] . '</td></tr>';
+    echo '<tr><td>Sent · opened · button tapped · done after the tap · replied</td><td class="num">' . $R['send']['sent'] . ' · ' . $R['send']['opened'] . ' · ' . $R['send']['tapped'] . ' · ' . $R['send']['done'] . ' · ' . $R['send']['replied'] . '</td><td class="faint">–</td></tr>';
+    foreach (['day1Photo' => 'Posted on day one', 'photo24h' => 'Posted within 24 hours', 'face' => 'Profile photo set', 'reply' => 'Replied to my message', 'backNext' => 'Back the next day', 'back7' => 'Back within 7 days'] as $k => $label) {
+        echo '<tr><td>' . ui_e($label) . '</td><td>' . $cell($R['send'][$k]) . '</td><td>' . ($k === 'reply' ? '<span class="faint">–</span>' : $cell($R['hold'][$k])) . '</td></tr>';
+    }
+    echo '</tbody></table></div></div>';
+}
+
+} else {
+// The latest accounts.
+echo '<div class="card card-pad"><h3 style="margin:0 0 8px">Latest accounts</h3><div class="table-wrap"><table class="table"><thead><tr><th>Player</th><th>Group</th><th>Due</th><th>Sent</th><th>Template</th><th>Language</th><th>Read</th><th>Photo after it</th><th>Button</th><th>Replied</th></tr></thead><tbody>';
+foreach ($recent as $w) {
+    $ts = fn ($v) => $v ? strtotime((string) $v) : null;
+    $grp = ['send' => '<span class="badge b-brand">gets it</span>', 'hold' => '<span class="badge b-mute">without</span>', 'skip' => '<span class="badge b-mute">left out: ' . ui_e((string) $w['skipped']) . '</span>'][$w['grp']] ?? '';
+    if ($w['grp'] === 'send' && $w['skipped']) $grp .= ' <span class="badge b-warn">' . ui_e((string) $w['skipped']) . '</span>';
+    if (!empty($w['catchup'])) $grp .= ' <span class="badge b-mute">earlier account</span>';
+    echo '<tr><td><a href="/admin/users/' . ui_e(urlencode((string) $w['user_id'])) . '/edit">' . ui_e($w['username'] ? '@' . $w['username'] : ($w['display_name'] ?: $w['user_id'])) . '</a></td><td>' . $grp . '</td>'
+        . '<td title="' . ui_e((string) $w['due_at']) . '">' . ui_e(gmdate('j M H:i', (int) $ts($w['due_at']) + 7 * 3600)) . '</td>'
+        . '<td>' . ($w['sent_at'] ? ui_e(gmdate('j M H:i', (int) $ts($w['sent_at']) + 7 * 3600)) : '–') . '</td>'
+        . '<td>' . ui_e((string) ($w['template'] ?? '–')) . '</td><td>' . ui_e((string) ($w['locale'] ?? '–')) . '</td>'
+        . '<td>' . ($w['sent_at'] ? ($w['opened_at'] ? ui_e(gmdate('j M H:i', (int) $ts($w['opened_at']) + 7 * 3600)) : '<span class="muted">not yet</span>') : '–') . '</td>'
+        . '<td>' . ($w['sent_at'] && ($w['template'] ?? '') === 'nophoto' ? (isset($photoAfter[$w['user_id']]) ? ui_e(gmdate('j M H:i', $photoAfter[$w['user_id']] + 7 * 3600)) : '<span class="muted">no</span>') : '–') . '</td>'
+        . '<td>' . ($w['done_at'] ?? null ? 'tapped · done' : ($w['tapped_at'] ?? null ? 'tapped' : '<span class="muted">–</span>')) . '</td>'
+        . '<td>' . ui_e($day($ts($w['replied_at']))) . '</td></tr>';
+}
+if (!$recent) echo '<tr><td colspan="10" class="muted">No account yet: it starts with the accounts created after it is switched on.</td></tr>';
+echo '</tbody></table></div><p class="hint" style="margin:8px 0 0">Times: Saigon (UTC+7).</p></div>';
+// Earlier accounts, once (2026-12-26).
+$fromLabel = gmdate('j M', strtotime(Welcome::CATCHUP_FROM . ' 12:00:00 UTC'));
+echo '<div class="card card-pad" style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><b>Earlier accounts</b><br><span class="hint">'
+    . ($catchN === null ? 'Count not available.' : ui_e($catchN . ' accounts signed up from ' . $fromLabel . ' until you turned it on and never posted a photo. They get the "No photo yet" message, sent 50 every 5 minutes; kept out of the results below.'))
+    . ($catchDone && (int) $catchDone['n'] > 0 ? '<br>' . ui_e('Already queued: ' . (int) $catchDone['n'] . ' · sent ' . (int) $catchDone['sent'] . ' · replied ' . (int) $catchDone['replied'] . '.') : '')
+    . '</span></div>';
+if ($canEdit && $catchN) echo '<form method="post" action="' . $self . '" style="margin-left:auto">' . csrf_input() . '<input type="hidden" name="do" value="catchup">'
+    . '<button class="btn btn-primary" type="submit"' . ($S['enabled'] ? '' : ' disabled') . '>Send to these ' . (int) $catchN . '</button></form>';
+echo '</div>';
 
 // The button under each message (MessageButton): one destination from a fixed list, the label in the reader's language.
 echo '<div class="card card-pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">Buttons</h3><p class="hint" style="margin:0 0 10px">One button under the message, chosen from a fixed list (no links). The apps write its label in the player\'s language and show "Done" once it is done. Apps before 26 Dec only show the today and profile buttons.</p>'
@@ -172,36 +207,6 @@ foreach (DailyI18n::LOCALES as $l) {
 }
 echo '</div>';
 
-// The two groups.
-if ($R !== null) {
-    echo '<div class="card card-pad" style="margin-bottom:16px"><h3 style="margin:0 0 4px">The test: with and without the message</h3>'
-        . '<p class="hint" style="margin:0 0 10px">New accounts since it was switched on, one in two at random. Day-one figures: accounts at least 24 h old; back the next day: once that day is over; back within 7 days: accounts 8 days old. Saigon days. Under 20 accounts in a group: too few to judge.</p>';
-    echo '<div class="table-wrap"><table class="table"><thead><tr><th></th><th>With the message</th><th>Without</th></tr></thead><tbody>';
-    echo '<tr><td>Accounts</td><td class="num">' . $R['send']['n'] . '</td><td class="num">' . $R['hold']['n'] . '</td></tr>';
-    echo '<tr><td>Sent · opened · button tapped · done after the tap · replied</td><td class="num">' . $R['send']['sent'] . ' · ' . $R['send']['opened'] . ' · ' . $R['send']['tapped'] . ' · ' . $R['send']['done'] . ' · ' . $R['send']['replied'] . '</td><td class="faint">–</td></tr>';
-    foreach (['day1Photo' => 'Posted on day one', 'photo24h' => 'Posted within 24 hours', 'face' => 'Profile photo set', 'reply' => 'Replied to my message', 'backNext' => 'Back the next day', 'back7' => 'Back within 7 days'] as $k => $label) {
-        echo '<tr><td>' . ui_e($label) . '</td><td>' . $cell($R['send'][$k]) . '</td><td>' . ($k === 'reply' ? '<span class="faint">–</span>' : $cell($R['hold'][$k])) . '</td></tr>';
-    }
-    echo '</tbody></table></div></div>';
 }
-
-// The latest accounts.
-echo '<div class="card card-pad"><h3 style="margin:0 0 8px">Latest accounts</h3><div class="table-wrap"><table class="table"><thead><tr><th>Player</th><th>Group</th><th>Due</th><th>Sent</th><th>Template</th><th>Language</th><th>Read</th><th>Photo after it</th><th>Button</th><th>Replied</th></tr></thead><tbody>';
-foreach ($recent as $w) {
-    $ts = fn ($v) => $v ? strtotime((string) $v) : null;
-    $grp = ['send' => '<span class="badge b-brand">gets it</span>', 'hold' => '<span class="badge b-mute">without</span>', 'skip' => '<span class="badge b-mute">left out: ' . ui_e((string) $w['skipped']) . '</span>'][$w['grp']] ?? '';
-    if ($w['grp'] === 'send' && $w['skipped']) $grp .= ' <span class="badge b-warn">' . ui_e((string) $w['skipped']) . '</span>';
-    if (!empty($w['catchup'])) $grp .= ' <span class="badge b-mute">earlier account</span>';
-    echo '<tr><td><a href="/admin/users/' . ui_e(urlencode((string) $w['user_id'])) . '/edit">' . ui_e($w['username'] ? '@' . $w['username'] : ($w['display_name'] ?: $w['user_id'])) . '</a></td><td>' . $grp . '</td>'
-        . '<td title="' . ui_e((string) $w['due_at']) . '">' . ui_e(gmdate('j M H:i', (int) $ts($w['due_at']) + 7 * 3600)) . '</td>'
-        . '<td>' . ($w['sent_at'] ? ui_e(gmdate('j M H:i', (int) $ts($w['sent_at']) + 7 * 3600)) : '–') . '</td>'
-        . '<td>' . ui_e((string) ($w['template'] ?? '–')) . '</td><td>' . ui_e((string) ($w['locale'] ?? '–')) . '</td>'
-        . '<td>' . ($w['sent_at'] ? ($w['opened_at'] ? ui_e(gmdate('j M H:i', (int) $ts($w['opened_at']) + 7 * 3600)) : '<span class="muted">not yet</span>') : '–') . '</td>'
-        . '<td>' . ($w['sent_at'] && ($w['template'] ?? '') === 'nophoto' ? (isset($photoAfter[$w['user_id']]) ? ui_e(gmdate('j M H:i', $photoAfter[$w['user_id']] + 7 * 3600)) : '<span class="muted">no</span>') : '–') . '</td>'
-        . '<td>' . ($w['done_at'] ?? null ? 'tapped · done' : ($w['tapped_at'] ?? null ? 'tapped' : '<span class="muted">–</span>')) . '</td>'
-        . '<td>' . ui_e($day($ts($w['replied_at']))) . '</td></tr>';
-}
-if (!$recent) echo '<tr><td colspan="10" class="muted">No account yet: it starts with the accounts created after it is switched on.</td></tr>';
-echo '</tbody></table></div><p class="hint" style="margin:8px 0 0">Times: Saigon (UTC+7).</p></div>';
 echo '</div>';
 admin_foot();

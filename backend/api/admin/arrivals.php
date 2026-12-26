@@ -306,7 +306,9 @@ admin_nav('/admin/arrivals');
         <span style="color:var(--faint);font-size:12px">UTC+7 · compared with <?= $prevLabel ?></span>
     </form>
 
-    <!-- Metrics: internal people, test accounts and suspect arrivals left out -->
+    <!-- Metrics: internal people, test accounts and suspect arrivals left out. The list first (owner, 2026-12-26):
+         the tiles show with the stats views (By city, Per day, Sources), not above Recent arrivals. -->
+    <?php if ($view !== 'recent'): ?>
     <div class="grid kpis arr-kpis" style="margin-bottom:18px">
         <div class="card kpi" title="Different people (an account, else a guest) who arrived in a city. Internal people, test / demo / review accounts and suspect arrivals left out.">
             <div class="label">People arrived</div><div class="value num"><?= number_format($mv('people', $met)) ?></div><?= arrivals_delta($mv('people', $met), $mv('people', $prev)) ?>
@@ -328,6 +330,7 @@ admin_nav('/admin/arrivals');
             <div class="label">Top campaign</div><div class="value" style="font-size:20px;margin-top:8px"><?= $topSrc ? ui_e($topSrc['key']) : '<span class="faint">none</span>' ?></div>
             <div class="tile-note"><?= $topSrc ? number_format($topSrc['n']) . ' people' : 'no campaign traffic' ?></div></a>
     </div>
+    <?php endif; ?>
 
     <?= ui_tabs([
         ['Recent arrivals', $tabHref('recent'), null, $view === 'recent'],
