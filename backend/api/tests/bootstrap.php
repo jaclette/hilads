@@ -127,6 +127,7 @@ require_once __DIR__ . '/../src/RemovedPhotos.php';
 require_once __DIR__ . '/../src/Polls.php';
 require_once __DIR__ . '/../src/AdminFriends.php';
 require_once __DIR__ . '/../src/AdminHiAnswers.php';
+require_once __DIR__ . '/../src/AdminHiStats.php';
 require_once __DIR__ . '/../src/HiQuestionEvents.php';
 require_once __DIR__ . '/../src/HiAnswersI18n.php';
 require_once __DIR__ . '/../src/HiAnswers.php';

@@ -220,6 +220,7 @@ if (str_starts_with($uri, '/admin')) {
     require_once __DIR__ . '/../src/AdminSeen.php';
     require_once __DIR__ . '/../src/AdminFriends.php';
     require_once __DIR__ . '/../src/AdminHiAnswers.php';
+    require_once __DIR__ . '/../src/AdminHiStats.php';
     require_once __DIR__ . '/../src/FriendStreaks.php';
     require_once __DIR__ . '/../src/CountryNamesI18n.php';
     require_once __DIR__ . '/../src/FriendCountries.php';
@@ -496,6 +497,7 @@ require_once __DIR__ . '/../src/CountryNames.php';
 require_once __DIR__ . '/../src/AdminSeen.php';
 require_once __DIR__ . '/../src/AdminFriends.php';
 require_once __DIR__ . '/../src/AdminHiAnswers.php';
+require_once __DIR__ . '/../src/AdminHiStats.php';
 require_once __DIR__ . '/../src/FriendStreaks.php';
 require_once __DIR__ . '/../src/CountryNamesI18n.php';
 require_once __DIR__ . '/../src/FriendCountries.php';

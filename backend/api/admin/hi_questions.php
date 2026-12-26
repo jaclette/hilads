@@ -126,8 +126,7 @@ $answers = [];
 $perDay  = [];
 $statsError = null;
 try {
-    $answers = AdminHiAnswers::answers($today);
-    $perDay  = AdminHiAnswers::days(14);
+    if (!ui_pane_stats()) $answers = AdminHiAnswers::answers($today);
 } catch (\Throwable $e) {
     $statsError = $e->getMessage();
 }
@@ -144,45 +143,7 @@ admin_nav('/admin/hi-questions');
   <?php // The list first (owner, 2026-12-26): today's answers, then the settings and the schedule; the per-day numbers in Stats. ?>
   <?= ui_pane_tabs('Answers', '/admin/hi-questions', '/admin/hi-questions?pane=stats') ?>
   <?php if (ui_pane_stats()): ?>
-  <?php if (!$statsError): ?>
-  <section class="card" style="margin-bottom:16px">
-    <div class="card-head"><h2>Per day</h2>
-      <span class="hint">Challenge days (UTC+7, from the 09:00 drop) · real players · saw = the question on screen (Hi bar, a city chat or World), started = the reply box opened, both recorded from 2026-12-23 (“–” before, and only from the app update that sends them) · rate = answered / saw · replies and likes received on that day's answers</span></div>
-    <div class="table-wrapper"><table class="data"><thead><tr><th>Day</th><th>Type</th><th class="num">Saw</th><th class="num">Started</th><th class="num">Answered</th><th class="num">Rate</th><th class="num">Answers</th><th class="num">Reactions</th><th class="num">No reaction</th><th class="num">Board opened</th><th class="num">Back next day</th><th class="num">Replies</th><th class="num">Likes</th></tr></thead><tbody>
-      <?php foreach ($perDay as $d): ?>
-        <tr>
-          <td><?= $esc($d['day']) ?><?= $d['day'] === $today ? ' <span class="faint">today</span>' : '' ?></td>
-          <td><?= $d['kind'] === 'comparable' ? 'Comparable' : ($d['kind'] === 'tip' ? 'Local tip' : '<span class="faint">old</span>') ?></td>
-          <td class="num"><?= $dash($d['saw']) ?></td>
-          <td class="num"><?= $dash($d['started']) ?></td>
-          <td class="num"><?= number_format($d['answered']) ?></td>
-          <td class="num"><?= $d['rate'] === null ? '<span class="faint">–</span>' : $d['rate'] . '%' ?></td>
-          <td class="num"><?= number_format($d['answers']) ?></td>
-          <td class="num"><?= $dash($d['reactions']) ?></td>
-          <td class="num"><?= $dash($d['unreacted']) ?></td>
-          <td class="num"><?= $dash($d['boardOpened']) ?></td>
-          <td class="num"><?= $d['returned'] === null ? '<span class="faint">–</span>' : number_format($d['returned']) . ' / ' . number_format((int) $d['answererAccounts']) ?></td>
-          <td class="num"><?= number_format($d['replies']) ?></td>
-          <td class="num"><?= number_format($d['likes']) ?></td>
-        </tr>
-      <?php endforeach; ?>
-    </tbody></table></div>
-    <?php
-      // One line comparing the two types over these days (days of each type, answered and reactions per day, rate).
-      $cmp = [];
-      foreach ($perDay as $d) {
-          if (!in_array($d['kind'], ['comparable', 'tip'], true)) continue;
-          $c = &$cmp[$d['kind']];
-          $c['days'] = ($c['days'] ?? 0) + 1; $c['answered'] = ($c['answered'] ?? 0) + $d['answered'];
-          $c['saw'] = ($c['saw'] ?? 0) + (int) $d['saw']; $c['reactions'] = ($c['reactions'] ?? 0) + (int) $d['reactions'];
-          unset($c);
-      }
-      $line = static fn(string $name, ?array $c): string => $c === null ? "{$name}: no day yet" : sprintf('%s: %d day%s, %.1f answered a day, rate %s, %.1f reactions a day',
-          $name, $c['days'], $c['days'] === 1 ? '' : 's', $c['answered'] / $c['days'], $c['saw'] > 0 ? round(100 * $c['answered'] / $c['saw']) . '%' : '–', $c['reactions'] / $c['days']);
-    ?>
-    <div class="card-body"><span class="hint" style="margin:0"><?= $esc($line('Comparable', $cmp['comparable'] ?? null)) ?> · <?= $esc($line('Local tip', $cmp['tip'] ?? null)) ?> · reactions, no reaction and back next day count real players only; back next day = the day's answerers with an account who opened Hilads the next day (Saigon day). Small numbers: don't conclude from a few days.</span></div>
-  </section>
-  <?php endif; ?>
+  <?php require __DIR__ . '/_hi_stats.php'; // AdminHiStats: tiles, charts, tables, per day (owner, 2026-12-26) ?>
   <?php else: ?>
   <section class="card" style="margin-bottom:16px">
     <div class="card-head"><h2>Today's answers</h2>
