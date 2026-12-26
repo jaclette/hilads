@@ -37,6 +37,13 @@ final class UserSignups
                 $out[$k] = mb_substr(trim((string) $utm[$k]), 0, 120);
             }
         }
+        // A link tagged test_e2e no longer flags whoever comes through it (owner, 2026-12-26: the dec_mystery Instagram
+        // link carried it and caught real players). Kept as utm_content_was; only a flag set by hand in Admin › Users
+        // makes a test account.
+        if (($out['utm_content'] ?? null) === 'test_e2e') {
+            unset($out['utm_content']);
+            $out['utm_content_was'] = 'test_e2e';
+        }
         return $out === [] ? null : $out;
     }
 

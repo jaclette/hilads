@@ -19,8 +19,8 @@ function user_flags_panel(string $userId): string
         'demo'        => 'A demo account: out of rankings, the contest and stats.',
         'seeded'      => 'A seeded (fake) account: out of rankings, the contest and stats.',
         'hidden'      => 'Hidden from every ranking, the results and the contest.',
-        'tester'      => 'A tester: shown in rankings today, out of the contest counter and Admin stats.',
-        'test_signup' => 'Signed up through a link tagged test_e2e: treated as a test account (out of rankings, winner choice, the contest and stats).',
+        'tester'      => 'A tester: plays and is seen in rankings, never wins the day (the place goes to the next real player), out of the contest and the real-player stats.',
+        'test_signup' => 'A test account: like a tester (seen, never wins the day, out of the contest and the real-player stats). Set by hand only since 26 Dec 2026.',
     ];
     $h = '<div class="card card-pad" id="flags" style="margin-bottom:16px;max-width:900px"><h3 style="margin:0 0 4px">Flags</h3>'
        . '<p class="hint" style="margin:0 0 10px">What sets this account apart from real players. Every change is logged below.</p>'

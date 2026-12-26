@@ -108,11 +108,14 @@ final class DailyResults
             SELECT p.id, p.user_id, p.city_id, p.vote_count, p.local_vote_count, p.approved_at, p.created_at
             FROM daily_proofs p
             JOIN users u ON u.id = p.user_id
-            WHERE p.challenge_id = ? AND p.moderation_status = 'approved' AND NOT p.is_demo AND NOT p.is_seed AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false)) AND u.id NOT IN (SELECT s.user_id FROM user_signups s WHERE s.utm->>'utm_content' = 'test_e2e' AND s.user_id IS NOT NULL) AND NOT p.is_suggestion
+            WHERE p.challenge_id = ? AND p.moderation_status = 'approved' AND NOT p.is_demo AND NOT p.is_seed AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false)) AND NOT p.is_suggestion
               -- Admin and store review accounts take no place and no points (scoring v2).
               AND NOT u.hidden_from_rankings AND NOT u.is_review
+              -- The organiser, the testers and test sign-ups play and are seen, but never win (owner, 2026-12-26):
+              -- their place goes to the next real player.
+              AND NOT (u.id = ANY(?::text[]))
         ");
-        $stmt->execute([$challengeId]);
+        $stmt->execute([$challengeId, AccountFlags::noWinPg()]);
         DailyRules::forgetLiveCities();
         $plan = self::plan($stmt->fetchAll(PDO::FETCH_ASSOC), DailyRules::liveCityIds());
 
@@ -423,7 +426,7 @@ final class DailyResults
                 SELECT o.city_id, ch.name, cc.country, count(DISTINCT o.challenge_id) AS shared
                 FROM daily_proofs o
                 JOIN (SELECT DISTINCT challenge_id FROM mine) m ON m.challenge_id = o.challenge_id
-                JOIN users u    ON u.id = o.user_id AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false)) AND u.id NOT IN (SELECT s.user_id FROM user_signups s WHERE s.utm->>'utm_content' = 'test_e2e' AND s.user_id IS NOT NULL)
+                JOIN users u    ON u.id = o.user_id AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false))
                 JOIN channels ch ON ch.id = o.city_id
                 JOIN cities cc  ON cc.channel_id = o.city_id
                 WHERE o.user_id <> ? AND o.moderation_status = 'approved' AND NOT o.is_seed AND NOT o.is_demo AND NOT o.is_suggestion
@@ -460,7 +463,7 @@ final class DailyResults
             theirs AS (
                 SELECT DISTINCT ON (o.challenge_id) o.challenge_id, o.id, o.vote_count
                 FROM daily_proofs o
-                JOIN users u ON u.id = o.user_id AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false)) AND u.id NOT IN (SELECT s.user_id FROM user_signups s WHERE s.utm->>'utm_content' = 'test_e2e' AND s.user_id IS NOT NULL)
+                JOIN users u ON u.id = o.user_id AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false))
                 WHERE o.city_id = ? AND o.user_id <> ? AND o.moderation_status = 'approved'
                   AND NOT o.is_seed AND NOT o.is_demo AND NOT o.is_suggestion
                   AND o.challenge_id IN (SELECT challenge_id FROM mine)
@@ -507,7 +510,7 @@ final class DailyResults
                 SELECT count(DISTINCT cc.country)
                 FROM daily_proofs o
                 JOIN mine m          ON m.challenge_id = o.challenge_id
-                JOIN users u         ON u.id = o.user_id AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false)) AND u.id NOT IN (SELECT s.user_id FROM user_signups s WHERE s.utm->>'utm_content' = 'test_e2e' AND s.user_id IS NOT NULL)
+                JOIN users u         ON u.id = o.user_id AND NOT u.is_demo AND NOT u.is_review AND NOT (u.is_fake AND NOT coalesce(u.is_admin, false))
                 JOIN cities cc       ON cc.channel_id = o.city_id
                 WHERE o.user_id <> ? AND o.moderation_status = 'approved' AND NOT o.is_seed AND NOT o.is_demo
                   AND cc.country NOT IN (SELECT country FROM mine WHERE country IS NOT NULL)

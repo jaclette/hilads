@@ -6157,7 +6157,8 @@ run($pdo, "
 // PostHog only) got real +10 bonuses (3: 9e7c…, 3510…, d8c6…): hidden from the rankings (ContestBonus::grant never grants
 // a hidden account again, also on their next Trip load) and the bonuses removed. New test runs are refused by grant.
 // Reversal: UPDATE users SET hidden_from_rankings = false for those ids; the bonus rows are not restored.
-$testE2e = "SELECT user_id FROM user_signups WHERE store_referrer ~ 'utm_content(=|%3D)test_e2e' UNION SELECT 'd8c6afbae43118159abd2b6dca0f0eac'";
+// Frozen to the accounts created before 2026-12-26 (owner, 2026-12-26: a link never flags anyone automatically any more).
+$testE2e = "SELECT s.user_id FROM user_signups s JOIN users u ON u.id = s.user_id WHERE s.store_referrer ~ 'utm_content(=|%3D)test_e2e' AND u.created_at < 1798243200 UNION SELECT 'd8c6afbae43118159abd2b6dca0f0eac'";
 // Two real players came through a test_e2e link (owner, 2026-12-21): @ynalogy (d8c6…) and @heyiamlaurence (3510…), in the
 // Philippines. They are never hidden again by the line below (it runs on every migrate).
 $realViaTest = "'d8c6afbae43118159abd2b6dca0f0eac', '351002f32b8fb5509010d7c7cf241fe1'";
@@ -6736,7 +6737,8 @@ run($pdo, "ALTER TABLE welcome_messages ADD COLUMN IF NOT EXISTS catchup BOOLEAN
 // account (rankings, winner choice, the contest counter, Admin "The team"). The tag is cleared (kept as
 // utm_content_was, ad source unchanged), once, with a log line. Idempotent.
 // Reversal: Admin › Users › @ynalogy › Flags › Test sign-up › Turn on.
-$yna = 'd8c6afbae43118159abd2b6dca0f0eac';
+// @heyiamlaurence (Manila, same link) too (owner, 2026-12-26).
+foreach (['d8c6afbae43118159abd2b6dca0f0eac' => '@ynalogy', '351002f32b8fb5509010d7c7cf241fe1' => '@heyiamlaurence'] as $yna => $who) {
 $tagged = $pdo->prepare("SELECT 1 FROM user_signups WHERE user_id = ? AND utm->>'utm_content' = 'test_e2e'");
 $tagged->execute([$yna]);
 if ($tagged->fetchColumn()) {
@@ -6747,9 +6749,10 @@ if ($tagged->fetchColumn()) {
     $pdo->prepare("UPDATE contest_bonuses SET utm_content = NULL WHERE user_id = ? AND utm_content = 'test_e2e'")->execute([$yna]);
     $pdo->prepare("INSERT INTO admin_audit_log (admin_username, action, entity_type, entity_id, before, after)
                    VALUES ('migrate (owner, 2026-12-26)', 'user_flag', 'user', ?, '{\"test_signup\": true}', '{\"test_signup\": false}')")->execute([$yna]);
-    echo "  ✓ @ynalogy: test sign-up tag cleared\n";
+    echo "  ✓ {$who}: test sign-up tag cleared\n";
 } else {
-    echo "  · @ynalogy: no test sign-up tag\n";
+    echo "  · {$who}: no test sign-up tag\n";
+}
 }
 
 echo "\nDone.\n";

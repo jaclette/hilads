@@ -38,6 +38,27 @@ final class AccountFlags
                 'hidden' => $b($r['hidden_from_rankings']), 'tester' => $b($r['tester']), 'test_signup' => $b($r['test_signup'])];
     }
 
+    /**
+     * The accounts that play and are seen but never win the day (owner, 2026-12-26): @jaclette (the organiser), the
+     * testers and the test sign-ups, plus the internal ones (AnalyticsService::internalIds). Never a real player: only
+     * flags set by hand put an account here. [user id => true].
+     */
+    public static function noWinIds(): array
+    {
+        $ids = class_exists('AnalyticsService') ? array_fill_keys(array_map('strval', array_keys(AnalyticsService::internalIds())), true) : [];
+        $st = Database::pdo()->query("SELECT user_id FROM contest_testers
+                                      UNION SELECT user_id FROM user_signups WHERE utm->>'utm_content' = 'test_e2e' AND user_id IS NOT NULL
+                                      UNION SELECT id FROM users WHERE lower(username) = 'jaclette'");
+        foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) $ids[(string) $id] = true;
+        return $ids;
+    }
+
+    /** noWinIds as a Postgres array literal (hex ids). */
+    public static function noWinPg(): string
+    {
+        return '{' . implode(',', array_map(static fn($v) => '"' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $v) . '"', array_keys(self::noWinIds()))) . '}';
+    }
+
     /** [user id => [flag, ...]] for a page of accounts (the Users list). */
     public static function forIds(array $ids): array
     {

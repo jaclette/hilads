@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * Accounts no real player may ever see (owner, 2026-12-26, after "hilads_review checked your profile"): the store
  * review account (users.is_review), demo and seeded accounts (is_demo, is_fake, except an admin such as @hilads, the
- * official account) and the automated test accounts (sign-ups tagged utm_content = test_e2e).
+ * official account). Test sign-ups are seen like testers (owner, 2026-12-26): AccountFlags::noWinIds.
  *
  * They still use a normal app: their own actions are kept and shown to themselves. Nobody else gets a notification or
  * a push from them, or sees them in a list (members, newcomers, suggestions, rankings, likers), a comment, a like count
@@ -21,8 +21,7 @@ final class HiddenAccounts
         if (self::$ids !== null) return self::$ids;
         $load = static function (): array {
             $st = Database::pdo()->query("
-                SELECT id FROM users WHERE is_review OR is_demo OR (is_fake AND NOT coalesce(is_admin, false))
-                UNION SELECT user_id FROM user_signups WHERE utm->>'utm_content' = 'test_e2e' AND user_id IS NOT NULL");
+                SELECT id FROM users WHERE is_review OR is_demo OR (is_fake AND NOT coalesce(is_admin, false))");
             return ['ids' => array_map('strval', $st->fetchAll(PDO::FETCH_COLUMN))];
         };
         try {
