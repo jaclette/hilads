@@ -66,8 +66,8 @@ echo flash_html();
 if ($error) echo '<div class="flash flash-error">' . ui_e($error) . '</div>';
 
 // The switch.
-$test = $S['testUntil'] !== null ? ($S['testUntil'] > time() ? 'Test until ' . gmdate('j M', $S['testUntil'] + 7 * 3600) . ': one new account in two gets it, at random.' : 'Test over since ' . gmdate('j M', $S['testUntil'] + 7 * 3600) . ': every new account gets it.')
-                                    : 'Switching it on starts a two-week test: one new account in two gets it, at random.';
+$test = $S['testUntil'] !== null ? ($S['testUntil'] > time() ? 'Test until ' . gmdate('j M', $S['testUntil'] + 7 * 3600) . ': one new account in two gets it, at random.' : 'Every new account gets it (no test since ' . gmdate('j M', $S['testUntil'] + 7 * 3600) . ').')
+                                    : 'Switching it on sends it to every new account.';
 echo '<div class="card card-pad" style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">'
     . '<span class="badge ' . ($S['enabled'] ? 'b-ok' : 'b-mute') . '">' . ($S['enabled'] ? 'On' : 'Off') . '</span><span class="hint">' . ui_e($test) . '</span>';
 if ($canEdit) echo '<form method="post" action="' . $self . '" style="margin-left:auto">' . csrf_input() . '<input type="hidden" name="do" value="toggle"><input type="hidden" name="on" value="' . ($S['enabled'] ? '0' : '1') . '">'

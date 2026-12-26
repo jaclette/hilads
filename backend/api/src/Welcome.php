@@ -26,7 +26,9 @@ final class Welcome
     public const WAIT_S = 20 * 60;          // after sign-up
     public const QUIET_S = 3 * 60;          // no photo yet and in the app: wait for this much quiet
     public const LATEST_S = 80 * 60;        // ... at the latest
-    public const TEST_DAYS = 14;
+    /** No test since 2026-12-26 (owner: every new account gets it, not one in two). A stored testUntil is ended. */
+    public const TEST_DAYS = 0;
+    public const NO_TEST_SINCE = 1798268400;   // 2026-12-26 14:00 Saigon
     public const FIELDS = ['nophoto', 'posted', 'posted_face', 'btn_challenge', 'btn_profile'];
     public const DEFAULTS = [
         'nophoto'       => "Hey {name}, welcome! I'm Jacques, I made Hilads to discover how people live around the world. Today's challenge is \"{challenge}\". I'd love to see how it looks[ in {city}]. One photo and you're in.",
@@ -97,7 +99,7 @@ final class Welcome
         $en = is_array($v['en'] ?? null) ? $v['en'] : [];
         foreach (self::DEFAULTS as $k => $d) if (!isset($en[$k]) || trim((string) $en[$k]) === '') $en[$k] = $d;
         return ['enabled' => !empty($v['enabled']), 'enabledAt' => isset($v['enabledAt']) ? (int) $v['enabledAt'] : null,
-                'testUntil' => isset($v['testUntil']) ? (int) $v['testUntil'] : null, 'en' => $en,
+                'testUntil' => isset($v['testUntil']) ? min((int) $v['testUntil'], self::NO_TEST_SINCE) : null, 'en' => $en,
                 'i18n' => is_array($v['i18n'] ?? null) ? $v['i18n'] : [], 'src' => is_array($v['src'] ?? null) ? $v['src'] : []];
     }
 
@@ -117,7 +119,7 @@ final class Welcome
         $s['enabled'] = $on;
         if ($on && $s['enabledAt'] === null) {
             $s['enabledAt'] = time();
-            $s['testUntil'] = time() + self::TEST_DAYS * 86400;
+            $s['testUntil'] = time();   // no test: every new account gets it
         }
         self::save($s, $by);
     }
