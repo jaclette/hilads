@@ -137,6 +137,11 @@ if ($uri === '/admin' || $uri === '/admin/') {
 } elseif ($uri === '/admin/users') {
     require __DIR__ . '/users.php';
 
+} elseif ($uri === '/admin/users/regulars.csv') {
+    admin_require_login();
+    require_once __DIR__ . '/_regulars.php';
+    regulars_csv((string) ($_GET['list'] ?? 'top'));
+
 } elseif ($uri === '/admin/users/create') {
     require __DIR__ . '/user_create.php';
 

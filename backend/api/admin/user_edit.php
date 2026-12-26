@@ -239,6 +239,7 @@ admin_nav('/admin/users');
     echo ui_page_head('Community › Users', (string) ($user['display_name'] ?? 'Player'), implode(' ', $tags), $acts);
     ?>
     <?= flash_html() ?>
+    <?php require_once __DIR__ . '/_regulars.php'; echo regulars_calendar((string) $userId); ?>
 
     <?php if ($isDeleted): ?>
         <div class="callout warn" style="margin-bottom:20px">

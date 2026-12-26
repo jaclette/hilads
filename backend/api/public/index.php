@@ -248,6 +248,7 @@ require_once __DIR__ . '/../src/HiQuestionEvents.php';
     require_once __DIR__ . '/../src/AdminComments.php';
     require_once __DIR__ . '/../src/AdminWaves.php';
     require_once __DIR__ . '/../src/AdminGrowth.php';
+    require_once __DIR__ . '/../src/AdminRegulars.php';
     require_once __DIR__ . '/../admin/boot.php';
     exit;
 }

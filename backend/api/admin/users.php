@@ -170,6 +170,10 @@ admin_nav('/admin/users');
         echo '<div class="card" style="margin-bottom:16px"><div class="card-body"><p class="muted">Sign-ups could not be loaded.</p></div></div>';
     }
     ?>
+    <?php
+    // Most regular players + Slipping away (2026-12-26): its own period and team switch (AdminRegulars).
+    if ($search === '' && $city === '') { require_once __DIR__ . '/_regulars.php'; echo regulars_block(); }
+    ?>
     <form method="GET" action="/admin/users" class="toolbar">
         <?= ui_tabs([
             ['Active', $uq(['filter' => 'active']), null, $filter === 'active'],

@@ -140,6 +140,7 @@ require_once __DIR__ . '/../src/AdminScreens.php';
 require_once __DIR__ . '/../src/AdminComments.php';
 require_once __DIR__ . '/../src/AdminWaves.php';
 require_once __DIR__ . '/../src/AdminGrowth.php';
+require_once __DIR__ . '/../src/AdminRegulars.php';
 require_once __DIR__ . '/../src/FriendRequestRepository.php';
 require_once __DIR__ . '/../src/FriendStreaks.php';
 require_once __DIR__ . '/../src/CountryNames.php';
