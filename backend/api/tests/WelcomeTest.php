@@ -24,9 +24,9 @@ final class WelcomeTest extends TestCase
     public function testRenderWithAndWithoutCity(): void
     {
         $t = Welcome::DEFAULTS['nophoto'];
-        $this->assertSame("Hey Sam, welcome! I'm Jacques, I make Hilads. Today's challenge is \"Your table\". I'd love to see how it looks in Lisbon. One photo and you're in.",
+        $this->assertSame("Hey Sam, welcome! I'm Jacques, I made Hilads to discover how people live around the world. Today's challenge is \"Your table\". I'd love to see how it looks in Lisbon. One photo and you're in.",
             Welcome::render($t, 'Sam', 'Your table', 'Lisbon'));
-        $this->assertSame("Hey Sam, welcome! I'm Jacques, I make Hilads. Today's challenge is \"Your table\". I'd love to see how it looks. One photo and you're in.",
+        $this->assertSame("Hey Sam, welcome! I'm Jacques, I made Hilads to discover how people live around the world. Today's challenge is \"Your table\". I'd love to see how it looks. One photo and you're in.",
             Welcome::render($t, 'Sam', 'Your table', ''));
         $this->assertStringEndsWith('so people know who is saying hi.', Welcome::render(Welcome::DEFAULTS['posted'], 'Sam', '', ''));
         $this->assertStringEndsWith('who is saying hi from Hanoi.', Welcome::render(Welcome::DEFAULTS['posted'], 'Sam', '', 'Hanoi'));

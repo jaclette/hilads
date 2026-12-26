@@ -29,9 +29,9 @@ final class Welcome
     public const TEST_DAYS = 14;
     public const FIELDS = ['nophoto', 'posted', 'posted_face', 'btn_challenge', 'btn_profile'];
     public const DEFAULTS = [
-        'nophoto'       => "Hey {name}, welcome! I'm Jacques, I make Hilads. Today's challenge is \"{challenge}\". I'd love to see how it looks[ in {city}]. One photo and you're in.",
-        'posted'        => "Hey {name}, welcome, and thanks for your first photo! I'm Jacques, I make Hilads. One small thing: add your face to your profile, so people know who is saying hi[ from {city}].",
-        'posted_face'   => "Hey {name}, welcome, and thanks for your first photo! I'm Jacques, I make Hilads. Tell me what you think of the game, I read everything.",
+        'nophoto'       => "Hey {name}, welcome! I'm Jacques, I made Hilads to discover how people live around the world. Today's challenge is \"{challenge}\". I'd love to see how it looks[ in {city}]. One photo and you're in.",
+        'posted'        => "Hey {name}, welcome, and thanks for your first photo! I'm Jacques, I made Hilads to discover how people live around the world. One small thing: add your face to your profile, so people know who is saying hi[ from {city}].",
+        'posted_face'   => "Hey {name}, welcome, and thanks for your first photo! I'm Jacques, I made Hilads to discover how people live around the world. Tell me what you think of the game, I read everything.",
         'btn_challenge' => "Open today's challenge",
         'btn_profile'   => 'Edit my profile',
     ];

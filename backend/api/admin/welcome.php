@@ -47,8 +47,9 @@ $labels = ['nophoto' => 'No photo yet', 'posted' => 'Already posted', 'posted_fa
 $preview = function (string $locale, string $field) use ($S, $challenge): string {
     $t = Welcome::text($S, $locale, $field);
     if (str_starts_with($field, 'btn_')) return ui_e($t);
-    return ui_e(Welcome::render($t, 'Sam', $challenge !== '' ? $challenge : 'Today\'s challenge', 'Lisbon')) . '<br><span class="faint">Without a city: '
-        . ui_e(Welcome::render($t, 'Sam', $challenge !== '' ? $challenge : 'Today\'s challenge', '')) . '</span>';
+    static $titles = [];
+    $c = $titles[$locale] ??= (Welcome::challengeTitle($locale) ?: ($challenge !== '' ? $challenge : 'Today\'s challenge'));
+    return ui_e(Welcome::render($t, 'Sam', $c, 'Lisbon')) . '<br><span class="faint">Without a city: ' . ui_e(Welcome::render($t, 'Sam', $c, '')) . '</span>';
 };
 $cell = function (array $c): string {
     [$part, $of] = $c;

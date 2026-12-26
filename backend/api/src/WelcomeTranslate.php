@@ -39,7 +39,9 @@ final class WelcomeTranslate
             . "kamu in Indonesian, and so on), and gender-neutral where the language allows. Keep {name}, {challenge} and {city} "
             . "exactly as they are, and keep the square brackets around the part with {city}: that part is removed when the "
             . "player has no city, so the sentence must read well both with it and without it. Keep 'Hilads' as it is. Use the app's own words: 'challenge' is défi in French, reto in "
-            . "Spanish, tantangan in Indonesian (the everyday word for a challenge in the other languages). Keep the meaning exact; add nothing.\n\nGive one entry per language, every language once. Languages: " . implode(', ', $locales)
+            . "Spanish, tantangan in Indonesian (the everyday word for a challenge in the other languages). In French, \"I made Hilads to discover how people "
+            . "live around the world\" is exactly \"j'ai fait Hilads pour découvrir la vie des gens à travers le monde\": say it as simply and "
+            . "personally in every language. Keep the meaning exact; add nothing.\n\nGive one entry per language, every language once. Languages: " . implode(', ', $locales)
             . " (pt-br Brazilian, pt-pt European Portuguese, zh-hans Simplified, zh-hant Traditional Chinese, fil Filipino).\n\nTexts (key: text):\n";
         foreach ($fields as $k => $t) $prompt .= "{$k}: {$t}\n";
         try {
